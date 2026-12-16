@@ -3,9 +3,12 @@ quantity is counted in, and the A4 writes the quantity with it and the price per
 ticket do: «0,25 kg» and «29,08 € / kg», never «0,25» and «29,08 €»."""
 
 from decimal import Decimal
+from typing import get_args
 
 import pytest
 
+from apps.inventory.models import Unit
+from apps.invoice.schemas.invoices import LineUnit
 from apps.invoice.tests.a4_lines import printed_line
 from apps.invoice.tests.conftest import HUB_DB, deliver, run
 from apps.invoice.tests.refunded import refund
@@ -75,6 +78,10 @@ def test_refunding_the_whole_sale_rectifies_each_line_with_its_unit(issuer, shel
 
     assert [(line.quantity, line.unit) for line in rect.lines] == [(Decimal("-0.250"), "kg")]
     assert printed_line(rect, "Prawns", "es") == ("-0,25 kg", "29,08\xa0€ / kg")
+
+
+def test_a_line_issued_by_hand_is_counted_in_a_unit_of_inventory_or_in_units():
+    assert set(get_args(LineUnit)) == {"", *Unit.values} - {Unit.UNIT}
 
 
 def test_an_invoice_issued_by_hand_keeps_the_unit_each_line_is_counted_in(issuer):

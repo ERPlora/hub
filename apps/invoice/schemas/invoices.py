@@ -154,6 +154,8 @@ class LineDefaultsOut(Schema):
 
 
 LINE_UNIT = "The unit its quantity is counted in and its price is for («kg»); empty for a count of units."
+#: The units of measure a line is counted in, Inventory's but for the count of units, which is empty.
+LineUnit = Literal["", "kg", "g", "t", "l", "ml", "min", "h"]
 
 
 class ManualLineIn(Schema):
@@ -166,7 +168,7 @@ class ManualLineIn(Schema):
         decimal_places=3,
         description="Quantity, up to three decimals.",
     )
-    unit: _text(8) = Field("", description=LINE_UNIT)
+    unit: LineUnit = Field("", description=LINE_UNIT)
     unit_price: int | None = Field(
         None,
         ge=0,
