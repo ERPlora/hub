@@ -87,12 +87,12 @@ def file_name(ctx: OperationContext) -> str:
         "table; a table without a QR yet has no card.",
         "asks": {
             "en": (
-                "give me the QR codes of the tables as a PDF",
-                "I need every table's QR code in one file to print",
+                "prepare the tables' QR codes for printing",
+                "I need every table's QR code to print them",
             ),
             "es": (
-                "dame en PDF los QR de las mesas",
-                "necesito los códigos QR de todas las mesas en un archivo para imprimirlos",
+                "bájame los códigos QR de las mesas",
+                "necesito los códigos QR de todas las mesas para imprimirlos",
             ),
         },
     },
