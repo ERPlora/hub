@@ -1,7 +1,8 @@
 // Chat → the chat page a customer opens without a session (`/p/<slug>/chat`, CHAT-F06, F13): the business's logo and
 // name with «Chat» on top, and every call through base's public door for the business's slug (its addresses are
 // `lib/door.test.ts`'s), never the team's API nor its live stream. Closed, it says so and leads to the website if there
-// is one.
+// is one; a message that finds it closed turns the page to say so.
+import { ConfirmDialog } from '@erplora/ui/components';
 import { ApiError, resetRecaptcha } from '@erplora/ui/sdk';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,7 +36,7 @@ const PAGE: PublicPageOut = {
 };
 const SENT = {
   key: KEY,
-  message: { id: 'm1', author: 'customer', author_name: 'Carmen', text: 'Hola', created_at: new Date().toISOString(), attachments: [] },
+  message: { id: 'm1', author: 'customer', author_name: '', text: 'Hola', created_at: new Date().toISOString(), attachments: [] },
 };
 
 /** The business's door answers by operation, its page with reCAPTCHA's site key when given; returns what the page
@@ -85,12 +86,12 @@ describe('PublicChatPage', () => {
     expect(s.client.stream.subscriptions('base.business.get')).toEqual([]);
   });
 
-  it('sends the first message through the door, with the name and the email', async () => {
+  it('sends the first message through the door, with the email', async () => {
     const calls = door({ 'chat.public.page': PAGE, 'chat.public.send': SENT });
     const s = await open();
     await startAsCarmen(s);
     await writeMessage(s, 'Hola');
-    expect(calls[1]).toMatchObject({ op: 'chat.public.send', input: { key: '', name: 'Carmen', email: 'carmen@example.com', text: 'Hola' } });
+    expect(calls[1]).toMatchObject({ op: 'chat.public.send', input: { key: '', email: 'carmen@example.com', text: 'Hola' } });
     expect(localStorage.getItem('chat.key.salon-aurora')).toBe(KEY);
     expect(s.wrapper.findAll('[data-testid="support-chat-message"]')).toHaveLength(1);
   });
@@ -113,6 +114,19 @@ describe('PublicChatPage', () => {
     expect(calls.map(({ op }) => op)).toEqual(['chat.public.page']);
   });
 
+  it('closed, still asks before stopping the emails from an email’s link, and wipes its key from the address bar', async () => {
+    window.history.replaceState(null, '', `/p/salon-aurora/chat#${KEY}&emails=off`);
+    const calls = door({
+      'chat.public.page': { ...PAGE, open: false },
+      'chat.public.messages': { messages: [], has_more: false, emails: true },
+    });
+    const s = await open();
+    expect(s.find('chat-door-closed').exists()).toBe(true);
+    expect(s.wrapper.findComponent(ConfirmDialog).props('open')).toBe(true);
+    expect(calls.map(({ op }) => op)).toEqual(['chat.public.page', 'chat.public.messages']);
+    expect([s.find('support-chat').exists(), window.location.hash]).toEqual([false, '']);
+  });
+
   it('says why the chat did not load, and loads it again on «Try again»', async () => {
     door({ 'chat.public.page': [new ApiError(503, 'base.hub_busy', 'The business is busy.'), PAGE] });
     const s = await open();
@@ -130,8 +144,6 @@ describe('PublicChatPage', () => {
     vi.stubGlobal('grecaptcha', { enterprise: { ready, execute: async () => 'tok' } });
     door({ 'chat.public.page': PAGE }, 'site-key');
     const s = await open('es');
-    expect(ready).not.toHaveBeenCalled();
-    await startAsCarmen(s);
     expect(ready).toHaveBeenCalledOnce();
     expect(s.wrapper.text()).not.toContain('reCAPTCHA');
     // The box keeps clear of the badge in the bottom right corner.
@@ -142,10 +154,19 @@ describe('PublicChatPage', () => {
   it('loads nothing of Google while reCAPTCHA is off', async () => {
     door({ 'chat.public.page': PAGE });
     const s = await open();
-    await startAsCarmen(s);
     expect(s.find('support-chat').exists()).toBe(true);
     expect(document.querySelector('script[src*="recaptcha"]')).toBeNull();
     expect(s.wrapper.get('.chat-conversation').classes()).not.toContain('chat-conversation--protected');
+  });
+
+  it('says the chat is not available once a message finds it closed, without a way to write', async () => {
+    const closed = new ApiError(409, 'chat.closed', 'This chat is not available.');
+    door({ 'chat.public.page': PAGE, 'chat.public.send': closed });
+    const s = await open();
+    await startAsCarmen(s);
+    await writeMessage(s, 'Hola');
+    expect(s.find('chat-door-closed').text()).toContain('Salón Aurora\'s chat is not available');
+    expect(s.find('support-chat').exists()).toBe(false);
   });
 
   it('speaks Spanish, and names a business without a name', async () => {

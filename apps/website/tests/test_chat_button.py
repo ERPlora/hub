@@ -8,7 +8,6 @@ import pytest
 from django.utils import translation
 
 from apps.chat.models import Settings
-from apps.email_inbox.tests.conftest import make_account
 from apps.website import app_pages, chat_button
 from apps.website.render import render_site
 from apps.website.schemas import TEMPLATES
@@ -27,17 +26,18 @@ def button() -> str:
 
 @HUB_DB
 def test_an_open_chat_with_its_switch_on_shows_the_button():
-    Settings.objects.create(account=make_account())
+    Settings.objects.create(website_button=True)
     assert button() == CHAT_URL
 
 
 @HUB_DB
-@pytest.mark.parametrize("row", ["switched off", "closed", "never set up"])
-def test_no_button_with_the_switch_off_or_the_chat_closed(row):
-    if row == "switched off":
-        Settings.objects.create(account=make_account(), website_button=False)
-    elif row == "closed":
-        Settings.objects.create()
+@pytest.mark.parametrize(
+    "row", [None, {}, {"website_button": False}, {"is_open": False, "website_button": True}],
+    ids=["never set up", "saved with the switch as it starts", "switched off", "closed"],
+)  # fmt: skip
+def test_no_button_until_switched_on_nor_with_the_chat_closed(row):
+    if row is not None:
+        Settings.objects.create(**row)
     assert button() == ""
 
 

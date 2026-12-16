@@ -99,12 +99,12 @@ The table of the latest sales: "Date", "Sale", "Customer", "Method", "Amount" an
 and the amount stay; the rest shows when the row is opened with its arrow. It also opens with the Home's link ending in #actividad.
 
 ### The bell
-<!-- from WORKBOOK.md sha256:235126782bc5 -->
+<!-- from WORKBOOK.md sha256:b1456cb117ce -->
 At the top right, the last one in the bar, after "My apps", the assistant's sparkles and, in the installed app,
 "Change business" (HUB_APP-F04 of ERPlora/app), on a phone too. It gathers what asks for an action and stays true
 until it is solved: "You cannot issue invoices yet", an unpaid invoice of the plan, the failed events, the
 plan's limits, the roles to review, the appointments to confirm, the WhatsApp customers waiting for an answer, a printer
-that does not print… No notice is dismissed: it goes by itself once it is solved.
+that does not print, a new version of the Google Play app… No notice is dismissed: it goes by itself once it is solved.
 
 - **The bell.** With nothing pending, just the bell. With something, it becomes a pill with the bell and the number,
   in the colour and with the icon of the gravest notice (urgent, attention or information). If a notice has a
@@ -215,14 +215,13 @@ issuer.
 The "Printing" tab: a single row, "Printers and ticket", which opens the Printing app.
 
 ### Settings · Data and backups
-<!-- from WORKBOOK.md sha256:680c3f437e08 -->
+<!-- from WORKBOOK.md sha256:8ebc254aa44f -->
 The "Data and backups" tab of "Settings", the last one, after "General", "Business" and "Printing". On top, a
 selector with "Import" (what opens), "Export" and "Reset";
 the one chosen stays in the link, so it can be shared and Back leaves Settings.
 
 - **Import**: "Choose what to load", with "Upload from file" and the table of the templates, with
-  "Search templates"; each with its description, its language, its country, its version, what it brings and "Use
-  template".
+  "Search templates"; each with its description, its country, its version, what it brings and "Use template".
   Then "Review what it brings" and the "Import report".
 - **Export**: the file's name and language, "What is this file for?", the apps with their "App" and "Data"
   boxes, and "Export".
@@ -269,10 +268,10 @@ Over the screen in use, with no menu: "The sale stays open. From now on it is in
 here.", "Who is taking over?" with the faces, the keypad and "Cancel".
 
 ### My profile
-<!-- from WORKBOOK.md sha256:b91362c5379d -->
+<!-- from WORKBOOK.md sha256:5b7d4d424a10 -->
 From "Profile" in the user menu. At the top, the person (face, name and role); below, "Account details" (with the
-photo), "Preferences" (language and appearance: palette, theme and interface size from 80 to 120%, default 100%) and
-"PIN".
+photo), "Preferences" (language and appearance: palette, theme and interface size from 60 to 120%, default 100%,
+which the device keeps) and "PIN".
 
 ### Support
 <!-- from WORKBOOK.md sha256:78d0be847b43 -->
@@ -433,7 +432,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:b7a6c94f3fb0 -->
+<!-- from WORKBOOK.md sha256:f85e93744bb4 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -570,6 +569,7 @@ On the Employees screens and the API documentation:
 | BASE-F136 | See an app's documents in Files | done |
 | BASE-F137 | Take a person's badge away | done |
 | BASE-F138 | Download a list in Excel, PDF or CSV | done |
+| BASE-F139 | See in the bell that there is a new version of the Google Play app and update it | partial — it has yet to be tried on a tablet with the app installed from Google Play |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -644,7 +644,7 @@ whole row cannot be read: "We couldn't check how your business is working." with
 Involved: PRINTING-F21, WHATSAPP_INBOX-F01, WHATSAPP_INBOX-F02, BASE-F38
 
 ### BASE-F03 Go and set up from "Finish setting up your business"
-<!-- from WORKBOOK.md sha256:d4c5bcdb65e0 -->
+<!-- from WORKBOOK.md sha256:89d1dc704d17 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Home · Summary
@@ -652,8 +652,9 @@ Steps:
   1. In "Finish setting up your business", a pending step the person can do carries "Set up".
   2. They tap "Set up": the screen of the app that completes that step opens.
   3. Back on the Home, the list already counts the step as done if it was completed.
-  4. While the business is empty, whoever runs it starts higher up, in "Start with a business like yours": "See all
-     templates" opens "Data and backups", where a template or a backup is loaded.
+  4. While the business is empty, whoever runs it starts higher up, in "Start with a business like yours", with the
+     templates in the business's language: "See all templates" opens "Data and backups", where a template or a backup
+     is loaded.
 In: the screen each step declares.
 Out: nothing from here.
 If it fails: while that screen does not exist in the hub, the step shows without "Set up" (a button that
@@ -1291,30 +1292,33 @@ passes. A demo business has every app, the paid ones too, to try them.
 Involved: APPS-F07
 
 ### BASE-F29 Choose a template of the catalogue to import
-<!-- from WORKBOOK.md sha256:9e0d6fe11b70 -->
+<!-- from WORKBOOK.md sha256:d3c2758d831f -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
 Steps:
   1. Open "Settings" in the side menu; in "Data and backups", "Import" is what opens, with "Choose what to load". A
      template fills your apps with its data — a menu, services, tables — ready to use.
-  2. While they arrive, "Loading templates…". Then one row per template: its name, its "Description", its
-     "Language" and its "Country" by name, the "Version" in words ("Version 1") and what "It brings" (how many
-     categories, products, services, areas, tables or customer groups and tags). On the phone the name and the
-     language stay; the rest shows when the row is opened with its arrow. First those of the business's country and,
-     among them, those in the person's language.
+  2. While they arrive, "Loading templates…". Then one row per kind of business, with its template in the business's
+     language (if the business has no language, in the person's; if a kind of business has no template in that
+     language, the English one and, if it has none either, whichever there is): its name, its "Description", its
+     "Country" by name, the "Version" in words ("Version 1") and what "It brings" (how many categories, products,
+     services, areas, tables or customer groups and tags). On the phone the name stays; the rest shows when the row is
+     opened with its arrow. First those of the business's country and, among them, the one of the kind of business it
+     chose when it signed up. They are the same the Home and the assistant offer.
   3. "Search templates" searches by the name, the description or the apps it brings.
   4. Tap "Use template" on the one that fits: the button spins while it is read and "Review what it brings"
      opens.
-In: the Hub's templates, one per sector and language (today restaurant, hair salon and invoicing, in Spanish and
-in English).
+In: the Hub's templates, one per kind of business in the business's language (today restaurant, hair salon,
+invoicing and distribution, each in Spanish and in English). A `.blueprint.zip` file of one's own loads in any
+language (BASE-F30).
 Out: nothing saved until it is loaded.
 If it fails: "The templates could not be loaded right now. You can still import a file." with "Retry";
 with no templates, "There are no templates for your business yet."; a search with no result, "No template
 matches your search."; if the template cannot be read, "The file could not be read:" with the reason and it stays
 on the choice. Who does not administer the business reads "Only an administrator can see and import
 templates.".
-Involved: INVENTORY-F12, BASE-F31
+Involved: INVENTORY-F12, BASE-F31, BASE-F38
 
 ### BASE-F30 Upload a file to import
 <!-- from WORKBOOK.md sha256:22d058cd18d8 -->
@@ -1568,17 +1572,17 @@ is the owner's alone, also through the API and from the assistant, which answer 
 Involved: BASE-F34, BASE-F35
 
 ### BASE-F38 See the Home up to date after importing a template
-<!-- from WORKBOOK.md sha256:5ef2b444fec4 -->
+<!-- from WORKBOOK.md sha256:42fa47e29db8 -->
 Status: done
 Actor: owner, administrator
 Screen: Home · Summary
 Steps:
   1. While the business has nothing a template brings (a business is born with every app off but Taxes), who
      administers it sees on top "Start with a business like yours" ("Choose the one most like yours: we turn on its apps and
-     load its catalogue in one go. Then put in your own details."): up to four templates, one per kind of
-     business and in their language when
-     there is one (those of its country first), with their description and "Use this one"; "See all templates" opens "Data and backups" and "Not now"
-     closes the card on this device.
+     load its catalogue in one go. Then put in your own details."): up to four templates, one per kind of business
+     and in the business's language (those of its country first), the same as "Data and backups", with their
+     description and "Use this one"; "See all templates" opens "Data and backups" and "Not now" closes the card
+     on this device.
   2. Tap "Use this one": "Preparing «Restaurant»…" while its apps are turned on and it loads, with no screens in
      between.
   3. In the same card, "Your apps and your catalogue are ready" ("What is left only you can answer: your
@@ -1599,7 +1603,7 @@ be opened" with "Nothing has changed in your business:" with the reason and "Try
 "The setup did not finish" with "Part of it may be in already. Check it in Settings › Data before trying
 again." and "See the report", with no retry. If the templates cannot be read, "The templates to start with
 could not be loaded." with "Retry" and "Not now".
-Involved: BASE-F01, INVENTORY-F12, VERIFACTU-F01
+Involved: BASE-F01, BASE-F29, INVENTORY-F12, VERIFACTU-F01
 
 ### BASE-F39 Open System and move between its tabs
 <!-- from WORKBOOK.md sha256:b80fcd281fd3 -->
@@ -2222,7 +2226,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:63f53e590c01 -->
+<!-- from WORKBOOK.md sha256:b0005e95fe2f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2236,30 +2240,36 @@ Steps:
   3. "Choose image" uploads a JPG, PNG or WebP photo of up to 2 MB ("Photo updated"); "Remove" deletes it
      ("Photo removed").
   4. In "Preferences", "Language" ("Use the business’s language", "Español", "English") and "Appearance" ("Theme
-     palette", "Theme": "System (auto)", "Light", "Dark", and "Interface size": 80, 90, 100, 110 or 120%, default
-     100%) are saved on choosing and applied at once on any device; "Use the business’s appearance" undoes their own
-     and returns the size to 100%. The language reaches the whole open application, also the texts the server sends
+     palette", "Theme": "System (auto)", "Light", "Dark") are saved on choosing and applied at once on any device;
+     "Use the business’s appearance" undoes their own. "Interface size" (60, 70, 80, 90, 100, 110 or 120%, default
+     100%; "Scale the whole interface from 60% to 120%. It is saved on this device, for whoever uses it.") applies at
+     once and this device keeps it, not the account: each device remembers its own, whoever enters, and "Use the
+     business’s appearance" does not touch it. The language reaches the whole open application, also the texts the server sends
      (the side menu, "My apps", the checklist, the Home's panels and the bell), without reloading or going back to
      Home, and the same on their other devices with the session open, at once and on reloading, even if another
      language was chosen there the last time. With "Use the business’s language", the device where they choose it
      switches to the business's, and the others, on reloading.
   5. If they ask the assistant for it ("switch me to English"), the card says only what they asked for, with the name
-     of its datum ("Language: English", "Interface size: 110%"; what goes back to the business's, by its name: "The
+     of its datum ("Language: English", "Palette: Ocean"; what goes back to the business's, by its name: "The
      business's language"). On confirming it only that changes, and
-     the theme, the palette and the size they did not name stay as they were. The new language applies just as from the
+     the theme and the palette they did not name stay as they were. The new language applies just as from the
      selector: the open application switches to it without reloading, and stays in it on reloading or opening it again,
      also on their other devices. The same with the appearance ("put the app in dark mode"): the open application
-     switches to the new theme, palette or size without reloading.
+     switches to the new theme or palette without reloading. The assistant does not change the interface size: it
+     belongs to each device and is chosen here.
 In: the profile of whoever has the session.
 Out: their name in this business (the one in the side menu, on the faces and in "Devices"; without it, the side menu and the
 faces say the one of their linked Staff record, STAFF-F03), their photo, their language and their
-appearance, including the interface size, which follow them on any device they enter, with their PIN, badge or account,
+appearance, which follow them on any device they enter, with their PIN, badge or account,
 or where they already have the session open. With "Use the business’s language", the business's, however they enter,
 also when the business changes it (BASE-F51). The email is only for contact: it does not change the erplora.com account.
+The interface size stays in the browser of this device, for whoever enters next, also after signing out; "Change
+business" in the app erases it with the rest of what the business kept on it.
 If it fails: if the profile could not be read, "Could not load the profile" — "Your details stay the same. Check
 the connection and try again." with "Retry". On saving: "Could not save the profile"; a refused photo: "Could not
 save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences. Check the
-connection and try again.".
+connection and try again."; a browser that does not let the size be kept: "This device could not keep the interface
+size: it applies until the page is reloaded.", and the chosen size shows all the same.
 Involved: BASE-F51
 
 ### BASE-F65 Change my PIN from My profile
@@ -3254,7 +3264,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:f3aaa293d82b -->
+<!-- from WORKBOOK.md sha256:9a1c4ff8706e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3275,8 +3285,8 @@ Steps:
      "¡Gracias por su visita!", which reads as if something called that were changed). Each datum after it, and a
      figure, an amount, a yes or a no or a value of a closed list in first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
-     as its price; "Change in My profile: Interface size: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
-     never a bare "110%" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
+     as its price; "Change in My profile: Palette: Ocean" and "Change in Time clock: Allowed radius (m): 50 m",
+     never a bare "Ocean" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
      Guests: 3". An amount, every datum its app declares as money, shows
      in the business's currency (never in cents), also inside a datum that groups others, and the assistant
      understands it the same even if the app changes how it explains it: "at €15" shows "€15.00", never "1500". The
@@ -4040,6 +4050,33 @@ nothing would notify this person. Whoever does not run the business has no "Syst
 that device.
 Involved: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F24 (ERPlora/app), BASE-F39, BASE-F113,
 KITCHEN-F16, APPOINTMENT-F28
+
+### BASE-F139 See in the bell that there is a new version of the Google Play app and update it
+<!-- from WORKBOOK.md sha256:4574fd57b2ca -->
+Status: partial — it has yet to be tried on a tablet with the app installed from Google Play
+Actor: owner, administrator
+Screen: the bell
+Operations: none
+Steps:
+  1. In the ERPlora app installed from Google Play, the Hub asks the app whether there is a new version when it opens,
+     each time it comes back to the foreground and every 6 hours, and the app asks Google Play (HUB_APP-F31).
+  2. If there is one, the bell shows whoever runs the business "New version of ERPlora: {version}", with "It downloads
+     while you keep working and installs when you restart the app." and the "Update" button. It arrives as a new
+     notice, except while a payment is being taken, and stays in the bell.
+  3. "Update" opens Google Play's window. If the person accepts, the version downloads while work goes on and the
+     notice turns into "Downloading ERPlora {version}", with "You can keep working. When it finishes, you can restart
+     the app to install it.", with no button; the Hub asks again every 30 seconds.
+  4. Once the download is over a new notice arrives, "ERPlora {version} is ready to install", with "Restart the app
+     when you are not serving anyone." and the "Restart" button. When it is pressed, Google Play installs the version
+     and opens the app again in it. The app never restarts by itself.
+In: what Google Play says about this device's app.
+Out: nothing saved in the Hub: Google Play installs the version.
+If it fails: if Google Play does not open its window or does not install the version, "Google Play could not update
+ERPlora. Try again later.", and the notice stays. If the person closes Google Play's window without accepting, the
+notice keeps offering the version. Without Google Play, without a Google account on the tablet, if Google does not
+answer or with an app older than this feature, nothing shows. It does not show in a browser, in the computer apps or
+in the Microsoft Store one, nor to whoever does not run the business.
+Involved: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
 <!-- from WORKBOOK.md sha256:0b102c454f7a -->

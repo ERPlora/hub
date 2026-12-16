@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
+import { setThemeScale, themeScale } from '@erplora/ui/shell';
+
+import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
 import { onSessionChanged } from '../lib/access';
 import type { Profile } from '../operations/profile';
 import ProfilePage from './ProfilePage.vue';
@@ -16,7 +18,6 @@ const PROFILE: Profile = {
   language: '',
   theme_mode: '',
   palette: '',
-  ui_scale: 100,
   role: 'hub_owner',
   has_pin: true,
   pin_length: 4,
@@ -52,11 +53,17 @@ async function profile(data: Profile | null = PROFILE, answer: Answer = ok, loca
   return { ...mounted, call, calls, type };
 }
 
+let device: Storage;
+
 beforeEach(() => {
   shell.applyUserThemePreferences.mockReset();
   shell.resetUserThemePreferences.mockReset();
+  device = memoryStorage();
+  vi.stubGlobal('localStorage', device);
+  setThemeScale(100);
 });
 afterEach(() => {
+  vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
 
@@ -147,7 +154,7 @@ describe('ProfilePage — preferences', () => {
       const select = wrapper.get('[data-testid="profile-language"]');
       select.element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'es' } }));
       await flush();
-      expect(calls('/api/me/preferences')).toEqual([{ language: 'es', theme_mode: '', palette: '', ui_scale: 100 }]);
+      expect(calls('/api/me/preferences')).toEqual([{ language: 'es', theme_mode: '', palette: '' }]);
       expect(wrapper.vm.$i18n.locale).toBe('es');
       expect(changed).toHaveBeenCalledOnce();
     } finally {
@@ -162,34 +169,57 @@ describe('ProfilePage — preferences', () => {
     await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
     await flush();
     expect(calls('/api/me/preferences')).toEqual([
-      { language: '', theme_mode: 'dark', palette: '', ui_scale: 100 },
-      { language: '', theme_mode: 'dark', palette: 'forest', ui_scale: 100 },
+      { language: '', theme_mode: 'dark', palette: '' },
+      { language: '', theme_mode: 'dark', palette: 'forest' },
     ]);
-    expect(shell.applyUserThemePreferences).toHaveBeenLastCalledWith('dark', 'forest', undefined, 100);
+    expect(shell.applyUserThemePreferences).toHaveBeenLastCalledWith('dark', 'forest');
   });
 
-  it('an interface scale is saved and painted with the current appearance', async () => {
+  it('the interface size goes from 60 % to 120 % and says it is kept on this device', async () => {
+    const { wrapper } = await profile();
+    const range = wrapper.get('[data-testid="profile-scale"]').element as HTMLElement & { min: number; max: number; step: number };
+    expect([range.min, range.max, range.step]).toEqual([60, 120, 10]);
+    expect(wrapper.text()).toContain('Scale the whole interface from 60% to 120%. It is saved on this device, for whoever uses it.');
+  });
+
+  it('an interface size is painted at once and remembered by this device, never by the account', async () => {
     const { wrapper, calls } = await profile();
-    const range = wrapper.get('[data-testid="profile-scale"]');
     expect(wrapper.get('[data-testid="profile-scale-value"]').text()).toBe('100%');
-    range.element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 110 } }));
+    wrapper.get('[data-testid="profile-scale"]').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 70 } }));
     await flush();
-    expect(calls('/api/me/preferences')).toEqual([{ language: '', theme_mode: '', palette: '', ui_scale: 110 }]);
-    expect(shell.applyUserThemePreferences).toHaveBeenCalledWith(null, null, undefined, 110);
-    expect(wrapper.get('[data-testid="profile-scale-value"]').text()).toBe('110%');
+    expect(calls('/api/me/preferences')).toEqual([]);
+    expect(themeScale.value).toBe(70);
+    expect(document.documentElement.style.zoom).toBe('70%');
+    expect(device.getItem('erplora.device.interface-size')).toBe('70');
+    expect(wrapper.get('[data-testid="profile-scale-value"]').text()).toBe('70%');
+    expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(false);
   });
 
-  it('«Use the business’s appearance» undoes the person’s own', async () => {
-    const { wrapper, calls } = await profile({ ...PROFILE, theme_mode: 'dark', palette: 'forest', ui_scale: 120 });
+  it('a device that does not keep the size says so, and the size still applies', async () => {
+    vi.stubGlobal('localStorage', { ...device, getItem: () => null, setItem: () => { throw new Error('quota'); } });
+    const { wrapper } = await profile();
+    wrapper.get('[data-testid="profile-scale"]').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 80 } }));
+    await flush();
+    expect(document.documentElement.style.zoom).toBe('80%');
+    expect(wrapper.get('[data-testid="profile-prefs-error"]').text()).toBe(
+      'This device could not keep the interface size: it applies until the page is reloaded.',
+    );
+  });
+
+  it('«Use the business’s appearance» undoes the person’s own and leaves the device’s size', async () => {
+    setThemeScale(120);
+    const { wrapper, calls } = await profile({ ...PROFILE, theme_mode: 'dark', palette: 'forest' });
     await wrapper.get('[data-testid="profile-appearance-business"]').trigger('click');
     await flush();
-    expect(calls('/api/me/preferences')).toEqual([{ language: '', theme_mode: '', palette: '', ui_scale: 100 }]);
+    expect(calls('/api/me/preferences')).toEqual([{ language: '', theme_mode: '', palette: '' }]);
     expect(shell.resetUserThemePreferences).toHaveBeenCalled();
+    expect(themeScale.value).toBe(120);
   });
 
-  it('a scale override alone keeps «Use the business’s appearance» available', async () => {
-    const { wrapper } = await profile({ ...PROFILE, ui_scale: 120 });
-    expect(wrapper.get('[data-testid="profile-appearance-business"]').attributes('disabled')).toBeUndefined();
+  it('the device’s size is not the person’s appearance: alone, there is nothing of theirs to undo', async () => {
+    setThemeScale(120);
+    const { wrapper } = await profile();
+    expect(wrapper.get('[data-testid="profile-appearance-business"]').attributes('disabled')).toBe('');
   });
 });
 

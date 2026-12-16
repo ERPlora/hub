@@ -148,7 +148,6 @@ class ConversationOut(Schema):
     assigned_to_name: str = Field(description="That person's name.")
     status: ConversationStatus = Field(description="open, pending (waiting for the other side) or closed.")
     view: ViewName = Field(description="important or other.")
-    channel: Literal["email", "chat"] = Field(description="email, or chat when the business's chat started it.")
     unread_count: int = Field(description="Emails from the other side nobody has read yet.")
     has_attachments: bool = Field(description="Whether an email of it carries files.")
     last_message_at: datetime | None = Field(description="When the last email was sent.")

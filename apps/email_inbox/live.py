@@ -5,7 +5,7 @@ from live.live_registry import live
 from apps.customer import events as customer
 from apps.email_inbox import events as E
 
-#: An account's own changes: its state after each reading, who sees it, the chat's mark.
+#: An account's own changes: its state after each reading, who sees it.
 ACCOUNT = [E.ACCOUNT_CONNECTED, E.ACCOUNT_UPDATED, E.ACCOUNT_ACCESS_CHANGED, E.ACCOUNT_DISCONNECTED, E.ACCOUNT_SYNCED]
 #: What changes the unread conversations an account shows.
 UNREAD = [E.MESSAGE_RECEIVED, E.CONVERSATION_READ, E.MOVED, E.ERASED]
