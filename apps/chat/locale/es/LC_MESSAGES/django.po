@@ -32,30 +32,23 @@ msgstr ""
 "Que tus clientes te escriban desde tu web o con un QR, y contéstales desde "
 "el Hub."
 
-# | msgid ""
-# | "Chat gives your business a chat page your website's button and a printed
-# "
-# | "QR code lead to. The customer writes their name and email, without an "
-# | "account, and chats with photos and files; your team answers in the Email
-# "
-# | "inbox like any email, and every answer also reaches the customer's email
-# "
-# | "with a link back to the chat. It uses an account you already connected in
-# "
-# | "the inbox: no other password."
 #: apps.py:22
 msgid ""
 "Chat gives your business a chat page your website's button and a printed QR "
 "code lead to. The customer writes with their email, without an account, and "
-"sends photos and files; the message reaches your team at once, and whoever "
-"has the chat's permission answers it from the Hub. Each answer reaches the "
-"customer's email too, with the link to continue in the chat."
+"sends photos and files; the message reaches your team at once, with the bell "
+"and a sound, and by email if nobody reads it within 5 minutes. Whoever has "
+"the chat's permission answers it from the Hub, and each answer reaches the "
+"customer's email too, with the link to continue in the chat and to stop "
+"those emails."
 msgstr ""
 "Chat da a tu negocio una página de chat a la que llevan el botón de tu web y "
 "un QR impreso. El cliente escribe con su correo, sin cuenta, y manda fotos y "
-"archivos; el mensaje llega al momento a tu equipo, y quien tiene el permiso "
-"del chat lo contesta desde el Hub. Cada respuesta le llega también al correo, "
-"con el enlace para seguir en el chat."
+"archivos; el mensaje llega al momento a tu equipo, con la campana y un "
+"sonido, y por correo si nadie lo lee en 5 minutos. Quien tiene el permiso "
+"del chat lo contesta desde el Hub, y cada respuesta le llega también al "
+"correo, con el enlace para seguir en el chat y para dejar de recibir esos "
+"correos."
 
 #: apps.py:39
 msgid "See the chat's conversations and answer them"

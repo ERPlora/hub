@@ -1,78 +1,142 @@
-// flow: CHAT-F01 CHAT-F02 CHAT-F03 CHAT-F04
-// The chat's settings, in a hidden Chrome against the run's fake mail servers (chat-helpers.ts): the owner chooses one
-// of the inbox's accounts and saves, the page opens with its link and QR and the account goes first in the inbox with
-// «Business chat»; the link copied, the QR's card printed (the browser's print dialog stood in for) and its PNG
-// downloaded, and the link leads to the chat page; another account chosen, which takes the new conversations and goes
-// first while the earlier ones go on in theirs; and, with no account in the inbox, «Connect account» opens the inbox's
-// own window and the account comes back chosen. Each screen captured in the three sizes, in Spanish.
-import { expect, type Page, test } from '@playwright/test';
+// flow: CHAT-F01 CHAT-F04 CHAT-F05 CHAT-F13
+// The chat's settings and its page, in a hidden Chrome (chat-helpers.ts), with the business's website published: with
+// the Chat just turned on, the page is open to customers with its link and QR, and the website's button starts hidden;
+// closed and saved, a message the customer was sending turns the page to say the chat is not available, with «Go to the
+// website», while the team still answers the conversations it had; open again, the customer writes again; the link
+// copied, the QR's sheet printed (the browser's print dialog stood in for) and its PNG downloaded; and the website shows
+// its round button while it is «Visible» and the chat open, which leads to the chat page, and hides it otherwise. Each
+// screen captured in the three sizes, in Spanish.
+import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { connectAccount, FAKE_MAIL, forgetAccounts, ownerAt, readMailboxes } from './email-inbox-helpers';
+import { toastSaying } from './toast-helpers';
 import {
   atEachSize,
   BUSINESS,
-  CHAT_ACCOUNT,
+  CHAT_APPS,
   CHAT_PAGE,
+  chatSettings,
   chatSpec,
+  composerBox,
+  conversationOf,
+  conversationWindow,
   customerBrowser,
-  forgetChatLimits,
+  emailField,
+  messagesBy,
+  newestAnswerEmail,
   openChat,
-  OTHER_ACCOUNT,
+  sendButton,
   sendText,
   startChat,
+  teamAt,
 } from './chat-helpers';
-import { toastSaying } from './toast-helpers';
+import { forgetWebsiteAnswer, type Site, siteBackOffline } from './website-helpers';
 
 test.describe.configure({ mode: 'serial' });
 
-const run = chatSpec({ open: false });
+const ROSA = `rosa.${Date.now()}@cliente.example`;
+let found: Site | undefined;
 
-const radio = (page: Page, address: string) => shown(page).getByTestId(`chat-account-${address}`);
-const status = (page: Page) => shown(page).getByTestId('chat-page-status');
-const inboxRow = (page: Page, name: string) =>
-  shown(page).locator('[data-testid=email-inbox-row]:visible', { hasText: name }).first();
-/** The accounts of the inbox's column, in their order, «All» left out. */
-const accountItems = (page: Page) =>
-  shown(page).locator('[data-testid=email-inbox-accounts] li > button:not([data-testid=email-inbox-account-all])');
+const run = chatSpec({
+  apps: [...CHAT_APPS, 'website'],
+  before: async (owner) => {
+    const site = await api<Site>(owner, A, 'GET', '/website/site');
+    expect(site.status).toBe(200);
+    found = site.data;
+    const published = await api(owner, A, 'POST', '/website/site/publish');
+    expect(published.status, JSON.stringify(published.data)).toBe(200);
+  },
+  after: async (owner) => {
+    await chatSettings(owner, { open: true, website_button: false });
+    if (found) await siteBackOffline(owner, found);
+  },
+});
+
+const pageSwitch = (page: Page) => shown(page).getByTestId('chat-page-toggle');
+const pageState = (page: Page) => shown(page).getByTestId('chat-page-status');
+const websiteSwitch = (page: Page) => shown(page).getByTestId('chat-website-toggle');
+const websiteState = (page: Page) => shown(page).getByTestId('chat-website-state');
+/** The chat's round button on the website `page` shows. */
+const chatButton = (page: Page) => page.locator('a[data-ep-chat]');
 
 async function save(page: Page): Promise<void> {
   await shown(page).getByTestId('chat-settings-save').click();
   await expect(shown(page).getByTestId('chat-settings-saved')).toContainText('Ajustes guardados.');
 }
 
-test.beforeAll(async ({ browser }) => {
-  const { context } = await ownerAt(browser);
-  await connectAccount(context, OTHER_ACCOUNT);
-  readMailboxes();
-});
+/** The published website as a visitor opens it afresh, with its chat's latest answer; `check` runs on it. */
+async function onTheWebsite(browser: Browser, check: (page: Page) => Promise<void>): Promise<void> {
+  forgetWebsiteAnswer('chat');
+  const visitor = await customerBrowser(browser);
+  try {
+    await visitor.page.goto(`${A}/`);
+    await expect(visitor.page).toHaveURL(`${A}/`);
+    await check(visitor.page);
+  } finally {
+    await visitor.context.close();
+  }
+}
 
-test('CHAT-F01: the owner chooses the chat’s account and saves: the page opens and the account goes first in the inbox', async ({ browser }) => {
-  const { page } = await ownerAt(browser, '/chat/settings');
-  await expect(radio(page, CHAT_ACCOUNT)).toBeVisible();
-  await expect(radio(page, OTHER_ACCOUNT)).toBeVisible();
-  await expect(status(page)).toContainText('Cerrada');
-  await expect(shown(page).getByTestId('chat-website-state')).toHaveText('Visible');
-  await atEachSize(page, 'settings-closed', () => expect(shown(page).getByTestId('chat-settings')).toBeVisible());
-
-  await radio(page, CHAT_ACCOUNT).click();
-  await save(page);
-  await expect(status(page)).toContainText('Abierta');
+test('CHAT-F01, F05: the Chat just turned on is open to customers with its link and QR, and the website’s button starts hidden', async ({ browser }) => {
+  const { page } = await teamAt(browser, '/chat/settings');
+  await expect(pageSwitch(page)).toHaveJSProperty('checked', true);
+  await expect(pageState(page)).toHaveText('Abierta');
   await expect(shown(page).getByTestId('chat-page-url')).toHaveText(CHAT_PAGE);
   await expect(shown(page).getByTestId('chat-page-qr')).toHaveAttribute('src', /^data:image\/png;base64,/);
-  await atEachSize(page, 'settings-open', () => expect(shown(page).getByTestId('chat-page-qr')).toBeVisible());
+  await expect(websiteSwitch(page)).toHaveJSProperty('checked', false);
+  await expect(websiteState(page)).toHaveText('Oculto');
+  await expect(shown(page).getByTestId('chat-settings-save')).toHaveJSProperty('disabled', true);
+  await atEachSize(page, 'settings', () => expect(shown(page).getByTestId('chat-page-qr')).toBeVisible());
 
-  await page.goto('/email_inbox/inbox');
-  await expect(accountItems(page).first()).toContainText('citas');
-  await expect(accountItems(page).first()).toContainText('Chat del negocio');
-  await expect(accountItems(page).nth(1)).not.toContainText('Chat del negocio');
-  await atEachSize(page, 'inbox-account-first', () => expect(shown(page).getByTestId('email-inbox-view-important')).toBeVisible());
+  const { page: customer } = run.customer;
+  await openChat(customer);
+  await startChat(customer, ROSA, 'Hola, ¿abrís el lunes?');
+  await onTheWebsite(browser, (site) => expect(chatButton(site)).toHaveCount(0));
 });
 
-test('CHAT-F04: the link copied, the QR’s card printed and its PNG downloaded; the link leads to the chat page', async ({ browser }) => {
-  const { context, page } = await ownerAt(browser, '/chat/settings');
+test('CHAT-F01, F13: closed, the customer’s message turns the page to say so and leads to the website; the team still answers', async ({ browser }) => {
+  const { page: customer } = run.customer;
+  await openChat(customer);
+  await expect(messagesBy(customer, 'customer')).toHaveCount(1);
+
+  const { page } = await teamAt(browser, '/chat/settings');
+  await pageSwitch(page).click();
+  await expect(pageState(page)).toHaveText('Cerrada');
+  await save(page);
+  await atEachSize(page, 'settings-closed', () => expect(pageState(page)).toHaveText('Cerrada'));
+
+  await composerBox(customer).fill('¿Y el martes?');
+  await sendButton(customer).click();
+  const closed = shown(customer).getByTestId('chat-door-closed');
+  await expect(closed).toContainText(`El chat de ${BUSINESS} no está disponible`);
+  await expect(shown(customer).getByTestId('support-chat-input')).toHaveCount(0);
+  await atEachSize(customer, 'closed', () => expect(shown(customer).getByTestId('chat-door-to-website')).toBeVisible());
+  await shown(customer).getByTestId('chat-door-to-website').click();
+  await expect(customer).toHaveURL(`${A}/`);
+  await expect(chatButton(customer)).toHaveCount(0);
+
+  const { context, page: team } = await teamAt(browser, '/chat/conversations');
+  const conversation = (await conversationOf(context, ROSA))!;
+  await team.goto(`/chat/conversations?conversation=${conversation.id}`);
+  await expect(messagesBy(conversationWindow(team), 'customer')).toHaveCount(1);
+  await expect(messagesBy(conversationWindow(team), 'customer')).toContainText('Hola, ¿abrís el lunes?');
+  await sendText(conversationWindow(team), 'Sí, de 10 a 20.', 'agent');
+  await expect.poll(() => newestAnswerEmail(conversation.id), { message: 'the answer still leaves by email' }).toBe('sent');
+
+  await page.reload();
+  await pageSwitch(page).click();
+  await expect(pageState(page)).toHaveText('Abierta');
+  await save(page);
+  await openChat(customer);
+  await expect(messagesBy(customer, 'agent').last()).toContainText('Sí, de 10 a 20.');
+  await sendText(customer, 'Gracias, paso el lunes.');
+});
+
+test('CHAT-F04: the link copied, the QR’s sheet printed and its PNG downloaded; the link leads to the chat page', async ({ browser }) => {
+  const { context, page } = await teamAt(browser, '/chat/settings');
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
   await context.addInitScript(() => {
     const counted = window as unknown as { printed: number };
@@ -91,10 +155,10 @@ test('CHAT-F04: the link copied, the QR’s card printed and its PNG downloaded;
 
   await shown(page).getByTestId('chat-page-print').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
-  const card = page.locator('body > .ep-print-root [data-testid=chat-qr-sheet-card]');
-  await expect(card).toContainText('Escanea para escribirnos');
-  await expect(card).toContainText(BUSINESS);
-  await expect(card.locator('img[src^="data:image/png;base64,"]')).toHaveCount(1);
+  const sheet = page.locator('body > .ep-print-root [data-testid=chat-qr-sheet-card]');
+  await expect(sheet).toContainText('Escanea para escribirnos');
+  await expect(sheet).toContainText(BUSINESS);
+  await expect(sheet.locator('img[src^="data:image/png;base64,"]')).toHaveCount(1);
   await page.emulateMedia({ media: 'print' });
   await capture(page, 'chat-qr-sheet');
   await page.emulateMedia({ media: 'screen' });
@@ -107,73 +171,43 @@ test('CHAT-F04: the link copied, the QR’s card printed and its PNG downloaded;
   const scanned = await customerBrowser(browser);
   try {
     await scanned.page.goto(await url.innerText());
-    await expect(scanned.page.getByTestId('chat-start')).toBeVisible();
+    await expect(emailField(scanned.page)).toBeVisible();
   } finally {
     await scanned.context.close();
   }
 });
 
-test('CHAT-F03: another account takes the new conversations and goes first, and the earlier ones go on in theirs', async ({ browser }) => {
-  const { page: phone } = run.customer;
-  await openChat(phone);
-  await startChat(phone, 'Rosa Prieto', 'rosa@cliente.example');
-  await sendText(phone, 'Hola, ¿abrís el lunes?');
-
-  const { page } = await ownerAt(browser, '/chat/settings');
-  await radio(page, OTHER_ACCOUNT).click();
+test('CHAT-F05: the website shows the round chat button while it is «Visible» and the chat open, and it leads to the chat page', async ({ browser }) => {
+  const { context, page } = await teamAt(browser, '/chat/settings');
+  await websiteSwitch(page).click();
+  await expect(websiteState(page)).toHaveText('Visible');
   await save(page);
-  await expect(shown(page).getByTestId('chat-account-group')).toHaveJSProperty('value', OTHER_ACCOUNT);
-  await atEachSize(page, 'settings-changed', () => expect(status(page)).toContainText('Abierta'));
+  await atEachSize(page, 'settings-button-visible', () => expect(websiteState(page)).toHaveText('Visible'));
 
-  await sendText(phone, 'Era para un corte de pelo.');
-  forgetChatLimits();
-  const sara = await customerBrowser(browser);
-  try {
-    await openChat(sara.page);
-    await startChat(sara.page, 'Sara Gil', 'sara@cliente.example');
-    await sendText(sara.page, '¿Tenéis cita el martes?');
-  } finally {
-    await sara.context.close();
-  }
+  await onTheWebsite(browser, async (site) => {
+    const button = chatButton(site);
+    await expect(button).toHaveAttribute('aria-label', `Escribir a ${BUSINESS}`);
+    await expect(button).toHaveAttribute('title', `Escribir a ${BUSINESS}`);
+    await expect(button).toHaveText('');
+    await atEachSize(site, 'website-button', async () => {
+      const box = (await button.boundingBox())!;
+      const view = site.viewportSize()!;
+      expect(view.width - box.x - box.width, 'at the right').toBeLessThan(40);
+      expect(view.height - box.y - box.height, 'at the bottom').toBeLessThan(40);
+    });
+    await button.click();
+    await expect(site).toHaveURL(/\/p\/a\/chat$/);
+    await expect(emailField(site)).toBeVisible();
+  });
 
-  await page.goto('/email_inbox/inbox');
-  await expect(accountItems(page).first()).toContainText('info');
-  await expect(accountItems(page).first()).toContainText('Chat del negocio');
-  await expect(inboxRow(page, 'Rosa Prieto')).toContainText('citas@');
-  await expect(inboxRow(page, 'Sara Gil')).toContainText('info@');
-  await atEachSize(page, 'inbox-account-changed', () => expect(inboxRow(page, 'Sara Gil')).toBeVisible());
-});
+  await chatSettings(context, { open: false });
+  await onTheWebsite(browser, (site) => expect(chatButton(site)).toHaveCount(0));
+  await chatSettings(context, { open: true });
+  await onTheWebsite(browser, (site) => expect(chatButton(site)).toBeVisible());
 
-test('CHAT-F02: with no account in the inbox, «Connect account» opens the inbox’s window and the account comes back chosen', async ({ browser }) => {
-  const { context, page } = await ownerAt(browser, '/chat/settings');
-  await forgetAccounts(context);
   await page.reload();
-  const empty = shown(page).getByTestId('chat-account-empty');
-  await expect(empty).toContainText('No hay ninguna cuenta en la Bandeja de correo');
-  await expect(shown(page).getByTestId('chat-page-card')).toHaveCount(0);
-  await expect(shown(page).getByTestId('chat-settings-save')).toHaveCount(0);
-  await atEachSize(page, 'settings-empty', () => expect(empty).toBeVisible());
-
-  await shown(page).getByTestId('chat-account-connect').click();
-  const connect = page.locator('ion-modal[data-testid=email-inbox-connect]');
-  const field = (testid: string) => connect.locator(`[data-testid=${testid}] input`);
-  await expect(connect).toBeVisible();
-  await field('email-inbox-connect-address').fill(CHAT_ACCOUNT);
-  await field('email-inbox-connect-password').fill(FAKE_MAIL.password);
-  // salon.example publishes no configuration: the window asks for its servers.
-  await expect(connect.getByTestId('email-inbox-connect-not-found')).toBeVisible({ timeout: 30_000 });
-  await field('email-inbox-imap-host').fill(FAKE_MAIL.host);
-  await field('email-inbox-imap-port').fill(String(FAKE_MAIL.imapPort));
-  await field('email-inbox-smtp-host').fill(FAKE_MAIL.host);
-  await field('email-inbox-smtp-port').fill(String(FAKE_MAIL.smtpPort));
-  await atEachSize(page, 'connect-window', () => expect(connect.getByTestId('email-inbox-imap-host')).toBeVisible());
-  await connect.getByTestId('email-inbox-connect-submit').click();
-  await expect(connect.getByTestId('email-inbox-access')).toBeVisible({ timeout: 30_000 });
-  await connect.getByTestId('email-inbox-connect-submit').click();
-  await expect(connect).toBeHidden();
-
-  await expect(shown(page).getByTestId('chat-account-group')).toHaveJSProperty('value', CHAT_ACCOUNT);
+  await websiteSwitch(page).click();
+  await expect(websiteState(page)).toHaveText('Oculto');
   await save(page);
-  await expect(status(page)).toContainText('Abierta');
-  await atEachSize(page, 'settings-connected', () => expect(shown(page).getByTestId('chat-page-qr')).toBeVisible());
+  await onTheWebsite(browser, (site) => expect(chatButton(site)).toHaveCount(0));
 });

@@ -21,8 +21,9 @@ class ChatConfig(LiveAppConfig):
     description = _(
         "Chat gives your business a chat page your website's button and a printed QR code lead to. The customer "
         "writes with their email, without an account, and sends photos and files; the message reaches your team at "
-        "once, and whoever has the chat's permission answers it from the Hub. Each answer reaches the customer's email "
-        "too, with the link to continue in the chat."
+        "once, with the bell and a sound, and by email if nobody reads it within 5 minutes. Whoever has the chat's "
+        "permission answers it from the Hub, and each answer reaches the customer's email too, with the link to "
+        "continue in the chat and to stop those emails."
     )
     verticals = []
     requires = ["customer"]

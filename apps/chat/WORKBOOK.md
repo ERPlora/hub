@@ -1,7 +1,7 @@
 # Workbook — Chat (app)
 Prefijo: CHAT
 Alcance MVP: transversal
-Estado de la app: en construcción; ningún flujo está hecho todavía
+Estado de la app: en construcción; hechos CHAT-F01 a CHAT-F19; faltan la ventana del chat en la web, el botón de la barra superior, bloquear a un visitante y el borrado al año (CHAT-F20 a CHAT-F23)
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `chat`. Se escribe **antes** que el código: no se programa nada que no
@@ -210,32 +210,32 @@ no llega a nadie) y lleva «Dejar de recibir estos correos». Va en el idioma de
 
 | ID | Flujo | Estado | Vertical |
 |---|---|---|---|
-| CHAT-F01 | Encender el Chat y abrirlo o cerrarlo a los clientes | no hecho | común |
-| CHAT-F02 | Ver las conversaciones | no hecho | común |
-| CHAT-F03 | Abrir una conversación, que queda leída para todo el equipo | no hecho | común |
-| CHAT-F04 | Compartir la página: el enlace y el QR | no hecho | común |
-| CHAT-F05 | Enseñar u ocultar el botón en la web | no hecho | común |
-| CHAT-F06 | Empezar a chatear con el correo, sin confirmarlo | no hecho | común |
-| CHAT-F07 | Escribir y mandar fotos o archivos | no hecho | común |
-| CHAT-F08 | Contestar desde el Hub | no hecho | común |
-| CHAT-F09 | Cerrar y reabrir una conversación | no hecho | común |
-| CHAT-F10 | El cliente recibe por correo cada respuesta | no hecho | común |
-| CHAT-F11 | Volver a la conversación en el mismo navegador o con el enlace del correo | no hecho | común |
-| CHAT-F12 | Demasiados mensajes seguidos | no hecho | común |
-| CHAT-F13 | El chat cerrado para los clientes | no hecho | común |
-| CHAT-F14 | Enterarse: la campana, el sonido y el aviso de la app | no hecho | común |
-| CHAT-F15 | El correo al equipo si nadie lee en 5 minutos | no hecho | común |
-| CHAT-F16 | Unir la conversación a la ficha por el correo | no hecho | común |
-| CHAT-F17 | Borrar los datos de un cliente borra sus conversaciones | no hecho | común |
-| CHAT-F18 | Darse de baja de los correos y volver a pedirlos | no hecho | común |
-| CHAT-F19 | Como mucho 3 mensajes seguidos del negocio | no hecho | común |
+| CHAT-F01 | Encender el Chat y abrirlo o cerrarlo a los clientes | hecho | común |
+| CHAT-F02 | Ver las conversaciones | hecho | común |
+| CHAT-F03 | Abrir una conversación, que queda leída para todo el equipo | hecho | común |
+| CHAT-F04 | Compartir la página: el enlace y el QR | hecho | común |
+| CHAT-F05 | Enseñar u ocultar el botón en la web | hecho | común |
+| CHAT-F06 | Empezar a chatear con el correo, sin confirmarlo | hecho | común |
+| CHAT-F07 | Escribir y mandar fotos o archivos | hecho | común |
+| CHAT-F08 | Contestar desde el Hub | hecho | común |
+| CHAT-F09 | Cerrar y reabrir una conversación | hecho | común |
+| CHAT-F10 | El cliente recibe por correo cada respuesta | hecho | común |
+| CHAT-F11 | Volver a la conversación en el mismo navegador o con el enlace del correo | hecho | común |
+| CHAT-F12 | Demasiados mensajes seguidos | hecho | común |
+| CHAT-F13 | El chat cerrado para los clientes | hecho | común |
+| CHAT-F14 | Enterarse: la campana, el sonido y el aviso de la app | hecho | común |
+| CHAT-F15 | El correo al equipo si nadie lee en 5 minutos | hecho | común |
+| CHAT-F16 | Unir la conversación a la ficha por el correo | hecho | común |
+| CHAT-F17 | Borrar los datos de un cliente borra sus conversaciones | hecho | común |
+| CHAT-F18 | Darse de baja de los correos y volver a pedirlos | hecho | común |
+| CHAT-F19 | Como mucho 3 mensajes seguidos del negocio | hecho | común |
 | CHAT-F20 | Abrir el chat en una ventana desde la web | no hecho | común |
 | CHAT-F21 | Abrir el chat desde la barra superior del Hub | no hecho | común |
 | CHAT-F22 | Bloquear y desbloquear a un visitante | no hecho | común |
 | CHAT-F23 | Las conversaciones se borran a los 365 días de su último mensaje | no hecho | común |
 
 ### CHAT-F01 Encender el Chat y abrirlo o cerrarlo a los clientes
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -254,7 +254,7 @@ Si falla: si no se puede guardar, el motivo encima de **Guardar**, con lo cambia
 Implicados: CHAT-F05, CHAT-F13
 
 ### CHAT-F02 Ver las conversaciones
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Conversaciones
@@ -272,7 +272,7 @@ Si falla: el motivo con **Reintentar**.
 Implicados: BASE-F119
 
 ### CHAT-F03 Abrir una conversación, que queda leída para todo el equipo
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Conversaciones
@@ -294,7 +294,7 @@ datos del cliente, o cumplió un año sin mensajes) dice «Esta conversación ya
 Implicados: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F119
 
 ### CHAT-F04 Compartir la página: el enlace y el QR
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -311,7 +311,7 @@ se pueden pulsar; si no se puede imprimir, un aviso con el motivo.
 Implicados: CHAT-F06
 
 ### CHAT-F05 Enseñar u ocultar el botón en la web
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -327,7 +327,7 @@ Si falla: sin web publicada no hay dónde enseñarlo: el interruptor se guarda i
 Implicados: WEBSITE-F10, CHAT-F20
 
 ### CHAT-F06 Empezar a chatear con el correo, sin confirmarlo
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: cliente (sin cuenta)
 Pantalla: Página del chat
@@ -353,7 +353,7 @@ sale igual. Demasiados mensajes seguidos, el chat cerrado o un correo bloqueado 
 Implicados: CHAT-F11, CHAT-F12, CHAT-F13, CHAT-F14, CHAT-F16, CHAT-F22
 
 ### CHAT-F07 Escribir y mandar fotos o archivos
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: cliente (sin cuenta)
 Pantalla: Página del chat
@@ -374,7 +374,7 @@ conservado. Si el mensaje no sale, como al empezar a chatear.
 Implicados: CHAT-F06, CHAT-F09, CHAT-F14, CHAT-F19
 
 ### CHAT-F08 Contestar desde el Hub
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Conversaciones, Página del chat
@@ -395,7 +395,7 @@ del equipo sin que el cliente haya contestado, no sale hasta que el cliente vuel
 Implicados: CHAT-F10, CHAT-F19, CHAT-F21
 
 ### CHAT-F09 Cerrar y reabrir una conversación
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Conversaciones
@@ -409,7 +409,7 @@ Si falla: el motivo dentro de la ventana; el estado no cambia.
 Implicados: CHAT-F07
 
 ### CHAT-F10 El cliente recibe por correo cada respuesta
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: ninguna (se ve en el correo del cliente)
@@ -431,7 +431,7 @@ vuelve a intentar.
 Implicados: CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Volver a la conversación en el mismo navegador o con el enlace del correo
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: cliente
 Pantalla: Página del chat
@@ -449,7 +449,7 @@ Si la conversación no se puede cargar, el motivo con **Reintentar**, y se puede
 Implicados: CHAT-F06, CHAT-F10, CHAT-F17, CHAT-F23
 
 ### CHAT-F12 Demasiados mensajes seguidos
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: cliente
 Pantalla: Página del chat
@@ -466,7 +466,7 @@ Si falla: —
 Implicados: CHAT-F06, CHAT-F07
 
 ### CHAT-F13 El chat cerrado para los clientes
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: cliente; propietario, administrador
 Pantalla: Página del chat, Ajustes
@@ -484,7 +484,7 @@ disponible.
 Implicados: CHAT-F01, CHAT-F05, CHAT-F10
 
 ### CHAT-F14 Enterarse: la campana, el sonido y el aviso de la app
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Conversaciones
@@ -502,7 +502,7 @@ Si falla: sin conexión, la campana y los avisos se ponen al día al volver; un 
 Implicados: CHAT-F03, CHAT-F06, CHAT-F07, la campana de la barra superior, los avisos de la app instalada
 
 ### CHAT-F15 El correo al equipo si nadie lee en 5 minutos
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: ninguna (se ve en el correo de cada persona del equipo)
@@ -519,7 +519,7 @@ Si falla: si el correo no sale, se vuelve a intentar al minuto siguiente; a quie
 Implicados: CHAT-F03, CHAT-F14, BASE-F119
 
 ### CHAT-F16 Unir la conversación a la ficha por el correo
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: ninguna (se ve en Conversaciones)
@@ -536,7 +536,7 @@ Si falla: el aviso de Clientes se vuelve a intentar; repetirlo no cambia nada.
 Implicados: CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F07, CUSTOMER-F13, CUSTOMER-F33
 
 ### CHAT-F17 Borrar los datos de un cliente borra sus conversaciones
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: ninguna (se borra desde la ficha, en Clientes)
@@ -550,7 +550,7 @@ Si falla: el aviso se vuelve a intentar; repetirlo no cambia nada.
 Implicados: CUSTOMER-F16
 
 ### CHAT-F18 Darse de baja de los correos y volver a pedirlos
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: cliente
 Pantalla: Página del chat
@@ -570,7 +570,7 @@ Un enlace que ya no abre nada, como al volver a la conversación.
 Implicados: CHAT-F03, CHAT-F10, CHAT-F11
 
 ### CHAT-F19 Como mucho 3 mensajes seguidos del negocio
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Conversaciones

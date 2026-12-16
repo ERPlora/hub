@@ -213,37 +213,37 @@ nobody) and carries "Stop getting these emails". It goes in the language of thei
 | Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry** | chat closed: "<business>'s chat is not available"; a blocked visitor: "You cannot write in this chat." above the box; with the app off, the page does not exist |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:148157fbc4d2 -->
+<!-- from WORKBOOK.md sha256:22ae1ab2a8d9 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
-| CHAT-F01 | Turn on Chat and open or close it to customers | not done | common |
-| CHAT-F02 | See the conversations | not done | common |
-| CHAT-F03 | Open a conversation, which is then read for the whole team | not done | common |
-| CHAT-F04 | Share the page: the link and the QR code | not done | common |
-| CHAT-F05 | Show or hide the button on the website | not done | common |
-| CHAT-F06 | Start chatting with the email, without confirming it | not done | common |
-| CHAT-F07 | Write and send photos or files | not done | common |
-| CHAT-F08 | Answer from the Hub | not done | common |
-| CHAT-F09 | Close and reopen a conversation | not done | common |
-| CHAT-F10 | The customer gets each answer by email | not done | common |
-| CHAT-F11 | Come back to the conversation in the same browser or with the email's link | not done | common |
-| CHAT-F12 | Too many messages in a row | not done | common |
-| CHAT-F13 | The chat closed to customers | not done | common |
-| CHAT-F14 | Finding out: the bell, the sound and the app's notice | not done | common |
-| CHAT-F15 | The email to the team if nobody reads within 5 minutes | not done | common |
-| CHAT-F16 | Link the conversation to the record by the email | not done | common |
-| CHAT-F17 | Erasing a customer's data erases their conversations | not done | common |
-| CHAT-F18 | Unsubscribe from the emails and ask for them again | not done | common |
-| CHAT-F19 | At most 3 messages in a row from the business | not done | common |
+| CHAT-F01 | Turn on Chat and open or close it to customers | done | common |
+| CHAT-F02 | See the conversations | done | common |
+| CHAT-F03 | Open a conversation, which is then read for the whole team | done | common |
+| CHAT-F04 | Share the page: the link and the QR code | done | common |
+| CHAT-F05 | Show or hide the button on the website | done | common |
+| CHAT-F06 | Start chatting with the email, without confirming it | done | common |
+| CHAT-F07 | Write and send photos or files | done | common |
+| CHAT-F08 | Answer from the Hub | done | common |
+| CHAT-F09 | Close and reopen a conversation | done | common |
+| CHAT-F10 | The customer gets each answer by email | done | common |
+| CHAT-F11 | Come back to the conversation in the same browser or with the email's link | done | common |
+| CHAT-F12 | Too many messages in a row | done | common |
+| CHAT-F13 | The chat closed to customers | done | common |
+| CHAT-F14 | Finding out: the bell, the sound and the app's notice | done | common |
+| CHAT-F15 | The email to the team if nobody reads within 5 minutes | done | common |
+| CHAT-F16 | Link the conversation to the record by the email | done | common |
+| CHAT-F17 | Erasing a customer's data erases their conversations | done | common |
+| CHAT-F18 | Unsubscribe from the emails and ask for them again | done | common |
+| CHAT-F19 | At most 3 messages in a row from the business | done | common |
 | CHAT-F20 | Open the chat in a window from the website | not done | common |
 | CHAT-F21 | Open the chat from the Hub's top bar | not done | common |
 | CHAT-F22 | Block and unblock a visitor | not done | common |
 | CHAT-F23 | Conversations are erased 365 days after their last message | not done | common |
 
 ### CHAT-F01 Turn on Chat and open or close it to customers
-<!-- from WORKBOOK.md sha256:4c27a9110178 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:e3f1808e5dcd -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -262,8 +262,8 @@ If it fails: if it cannot be saved, the reason above **Save**, with what was cha
 Involved: CHAT-F05, CHAT-F13
 
 ### CHAT-F02 See the conversations
-<!-- from WORKBOOK.md sha256:9fa82bd37f19 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:69cebdb5917c -->
+Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
 Screen: Conversations
@@ -280,8 +280,8 @@ If it fails: the reason with **Retry**.
 Involved: BASE-F119
 
 ### CHAT-F03 Open a conversation, which is then read for the whole team
-<!-- from WORKBOOK.md sha256:93da4bdf7e20 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:4b9656814689 -->
+Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
 Screen: Conversations
@@ -303,8 +303,8 @@ customer's data was erased, or it went a year without messages) says "This conve
 Involved: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F119
 
 ### CHAT-F04 Share the page: the link and the QR code
-<!-- from WORKBOOK.md sha256:d402df6e1477 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:d213bfe12c66 -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -321,8 +321,8 @@ cannot be pressed; if it cannot be printed, a notice with the reason.
 Involved: CHAT-F06
 
 ### CHAT-F05 Show or hide the button on the website
-<!-- from WORKBOOK.md sha256:1c186e3e16a2 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:1c16ada83e1f -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -340,8 +340,8 @@ published.
 Involved: WEBSITE-F10, CHAT-F20
 
 ### CHAT-F06 Start chatting with the email, without confirming it
-<!-- from WORKBOOK.md sha256:ef6f0de6d701 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:e9ddfa296c22 -->
+Status: done
 Vertical: common
 Actor: customer (without an account)
 Screen: Chat page
@@ -366,8 +366,8 @@ the chat closed or a blocked email say so above the box.
 Involved: CHAT-F11, CHAT-F12, CHAT-F13, CHAT-F14, CHAT-F16, CHAT-F22
 
 ### CHAT-F07 Write and send photos or files
-<!-- from WORKBOOK.md sha256:85b2345f2b45 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:ac6848bb9de9 -->
+Status: done
 Vertical: common
 Actor: customer (without an account)
 Screen: Chat page
@@ -387,8 +387,8 @@ kept. If the message does not go out, as when starting to chat.
 Involved: CHAT-F06, CHAT-F09, CHAT-F14, CHAT-F19
 
 ### CHAT-F08 Answer from the Hub
-<!-- from WORKBOOK.md sha256:b81fc807b88b -->
-Status: not done
+<!-- from WORKBOOK.md sha256:e7fbd6f44ab1 -->
+Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
 Screen: Conversations, Chat page
@@ -410,8 +410,8 @@ writes again.
 Involved: CHAT-F10, CHAT-F19, CHAT-F21
 
 ### CHAT-F09 Close and reopen a conversation
-<!-- from WORKBOOK.md sha256:d1b5dece629b -->
-Status: not done
+<!-- from WORKBOOK.md sha256:3cb235232199 -->
+Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
 Screen: Conversations
@@ -425,8 +425,8 @@ If it fails: the reason inside the window; the status does not change.
 Involved: CHAT-F07
 
 ### CHAT-F10 The customer gets each answer by email
-<!-- from WORKBOOK.md sha256:ba0b4ed0c773 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:a982d24234c9 -->
+Status: done
 Vertical: common
 Actor: system
 Screen: none (it is seen in the customer's email)
@@ -448,8 +448,8 @@ is not tried again.
 Involved: CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Come back to the conversation in the same browser or with the email's link
-<!-- from WORKBOOK.md sha256:54268c0ffa23 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:99293fd1fad5 -->
+Status: done
 Vertical: common
 Actor: customer
 Screen: Chat page
@@ -467,8 +467,8 @@ start another. If the conversation cannot be loaded, the reason with **Retry**, 
 Involved: CHAT-F06, CHAT-F10, CHAT-F17, CHAT-F23
 
 ### CHAT-F12 Too many messages in a row
-<!-- from WORKBOOK.md sha256:ec7daef44163 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:840ac57adfb1 -->
+Status: done
 Vertical: common
 Actor: customer
 Screen: Chat page
@@ -485,8 +485,8 @@ If it fails: —
 Involved: CHAT-F06, CHAT-F07
 
 ### CHAT-F13 The chat closed to customers
-<!-- from WORKBOOK.md sha256:0bab98f56189 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:4da4d322ec2a -->
+Status: done
 Vertical: common
 Actor: customer; owner, administrator
 Screen: Chat page, Settings
@@ -505,8 +505,8 @@ not available.
 Involved: CHAT-F01, CHAT-F05, CHAT-F10
 
 ### CHAT-F14 Finding out: the bell, the sound and the app's notice
-<!-- from WORKBOOK.md sha256:e57e096a1741 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:343b54a13fbc -->
+Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
 Screen: Conversations
@@ -525,8 +525,8 @@ repeated.
 Involved: CHAT-F03, CHAT-F06, CHAT-F07, the top bar's bell, the installed app's notices
 
 ### CHAT-F15 The email to the team if nobody reads within 5 minutes
-<!-- from WORKBOOK.md sha256:f2030f9315f7 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:cc25754e224d -->
+Status: done
 Vertical: common
 Actor: system
 Screen: none (it is seen in the email of each person in the team)
@@ -545,8 +545,8 @@ it.
 Involved: CHAT-F03, CHAT-F14, BASE-F119
 
 ### CHAT-F16 Link the conversation to the record by the email
-<!-- from WORKBOOK.md sha256:e42ea5ba40b5 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:6bfa1fdc15e3 -->
+Status: done
 Vertical: common
 Actor: system
 Screen: none (it is seen in Conversations)
@@ -565,8 +565,8 @@ If it fails: the Customers notice is tried again; repeating it changes nothing.
 Involved: CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F07, CUSTOMER-F13, CUSTOMER-F33
 
 ### CHAT-F17 Erasing a customer's data erases their conversations
-<!-- from WORKBOOK.md sha256:b5df02f6f976 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:c0ebf1a0ad34 -->
+Status: done
 Vertical: common
 Actor: system
 Screen: none (it is erased from the record, in Customers)
@@ -581,8 +581,8 @@ If it fails: the notice is tried again; repeating it changes nothing.
 Involved: CUSTOMER-F16
 
 ### CHAT-F18 Unsubscribe from the emails and ask for them again
-<!-- from WORKBOOK.md sha256:ed910df7076b -->
-Status: not done
+<!-- from WORKBOOK.md sha256:380535210583 -->
+Status: done
 Vertical: common
 Actor: customer
 Screen: Chat page
@@ -604,8 +604,8 @@ be repeated. A link that no longer opens anything, as when coming back to the co
 Involved: CHAT-F03, CHAT-F10, CHAT-F11
 
 ### CHAT-F19 At most 3 messages in a row from the business
-<!-- from WORKBOOK.md sha256:49f9a1735c3a -->
-Status: not done
+<!-- from WORKBOOK.md sha256:4aa518360274 -->
+Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
 Screen: Conversations
