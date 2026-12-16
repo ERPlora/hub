@@ -10,7 +10,9 @@ import {
   DataTable,
   EmptyState,
   InlineFeedback,
+  useRecordWindow,
 } from '@erplora/ui/components';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
@@ -78,14 +80,15 @@ const actions = computed<DataTableAction<FieldRow>[]>(() => [
   ...(canDelete.value ? [{ id: 'delete', label: t('customer.common.delete'), icon: 'ion:trash-outline', color: 'danger' }] : []),
 ]);
 
-const formOpen = ref(false);
-const editing = ref<FieldRow | null>(null);
+const client = useLiveClient();
+/** The field open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: edit, create } = useRecordWindow<FieldRow>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('customer.field.detail', { id }),
+  readError: () => t('customer.fields.loadError'),
+  allowed: () => canConfigure.value,
+});
 const deleting = ref<{ id: string; name: string } | null>(null);
-
-function edit(row: FieldRow | null): void {
-  editing.value = row;
-  formOpen.value = true;
-}
 
 function onAction(event: { actionId: string; row: FieldRow }): void {
   if (event.actionId === 'edit') edit(event.row);
@@ -123,6 +126,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       v-else
       v-model:search="list.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       testid="customer-fields"
       fill
       server-side
@@ -150,7 +154,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       @sort-change="onSort"
       @row-click="edit"
       @action="onAction"
-      @add="edit(null)"
+      @add="create()"
       @retry="refresh()"
     >
       <template #type="{ row }">

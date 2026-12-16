@@ -11,7 +11,9 @@ import {
   DataTable,
   EmptyState,
   InlineFeedback,
+  useRecordWindow,
 } from '@erplora/ui/components';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
@@ -73,14 +75,15 @@ const actions = computed<DataTableAction<GroupRow>[]>(() => [
   ...(canDelete.value ? [{ id: 'delete', label: t('customer.common.delete'), icon: 'ion:trash-outline', color: 'danger' }] : []),
 ]);
 
-const formOpen = ref(false);
-const editing = ref<GroupRow | null>(null);
+const client = useLiveClient();
+/** The group open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: edit, create } = useRecordWindow<GroupRow>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('customer.group.detail', { id }),
+  readError: () => t('customer.groups.loadError'),
+  allowed: () => canConfigure.value,
+});
 const deleting = ref<{ id: string; name: string } | null>(null);
-
-function edit(row: GroupRow | null): void {
-  editing.value = row;
-  formOpen.value = true;
-}
 
 function onAction(event: { actionId: string; row: GroupRow }): void {
   if (event.actionId === 'edit') edit(event.row);
@@ -118,6 +121,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       v-else
       v-model:search="list.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       testid="customer-groups"
       fill
       server-side
@@ -145,7 +149,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       @sort-change="onSort"
       @row-click="edit"
       @action="onAction"
-      @add="edit(null)"
+      @add="create()"
       @retry="refresh()"
     >
       <template #active="{ row }">
