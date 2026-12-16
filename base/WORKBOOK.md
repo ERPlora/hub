@@ -124,7 +124,8 @@ esperando respuesta, una impresora que no imprime… Ningún aviso se descarta: 
   avisos breves, la tarjeta no le quita el toque a ningún botón ni campo de la pantalla: baja por debajo de los que
   taparía, un tramo corto como mucho, y si ahí no hay sitio (una lista con sus herramientas y su primera fila, como
   Pedidos online › Pedidos) se queda donde está y el toque llega a lo que tiene debajo, salvo en sus propios botones.
-  Con el ratón encima se queda quieta; tocada con el dedo, se va igual a su tiempo.
+  Con el ratón encima se queda quieta; tocada con el dedo, se va igual a su tiempo. En cuanto su botón lleva a su
+  pantalla, se recoge en la campana.
 - **El panel.** Al tocarla se abre un panel desde la derecha, por encima de la pantalla y del asistente (a lo ancho en
   el móvil): arriba, el aviso más grave, con su frase y su botón (por ejemplo, «Configurar los datos del negocio»);
   debajo, los demás en filas («3 citas por confirmar»), y tocar una fila la pone arriba. Cada aviso lo dice la app que
