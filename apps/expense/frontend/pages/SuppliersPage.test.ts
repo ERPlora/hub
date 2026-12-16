@@ -9,9 +9,9 @@ const open = (locale: 'en' | 'es' = 'en') => mountExpense(SuppliersPage, { path:
 
 describe('SuppliersPage', () => {
   itPaintsTheTabsItsSessionOpens(open, [
-    ['dashboard', 'Dashboard'],
     ['expenses', 'Expenses'],
     ['suppliers', 'Suppliers'],
+    ['dashboard', 'Dashboard'],
   ]);
 
   it('shows the suppliers under the app title, in English and in Spanish', async () => {

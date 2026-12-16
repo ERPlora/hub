@@ -10,9 +10,9 @@ const open = (locale: 'en' | 'es' = 'en') => mountExpense(ExpensesPage, { path: 
 
 describe('ExpensesPage', () => {
   itPaintsTheTabsItsSessionOpens(open, [
-    ['dashboard', 'Dashboard'],
     ['expenses', 'Expenses'],
     ['suppliers', 'Suppliers'],
+    ['dashboard', 'Dashboard'],
   ]);
 
   it('shows only the list of expenses, without the figures above it', async () => {

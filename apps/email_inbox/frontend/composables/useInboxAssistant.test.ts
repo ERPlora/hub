@@ -199,7 +199,7 @@ describe('useInboxAssistant', () => {
 
   it('says under its answer the earlier conversations a read of the turn returned, once, as the person may see them', async () => {
     readEarlierEmails();
-    call.mockResolvedValue({ id: EARLIER, subject: 'Comunión de Hugo', display_name: 'Lucía Ferrer', last_message_at: '2026-05-02T10:00:00Z', channel: 'email' });
+    call.mockResolvedValue({ id: EARLIER, subject: 'Comunión de Hugo', display_name: 'Lucía Ferrer', last_message_at: '2026-05-02T10:00:00Z' });
     const open = composer();
     attach(open.handle);
 

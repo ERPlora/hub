@@ -1,8 +1,6 @@
 """Schemas of sending an email from an account: a reply in a conversation (EMAIL_INBOX-F12), a new email (F13), sending
 again one that did not leave, and the files an email carries."""
 
-import base64
-import binascii
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -15,6 +13,7 @@ from pydantic_core import InitErrorDetails, PydanticCustomError, ValidationError
 from apps.customer.schemas.fields import Email
 from apps.email_inbox.models import Message
 from apps.email_inbox.schemas.conversations import CONVERSATION
+from base.schemas.base64_files import Base64Data, size_of
 
 #: The most the files of one email may weigh together: what the large mail services take (Gmail, Outlook and Yahoo,
 #: 25 MB). An account's server that takes less says so when it refuses the email.
@@ -22,24 +21,10 @@ MAX_ATTACHMENTS = 25 * 1024 * 1024
 #: The body of a send: its files in base64, and the rest of it.
 MAX_SEND_BODY = (MAX_ATTACHMENTS + 2) // 3 * 4 + 1024 * 1024
 
-FILE_UNREADABLE = _("This file could not be read.")
 TOO_HEAVY = _("The attachments may weigh %(mb)s MB at most.")
 TO_MISSING = _("Enter who it goes to.")
 SUBJECT_MISSING = _("Write the subject.")
 REPLY_OR_NEW = _("Give the conversation to reply in, or the account to write a new email from.")
-
-
-def _decodable(value: str) -> str:
-    try:
-        base64.b64decode(value, validate=True)
-    except (binascii.Error, ValueError):
-        raise ValueError(str(FILE_UNREADABLE)) from None
-    return value
-
-
-def size_of(data: str) -> int:
-    """The bytes the base64 ``data`` holds, without decoding it."""
-    return len(data) * 3 // 4 - data[-2:].count("=")
 
 
 def weighing_at_most(limit: int) -> AfterValidator:
@@ -58,7 +43,7 @@ class AttachmentIn(Schema):
         description="The file's name, as the other side sees it (presupuesto.pdf)."
     )
     content_type: str = Field("application/octet-stream", max_length=255, description="Its type (application/pdf).")
-    data: Annotated[str, AfterValidator(_decodable)] = Field(description="The file, in base64.")
+    data: Base64Data = Field(description="The file, in base64.")
 
 
 def refused(model: str, field: str, message: str, value: object) -> ValidationError:

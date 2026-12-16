@@ -2,10 +2,10 @@
 // «Set up my network printer» (PRINTING-F25, F27), opened from «Search printers» inside the app. For a brand plugged
 // into the router it asks the device which printers answer, a new one at its factory address too, and switches the
 // one the person picks to take its address from the router. A WiFi brand is not searched for: the person gives the
-// business's WiFi and the app hands it to the printer and finds it there (lib/setup.ts); when it cannot reach the
-// printer, the person can give the printer's own details (PrinterDetailsFields), and a brand that needs the printer's
-// password asks for it from the start. A brand's own help texts, when the catalogue has them, replace the words for
-// every brand (lib/setup.ts `brandKey`). Either way a printer set up goes to
+// business's WiFi and the app hands it to the printer and finds it there (lib/setup.ts); the person can also give the
+// printer's own details (PrinterDetailsFields), from the start or once the app could not reach it, and a brand that
+// needs the printer's password asks for it from the start. A brand's own help texts, when the catalogue has them,
+// replace the words for every brand (lib/setup.ts `brandKey`). Either way a printer set up goes to
 // the page as the draft of «New printer»; one the business already had there is said so. Closing waits while a
 // printer is being set up: it is restarting, and its answer is what tells the page where it is.
 import { EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
@@ -49,7 +49,7 @@ const ssid = shallowRef('');
 // Only travels in the call to the app: it is never kept, and it is forgotten as the window closes.
 const password = shallowRef('');
 const step = shallowRef<WifiStep>('connecting');
-// The printer's own details, once the app could not reach it by itself: forgotten with the password.
+// The printer's own details, opened by the person: forgotten with the password.
 const manual = shallowRef(false);
 const details = shallowRef<PrinterDetails>(factoryDetails(''));
 
@@ -343,20 +343,7 @@ watch(
       :data-testid="`printing-setup-${notice.testid}`"
     >
       {{ t(noticeText, { address }) }}
-      <template v-if="notice.steps">
-        <PrinterButtonSteps v-if="buttonSteps" />
-        <!-- Under the steps, not in the notice's actions: beside them, a narrow window squeezes the steps. -->
-        <ion-button
-          v-if="!manual"
-          class="ion-margin-top"
-          fill="outline"
-          size="small"
-          data-testid="printing-setup-details"
-          @click="manual = true"
-        >
-          {{ t('printing.setUp.wifi.details') }}
-        </ion-button>
-      </template>
+      <PrinterButtonSteps v-if="buttonSteps" />
     </InlineFeedback>
     <EmptyState
       v-else-if="view === 'empty'"
@@ -397,5 +384,16 @@ watch(
         </ion-button>
       </ion-item>
     </ion-list>
+    <ion-button
+      v-if="wifi && !manual"
+      class="ion-margin-top"
+      fill="outline"
+      size="small"
+      data-testid="printing-setup-details"
+      :disabled="working"
+      @click="manual = true"
+    >
+      {{ t('printing.setUp.wifi.details') }}
+    </ion-button>
   </FormModal>
 </template>

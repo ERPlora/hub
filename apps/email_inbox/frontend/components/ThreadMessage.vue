@@ -46,7 +46,6 @@ const whole = computed(() => full(props.message.sent_at));
 const fromHub = computed(() => props.message.direction === 'outbound' && props.message.origin === 'hub');
 
 const origin = computed(() => {
-  if (props.message.origin === 'chat') return t('email_inbox.thread.byChat');
   if (props.message.direction === 'outbound' && props.message.origin === 'mailbox') return t('email_inbox.thread.fromOtherProgram');
   return '';
 });

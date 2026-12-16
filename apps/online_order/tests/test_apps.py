@@ -69,6 +69,7 @@ def test_the_operations_of_the_app():
         "online_order.public.menu": ("query", "online_order.public"),
         "online_order.public.options": ("query", "online_order.public"),
         "online_order.public.send": ("command", "online_order.public"),
+        "online_order.public.cancel": ("command", "online_order.public"),
         "online_order.public.orders": ("query", "online_order.public"),
         "online_order.public.check": ("query", "online_order.public"),
         "online_order.public.pay": ("command", "online_order.public"),

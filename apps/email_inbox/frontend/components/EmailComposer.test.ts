@@ -198,17 +198,6 @@ describe('EmailComposer: a reply', () => {
     expect([prop(no.composer(), 'error'), prop(no.composer(), 'modelValue')]).toEqual(['The account no longer accepts its password.', 'Hola']);
   });
 
-  it('offers no «Send later» in a conversation of the business’s chat, which is answered at once', async () => {
-    const m = await mountInbox(EmailComposer, {
-      props: { target: { conversationId: 'c1' }, address: 'citas@salon.example', zone: 'Europe/Madrid', testid: 'reply', schedulable: false },
-      api: () => Response.json(draft()),
-    });
-    await m.live();
-    await m.result('email_inbox.draft.for_conversation', { draft: draft(), reply_to: [LUCIA] });
-    expect(m.wrapper.findComponent(InboxComposer).exists()).toBe(true);
-    expect(m.wrapper.findComponent(SendLaterButton).exists()).toBe(false);
-  });
-
   it('keeps «Send later» off with nothing to send, or with somebody else’s draft', async () => {
     const empty = await mountReply();
     empty.composer().vm.$emit('update:open', true);

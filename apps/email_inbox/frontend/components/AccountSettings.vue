@@ -165,10 +165,6 @@ async function confirmDisconnect(): Promise<void> {
         :data-testid="`email-inbox-settings-account-${row.id}`"
       >
         <strong>{{ row.address }}</strong>
-        <span
-          v-if="row.is_chat"
-          class="ei-settings__chat"
-        >{{ t('email_inbox.accounts.chat') }}</span>
       </span>
     </template>
     <template #status="{ row, detail }">
@@ -232,13 +228,5 @@ async function confirmDisconnect(): Promise<void> {
   gap: 4px 8px;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.ei-settings__chat {
-  padding: 0 8px;
-  border-radius: var(--ep-radius-pill);
-  background: var(--ep-primary-tint);
-  color: var(--ep-primary-text);
-  font-size: 0.75rem;
-  font-weight: 600;
 }
 </style>

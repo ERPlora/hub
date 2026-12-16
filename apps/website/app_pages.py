@@ -1,5 +1,5 @@
 """The pages of the business's other apps that its published page links to, under ``/p/<slug>/`` (base's public
-door): the chat's (``chat_button``) and the menus' (``menu_link``).
+door): the chat's (``chat_button``), the menus' (``menu_link``) and the booking page (``booking_link``).
 
 Each app is asked by its read's name, as the catalog asks its sources, with a context that may read only that and only
 while the app is on in the hub: the app off, not there, refusing or without its page means no link, never an error. Its

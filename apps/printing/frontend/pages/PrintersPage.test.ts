@@ -32,6 +32,8 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const LIST = 'printing.printer.list';
+/** «Search printers», the table's second button. */
+const SEARCH = 'printing-printers-primary-action';
 const TILL = printer('p1');
 const KITCHEN = printer('p2', { name: 'Kitchen', usage: 'kitchen', kind: 'bluetooth', address: 'AA:BB:CC:DD:EE:FF', port: null, paper_width: 58, state: 'failing', last_failed_at: '2026-10-14T09:00:00Z', last_error: 'out of paper', last_error_text: 'out of paper' });
 const OFFICE = printer('p3', { name: 'Office', kind: 'system', address: '', port: null, is_active: false, state: 'inactive' });
@@ -195,24 +197,28 @@ describe('PrintersPage', () => {
 describe('PrintersPage: search printers (PRINTING-F02)', () => {
   const FOUND = { name: 'MTP-II', kind: 'bluetooth', address: 'AA:BB:CC:DD:EE:FF', port: null, paper_width: 58 } as const;
 
-  it('whoever sets printers up searches; the employee does not', async () => {
+  it('whoever sets printers up searches from the table’s bar, beside the «+»; the employee does not', async () => {
     const s = await setup();
     await s.result(LIST, PAGE);
-    const discover = s.find('printing-printers-discover');
+    expect(s.prop('primaryAction')).toEqual({ label: 'Search printers', icon: 'search-outline' });
+    const discover = s.find(SEARCH);
     // The search icon alone: «Search printers» is its name and its tooltip.
     expect([discover.text(), accessibleName(discover.element), discover.attributes('title')]).toEqual(['', 'Search printers', 'Search printers']);
+    expect(s.find('printing-printers-add').element.nextElementSibling).toBe(discover.element);
+    expect(s.find('printing-printers-discover').exists()).toBe(false);
     expect(s.wrapper.findComponent(DiscoverPrintersModal).exists()).toBe(true);
     const manager = await setup({ session: MANAGER });
-    expect(manager.find('printing-printers-discover').exists()).toBe(true);
+    expect(manager.find(SEARCH).exists()).toBe(true);
     const employee = await setup({ session: EMPLOYEE });
-    expect(employee.find('printing-printers-discover').exists()).toBe(false);
+    expect(employee.prop('primaryAction')).toBeUndefined();
+    expect(employee.find(SEARCH).exists()).toBe(false);
     expect(employee.wrapper.findComponent(DiscoverPrintersModal).exists()).toBe(false);
   });
 
   it('searches knowing the printers already added, and a printer found opens «New printer» filled in', async () => {
     const s = await setup();
     await s.result(LIST, PAGE);
-    await s.find('printing-printers-discover').trigger('click');
+    await s.find(SEARCH).trigger('click');
     const discover = () => s.wrapper.findComponent(DiscoverPrintersModal);
     expect(discover().props()).toMatchObject({ open: true, known: [KITCHEN.target, OFFICE.target, TILL.target] });
     discover().vm.$emit('add', FOUND);
@@ -224,7 +230,7 @@ describe('PrintersPage: search printers (PRINTING-F02)', () => {
   it('«Add by its address» opens an empty «New printer»', async () => {
     const s = await setup();
     await s.result(LIST, PAGE);
-    await s.find('printing-printers-discover').trigger('click');
+    await s.find(SEARCH).trigger('click');
     s.wrapper.findComponent(DiscoverPrintersModal).vm.$emit('manual');
     await flush();
     expect(s.wrapper.findComponent(DiscoverPrintersModal).props('open')).toBe(false);
@@ -240,7 +246,7 @@ describe('PrintersPage: set up my network printer (PRINTING-F25)', () => {
   async function setUpOpen() {
     const s = await setup();
     await s.result(LIST, PAGE);
-    await s.find('printing-printers-discover').trigger('click');
+    await s.find(SEARCH).trigger('click');
     s.wrapper.findComponent(DiscoverPrintersModal).vm.$emit('setUp', BRANDS);
     await flush();
     return s;

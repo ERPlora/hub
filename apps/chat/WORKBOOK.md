@@ -1,7 +1,7 @@
 # Workbook — Chat (app)
 Prefijo: CHAT
 Alcance MVP: transversal
-Estado de la app: completa (2026-12-04)
+Estado de la app: en construcción; hechos CHAT-F01 a CHAT-F19; faltan la ventana del chat en la web, el botón de la barra superior, bloquear a un visitante y el borrado al año (CHAT-F20 a CHAT-F23)
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `chat`. Se escribe **antes** que el código: no se programa nada que no
@@ -9,199 +9,272 @@ Lo que no entra todavía: ver «Lo que queda fuera».
 
 ## Para qué sirve y para quién
 
-El Chat deja que tus clientes te escriban por un chat, desde tu página web, escaneando un QR en tu local o desde su
-propio correo, y tu equipo lo contesta en la Bandeja de correo, como cualquier correo. El cliente lo ve como un chat y
-recibe cada respuesta también en su correo. El Chat usa una de las cuentas que ya tienes conectadas en la bandeja: no
-pide otra contraseña.
+El Chat deja que tus clientes te escriban desde tu página web o escaneando un QR, sin cuenta: dan su correo y su
+mensaje te llega al momento. Tu equipo contesta desde la pantalla del Chat y se entera por la campana, un sonido y el
+aviso de la app; si nadie lo lee en 5 minutos, le llega un correo.
+Con cada respuesta, el cliente recibe un correo con el enlace para seguir la conversación.
 
 ### En detalle
 
-- **Una sola página de chat**, en la dirección de tu negocio, a la que llevan el botón de tu web y el QR que imprimes
-  para el mostrador, la mesa o el escaparate. El cliente escribe su nombre y su correo, sin cuenta ni código, y ya puede
-  escribir y mandar fotos o archivos. Se ve bien en el móvil y en el ordenador, en el idioma de su navegador.
-- **Todo cae en la Bandeja de correo.** Cada conversación del chat entra en la cuenta que elegiste, con la marca
-  «Chat», y se atiende como un correo más: asignarla, su estado, las notas internas, la ficha de Clientes y el
-  asistente son los de la bandeja. Esa cuenta va la primera en la bandeja.
-- **El cliente recibe la respuesta en el chat y en su correo.** Cada respuesta le llega también por correo, en el mismo
-  hilo, con un enlace para seguir en el chat; si contesta desde su correo, lo que escribe aparece en el chat.
-- **El mensaje del cliente queda también en tu buzón**, como lo deja un formulario de una web: puedes contestarlo desde
-  tu programa de correo de siempre y la respuesta también llega al chat.
-- **La conversación se queda en su navegador.** Al volver la tiene ahí; desde otro navegador la sigue con el enlace de
-  cualquier respuesta. Escribir solo su correo en otro navegador nunca enseña nada: nadie lee lo de otro por saber su
-  dirección.
-- **Límites contra el abuso**, por cliente y por negocio, como los de Reservas online.
+- **Una sola página de chat**, en la dirección de tu negocio, a la que llevan el QR que descargas en los ajustes y pones
+  donde quieras (el mostrador, la mesa o el escaparate), el enlace de cada correo y, si enciendes su botón, tu página
+  web. El cliente escribe su mensaje y su correo, sin cuenta ni código, y el mensaje llega al momento; también puede
+  mandar fotos o archivos. Se ve bien en el móvil y en el ordenador, en el idioma de su navegador.
+- **El navegador recuerda su conversación.** Al volver desde el mismo navegador la ve sin dar nada más. En otro
+  dispositivo, o si su navegador la ha olvidado, la abre con el enlace de cualquier correo con una respuesta. Escribir
+  un correo no enseña las conversaciones de ese correo.
+- **Un solo chat por negocio.** Todo el que tiene el permiso del Chat ve todas las conversaciones y las contesta, sin
+  bandejas por persona, sin asignar y sin notas internas. Cada conversación lleva el correo del cliente y está abierta o
+  cerrada; un mensaje nuevo del cliente la reabre. Abrirla la da por leída para todo el equipo.
+- **Te enteras al momento.** La campana del Hub cuenta las conversaciones con algo sin leer, cada Hub abierto suena con
+  el timbre de la pantalla de Cocina y la app de ERPlora instalada enseña un aviso mientras está abierta. Si un mensaje
+  lleva 5 minutos sin que nadie lo lea, sale un correo a quienes contestan el chat.
+- **El cliente se entera por correo.** Cada respuesta de tu equipo le llega en un correo con su texto y el enlace para
+  seguir la conversación; se contesta en el chat, no respondiendo al correo. Cada correo lleva un enlace para darse de
+  baja: tras confirmarlo no le llega ninguno más de esa conversación, que sigue funcionando en la página, donde puede
+  volver a pedirlos. El enlace de baja funciona también con el chat cerrado.
+- **Contestas, no persigues.** Tu equipo puede mandar como mucho 3 mensajes seguidos mientras el cliente no conteste;
+  cuando el cliente vuelve a escribir, la cuenta empieza de cero. La conversación dice cuántos quedan.
+- **La conversación se une a la ficha del cliente** cuyo correo coincide, en Clientes. Borrar los datos de un cliente
+  borra también sus conversaciones.
+- **Contra el abuso**, la comprobación de que escribe una persona, límites de mensajes seguidos y un campo oculto para
+  robots, como en Reservas online. La página no manda correos a nadie: el único correo que recibe el cliente es la respuesta de una persona de tu equipo. Los archivos del chat
+  cuentan en el espacio de ficheros de tu plan.
 
 Sirve igual a la peluquería (la clienta pregunta si hay hueco el sábado y manda una foto del color que quiere) y al
 restaurante (un grupo pregunta por un menú cerrado): lo que cambia es lo que se contesta, no cómo.
 
 Quién la usa:
 
-- El **propietario** y el **administrador**: los ajustes del Chat (la cuenta, el enlace y el QR, y el botón de la web).
-- Quien tiene **acceso a la cuenta del chat** en la Bandeja de correo contesta sus conversaciones, sea cual sea su
-  papel: el Chat no tiene otra pantalla para el equipo.
-- Del otro lado, el **cliente**, que usa la página del chat o su correo, sin cuenta.
+- Todo el equipo con el permiso del Chat (de entrada, el **propietario**, el **administrador**, el **responsable** y el
+  **empleado**) ve las conversaciones y las contesta.
+- El **propietario** y el **administrador**, además, los ajustes: abrir o cerrar el chat a los clientes, el enlace y el
+  QR, y el botón de la web.
+- Del otro lado, el **cliente**, que usa la página del chat sin cuenta.
 
 ## Referencia adoptada
 
 | Producto | Cómo lo resuelve | Fuente |
 |---|---|---|
-| Crisp | Enlace directo a una página de chat, que puede llevar el correo del visitante | https://help.crisp.chat/en/article/how-to-create-and-customize-a-direct-link-to-your-crisp-chatbox-174pche/ |
-| LiveChat | Página de chat propia, con su enlace y un QR para descargar | https://www.livechat.com/help/direct-chat-link/ |
-| REVE Chat | Página de chat directa, con su enlace y su QR | https://docs.revechat.com/reve-chat-docs/integrations/direct-chat-page |
-| Help Scout (Beacon) | Pide el correo antes de chatear; la copia de la conversación llega por correo | https://docs.helpscout.com/article/1233-manage-contact-settings · https://docs.helpscout.com/article/1238-chat-with-customers |
-| Intercom | Formulario que exige el correo para empezar la conversación | https://www.intercom.com/help/acquire-customers/capture-high-value-prospects/require-leads-to-give-their-email-to-start-a-conversation |
-| HubSpot | El chat de la web cae en la misma bandeja que el correo del equipo | https://knowledge.hubspot.com/inbox/use-the-conversations-inbox |
-| Brevo | Quien ya se fue de la web recibe por correo las respuestas del chat | https://help.brevo.com/hc/en-us/articles/360011213679 |
-| Tidio | Una ventana de chat propia a la que se manda a los clientes, además del botón de la web | https://www.tidio.com/features/ |
+| Intercom | El chat se abre en una ventana encima de la web; el correo para empezar es opcional (exigirlo quita en torno a un 30 % de las conversaciones); la respuesta le llega al cliente por correo, y al equipo lo avisa con la pantalla abierta y por correo | https://www.intercom.com/help/en/articles/2301967-require-leads-to-give-their-email-to-start-a-conversation · https://www.intercom.com/help/en/articles/250-push-email-chat-and-post-notifications-for-customers · https://www.intercom.com/help/en/articles/187-how-teammates-get-notifications |
+| Crisp | El chat en una ventana encima de la web; recuerda el dispositivo con una cookie de 6 meses y avisa al equipo por correo de lo que no ha visto | https://help.crisp.chat/en/article/crisp-chatbox-cookie-and-ip-policy-1147xor/ · https://help.crisp.chat/en/article/how-do-email-notifications-work-q3gel4/ |
+| LiveChat | Página de chat propia, con su enlace y un QR para descargar; bloquear a un visitante que molesta | https://www.livechat.com/help/direct-chat-link/ · https://www.livechat.com/help/dealing-with-confused-or-abusive-visitors/ |
+| Tidio | Una ventana de chat encima de la web; bloquear a un visitante; correos de aviso al equipo | https://www.tidio.com/features/ · https://help.tidio.com/hc/en-us/articles/5463328751516-Banning-visitors · https://help.tidio.com/hc/en-us/articles/5464880720284-Send-emails-from-Tidio |
+| tawk.to | Formulario previo con el correo, opcional y sin verificarlo | http://help.tawk.to/article/using-the-pre-chat-form |
+| HubSpot | El correo que da el visitante crea o une un contacto, sin verificarlo | https://knowledge.hubspot.com/inbox/create-contacts-in-your-conversations-inbox |
+| Smartsupp | Avisa de que el primer mensaje retenido tras un formulario se pierde si el visitante lo cierra | https://help.smartsupp.com/chatbox/contact-form |
+| Shopify Inbox | Exige iniciar sesión para hablar con el personal, para confirmar que el correo es de quien escribe | https://help.shopify.com/en/manual/inbox/chat-settings-and-appearance/settings |
+| Chatwoot | Un código de 6 dígitos por correo para recuperar la conversación en otro dispositivo | https://github.com/chatwoot/chatwoot/pull/16202 |
+| Meta (WhatsApp Business Platform) | Solo deja escribir libremente a quien ha escrito en las últimas 24 horas | https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages |
+| Google | Exige la baja de un clic en la cabecera a quien envía correos en masa | https://support.google.com/a/answer/81126 |
 
-**Gana:** una sola página de chat con su enlace y su QR (LiveChat, REVE Chat, Crisp), a la que lleva también el botón
-de la web (Tidio); nombre y correo antes del primer mensaje, sin código (Help Scout, Intercom); la conversación en el
-navegador y las respuestas por correo con su enlace (Crisp, Help Scout, Brevo); y todo en la misma bandeja que el
-correo del equipo (HubSpot), con el chat funcionando encima del correo para que se conteste también desde un programa de
-correo (Help Scout, Crisp, Freshdesk).
-**Por qué las demás no:** un código por correo antes de escribir obliga al cliente a salir del chat para empezar; una
-bandeja aparte para el chat parte el trabajo del equipo en dos sitios; recuperar la conversación escribiendo solo el
-correo deja leer lo de otro a quien conoce su dirección.
+**Gana:** escribir y dar el correo sin confirmarlo, con el mensaje al momento (Intercom, tawk.to, HubSpot); el chat en
+una ventana encima de la web (Intercom, Crisp, Tidio) y una página de chat con su enlace y su QR (LiveChat); la
+respuesta por correo con el enlace para seguir (Intercom); al equipo, el aviso con la pantalla abierta y un correo a los
+pocos minutos (Intercom, Crisp, Tidio); bloquear a un visitante (LiveChat, Tidio); y que el negocio conteste sin
+perseguir, como la ventana de 24 horas de WhatsApp (Meta): como mucho 3 mensajes seguidos, porque a veces hace falta
+mandar un catálogo o más información.
+**Por qué las demás no:** confirmar el correo o iniciar sesión antes de escribir (Shopify Inbox) retiene el primer
+mensaje, que se pierde si el visitante cierra (Smartsupp) o si la confirmación cae en el correo no deseado; recordar el
+dispositivo con una cookie (Crisp) o un código por correo (Chatwoot) son piezas de más cuando el enlace de cada correo
+ya abre la conversación; llevar el chat encima de un buzón conectado obliga a un negocio pequeño a conectar uno;
+recuperar las conversaciones escribiendo solo el correo deja leer lo de otro a quien conoce su dirección; y la baja de
+un clic en la cabecera es para los envíos en masa (Google), no para la respuesta de una conversación.
 
 ## Antes de empezar
 
-1. Activar la **Bandeja de correo** y conectar en ella la dirección que usará el chat (por ejemplo, citas@), o
-   conectarla después desde los ajustes del Chat.
-2. Encender el **Chat** en «Mis apps» y abrir **Chat → Ajustes**: elegir la cuenta y pulsar **Guardar**.
-3. Abrir el enlace de la página del chat en el móvil, escribir un mensaje y verlo llegar a la Bandeja de correo.
+1. Encender el **Chat** en «Mis apps» (enciende también Clientes si no lo estaba): el chat queda abierto a los
+   clientes.
+2. Abrir **Chat → Ajustes** y copiar el enlace de la página del chat o descargar su QR. Para que tu página web lleve el
+   botón del chat, encender **Botón del chat en la web**, que empieza apagado.
+3. Abrir el enlace en el móvil, escribir un mensaje con un correo y verlo llegar a **Chat → Conversaciones**.
 
 ## Pantallas
 
-### Ajustes
-Solo para el propietario y el administrador. Aquí eliges la cuenta de la Bandeja de correo que usa el chat, compartes
-el enlace y el QR de su página y decides si tu web enseña el botón del chat.
+### Conversaciones
+Para todo el equipo con el permiso del Chat. Aquí están las conversaciones con tus clientes, abiertas y cerradas, la del
+mensaje más reciente arriba; busca por el correo o el nombre del cliente, o filtra por estado o por sin leer. Al abrir
+una, su hilo sale en una ventana: desde ahí contestas, también con fotos o archivos, y la cierras o la reabres.
 
 #### Detalle
-Menú **Chat → Ajustes** (título «Chat»), solo propietario y administrador. Tres tarjetas, una debajo de otra:
+Menú **Chat → Conversaciones** (título «Chat»). La lista es la tabla de los tres tamaños, 50 por página. Cada fila dice
+el **cliente** (el nombre de su ficha de Clientes o, sin ficha, su correo), el principio del **último mensaje**, su
+**hora** (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio), el **estado** (Abierta o Cerrada) y si hay
+algo **sin leer**. Buscador por correo o nombre; **Filtros**, junto al buscador (en el móvil, en una hoja sobre la
+lista), con **Estado** y **Sin leer**, y **Aplicar**. Tocar la fila abre la conversación. En el móvil la tabla deja a la
+vista el cliente y la hora; lo demás sale al abrir la fila con su flecha.
 
-- **Cuenta del chat**: cada cuenta conectada en la Bandeja de correo, por su dirección, con su casilla redonda; la del
-  chat va marcada. Sin ninguna cuenta en la bandeja, en su lugar «No hay ninguna cuenta en la Bandeja de correo» con
-  **Conectar cuenta**, que abre la misma ventana «Conectar una cuenta» de la bandeja; al conectarla, la cuenta aparece
-  ya elegida.
-- **Página del chat**: su estado, **Abierta** (con una cuenta guardada) o **Cerrada**; su dirección, con **Copiar
-  enlace** junto a ella; y su QR, con **Imprimir** y **Descargar** debajo. Lo impreso es una hoja con el logo, el
-  nombre del negocio, el QR y «Escanea para escribirnos».
+Al llegar un mensaje, su conversación sube arriba sola, con la marca de sin leer, en todas las pantallas abiertas.
+
+#### Conversación (ventana)
+Se abre encima de la lista, que se queda debajo; la dirección de la pantalla lleva la conversación abierta. Arriba, el
+cliente (el nombre de su ficha, con el enlace a ella, o su correo) y su correo, y los botones de estado **Abierta /
+Cerrada**. Si el cliente se ha dado de baja de los correos, bajo su correo: «No recibe correos de esta conversación». Debajo, el hilo: los mensajes del
+cliente a la izquierda y los del equipo a la derecha, con el nombre de quien contestó en el primero de cada tanda, la
+hora en cada uno y un separador por día («Hoy», «Ayer» o la fecha). Las fotos se ven en su sitio; los demás archivos
+son un enlace con su nombre y su tamaño. **Ver anteriores** si hay más. Abajo, «Escribe un mensaje…» con **Adjuntar** y
+**Enviar**, solo con su icono; hasta 5 archivos y 20 MB por mensaje. Encima del cuadro, cuántos mensajes puede mandar
+todavía el equipo hasta que el cliente conteste; sin ninguno, **Enviar** no se puede pulsar. Es la misma ventana de
+conversación que ve el cliente, desde el lado del equipo.
+
+#### La campana, el sonido y el aviso de la app
+La campana de la barra superior cuenta las conversaciones con algo sin leer («2 conversaciones del chat sin leer») y
+lleva a **Chat → Conversaciones**. Cada Hub abierto por alguien con el permiso del Chat suena al llegar un mensaje de un
+cliente, con el timbre de la pantalla de Cocina, en cuanto alguien ha tocado la página desde que se abrió. La app de
+ERPlora instalada, en el ordenador y en Android, enseña un aviso del sistema mientras está abierta, con quién escribió y
+lo que escribió; al tocarlo se abre esa conversación.
+
+#### El correo al equipo
+Cuando un mensaje de un cliente lleva 5 minutos sin que nadie haya abierto su conversación, cada persona con el permiso
+del Chat que tiene correo recibe uno desde el correo de ERPlora (noreply@erplora.com), con quién escribió, lo que
+escribió y el enlace a la conversación en el Hub, en el idioma de cada persona.
+
+### Ajustes
+Solo para el propietario y el administrador. Aquí abres o cierras el chat a tus clientes, compartes el enlace y el QR de
+su página y decides si tu web enseña el botón del chat.
+
+#### Detalle
+Menú **Chat → Ajustes** (título «Chat»), solo propietario y administrador. Dos tarjetas, una debajo de otra:
+
+- **Página del chat**: el interruptor **Abierta a los clientes**, con su estado escrito debajo, «Abierta» o «Cerrada»;
+  de entrada, abierta. Su dirección, con **Copiar enlace** junto a ella, y su QR, con **Imprimir** y **Descargar**
+  debajo. Lo impreso es una hoja con el logo, el nombre del negocio, el QR y «Escanea para escribirnos».
 - **Botón del chat en la web**: un interruptor, con su estado escrito debajo, «Visible» u «Oculto»; de entrada,
-  visible. La web solo lo enseña si está publicada y el chat abierto.
+  oculto. La web solo lo enseña si está publicada y el chat abierto, y lleva a la página del chat.
 
-Sin ninguna cuenta en la bandeja solo sale la primera tarjeta. Abajo, **Guardar**, que se puede pulsar en cuanto se
-cambia algo. Al guardar: «Ajustes guardados.».
-
-Mientras el Chat está encendido sin cuenta, cerrado para los clientes, la campana del propietario y del administrador
-lo recuerda: «El chat está cerrado para tus clientes», con **Ir a Ajustes**.
+Abajo, **Guardar**, que se puede pulsar en cuanto se cambia algo. Al guardar: «Ajustes guardados.».
 
 #### Página del chat (el cliente, sin sesión)
 Página `/p/<negocio>/chat` en la dirección del negocio, para cualquiera, sin iniciar sesión ni ver nada del equipo.
 Arriba, el logo y el nombre del negocio y «Chat». En el idioma del navegador (inglés o español).
 
-1. **La primera vez**, «Escríbenos» con **Nombre**, **Correo electrónico** y **Empezar**. Debajo, quién usa sus datos:
-   «Tus datos los usará <negocio> para contestarte, y ERPlora los tratará por encargo de <negocio>. Lee la política de
-   privacidad.», con el enlace a la política.
-2. **La conversación**: la misma ventana que el chat de soporte de ERPlora. Sin mensajes todavía, «¿En qué podemos
-   ayudarte?». Los mensajes del cliente a la derecha y los del negocio a la izquierda, con el nombre de quien contesta en
-   el primero de cada tanda, la hora en cada uno y un separador por día («Hoy», «Ayer» o la fecha). Las fotos se ven en
-   su sitio; los demás archivos son un enlace con su nombre y su tamaño. Abajo, «Escribe un mensaje…» con **Adjuntar** y
-   **Enviar**, solo con su icono. Hasta 5 archivos y 20 MB por mensaje. Con la comprobación de reCAPTCHA encendida, abajo
-   a la derecha se ve la insignia de Google mientras está la conversación, sin ningún texto nuestro.
+1. **La primera vez**, la conversación vacía, «¿En qué podemos ayudarte?», con **Correo electrónico** encima del cuadro
+   para escribir. Debajo, quién usa sus datos: «Tus datos los usará <negocio> para contestarte, y ERPlora los tratará
+   por encargo de <negocio>. Lee la política de privacidad.», con el enlace a la política. El correo y el primer
+   mensaje salen juntos con **Enviar**, y el correo ya no se vuelve a pedir en esa conversación.
+2. **La conversación**: la misma ventana que el chat de soporte de ERPlora. Los mensajes del cliente a la derecha y los
+   del negocio a la izquierda, con el nombre de quien contesta en el primero de cada tanda, la hora en cada uno y un
+   separador por día. Las fotos se ven en su sitio; los demás archivos son un enlace con su nombre y su tamaño. Abajo,
+   «Escribe un mensaje…» con **Adjuntar** y **Enviar**, solo con su icono. Hasta 5 archivos y 20 MB por mensaje. Con la
+   comprobación de reCAPTCHA encendida, abajo a la derecha se ve la insignia de Google mientras está la conversación,
+   sin ningún texto nuestro.
 3. Con la página abierta, lo que contesta el equipo aparece solo, en unos segundos.
+4. **Los correos**: bajo la conversación, «Te mandamos cada respuesta a tu correo.» o, si se ha dado de baja, «No
+   recibes correos de esta conversación.», con **Volver a recibirlos**.
+5. **Al volver** en el mismo navegador, se abre su conversación, con lo que el equipo contestó mientras tanto.
 
 En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada.
 
-El enlace personal de cada respuesta por correo abre la misma página con su conversación.
+El enlace de un correo con una respuesta abre la misma página con esa conversación, en cualquier dispositivo; el de
+darse de baja abre la conversación con la pregunta «¿Dejar de recibir correos de esta conversación?», **Dejar de
+recibirlos** y **Cancelar**.
 
 Con el chat cerrado, debajo del logo y el nombre: «El chat de <negocio> no está disponible», con **Ir a la web** si el
-negocio tiene su página web publicada.
+negocio tiene su página web publicada, sin conversaciones. Abierta con el enlace de darse de baja de un correo, debajo
+sale la misma pregunta y, tras contestarla, si recibe o no los correos de esa conversación.
 
 #### El correo que recibe el cliente
-Cada respuesta del equipo le llega como un correo de verdad, desde la dirección del chat y con el nombre de quien
-contesta, en el mismo hilo («Re: Chat con <negocio>»), y con **Seguir en el chat** al pie, que abre su conversación.
-
-#### En la Bandeja de correo
-La cuenta del chat va la primera en la columna de cuentas, con «Chat del negocio» debajo de su dirección. Las
-conversaciones que llegan por la página llevan la marca «Chat» y sus mensajes «Por el chat»; se abren y se contestan
-como cualquier otra conversación de la bandeja.
+Con cada respuesta del equipo, al momento, un correo desde el correo de ERPlora (noreply@erplora.com), con el nombre
+del negocio, la respuesta (quién la escribió, cuándo y su texto; sus archivos se abren en el chat) y **Seguir en el
+chat**, que abre esa conversación en cualquier dispositivo. Al pie dice que se contesta en el chat (responder al correo
+no llega a nadie) y lleva «Dejar de recibir estos correos». Va en el idioma de su conversación.
 
 ## Estados de cada pantalla
 
 | Pantalla | Cargando | Vacía | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
-| Ajustes | indicador | «No hay ninguna cuenta en la Bandeja de correo» con **Conectar cuenta** | el motivo + **Reintentar**; al guardar, el motivo encima de **Guardar** | «No tienes permiso» / «Esta app no está activa en este negocio» |
+| Conversaciones | indicador | «Todavía no hay ninguna conversación.»; con búsqueda o filtros, «Ninguna conversación coincide.» | el motivo + **Reintentar**; en la ventana, el motivo dentro de ella; un mensaje que no sale, el motivo encima del cuadro con lo escrito y sus archivos conservados | «No tienes permiso» / «Esta app no está activa en este negocio» |
+| Ajustes | indicador | — | el motivo + **Reintentar**; al guardar, el motivo encima de **Guardar** | «No tienes permiso» / «Esta app no está activa en este negocio» |
 | Página del chat | un indicador mientras llega la conversación | «¿En qué podemos ayudarte?» | un mensaje que no sale: encima del cuadro, el motivo, con lo escrito y sus archivos conservados; la conversación que no carga: el motivo + **Reintentar** | chat cerrado: «El chat de <negocio> no está disponible»; con la app apagada, la página no existe |
 
 ## Flujos
 
 | ID | Flujo | Estado | Vertical |
 |---|---|---|---|
-| CHAT-F01 | Encender el Chat con una cuenta de la Bandeja de correo | hecho | común |
-| CHAT-F02 | Conectar una cuenta desde los ajustes del Chat | hecho | común |
-| CHAT-F03 | Cambiar la cuenta del chat | hecho | común |
-| CHAT-F04 | Compartir la página del chat: el enlace y el QR | hecho | común |
-| CHAT-F05 | Enseñar u ocultar el botón del chat en la web | hecho | común |
-| CHAT-F06 | Empezar a chatear | hecho | común |
+| CHAT-F01 | Encender el Chat y abrirlo o cerrarlo a los clientes | hecho | común |
+| CHAT-F02 | Ver las conversaciones | hecho | común |
+| CHAT-F03 | Abrir una conversación, que queda leída para todo el equipo | hecho | común |
+| CHAT-F04 | Compartir la página: el enlace y el QR | hecho | común |
+| CHAT-F05 | Enseñar u ocultar el botón en la web | hecho | común |
+| CHAT-F06 | Empezar a chatear con el correo, sin confirmarlo | hecho | común |
 | CHAT-F07 | Escribir y mandar fotos o archivos | hecho | común |
-| CHAT-F08 | Contestar desde la Bandeja de correo | hecho | común |
-| CHAT-F09 | Contestar desde el programa de correo de siempre | hecho | común |
-| CHAT-F10 | El cliente contesta desde su correo | hecho | común |
-| CHAT-F11 | Volver a la conversación | hecho | común |
+| CHAT-F08 | Contestar desde el Hub | hecho | común |
+| CHAT-F09 | Cerrar y reabrir una conversación | hecho | común |
+| CHAT-F10 | El cliente recibe por correo cada respuesta | hecho | común |
+| CHAT-F11 | Volver a la conversación en el mismo navegador o con el enlace del correo | hecho | común |
 | CHAT-F12 | Demasiados mensajes seguidos | hecho | común |
 | CHAT-F13 | El chat cerrado para los clientes | hecho | común |
+| CHAT-F14 | Enterarse: la campana, el sonido y el aviso de la app | hecho | común |
+| CHAT-F15 | El correo al equipo si nadie lee en 5 minutos | hecho | común |
+| CHAT-F16 | Unir la conversación a la ficha por el correo | hecho | común |
+| CHAT-F17 | Borrar los datos de un cliente borra sus conversaciones | hecho | común |
+| CHAT-F18 | Darse de baja de los correos y volver a pedirlos | hecho | común |
+| CHAT-F19 | Como mucho 3 mensajes seguidos del negocio | hecho | común |
+| CHAT-F20 | Abrir el chat en una ventana desde la web | no hecho | común |
+| CHAT-F21 | Abrir el chat desde la barra superior del Hub | no hecho | común |
+| CHAT-F22 | Bloquear y desbloquear a un visitante | no hecho | común |
+| CHAT-F23 | Las conversaciones se borran a los 365 días de su último mensaje | no hecho | común |
 
-### CHAT-F01 Encender el Chat con una cuenta de la Bandeja de correo
+### CHAT-F01 Encender el Chat y abrirlo o cerrarlo a los clientes
 Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
-1. En «Mis apps», enciende **Chat** (enciende también la Bandeja de correo y Clientes si no lo estaban).
-2. Abre **Chat → Ajustes**: en **Cuenta del chat** salen las cuentas conectadas en la Bandeja de correo.
-3. Elige la dirección del chat y pulsa **Guardar**: «Ajustes guardados.». La página del chat pasa a **Abierta** y
-   aparecen su enlace y su QR.
-4. En la Bandeja de correo, esa cuenta va la primera, con «Chat del negocio» debajo.
-Entra: las cuentas conectadas en la Bandeja de correo.
-Sale: la cuenta del chat (solo cuál es: ninguna dirección ni contraseña propias); la cuenta, la primera en la bandeja;
-aviso `chat.settings.updated`. La campana deja de recordar que el chat está cerrado.
-Si falla: si la cuenta se ha desconectado de la bandeja mientras tanto, «Esa cuenta ya no está conectada en la Bandeja
-de correo.» y no se guarda nada.
-Implicados: EMAIL_INBOX-F01, EMAIL_INBOX-F09
+1. En «Mis apps», enciende **Chat** (enciende también Clientes si no lo estaba). Desde ese momento el chat está abierto
+   a los clientes, sin nada más que configurar.
+2. Abre **Chat → Ajustes**: en **Página del chat**, el interruptor **Abierta a los clientes** está encendido, con el
+   enlace y el QR de la página.
+3. Para cerrarlo, apaga el interruptor y pulsa **Guardar**: «Ajustes guardados.». La página del chat deja de dejar
+   escribir y la web deja de enseñar el botón del chat.
+4. Para abrirlo otra vez, enciende el interruptor y pulsa **Guardar**.
+Entra: el interruptor de la página del chat.
+Sale: los ajustes guardados; aviso `chat.settings.updated`. Las conversaciones no cambian: el equipo las sigue viendo y
+contestando con el chat cerrado.
+Si falla: si no se puede guardar, el motivo encima de **Guardar**, con lo cambiado conservado.
+Implicados: CHAT-F05, CHAT-F13
 
-### CHAT-F02 Conectar una cuenta desde los ajustes del Chat
+### CHAT-F02 Ver las conversaciones
 Estado: hecho
 Vertical: común
-Actor: propietario, administrador
-Pantalla: Ajustes
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Conversaciones
 Pasos:
-1. En **Chat → Ajustes**, sin ninguna cuenta en la bandeja, la tarjeta **Cuenta del chat** dice «No hay ninguna cuenta
-   en la Bandeja de correo»: pulsa **Conectar cuenta**.
-2. Se abre la ventana «Conectar una cuenta» de la Bandeja de correo, la misma de sus ajustes: dirección, contraseña y,
-   al conectar, quién la ve.
-3. Al cerrarla, la cuenta aparece en **Cuenta del chat**, ya elegida. Pulsa **Guardar**.
-Entra: la dirección y la contraseña del buzón, como en la bandeja.
-Sale: la cuenta conectada en la bandeja (con su aviso de la bandeja) y, al guardar, la cuenta del chat, como en
-CHAT-F01.
-Si falla: lo que dice la ventana de la bandeja (el servidor rechaza la contraseña, no contesta, la dirección ya está
-conectada); el Chat sigue cerrado hasta guardar una cuenta.
-Implicados: EMAIL_INBOX-F01, EMAIL_INBOX-F02, CHAT-F01
+1. Abre **Chat → Conversaciones**: la lista de las conversaciones con los clientes, la del mensaje más reciente arriba,
+   con el cliente (el nombre de su ficha de Clientes o, sin ficha, su correo), el principio del último mensaje, su hora,
+   si está abierta o cerrada y si tiene algo sin leer.
+2. Busca por el correo o el nombre del cliente, o abre **Filtros**, elige **Estado** o **Sin leer** y pulsa
+   **Aplicar**.
+3. Al llegar un mensaje, su conversación sube arriba sola, con la marca de sin leer.
+Entra: la búsqueda y los filtros. Quien no ve el contacto de los clientes ve la lista sin el correo de nadie
+(BASE-F119).
+Sale: nada cambia.
+Si falla: el motivo con **Reintentar**.
+Implicados: BASE-F119
 
-### CHAT-F03 Cambiar la cuenta del chat
+### CHAT-F03 Abrir una conversación, que queda leída para todo el equipo
 Estado: hecho
 Vertical: común
-Actor: propietario, administrador
-Pantalla: Ajustes
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Conversaciones
 Pasos:
-1. En **Cuenta del chat**, elige otra dirección y pulsa **Guardar**.
-2. Las conversaciones nuevas del chat entran en la cuenta nueva, que pasa a ser la primera de la bandeja.
-3. Las conversaciones que ya había siguen en su cuenta: el cliente las sigue en el chat y el equipo las contesta allí.
-Entra: la cuenta elegida y la que había.
-Sale: la cuenta del chat cambiada; aviso `chat.settings.updated`.
-Si falla: como en CHAT-F01.
-Implicados: CHAT-F01, CHAT-F11
+1. En la lista, toca una conversación: se abre su ventana encima de la lista, con el cliente, su correo, su ficha de
+   Clientes (con el enlace a ella) si está unida, su estado, si el cliente recibe los correos de las respuestas y el
+   hilo, del mensaje más antiguo al más nuevo.
+2. Los mensajes del cliente van a la izquierda y los del equipo a la derecha, con el nombre de quien contestó; las fotos
+   se ven en su sitio y los demás archivos son un enlace con su nombre y su tamaño, que se abre o se descarga al
+   tocarlo. **Ver anteriores** trae los más antiguos.
+3. Al abrirla, la marca de sin leer se va para todo el equipo, la campana baja en todas las pantallas y ya no sale el
+   correo al equipo por esa conversación.
+4. **Cerrar** la ventana vuelve a la lista.
+Entra: la conversación elegida. Quien no ve el contacto de los clientes la lee sin ver el correo del cliente
+(BASE-F119).
+Sale: la conversación leída para todo el equipo; aviso `chat.conversation.read`.
+Si falla: el motivo dentro de la ventana; la lista sigue disponible. Una conversación que ya no existe (se borraron los
+datos del cliente) dice «Esta conversación ya no existe.».
+Implicados: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F119
 
-### CHAT-F04 Compartir la página del chat: el enlace y el QR
+### CHAT-F04 Compartir la página: el enlace y el QR
 Estado: hecho
 Vertical: común
 Actor: propietario, administrador
@@ -210,7 +283,7 @@ Pasos:
 1. En **Página del chat**, pulsa **Copiar enlace**: «Enlace copiado».
 2. Pulsa **Imprimir**: se imprime la hoja con el logo, el nombre del negocio, el QR y «Escanea para escribirnos», para
    el mostrador, la mesa o el escaparate.
-3. O pulsa **Descargar**: se guarda el QR como imagen PNG.
+3. O pulsa **Descargar**: se guarda el QR como imagen PNG, para ponerlo donde quieras.
 4. Quien escanea el QR o abre el enlace llega a la página del chat.
 Entra: la dirección de la página del chat, que no cambia.
 Sale: nada cambia en el Hub.
@@ -218,46 +291,47 @@ Si falla: si el QR no se puede dibujar, en su lugar «No se ha podido dibujar el
 se pueden pulsar; si no se puede imprimir, un aviso con el motivo.
 Implicados: CHAT-F06
 
-### CHAT-F05 Enseñar u ocultar el botón del chat en la web
+### CHAT-F05 Enseñar u ocultar el botón en la web
 Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
-1. En **Botón del chat en la web**, mueve el interruptor («Visible» u «Oculto») y pulsa **Guardar**.
-2. En la página web publicada del negocio, visible, sale abajo a la derecha un botón redondo con el icono del chat, sin
-   texto («Escribir a <negocio>» como etiqueta y título), que abre la página del chat.
-3. Oculto, o con el chat cerrado o apagado, la web no lo enseña.
+1. En **Botón del chat en la web**, mueve el interruptor («Visible» u «Oculto»; de entrada, oculto) y pulsa
+   **Guardar**.
+2. En la página web publicada del negocio, visible y con el chat abierto, sale abajo a la derecha un botón redondo con el
+   icono del chat, sin texto (con el nombre del negocio en su etiqueta y su título), que lleva a la página del chat.
+3. Oculto, con el chat cerrado o con el Chat apagado, la web no lo enseña.
 Entra: la web publicada (Página web) y si el chat está abierto.
 Sale: el ajuste guardado; aviso `chat.settings.updated`. La web lo enseña u oculta en menos de un minuto.
 Si falla: sin web publicada no hay dónde enseñarlo: el interruptor se guarda igual y vale cuando se publique.
 Implicados: WEBSITE-F10
 
-### CHAT-F06 Empezar a chatear
+### CHAT-F06 Empezar a chatear con el correo, sin confirmarlo
 Estado: hecho
 Vertical: común
 Actor: cliente (sin cuenta)
 Pantalla: Página del chat
 Pasos:
 1. El cliente abre la página del chat: con el botón de la web, escaneando el QR o con su enlace.
-2. Escribe su **Nombre** y su **Correo electrónico** y pulsa **Empezar**: sale la conversación vacía, «¿En qué podemos
-   ayudarte?».
-3. Escribe el primer mensaje (y, si quiere, adjunta fotos o archivos) y pulsa **Enviar**: su mensaje aparece a la
-   derecha.
-4. En la Bandeja de correo, en la cuenta del chat, aparece una conversación nueva con su nombre, la marca «Chat» y el
-   asunto «Chat con <negocio>», en «Importantes» y sin leer; si su correo es el de una ficha de Clientes, queda unida a
-   ella.
-5. El mensaje queda también en la bandeja de entrada del buzón, desde la dirección del chat con el nombre del cliente y
-   con su correo para responder, como lo deja un formulario de una web.
-Entra: el nombre, el correo, el texto y los archivos del cliente; el idioma de su navegador.
-Sale: la conversación en la bandeja, con su primer mensaje; el mismo correo en el buzón; en el navegador del cliente, la
-llave de su conversación; aviso `chat.conversation.started`.
-Si falla: un nombre vacío o un correo que no es una dirección sale debajo de su campo, con lo escrito conservado. Si el
-mensaje no sale, encima del cuadro «No se ha podido enviar el mensaje. Lo que has escrito sigue aquí: inténtalo de
-nuevo.», con el texto y los archivos conservados; repetir no lo duplica. Si la comprobación invisible de reCAPTCHA no ve
-a una persona, encima del cuadro «No hemos podido comprobar que eres una persona. Vuelve a intentarlo.», con lo escrito
-conservado; si Google no contesta, el mensaje sale igual. Demasiados mensajes: CHAT-F12. Chat cerrado: CHAT-F13.
-Implicados: EMAIL_INBOX-F05, EMAIL_INBOX-F06, EMAIL_INBOX-F08, CHAT-F12, CHAT-F13
+2. Sin ninguna conversación en ese navegador, sale la conversación vacía, «¿En qué podemos ayudarte?», con **Correo
+   electrónico** encima del cuadro para escribir y, debajo, el aviso de quién usa sus datos, con el enlace a la
+   política de privacidad.
+3. Escribe su correo y su mensaje (y, si quiere, adjunta fotos o archivos) y pulsa **Enviar**: su mensaje aparece a la
+   derecha y llega al negocio al momento, sin confirmar el correo.
+4. En **Chat → Conversaciones** aparece una conversación nueva, abierta y sin leer, con su correo, o con el nombre de
+   su ficha de Clientes si ese correo es el de una sola ficha.
+5. El navegador recuerda la conversación: al volver a la página la ve.
+Entra: el correo, el texto y los archivos del cliente; el idioma de su navegador.
+Sale: la conversación con su primer mensaje y su llave, que guarda el navegador; avisos `chat.conversation.started` y
+`chat.message.received`. La campana, el sonido y el aviso de la app (CHAT-F14).
+Si falla: un correo vacío dice «Escribe tu correo.» y uno que no es una dirección, «Escribe una dirección de correo
+válida.», debajo de su campo, con lo escrito conservado. Si el mensaje no sale, encima del cuadro «No se ha podido
+enviar el mensaje. Lo que has escrito sigue aquí: inténtalo de nuevo.», con el texto y los archivos conservados;
+repetir no lo duplica. Si la comprobación invisible de reCAPTCHA no ve a una persona, encima del cuadro «No hemos podido
+comprobar que eres una persona. Vuelve a intentarlo.», con lo escrito conservado; si Google no contesta, el mensaje
+sale igual. Demasiados mensajes seguidos o el chat cerrado lo dicen encima del cuadro.
+Implicados: CHAT-F11, CHAT-F12, CHAT-F13, CHAT-F14, CHAT-F16
 
 ### CHAT-F07 Escribir y mandar fotos o archivos
 Estado: hecho
@@ -269,77 +343,92 @@ Pasos:
    por mensaje): se ven antes de enviar y se quitan de uno en uno.
 2. Pulsa **Enviar** (en el ordenador, también Intro): el mensaje aparece a la derecha, con sus fotos en su sitio y sus
    archivos como enlace con su nombre y su tamaño.
-3. En la bandeja, el mensaje entra en la misma conversación, que vuelve a estar abierta si estaba cerrada, y en el
-   buzón, en el mismo hilo.
-4. Al pulsar una foto o un archivo, se abre o se descarga.
+3. En **Chat → Conversaciones**, la conversación sube arriba con la marca de sin leer y, si estaba cerrada, vuelve a
+   **Abierta**; el equipo puede volver a mandar hasta 3 mensajes seguidos.
+4. Al tocar una foto o un archivo, se abre o se descarga.
 Entra: el texto y los archivos; la llave de su conversación.
-Sale: el mensaje en la conversación de la bandeja y en el buzón.
-Si falla: más de 5 archivos o de 20 MB lo dice al elegirlos. Si el mensaje no sale, como en CHAT-F06. Un archivo que ya
-no está en el buzón: «Este archivo ya no está disponible.».
-Implicados: CHAT-F06, EMAIL_INBOX-F05, EMAIL_INBOX-F10
+Sale: el mensaje en la conversación, con sus archivos en el espacio de ficheros del negocio; aviso
+`chat.message.received`.
+Si falla: más de 5 archivos o de 20 MB lo dice al elegirlos. Si el plan del negocio no tiene espacio para más archivos,
+encima del cuadro «No se pueden recibir archivos en este chat ahora mismo. Manda el mensaje sin ellos.», con lo escrito
+conservado. Si el mensaje no sale, como al empezar a chatear.
+Implicados: CHAT-F06, CHAT-F09, CHAT-F14, CHAT-F19
 
-### CHAT-F08 Contestar desde la Bandeja de correo
+### CHAT-F08 Contestar desde el Hub
 Estado: hecho
 Vertical: común
-Actor: quien tiene acceso a la cuenta del chat en la Bandeja de correo
-Pantalla: Bandeja de entrada (Bandeja de correo), Página del chat
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Conversaciones, Página del chat
 Pasos:
-1. En la Bandeja de correo, abre la conversación con la marca «Chat» y contesta como a cualquier correo.
-2. Con la página del chat abierta, la respuesta aparece al cliente a la izquierda en unos segundos, con el nombre de
+1. En la ventana de la conversación, escribe en «Escribe un mensaje…» y, si quieres, pulsa **Adjuntar** y elige fotos
+   o archivos (hasta 5 y 20 MB por mensaje).
+2. Pulsa **Enviar** (en el ordenador, también Intro): la respuesta aparece a la derecha, con tu nombre.
+3. Con la página del chat abierta, la respuesta le aparece al cliente a la izquierda en unos segundos, con el nombre de
    quien contesta.
-3. Le llega también a su correo, desde la dirección del chat, en el mismo hilo y con **Seguir en el chat** al pie.
-Entra: la respuesta de la bandeja.
-Sale: la respuesta en el chat del cliente y en su correo. El Chat no guarda nada propio: lo lee de la bandeja.
-Si falla: si el correo no sale (la bandeja dice «No enviado»), la respuesta se ve igual en el chat y la bandeja permite
-reintentar el correo.
-Implicados: EMAIL_INBOX-F12, CHAT-F11
+4. Al momento le llega también por correo, con el enlace para seguir la conversación, salvo que se haya dado de baja de
+   los correos de esa conversación.
+Entra: el texto y los archivos de la respuesta.
+Sale: la respuesta en la conversación, firmada con el nombre de quien contesta, y sus archivos en el espacio de ficheros
+del negocio; aviso `chat.message.sent`. El correo al cliente (CHAT-F10).
+Si falla: si no sale, el motivo encima del cuadro, con lo escrito y sus archivos conservados; repetir no la duplica. Sin
+espacio en el plan para sus archivos, «No queda espacio para ese archivo: tu plan incluye …». Con 3 mensajes seguidos
+del equipo sin que el cliente haya contestado, no sale hasta que el cliente vuelva a escribir.
+Implicados: CHAT-F10, CHAT-F19
 
-### CHAT-F09 Contestar desde el programa de correo de siempre
+### CHAT-F09 Cerrar y reabrir una conversación
 Estado: hecho
 Vertical: común
-Actor: cualquiera con la contraseña del buzón del chat
-Pantalla: Página del chat
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Conversaciones
 Pasos:
-1. Alguien contesta desde su programa de correo, fuera del Hub, al mensaje del cliente que quedó en el buzón: la
-   respuesta va al correo del cliente.
-2. En la siguiente lectura de la bandeja, la respuesta entra en la conversación.
-3. En el chat del cliente aparece a la izquierda, con el nombre con el que se envió.
-Entra: la respuesta leída de la carpeta de enviados del buzón.
-Sale: la respuesta en el chat del cliente.
-Si falla: hasta la siguiente lectura de la bandeja (unos minutos) el chat no la enseña.
-Implicados: EMAIL_INBOX-F14, EMAIL_INBOX-F05
+1. En la ventana de la conversación, pulsa **Cerrada** (resuelta) o **Abierta**.
+2. La lista lo enseña al momento en todas las pantallas.
+3. Si el cliente vuelve a escribir, la conversación vuelve a **Abierta** sola.
+Entra: el estado elegido.
+Sale: aviso `chat.conversation.status_changed`. El cliente no ve el estado y puede seguir escribiendo.
+Si falla: el motivo dentro de la ventana; el estado no cambia.
+Implicados: CHAT-F07
 
-### CHAT-F10 El cliente contesta desde su correo
+### CHAT-F10 El cliente recibe por correo cada respuesta
+Estado: hecho
+Vertical: común
+Actor: sistema
+Pantalla: ninguna (se ve en el correo del cliente)
+Pasos:
+1. Alguien del equipo contesta en una conversación.
+2. Al momento le llega al cliente un correo desde el correo de ERPlora (noreply@erplora.com), con el nombre del
+   negocio, la respuesta (quién la escribió, cuándo y su texto) y **Seguir en el chat**, que abre esa conversación en la
+   página del chat, en cualquier dispositivo.
+3. Cada respuesta lleva su correo, aunque el cliente tenga la página abierta; como el equipo no manda más de 3
+   mensajes seguidos, le llegan como mucho 3 correos seguidos.
+4. El correo dice que se contesta en el chat: responder a ese correo no llega a nadie. Al pie lleva «Dejar de recibir
+   estos correos».
+5. Si el cliente se ha dado de baja de los correos de esa conversación, no sale ninguno.
+Entra: la respuesta del equipo y si el cliente quiere los correos de esa conversación.
+Sale: el correo, en el idioma de la conversación; la conversación no cambia.
+Si falla: si el correo no sale, se vuelve a intentar al minuto siguiente y después cada vez más espaciado (2, 4, 8…
+minutos), hasta 8 intentos en unas dos horas, sin repetir lo que ya salió; a una dirección que no admite correo no se le
+vuelve a intentar.
+Implicados: CHAT-F08, CHAT-F11, CHAT-F18
+
+### CHAT-F11 Volver a la conversación en el mismo navegador o con el enlace del correo
 Estado: hecho
 Vertical: común
 Actor: cliente
 Pantalla: Página del chat
 Pasos:
-1. El cliente contesta desde su correo a una respuesta del equipo.
-2. En la siguiente lectura de la bandeja, su correo entra en la misma conversación, con la marca de sin leer.
-3. En el chat aparece como un mensaje suyo, a la derecha, sin el texto citado de antes.
-Entra: el correo del cliente, en el hilo de la conversación.
-Sale: el mensaje en la conversación de la bandeja y en el chat.
-Si falla: hasta la siguiente lectura de la bandeja el chat no lo enseña.
-Implicados: EMAIL_INBOX-F05, CHAT-F08
-
-### CHAT-F11 Volver a la conversación
-Estado: hecho
-Vertical: común
-Actor: cliente
-Pantalla: Página del chat
-Pasos:
-1. El cliente vuelve a la página del chat en el mismo navegador: su conversación sigue ahí, con lo que el equipo
-   contestó mientras tanto, abierta por el último mensaje.
-2. Desde otro navegador o dispositivo, pulsa **Seguir en el chat** en cualquier respuesta que recibió por correo: se abre
-   su conversación, y ese navegador la guarda desde entonces.
-3. Escribir su correo en la página desde otro navegador empieza una conversación nueva, sin enseñar ninguna anterior.
-Entra: la llave guardada en el navegador o la del enlace.
+1. El cliente vuelve a la página del chat en el mismo navegador: se abre su conversación, con lo que el equipo contestó
+   mientras tanto.
+2. Desde otro dispositivo, o si su navegador la ha olvidado, toca **Seguir en el chat** en cualquier correo con una
+   respuesta: se abre esa conversación, y ese navegador la recuerda desde entonces.
+3. Dar su correo en otro navegador empieza una conversación nueva, sin enseñar ninguna anterior.
+Entra: la llave que guarda el navegador o la del enlace.
 Sale: la conversación, para leer y seguir escribiendo.
-Si falla: un enlace que ya no abre nada (la conversación se borró de la bandeja, o se desconectó su cuenta) dice
-«Este enlace ya no abre ninguna conversación. Puedes empezar otra.», con el primer paso para empezar otra. Si la
-conversación no se puede cargar, el motivo con **Reintentar**, y se puede seguir escribiendo.
-Implicados: CHAT-F06, CHAT-F08, EMAIL_INBOX-F04, EMAIL_INBOX-F21
+Si falla: un enlace que ya no abre nada (se borraron los datos del cliente) dice «Este enlace ya no abre ninguna
+conversación. Puedes empezar otra.», con lo necesario para empezar otra, y el navegador sigue recordando la
+conversación que tenía. Si la conversación no se puede cargar, el motivo con **Reintentar**, y se puede seguir
+escribiendo.
+Implicados: CHAT-F06, CHAT-F10, CHAT-F17
 
 ### CHAT-F12 Demasiados mensajes seguidos
 Estado: hecho
@@ -347,14 +436,14 @@ Vertical: común
 Actor: cliente
 Pantalla: Página del chat
 Pasos:
-1. Un mismo dispositivo envía muchos mensajes seguidos, o empieza muchas conversaciones en una hora.
+1. Desde una misma conexión se envían muchos mensajes seguidos, o se empiezan muchas conversaciones en una hora.
 2. El siguiente no sale: encima del cuadro, «Has enviado muchos mensajes seguidos. Espera unos minutos y vuelve a
    intentarlo.», con lo escrito y sus archivos conservados.
-3. Si el negocio recibe en una hora muchos más mensajes de los normales, de cualquier cliente: «<negocio> está recibiendo
-   muchos mensajes ahora mismo. Inténtalo de nuevo en unos minutos.».
+3. Si el negocio recibe en una hora muchos más mensajes de los normales, de cualquier cliente, encima del cuadro sale
+   el nombre del negocio con «… está recibiendo muchos mensajes ahora mismo. Inténtalo de nuevo en unos minutos.».
 4. Pasados unos minutos, el mismo mensaje sale con **Enviar**.
-Entra: el dispositivo del cliente (una huella de su dirección de red, nunca la dirección) y los mensajes del negocio.
-Sale: nada entra en la bandeja ni en el buzón mientras dura el límite.
+Entra: la conexión del cliente (una huella de su dirección de red, nunca la dirección) y los mensajes del negocio.
+Sale: nada entra en la conversación mientras dura el límite.
 Si falla: —
 Implicados: CHAT-F06, CHAT-F07
 
@@ -364,141 +453,430 @@ Vertical: común
 Actor: cliente; propietario, administrador
 Pantalla: Página del chat, Ajustes
 Pasos:
-1. Con el Chat encendido sin cuenta (nunca se eligió, o su cuenta se desconectó de la Bandeja de correo), la página del
-   chat enseña el logo y el nombre del negocio y «El chat de <negocio> no está disponible», con **Ir a la web** si la
-   página web está publicada; no deja escribir.
+1. Con el chat cerrado en sus ajustes, la página del chat enseña el logo y el nombre del negocio y que su chat no está
+   disponible, con **Ir a la web** si la página web está publicada; no enseña conversaciones ni deja escribir.
 2. La web deja de enseñar el botón del chat.
-3. La campana del propietario y del administrador dice «El chat está cerrado para tus clientes», con **Ir a Ajustes**.
-4. Al guardar una cuenta (CHAT-F01), la página vuelve a abrirse y el aviso se va.
-Entra: la cuenta del chat, o que no la hay.
-Sale: la página cerrada y el aviso de la campana. Con la app apagada en «Mis apps», la página no existe, como las demás
-páginas públicas de una app apagada.
-Si falla: —
-Implicados: CHAT-F01, CHAT-F05, EMAIL_INBOX-F04
+3. El equipo sigue viendo y contestando las conversaciones que ya había; al cliente le llegan sus respuestas por correo.
+4. El enlace «Dejar de recibir estos correos» de esos correos sigue funcionando: bajo el aviso del chat cerrado, la
+   página pregunta y da de baja como con el chat abierto (CHAT-F18), sin enseñar la conversación.
+5. Al abrirlo otra vez, la página vuelve a dejar escribir y el botón vuelve a la web.
+Entra: el interruptor de la página del chat.
+Sale: la página cerrada. Con la app apagada en «Mis apps», la página no existe, como las demás páginas públicas de una
+app apagada.
+Si falla: un mensaje que salía mientras se cerraba no se guarda, y la página pasa a decir que el chat no está
+disponible. Un enlace de baja que ya no abre nada lo dice bajo el aviso; si su conversación no se puede leer, el motivo
+con **Reintentar**.
+Implicados: CHAT-F01, CHAT-F05, CHAT-F10, CHAT-F18
+
+### CHAT-F14 Enterarse: la campana, el sonido y el aviso de la app
+Estado: hecho
+Vertical: común
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Conversaciones
+Pasos:
+1. Al llegar un mensaje de un cliente, la campana del Hub cuenta las conversaciones con algo sin leer («2 conversaciones
+   del chat sin leer») y lleva a **Chat → Conversaciones**.
+2. Cada Hub abierto suena con el timbre de la pantalla de Cocina. El navegador solo deja sonar a una página que alguien
+   ha tocado desde que se abrió: hasta ese primer toque o tecla, el sonido espera.
+3. En la app de ERPlora instalada, en el ordenador y en Android, sale un aviso del sistema mientras está abierta, con
+   quién escribió y lo que escribió; al tocarlo se abre esa conversación.
+4. En cuanto alguien abre la conversación, la campana baja en todas las pantallas.
+Entra: los mensajes de los clientes.
+Sale: el contador de la campana y los avisos del dispositivo; nada cambia.
+Si falla: sin conexión, la campana y los avisos se ponen al día al volver; un sonido perdido mientras tanto no se repite.
+Implicados: CHAT-F03, CHAT-F06, CHAT-F07, la campana de la barra superior, los avisos de la app instalada
+
+### CHAT-F15 El correo al equipo si nadie lee en 5 minutos
+Estado: hecho
+Vertical: común
+Actor: sistema
+Pantalla: ninguna (se ve en el correo de cada persona del equipo)
+Pasos:
+1. Un mensaje de un cliente lleva 5 minutos sin que nadie del equipo haya abierto su conversación.
+2. A cada persona con el permiso del Chat que tiene correo le llega uno desde el correo de ERPlora (noreply@erplora.com),
+   con quién escribió, lo que escribió y el enlace a la conversación en el Hub.
+3. Sale uno por conversación y persona, y no se repite hasta que alguien la abre y llega otro mensaje sin leer.
+4. Si alguien abre la conversación antes de los 5 minutos, no sale.
+Entra: los mensajes sin leer y el equipo con el permiso del Chat.
+Sale: el correo, en el idioma de cada persona; la conversación no cambia. Quien no ve el contacto de los clientes recibe
+el correo sin el del cliente (BASE-F119).
+Si falla: si el correo no sale, se vuelve a intentar al minuto siguiente; a quien ya le llegó no se le repite.
+Implicados: CHAT-F03, CHAT-F14, BASE-F119
+
+### CHAT-F16 Unir la conversación a la ficha por el correo
+Estado: hecho
+Vertical: común
+Actor: sistema
+Pantalla: ninguna (se ve en Conversaciones)
+Pasos:
+1. Al empezar una conversación, se une a la ficha de Clientes con el correo que dio el cliente, sin distinguir
+   mayúsculas, si hay una sola ficha viva con ese correo: la lista la nombra por la ficha y la ventana enlaza a ella.
+2. Si no hay ninguna ficha con ese correo, o hay varias, la conversación queda sin ficha y no se crea ninguna.
+3. Una ficha creada, corregida o recuperada después se une a las conversaciones de su correo que no tienen ficha.
+4. Al unir dos fichas del mismo cliente, sus conversaciones pasan a la que se queda; al eliminar una ficha, sus
+   conversaciones quedan sin ficha y otra ficha viva con ese correo las puede reclamar.
+Entra: el correo de cada conversación y las fichas de Clientes, con sus avisos.
+Sale: la conversación unida a su ficha, o sin ella; aviso `chat.conversation.customer_linked`.
+Si falla: el aviso de Clientes se vuelve a intentar; repetirlo no cambia nada.
+Implicados: CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F07, CUSTOMER-F13, CUSTOMER-F33
+
+### CHAT-F17 Borrar los datos de un cliente borra sus conversaciones
+Estado: hecho
+Vertical: común
+Actor: sistema
+Pantalla: ninguna (se borra desde la ficha, en Clientes)
+Pasos:
+1. En Clientes se borran los datos personales de una ficha.
+2. Todas las conversaciones del chat unidas a esa ficha se borran, con sus mensajes y sus archivos, y salen de la lista.
+3. Si el cliente vuelve a escribir, empieza una conversación nueva.
+Entra: el aviso `customer.customer.erased`.
+Sale: las conversaciones, sus mensajes y sus archivos, borrados; aviso `chat.conversation.erased` por cada una.
+Si falla: el aviso se vuelve a intentar; repetirlo no cambia nada.
+Implicados: CUSTOMER-F16
+
+### CHAT-F18 Darse de baja de los correos y volver a pedirlos
+Estado: hecho
+Vertical: común
+Actor: cliente
+Pantalla: Página del chat
+Pasos:
+1. En un correo con una respuesta, el cliente toca «Dejar de recibir estos correos»: se abre la página del chat con su
+   conversación y la pregunta «¿Dejar de recibir correos de esta conversación?».
+2. Pulsa **Dejar de recibirlos**: bajo la conversación, «No recibes correos de esta conversación.», con **Volver a
+   recibirlos**. Desde entonces no le llega ningún correo de esa conversación, que sigue funcionando en la página.
+3. Abrir el enlace no da de baja por sí solo: si pulsa **Cancelar** o cierra la página, todo sigue igual.
+4. En el Hub, la conversación dice «No recibe correos de esta conversación» bajo su correo.
+5. Para volver a pedirlos, pulsa **Volver a recibirlos**: le llega el correo de la siguiente respuesta, no los de
+   mientras tanto.
+6. Con el chat cerrado el enlace funciona igual: la página dice que el chat no está disponible, no enseña la
+   conversación y, debajo, pregunta y da de baja (CHAT-F13).
+Entra: la llave de la conversación y lo que elige el cliente.
+Sale: la conversación con sus correos o sin ellos; las demás conversaciones de ese correo no cambian.
+Si falla: si no se puede guardar, el motivo encima de la pregunta o del estado, sin cambiar nada, y se puede repetir.
+Un enlace que ya no abre nada, como al volver a la conversación.
+Implicados: CHAT-F03, CHAT-F10, CHAT-F11, CHAT-F13
+
+### CHAT-F19 Como mucho 3 mensajes seguidos del negocio
+Estado: hecho
+Vertical: común
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Conversaciones
+Pasos:
+1. En la ventana de la conversación, encima del cuadro de escribir, sale cuántos mensajes puede mandar todavía el
+   equipo hasta que el cliente conteste: 3 después de cada mensaje del cliente, y uno menos con cada respuesta, la
+   mande quien la mande.
+2. Con 3 mensajes seguidos del equipo, encima del cuadro: «El equipo ha mandado 3 mensajes seguidos. Podrás escribir de
+   nuevo cuando el cliente conteste.», y **Enviar** no se puede pulsar.
+3. Cuando el cliente vuelve a escribir, la cuenta empieza de cero y se puede contestar otra vez.
+Entra: los mensajes de la conversación.
+Sale: nada cambia mientras no queda ninguno: el cuarto mensaje no se guarda ni manda correo.
+Si falla: si otra persona del equipo manda el tercero mientras tú escribes, el tuyo no sale: encima del cuadro, el
+motivo, con lo escrito y sus archivos conservados.
+Implicados: CHAT-F07, CHAT-F08, CHAT-F10
+
+### CHAT-F20 Abrir el chat en una ventana desde la web
+Estado: no hecho
+Vertical: común
+Actor: cliente (sin cuenta)
+Pantalla: Página del chat
+Pasos:
+1. En la página web publicada del negocio, en su dirección de erplora.com, con el botón del chat visible y el chat
+   abierto, el visitante toca el botón redondo del chat de abajo a la derecha.
+2. El chat se abre en una ventana encima de la web, sin salir de ella: la misma página del chat, con el botón de cerrar
+   arriba. En el teléfono, la ventana ocupa la pantalla.
+3. Escribe y sigue la conversación como en la página del chat; al cerrar la ventana sigue en la web, y al abrirla otra
+   vez, su conversación sigue ahí.
+4. Una visita que no toca el botón no carga el chat.
+5. En el dominio propio del negocio no hay ventana: el botón lleva a la página del chat, en la dirección del negocio en
+   erplora.com.
+Entra: la web publicada, el botón visible y el chat abierto.
+Sale: lo mismo que en la página del chat.
+Si falla: dentro de la ventana, los mismos avisos que en la página del chat; con el botón oculto o el chat cerrado, la
+web no lleva el botón.
+Implicados: CHAT-F05, CHAT-F06, WEBSITE-F10
+
+### CHAT-F21 Abrir el chat desde la barra superior del Hub
+Estado: no hecho
+Vertical: común
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Conversaciones (desde el botón de la barra superior, en cualquier pantalla)
+Pasos:
+1. Con el Chat encendido, en cualquier pantalla del Hub, toca el botón del chat de la barra superior, solo con su icono;
+   en una pantalla estrecha está en el menú «⋮» de la barra, como **Chat**.
+2. Se abre una ventana con las conversaciones, la del mensaje más reciente arriba con su marca de sin leer.
+3. Toca una: su hilo, con sus archivos y **Abierta / Cerrada**; contesta como en la pantalla del Chat, y **Atrás**
+   vuelve a la lista.
+4. Al cerrar la ventana sigues en la pantalla en la que estabas, con lo que tenías a medias.
+Entra: el permiso del Chat.
+Sale: lo mismo que en la pantalla del Chat: abrir una conversación la da por leída y contestar manda la respuesta.
+Si falla: si las conversaciones no cargan, el motivo con **Reintentar** dentro de la ventana; un mensaje que no sale, el
+motivo encima del cuadro, con lo escrito conservado. Sin el permiso del Chat o con la app apagada, el botón no sale.
+Implicados: CHAT-F02, CHAT-F03, CHAT-F08, CHAT-F09
+
+### CHAT-F22 Bloquear y desbloquear a un visitante
+Estado: no hecho
+Vertical: común
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Conversaciones
+Pasos:
+1. En la ventana de la conversación, pulsa **Bloquear** y confírmalo: «Bloqueado» sale junto a su correo.
+2. Desde entonces, ni esa conversación ni nadie que dé ese correo puede escribir: en la página del chat, el mensaje no
+   sale y encima del cuadro dice «No puedes escribir en este chat.», con lo escrito conservado.
+3. La conversación sigue en la lista, con lo que se escribió.
+4. Para desbloquearlo, pulsa **Desbloquear** en la misma conversación: vuelve a poder escribir.
+Entra: la conversación y su correo.
+Sale: el correo bloqueado o desbloqueado; aviso `chat.conversation.blocked` o `chat.conversation.unblocked`.
+Si falla: el motivo dentro de la ventana; nada cambia.
+Implicados: CHAT-F06, CHAT-F07
+
+### CHAT-F23 Las conversaciones se borran a los 365 días de su último mensaje
+Estado: no hecho
+Vertical: común
+Actor: sistema
+Pantalla: ninguna (se ve en Conversaciones)
+Pasos:
+1. Una vez al día se borran las conversaciones cuyo último mensaje cumplió 365 días, con sus mensajes y sus archivos,
+   sin mandar la transcripción a nadie.
+2. Salen de la lista, y el enlace de sus correos ya no abre nada.
+3. Si el cliente vuelve a escribir, empieza una conversación nueva.
+Entra: la fecha del último mensaje de cada conversación.
+Sale: las conversaciones, sus mensajes y sus archivos, borrados; aviso `chat.conversation.erased` por cada una.
+Si falla: lo que no se pudo borrar se borra en la siguiente vuelta.
+Implicados: CHAT-F11
 
 ## Servicios: lo que entra y lo que sale
 
-Los ajustes se piden por la pantalla y por la API, con las mismas reglas y los mismos permisos. El asistente no tiene
-herramientas del Chat: cuando alguien le habla del «chat de Raúl» habla de una conversación de la bandeja de WhatsApp o
-de la de correo, que sí las tienen. La página del chat llama a sus propias operaciones por la puerta pública del Hub, sin
-sesión, y solo a esas.
+El asistente no tiene herramientas del Chat: cuando alguien le habla del «chat de Raúl» habla de una conversación de la
+Bandeja de WhatsApp o de la de correo, que sí las tienen. La página del chat llama a sus propias operaciones por la
+puerta pública del Hub, sin sesión, y solo a esas.
+
+El correo del cliente solo sale a quien ve el contacto de los clientes (BASE-F119): a cualquier otro le llega vacío, la
+lista nombra una conversación sin ficha por el correo enmascarado («a•••@gmail.com») y la búsqueda solo mira los
+nombres de las fichas.
 
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Operación | Qué devuelve | Flujos |
 |---|---|---|
-| `chat.settings.get` | La cuenta del chat (su id y su dirección), si la página está abierta, su dirección y si la web enseña el botón | F01–F05, F13 |
-| `chat.page.closed_count` | 1 si el Chat está encendido sin cuenta, cerrado para los clientes (la campana); si no, 0 | F13 |
+| `chat.settings.get` | Si el chat está abierto a los clientes, la dirección de su página y si la web enseña el botón | F01, F04, F05 |
+| `chat.conversation.list` | Las conversaciones, la del mensaje más reciente arriba, con búsqueda por correo o nombre de la ficha y filtros de estado y sin leer | F02 |
+| `chat.conversation.get` | Una conversación: el cliente, su correo, la ficha unida, el estado, si tiene algo sin leer, si el cliente recibe los correos, y cuántos mensajes le quedan al equipo hasta que el cliente conteste | F03, F09, F18, F19 |
+| `chat.message.list` | Los mensajes de una conversación por páginas, del más nuevo hacia atrás, con quién los escribió y sus archivos | F03, F08 |
+| `chat.attachment.get` | Un archivo de un mensaje, para abrirlo o descargarlo | F03 |
+| `chat.conversation.count_unread` | Cuántas conversaciones tienen algo sin leer: lo cuenta la campana | F14 |
+| `chat.conversation.notices` | Las conversaciones con algo sin leer, de la más reciente a la más antigua, con quién escribió, lo último que escribió y cuándo: el aviso del dispositivo y el sonido | F14 |
 | `chat.public.page` | Para la página y para la web: el nombre y el logo del negocio, si está abierta, si la web enseña el botón, el enlace de la política de privacidad y la dirección de la web publicada | F05, F06, F13 |
-| `chat.public.messages` | Los mensajes de la conversación de una llave, del más antiguo al más nuevo y por páginas, con sus archivos | F07–F11 |
+| `chat.public.messages` | Los mensajes de la conversación de una llave, por páginas, con sus archivos, y si el cliente recibe sus correos | F07, F08, F11, F13, F18 |
+| `chat.public.attachment` | Un archivo de la conversación de una llave | F07, F08 |
 
 ### Lo que ofrece: acciones (cambian datos)
 
 | Operación | Qué hace | Flujos |
 |---|---|---|
-| `chat.settings.update` | Elige la cuenta del chat y si la web enseña el botón | F01–F03, F05 |
-| `chat.public.send` | Guarda un mensaje del cliente en la bandeja y en el buzón; el primero, con su nombre y su correo, empieza la conversación y da su llave; pide una clave por mensaje, y repetir no lo duplica | F06, F07, F12 |
-| `chat.public.attachment` | Trae del buzón un archivo de la conversación de una llave (no guarda nada; es acción porque espera al servidor de correo fuera de toda transacción) | F07 |
+| `chat.settings.update` | Abre o cierra el chat a los clientes y decide si la web enseña el botón | F01, F05, F13 |
+| `chat.message.send` | Guarda una respuesta del equipo con su texto y sus archivos, firmada con el nombre de quien contesta, y tras guardarla manda su correo al cliente si lo quiere; rechaza la cuarta seguida sin que el cliente haya contestado; pide una clave por mensaje, y repetir no la duplica | F08, F10, F19 |
+| `chat.conversation.read` | Da la conversación por leída para todo el equipo y deja sin salir el correo al equipo que esperaba | F03 |
+| `chat.conversation.set_status` | Abierta o cerrada | F09 |
+| `chat.public.send` | Guarda un mensaje del cliente con sus archivos; el primero, con su correo, empieza la conversación, la une a la ficha de ese correo y da la llave que guarda la página; uno nuevo reabre la conversación cerrada y deja al equipo otra vez 3 mensajes; pide una clave por mensaje, y repetir no lo duplica | F06, F07, F12, F16, F19 |
+| `chat.public.set_emails` | Con la llave de la conversación, guarda si el cliente quiere o no los correos de sus respuestas, también con el chat cerrado | F13, F18 |
+
+Del sistema (sin ruta pública):
+
+| Operación | Quién la llama | Flujos |
+|---|---|---|
+| `chat.reply_email.claim`, `chat.reply_email.record` | el correo de cada respuesta al cliente: lo toma con su arriendo y apunta cómo acabó | F10 |
+| `chat.reply_email.next_due` | el planificador: cuándo hay que volver a intentar el correo de una respuesta que no salió | F10 |
+| `chat.reply_email.run` | la tarea programada que vuelve a intentar los correos al cliente que no salieron | F10 |
+| `chat.team_alert.next_due` | el planificador: cuándo toca el siguiente correo al equipo | F15 |
+| `chat.team_alert.run` | la tarea programada de cada minuto que manda los correos al equipo | F15 |
+| `chat.team_alert.claim`, `chat.team_alert.record` | cada correo al equipo: lo toma y apunta a quién le salió | F15 |
+| `chat.conversation.claim_for_customer`, `chat.conversation.release_customer` | las reacciones a Clientes | F16 |
+| `chat.conversation.move_customer` | las reacciones a Clientes | F16 |
+| `chat.conversation.erase_for_customer` | las reacciones a Clientes | F17 |
 
 ### Lo que avisa
 
-`chat.settings.updated` y `chat.conversation.started`. Llevan identificadores, nunca un nombre, un correo ni un texto
-del cliente. Los mensajes los avisa la Bandeja de correo, que es donde se guardan.
+`chat.settings.updated`, `chat.conversation.started`, `chat.message.received`, `chat.message.sent`,
+`chat.conversation.read`, `chat.conversation.status_changed`, `chat.conversation.customer_linked`,
+`chat.conversation.emails_changed` (con `emails`, si el cliente quiere los correos) y `chat.conversation.erased`. Llevan identificadores, nunca un correo, un nombre ni un
+texto del cliente.
 
 ### A qué reacciona y lo que necesita de otras apps
 
-- **Bandeja de correo** (obligatoria): sus cuentas conectadas, para elegir la del chat, y su ventana de conectar una
-  cuenta (F01, F02); la conversación y sus mensajes, donde se guarda todo lo del chat (F06–F11); la cuenta del chat, la
-  primera en su columna, y la marca «Chat» de sus conversaciones; el enlace «Seguir en el chat» al pie de cada respuesta.
-  Cuando la bandeja desconecta la cuenta del chat, la cuenta deja de existir y el Chat queda sin ella (F13), sin
-  reaccionar a ningún aviso; sus ajustes y la campana se refrescan con `email_inbox.account.disconnected`.
-- **Clientes** (la necesita la bandeja): la conversación se une a la ficha por el correo del cliente, como cualquier
-  correo de la bandeja.
-- **Página web**, solo si está activa: lee `chat.public.page` para saber si enseña el botón (F05). El Chat no la necesita.
+- **Clientes** (obligatoria): `customer.customer.created`, `customer.customer.updated` y `customer.customer.restored`
+  unen las conversaciones sin ficha de ese correo (F16); `customer.customer.merged` las pasa a la ficha que queda (F16);
+  `customer.customer.deleted` las deja sin ficha y otra ficha viva del correo las reclama (F16);
+  `customer.customer.erased` las borra con sus mensajes y sus archivos (F17). Lee las fichas por su correo y nunca crea
+  una.
+- **Página web**, solo si está activa: lee `chat.public.page` para saber si enseña el botón (F05), que lleva a la página
+  del chat. El Chat no la necesita.
+
+### Quién la usa
+
+- **Automatizaciones**: sus avisos pueden poner en marcha una automatización (FLOW-F21). Contestar a un cliente y cerrar
+  o reabrir una conversación no son pasos de una automatización: los hace una persona.
 
 ### Quién puede qué
 
 | Permiso | Propietario | Administrador | Responsable | Empleado |
 |---|---|---|---|---|
-| `chat.manage` (Ajustes: la cuenta, el enlace y el QR, el botón de la web) | sí | sí | no | no |
+| `chat.reply` (ver las conversaciones, abrir sus archivos, contestarlas, cerrarlas y reabrirlas) | sí | sí | sí | sí |
+| `chat.manage` (Ajustes: abrir o cerrar el chat, el enlace y el QR, el botón de la web) | sí | sí | no | no |
 | `chat.public` (la página del chat, sin sesión) | sí | sí | no | no |
 
-Contestar las conversaciones del chat es de la Bandeja de correo: sus permisos y su lista de quién ve cada cuenta.
-Conectar una cuenta desde el Chat pide además poder configurar la bandeja, que también tienen solo el propietario y el
-administrador.
+Las operaciones del sistema piden `chat.receive`, que ningún papel tiene.
 
 ## Para quien lo mantiene
 
 ### Modelo
 
-- `Settings` (una fila como mucho; sin ella, el Chat sin cuenta y el botón visible): `account` (FK a
-  `email_inbox.Account`, nula, `SET_NULL`), `website_button` (sí de entrada), `updated_at` y `updated_by`.
-- `Conversation`: una por conversación del chat. `inbox_conversation` (FK única a `email_inbox.Conversation`,
-  `CASCADE`: lo que la bandeja borra, al desconectar la cuenta o al borrar los datos de un cliente, se lleva su llave),
-  `token_hash` (SHA-256 de la llave, única; la llave nunca se guarda), `language` (`en` o `es`, el de la página al
-  empezar) y `started_at`. El nombre y el correo del cliente son los de la conversación de la bandeja: el Chat no los
-  copia.
+Todas las claves son UUIDv7.
+
+- `Settings` (una fila como mucho; sin ella, el chat abierto y el botón de la web oculto): `is_open` (abierto de
+  entrada, también en la base), `website_button` (`False` de entrada), `updated_at` y `updated_by`. La tabla
+  `chat_settings` se conserva. La migración que pasa `website_button` a `False` solo cambia el valor por defecto: una
+  fila ya guardada conserva lo que eligió el negocio, y a ninguno le cambia la web por sorpresa. Antes, el chat solo
+  estaba abierto a los clientes si sus ajustes tenían una cuenta de correo: los ajustes guardados sin cuenta pasan a
+  `is_open` cerrado y los que la tenían, abierto. Un negocio con el Chat encendido que nunca guardó sus ajustes queda
+  abierto, pero su web no enseña el botón hasta que lo encienda.
+- `Conversation`: `email` (el que dio el cliente), `customer` (FK nula a la ficha, `SET_NULL`), `status` (abierta o
+  cerrada), `language` (`en` o `es`, el de la página al empezar), `token_hash` (SHA-256 de la llave del enlace, única),
+  `started_at`, `last_message_at` y `last_message_preview` (para la lista), `unread_since` (el
+  primer mensaje del cliente sin leer; nulo, leída), `replies_in_a_row` (las respuestas del equipo desde el último
+  mensaje del cliente), `unsubscribed_at` (cuándo se dio de baja de los correos; nulo, los recibe), `team_alerted_at`,
+  `team_alert_keys` (los correos al equipo de su primer mensaje sin leer que ya salieron, para no repetirlos),
+  `alert_claimed_until` (el arriendo del correo al equipo) y `updated_at`. La tabla `chat_conversation` se conserva.
+- `Message`: `conversation`, `author` (cliente o equipo), `author_name` (la firma de quien contesta, al escribir),
+  `text`, `client_key` (única: un reintento no duplica), `created_at` y, en una respuesta del equipo, su correo al
+  cliente: `email_status` (ninguno, pendiente, enviándose, enviado o no enviado; ninguno en los del cliente y en las
+  respuestas con la baja puesta o de una demo), `email_due_at` (cuándo toca su próximo intento o acaba el arriendo de
+  quien lo envía; nulo, terminado, con su índice parcial) y `email_tries`.
+- `Attachment`: `message`, `name`, `content_type`, `size` y `file_key` (`chat/<id>` en `storages["hub_files"]`, bajo el
+  prefijo del negocio); sin deduplicar.
+- La copia del negocio (`blueprint_stays`) deja fuera las conversaciones, sus mensajes y sus archivos, que son
+  historia.
+- Las columnas que el Chat dejó de usar (`account` de `chat_settings` e `inbox_conversation` de `chat_conversation`)
+  siguen en la base, sin uso, hasta que salgan en un despliegue posterior, como exige
+  `base/tests/test_migration_safety.py`.
 
 ### Reglas que no se rompen
 
-- **Sin credenciales propias.** El Chat guarda qué cuenta usa y nada más. Todo lo que toca el correo (guardar el
-  mensaje, dejarlo en el buzón, leer la conversación y traer un archivo) lo hace la Bandeja de correo con sus
-  operaciones de sistema, que el Chat llama con un contexto delegado que solo puede eso; nunca escribe en sus tablas.
 - **La puerta pública.** `public_pages = {"chat": "chat.public"}`: `GET /p/<slug>/chat` sirve la página, y sus
-  operaciones (`chat.public.*`, permiso `chat.public`) entran por `POST /p/<slug>/api/<op>`, con la llave en el cuerpo.
-  Los archivos viajan en base64 dentro del JSON, como en el chat de soporte: la puerta acepta en esas llamadas un cuerpo
-  de hasta 28 MB (20 MB de archivos en base64). La entrada del primer mensaje lleva el campo trampa de Reservas online.
+  operaciones (`chat.public.*`, permiso `chat.public`) entran por `POST /p/<slug>/api/<op>`, con la llave de la
+  conversación en el cuerpo. Los archivos viajan en base64 dentro del JSON, como en el chat de soporte: la puerta acepta
+  en esas llamadas un cuerpo de hasta 28 MB (20 MB de archivos en base64). El primer mensaje lleva el campo trampa
+  (`website`) de Reservas online.
+- **La llave de la conversación.** `key_for`: HMAC de la clave del Hub sobre el id de la conversación, de la que se
+  guarda el SHA-256. `chat.public.send` la da con el primer mensaje y la página la guarda por negocio en el
+  almacenamiento del navegador (`useConversationKey`). Los correos la llevan en el fragmento
+  (`/p/<slug>/chat#<llave>`), que el navegador nunca manda al servidor: no queda en los registros de acceso ni del
+  balanceador. La página la lee y la quita de la barra de direcciones, con el chat abierto o cerrado, y la guarda en
+  lugar de la que tenía solo cuando abre su conversación: un enlace viejo no le hace olvidar la que ya tenía. Con el
+  chat cerrado solo la usa el enlace de baja, que pide a `chat.public.messages` un mensaje para saber si el cliente
+  recibe los correos, sin enseñarlo; un enlace sin la marca no lee nada y su llave no se guarda. Una llave que no casa contesta 404
+  `chat.conversation_not_found`, sin nada del negocio ni de nadie. Sin cookie ni código: si el navegador olvida la llave
+  (Safari borra a los 7 días sin uso lo que guarda la página), la vuelve a traer el enlace de cualquier correo, o el
+  cliente escribe otra vez.
 - **reCAPTCHA Enterprise**, invisible y por puntuación, con las claves de erplora.com (`RECAPTCHA_*`, apagado de
-  fábrica): `chat.public.send` es un envío (`base.public_recaptcha.RecaptchaIn`), y la página manda con él el token
-  de Google de su acción (`chat_public_send`) en `recaptcha_token`, fuera del OpenAPI y de lo que recibe la operación;
-  los archivos del cliente viajan dentro del mensaje. La puerta lo evalúa antes de ejecutarla; las lecturas
-  (`chat.public.page`, `chat.public.messages`, cada 10 segundos, y `chat.public.attachment`, que trae cada foto en
-  cuanto sale en pantalla) no. Si Google no contesta, el envío pasa y
-  siguen protegiendo el campo trampa y los límites. Encendido, la página recibe la clave de sitio en su bloque
-  `public-door` y su política de contenido admite los scripts de Google; apagado, nada de Google.
-- **La llave.** `secrets.token_urlsafe` al empezar; el navegador la guarda por negocio en su almacenamiento local. El
-  enlace personal la lleva en el fragmento (`/p/<slug>/chat#<llave>`), que el navegador nunca manda al servidor: no
-  queda en los registros de acceso ni del balanceador, al contrario que una ruta. La conversación de la bandeja guarda el
-  pie de sus respuestas con ese enlace en el idioma del cliente. Una llave que no casa contesta 404
-  `chat.conversation_not_found`, sin nada del negocio ni de nadie.
-- **Un mensaje, una vez.** Cada mensaje lleva una clave que pone la página (la misma al reintentar), que la bandeja usa
-  para no guardarlo ni dejarlo en el buzón dos veces.
-- **Los límites**, con `base.throttle` (la caché, sin filas), por la huella del dispositivo (HMAC de su dirección de red
+  fábrica): `chat.public.send` es un envío (`base.public_recaptcha.RecaptchaIn`), con el token de su acción
+  (`chat_public_send`) en `recaptcha_token`, fuera del OpenAPI y de lo que recibe la operación, y está entre los que
+  pasan si Google no contesta (`fail_open_on_unavailable`); siguen protegiendo el campo trampa y los límites. Las
+  lecturas y `chat.public.set_emails` no lo llevan: no envían nada a nadie.
+- **Un mensaje, una vez.** Cada mensaje lleva una clave que pone la página o la ventana del equipo (la misma al
+  reintentar): `Message.client_key` es única.
+- **Los límites**, con `base.throttle` (la caché, sin filas), por la huella de la conexión (HMAC de su dirección de red
   con la clave del Hub, como Reservas online): 20 mensajes cada 10 minutos y 3 conversaciones nuevas por hora por
-  dispositivo, y 300 mensajes por hora por negocio. 429 `chat.too_many_messages` y `chat.busy`, en el idioma del
+  conexión, y 300 mensajes por hora por negocio. 429 `chat.too_many_messages` y `chat.busy`, en el idioma del
   visitante.
-- **Sin conexión viva para el cliente**: un visitante no tiene sesión para las consultas vivas, así que la página vuelve
-  a leer `chat.public.messages` cada 10 segundos mientras está a la vista, como los encargos de Pedidos online.
-- **El botón de la web** lo pinta Página web sin necesitar el Chat: pregunta `chat.public.page` por su nombre y, con el
-  Chat apagado o sin él, no hay botón. Su respuesta entra en la clave con la que la web guarda la página, así que un
-  cambio se ve en cuanto caduca lo guardado (un minuto en el navegador).
-- **Lo que se comparte.** La ventana de la conversación es `SupportChat` de `@erplora/ui`, con sus textos para un
-  negocio; el enlace con su QR para imprimir y descargar, y la cabecera de la página con el logo y el nombre, son piezas
-  de la plataforma que usan también Pedidos online y Reservas online. El servidor del chat de soporte de ERPlora no se
-  comparte ni cambia.
+- **Sin conexión viva para el cliente.** Un visitante no tiene sesión para las consultas vivas: la página vuelve a leer
+  `chat.public.messages` cada 10 segundos mientras está a la vista.
+- **Leída para todos.** `unread_since` se pone con el primer mensaje del cliente sin leer; `chat.conversation.read` lo
+  vacía y deja `team_alerted_at` vacío, así que el siguiente mensaje sin leer vuelve a avisar.
+- **Como mucho 3 seguidos.** `chat.message.send` bloquea la fila de la conversación (`select_for_update`), mira la
+  cuenta de mensajes del equipo desde el último del cliente (`replies_in_a_row`, que sube con cada respuesta y vuelve a
+  cero con cada mensaje del cliente) y rechaza el cuarto con 409 `chat.reply_limit`, sin guardar nada (ni el mensaje ni
+  sus archivos en el almacén): dos personas que contestan a la vez no pasan de 3. Repetir la clave de una respuesta ya
+  guardada la devuelve, no la rechaza. Vale para todo el que llame a la operación, también la API. La conversación del
+  equipo (`chat.conversation.get` y cada fila de la lista) dice cuántos le quedan (`replies_left`).
+- **Los correos** salen por `base.business_mail.send` con el mailer de la plataforma (`MAILERS["default"]`, desde
+  `noreply@erplora.com`), sin `Reply-To` ni adjunto: `Letter` los lleva opcionales y `send` solo los pone si vienen.
+  Un negocio de demo no manda ninguno: cualquiera entra en una, y sus correos saldrían del buzón de la plataforma a
+  cualquier dirección escrita en su página.
+  - Al cliente: uno por respuesta, tras el COMMIT de `chat.message.send` (`outbound.after_commit`), con el patrón de
+    los correos de Facturación: la respuesta deja su correo pendiente (`email_status`), `chat.reply_email.claim` lo
+    toma con su arriendo, se suelta la transacción, se envía y `chat.reply_email.record` apunta cómo acabó. El correo
+    lleva como `Message-ID` el id de la respuesta: un reintento es el mismo correo. En su `language`, con el nombre del
+    negocio, quién contestó y cuándo (en la hora del negocio), el texto, cuántos archivos lleva (no van adjuntos), el
+    enlace de la conversación (la dirección pública del negocio, `p/<slug>/chat#<llave>`) y el de baja, que es el mismo
+    con la marca `&emails=off` al final del fragmento (`p/<slug>/chat#<llave>&emails=off`): la página separa la llave
+    de la marca, pregunta si se confirma y quita las dos de la barra de direcciones; como el fragmento, la marca no
+    llega al servidor. Con `unsubscribed_at` puesto no sale ninguno. Una dirección que el servidor de correo rechaza no
+    se vuelve a intentar.
+  - Al equipo: uno por conversación y persona, a la gente del negocio con usuario, correo y el permiso `chat.reply`; al
+    apuntarlo se pone `team_alerted_at`. Si a alguien no le salió, `team_alert_keys` guarda los que sí salieron y el
+    reintento solo manda los que faltan. Sin la dirección del cliente para quien no ve el contacto de los clientes.
+- **La baja.** `chat.public.set_emails`, con la llave y sin reCAPTCHA, pone o vacía `unsubscribed_at` y avisa con
+  `chat.conversation.emails_changed`; repetir lo mismo no cambia nada ni avisa. Darse de baja deja sin salir los correos
+  de respuestas que aún esperaban, y una respuesta escrita con la baja puesta no deja correo: al volver a pedirlos no
+  salen las de mientras tanto. `chat.public.messages` dice si el cliente recibe los correos (`emails`). Abrir el
+  enlace de baja no cambia nada: solo hace que la página pregunte, así que un programa que revisa el correo y abre sus
+  enlaces no da de baja a nadie. Sin cabecera `List-Unsubscribe`: su baja de un clic (RFC 8058) recibe una petición en
+  una dirección que tendría que llevar la llave en la ruta o en la consulta, que los servidores guardan en sus
+  registros, y Google solo la exige a quien envía en masa. El consentimiento de Clientes (`customer.consent`) no sirve
+  aquí: es para la publicidad y va por ficha, y una conversación puede no tener ficha.
+- **Las tareas programadas**, cada una con su consulta `pending` y tomando las conversaciones con `SKIP LOCKED` y su
+  arriendo:
+  - el reintento del correo al cliente (`chat.reply_email.run`), cada minuto: toca en el próximo intento de una
+    respuesta (`email_due_at`): un minuto después de escrita si su entrega tras el COMMIT se perdió; tras un intento
+    que el servidor de correo no aceptó, el doble de la espera anterior (1, 2, 4… minutos), hasta 8 intentos, unas dos
+    horas, y después queda como no enviado; y, mientras una entrega lo tiene, cuando acaba su arriendo;
+  - el correo al equipo (`chat.team_alert.run`), cada minuto: toca cuando `unread_since` cumple 5 minutos con
+    `team_alerted_at` vacío.
+- **Clientes.** `requires = ["customer"]`. «La única ficha viva con ese correo, sin distinguir mayúsculas» es una pieza
+  de `apps/customer` (`lock_card_with_email`). `events.py` declara `REACTIONS` y `react`, como la Bandeja de correo:
+  `created`, `updated` y `restored` → `claim_for_customer`; `merged` → `move_customer`; `deleted` →
+  `release_customer`; `erased` → `erase_for_customer`, que borra los ficheros del almacén tras el COMMIT.
+- **La campana, el sonido y el aviso**, calcados de la Bandeja de WhatsApp: un `BellCounter` `unread` hacia
+  `/chat/conversations`, con el permiso `chat.reply`, que se refresca con `chat.message.received`,
+  `chat.conversation.read` y `chat.conversation.erased`, y un `DeviceNotice` `unread` hacia
+  `/chat/conversations?conversation={id}`. El sonido, desde la pieza de fondo del Chat (`meta.background`, como el
+  anfitrión de impresión de Impresión), que sigue `chat.conversation.notices` con `limit: 1` y toca el timbre común
+  (`Chime` de `@erplora/ui`, el de Cocina) cuando llega un `at` posterior; el primer resultado solo aprende. Nada nuevo
+  en `ERPlora/live`.
+- **La pantalla del equipo.** La lista es `DataTable`; la conversación se abre en su ventana sobre la lista con
+  `?conversation=`, como en la Bandeja de correo. El hilo y el cuadro de contestar son `SupportChat` de `@erplora/ui`,
+  el mismo de la página del cliente y del chat de soporte, con `side: 'agent'` en el Hub y `side: 'customer'` en la
+  página; el enlace con su QR para imprimir y descargar, y la cabecera de la
+  página con el logo y el nombre, son piezas de la plataforma que usan también Pedidos online y Reservas online. El
+  servidor del chat de soporte de ERPlora no se comparte ni cambia.
+- **Los archivos** pasan por `base.queries.files.refuse_past_the_plans_space` al guardarse, los del cliente y los del
+  equipo, y los sirven solo las operaciones del Chat. A la página del cliente el rechazo le llega con su propio texto,
+  no con el del plan del negocio.
+- **Fuera del asistente.** Todas las operaciones llevan `ai=INTERNAL`; `chat.message.send` y
+  `chat.conversation.set_status`, además, `risk: high` con una descripción «Not an assistant tool…», para que tampoco las haga sola una automatización.
 - **Errores**: el sobre único en el idioma del visitante; 400 `recaptcha_failed` (reCAPTCHA no ve a una persona), 404
-  `chat.conversation_not_found`, 409 `chat.closed` (la página cerrada), 422 por campo (`name`, `email`, `attachments`),
-  429 `chat.too_many_messages` y `chat.busy`; en los ajustes, 409 `chat.account_gone` si la cuenta ya no está conectada.
-- **Pruebas por flujo**: en el navegador, contra los servidores de correo de mentira de la Bandeja de correo
-  (`tests/e2e/chat-helpers.ts`), en 390, 834 y 1440, con las capturas `chat-<pantalla>-<ancho>`.
-  `chat-settings.spec.ts` recorre CHAT-F01 a F04 (`chat-settings-*`, `chat-inbox-account-*`, `chat-connect-window-*`
-  y la hoja impresa, `chat-qr-sheet`); `chat-website.spec.ts`, CHAT-F05 y F13 (`chat-website-button-*`, `chat-closed-*`,
-  `chat-bell-closed-*`); `chat-customer.spec.ts`, CHAT-F06, F07, F11 y F12 (`chat-start-*`, `chat-empty-*`,
-  `chat-first-message-*`, `chat-inbox-new-*`, `chat-draft-photo-*`, `chat-photo-sent-*`, `chat-back-*`, `chat-lost-*`,
-  `chat-too-many-*`), y `chat-replies.spec.ts`, CHAT-F08 a F10 (`chat-reply-*`, `chat-link-*`, `chat-mail-program-*`,
-  `chat-email-answer-*`, `chat-inbox-thread-*`). La spec juega la lectura del buzón, y da por pasados los minutos de los
-  límites de la página y el minuto en que la web guarda la respuesta del chat borrándolos de la caché: todas las visitas
-  de una pasada salen de la misma dirección. El límite de 300 mensajes por hora del negocio se prueba solo en el servidor.
+  `chat.conversation_not_found` (una llave que no abre ninguna conversación) y
+  `chat.file_not_found`, 409 `chat.closed` (la página cerrada) y `chat.reply_limit` (el cuarto mensaje seguido del
+  equipo), 422 por campo (`email`, `text`, `attachments`), 429 `chat.too_many_messages` y `chat.busy`, y 503
+  `chat.file_not_kept` y `chat.file_unavailable` cuando el almacén de ficheros no guarda o no da un archivo; en el Hub,
+  409 `base.file_no_space` sin espacio en el plan.
+- **Pruebas por flujo**: en el navegador, en 390, 834 y 1440, con las capturas `chat-<pantalla>-<ancho>`.
 
 ### Lo que queda fuera
 
-- **Que el asistente conteste solo en el chat**: contesta una persona desde la bandeja.
-- **Recuperar la conversación en otro navegador escribiendo solo el correo**: se sigue con el enlace de cada respuesta.
-- **Poner el chat en una web que no es la del Hub** con un código para pegar.
+- **Cuando un negocio lo pida**, cada una en su trabajo: los avisos del navegador con el Hub cerrado (Web Push), un
+  aviso propio de la app de Android cuando está cerrada, que el asistente conteste solo en el chat, una videollamada
+  desde el chat (a la que se llegaría también por el enlace del correo) y poner el chat en una web que no es la del Hub
+  con un código para pegar.
 
 ## Lo que NO hace, a propósito
 
-- **No es otra bandeja**: el equipo atiende el chat en la Bandeja de correo, con todo lo que ella tiene.
-- **No guarda direcciones ni contraseñas**: usa una cuenta de la bandeja.
-- **No pide código ni cuenta al cliente**: nombre y correo bastan, y las respuestas le llegan a ese correo.
+- **No pide confirmar el correo ni una cuenta al cliente**: escribe y su mensaje llega al momento.
+- **No recuerda el dispositivo con una cookie ni pide un código**: el navegador guarda la llave de su conversación, y
+  el enlace de cada correo la abre en cualquier otro.
+- **No enseña conversaciones por saber un correo**: solo las abre su llave.
+- **No es una bandeja por persona**: un solo chat por negocio, sin asignar ni notas internas.
+- **No usa el correo del negocio**: los correos salen del correo de ERPlora, y nadie contesta respondiendo a ellos.
+- **No deja perseguir al cliente**: como mucho 3 mensajes seguidos del equipo sin que conteste.
+- **No crea fichas de Clientes**: une la conversación a la que ya existe.
 - **No cambia el chat de soporte de ERPlora**, que es otra pieza, la de erplora.com.

@@ -207,7 +207,6 @@ defineExpose({ flush });
         :contact="conversation.display_name"
         :subject="conversation.subject"
         :thread="thread"
-        :schedulable="conversation.channel !== 'chat'"
         :note-pending="noting.adding.value"
         :note-error="noting.error.value"
         @holding="(now) => (replying = now)"

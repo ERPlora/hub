@@ -4,14 +4,25 @@ Every test with the database runs as production does: inside business A's own da
 ``in_business_a``). Business B (``hub_b``) has its own database beside it; a test of B asks for ``hub_b`` and enters it.
 """
 
+import datetime as dt
+import uuid
+
 import pytest
 from django.core.cache import cache
+from django.core.files.storage import storages
 from django.test import RequestFactory
-from live.context import OperationContext, Scope
+from django.utils import timezone
+from live.context import OperationContext, Scope, system_context
 from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
-from live.operations import get
+from live.operations import INTERNAL, get
+from pydantic import BaseModel
 
+from apps.chat.keys import hash_key, key_for
+from apps.chat.models import Conversation, Message
+from apps.chat.schemas import NoIn
+from base.schemas.scheduler import PendingOut
+from base.sensitive import VIEW_CUSTOMER_CONTACT
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from control.models.hubs import Hub
 
@@ -20,6 +31,8 @@ __all__ = ["B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "in_business_a"]
 
 #: Where a visitor of the tests comes from, as the door reads it.
 VISITOR_ADDRESS = "203.0.113.7"
+#: Where the tests of the chat's emails stop the clock.
+NOON = dt.datetime(2026, 12, 14, 12, 0, tzinfo=dt.UTC)
 
 
 def ctx_for(role: str = "hub_admin", scope: Scope = A, actor="tester", language: str = "en") -> OperationContext:
@@ -34,10 +47,50 @@ def ctx_for(role: str = "hub_admin", scope: Scope = A, actor="tester", language:
 
 def visitor(scope: Scope = A, language: str = "en", address: str = VISITOR_ADDRESS) -> OperationContext:
     """The context the public door gives whoever opens the chat page: nobody, holding ``chat.public`` only."""
-    request = RequestFactory().post("/p/a/api/chat.public.send", REMOTE_ADDR=address)
+    request = RequestFactory().post(f"/p/{scope.key}/api/chat.public.send", REMOTE_ADDR=address)
     return OperationContext(
         scope=scope, actor=None, permissions=frozenset({"chat.public"}), language=language, request=request
     )
+
+
+class Browser:
+    """A customer's browser on the chat page, writing from ``address`` in ``language``."""
+
+    def __init__(self, scope: Scope = A, language: str = "en", address: str = VISITOR_ADDRESS) -> None:
+        self.scope, self.language, self.address = scope, language, address
+
+    def ctx(self) -> OperationContext:
+        return visitor(self.scope, self.language, self.address)
+
+    def call(self, name: str, payload: dict | None = None):
+        return run(name, payload, self.ctx())
+
+    def send(self, text: str = "¿Tenéis hueco el sábado?", **fields):
+        """A message of this browser: the first of a conversation needs ``email``, the next ones its ``key``."""
+        return self.call("chat.public.send", {"text": text, "client_key": str(uuid.uuid4()), **fields})
+
+
+def team(contact: bool = True, actor="tester") -> OperationContext:
+    """Somebody of the team who answers the chat, seeing the customers' contact details or not (BASE-F119)."""
+    permissions = {"chat.reply", VIEW_CUSTOMER_CONTACT} if contact else {"chat.reply"}
+    return OperationContext(scope=A, actor=actor, permissions=frozenset(permissions), language="en")
+
+
+def system(name: str, payload: dict | None = None):
+    """Run ``name`` as the platform does its reactions."""
+    return run(name, payload, system_context(A))
+
+
+def conversation(email: str = "carmen@correo.example", **fields) -> Conversation:
+    """A conversation started on the chat page with ``email``."""
+    row = Conversation(email=email, language=fields.pop("language", "es"), **fields)
+    row.token_hash = hash_key(key_for(row.id))
+    row.save(force_insert=True)
+    return row
+
+
+def written(chat: Conversation, text: str, author: str = Message.Author.CUSTOMER, name: str = "") -> Message:
+    return Message.objects.create(conversation=chat, author=author, author_name=name, text=text, client_key=uuid.uuid4())
 
 
 def run(name: str, payload: dict | None = None, ctx: OperationContext | None = None):
@@ -53,6 +106,44 @@ def named(name: str, scope: Scope = A) -> None:
 
 def events(name: str) -> list[dict]:
     return [event.payload for event in OutboxEvent.objects.filter(name=name).order_by("created_at", "id")]
+
+
+def minutes(count: float) -> dt.timedelta:
+    return dt.timedelta(minutes=count)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """The clock stopped at noon; ``clock(at)`` moves it."""
+
+    def move(at: dt.datetime) -> None:
+        monkeypatch.setattr(timezone, "now", lambda: at)
+
+    move(NOON)
+    return move
+
+
+def assert_task_operations(next_due: str, commands: list[tuple[str, type[BaseModel], type[BaseModel]]]) -> None:
+    """A scheduled task's operations: ``next_due`` says when it is due and each of ``commands`` is a step of its run, with
+    its input and its answer; none is the assistant's or the API's, and only the system holds their permission."""
+    assert (get(next_due).kind, get(next_due).input, get(next_due).output) == ("query", NoIn, PendingOut)
+    for name, op_input, op_output in commands:
+        op = get(name)
+        assert (op.kind, op.input, op.output) == ("command", op_input, op_output)
+    for name in (next_due, *(name for name, _, _ in commands)):
+        op = get(name)
+        assert (op.permission, op.ai_spec(), op.expose_api) == ("chat.receive", INTERNAL, False)
+        assert not ctx_for("hub_owner").has(op.permission)
+
+
+@pytest.fixture
+def store_refuses(hub_files, monkeypatch):
+    """The business's file store refuses to keep any file, as when it cannot be reached."""
+
+    def refuse(*args, **kwargs):
+        raise OSError("the store is down")
+
+    monkeypatch.setattr(storages["hub_files"], "save", refuse)
 
 
 @pytest.fixture(autouse=True)

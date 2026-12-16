@@ -68,7 +68,7 @@ async function receiptOf(client: Client, ids: readonly string[]): Promise<Assist
       title: one.subject,
       date: one.last_message_at ?? one.created_at,
       path: `/email_inbox/inbox?conversation=${one.id}`,
-      icon: one.channel === 'chat' ? 'ion:chatbubbles-outline' : 'ion:mail-outline',
+      icon: 'ion:mail-outline',
     })),
   };
 }

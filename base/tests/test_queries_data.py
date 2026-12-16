@@ -1,11 +1,12 @@
 """Settings › Data, the reads: the catalogue, what a blueprint brings, the export, the loads and the apps' data.
 
-``base.blueprint.list`` (also behind the Home's card) gives the seeds of the catalogue, the hub's country first and
-then the person's language, and whether the business has nothing a template brings yet; ``base.blueprint.inspect``
-what a template or a file brings, writing nothing; ``base.blueprint.export`` the ``.blueprint.zip`` of the apps and
-datasets chosen, a template never with personal data; ``base.import.list`` the loads, the last one that did not go in
-whole first; ``base.dataset.list`` every app on with what of it can travel and how many rows it has. Only who runs the
-hub reads them. Every test works in business A's own database, as production does.
+``base.blueprint.list`` (behind the Home's card, the import and the assistant alike) gives one seed per kind of
+business, in the business's language (the person's when it has none), the hub's country first, and whether the
+business has nothing a template brings yet; ``base.blueprint.inspect`` what a template or a file brings, writing
+nothing; ``base.blueprint.export`` the ``.blueprint.zip`` of the apps and datasets chosen, a template never with
+personal data; ``base.import.list`` the loads, the last one that did not go in whole first; ``base.dataset.list`` every
+app on with what of it can travel and how many rows it has. Only who runs the hub reads them. Every test works in
+business A's own database, as production does.
 """
 
 import base64
@@ -50,39 +51,61 @@ def a_file(purpose="backup", apps=("table", "customer"), data=None):
 # ── The catalogue ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def test_the_catalogue_puts_the_persons_language_first():
-    spanish = call(person(Membership.Role.OWNER, "olga", "es"), "base.blueprint.list")
-    english = call(person(Membership.Role.OWNER, "otto", "en"), "base.blueprint.list")
-
-    assert [template.key for template in spanish.templates] == [
-        "distribution.es", "hair_salon.es", "invoicing.es", "restaurant.es",
-        "distribution.en", "hair_salon.en", "invoicing.en", "restaurant.en",
-    ]  # fmt: skip
-    assert [template.key for template in english.templates][:4] == [
-        "distribution.en", "hair_salon.en", "invoicing.en", "restaurant.en"
-    ]
+SPANISH = ["distribution.es", "hair_salon.es", "invoicing.es", "restaurant.es"]
+ENGLISH = ["distribution.en", "hair_salon.en", "invoicing.en", "restaurant.en"]
 
 
-def test_the_hubs_country_goes_before_the_language(owner, monkeypatch):
+def keys_listed(ctx):
+    return [template.key for template in call(ctx, "base.blueprint.list").templates]
+
+
+def with_seeds(monkeypatch, *extra):
+    """The catalogue plus ``extra``, each ``(key, country)``: the first seed again, under that vertical and language."""
     seeds = blueprint.seeds.catalog()
-    french = blueprint.seeds.Template(**{**seeds[0].__dict__, "key": "restaurant.fr", "language": "fr", "country": "FR"})
-    monkeypatch.setattr(blueprint.seeds, "catalog", lambda: [*seeds, french])
-    Hub.objects.filter(slug=A.key).update(country="FR")
+    added = []
+    for key, country in extra:
+        vertical, language = key.split(".")
+        fields = {"key": key, "vertical": vertical, "language": language, "country": country}
+        added.append(blueprint.seeds.Template(**{**seeds[0].__dict__, **fields}))
+    monkeypatch.setattr(blueprint.seeds, "catalog", lambda: [*seeds, *added])
 
-    listed = call(owner, "base.blueprint.list")
 
-    assert listed.templates[0].key == "restaurant.fr"
+def test_the_catalogue_offers_one_template_per_kind_of_business_in_the_businesss_language(owner):
+    Hub.objects.filter(slug=A.key).update(language="en")
+
+    assert keys_listed(owner) == ENGLISH
+
+
+def test_a_business_without_a_language_is_offered_the_persons():
+    assert keys_listed(person(Membership.Role.OWNER, "olga", "es")) == SPANISH
+    assert keys_listed(person(Membership.Role.OWNER, "otto", "en")) == ENGLISH
+
+
+def test_a_kind_of_business_without_a_template_in_that_language_offers_the_one_there_is_last(owner, monkeypatch):
+    with_seeds(monkeypatch, ("bakery.fr", "FR"), ("bakery.es", "ES"))
+    Hub.objects.filter(slug=A.key).update(language="en")
+
+    assert keys_listed(owner) == [*ENGLISH, "bakery.es"]
+
+
+def test_a_business_in_a_language_without_templates_is_offered_the_english_ones(owner, monkeypatch):
+    with_seeds(monkeypatch, ("restaurant.de", "ES"))
+    Hub.objects.filter(slug=A.key).update(language="fr")
+
+    assert keys_listed(owner) == ENGLISH
+
+
+def test_the_hubs_country_goes_first_but_does_not_choose_the_language(owner, monkeypatch):
+    with_seeds(monkeypatch, ("restaurant.fr", "FR"), ("bakery.fr", "FR"))
+    Hub.objects.filter(slug=A.key).update(country="FR", language="es")
+
+    assert keys_listed(owner) == ["bakery.fr", *SPANISH]
 
 
 def test_within_its_language_the_hubs_own_vertical_comes_first(owner):
     Hub.objects.filter(slug=A.key).update(vertical="restaurant")
 
-    keys = [template.key for template in call(owner, "base.blueprint.list").templates]
-
-    assert keys == [
-        "restaurant.es", "distribution.es", "hair_salon.es", "invoicing.es",
-        "restaurant.en", "distribution.en", "hair_salon.en", "invoicing.en",
-    ]  # fmt: skip
+    assert keys_listed(owner) == ["restaurant.es", "distribution.es", "hair_salon.es", "invoicing.es"]
 
 
 def test_a_template_says_what_it_brings_by_name(owner):

@@ -24,10 +24,6 @@ class Conversation(Assignment, UUIDModel):
         PENDING = "pending", pgettext_lazy("email conversation", "Pending")
         CLOSED = "closed", pgettext_lazy("email conversation", "Closed")
 
-    class Channel(models.TextChoices):
-        EMAIL = "email", pgettext_lazy("email conversation", "Email")
-        CHAT = "chat", pgettext_lazy("email conversation", "Chat")
-
     account = models.ForeignKey(
         Account, on_delete=models.CASCADE, related_name="conversations", verbose_name=_("account")
     )
@@ -58,8 +54,6 @@ class Conversation(Assignment, UUIDModel):
     )
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.OPEN)
     view = models.CharField(_("view"), max_length=10, choices=View.choices, default=View.IMPORTANT)
-    # A conversation the business's chat started carries the chat's mark.
-    channel = models.CharField(_("channel"), max_length=10, choices=Channel.choices, default=Channel.EMAIL)
     unread_count = models.PositiveIntegerField(_("unread"), default=0)
     has_attachments = models.BooleanField(_("attachments"), default=False)
     last_message_at = models.DateTimeField(_("last email"), null=True, blank=True)
@@ -71,9 +65,6 @@ class Conversation(Assignment, UUIDModel):
     # When the Hub kept that email: a mailbox is read every few minutes, so its own date may come before an assignment
     # made meanwhile. Empty for what was kept before it was written down, which goes by the email's date.
     last_inbound_stored_at = models.DateTimeField(_("other side's last email kept"), null=True, blank=True)
-    # Plain text that every reply sent from the Hub in this conversation carries at its end, never kept in the reply's
-    # own text: the business's chat gives its visitor's link to go on in the chat.
-    reply_footer = models.TextField(_("reply footer"), blank=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
 
@@ -114,8 +105,6 @@ class Message(UUIDModel):
         # Read from the mailbox: the other side's, or one sent from another mail program.
         MAILBOX = "mailbox", pgettext_lazy("email", "Mailbox")
         HUB = "hub", pgettext_lazy("email", "Hub")
-        # Written by the business's chat on behalf of its visitor.
-        CHAT = "chat", pgettext_lazy("email", "Chat")
 
     class Status(models.TextChoices):
         RECEIVED = "received", pgettext_lazy("email", "Received")

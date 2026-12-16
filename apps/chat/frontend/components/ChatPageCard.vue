@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The chat page's card of the settings: open (with an account saved) or closed, said with words; while open, its address
-// to copy and its QR to print for the counter, a table or the shop window, or to download.
-import { StatusPill } from '@erplora/ui/components';
+// The chat page's card of the settings: the switch that opens it to customers or closes it, with its state said under
+// it, and the page's address to copy and its QR to print for the counter, a table or the shop window, or to download.
+import { IonToggle } from '@ionic/vue';
 
 import QrShare from '../../../../base/frontend/components/QrShare.vue';
 
@@ -11,6 +11,7 @@ defineProps<{
   businessName: string;
   logoUrl: string;
 }>();
+const emit = defineEmits<{ 'update:open': [open: boolean] }>();
 </script>
 
 <template>
@@ -18,20 +19,24 @@ defineProps<{
     class="settings-card"
     data-testid="chat-page-card"
   >
-    <div class="chat-page-card__head">
-      <h2 class="settings-card__title">
-        {{ $t('chat.page.title') }}
-      </h2>
-      <StatusPill
-        data-testid="chat-page-status"
-        size="sm"
-        :tone="open ? 'success' : 'warning'"
-        :label="open ? $t('chat.page.open') : $t('chat.page.closed')"
-        dot
-      />
-    </div>
+    <h2 class="settings-card__title">
+      {{ $t('chat.page.title') }}
+    </h2>
+    <ion-toggle
+      data-testid="chat-page-toggle"
+      justify="space-between"
+      :checked="open"
+      @ion-change="emit('update:open', $event.detail.checked)"
+    >
+      {{ $t('chat.page.switch') }}
+    </ion-toggle>
+    <p
+      class="settings-card__help"
+      data-testid="chat-page-status"
+    >
+      {{ open ? $t('chat.page.open') : $t('chat.page.closed') }}
+    </p>
     <QrShare
-      v-if="open"
       :url="url"
       :scan="$t('chat.page.scan')"
       :label="businessName"
@@ -44,13 +49,3 @@ defineProps<{
     />
   </section>
 </template>
-
-<style scoped>
-.chat-page-card__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-</style>

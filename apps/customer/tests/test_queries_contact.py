@@ -18,6 +18,7 @@ from live.executor import Stream, Subscription
 from live.operations import get as operation
 
 from apps.customer.models import Customer
+from apps.customer.queries.contact import masked_address
 from apps.flow.tests.test_api import get
 from base.operations import HubContextBuilder
 from base.sensitive import VIEW_CUSTOMER_CONTACT
@@ -243,3 +244,8 @@ def test_without_it_the_export_does_not_search_the_contact(marta, lacking, as_ro
     as_role("hub_manager")
     assert exported(client, search="600 111") == []
     assert len(exported(client, search="marta")) == 1
+
+
+def test_an_address_is_masked_as_google_accounts_mask_it():
+    assert masked_address("ana.lopez@gmail.com") == "a•••@gmail.com"
+    assert masked_address("") == ""

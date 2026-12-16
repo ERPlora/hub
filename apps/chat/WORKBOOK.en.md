@@ -1,216 +1,290 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:c7e315b66301 -->
+<!-- from WORKBOOK.md sha256:11613a5ae6bd -->
 
-Chat lets your customers write to you through a chat, from your website, by scanning a QR code in your premises or from
-their own email, and your team answers it in the Email inbox, like any email. The customer sees it as a chat and also
-gets every answer in their email. Chat uses one of the accounts you already have connected in the inbox: it asks for no
-other password.
+Chat lets your customers write to you from your website or by scanning a QR code, without an account: they give their
+email and their message reaches you at once. Your team answers from Chat's screen and finds out through the bell, a
+sound and the app's notice; if nobody reads it within 5 minutes, an email reaches them. With each answer, the customer gets an email with the link to continue the conversation.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:3bf9393010db -->
+<!-- from WORKBOOK.md sha256:e79d01cfcc62 -->
 
-- **A single chat page**, on your business's address, which the button of your website and the QR code you print for
-  the counter, the table or the shop window lead to. The customer writes their name and email, without an account or a
-  code, and can already write and send photos or files. It looks right on a mobile and on a computer, in the language of
-  their browser.
-- **Everything lands in the Email inbox.** Each chat conversation enters the account you chose, with the "Chat" mark,
-  and is handled like one more email: assigning it, its status, the internal notes, the Customers record and the
-  assistant are the inbox's. That account goes first in the inbox.
-- **The customer gets the answer in the chat and in their email.** Each answer also reaches them by email, in the same
-  thread, with a link to continue in the chat; if they answer from their email, what they write appears in the chat.
-- **The customer's message also stays in your mailbox**, as a website form leaves it: you can answer it from your usual
-  email program and the answer also reaches the chat.
-- **The conversation stays in their browser.** When they come back it is there; from another browser they continue it
-  with the link of any answer. Typing only their email in another browser never shows anything: nobody reads someone
-  else's conversation by knowing their address.
-- **Limits against abuse**, per customer and per business, like those of Online booking.
+- **A single chat page**, on your business's address, which the QR code you download in the settings and put wherever
+  you like (the counter, the table or the shop window), the link of each email and, if you turn its button on, your
+  website lead to. The customer writes their message and their email, without an account or a code, and the message arrives at
+  once; they can also send photos or files. It looks right on a mobile and on a computer, in the language of their
+  browser.
+- **The browser remembers their conversation.** When they come back from the same browser they see it without giving
+  anything else. On another device, or if their browser has forgotten it, they open it with the link of any email with
+  an answer. Typing an email does not show that email's conversations.
+- **A single chat per business.** Everyone with Chat's permission sees all the conversations and answers them, with no
+  inbox per person, no assigning and no internal notes. Each conversation carries the customer's email and is open or
+  closed; a new message from the customer reopens it. Opening it marks it as read for the whole team.
+- **You find out at once.** The Hub's bell counts the conversations with something unread, every open Hub rings with
+  the chime of the Kitchen screen and the installed ERPlora app shows a notice while it is open. If a message has gone 5
+  minutes without anyone reading it, an email goes to those who answer the chat.
+- **The customer finds out by email.** Each answer of your team reaches them in an email with its text and the link to
+  continue the conversation; the answer is given in the chat, not by replying to the email. Each email carries a link to
+  unsubscribe: once they confirm it, no more emails of that conversation reach them, and the conversation keeps working
+  on the page, where they can ask for them again. The unsubscribe link also works with the chat closed.
+- **You answer, you do not chase.** Your team can send at most 3 messages in a row while the customer does not answer;
+  when the customer writes again, the count starts from zero. The conversation says how many are left.
+- **The conversation is linked to the customer's record** whose email matches, in Customers. Erasing a customer's data
+  also erases their conversations.
+- **Against abuse**, the check that a person is writing, limits on messages in a row and a hidden field for robots, as
+  in Online booking. The page sends emails to nobody: the only email the customer gets is the answer of a person of your
+  team. The chat's files count towards your plan's file space.
 
-It serves the hair salon (the customer asks whether there is a slot on Saturday and sends a photo of the colour she
-wants) and the restaurant (a group asks about a set menu) alike: what changes is what is answered, not how.
+It serves the hair salon (the client asks whether there is a slot on Saturday and sends a photo of the colour she wants)
+and the restaurant (a group asks about a set menu) alike: what changes is what is answered, not how.
 
 Who uses it:
 
-- The **owner** and the **administrator**: Chat's settings (the account, the link and the QR code, and the website's
-  button).
-- Whoever has **access to the chat's account** in the Email inbox answers its conversations, whatever their role: Chat
-  has no other screen for the team.
-- On the other side, the **customer**, who uses the chat page or their email, without an account.
+- The whole team with Chat's permission (to begin with, the **owner**, the **administrator**, the **manager** and the
+  **employee**) sees the conversations and answers them.
+- The **owner** and the **administrator**, in addition, the settings: opening or closing the chat to customers, the link
+  and the QR code, and the website's button.
+- On the other side, the **customer**, who uses the chat page without an account.
 
 ## Adopted reference
-<!-- from WORKBOOK.md sha256:781b8df60e1d -->
+<!-- from WORKBOOK.md sha256:692c231bf33e -->
 
 | Product | How it solves it | Source |
 |---|---|---|
-| Crisp | Direct link to a chat page, which may carry the visitor's email | https://help.crisp.chat/en/article/how-to-create-and-customize-a-direct-link-to-your-crisp-chatbox-174pche/ |
-| LiveChat | Its own chat page, with its link and a QR code to download | https://www.livechat.com/help/direct-chat-link/ |
-| REVE Chat | Direct chat page, with its link and its QR code | https://docs.revechat.com/reve-chat-docs/integrations/direct-chat-page |
-| Help Scout (Beacon) | Asks for the email before chatting; the copy of the conversation arrives by email | https://docs.helpscout.com/article/1233-manage-contact-settings · https://docs.helpscout.com/article/1238-chat-with-customers |
-| Intercom | Form that requires the email to start the conversation | https://www.intercom.com/help/acquire-customers/capture-high-value-prospects/require-leads-to-give-their-email-to-start-a-conversation |
-| HubSpot | The website's chat lands in the same inbox as the team's email | https://knowledge.hubspot.com/inbox/use-the-conversations-inbox |
-| Brevo | Whoever already left the website gets the chat's answers by email | https://help.brevo.com/hc/en-us/articles/360011213679 |
-| Tidio | A chat window of its own customers are sent to, besides the website's button | https://www.tidio.com/features/ |
+| Intercom | The chat opens in a window over the website; the email to start is optional (requiring it loses around 30 % of the conversations); the answer reaches the customer by email, and the team is notified with the screen open and by email | https://www.intercom.com/help/en/articles/2301967-require-leads-to-give-their-email-to-start-a-conversation · https://www.intercom.com/help/en/articles/250-push-email-chat-and-post-notifications-for-customers · https://www.intercom.com/help/en/articles/187-how-teammates-get-notifications |
+| Crisp | The chat in a window over the website; remembers the device with a 6-month cookie and notifies the team by email of what it has not seen | https://help.crisp.chat/en/article/crisp-chatbox-cookie-and-ip-policy-1147xor/ · https://help.crisp.chat/en/article/how-do-email-notifications-work-q3gel4/ |
+| LiveChat | Its own chat page, with its link and a QR code to download; blocking a visitor who bothers | https://www.livechat.com/help/direct-chat-link/ · https://www.livechat.com/help/dealing-with-confused-or-abusive-visitors/ |
+| Tidio | A chat window over the website; blocking a visitor; notice emails to the team | https://www.tidio.com/features/ · https://help.tidio.com/hc/en-us/articles/5463328751516-Banning-visitors · https://help.tidio.com/hc/en-us/articles/5464880720284-Send-emails-from-Tidio |
+| tawk.to | A pre-chat form with the email, optional and unverified | http://help.tawk.to/article/using-the-pre-chat-form |
+| HubSpot | The email the visitor gives creates or joins a contact, without verifying it | https://knowledge.hubspot.com/inbox/create-contacts-in-your-conversations-inbox |
+| Smartsupp | Warns that the first message held back after a form is lost if the visitor closes it | https://help.smartsupp.com/chatbox/contact-form |
+| Shopify Inbox | Requires signing in to talk to the staff, to confirm that the email belongs to whoever writes | https://help.shopify.com/en/manual/inbox/chat-settings-and-appearance/settings |
+| Chatwoot | A 6-digit code by email to recover the conversation on another device | https://github.com/chatwoot/chatwoot/pull/16202 |
+| Meta (WhatsApp Business Platform) | Only lets the business write freely to whoever has written in the last 24 hours | https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages |
+| Google | Requires one-click unsubscribe in the header from whoever sends bulk email | https://support.google.com/a/answer/81126 |
 
-**Wins:** a single chat page with its link and its QR code (LiveChat, REVE Chat, Crisp), which the website's button also
-leads to (Tidio); name and email before the first message, without a code (Help Scout, Intercom); the conversation in
-the browser and the answers by email with their link (Crisp, Help Scout, Brevo); and everything in the same inbox as the
-team's email (HubSpot), with the chat working on top of email so it can also be answered from an email program (Help
-Scout, Crisp, Freshdesk).
-**Why not the others:** a code by email before writing forces the customer to leave the chat to start; a separate inbox
-for the chat splits the team's work in two places; recovering the conversation by typing only the email lets whoever
-knows someone's address read their conversation.
+**Wins:** writing and giving the email without confirming it, with the message arriving at once (Intercom, tawk.to,
+HubSpot); the chat in a window over the website (Intercom, Crisp, Tidio) and a chat page with its link and its QR code
+(LiveChat); the answer by email with the link to continue (Intercom); for the team, the notice with the screen open and
+an email a few minutes later (Intercom, Crisp, Tidio); blocking a visitor (LiveChat, Tidio); and that the business
+answers without chasing, like WhatsApp's 24-hour window (Meta): at most 3 messages in a row, because sometimes a
+catalogue or more information has to be sent.
+**Why not the others:** confirming the email or signing in before writing (Shopify Inbox) holds back the first message,
+which is lost if the visitor closes (Smartsupp) or if the confirmation lands in spam; remembering the device with a
+cookie (Crisp) or a code by email (Chatwoot) are extra pieces when the link of each email already opens the
+conversation; running the chat on top of a connected mailbox forces a small business to connect one; recovering the
+conversations by typing only the email lets whoever knows someone's address read theirs; and one-click unsubscribe in
+the header is for bulk sending (Google), not for the answer of a conversation.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:04ddc295d0a8 -->
+<!-- from WORKBOOK.md sha256:8d4554fd5c34 -->
 
-1. Turn on the **Email inbox** and connect in it the address the chat will use (for example, citas@), or connect it
-   later from Chat's settings.
-2. Turn on **Chat** in "My apps" and open **Chat → Settings**: choose the account and press **Save**.
-3. Open the chat page's link on a mobile, write a message and see it arrive in the Email inbox.
+1. Turn on **Chat** in "My apps" (it also turns on Customers if it was not): the chat is open to customers.
+2. Open **Chat → Settings** and copy the chat page's link or download its QR code. For your website to carry the chat's
+   button, turn on **Chat button on the website**, which starts off.
+3. Open the link on a mobile, write a message with an email and see it arrive in **Chat → Conversations**.
 
 ## Screens
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
-### Settings
-<!-- from WORKBOOK.md sha256:a8ec725574ca -->
-Only for the owner and the administrator. Here you choose the Email inbox account the chat uses, share the link and the
-QR code of its page and decide whether your website shows the chat's button.
+### Conversations
+<!-- from WORKBOOK.md sha256:5a7cfd0c2909 -->
+For the whole team with Chat's permission. Here are the conversations with your customers, open and closed, the one with
+the latest message on top; search by the customer's email or name, or filter by status or by unread. When you open one,
+its thread shows in a window: from there you answer, also with photos or files, and close or reopen it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:909ee2945305 -->
-Menu **Chat → Settings** (title "Chat"), owner and administrator only. Three cards, one under the other:
+<!-- from WORKBOOK.md sha256:e1a9fed7ad66 -->
+Menu **Chat → Conversations** (title "Chat"). The list is the table of the three sizes, 50 per page. Each row says the
+**customer** (the name of their Customers record or, without a record, their email), the beginning of the **last
+message**, its **time** (the time if it is today, "Yesterday", or the date, on the business's clock), the **status**
+(Open or Closed) and whether there is anything **unread**. Search by email or name; **Filters**, beside the search (on a
+mobile, in a sheet over the list), with **Status** and **Unread**, and **Apply**. Tapping the row opens the
+conversation. On a mobile the table leaves the customer and the time in sight; the rest shows on opening the row with
+its arrow.
 
-- **Chat account**: each account connected in the Email inbox, by its address, with its round box; the chat's is
-  ticked. With no account in the inbox, instead "There is no account in the Email inbox" with **Connect account**,
-  which opens the inbox's same "Connect an account" window; once connected, the account appears already chosen.
-- **Chat page**: its status, **Open** (with an account saved) or **Closed**; its address, with **Copy link** beside it;
-  and its QR code, with **Print** and **Download** under it. What is printed is a sheet with the logo, the business's
-  name, the QR code and "Scan to write to us".
-- **Chat button on the website**: a switch, with its status written under it, "Visible" or "Hidden"; visible to begin
-  with. The website only shows it if it is published and the chat open.
+When a message arrives, its conversation goes up to the top on its own, with the unread mark, on every open screen.
 
-With no account in the inbox only the first card shows. At the bottom, **Save**, which can be pressed as soon as
-something changes. On saving: "Settings saved.".
+#### Conversation (window)
+<!-- from WORKBOOK.md sha256:dd627c59b65f -->
+It opens over the list, which stays underneath; the screen's address carries the open conversation. At the top, the
+customer (the name of their record, with the link to it, or their email) and their email, and the status buttons **Open
+/ Closed**. If the customer has unsubscribed from the emails, under their email: "Gets no emails from this conversation". Below, the thread: the
+customer's messages on the left and the team's on the right, with the name of whoever answered on the first of each run,
+the time on each one and a separator per day ("Today", "Yesterday" or the date). Photos are seen in place; other files
+are a link with their name and size. **See earlier ones** if there are more. At the bottom, "Write a message…" with
+**Attach** and **Send**, only with their icon; up to 5 files and 20 MB per message. Above the box, how many messages the
+team can still send until the customer answers; with none left, **Send** cannot be pressed. It is the same conversation
+window the customer sees, from the team's side.
 
-While Chat is on without an account, closed to customers, the owner's and the administrator's bell reminds them: "The
-chat is closed to your customers", with **Go to Settings**.
+#### The bell, the sound and the app's notice
+<!-- from WORKBOOK.md sha256:ca1f0f8d53a4 -->
+The bar's bell counts the conversations with something unread ("2 unread chat conversations") and leads to **Chat →
+Conversations**. Every Hub opened by someone with Chat's permission rings when a customer's message arrives, with the
+chime of the Kitchen screen, as soon as someone has touched the page since it was opened. The installed ERPlora app, on
+the computer and on Android, shows a system notice while it is open, with who wrote and what they wrote; tapping it
+opens that conversation.
+
+#### The email to the team
+<!-- from WORKBOOK.md sha256:e2ecba5c7360 -->
+When a customer's message has gone 5 minutes without anyone opening its conversation, each person with Chat's permission
+who has an email gets one from ERPlora's email (noreply@erplora.com), with who wrote, what they wrote and the link to
+the conversation in the Hub, in each person's language.
+
+### Settings
+<!-- from WORKBOOK.md sha256:7348fceabd91 -->
+Only for the owner and the administrator. Here you open or close the chat to your customers, share the link and the QR
+code of its page and decide whether your website shows the chat's button.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:96301b4765f1 -->
+Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two cards, one under the other:
+
+- **Chat page**: the switch **Open to customers**, with its status written under it, "Open" or "Closed"; open to begin
+  with. Its address, with **Copy link** beside it, and its QR code, with **Print** and **Download** under it. What is
+  printed is a sheet with the logo, the business's name, the QR code and "Scan to write to us".
+- **Chat button on the website**: a switch, with its status written under it, "Visible" or "Hidden"; hidden to begin
+  with. The website only shows it if it is published and the chat open, and it leads to the chat page.
+
+At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:059a65dc6099 -->
+<!-- from WORKBOOK.md sha256:d2d3a6a825dd -->
 Page `/p/<business>/chat` on the business's address, for anyone, without signing in or seeing anything of the team. At
 the top, the business's logo and name and "Chat". In the browser's language (English or Spanish).
 
-1. **The first time**, "Write to us" with **Name**, **Email** and **Start**. Below, who uses their data: "<business>
-   will use your data to answer you, and ERPlora will process it on behalf of <business>. Read the privacy policy.",
-   with the link to the policy.
-2. **The conversation**: the same window as ERPlora's support chat. With no messages yet, "How can we help you?". The
-   customer's messages on the right and the business's on the left, with the name of whoever answers on the first of
-   each run, the time on each one and a separator per day ("Today", "Yesterday" or the date). Photos are seen in place;
-   other files are a link with their name and size. At the bottom, "Write a message…" with **Attach** and **Send**, only
-   with their icon. Up to 5 files and 20 MB per message. With the reCAPTCHA check switched on, Google's badge shows in the
-   bottom right corner while the conversation is open, with no text of ours.
+1. **The first time**, the empty conversation, "How can we help you?", with **Email** above the box to write in. Below,
+   who uses their data: "Your details will be used by <business> to answer you, and ERPlora will process them on behalf
+   of <business>. Read the privacy policy.", with the link to the policy. The email and the first message go out
+   together with **Send**, and the email is not asked for again in that conversation.
+2. **The conversation**: the same window as ERPlora's support chat. The customer's messages on the right and the
+   business's on the left, with the name of whoever answers on the first of each run, the time on each one and a
+   separator per day. Photos are seen in place; other files are a link with their name and size. At the bottom, "Write a
+   message…" with **Attach** and **Send**, only with their icon. Up to 5 files and 20 MB per message. With the reCAPTCHA
+   check switched on, Google's badge shows in the bottom right corner while the conversation is open, with no text of
+   ours.
 3. With the page open, what the team answers appears on its own, within a few seconds.
+4. **The emails**: under the conversation, "We send each answer to your email." or, if they have unsubscribed, "You get
+   no emails from this conversation.", with **Get them again**.
+5. **On coming back** in the same browser, their conversation opens, with what the team answered meanwhile.
 
 On a mobile it fills the whole screen; on a computer, a centred reading column.
 
-The personal link of each answer by email opens the same page with their conversation.
+The link of an email with an answer opens the same page with that conversation, on any device; the unsubscribe link
+opens the conversation with the question "Stop getting emails from this conversation?", **Stop getting them** and
+**Cancel**.
 
 With the chat closed, under the logo and the name: "<business>'s chat is not available", with **Go to the website** if
-the business has its website published.
+the business has its website published, without conversations. Opened with the unsubscribe link of an email, the same
+question shows below and, once answered, whether they get the emails of that conversation or not.
 
 #### The email the customer gets
-<!-- from WORKBOOK.md sha256:818e35f5ae52 -->
-Each answer of the team reaches them as a real email, from the chat's address and with the name of whoever answers, in
-the same thread ("Re: Chat with <business>"), and with **Continue in the chat** at the bottom, which opens their
-conversation.
-
-#### In the Email inbox
-<!-- from WORKBOOK.md sha256:f2e712a86ad9 -->
-The chat's account goes first in the accounts column, with "Business chat" under its address. The conversations that
-arrive through the page carry the "Chat" mark and their messages "Through the chat"; they are opened and answered like
-any other conversation of the inbox.
+<!-- from WORKBOOK.md sha256:4a76686c0132 -->
+With each answer of the team, at once, an email from ERPlora's email (noreply@erplora.com), with the business's name,
+the answer (who wrote it, when and its text; its files open in the chat) and **Continue in the chat**, which opens that
+conversation on any device. At the bottom it says that the answer is given in the chat (replying to the email reaches
+nobody) and carries "Stop getting these emails". It goes in the language of their conversation.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:7c155bad7769 -->
+<!-- from WORKBOOK.md sha256:933539640f30 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
-| Settings | indicator | "There is no account in the Email inbox" with **Connect account** | the reason + **Retry**; on saving, the reason above **Save** | "You do not have permission" / "This app is not active in this business" |
+| Conversations | indicator | "There is no conversation yet."; with a search or filters, "No conversation matches." | the reason + **Retry**; in the window, the reason inside it; a message that does not go out, the reason above the box with what was written and its files kept | "You do not have permission" / "This app is not active in this business" |
+| Settings | indicator | — | the reason + **Retry**; on saving, the reason above **Save** | "You do not have permission" / "This app is not active in this business" |
 | Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry** | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:566f60741ef1 -->
+<!-- from WORKBOOK.md sha256:22ae1ab2a8d9 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
-| CHAT-F01 | Turn on Chat with an Email inbox account | done | common |
-| CHAT-F02 | Connect an account from Chat's settings | done | common |
-| CHAT-F03 | Change the chat's account | done | common |
-| CHAT-F04 | Share the chat page: the link and the QR code | done | common |
-| CHAT-F05 | Show or hide the chat button on the website | done | common |
-| CHAT-F06 | Start chatting | done | common |
+| CHAT-F01 | Turn on Chat and open or close it to customers | done | common |
+| CHAT-F02 | See the conversations | done | common |
+| CHAT-F03 | Open a conversation, which is then read for the whole team | done | common |
+| CHAT-F04 | Share the page: the link and the QR code | done | common |
+| CHAT-F05 | Show or hide the button on the website | done | common |
+| CHAT-F06 | Start chatting with the email, without confirming it | done | common |
 | CHAT-F07 | Write and send photos or files | done | common |
-| CHAT-F08 | Answer from the Email inbox | done | common |
-| CHAT-F09 | Answer from the usual email program | done | common |
-| CHAT-F10 | The customer answers from their email | done | common |
-| CHAT-F11 | Come back to the conversation | done | common |
+| CHAT-F08 | Answer from the Hub | done | common |
+| CHAT-F09 | Close and reopen a conversation | done | common |
+| CHAT-F10 | The customer gets each answer by email | done | common |
+| CHAT-F11 | Come back to the conversation in the same browser or with the email's link | done | common |
 | CHAT-F12 | Too many messages in a row | done | common |
 | CHAT-F13 | The chat closed to customers | done | common |
+| CHAT-F14 | Finding out: the bell, the sound and the app's notice | done | common |
+| CHAT-F15 | The email to the team if nobody reads within 5 minutes | done | common |
+| CHAT-F16 | Link the conversation to the record by the email | done | common |
+| CHAT-F17 | Erasing a customer's data erases their conversations | done | common |
+| CHAT-F18 | Unsubscribe from the emails and ask for them again | done | common |
+| CHAT-F19 | At most 3 messages in a row from the business | done | common |
+| CHAT-F20 | Open the chat in a window from the website | not done | common |
+| CHAT-F21 | Open the chat from the Hub's top bar | not done | common |
+| CHAT-F22 | Block and unblock a visitor | not done | common |
+| CHAT-F23 | Conversations are erased 365 days after their last message | not done | common |
 
-### CHAT-F01 Turn on Chat with an Email inbox account
-<!-- from WORKBOOK.md sha256:efd3362d7904 -->
+### CHAT-F01 Turn on Chat and open or close it to customers
+<!-- from WORKBOOK.md sha256:e3f1808e5dcd -->
 Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
 Steps:
-1. In "My apps", turn on **Chat** (it also turns on the Email inbox and Customers if they were not).
-2. Open **Chat → Settings**: **Chat account** lists the accounts connected in the Email inbox.
-3. Choose the chat's address and press **Save**: "Settings saved.". The chat page becomes **Open** and its link and QR
-   code appear.
-4. In the Email inbox, that account goes first, with "Business chat" under it.
-In: the accounts connected in the Email inbox.
-Out: the chat's account (only which one it is: no address or password of its own); the account, first in the inbox;
-notice `chat.settings.updated`. The bell stops reminding that the chat is closed.
-If it fails: if the account was disconnected from the inbox meanwhile, "That account is no longer connected in the
-Email inbox." and nothing is saved.
-Involved: EMAIL_INBOX-F01, EMAIL_INBOX-F09
+1. In "My apps", turn on **Chat** (it also turns on Customers if it was not). From then on the chat is open to
+   customers, with nothing else to set up.
+2. Open **Chat → Settings**: in **Chat page**, the switch **Open to customers** is on, with the page's link and QR
+   code.
+3. To close it, turn the switch off and press **Save**: "Settings saved.". The chat page stops letting anyone write and
+   the website stops showing the chat's button.
+4. To open it again, turn the switch on and press **Save**.
+In: the chat page's switch.
+Out: the settings saved; notice `chat.settings.updated`. The conversations do not change: the team keeps seeing and
+answering them with the chat closed.
+If it fails: if it cannot be saved, the reason above **Save**, with what was changed kept.
+Involved: CHAT-F05, CHAT-F13
 
-### CHAT-F02 Connect an account from Chat's settings
-<!-- from WORKBOOK.md sha256:977b06fb07fd -->
+### CHAT-F02 See the conversations
+<!-- from WORKBOOK.md sha256:69cebdb5917c -->
 Status: done
 Vertical: common
-Actor: owner, administrator
-Screen: Settings
+Actor: owner, administrator, manager, employee
+Screen: Conversations
 Steps:
-1. In **Chat → Settings**, with no account in the inbox, the **Chat account** card says "There is no account in the
-   Email inbox": press **Connect account**.
-2. The Email inbox's "Connect an account" window opens, the same one as in its settings: address, password and, on
-   connecting, who sees it.
-3. When it closes, the account appears in **Chat account**, already chosen. Press **Save**.
-In: the mailbox's address and password, as in the inbox.
-Out: the account connected in the inbox (with the inbox's notice) and, on saving, the chat's account, as in CHAT-F01.
-If it fails: what the inbox's window says (the server refuses the password, does not answer, the address is already
-connected); Chat stays closed until an account is saved.
-Involved: EMAIL_INBOX-F01, EMAIL_INBOX-F02, CHAT-F01
+1. Open **Chat → Conversations**: the list of the conversations with the customers, the one with the latest message on
+   top, with the customer (the name of their Customers record or, without a record, their email), the beginning of the
+   last message, its time, whether it is open or closed and whether it has anything unread.
+2. Search by the customer's email or name, or open **Filters**, choose **Status** or **Unread** and press **Apply**.
+3. When a message arrives, its conversation goes up to the top on its own, with the unread mark.
+In: the search and the filters. Whoever does not see the customers' contact sees the list without anybody's email
+(BASE-F119).
+Out: nothing changes.
+If it fails: the reason with **Retry**.
+Involved: BASE-F119
 
-### CHAT-F03 Change the chat's account
-<!-- from WORKBOOK.md sha256:d4dea34706b9 -->
+### CHAT-F03 Open a conversation, which is then read for the whole team
+<!-- from WORKBOOK.md sha256:5adc918d4b14 -->
 Status: done
 Vertical: common
-Actor: owner, administrator
-Screen: Settings
+Actor: owner, administrator, manager, employee
+Screen: Conversations
 Steps:
-1. In **Chat account**, choose another address and press **Save**.
-2. The chat's new conversations enter the new account, which becomes the first of the inbox.
-3. The conversations already there stay in their account: the customer continues them in the chat and the team answers
-   them there.
-In: the chosen account and the one there was.
-Out: the chat's account changed; notice `chat.settings.updated`.
-If it fails: as in CHAT-F01.
-Involved: CHAT-F01, CHAT-F11
+1. In the list, tap a conversation: its window opens over the list, with the customer, their email, their Customers
+   record (with the link to it) if it is linked, its status, whether the customer gets the answers' emails and the
+   thread, from the oldest message to the newest.
+2. The customer's messages go on the left and the team's on the right, with the name of whoever answered; photos are
+   seen in place and other files are a link with their name and size, which opens or downloads when tapped. **See
+   earlier ones** brings the older ones.
+3. On opening it, the unread mark goes away for the whole team, the bell goes down on every screen and the email to the
+   team no longer goes out for that conversation.
+4. **Close** the window to go back to the list.
+In: the chosen conversation. Whoever does not see the customers' contact reads it without seeing the customer's email
+(BASE-F119).
+Out: the conversation read for the whole team; notice `chat.conversation.read`.
+If it fails: the reason inside the window; the list stays available. A conversation that no longer exists (the
+customer's data was erased) says "This conversation no longer exists.".
+Involved: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F119
 
-### CHAT-F04 Share the chat page: the link and the QR code
-<!-- from WORKBOOK.md sha256:66bb83e2ffd0 -->
+### CHAT-F04 Share the page: the link and the QR code
+<!-- from WORKBOOK.md sha256:d213bfe12c66 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -219,7 +293,7 @@ Steps:
 1. In **Chat page**, press **Copy link**: "Link copied".
 2. Press **Print**: the sheet with the logo, the business's name, the QR code and "Scan to write to us" is printed, for
    the counter, the table or the shop window.
-3. Or press **Download**: the QR code is saved as a PNG image.
+3. Or press **Download**: the QR code is saved as a PNG image, to put it wherever you like.
 4. Whoever scans the QR code or opens the link reaches the chat page.
 In: the chat page's address, which does not change.
 Out: nothing changes in the Hub.
@@ -227,229 +301,472 @@ If it fails: if the QR code cannot be drawn, instead "The QR code could not be d
 cannot be pressed; if it cannot be printed, a notice with the reason.
 Involved: CHAT-F06
 
-### CHAT-F05 Show or hide the chat button on the website
-<!-- from WORKBOOK.md sha256:21c140a85a68 -->
+### CHAT-F05 Show or hide the button on the website
+<!-- from WORKBOOK.md sha256:a648aaa83eb7 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
 Steps:
-1. In **Chat button on the website**, move the switch ("Visible" or "Hidden") and press **Save**.
-2. On the business's published website, when visible, a round button with the chat icon appears at the bottom right,
-   without text ("Write to <business>" as its label and title), which opens the chat page.
-3. Hidden, or with the chat closed or off, the website does not show it.
+1. In **Chat button on the website**, move the switch ("Visible" or "Hidden"; hidden to begin with) and press
+   **Save**.
+2. On the business's published website, when visible and with the chat open, a round button with the chat icon appears
+   at the bottom right, without text (with the business's name in its label and its title), which leads to the chat
+   page.
+3. Hidden, with the chat closed or with Chat off, the website does not show it.
 In: the published website (Website) and whether the chat is open.
 Out: the setting saved; notice `chat.settings.updated`. The website shows or hides it within a minute.
 If it fails: without a published website there is nowhere to show it: the switch is saved anyway and applies when it is
 published.
 Involved: WEBSITE-F10
 
-### CHAT-F06 Start chatting
-<!-- from WORKBOOK.md sha256:c482d783fa5c -->
+### CHAT-F06 Start chatting with the email, without confirming it
+<!-- from WORKBOOK.md sha256:f82efb38a162 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
 Screen: Chat page
 Steps:
 1. The customer opens the chat page: with the website's button, by scanning the QR code or with its link.
-2. They write their **Name** and their **Email** and press **Start**: the empty conversation appears, "How can we help
-   you?".
-3. They write the first message (and, if they want, attach photos or files) and press **Send**: their message appears
-   on the right.
-4. In the Email inbox, in the chat's account, a new conversation appears with their name, the "Chat" mark and the
-   subject "Chat with <business>", in "Important" and unread; if their email is that of a Customers record, it is linked
-   to it.
-5. The message also stays in the mailbox's inbox, from the chat's address with the customer's name and with their email
-   to reply to, as a website form leaves it.
-In: the customer's name, email, text and files; their browser's language.
-Out: the conversation in the inbox, with its first message; the same email in the mailbox; in the customer's browser,
-the key of their conversation; notice `chat.conversation.started`.
-If it fails: an empty name or an email that is not an address shows under its field, with what was written kept. If the
-message does not go out, above the box "The message could not be sent. What you wrote is still here: try again.", with
-the text and the files kept; repeating does not duplicate it. If the invisible reCAPTCHA check does not see a person,
-above the box "We could not check that you are a person. Try again.", with what was written kept; if Google does not
-answer, the message goes out anyway. Too many messages: CHAT-F12. Chat closed: CHAT-F13.
-Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F06, EMAIL_INBOX-F08, CHAT-F12, CHAT-F13
+2. With no conversation in that browser, the empty conversation appears, "How can we help you?", with **Email** above
+   the box to write in and, below, the notice of who uses their data, with the link to the privacy policy.
+3. They write their email and their message (and, if they want, attach photos or files) and press **Send**: their
+   message appears on the right and reaches the business at once, without confirming the email.
+4. In **Chat → Conversations** a new conversation appears, open and unread, with their email, or with the name of their
+   Customers record if that email is a single record's.
+5. The browser remembers the conversation: on coming back to the page they see it.
+In: the customer's email, text and files; their browser's language.
+Out: the conversation with its first message and its key, which the browser keeps; notices `chat.conversation.started`
+and `chat.message.received`. The bell, the sound and the app's notice (CHAT-F14).
+If it fails: an empty email says "Enter your email." and one that is not an address, "Enter a valid email address.",
+under its field, with what was written kept. If the message does not go out, above the box "The message could not be
+sent. What you wrote is still here: try again.", with the text and the files kept; repeating does not duplicate it. If
+the invisible reCAPTCHA check does not see a person, above the box "We could not check that you are a person. Try
+again.", with what was written kept; if Google does not answer, the message goes out anyway. Too many messages in a row
+or the chat closed say so above the box.
+Involved: CHAT-F11, CHAT-F12, CHAT-F13, CHAT-F14, CHAT-F16
 
 ### CHAT-F07 Write and send photos or files
-<!-- from WORKBOOK.md sha256:dc665a0b9539 -->
+<!-- from WORKBOOK.md sha256:ac6848bb9de9 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
 Screen: Chat page
 Steps:
 1. In their conversation, the customer writes and, if they want, presses **Attach** and chooses photos or files (up to
-   5 and 20 MB per message): they are seen before sending and removed one by one.
+   5 and 20 MB per message): they are seen before sending and are removed one by one.
 2. They press **Send** (on a computer, also Enter): the message appears on the right, with its photos in place and its
    files as a link with their name and size.
-3. In the inbox, the message enters the same conversation, which is open again if it was closed, and in the mailbox, in
-   the same thread.
-4. Pressing a photo or a file opens or downloads it.
-In: the text and the files; the key of their conversation.
-Out: the message in the inbox's conversation and in the mailbox.
-If it fails: more than 5 files or 20 MB is said on choosing them. If the message does not go out, as in CHAT-F06. A
-file no longer in the mailbox: "This file is no longer available.".
-Involved: CHAT-F06, EMAIL_INBOX-F05, EMAIL_INBOX-F10
+3. In **Chat → Conversations**, the conversation goes up to the top with the unread mark and, if it was closed, goes
+   back to **Open**; the team can send up to 3 messages in a row again.
+4. Tapping a photo or a file opens or downloads it.
+In: the text and the files; their conversation's key.
+Out: the message in the conversation, with its files in the business's file space; notice `chat.message.received`.
+If it fails: more than 5 files or 20 MB says so when choosing them. If the business's plan has no space for more files,
+above the box "Files cannot be received in this chat right now. Send the message without them.", with what was written
+kept. If the message does not go out, as when starting to chat.
+Involved: CHAT-F06, CHAT-F09, CHAT-F14, CHAT-F19
 
-### CHAT-F08 Answer from the Email inbox
-<!-- from WORKBOOK.md sha256:88c7f555edb3 -->
+### CHAT-F08 Answer from the Hub
+<!-- from WORKBOOK.md sha256:9f3144613042 -->
 Status: done
 Vertical: common
-Actor: whoever has access to the chat's account in the Email inbox
-Screen: Inbox (Email inbox), Chat page
+Actor: owner, administrator, manager, employee
+Screen: Conversations, Chat page
 Steps:
-1. In the Email inbox, open the conversation with the "Chat" mark and answer it like any email.
-2. With the chat page open, the answer appears to the customer on the left within a few seconds, with the name of
+1. In the conversation window, write in "Write a message…" and, if you want, press **Attach** and choose photos or files
+   (up to 5 and 20 MB per message).
+2. Press **Send** (on a computer, also Enter): the answer appears on the right, with your name.
+3. With the chat page open, the answer appears to the customer on the left within a few seconds, with the name of
    whoever answers.
-3. It also reaches their email, from the chat's address, in the same thread and with **Continue in the chat** at the
-   bottom.
-In: the inbox's answer.
-Out: the answer in the customer's chat and in their email. Chat keeps nothing of its own: it reads it from the inbox.
-If it fails: if the email does not go out (the inbox says "Not sent"), the answer is shown in the chat anyway and the
-inbox lets the email be retried.
-Involved: EMAIL_INBOX-F12, CHAT-F11
+4. At once it also reaches them by email, with the link to continue the conversation, unless they have unsubscribed
+   from that conversation's emails.
+In: the answer's text and files.
+Out: the answer in the conversation, signed with the name of whoever answers, and its files in the business's file
+space; notice `chat.message.sent`. The email to the customer (CHAT-F10).
+If it fails: if it does not go out, the reason above the box, with what was written and its files kept; repeating does
+not duplicate it. Without space in the plan for its files, "There is no space left for that file: your plan includes
+…". With 3 messages in a row from the team without the customer having answered, it does not go out until the customer
+writes again.
+Involved: CHAT-F10, CHAT-F19
 
-### CHAT-F09 Answer from the usual email program
-<!-- from WORKBOOK.md sha256:42a19ec0a987 -->
+### CHAT-F09 Close and reopen a conversation
+<!-- from WORKBOOK.md sha256:3cb235232199 -->
 Status: done
 Vertical: common
-Actor: anyone with the password of the chat's mailbox
-Screen: Chat page
+Actor: owner, administrator, manager, employee
+Screen: Conversations
 Steps:
-1. Someone answers from their email program, outside the Hub, the customer's message that stayed in the mailbox: the
-   answer goes to the customer's email.
-2. On the inbox's next reading, the answer enters the conversation.
-3. In the customer's chat it appears on the left, with the name it was sent with.
-In: the answer read from the mailbox's sent folder.
-Out: the answer in the customer's chat.
-If it fails: until the inbox's next reading (a few minutes) the chat does not show it.
-Involved: EMAIL_INBOX-F14, EMAIL_INBOX-F05
+1. In the conversation window, press **Closed** (solved) or **Open**.
+2. The list shows it at once on every screen.
+3. If the customer writes again, the conversation goes back to **Open** on its own.
+In: the chosen status.
+Out: notice `chat.conversation.status_changed`. The customer does not see the status and can keep writing.
+If it fails: the reason inside the window; the status does not change.
+Involved: CHAT-F07
 
-### CHAT-F10 The customer answers from their email
-<!-- from WORKBOOK.md sha256:9e2ba3195eba -->
+### CHAT-F10 The customer gets each answer by email
+<!-- from WORKBOOK.md sha256:a982d24234c9 -->
+Status: done
+Vertical: common
+Actor: system
+Screen: none (it is seen in the customer's email)
+Steps:
+1. Someone in the team answers in a conversation.
+2. At once an email reaches the customer from ERPlora's email (noreply@erplora.com), with the business's name, the
+   answer (who wrote it, when and its text) and **Continue in the chat**, which opens that conversation on the chat
+   page, on any device.
+3. Each answer carries its email, even if the customer has the page open; as the team sends no more than 3 messages in
+   a row, at most 3 emails in a row reach them.
+4. The email says that the answer is given in the chat: replying to that email reaches nobody. At the bottom it carries
+   "Stop getting these emails".
+5. If the customer has unsubscribed from that conversation's emails, none goes out.
+In: the team's answer and whether the customer wants that conversation's emails.
+Out: the email, in the conversation's language; the conversation does not change.
+If it fails: if the email does not go out, it is tried again the next minute and then further and further apart (2, 4,
+8… minutes), up to 8 tries in about two hours, without repeating what already went out; an address that takes no mail
+is not tried again.
+Involved: CHAT-F08, CHAT-F11, CHAT-F18
+
+### CHAT-F11 Come back to the conversation in the same browser or with the email's link
+<!-- from WORKBOOK.md sha256:a97b366ada85 -->
 Status: done
 Vertical: common
 Actor: customer
 Screen: Chat page
 Steps:
-1. The customer answers from their email to an answer of the team.
-2. On the inbox's next reading, their email enters the same conversation, marked unread.
-3. In the chat it appears as a message of theirs, on the right, without the quoted text of before.
-In: the customer's email, in the conversation's thread.
-Out: the message in the inbox's conversation and in the chat.
-If it fails: until the inbox's next reading the chat does not show it.
-Involved: EMAIL_INBOX-F05, CHAT-F08
-
-### CHAT-F11 Come back to the conversation
-<!-- from WORKBOOK.md sha256:263a5f748bf4 -->
-Status: done
-Vertical: common
-Actor: customer
-Screen: Chat page
-Steps:
-1. The customer comes back to the chat page in the same browser: their conversation is still there, with what the team
-   answered meanwhile, opened at the last message.
-2. From another browser or device, they press **Continue in the chat** in any answer they got by email: their
-   conversation opens, and that browser keeps it from then on.
-3. Typing their email on the page from another browser starts a new conversation, without showing any earlier one.
-In: the key kept in the browser or the link's.
+1. The customer comes back to the chat page in the same browser: their conversation opens, with what the team answered
+   meanwhile.
+2. From another device, or if their browser has forgotten it, they tap **Continue in the chat** in any email with an
+   answer: that conversation opens, and that browser remembers it from then on.
+3. Giving their email in another browser starts a new conversation, without showing any earlier one.
+In: the key the browser keeps or the link's.
 Out: the conversation, to read and keep writing.
-If it fails: a link that no longer opens anything (the conversation was deleted from the inbox, or its account was
-disconnected) says "This link no longer opens any conversation. You can start another.", with the first step to start
-another. If the conversation cannot be loaded, the reason with **Retry**, and writing can go on.
-Involved: CHAT-F06, CHAT-F08, EMAIL_INBOX-F04, EMAIL_INBOX-F21
+If it fails: a link that no longer opens anything (the customer's data was erased) says "This link no longer opens any
+conversation. You can start another.", with what is needed to start another, and the browser still remembers the
+conversation it had. If the conversation cannot be loaded, the reason with **Retry**, and writing can go on.
+Involved: CHAT-F06, CHAT-F10, CHAT-F17
 
 ### CHAT-F12 Too many messages in a row
-<!-- from WORKBOOK.md sha256:0cd9f1f3e121 -->
+<!-- from WORKBOOK.md sha256:840ac57adfb1 -->
 Status: done
 Vertical: common
 Actor: customer
 Screen: Chat page
 Steps:
-1. One device sends many messages in a row, or starts many conversations in an hour.
+1. From one connection many messages are sent in a row, or many conversations are started in an hour.
 2. The next one does not go out: above the box, "You have sent many messages in a row. Wait a few minutes and try
    again.", with what was written and its files kept.
-3. If the business receives in an hour many more messages than usual, from any customer: "<business> is receiving many
-   messages right now. Try again in a few minutes.".
+3. If the business receives in an hour many more messages than usual, from any customer, above the box the business's
+   name shows with "… is receiving many messages right now. Try again in a few minutes.".
 4. After a few minutes, the same message goes out with **Send**.
-In: the customer's device (a fingerprint of its network address, never the address) and the business's messages.
-Out: nothing enters the inbox or the mailbox while the limit lasts.
+In: the customer's connection (a fingerprint of its network address, never the address) and the business's messages.
+Out: nothing enters the conversation while the limit lasts.
 If it fails: —
 Involved: CHAT-F06, CHAT-F07
 
 ### CHAT-F13 The chat closed to customers
-<!-- from WORKBOOK.md sha256:ff729f4af188 -->
+<!-- from WORKBOOK.md sha256:45580588746a -->
 Status: done
 Vertical: common
 Actor: customer; owner, administrator
 Screen: Chat page, Settings
 Steps:
-1. With Chat on without an account (it was never chosen, or its account was disconnected from the Email inbox), the
-   chat page shows the business's logo and name and "<business>'s chat is not available", with **Go to the website** if
-   the website is published; it does not let anyone write.
+1. With the chat closed in its settings, the chat page shows the business's logo and name and that its chat is not
+   available, with **Go to the website** if the website is published; it shows no conversations and does not let
+   anyone write.
 2. The website stops showing the chat's button.
-3. The owner's and the administrator's bell says "The chat is closed to your customers", with **Go to Settings**.
-4. On saving an account (CHAT-F01), the page opens again and the notice goes away.
-In: the chat's account, or that there is none.
-Out: the closed page and the bell's notice. With the app off in "My apps", the page does not exist, like the other
-public pages of an app that is off.
-If it fails: —
-Involved: CHAT-F01, CHAT-F05, EMAIL_INBOX-F04
+3. The team keeps seeing and answering the conversations there already were; their answers reach the customer by email.
+4. The "Stop getting these emails" link of those emails keeps working: under the closed chat's notice, the page asks and
+   unsubscribes as with the chat open (CHAT-F18), without showing the conversation.
+5. On opening it again, the page lets people write again and the button comes back to the website.
+In: the chat page's switch.
+Out: the closed page. With the app off in "My apps", the page does not exist, like the other public pages of an app
+that is off.
+If it fails: a message that was going out while it closed is not stored, and the page goes on to say that the chat is
+not available. An unsubscribe link that no longer opens anything says so under the notice; if its conversation cannot
+be read, the reason with **Retry**.
+Involved: CHAT-F01, CHAT-F05, CHAT-F10, CHAT-F18
+
+### CHAT-F14 Finding out: the bell, the sound and the app's notice
+<!-- from WORKBOOK.md sha256:343b54a13fbc -->
+Status: done
+Vertical: common
+Actor: owner, administrator, manager, employee
+Screen: Conversations
+Steps:
+1. When a customer's message arrives, the Hub's bell counts the conversations with something unread ("2 unread chat
+   conversations") and leads to **Chat → Conversations**.
+2. Every open Hub rings with the chime of the Kitchen screen. The browser only lets a page ring once someone has touched
+   it since it was opened: until that first touch or key, the sound waits.
+3. In the installed ERPlora app, on the computer and on Android, a system notice shows while it is open, with who wrote
+   and what they wrote; tapping it opens that conversation.
+4. As soon as someone opens the conversation, the bell goes down on every screen.
+In: the customers' messages.
+Out: the bell's counter and the device's notices; nothing changes.
+If it fails: without a connection, the bell and the notices catch up on coming back; a sound missed meanwhile is not
+repeated.
+Involved: CHAT-F03, CHAT-F06, CHAT-F07, the top bar's bell, the installed app's notices
+
+### CHAT-F15 The email to the team if nobody reads within 5 minutes
+<!-- from WORKBOOK.md sha256:5cfd17c1ff60 -->
+Status: done
+Vertical: common
+Actor: system
+Screen: none (it is seen in the email of each person in the team)
+Steps:
+1. A customer's message has gone 5 minutes without anyone in the team opening its conversation.
+2. Each person with Chat's permission who has an email gets one from ERPlora's email (noreply@erplora.com), with who
+   wrote, what they wrote and the link to the conversation in the Hub.
+3. One goes out per conversation and person, and it is not repeated until someone opens it and another unread message
+   arrives.
+4. If someone opens the conversation before the 5 minutes, it does not go out.
+In: the unread messages and the team with Chat's permission.
+Out: the email, in each person's language; the conversation does not change. Whoever does not see the customers'
+contact gets the email without the customer's (BASE-F119).
+If it fails: if the email does not go out, it is tried again the next minute; it is not repeated to whoever already got
+it.
+Involved: CHAT-F03, CHAT-F14, BASE-F119
+
+### CHAT-F16 Link the conversation to the record by the email
+<!-- from WORKBOOK.md sha256:6bfa1fdc15e3 -->
+Status: done
+Vertical: common
+Actor: system
+Screen: none (it is seen in Conversations)
+Steps:
+1. On starting a conversation, it is linked to the Customers record with the email the customer gave, case
+   insensitively, if there is a single live record with that email: the list names it by the record and the window
+   links to it.
+2. If there is no record with that email, or there are several, the conversation stays without a record and none is
+   created.
+3. A record created, corrected or recovered later is linked to the conversations of its email that have no record.
+4. On merging two records of the same customer, their conversations go to the one that stays; on deleting a record, its
+   conversations stay without a record and another live record with that email can claim them.
+In: each conversation's email and the Customers records, with their notices.
+Out: the conversation linked to its record, or without one; notice `chat.conversation.customer_linked`.
+If it fails: the Customers notice is tried again; repeating it changes nothing.
+Involved: CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F07, CUSTOMER-F13, CUSTOMER-F33
+
+### CHAT-F17 Erasing a customer's data erases their conversations
+<!-- from WORKBOOK.md sha256:c0ebf1a0ad34 -->
+Status: done
+Vertical: common
+Actor: system
+Screen: none (it is erased from the record, in Customers)
+Steps:
+1. In Customers, the personal data of a record is erased.
+2. All the chat conversations linked to that record are erased, with their messages and their files, and leave the
+   list.
+3. If the customer writes again, a new conversation starts.
+In: the notice `customer.customer.erased`.
+Out: the conversations, their messages and their files, erased; notice `chat.conversation.erased` for each one.
+If it fails: the notice is tried again; repeating it changes nothing.
+Involved: CUSTOMER-F16
+
+### CHAT-F18 Unsubscribe from the emails and ask for them again
+<!-- from WORKBOOK.md sha256:74641975512a -->
+Status: done
+Vertical: common
+Actor: customer
+Screen: Chat page
+Steps:
+1. In an email with an answer, the customer taps "Stop getting these emails": the chat page opens with their
+   conversation and the question "Stop getting emails from this conversation?".
+2. They press **Stop getting them**: under the conversation, "You get no emails from this conversation.", with **Get
+   them again**. From then on no email of that conversation reaches them, and the conversation keeps working on the
+   page.
+3. Opening the link does not unsubscribe on its own: if they press **Cancel** or close the page, everything stays as it
+   was.
+4. In the Hub, the conversation says "Gets no emails from this conversation" under their email.
+5. To ask for them again, they press **Get them again**: the email of the next answer reaches them, not those of the
+   meantime.
+6. With the chat closed the link works the same: the page says the chat is not available, does not show the
+   conversation and, below, asks and unsubscribes (CHAT-F13).
+In: the conversation's key and what the customer chooses.
+Out: the conversation with its emails or without them; the other conversations of that email do not change.
+If it fails: if it cannot be saved, the reason above the question or the status, without changing anything, and it can
+be repeated. A link that no longer opens anything, as when coming back to the conversation.
+Involved: CHAT-F03, CHAT-F10, CHAT-F11, CHAT-F13
+
+### CHAT-F19 At most 3 messages in a row from the business
+<!-- from WORKBOOK.md sha256:4aa518360274 -->
+Status: done
+Vertical: common
+Actor: owner, administrator, manager, employee
+Screen: Conversations
+Steps:
+1. In the conversation window, above the box to write in, it shows how many messages the team can still send until the
+   customer answers: 3 after each message from the customer, and one fewer with each answer, whoever sends it.
+2. With 3 messages in a row from the team, above the box: "The team has sent 3 messages in a row. You can write again
+   when the customer answers.", and **Send** cannot be pressed.
+3. When the customer writes again, the count starts from zero and the team can answer again.
+In: the conversation's messages.
+Out: nothing changes while none is left: the fourth message is neither stored nor sends an email.
+If it fails: if another person of the team sends the third one while you are writing, yours does not go out: above the
+box, the reason, with what was written and its files kept.
+Involved: CHAT-F07, CHAT-F08, CHAT-F10
+
+### CHAT-F20 Open the chat in a window from the website
+<!-- from WORKBOOK.md sha256:5e8bdcbc035d -->
+Status: not done
+Vertical: common
+Actor: customer (without an account)
+Screen: Chat page
+Steps:
+1. On the business's published website, on its address at erplora.com, with the chat's button visible and the chat
+   open, the visitor taps the round chat button at the bottom right.
+2. The chat opens in a window over the website, without leaving it: the same chat page, with the close button at the
+   top. On a phone, the window fills the screen.
+3. They write and follow the conversation as on the chat page; on closing the window they stay on the website, and on
+   opening it again, their conversation is still there.
+4. A visit that does not tap the button does not load the chat.
+5. On the business's own domain there is no window: the button leads to the chat page, on the business's address at
+   erplora.com.
+In: the published website, the button visible and the chat open.
+Out: the same as on the chat page.
+If it fails: inside the window, the same notices as on the chat page; with the button hidden or the chat closed, the
+website carries no button.
+Involved: CHAT-F05, CHAT-F06, WEBSITE-F10
+
+### CHAT-F21 Open the chat from the Hub's top bar
+<!-- from WORKBOOK.md sha256:a2e368d64be2 -->
+Status: not done
+Vertical: common
+Actor: owner, administrator, manager, employee
+Screen: Conversations (from the top bar's button, on any screen)
+Steps:
+1. With Chat on, on any screen of the Hub, tap the chat's button on the top bar, only with its icon; on a narrow screen
+   it is in the bar's "⋮" menu, as **Chat**.
+2. A window opens with the conversations, the one with the latest message on top with its unread mark.
+3. Tap one: its thread, with its files and **Open / Closed**; answer as on Chat's screen, and **Back** goes back to the
+   list.
+4. On closing the window you stay on the screen you were on, with what you had half done.
+In: Chat's permission.
+Out: the same as on Chat's screen: opening a conversation marks it as read and answering sends the answer.
+If it fails: if the conversations do not load, the reason with **Retry** inside the window; a message that does not go
+out, the reason above the box, with what was written kept. Without Chat's permission or with the app off, the button
+does not show.
+Involved: CHAT-F02, CHAT-F03, CHAT-F08, CHAT-F09
+
+### CHAT-F22 Block and unblock a visitor
+<!-- from WORKBOOK.md sha256:6fe8bb074c27 -->
+Status: not done
+Vertical: common
+Actor: owner, administrator, manager, employee
+Screen: Conversations
+Steps:
+1. In the conversation window, press **Block** and confirm it: "Blocked" shows beside their email.
+2. From then on, neither that conversation nor anyone who gives that email can write: on the chat page, the message
+   does not go out and above the box it says "You cannot write in this chat.", with what was written kept.
+3. The conversation stays in the list, with what was written.
+4. To unblock them, press **Unblock** in the same conversation: they can write again.
+In: the conversation and its email.
+Out: the email blocked or unblocked; notice `chat.conversation.blocked` or `chat.conversation.unblocked`.
+If it fails: the reason inside the window; nothing changes.
+Involved: CHAT-F06, CHAT-F07
+
+### CHAT-F23 Conversations are erased 365 days after their last message
+<!-- from WORKBOOK.md sha256:c750922ffbf5 -->
+Status: not done
+Vertical: common
+Actor: system
+Screen: none (it is seen in Conversations)
+Steps:
+1. Once a day, the conversations whose last message turned 365 days old are erased, with their messages and their
+   files, without sending the transcript to anyone.
+2. They leave the list, and the link of their emails no longer opens anything.
+3. If the customer writes again, a new conversation starts.
+In: the date of each conversation's last message.
+Out: the conversations, their messages and their files, erased; notice `chat.conversation.erased` for each one.
+If it fails: what could not be erased is erased on the next run.
+Involved: CHAT-F11
 
 ## Services: what comes in and what goes out
-<!-- from WORKBOOK.md sha256:06cc8ac96025 -->
+<!-- from WORKBOOK.md sha256:4288c8fade37 -->
 
-The settings are asked for through the screen and the API, with the same rules and the same permissions. The assistant
-has no tools of the Chat: when someone tells it about "Raúl's chat" they mean a conversation of the WhatsApp inbox or of
-the email inbox, which do have them. The chat page calls its own operations through the Hub's public door, without a
-session, and only those.
+The assistant has no tools of Chat: when someone talks to it about "Raúl's chat" they mean a conversation of the
+WhatsApp inbox or of the Email inbox, which do have them. The chat page calls its own operations through the Hub's
+public door, without a session, and only those.
+
+The customer's email only goes to whoever sees the customers' contact (BASE-F119): anyone else gets it empty, the list
+names a conversation without a record by the masked email ("a•••@gmail.com") and the search only looks at the records'
+names.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:22a5b4607fcb -->
+<!-- from WORKBOOK.md sha256:6ad9c27718a7 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
-| `chat.settings.get` | The chat's account (its id and its address), whether the page is open, its address and whether the website shows the button | F01–F05, F13 |
-| `chat.page.closed_count` | 1 if Chat is on without an account, closed to customers (the bell); otherwise, 0 | F13 |
-| `chat.public.page` | For the page and for the website: the business's name and logo, whether it is open, whether the website shows the button, the privacy policy's link and the address of the published website | F05, F06, F13 |
-| `chat.public.messages` | The messages of a key's conversation, from the oldest to the newest and by pages, with their files | F07–F11 |
+| `chat.settings.get` | Whether the chat is open to customers, its page's address and whether the website shows the button | F01, F04, F05 |
+| `chat.conversation.list` | The conversations, the one with the latest message on top, with search by email or the record's name and filters by status and unread | F02 |
+| `chat.conversation.get` | One conversation: the customer, their email, the linked record, the status, whether it has anything unread, whether the customer gets the emails and how many messages the team has left until the customer answers | F03, F09, F18, F19 |
+| `chat.message.list` | A conversation's messages by pages, from the newest backwards, with who wrote them and their files | F03, F08 |
+| `chat.attachment.get` | A message's file, to open or download it | F03 |
+| `chat.conversation.count_unread` | How many conversations have something unread: the bell counts it | F14 |
+| `chat.conversation.notices` | The conversations with something unread, from the newest to the oldest, with who wrote, what they last wrote and when: the device's notice and the sound | F14 |
+| `chat.public.page` | For the page and for the website: the business's name and logo, whether it is open, whether the website shows the button, the privacy policy's link and the published website's address | F05, F06, F13 |
+| `chat.public.messages` | The messages of a key's conversation, by pages, with their files, and whether the customer gets its emails | F07, F08, F11, F13, F18 |
+| `chat.public.attachment` | A file of a key's conversation | F07, F08 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:078b4e262dc1 -->
+<!-- from WORKBOOK.md sha256:bed2eaf32ce8 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
-| `chat.settings.update` | Chooses the chat's account and whether the website shows the button | F01–F03, F05 |
-| `chat.public.send` | Keeps a customer's message in the inbox and in the mailbox; the first, with their name and email, starts the conversation and gives its key; it asks for one key per message, and repeating does not duplicate it | F06, F07, F12 |
-| `chat.public.attachment` | Brings from the mailbox a file of a key's conversation (it keeps nothing; it is an action because it waits for the email server outside any transaction) | F07 |
+| `chat.settings.update` | Opens or closes the chat to customers and decides whether the website shows the button | F01, F05, F13 |
+| `chat.message.send` | Stores an answer of the team with its text and its files, signed with the name of whoever answers, and once stored sends its email to the customer if they want it; refuses the fourth in a row without the customer having answered; asks for one key per message, and repeating does not duplicate it | F08, F10, F19 |
+| `chat.conversation.read` | Marks the conversation as read for the whole team and keeps the waiting email to the team from going out | F03 |
+| `chat.conversation.set_status` | Open or closed | F09 |
+| `chat.public.send` | Stores a customer's message with its files; the first one, with their email, starts the conversation, links it to that email's record and gives the key the page keeps; a new one reopens the closed conversation and gives the team 3 messages again; asks for one key per message, and repeating does not duplicate it | F06, F07, F12, F16, F19 |
+| `chat.public.set_emails` | With the conversation's key, stores whether the customer wants its answers' emails or not, also with the chat closed | F13, F18 |
+
+From the system (no public route):
+
+| Operation | Who calls it | Flows |
+|---|---|---|
+| `chat.reply_email.claim`, `chat.reply_email.record` | the email of each answer to the customer: takes it with its lease and notes how it ended | F10 |
+| `chat.reply_email.next_due` | the scheduler: when the email of an answer that did not go out has to be tried again | F10 |
+| `chat.reply_email.run` | the scheduled task that tries again the emails to the customer that did not go out | F10 |
+| `chat.team_alert.next_due` | the scheduler: when the next email to the team is due | F15 |
+| `chat.team_alert.run` | the scheduled task of every minute that sends the emails to the team | F15 |
+| `chat.team_alert.claim`, `chat.team_alert.record` | each email to the team: takes it and notes whom it went out to | F15 |
+| `chat.conversation.claim_for_customer`, `chat.conversation.release_customer` | the reactions to Customers | F16 |
+| `chat.conversation.move_customer` | the reactions to Customers | F16 |
+| `chat.conversation.erase_for_customer` | the reactions to Customers | F17 |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:fef233c48515 -->
+<!-- from WORKBOOK.md sha256:26b344379fb9 -->
 
-`chat.settings.updated` and `chat.conversation.started`. They carry identifiers, never a customer's name, email or
-text. The messages are announced by the Email inbox, which is where they are kept.
+`chat.settings.updated`, `chat.conversation.started`, `chat.message.received`, `chat.message.sent`,
+`chat.conversation.read`, `chat.conversation.status_changed`, `chat.conversation.customer_linked`,
+`chat.conversation.emails_changed` (with `emails`, whether the customer wants the emails) and
+`chat.conversation.erased`. They carry identifiers, never an email, a name or a text of the customer.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:5d5199ca12af -->
+<!-- from WORKBOOK.md sha256:c2f11545ca83 -->
 
-- **Email inbox** (required): its connected accounts, to choose the chat's, and its window to connect an account (F01,
-  F02); the conversation and its messages, where everything of the chat is kept (F06–F11); the chat's account, first in
-  its column, and the "Chat" mark of its conversations; the "Continue in the chat" link at the bottom of each answer.
-  When the inbox disconnects the chat's account, the account stops existing and Chat is left without it (F13), without
-  reacting to any notice; its settings and the bell refresh with `email_inbox.account.disconnected`.
-- **Customers** (the inbox needs it): the conversation is linked to the record by the customer's email, like any email
-  of the inbox.
-- **Website**, only if it is active: it reads `chat.public.page` to know whether it shows the button (F05). Chat does
-  not need it.
+- **Customers** (required): `customer.customer.created`, `customer.customer.updated` and `customer.customer.restored`
+  link the conversations without a record of that email (F16); `customer.customer.merged` moves them to the record that
+  stays (F16); `customer.customer.deleted` leaves them without a record and another live record of the email claims
+  them (F16); `customer.customer.erased` erases them with their messages and their files (F17). It reads the records by
+  their email and never creates one.
+- **Website**, only if it is active: it reads `chat.public.page` to know whether it shows the button (F05), which leads
+  to the chat page. Chat does not need it.
+
+### Who uses it
+<!-- from WORKBOOK.md sha256:7601f7a52acf -->
+
+- **Automations**: its notices can start an automation (FLOW-F21). Answering a customer and closing or reopening a
+  conversation are not steps of an automation: a person does them.
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:23280c0ceeb3 -->
+<!-- from WORKBOOK.md sha256:6700616a72f3 -->
 
 | Permission | Owner | Administrator | Manager | Employee |
 |---|---|---|---|---|
-| `chat.manage` (Settings: the account, the link and the QR code, the website's button) | yes | yes | no | no |
+| `chat.reply` (see the conversations, open their files, answer them, close and reopen them) | yes | yes | yes | yes |
+| `chat.manage` (Settings: opening or closing the chat, the link and the QR code, the website's button) | yes | yes | no | no |
 | `chat.public` (the chat page, without a session) | yes | yes | no | no |
 
-Answering the chat's conversations belongs to the Email inbox: its permissions and its list of who sees each account.
-Connecting an account from Chat also needs being able to configure the inbox, which also only the owner and the
-administrator have.
+The system's operations ask for `chat.receive`, which no role has.

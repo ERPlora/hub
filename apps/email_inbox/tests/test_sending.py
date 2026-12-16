@@ -190,7 +190,7 @@ def test_a_new_email_starts_an_open_conversation_of_the_account(luis, citas):
     assert (conversation.account, conversation.contact_address, conversation.subject) == (
         citas, "Pedidos@Proveedor.example", "Pedido de champú"
     )
-    assert (conversation.status, conversation.view, conversation.channel) == ("open", "important", "email")
+    assert (conversation.status, conversation.view) == ("open", "important")
     message = Message.objects.get(pk=out.id)
     assert (message.subject, message.in_reply_to, message.references, message.quoted) == ("Pedido de champú", "", "", "")
     assert conversation.customer is None
