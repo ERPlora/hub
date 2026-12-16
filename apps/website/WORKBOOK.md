@@ -37,6 +37,8 @@ el contenido y el diseño se guardan por separado.
   y con su precio, sin escribirlos dos veces; ninguna categoría elegida = todas.
 - **Fresha y Booksy** (salones): la página del negocio con la galería de sus trabajos, el horario con **hoy**
   resaltado, WhatsApp como botón principal y cómo llegar.
+- **Fresha, Booksy, Square Online y las webs de restaurante de Toast**: **Reservar** en el menú de arriba y como primer
+  botón de la portada, hacia la página de reservas del propio negocio, solo mientras acepta reservas por internet.
 - **Perfil de Empresa de Google**: la valoración, el número de reseñas, **Escribir una reseña** y las reseñas tal y
   como las da Google, con su autor y su fecha, como piden sus normas de atribución
   (https://developers.google.com/maps/documentation/places/web-service/policies).
@@ -381,6 +383,9 @@ Pasos:
    página del chat.
 5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
    de los menús del negocio.
+6. Si Reservas online acepta reservas (su página de reservas está encendida), **Reservar** va en la barra, después de
+   «Nuestros menús», y es el primer botón de la portada, delante de «Escríbenos por WhatsApp» (o «Contáctanos») y
+   «Cómo llegar»; los dos abren la página de reservas del negocio.
 Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
 página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. La
@@ -392,15 +397,17 @@ ve en la siguiente visita. La
 página le dice al buscador cuál es su dirección principal: el dominio propio del negocio si se abre en él (BASE-F110),
 también desde esta dirección, que no redirige porque sigue siendo la entrada del equipo; sin dominio propio, esta. El
 botón del chat sale o se va como mucho un minuto después de encender o apagar su interruptor, o de abrir o cerrar el
-Chat, y «Nuestros menús», como mucho un minuto después de publicar el primer menú o quitar el último (más el minuto
-que el navegador puede guardar la página).
+Chat; «Nuestros menús», como mucho un minuto después de publicar el primer menú o quitar el último, y **Reservar**,
+como mucho un minuto después de encender o apagar la página de reservas (más el minuto que el navegador puede guardar
+la página).
 Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva al acceso del equipo; quien hace más de
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
-misma página: **Entrar**, el botón del chat y «Nuestros menús» llevan a su dirección de erplora.com y, sin página que
+misma página: **Entrar**, el botón del chat, «Nuestros menús» y **Reservar** llevan a su dirección de erplora.com y, sin página que
 enseñar, el dominio dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón,
-y con Menús y combos apagada o sin ningún menú publicado, sin «Nuestros menús»: nunca con un error.
+y con Menús y combos apagada o sin ningún menú publicado, sin «Nuestros menús»; con Reservas online apagada o su
+página de reservas apagada, sin **Reservar**: nunca con un error.
 Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05,
-COMBO-F16, COMBO-F17
+COMBO-F16, COMBO-F17, ONLINE_BOOKING-F01, ONLINE_BOOKING-F07
 
 ### WEBSITE-F11 Mostrar una galería de fotos
 Estado: hecho (servidor, pantalla y e2e)
@@ -549,6 +556,12 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   una visita servida de la página guardada no abre transacción. Con el Chat apagado, sin él o si no contesta, no hay
   botón, nunca un error. El botón lleva a `/p/<slug>/chat` en la dirección del negocio y, por su dominio propio, a la
   misma página en su dirección de erplora.com.
+- **Reservas online**, solo si está activa en el negocio: la página pública le pregunta por el nombre de su consulta
+  `online_booking.public.page` (ONLINE_BOOKING-F01), con un contexto que solo puede leerla (`online_booking.public`), y
+  guarda la respuesta un minuto (`booking_link`); con la página de reservas apagada la consulta dice que no existe
+  (`online_booking.page_disabled`). Con Reservas online apagada, sin ella o con su página apagada, no hay **Reservar**,
+  nunca un error. Lleva a `/p/<slug>/book` en la dirección del negocio y, por su dominio propio, a la misma página en su
+  dirección de erplora.com.
 - De la plataforma: el registro del hub (su id, para el almacén de ficheros; `base.operations.hub_id`), el almacén
   `storages["hub_files"]` y la vista `/p/media/…` (`base.storage`, `base.media`), el límite por visitante
   (`base.throttle`) y la entrada `/` (`base.public_home`, que llama al proveedor de la app).
@@ -597,6 +610,10 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
 - **El enlace a los menús** (`menu_link`): la página `menu` de Menús y combos mientras `combo.public.menu` contesta, es
   decir, mientras hay algún menú publicado (sin ninguno, contesta que no existe). Va el primero de la barra y del pie
   (`_topbar.html` y `_footer_columns.html`, `data-ep-menus`), y con él la barra se despliega aunque no haya secciones.
+- **Reservar** (`booking_link`): la página `book` de Reservas online mientras `online_booking.public.page` contesta, es
+  decir, mientras la página de reservas está encendida. Va en la barra después de «Nuestros menús» (`_topbar.html`,
+  `data-ep-book`), y con él la barra se despliega aunque no haya secciones; en la portada es el primer botón
+  (`render._calls_to_action`), así que las cuatro plantillas lo pintan con el estilo principal sin tocar su marcado.
 - **La barra y el pie de las cuatro plantillas** son componentes (`templates/website/_topbar.html`, `_footer.html`, y sus
   piezas `_footer_columns.html` y `_credit.html`, que usa también `minimal`, con otro marco): cada plantilla dice sus clases en
   una línea y el enlace **Entrar** (`login_url`) se escribe en dos sitios, la barra y el pie, nunca en cuatro ficheros.
@@ -795,7 +812,8 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   390, 834 y 1440 px, capturas `APP-WEBSITE-<clave>-<ancho>`, y `tests/e2e/website.spec.ts` (las cuatro plantillas en
   claro y oscuro, la paleta y la regresión de escribir tecla a tecla). Las e2e nunca preguntan a Google: los dos
   `website-flows*.spec.ts` se niegan a correr con `GOOGLE_PLACES_API_KEY` y WEBSITE-F12 enseña las reseñas desde una
-  última respuesta buena escrita en la fila del sitio.
+  última respuesta buena escrita en la fila del sitio. Los enlaces a las páginas de otras apps, cada uno en su
+  `tests/e2e/website-<enlace>.spec.ts` (`website-menus-link.spec.ts`, `website-book-link.spec.ts`).
 
 ## Lo que queda fuera
 
@@ -806,8 +824,7 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
 
 - Una sola página por negocio: sin páginas adicionales ni `/p/<página>`.
 - Sin HTML, CSS ni JS del usuario y sin más plantillas que las cuatro.
-- El horario no se importa de Horarios; no hay enlace de reservas hasta que exista la página de Reservas online en
-  `/p/…`.
+- El horario no se importa de Horarios.
 - Las imágenes se guardan tal cual (sin variantes de tamaño ni recorte, y sin quitarles los metadatos EXIF); no se
   borran las que dejan de usarse ni las versiones antiguas.
 - Sin sitemap ni robots más allá de la etiqueta `noindex` de la vista previa.

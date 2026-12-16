@@ -26,10 +26,11 @@ the erplora.com address is still the team's way in.
 
 A page whose bar names nobody goes by the business's name, as erplora.com registered it (Settings › Business: the
 registry row the host loaded), or by its address's slug when it has none, as a demo (hub#2084). The business's Chat,
-while it wants it, puts its button on the page (``chat_button``), and Menus and combos, while a menu is published, the
-link to its menus' page (``menu_link``), both to their page on the business's address on erplora.com (``app_pages``,
-each answer kept a minute). A page is kept with the main address, the name, the chat button and the menus' link it
-shows, and one kept before any of them changed is painted again, so it never shows those of before.
+while it wants it, puts its button on the page (``chat_button``), Menus and combos, while a menu is published, the
+link to its menus' page (``menu_link``), and Online booking, while its page takes bookings, «Book» (``booking_link``),
+each to its page on the business's address on erplora.com (``app_pages``, each answer kept a minute). A page is kept
+with the main address, the name and the links to those pages it shows, and one kept before any of them changed is
+painted again, so it never shows those of before.
 """
 
 from django.core.cache import cache
@@ -39,7 +40,7 @@ from django.utils.translation import get_supported_language_variant
 from django.utils.translation.trans_real import parse_accept_lang_header
 from live.context import Scope
 
-from apps.website import app_pages, chat_button, menu_link, queries, services
+from apps.website import app_pages, booking_link, chat_button, menu_link, queries, services
 from apps.website.csp import own_domain_policy, public_policy
 from apps.website.render import local_day, render_site
 from base import custom_domains
@@ -75,6 +76,7 @@ def respond(request: HttpRequest) -> HttpResponse:
         "name": request.hub.name or slug,
         "chat": app_pages.address(chat_button.PAGE, scope, hub_address),
         "menus": app_pages.address(menu_link.PAGE, scope, hub_address),
+        "book": app_pages.address(booking_link.PAGE, scope, hub_address),
     }
     html = _kept(queries.public.page_cache_key(slug, version, language, today, currency, own_domain=own_domain), marks)
     if html is None:
@@ -97,7 +99,7 @@ def respond(request: HttpRequest) -> HttpResponse:
             reviews=queries.editor.shown_reviews(slug, page["content"], page.get("reviews_snapshot")),
             hub_address=hub_address,
             canonical=marks["main"],
-            links={"chat": marks["chat"], "menus": marks["menus"]},
+            links={"chat": marks["chat"], "menus": marks["menus"], "book": marks["book"]},
         )
         cache.set(
             queries.public.page_cache_key(slug, page["version"], language, today, currency, own_domain=own_domain),
@@ -119,9 +121,8 @@ def main_address(hub) -> str:
 
 
 def _kept(key: str, marks: dict[str, str]) -> str | None:
-    """The page kept under ``key`` if it was painted with ``marks``, its main address, its name, its chat button and its
-    menus' link: never one kept before a domain, the business's name, what its Chat wants or its published menus
-    changed."""
+    """The page kept under ``key`` if it was painted with ``marks``, its main address, its name and its links to the
+    business's other pages: never one kept before a domain, the business's name or one of those pages changed."""
     kept = cache.get(key)
     return kept["html"] if kept is not None and kept.get("marks") == marks else None
 

@@ -120,7 +120,12 @@ esperando respuesta, una impresora que no imprime… Ningún aviso se descarta: 
   la cita más próxima por confirmar, el anillo de la campana se va vaciando en la última semana antes de él.
 - **La llegada.** Un aviso nuevo entra como tarjeta bajo la barra, arriba a la derecha (a lo ancho en el móvil), se
   queda unos segundos y se recoge en la campana, que late; con el asistente abierto, entra a su izquierda. Mientras
-  se cobra en el TPV no sale: solo late la campana. El primer resultado al abrir la página no anuncia nada.
+  se cobra en el TPV no sale: solo late la campana. El primer resultado al abrir la página no anuncia nada. Como los
+  avisos breves, la tarjeta no le quita el toque a ningún botón ni campo de la pantalla: baja por debajo de los que
+  taparía, un tramo corto como mucho, y si ahí no hay sitio (una lista con sus herramientas y su primera fila, como
+  Pedidos online › Pedidos) se queda donde está y el toque llega a lo que tiene debajo, salvo en sus propios botones.
+  Con el ratón encima se queda quieta; tocada con el dedo, se va igual a su tiempo. En cuanto su botón lleva a su
+  pantalla, se recoge en la campana.
 - **El panel.** Al tocarla se abre un panel desde la derecha, por encima de la pantalla y del asistente (a lo ancho en
   el móvil): arriba, el aviso más grave, con su frase y su botón (por ejemplo, «Configurar los datos del negocio»);
   debajo, los demás en filas («3 citas por confirmar»), y tocar una fila la pone arriba. Cada aviso lo dice la app que
@@ -211,7 +216,7 @@ con «Importar» (lo que se abre), «Exportar» y
 «Restablecer»; lo elegido queda en el enlace, así que se puede compartir y Atrás sale de Ajustes.
 
 - **Importar**: «Elige qué cargar», con «Subir desde archivo» y la tabla de las plantillas, con
-  «Buscar plantillas»; cada una con su descripción, su idioma, su país, su versión, lo que trae y «Usar plantilla». Después,
+  «Buscar plantillas»; cada una con su descripción, su país, su versión, lo que trae y «Usar plantilla». Después,
   «Revisa lo que trae» y el «Informe de la importación».
 - **Exportar**: el nombre y el idioma del archivo, «¿Para qué es este archivo?», las apps con sus casillas
   «App» y «Datos», y «Exportar».
@@ -607,7 +612,8 @@ Pasos:
   2. Pulsa «Configurar»: se abre la pantalla de la app que completa ese paso.
   3. Al volver al Inicio, la lista ya cuenta el paso como hecho si se completó.
   4. Mientras el negocio está vacío, quien lo administra empieza más arriba, en «Empieza con un negocio como el
-     tuyo»: «Ver todas las plantillas» abre «Datos y copias», donde se carga una plantilla o una copia.
+     tuyo», con las plantillas en el idioma del negocio: «Ver todas las plantillas» abre «Datos y copias», donde se
+     carga una plantilla o una copia.
 Entra: la pantalla que cada paso declara.
 Sale: nada desde aquí.
 Si falla: mientras esa pantalla no existe en el hub, el paso sale sin «Configurar» (un botón que lleva a
@@ -1230,22 +1236,25 @@ Pantalla: Ajustes · Datos y copias (Importar)
 Pasos:
   1. Abre «Ajustes» en el menú lateral; en «Datos y copias», «Importar» es lo que se abre, con «Elige qué cargar».
      Una plantilla llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.
-  2. Mientras llegan, «Cargando plantillas…». Después, una fila por plantilla: su nombre, su «Descripción», su
-     «Idioma» y su «País» por su nombre, la «Versión» en palabras («Versión 1») y lo que «Trae» (cuántas categorías,
-     productos, servicios, zonas, mesas o grupos y etiquetas de clientes). En el teléfono quedan el nombre y el idioma;
-     lo demás se ve al abrir la fila con su flecha. Primero las del país del negocio y, dentro, las del idioma de la
-     persona.
+  2. Mientras llegan, «Cargando plantillas…». Después, una fila por tipo de negocio, con su plantilla en el idioma del
+     negocio (si el negocio no tiene idioma, en el de la persona; si un tipo de negocio no tiene plantilla en ese
+     idioma, la de inglés y, si tampoco la tiene, la que haya): su nombre, su «Descripción», su «País» por su nombre,
+     la «Versión» en palabras («Versión 1») y lo que «Trae» (cuántas categorías, productos, servicios, zonas, mesas o
+     grupos y etiquetas de clientes). En el teléfono queda el nombre; lo demás se ve al abrir la fila con su flecha.
+     Primero las del país del negocio y, dentro, la del tipo de negocio que eligió al darse de alta. Son las mismas que
+     ofrecen el Inicio y el asistente.
   3. «Buscar plantillas» busca por el nombre, la descripción o las apps que trae.
   4. Pulsa «Usar plantilla» en la que le sirva: el botón gira mientras se lee y se abre «Revisa lo que
      trae».
-Entra: las plantillas del Hub, una por sector e idioma (hoy restaurante, peluquería y facturación, en español y en
-inglés).
+Entra: las plantillas del Hub, una por tipo de negocio en el idioma del negocio (hoy restaurante, peluquería,
+facturación y distribución, cada una en español y en inglés). Un fichero `.blueprint.zip` propio se carga en cualquier
+idioma (BASE-F30).
 Sale: nada guardado hasta cargarla.
 Si falla: «No se han podido cargar las plantillas ahora mismo. Puedes importar un archivo igualmente.» con «Reintentar»;
 sin plantillas, «Todavía no hay plantillas para tu negocio.»; una búsqueda sin resultado, «Ninguna plantilla coincide
 con tu búsqueda.»; si la plantilla no se puede leer, «No se pudo leer el fichero:» con el motivo y se queda en la
 elección. Quien no administra el negocio lee «Solo un administrador puede ver e importar plantillas.».
-Implicados: INVENTORY-F12, BASE-F31
+Implicados: INVENTORY-F12, BASE-F31, BASE-F38
 
 ### BASE-F30 Subir un fichero para importar
 Estado: hecho
@@ -1506,9 +1515,9 @@ Pasos:
   1. Mientras el negocio no tiene nada de lo que trae una plantilla (un negocio nace con todas las apps
      desactivadas salvo Impuestos), quien lo administra ve arriba «Empieza con un negocio como el tuyo» («Elige el que más se
      parezca al tuyo: activamos sus apps y cargamos su catálogo de una vez. Después tendrás que poner tus
-     propios datos.»): hasta cuatro plantillas, una por
-     tipo de negocio y en su idioma si la hay (primero las de su país), con su descripción y «Usar esta»; «Ver todas las plantillas» abre «Datos y
-     copias» y «Ahora no» cierra la tarjeta en este dispositivo.
+     propios datos.»): hasta cuatro plantillas, una por tipo de negocio y en el idioma del negocio (primero las de su
+     país), las mismas que «Datos y copias», con su descripción y «Usar esta»; «Ver todas las plantillas» abre «Datos
+     y copias» y «Ahora no» cierra la tarjeta en este dispositivo.
   2. Pulsa «Usar esta»: «Preparando «Restaurante»…» mientras se activan sus apps y se carga, sin pantallas
      intermedias.
   3. En la misma tarjeta, «Ya tienes tus apps y tu catálogo» («Lo que queda es lo que solo puedes contestar tú: los
@@ -1529,7 +1538,7 @@ el informe»; si no se pudo abrir, «No se ha podido abrir esa plantilla» con �
 motivo e «Intentar otra vez»; si se cortó a medias, «La configuración no ha terminado» con «Puede que parte ya esté
 dentro. Compruébalo en Ajustes › Datos antes de volver a intentarlo.» y «Ver el informe», sin reintento. Si las
 plantillas no se pueden leer, «No se han podido cargar las plantillas para empezar.» con «Reintentar» y «Ahora no».
-Implicados: BASE-F01, INVENTORY-F12, VERIFACTU-F01
+Implicados: BASE-F01, BASE-F29, INVENTORY-F12, VERIFACTU-F01
 
 ### BASE-F39 Abrir Sistema y moverse por sus pestañas
 Estado: hecho

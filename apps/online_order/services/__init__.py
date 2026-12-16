@@ -41,6 +41,7 @@ from apps.online_order.schemas import (
     SettingsOut,
     TableCodeOut,
 )
+from apps.online_order.schemas.public_cancel import PublicCancelIn, PublicCancelledOut
 from apps.online_order.schemas.said import QrTableRefIn
 from apps.sale.queries.order_lines import menu_with_dish_options
 from base.apps_on import active_apps
@@ -97,8 +98,8 @@ def regenerate_qr_code(ctx: OperationContext, data: QrTableRefIn) -> dict:
 ORDER_READS = frozenset({"table.view_table", "inventory.view_product", "modifier.view", "combo.view"})
 #: Who sends when nobody is signed in, as the outbox names them.
 ONLINE_ACTOR = "online order"
-#: Orders one table, and the whole business, may send within ``LIMIT_WINDOW`` seconds. By table, not by phone: the
-#: phones on the restaurant's Wi-Fi share one address.
+#: Orders one table, and the whole business, may send (and as many cancel) within ``LIMIT_WINDOW`` seconds. By table,
+#: not by phone: the phones on the restaurant's Wi-Fi share one address.
 TABLE_LIMIT = 10
 BUSINESS_LIMIT = 120
 LIMIT_WINDOW = 600
@@ -118,12 +119,12 @@ def order_caller(ctx: OperationContext) -> OperationContext:
     return replace(ctx, actor=actor, permissions=ctx.permissions | ORDER_READS)
 
 
-def _count(ctx: OperationContext, sender: str) -> None:
-    """One more order of this sender (a table, or a device ordering for pickup) and of the business; 429 past either
-    limit."""
+def _count(ctx: OperationContext, sender: str, action: str = "send") -> None:
+    """One more order sent (or cancelled) by this sender (a table, or a device ordering for pickup) and in the
+    business; 429 past either limit."""
     slug = ctx.scope.key
-    within = allow(f"online_order:send:{slug}:{sender}", limit=TABLE_LIMIT, window=LIMIT_WINDOW) and allow(
-        f"online_order:send:{slug}", limit=BUSINESS_LIMIT, window=LIMIT_WINDOW
+    within = allow(f"online_order:{action}:{slug}:{sender}", limit=TABLE_LIMIT, window=LIMIT_WINDOW) and allow(
+        f"online_order:{action}:{slug}", limit=BUSINESS_LIMIT, window=LIMIT_WINDOW
     )
     if not within:
         raise RateLimited(str(TOO_MANY_ORDERS))
@@ -303,9 +304,13 @@ def _accepted(ctx: OperationContext, order: Order, check_id, *, decided_by: str)
     record_event(ctx, events.ORDER_ACCEPTED, {**payload, "sale_order_id": str(check_id)})
 
 
-def _waiting(order_id) -> Order:
-    """The order, locked after its table's code (as the send locks them); refused once somebody decided on it."""
-    found = Order.objects.filter(pk=order_id).values("table_id").first()
+def _waiting(order_id, table_id=None) -> Order:
+    """The order (of ``table_id``, when given), locked after its table's code (as the send locks them); refused once
+    somebody decided on it."""
+    orders = Order.objects.filter(pk=order_id)
+    if table_id is not None:
+        orders = orders.filter(table_id=table_id)
+    found = orders.values("table_id").first()
     if found is None:
         raise NotFound(str(ORDER_NOT_FOUND), code="online_order.order_not_found")
     list(TableCode.objects.select_for_update().filter(table_id=found["table_id"]))
@@ -371,6 +376,25 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
 def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
     record_event(ctx, events.ORDER_REJECTED, _decided(ctx, order, Order.Status.REJECTED, _who(ctx)))
+    return {"id": order.id, "status": order.status}
+
+
+@operation(
+    "online_order.public.cancel",
+    kind="command",
+    permission=PUBLIC,
+    input=PublicCancelIn,
+    output=PublicCancelledOut,
+    ai=INTERNAL,
+)
+def public_cancel(ctx: OperationContext, data: PublicCancelIn) -> dict:
+    """A table's order its phone sent, while nobody of the staff has decided it: whoever comes second is told it is
+    decided."""
+    caller = order_caller(ctx)
+    table = table_of(caller, data.code, codes=TableCode.objects.select_for_update())
+    _count(ctx, str(table.id), action="cancel")
+    order = _waiting(data.id, table_id=table.id)
+    record_event(caller, events.ORDER_CANCELLED, _decided(caller, order, Order.Status.CANCELLED, decided_by=""))
     return {"id": order.id, "status": order.status}
 
 

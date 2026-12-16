@@ -34,6 +34,7 @@ from django.utils.timesince import timesince
 from django.utils.translation import gettext, ngettext, pgettext
 from live.markdown import render_markdown
 
+from apps.website.booking_link import view as book_view
 from apps.website.chat_button import view as chat_view
 from apps.website.choices import DAY_LABELS
 from apps.website.menu_link import view as menus_view
@@ -101,7 +102,8 @@ def render_site(  # noqa: PLR0913
     ``canonical`` is the page's main address, which its head tells search engines (``rel="canonical"``,
     ``public_home``, hub#818); without one, as in the preview, it names none.
     ``links`` are where the page's links to the business's other pages go (``app_pages``): ``chat``, its round button
-    (``chat_button``), and ``menus``, in the bar and the footer (``menu_link``); without one, that link is not there.
+    (``chat_button``), ``menus``, in the bar and the footer (``menu_link``), and ``book``, in the bar and first in the
+    header (``booking_link``); without one, that link is not there.
     Raises ``ValueError`` for an unknown template or an invalid theme or content.
     """
     if template not in TEMPLATES:
@@ -111,6 +113,7 @@ def render_site(  # noqa: PLR0913
     links = links or {}
     with translation.override(lang):
         body = _body(valid_content, catalog, currency, today, reviews, preview)
+        book = book_view(links.get("book", ""))
         site_name = valid_content.topbar.name or name
         context = {
             "lang": lang,
@@ -126,9 +129,10 @@ def render_site(  # noqa: PLR0913
             "icon": _icon(valid_content, site_name, valid_theme),
             "content": valid_content,
             "body": body,
-            "ctas": _calls_to_action(body),
+            "ctas": _calls_to_action(body, book),
             "chat": chat_view(links.get("chat", ""), site_name),
             "menus": menus_view(links.get("menus", "")),
+            "book": book,
         }
         return render_to_string(f"website/templates/{template}.html", context)
 
@@ -149,11 +153,11 @@ def _icon(content: Content, site_name: str, theme: Theme) -> str:
     return "data:image/svg+xml," + quote(svg, safe="")
 
 
-def _calls_to_action(body: list[dict]) -> list[dict]:
-    """The header's buttons, two at most: write (WhatsApp, else the contact section) and come (the address); without
-    either on the page, the first section shown; with nothing shown, none."""
+def _calls_to_action(body: list[dict], book: dict[str, str]) -> list[dict]:
+    """The header's buttons: ``book`` first, while the business takes bookings online, then write (WhatsApp, else the
+    contact section) and come (the address); without any of them, the first section shown; with nothing, none."""
     shown = {section["name"]: section["data"] for section in body}
-    ctas = []
+    ctas = [{**book, "whatsapp": False}] if book else []
     if "contact" in shown:
         whatsapp = shown["contact"]["whatsapp_href"]
         ctas.append(

@@ -10,9 +10,9 @@ const open = (options: Parameters<typeof mountExpense>[1] = {}) => mountExpense(
 
 describe('DashboardPage', () => {
   itPaintsTheTabsItsSessionOpens(open, [
-    ['dashboard', 'Dashboard'],
     ['expenses', 'Expenses'],
     ['suppliers', 'Suppliers'],
+    ['dashboard', 'Dashboard'],
   ]);
 
   it('frames the app with its title and its sections tab bar', async () => {
@@ -37,8 +37,8 @@ describe('DashboardPage', () => {
   });
 
   it('has the same three tabs whether or not the business figures can be seen', async () => {
-    expect(tabsOf((await open({ session: VIEWER })).wrapper).map(([id]) => id)).toEqual(['dashboard', 'expenses', 'suppliers']);
-    expect(tabsOf((await open({ session: ACCOUNTANT })).wrapper).map(([id]) => id)).toEqual(['dashboard', 'expenses', 'suppliers']);
+    expect(tabsOf((await open({ session: VIEWER })).wrapper).map(([id]) => id)).toEqual(['expenses', 'suppliers', 'dashboard']);
+    expect(tabsOf((await open({ session: ACCOUNTANT })).wrapper).map(([id]) => id)).toEqual(['expenses', 'suppliers', 'dashboard']);
   });
 
   it('speaks Spanish', async () => {

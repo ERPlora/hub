@@ -9,6 +9,7 @@ import en from '../locale/en.json';
 import es from '../locale/es.json';
 import { PORTION } from '../lib/basket';
 import type { PublicMenuOut, PublicOptionsOut, PublicOrdersOut, PublicSentOut } from '../operations';
+import type { PublicCancelledOut } from '../operations/public-cancel';
 import { click, ionValue, mountInShell, settle } from './mount-online-order';
 import { CROQUETTES_SENT, MONEY, SAUCES, VISITOR } from './table-page';
 
@@ -64,6 +65,7 @@ export type Answer =
   | PublicOptionsOut
   | PublicSentOut
   | PublicOrdersOut
+  | PublicCancelledOut
   | ApiError
   | Error
   | 'hang'

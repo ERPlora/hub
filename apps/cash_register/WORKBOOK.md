@@ -377,7 +377,7 @@ Pasos:
 2. Durante el turno, en la sesión abierta, el empleado ve vacía la columna Esperado; en el detalle ve
    el fondo y «—» en Esperado, Ventas, Devoluciones, Entradas, Salidas e Invitaciones, y en la lista de
    movimientos solo las entradas y salidas apuntadas a mano: ni las ventas, ni las anulaciones, ni las
-   devoluciones, así que no hay con qué sumar el esperado. El responsable, el propietario y el administrador lo ven todo: la tabla, el
+   devoluciones, ni lo que apunta otra app, como las propinas, así que no hay con qué sumar el esperado. El responsable, el propietario y el administrador lo ven todo: la tabla, el
    detalle, la lista y la ventana de cierre. El asistente tampoco se lo dice a quien no puede verlo: el
    resumen del cierre y su confirmación le llegan sin esperado ni diferencia, y el asistente no los
    conoce.
@@ -667,7 +667,8 @@ Pasos:
 3. En el **Detalle de la sesión**, el resumen las enseña aparte de las ventas, de las entradas y de las salidas:
    «Propinas en efectivo», «Propinas con tarjeta» (y con otras formas de pago, si las hubo) y «Pago de Propinas».
    La propina con tarjeta o con otra forma de pago que se rebaja se resta de su línea; «Pago de Propinas» es lo que
-   salió del cajón en efectivo. Con el arqueo ciego, quien no ve el esperado no las ve, como las demás cifras.
+   salió del cajón en efectivo. Con el arqueo ciego, quien no ve el esperado no las ve mientras la sesión está
+   abierta, ni en el resumen ni en **Movimientos**, como las demás cifras.
    En **Movimientos**, cada una de esas líneas dice «Propinas» como su tipo, no «Entrada» ni «Salida».
 4. Solo el efectivo toca el esperado: la propina en efectivo lo sube (está en el cajón) y la pagada en efectivo
    lo baja (salió del cajón); la de tarjeta no. Así el arqueo cuadra al cerrar.
