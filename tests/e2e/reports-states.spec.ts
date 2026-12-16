@@ -11,11 +11,17 @@ import { captureReports, prepareReportShots, REPORT_SIZES } from './reports-shot
 
 const NOW = '2026-12-05T10:00:00Z';
 
+const MESSAGES: Record<string, string> = {
+  runner_unavailable: 'The calculation is unavailable now.',
+  timeout: 'The calculation took too long.',
+  code_error: 'This block could not be calculated.',
+};
+
 function result(status: string, code = ''): Record<string, unknown> {
   return {
     status,
     outputs: [],
-    error: code ? { reason: code, message: code === 'runner_unavailable' ? 'The calculation is unavailable now.' : 'The calculation took too long.' } : null,
+    error: code ? { reason: code, message: MESSAGES[code] } : null,
     duration_ms: 10,
     corrected: false,
     calculated_at: NOW,
@@ -25,6 +31,7 @@ function result(status: string, code = ''): Record<string, unknown> {
 function stateBlock(id: string, position: number, outcome: Record<string, unknown> | null) {
   const names: Record<string, string> = {
     running: 'Sales by hour', corrected: 'Sales this month', empty: 'Sales in January', failed: 'Products sold', timeout: 'Staff summary',
+    nothing: 'Sales to compare with the expenses',
   };
   return {
     id,
@@ -67,8 +74,17 @@ function detail(id: string): Record<string, unknown> {
       stateBlock('empty', 3, result('empty')),
       stateBlock('failed', 4, result('failed', 'runner_unavailable')),
       stateBlock('timeout', 5, result('failed', 'timeout')),
+      // Kept as calculated with nothing to show, as a code that showed nothing was kept before: the Hub now answers
+      // its recalculation as a failure (`recalculated`).
+      stateBlock('nothing', 6, result('done')),
     ],
   };
+}
+
+/** What the Hub answers a block's recalculation: a code that shows nothing fails. */
+function recalculated(id: string, blockId: string): Record<string, unknown> | undefined {
+  const current = (detail(id).blocks as { id: string }[]).find((block) => block.id === blockId);
+  return blockId === 'nothing' ? { ...current, result: result('failed', 'code_error') } : current;
 }
 
 async function captureAt(page: Page, id: string, width: number): Promise<void> {
@@ -99,12 +115,13 @@ async function statesFlow(browser: Browser, size: (typeof REPORT_SIZES)[number])
     await page.route(/\/api\/reports\/blocks\/recalculate$/, async (route) => {
       const asked = route.request().postDataJSON() as { id: string };
       if (asked.id === 'running' && !opened) await new Promise<void>((resolve) => (release = resolve));
-      const blocks = detail(id).blocks as { id: string }[];
-      const current = blocks.find((block) => block.id === asked.id);
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(current) });
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(recalculated(id, asked.id)) });
     });
     await page.goto(`${A}/reports/reports/${id}`);
-    await expect(page.locator('[data-block-id="running"]')).toHaveAttribute('aria-busy', 'true');
+    // Every block shows its steps from the moment the report opens, while the first one is still calculating.
+    for (const block of ['running', 'corrected', 'empty', 'failed', 'timeout', 'nothing']) {
+      await expect(page.locator(`[data-block-id="${block}"]`)).toHaveAttribute('aria-busy', 'true');
+    }
     await captureAt(page, 'running', size.width);
     opened = true;
     release();
@@ -112,6 +129,9 @@ async function statesFlow(browser: Browser, size: (typeof REPORT_SIZES)[number])
     await captureAt(page, 'corrected', size.width);
     await captureAt(page, 'empty', size.width);
     await captureAt(page, 'failed', size.width);
+    await expect(testid(page, 'block-nothing-error')).toContainText('This block could not be calculated.');
+    await expect(testid(page, 'block-nothing-retry')).toBeVisible();
+    await captureAt(page, 'nothing', size.width);
 
     const turn = playedTurn(page);
     turn.script.push(asks(call('cannot-1', 'cannot_answer', { request: 'Weather tomorrow' })), says('No business data answers that.'));
