@@ -7,7 +7,7 @@
 // Sell on a tablet and on Home on a phone, each card captured, in Spanish.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { arrivalCard, bellSays, bellTotal } from './action-center';
+import { arrivalCard, bellSays, bellTotal, holdArrival } from './action-center';
 import { capture } from './captures';
 import { THREE_SIZES } from './page-on-view';
 import {
@@ -65,7 +65,7 @@ for (const [n, screen] of SCREENS.entries()) {
     await visitorWrites(browser, email, text);
     const card = arrivalCard(page);
     await expect(card).toContainText('1 conversación del chat sin leer', { timeout: 20_000 });
-    await card.hover();
+    await holdArrival(page);
     await capture(page, `chat-notice-${screen.name}-${screen.size.label}`);
     await bellSays(page, before + 1);
     await expect.poll(() => notes(page), { message: 'the chime rang its two notes' }).toBe(2);
