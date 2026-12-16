@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type Answers, flush, mountReports } from '../__tests__/mount-reports';
 import { block, report } from '../__tests__/fixtures';
-import type { ReportOut } from '../operations';
+import type { BlockOut, ReportOut } from '../operations';
 import { useNotebook } from './useNotebook';
 
 async function setup(saved: ReportOut = report(), recalculated: Answers[string] = [200, block()]) {
@@ -120,7 +120,53 @@ describe('useNotebook', () => {
     await m.notebook.changePeriod({ period: 'last_7_days', period_from: null, period_to: null });
     releases[0](Response.json(block('b1')));
     await flush();
+    releases[1](Response.json(block('b1')));
+    await flush();
     const asked = m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').map((call) => (call.body as { id: string }).id);
     expect(asked.filter((id) => id === 'b2')).toHaveLength(1);
+  });
+
+  it('never shows the figures of the period left behind: the block being calculated as the period changes is calculated again', async () => {
+    const releases: ((response: Response) => void)[] = [];
+    const held = () => new Promise<Response>((resolve) => releases.push(resolve));
+    const of = (id: string, text: string): BlockOut => {
+      const shown = block(id);
+      return { ...shown, result: shown.result && { ...shown.result, outputs: [{ type: 'text', text }] } };
+    };
+    const saved = { ...report(), blocks: [block('b1'), { ...block('b2'), position: 2 }] };
+    const { notebook, ...m } = await setup(saved, held);
+    const asked = () => m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').map((call) => (call.body as { id: string }).id);
+    const text = (id: string) => notebook.report.value?.blocks.find((item) => item.id === id)?.result?.outputs[0];
+    m.answerBy({ '/api/reports/reports/period': [200, { ...saved, period: 'this_year' }], '/api/reports/blocks/recalculate': held });
+    const changed = notebook.changePeriod({ period: 'this_year', period_from: null, period_to: null });
+    await flush();
+    releases[0](Response.json(of('b1', 'This month')));
+    await flush();
+    expect([notebook.calculating('b1'), text('b1')]).toEqual([true, { type: 'text', text: 'Sales are up.' }]);
+    expect(asked()).toEqual(['b1', 'b1']);
+    releases[1](Response.json(of('b1', 'This year')));
+    await flush();
+    releases[2](Response.json({ ...of('b2', 'This year'), position: 2 }));
+    await changed;
+    await flush();
+    expect(asked()).toEqual(['b1', 'b1', 'b2']);
+    expect([notebook.calculating('b1'), notebook.calculating('b2')]).toEqual([false, false]);
+    expect([text('b1'), text('b2')]).toEqual([{ type: 'text', text: 'This year' }, { type: 'text', text: 'This year' }]);
+  });
+
+  it('never shows the error of a calculation of the period left behind', async () => {
+    const releases: ((response: Response) => void)[] = [];
+    const held = () => new Promise<Response>((resolve) => releases.push(resolve));
+    const { notebook, ...m } = await setup(report(), held);
+    m.answerBy({ '/api/reports/reports/period': [200, { ...report(), period: 'this_year' }], '/api/reports/blocks/recalculate': held });
+    const changed = notebook.changePeriod({ period: 'this_year', period_from: null, period_to: null });
+    await flush();
+    releases[0](Response.json({ error: { code: 'busy', message: 'Busy' } }, { status: 503 }));
+    await flush();
+    expect([notebook.calculating('b1'), notebook.errors.value.b1]).toEqual([true, undefined]);
+    releases[1](Response.json(block('b1')));
+    await changed;
+    await flush();
+    expect([notebook.calculating('b1'), notebook.errors.value.b1]).toEqual([false, undefined]);
   });
 });
