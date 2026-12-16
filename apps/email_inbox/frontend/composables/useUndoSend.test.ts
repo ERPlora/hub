@@ -10,7 +10,7 @@ import { flush, mountInbox } from '../__tests__/mount-inbox';
 import type { DraftOut } from '../operations/drafts';
 import { useUndoSend } from './useUndoSend';
 
-const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z' };
+const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z', seconds_left: 10 };
 const BACK = { id: 'd1', text: 'Hola', status: 'draft' } as DraftOut;
 
 let undoable: ReturnType<typeof useUndoSend> | undefined;
@@ -31,7 +31,7 @@ async function setup(answers: Record<string, [number, unknown]> = {}) {
   const undone = vi.fn();
   vi.mocked(toast).mockReturnValue('n1');
   const dismissed = vi.spyOn(shell, 'dismissToast').mockReturnValue(true);
-  undoable!(SENT, undone);
+  undoable!.undoable(SENT, undone);
   const paths = () => m.sent().map((call) => [call.path, call.body]);
   const action = () => vi.mocked(toast).mock.calls[0][0].action!;
   return { ...m, undone, paths, action, dismissed };
@@ -81,13 +81,43 @@ describe('useUndoSend', () => {
     expect(s.undone).not.toHaveBeenCalled();
   });
 
-  it('brings it back as a draft with the reason when it is refused as it leaves', async () => {
-    const stopped = { error: { code: 'email_inbox.password_rejected', message: 'The account no longer accepts its password.' } };
-    const s = await setup({ '/api/email_inbox/drafts/send-now': [409, stopped] });
+  it('counts its seconds as the Hub says, whatever the device’s clock', async () => {
+    vi.setSystemTime(new Date('2031-01-01T00:00:00Z'));
+    await setup();
+    expect(vi.mocked(toast)).toHaveBeenCalledWith(expect.objectContaining({ duration: 10_000 }));
+  });
+
+  it('says once that it did not leave and why, when the Hub brings it back as it leaves', async () => {
+    const stopped = { left: false, message_id: null, conversation_id: null, reason: 'The account no longer accepts its password.' };
+    const s = await setup({ '/api/email_inbox/drafts/send-now': [200, stopped] });
     await vi.advanceTimersByTimeAsync(10_100);
     await flush();
-    expect(s.paths().map(([path]) => path)).toEqual(['/api/email_inbox/drafts/send-now', '/api/email_inbox/drafts/cancel']);
-    expect(vi.mocked(toastError)).toHaveBeenCalledWith('The account no longer accepts its password.');
+    expect(s.paths().map(([path]) => path)).toEqual(['/api/email_inbox/drafts/send-now']);
+    expect(vi.mocked(toastError).mock.calls).toEqual([['The account no longer accepts its password.']]);
+  });
+
+  it('says once why when the person can no longer send it', async () => {
+    const gone = { error: { code: 'email_inbox.draft_gone', message: 'This draft is no longer here.' } };
+    const s = await setup({ '/api/email_inbox/drafts/send-now': [404, gone] });
+    await vi.advanceTimersByTimeAsync(10_100);
+    await flush();
+    expect(s.paths().map(([path]) => path)).toEqual(['/api/email_inbox/drafts/send-now']);
+    expect(vi.mocked(toastError).mock.calls).toEqual([['This draft is no longer here.']]);
+  });
+
+  it('takes it back from its conversation as from its notice: the notice goes and it no longer leaves', async () => {
+    const s = await setup();
+    await undoable!.undo('d1');
+    await flush();
+    expect(s.dismissed).toHaveBeenCalledWith('n1');
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(s.paths()).toEqual([['/api/email_inbox/drafts/cancel', { id: 'd1' }]]);
     expect(s.undone).toHaveBeenCalledWith(BACK);
+  });
+
+  it('takes back one sent before a reload, which has no notice any more', async () => {
+    const s = await setup();
+    await undoable!.undo('d9');
+    expect(s.paths()).toEqual([['/api/email_inbox/drafts/cancel', { id: 'd9' }]]);
   });
 });

@@ -4,6 +4,7 @@
 // kept in the address; what is sent says «Sent» with «Undo»; a note half written asks first before leaving; with no
 // account, why and what to do; the app off or no permission, in place of the list.
 import { unsavedOn } from '@erplora/ui/shell';
+import type { VueWrapper } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import { answerUnsavedQuestion } from '../../../../base/frontend/__tests__/unsaved-form';
@@ -26,6 +27,7 @@ import ConnectAccountModal from '../components/ConnectAccountModal.vue';
 import ConversationPane from '../components/ConversationPane.vue';
 import ConversationTable from '../components/ConversationTable.vue';
 import DraftsTable from '../components/DraftsTable.vue';
+import EmailFields from '../components/EmailFields.vue';
 import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
 import InboxLayout from '../components/InboxLayout.vue';
@@ -57,9 +59,23 @@ const DRAFT = {
   version: 2,
 };
 
+const D1 = '019b2c3d-0000-7000-8000-0000000000e1';
+const D2 = '019b2c3d-0000-7000-8000-0000000000e2';
+const SUBJECTS: Record<string, string> = { [D1]: 'Uno', [D2]: 'Dos' };
+
+/** The Hub, answering each draft read back with its own subject. */
+function byDraft({ url }: { url: string }): Response {
+  const asked = new URL(url, 'http://a.localhost');
+  if (!asked.pathname.endsWith('/drafts/detail')) return Response.json({ accounts: 1 });
+  const id = asked.searchParams.get('id') ?? '';
+  return Response.json({ ...DRAFT, id, subject: SUBJECTS[id] ?? '' });
+}
+
+const subject = (m: { wrapper: VueWrapper }) => m.wrapper.findComponent(EmailFields).props('subject');
+
 /** «Sent» with «Undo» is its own piece (`useUndoSend`): the page hands it what was sent and what to do once undone. */
 const undoable = vi.hoisted(() => vi.fn());
-vi.mock('../composables/useUndoSend', () => ({ useUndoSend: () => undoable }));
+vi.mock('../composables/useUndoSend', () => ({ useUndoSend: () => ({ undoable, undo: vi.fn() }) }));
 const ACCOUNTS = 'email_inbox.account.list';
 
 async function setup(options: MountOptions = {}) {
@@ -212,10 +228,12 @@ describe('InboxPage', () => {
     m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
     await flush();
     const pushed = vi.spyOn(m.router, 'push');
+    const writing = m.wrapper.findComponent(ComposePane).vm.$.uid;
     m.wrapper.findComponent(ComposePane).vm.$emit('saved', { id: DRAFT_ID, conversation_id: null });
     await flush();
     expect(m.router.currentRoute.value.query.compose).toBe(DRAFT_ID);
     expect(pushed).not.toHaveBeenCalled();
+    expect(m.wrapper.findComponent(ComposePane).vm.$.uid).toBe(writing);
   });
 
   it('a reply sent says «Sent» with «Undo» and keeps its conversation open, also once undone', async () => {
@@ -256,6 +274,35 @@ describe('InboxPage', () => {
     await flush();
     expect(m.router.currentRoute.value.query).toMatchObject({ folder: 'drafts', compose: DRAFT_ID });
     expect(m.wrapper.findComponent(ComposePane).props('draftId')).toBe(DRAFT_ID);
+  });
+
+  it('opens each draft with its own words: one, another, then a new email', async () => {
+    const m = await setup({ path: `/email_inbox/inbox?folder=drafts&compose=${D1}`, api: byDraft });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    await flush();
+    expect(subject(m)).toBe('Uno');
+    m.wrapper.findComponent(DraftsTable).vm.$emit('open', { id: D2, conversation_id: null });
+    await flush();
+    expect(subject(m)).toBe('Dos');
+    m.wrapper.findComponent(AccountColumn).vm.$emit('update:drafts', false);
+    await flush();
+    m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
+    await flush();
+    expect(subject(m)).toBe('');
+  });
+
+  it('opens again a new email undone, with its words, over another new email', async () => {
+    const m = await setup({ api: byDraft });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
+    await flush();
+    m.wrapper.findComponent(ComposePane).vm.$emit('sent', { ...SENT, id: D1, conversation_id: null });
+    await flush();
+    m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
+    await flush();
+    undoable.mock.calls.at(-1)![1]({ ...DRAFT, id: D1 });
+    await flush();
+    expect(subject(m)).toBe('Uno');
   });
 
   it('counts the person’s drafts for the column', async () => {

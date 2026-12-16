@@ -10,13 +10,16 @@ import { computed, ref, watch } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useAssistantDraft } from '../composables/useAssistantDraft';
-import { type DraftTarget, useDraft } from '../composables/useDraft';
+import { useUndoSend } from '../composables/useUndoSend';
+import type { DraftTarget } from '../composables/draftState';
+import { useDraft } from '../composables/useDraft';
 import { threadTime } from '../lib/time';
 import type { AccountOut } from '../operations/accounts';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import type { MessageOut } from '../operations/messages';
 import EmailFields from './EmailFields.vue';
 import PickedFiles from './PickedFiles.vue';
+import SendingLine from './SendingLine.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -56,6 +59,8 @@ const session = useSession();
 const { confirm } = useConfirm();
 const assistant = useAssistantDraft();
 const draft = useDraft(props.target, (saved) => emit('saved', saved));
+const sendings = useUndoSend();
+const undoing = ref(false);
 const reply = 'conversationId' in props.target;
 const mode = ref(reply ? 'reply' : 'new');
 const open = ref(!reply);
@@ -70,7 +75,7 @@ const modes = computed<InboxComposerMode[]>(() =>
 const when = (value: string | null) => (value ? threadTime(value, { locale: locale.value, timeZone: props.zone }) : '');
 const text = computed({ get: () => draft.form.value.text, set: (value: string) => (draft.form.value = { ...draft.form.value, text: value }) });
 const canSend = computed(() =>
-  reply ? draft.form.value.text.trim() !== '' || draft.files.value.length > 0 : draft.form.value.to.length > 0,
+  reply ? draft.form.value.text.trim() !== '' || draft.files.value.length > 0 : draft.form.value.to.length > 0 || draft.hidden.value,
 );
 const answered = computed(() => {
   const own = draft.mine.value?.answers_id;
@@ -78,8 +83,8 @@ const answered = computed(() => {
 });
 
 // Something kept, or somebody else's draft, shows open; a new email is always open.
-watch([() => draft.mine.value?.id, () => draft.other.value?.id], () => {
-  if (draft.other.value || draft.written.value) open.value = true;
+watch([() => draft.mine.value?.id, () => draft.other.value?.id, () => draft.onItsWay.value?.id], () => {
+  if (draft.locked.value || draft.written.value) open.value = true;
 });
 watch(draft.holding, (now) => emit('holding', now));
 watch(draft.sending, (now) => emit('sending', now));
@@ -110,6 +115,13 @@ async function discard(): Promise<void> {
   if (reply) open.value = false;
 }
 
+/** «Undo» of the reply on its way, from its conversation: it comes back here as a draft. */
+async function takeBack(id: string): Promise<void> {
+  undoing.value = true;
+  await sendings.undo(id);
+  undoing.value = false;
+}
+
 defineExpose({ flush: draft.flush, written: draft.written });
 </script>
 
@@ -129,7 +141,7 @@ defineExpose({ flush: draft.flush, written: draft.written });
     :saved-time="when(draft.savedAt.value)"
     :can-send="canSend"
     :sending="draft.sending.value"
-    :disabled="!!draft.other.value"
+    :disabled="draft.locked.value"
     :error="draft.error.value"
     :note-pending="notePending"
     :note-error="noteError"
@@ -140,11 +152,19 @@ defineExpose({ flush: draft.flush, written: draft.written });
     @add-note="(written) => emit('add-note', written)"
   >
     <template
-      v-if="draft.other.value || draft.conflict.value || draft.loadError.value"
+      v-if="draft.locked.value || draft.conflict.value || draft.loadError.value"
       #banner
     >
+      <SendingLine
+        v-if="draft.onItsWay.value"
+        :mine="draft.onItsWay.value.mine"
+        :author="draft.onItsWay.value.author_name"
+        :pending="undoing"
+        :testid="`${testid}-sending`"
+        @undo="takeBack(draft.onItsWay.value.id)"
+      />
       <InboxDraftLine
-        v-if="draft.other.value"
+        v-else-if="draft.other.value"
         :author="draft.other.value.author_name"
         :time="when(draft.other.value.saved_at)"
         :typing="draft.typing.value"
@@ -180,7 +200,7 @@ defineExpose({ flush: draft.flush, written: draft.written });
         :testid="testid"
         :from="from"
         :accounts="accounts"
-        :disabled="!!draft.other.value"
+        :disabled="draft.locked.value"
         :hidden-to="draft.hidden.value ? contact || '—' : undefined"
       />
     </template>

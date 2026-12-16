@@ -103,7 +103,8 @@ defineExpose({ flush });
     >
       {{ detailError.message }}
     </InlineFeedback>
-    <template v-if="conversation && !detailError">
+    <!-- A failed read of a conversation already shown says so above and keeps it, with what is being written. -->
+    <template v-if="conversation && !noAccess">
       <ConversationHead
         :conversation="conversation"
         :busy="view.busy.value"

@@ -5,7 +5,7 @@ import { defineComponent, h } from 'vue';
 
 import { draftOut, LUCIA } from '../__tests__/draft-out';
 import { flush, mountInbox } from '../__tests__/mount-inbox';
-import type { DraftTarget } from './useDraft';
+import type { DraftTarget } from './draftState';
 import { useKeptDraft } from './useKeptDraft';
 
 let captured: ReturnType<typeof useKeptDraft> | undefined;

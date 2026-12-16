@@ -10,6 +10,8 @@ export interface DraftSaver {
   schedule: () => void;
   /** Saves now (after the save on its way); whether everything written is kept. */
   flush: () => Promise<boolean>;
+  /** Waits for the save on its way, if any, and forgets the one waiting: nothing more is saved. */
+  settle: () => Promise<void>;
 }
 
 export function useDraftSaver(save: () => Promise<boolean>, delay = SAVE_DELAY): DraftSaver {
@@ -46,6 +48,12 @@ export function useDraftSaver(save: () => Promise<boolean>, delay = SAVE_DELAY):
     return run();
   }
 
+  async function settle(): Promise<void> {
+    clearTimeout(timer);
+    again = false;
+    if (running) await running.catch(() => false);
+  }
+
   onScopeDispose(() => clearTimeout(timer));
-  return { schedule, flush };
+  return { schedule, flush, settle };
 }

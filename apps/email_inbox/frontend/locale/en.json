@@ -246,7 +246,9 @@
       "empty": "You have no drafts.",
       "noResults": "No results",
       "loadError": "The drafts could not be loaded",
-      "keptInDrafts": "Saved in Drafts"
+      "keptInDrafts": "Saved in Drafts",
+      "sending": "Sending…",
+      "sendingBy": "{name} is sending a reply"
     }
   }
 }

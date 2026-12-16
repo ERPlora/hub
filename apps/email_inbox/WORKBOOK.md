@@ -184,6 +184,10 @@ Si otra persona tiene una respuesta a medias, encima del redactor sale «Borrado
 «Marta está escribiendo una respuesta», si lo guardó hace menos de 2 minutos) con **Tomar el borrador**; el texto se lee
 pero no se cambia ni se envía hasta tomarlo. **Nota interna** sigue funcionando.
 
+Una conversación tiene una sola respuesta a la vez, a medias o saliendo. Mientras una sale, en el lugar del redactor
+se lee «Enviando…» con **Deshacer** para quien la envió, y «Marta está enviando una respuesta» para los demás, que no
+pueden empezar otra; recargar la página lo sigue enseñando. Si vuelve sin salir, el redactor dice por qué.
+
 #### Escribir un correo
 Se abre con **Escribir un correo**, junto a la lista o en la página entera como una conversación, con «Correo nuevo»
 arriba. Es el mismo redactor que al responder, con **Desde** (las cuentas en las que puede escribir quien la abre; con
@@ -260,7 +264,8 @@ puede desmarcar. Botones **Guardar** y **Cancelar**.
 Una respuesta y un correo nuevo se guardan solos como borrador, como en cualquier programa de correo: cerrarlos con su
 botón, abrir otra conversación o un correo nuevo, la flecha de la barra de arriba y el botón atrás del móvil no
 preguntan, y lo escrito sigue en su conversación o en «Borradores». Solo si el borrador no se ha podido guardar
-preguntan «¿Descartar los cambios?». Una nota interna a medias, que no se guarda sola, también pregunta: «Seguir
+preguntan «¿Descartar los cambios?»; recargar o cerrar la pestaña con lo último aún sin guardar lo pregunta el
+navegador. Una nota interna a medias, que no se guarda sola, también pregunta: «Seguir
 editando» conserva lo tecleado y «Descartar cambios» lo deja. Mientras sale un correo, ni el correo nuevo ni la
 conversación se cierran, ni se abre otra conversación u otro correo: si el Hub lo rechaza, todo vuelve a funcionar y el
 motivo se ve. «Conectar una cuenta», que es una ventana, pregunta igual. Abrir el asistente no pregunta ni cierra nada:
@@ -575,8 +580,9 @@ Pasos:
 2. Escribe el texto, añade archivos con **Adjuntar** si hace falta (hasta 25 MB entre todos, lo que aceptan Gmail,
    Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro). Mientras escribes, lo escrito se guarda solo como borrador
    (EMAIL_INBOX-F24).
-3. El redactor se vacía y sale el aviso «Enviado» con **Deshacer** durante 10 segundos (EMAIL_INBOX-F27); pasados, el
-   correo aparece en el hilo, «Enviando…», y en cuanto el servidor lo acepta pasa a «Enviado».
+3. En el lugar del redactor sale «Enviando…» con **Deshacer**, y el aviso «Enviado» con **Deshacer** durante 10
+   segundos (EMAIL_INBOX-F27); pasados, el correo aparece en el hilo, «Enviando…», y en cuanto el servidor lo acepta
+   pasa a «Enviado».
 4. Sale desde la dirección de la cuenta, con tu nombre, en el mismo hilo y con el mismo asunto, con el correo anterior
    citado debajo, como lo deja cualquier programa de correo. No va marcado como automático: un chat o un formulario
    que funciona encima del correo lo recibe en su conversación, como si se hubiera contestado desde un programa de
@@ -586,9 +592,10 @@ Entra: la conversación, el texto, los adjuntos, Para, Cc y una clave del envío
 la misma al reintentar).
 Sale: el correo guardado y, tras el guardado, enviado por el servidor de la cuenta; avisos `email_inbox.message.sent`
 y, al acabar, `email_inbox.message.delivered` o `email_inbox.message.failed`.
-Si falla: si no se puede ni guardar (la cuenta pide revisar la contraseña, ya no se tiene acceso a ella o una dirección
-está mal escrita), el redactor conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.», el motivo y
-**Reintentar**. Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
+Si falla: si no se puede ni guardar (la cuenta pide revisar la contraseña, ya no se tiene acceso a ella, una dirección
+está mal escrita o **Para** se ha quedado vacío, «Escribe a quién va.»), el redactor conserva el texto con «No se pudo
+enviar. Lo escrito sigue aquí.», el motivo y **Reintentar**. Quien no ve los datos de contacto no ve las direcciones:
+su respuesta va a las que ya tenía. Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
 «Enviando…». Si el servidor lo rechaza, el correo dice «No enviado» con lo que dice el servidor (por ejemplo, que los
 adjuntos pesan demasiado) y **Reintentar**, que lo envía otra vez con la misma clave: nunca sale dos veces.
 Implicados: EMAIL_INBOX-F05
@@ -853,11 +860,12 @@ Pasos:
 Entra: lo escrito (Para, Cc, Asunto en un correo nuevo, el texto y los adjuntos) y una clave propia del borrador, que es
 la de su envío.
 Sale: el borrador, de quien lo escribe, guardado en el Hub y nunca en la carpeta Borradores del buzón; avisos
-`email_inbox.draft.saved`, solo cuando algo cambió, y `email_inbox.draft.discarded`.
+`email_inbox.draft.created` al empezarlo, `email_inbox.draft.saved` solo cuando algo cambió (también **Desde** en un
+correo nuevo) y `email_inbox.draft.discarded`.
 Si falla: «No se pudo guardar el borrador» en el redactor, con lo escrito a la vista; se vuelve a intentar con el
 siguiente cambio, y salir pregunta «¿Descartar los cambios?». Si el mismo borrador se ha cambiado en otra pestaña o en
 otro dispositivo, no se pisa: sale «Este borrador ha cambiado en otra pestaña o en otro dispositivo.» con **Cargar el
-último**, que trae lo que se guardó allí.
+último**, que trae lo que se guardó allí (o, si allí se descartó o se envió, un redactor vacío).
 Implicados: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 
 ### EMAIL_INBOX-F25 Ver el borrador de otra persona y tomarlo
@@ -875,8 +883,9 @@ Pasos:
    Marta ve entonces «Borrador de» y tu nombre.
 Entra: la conversación abierta y, para tomarlo, quien lo toma.
 Sale: el borrador, de quien lo toma; aviso `email_inbox.draft.taken`.
-Si falla: si se está enviando, no se toma: «Este correo está saliendo: deshazlo para cambiarlo.». Si Marta escribe
-después de que lo tomes, a ella no se le guarda y lo ve: «Este borrador es de Luis: tómalo para escribir en él.».
+Si falla: si se está enviando, no se toma ni se empieza otra respuesta: «Se está enviando una respuesta en esta
+conversación: espera a que salga o a que se deshaga.». Si Marta escribe después de que lo tomes, a ella no se le guarda
+y lo ve: «Este borrador es de Luis: tómalo para escribir en él.».
 Implicados: EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F26 Ver mis borradores en «Borradores»
@@ -887,7 +896,7 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. En la columna de cuentas, toca **Borradores** (en el móvil, en el selector de cuentas): la tabla enseña tus
    borradores, el más reciente arriba, con Para, Asunto y el principio del texto, Cuenta y Guardado.
-2. Busca por una dirección, el asunto o el texto.
+2. Busca por una dirección, el asunto o el texto (por una dirección, solo quien ve los datos de contacto).
 3. Toca uno: una respuesta abre su conversación con el redactor como lo dejaste; un correo nuevo, su página.
 Entra: quien mira, con las cuentas a las que tiene acceso.
 Sale: nada cambia.
@@ -901,9 +910,11 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. Al pulsar **Enviar** en una respuesta o en un correo nuevo, sale el aviso «Enviado» con **Deshacer** durante 10
-   segundos, como en Gmail; el tiempo es el mismo para todos.
-2. **Deshacer** lo devuelve al redactor como estaba, para cambiarlo o enviarlo otra vez; en un correo nuevo, vuelve a
-   abrir su página.
+   segundos, como en Gmail; el tiempo lo cuenta el Hub, no el reloj del dispositivo. Una respuesta enseña además, en el
+   lugar del redactor, «Enviando…» con **Deshacer**, también tras recargar; los demás leen «Marta está enviando una
+   respuesta».
+2. **Deshacer**, del aviso o de la conversación, lo devuelve al redactor como estaba, para cambiarlo o enviarlo otra
+   vez; en un correo nuevo, vuelve a abrir su página en la bandeja, aunque se pulse desde otra pantalla.
 3. Si no se deshace, al acabar el aviso sale como cualquier correo (EMAIL_INBOX-F12). Si se cierra la pantalla antes,
    lo envía el Hub en el minuto siguiente.
 Entra: el borrador enviado.
@@ -911,8 +922,10 @@ Sale: el correo en la cola de envío, una sola vez aunque se pida a la vez desde
 el Hub; o, deshecho, otra vez borrador. Avisos `email_inbox.draft.scheduled` al enviar, `email_inbox.draft.cancelled`
 al deshacer y `email_inbox.message.sent` cuando sale.
 Si falla: si **Deshacer** llega cuando ya ha salido, «Este correo ya ha salido.». Si mientras tanto la cuenta deja de
-aceptar la contraseña o quien lo escribió pierde el acceso a ella, no sale y vuelve a ser borrador; en la pantalla, con
-el motivo.
+aceptar la contraseña o quien lo escribió pierde el acceso a ella, no sale y vuelve a ser borrador, con un solo aviso
+que lo dice y el motivo en su redactor («Quien lo escribió ya no tiene acceso a citas@…»). Si falla otra cosa al
+enviarlo el Hub, vuelve a borrador con «Este correo no ha podido salir: vuelve a enviarlo.» y los demás salen igual;
+no se reintenta solo.
 Implicados: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 
 ## Servicios: lo que entra y lo que sale
@@ -1080,8 +1093,9 @@ papel tiene.
 - `Draft`: lo que se escribe en el Hub, de la cuenta y, en una respuesta, de la conversación y del correo al que
   contesta (`answers`, el del pie del hilo al empezarla); autor, Para y Cc (listas de dirección y nombre, como se
   escribieron: se comprueban al enviar), asunto, texto, estado (`draft`, `sending`), `send_at`, la clave de su envío
-  (`send_key`, única), una versión que sube con cada cambio y cuándo se guardó. Una sola respuesta a medias por
-  conversación (las que están saliendo no cuentan). Sus adjuntos son `OutgoingFile` con su `draft`, que pasan al correo
+  (`send_key`, única), una versión que sube con cada cambio, cuándo se guardó, el idioma de quien lo envió (el de la
+  cita) y por qué volvió sin salir (`error_message`). Una sola respuesta por conversación, a medias o saliendo. Sus
+  adjuntos son `OutgoingFile` con su `draft`, que pasan al correo
   cuando sale; desconectar la cuenta o borrar la conversación los borra con él.
 
 ### Reglas que no se rompen
@@ -1099,6 +1113,10 @@ papel tiene.
   el id y la clave del borrador y lo borran en la misma transacción: quien llega después encuentra el correo y lo
   devuelve, y deshacer entonces dice que ya salió. Un borrador se guarda con la versión de la que parte; si ya no es la
   suya, se rechaza en lugar de pisar lo que se guardó en otra pestaña o por otra persona.
+- **Una respuesta por conversación.** Hay como mucho un borrador por conversación, a medias o saliendo (restricción
+  única en `conversation`, sin mirar su estado): mientras una sale nadie empieza otra, y deshacer siempre la devuelve.
+  La tarea envía cada borrador en su propio punto de guardado: uno que falla vuelve a borrador con su motivo
+  (`error_message`) y los demás salen; uno cuya clave ya tiene correo se borra sin enviar otro.
 - **El buzón no se toca.** La lectura usa `BODY.PEEK` (no marca leído), nunca `STORE`, `MOVE`, `EXPUNGE` ni `COPY`;
   lo único que escribe es la copia de lo enviado en la carpeta de enviados (`APPEND`), salvo en Gmail, que la guarda
   solo. La carpeta de no deseado y las demás no se leen.

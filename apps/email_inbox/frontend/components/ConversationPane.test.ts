@@ -84,6 +84,16 @@ describe('ConversationPane', () => {
     expect(down.find('email-inbox-conversation-error').text()).toContain('The conversation could not be loaded');
   });
 
+  it('keeps its composer, with what is written, when reading the conversation fails for a moment', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    expect(m.wrapper.findComponent(EmailComposer).exists()).toBe(true);
+    m.net.lastStream().push(errorFrame(m.subId('email_inbox.conversation.detail'), 'boom'));
+    await flush();
+    expect(m.wrapper.findComponent(EmailComposer).exists()).toBe(true);
+    expect(m.find('email-inbox-conversation-error').exists()).toBe(true);
+  });
+
   it('moves it and links its card through the server, and says a refusal', async () => {
     const m = await mountPane({ answer: [409, { error: { code: 'customer.invalid', message: 'This email is not valid.' } }] });
     await m.result('email_inbox.conversation.detail', conversation());

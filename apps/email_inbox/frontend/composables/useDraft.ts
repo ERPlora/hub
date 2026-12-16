@@ -1,96 +1,20 @@
 // What a composer writes, kept as a draft in the Hub: saved a while after the person stops, from the version it starts
 // from, so a save based on an older one is refused and said, never written over. A reply follows its conversation's
-// draft live: the person's own is taken from another device while nothing is unsaved here, and somebody else's is read
-// (with whether they are typing) until it is taken. A new email is read back once by its id.
-import type { InboxDraftState } from '@erplora/ui/components';
-import { type ApiError, type LiveClient, useLiveClient } from '@erplora/ui/sdk';
-import { computed, type ComputedRef, onBeforeUnmount, type Ref, ref, shallowRef, watch } from 'vue';
+// draft live: the person's own is taken from another device while nothing is unsaved here, somebody else's is read
+// (with whether they are typing) until it is taken, and one on its way is read in the composer's place until it leaves
+// or is undone. A new email is read back once by its id. Leaving the browser with something not kept yet asks first.
+import type { ApiError } from '@erplora/ui/sdk';
+import { computed, onBeforeUnmount, type Ref, ref, watch } from 'vue';
 
-import { blank, type DraftForm, formOf, sameForm, saveFields, startingForm } from '../lib/draftForm';
+import { blank, formOf } from '../lib/draftForm';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
-import { type DraftFiles, useDraftFiles } from './useDraftFiles';
-import { type KeptDraft, useKeptDraft, useMinuteClock } from './useKeptDraft';
+import { keep } from './draftSave';
+import { accountOf, adopt, type Draft, draftOf, type DraftTarget, startAgain } from './draftState';
 import { type DraftSaver, useDraftSaver } from './useDraftSaver';
-
-/** A reply in a conversation, or a new email from an account (one already saved, by its id). */
-export type DraftTarget = { conversationId: string } | { accountId: () => string; draftId: string | null };
+import { useMinuteClock } from './useKeptDraft';
 
 /** How long after its last save somebody else's draft says they are typing. */
 const TYPING_MS = 2 * 60 * 1000;
-/** Refusals of a save that mean the draft here is not the one kept: said, with «Load the latest». */
-const NOT_THE_ONE_KEPT = new Set(['email_inbox.draft_changed', 'email_inbox.draft_not_yours', 'email_inbox.draft_gone']);
-
-interface Draft {
-  client: LiveClient;
-  target: DraftTarget;
-  read: KeptDraft;
-  file: DraftFiles;
-  start: ComputedRef<DraftForm>;
-  form: Ref<DraftForm>;
-  /** The person's own draft as the Hub last kept it; `null` while there is none. */
-  base: Ref<DraftOut | null>;
-  /** What the form and the kept files were when last kept or shown: anything else is unsaved. */
-  snapshot: Ref<{ form: DraftForm; kept: string }>;
-  dirty: ComputedRef<boolean>;
-  other: ComputedRef<DraftOut | null>;
-  state: Ref<InboxDraftState | undefined>;
-  savedAt: Ref<string | null>;
-  conflict: Ref<string>;
-  saveError: Ref<string>;
-  /** Its addresses are not shown here: a save leaves them as they are unless some are written. */
-  hidden: Ref<boolean>;
-  key: { value: string };
-  onSaved?: (saved: DraftOut) => void;
-}
-
-const keptIds = (d: Draft) => d.file.kept.value.map((one) => one.id).join();
-
-function draftOf(target: DraftTarget, onSaved?: (saved: DraftOut) => void): Draft {
-  const read = useKeptDraft(target);
-  const file = useDraftFiles();
-  const form = ref<DraftForm>(startingForm([]));
-  const snapshot = shallowRef({ form: startingForm([]), kept: '' });
-  const d: Draft = {
-    client: useLiveClient(),
-    target,
-    read,
-    file,
-    start: computed(() => startingForm(read.replyTo.value)),
-    form,
-    base: shallowRef<DraftOut | null>(null),
-    snapshot,
-    dirty: computed(() => file.added.value.length > 0 || !sameForm(form.value, snapshot.value.form) || keptIds(d) !== snapshot.value.kept),
-    other: computed(() => (read.server.value && !read.server.value.mine ? read.server.value : null)),
-    state: ref<InboxDraftState | undefined>(undefined),
-    savedAt: ref<string | null>(null),
-    conflict: ref(''),
-    saveError: ref(''),
-    hidden: ref(false),
-    key: { value: crypto.randomUUID() },
-    onSaved,
-  };
-  return d;
-}
-
-/** Show ``draft`` (or the start) as kept: nothing is unsaved after it. */
-function adopt(d: Draft, draft: DraftOut | null): void {
-  const own = draft?.mine ? draft : null;
-  d.base.value = own;
-  d.form.value = draft ? formOf(draft) : startingForm(d.read.replyTo.value);
-  d.file.kept.value = draft?.attachments ?? [];
-  d.file.added.value = [];
-  d.snapshot.value = { form: formOf(d.form.value), kept: keptIds(d) };
-  if (own) d.key.value = own.send_key;
-  d.savedAt.value = own?.saved_at ?? null;
-  d.state.value = own ? 'saved' : undefined;
-  d.conflict.value = '';
-  d.hidden.value = draft ? draft.to === null : d.read.replyHidden.value;
-}
-
-function startAgain(d: Draft): void {
-  d.key.value = crypto.randomUUID();
-  adopt(d, null);
-}
 
 /** What the Hub says of the draft, shown unless something is unsaved here. */
 function follow(d: Draft): void {
@@ -101,7 +25,7 @@ function follow(d: Draft): void {
     adopt(d, server);
   });
   watch(d.start, (start) => {
-    if (d.base.value || d.other.value) return;
+    if (d.base.value || d.locked.value) return;
     if (!d.dirty.value) adopt(d, null);
     else if (d.form.value.to.length === 0 && d.snapshot.value.form.to.length === 0) {
       // Typed before it was known whom a reply goes to: it goes there, and the rest stays as typed.
@@ -111,89 +35,20 @@ function follow(d: Draft): void {
   });
 }
 
-function refused(d: Draft, failure: ApiError): void {
-  d.state.value = 'failed';
-  d.saveError.value = failure.message;
-  if (NOT_THE_ONE_KEPT.has(failure.code)) d.conflict.value = failure.message;
-}
-
-/** What a save answered: the draft as kept; files picked meanwhile still go with the next one. */
-function afterSave(d: Draft, out: DraftOut, sent: { form: DraftForm; picked: readonly File[] }): void {
-  d.base.value = out;
-  d.key.value = out.send_key;
-  d.file.added.value = d.file.added.value.filter((one) => !sent.picked.includes(one));
-  d.file.kept.value = out.attachments;
-  d.snapshot.value = { form: sent.form, kept: keptIds(d) };
-  d.state.value = 'saved';
-  d.savedAt.value = out.saved_at;
-  d.conflict.value = d.saveError.value = '';
-  d.onSaved?.(out);
-}
-
-/** Everything written was taken away: the draft kept is thrown away and nothing new is kept. */
-async function dropBlank(d: Draft): Promise<boolean> {
-  const was = d.base.value;
-  d.snapshot.value = { form: formOf(d.form.value), kept: keptIds(d) };
-  d.base.value = null;
-  d.state.value = undefined;
-  d.savedAt.value = null;
-  if (!was) return true;
-  try {
-    await d.client.api.call('email_inbox.draft.discard', { id: was.id });
-    d.key.value = crypto.randomUUID();
-  } catch (failure) {
-    refused(d, failure as ApiError);
-  }
-  return true;
-}
-
-/** What a save says of the form: the addresses it may not show stay as they are while none is written. */
-function savedFields(d: Draft) {
-  const fields = saveFields(d.form.value);
-  if (!d.hidden.value) return fields;
-  return { ...fields, to: fields.to.length ? fields.to : null, cc: fields.cc.length ? fields.cc : null };
-}
-
-const whereOf = (target: DraftTarget) =>
-  'conversationId' in target ? { conversation_id: target.conversationId } : { account_id: target.accountId() };
-
-/** Keep what is written; whether nothing is left unsaved. */
-async function keep(d: Draft): Promise<boolean> {
-  if (!d.dirty.value || d.other.value) return !d.dirty.value;
-  if (blank(d.form.value, d.start.value, d.file.count.value)) return dropBlank(d);
-  const sent = { form: formOf(d.form.value), picked: d.file.added.value };
-  d.state.value = 'saving';
-  try {
-    const out = await d.client.api.call('email_inbox.draft.save', {
-      send_key: d.key.value,
-      ...whereOf(d.target),
-      ...savedFields(d),
-      kept_files: d.file.kept.value.map((one) => one.id),
-      attachments: await d.file.payload(sent.picked),
-      version: d.base.value?.version ?? 0,
-    });
-    afterSave(d, out, sent);
-    return !d.dirty.value;
-  } catch (failure) {
-    refused(d, failure as ApiError);
-    return false;
-  }
-}
-
 /** Send the draft as the person sees it, saved first; `null` with the reason when it does not go. */
-async function sendIt(d: Draft, saver: DraftSaver, error: Ref<string>): Promise<DraftSentOut | null> {
-  error.value = '';
+async function sendIt(d: Draft, saver: DraftSaver): Promise<DraftSentOut | null> {
+  d.error.value = '';
   try {
     const base = (await saver.flush()) ? d.base.value : null;
     if (!base) {
-      error.value = d.conflict.value || d.saveError.value;
+      d.error.value = d.conflict.value || d.saveError.value;
       return null;
     }
     const out = await d.client.api.call('email_inbox.draft.send', { id: base.id, version: base.version });
     startAgain(d);
     return out;
   } catch (failure) {
-    error.value = (failure as ApiError).message;
+    d.error.value = (failure as ApiError).message;
     return null;
   }
 }
@@ -218,14 +73,46 @@ async function takeIt(d: Draft): Promise<void> {
   d.read.server.value = taken;
 }
 
+/** Throw the draft away, also what a save on its way keeps meanwhile. */
+async function discardIt(d: Draft, saver: DraftSaver): Promise<void> {
+  await saver.settle();
+  if (d.base.value) await d.client.api.call('email_inbox.draft.discard', { id: d.base.value.id });
+  startAgain(d);
+}
+
+/** The draft as the Hub keeps it now; a new one, with a key of its own, if it has none any more. */
+async function loadLatest(d: Draft): Promise<void> {
+  await d.read.reload();
+  if (d.read.server.value) adopt(d, d.read.server.value);
+  else startAgain(d);
+}
+
+/** Leaving the browser (a reload, the tab closed) with something not kept yet asks first, as the browser asks. */
+function askBeforeTheBrowserLeaves(d: Draft): void {
+  const ask = (event: BeforeUnloadEvent) => {
+    if (!d.dirty.value || d.locked.value) return;
+    event.preventDefault();
+    event.returnValue = '';
+  };
+  window.addEventListener('beforeunload', ask);
+  onBeforeUnmount(() => window.removeEventListener('beforeunload', ask));
+}
+
+/** Kept a while after each change: of the form, the files, or the account a new email goes from. */
+function keepWhileWriting(d: Draft): DraftSaver {
+  const saver = useDraftSaver(() => keep(d));
+  const changes = [d.form, () => d.file.added.value, () => d.file.kept.value, () => accountOf(d.target)];
+  watch(changes, () => d.dirty.value && !d.locked.value && saver.schedule(), { deep: true });
+  onBeforeUnmount(() => d.dirty.value && void saver.flush());
+  askBeforeTheBrowserLeaves(d);
+  return saver;
+}
+
 export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => void) {
   const d = draftOf(target, onSaved);
   follow(d);
-  const saver = useDraftSaver(() => keep(d));
-  watch([d.form, () => d.file.added.value, () => d.file.kept.value], () => d.dirty.value && !d.other.value && saver.schedule(), { deep: true });
-  onBeforeUnmount(() => d.dirty.value && void saver.flush());
+  const saver = keepWhileWriting(d);
   const now = useMinuteClock();
-  const error = ref('');
   const sending = ref(false);
   const taking = ref(false);
   return {
@@ -236,10 +123,12 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     state: d.state,
     savedAt: d.savedAt,
     conflict: d.conflict,
-    error,
+    error: d.error,
     loadError: d.read.loadError,
     ready: d.read.ready,
     other: d.other,
+    onItsWay: d.onItsWay,
+    locked: d.locked,
     typing: computed(() => !!d.other.value && now.value - Date.parse(d.other.value.saved_at) < TYPING_MS),
     mine: d.base,
     hidden: d.hidden,
@@ -250,19 +139,13 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     flush: () => saver.flush(),
     send: async () => {
       sending.value = true;
-      const out = await sendIt(d, saver, error);
+      const out = await sendIt(d, saver);
       sending.value = false;
       return out;
     },
-    discard: () => busy(d, ref(false), async () => {
-      if (d.base.value) await d.client.api.call('email_inbox.draft.discard', { id: d.base.value.id });
-      startAgain(d);
-    }),
+    discard: () => busy(d, ref(false), () => discardIt(d, saver)),
     take: () => busy(d, taking, () => takeIt(d)),
-    loadLatest: async () => {
-      await d.read.reload();
-      adopt(d, d.read.server.value);
-    },
+    loadLatest: () => loadLatest(d),
   };
 }
 

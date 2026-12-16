@@ -2,62 +2,18 @@
 // person stops, from the version it starts from; adopted from another device while nothing is unsaved; somebody else's
 // read and taken; a save refused because it changed elsewhere is said, never written over; sent from the version the
 // person sees; and a new email read back by its id.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { describe, expect, it } from 'vitest';
+import { ref } from 'vue';
 
-import { flush, mountInbox } from '../__tests__/mount-inbox';
-import type { DraftOut } from '../operations/drafts';
-import { type DraftTarget, useDraft } from './useDraft';
+import { flush } from '../__tests__/mount-inbox';
 import { draftOut, LUCIA } from '../__tests__/draft-out';
+import { onDraftClock, replyDraft as reply, setupDraft as setup, wait } from '../__tests__/draft-host';
 
-const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z' };
+const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z', seconds_left: 10 };
 
 const draft = draftOut;
 
-let captured: ReturnType<typeof useDraft> | undefined;
-
-function hostOf(target: DraftTarget, onSaved?: (saved: DraftOut) => void) {
-  return defineComponent({
-    setup() {
-      captured = useDraft(target, onSaved);
-      return () => h('div');
-    },
-  });
-}
-
-type Answer = [number, unknown];
-
-async function setup(target: DraftTarget = { conversationId: 'c1' }, answers: Record<string, Answer> = {}) {
-  const saved = vi.fn();
-  const m = await mountInbox(hostOf(target, saved), {
-    api: ({ url }) => {
-      const path = new URL(url, 'http://a.localhost').pathname;
-      const [status, body] = answers[path] ?? [200, draft()];
-      return Response.json(body, { status });
-    },
-  });
-  if ('conversationId' in target) await m.live();
-  const calls = (path: string) => m.sent().filter((call) => call.path === `/api/email_inbox/drafts/${path}`);
-  return { ...m, it: captured!, calls, saved };
-}
-
-async function reply(answers: Record<string, Answer> = {}, start: DraftOut | null = null) {
-  const s = await setup({ conversationId: 'c1' }, answers);
-  await s.result('email_inbox.draft.for_conversation', { draft: start, reply_to: [LUCIA] });
-  return s;
-}
-
-async function wait(ms: number) {
-  await vi.advanceTimersByTimeAsync(ms);
-  await flush();
-}
-
-beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
-  vi.setSystemTime(new Date('2026-12-03T12:00:00Z'));
-});
-
-afterEach(() => vi.useRealTimers());
+onDraftClock();
 
 describe('useDraft: a reply', () => {
   it('is ready once its conversation’s draft is known, so nothing is typed over one kept elsewhere', async () => {
@@ -190,6 +146,60 @@ describe('useDraft: a reply', () => {
     s.it.form.value.text = 'Con el menú';
     await wait(2100);
     expect(s.calls('save')[1].body).toMatchObject({ kept_files: ['f1'], attachments: [] });
+  });
+});
+
+describe('useDraft: loading the latest and leaving', () => {
+  it('starts a new draft with a key of its own when the one kept is gone', async () => {
+    const changed = { error: { code: 'email_inbox.draft_changed', message: 'This draft was changed in another tab.' } };
+    const s = await reply({ '/api/email_inbox/drafts/save': [409, changed] }, draft({ send_key: 'k-gone' }));
+    s.it.form.value.text = 'Lo mío';
+    await wait(2100);
+    await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] }, {}, 2);
+    await s.it.loadLatest();
+    s.it.form.value.text = 'Otra vez';
+    await wait(2100);
+    const last = s.calls('save').at(-1)!.body as { send_key: string; version: number };
+    expect([last.send_key === 'k-gone', last.version]).toEqual([false, 0]);
+  });
+
+  it('forgets a new email’s draft the Hub says is gone', async () => {
+    const gone = { error: { code: 'email_inbox.draft_gone', message: 'This draft is no longer here.' } };
+    let answer: [number, unknown] = [200, draft({ conversation_id: null, subject: 'Pedido' })];
+    const s = await setup({ accountId: () => 'a1', draftId: 'd1' }, { '/api/email_inbox/drafts/detail': () => Response.json(answer[1], { status: answer[0] }) });
+    await flush();
+    answer = [404, gone];
+    await s.it.loadLatest();
+    expect([s.it.form.value.subject, s.it.mine.value]).toEqual(['', null]);
+  });
+
+  it('asks before the browser leaves while something is not kept yet', async () => {
+    const s = await reply({}, draft());
+    const leaving = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(leaving()).toBe(false);
+    s.it.form.value.text = 'Sin guardar';
+    await flush();
+    expect(leaving()).toBe(true);
+    await wait(2100);
+    expect(leaving()).toBe(false);
+  });
+
+  it('sends a new email from the account chosen last, kept first', async () => {
+    const account = ref('a1');
+    const s = await setup({ accountId: () => account.value, draftId: 'd1' }, {
+      '/api/email_inbox/drafts/detail': [200, draft({ conversation_id: null, subject: 'Pedido' })],
+      '/api/email_inbox/drafts/save': [200, draft({ conversation_id: null, subject: 'Pedido', account_id: 'a2', version: 2 })],
+      '/api/email_inbox/drafts/send': [200, SENT],
+    });
+    await flush();
+    account.value = 'a2';
+    await s.it.send();
+    expect(s.calls('save').map((call) => (call.body as { account_id: string }).account_id)).toEqual(['a2']);
+    expect(s.calls('send')).toHaveLength(1);
   });
 });
 

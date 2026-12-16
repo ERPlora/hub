@@ -1,7 +1,7 @@
 // Types of apps/email_inbox/schemas/drafts.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { PageIn } from './fields';
-import type { AttachmentIn, SentOut } from './messages';
+import type { AttachmentIn } from './messages';
 
 export interface Recipient {
   address: string;
@@ -51,6 +51,8 @@ export interface DraftOut {
   send_at: string | null;
   saved_at: string;
   version: number;
+  /** Why it came back from its way without leaving, until it changes. */
+  error: string;
 }
 
 export interface DraftRowOut {
@@ -80,6 +82,17 @@ export interface DraftSentOut {
   account_id: string;
   /** When it leaves unless it is taken back before. */
   send_at: string;
+  /** How long until then, on the Hub's clock. */
+  seconds_left: number;
+}
+
+export interface LeftOut {
+  /** It is in the sending queue now (or already was). */
+  left: boolean;
+  message_id: string | null;
+  conversation_id: string | null;
+  /** Why it did not leave: it is a draft again. */
+  reason: string;
 }
 
 declare module '@erplora/ui/sdk' {
@@ -92,6 +105,6 @@ declare module '@erplora/ui/sdk' {
     'email_inbox.draft.take': { input: { id: string }; output: DraftOut };
     'email_inbox.draft.send': { input: { id: string; version: number }; output: DraftSentOut };
     'email_inbox.draft.cancel_send': { input: { id: string }; output: DraftOut };
-    'email_inbox.draft.send_now': { input: { id: string }; output: SentOut };
+    'email_inbox.draft.send_now': { input: { id: string }; output: LeftOut };
   }
 }

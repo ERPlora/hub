@@ -150,7 +150,7 @@ access.". With accounts connected but none the viewer has access to: "You have n
 **Go to Settings** for whoever can configure.
 
 #### Conversation
-<!-- from WORKBOOK.md sha256:210c02bde22b -->
+<!-- from WORKBOOK.md sha256:0f7af675a336 -->
 It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
 **Close** beside the list, **Back to the list** on the whole page. It shows the contact, their address (only to whoever
 sees customers' contact details), the account and the status; the linked Customers record (with a link) or **Link to a
@@ -179,6 +179,10 @@ kept by itself a few seconds after you stop.
 If somebody else has a reply half written, above the composer comes "Draft by Marta · saved yesterday 7:32 PM" (or
 "Marta is writing a reply", if they saved it less than 2 minutes ago) with **Take the draft**; the text is read but not
 changed or sent until it is taken. **Internal note** keeps working.
+
+A conversation has a single reply at a time, half written or on its way. While one goes out, in the composer's place
+comes "Sending…" with **Undo** for whoever sent it, and "Marta is sending a reply" for the others, who cannot start
+another one; reloading the page still shows it. If it comes back without leaving, the composer says why.
 
 #### Write an email
 <!-- from WORKBOOK.md sha256:058f7d2943f4 -->
@@ -257,12 +261,13 @@ cannot be unticked. Buttons **Save** and **Cancel**.
 | Connect an account (window) | "Looking for the settings…" while it looks; **Connect** busy while it tries the server; **Sign in with Microsoft** busy until Microsoft's page opens, and "Connecting with Microsoft…" on coming back | — | the server's or Microsoft's reason, at the top | only the owner and the administrator open it |
 
 ## Unsaved changes
-<!-- from WORKBOOK.md sha256:ab7109bddd5e -->
+<!-- from WORKBOOK.md sha256:8b445372360c -->
 
 A reply and a new email are kept by themselves as a draft, as in any email program: closing them with their button,
 opening another conversation or a new email, the arrow of the top bar and the phone's back button ask nothing, and
 what was written stays in its conversation or in "Drafts". Only if the draft could not be kept do they ask "Discard the
-changes?". A half-written internal note, which is not kept by itself, also asks: "Keep editing" keeps what was typed
+changes?"; reloading or closing the tab with the latest still unsaved is asked by the browser. A half-written internal
+note, which is not kept by itself, also asks: "Keep editing" keeps what was typed
 and "Discard changes" lets it go. While an email is going out, neither the new email nor the conversation closes, and
 no other conversation or email opens: if the Hub refuses it, everything works again and the reason shows. "Connect an
 account", which is a window, asks the same. Opening the assistant asks nothing and closes nothing: it opens beside it
@@ -575,7 +580,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:0ff9014eaa53 -->
+<!-- from WORKBOOK.md sha256:9f24308709db -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -586,8 +591,9 @@ Steps:
    **Cc** someone else can be added.
 2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept) and
    press **Send** (or Ctrl+Enter). While you write, what is written is kept by itself as a draft (EMAIL_INBOX-F24).
-3. The composer empties and the notice "Sent" comes with **Undo** for 10 seconds (EMAIL_INBOX-F27); after them, the
-   email shows up in the thread, "Sending…", and as soon as the server accepts it, it becomes "Sent".
+3. In the composer's place comes "Sending…" with **Undo**, and the notice "Sent" with **Undo** for 10 seconds
+   (EMAIL_INBOX-F27); after them, the email shows up in the thread, "Sending…", and as soon as the server accepts it,
+   it becomes "Sent".
 4. It goes out from the account's address, with your name, in the same thread and with the same subject, with the
    earlier email quoted below, as any email program leaves it. It is not marked as automatic: a chat or a form that
    works on top of email receives it in its conversation, as if it had been answered from an email program.
@@ -596,9 +602,10 @@ In: the conversation, the text, the attachments, To, Cc and a sending key (the s
 the same one when retrying).
 Out: the email stored and, after it is stored, sent through the account's server; notices `email_inbox.message.sent`
 and, when done, `email_inbox.message.delivered` or `email_inbox.message.failed`.
-If it fails: if it cannot even be stored (the account asks to check the password, there is no longer access to it or an
-address is mistyped), the composer keeps the text with "Could not send. What you wrote is still here.", the reason and
-**Retry**. If the server does not answer, it is tried again on its own and,
+If it fails: if it cannot even be stored (the account asks to check the password, there is no longer access to it, an
+address is mistyped or **To** was left empty, "Enter who it goes to."), the composer keeps the text with "Could not
+send. What you wrote is still here.", the reason and **Retry**. Whoever does not see contact details does not see the
+addresses: their reply goes to the ones it already had. If the server does not answer, it is tried again on its own and,
 meanwhile, the email says "Sending…". If the server refuses it, the email says "Not sent" with what the server says
 (for example, that the attachments are too heavy) and **Retry**, which sends it again with the same key: it never goes
 out twice.
@@ -862,7 +869,7 @@ now.", and nothing is connected. If this Hub has no sign-in with Microsoft set u
 Involved: EMAIL_INBOX-F01, EMAIL_INBOX-F03, EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F24 Save and pick up a draft, and discard it
-<!-- from WORKBOOK.md sha256:f7eb75293881 -->
+<!-- from WORKBOOK.md sha256:117c7374f319 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -879,15 +886,16 @@ Steps:
 In: what is written (To, Cc, Subject in a new email, the text and the attachments) and a key of the draft's own, which
 is its sending's.
 Out: the draft, of whoever writes it, kept in the Hub and never in the mailbox's Drafts folder; notices
-`email_inbox.draft.saved`, only when something changed, and `email_inbox.draft.discarded`.
+`email_inbox.draft.created` when it is started, `email_inbox.draft.saved` only when something changed (**From** in a new
+email too) and `email_inbox.draft.discarded`.
 If it fails: "The draft could not be saved" in the composer, with what is written in sight; it is tried again with the
 next change, and leaving asks "Discard the changes?". If the same draft was changed in another tab or on another device,
 it is not written over: "This draft was changed in another tab or on another device." shows with **Load the latest**,
-which brings what was saved there.
+which brings what was saved there (or, if it was discarded or sent there, an empty composer).
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 
 ### EMAIL_INBOX-F25 See somebody else's draft and take it
-<!-- from WORKBOOK.md sha256:23d46af570a1 -->
+<!-- from WORKBOOK.md sha256:5c4d4b2a245c -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -902,12 +910,13 @@ Steps:
    Marta then sees "Draft by" and your name.
 In: the open conversation and, to take it, whoever takes it.
 Out: the draft, of whoever takes it; notice `email_inbox.draft.taken`.
-If it fails: if it is being sent, it is not taken: "This email is on its way: undo it to change it.". If Marta writes
-after you take it, her change is not saved and she sees: "This draft is Luis's: take it to write in it.".
+If it fails: if it is being sent, it is not taken and no other reply is started: "A reply to this conversation is on its
+way: wait until it leaves or until it is undone.". If Marta writes after you take it, her change is not saved and she
+sees: "This draft is Luis's: take it to write in it.".
 Involved: EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F26 See my drafts in "Drafts"
-<!-- from WORKBOOK.md sha256:026edf55c8cb -->
+<!-- from WORKBOOK.md sha256:f2cc672333c4 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -915,7 +924,7 @@ Screen: Inbox
 Steps:
 1. In the accounts column, tap **Drafts** (on the phone, in the accounts selector): the table shows your drafts, the
    most recent at the top, with To, Subject and the start of the text, Account and Saved.
-2. Search by an address, the subject or the text.
+2. Search by an address, the subject or the text (by an address, only whoever sees contact details).
 3. Tap one: a reply opens its conversation with the composer as you left it; a new email, its page.
 In: whoever looks, with the accounts they have access to.
 Out: nothing changes.
@@ -923,16 +932,17 @@ If it fails: the reason with **Retry**. With no drafts, "You have no drafts.".
 Involved: EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F27 Undo a send
-<!-- from WORKBOOK.md sha256:59988a4ae6b8 -->
+<!-- from WORKBOOK.md sha256:960d6ec875b9 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. On pressing **Send** in a reply or in a new email, the notice "Sent" comes with **Undo** for 10 seconds, as in Gmail;
-   the time is the same for everybody.
-2. **Undo** brings it back to the composer as it was, to change it or send it again; for a new email, it opens its page
-   again.
+   the Hub counts the time, not the device's clock. A reply also shows, in the composer's place, "Sending…" with
+   **Undo**, after a reload too; the others read "Marta is sending a reply".
+2. **Undo**, from the notice or from the conversation, brings it back to the composer as it was, to change it or send
+   it again; for a new email, it opens its page again in the inbox, even if pressed from another screen.
 3. If it is not undone, when the notice ends it goes out as any email (EMAIL_INBOX-F12). If the screen is closed
    before, the Hub sends it within the next minute.
 In: the draft sent.
@@ -940,8 +950,10 @@ Out: the email in the sending queue, once even if it is asked at the same time f
 from the Hub; or, undone, a draft again. Notices `email_inbox.draft.scheduled` on sending, `email_inbox.draft.cancelled`
 on undoing and `email_inbox.message.sent` when it goes out.
 If it fails: if **Undo** comes once it has gone out, "This email has already left.". If meanwhile the account stops
-accepting the password or whoever wrote it loses access to it, it does not go out and is a draft again; on the screen,
-with the reason.
+accepting the password or whoever wrote it loses access to it, it does not go out and is a draft again, with a single
+notice that says so and the reason in its composer ("Whoever wrote it no longer has access to citas@…"). If something
+else fails when the Hub sends it, it goes back to draft with "This email could not leave: try sending it again." and
+the others still go out; it is not retried on its own.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 
 ## Services: what goes in and what comes out
@@ -1030,14 +1042,15 @@ From the system (no public route):
 | `email_inbox.draft.next_due`, `email_inbox.draft.send_due` | the worker's task of every minute: when the first draft sent goes out, and sending those whose time came | F27 |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:6b384f634aa8 -->
+<!-- from WORKBOOK.md sha256:a68993919fd7 -->
 
 `email_inbox.account.connected`, `email_inbox.account.updated`, `email_inbox.account.access_changed`,
 `email_inbox.account.disconnected`, `email_inbox.account.synced`, `email_inbox.message.received`,
 `email_inbox.message.sent`, `email_inbox.message.delivered`, `email_inbox.message.failed`,
 `email_inbox.conversation.read`, `email_inbox.conversation.assigned`, `email_inbox.conversation.status_changed`,
 `email_inbox.conversation.moved`, `email_inbox.conversation.customer_linked`, `email_inbox.conversation.erased`,
-`email_inbox.note.added`, `email_inbox.note.deleted`, `email_inbox.draft.saved`, `email_inbox.draft.discarded`,
+`email_inbox.note.added`, `email_inbox.note.deleted`, `email_inbox.draft.created`, `email_inbox.draft.saved`,
+`email_inbox.draft.discarded`,
 `email_inbox.draft.taken`, `email_inbox.draft.scheduled`, `email_inbox.draft.cancelled`.
 They carry identifiers, never an address, a name, a subject or the text of an email or of a draft.
 

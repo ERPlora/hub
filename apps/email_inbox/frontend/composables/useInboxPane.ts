@@ -58,6 +58,12 @@ export function useInboxPane() {
   });
 
   async function show(over: LocationQueryRaw): Promise<void> {
+    // Asked from another screen of the Hub (an «Undo» of the inbox), it opens in the inbox.
+    if (route.path !== own) {
+      await router.push({ path: own, query: over });
+      pushed = true;
+      return;
+    }
     const to = { query: { ...withoutPane(route.query), ...over }, hash: route.hash };
     if (pane.value) {
       await router.replace(to);

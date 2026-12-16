@@ -246,7 +246,9 @@
       "empty": "No tienes borradores.",
       "noResults": "Sin resultados",
       "loadError": "No se pudieron cargar los borradores",
-      "keptInDrafts": "Guardado en Borradores"
+      "keptInDrafts": "Guardado en Borradores",
+      "sending": "Enviando…",
+      "sendingBy": "{name} está enviando una respuesta"
     }
   }
 }

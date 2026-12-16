@@ -24,5 +24,6 @@ export const draftOut = (over: Partial<DraftOut> = {}): DraftOut => ({
   send_at: null,
   saved_at: '2026-12-03T11:41:00Z',
   version: 1,
+  error: '',
   ...over,
 });

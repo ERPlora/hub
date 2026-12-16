@@ -14,6 +14,17 @@ function saverWith(save: () => Promise<boolean>) {
   return { saver, stop: () => scope.stop() };
 }
 
+/** A save held on its way, with a change made while it is. */
+async function changedDuringASave() {
+  let finish: (done: boolean) => void = () => undefined;
+  const save = vi.fn().mockImplementationOnce(() => new Promise<boolean>((resolve) => (finish = resolve))).mockResolvedValue(true);
+  const { saver } = saverWith(save);
+  saver.schedule();
+  await vi.advanceTimersByTimeAsync(2000);
+  saver.schedule();
+  return { save, saver, finish: (done: boolean) => finish(done) };
+}
+
 describe('useDraftSaver', () => {
   it('saves once, 2 seconds after the last change', async () => {
     const save = vi.fn().mockResolvedValue(true);
@@ -28,12 +39,7 @@ describe('useDraftSaver', () => {
   });
 
   it('saves a change made during a save after it, never two at once', async () => {
-    let finish: (done: boolean) => void = () => undefined;
-    const save = vi.fn().mockImplementationOnce(() => new Promise<boolean>((resolve) => (finish = resolve))).mockResolvedValue(true);
-    const { saver } = saverWith(save);
-    saver.schedule();
-    await vi.advanceTimersByTimeAsync(2000);
-    saver.schedule();
+    const { save, finish } = await changedDuringASave();
     await vi.advanceTimersByTimeAsync(2000);
     expect(save).toHaveBeenCalledTimes(1);
     finish(true);
@@ -49,6 +55,17 @@ describe('useDraftSaver', () => {
     expect(save).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(5000);
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('settles: waits for the save on its way and forgets the one waiting', async () => {
+    const { save, saver, finish } = await changedDuringASave();
+    let settled = false;
+    void saver.settle().then(() => (settled = true));
+    await vi.advanceTimersByTimeAsync(10);
+    expect(settled).toBe(false);
+    finish(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect([settled, save.mock.calls.length]).toEqual([true, 1]);
   });
 
   it('forgets what was waiting when its page goes', async () => {

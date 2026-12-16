@@ -9,6 +9,7 @@ import { account, click, flush, message, mountInbox, prop, words } from '../__te
 import type { DraftOut } from '../operations/drafts';
 import EmailComposer from './EmailComposer.vue';
 import EmailFields from './EmailFields.vue';
+import SendingLine from './SendingLine.vue';
 import { draftOut, LUCIA } from '../__tests__/draft-out';
 
 const confirm = vi.hoisted(() => vi.fn(async () => true));
@@ -108,6 +109,34 @@ describe('EmailComposer: a reply', () => {
     expect(m.find('reply-conflict').exists()).toBe(false);
   });
 
+  it('shows its reply on its way in the composer’s place, locked, and takes it back from there', async () => {
+    const back = draft({ text: 'Sale ya', version: 4 });
+    const m = await mountReply(draft({ status: 'sending', text: 'Sale ya' }), { '/api/email_inbox/drafts/cancel': [200, back] });
+    const line = m.wrapper.findComponent(SendingLine);
+    expect([prop(line, 'mine'), prop(m.composer(), 'disabled'), prop(m.composer(), 'modelValue'), prop(m.composer(), 'open')]).toEqual([
+      true,
+      true,
+      'Sale ya',
+      true,
+    ]);
+    line.vm.$emit('undo');
+    await flush();
+    expect(m.sent().map((call) => [call.path, call.body])).toContainEqual(['/api/email_inbox/drafts/cancel', { id: 'd1' }]);
+  });
+
+  it('tells who sends somebody else’s reply on its way, with no «Take the draft»', async () => {
+    const m = await mountReply(draft({ status: 'sending', mine: false, author_name: 'Marta' }));
+    const line = m.wrapper.findComponent(SendingLine);
+    expect([prop(line, 'mine'), prop(line, 'author')]).toEqual([false, 'Marta']);
+    expect(m.wrapper.findComponent(InboxDraftLine).exists()).toBe(false);
+    expect(prop(m.composer(), 'disabled')).toBe(true);
+  });
+
+  it('says why its reply came back from its way without leaving', async () => {
+    const m = await mountReply(draft({ error: 'The account no longer accepts its password.' }));
+    expect(prop(m.composer(), 'error')).toBe('The account no longer accepts its password.');
+  });
+
   it('asks before throwing the draft away', async () => {
     const m = await mountReply(draft());
     confirm.mockResolvedValueOnce(false);
@@ -170,6 +199,15 @@ describe('EmailComposer: a new email', () => {
     fields.vm.$emit('update:to', [LUCIA]);
     await flush();
     expect(prop(m.composer(), 'canSend')).toBe(true);
+  });
+
+  it('goes, read back, to the addresses the person may not see', async () => {
+    const m = await mountInbox(EmailComposer, {
+      props: { target: { accountId: () => 'a1', draftId: 'd1' }, accounts: [account()], account: 'a1', zone: 'Europe/Madrid', testid: 'compose' },
+      api: () => Response.json(draft({ conversation_id: null, to: null, cc: null, subject: 'Pedido' })),
+    });
+    await flush();
+    expect(prop(m.wrapper.findComponent(InboxComposer), 'canSend')).toBe(true);
   });
 
   it('tells the page once it is kept', async () => {

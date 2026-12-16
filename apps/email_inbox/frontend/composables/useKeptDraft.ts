@@ -4,7 +4,7 @@ import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { onBeforeUnmount, type Ref, ref, shallowRef, watch } from 'vue';
 
 import type { DraftOut, Recipient } from '../operations/drafts';
-import type { DraftTarget } from './useDraft';
+import type { DraftTarget } from './draftState';
 
 /** The draft as the Hub has it: the conversation's (live), or a new email's, read once. */
 export function useKeptDraft(target: DraftTarget) {
@@ -31,8 +31,11 @@ export function useKeptDraft(target: DraftTarget) {
   async function reload(): Promise<void> {
     try {
       if (draftId) server.value = await client.api.call('email_inbox.draft.get', { id: draftId });
+      loadError.value = '';
     } catch (error) {
       loadError.value = (error as ApiError).message;
+      // Gone (sent or thrown away): there is no draft to show any more.
+      if ((error as ApiError).status === 404) server.value = null;
     } finally {
       ready.value = true;
     }

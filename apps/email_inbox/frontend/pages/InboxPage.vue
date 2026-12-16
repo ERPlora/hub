@@ -61,9 +61,15 @@ onMounted(() => void reading.run({}).catch(() => undefined));
 
 const panes = useInboxPane();
 const folder = useDraftsFolder();
-const undoable = useUndoSend();
-/** A new email's page is new each time it is opened, not when its address names its draft once kept. */
-const composeKey = ref(0);
+const { undoable } = useUndoSend();
+/** Each new email opened is a page of its own; once kept, its draft goes on in that same page. */
+let newOnes = 0;
+const keptAs = new Map<string, string>();
+const composeKey = computed(() => {
+  const open = panes.pane.value;
+  if (open?.kind !== 'compose') return '';
+  return open.id ? (keptAs.get(open.id) ?? open.id) : `new-${newOnes}`;
+});
 const opened = useTemplateRef<{ flush: () => Promise<boolean> }>('opened');
 /** What is open: the new email only for whoever may answer. */
 const pane = computed(() => (panes.pane.value?.kind === 'compose' && !session.can('email_inbox.reply') ? null : panes.pane.value));
@@ -106,7 +112,7 @@ function compose(draftId: string | null = null): void {
   const by = focus.focused();
   void leaveThen(async () => {
     focus.remember(by);
-    composeKey.value += 1;
+    if (!draftId) newOnes += 1;
     await panes.compose(draftId);
   });
 }
@@ -130,7 +136,9 @@ function sent(out: DraftSentOut): void {
 
 /** A new email once kept: its address names its draft, so a reload or a link goes on with it. */
 function kept(draft: DraftOut): void {
-  if (pane.value?.kind === 'compose' && pane.value.id !== draft.id) void panes.compose(draft.id);
+  if (pane.value?.kind !== 'compose' || pane.value.id === draft.id) return;
+  keptAs.set(draft.id, composeKey.value);
+  void panes.compose(draft.id);
 }
 </script>
 

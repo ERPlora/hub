@@ -109,6 +109,14 @@ describe('useInboxPane', () => {
     expect([push.mock.calls.length, replace.mock.calls.length]).toEqual([0, 4]);
   });
 
+  it('opens what it is asked from another screen of the Hub in the inbox, not over that screen', async () => {
+    const router = await routerAt('/email_inbox/inbox');
+    const pane = inbox(router);
+    await router.push('/customer/customers?search=ana');
+    await pane.openConversation('c1');
+    expect([router.currentRoute.value.path, query(router)]).toEqual(['/email_inbox/inbox', { conversation: 'c1' }]);
+  });
+
   it('closed with its own button, it goes back in the history instead of adding a step', async () => {
     const router = await routerAt('/email_inbox/inbox?view=other');
     const pane = inbox(router);

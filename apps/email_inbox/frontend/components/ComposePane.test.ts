@@ -52,6 +52,11 @@ describe('ComposePane', () => {
     expect(prop(m.composer(), 'account')).toBe('a1');
   });
 
+  it('writes from the first account when the inbox shows all of several', async () => {
+    const m = await mountCompose({ accountId: '' });
+    expect([prop(m.composer(), 'account'), prop<{ accountId: () => string }>(m.composer(), 'target').accountId()]).toEqual(['a1', 'a1']);
+  });
+
   it('follows the account chosen in «From»', async () => {
     const m = await mountCompose({ accountId: 'a1' });
     m.composer().vm.$emit('update:account', 'a2');
