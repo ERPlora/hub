@@ -9,7 +9,7 @@ import uuid
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.files.storage import storages
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.assistant import risk
 from live.errors import Conflict, NotFound, OperationError
 from live.operations import INTERNAL, get
@@ -20,6 +20,7 @@ from apps.chat.keys import key_for
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.schemas.conversations import SendIn
 from apps.chat.schemas.messages import MessageOut
+from apps.chat.services.replies import REPLY_LIMIT
 from base.operations import hub_id
 from base.storage import hub_prefix
 
@@ -176,6 +177,12 @@ def test_the_refusal_is_in_the_language_of_whoever_answers():
     assert str(refused.value) == (
         "El equipo ha mandado 3 mensajes seguidos. Podrás escribir de nuevo cuando el cliente conteste."
     )
+
+
+def test_the_refusal_says_one_message_in_the_singular():
+    with translation.override("es"):
+        said = REPLY_LIMIT % {"count": 1}
+    assert said == "El equipo ha mandado 1 mensaje seguido. Podrás escribir de nuevo cuando el cliente conteste."
 
 
 def test_a_message_of_the_customer_starts_the_count_again():
