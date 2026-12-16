@@ -149,10 +149,10 @@ La que ve el cliente en su móvil, sin iniciar sesión, en `/p/<negocio>/menu` d
 (`https://bar-pepe.erplora.com/p/bar-pepe/menu`): «Nuestros menús» y, debajo, cada menú publicado que el TPV ofrece
 ahora, con su foto, su nombre, su precio cerrado y sus platos con lo que se puede elegir hoy (COMBO-F17). Con más de un
 menú, una pestaña por menú, con su nombre, enseña uno cada vez; con uno solo, no hay pestañas. Si el negocio tiene
-publicada su página web, la página lleva su aspecto: su diseño, su paleta, su fondo y sus letras, con la misma barra
-arriba (el logo y el nombre, que vuelven a la web, y sus enlaces, con «Nuestros menús» marcado) y el mismo pie. Sin web
-publicada, el logo y el nombre del negocio encabezan la página. No tiene menú lateral ni barra de la app: solo los
-menús.
+publicada su página web, la página lleva su aspecto: su diseño, su paleta, su fondo y sus letras, y la barra y el pie
+de la web de borde a borde, con sus enlaces (también los de sus secciones, que llevan a la web), «Nuestros menús»
+marcado y «Entrar». Sin web publicada, el logo y el nombre del negocio encabezan la página. No tiene menú lateral ni
+barra de la app: solo los menús.
 
 ## Estados de cada pantalla
 
@@ -640,10 +640,13 @@ Pantalla: Página de los menús (`/p/<negocio>/menu`, en la dirección del negoc
 Pasos:
 1. El cliente abre la dirección de los menús del negocio desde un enlace, sin iniciar sesión.
 2. Arriba, «Nuestros menús». Si el negocio tiene publicada su página web, la página lleva el aspecto de la web: su
-   diseño, su paleta y su fondo (claro u oscuro como la web; en «Automático», como el móvil) y sus letras, con la misma
-   barra de la web arriba (el logo y el nombre del negocio, que llevan a la web, y sus enlaces: «Nuestros menús»,
-   marcado, y «Reservar» si el negocio reserva por internet) y el mismo pie (el nombre, su línea y los mismos enlaces).
-   Sin web publicada, encabezan la página el logo y el nombre del negocio.
+   diseño, su paleta y su fondo (claro u oscuro como la web; en «Automático», como el móvil) y sus letras, con la barra
+   y el pie de la web de borde a borde y con el carácter de su diseño (en Llamativa, oscuros y en mayúsculas; en
+   Minimalista, el nombre en mayúsculas espaciadas y el pie sin banda). La barra lleva el logo y el nombre del negocio,
+   que llevan a la web, sus enlaces («Nuestros menús», marcado, «Reservar» si el negocio reserva por internet y las
+   secciones de la web, que llevan a cada una) y «Entrar»; en un móvil o en una tableta en vertical, los enlaces se
+   pliegan tras «Menú». El pie lleva el nombre, su línea, «Nuestros menús», las secciones, «Entrar» y el crédito. Sin
+   web publicada, encabezan la página el logo y el nombre del negocio.
 3. Con más de un menú publicado, debajo hay una pestaña por menú, con su nombre y en el orden de la lista de menús, y se
    ve solo el elegido: al abrir, el primero. La dirección recuerda el menú abierto: al recargarla, al compartirla o
    desde un QR hecho con ella se abre ese mismo menú, y una que nombra un menú que ya no está publicado

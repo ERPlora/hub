@@ -143,15 +143,15 @@ same option may be picked more than once" and "Save"), which becomes "Course · 
 one.
 
 #### Menus page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:836e17f81c41 -->
+<!-- from WORKBOOK.md sha256:55ba43b4b351 -->
 The one the customer sees on their phone, without signing in, at `/p/<business>/menu` of the business's address
 (`https://bar-pepe.erplora.com/p/bar-pepe/menu`): "Our menus" and, below, each published menu the till offers now, with
 its photo, its name, its closed price and its courses with what can be picked today (COMBO-F17). With more than one
 menu, a tab per menu, with its name, shows one at a time; with only one, there are no tabs. If the business has its
-website published, the page wears its look: its design, its palette, its background and its letters, with the same bar
-on top (the logo and the name, which go back to the website, and its links, with "Our menus" marked) and the same
-footer. Without a published website, the business's logo and name head the page. It has no side menu nor app bar: only
-the menus.
+website published, the page wears its look: its design, its palette, its background and its letters, and the
+website's bar and footer from edge to edge, with its links (also those of its sections, which lead to the website),
+"Our menus" marked and "Log in". Without a published website, the business's logo and name head the page. It has no
+side menu nor app bar: only the menus.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:572bdb5a50b9 -->
@@ -656,7 +656,7 @@ the assistant does not offer it. Through the assistant, a name that fits several
 Involved: COMBO-F03, COMBO-F04, COMBO-F17, COMBO-F18
 
 ### COMBO-F17 See the published menus from a phone, without a session
-<!-- from WORKBOOK.md sha256:fae7de7ea160 -->
+<!-- from WORKBOOK.md sha256:3f4154119092 -->
 Status: done
 Actor: customer (without a session)
 Screen: Menus page (`/p/<business>/menu`, on the business's address)
@@ -664,9 +664,12 @@ Steps:
 1. The customer opens the business's menus address from a link, without signing in.
 2. At the top, "Our menus". If the business has its website published, the page wears the website's look: its
    design, its palette and its background (light or dark as the website; in "Automatic", as the phone) and its letters,
-   with the website's same bar on top (the business's logo and name, which lead to the website, and its links: "Our
-   menus", marked, and "Book" if the business takes bookings online) and the same footer (the name, its line and the
-   same links). Without a published website, the business's logo and name head the page.
+   with the website's bar and footer from edge to edge and with its design's character (in Bold, dark and in capitals;
+   in Minimal, the name in spaced capitals and the footer without a band). The bar carries the business's logo and
+   name, which lead to the website, its links ("Our menus", marked, "Book" if the business takes bookings online and
+   the website's sections, which lead to each one) and "Log in"; on a phone or a tablet upright, the links fold behind
+   "Menu". The footer carries the name, its line, "Our menus", the sections, "Log in" and the credit. Without a
+   published website, the business's logo and name head the page.
 3. With more than one menu published, below there is a tab per menu, with its name and in the order of the list of
    menus, and only the chosen one shows: on opening, the first. The address remembers the open menu: on reloading it,
    sharing it or from a QR made with it the same menu opens, and one that names a menu no longer
