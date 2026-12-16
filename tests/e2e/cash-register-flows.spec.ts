@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -415,6 +416,7 @@ test('CASH_REGISTER-F16: «Print» sends the Z report to the receipt printer; wi
   await expect(toastSaying(page, waitsIn(name))).toBeVisible();
   await fleetShots(page, 'CASH_REGISTER-F16-waits', async (p) => {
     await dismissToasts(p);
+    await afterADoubleTap(p);
     await print.click();
     await expect(toastSaying(p, waitsIn(name))).toBeVisible();
   });
@@ -422,6 +424,7 @@ test('CASH_REGISTER-F16: «Print» sends the Z report to the receipt printer; wi
     await setUpFromItself(context, REPORT_DEVICE, `${LABEL} device`, target);
     await fleetShots(page, 'CASH_REGISTER-F16-sent', async (p) => {
       await dismissToasts(p);
+      await afterADoubleTap(p);
       await print.click();
       await expect(toastSaying(p, `Sent to ${name}.`)).toBeVisible();
     });
