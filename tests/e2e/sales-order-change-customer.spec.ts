@@ -10,7 +10,7 @@ import { capture } from './captures';
 import { api } from './hub-api';
 import { signedInSpanish } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
-import { cleanSalesOrders, customerWithoutGroup, shopFor } from './sales-order-helpers';
+import { cleanSalesOrders, customerWithoutGroup, hook, orderPanel, shopFor } from './sales-order-helpers';
 import { A } from './stack';
 import { settled } from './still';
 import { toastSaying } from './toast-helpers';
@@ -28,9 +28,6 @@ interface Saved {
 test.afterAll(() => {
   cleanSalesOrders();
 });
-
-const hook = (scope: Page | Locator, id: string): Locator =>
-  ('goto' in scope ? shown(scope) : scope).locator(`[data-testid="${id}"]`);
 
 const euros = (cents: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 const plain = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
@@ -50,16 +47,24 @@ async function catalogRow(page: Page, productId: string): Promise<Locator> {
   return row;
 }
 
-/** The order beside the products on a wide screen, or in the window «Revisar pedido» opens on a narrow one. */
-async function orderPanel(page: Page): Promise<Locator> {
-  const review = hook(page, 'sales-order-review');
-  if (await review.isVisible()) {
-    await review.click();
-    const window = page.locator('ion-modal[data-testid=sales-order-panel-window]:not(.overlay-hidden)');
-    await expect(window).toBeVisible();
-    return window;
-  }
-  return shown(page).locator('.take-layout__aside');
+async function snap(page: Page, flow: string): Promise<void> {
+  await settled(page);
+  expect(await horizontalOverflow(page), `${flow}: no sideways scroll`).toBeLessThanOrEqual(0);
+  await capture(page, `APP-SALES-ORDER-${flow}`);
+}
+
+/** Puts down three boxes of `productId` for `first` and changes the customer to `then`: the price the row of the catalog
+ *  shows for `then`, and the order with its line. */
+async function changeCustomer(page: Page, productId: string, first: Customer, then: Customer) {
+  await page.goto(`${A}/sales_order/new`);
+  await pick(page, first);
+  await catalogRow(page, productId);
+  for (let box = 0; box < 3; box++) await hook(page, `sales-order-product-${productId}-quantity-plus`).click();
+  await hook(page, 'sales-order-change-customer').click();
+  await pick(page, then);
+  const rowPrice = plain(await (await catalogRow(page, productId)).locator('.product-rows__price').textContent());
+  const panel = await orderPanel(page);
+  return { rowPrice, panel, line: hook(panel, `sales-order-line-${productId}`) };
 }
 
 async function savedOrder(context: BrowserContext, customer: Customer): Promise<Saved> {
@@ -68,24 +73,12 @@ async function savedOrder(context: BrowserContext, customer: Customer): Promise<
   return (await api<Saved>(context, A, 'GET', `/sales_order/orders/detail?id=${listed.data.rows[0].id}`)).data;
 }
 
-/** Takes three boxes of `productId` for `first`, changes the customer to `then` and saves: what the line and the total
- *  said on screen is what was saved, at the price the row of the catalog shows for `then`. */
+/** What the line and the total said on screen after changing the customer is what was saved, at the price the row of
+ *  the catalog shows for `then`. */
 async function changeAndSave(page: Page, context: BrowserContext, productId: string, first: Customer, then: Customer, flow: string) {
-  await page.goto(`${A}/sales_order/new`);
-  await pick(page, first);
-  await catalogRow(page, productId);
-  for (let box = 0; box < 3; box++) await hook(page, `sales-order-product-${productId}-quantity-plus`).click();
-
-  await hook(page, 'sales-order-change-customer').click();
-  await pick(page, then);
-  const rowPrice = plain(await (await catalogRow(page, productId)).locator('.product-rows__price').textContent());
-
-  const panel = await orderPanel(page);
-  const line = hook(panel, `sales-order-line-${productId}`);
+  const { rowPrice, panel, line } = await changeCustomer(page, productId, first, then);
   await expect(line.locator('.order-lines__meta')).toHaveText(rowPrice);
-  await settled(page);
-  expect(await horizontalOverflow(page), `${flow}: no sideways scroll`).toBeLessThanOrEqual(0);
-  await capture(page, `APP-SALES-ORDER-${flow}`);
+  await snap(page, flow);
   const lineAmount = plain(await line.locator('.order-lines__amount').textContent());
   const subtotal = hook(panel, 'sales-order-breakdown-row').filter({ hasText: 'Total sin IVA' }).locator('dd');
   const withoutVat = plain(await subtotal.textContent());
@@ -98,26 +91,16 @@ async function changeAndSave(page: Page, context: BrowserContext, productId: str
 
 /** The prices for `then` fail once: the order says so with «Reintentar» and cannot be saved until they are read. */
 async function failAndRetry(page: Page, productId: string, first: Customer, then: Customer, flow: string) {
-  await page.goto(`${A}/sales_order/new`);
-  await pick(page, first);
-  await catalogRow(page, productId);
-  await hook(page, `sales-order-product-${productId}-quantity-plus`).click();
   const prices = '**/api/sales_order/prices**';
   await page.route(prices, (route) => route.fulfill({ status: 500, json: { error: { code: 'server_error', message: 'Sin conexión' } } }));
-
-  await hook(page, 'sales-order-change-customer').click();
-  await pick(page, then);
-  const rowPrice = plain(await (await catalogRow(page, productId)).locator('.product-rows__price').textContent());
-  const panel = await orderPanel(page);
+  const { rowPrice, panel, line } = await changeCustomer(page, productId, first, then);
   await expect(hook(panel, 'sales-order-prices-failed')).toContainText('No se pudieron cargar los precios de este cliente');
   await expect(hook(panel, 'sales-order-save')).toHaveJSProperty('disabled', true);
-  await settled(page);
-  expect(await horizontalOverflow(page), `${flow}: no sideways scroll`).toBeLessThanOrEqual(0);
-  await capture(page, `APP-SALES-ORDER-${flow}`);
+  await snap(page, flow);
 
   await page.unroute(prices);
   await hook(panel, 'sales-order-prices-retry').click();
-  await expect(hook(panel, `sales-order-line-${productId}`).locator('.order-lines__meta')).toHaveText(rowPrice);
+  await expect(line.locator('.order-lines__meta')).toHaveText(rowPrice);
   await expect(hook(panel, 'sales-order-prices-failed')).toHaveCount(0);
   await expect(hook(panel, 'sales-order-save')).toHaveJSProperty('disabled', false);
 }
