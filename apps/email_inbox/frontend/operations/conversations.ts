@@ -36,7 +36,6 @@ export interface ConversationOut {
   assigned_to_name: string;
   status: ConversationStatus;
   view: ViewName;
-  channel: 'email' | 'chat';
   unread_count: number;
   has_attachments: boolean;
   last_message_at: string | null;

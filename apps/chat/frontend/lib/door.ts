@@ -16,6 +16,7 @@ export const PUBLIC_OPERATIONS = [
   'chat.public.messages',
   'chat.public.send',
   'chat.public.attachment',
+  'chat.public.set_emails',
 ] as const;
 
 export function openDoor(config: SpaConfig, slug: string, deps?: DoorDeps): ChatDoor {

@@ -1,9 +1,11 @@
 """The expense app declares its module metadata, its menu, its permissions, what each role gets and its scheduled task."""
 
 from django.apps import apps
+from live.context import OperationContext
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import registry
 
+from base.queries.apps import open_entries
 from base.tests.shell_icons import shell_icon_registry
 
 
@@ -71,16 +73,24 @@ def test_roles():
     assert permissions_for_role([config], "hub_accountant") == {"expense.view", "expense.view_balance"}
 
 
-def test_the_menu_is_the_dashboard_the_expenses_the_suppliers_the_statements_and_the_settings():
+def test_the_menu_is_the_expenses_the_suppliers_the_statements_the_dashboard_and_the_settings():
+    # The lists come first, as in Invoicing; the Dashboard goes after them, where «Income» goes in Invoicing.
     entries = expense().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
     assert [(entry.id, str(entry.label), entry.icon, entry.path, entry.permission) for entry in entries] == [
-        ("dashboard", "Dashboard", "ion:file-tray-outline", "/expense/dashboard", "expense.view"),
-        ("expenses", "Expenses", "ion:receipt-outline", "/expense/expenses", "expense.view"),
+        ("expenses", "Expenses", "ion:file-tray-outline", "/expense/expenses", "expense.view"),
         ("suppliers", "Suppliers", "ion:people-outline", "/expense/suppliers", "expense.view"),
         ("bank", "Statements", "ion:card-outline", "/expense/bank", "expense.view_bank"),
+        ("dashboard", "Dashboard", "ion:wallet-outline", "/expense/dashboard", "expense.view"),
         ("settings", "Settings", "ion:settings-outline", "/expense/settings", "expense.manage_settings"),
     ]
+
+
+def test_my_apps_opens_expenses_on_its_list_of_expenses_for_every_role_that_sees_it():
+    config = expense()
+    for role in ("hub_owner", "hub_admin", "hub_manager", "hub_accountant"):
+        ctx = OperationContext(scope=None, actor="ana", permissions=permissions_for_role([config], role))
+        assert open_entries(ctx, config)[0].path == "/expense/expenses", role
 
 
 def test_the_first_menu_entry_carries_the_app_icon_so_my_apps_shows_the_same_one():

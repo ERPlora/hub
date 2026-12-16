@@ -1,14 +1,11 @@
-"""The business's chat with its customers (WORKBOOK.md): a public page where a customer writes, on top of the Email
-inbox, where the team answers. Chat keeps which inbox account it uses and nothing else of the mail."""
+"""The business's chat with its customers (WORKBOOK.md): a public page where a customer writes with their email, and
+the team answers from the Hub. Its conversations are joined to the card of Clients with that email."""
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy, pgettext_lazy
-from live.meta import BellCounter, Category, LiveAppConfig, Nav
+from live.meta import BellCounter, Category, DeviceNotice, LiveAppConfig, Nav
 
-from apps.chat.events import SETTINGS_UPDATED
-
-#: The inbox's event when an account goes: the chat's own leaves the chat without one.
-ACCOUNT_DISCONNECTED = "email_inbox.account.disconnected"
+from apps.chat.events import CONVERSATION_ERASED, CONVERSATION_READ, MESSAGE_RECEIVED
 
 
 class ChatConfig(LiveAppConfig):
@@ -20,21 +17,28 @@ class ChatConfig(LiveAppConfig):
     category = Category.PEOPLE
     premium = False
     # The public store's texts, which register_apps writes to shared.app.
-    summary = _("Let customers write to you from your website or a QR code, and answer them in the Email inbox.")
+    summary = _("Let customers write to you from your website or a QR code, and answer them from the Hub.")
     description = _(
         "Chat gives your business a chat page your website's button and a printed QR code lead to. The customer "
-        "writes their name and email, without an account, and chats with photos and files; your team answers in the "
-        "Email inbox like any email, and every answer also reaches the customer's email with a link back to the "
-        "chat. It uses an account you already connected in the inbox: no other password."
+        "writes with their email, without an account, and sends photos and files; the message reaches your team at "
+        "once, with the bell and a sound, and by email if nobody reads it within 5 minutes. Whoever has the chat's "
+        "permission answers it from the Hub, and each answer reaches the customer's email too, with the link to "
+        "continue in the chat and to stop those emails."
     )
     verticals = []
-    requires = ["email_inbox"]
-    # Out of an export of the business: the account it uses lives in a mailbox outside its data, and its conversations
-    # are history.
-    blueprint_stays = {"Settings": "settings", "Conversation": "history"}
+    requires = ["customer"]
+    # Out of an export of the business: its settings are each business's own, and its conversations are history.
+    blueprint_stays = {
+        "Settings": "settings",
+        "Conversation": "history",
+        "Message": "history",
+        "Attachment": "history",
+    }
     default_auto_field = "django.db.models.BigAutoField"
+    # ``chat.receive``, which the system's operations ask, is declared by no app: no role holds it.
     permissions = {
-        "chat.manage": _("Choose the chat's account, share its page and show its website button"),
+        "chat.reply": _("See the chat's conversations and answer them"),
+        "chat.manage": _("Open or close the chat, share its page and show its website button"),
         "chat.public": _("Write on the chat page"),
     }
     # The page base's public door serves without a session at /p/<slug>/chat: whoever opens it holds ``chat.public``
@@ -42,41 +46,77 @@ class ChatConfig(LiveAppConfig):
     public_pages = {"chat": "chat.public"}
     # A message carries up to 20 MB of photos and files, a third bigger in base64.
     public_body_bytes = 28 * 1024 * 1024
-    # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included). Answering the chat's conversations
-    # belongs to the Email inbox and its access list.
+    # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included).
     role_permissions = {
         "hub_owner": ["chat.*"],
         "hub_admin": ["chat.*"],
-        "hub_manager": [],
-        "hub_employee": [],
+        "hub_manager": ["chat.reply"],
+        "hub_employee": ["chat.reply"],
     }
+    # Every minute while an answer's email waits to be tried again (CHAT-F10) or a message waits for its email to the
+    # team (CHAT-F15); the scheduler leaves the business alone otherwise.
+    scheduled_tasks = [
+        {
+            "name": "reply_emails",
+            "operation": "chat.reply_email.run",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "chat.reply_email.next_due",
+        },
+        {
+            "name": "team_alerts",
+            "operation": "chat.team_alert.run",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "chat.team_alert.next_due",
+        },
+    ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with `icon =` as the
-    # module's own icon. Its only entry carries the chat's icon, which «My apps» and the launcher paint.
+    # module's own icon. «My apps» and the launcher paint the first entry's icon, the chat's.
     navigation = [
+        Nav(
+            "conversations",
+            pgettext_lazy("chat menu", "Conversations"),
+            "ion:chatbubbles-outline",
+            "/chat/conversations",
+            permission="chat.reply",
+        ),
         Nav(
             "settings",
             pgettext_lazy("chat menu", "Settings"),
-            "ion:chatbubbles-outline",
+            "ion:settings-outline",
             "/chat/settings",
             permission="chat.manage",
         ),
     ]
+    # The bell counts the conversations with a message of a customer nobody of the team has read (CHAT-F14).
     bell = [
         BellCounter(
-            key="closed",
-            operation="chat.page.closed_count",
-            route="/chat/settings",
-            label=_("Chat closed to customers"),
+            key="unread",
+            operation="chat.conversation.count_unread",
+            route="/chat/conversations",
+            label=_("Unread chat conversations"),
             icon="ion:chatbubbles-outline",
-            permission="chat.manage",
-            refresh_on=[SETTINGS_UPDATED, ACCOUNT_DISCONNECTED],
+            permission="chat.reply",
+            refresh_on=[MESSAGE_RECEIVED, CONVERSATION_READ, CONVERSATION_ERASED],
             severity="warning",
             title=ngettext_lazy(
-                "The chat is closed to your customers",
-                "The chat is closed to your customers",
-                "count",
+                "%(count)d unread chat conversation", "%(count)d unread chat conversations", "count"
             ),
-            body=_("Choose the email account the chat uses in its settings."),
-            action_label=_("Go to Settings"),
+            body=_("If nobody reads a message in 5 minutes, an email goes to whoever answers the chat."),
+            action_label=_("Read the conversations"),
+        )
+    ]
+    # The installed app tells the device of each new message of a customer, with who and what they wrote; a tap opens
+    # that conversation.
+    notices = [
+        DeviceNotice(
+            key="unread",
+            operation="chat.conversation.notices",
+            title=[_("Chat · {display_name}"), _("New chat message")],
+            body=["{last_message_preview}"],
+            route="/chat/conversations?conversation={id}",
+            permission="chat.reply",
+            refresh_on=[MESSAGE_RECEIVED],
         )
     ]

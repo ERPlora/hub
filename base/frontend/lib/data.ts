@@ -240,16 +240,11 @@ export function stillLoading(report: LoadReport): boolean {
 
 // ── The Home's templates card ────────────────────────────────────────────────────────────────────────────────────
 
-/** The card offers at most four, one per kind of business, in the catalogue's order (the hub's country, then the
- * person's language): of a vertical in two languages, the first the catalogue gives, theirs when it has it. */
+/** The card offers the first four of the server's list, which already gives one per kind of business. */
 export const CARD_TEMPLATES = 4;
 
 export function cardTemplates(templates: readonly Template[]): Template[] {
-  const firstOfEachVertical = new Map<string, Template>();
-  for (const item of templates) {
-    if (!firstOfEachVertical.has(item.vertical)) firstOfEachVertical.set(item.vertical, item);
-  }
-  return [...firstOfEachVertical.values()].slice(0, CARD_TEMPLATES);
+  return templates.slice(0, CARD_TEMPLATES);
 }
 
 /** How a load from the card went: all in, still waiting for an app, in part (what did not), or nothing. */

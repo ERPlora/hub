@@ -39,11 +39,11 @@ describe('TemplateCatalog', () => {
     expect(m.wrapper.get('[data-testid="templates-loading"]').text()).toContain('Loading templates…');
   });
 
-  it('lists each template by its name, with its description, language and country by name, version and what it brings', async () => {
+  it('lists each template by its name, with its description, country by name, version and what it brings, with no language: the server gives them in the business\'s', async () => {
     const m = await catalog({}, 'es');
     await m.result(m.call, 'base.blueprint.list', { templates: [template('restaurant.es')], empty: true });
-    expect(columnHeaders(m.wrapper)).toEqual(['Nombre', 'Descripción', 'Idioma', 'País', 'Versión', 'Trae']);
-    expect(rowCells(m.wrapper, 'restaurant.es')).toEqual(['Restaurant', 'A restaurant.es ready to use', 'español', 'España', 'Versión 1', 'Products · 12']);
+    expect(columnHeaders(m.wrapper)).toEqual(['Nombre', 'Descripción', 'País', 'Versión', 'Trae']);
+    expect(rowCells(m.wrapper, 'restaurant.es')).toEqual(['Restaurant', 'A restaurant.es ready to use', 'España', 'Versión 1', 'Products · 12']);
   });
 
   it.each([
@@ -52,14 +52,14 @@ describe('TemplateCatalog', () => {
   ] as const)('says the version in words, not as a bare number (%s)', async (locale, said) => {
     const m = await catalog({}, locale);
     await m.result(m.call, 'base.blueprint.list', { templates: [template('restaurant.es')], empty: true });
-    expect(rowCells(m.wrapper, 'restaurant.es')[4]).toBe(said);
+    expect(rowCells(m.wrapper, 'restaurant.es')[3]).toBe(said);
   });
 
-  it('on a phone keeps the name, its language and «Use template»; what it brings and the rest open under the row', async () => {
+  it('on a phone keeps the name and «Use template»; what it brings and the rest open under the row', async () => {
     layOutPhone();
     const m = await catalog();
     await m.result(m.call, 'base.blueprint.list', { templates: [template('restaurant.es')], empty: true });
-    expect(columnHeaders(m.wrapper)).toEqual(['Name', 'Language']);
+    expect(columnHeaders(m.wrapper)).toEqual(['Name']);
     expect(m.wrapper.find('[data-testid="templates-row-restaurant.es-use"]').exists()).toBe(true);
     expect(await openRow(m.wrapper, 'restaurant.es')).toEqual({
       Description: 'A restaurant.es ready to use',

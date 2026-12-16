@@ -1,14 +1,15 @@
 """The figures of a session (its X/Z report) and its expected cash, with what a blind count hides."""
 
-from apps.cash_register.models import Movement, Session
+from apps.cash_register.models import Session
 from apps.cash_register.queries.app_lines import app_lines
 from apps.cash_register.queries.lines import CASH, Line, session_lines
 
 
 def visible_lines(hidden: bool, lines: list[Line]) -> list[Line]:
-    """A blind count hides the open session's sale, void and refund lines from whoever counts: only the
-    lines written by hand are theirs to see (Square and Lightspeed hide the expected on a blind close)."""
-    return [line for line in lines if line.type in Movement.MANUAL] if hidden else lines
+    """A blind count hides from whoever counts every line of the open session that adds up to the expected but the
+    cash written by hand: sales, voids, refunds and what another app recorded, as the tips (Square and Lightspeed hide
+    the expected on a blind close)."""
+    return [line for line in lines if line.by_hand] if hidden else lines
 
 
 def figures(session: Session, lines: list[Line], *, hidden: bool, costs: bool) -> dict:
@@ -62,9 +63,8 @@ def figures(session: Session, lines: list[Line], *, hidden: bool, costs: bool) -
         "card_sales": total([line for line in sales if line.method_type == "card"]),
         "other_sales": total([line for line in sales if line.method_type in ("transfer", "other")]),
         "total_refunds": total([line for line in counted if line.type in ("refund", "void")]),
-        # What another app records (tips) is not cash brought in or taken out by hand: it has lines of its own.
-        "total_cash_in": total([line for line in lines if line.type == "in" and not line.app]),
-        "total_cash_out": total([line for line in lines if line.type == "out" and not line.app]),
+        "total_cash_in": total([line for line in lines if line.by_hand and line.type == "in"]),
+        "total_cash_out": total([line for line in lines if line.by_hand and line.type == "out"]),
         "total_gifts": sum(line.gift_total for line in sales) if costs else None,
         "app_lines": app_lines(lines),
         "expected_cash": expected,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The templates come already ordered by the server: the hub's country first, then the person's language. «Use
-// template» only emits the template; the page reads it, and `busy` spins its button meanwhile.
+// The server gives one template per kind of business, in the business's language, already ordered. «Use template»
+// only emits the template; the page reads it, and `busy` spins its button meanwhile.
 import { DataTable, type DataTableAction, type DataTableActionEvent, type DataTableColumn } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { computed, ref } from 'vue';
@@ -16,12 +16,12 @@ const { t, locale } = useBaseI18n();
 const { data, status, refresh } = useLive('base.blueprint.list', {});
 const search = ref('');
 
-type Row = Template & { language_name: string; country_name: string; brings: string };
+type Row = Template & { country_name: string; brings: string };
 
-function displayName(code: string, type: 'language' | 'region'): string {
+function countryName(code: string): string {
   if (!code) return '';
   try {
-    return new Intl.DisplayNames([locale.value], { type }).of(type === 'region' ? code.toUpperCase() : code) ?? code;
+    return new Intl.DisplayNames([locale.value], { type: 'region' }).of(code.toUpperCase()) ?? code;
   } catch {
     return code;
   }
@@ -32,8 +32,7 @@ const rows = computed<Row[]>(() =>
     .filter((item) => templateMatches(item, search.value))
     .map((item) => ({
       ...item,
-      language_name: displayName(item.language, 'language'),
-      country_name: displayName(item.country, 'region'),
+      country_name: countryName(item.country),
       brings: item.contents.map((part) => `${part.label} · ${part.rows}`).join(', '),
     })),
 );
@@ -41,7 +40,6 @@ const rows = computed<Row[]>(() =>
 const columns = computed<DataTableColumn<Row>[]>(() => [
   { key: 'name', label: t('base.data.review.name') },
   { key: 'description', label: t('base.data.import.description'), priority: 5, minWidth: '14rem' },
-  { key: 'language_name', label: t('base.data.import.language'), priority: 1 },
   { key: 'country_name', label: t('base.data.import.country'), priority: 3 },
   {
     key: 'version',

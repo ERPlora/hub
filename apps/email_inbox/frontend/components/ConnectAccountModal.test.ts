@@ -1,8 +1,7 @@
-// «Connect an account» (EMAIL_INBOX-F01, F02), the window other apps open too (the business's chat): the address and
-// the password; while the Hub looks for the settings it says so; Google's app password step by step, Microsoft's
-// notice that it cannot be connected yet (and «Connect» off); the servers in «Advanced settings», folded, with what was
-// found written in, opened by itself when nothing was found or the server refuses one of them, and sent only while
-// open; «Connect» tries them and says the server's reason; once the server takes the account it says so (`connected`,
+// «Connect an account» (EMAIL_INBOX-F01, F02): the address and the password; while the Hub looks for the settings it
+// says so; Google's app password step by step, Microsoft's notice that it cannot be connected yet (and «Connect» off);
+// the servers in «Advanced settings», folded, with what was found written in, opened by itself when nothing was found
+// or the server refuses one of them, and sent only while open; «Connect» tries them and says the server's reason; once the server takes the account it says so (`connected`,
 // with its id and address) and the same window goes on with «Who sees it», saved with «Save»; it says `close` whenever
 // it closes. An address whose email is at Microsoft signs in with Microsoft instead (EMAIL_INBOX-F23).
 import { FormModal } from '@erplora/ui/components';

@@ -11,7 +11,7 @@ from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import operation
 
-from apps.customer.queries.contact import holds, sees_contact
+from apps.customer.queries.contact import holds, masked_address, sees_contact
 from apps.customer.search import name_key, normalize
 from apps.email_inbox.models import Conversation, Draft, Message
 from apps.email_inbox.models.drafts import ACTIVE, LATER
@@ -40,15 +40,6 @@ AWAITING_REPLY = Q(status=Conversation.Status.OPEN, last_message_direction=Messa
 
 #: How many of a reference's matches are told apart: enough to see whether they are one contact's threads.
 _MATCHES_READ = 20
-
-
-def masked_address(address: str) -> str:
-    """``address`` as whoever does not see the customers' contact details reads it, as Google accounts mask it: its
-    first letter and its domain («ana.lopez@gmail.com» → «a•••@gmail.com»)."""
-    local, at, domain = address.partition("@")
-    if not local and not at:
-        return ""
-    return f"{local[:1]}•••{at}{domain}"
 
 
 def actor_id(ctx: OperationContext) -> UUID | None:
@@ -141,7 +132,6 @@ def conversation_out(ctx: OperationContext, row: Conversation) -> dict:
         "assigned_to_name": team_name_at(row, "assigned_to"),
         "status": row.status,
         "view": row.view,
-        "channel": row.channel,
         "unread_count": row.unread_count,
         "has_attachments": row.has_attachments,
         "last_message_at": row.last_message_at,

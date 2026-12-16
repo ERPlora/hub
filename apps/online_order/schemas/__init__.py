@@ -313,8 +313,9 @@ class OrderOut(WaitingOrderOut):
         description="The order as the staff names it: its table («5 (Terrace)»), «Deleted table», or who ordered it "
         "ahead."
     )
-    status: Literal["pending", "accepted", "rejected"] = Field(
-        description="pending: it waits for the staff; accepted: it is in its table's check; rejected."
+    status: Literal["pending", "accepted", "rejected", "cancelled"] = Field(
+        description="pending: it waits for the staff; accepted: it is in its table's check; rejected; cancelled by "
+        "its customer."
     )
 
 
@@ -345,8 +346,9 @@ class PublicOrdersIn(PublicCodeIn):
 
 class PublicOrderOut(Schema):
     id: UUID = Field(description="The order.")
-    status: Literal["pending", "accepted", "rejected"] = Field(
-        description="pending: the staff has yet to decide it; accepted: it is in the table's check; rejected."
+    status: Literal["pending", "accepted", "rejected", "cancelled"] = Field(
+        description="pending: the staff has yet to decide it; accepted: it is in the table's check; rejected; "
+        "cancelled by the customer."
     )
     channel: Literal["dine_in", "takeaway", "delivery"] = Field(description="What it was ordered for.")
     time: str | None = Field(description="When it is picked up or delivered, the business's HH:MM; none for a table's.")

@@ -19,13 +19,11 @@ def test_a_new_conversation_is_an_open_important_email_thread():
     assert (
         conversation.status,
         conversation.view,
-        conversation.channel,
         conversation.unread_count,
         conversation.has_attachments,
         conversation.customer,
         conversation.assigned_to,
-        conversation.reply_footer,
-    ) == ("open", "important", "email", 0, False, None, None, "")
+    ) == ("open", "important", 0, False, None, None)
 
 
 def test_a_new_email_is_one_received_from_the_mailbox():

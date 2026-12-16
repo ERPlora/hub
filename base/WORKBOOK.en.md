@@ -99,7 +99,7 @@ The table of the latest sales: "Date", "Sale", "Customer", "Method", "Amount" an
 and the amount stay; the rest shows when the row is opened with its arrow. It also opens with the Home's link ending in #actividad.
 
 ### The bell
-<!-- from WORKBOOK.md sha256:0a2c21fb32cc -->
+<!-- from WORKBOOK.md sha256:235126782bc5 -->
 At the top right, the last one in the bar, after "My apps", the assistant's sparkles and, in the installed app,
 "Change business" (HUB_APP-F04 of ERPlora/app), on a phone too. It gathers what asks for an action and stays true
 until it is solved: "You cannot issue invoices yet", an unpaid invoice of the plan, the failed events, the
@@ -113,7 +113,11 @@ that does not print… No notice is dismissed: it goes by itself once it is solv
 - **The arrival.** A new notice comes in as a card under the bar, at the top right (full width on a phone), stays a
   few seconds and settles in the bell, which pulses; with the assistant open, it comes in to its left. While a sale is
   being charged at the till it does not show: the bell only pulses. The first result on opening the page announces
-  nothing.
+  nothing. Like the short notices, the card takes the tap of no button or field of the screen: it moves down below
+  those it would cover, a short stretch at most, and if there is no room there (a list with its tools and its first
+  row, such as Online orders › Orders) it stays where it is and the tap reaches what lies under it, except on its own
+  buttons. With the mouse over it, it holds still; touched with a finger, it still goes in its time. Once its button
+  leads to its screen, it settles in the bell.
 - **The panel.** Tapping the bell opens a panel from the right, over the screen and over the assistant (full width on
   a phone): on top, the gravest notice, with its sentence and its button (for example "Set up your business
   details"); below, the others in rows ("3 appointments to confirm"), and tapping a row puts it on top. Each notice is
@@ -211,14 +215,13 @@ issuer.
 The "Printing" tab: a single row, "Printers and ticket", which opens the Printing app.
 
 ### Settings · Data and backups
-<!-- from WORKBOOK.md sha256:680c3f437e08 -->
+<!-- from WORKBOOK.md sha256:8ebc254aa44f -->
 The "Data and backups" tab of "Settings", the last one, after "General", "Business" and "Printing". On top, a
 selector with "Import" (what opens), "Export" and "Reset";
 the one chosen stays in the link, so it can be shared and Back leaves Settings.
 
 - **Import**: "Choose what to load", with "Upload from file" and the table of the templates, with
-  "Search templates"; each with its description, its language, its country, its version, what it brings and "Use
-  template".
+  "Search templates"; each with its description, its country, its version, what it brings and "Use template".
   Then "Review what it brings" and the "Import report".
 - **Export**: the file's name and language, "What is this file for?", the apps with their "App" and "Data"
   boxes, and "Export".
@@ -640,7 +643,7 @@ whole row cannot be read: "We couldn't check how your business is working." with
 Involved: PRINTING-F21, WHATSAPP_INBOX-F01, WHATSAPP_INBOX-F02, BASE-F38
 
 ### BASE-F03 Go and set up from "Finish setting up your business"
-<!-- from WORKBOOK.md sha256:d4c5bcdb65e0 -->
+<!-- from WORKBOOK.md sha256:89d1dc704d17 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Home · Summary
@@ -648,8 +651,9 @@ Steps:
   1. In "Finish setting up your business", a pending step the person can do carries "Set up".
   2. They tap "Set up": the screen of the app that completes that step opens.
   3. Back on the Home, the list already counts the step as done if it was completed.
-  4. While the business is empty, whoever runs it starts higher up, in "Start with a business like yours": "See all
-     templates" opens "Data and backups", where a template or a backup is loaded.
+  4. While the business is empty, whoever runs it starts higher up, in "Start with a business like yours", with the
+     templates in the business's language: "See all templates" opens "Data and backups", where a template or a backup
+     is loaded.
 In: the screen each step declares.
 Out: nothing from here.
 If it fails: while that screen does not exist in the hub, the step shows without "Set up" (a button that
@@ -1287,30 +1291,33 @@ passes. A demo business has every app, the paid ones too, to try them.
 Involved: APPS-F07
 
 ### BASE-F29 Choose a template of the catalogue to import
-<!-- from WORKBOOK.md sha256:9e0d6fe11b70 -->
+<!-- from WORKBOOK.md sha256:d3c2758d831f -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
 Steps:
   1. Open "Settings" in the side menu; in "Data and backups", "Import" is what opens, with "Choose what to load". A
      template fills your apps with its data — a menu, services, tables — ready to use.
-  2. While they arrive, "Loading templates…". Then one row per template: its name, its "Description", its
-     "Language" and its "Country" by name, the "Version" in words ("Version 1") and what "It brings" (how many
-     categories, products, services, areas, tables or customer groups and tags). On the phone the name and the
-     language stay; the rest shows when the row is opened with its arrow. First those of the business's country and,
-     among them, those in the person's language.
+  2. While they arrive, "Loading templates…". Then one row per kind of business, with its template in the business's
+     language (if the business has no language, in the person's; if a kind of business has no template in that
+     language, the English one and, if it has none either, whichever there is): its name, its "Description", its
+     "Country" by name, the "Version" in words ("Version 1") and what "It brings" (how many categories, products,
+     services, areas, tables or customer groups and tags). On the phone the name stays; the rest shows when the row is
+     opened with its arrow. First those of the business's country and, among them, the one of the kind of business it
+     chose when it signed up. They are the same the Home and the assistant offer.
   3. "Search templates" searches by the name, the description or the apps it brings.
   4. Tap "Use template" on the one that fits: the button spins while it is read and "Review what it brings"
      opens.
-In: the Hub's templates, one per sector and language (today restaurant, hair salon and invoicing, in Spanish and
-in English).
+In: the Hub's templates, one per kind of business in the business's language (today restaurant, hair salon,
+invoicing and distribution, each in Spanish and in English). A `.blueprint.zip` file of one's own loads in any
+language (BASE-F30).
 Out: nothing saved until it is loaded.
 If it fails: "The templates could not be loaded right now. You can still import a file." with "Retry";
 with no templates, "There are no templates for your business yet."; a search with no result, "No template
 matches your search."; if the template cannot be read, "The file could not be read:" with the reason and it stays
 on the choice. Who does not administer the business reads "Only an administrator can see and import
 templates.".
-Involved: INVENTORY-F12, BASE-F31
+Involved: INVENTORY-F12, BASE-F31, BASE-F38
 
 ### BASE-F30 Upload a file to import
 <!-- from WORKBOOK.md sha256:22d058cd18d8 -->
@@ -1564,17 +1571,17 @@ is the owner's alone, also through the API and from the assistant, which answer 
 Involved: BASE-F34, BASE-F35
 
 ### BASE-F38 See the Home up to date after importing a template
-<!-- from WORKBOOK.md sha256:5ef2b444fec4 -->
+<!-- from WORKBOOK.md sha256:42fa47e29db8 -->
 Status: done
 Actor: owner, administrator
 Screen: Home · Summary
 Steps:
   1. While the business has nothing a template brings (a business is born with every app off but Taxes), who
      administers it sees on top "Start with a business like yours" ("Choose the one most like yours: we turn on its apps and
-     load its catalogue in one go. Then put in your own details."): up to four templates, one per kind of
-     business and in their language when
-     there is one (those of its country first), with their description and "Use this one"; "See all templates" opens "Data and backups" and "Not now"
-     closes the card on this device.
+     load its catalogue in one go. Then put in your own details."): up to four templates, one per kind of business
+     and in the business's language (those of its country first), the same as "Data and backups", with their
+     description and "Use this one"; "See all templates" opens "Data and backups" and "Not now" closes the card
+     on this device.
   2. Tap "Use this one": "Preparing «Restaurant»…" while its apps are turned on and it loads, with no screens in
      between.
   3. In the same card, "Your apps and your catalogue are ready" ("What is left only you can answer: your
@@ -1595,7 +1602,7 @@ be opened" with "Nothing has changed in your business:" with the reason and "Try
 "The setup did not finish" with "Part of it may be in already. Check it in Settings › Data before trying
 again." and "See the report", with no retry. If the templates cannot be read, "The templates to start with
 could not be loaded." with "Retry" and "Not now".
-Involved: BASE-F01, INVENTORY-F12, VERIFACTU-F01
+Involved: BASE-F01, BASE-F29, INVENTORY-F12, VERIFACTU-F01
 
 ### BASE-F39 Open System and move between its tabs
 <!-- from WORKBOOK.md sha256:b80fcd281fd3 -->

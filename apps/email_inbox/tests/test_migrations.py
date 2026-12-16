@@ -1,9 +1,13 @@
-"""The inbox's migrations: in step with the models, and 0003 and 0004 both ways. Forward, an account gains how it is
-reached (IMAP and SMTP, or Microsoft Graph), the sealed grant and who signed in of a Microsoft one, whose server fields
-stay empty; a folder gains the link its reading through Graph was left at, and an email its id at Microsoft. The code
-already running keeps writing meanwhile: what it does not name takes the database's default. Back, the Microsoft
-accounts leave first (0004, a migration of its own), with everything of theirs, so the server fields are required
-again; every other account stays.
+"""The inbox's migrations: in step with the models, 0003 and 0004 both ways, 0005, which writes down who assigned a
+conversation, and 0007, which takes the chat out. Forward, an account gains how it is reached (IMAP and SMTP, or
+Microsoft Graph), the sealed grant and who signed in of a Microsoft one, whose server fields stay empty; a folder gains
+the link its reading through Graph was left at, and an email its id at Microsoft. The code already running keeps writing
+meanwhile: what it does not name takes the database's default. Back, the Microsoft accounts leave first (0004, a
+migration of its own), with everything of theirs, so the server fields are required again; every other account stays.
+0007 takes the chat's marks out of the state and leaves their columns in the database, with a default there, for the
+code of before; the one chat's account a business could have is no longer a constraint. 0008 turns the emails the chat
+left into emails of the mailbox, where their copy went, with nothing left to hand over. 0009 lets a conversation hold
+scheduled emails beside its one reply, and back keeps every one of them as a draft.
 
 They run on a business's own database, cloned from the template for each test, through the migrator's alias as
 ``migrate_hubs`` runs them.
@@ -23,6 +27,10 @@ __all__ = ["database"]
 APP = "email_inbox"
 BEFORE = [(APP, "0002_custom_data")]
 AFTER = [(APP, "0004_microsoft_accounts_backwards")]
+DRAFTS = [(APP, "0006_draft")]
+WITHOUT_CHAT = [(APP, "0007_without_the_chat")]
+CHAT_EMAILS = [(APP, "0008_chat_emails_as_mailbox_emails")]
+ONE_CHAT = "email_inbox_account_one_chat"
 ACCOUNT_COLUMNS = {"transport", "grant_token", "signed_in_as"}
 SERVERS = {
     "imap_host": "imap.salon.example",
@@ -118,14 +126,83 @@ def test_0005_writes_down_who_assigned_a_conversation_and_when_and_when_its_last
     assert old.get_model(APP, "Conversation").objects.using(database.alias).count() == 1
 
 
-SCHEDULED_BEFORE = [(APP, "0006_draft")]
-SCHEDULED_AFTER = [(APP, "0007_draft_scheduled")]
+def constraints(database, table: str) -> set[str]:
+    with database.cursor() as cursor:
+        return set(database.introspection.get_constraints(cursor, table))
 
 
-def test_0007_goes_back_keeping_every_scheduled_email_as_a_draft_without_its_time(database):
+def fields(model) -> set[str]:
+    return {field.name for field in model._meta.get_fields()}
+
+
+def test_0007_takes_the_chat_out_of_the_state_and_keeps_its_columns_for_the_code_of_before(database):
+    old = migrate(database, DRAFTS)
+    new = migrate(database, WITHOUT_CHAT)
+    Account, Conversation = new.get_model(APP, "Account"), new.get_model(APP, "Conversation")
+    assert "is_chat" not in fields(Account)
+    assert not {"channel", "reply_footer"} & fields(Conversation)
+    assert Account._meta.ordering == ["connected_at", "id"]
+    assert "chat" not in dict(new.get_model(APP, "Message")._meta.get_field("origin").choices)
+    assert "is_chat" in columns(database, "email_inbox_account")
+    assert {"channel", "reply_footer"} <= columns(database, "email_inbox_conversation")
+    assert ONE_CHAT not in constraints(database, "email_inbox_account")
+
+    # The new code no longer names them: the database fills them.
+    first = Account.objects.using(database.alias).create(address="citas@salon.example", password_token="sealed", **SERVERS)
+    second = Account.objects.using(database.alias).create(address="info@salon.example", password_token="sealed", **SERVERS)
+    conversation = Conversation.objects.using(database.alias).create(account=first, contact_address="luis@cliente.example")
+    before = old.get_model(APP, "Conversation").objects.using(database.alias).get(pk=conversation.pk)
+    assert (before.channel, before.reply_footer, before.account.is_chat) == ("email", "", False)
+    # The code of before still marks an account as the chat's, and nothing refuses a second one any more.
+    old.get_model(APP, "Account").objects.using(database.alias).filter(pk__in=[first.pk, second.pk]).update(is_chat=True)
+
+    old.get_model(APP, "Account").objects.using(database.alias).filter(pk=second.pk).update(is_chat=False)
+    migrate(database, DRAFTS)
+    assert ONE_CHAT in constraints(database, "email_inbox_account")
+    migrate(database, WITHOUT_CHAT)
+    assert ONE_CHAT not in constraints(database, "email_inbox_account")
+
+
+def test_0008_turns_the_chat_s_emails_into_the_mailbox_s_with_nothing_left_to_hand_over(database):
+    old = migrate(database, DRAFTS)
+    account = old.get_model(APP, "Account").objects.using(database.alias).create(
+        address="citas@salon.example", password_token="sealed", is_chat=True, **SERVERS
+    )
+    conversation = old.get_model(APP, "Conversation").objects.using(database.alias).create(
+        account=account, contact_address="luis@cliente.example", channel="chat"
+    )
+    messages = old.get_model(APP, "Message").objects.using(database.alias)
+    waiting = {"next_attempt_at": "2026-12-01T10:00Z", "claimed_until": "2026-12-01T10:10Z"}
+    chat = messages.create(
+        account=account, conversation=conversation, origin="chat", message_id="c1@salon.example", sent_at="2026-12-01T10:00Z", **waiting
+    )
+    reply = messages.create(
+        account=account,
+        conversation=conversation,
+        origin="hub",
+        direction="outbound",
+        status="queued",
+        message_id="r1@salon.example",
+        sent_at="2026-12-01T10:05Z",
+        **waiting,
+    )
+
+    new = migrate(database, CHAT_EMAILS).get_model(APP, "Message").objects.using(database.alias)
+
+    chat, reply = new.get(pk=chat.pk), new.get(pk=reply.pk)
+    assert (chat.origin, chat.next_attempt_at, chat.claimed_until) == ("mailbox", None, None)
+    assert (reply.origin, reply.next_attempt_at is not None, reply.claimed_until is not None) == ("hub", True, True)
+    migrate(database, WITHOUT_CHAT)
+    assert new.get(pk=chat.pk).origin == "mailbox"
+
+
+SCHEDULED = [(APP, "0009_draft_scheduled")]
+
+
+def test_0009_goes_back_keeping_every_scheduled_email_as_a_draft_without_its_time(database):
     """Back, one reply per conversation again: what was scheduled or not sent is a draft without its time, and one whose
     conversation already holds another reply becomes a new email of its account, «Re:» of its conversation's subject."""
-    new = migrate(database, SCHEDULED_AFTER)
+    new = migrate(database, SCHEDULED)
     using = database.alias
     account = new.get_model(APP, "Account").objects.using(using).create(
         address="citas@salon.example", password_token="sealed", **SERVERS
@@ -149,7 +226,7 @@ def test_0007_goes_back_keeping_every_scheduled_email_as_a_draft_without_its_tim
     second = draft(free, "scheduled", 9)
     new_email = draft(None, "scheduled", 3, subject="Pedido")
 
-    old = migrate(database, SCHEDULED_BEFORE)
+    old = migrate(database, CHAT_EMAILS)
 
     kept = {row.pk: row for row in old.get_model(APP, "Draft").objects.using(using).all()}
     assert len(kept) == 5
@@ -164,6 +241,6 @@ def test_0007_goes_back_keeping_every_scheduled_email_as_a_draft_without_its_tim
     ]
     assert (kept[over_it.pk].text, kept[over_it.pk].to, kept[over_it.pk].account_id) == ("scheduled 5", lucia, account.pk)
 
-    again = migrate(database, SCHEDULED_AFTER)
+    again = migrate(database, SCHEDULED)
 
     assert again.get_model(APP, "Draft").objects.using(using).count() == 5

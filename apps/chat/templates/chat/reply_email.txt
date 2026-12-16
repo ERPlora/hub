@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% if author %}{% blocktranslate %}{{ author }}, of {{ business }}, answered you in the chat on {{ when }}:{% endblocktranslate %}{% else %}{% blocktranslate %}{{ business }} answered you in the chat on {{ when }}:{% endblocktranslate %}{% endif %}
+{% if text %}
+{{ text }}
+{% endif %}{% if files %}
+{% blocktranslate count counter=files %}It comes with {{ counter }} file, which opens in the chat.{% plural %}It comes with {{ counter }} files, which open in the chat.{% endblocktranslate %}
+{% endif %}
+{% translate "Continue in the chat:" %} {{ link }}
+
+{% translate "To answer, write in the chat: replies to this email reach nobody." %}
+{% translate "Stop receiving these emails:" %} {{ unsubscribe }}{% endautoescape %}

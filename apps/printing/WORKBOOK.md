@@ -129,8 +129,8 @@ Menú **Impresión → Impresoras**. Título «Impresión». Dos zonas, en este 
   (tiene trabajos que no salen desde hace más de un minuto), «Con errores» (el último intento falló: debajo, «Último error: …», dicho como en PRINTING-F19) o
   «Inactiva». Por fila:
   «Editar», «Probar», «Probar el cajón» (no en la impresora del sistema, que no tiene cajón) y
-  «Desactivar»/«Activar»; «Probar» y «Probar el cajón», solo en una activa. Arriba, «Buscar impresoras» (PRINTING-F02) y «Añadir
-  impresora». Vacía: «Todavía no hay
+  «Desactivar»/«Activar»; «Probar» y «Probar el cajón», solo en una activa. En la barra de la tabla, «Añadir impresora»
+  (el «+») y, a su lado, la lupa «Buscar impresoras» (PRINTING-F02), cada uno solo con su icono. Vacía: «Todavía no hay
   impresoras. Añade la de tu caja con su dirección.». Una nota recuerda que el papel lo saca la app de
   ERPlora del dispositivo que está junto a la impresora; en un navegador añade «un navegador no llega a
   las impresoras», y dentro de la app no habla de navegadores.
@@ -350,7 +350,7 @@ en una red así
 Actor: administrador, responsable
 Pantalla: Impresoras
 Pasos:
-1. En **Impresión → Impresoras**, pulsa «Buscar impresoras».
+1. En **Impresión → Impresoras**, pulsa la lupa «Buscar impresoras», al lado del «+» en la barra de la tabla.
 2. La app del dispositivo busca en la red (en el móvil, también las Bluetooth emparejadas; en el
    ordenador, sus colas USB) y lista lo que encuentra: nombre, conexión y dirección. La que no da un nombre
    propio sale con uno en el idioma de quien mira, como «Impresora de red (192.168.1.50)». Las que el negocio
@@ -374,7 +374,8 @@ Estado: hecho
 Actor: administrador, responsable
 Pantalla: Impresoras
 Pasos:
-1. Pulsa «Añadir impresora».
+1. Pulsa «Añadir impresora», el «+» de la barra de la tabla. A su lado, la lupa «Buscar impresoras» encuentra en la red
+   una impresora sin escribir su dirección.
 2. Escribe el «Nombre» («Caja», «Cocina»), elige la «Conexión» y escribe su dirección: la IP (o el
    nombre en la red) y el puerto para una de red (la IP sale en la hoja de configuración que imprime
    la impresora al encenderla con el botón de avance pulsado); la MAC para una Bluetooth emparejada; el
@@ -409,7 +410,7 @@ espacios, barras ni #).», «La impresora del sistema imprime páginas A4: dale 
 caracteres va de 0 a 255.». Sin
 nombre, «Ponle un nombre a la impresora.». Cada aviso sale debajo de su campo y se quita en cuanto se cambia ese
 campo, sin volver a pulsar «Guardar»; el de otro campo se queda hasta que se cambia el suyo.
-Implicados: PRINTING-F04, PRINTING-F05
+Implicados: PRINTING-F02, PRINTING-F04, PRINTING-F05
 
 ### PRINTING-F04 Asignar qué sale por cada impresora
 Estado: hecho
@@ -1014,7 +1015,8 @@ Pasos:
 2. En **Impresión → Impresoras**, pulsa «Buscar impresoras» y, en la ventana, «Configurar mi impresora de red».
 3. Elige «Iggual WiFi» en «Marca». La opción solo sale si la app instalada sabe configurarla.
 4. «Red WiFi» sale ya rellena con la red a la que está conectada la tableta. Escribe su clave en «Clave de la WiFi» y
-   pulsa «Configurar». La clave solo viaja a la impresora: no se guarda en el Hub ni en ningún registro.
+   pulsa «Configurar». La clave solo viaja a la impresora: no se guarda en el Hub ni en ningún registro. Debajo sale
+   desde el principio «Poner los datos de mi impresora», para quien ya tiene la hoja de configuración (paso 9).
 5. Android pregunta si la tableta se conecta a la red de la impresora, «Printer»: acéptalo. La ventana dice
    «Conectando con la impresora…», que puede durar hasta un minuto: la app espera ese tiempo a que aparezca la red de
    la impresora antes de decir que no ha podido conectarse.
@@ -1026,17 +1028,17 @@ Pasos:
    función y guárdala.». Elige su «Función» y pulsa «Guardar», como al añadir una impresora por su dirección.
 8. Mientras la app trabaja, la ventana no se cierra hasta que acaba, como al configurar una impresora de cable:
    «Cancelar» solo la cierra antes de empezar o cuando ya hay un resultado.
-9. Si la app no consigue conectar sola («La tableta no se ha podido conectar a la impresora.», abajo), junto a ese
-   aviso y a los pasos del botón sale «Poner los datos de mi impresora». Abre tres campos ya rellenos con los valores
-   de fábrica: «Red de la impresora» (Printer), «Clave de esa red» (vacía: no tiene) y «Dirección de la impresora»
-   (10.10.100.254), con «Corrígelos con lo que dice la hoja de configuración de tu impresora. Para imprimirla, enciende
+9. «Poner los datos de mi impresora» sale desde que eliges la marca, y si la app no consigue conectar sola («La tableta
+   no se ha podido conectar a la impresora.», abajo) sigue debajo de ese aviso y de los pasos del botón. Abre tres
+   campos ya rellenos con los valores de fábrica: «Red de la impresora» (Printer), «Clave de esa red» (vacía: no
+   tiene) y «Dirección de la impresora» (10.10.100.254), con «Corrígelos con lo que dice la hoja de configuración de tu impresora. Para imprimirla, enciende
    la impresora con FEED pulsado y suéltalo en cuanto empiece a imprimir: sale solo la hoja larga.».
 10. En vez de escribirlos, «Rellenar con una foto»: haz una foto de la hoja de configuración o elige una ya hecha. El
     asistente lee de ella el modo, la red, su clave y la dirección, con la misma lectura de fotos que Gastos y el menú
     del día, y deja los campos rellenos para que los revises; no se manda nada a la impresora hasta que pulsas
     «Configurar». Con un plan sin asistente o con los mensajes del mes gastados (BASE-F104), «Rellenar con una foto»
     no sale y los campos se escriben a mano.
-11. Revisa los campos y vuelve a pulsar «Configurar»: la app se une a esa red y habla con esa dirección en vez de con
+11. Revisa los campos y pulsa «Configurar»: la app se une a esa red y habla con esa dirección en vez de con
     las de fábrica, y sigue como en los pasos 5 a 7. La app toma la dirección de la impresora de la propia red de la
     impresora cuando puede, así que el campo de la dirección solo hace falta cuando no puede. La clave de la WiFi del
     negocio sigue siendo la que escribes en «Clave de la WiFi»: los datos de la impresora solo dicen dónde está.
@@ -1089,7 +1091,8 @@ Pasos:
 3. Elige «Epson WiFi» en «Marca». La opción solo sale si la app instalada sabe configurarla.
 4. «Red WiFi» sale ya rellena con la red a la que está conectada la tableta. Escribe su clave en «Clave de la WiFi» y,
    en «Contraseña de la impresora», la que trae la hoja que ha impreso o la etiqueta de la impresora. «Configurar» no
-   se enciende sin las dos. Las claves solo viajan a la impresora: no se guardan en el Hub ni en ningún registro.
+   se enciende sin las dos. Las claves solo viajan a la impresora: no se guardan en el Hub ni en ningún registro. Debajo
+   sale desde el principio «Poner los datos de mi impresora», como en PRINTING-F27.
 5. Pulsa «Configurar». Android pregunta si la tableta se conecta a la red de la impresora: acéptalo. La ventana dice
    «Conectando con la impresora…».
 6. La app le pasa la WiFi del negocio y espera a que la impresora se reinicie sola, alrededor de un minuto: «Esperando

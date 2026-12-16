@@ -13,12 +13,22 @@ import pytest
 from django.core.cache import cache
 
 from apps.combo.tests.conftest import make_combo
+from apps.online_booking.tests.conftest import make_page
 from apps.website import public_home, queries
 from apps.website.models import Site
 from apps.website.queries.public import CATALOG_TTL, PAGE_TTL, page_cache_key
 from apps.website.render import local_day
 from apps.website.tests.conftest import HOST, HUB_DB, A, B, ctx_for, full_content
-from apps.website.tests.test_public_home import A_HOST, B_HOST, chat_buttons, menus_links, open_chat, publish, run
+from apps.website.tests.test_public_home import (
+    A_HOST,
+    B_HOST,
+    book_links,
+    chat_buttons,
+    menus_links,
+    open_chat,
+    publish,
+    run,
+)
 from base import custom_domains
 from base.models import Hub
 from base.tenancy.connections import hub_alias
@@ -208,6 +218,13 @@ def test_the_link_to_the_menus_leaves_the_domain_for_the_menus_page_on_the_busin
     publish()
     assert menus_links(visit(client).content.decode()) == [f"https://{HOST}/p/{A.key}/menu"] * 2
     assert menus_links(visit(client, host=SLUG_HOST).content.decode()) == [f"/p/{A.key}/menu"] * 2
+
+
+def test_book_leaves_the_domain_for_the_booking_page_on_the_business_s_own_address(client, connected):
+    make_page()
+    publish()
+    assert book_links(visit(client).content.decode()) == [f"https://{HOST}/p/{A.key}/book"] * 2
+    assert book_links(visit(client, host=SLUG_HOST).content.decode()) == [f"/p/{A.key}/book"] * 2
 
 
 # What it asks of the Hub
