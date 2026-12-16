@@ -157,7 +157,12 @@
       "noPermissionBody": "The balance is hidden, not zero."
     },
     "panel": {
-      "result": "Result this month",
+      "result": {
+        "month": "Result for the month",
+        "quarter": "Result for the quarter",
+        "half": "Result for the half-year",
+        "year": "Result for the year"
+      },
       "monthSummary": "Income {income} · Expenses {expenses}",
       "review": "{n} to review",
       "payable": "Pending payment: {amount}"
