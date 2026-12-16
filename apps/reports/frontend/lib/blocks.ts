@@ -4,8 +4,17 @@ function numbered(blocks: readonly BlockOut[]): BlockOut[] {
   return blocks.map((block, index) => ({ ...block, position: index + 1 }));
 }
 
+/** The Hub answers a block without its result when someone else calculated it last: the one on screen stays. */
+export function keepResult(answered: BlockOut, shown: BlockOut | undefined): BlockOut {
+  return answered.result || !shown ? answered : { ...answered, result: shown.result };
+}
+
+export function keepResults(answered: readonly BlockOut[], shown: readonly BlockOut[]): BlockOut[] {
+  return answered.map((block) => keepResult(block, shown.find((item) => item.id === block.id)));
+}
+
 export function replaceBlock(blocks: readonly BlockOut[], changed: BlockOut): BlockOut[] {
-  return blocks.map((block) => (block.id === changed.id ? changed : block));
+  return blocks.map((block) => (block.id === changed.id ? keepResult(changed, block) : block));
 }
 
 export function addCopy(blocks: readonly BlockOut[], copy: BlockOut): BlockOut[] {
