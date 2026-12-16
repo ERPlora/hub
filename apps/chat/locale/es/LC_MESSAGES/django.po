@@ -352,10 +352,6 @@ msgstr "%(customer)s espera respuesta en el chat"
 msgid "Write a message or attach a file."
 msgstr "Escribe un mensaje o adjunta un archivo."
 
-#: schemas/messages.py:22
-msgid "This file could not be read."
-msgstr "No se ha podido leer este archivo."
-
 #: schemas/messages.py:24
 #, python-format
 msgid "Up to %(count)d file and %(mb)d MB in all."

@@ -7,9 +7,9 @@ import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick } from 'vue';
 
-import { fakeDoor as door } from '../__tests__/mount-chat';
+import { fakeDoor as door, keysIn } from '../__tests__/mount-chat';
 import { useConversation } from './useConversation';
-import { type KeyDeps, useConversationKey } from './useConversationKey';
+import { useConversationKey } from './useConversationKey';
 
 const KEY = 'k'.repeat(43);
 const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
@@ -20,18 +20,6 @@ function message(id: string, author: 'customer' | 'agent' = 'customer'): Support
 
 const STORED = 'chat.key.salon-aurora';
 
-function memory(items: Map<string, string>, hash: string): KeyDeps {
-  return {
-    storage: {
-      getItem: (name) => items.get(name) ?? null,
-      setItem: (name, value) => void items.set(name, value),
-      removeItem: (name) => void items.delete(name),
-    },
-    location: { hash, pathname: '/p/salon-aurora/chat', search: '' },
-    history: { state: null, replaceState: () => undefined },
-  };
-}
-
 let visibility: DocumentVisibilityState = 'visible';
 let uuids = 0;
 
@@ -39,7 +27,7 @@ let uuids = 0;
 function start(api: ApiClient, stored: Record<string, string> = {}, hash = '') {
   const scope = effectScope();
   const items = new Map(Object.entries(stored));
-  const keys = useConversationKey('salon-aurora', memory(items, hash));
+  const keys = useConversationKey('salon-aurora', keysIn(items, hash));
   const chat = scope.run(() =>
     useConversation(api, keys, {
       contact: () => ({ email: 'carmen@example.com', website: '' }),

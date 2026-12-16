@@ -4,7 +4,7 @@
 // that could not be kept says why above the question or the line.
 import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
 import type { ApiError } from '@erplora/ui/sdk';
-import { IonButton, IonSpinner } from '@ionic/vue';
+import { IonButton, IonSpinner, IonText } from '@ionic/vue';
 
 defineProps<{
   /** Whether the customer gets the emails; null until the conversation says. */
@@ -20,36 +20,39 @@ const emit = defineEmits<{ stop: []; cancel: []; resume: [] }>();
 <template>
   <InlineFeedback
     v-if="error && !asking"
-    class="chat-emails__error"
+    class="ion-margin-horizontal"
     tone="danger"
     role="alert"
     data-testid="chat-emails-error"
   >
     {{ error.message }}
   </InlineFeedback>
-  <p
+  <ion-text
     v-if="emails !== null"
-    class="chat-emails"
-    data-testid="chat-emails"
+    color="medium"
   >
-    <span>{{ emails ? $t('chat.emails.on') : $t('chat.emails.off') }}</span>
-    <ion-button
-      v-if="!emails"
-      fill="clear"
-      size="small"
-      data-testid="chat-emails-resume"
-      :disabled="pending"
-      @click="emit('resume')"
+    <p
+      class="ion-display-flex ion-flex-wrap ion-justify-content-center ion-align-items-center ion-text-center ion-no-margin ion-padding-horizontal"
+      data-testid="chat-emails"
     >
-      <ion-spinner
-        v-if="pending"
-        slot="start"
-        name="crescent"
-        aria-hidden="true"
-      />
-      {{ $t('chat.emails.resume') }}
-    </ion-button>
-  </p>
+      <small>{{ emails ? $t('chat.emails.on') : $t('chat.emails.off') }}</small>
+      <ion-button
+        v-if="!emails"
+        fill="clear"
+        data-testid="chat-emails-resume"
+        :disabled="pending"
+        @click="emit('resume')"
+      >
+        <ion-spinner
+          v-if="pending"
+          slot="start"
+          name="crescent"
+          aria-hidden="true"
+        />
+        {{ $t('chat.emails.resume') }}
+      </ion-button>
+    </p>
+  </ion-text>
   <ConfirmDialog
     :open="asking"
     testid="chat-emails-ask"
@@ -63,26 +66,3 @@ const emit = defineEmits<{ stop: []; cancel: []; resume: [] }>();
     @cancel="emit('cancel')"
   />
 </template>
-
-<style scoped>
-.chat-emails {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 4px;
-  margin: 0;
-  padding: 4px 16px 8px;
-  color: var(--ep-text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  text-align: center;
-}
-.chat-emails ion-button {
-  margin: 0;
-  min-height: var(--ep-touch-min, 44px);
-}
-.chat-emails__error {
-  margin: 0 12px 4px;
-}
-</style>

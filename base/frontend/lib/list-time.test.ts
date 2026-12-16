@@ -1,5 +1,6 @@
 // When the last message of a conversation came, as a list of conversations says it (WhatsApp, Gmail, Intercom): the
-// time if it is today, «Yesterday», or the date, on the business's clock, whatever the device's zone.
+// time if it is today, «Yesterday», or the day and the month (with the year when it is not this year), on the
+// business's clock, whatever the device's zone.
 import { describe, expect, it } from 'vitest';
 
 import { listTime } from './list-time';
@@ -21,8 +22,10 @@ describe('listTime', () => {
     expect(at('2030-03-11T20:00:00Z', 'en')).toBe('Yesterday');
   });
 
-  it('before: the date', () => {
-    expect(at('2030-03-10T12:00:00Z')).toBe('10 mar 2030');
+  it('before: the day and the month, and the year when it is not this year', () => {
+    expect(at('2030-03-10T12:00:00Z')).toBe('10 mar');
+    expect(at('2030-03-10T12:00:00Z', 'en')).toBe('Mar 10');
+    expect(at('2029-11-30T12:00:00Z')).toBe('30 nov 2029');
     expect(at('2029-12-31T12:00:00Z', 'en')).toBe('Dec 31, 2029');
   });
 

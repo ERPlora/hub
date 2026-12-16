@@ -14,9 +14,8 @@ import pytest
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.utils import timezone
 from live.context import system_context
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat.keys import key_for
 from apps.chat.mail import LEASE
@@ -26,32 +25,15 @@ from apps.chat.schemas import NoIn
 from apps.chat.schemas.reply_emails import MessageRef, ReplyClaimOut, ReplyRecordIn, ReplyRecordOut, ReplyRunOut
 from base import business_mail, scheduler
 from base.models import Hub
-from base.schemas.scheduler import PendingOut
 from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, A, conversation, ctx_for, named, run, team, written
+from .conftest import HUB_DB, NOON, A, assert_task_operations, conversation, minutes, named, run, team, written
 
 pytestmark = HUB_DB
 
-NOON = dt.datetime(2026, 12, 14, 12, 0, tzinfo=dt.UTC)
 NEXT = "chat.reply_email.next_due"
 CARMEN = "carmen@correo.example"
 BASE = f"https://{A.key}.{settings.HUB_BASE_DOMAIN}/p/{A.key}/chat"
-
-
-def minutes(count: float) -> dt.timedelta:
-    return dt.timedelta(minutes=count)
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    """The clock stopped at noon; ``clock(at)`` moves it."""
-
-    def move(at: dt.datetime) -> None:
-        monkeypatch.setattr(timezone, "now", lambda: at)
-
-    move(NOON)
-    return move
 
 
 @pytest.fixture
@@ -120,18 +102,14 @@ def mail_server(monkeypatch, *codes: str) -> list:
 
 
 def test_declarations():
-    assert (get(NEXT).kind, get(NEXT).input, get(NEXT).output) == ("query", NoIn, PendingOut)
-    for name, op_input, op_output in [
-        ("chat.reply_email.run", NoIn, ReplyRunOut),
-        ("chat.reply_email.claim", MessageRef, ReplyClaimOut),
-        ("chat.reply_email.record", ReplyRecordIn, ReplyRecordOut),
-    ]:
-        op = get(name)
-        assert (op.kind, op.input, op.output) == ("command", op_input, op_output)
-    for name in (NEXT, "chat.reply_email.run", "chat.reply_email.claim", "chat.reply_email.record"):
-        op = get(name)
-        assert (op.permission, op.ai_spec(), op.expose_api) == ("chat.receive", INTERNAL, False)
-        assert not ctx_for("hub_owner").has(op.permission)
+    assert_task_operations(
+        NEXT,
+        [
+            ("chat.reply_email.run", NoIn, ReplyRunOut),
+            ("chat.reply_email.claim", MessageRef, ReplyClaimOut),
+            ("chat.reply_email.record", ReplyRecordIn, ReplyRecordOut),
+        ],
+    )
 
 
 def test_the_task_runs_every_minute_on_demand():

@@ -1,8 +1,6 @@
 """Schemas of a conversation's messages, as the chat page and the team's window send and read them: their text, their
 photos and files in base64, and who wrote them."""
 
-import base64
-import binascii
 import datetime as dt
 from typing import Annotated, Literal
 from uuid import UUID
@@ -13,29 +11,16 @@ from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints
 
 from apps.chat.schemas import ConversationRef
+from base.schemas.base64_files import Base64Data, size_of
 
 #: What one message takes: 5 files, 20 MB in all.
 MAX_FILES = 5
 MAX_BYTES = 20 * 1024 * 1024
 
 EMPTY_MESSAGE = _("Write a message or attach a file.")
-FILE_UNREADABLE = _("This file could not be read.")
 TOO_MANY_FILES = ngettext_lazy(
     "Up to %(count)d file and %(mb)d MB in all.", "Up to %(count)d files and %(mb)d MB in all.", "count"
 )
-
-
-def _decodable(value: str) -> str:
-    try:
-        base64.b64decode(value, validate=True)
-    except (binascii.Error, ValueError):
-        raise ValueError(str(FILE_UNREADABLE)) from None
-    return value
-
-
-def size_of(data: str) -> int:
-    """The bytes the base64 ``data`` holds, without decoding it."""
-    return len(data) * 3 // 4 - data[-2:].count("=")
 
 
 def _within_a_message(files: list) -> list:
@@ -55,7 +40,7 @@ class FileIn(Schema):
         description="The file's name."
     )
     content_type: str = Field("application/octet-stream", max_length=255, description="Its type (image/jpeg).")
-    data: Annotated[str, AfterValidator(_decodable)] = Field(description="The file, in base64.")
+    data: Base64Data = Field(description="The file, in base64.")
 
 
 #: The photos and files of one message.

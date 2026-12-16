@@ -5,7 +5,7 @@ import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick } from 'vue';
 
-import { type DoorAnswer, fakeDoor as door } from '../__tests__/mount-chat';
+import { type DoorAnswer, fakeDoor as door, keysIn } from '../__tests__/mount-chat';
 import { useConversation } from './useConversation';
 import { useConversationKey } from './useConversationKey';
 import { useEmails } from './useEmails';
@@ -20,15 +20,7 @@ function start(answers: Record<string, DoorAnswer | DoorAnswer[]>, hash = '') {
   const { api, calls } = door(answers);
   const items = new Map([['chat.key.salon-aurora', KEY]]);
   const scope = effectScope();
-  const keys = useConversationKey('salon-aurora', {
-    storage: {
-      getItem: (name) => items.get(name) ?? null,
-      setItem: (name, value) => void items.set(name, value),
-      removeItem: (name) => void items.delete(name),
-    },
-    location: { hash, pathname: '/p/salon-aurora/chat', search: '' },
-    history: { state: null, replaceState: () => undefined },
-  });
+  const keys = useConversationKey('salon-aurora', keysIn(items, hash));
   const { chat, emails } = scope.run(() => {
     const conversation = useConversation(api as ApiClient, keys, { contact: () => ({ email: 'carmen@example.com', website: '' }) });
     return { chat: conversation, emails: useEmails(api as ApiClient, keys, conversation) };

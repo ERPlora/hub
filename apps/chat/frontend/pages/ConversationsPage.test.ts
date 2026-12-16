@@ -81,14 +81,14 @@ describe('ConversationsPage: the list', () => {
     expect(s.wrapper.findAll('[data-testid=chat-conversations-unread-name]').map((name) => name.text())).toEqual(['Carmen Ruiz']);
   });
 
-  it('says when the last message came on the business’s clock: the time today, «Yesterday», or the date', async () => {
+  it('says when the last message came on the business’s clock: the time today, «Yesterday», or the day and the month', async () => {
     const s = await setup();
     await s.result(LIST, PAGE);
     vi.useFakeTimers({ now: new Date('2030-03-12T10:00:00Z'), toFake: ['Date'] });
     try {
       expect(s.cell('last_message_at', CARMEN).replace(/\s/g, ' ')).toBe('10:00 AM');
       expect(s.cell('last_message_at', LUIS)).toBe('Yesterday');
-      expect(s.cell('last_message_at', conversationRow({ last_message_at: '2030-03-01T10:00:00Z' }))).toBe('Mar 1, 2030');
+      expect(s.cell('last_message_at', conversationRow({ last_message_at: '2030-03-01T10:00:00Z' }))).toBe('Mar 1');
     } finally {
       vi.useRealTimers();
     }
