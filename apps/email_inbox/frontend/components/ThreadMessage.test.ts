@@ -3,7 +3,7 @@
 // sent with the server's reason and «Retry»); «From another program» for a reply sent from the mailbox's own program;
 // «Through the chat» for what the business's chat wrote; «In reply to…» when it answers an earlier email than the one
 // before it; an older email folded to one line until it is opened.
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { click, message, mountInbox, words } from '../__tests__/mount-inbox';
 import ThreadMessage from './ThreadMessage.vue';
@@ -15,13 +15,21 @@ async function mountMessage(over: Parameters<typeof message>[0] = {}, props: Rec
   return { ...m, said: (testid: string) => words(m.find(testid).element) };
 }
 
+// Thursday 3 December 2026, 13:00 in Madrid: the emails of the 3rd are of today.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-03T12:00:00Z'));
+});
+afterEach(() => vi.useRealTimers());
+
 describe('ThreadMessage', () => {
   it('says who sent it, from which address, to whom and when, on the business clock', async () => {
-    const { said } = await mountMessage({ cc: [{ address: 'marta@salon.example', name: 'Marta' }] });
+    const { said, find } = await mountMessage({ cc: [{ address: 'marta@salon.example', name: 'Marta' }] });
     expect(said('email-inbox-message-from')).toBe('Carmen Ruiz carmen@correo.example');
     expect(said('email-inbox-message-to')).toBe('To: citas@salon.example');
     expect(said('email-inbox-message-cc')).toBe('Cc: Marta <marta@salon.example>');
-    expect(said('email-inbox-message-when')).toBe('Dec 3, 2026, 10:42 AM');
+    expect(said('email-inbox-message-when')).toBe('10:42 AM');
+    expect(find('email-inbox-message-when').attributes('title'), 'the whole date, at a hover').toBe('Dec 3, 2026, 10:42 AM');
   });
 
   it('says its subject only when it changes in the thread', async () => {
@@ -78,7 +86,8 @@ describe('ThreadMessage', () => {
   it('says which earlier email it answers, and asks to be taken there', async () => {
     const reply = { id: 'm1', name: 'Marta Sanz', at: '2026-12-01T08:05:00Z' };
     const { find, said, wrapper } = await mountMessage({}, { replyTo: reply });
-    expect(said('email-inbox-message-reply-to')).toBe('In reply to Marta Sanz · Dec 1, 2026, 9:05 AM');
+    expect(said('email-inbox-message-reply-to')).toBe('In reply to Marta Sanz · Tue 9:05 AM');
+    expect(find('email-inbox-message-reply-to').attributes('title')).toBe('Dec 1, 2026, 9:05 AM');
     await click(find('email-inbox-message-reply-to').element);
     expect(wrapper.emitted('goto')).toEqual([['m1']]);
     const plain = await mountMessage();
@@ -93,7 +102,7 @@ describe('ThreadMessage', () => {
 
   it('folds an older email to one line, and opens it at a tap', async () => {
     const { find, said } = await mountMessage({}, { collapsed: true });
-    expect(said('email-inbox-message-summary')).toBe('CR Carmen Ruiz ¿Podría pasar la cita del viernes a las 17:00? Dec 3, 2026, 10:42 AM');
+    expect(said('email-inbox-message-summary')).toBe('CR Carmen Ruiz ¿Podría pasar la cita del viernes a las 17:00? 10:42 AM');
     expect(find('email-inbox-body').exists()).toBe(false);
     await click(find('email-inbox-message-summary').element);
     expect(find('email-inbox-body').exists()).toBe(true);

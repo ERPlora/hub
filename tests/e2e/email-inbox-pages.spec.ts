@@ -11,7 +11,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { allDelivered, deliver, eachSpecOwnsTheInbox, ownerAt, rawEmail, readMailboxes } from './email-inbox-helpers';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { capturedAtSizes } from './service-helpers';
-import { openAssistant } from './topbar';
+import { openAssistant, pressAssistant } from './topbar';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -25,6 +25,30 @@ const contact = (page: Page, name: string) => shown(page).locator('[data-testid=
 const conversation = (page: Page) => shown(page).locator('[data-testid=email-inbox-conversation]');
 const compose = (page: Page) => shown(page).locator('[data-testid=email-inbox-compose]');
 const list = (page: Page) => shown(page).locator('.ei-layout__main');
+
+/** Whether each line of the conversation's facts has its words above its controls (true) or beside them (false). */
+function factLines(page: Page): Promise<boolean[]> {
+  return shown(page)
+    .locator('[data-testid=email-inbox-conversation]')
+    .evaluate((pane) =>
+      [
+        ['.ei-facts__label', '[data-testid=email-inbox-customer-link]'],
+        ['.inbox-assignee__label', '.inbox-assignee__label + *'],
+        ['.inbox-status-choice__label', '.inbox-status-choice__label + *'],
+      ].map(([label, control]) => {
+        const words = pane.querySelector(label)!.getBoundingClientRect();
+        const first = pane.querySelector(control)!.getBoundingClientRect();
+        return first.top >= words.bottom - 2;
+      }),
+    );
+}
+
+/** How wide the start of the text of each folded email shows. */
+function foldedPreviews(page: Page): Promise<number[]> {
+  return shown(page)
+    .locator('[data-testid=email-inbox-conversation] .ei-message__preview')
+    .evaluateAll((previews) => previews.map((preview) => Math.round(preview.getBoundingClientRect().width)));
+}
 /** An email's Date counts whole seconds: the next one, a second later, is the later one of the thread. */
 const aSecondLater = () => new Promise((resolve) => setTimeout(resolve, 1_100));
 
@@ -73,7 +97,16 @@ test('a conversation goes in the address: beside the list on a desk, the whole p
     await expect(opened).toBeVisible();
     const beside = viewport.width >= 1280;
     await expect(list(page), `the list beside it at ${viewport.label}`).toBeVisible({ visible: beside });
+    expect(new Set(await factLines(page)).size, `the three lines of facts laid out alike at ${viewport.label}`).toBe(1);
+    for (const width of await foldedPreviews(page)) expect(width, `a folded email’s text is read at ${viewport.label}`).toBeGreaterThan(100);
   });
+  // Back at a desk of 1280, beside the list: the conversation is at its narrowest there.
+  for (const width of await foldedPreviews(page)) expect(width, 'a folded email’s text is read beside the list').toBeGreaterThan(100);
+  // Beside the docked assistant a tablet's page is as narrow as a phone's: the facts still split alike.
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await openAssistant(page);
+  await expect.poll(async () => new Set(await factLines(page)).size, { message: 'the three lines of facts laid out alike' }).toBe(1);
+  await pressAssistant(page);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(list(page)).toBeHidden();

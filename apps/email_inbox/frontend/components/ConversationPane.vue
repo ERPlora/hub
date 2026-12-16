@@ -4,7 +4,6 @@
 // answer, the box to reply or leave a note. What is being written is told to the page, which asks before throwing it
 // away; the assistant opens beside it and takes the reply's question, without closing anything.
 import {
-  formatDateTime,
   InboxAssignee,
   InboxNote,
   InboxNoteForm,
@@ -20,6 +19,7 @@ import { useConversation } from '../composables/useConversation';
 import { useNotes } from '../composables/useNotes';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useTeamSearch } from '../composables/useTeamSearch';
+import { threadTime } from '../lib/time';
 import ConversationFacts from './ConversationFacts.vue';
 import ConversationHead from './ConversationHead.vue';
 import PaneTop from './PaneTop.vue';
@@ -44,7 +44,7 @@ const me = computed(() => session.user.value?.id ?? '');
 const assignee = computed<InboxPerson | null>(() =>
   conversation.value?.assigned_to_id ? { id: conversation.value.assigned_to_id, name: conversation.value.assigned_to_name } : null,
 );
-const when = (value: string) => formatDateTime(value, locale.value, { timeZone: props.zone });
+const when = (value: string) => threadTime(value, { locale: locale.value, timeZone: props.zone });
 const assistant = useAssistantDraft();
 /** The reply is on its way: the conversation stays until it is taken or refused. */
 const sending = ref(false);

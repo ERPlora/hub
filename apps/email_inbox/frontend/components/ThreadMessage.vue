@@ -9,6 +9,7 @@ import { IonButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
+import { threadTime } from '../lib/time';
 import type { MessageAddressOut, MessageOut } from '../operations/messages';
 import AttachmentList from './AttachmentList.vue';
 import EmailBody from './EmailBody.vue';
@@ -37,8 +38,11 @@ watch(
   },
 );
 
-const at = (value: string) => formatDateTime(value, locale.value, { timeZone: props.zone });
-const when = computed(() => at(props.message.sent_at));
+/** When, as short as a mail program says it in a thread, with the whole date at a hover. */
+const short = (value: string) => threadTime(value, { locale: locale.value, timeZone: props.zone });
+const full = (value: string) => formatDateTime(value, locale.value, { timeZone: props.zone });
+const when = computed(() => short(props.message.sent_at));
+const whole = computed(() => full(props.message.sent_at));
 const fromHub = computed(() => props.message.direction === 'outbound' && props.message.origin === 'hub');
 
 const origin = computed(() => {
@@ -79,18 +83,24 @@ const showAddress = computed(() => !!props.message.from_address && props.message
       @click="open = true"
     >
       <UserAvatar
+        class="ei-message__avatar"
         size="sm"
         decorative
         :name="message.from_name"
       />
-      <strong class="ei-message__who">{{ message.from_name }}</strong>
-      <small
-        v-if="origin"
-        class="ei-message__origin"
-        data-testid="email-inbox-message-origin"
-      >{{ origin }}</small>
+      <span class="ei-message__by">
+        <strong class="ei-message__who">{{ message.from_name }}</strong>
+        <small
+          v-if="origin"
+          class="ei-message__origin"
+          data-testid="email-inbox-message-origin"
+        >{{ origin }}</small>
+      </span>
       <span class="ei-message__preview">{{ message.text }}</span>
-      <small class="ei-message__when">{{ when }}</small>
+      <small
+        class="ei-message__when"
+        :title="whole"
+      >{{ when }}</small>
     </button>
     <template v-else>
       <header class="ei-message__head">
@@ -132,6 +142,7 @@ const showAddress = computed(() => !!props.message.from_address && props.message
         <small
           class="ei-message__when"
           data-testid="email-inbox-message-when"
+          :title="whole"
         >{{ when }}</small>
       </header>
       <p
@@ -142,9 +153,10 @@ const showAddress = computed(() => !!props.message.from_address && props.message
         <button
           type="button"
           data-testid="email-inbox-message-reply-to"
+          :title="full(replyTo.at)"
           @click="emit('goto', replyTo.id)"
         >
-          {{ t('email_inbox.thread.inReplyTo', { name: replyTo.name, when: at(replyTo.at) }) }}
+          {{ t('email_inbox.thread.inReplyTo', { name: replyTo.name, when: short(replyTo.at) }) }}
         </button>
       </p>
       <p
@@ -215,14 +227,18 @@ const showAddress = computed(() => !!props.message.from_address && props.message
 .ei-message--out {
   background: var(--ep-surface-muted);
 }
+/* A folded email in one line: who, the start of its text and when; in a narrow thread, the text on its own line under
+   who and when, so it is read on a phone and beside the list. */
 .ei-message--folded {
+  container-type: inline-size;
   padding: 0;
 }
 .ei-message__summary {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'avatar by preview when';
   align-items: center;
-  gap: 4px 12px;
+  gap: 2px 12px;
   width: 100%;
   min-height: var(--ep-touch-lg, 52px);
   padding: 8px 16px;
@@ -233,8 +249,28 @@ const showAddress = computed(() => !!props.message.from_address && props.message
   text-align: start;
   cursor: pointer;
 }
+.ei-message__avatar {
+  grid-area: avatar;
+}
+.ei-message__by {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  grid-area: by;
+  min-width: 0;
+}
+.ei-message__summary .ei-message__when {
+  grid-area: when;
+}
+@container (max-width: 520px) {
+  .ei-message__summary {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'avatar by when' 'avatar preview preview';
+  }
+}
 .ei-message__preview {
-  flex: 1;
+  grid-area: preview;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

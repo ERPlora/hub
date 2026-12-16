@@ -2,7 +2,7 @@
 // recent, the older emails folded to one line (the last one, and any not sent yet or refused, open), «In reply to…» on
 // an email that answers an earlier one than the email before it, «View earlier» while there are more, and its loading
 // and error states.
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
 import { click, message, mountInbox } from '../__tests__/mount-inbox';
@@ -20,6 +20,12 @@ async function mountThread(props: Record<string, unknown> = {}) {
     { render: () => h(ThreadView, { conversationId: 'c1', subject: 'Cambiar mi cita del viernes', zone: 'Europe/Madrid', messages: NEWEST_FIRST, notes: [NOTE], loading: false, hasMore: false, ...props }, { note: ({ note }: { note: typeof NOTE }) => h('p', { 'data-testid': 'note' }, note.text) }) },
   );
 }
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-03T12:00:00Z'));
+});
+afterEach(() => vi.useRealTimers());
 
 describe('ThreadView', () => {
   it('puts the emails and the notes from the oldest to the most recent', async () => {
@@ -59,7 +65,7 @@ describe('ThreadView', () => {
     ];
     const { find, wrapper } = await mountThread({ messages: forked, notes: [] });
     const lines = wrapper.findAll('[data-testid="email-inbox-message-reply-to"]').map((el) => el.text());
-    expect(lines).toEqual(['In reply to Carmen Ruiz · Dec 1, 2026, 11:00 AM']);
+    expect(lines).toEqual(['In reply to Carmen Ruiz · Tue 11:00 AM']);
     const first = wrapper.findAll('[data-testid="email-inbox-message"]')[0];
     expect(first.classes()).toContain('ei-message--folded');
     const scrolled = vi.fn();

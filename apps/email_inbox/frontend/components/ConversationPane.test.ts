@@ -13,7 +13,7 @@ import {
   installAssistant,
   useAssistant,
 } from '@erplora/ui/components';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { conversation, errorFrame, flush, ionValue, message, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
@@ -23,7 +23,14 @@ import CustomerLink from './CustomerLink.vue';
 import PaneTop from './PaneTop.vue';
 import ReplyBox from './ReplyBox.vue';
 
+// Thursday 3 December 2026 in Madrid: what came that day says its time alone.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-03T12:00:00Z'));
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   installAssistant(undefined);
   configureAssistant(undefined);
 });
@@ -121,7 +128,7 @@ describe('ConversationPane', () => {
     expect([prop(shown, 'text'), prop(shown, 'author'), prop(shown, 'time'), prop(shown, 'canDelete')]).toEqual([
       'Prefiere tardes',
       'Marta',
-      'Dec 3, 2026, 11:00 AM',
+      '11:00 AM',
       true,
     ]);
     m.wrapper.findComponent(InboxNoteForm as unknown as Component).vm.$emit('submit', 'Llamarla mañana');
