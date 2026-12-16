@@ -114,8 +114,8 @@ export async function photo(page: Page, label: string, hue: number): Promise<Buf
 }
 
 /** The minute the published page keeps another app's answer for its link to that app's `page` (`chat`, its button;
- *  `menu`, «Our menus»), over: the next visit of `a` asks that app again. */
-export function forgetWebsiteAnswer(page: 'chat' | 'menu'): void {
+ *  `menu`, «Our menus»; `book`, «Book»), over: the next visit of `a` asks that app again. */
+export function forgetWebsiteAnswer(page: 'chat' | 'menu' | 'book'): void {
   const code = `from django.core.cache import cache\ncache.delete("website:${page}:a")`;
   execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8' });
 }
