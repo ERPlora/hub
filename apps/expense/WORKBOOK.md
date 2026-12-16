@@ -66,9 +66,10 @@ para subir su factura o excluirlo («no necesita factura»), y «No es esta» de
 
 ## Pantallas
 
-Gastos se abre desde **«Mis apps»** en su **Panel**. Sus pantallas son las pestañas de abajo, como en las
-demás apps: Panel, Gastos, Proveedores, Extractos y Ajustes (este, solo para quien puede cambiar los ajustes);
-la revisión de un gasto se abre desde la lista. El Panel es el informe de la app, con el balance dentro.
+Gastos se abre desde **«Mis apps»** en su lista de **Gastos**, como Facturación en la de facturas. Sus pantallas son
+las pestañas de abajo, como en las demás apps: Gastos, Proveedores, Extractos, Panel y Ajustes (este, solo para quien
+puede cambiar los ajustes); la revisión de un gasto se abre desde la lista. El Panel es el informe de la app, con el
+balance dentro, y también se abre desde el panel del balance del Inicio.
 
 ### Panel
 El informe de la app, con un solo periodo para toda la página: Mes, Trimestre, Semestre o Año, con flechas al
@@ -390,18 +391,18 @@ Implicados: EXPENSE-F08, EXPENSE-F12
 ### EXPENSE-F10 Ver los gastos y los que quedan por revisar
 Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
-Pantalla: Panel, Gastos
+Pantalla: Gastos, Panel
 Pasos:
-1. Abre **Gastos**: el Panel da «Por revisar» y «Sin datos de factura», los últimos documentos por revisar y
-   «Pendiente de pagar». Pulsa «Por revisar», «Sin datos de factura» o «Pendiente de pagar» para ver solo
-   esos en la lista, en todas las fechas, o toca un documento para revisarlo.
-2. O abre la pestaña **Gastos**: la lista del mes en curso, del más reciente al más antiguo, 50 por
-   página (hasta 100), con la base, el IVA y el total de cada gasto.
-3. Cambia el periodo: Mes, Trimestre, Semestre o Año, con flechas al anterior y al siguiente, también de
+1. Abre **Gastos**: sale la lista del mes en curso, del más reciente al más antiguo, 50 por página (hasta
+   100), con la base, el IVA y el total de cada gasto.
+2. Cambia el periodo: Mes, Trimestre, Semestre o Año, con flechas al anterior y al siguiente, también de
    años pasados, o «Todas las fechas». Las fechas son las de emisión del documento, nunca la de subida ni
    la de confirmación; un documento que aún se está leyendo no tiene fecha y solo sale en «Todas las
    fechas».
-4. Busca o filtra, y toca un gasto para abrirlo.
+3. Busca o filtra, y toca un gasto para abrirlo.
+4. O abre la pestaña **Panel**: da «Por revisar» y «Sin datos de factura», los últimos documentos por revisar
+   y «Pendiente de pagar». Pulsa «Por revisar», «Sin datos de factura» o «Pendiente de pagar» para ver solo
+   esos en la lista, en todas las fechas, o toca un documento para revisarlo.
 Entra: los gastos del negocio.
 Sale: nada guardado. Un periodo sin gastos dice «No hay gastos en este periodo».
 Si falla: «No se pudieron cargar los gastos» con el motivo y «Reintentar».
@@ -426,8 +427,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Panel
 Pasos:
-1. Abre **Gastos**: el Panel sale en el mes en curso. Elige el tipo de periodo (Mes, Trimestre, Semestre o
-   Año) y pasa al anterior o al siguiente con las flechas, también a años pasados.
+1. Abre **Gastos** y toca la pestaña **Panel**: sale en el mes en curso. Elige el tipo de periodo (Mes,
+   Trimestre, Semestre o Año) y pasa al anterior o al siguiente con las flechas, también a años pasados.
 2. Mira las cifras, los gastos por mes, los gastos por categoría, los proveedores con más gasto y los
    próximos vencimientos. Toca una categoría o un proveedor para ver sus gastos del periodo en la lista.
 Entra: los ingresos de Facturación del mismo periodo (INVOICE-F45, INVOICE-F46) y los gastos confirmados
@@ -907,14 +908,14 @@ cifras del negocio (Facturación).
   «Gastos», la consulta `expense.folder.list` y el permiso `expense.view`. Las rutas son
   `<año>/invoices` y `<año>/receipts`, con el año de la fecha del gasto, y cada documento
   `<año>/<carpeta>/<id>.<extensión>`; el documento se descarga con `expense.expense.file`.
-- El menú tiene una entrada por pestaña, como las demás apps: Panel (`/expense/dashboard`, con el icono de la app,
-  porque «Mis apps» abre la primera), Gastos (`/expense/expenses`, y la revisión en `/expense/expenses/<id>`),
-  Proveedores (`/expense/suppliers`), Extractos (`/expense/bank`, con `expense.view_bank`) y Ajustes
-  (`/expense/settings`, solo con `expense.manage_settings`); las pestañas salen de ese menú (`useAppTabs`). El
-  Panel lleva el balance si la
+- El menú tiene una entrada por pestaña, como las demás apps: Gastos (`/expense/expenses`, con el icono de la app,
+  porque «Mis apps» abre la primera, y la revisión en `/expense/expenses/<id>`), Proveedores (`/expense/suppliers`),
+  Extractos (`/expense/bank`, con `expense.view_bank`), Panel (`/expense/dashboard`, con el icono del balance del
+  Inicio, `ion:wallet-outline`, en el sitio de «Ingresos» de Facturación) y Ajustes (`/expense/settings`, solo con
+  `expense.manage_settings`); las pestañas salen de ese menú (`useAppTabs`). El Panel lleva el balance si la
   persona tiene `expense.view_balance`, y si no, solo lo que queda por revisar. Las palabras del menú también son cómo
   el asistente nombra la app: las frases de ejemplo de todas las apps siguen llevando cada herramienta entre las diez
-  primeras con estas cuatro entradas
+  primeras con estas entradas
   (`test_assistant_asks.py`). Las descripciones y las frases de ejemplo de las herramientas de Gastos evitan
   «proveedor», «número», «pagado» o «marcar» cuando no son su asunto.
 
