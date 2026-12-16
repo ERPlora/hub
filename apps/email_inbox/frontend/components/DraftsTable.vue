@@ -22,7 +22,7 @@ watch(query, () => windows.restart(), { deep: true });
 const live = useLiveList('email_inbox.draft.list', () => query.value, () => windows.windows.value);
 windows.followResult(live.data);
 
-const recipients = (row: DraftRowOut) => row.to.map((one) => one.name || one.address).join(', ');
+const recipients = (row: DraftRowOut) => (row.to ?? []).map((one) => one.name || one.address).join(', ');
 const localPart = (address: string) => address.slice(0, address.lastIndexOf('@') + 1) || address;
 const when = (value: unknown) => listTime(String(value), { locale: locale.value, yesterday: t('email_inbox.yesterday'), timeZone: props.zone });
 

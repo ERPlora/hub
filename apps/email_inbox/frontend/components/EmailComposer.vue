@@ -115,6 +115,7 @@ defineExpose({ flush: draft.flush, written: draft.written });
 
 <template>
   <InboxComposer
+    v-if="draft.ready.value"
     v-model="text"
     v-model:open="open"
     v-model:mode="mode"

@@ -60,6 +60,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('useDraft: a reply', () => {
+  it('is ready once its conversation’s draft is known, so nothing is typed over one kept elsewhere', async () => {
+    const s = await setup({ conversationId: 'c1' });
+    expect(s.it.ready.value).toBe(false);
+    await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] });
+    expect(s.it.ready.value).toBe(true);
+  });
+
   it('follows its conversation’s draft and starts to whom a reply goes', async () => {
     const s = await reply();
     expect(s.params('email_inbox.draft.for_conversation')).toEqual([{ conversation_id: 'c1' }]);
@@ -193,6 +200,14 @@ describe('useDraft: a new email', () => {
     await wait(2100);
     expect(s.calls('save')[0].body).toMatchObject({ account_id: 'a1', subject: 'Pedido', version: 0 });
     expect(s.saved).toHaveBeenCalledWith(expect.objectContaining({ id: 'd1' }));
+  });
+
+  it('is ready at once when new, and once read back when it goes on with one', async () => {
+    const fresh = await setup({ accountId: () => 'a1', draftId: null });
+    expect(fresh.it.ready.value).toBe(true);
+    const kept = await setup({ accountId: () => 'a1', draftId: 'd1' }, { '/api/email_inbox/drafts/detail': [200, draft({ conversation_id: null })] });
+    await flush();
+    expect(kept.it.ready.value).toBe(true);
   });
 
   it('reads one back by its id', async () => {

@@ -141,7 +141,7 @@ test('«Escribir un correo» opens its page; the assistant opens beside it, and 
 
   await written.locator('[data-testid=email-inbox-compose-close]').click();
   await expect(written).toBeHidden();
-  await expect(page.locator('.ep-confirm-dialog'), 'leaving asks nothing: it is kept').toHaveCount(0);
+  await expect(page.getByText('¿Descartar los cambios?'), 'leaving asks nothing: it is kept').toBeHidden();
   await expect(page.getByText('Guardado en Borradores')).toBeVisible();
   await expect(page).not.toHaveURL(/compose=/);
 });

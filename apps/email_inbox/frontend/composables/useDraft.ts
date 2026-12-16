@@ -3,12 +3,13 @@
 // draft live: the person's own is taken from another device while nothing is unsaved here, and somebody else's is read
 // (with whether they are typing) until it is taken. A new email is read back once by its id.
 import type { InboxDraftState } from '@erplora/ui/components';
-import { type ApiError, type LiveClient, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { type ApiError, type LiveClient, useLiveClient } from '@erplora/ui/sdk';
 import { computed, type ComputedRef, onBeforeUnmount, type Ref, ref, shallowRef, watch } from 'vue';
 
 import { blank, type DraftForm, formOf, sameForm, saveFields, startingForm } from '../lib/draftForm';
-import type { DraftOut, DraftSentOut, Recipient } from '../operations/drafts';
+import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import { type DraftFiles, useDraftFiles } from './useDraftFiles';
+import { type KeptDraft, useKeptDraft, useMinuteClock } from './useKeptDraft';
 import { type DraftSaver, useDraftSaver } from './useDraftSaver';
 
 /** A reply in a conversation, or a new email from an account (one already saved, by its id). */
@@ -19,49 +20,10 @@ const TYPING_MS = 2 * 60 * 1000;
 /** Refusals of a save that mean the draft here is not the one kept: said, with «Load the latest». */
 const NOT_THE_ONE_KEPT = new Set(['email_inbox.draft_changed', 'email_inbox.draft_not_yours', 'email_inbox.draft_gone']);
 
-/** The draft as the Hub has it: the conversation's (live), or a new email's, read once. */
-function useKept(target: DraftTarget) {
-  const replyTo = shallowRef<Recipient[]>([]);
-  /** Whom a reply goes to is not shown to whoever may not see the customers' addresses. */
-  const replyHidden = ref(false);
-  const server = shallowRef<DraftOut | null>(null);
-  const loadError = ref('');
-  if ('conversationId' in target) {
-    const live = useLive('email_inbox.draft.for_conversation', { conversation_id: target.conversationId });
-    watch(live.data, (now) => {
-      if (!now) return;
-      replyHidden.value = now.reply_to === null;
-      replyTo.value = now.reply_to ?? [];
-      server.value = now.draft;
-    });
-    return { replyTo, replyHidden, server, loadError, reload: async () => undefined };
-  }
-  const client = useLiveClient();
-  const draftId = target.draftId;
-  async function reload(): Promise<void> {
-    if (!draftId) return;
-    try {
-      server.value = await client.api.call('email_inbox.draft.get', { id: draftId });
-    } catch (error) {
-      loadError.value = (error as ApiError).message;
-    }
-  }
-  void reload();
-  return { replyTo, replyHidden, server, loadError, reload };
-}
-
-/** A clock for «is typing», moving every 15 seconds while the page is open. */
-function useMinuteClock(): Ref<number> {
-  const now = ref(Date.now());
-  const ticking = setInterval(() => (now.value = Date.now()), 15_000);
-  onBeforeUnmount(() => clearInterval(ticking));
-  return now;
-}
-
 interface Draft {
   client: LiveClient;
   target: DraftTarget;
-  read: ReturnType<typeof useKept>;
+  read: KeptDraft;
   file: DraftFiles;
   start: ComputedRef<DraftForm>;
   form: Ref<DraftForm>;
@@ -84,7 +46,7 @@ interface Draft {
 const keptIds = (d: Draft) => d.file.kept.value.map((one) => one.id).join();
 
 function draftOf(target: DraftTarget, onSaved?: (saved: DraftOut) => void): Draft {
-  const read = useKept(target);
+  const read = useKeptDraft(target);
   const file = useDraftFiles();
   const form = ref<DraftForm>(startingForm([]));
   const snapshot = shallowRef({ form: startingForm([]), kept: '' });
@@ -276,6 +238,7 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     conflict: d.conflict,
     error,
     loadError: d.read.loadError,
+    ready: d.read.ready,
     other: d.other,
     typing: computed(() => !!d.other.value && now.value - Date.parse(d.other.value.saved_at) < TYPING_MS),
     mine: d.base,

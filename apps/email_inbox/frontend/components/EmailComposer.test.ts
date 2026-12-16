@@ -49,6 +49,16 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('EmailComposer: a reply', () => {
+  it('waits for its conversation’s draft before it can be written in', async () => {
+    const m = await mountInbox(EmailComposer, {
+      props: { target: { conversationId: 'c1' }, from: 'Lucía · citas@salon.example', zone: 'Europe/Madrid', testid: 'reply' },
+    });
+    await m.live();
+    expect(m.wrapper.findComponent(InboxComposer).exists()).toBe(false);
+    await m.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] });
+    expect(m.wrapper.findComponent(InboxComposer).exists()).toBe(true);
+  });
+
   it('is folded on an empty conversation, with Reply and the internal note as its ways', async () => {
     const m = await mountReply();
     expect(prop(m.composer(), 'open')).toBe(false);
