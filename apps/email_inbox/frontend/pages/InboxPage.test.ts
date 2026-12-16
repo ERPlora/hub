@@ -217,6 +217,21 @@ describe('InboxPage', () => {
     expect(m.router.currentRoute.value.query.conversation).toBe('c2');
   });
 
+  it('gives the focus back to the row that opened the conversation once it closes', async () => {
+    const m = await setup({ attachTo: document.body });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    await m.result(LIST, conversationPage([conversation()]));
+    const row = document.querySelector<HTMLElement>('[data-testid="email-inbox-row"]')!;
+    row.focus();
+    m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation());
+    await flush();
+    expect(document.activeElement, 'the title of what opened').not.toBe(row);
+    m.wrapper.findComponent(ConversationPane).vm.$emit('close');
+    await flush();
+    expect(document.activeElement).toBe(row);
+    m.wrapper.unmount();
+  });
+
   it('opens the same conversation again without asking anything', async () => {
     const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });

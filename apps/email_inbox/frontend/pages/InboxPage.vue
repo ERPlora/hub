@@ -24,6 +24,7 @@ import { useConnectedCount } from '../composables/useConnectedCount';
 import { useInboxFilters } from '../composables/useInboxFilters';
 import { useInboxList } from '../composables/useInboxList';
 import { useInboxPane } from '../composables/useInboxPane';
+import { useOpenerFocus } from '../composables/useOpenerFocus';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ConversationOut } from '../operations/conversations';
 
@@ -57,6 +58,7 @@ const panes = useInboxPane();
 /** What is open: the new email only for whoever may answer. */
 const pane = computed(() => (panes.pane.value?.kind === 'compose' && !session.can('email_inbox.reply') ? null : panes.pane.value));
 const connecting = ref(false);
+const focus = useOpenerFocus(() => pane.value !== null);
 
 /** What is open holds what the person is writing: leaving it, or the screen, asks first. */
 const holding = ref(false);
@@ -80,11 +82,20 @@ async function leaveThen(step: () => Promise<void>): Promise<void> {
 
 function openConversation(row: ConversationOut): void {
   if (pane.value?.kind === 'conversation' && pane.value.id === row.id) return;
-  void leaveThen(() => panes.openConversation(row.id));
+  const by = focus.focused();
+  void leaveThen(async () => {
+    focus.remember(by);
+    await panes.openConversation(row.id);
+  });
 }
 
 function compose(): void {
-  if (pane.value?.kind !== 'compose') void leaveThen(panes.compose);
+  if (pane.value?.kind === 'compose') return;
+  const by = focus.focused();
+  void leaveThen(async () => {
+    focus.remember(by);
+    await panes.compose();
+  });
 }
 
 function opened(conversationId: string): void {

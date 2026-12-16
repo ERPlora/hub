@@ -2,9 +2,10 @@
 // The top of what the inbox has open: its title and its own way out, Back to the list before the title when it takes
 // the whole page, «Close» at the end of its line when it sits beside the list. While it is open, Android's Back on the
 // installed app takes the same way out. While what is open is sending (`held`), there is no way out: the screen stays.
+// As it opens, the focus goes to its title, where a screen reader starts reading what opened.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, onMounted, useTemplateRef } from 'vue';
 
 import { useSystemBack } from '../../../../base/frontend/lib/system-back-layers';
 import { useT } from '../../../../base/frontend/lib/translate';
@@ -13,6 +14,9 @@ const props = defineProps<{ title: string; wide: boolean; testid: string; held?:
 const emit = defineEmits<{ close: [] }>();
 
 const t = useT();
+const heading = useTemplateRef<HTMLElement>('heading');
+onMounted(() => heading.value?.focus({ preventScroll: true }));
+
 function leave(): void {
   if (!props.held) emit('close');
 }
@@ -42,6 +46,8 @@ const way = computed(() =>
       />
     </ion-button>
     <h2
+      ref="heading"
+      tabindex="-1"
       class="ei-pane-top__title"
       :data-testid="`${testid}-title`"
     >
@@ -63,6 +69,10 @@ const way = computed(() =>
   font-size: 1.25rem;
   font-weight: 700;
   overflow-wrap: break-word;
+}
+/* It takes the focus only for a screen reader to start there: no ring around a heading. */
+.ei-pane-top__title:focus {
+  outline: none;
 }
 .ei-pane-top__way {
   flex: none;

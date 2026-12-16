@@ -58,4 +58,13 @@ describe('PaneTop', () => {
     expect(wrapper.emitted('close')).toBeUndefined();
     wrapper.unmount();
   });
+
+  it('takes the focus to its title as it opens, so a screen reader starts there', async () => {
+    const { find, wrapper } = await mountInbox(PaneTop, {
+      props: { title: 'Cambiar mi cita del viernes', wide: true, testid: 'email-inbox-conversation' },
+      attachTo: document.body,
+    });
+    expect(document.activeElement).toBe(find('email-inbox-conversation-title').element);
+    wrapper.unmount();
+  });
 });
