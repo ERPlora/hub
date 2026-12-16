@@ -122,21 +122,21 @@ test('«Escribir un correo» opens its page; the assistant opens beside it, and 
   await expect(page).toHaveURL(/[?&]compose=new/);
   const written = compose(page);
   await expect(written.locator('[data-testid=email-inbox-compose-title]')).toHaveText('Correo nuevo');
-  await written.locator('[data-testid=email-inbox-compose-subject] input').fill(NEW_SUBJECT);
-  await written.locator('[data-testid=email-inbox-compose-text] textarea').fill('Hola, Lucía:');
-  await capturedAtSizes(page, 'email-inbox-compose-page', FLOW_VIEWPORTS, () => expect(written.locator('[data-testid=email-inbox-compose-send]')).toBeVisible());
+  await written.locator('[data-testid=email-inbox-composer-subject] input').fill(NEW_SUBJECT);
+  await written.locator('[data-testid=email-inbox-composer-text] textarea').fill('Hola, Lucía:');
+  await capturedAtSizes(page, 'email-inbox-compose-page', FLOW_VIEWPORTS, () => expect(written.locator('[data-testid=email-inbox-composer-send]')).toBeVisible());
 
   const panel = await openAssistant(page);
   await expect(written, 'the assistant closes nothing').toBeVisible();
-  await expect(written.locator('[data-testid=email-inbox-compose-subject] input')).toHaveValue(NEW_SUBJECT);
-  const text = written.locator('[data-testid=email-inbox-compose-text] textarea');
+  await expect(written.locator('[data-testid=email-inbox-composer-subject] input')).toHaveValue(NEW_SUBJECT);
+  const text = written.locator('[data-testid=email-inbox-composer-text] textarea');
   await text.fill('Hola, Lucía:\n\nOs esperamos el viernes 8 de enero a las 21:00.');
   await expect(text).toHaveValue('Hola, Lucía:\n\nOs esperamos el viernes 8 de enero a las 21:00.');
   await expect(panel).toHaveAttribute('data-open', 'true');
   await capturedAtSizes(page, 'email-inbox-compose-assistant', FLOW_VIEWPORTS.filter((size) => size.width >= 834), () =>
-    expect(written.locator('[data-testid=email-inbox-compose-send]')).toBeVisible(),
+    expect(written.locator('[data-testid=email-inbox-composer-send]')).toBeVisible(),
   );
-  await expect(written.locator('[data-testid=email-inbox-compose-status]')).toContainText('Borrador guardado', { timeout: 15_000 });
+  await expect(written.locator('[data-testid=email-inbox-composer-status]')).toContainText('Borrador guardado', { timeout: 15_000 });
   await expect(page, 'once kept, its address names its draft').toHaveURL(/[?&]compose=[0-9a-f-]{36}/);
 
   await written.locator('[data-testid=email-inbox-compose-close]').click();

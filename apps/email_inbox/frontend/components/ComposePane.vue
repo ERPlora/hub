@@ -99,7 +99,7 @@ defineExpose({
     <EmailComposer
       ref="composer"
       v-model:account="account"
-      :testid="TESTID"
+      testid="email-inbox-composer"
       :target="target"
       :zone="zone"
       :accounts="accounts"

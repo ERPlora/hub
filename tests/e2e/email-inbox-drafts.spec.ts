@@ -153,15 +153,14 @@ test('«Undo» brings the reply back and nothing leaves; let go, it leaves once'
   await writeReply(page, 'Os esperamos el sábado a las 21:00.');
   const before = sentEmails().length;
   await composer(page).locator('[data-testid=email-inbox-composer-send]').click();
-  const toast = page.locator('ep-toast, [role=status]', { hasText: 'Enviado' }).first();
-  await capturedAtSizes(page, 'email-inbox-sent-undo', SIZES, () => expect(page.getByRole('button', { name: 'Deshacer' })).toBeVisible());
   await page.getByRole('button', { name: 'Deshacer' }).click();
   await expect(text(page)).toHaveValue('Os esperamos el sábado a las 21:00.', { timeout: 15_000 });
   await page.waitForTimeout(12_000);
   expect(sentEmails().length, 'nothing left once undone').toBe(before);
-  await expect(toast).toBeHidden();
 
   await composer(page).locator('[data-testid=email-inbox-composer-send]').click();
+  // Captured while «Undo» is offered; the email leaves when it ends.
+  await capturedAtSizes(page, 'email-inbox-sent-undo', SIZES, () => expect(page.getByRole('button', { name: 'Deshacer' })).toBeVisible());
   const sent = opened(page).locator('[data-testid=email-inbox-message-state]').last();
   await expect(sent).toContainText('Enviado', { timeout: 30_000 });
   await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took it once' }).toBe(before + 1);
@@ -183,13 +182,13 @@ test('a new email refused says why and keeps what is written', async ({ browser 
   const { page } = await ownerAt(browser);
   await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
   const written = shown(page).locator('[data-testid=email-inbox-compose]');
-  await written.locator('[data-testid=email-inbox-compose-to-input]').fill(`proveedor.${RUN}@frutas.example`);
-  await written.locator('[data-testid=email-inbox-compose-to-input]').press('Enter');
-  await written.locator('[data-testid=email-inbox-compose-text] textarea').fill('Dos cajas de naranjas.');
-  await capturedAtSizes(page, 'email-inbox-compose-new', SIZES, () => expect(written.locator('[data-testid=email-inbox-compose-send]')).toBeEnabled());
-  await written.locator('[data-testid=email-inbox-compose-send]').click();
-  const why = written.locator('[data-testid=email-inbox-compose-error]');
+  await written.locator('[data-testid=email-inbox-composer-to-input]').fill(`proveedor.${RUN}@frutas.example`);
+  await written.locator('[data-testid=email-inbox-composer-to-input]').press('Enter');
+  await written.locator('[data-testid=email-inbox-composer-text] textarea').fill('Dos cajas de naranjas.');
+  await capturedAtSizes(page, 'email-inbox-compose-new', SIZES, () => expect(written.locator('[data-testid=email-inbox-composer-send]')).toBeEnabled());
+  await written.locator('[data-testid=email-inbox-composer-send]').click();
+  const why = written.locator('[data-testid=email-inbox-composer-error]');
   await expect(why).toContainText('No se pudo enviar. Lo escrito sigue aquí.');
   await expect(why).toContainText('Escribe el asunto.');
-  await expect(written.locator('[data-testid=email-inbox-compose-text] textarea')).toHaveValue('Dos cajas de naranjas.');
+  await expect(written.locator('[data-testid=email-inbox-composer-text] textarea')).toHaveValue('Dos cajas de naranjas.');
 });

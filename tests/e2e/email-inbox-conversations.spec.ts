@@ -33,12 +33,12 @@ test('a new email leaves through the account, opens its conversation, gets a rep
   await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
   const compose = pane(page, 'email-inbox-compose');
   await expect(compose).toBeVisible();
-  await compose.locator('[data-testid=email-inbox-compose-to-input]').fill(CUSTOMER);
-  await compose.locator('[data-testid=email-inbox-compose-to-input]').press('Enter');
-  await compose.locator('[data-testid=email-inbox-compose-subject] input').fill(SUBJECT);
-  await compose.locator('[data-testid=email-inbox-compose-text] textarea').fill('Hola, Carmen:\n\n¿Te va bien el sábado a las 10?');
-  await capturedAtSizes(page, 'email-inbox-compose', FLOW_VIEWPORTS, () => expect(compose.locator('[data-testid=email-inbox-compose-subject]')).toBeVisible());
-  await compose.locator('[data-testid=email-inbox-compose-send]').click();
+  await compose.locator('[data-testid=email-inbox-composer-to-input]').fill(CUSTOMER);
+  await compose.locator('[data-testid=email-inbox-composer-to-input]').press('Enter');
+  await compose.locator('[data-testid=email-inbox-composer-subject] input').fill(SUBJECT);
+  await compose.locator('[data-testid=email-inbox-composer-text] textarea').fill('Hola, Carmen:\n\n¿Te va bien el sábado a las 10?');
+  await capturedAtSizes(page, 'email-inbox-compose', FLOW_VIEWPORTS, () => expect(compose.locator('[data-testid=email-inbox-composer-subject]')).toBeVisible());
+  await compose.locator('[data-testid=email-inbox-composer-send]').click();
   await expect(compose).toBeHidden();
 
   // Back at the list, it leaves once its «Undo» ends and starts its conversation.
