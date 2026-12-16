@@ -18,7 +18,7 @@ Para qué: el primer día de un restaurante en ERPlora, desde que su dueño lo c
 3. BASE-F53 — la vez siguiente, desde el panel de erplora.com.
 4. BASE-F54 — su PIN, la primera vez que entra en la tableta de la barra.
 5. BASE-F01 — el negocio recién creado, todavía sin carta ni mesas.
-6. BASE-F29, BASE-F31, BASE-F32 — la plantilla de restaurante.
+6. BASE-F29, BASE-F31, BASE-F32 — la plantilla de restaurante, en el idioma con el que se creó el negocio (el paso 11 lo cambia después).
 7. INVENTORY-F12 — la carta de la plantilla queda en Inventario.
 8. BASE-F38 — Inicio ya cuenta lo que trajo la plantilla.
 9. BASE-F03, INVENTORY-F28 — el primer paso de la lista, «Tu catálogo».

@@ -66,6 +66,14 @@ def catalog() -> list[Template]:
     return list(_seeds())
 
 
+def in_language(language: str) -> list[Template]:
+    """One seed per vertical: the one in ``language`` or, when the vertical has none in it, the first there is."""
+    chosen: dict[str, Template] = {}
+    for seed in sorted(catalog(), key=lambda seed: (seed.language != language, seed.key)):
+        chosen.setdefault(seed.vertical, seed)
+    return list(chosen.values())
+
+
 def template(key: str) -> Template | None:
     """The seed ``key`` (``<vertical>.<language>``), or ``None``."""
     return next((seed for seed in _seeds() if seed.key == key), None)
