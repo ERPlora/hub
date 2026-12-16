@@ -4,7 +4,7 @@
 // «Drafts», it goes on with that draft. Once kept the page is told its id, so a link or a reload opens the same one;
 // once sent the page takes it for «Undo». While it is being sent it stays; the assistant opens beside it.
 import { toastInfo } from '@erplora/ui/shell';
-import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useT } from '../../../../base/frontend/lib/translate';
@@ -36,6 +36,13 @@ const assistant = useAssistantDraft();
 /** The account it is written from at first: the one chosen in the inbox, or the person's only one. */
 const account = ref(props.accountId || (props.accounts.length === 1 ? props.accounts[0].id : ''));
 const from = computed(() => account.value || (props.accounts.length === 1 ? props.accounts[0].id : ''));
+// The accounts may arrive after it opened: with one, it is already chosen.
+watch(
+  () => props.accounts,
+  () => {
+    if (!account.value && props.accounts.length === 1) account.value = props.accounts[0].id;
+  },
+);
 /** The draft it writes: a new one, or the one it goes on with; it goes from the account chosen when it is kept. */
 const target = { accountId: () => from.value, draftId: props.draftId };
 const sending = ref(false);

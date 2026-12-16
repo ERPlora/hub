@@ -174,6 +174,7 @@ describe('EmailComposer: a new email', () => {
   it('is open, with one way, its accounts and its subject, and goes only with someone in To', async () => {
     const m = await mountNew();
     expect([prop(m.composer(), 'open'), prop<unknown[]>(m.composer(), 'modes').length, prop(m.composer(), 'canSend')]).toEqual([true, 1, false]);
+    expect(prop(m.composer(), 'placeholder')).toBe('Write your email');
     const fields = m.wrapper.findComponent(EmailFields);
     expect([prop(fields, 'from'), prop<unknown[]>(fields, 'accounts').length]).toEqual([undefined, 1]);
     fields.vm.$emit('update:to', [LUCIA]);

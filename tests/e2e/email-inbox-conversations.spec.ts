@@ -2,8 +2,8 @@
 // flow: EMAIL_INBOX-F18
 // The email inbox's conversations, in a hidden Chrome against the run's fake mail servers (email-inbox-helpers.ts): with
 // citas@ connected and nothing in it, «No conversations.»; «Write an email» to a customer, which leaves through the
-// account's SMTP server and opens its conversation in the page; a reply in the same conversation; «Create card», «Assign
-// to me», an internal note and «Closed»; «Move to Other» only this conversation, from its «⋮», which moves it to «Other»;
+// account's SMTP server once its «Undo» ends and starts its conversation; a reply in the same conversation; «Create
+// card», «Assign to me», an internal note and «Closed»; «Move to Other» only this conversation, from its «⋮», which moves it to «Other»;
 // the search and a filter with its chip. Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
@@ -33,21 +33,25 @@ test('a new email leaves through the account, opens its conversation, gets a rep
   await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
   const compose = pane(page, 'email-inbox-compose');
   await expect(compose).toBeVisible();
-  await compose.locator('[data-testid=email-inbox-compose-to] input').fill(CUSTOMER);
+  await compose.locator('[data-testid=email-inbox-compose-to-input]').fill(CUSTOMER);
+  await compose.locator('[data-testid=email-inbox-compose-to-input]').press('Enter');
   await compose.locator('[data-testid=email-inbox-compose-subject] input').fill(SUBJECT);
   await compose.locator('[data-testid=email-inbox-compose-text] textarea').fill('Hola, Carmen:\n\n¿Te va bien el sábado a las 10?');
   await capturedAtSizes(page, 'email-inbox-compose', FLOW_VIEWPORTS, () => expect(compose.locator('[data-testid=email-inbox-compose-subject]')).toBeVisible());
   await compose.locator('[data-testid=email-inbox-compose-send]').click();
   await expect(compose).toBeHidden();
 
+  // Back at the list, it leaves once its «Undo» ends and starts its conversation.
+  await shown(page).locator('[data-testid=email-inbox-contact]', { hasText: 'carmen' }).first().click({ timeout: 30_000 });
   const opened = pane(page, 'email-inbox-conversation');
   await expect(opened).toBeVisible();
   await expect(opened.locator('[data-testid=email-inbox-message-state]').last()).toContainText('Enviado', { timeout: 30_000 });
   await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took the email' }).toBeGreaterThan(before);
 
-  await opened.locator('[data-testid=email-inbox-reply-text] textarea').fill('Te confirmo el sábado a las 10.');
-  await opened.locator('[data-testid=email-inbox-reply-send]').click();
-  await expect(opened.locator('[data-testid=email-inbox-message]')).toHaveCount(2);
+  await opened.locator('[data-testid=email-inbox-composer-invite]').click();
+  await opened.locator('[data-testid=email-inbox-composer-text] textarea').fill('Te confirmo el sábado a las 10.');
+  await opened.locator('[data-testid=email-inbox-composer-send]').click();
+  await expect(opened.locator('[data-testid=email-inbox-message]')).toHaveCount(2, { timeout: 30_000 });
   await expect(opened.locator('[data-testid=email-inbox-message-state]').last()).toContainText('Enviado', { timeout: 30_000 });
 
   // «Unir a una ficha» and «Crear ficha» on one line from the tablet up.
@@ -64,7 +68,7 @@ test('a new email leaves through the account, opens its conversation, gets a rep
   await expect(opened.locator('[data-testid=email-inbox-view-card]')).toBeVisible();
   await opened.locator('[data-testid=email-inbox-detail-assign-me]').click();
   await expect(opened.locator('[data-testid=email-inbox-detail-assign-me]')).toBeHidden();
-  await opened.locator('[data-testid=email-inbox-composer-tab-note]').click();
+  await opened.locator('[data-testid=email-inbox-composer-shortcut-note]').click();
   await opened.locator('[data-testid=email-inbox-composer-note] textarea').fill('Prefiere los sábados por la mañana.');
   await opened.locator('[data-testid=email-inbox-composer-add-note]').click();
   await expect(opened.locator('[data-testid^=email-inbox-note-]').first()).toContainText('Prefiere los sábados');

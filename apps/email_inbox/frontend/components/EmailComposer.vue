@@ -118,6 +118,7 @@ defineExpose({ flush: draft.flush, written: draft.written });
     v-model:mode="mode"
     v-model:note="note"
     :modes="modes"
+    :placeholder="reply ? undefined : t('email_inbox.compose.placeholder')"
     :testid="testid"
     attachable
     :assistant="assistant.allowed.value"

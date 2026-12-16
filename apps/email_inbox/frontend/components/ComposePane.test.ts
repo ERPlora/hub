@@ -45,6 +45,13 @@ describe('ComposePane', () => {
     expect(prop<{ accountId: () => string }>(single.composer(), 'target').accountId()).toBe('a1');
   });
 
+  it('sets «From» once the person’s single account arrives after it opened', async () => {
+    const m = await mountCompose({ accounts: [] });
+    await m.wrapper.setProps({ accounts: [account()] });
+    await flush();
+    expect(prop(m.composer(), 'account')).toBe('a1');
+  });
+
   it('follows the account chosen in «From»', async () => {
     const m = await mountCompose({ accountId: 'a1' });
     m.composer().vm.$emit('update:account', 'a2');

@@ -85,36 +85,34 @@ function onKeydown(event: KeyboardEvent): void {
       class="ei-recipients__label"
       :data-testid="`${testid}-label`"
     >{{ label }}</span>
-    <ul class="ei-recipients__chips">
-      <li
-        v-for="(one, at) in recipients"
-        :key="`${at}-${one.address}`"
-        class="ei-recipients__chip"
-        :data-testid="`${testid}-chip-${at}`"
+    <span
+      v-for="(one, at) in recipients"
+      :key="`${at}-${one.address}`"
+      class="ei-recipients__chip"
+      :data-testid="`${testid}-chip-${at}`"
+    >
+      <UserAvatar
+        :name="shown(one)"
+        size="sm"
+        decorative
+      />
+      <span
+        class="ei-recipients__name"
+        :title="one.address"
+        :data-testid="`${testid}-chip-${at}-name`"
+      >{{ shown(one) }}</span>
+      <button
+        v-if="!disabled"
+        type="button"
+        class="ei-recipients__remove"
+        :aria-label="t('email_inbox.composer.removeRecipient', { name: shown(one) })"
+        :title="t('email_inbox.composer.removeRecipient', { name: shown(one) })"
+        :data-testid="`${testid}-chip-${at}-remove`"
+        @click="remove(at)"
       >
-        <UserAvatar
-          :name="shown(one)"
-          size="sm"
-          decorative
-        />
-        <span
-          class="ei-recipients__name"
-          :title="one.address"
-          :data-testid="`${testid}-chip-${at}-name`"
-        >{{ shown(one) }}</span>
-        <button
-          v-if="!disabled"
-          type="button"
-          class="ei-recipients__remove"
-          :aria-label="t('email_inbox.composer.removeRecipient', { name: shown(one) })"
-          :title="t('email_inbox.composer.removeRecipient', { name: shown(one) })"
-          :data-testid="`${testid}-chip-${at}-remove`"
-          @click="remove(at)"
-        >
-          <HubIcon name="ion:close" />
-        </button>
-      </li>
-    </ul>
+        <HubIcon name="ion:close" />
+      </button>
+    </span>
     <input
       v-model="typed"
       class="ei-recipients__input"
@@ -157,17 +155,6 @@ function onKeydown(event: KeyboardEvent): void {
   color: var(--ep-text-muted);
   font-size: 0.875rem;
 }
-.ei-recipients__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ei-recipients__chips:empty {
-  display: none;
-}
 .ei-recipients:focus-within .ei-recipients__label {
   color: var(--ion-color-primary);
 }
@@ -175,6 +162,7 @@ function onKeydown(event: KeyboardEvent): void {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   max-width: 100%;
   padding: 2px 4px 2px 3px;
   border-radius: 999px;
@@ -205,8 +193,8 @@ function onKeydown(event: KeyboardEvent): void {
   color: var(--ion-text-color);
 }
 .ei-recipients__input {
-  flex: 1 1 8rem;
-  min-width: 8rem;
+  flex: 1 1 6rem;
+  min-width: 6rem;
   min-height: 2rem;
   border: 0;
   outline: none;

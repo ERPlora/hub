@@ -177,7 +177,7 @@ conversación, con tu nombre), **Para** en fichas, ya con la dirección de respu
 quitan con su aspa y crecen al escribir otra dirección (con las fichas de Clientes que coinciden como sugerencia), **Cc**
 si hace falta, el texto, que crece con lo que escribes, y **…** para ver el correo que se cita. Abajo, **Adjuntar**,
 **Redactar con el asistente**, **Descartar el borrador** (la papelera), cómo va el borrador («Guardando…», «Borrador
-guardado · 12:41» o «No se ha podido guardar el borrador») y **Enviar**. Los botones son solo su icono, con su nombre
+guardado · 12:41» o «No se pudo guardar el borrador») y **Enviar**. Los botones son solo su icono, con su nombre
 al pasar por encima. Lo que escribes se guarda solo unos segundos después de parar.
 
 Si otra persona tiene una respuesta a medias, encima del redactor sale «Borrador de Marta · guardado ayer 19:32» (o
@@ -250,7 +250,7 @@ puede desmarcar. Botones **Guardar** y **Cancelar**.
 |---|---|---|---|---|
 | Bandeja de entrada | indicador en la lista; las cuentas, «Cargando…» | «Todavía no hay ninguna cuenta de correo.» / «No tienes acceso a ninguna cuenta de correo.» / «Sin conversaciones.» / «Sin resultados» | el motivo + **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de la lista |
 | Conversación | «Cargando…» | — | «No se pudo cargar la conversación» | «No tienes acceso a esta cuenta de correo.» |
-| Escribir un correo | «Guardando…» mientras guarda el borrador; **Enviar** ocupado mientras envía | — | «No se ha podido guardar el borrador»; al enviar, «No se pudo enviar. Lo escrito sigue aquí.» con el motivo y **Reintentar** | solo se abre con alguna cuenta en la que se pueda escribir y para quien puede contestar |
+| Escribir un correo | «Guardando…» mientras guarda el borrador; **Enviar** ocupado mientras envía | — | «No se pudo guardar el borrador»; al enviar, «No se pudo enviar. Lo escrito sigue aquí.» con el motivo y **Reintentar** | solo se abre con alguna cuenta en la que se pueda escribir y para quien puede contestar |
 | Borradores | indicador en la tabla | «No tienes borradores.» / «Sin resultados» | el motivo + **Reintentar** | solo para quien puede contestar |
 | Ajustes | indicador | «Todavía no hay ninguna cuenta de correo.» | el motivo + **Reintentar** | igual que la bandeja |
 | Conectar una cuenta (ventana) | «Buscando la configuración…» mientras busca; **Conectar** ocupado mientras prueba con el servidor; **Iniciar sesión con Microsoft** ocupado hasta que se abre la página de Microsoft, y «Conectando con Microsoft…» al volver | — | el motivo del servidor o de Microsoft, arriba | solo propietario y administrador la abren |
@@ -854,7 +854,7 @@ Entra: lo escrito (Para, Cc, Asunto en un correo nuevo, el texto y los adjuntos)
 la de su envío.
 Sale: el borrador, de quien lo escribe, guardado en el Hub y nunca en la carpeta Borradores del buzón; avisos
 `email_inbox.draft.saved`, solo cuando algo cambió, y `email_inbox.draft.discarded`.
-Si falla: «No se ha podido guardar el borrador» en el redactor, con lo escrito a la vista; se vuelve a intentar con el
+Si falla: «No se pudo guardar el borrador» en el redactor, con lo escrito a la vista; se vuelve a intentar con el
 siguiente cambio, y salir pregunta «¿Descartar los cambios?». Si el mismo borrador se ha cambiado en otra pestaña o en
 otro dispositivo, no se pisa: sale «Este borrador ha cambiado en otra pestaña o en otro dispositivo.» con **Cargar el
 último**, que trae lo que se guardó allí.

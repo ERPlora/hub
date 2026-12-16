@@ -116,7 +116,7 @@ test('a conversation goes in the address: beside the list on a desk, the whole p
   await expect(contact(page, 'Lucía')).toBeVisible();
 });
 
-test('«Escribir un correo» opens its page; the assistant opens beside it and what was written stays', async ({ browser }) => {
+test('«Escribir un correo» opens its page; the assistant opens beside it, and leaving keeps it in «Borradores»', async ({ browser }) => {
   const { page } = await ownerAt(browser);
   await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
   await expect(page).toHaveURL(/[?&]compose=new/);
@@ -136,12 +136,12 @@ test('«Escribir un correo» opens its page; the assistant opens beside it and w
   await capturedAtSizes(page, 'email-inbox-compose-assistant', FLOW_VIEWPORTS.filter((size) => size.width >= 834), () =>
     expect(written.locator('[data-testid=email-inbox-compose-send]')).toBeVisible(),
   );
+  await expect(written.locator('[data-testid=email-inbox-compose-status]')).toContainText('Borrador guardado', { timeout: 15_000 });
+  await expect(page, 'once kept, its address names its draft').toHaveURL(/[?&]compose=[0-9a-f-]{36}/);
 
   await written.locator('[data-testid=email-inbox-compose-close]').click();
-  const question = page.locator('.ep-confirm-dialog').last();
-  await expect(question).toContainText('¿Descartar los cambios?');
-  await expect(question).toContainText('Lo que has escrito no se ha enviado.');
-  await question.getByRole('button', { name: 'Seguir editando' }).click();
-  await expect(text).toHaveValue('Hola, Lucía:\n\nOs esperamos el viernes 8 de enero a las 21:00.');
-  await expect(page).toHaveURL(/[?&]compose=new/);
+  await expect(written).toBeHidden();
+  await expect(page.locator('.ep-confirm-dialog'), 'leaving asks nothing: it is kept').toHaveCount(0);
+  await expect(page.getByText('Guardado en Borradores')).toBeVisible();
+  await expect(page).not.toHaveURL(/compose=/);
 });

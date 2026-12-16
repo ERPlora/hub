@@ -142,7 +142,8 @@
     "compose": {
       "title": "Correo nuevo",
       "subject": "Asunto",
-      "assistQuestion": "Redacta un correo nuevo desde {account}."
+      "assistQuestion": "Redacta un correo nuevo desde {account}.",
+      "placeholder": "Escribe tu correo"
     },
     "connect": {
       "title": "Conectar una cuenta",
@@ -209,7 +210,7 @@
       },
       "loadError": "No se pudieron cargar las cuentas",
       "disconnectTitle": "¿Desconectar la cuenta {address}?",
-      "disconnectMessage": "Se borran del Hub sus conversaciones y sus notas. Los correos siguen en el buzón.",
+      "disconnectMessage": "Se borran del Hub sus conversaciones, sus notas y sus borradores. Los correos siguen en el buzón.",
       "disconnected": "Cuenta desconectada.",
       "disconnectError": "No se pudo desconectar la cuenta"
     },

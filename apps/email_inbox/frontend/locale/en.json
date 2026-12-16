@@ -142,7 +142,8 @@
     "compose": {
       "title": "New email",
       "subject": "Subject",
-      "assistQuestion": "Draft a new email from {account}."
+      "assistQuestion": "Draft a new email from {account}.",
+      "placeholder": "Write your email"
     },
     "connect": {
       "title": "Connect an account",
@@ -209,7 +210,7 @@
       },
       "loadError": "The accounts could not be loaded",
       "disconnectTitle": "Disconnect the account {address}?",
-      "disconnectMessage": "Its conversations and its notes are deleted from the Hub. The emails stay in the mailbox.",
+      "disconnectMessage": "Its conversations, its notes and its drafts are deleted from the Hub. The emails stay in the mailbox.",
       "disconnected": "Account disconnected.",
       "disconnectError": "The account could not be disconnected"
     },
