@@ -174,9 +174,9 @@ Estado: hecho
 Actor: clienta (sin sesión); propietario o administrador, con la vista previa o con el asistente
 Pantalla: Página de reservas (`/p/<negocio>/book`; en desarrollo, también la vista previa)
 Pasos:
-1. Abre la página del negocio, con su enlace o con **Reservar** de la página web del negocio (WEBSITE-F10): su
-   nombre, su logo (el del negocio, desde la dirección del propio negocio; sin logo, solo el nombre), título,
-   mensaje de bienvenida y color.
+1. Abre la página del negocio, con su enlace o con **Reservar** de la página web del negocio: su nombre, su logo
+   (el del negocio, desde la dirección del propio negocio; sin logo, solo el nombre), título, mensaje de bienvenida
+   y color.
 2. Elige uno o varios servicios (hasta 5) de los **reservables online**, con su precio (en la moneda del negocio,
    la de su país: «20,00 zł» en Polonia; agrupado desde cuatro cifras: «1.234,56 €»), con su tarifa como en el
    TPV («Desde 65,00 €», «65,00 € / hora», «Variable · 65,00 €» o «Gratis»), y su duración si Servicios los
