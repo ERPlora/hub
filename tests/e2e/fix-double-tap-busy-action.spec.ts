@@ -3,8 +3,9 @@
 // «Remove price» of a price list removed the price and then said «That price no longer exists.», and «Save» of a new
 // customer made two cards of the same person. And a list row's action that the page leaves on took it as soon as a
 // quick action was done: Reports «Duplicate» made two copies. Each case double taps as the QA's tablet held sideways
-// does: the action goes out once and nothing says it failed.
-// flow: PRINTING-F05 PRICING-F08 CUSTOMER-F01 REPORTS-F07
+// does: the action goes out once and nothing says it failed. The till's «+» is the other way round:
+// it turns off while each figure is saved, and tapping it twice quickly still asks for two more.
+// flow: PRINTING-F05 PRICING-F08 CUSTOMER-F01 REPORTS-F07 SALE-F01
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { doubleTap } from './click-landing';
@@ -16,6 +17,7 @@ import { psql } from './psql';
 import { cleanPricing, CODE, createProduct, dialog, newList, post, ready, row, stamp, TAG as PRICING } from './pricing-helpers';
 import { forgetTagged, printersReady } from './printing-helpers';
 import { localOwner } from './reports-local-auth';
+import { addToTill, cleanTill, dishForTheTill, openTillCart } from './sale-helpers';
 import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { settled } from './still';
@@ -39,6 +41,7 @@ function cleanUp(): void {
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
+test.afterAll(cleanTill);
 
 /** The owner on `next`, on a touch screen the size of the tablet. */
 async function onTablet(browser: Browser, next: string): Promise<{ page: Page; close(): Promise<void> }> {
@@ -124,6 +127,28 @@ test('CUSTOMER-F01: a double tap on «Save» of a new customer makes one card', 
     expect(statuses, 'the cards the double tap asked for').toEqual([201]);
     expect(psql(`select count(*) from customer_customer where name = '${name}'`)).toBe('1');
     await expect(dialog).toBeHidden();
+    await noFailureShown(page);
+  } finally {
+    await close();
+  }
+});
+
+test('SALE-F01: two quick taps on «+» of a line of the check ask for two more', async ({ browser }) => {
+  const dish = await dishForTheTill(browser, 'Tap150', RUN);
+  const { page, close } = await onTablet(browser, '/sale/pos');
+  try {
+    await addToTill(page, dish);
+    const line = shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: dish.name }).first();
+    await expect(line).toBeAttached();
+    await openTillCart(page);
+    const figure = line.locator('[data-testid=pos-qty-field]');
+    await expect(figure).toHaveValue('1');
+    await settled(page);
+
+    const statuses = await doubleTap(page, line.locator('[data-testid=pos-qty-plus]'), '/sale/orders/update_line', { latencyMs: 0 });
+
+    expect(statuses, 'the figures the two taps asked for').toEqual([200, 200]);
+    await expect(figure).toHaveValue('3');
     await noFailureShown(page);
   } finally {
     await close();
