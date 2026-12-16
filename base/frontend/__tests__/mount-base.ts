@@ -12,7 +12,8 @@ import { type ApiCall, type ApiHandler, flush } from '../../../packages/ui/src/s
 import type { AppHelp } from '../operations-help';
 import PlanUpgradeLink from '../components/PlanUpgradeLink.vue';
 import { HUB_ASSISTANT } from '../lib/assistant-hub';
-import { forgetAppDistribution } from '../lib/management';
+import { forgetAppDistribution } from '../lib/app-distribution';
+import { forgetPlayUpdate } from '../lib/play-update';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import { mountInShell } from './mount-in-shell';
@@ -57,7 +58,7 @@ type TauriWindow = { __TAURI__?: { core: { invoke: (command: string, args?: unkn
 
 /** The installed app's bridge, from the copy it is (`device_context`'s `distribution`: `direct`, `play`, `msstore`);
  *  its `invoke`, to look at. `answers` answers other commands (one that throws is the app's refusal).
- *  `leaveInstalledApp` takes it away and forgets the copy (`managementOffered`). */
+ *  `leaveInstalledApp` takes it away and forgets the copy and what Google Play said. */
 export function installedApp(distribution: string, answers: Record<string, () => unknown> = {}) {
   const invoke = vi.fn(async (command: string) => {
     if (command in answers) return answers[command]();
@@ -74,6 +75,7 @@ export const ionProp = (wrapper: { get: (s: string) => { element: Element } }, t
 export function leaveInstalledApp(): void {
   delete (window as TauriWindow).__TAURI__;
   forgetAppDistribution();
+  forgetPlayUpdate();
 }
 
 /** A click on `element` as a person's tap, and whether the page stopped the link (`defaultPrevented`). The test

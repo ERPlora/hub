@@ -5,7 +5,7 @@ import { applySurface } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ADMIN, flush, mountBase } from '../__tests__/mount-base';
-import { forgetAppDistribution } from '../lib/management';
+import { forgetAppDistribution } from '../lib/app-distribution';
 import SidebarFooter from './SidebarFooter.vue';
 
 const PLAN_URL = 'http://localhost:8001/store/plans?business=0199a1b2-0000-7000-8000-000000000001';

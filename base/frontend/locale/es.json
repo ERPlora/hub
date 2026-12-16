@@ -101,6 +101,23 @@
         "verifactu": "Configurar VeriFactu"
       }
     },
+    "playUpdate": {
+      "failed": "Google Play no ha podido actualizar ERPlora. Inténtalo más tarde.",
+      "available": {
+        "title": "Nueva versión de ERPlora: {version}",
+        "body": "Se descarga mientras sigues trabajando y se instala cuando reinicies la aplicación.",
+        "action": "Actualizar"
+      },
+      "downloading": {
+        "title": "Descargando ERPlora {version}",
+        "body": "Puedes seguir trabajando. Cuando termine, podrás reiniciar la aplicación para instalarla."
+      },
+      "ready": {
+        "title": "ERPlora {version} está lista para instalarse",
+        "body": "Reinicia la aplicación cuando no estés atendiendo a nadie.",
+        "action": "Reiniciar"
+      }
+    },
     "plan": {
       "upgrade": "Mejorar plan",
       "manage": "Gestionar en erplora.com",
