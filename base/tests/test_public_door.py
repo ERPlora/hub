@@ -106,6 +106,34 @@ def test_a_page_is_framed_by_nobody_unless_its_app_lets_its_own_host_frame_it(cl
         assert framed["X-Frame-Options"] == "SAMEORIGIN"
 
 
+@pytest.mark.parametrize(
+    ("path", "host"),
+    [
+        (f"/p/{B.key}/book", HOST),
+        (PAGE, B_HOST),
+        (f"/p/{A.key}/nothing", HOST),
+        (f"/p/{A.key}/media", HOST),
+        (link(TOKEN, B.key), HOST),
+        (link(TOKEN), B_HOST),
+        (f"/p/{A.key}/nothing/{TOKEN}", HOST),
+        (f"{link(TOKEN)}/more", HOST),
+        (link("not.a.token"), HOST),
+    ],
+)
+def test_another_business_s_page_or_one_no_app_gives_is_not_found(client, path, host):
+    response = client.get(path, HTTP_HOST=host, HTTP_ACCEPT="text/html")
+    assert response.status_code == 404
+    assert b"session-me" not in response.content
+
+
+def test_a_business_that_turned_online_booking_off_has_no_page(client, hub_a):
+    turn_off(hub_a)
+    assert client.get(PAGE, HTTP_HOST=HOST).status_code == 404
+    assert client.get(link(TOKEN), HTTP_HOST=HOST).status_code == 404
+    refused = door(client, "online_booking.public.page")
+    assert (refused.status_code, refused.json()["error"]["code"]) == (404, "not_found")
+
+
 @pytest.mark.parametrize("path", [PAGE, link(TOKEN)])
 def test_the_page_is_read_never_posted(client, path):
     assert client.post(path, HTTP_HOST=HOST).status_code == 405
