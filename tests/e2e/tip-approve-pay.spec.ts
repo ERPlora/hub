@@ -7,6 +7,7 @@
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { turnOnMissing } from './app-commands';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -105,6 +106,8 @@ test('TIP-F11: today is approved once its working days are closed, reopened and 
   await expect(approve).toBeVisible();
   expect((await pool(page.context())).settled).toBe(false);
 
+  // «Reopen» turned into «Approve» on the same button.
+  await afterADoubleTap(page);
   await approve.click();
   await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: /^(Approve|Aprobar)$/ }).click();
   await expect(reopen).toBeVisible();
