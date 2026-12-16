@@ -35,4 +35,3 @@ watch(
     />
   </ConversationWindow>
 </template>
-
