@@ -1,6 +1,6 @@
 // The period of the Home's expense panel. The device keeps the kind of period chosen last (month, quarter, half or
 // year), not the period itself, so the panel always opens on the one in course of that kind, as the dashboards of
-// accounting apps do; going back with the arrows lasts for the visit.
+// accounting apps do; going back with the arrows, or any dates chosen, lasts for the visit.
 import { readonly, ref } from 'vue';
 
 import {
@@ -31,6 +31,7 @@ export function useHomePeriod(storage: PeriodStorage | undefined = globalThis.lo
   function choose(next: ExpensePeriodSelection | null): void {
     if (!next) return;
     selection.value = next;
+    if (!KINDS.includes(next.kind)) return;
     try {
       storage?.setItem(HOME_PERIOD_KEY, next.kind);
     } catch (error) {

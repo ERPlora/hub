@@ -153,8 +153,8 @@ Two sections, side by side when they fit, with a single "Save":
   expenses are overdue now and how many fall due within that time.
 
 ### On the Home
-<!-- from WORKBOOK.md sha256:7370ddee33d7 -->
-A panel with the balance — income, expenses and result — of the period chosen in it (Month, Quarter, Half-year or Year, with the same selector as the Dashboard), and the expenses to review and still to pay; it opens the app's Dashboard on that period.
+<!-- from WORKBOOK.md sha256:c2eaba6d5f66 -->
+A panel with the balance — income, expenses and result — of the period chosen in it (Month, Quarter, Half-year, Year or "Dates", with the same selector as the Dashboard), and the expenses to review and still to pay; it opens the app's Dashboard on that period.
 
 ### In Files
 <!-- from WORKBOOK.md sha256:e226c83f1edb -->
@@ -475,20 +475,20 @@ also dates that start after today, gives that same notice with the reason "That 
 Involved: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 See the period's balance on the Home
-<!-- from WORKBOOK.md sha256:ca2b77745ae1 -->
+<!-- from WORKBOOK.md sha256:01718e0e8297 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Home
 Steps:
 1. Open the **Home**: the balance panel gives the income, the expenses and the result of the period, with the
    same selector as the app's Dashboard (EXPENSE-F12): Month, Quarter, Half-year or Year, with arrows to the
-   previous and the next one.
+   previous and the next one, or "Dates", with a start date and an end date.
 2. Choose another kind of period: the panel remembers it on this device and, back on the Home, opens on the
-   current period of that kind.
+   current period of that kind. The dates chosen with "Dates" last for that visit.
 3. Tap it to open the app's Dashboard (EXPENSE-F12) on the same period.
 In: the same as EXPENSE-F12, for the chosen period; if none was ever chosen, the current month.
 Out: nothing saved in the business; the device remembers the kind of period, not the period reached with the
-arrows.
+arrows nor the dates chosen.
 If it fails: the panel says it could not be loaded, without covering the rest of the Home.
 Involved: EXPENSE-F12
 

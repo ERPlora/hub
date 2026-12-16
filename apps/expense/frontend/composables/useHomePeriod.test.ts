@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { currentExpensePeriod, expensePeriod } from '../lib/expensePeriod';
+import { currentExpensePeriod, expensePeriod, expenseRange } from '../lib/expensePeriod';
 import { HOME_PERIOD_KEY, useHomePeriod } from './useHomePeriod';
 
 function memory(initial?: string) {
@@ -32,6 +32,15 @@ describe('useHomePeriod', () => {
     expect(home.selection.value.period).toBe('2025-Q2');
     expect(storage.kept.get(HOME_PERIOD_KEY)).toBe('quarter');
     expect(useHomePeriod(storage).selection.value.kind).toBe('quarter');
+  });
+
+  it('shows the dates chosen for the visit and keeps the kind it had, so the Home never reopens on old dates', () => {
+    const storage = memory('year');
+    const home = useHomePeriod(storage);
+    home.choose(expenseRange('2026-07-01', '2027-06-30'));
+    expect(home.selection.value.period).toBe('2026-07-01/2027-06-30');
+    expect(storage.kept.get(HOME_PERIOD_KEY)).toBe('year');
+    expect(useHomePeriod(memory('range')).selection.value).toEqual(now);
   });
 
   it('ignores a choice of no period and a kept value it does not know', () => {

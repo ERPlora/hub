@@ -164,7 +164,8 @@
         "month": "Result for the month",
         "quarter": "Result for the quarter",
         "half": "Result for the half-year",
-        "year": "Result for the year"
+        "year": "Result for the year",
+        "range": "Result for the period"
       },
       "monthSummary": "Income {income} · Expenses {expenses}",
       "review": "{n} to review",

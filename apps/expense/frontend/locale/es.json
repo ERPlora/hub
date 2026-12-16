@@ -164,7 +164,8 @@
         "month": "Resultado del mes",
         "quarter": "Resultado del trimestre",
         "half": "Resultado del semestre",
-        "year": "Resultado del año"
+        "year": "Resultado del año",
+        "range": "Resultado del periodo"
       },
       "monthSummary": "Ingresos {income} · Gastos {expenses}",
       "review": "{n} por revisar",

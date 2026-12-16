@@ -72,6 +72,19 @@ describe('ExpensePanel', () => {
     expect(localStorage.getItem(HOME_PERIOD_KEY)).toBe('year');
   });
 
+  it('reads the dates chosen with «Dates», names them in its label and opens the Panel on them, for the visit only', async () => {
+    localStorage.setItem(HOME_PERIOD_KEY, 'quarter');
+    const mounted = await setup();
+    await mounted.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'range' } });
+    await flush();
+    const dates = `${quarter.date_from}/${quarter.date_to}`;
+    expect(mounted.params('expense.balance.summary')).toContainEqual({ period: dates });
+    const card = mounted.wrapper.getComponent(StatCard);
+    expect(card.props('label')).toBe('Resultado del periodo');
+    expect(card.props('to')).toEqual({ path: '/expense/dashboard', query: { period: dates } });
+    expect(localStorage.getItem(HOME_PERIOD_KEY)).toBe('quarter');
+  });
+
   it('keeps its own error and retry without affecting the rest of Home', async () => {
     const mounted = await setup();
     const card = mounted.wrapper.getComponent(StatCard);

@@ -151,7 +151,7 @@ Dos apartados, uno al lado del otro cuando caben, con un solo «Guardar»:
   ahora vencidos y cuántos vencen en ese plazo.
 
 ### En el Inicio
-Un panel con el balance —ingresos, gastos y resultado— del periodo que se elija en él (Mes, Trimestre, Semestre o Año, con el mismo selector que el Panel), y los gastos por revisar y pendientes de pagar; abre el Panel de la app en ese periodo.
+Un panel con el balance —ingresos, gastos y resultado— del periodo que se elija en él (Mes, Trimestre, Semestre, Año o «Fechas», con el mismo selector que el Panel), y los gastos por revisar y pendientes de pagar; abre el Panel de la app en ese periodo.
 
 ### En Archivos
 La carpeta **«Gastos»**, con una carpeta por año y, dentro, «Facturas recibidas» y «Tiques». Cada
@@ -465,13 +465,13 @@ Pantalla: Inicio
 Pasos:
 1. Abre el **Inicio**: el panel del balance da los ingresos, los gastos y el resultado del periodo, con el
    mismo selector que el Panel de la app (EXPENSE-F12): Mes, Trimestre, Semestre o Año, con flechas al
-   anterior y al siguiente.
+   anterior y al siguiente, o «Fechas», con una fecha de inicio y una de fin.
 2. Elige otro tipo de periodo: el panel lo recuerda en este dispositivo y, al volver al Inicio, abre en el
-   periodo en curso de ese tipo.
+   periodo en curso de ese tipo. Las fechas elegidas con «Fechas» valen para esa visita.
 3. Tócalo para abrir el Panel de la app (EXPENSE-F12) en el mismo periodo.
 Entra: lo mismo que EXPENSE-F12, para el periodo elegido; si nunca se eligió ninguno, el mes en curso.
 Sale: nada guardado en el negocio; el dispositivo recuerda el tipo de periodo, no el periodo al que se llegó
-con las flechas.
+con las flechas ni las fechas elegidas.
 Si falla: el panel dice que no se pudo cargar, sin tapar el resto del Inicio.
 Implicados: EXPENSE-F12
 
