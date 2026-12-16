@@ -25,11 +25,25 @@ const emit = defineEmits<{ 'update:selected': [id: string]; 'update:folder': [fo
 const PREFIX = '__';
 
 const t = useT();
-const folders = computed(() => [
-  { id: 'drafts' as const, icon: 'ion:document-text-outline', label: t('email_inbox.drafts.title'), count: props.counts.drafts },
-  { id: 'scheduled' as const, icon: 'ion:time-outline', label: t('email_inbox.scheduled.title'), count: props.counts.scheduled },
-]);
-const countLabel = (id: Folder, count: number) => t(id === 'drafts' ? 'email_inbox.drafts.count' : 'email_inbox.scheduled.count', { count });
+const folders = computed(() => {
+  const { drafts, scheduled } = props.counts;
+  return [
+    {
+      id: 'drafts' as const,
+      icon: 'ion:document-text-outline',
+      label: t('email_inbox.drafts.title'),
+      count: drafts,
+      said: t('email_inbox.drafts.count', { count: drafts }),
+    },
+    {
+      id: 'scheduled' as const,
+      icon: 'ion:time-outline',
+      label: t('email_inbox.scheduled.title'),
+      count: scheduled,
+      said: t('email_inbox.scheduled.count', { count: scheduled }),
+    },
+  ];
+});
 
 const session = useSession();
 const canConfigure = computed(() => session.can('email_inbox.configure'));
@@ -175,7 +189,7 @@ const current = (id: string) => (!props.folder && props.selected === id ? 'true'
           <span
             v-if="one.count > 0"
             class="ei-accounts__badge ei-accounts__badge--muted"
-            :aria-label="countLabel(one.id, one.count)"
+            :aria-label="one.said"
           >{{ one.count }}</span>
         </button>
       </li>

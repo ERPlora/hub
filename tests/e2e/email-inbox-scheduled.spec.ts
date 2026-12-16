@@ -87,9 +87,17 @@ test('the clock schedules a reply, in its thread, and the conversation goes on; 
   const { page } = await ownerAt(browser);
   await openLucia(page);
   await writeReply(page, 'Hola, Lucía:\n\nEl viernes 8 de enero tenemos sitio para 20.');
-  await clock(page).click();
   const morning = page.getByTestId('email-inbox-composer-later-morning');
-  await capturedAtSizes(page, 'email-inbox-send-later', SIZES, () => expect(morning).toContainText('Mañana a las 8:00'));
+  // The menu opens under the clock at each size: one opened at another size would point at where the clock was.
+  const menuOpen = async () => {
+    if (await morning.isVisible()) await page.keyboard.press('Escape');
+    await expect(morning).toBeHidden();
+    await clock(page).scrollIntoViewIfNeeded();
+    await clock(page).click();
+    await expect(morning).toContainText('Mañana a las 8:00');
+  };
+  await capturedAtSizes(page, 'email-inbox-send-later', SIZES, menuOpen);
+  await menuOpen();
   await page.getByTestId('email-inbox-composer-later-pick').click();
   const dialog = page.getByTestId('email-inbox-composer-later-dialog');
   await capturedAtSizes(page, 'email-inbox-send-later-pick', SIZES, () => expect(dialog).toContainText('Enviar más tarde'));
@@ -109,7 +117,8 @@ test('the clock schedules a reply, in its thread, and the conversation goes on; 
   await expect(scheduled(page)).toHaveCount(1);
   await composer(page).locator('[data-testid=email-inbox-composer-discard]').click();
   await page.getByRole('button', { name: 'Descartar', exact: true }).click();
-  await expect(text(page)).toHaveValue('');
+  // Thrown away, the reply folds back into «Write a reply…».
+  await expect(composer(page).locator('[data-testid=email-inbox-composer-invite]')).toBeVisible();
   await scheduled(page).locator('[data-testid=email-inbox-scheduled-cancel]').click();
   await expect(scheduled(page)).toHaveCount(0);
   await expect(text(page)).toHaveValue('Hola, Lucía:\n\nEl viernes 8 de enero tenemos sitio para 20.', { timeout: 15_000 });
