@@ -7,7 +7,7 @@ import base64
 from django.core.files.storage import storages
 from django.db import IntegrityError
 from django.utils import translation
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -28,7 +28,11 @@ from .sending import keep_file
 #: The longest signature an answer keeps (``Message.author_name``).
 SIGNATURE_LENGTH = 200
 
-REPLY_LIMIT = _("The team has sent %(count)d messages in a row. You can write again when the customer answers.")
+REPLY_LIMIT = ngettext_lazy(
+    "The team has sent %(count)d message in a row. You can write again when the customer answers.",
+    "The team has sent %(count)d messages in a row. You can write again when the customer answers.",
+    "count",
+)
 
 
 @operation(
@@ -50,7 +54,7 @@ def send(ctx: OperationContext, data: SendIn) -> dict:
     conversation = find_conversation(data.conversation_id, lock=True)
     if conversation.replies_in_a_row >= REPLIES_IN_A_ROW:
         with translation.override(ctx.language):
-            raise Conflict(str(REPLY_LIMIT) % {"count": REPLIES_IN_A_ROW}, code="chat.reply_limit")
+            raise Conflict(REPLY_LIMIT % {"count": REPLIES_IN_A_ROW}, code="chat.reply_limit")
     files = [(file, base64.b64decode(file.data)) for file in data.attachments]
     if size := sum(len(content) for _file, content in files):
         refuse_past_the_plans_space(ctx, storages["hub_files"], size)
