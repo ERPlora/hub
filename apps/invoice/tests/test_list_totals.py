@@ -15,9 +15,9 @@ from base.permissions import access_for
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
 
-ZONE = "Europe/Madrid"
-ISSUED = (ZONE, dt.datetime(2026, 11, 1, 11, 0, tzinfo=dt.UTC))
-LATER = (ZONE, dt.datetime(2026, 11, 30, 11, 0, tzinfo=dt.UTC))
+#: Noon of 1 December 2026 in Madrid, when the invoices are issued, and of the 30th, when the figures are read.
+DEC_1 = ("Europe/Madrid", dt.datetime(2026, 12, 1, 11, 0, tzinfo=dt.UTC))
+DEC_30 = ("Europe/Madrid", dt.datetime(2026, 12, 30, 11, 0, tzinfo=dt.UTC))
 LEMA = {"customer_name": "Carpintería Lema", "customer_tax_id": "B15022510", "customer_address": "Rúa Nova 8"}
 NOTHING = {
     "invoiced_amount": 0,
@@ -39,12 +39,12 @@ def person(make_user, username: str, role: str) -> OperationContext:
 
 
 def test_the_list_adds_up_its_documents_what_is_left_to_collect_and_what_is_overdue(at):
-    at(ISSUED)
-    manual(due_date="2026-11-15")  # 12,10 €, overdue on the 30th
-    manual(lines=[HUNDRED], due_date="2026-12-15")  # 121,00 €, not due yet
+    at(DEC_1)
+    manual(due_date="2026-12-15")  # 12,10 €, overdue on the 30th
+    manual(lines=[HUNDRED], due_date="2027-01-15")  # 121,00 €, not due yet
     paid = manual()
     run("invoice.invoice.mark_paid", {"invoice_id": str(paid.id)})
-    at(LATER)
+    at(DEC_30)
 
     assert totals() == {
         "invoiced_amount": 14520,
@@ -61,22 +61,22 @@ def test_an_empty_list_adds_up_to_nothing():
 
 
 def test_the_search_and_every_filter_of_the_list_narrow_the_figures(at):
-    at(ISSUED)
-    lema = manual(**LEMA, lines=[HUNDRED], due_date="2026-11-15")
-    manual(due_date="2026-11-15")
-    at(LATER)
+    at(DEC_1)
+    lema = manual(**LEMA, lines=[HUNDRED], due_date="2026-12-15")
+    manual(due_date="2026-12-15")
+    at(DEC_30)
 
     only_lema = {**NOTHING, "invoiced_amount": 12100, "invoiced_count": 1}
     only_lema |= {"pending_amount": 12100, "pending_count": 1, "overdue_amount": 12100, "overdue_count": 1}
     assert totals(search="Lema") == only_lema
     assert totals(search=lema.number) == only_lema
     assert totals(total_amount_from=5000) == only_lema
-    assert totals(issue_date_from="2026-11-02") == NOTHING
+    assert totals(issue_date_from="2026-12-02") == NOTHING
     assert totals(status="paid") == NOTHING
 
 
 def test_what_the_customer_withholds_and_a_rectification_take_off_what_is_left(at):
-    at(ISSUED)
+    at(DEC_1)
     manual(lines=[HUNDRED], withholding_rate=15)  # 121 − 15 = 106 € to collect
     rectified = manual(lines=[line(2000)])  # 24,20 €, taken off whole
     run("invoice.invoice.rectify", {"invoice_id": str(rectified.id), "reason": "Returned"})
@@ -93,7 +93,7 @@ def test_what_the_customer_withholds_and_a_rectification_take_off_what_is_left(a
 
 
 def test_the_full_invoice_that_replaces_a_ticket_of_the_same_list_is_not_added_again(at):
-    at(ISSUED)
+    at(DEC_1)
     ticket = run("invoice.invoice.create", {"series_code": "TICKET", "lines": [line(4000)]})
     replacing = run("invoice.invoice.substitute", {"number": ticket.number, **RECIPIENT}).invoice
 
@@ -103,7 +103,7 @@ def test_the_full_invoice_that_replaces_a_ticket_of_the_same_list_is_not_added_a
 
 def test_an_employee_adds_up_only_their_own_invoices(at, make_user):
     ana = person(make_user, "ana", Membership.Role.EMPLOYEE)
-    at(ISSUED)
+    at(DEC_1)
     manual(ana)
     manual(lines=[HUNDRED])
 
@@ -113,7 +113,7 @@ def test_an_employee_adds_up_only_their_own_invoices(at, make_user):
 
 def test_who_opens_everyone_s_invoices_without_the_business_s_totals_adds_up_only_theirs(at, make_user):
     ana = person(make_user, "ana", Membership.Role.EMPLOYEE)
-    at(ISSUED)
+    at(DEC_1)
     manual(ana)
     manual(lines=[HUNDRED])
     every_invoice = OperationContext(
