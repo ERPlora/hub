@@ -423,7 +423,8 @@ def test_the_menus_page_wears_the_published_site_s_look_in_the_visitor_s_languag
     look = menus_page(client, language="es")["look"]
     assert (look["template"], look["letters"], look["name"]) == ("minimal", LETTERS["minimal"], "Pepe's Bistro")
     assert look["light"]["primary"] == resolve("forest", None)["light"]["primary"]
-    assert look["links"] == [{"href": f"/p/{A.key}/menu", "label": "Nuestros menús"}]
+    assert look["bar_links"][0] == look["footer_links"][0] == {"href": f"/p/{A.key}/menu", "label": "Nuestros menús"}
+    assert look["login"] == {"href": "/auth/login", "label": "Entrar"}
 
 
 def test_without_a_published_site_the_menus_page_wears_no_look(client):

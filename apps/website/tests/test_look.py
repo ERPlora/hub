@@ -143,25 +143,47 @@ def test_a_business_without_a_name_goes_by_its_address():
     assert run("website.public.look", ctx=visitor()).name == A.key
 
 
+#: The sections ``full_content`` shows, as the bar and the footer of a page of the business's other ones link to them.
+SECTIONS = [
+    {"href": "/#about", "label": "About us"},
+    {"href": "/#catalog", "label": "Our services"},
+    {"href": "/#contact", "label": "Contact"},
+    {"href": "/#location", "label": "Find us"},
+]
+
+
 @HUB_DB
-def test_the_links_are_those_of_the_bar_in_the_visitor_s_language(monkeypatch):
+def test_the_bar_and_the_footer_link_as_the_site_s_own_in_the_visitor_s_language(monkeypatch):
+    # The site's bar: «Our menus», «Book», then its sections; its footer: «Our menus» and its sections, never «Book».
     save()
     run("website.site.publish")
     linked(monkeypatch, "menu", "book")
     out = run("website.public.look", ctx=visitor())
-    assert [link.model_dump() for link in out.links] == [
-        {"href": f"/p/{A.key}/menu", "label": "Our menus"},
-        {"href": f"/p/{A.key}/book", "label": "Book"},
-    ]
+    menus, book = {"href": f"/p/{A.key}/menu", "label": "Our menus"}, {"href": f"/p/{A.key}/book", "label": "Book"}
+    assert [link.model_dump() for link in out.bar_links] == [menus, book, *SECTIONS]
+    assert [link.model_dump() for link in out.footer_links] == [menus, *SECTIONS]
+    assert out.login.model_dump() == {"href": "/auth/login", "label": "Log in"}
     spanish = run("website.public.look", ctx=with_language(visitor(), "es"))
-    assert [link.label for link in spanish.links] == ["Nuestros menús", "Reservar"]
+    assert [link.label for link in spanish.bar_links] == ["Nuestros menús", "Reservar", "Sobre nosotros", "Nuestros servicios", "Contacto", "Dónde estamos"]
+    assert spanish.login.label == "Entrar"
+
+
+@HUB_DB
+def test_a_hidden_section_has_no_link(monkeypatch):
+    save(full_content(about={"hidden": True}, catalog={"hidden": True}, location={"hidden": True}))
+    run("website.site.publish")
+    linked(monkeypatch)
+    out = run("website.public.look", ctx=visitor())
+    assert [link.href for link in out.bar_links] == [link.href for link in out.footer_links] == ["/#contact"]
 
 
 @HUB_DB
 def test_a_page_that_does_not_answer_has_no_link(monkeypatch):
-    save()
+    hidden = {"hidden": True}
+    save(full_content(about=hidden, catalog=hidden, contact=hidden, location=hidden))
     run("website.site.publish")
     linked(monkeypatch, "menu")
-    assert [link.href for link in run("website.public.look", ctx=visitor()).links] == [f"/p/{A.key}/menu"]
+    assert [link.href for link in run("website.public.look", ctx=visitor()).bar_links] == [f"/p/{A.key}/menu"]
     linked(monkeypatch)
-    assert run("website.public.look", ctx=visitor()).links == []
+    out = run("website.public.look", ctx=visitor())
+    assert (out.bar_links, out.footer_links) == ([], [])

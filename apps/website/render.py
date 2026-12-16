@@ -138,6 +138,13 @@ def render_site(  # noqa: PLR0913
         return render_to_string(f"website/templates/{template}.html", context)
 
 
+def section_links(content: dict, catalog: dict | None, currency: str, reviews: dict | None) -> list[dict[str, str]]:
+    """The sections the published page shows, as the bar and the footer of the business's other public pages link to
+    them (``/#<section>``, with their heading in the active language): the same ones as the page's own bar."""
+    sections = _body(Content.model_validate(content), catalog, currency, None, reviews)
+    return [{"href": f"/#{section['name']}", "label": section["data"]["title"]} for section in sections]
+
+
 def _icon(content: Content, site_name: str, theme: Theme) -> str:
     """The page's own icon: the logo, or the name's initial on the palette's main colour (an SVG in a ``data:`` URL).
 
