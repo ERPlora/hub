@@ -57,6 +57,10 @@ export interface MountOptions {
   session?: SessionMe;
   stubs?: Record<string, Component | boolean>;
   api?: (call: { url: string; init: RequestInit }) => Response | Promise<Response>;
+  /** More to provide for this test (`provideListTools` of the shell's list tools). */
+  provide?: Record<string | symbol, unknown>;
+  /** Mounted in the document, where focus can land. */
+  attachTo?: HTMLElement;
 }
 
 export async function mountInbox(component: Component, options: MountOptions = {}) {

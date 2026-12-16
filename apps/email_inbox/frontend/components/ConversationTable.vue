@@ -42,6 +42,8 @@ const props = defineProps<{
   filterFields: DataTableFilterField[];
   /** The business's time zone. */
   zone: string | undefined;
+  /** The conversation open beside the list: its row is marked. */
+  current?: string | null;
 }>();
 const emit = defineEmits<{
   open: [row: ConversationOut];
@@ -74,6 +76,8 @@ const when = (value: string | null) => listTime(value, { locale: locale.value, y
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
   { key: 'display_name', label: t('email_inbox.inbox.columns.contact'), cell: 'contact' },
+  // Painted under the contact; its own column only in the file «Download» writes.
+  { key: 'subject', label: t('email_inbox.inbox.columns.subject'), exportOnly: true },
   ...(props.showAccount
     ? [{ key: 'account_address', label: t('email_inbox.inbox.columns.account'), priority: 6, cell: 'account', format: (v: unknown) => localPart(String(v)) }]
     : []),
@@ -135,6 +139,7 @@ function chooseOrder(value: unknown): void {
     :actions="actions"
     :columns="columns"
     :primary-action="primaryAction"
+    :current="current ?? null"
     route-query
     @update:search="(value: string) => emit('update:search', value)"
     @filters-change="(applied: DataTableFilters) => emit('filtersChange', applied)"

@@ -142,6 +142,7 @@ function opened(conversationId: string): void {
         :zone="zone"
         :filters="filtering.filters.value"
         :filter-fields="filterFields"
+        :current="pane?.kind === 'conversation' ? pane.id : null"
         @open="openConversation"
         @compose="compose"
         @filters-change="(applied) => (filtering.filters.value = applied)"

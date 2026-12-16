@@ -4,8 +4,8 @@
 // attachments and its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order;
 // every state.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, downloadList, listQueryOf, openRow, provideListTools } from '@erplora/ui/testing/data-table';
+import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { conversation, EMPLOYEE, ionValue, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
@@ -93,6 +93,15 @@ describe('ConversationTable', () => {
     expect(when[1].find('[data-testid="email-inbox-unread"]').exists()).toBe(false);
   });
 
+  it('marks the row of the conversation open beside the list', async () => {
+    const { wrapper } = await mountTable({ current: 'c2' });
+    const marked = wrapper.findAll('.data-table__row--current');
+    expect(marked).toHaveLength(1);
+    expect(marked[0].text()).toContain('Ana Beltrán');
+    const none = await mountTable();
+    expect(none.wrapper.findAll('.data-table__row--current')).toHaveLength(0);
+  });
+
   it('opens a conversation by its row or by «Open»', async () => {
     const { table, wrapper } = await mountTable();
     table().vm.$emit('rowClick', ROWS[1]);
@@ -158,6 +167,26 @@ describe('ConversationTable', () => {
 });
 
 describe('ConversationTable: what «Download» writes', () => {
+  it('the subject in its own column, which the table never paints, since it goes under the contact', async () => {
+    const exportList = vi.fn(async () => undefined);
+    const m = await mountInbox(ConversationTable, {
+      props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', query: QUERY, zone: 'Europe/Madrid', filters: {}, filterFields: [] },
+      provide: provideListTools({ exportList }),
+    });
+    const request = await downloadList(m.wrapper, 'xlsx');
+    expect(request.columns.map((column) => [column.key, column.label])).toEqual([
+      ['display_name', 'Contact'],
+      ['subject', 'Subject'],
+      ['account_address', 'Account'],
+      ['assigned_to_name', 'Assigned to'],
+      ['status', 'Status'],
+      ['last_message_at', 'Last email'],
+    ]);
+    expect(columnHeaders(m.wrapper)).not.toContain('Subject');
+    expect(m.wrapper.find('.data-table__expand').exists(), 'no row opens only to repeat its subject').toBe(false);
+  });
+
+
   it('each status in words', async () => {
     const { table } = await mountTable();
     const columns = table().props('columns' as never) as { key: string; exportKey?: string; exportOptions?: unknown }[];
@@ -166,6 +195,5 @@ describe('ConversationTable: what «Download» writes', () => {
       { value: 'pending', label: 'Pending' },
       { value: 'closed', label: 'Closed' },
     ]);
-    expect(columns.map((column) => column.key)).not.toContain('summary');
   });
 });

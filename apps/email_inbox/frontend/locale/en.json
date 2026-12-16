@@ -50,6 +50,7 @@
       "open": "Open",
       "columns": {
         "contact": "Contact",
+        "subject": "Subject",
         "account": "Account",
         "assigned": "Assigned to",
         "status": "Status",

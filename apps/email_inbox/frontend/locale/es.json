@@ -50,6 +50,7 @@
       "open": "Abrir",
       "columns": {
         "contact": "Contacto",
+        "subject": "Asunto",
         "account": "Cuenta",
         "assigned": "Asignada a",
         "status": "Estado",

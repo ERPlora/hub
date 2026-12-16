@@ -133,10 +133,12 @@ describe('InboxPage', () => {
     expect(m.wrapper.findComponent(InboxLayout).props('open')).toBe(true);
     expect(m.wrapper.findComponent(ConversationPane).props('conversationId')).toBe('c1');
     expect(m.wrapper.findComponent(ConversationTable).exists(), 'the list stays as it was under it').toBe(true);
+    expect(m.wrapper.findComponent(ConversationTable).props('current'), 'its row marked in the list').toBe('c1');
     m.wrapper.findComponent(ConversationPane).vm.$emit('close');
     await flush();
     expect(m.router.currentRoute.value.query.conversation).toBeUndefined();
     expect(m.wrapper.findComponent(ConversationPane).exists()).toBe(false);
+    expect(m.wrapper.findComponent(ConversationTable).props('current')).toBeNull();
   });
 
   it('opens what a link names, also over the list the bell leads to', async () => {
