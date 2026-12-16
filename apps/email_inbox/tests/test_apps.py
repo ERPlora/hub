@@ -91,9 +91,18 @@ def test_navigation_is_the_inbox_and_the_settings_with_registered_icons():
     assert "'settings-outline'" in registry
 
 
-def test_the_worker_reads_the_accounts_and_resumes_the_deliveries():
-    # Both tasks are declared once: a second ``scheduled_tasks`` in the class would silently drop the first.
-    assert [task["name"] for task in inbox().scheduled_tasks] == ["read_accounts", "resume_deliveries"]
+def test_the_worker_reads_the_accounts_resumes_the_deliveries_and_sends_the_drafts_due():
+    # Every task is declared once: a second ``scheduled_tasks`` in the class would silently drop the first.
+    tasks = {task["name"]: task for task in inbox().scheduled_tasks}
+    assert list(tasks) == ["read_accounts", "resume_deliveries", "send_drafts"]
+    # Every minute, and only when a draft is on its way: a sent one leaves within a minute if its screen was closed.
+    assert tasks["send_drafts"] == {
+        "name": "send_drafts",
+        "operation": "email_inbox.draft.send_due",
+        "cron": "* * * * *",
+        "catch_up": "collapse",
+        "pending": "email_inbox.draft.next_due",
+    }
 
 
 def by_key(declared, key: str):

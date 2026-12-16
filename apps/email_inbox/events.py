@@ -1,7 +1,7 @@
 """Events of the email inbox (``email_inbox.<entity>.<fact>``) and its reactions to Customers.
 
 ``services`` records them in the outbox, in the command's transaction; live.py names the ones that re-run each live
-query. They carry ids only, never an address, a name, a subject nor a text of an email.
+query. They carry ids only, never an address, a name, a subject nor a text of an email or of a draft.
 
 Reactions (WORKBOOK «A qué reacciona»): a card created, corrected or brought back from the separate copy claims the
 conversations of its address that have no card (F08), a merged card hands its conversations to the one that stays
@@ -33,6 +33,15 @@ CUSTOMER_LINKED = "email_inbox.conversation.customer_linked"
 ERASED = "email_inbox.conversation.erased"
 NOTE_ADDED = "email_inbox.note.added"
 NOTE_DELETED = "email_inbox.note.deleted"
+#: A draft's first save: it appears.
+DRAFT_CREATED = "email_inbox.draft.created"
+DRAFT_SAVED = "email_inbox.draft.saved"
+DRAFT_DISCARDED = "email_inbox.draft.discarded"
+DRAFT_TAKEN = "email_inbox.draft.taken"
+#: Sent: on its way, leaving a few seconds later unless its author takes it back.
+DRAFT_SCHEDULED = "email_inbox.draft.scheduled"
+#: Taken back before it left, or back from its way because it could not leave: a draft again.
+DRAFT_CANCELLED = "email_inbox.draft.cancelled"
 
 ALL = [
     ACCOUNT_CONNECTED,
@@ -52,7 +61,17 @@ ALL = [
     ERASED,
     NOTE_ADDED,
     NOTE_DELETED,
+    DRAFT_CREATED,
+    DRAFT_SAVED,
+    DRAFT_DISCARDED,
+    DRAFT_TAKEN,
+    DRAFT_SCHEDULED,
+    DRAFT_CANCELLED,
 ]
+#: What changes the drafts one sees: one written, thrown away, taken, sent or taken back, and one that left.
+DRAFT_EVENTS = [DRAFT_CREATED, DRAFT_SAVED, DRAFT_DISCARDED, DRAFT_TAKEN, DRAFT_SCHEDULED, DRAFT_CANCELLED, MESSAGE_SENT]
+#: What changes the mark of a conversation's row: a draft appears, goes, changes hands or goes out; never each save.
+DRAFT_MARK_EVENTS = [DRAFT_CREATED, DRAFT_DISCARDED, DRAFT_TAKEN, DRAFT_SCHEDULED, DRAFT_CANCELLED, MESSAGE_SENT]
 
 #: What changes whether a conversation of «Important» the person reaches waits for an answer (EMAIL_INBOX-F05; the
 #: bell's count): an email in or out, its status, a move between «Important» and «Other», its erasure, and which

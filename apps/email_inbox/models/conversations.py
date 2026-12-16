@@ -219,6 +219,15 @@ class OutgoingFile(UUIDModel):
         related_name="outgoing_files",
         verbose_name=pgettext_lazy("email message", "email"),
     )
+    # The draft it was attached to, until the draft leaves as ``message``.
+    draft = models.ForeignKey(
+        "email_inbox.Draft",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="files",
+        verbose_name=_("draft"),
+    )
     uploaded_by = models.ForeignKey(
         "base.HubUser",
         null=True,

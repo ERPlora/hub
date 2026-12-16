@@ -22,6 +22,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { listTime } from '../lib/time';
 import type { ConversationListIn, ConversationOut, ListOrder } from '../operations/conversations';
+import DraftMark from './DraftMark.vue';
 
 const props = defineProps<{
   rows: readonly ConversationOut[];
@@ -192,6 +193,12 @@ function chooseOrder(value: unknown): void {
           :class="{ 'ei-summary--unread': row.unread_count > 0 }"
           data-testid="email-inbox-summary"
         >
+          <template v-if="row.draft_author_id">
+            <DraftMark
+              :author-id="row.draft_author_id"
+              :author-name="row.draft_author_name"
+            /> ·
+          </template>
           <strong class="ei-summary__subject">{{ row.subject }}</strong>
           <span
             v-if="row.last_message_preview"

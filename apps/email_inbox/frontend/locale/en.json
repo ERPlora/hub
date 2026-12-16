@@ -86,7 +86,9 @@
         "clear": "Clear filters",
         "remove": "Remove the filter {filter}"
       },
-      "signedOut": "The account {address} lost its permission at Microsoft: until someone signs in with Microsoft again, its email does not arrive and nothing is sent from it."
+      "signedOut": "The account {address} lost its permission at Microsoft: until someone signs in with Microsoft again, its email does not arrive and nothing is sent from it.",
+      "draft": "Draft",
+      "draftBy": "Draft by {name}"
     },
     "conversation": {
       "loading": "Loading…",
@@ -128,30 +130,20 @@
       "deleteNoteTitle": "Delete this note?"
     },
     "composer": {
-      "label": "Write in the conversation",
       "reply": "Reply",
       "note": "Internal note",
-      "from": "From: {name} · {address}",
-      "to": "To: {address}",
       "cc": "Cc",
-      "ccHint": "Separate the addresses with commas.",
-      "text": "Reply",
-      "attach": "Attach",
-      "send": "Send",
       "removeFile": "Remove {name}",
-      "sendError": "The email could not be sent",
-      "assist": "Draft with the assistant",
-      "assistQuestion": "Draft a reply to {contact} in the email conversation “{subject}” of {account}."
+      "assistQuestion": "Draft a reply to {contact} in the email conversation “{subject}” of {account}.",
+      "removeRecipient": "Remove {name}",
+      "fromLabel": "From",
+      "toLabel": "To"
     },
     "compose": {
       "title": "New email",
-      "notSent": "Could not send. What you wrote is still here.",
-      "from": "From",
-      "to": "To",
-      "cc": "Cc",
       "subject": "Subject",
-      "text": "Text",
-      "assistQuestion": "Draft a new email from {account}."
+      "assistQuestion": "Draft a new email from {account}.",
+      "placeholder": "Write your email"
     },
     "connect": {
       "title": "Connect an account",
@@ -218,7 +210,7 @@
       },
       "loadError": "The accounts could not be loaded",
       "disconnectTitle": "Disconnect the account {address}?",
-      "disconnectMessage": "Its conversations and its notes are deleted from the Hub. The emails stay in the mailbox.",
+      "disconnectMessage": "Its conversations, its notes and its drafts are deleted from the Hub. The emails stay in the mailbox.",
       "disconnected": "Account disconnected.",
       "disconnectError": "The account could not be disconnected"
     },
@@ -230,6 +222,33 @@
       "copyConsent": "Copy link for the administrator",
       "linkCopied": "Link copied.",
       "linkNotCopied": "The link could not be copied."
+    },
+    "drafts": {
+      "sent": "Sent",
+      "undo": "Undo",
+      "discardTitle": "Discard the draft?",
+      "discardMessage": "What is written is deleted.",
+      "discard": "Discard",
+      "loadLatest": "Load the latest",
+      "title": "Drafts",
+      "count": "{count} draft | {count} drafts",
+      "columns": {
+        "to": "To",
+        "subject": "Subject",
+        "account": "Account",
+        "saved": "Saved"
+      },
+      "entity": {
+        "one": "draft",
+        "many": "drafts"
+      },
+      "search": "Search drafts…",
+      "empty": "You have no drafts.",
+      "noResults": "No results",
+      "loadError": "The drafts could not be loaded",
+      "keptInDrafts": "Saved in Drafts",
+      "sending": "Sending…",
+      "sendingBy": "{name} is sending a reply"
     }
   }
 }

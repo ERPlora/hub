@@ -1,14 +1,14 @@
 // A conversation in the inbox's page (EMAIL_INBOX-F07, F09, F12, F18; «Conversación»): beside the list on a wide page
 // or the whole page otherwise, with its subject at the top and its own way out; the contact and the account, its facts,
-// the thread from the oldest email to the most recent, and the box to reply for whoever may answer; «Loading…», «The
-// conversation could not be loaded» or «You have no access to this email account.»; a change refused says why; what is
-// typed is told to the page, which asks before throwing it away; the assistant opens beside it and closes nothing.
+// the thread from the oldest email to the most recent, and the composer for whoever may answer; «Loading…», «The
+// conversation could not be loaded» or «You have no access to this email account.»; a change refused says why; a note
+// half written or a reply that could not be kept is told to the page, which asks before throwing it away; what is sent
+// goes to the page for «Undo»; the assistant opens beside it and closes nothing.
 import {
   configureAssistant,
   createAssistant,
   InboxAssignee,
   InboxNote,
-  InboxNoteForm,
   InboxStatusChoice,
   installAssistant,
   useAssistant,
@@ -16,12 +16,12 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { conversation, errorFrame, flush, ionValue, message, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
+import { conversation, errorFrame, flush, message, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
 import ConversationHead from './ConversationHead.vue';
 import ConversationPane from './ConversationPane.vue';
 import CustomerLink from './CustomerLink.vue';
 import PaneTop from './PaneTop.vue';
-import ReplyBox from './ReplyBox.vue';
+import EmailComposer from './EmailComposer.vue';
 
 // Thursday 3 December 2026 in Madrid: what came that day says its time alone.
 beforeEach(() => {
@@ -84,6 +84,16 @@ describe('ConversationPane', () => {
     expect(down.find('email-inbox-conversation-error').text()).toContain('The conversation could not be loaded');
   });
 
+  it('keeps its composer, with what is written, when reading the conversation fails for a moment', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    expect(m.wrapper.findComponent(EmailComposer).exists()).toBe(true);
+    m.net.lastStream().push(errorFrame(m.subId('email_inbox.conversation.detail'), 'boom'));
+    await flush();
+    expect(m.wrapper.findComponent(EmailComposer).exists()).toBe(true);
+    expect(m.find('email-inbox-conversation-error').exists()).toBe(true);
+  });
+
   it('moves it and links its card through the server, and says a refusal', async () => {
     const m = await mountPane({ answer: [409, { error: { code: 'customer.invalid', message: 'This email is not valid.' } }] });
     await m.result('email_inbox.conversation.detail', conversation());
@@ -131,60 +141,67 @@ describe('ConversationPane', () => {
       '11:00 AM',
       true,
     ]);
-    m.wrapper.findComponent(InboxNoteForm as unknown as Component).vm.$emit('submit', 'Llamarla mañana');
+    m.wrapper.findComponent(EmailComposer).vm.$emit('add-note', 'Llamarla mañana');
     await flush();
     expect(m.sent().at(-1)).toMatchObject({ path: '/api/email_inbox/notes', body: { id: 'c1', text: 'Llamarla mañana' } });
   });
 
-  it('offers the reply only to whoever may answer', async () => {
+  it('offers the composer only to whoever may answer, from the conversation’s account, over its thread', async () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
-    expect(m.find('email-inbox-composer').exists()).toBe(true);
+    const composer = m.wrapper.findComponent(EmailComposer);
+    expect([prop(composer, 'address'), prop(composer, 'target'), prop(composer, 'testid')]).toEqual([
+      'citas@salon.example',
+      { conversationId: 'c1' },
+      'email-inbox-composer',
+    ]);
     const reader = await mountPane({ session: READER });
     await reader.result('email_inbox.conversation.detail', conversation());
-    expect(reader.find('email-inbox-composer').exists()).toBe(false);
+    expect(reader.wrapper.findComponent(EmailComposer).exists()).toBe(false);
   });
 
-  it('tells the page while an internal note is being written, as a reply, so leaving asks first', async () => {
+  it('tells the page while an internal note is being written, so leaving asks first', async () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
-    m.wrapper.findComponent(InboxNoteForm as unknown as Component).vm.$emit('update:modelValue', 'Llamarla');
+    m.wrapper.findComponent(EmailComposer).vm.$emit('update:note', 'Llamarla');
     await flush();
     expect(m.wrapper.emitted('dirty')).toEqual([[true]]);
-    m.wrapper.findComponent(InboxNoteForm as unknown as Component).vm.$emit('update:modelValue', '  ');
+    m.wrapper.findComponent(EmailComposer).vm.$emit('update:note', '  ');
     await flush();
     expect(m.wrapper.emitted('dirty')).toEqual([[true], [false]]);
   });
 
-  it('holds its way out while the reply is on its way, and tells the page', async () => {
+  it('tells the page while a reply could not be kept, so leaving asks first; a reply kept asks nothing', async () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
-    m.wrapper.findComponent(ReplyBox).vm.$emit('sending', true);
+    m.wrapper.findComponent(EmailComposer).vm.$emit('holding', true);
+    await flush();
+    m.wrapper.findComponent(EmailComposer).vm.$emit('holding', false);
+    await flush();
+    expect(m.wrapper.emitted('dirty')).toEqual([[true], [false]]);
+  });
+
+  it('holds its way out while the reply is being sent, and hands what was sent to the page for «Undo»', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    m.wrapper.findComponent(EmailComposer).vm.$emit('sending', true);
     await flush();
     expect(m.top().props('held')).toBe(true);
-    m.wrapper.findComponent(ReplyBox).vm.$emit('sending', false);
+    m.wrapper.findComponent(EmailComposer).vm.$emit('sending', false);
+    const sent = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z' };
+    m.wrapper.findComponent(EmailComposer).vm.$emit('sent', sent);
     await flush();
     expect(m.top().props('held')).toBe(false);
     expect(m.wrapper.emitted('sending')).toEqual([[true], [false]]);
+    expect(m.wrapper.emitted('sent')).toEqual([[sent]]);
   });
 
-  it('tells the page while a reply is being written, so leaving asks first', async () => {
-    const m = await mountPane();
-    await m.result('email_inbox.conversation.detail', conversation());
-    await ionValue(m.find('email-inbox-reply-text').element, 'Hola', 'ionInput');
-    await flush();
-    await ionValue(m.find('email-inbox-reply-text').element, '', 'ionInput');
-    await flush();
-    expect(m.wrapper.emitted('dirty')).toEqual([[true], [false]]);
-  });
-
-  it('hands the reply to the assistant with the conversation named, and stays open with what was written', async () => {
+  it('hands the reply to the assistant with the conversation named, and closes nothing', async () => {
     configureAssistant({ canUse: () => true } as unknown as Parameters<typeof configureAssistant>[0]);
     installAssistant(createAssistant({ post: async () => new Response() } as unknown as Parameters<typeof createAssistant>[0]));
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
-    await ionValue(m.find('email-inbox-reply-text').element, 'Hola, Carmen', 'ionInput');
-    m.wrapper.findComponent(ReplyBox).vm.$emit('assist');
+    m.wrapper.findComponent(EmailComposer).vm.$emit('assist');
     await flush();
     expect(m.wrapper.emitted('close')).toBeUndefined();
     expect(document.body.textContent).not.toContain('Discard changes?');
@@ -192,6 +209,5 @@ describe('ConversationPane', () => {
       'Draft a reply to Carmen Ruiz in the email conversation “Cambiar mi cita del viernes” of citas@salon.example.',
     );
     expect(useAssistant().state.open).toBe(true);
-    expect((m.find('email-inbox-reply-text').element as HTMLElement & { value?: string }).value).toBe('Hola, Carmen');
   });
 });

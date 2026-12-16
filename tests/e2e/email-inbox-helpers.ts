@@ -178,6 +178,21 @@ print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_
   inA(code);
 }
 
+/** The worker's task of every minute, played by the spec: the drafts sent whose screen was closed are due now, and
+ *  leave (`email_inbox.draft.send_due`), each handed to its server after its COMMIT, in that process. */
+export function sendDueDrafts(): string {
+  const code = `${OUTBOUND_AT_ONCE}
+from django.utils import timezone
+from apps.email_inbox.models import Draft
+from live.context import Scope, system_context
+from live.operations import get
+Draft.objects.filter(status="sending").update(send_at=timezone.now())
+op = get("email_inbox.draft.send_due")
+print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
+`;
+  return inA(code);
+}
+
 /** Runs `code` in a shell on `a`'s database, as the worker would: what is handed over after its COMMIT is done in that
  *  process, and the shell trusts the fake servers' certificate and address as the stack's Hub does. Gives what it
  *  printed last. */

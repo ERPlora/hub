@@ -1,15 +1,19 @@
-// What the inbox has open beside its list, kept in the address: a conversation (`?conversation=<id>`) or the new email
-// (`?compose=new`). Opening one over the list is a step of the history, which the browser's or the system's Back
+// What the inbox has open beside its list, kept in the address: a conversation (`?conversation=<id>`) or a new email
+// (`?compose=new`, or its draft's id once it is kept). Opening one over the list is a step of the history, which the browser's or the system's Back
 // undoes; another one over it takes that step; closing it with its own button goes back to the list instead of adding a
 // step, or puts the list's address in its place when the entry behind is not that list (a link, a reload, filters
 // changed since).
 import { computed, shallowRef, watch } from 'vue';
 import { type LocationQuery, type LocationQueryRaw, type Router, useRoute, useRouter } from 'vue-router';
 
-export type InboxPane = { kind: 'conversation'; id: string } | { kind: 'compose' } | null;
+export type InboxPane = { kind: 'conversation'; id: string } | { kind: 'compose'; id: string | null } | null;
+
+const DRAFT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function paneOf(query: LocationQuery): InboxPane {
-  if (query.compose === 'new') return { kind: 'compose' };
+  const compose = query.compose;
+  if (compose === 'new') return { kind: 'compose', id: null };
+  if (typeof compose === 'string' && DRAFT_ID.test(compose)) return { kind: 'compose', id: compose };
   const id = query.conversation;
   return typeof id === 'string' && id ? { kind: 'conversation', id } : null;
 }
@@ -54,6 +58,12 @@ export function useInboxPane() {
   });
 
   async function show(over: LocationQueryRaw): Promise<void> {
+    // Asked from another screen of the Hub (an «Undo» of the inbox), it opens in the inbox.
+    if (route.path !== own) {
+      await router.push({ path: own, query: over });
+      pushed = true;
+      return;
+    }
     const to = { query: { ...withoutPane(route.query), ...over }, hash: route.hash };
     if (pane.value) {
       await router.replace(to);
@@ -75,7 +85,7 @@ export function useInboxPane() {
   return {
     pane,
     openConversation: (id: string) => show({ conversation: id }),
-    compose: () => show({ compose: 'new' }),
+    compose: (draftId?: string | null) => show({ compose: draftId ?? 'new' }),
     close,
   };
 }
