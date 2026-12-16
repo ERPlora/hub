@@ -1728,6 +1728,10 @@ msgstr "Este año"
 msgid "That period has not started yet."
 msgstr "Ese periodo aún no ha empezado."
 
+#: revenue_periods.py
+msgid "That range of dates is not valid."
+msgstr "Ese rango de fechas no es válido."
+
 #: services/series.py
 #, python-format
 msgid ""
