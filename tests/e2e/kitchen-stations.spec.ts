@@ -9,6 +9,7 @@
 // printer «E2E KST <run> …», products `E2E-KST-<run>-…` and the category «E2E KST <run>» — is deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -119,6 +120,7 @@ test('KITCHEN-F01, F02: «Add station» creates one, a taken name is refused in 
     await expect(stationName).toContainText('There is already a station with that name.');
     await stationName.locator('input').fill(BAR);
     await expect(stationName).not.toContainText('There is already a station with that name.');
+    await afterADoubleTap(page);
     await form.locator('[data-testid=kitchen-station-form-submit]').click();
     await expect(form).toBeHidden();
     await expect(row(page, BAR)).toBeVisible();

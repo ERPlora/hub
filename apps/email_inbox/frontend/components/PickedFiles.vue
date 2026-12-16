@@ -1,13 +1,14 @@
 <script setup lang="ts">
-// The files added to an email before it is sent, each with the cross that removes it.
+// The files of an email before it is sent (kept with its draft, or just picked), each with the cross that removes it.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 
 import { formatSize } from '../../../../base/frontend/lib/files';
 import { useLocale } from '../../../../base/frontend/lib/translate';
+import type { ShownFile } from '../composables/useDraftFiles';
 
-defineProps<{ files: readonly File[]; testid: string }>();
-const emit = defineEmits<{ remove: [index: number] }>();
+defineProps<{ files: readonly ShownFile[]; testid: string }>();
+const emit = defineEmits<{ remove: [key: string] }>();
 
 const locale = useLocale();
 </script>
@@ -20,7 +21,7 @@ const locale = useLocale();
   >
     <li
       v-for="(file, index) in files"
-      :key="`${index}-${file.name}`"
+      :key="file.key"
       class="ei-picked__file"
       :data-testid="`${testid}-file-${index}`"
     >
@@ -37,7 +38,7 @@ const locale = useLocale();
         :data-testid="`${testid}-file-${index}-remove`"
         :aria-label="$t('email_inbox.composer.removeFile', { name: file.name })"
         :title="$t('email_inbox.composer.removeFile', { name: file.name })"
-        @click="emit('remove', index)"
+        @click="emit('remove', file.key)"
       >
         <HubIcon
           slot="icon-only"

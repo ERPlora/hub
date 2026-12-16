@@ -17,6 +17,7 @@ from apps.customer.services.writes import lock_card_with_email
 from apps.email_inbox import composing, events
 from apps.email_inbox.models import Account, Conversation, Message, OutgoingFile
 from apps.email_inbox.queries import access
+from apps.email_inbox.queries.drafts import answered_by_reply, reply_recipient
 from apps.email_inbox.schemas.deliveries import DeliveryRefIn
 from apps.email_inbox.schemas.accounts import EmailAccountSendersIn
 from apps.email_inbox.schemas.sending import AttachmentIn, RetryIn, SendIn, SentOut
@@ -40,13 +41,20 @@ NOT_RETRYABLE = _("Only an email that did not leave is sent again.")
 _NOT_SENT = {REFUSED_CODE: business_mail.REFUSED, NO_ANSWER_CODE: business_mail.UNAVAILABLE}
 
 
-def _refuse_stopped(account: Account) -> None:
-    if account.status == Account.Status.PASSWORD_REJECTED:
-        why = SIGNED_OUT if account.transport == Account.Transport.GRAPH else PASSWORD_REJECTED
-        raise Conflict(str(why % {"address": account.address}), code=PASSWORD_REJECTED_CODE)
+def stopped(account: Account) -> str:
+    """Why nothing leaves ``account`` now; empty while it talks to its servers."""
+    if account.status != Account.Status.PASSWORD_REJECTED:
+        return ""
+    why = SIGNED_OUT if account.transport == Account.Transport.GRAPH else PASSWORD_REJECTED
+    return str(why % {"address": account.address})
 
 
-def _out(message: Message) -> dict:
+def refuse_stopped(account: Account) -> None:
+    if why := stopped(account):
+        raise Conflict(why, code=PASSWORD_REJECTED_CODE)
+
+
+def sent_out(message: Message) -> dict:
     return {
         "id": message.id,
         "conversation_id": message.conversation_id,
@@ -62,24 +70,28 @@ def _tell(ctx: OperationContext, message: Message) -> None:
     record_event(ctx, events.MESSAGE_SENT, payload)
 
 
-def keep_files(account: Account, message: Message, files: list[AttachmentIn], person) -> list[dict]:
-    """Keep ``files`` in the Hub for ``message`` until its mailbox has it; what ``Message.attachments`` says of them."""
+def keep_files(account: Account, files: list[AttachmentIn], person, **owner) -> list[dict]:
+    """Keep ``files`` in the Hub for their ``owner`` (``message=`` until its mailbox has it, or ``draft=``); what
+    ``Message.attachments`` says of them."""
     kept = []
     for file in files:
         content = base64.b64decode(file.data)
         row = OutgoingFile.objects.create(
             account=account,
-            message=message,
             uploaded_by=person,
             name=file.name,
             content_type=file.content_type,
             size=len(content),
             content=content,
+            **owner,
         )
-        kept.append(
-            {"id": str(row.id), "name": row.name, "content_type": row.content_type, "size": row.size, "content_id": "", "part": ""}
-        )
+        kept.append(attachment_of(row))
     return kept
+
+
+def attachment_of(row: OutgoingFile) -> dict:
+    """What ``Message.attachments`` says of a file kept in the Hub."""
+    return {"id": str(row.id), "name": row.name, "content_type": row.content_type, "size": row.size, "content_id": "", "part": ""}
 
 
 def preview(text: str) -> str:
@@ -90,12 +102,6 @@ def _addresses(given: list[str]) -> list[dict]:
     return [{"address": address, "name": ""} for address in given]
 
 
-def _answered(conversation: Conversation) -> Message | None:
-    """The email a reply answers: the other side's last, else the conversation's last."""
-    rows = conversation.messages.order_by("-sent_at", "-id")
-    return rows.filter(direction=Message.Direction.INBOUND).first() or rows.first()
-
-
 def _quote(ctx: OperationContext, answered: Message) -> str:
     text = "\n\n".join(part for part in (answered.text, answered.quoted) if part)
     when = timezone.localtime(answered.sent_at, business_zone())
@@ -103,19 +109,15 @@ def _quote(ctx: OperationContext, answered: Message) -> str:
         return composing.quotation(text, answered.from_name, answered.from_address, when)
 
 
-def _reply(ctx: OperationContext, data: SendIn, conversation: Conversation) -> dict:
-    """What a reply in ``conversation`` says beyond its text: to whom, its subject, its thread and its quote (F12)."""
-    answered = _answered(conversation)
+def reply_mail(ctx: OperationContext, data: SendIn, conversation: Conversation, answered: Message | None) -> dict:
+    """What a reply in ``conversation`` to ``answered`` says beyond its text: to whom, its subject, its thread and its
+    quote (F12)."""
+    to = _addresses(data.to) or [reply_recipient(conversation, answered)]
     if answered is None:
-        name, address, subject = conversation.contact_name, conversation.contact_address, conversation.subject
-        return {"to": _addresses(data.to) or [{"address": address, "name": name}], "subject": data.subject or subject}
-    if answered.direction == Message.Direction.INBOUND:
-        name, address = composing.answer_to(answered.reply_to, answered.from_address, answered.from_name)
-    else:
-        name, address = conversation.contact_name, conversation.contact_address
+        return {"to": to, "subject": data.subject or conversation.subject}
     in_reply_to, references = composing.thread_of(answered.message_id, answered.references)
     return {
-        "to": _addresses(data.to) or [{"address": address, "name": name}],
+        "to": to,
         "subject": composing.reply_subject(data.subject or answered.subject or conversation.subject),
         "in_reply_to": in_reply_to,
         "references": " ".join(references),
@@ -123,7 +125,7 @@ def _reply(ctx: OperationContext, data: SendIn, conversation: Conversation) -> d
     }
 
 
-def _new_conversation(account: Account, data: SendIn) -> Conversation:
+def new_conversation(account: Account, data: SendIn) -> Conversation:
     """The conversation a new email starts (F13), open and joined to the card of whom it goes to."""
     to = data.to[0]
     return Conversation.objects.create(
@@ -142,9 +144,10 @@ def _touch(conversation: Conversation, message: Message) -> None:
     conversation.save()
 
 
-def _queue(ctx: OperationContext, conversation: Conversation, data: SendIn, mail: dict) -> Message:
-    """Keep the email ``queued`` in ``conversation`` and hand it to the account's servers after the COMMIT."""
-    account, person, now = conversation.account, acting_hub_user(ctx), timezone.now()
+def queue(ctx: OperationContext, conversation: Conversation, data: SendIn, mail: dict, person) -> Message:
+    """Keep the email ``queued`` in ``conversation``, signed by ``person``, and hand it to the account's servers after
+    the COMMIT. ``mail`` says what it says beyond its text; a draft's email takes the draft's id and its files."""
+    account, now = conversation.account, timezone.now()
     signed = team_name(person)
     message = Message.objects.create(
         account=account,
@@ -156,15 +159,17 @@ def _queue(ctx: OperationContext, conversation: Conversation, data: SendIn, mail
         send_key=data.send_key,
         from_address=account.address,
         from_name=signed,
-        cc=_addresses(data.cc),
         text=data.text,
         sent_at=now,
         next_attempt_at=now,
         sent_by=person,
         sent_by_name=signed,
-        **mail,
+        **{"cc": _addresses(data.cc), **mail},
     )
-    message.attachments = keep_files(account, message, data.attachments, person)
+    from_draft = OutgoingFile.objects.filter(draft_id=message.pk)
+    adopted = [attachment_of(row) for row in from_draft]
+    from_draft.update(message=message, draft=None)
+    message.attachments = [*adopted, *keep_files(account, data.attachments, person, message=message)]
     message.save(update_fields=["attachments"])
     _touch(conversation, message)
     _tell(ctx, message)
@@ -176,11 +181,11 @@ def _target(ctx: OperationContext, data: SendIn) -> tuple[Conversation, dict]:
     """The conversation the email goes in and what it says beyond its text: a reply (F12) or a new email (F13)."""
     if data.conversation_id is not None:
         conversation = access.conversation(ctx, data.conversation_id, lock=True)
-        _refuse_stopped(conversation.account)
-        return conversation, _reply(ctx, data, conversation)
+        refuse_stopped(conversation.account)
+        return conversation, reply_mail(ctx, data, conversation, answered_by_reply(conversation))
     account = access.account(ctx, data.account_id)
-    _refuse_stopped(account)
-    return _new_conversation(account, data), {"to": _addresses(data.to), "subject": data.subject}
+    refuse_stopped(account)
+    return new_conversation(account, data), {"to": _addresses(data.to), "subject": data.subject}
 
 
 def _already(ctx: OperationContext, key: UUID) -> Message | None:
@@ -224,14 +229,14 @@ def _already(ctx: OperationContext, key: UUID) -> Message | None:
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
     already = _already(ctx, data.send_key)
     if already is not None:
-        return _out(already)
+        return sent_out(already)
     try:
         with atomic():
             conversation, mail = _target(ctx, data)
-            return _out(_queue(ctx, conversation, data, mail))
+            return sent_out(queue(ctx, conversation, data, mail, acting_hub_user(ctx)))
     except IntegrityError:
         # The same key at the same time: the other request kept it and hands it over.
-        return _out(Message.objects.get(send_key=data.send_key))
+        return sent_out(Message.objects.get(send_key=data.send_key))
 
 
 @operation(
@@ -258,7 +263,7 @@ def retry_message(ctx: OperationContext, data: RetryIn) -> dict:
         raise NotFound(str(access.NO_ACCESS), code=access.NO_ACCESS_CODE)
     if message.origin != Message.Origin.HUB or message.status != Message.Status.FAILED:
         raise Conflict(str(NOT_RETRYABLE), code="email_inbox.not_retryable")
-    _refuse_stopped(message.account)
+    refuse_stopped(message.account)
     message.status = Message.Status.QUEUED
     message.error_code = message.error_message = ""
     message.attempts, message.claimed_until, message.next_attempt_at = 0, None, timezone.now()
@@ -267,7 +272,7 @@ def retry_message(ctx: OperationContext, data: RetryIn) -> dict:
     )
     _tell(ctx, message)
     outbound.after_commit(deliver, ctx.scope, message.id)
-    return _out(message)
+    return sent_out(message)
 
 
 # ── The business's mail: «Send from» (F20) ───────────────────────────────────────────────────────────────────────────

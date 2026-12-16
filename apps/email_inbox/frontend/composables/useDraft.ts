@@ -1,0 +1,152 @@
+// What a composer writes, kept as a draft in the Hub: saved a while after the person stops, from the version it starts
+// from, so a save based on an older one is refused and said, never written over. A reply follows its conversation's
+// draft live: the person's own is taken from another device while nothing is unsaved here, somebody else's is read
+// (with whether they are typing) until it is taken, and one on its way is read in the composer's place until it leaves
+// or is undone. A new email is read back once by its id. Leaving the browser with something not kept yet asks first.
+import type { ApiError } from '@erplora/ui/sdk';
+import { computed, onBeforeUnmount, type Ref, ref, watch } from 'vue';
+
+import { blank, formOf } from '../lib/draftForm';
+import type { DraftOut, DraftSentOut } from '../operations/drafts';
+import { keep } from './draftSave';
+import { accountOf, adopt, type Draft, draftOf, type DraftTarget, startAgain } from './draftState';
+import { type DraftSaver, useDraftSaver } from './useDraftSaver';
+import { useMinuteClock } from './useKeptDraft';
+
+/** How long after its last save somebody else's draft says they are typing. */
+const TYPING_MS = 2 * 60 * 1000;
+
+/** What the Hub says of the draft, shown unless something is unsaved here. */
+function follow(d: Draft): void {
+  watch(d.read.server, (server) => {
+    if (d.dirty.value) return;
+    if (server && server.id === d.base.value?.id && server.version === d.base.value?.version) return;
+    if (!server && d.base.value) d.key.value = crypto.randomUUID();
+    adopt(d, server);
+  });
+  watch(d.start, (start) => {
+    if (d.base.value || d.locked.value) return;
+    if (!d.dirty.value) adopt(d, null);
+    else if (d.form.value.to.length === 0 && d.snapshot.value.form.to.length === 0) {
+      // Typed before it was known whom a reply goes to: it goes there, and the rest stays as typed.
+      d.form.value = { ...d.form.value, to: formOf(start).to };
+      d.snapshot.value = { ...d.snapshot.value, form: { ...d.snapshot.value.form, to: formOf(start).to } };
+    }
+  });
+}
+
+/** Send the draft as the person sees it, saved first; `null` with the reason when it does not go. */
+async function sendIt(d: Draft, saver: DraftSaver): Promise<DraftSentOut | null> {
+  d.error.value = '';
+  try {
+    const base = (await saver.flush()) ? d.base.value : null;
+    if (!base) {
+      d.error.value = d.conflict.value || d.saveError.value;
+      return null;
+    }
+    const out = await d.client.api.call('email_inbox.draft.send', { id: base.id, version: base.version });
+    startAgain(d);
+    return out;
+  } catch (failure) {
+    d.error.value = (failure as ApiError).message;
+    return null;
+  }
+}
+
+/** Run ``job`` with ``flag`` up; its refusal, if any, is said as the draft's conflict. */
+async function busy(d: Draft, flag: Ref<boolean>, job: () => Promise<void>): Promise<void> {
+  flag.value = true;
+  try {
+    await job();
+  } catch (failure) {
+    d.conflict.value = (failure as ApiError).message;
+  } finally {
+    flag.value = false;
+  }
+}
+
+/** Somebody else's draft becomes the person's: shown as theirs now. */
+async function takeIt(d: Draft): Promise<void> {
+  if (!d.other.value) return;
+  const taken = await d.client.api.call('email_inbox.draft.take', { id: d.other.value.id });
+  adopt(d, taken);
+  d.read.server.value = taken;
+}
+
+/** Throw the draft away, also what a save on its way keeps meanwhile. */
+async function discardIt(d: Draft, saver: DraftSaver): Promise<void> {
+  await saver.settle();
+  if (d.base.value) await d.client.api.call('email_inbox.draft.discard', { id: d.base.value.id });
+  startAgain(d);
+}
+
+/** The draft as the Hub keeps it now; a new one, with a key of its own, if it has none any more. */
+async function loadLatest(d: Draft): Promise<void> {
+  await d.read.reload();
+  if (d.read.server.value) adopt(d, d.read.server.value);
+  else startAgain(d);
+}
+
+/** Leaving the browser (a reload, the tab closed) with something not kept yet asks first, as the browser asks. */
+function askBeforeTheBrowserLeaves(d: Draft): void {
+  const ask = (event: BeforeUnloadEvent) => {
+    if (!d.dirty.value || d.locked.value) return;
+    event.preventDefault();
+    event.returnValue = '';
+  };
+  window.addEventListener('beforeunload', ask);
+  onBeforeUnmount(() => window.removeEventListener('beforeunload', ask));
+}
+
+/** Kept a while after each change: of the form, the files, or the account a new email goes from. */
+function keepWhileWriting(d: Draft): DraftSaver {
+  const saver = useDraftSaver(() => keep(d));
+  const changes = [d.form, () => d.file.added.value, () => d.file.kept.value, () => accountOf(d.target)];
+  watch(changes, () => d.dirty.value && !d.locked.value && saver.schedule(), { deep: true });
+  onBeforeUnmount(() => d.dirty.value && void saver.flush());
+  askBeforeTheBrowserLeaves(d);
+  return saver;
+}
+
+export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => void) {
+  const d = draftOf(target, onSaved);
+  follow(d);
+  const saver = keepWhileWriting(d);
+  const now = useMinuteClock();
+  const sending = ref(false);
+  const taking = ref(false);
+  return {
+    form: d.form,
+    files: d.file.files,
+    addFiles: d.file.add,
+    removeFile: d.file.remove,
+    state: d.state,
+    savedAt: d.savedAt,
+    conflict: d.conflict,
+    error: d.error,
+    loadError: d.read.loadError,
+    ready: d.read.ready,
+    other: d.other,
+    onItsWay: d.onItsWay,
+    locked: d.locked,
+    typing: computed(() => !!d.other.value && now.value - Date.parse(d.other.value.saved_at) < TYPING_MS),
+    mine: d.base,
+    hidden: d.hidden,
+    written: computed(() => !blank(d.form.value, d.start.value, d.file.count.value)),
+    holding: computed(() => d.dirty.value && d.state.value === 'failed'),
+    sending,
+    taking,
+    flush: () => saver.flush(),
+    send: async () => {
+      sending.value = true;
+      const out = await sendIt(d, saver);
+      sending.value = false;
+      return out;
+    },
+    discard: () => busy(d, ref(false), () => discardIt(d, saver)),
+    take: () => busy(d, taking, () => takeIt(d)),
+    loadLatest: () => loadLatest(d),
+  };
+}
+
+export type UseDraft = ReturnType<typeof useDraft>;

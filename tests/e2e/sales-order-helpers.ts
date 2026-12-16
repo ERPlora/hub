@@ -1,11 +1,12 @@
 // What the specs of Sales orders set up in business `a` through the Hub's API, as a distributor would: Sales orders on,
 // a hospitality group with its price list without VAT, a bar in it with its tax ID and its address, a lager sold by the
 // case and a pork loin sold by weight in cases of about 5 kg. Everything carries the run's tag and the «e2e» prefix, so
-// `cleanSalesOrders` takes it away again with the invoices the run issued.
-import { type BrowserContext, expect } from '@playwright/test';
+// `cleanSalesOrders` takes it away again with the invoices the run issued. And where the specs find what is on screen.
+import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { turnOn } from './app-commands';
 import { api } from './hub-api';
+import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 
@@ -58,6 +59,27 @@ export async function shopFor(context: BrowserContext, tag: string): Promise<Sho
   });
   await made(context, '/customer/customers/set_groups', { id: bar.id, group_ids: [group.id] });
   return { tag, bar, beer, loin };
+}
+
+/** What `scope` (the page on screen, a panel or a window) marks with the `data-testid` `id`. */
+export const hook = (scope: Page | Locator, id: string): Locator =>
+  ('goto' in scope ? shown(scope) : scope).locator(`[data-testid="${id}"]`);
+
+/** The order beside the products on a wide screen, or in the window «Revisar pedido» opens on a narrow one. */
+export async function orderPanel(page: Page): Promise<Locator> {
+  const review = hook(page, 'sales-order-review');
+  if (await review.isVisible()) {
+    await review.click();
+    const window = page.locator('ion-modal[data-testid=sales-order-panel-window]:not(.overlay-hidden)');
+    await expect(window).toBeVisible();
+    return window;
+  }
+  return shown(page).locator('.take-layout__aside');
+}
+
+/** A customer of `a` in no group, priced at the catalog's prices, tagged with `tag`. */
+export async function customerWithoutGroup(context: BrowserContext, tag: string): Promise<{ id: string; name: string }> {
+  return made(context, '/customer/customers', { name: `e2e Bar del Puerto ${tag}` });
 }
 
 /** The orders of the run's customers, gone: their lines first. */

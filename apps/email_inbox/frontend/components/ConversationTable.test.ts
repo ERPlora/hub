@@ -147,6 +147,17 @@ describe('ConversationTable', () => {
     expect(wrapper.emitted('filtersChange')).toEqual([[{ status: 'open' }]]);
   });
 
+  it('marks the conversations with a reply being written, the person’s own or somebody else’s', async () => {
+    const rows = [
+      conversation({ draft_author_id: '01a16000-0000-7000-8000-0000000000a1', draft_author_name: 'Lucía' }),
+      conversation({ id: 'c2', draft_author_id: 'p1', draft_author_name: 'Marta' }),
+      conversation({ id: 'c3' }),
+    ];
+    const { wrapper } = await mountTable({ rows, total: 3 });
+    const marks = wrapper.findAll('[data-testid="email-inbox-summary"]').map((cell) => cell.find('[data-testid="email-inbox-draft-mark"]'));
+    expect(marks.map((mark) => (mark.exists() ? mark.text() : ''))).toEqual(['Draft', 'Draft by Marta', '']);
+  });
+
   it('says there are no conversations, or no results when the list is narrowed', async () => {
     const empty = await mountTable({ rows: [], total: 0 });
     const heading = (m: Awaited<ReturnType<typeof mountTable>>) => prop(m.wrapper.findComponent(EmptyState as unknown as Component), 'heading');

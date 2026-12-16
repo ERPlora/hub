@@ -71,9 +71,9 @@ FLOW_VIEWPORTS.forEach(({ label, width, height }) => {
       await expect(answer).toBeVisible();
       await capturedFitting(page, `${KEY}-${label}`, label);
 
-      // Its button leads to the inbox, where she is.
+      // Its button leads to the inbox, filtered to those waiting for an answer, where she is.
       await answer.click();
-      await expect(page).toHaveURL(`${A}/whatsapp_inbox/inbox`);
+      await expect(page).toHaveURL(`${A}/whatsapp_inbox/inbox?awaiting_reply=true`);
       await rowOf(page, name).click();
       await expect(page).toHaveURL(new RegExp(`conversation=${conversation}`));
       const text = panel(page).locator('[data-testid=whatsapp-inbox-composer-text] textarea');

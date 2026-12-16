@@ -1,9 +1,10 @@
 // flow: TASK-F09 TASK-F10
 // A double click on «Add subtask» or on «Comment» in a task's sheet made two subtasks or two comments: each click sent
 // its own request before the button showed itself off. Now a double click makes one; clicking again later, on purpose,
-// makes another.
+// makes another (once a double tap has passed).
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { psql } from './psql';
 import { cleanUp, named, post, rowOf, signedIn } from './task-helpers';
 
@@ -48,6 +49,7 @@ test('TASK-F09 a double click on «Add subtask» adds one subtask, and a click l
     expect(sent()).toBe(1);
     expect(stored('task_task', 'title', subtitle)).toBe(1);
 
+    await afterADoubleTap(page);
     await box.fill(subtitle);
     await sheet.locator('[data-testid=task-sheet-add-subtask]').click();
     await expect(heading).toHaveText('Subtasks (2)');
@@ -72,6 +74,7 @@ test('TASK-F10 a double click on «Comment» adds one comment, and a click later
     expect(sent()).toBe(1);
     expect(stored('task_comment', 'text', text)).toBe(1);
 
+    await afterADoubleTap(page);
     await box.fill(text);
     await sheet.locator('[data-testid=task-sheet-add-comment]').click();
     await expect(heading).toHaveText('Comments (2)');

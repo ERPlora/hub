@@ -23,6 +23,7 @@ ROUTES = {
     ("GET", "/sales_order/customers", "sales_order.order.customers"),
     ("GET", "/sales_order/usual", "sales_order.order.usual"),
     ("GET", "/sales_order/catalog", "sales_order.order.catalog"),
+    ("GET", "/sales_order/prices", "sales_order.order.prices"),
     ("POST", "/sales_order/orders", "sales_order.order.create"),
     ("POST", "/sales_order/orders/update", "sales_order.order.update"),
     ("POST", "/sales_order/orders/cancel", "sales_order.order.cancel"),
@@ -89,3 +90,5 @@ def test_the_customers_usual_products_and_catalog_are_read_over_http(rep, shop):
     assert get(rep, "/sales_order/customers").json()["total"] == 2
     assert get(rep, "/sales_order/usual", customer_id=str(shop.plaza.id)).json()["rows"] == []
     assert get(rep, "/sales_order/catalog", customer_id=str(shop.plaza.id)).json()["total"] == 4
+    priced = get(rep, "/sales_order/prices", customer_id=str(shop.plaza.id), product_ids=[str(shop.beer.id), str(shop.cola.id)])
+    assert [(row["product_id"], row["price"]) for row in priced.json()["rows"]] == [(str(shop.beer.id), 1596), (str(shop.cola.id), 1440)]

@@ -11,6 +11,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { arrivalSettles, bellSays, bellTotal, serverCounter } from './action-center';
 import { uniqueName } from './business';
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { hostPage } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
@@ -179,6 +180,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         // Si falla: a quantity that is not above zero is refused under its field.
         await detail.locator('[data-testid=demo-line-input-text] input').fill('Nothing');
         await detail.locator('[data-testid=demo-line-input-qty] input').fill('0');
+        await afterADoubleTap(page);
         await detail.locator('[data-testid=demo-line-add]').click();
         await expect(errorUnder(detail, 'demo-line-input-qty')).toBeVisible();
         await expect(detail.locator('[data-testid=demo-line-text]')).toHaveText(['Two boxes']);

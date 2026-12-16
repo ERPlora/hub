@@ -2479,6 +2479,11 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   la línea valía a su precio, que da Ventas (`sale.sale.invoice_source`), sin IVA en la misma proporción en
   que se cobró; sin descuento, el precio es la base entre la cantidad. Una rectificativa por diferencias
   lleva una línea por clave con su base como precio.
+- **Unidad de la línea**: `InvoiceLine.unit` dice en qué se cuenta la cantidad y por qué va el precio («kg»), vacía en
+  lo que se cuenta por unidades, y el A4 la escribe con `quantity_with_unit` y `per_unit_price` de
+  `base/business.py`. La copian la factura de una venta, la que sustituye un tique y la rectificativa entera; en
+  `invoice.invoice.create`, la línea que la dice (`unit`), como la de un producto al peso de Pedidos de venta. Se
+  guarda al emitir: una factura emitida sin ella no la gana después.
 - **Devoluciones con artículos**: el importe se reparte solo entre las claves de las líneas que vuelven
   (`sale_line` → su clave congelada, pesada por lo que se cobró de esa parte), sin pasar de lo que queda
   de cada clave; lo que sobre va a las demás. Sin artículos, a prorrata de lo que queda.

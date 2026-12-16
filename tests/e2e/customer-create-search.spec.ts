@@ -5,6 +5,7 @@
 import { expect, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
@@ -39,6 +40,7 @@ test('add a customer with a Spanish phone (saved in E.164), refuse an invalid on
   // The phone as people say it, without prefix: saved as +34…
   await inputOf(dialog, 'customer-form-phone').fill(`${phone.slice(0, 3)} ${phone.slice(3, 6)} ${phone.slice(6)}`);
   await inputOf(dialog, 'customer-form-email').fill(email);
+  await afterADoubleTap(page);
   await dialog.locator('[data-testid=customer-create-submit]').click();
   await expect(dialog).toBeHidden();
 

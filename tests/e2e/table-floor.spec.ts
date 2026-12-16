@@ -7,6 +7,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture, shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -186,6 +187,7 @@ test('A long table: «Edit table» takes its width and height, and the plan pain
     await shots(page, 'table-form-size', async () => {
       await expect(form.locator('[data-testid=table-form-height] input')).toHaveValue('72');
     });
+    await afterADoubleTap(page);
     await form.locator('[data-testid=table-form-submit]').click();
     await expect(form).toBeHidden();
     expect(await detail()).toMatchObject({ width: 160, height: 72, shape: 'rectangle' });

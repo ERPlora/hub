@@ -117,14 +117,16 @@
       "retry": "Reintentar"
     },
     "composer": {
-      "label": "Escribir al cliente",
       "reply": "Responder",
       "note": "Nota interna",
-      "placeholder": "Escribe un mensaje…",
-      "send": "Enviar",
+      "invite": "Escribe un mensaje…",
+      "placeholder": "Escribe tu mensaje",
       "template": "Plantilla",
       "sent": "Mensaje enviado",
       "noteAdded": "Nota añadida",
+      "discardTitle": "¿Descartar el borrador?",
+      "discardMessage": "Se borra lo escrito en esta respuesta.",
+      "discard": "Descartar",
       "blocked": {
         "not_connected": "WhatsApp no está conectado: conecta el número en Ajustes para enviar.",
         "cap_reached": "Los mensajes de WhatsApp de tu plan de este mes están gastados: no se puede enviar nada hasta el mes que viene.",

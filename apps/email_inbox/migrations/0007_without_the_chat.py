@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
     """
 
     dependencies = [
-        ("email_inbox", "0005_conversation_assigned_by_at"),
+        ("email_inbox", "0006_draft"),
     ]
 
     operations = [

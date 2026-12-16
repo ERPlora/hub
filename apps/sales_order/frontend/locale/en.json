@@ -81,6 +81,7 @@
       "save": "Save order",
       "deliver": "Deliver and invoice",
       "saveFailed": "The order could not be saved",
+      "pricesFailed": "The prices for this customer could not be loaded",
       "saved": "Order {number} saved",
       "updated": "Order {number} updated",
       "review": "Review order",

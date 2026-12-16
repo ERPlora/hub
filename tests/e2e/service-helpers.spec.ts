@@ -16,11 +16,12 @@ import { iconPaint, PAINTED, rowAction, rowActionIcon } from './service-helpers'
  *  `folded`, inside «⋮», which opens an `ion-popover` with the entry; `folds`, out until the pointer first moves, when
  *  the row folds it into «⋮» as the table does after a resize; `drops`, out until it is pressed, when the row loses it
  *  and no click comes of the press; `foldsOnRead`, out with its icon not drawn yet until that icon is first read, when
- *  the row folds it right after; `bare`, no actions at all. Like the table's actions cell (`@click.stop`), the row's
+ *  the row folds it right after; `unfolds`, inside «⋮» until it is pressed, when the row takes it out and the menu opens
+ *  without it; `bare`, no actions at all. Like the table's actions cell (`@click.stop`), the row's
  *  actions keep their clicks from bubbling: what says where a click landed has to hear it on its way down. Every
  *  control wears an `ion-icon` the shell registered (`create-outline`, in Ionicons' map): named on the row's button,
  *  handed as its data URL in «⋮», as the table does. `window.ran` lists the actions run. */
-const bookRow = (row: 'buttons' | 'folded' | 'folds' | 'drops' | 'foldsOnRead' | 'bare') => `
+const bookRow = (row: 'buttons' | 'folded' | 'folds' | 'drops' | 'foldsOnRead' | 'unfolds' | 'bare') => `
   <div class="ion-page">
     <div data-testid="book-row" data-id="r1">
       <span>Iris</span>
@@ -60,38 +61,41 @@ const bookRow = (row: 'buttons' | 'folded' | 'folds' | 'drops' | 'foldsOnRead' |
     const menu = () =>
       control('book-row-r1-menu', '⋮', () => {
         const popover = document.createElement('ion-popover');
+        popover.className = 'data-table__row-menu';
+        if ('${row}' === 'unfolds') {
+          actions.replaceChildren(edit());
+          popover.append('No actions');
+          document.addEventListener('keydown', (event) => event.key === 'Escape' && popover.remove());
+          document.body.append(popover);
+          return;
+        }
         popover.append(control('book-row-r1-edit', 'Edit', () => {
           window.ran.push('edit');
           popover.remove();
         }, icon('menu', true)));
         document.body.append(popover);
       }, icon('row', true));
-    actions.replaceChildren(...({ folded: [menu()], bare: [] }['${row}'] ?? [edit()]));
+    actions.replaceChildren(...({ folded: [menu()], unfolds: [menu()], bare: [] }['${row}'] ?? [edit()]));
     if ('${row}' === 'folds') document.addEventListener('mousemove', fold, { once: true });
     if ('${row}' === 'drops') document.addEventListener('pointerdown', () => actions.replaceChildren(), { once: true });
   </script>`;
 
 const ran = (page: Page) => page.evaluate(() => (window as Window & { ran?: string[] }).ran);
 
-test('rowAction runs the action through the row’s button while the row keeps it out, and never opens «⋮»', async ({ page }) => {
-  await page.setContent(bookRow('buttons'));
-  await rowAction(page, 'book', 'r1', 'edit');
-  expect(await ran(page)).toEqual(['edit']);
-  await expect(page.locator('ion-popover')).toHaveCount(0);
-});
-
-test('rowAction runs the action through «⋮» when the row has it folded', async ({ page }) => {
-  await page.setContent(bookRow('folded'));
-  await rowAction(page, 'book', 'r1', 'edit');
-  expect(await ran(page)).toEqual(['edit']);
-});
-
-// hub#1279
-test('rowAction runs the action once when the row folds it into «⋮» after the helper looked and before the click lands', async ({ page }) => {
-  await page.setContent(bookRow('folds'));
-  await rowAction(page, 'book', 'r1', 'edit');
-  expect(await ran(page)).toEqual(['edit']);
-});
+const RUNS_ONCE = [
+  { row: 'buttons', when: 'through the row’s button while the row keeps it out' },
+  { row: 'folded', when: 'through «⋮» when the row has it folded' },
+  { row: 'folds', when: 'once when the row folds it into «⋮» after the helper looked and before the click lands' },
+  { row: 'unfolds', when: 'once when the row takes it out of «⋮» as «⋮» is pressed' },
+] as const;
+for (const { row, when } of RUNS_ONCE) {
+  test(`rowAction runs the action ${when}, and leaves no menu open`, async ({ page }) => {
+    await page.setContent(bookRow(row));
+    await rowAction(page, 'book', 'r1', 'edit');
+    expect(await ran(page)).toEqual(['edit']);
+    await expect(page.locator('ion-popover')).toHaveCount(0);
+  });
+}
 
 test('rowAction says so when its click landed on neither the button nor «⋮», instead of waiting for either', async ({ page }) => {
   await page.setContent(bookRow('drops'));

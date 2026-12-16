@@ -146,6 +146,7 @@ def _item_values(row: ManualLineIn, line: fiscal.Line) -> dict:
         line,
         description=row.description,
         quantity=row.quantity,
+        unit=row.unit,
         unit_price=Decimal(row.unit_price),
         tax_category_key=line.category,
         product_id=row.product_id,

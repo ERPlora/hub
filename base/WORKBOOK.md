@@ -73,6 +73,9 @@ llenarse.
   en el Inicio solo en desarrollo, en las pruebas y en un negocio de demostración: nunca en el de un cliente.
 - Un doble toque en un botón o en una acción de una fila (en una tableta un toque se repite a menudo) hace la acción
   una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez.
+- Si el primer toque cambia lo que hay debajo del dedo (una ventana que se encoge, una lista que sube la fila
+  siguiente), el segundo toque de un doble toque no llega a lo que queda debajo. Dos toques seguidos sobre lo mismo
+  (un artículo del TPV, el «+» de una cantidad) cuentan dos.
 
 ## Pantallas
 
@@ -651,7 +654,9 @@ Pasos:
      de una app, al Inicio. En una pantalla con cambios sin guardar (unos ajustes, una ficha o un editor con su
      «Guardar» sin pulsar), la flecha pregunta antes «¿Descartar los cambios?» («Lo que has cambiado en esta pantalla
      no se ha guardado.»): «Seguir editando» se queda con lo cambiado y «Descartar cambios» sale. Lo mismo pregunta
-     cualquier otra salida de esa pantalla (el menú lateral, «Mis apps», un enlace); sin cambios, sale al momento.
+     cualquier otra salida de esa pantalla (el menú lateral, «Mis apps», un enlace, una pestaña de la barra de abajo);
+     tras «Seguir editando», la barra de abajo sigue marcando la pestaña de la pantalla y la siguiente salida vuelve a
+     preguntar. Sin cambios, sale al momento.
      También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps;
      tocar una la abre.
      «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la

@@ -1,9 +1,10 @@
 // flow: FLOW-F06
 // A double click on «Make a copy» of an automation in the list made two copies: each click sent its own request, since
 // the row's button stayed on while the first copy was being made. Now a double click makes one copy; clicking again
-// later, on purpose, makes another.
+// later, on purpose (once a double tap has passed), makes another.
 import { expect, type Page, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { onAutomations } from './flow-helpers';
 import { api } from './hub-api';
 import { shown, THREE_SIZES } from './page-on-view';
@@ -58,6 +59,7 @@ test('FLOW-F06 a double click on «Make a copy» makes one copy, and a click lat
     expect(await sentOnceAnswered(seen, 1)).toBe(1);
     expect(copiesOf(name)).toBe(1);
 
+    await afterADoubleTap(page);
     await copy.click();
     expect(await sentOnceAnswered(seen, 2)).toBe(2);
     expect(copiesOf(name)).toBe(2);
