@@ -29,6 +29,7 @@ defineSlots<{ assignee?: () => unknown; status?: () => unknown }>();
 
 <style scoped>
 .ei-facts {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -50,5 +51,14 @@ defineSlots<{ assignee?: () => unknown; status?: () => unknown }>();
   min-width: 7rem;
   font-size: 0.85rem;
   font-weight: 600;
+}
+/* In a narrow conversation (a phone, beside the list, beside the assistant) every line puts its words above its
+   controls, the customer's as the two shared pieces below it, instead of each line wrapping its own way. */
+@container (max-width: 640px) {
+  .ei-facts__label,
+  .ei-facts :deep(.inbox-assignee__label),
+  .ei-facts :deep(.inbox-status-choice__label) {
+    flex-basis: 100%;
+  }
 }
 </style>

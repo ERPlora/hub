@@ -85,7 +85,7 @@ function pick(card: { id: string }): void {
 <style scoped>
 .ei-card {
   display: flex;
-  flex: 1 1 14rem;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
