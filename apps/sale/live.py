@@ -16,8 +16,9 @@ FIGURES = E.FIGURE_EVENTS
 
 live("sale.sale.list", on=SALES)
 live("sale.sale.get", on=SALES)
-# A period without sales names its tax figure by the business territory's (Taxes → Settings, TAX-F11).
-live("sale.sale.stats", on=[*FIGURES, TAX_SETTINGS_UPDATED])
+# A period without sales names its tax figure by the business territory's (Taxes → Settings, TAX-F11), and a refund takes
+# its tax off when its rectifying invoice is issued, which may be later.
+live("sale.sale.stats", on=[*FIGURES, E.SALE_INVOICED, TAX_SETTINGS_UPDATED])
 live("sale.sale.today", on=FIGURES)
 live("sale.sale.last_7_days", on=FIGURES)
 # A line that turns out to have paid for a voucher, or a session spent outside the till, moves no money, only who it

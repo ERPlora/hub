@@ -89,15 +89,17 @@ send in many organisations, which come with authenticated sending turned off and
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Inbox
-<!-- from WORKBOOK.md sha256:4251857d0a3b -->
+<!-- from WORKBOOK.md sha256:8cb8e735627e -->
 Here are the conversations of the email accounts you have access to. On the left, your accounts with their unread
 emails and "All" at the top; on the right, the conversations of the chosen account, with "Important" and "Other" above,
 the most recent activity first. Search by contact, subject or text, or filter by status, assignment, unread, customer,
-who is waiting for a reply or from which day they were received. When you open one, its thread comes up in a window: from there you answer, assign it,
-change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts.
+who is waiting for a reply or from which day they were received. When you open one, its thread comes up in the page
+itself, beside the list on a computer or on the whole page on a tablet or a phone: from there you answer, assign it,
+change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts, also
+in the page.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b14c4a5852a0 -->
+<!-- from WORKBOOK.md sha256:1d275f5c7e48 -->
 Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
 to. On desktop and tablet, two columns:
 
@@ -106,8 +108,8 @@ to. On desktop and tablet, two columns:
   "Check the password" next to its address; a Microsoft one whose permission has stopped being valid, "Sign in with
   Microsoft again".
 - **The conversations**, on the right, with **Important** and **Other** above. Each row says the **contact** (the name
-  of their Customers record, the sender's name or their address), the **subject** with the start of the text, the
-  **account** (only in "All"), **Assigned to**, the **status** (Open, Pending, Closed), whether anything is **unread**
+  of their Customers record, the sender's name or their address) and, below it, the **subject** with the start of the
+  text, the **account** (only in "All"), **Assigned to**, the **status** (Open, Pending, Closed), whether anything is **unread**
   or has **attachments** and the time of the **last email** (the time if it is today, "Yesterday", or the date, on the
   business's clock). Search box "Search contact or text…"; **Filters**, next to the search box (on the phone,
   in a sheet over the list), with **Status**, **Assigned to** (To me, Unassigned, a person), **Unread**, **Customer**,
@@ -115,8 +117,14 @@ to. On desktop and tablet, two columns:
   first**; 50 per page. Tapping the row (or **Open**) opens the conversation.
 
 On the phone, a single column: the accounts move to a selector above the list, with "All" to begin with. The list is
-the same table and keeps the contact and the time of the last email in sight; the rest shows when the row opens with
-its arrow.
+the same table and keeps the contact with its subject and the time of the last email in sight; the rest shows when the
+row opens with its arrow.
+
+With a conversation or a new email open, on a computer the page turns into three zones: the accounts, the list, with
+the row of the open conversation marked, and, on the right, what is open. On a tablet, on a phone or with the assistant open beside it, what is open takes the whole
+page, and its back button returns to the list as it was, with its view, its search and its filters. What is open goes
+in the page's address: a link, the notice of a conversation assigned to you or a reload open the same thing, and the
+browser's or the phone's back closes it. The arrow of the top bar still leaves the inbox.
 
 At the top, **Write an email**, for whoever can answer in some account.
 
@@ -138,25 +146,31 @@ whoever can configure; for everyone else, "Ask whoever manages the business to c
 access.". With accounts connected but none the viewer has access to: "You have no access to any email account.", with
 **Go to Settings** for whoever can configure.
 
-#### Conversation (window)
-<!-- from WORKBOOK.md sha256:03cc49ccdfa8 -->
-It opens over the list, which stays underneath. It shows the contact, their address (only to whoever sees customers'
-contact details), the account and the status; the linked Customers record (with a link) or **Link to a record** /
-**Create record**; **Assigned to** with the team selector and **Assign to me**; the status buttons **Open / Pending /
-Closed**; **Move to Other** (or **Move to Important**); and the thread, from the oldest email to the most recent.
+#### Conversation
+<!-- from WORKBOOK.md sha256:be8e7008306b -->
+It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
+**Close** beside the list, **Back to the list** on the whole page. It shows the contact, their address (only to whoever
+sees customers' contact details), the account and the status; the linked Customers record (with a link) or **Link to a
+record** / **Create record**; **Assigned to** with the team selector and **Assign to me**; the status buttons **Open /
+Pending / Closed**; **More actions** (the three dots) with **Move to Other** (or **Move to Important**); and the
+thread, from the oldest email to the most recent.
 
-Each email says who sends it, to whom, when and its subject if it changes; the quoted text of the earlier ones is folded
+Each email says who sends it, to whom, when (the time if it is today, the day of the week and the time if it is from
+the six days before, or the date; the whole date at a hover) and its subject if it changes; the quoted text of the earlier ones is folded
 (**Show quoted text**); an email with formatting shows with its formatting, without outside images; its attachments go
 below, with their name and size. Those sent from the Hub carry who sent them and their status (Sending…, Sent, or Not
-sent with its reason and **Retry**); those sent from another email program, "From another program". Internal notes go
-in yellow, with their author and time. **Show earlier** if there are more.
+sent with its reason and **Retry**); those sent from another email program, "From another program". The thread is
+flat, in order of arrival: an email that answers an earlier one that is not the one right before it carries the line
+"In reply to Marta · Mon 9:05 AM", which leads to that email and opens it. Internal notes go in yellow, with
+their author and time. **Show earlier** if there are more.
 
 Below, the box to write in with two tabs: **Reply** (**To**, already filled in, optional **Cc**, the text, **Attach**
 and **Send**) and **Internal note** (**Add note**).
 
-#### Write an email (window)
-<!-- from WORKBOOK.md sha256:3ac363468690 -->
-It opens with **Write an email**. Fields: **From** (the accounts whoever opens it can write in; with only one, already
+#### Write an email
+<!-- from WORKBOOK.md sha256:59d560993d90 -->
+It opens with **Write an email**, beside the list or on the whole page like a conversation, with "New email" at the
+top. Fields: **From** (the accounts whoever opens it can write in; with only one, already
 chosen), **To**, **Cc** (optional), **Subject**, the text and **Attach**. Buttons **Send** and **Cancel**.
 
 ### Settings
@@ -206,22 +220,26 @@ The list of the business's team, each person by name with their checkbox. Whoeve
 cannot be unticked. Buttons **Save** and **Cancel**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:28badf7eb36f -->
+<!-- from WORKBOOK.md sha256:f6df373c92a8 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
 | Inbox | indicator in the list; the accounts, "Loading…" | "There is no email account yet." / "You have no access to any email account." / "No conversations." / "No results" | the reason + **Retry** | "You don't have permission" / "This app is not active in this business" instead of the list |
-| Conversation (window) | "Loading…" | — | "The conversation could not be loaded" | "You have no access to this email account." |
-| Write an email (window) | **Send** busy while it saves | — | the reason under its field, or at the top the one the Hub gives | it only opens with some account that can be written in |
+| Conversation | "Loading…" | — | "The conversation could not be loaded" | "You have no access to this email account." |
+| Write an email | **Send** busy while it saves | — | the reason under its field, or at the top "Could not send. What you wrote is still here." with the one the Hub gives and **Retry** | it only opens with some account that can be written in and for whoever can answer |
 | Settings | indicator | "There is no email account yet." | the reason + **Retry** | same as the inbox |
 | Connect an account (window) | "Looking for the settings…" while it looks; **Connect** busy while it tries the server; **Sign in with Microsoft** busy until Microsoft's page opens, and "Connecting with Microsoft…" on coming back | — | the server's or Microsoft's reason, at the top | only the owner and the administrator open it |
 
-## Unsaved changes on Android
-<!-- from WORKBOOK.md sha256:d6c409315285 -->
+## Unsaved changes
+<!-- from WORKBOOK.md sha256:cae7ba750def -->
 
-In "Write an email", in the **Reply** tab and in "Connect an account", the phone's back button asks "Discard the
-changes?" when something is typed and not sent or saved: "Keep editing" keeps what was typed and "Discard changes"
-closes the window without saving it. With the window as it opened, back closes it without asking.
+In "Write an email" and in the **Reply** and **Internal note** tabs of a conversation, closing them with their button,
+opening another conversation or a new email, the arrow of the top bar and the phone's back button ask "Discard the
+changes?" when something is typed and not sent: "Keep editing" keeps what was typed and "Discard changes" lets it go.
+While an email is going out, neither the new email nor the conversation closes, and no other conversation or email
+opens: if the Hub refuses it, everything works again and the reason shows. The same in
+"Connect an account", which is a window. Opening the assistant asks nothing and closes nothing: it opens beside it and
+what was typed stays. With nothing typed, it closes without asking.
 
 ## Flows
 <!-- from WORKBOOK.md sha256:174908777a34 -->
@@ -425,20 +443,21 @@ If it fails: an email whose sorting cannot be read stays in **Important**.
 Involved: EMAIL_INBOX-F07
 
 ### EMAIL_INBOX-F07 Move a conversation to "Important" or to "Other"
-<!-- from WORKBOOK.md sha256:3e5fca01e1f1 -->
+<!-- from WORKBOOK.md sha256:13383c0db69e -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. Open the conversation and press **Move to Important** (or **Move to Other**).
-2. Choose **Only this conversation** or **Always those from this sender**.
+1. Open the conversation, press **More actions** (the three dots, at the top right) and, under **Move to Important**
+   (or **Move to Other**),
+2. choose **Only this conversation** or **Always those from this sender**.
 3. The conversation changes view at once, on every screen; with **Always those from this sender**, their next emails
    to that account go straight there.
 In: the conversation, the view and whether it applies to the sender.
 Out: the conversation in its view and, if asked, the choice stored for that sender in that account; notice
 `email_inbox.conversation.moved`.
-If it fails: the reason in the window and the conversation stays where it was.
+If it fails: the reason in the conversation and the conversation stays where it was.
 Involved: EMAIL_INBOX-F06
 
 ### EMAIL_INBOX-F08 Recognise the customer by their address
@@ -461,24 +480,29 @@ If it fails: if two records have the same address, it is linked to neither and t
 Involved: Customers, CUSTOMER-F33
 
 ### EMAIL_INBOX-F09 Read a conversation
-<!-- from WORKBOOK.md sha256:8d275c929c9f -->
+<!-- from WORKBOOK.md sha256:31baac4b4208 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. Choose the account on the left (or "All") and the view, **Important** or **Other**.
-2. Tap the conversation: its window opens with the thread, from the oldest email to the most recent.
+2. Tap the conversation: it opens beside the list (on a computer) or on the whole page (on a tablet or a phone), with
+   the thread from the oldest email to the most recent; the ones already read, folded to a line that opens at a tap.
 3. The quoted text of the earlier emails is folded; **Show quoted text** shows it. An email with formatting shows with
-   its formatting, but without loading outside images, which could tell the sender it has been opened.
+   its formatting, but without loading outside images, which could tell the sender it has been opened. An email that
+   answers an earlier one that is not the one right before it says "In reply to …" with who and when; tapping it leads
+   to that email and opens it.
 4. On opening it, **Unread** goes back to zero for the whole team. Nothing changes in the mailbox: the email stays as
    it was for whoever reads it from their email program.
-5. **Close** goes back to the list.
-In: the chosen account, view and conversation. Whoever does not see customers' contact details reads it without seeing
+5. **Close** (beside the list) or **Back to the list** (on the whole page), or the browser's or the phone's back, go
+   back to the list as it was; tapping another row opens that conversation in its place.
+In: the chosen account, view and conversation, or the page's address (a link, the notice of a conversation assigned to
+you). Whoever does not see customers' contact details reads it without seeing
 the other side's address (BASE-F119).
 Out: **Unread** at zero in that conversation; notice `email_inbox.conversation.read`.
-If it fails: the reason inside the window; the list stays available. A conversation of an account one no longer has
-access to says "You have no access to this email account.".
+If it fails: the reason inside the conversation; the list stays available. A conversation of an account one no longer
+has access to says "You have no access to this email account.".
 Involved: Customers (the record's name), BASE-F119
 
 ### EMAIL_INBOX-F10 Open an attachment
@@ -498,14 +522,14 @@ not answer, "The attachment could not be fetched from the mailbox. Try again in 
 Involved: CHAT-F07
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
-<!-- from WORKBOOK.md sha256:16cae68ebf3b -->
+<!-- from WORKBOOK.md sha256:0804d87e2136 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. Type a contact, part of the subject or of the text in the search box: the list keeps the conversations that say it,
-   of the chosen account and view.
+   of the chosen account and view. Each row carries the subject and the start of the text under the contact.
 2. In **Filters**, choose **Status** (Open, Pending, Closed), **Assigned to** (To me, Unassigned or a person),
    **Unread**, **Customer**, **Waiting for a reply** or **Received since** and press **Apply**.
 3. **Waiting for a reply** keeps the open conversations whose last email is from the other side: someone wrote and
@@ -519,13 +543,13 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:791f4ce4e5fb -->
+<!-- from WORKBOOK.md sha256:c22a881feab0 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. Open the conversation, **Reply** tab. **To** already carries the reply address of the email you are answering (the
+1. Open the conversation; at the foot of the thread, **Reply** tab. **To** already carries the reply address of the email you are answering (the
    one the email asks for, if it has one; if not, the sender's); in **Cc** someone else can be added.
 2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept) and
    press **Send** (or Ctrl+Enter).
@@ -546,23 +570,25 @@ out twice.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F13 Write a new email
-<!-- from WORKBOOK.md sha256:9cd16298cc87 -->
+<!-- from WORKBOOK.md sha256:268310b99d4a -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. Press **Write an email**.
+1. Press **Write an email**: "New email" opens beside the list (on a computer) or on the whole page (on a tablet or a
+   phone).
 2. Choose **From** (one of the accounts you have access to), type **To**, **Cc** if needed, the **Subject** and the
    text, and attach whatever is needed: for example, an order to a supplier's sales rep.
-3. Press **Send**: the window closes, the email starts a conversation of that account, already open, and goes out as
-   when answering.
+3. Press **Send**: the email starts a conversation of that account, which opens in its place, and goes out as when
+   answering.
 In: the account, the addresses, the subject, the text, the attachments and a sending key.
 Out: a new conversation with its email, sent as when answering (EMAIL_INBOX-F12); if **To** is the address of a
 Customers record, the conversation is linked to it.
 If it fails: a mistyped address shows under its field and nothing is sent; without a recipient, "Type who it goes
-to."; without a subject, "Type the subject.". The
-rest, as when answering.
+to."; without a subject, "Type the subject.". If it cannot even be stored (the account asks to check the password, or
+there is no longer access to it), "Could not send. What you wrote is still here." with the reason and **Retry**, which
+sends it with the same key. The rest, as when answering.
 Involved: EMAIL_INBOX-F12, Customers
 
 ### EMAIL_INBOX-F14 Answer from the usual email program
@@ -584,7 +610,7 @@ has it.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F15 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:7fa0cfe6afd9 -->
+<!-- from WORKBOOK.md sha256:808cd3ca5ba1 -->
 Status: done
 Vertical: common
 Actor: employee (to themselves), manager, administrator, owner
@@ -593,7 +619,7 @@ Steps:
 1. Open the conversation.
 2. Press **Assign to me**, or choose someone in **Assigned to** (manager, administrator and owner only), or **Remove
    assignment**.
-3. The list and the window show the assignment, on every open screen.
+3. The list and the conversation show the assignment, on every open screen.
 4. When someone else assigns it, whoever receives it gets notice, if the conversation is in **Important**. The bell
    counts **Conversations assigned to you waiting for an answer** ("1 conversation assigned to you waiting for an
    answer") and leads with "See my conversations" to the **Inbox** with the filters **Assigned to: Me** and **Waiting
@@ -612,44 +638,44 @@ Involved: the business's team (the people with access to the account), the top b
 notices, BASE-F113
 
 ### EMAIL_INBOX-F16 Change a conversation's status
-<!-- from WORKBOOK.md sha256:f316df11679e -->
+<!-- from WORKBOOK.md sha256:12642b57dd14 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. In the conversation's window, press **Open**, **Pending** (waiting for the other side) or **Closed** (solved).
+1. In the conversation, press **Open**, **Pending** (waiting for the other side) or **Closed** (solved).
 2. The list shows it at once on every screen.
 3. If the other side writes again, the conversation goes back to **Open** on its own.
 In: the chosen status.
 Out: notice `email_inbox.conversation.status_changed`. Nothing changes in the mailbox.
-If it fails: the reason inside the window; the status does not change.
+If it fails: the reason inside the conversation; the status does not change.
 Involved: no other app
 
 ### EMAIL_INBOX-F17 Leave an internal note
-<!-- from WORKBOOK.md sha256:04b0a6fdacfc -->
+<!-- from WORKBOOK.md sha256:739895671739 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. In the conversation's window, **Internal note** tab: type and press **Add note**.
+1. In the conversation, at the foot of the thread, **Internal note** tab: type and press **Add note**.
 2. The note shows in the thread, in yellow, with its author (by name, never their email) and its time; the other side
    never sees it and it does not go to the mailbox.
 3. Whoever wrote it, the manager, the administrator and the owner can **Delete it**.
 In: the note's text.
 Out: notice `email_inbox.note.added` / `email_inbox.note.deleted`.
-If it fails: the reason in the window; the employee does not delete someone else's note.
+If it fails: the reason in the conversation; the employee does not delete someone else's note.
 Involved: no other app
 
 ### EMAIL_INBOX-F18 Link the conversation to a record or create the record
-<!-- from WORKBOOK.md sha256:5b6b67b0a0dc -->
+<!-- from WORKBOOK.md sha256:162df2b21467 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. In the window without a record, **Link to a record** searches Customers by name, phone or email; choosing one links
+1. In the conversation without a record, **Link to a record** searches Customers by name, phone or email; choosing one links
    it.
 2. Or **Create record**: creates in Customers a record with the sender's name (or their address, if it has no name)
    and their email, with the source "Email", and links it.
@@ -660,7 +686,7 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:dee5fcd0bc5f -->
+<!-- from WORKBOOK.md sha256:78f171a94f38 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -673,7 +699,9 @@ Steps:
 3. To answer or write, it drafts the email and shows it whole in its confirmation card: from which account, to whom,
    the subject, the text and the attachments. You send it when you confirm; if you ask for changes, it shows it again.
    A file you hand it in the conversation (a photo, a PDF) goes attached if you ask ("send this quote to
-   pedidos@proveedor.es"), and the card names it among the attachments.
+   pedidos@proveedor.es"), and the card names it among the attachments. From an open conversation or new email,
+   **Draft with the assistant** hands it the question and opens it beside them, without closing them or losing what
+   was typed.
 4. It also assigns, changes the status, leaves notes, links the customer record and moves conversations, always with
    its card before doing anything. The card says the conversation, the person and the record it is going to touch as
    the action finds them ("Conversation: Ana López", "Assigned to: Luis Gil"), never the words you said; if what you

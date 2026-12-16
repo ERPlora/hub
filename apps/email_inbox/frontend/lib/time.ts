@@ -1,4 +1,5 @@
-// When an email came, as the inbox's list says it, on the BUSINESS clock: the time if it is today, «Yesterday», or the
+// When an email came, on the BUSINESS clock: as the inbox's list says it, the time if it is today, «Yesterday», or the
+// date; as a thread says it, the time if it is today, the day of the week and the time for the six days before, or the
 // date. The time of day is the library's (`formatTimeOfDay`), the same a time field shows.
 import { formatTimeOfDay } from '@erplora/ui/components';
 
@@ -28,7 +29,7 @@ function dayBefore(day: string): string {
   return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
 }
 
-function shortDate(instant: Date, options: ListTimeOptions, withYear: boolean): string {
+function shortDate(instant: Date, options: Pick<ListTimeOptions, 'locale' | 'timeZone'>, withYear: boolean): string {
   const format: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', timeZone: options.timeZone };
   if (withYear) format.year = 'numeric';
   return new Intl.DateTimeFormat(options.locale || 'en', format).format(instant).replace(/\.$/, '').replace(/\.\s/, ' ');
@@ -43,4 +44,28 @@ export function listTime(value: string | null | undefined, options: ListTimeOpti
   if (day === today) return formatTimeOfDay(wallClockIn(options.timeZone, instant).slice(11), options.locale || 'en');
   if (day === dayBefore(today)) return options.yesterday;
   return shortDate(instant, options, day.slice(0, 4) !== today.slice(0, 4));
+}
+
+export type ThreadTimeOptions = Pick<ListTimeOptions, 'locale' | 'timeZone' | 'now'>;
+
+/** How many days of the business calendar go from `earlier` to `later` (both `YYYY-MM-DD`). */
+function daysBetween(earlier: string, later: string): number {
+  const utc = (day: string) => {
+    const [y, m, d] = day.split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  return Math.round((utc(later) - utc(earlier)) / 86_400_000);
+}
+
+export function threadTime(value: string, options: ThreadTimeOptions): string {
+  const instant = new Date(value);
+  if (Number.isNaN(instant.getTime())) return value;
+  const day = dayOf(instant, options.timeZone);
+  const today = dayOf(options.now ?? new Date(), options.timeZone);
+  const days = daysBetween(day, today);
+  if (days < 0 || days >= 7) return shortDate(instant, options, day.slice(0, 4) !== today.slice(0, 4));
+  const time = formatTimeOfDay(wallClockIn(options.timeZone, instant).slice(11), options.locale || 'en');
+  if (days === 0) return time;
+  const weekday = new Intl.DateTimeFormat(options.locale || 'en', { weekday: 'short', timeZone: options.timeZone }).format(instant);
+  return `${weekday.replace(/\.$/, '')} ${time}`;
 }

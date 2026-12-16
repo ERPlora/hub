@@ -126,7 +126,7 @@ test('CHAT-F07: a text with a photo and a PDF shows the photo in place and the P
 
   const { page: inbox } = await ownerAt(browser);
   await contact(inbox, LUCIA.name).click();
-  const conversation = inbox.locator('ion-modal[data-testid=email-inbox-conversation]');
+  const conversation = shown(inbox).locator('[data-testid=email-inbox-conversation]');
   await expect(conversation.locator('[data-testid=email-inbox-message]')).toHaveCount(2);
   await expect(conversation.locator('[data-testid=email-inbox-message]').last()).toContainText('color.png');
   await expect(conversation.locator('[data-testid=email-inbox-message]').last()).toContainText('presupuesto.pdf');
