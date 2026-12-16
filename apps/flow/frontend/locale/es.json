@@ -1273,6 +1273,7 @@
       "sales_order__order__customers": "Buscar clientes a los que tomar un pedido",
       "sales_order__order__get": "Leer un pedido de venta",
       "sales_order__order__list": "Buscar pedidos de venta",
+      "sales_order__order__prices": "Leer los precios de unos productos para un cliente",
       "sales_order__order__update": "Cambiar un pedido de venta",
       "sales_order__order__usual": "Leer lo que suele pedir un cliente",
       "invoice__invoice__mark_paid": "Marcar una factura como pagada",
