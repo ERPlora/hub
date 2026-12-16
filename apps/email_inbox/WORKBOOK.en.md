@@ -150,7 +150,7 @@ access.". With accounts connected but none the viewer has access to: "You have n
 **Go to Settings** for whoever can configure.
 
 #### Conversation
-<!-- from WORKBOOK.md sha256:0f7af675a336 -->
+<!-- from WORKBOOK.md sha256:78c31351a9c2 -->
 It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
 **Close** beside the list, **Back to the list** on the whole page. It shows the contact, their address (only to whoever
 sees customers' contact details), the account and the status; the linked Customers record (with a link) or **Link to a
@@ -177,8 +177,8 @@ draft could not be saved") and **Send**. The buttons are their icon alone, with 
 kept by itself a few seconds after you stop.
 
 If somebody else has a reply half written, above the composer comes "Draft by Marta · saved yesterday 7:32 PM" (or
-"Marta is writing a reply", if they saved it less than 2 minutes ago) with **Take the draft**; the text is read but not
-changed or sent until it is taken. **Internal note** keeps working.
+"Marta is writing a reply", if they saved it less than 2 minutes ago) with **Take the draft**; the text is read, with
+their name in **From**, but not changed or sent until it is taken. **Internal note** keeps working.
 
 A conversation has a single reply at a time, half written or on its way. While one goes out, in the composer's place
 comes "Sending…" with **Undo** for whoever sent it, and "Marta is sending a reply" for the others, who cannot start

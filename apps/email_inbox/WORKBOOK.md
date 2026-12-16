@@ -181,8 +181,8 @@ guardado · 12:41» o «No se pudo guardar el borrador») y **Enviar**. Los boto
 al pasar por encima. Lo que escribes se guarda solo unos segundos después de parar.
 
 Si otra persona tiene una respuesta a medias, encima del redactor sale «Borrador de Marta · guardado ayer 19:32» (o
-«Marta está escribiendo una respuesta», si lo guardó hace menos de 2 minutos) con **Tomar el borrador**; el texto se lee
-pero no se cambia ni se envía hasta tomarlo. **Nota interna** sigue funcionando.
+«Marta está escribiendo una respuesta», si lo guardó hace menos de 2 minutos) con **Tomar el borrador**; el texto se lee,
+con su nombre en **De**, pero no se cambia ni se envía hasta tomarlo. **Nota interna** sigue funcionando.
 
 Una conversación tiene una sola respuesta a la vez, a medias o saliendo. Mientras una sale, en el lugar del redactor
 se lee «Enviando…» con **Deshacer** para quien la envió, y «Marta está enviando una respuesta» para los demás, que no

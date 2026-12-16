@@ -49,7 +49,6 @@ const replying = ref(false);
 const writing = computed(() => replying.value || noteText.value.trim() !== '');
 watch(writing, (now) => emit('dirty', now));
 const composer = useTemplateRef<InstanceType<typeof EmailComposer>>('composer');
-const from = computed(() => [session.user.value?.label, conversation.value?.account_address].filter(Boolean).join(' · '));
 const thread = computed(() => messages.data.value?.rows ?? []);
 /** The reply it writes, in this conversation: the page opens another one in a new pane. */
 const target = { conversationId: props.conversationId };
@@ -187,7 +186,7 @@ defineExpose({ flush });
         testid="email-inbox-composer"
         :target="target"
         :zone="zone"
-        :from="from"
+        :address="conversation.account_address"
         :contact="conversation.display_name"
         :thread="thread"
         :note-pending="noting.adding.value"

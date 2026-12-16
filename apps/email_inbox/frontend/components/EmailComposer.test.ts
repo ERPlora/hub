@@ -25,7 +25,7 @@ async function mountReply(start: DraftOut | null = null, answers: Record<string,
   const m = await mountInbox(EmailComposer, {
     props: {
       target: { conversationId: 'c1' },
-      from: 'Lucía · citas@salon.example',
+      address: 'citas@salon.example',
       thread: [message()],
       zone: 'Europe/Madrid',
       testid: 'reply',
@@ -52,7 +52,7 @@ afterEach(() => vi.useRealTimers());
 describe('EmailComposer: a reply', () => {
   it('waits for its conversation’s draft before it can be written in', async () => {
     const m = await mountInbox(EmailComposer, {
-      props: { target: { conversationId: 'c1' }, from: 'Lucía · citas@salon.example', zone: 'Europe/Madrid', testid: 'reply' },
+      props: { target: { conversationId: 'c1' }, address: 'citas@salon.example', zone: 'Europe/Madrid', testid: 'reply' },
     });
     await m.live();
     expect(m.wrapper.findComponent(InboxComposer).exists()).toBe(false);
@@ -130,6 +130,14 @@ describe('EmailComposer: a reply', () => {
     expect([prop(line, 'mine'), prop(line, 'author')]).toEqual([false, 'Marta']);
     expect(m.wrapper.findComponent(InboxDraftLine).exists()).toBe(false);
     expect(prop(m.composer(), 'disabled')).toBe(true);
+  });
+
+  it('says in «From» whoever wrote the reply it shows, not who reads it', async () => {
+    for (const status of ['draft', 'sending'] as const) {
+      const m = await mountReply(draft({ status, mine: false, author_name: 'Marta' }));
+      expect(prop(m.wrapper.findComponent(EmailFields), 'from')).toBe('Marta · citas@salon.example');
+      m.wrapper.unmount();
+    }
   });
 
   it('says why its reply came back from its way without leaving', async () => {

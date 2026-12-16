@@ -2,8 +2,10 @@
 // The email inbox's drafts and «Undo», in a hidden Chrome against the run's fake mail servers (email-inbox-helpers.ts):
 // a reply is kept by itself, survives a reload and goes on; the employee's draft is read by the owner, who takes it;
 // sending says «Sent» with «Undo», which brings the text back and sends nothing; let go, it leaves through the account's
-// SMTP server once; sent and left, the worker's task sends it; a new email refused says why and keeps what is written;
-// «Drafts» lists the person's own. Each screen captured at 1280, 820 and 390, in Spanish.
+// SMTP server once; sent and left, the worker's task sends it; a reply on its way takes the composer's place, with
+// «Undo» for its author and who sends it for the others, after a reload too; each draft opened from «Drafts» shows its
+// own words; a new email refused says why and keeps what is written; «Drafts» lists the person's own. Each screen
+// captured at 1280, 820 and 390, in Spanish.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -41,6 +43,8 @@ const opened = (page: Page) => shown(page).locator('[data-testid=email-inbox-con
 const composer = (page: Page) => opened(page).locator('[data-testid=email-inbox-composer]');
 const text = (page: Page) => composer(page).locator('[data-testid=email-inbox-composer-text] textarea');
 const status = (page: Page) => composer(page).locator('[data-testid=email-inbox-composer-status]');
+const sending = (page: Page) => composer(page).locator('[data-testid=email-inbox-composer-sending]');
+const sentNotice = (page: Page) => page.getByTestId('toast').filter({ hasText: 'Enviado' }).first();
 
 eachSpecOwnsTheInbox({ connect: ACCOUNT, read: true });
 
@@ -153,14 +157,15 @@ test('«Undo» brings the reply back and nothing leaves; let go, it leaves once'
   await writeReply(page, 'Os esperamos el sábado a las 21:00.');
   const before = sentEmails().length;
   await composer(page).locator('[data-testid=email-inbox-composer-send]').click();
-  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(sending(page)).toContainText('Enviando…');
+  await sentNotice(page).getByRole('button', { name: 'Deshacer' }).click();
   await expect(text(page)).toHaveValue('Os esperamos el sábado a las 21:00.', { timeout: 15_000 });
   await page.waitForTimeout(12_000);
   expect(sentEmails().length, 'nothing left once undone').toBe(before);
 
   await composer(page).locator('[data-testid=email-inbox-composer-send]').click();
   // Captured while «Undo» is offered; the email leaves when it ends.
-  await capturedAtSizes(page, 'email-inbox-sent-undo', SIZES, () => expect(page.getByRole('button', { name: 'Deshacer' })).toBeVisible());
+  await capturedAtSizes(page, 'email-inbox-sent-undo', SIZES, () => expect(sentNotice(page).getByRole('button', { name: 'Deshacer' })).toBeVisible());
   const sent = opened(page).locator('[data-testid=email-inbox-message-state]').last();
   await expect(sent).toContainText('Enviado', { timeout: 30_000 });
   await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took it once' }).toBe(before + 1);
@@ -172,10 +177,74 @@ test('sent and left at once, the worker’s task sends it', async ({ browser }) 
   await writeReply(page, 'Os mando la carta de grupos.');
   const before = sentEmails().length;
   await composer(page).locator('[data-testid=email-inbox-composer-send]').click();
-  await expect(page.getByRole('button', { name: 'Deshacer' })).toBeVisible();
+  await expect(sentNotice(page)).toBeVisible();
   await context.close();
   expect(JSON.parse(sendDueDrafts())).toEqual({ emails: 1 });
   await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took it' }).toBe(before + 1);
+});
+
+test('a reply on its way takes the composer’s place: «Undo» for its author, who sends it for the others', async ({ browser }) => {
+  const employee = await hostPage(browser, A, { next: '/email_inbox/inbox', credentials: EMPLOYEE });
+  const owner = await ownerAt(browser);
+  await employeeSees(owner.context);
+  await openLucia(owner.page);
+  await writeReply(owner.page, 'Reservado: 12 personas el sábado.');
+  const before = sentEmails().length;
+  await composer(owner.page).locator('[data-testid=email-inbox-composer-send]').click();
+  await expect(sending(owner.page)).toContainText('Enviando…');
+  // A reload takes the page's own countdown with it: the reply stays on its way, and the conversation still says so.
+  await owner.page.reload();
+  const mine = sending(owner.page);
+  await expect(mine).toContainText('Enviando…', { timeout: 15_000 });
+  await capturedAtSizes(owner.page, 'email-inbox-reply-sending', SIZES, async () => {
+    await mine.scrollIntoViewIfNeeded();
+    await expect(mine.locator('[data-testid=email-inbox-composer-sending-undo]')).toBeVisible();
+  });
+  // The others read it in Spanish too, like the rest of the captures.
+  await employee.context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  await employee.page.reload();
+  await expect(employee.page.locator('html')).toHaveAttribute('lang', /^es/);
+  await openLucia(employee.page);
+  const theirs = sending(employee.page);
+  await expect(theirs).toContainText('está enviando una respuesta', { timeout: 15_000 });
+  await expect(theirs.locator('[data-testid=email-inbox-composer-sending-undo]')).toHaveCount(0);
+  await capturedAtSizes(employee.page, 'email-inbox-reply-sending-other', SIZES, async () => {
+    await theirs.scrollIntoViewIfNeeded();
+    await expect(theirs).toBeVisible();
+  });
+  await owner.page.setViewportSize({ width: 1280, height: 860 });
+  await mine.locator('[data-testid=email-inbox-composer-sending-undo]').click();
+  await expect(text(owner.page)).toHaveValue('Reservado: 12 personas el sábado.', { timeout: 15_000 });
+  await expect(theirs, 'the others see it is a draft again').toBeHidden({ timeout: 15_000 });
+  expect(sentEmails().length, 'nothing left once undone').toBe(before);
+  const left = await api<{ rows: { id: string }[] }>(owner.context, A, 'GET', '/email_inbox/drafts');
+  for (const row of left.data.rows) await api(owner.context, A, 'POST', '/email_inbox/drafts/discard', { id: row.id });
+  await employee.context.close();
+});
+
+test('each new email opened from «Drafts» shows its own words, one after another', async ({ browser }) => {
+  const { context, page } = await ownerAt(browser);
+  const [account] = await emailAccounts(context);
+  const subjects = [`Pedido de naranjas ${RUN}`, `Pedido de limones ${RUN}`];
+  for (const subject of subjects) {
+    const saved = await api(context, A, 'POST', '/email_inbox/drafts/save', {
+      send_key: crypto.randomUUID(),
+      account_id: account.id,
+      to: [{ address: `proveedor.${RUN}@frutas.example`, name: '' }],
+      subject,
+      text: `${subject}: dos cajas.`,
+      version: 0,
+    });
+    expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+  }
+  await shown(page).locator('[data-testid=email-inbox-drafts-folder]').click();
+  const subjectField = shown(page).locator('[data-testid=email-inbox-compose] [data-testid=email-inbox-composer-subject] input');
+  for (const subject of subjects) {
+    await shown(page).locator('[data-testid=email-inbox-draft-subject]', { hasText: subject }).click();
+    await expect(subjectField).toHaveValue(subject, { timeout: 15_000 });
+  }
+  const left = await api<{ rows: { id: string }[] }>(context, A, 'GET', '/email_inbox/drafts');
+  for (const row of left.data.rows) await api(context, A, 'POST', '/email_inbox/drafts/discard', { id: row.id });
 });
 
 test('a new email refused says why and keeps what is written', async ({ browser }) => {

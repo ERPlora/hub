@@ -146,12 +146,12 @@ describe('ConversationPane', () => {
     expect(m.sent().at(-1)).toMatchObject({ path: '/api/email_inbox/notes', body: { id: 'c1', text: 'Llamarla mañana' } });
   });
 
-  it('offers the composer only to whoever may answer, from the account with the person’s name, over its thread', async () => {
+  it('offers the composer only to whoever may answer, from the conversation’s account, over its thread', async () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
     const composer = m.wrapper.findComponent(EmailComposer);
-    expect([prop(composer, 'from'), prop(composer, 'target'), prop(composer, 'testid')]).toEqual([
-      'Lucía · citas@salon.example',
+    expect([prop(composer, 'address'), prop(composer, 'target'), prop(composer, 'testid')]).toEqual([
+      'citas@salon.example',
       { conversationId: 'c1' },
       'email-inbox-composer',
     ]);

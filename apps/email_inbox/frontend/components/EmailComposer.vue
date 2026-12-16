@@ -27,8 +27,8 @@ const props = withDefaults(
     testid: string;
     /** The business's time zone. */
     zone: string | undefined;
-    /** A reply's account and the person, as said. */
-    from?: string;
+    /** A reply's account address: «From» says it with whoever writes the reply. */
+    address?: string;
     /** Whom a reply goes to, as the inbox names them: said instead of addresses that may not be shown. */
     contact?: string;
     /** A reply's thread: the email it answers is quoted from it. */
@@ -38,7 +38,7 @@ const props = withDefaults(
     notePending?: boolean;
     noteError?: string;
   }>(),
-  { from: undefined, contact: undefined, thread: () => [], accounts: () => [], notePending: false, noteError: undefined },
+  { address: undefined, contact: undefined, thread: () => [], accounts: () => [], notePending: false, noteError: undefined },
 );
 const emit = defineEmits<{
   sent: [sent: DraftSentOut];
@@ -72,6 +72,12 @@ const modes = computed<InboxComposerMode[]>(() =>
       ]
     : [{ value: 'new', label: t('email_inbox.compose.title'), icon: 'ion:create-outline' }],
 );
+/** Somebody else's reply shown here goes out with their name, not with the reader's. */
+const writer = computed(() => {
+  const theirs = draft.other.value ?? (draft.onItsWay.value?.mine ? null : draft.onItsWay.value);
+  return theirs?.author_name ?? session.user.value?.label;
+});
+const from = computed(() => (props.address ? [writer.value, props.address].filter(Boolean).join(' · ') : undefined));
 const when = (value: string | null) => (value ? threadTime(value, { locale: locale.value, timeZone: props.zone }) : '');
 const text = computed({ get: () => draft.form.value.text, set: (value: string) => (draft.form.value = { ...draft.form.value, text: value }) });
 const canSend = computed(() =>
