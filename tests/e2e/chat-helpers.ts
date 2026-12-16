@@ -221,6 +221,7 @@ export interface Conversation {
   unread: boolean;
   replies_left: number;
   emails: boolean;
+  blocked: boolean;
 }
 
 /** The conversation of `email` the team's list gives first (the newest), or undefined. */

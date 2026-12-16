@@ -27,7 +27,7 @@ del negocio o con un QR) y el equipo le contesta desde el Hub.
 cd hub   # o tu worktree
 TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/chat
 pnpm exec vitest run apps/chat
-CI=1 pnpm e2e tests/e2e/chat-customer.spec.ts tests/e2e/chat-notice.spec.ts tests/e2e/chat-replies.spec.ts tests/e2e/chat-settings.spec.ts
+CI=1 pnpm e2e tests/e2e/chat-customer.spec.ts tests/e2e/chat-notice.spec.ts tests/e2e/chat-replies.spec.ts tests/e2e/chat-settings.spec.ts tests/e2e/chat-window.spec.ts tests/e2e/chat-bar.spec.ts tests/e2e/chat-block.spec.ts
 ```
 
 Las de navegador no necesitan servidores de correo: el correo de cada respuesta sale por el de la plataforma, que la
