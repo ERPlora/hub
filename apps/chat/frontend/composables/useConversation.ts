@@ -89,6 +89,7 @@ function useThread(api: ApiClient, keys: ConversationKey) {
     try {
       const page = await api.call('chat.public.messages', before ? { key, before } : { key });
       if (asked !== lastAsked) return;
+      keys.opened();
       thread.value = take(page);
       heard(page.emails);
       failed.value = false;
@@ -161,7 +162,9 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
       throw error;
     }
     clientKey = newKey();
-    if (!key) {
+    if (key) {
+      keys.opened();
+    } else {
       keys.keep(sent.key);
       // A conversation starts getting the emails: only the customer stops them.
       emails.value = true;

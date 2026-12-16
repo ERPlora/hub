@@ -1,8 +1,9 @@
-// flow: CHAT-F01 CHAT-F04 CHAT-F05 CHAT-F13
+// flow: CHAT-F01 CHAT-F04 CHAT-F05 CHAT-F13 CHAT-F18
 // The chat's settings and its page, in a hidden Chrome (chat-helpers.ts), with the business's website published: with
 // the Chat just turned on, the page is open to customers with its link and QR, and the website's button starts hidden;
 // closed and saved, a message the customer was sending turns the page to say the chat is not available, with «Go to the
-// website», while the team still answers the conversations it had; open again, the customer writes again; the link
+// website», while the team still answers the conversations it had; open again, the customer writes again; closed, an
+// email's link still stops the emails without showing the conversation; the link
 // copied, the QR's sheet printed (the browser's print dialog stood in for) and its PNG downloaded; and the website shows
 // its round button while it is «Visible» and the chat open, which leads to the chat page, and hides it otherwise. Each
 // screen captured in the three sizes, in Spanish.
@@ -25,6 +26,7 @@ import {
   conversationWindow,
   customerBrowser,
   emailField,
+  keptKey,
   messagesBy,
   newestAnswerEmail,
   openChat,
@@ -133,6 +135,32 @@ test('CHAT-F01, F13: closed, the customer’s message turns the page to say so a
   await openChat(customer);
   await expect(messagesBy(customer, 'agent').last()).toContainText('Sí, de 10 a 20.');
   await sendText(customer, 'Gracias, paso el lunes.');
+});
+
+test('CHAT-F13, F18: closed, an email’s link still stops the emails, without showing the conversation', async ({ browser }) => {
+  const key = await keptKey(run.customer.page);
+  expect(key, 'the customer’s browser keeps the conversation').not.toBe('');
+  const { context } = await teamAt(browser, '/');
+  await chatSettings(context, { open: false });
+  const fromEmail = await customerBrowser(browser);
+  try {
+    const ask = fromEmail.page.locator('ion-modal').filter({ hasText: '¿Dejar de recibir correos de esta conversación?' });
+    await openChat(fromEmail.page, `#${key}&emails=off`);
+    await expect(shown(fromEmail.page).getByTestId('chat-door-closed')).toContainText(`El chat de ${BUSINESS} no está disponible`);
+    await expect(ask).toBeVisible();
+    await expect(fromEmail.page).toHaveURL(CHAT_PAGE);
+    await expect(fromEmail.page.getByTestId('support-chat')).toHaveCount(0);
+    await atEachSize(fromEmail.page, 'closed-emails-ask', () => expect(ask).toBeVisible());
+
+    await ask.getByTestId('chat-emails-ask-submit').click();
+    await expect(shown(fromEmail.page).getByTestId('chat-emails')).toContainText('No recibes correos de esta conversación.');
+    const resume = shown(fromEmail.page).getByTestId('chat-emails-resume');
+    await atEachSize(fromEmail.page, 'closed-emails-off', () => expect(resume).toBeVisible());
+    await expect.poll(async () => (await conversationOf(context, ROSA))?.emails, { message: 'the team sees the emails stopped' }).toBe(false);
+  } finally {
+    await fromEmail.context.close();
+    await chatSettings(context, { open: true });
+  }
 });
 
 test('CHAT-F04: the link copied, the QR’s sheet printed and its PNG downloaded; the link leads to the chat page', async ({ browser }) => {

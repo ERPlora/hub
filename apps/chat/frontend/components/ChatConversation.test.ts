@@ -158,6 +158,15 @@ describe('ChatConversation: coming back', () => {
     expect(localStorage.getItem(STORED)).toBeNull();
   });
 
+  it('a personal link that opens nothing says so and leaves the conversation this browser kept', async () => {
+    localStorage.setItem(STORED, 'older');
+    window.history.replaceState(null, '', `${PATH}#${KEY}`);
+    const { api } = door({ 'chat.public.messages': NOT_FOUND });
+    const s = await open(api);
+    expect(s.find('chat-start-lost').text()).toContain(NOT_FOUND.message);
+    expect(localStorage.getItem(STORED)).toBe('older');
+  });
+
   it('shows a photo in its place once it came from the business’s file store', async () => {
     localStorage.setItem(STORED, KEY);
     const { api, calls } = door({

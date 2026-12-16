@@ -1,13 +1,15 @@
 <script setup lang="ts">
 // The chat page a customer opens without a session, at `/p/<slug>/chat`, whose HTML base's public door serves: the
 // business's logo and name with «Chat» on top, then the conversation, every call through that door. Closed, it says so
-// and leads to the business's website when it has one published; a message that finds it closed turns it to say so.
+// and leads to the business's website when it has one published, and an email's link to stop the emails still works; a
+// message that finds it closed turns it to say so.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonPage, IonSpinner } from '@ionic/vue';
 import { shallowRef } from 'vue';
 import { useRoute } from 'vue-router';
 
+import ChatClosedEmails from '../components/ChatClosedEmails.vue';
 import ChatColumn from '../components/ChatColumn.vue';
 import ChatConversation from '../components/ChatConversation.vue';
 import { openDoor } from '../lib/door';
@@ -71,25 +73,30 @@ void load();
         />
         {{ $t('chat.door.loading') }}
       </p>
-      <EmptyState
-        v-else-if="!page.open"
-        icon="ion:chatbubbles-outline"
-        data-testid="chat-door-closed"
-        :heading="$t('chat.door.closed', { business: page.business_name || $t('chat.door.businessFallback') })"
-      >
-        <template
-          v-if="page.website_url"
-          #action
+      <template v-else-if="!page.open">
+        <EmptyState
+          icon="ion:chatbubbles-outline"
+          data-testid="chat-door-closed"
+          :heading="$t('chat.door.closed', { business: page.business_name || $t('chat.door.businessFallback') })"
         >
-          <ion-button
-            fill="outline"
-            data-testid="chat-door-to-website"
-            :href="page.website_url"
+          <template
+            v-if="page.website_url"
+            #action
           >
-            {{ $t('chat.door.toWebsite') }}
-          </ion-button>
-        </template>
-      </EmptyState>
+            <ion-button
+              fill="outline"
+              data-testid="chat-door-to-website"
+              :href="page.website_url"
+            >
+              {{ $t('chat.door.toWebsite') }}
+            </ion-button>
+          </template>
+        </EmptyState>
+        <ChatClosedEmails
+          :api="api"
+          :slug="slug"
+        />
+      </template>
       <ChatConversation
         v-else
         :api="api"

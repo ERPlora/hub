@@ -2,6 +2,7 @@
 // name with «Chat» on top, and every call through base's public door for the business's slug (its addresses are
 // `lib/door.test.ts`'s), never the team's API nor its live stream. Closed, it says so and leads to the website if there
 // is one; a message that finds it closed turns the page to say so.
+import { ConfirmDialog } from '@erplora/ui/components';
 import { ApiError, resetRecaptcha } from '@erplora/ui/sdk';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -111,6 +112,19 @@ describe('PublicChatPage', () => {
     expect(s.find('chat-door-closed').exists()).toBe(true);
     expect(s.find('chat-door-to-website').exists()).toBe(false);
     expect(calls.map(({ op }) => op)).toEqual(['chat.public.page']);
+  });
+
+  it('closed, still asks before stopping the emails from an email’s link, and wipes its key from the address bar', async () => {
+    window.history.replaceState(null, '', `/p/salon-aurora/chat#${KEY}&emails=off`);
+    const calls = door({
+      'chat.public.page': { ...PAGE, open: false },
+      'chat.public.messages': { messages: [], has_more: false, emails: true },
+    });
+    const s = await open();
+    expect(s.find('chat-door-closed').exists()).toBe(true);
+    expect(s.wrapper.findComponent(ConfirmDialog).props('open')).toBe(true);
+    expect(calls.map(({ op }) => op)).toEqual(['chat.public.page', 'chat.public.messages']);
+    expect([s.find('support-chat').exists(), window.location.hash]).toEqual([false, '']);
   });
 
   it('says why the chat did not load, and loads it again on «Try again»', async () => {
