@@ -7,10 +7,17 @@
 // drawer on it (PRINTING-F23, never on the computer's own printer), active ones only. From the search, a new network
 // printer at its factory address is set up (PRINTING-F25) and opens «New printer» like a printer found. Every change
 // comes back through the stream by itself.
-import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
+import {
+  DataTable,
+  type DataTableAction,
+  type DataTableColumn,
+  type DataTablePrimaryAction,
+  EmptyState,
+  InlineFeedback,
+  StatusPill,
+} from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, toastError, toastSuccess, useSession, useSurface } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
+import { AppPage, toastError, toastSuccess, useSession, useSurface } from '@erplora/ui/shell';
 import { computed, shallowRef } from 'vue';
 
 import DiscoverPrintersModal from '../components/DiscoverPrintersModal.vue';
@@ -110,7 +117,10 @@ const actions = computed<DataTableAction<PrinterOut>[]>(() => [
 
 const editing = shallowRef(false);
 const target = shallowRef<PrinterOut | null>(null);
-// «Search printers» (PRINTING-F02): what the device found opens «New printer» filled in.
+// «Search printers» (PRINTING-F02), beside the «+»: what the device found opens «New printer» filled in.
+const search = computed<DataTablePrimaryAction | undefined>(() =>
+  canManage.value ? { label: t('printing.discover.action'), icon: 'search-outline' } : undefined,
+);
 const discovering = shallowRef(false);
 const draft = shallowRef<PrinterDraft | null>(null);
 const known = computed(() => rows.value.map((row) => row.target));
@@ -187,28 +197,12 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
       <QueueSummary />
 
       <section class="printing-printers__list page-fill">
-        <div class="printing-printers__head">
-          <h2
-            class="printing-printers__heading"
-            data-testid="printing-printers-heading"
-          >
-            {{ $t('printing.printers.heading') }}
-          </h2>
-          <ion-button
-            v-if="canManage"
-            size="small"
-            fill="outline"
-            data-testid="printing-printers-discover"
-            :aria-label="$t('printing.discover.action')"
-            :title="$t('printing.discover.action')"
-            @click="discovering = true"
-          >
-            <HubIcon
-              slot="icon-only"
-              name="ion:search-outline"
-            />
-          </ion-button>
-        </div>
+        <h2
+          class="printing-printers__heading"
+          data-testid="printing-printers-heading"
+        >
+          {{ $t('printing.printers.heading') }}
+        </h2>
         <InlineFeedback
           tone="info"
           icon="information-circle-outline"
@@ -233,6 +227,7 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
           :loading="list.status.value === 'loading'"
           :error="tableError"
           :addable="canManage"
+          :primary-action="search"
           :actions="actions"
           :max-inline-actions="3"
           :entity-label="{ one: $t('printing.printers.entity.one'), many: $t('printing.printers.entity.many') }"
@@ -240,6 +235,7 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
           :columns="columns"
           route-query
           @add="add()"
+          @primary-action="discovering = true"
           @action="onAction"
           @retry="list.refresh()"
         >
@@ -300,13 +296,6 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
 }
 .printing-printers__list {
   gap: 8px;
-}
-.printing-printers__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 .printing-printers__heading {
   margin: 0;

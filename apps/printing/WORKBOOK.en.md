@@ -99,7 +99,7 @@ automatic from that search, with "Set up my network printer". On each row, "Test
 drawer" opens the drawer connected to it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:3b04277bf0a6 -->
+<!-- from WORKBOOK.md sha256:362415f17991 -->
 Menu **Printing → Printers**. Title "Printing". Two areas, in this order:
 
 - **Print queue**: one card for each role that has a printer or jobs
@@ -126,8 +126,8 @@ Menu **Printing → Printers**. Title "Printing". Two areas, in this order:
   minute), "With errors" (the last attempt failed: underneath, "Last error: …", said as in PRINTING-F19) or
   "Inactive". Per row:
   "Edit", "Test", "Test the drawer" (not on the system printer, which has no drawer) and
-  "Deactivate"/"Activate"; "Test" and "Test the drawer", only on an active one. At the top, "Search printers" (PRINTING-F02) and "Add
-  printer". Empty: "No printers yet. Add the one at your till by its address.". A note reminds that the paper is
+  "Deactivate"/"Activate"; "Test" and "Test the drawer", only on an active one. In the table's bar, "Add printer"
+  (the "+") and, beside it, the magnifying glass "Search printers" (PRINTING-F02), each one with its icon alone. Empty: "No printers yet. Add the one at your till by its address.". A note reminds that the paper is
   taken out by the ERPlora app on the device next to the printer; in a browser it adds "a browser cannot reach
   printers", and inside the app it does not talk about browsers.
 
@@ -347,7 +347,7 @@ minute does not make it ring (a device that restarts is not an alarm).
 Involved: PRINTING-F14, PRINTING-F18, CASH_REGISTER-F08, BASE-F01, BASE-F57
 
 ### PRINTING-F02 Find a network printer without typing its address
-<!-- from WORKBOOK.md sha256:101717871605 -->
+<!-- from WORKBOOK.md sha256:d250724a936c -->
 Status: partial — the search is in Printers and the ERPlora app on the device does it for the
 business opened from it at erplora.com; since version 1.1.34 of the app, also on a network without internet
 access (it goes through the network of its Wi-Fi or its cable). It has yet to be tried on a device, with a real
@@ -355,7 +355,7 @@ printer, on such a network
 Actor: administrator, manager
 Screen: Printers
 Steps:
-1. In **Printing → Printers**, press "Search printers".
+1. In **Printing → Printers**, press the magnifying glass "Search printers", beside the "+" in the table's bar.
 2. The device's app searches the network (on the phone, also the paired Bluetooth ones; on the
    computer, its USB queues) and lists what it finds: name, connection and address. One that gives no name of
    its own shows one in the language of whoever is looking, like "Network printer (192.168.1.50)". The ones the
@@ -375,12 +375,13 @@ that it is on and on the same network, or add it by its address.".
 Involved: PRINTING-F03, PRINTING-F25
 
 ### PRINTING-F03 Add a printer by its address
-<!-- from WORKBOOK.md sha256:2fde1ed43336 -->
+<!-- from WORKBOOK.md sha256:da7896639f31 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
 Steps:
-1. Press "Add printer".
+1. Press "Add printer", the "+" in the table's bar. Beside it, the magnifying glass "Search printers" finds a printer
+   on the network without typing its address.
 2. Type the "Name" ("Till", "Kitchen"), choose the "Connection" and type its address: the IP (or the
    network name) and the port for a network one (the IP is on the configuration sheet the printer prints
    when you switch it on with the feed button held down); the MAC for a paired Bluetooth one; the
@@ -412,7 +413,7 @@ as AA:BB:CC:DD:EE:FF.", "Type the print queue's name as the system gives it (no
 spaces, slashes or #).", "The system printer prints A4 pages: give it the Receipt role.", "The code table goes
 from 0 to 255.". Without a name, "Give the printer a name.". Each notice shows under its field and goes as soon as that field changes,
 without tapping "Save" again; another field's stays until its own changes.
-Involved: PRINTING-F04, PRINTING-F05
+Involved: PRINTING-F02, PRINTING-F04, PRINTING-F05
 
 ### PRINTING-F04 Assign what comes out of each printer
 <!-- from WORKBOOK.md sha256:975d3699487e -->
@@ -1024,7 +1025,7 @@ Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, 
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Set up a WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:6bb4866c8909 -->
+<!-- from WORKBOOK.md sha256:24c0d16b2d31 -->
 Status: not done — the ERPlora app for Android has yet to join for a moment the network the printer gives out, give
 it the business's WiFi, restart it and find it on that WiFi afterwards; and the "Set up my network printer" window has
 yet to carry the "Iggual WiFi" brand with its form and the help for the printer's button (ERPlora/app#123). The
@@ -1039,7 +1040,8 @@ Steps:
 2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
 3. Choose "Iggual WiFi" in "Brand". The option only shows if the installed app can set it up.
 4. "WiFi network" comes already filled in with the network the tablet is connected to. Type its password in "WiFi
-   password" and tap "Set up". The password only travels to the printer: it is not kept in the Hub or in any log.
+   password" and tap "Set up". The password only travels to the printer: it is not kept in the Hub or in any log. Under
+   them, "Enter my printer's details" shows from the start, for whoever already has the configuration sheet (step 9).
 5. Android asks whether the tablet may connect to the printer's network, "Printer": accept it. The window says
    "Connecting to the printer…", which can last up to a minute: the app waits that long for the printer's network to
    show up before saying it could not connect.
@@ -1051,17 +1053,17 @@ Steps:
    its role and save it." shows. Choose its "Role" and tap "Save", as when adding a printer by its address.
 8. While the app works, the window does not close until it finishes, as when setting up a cable printer: "Cancel"
    only closes it before starting or once there is a result.
-9. If the app cannot connect by itself ("The tablet could not connect to the printer.", below), next to that notice
-   and the button steps "Enter my printer's details" shows. It opens three fields already filled in with the factory
-   values: "Printer's network" (Printer), "Password of that network" (empty: it has none) and "Printer's address"
-   (10.10.100.254), with "Correct them with what your printer's configuration sheet says. To print it, switch the
+9. "Enter my printer's details" shows as soon as the brand is chosen, and if the app cannot connect by itself ("The
+   tablet could not connect to the printer.", below) it stays under that notice and the button steps. It opens three
+   fields already filled in with the factory values: "Printer's network" (Printer), "Password of that network" (empty:
+   it has none) and "Printer's address" (10.10.100.254), with "Correct them with what your printer's configuration sheet says. To print it, switch the
    printer on holding FEED down and let go as soon as it starts printing: only the long sheet comes out.".
 10. Instead of typing them, "Fill in from a photo": take a photo of the configuration sheet or pick one already taken.
     The assistant reads from it the mode, the network, its password and the address, with the same photo reading as
     Expenses and the daily menu, and leaves the fields filled in for you to check; nothing is sent to the printer until
     you tap "Set up". With a plan without the assistant or with the month's messages used up (BASE-F104), "Fill in
     from a photo" does not show and the fields are typed by hand.
-11. Check the fields and tap "Set up" again: the app joins that network and talks to that address instead of the
+11. Check the fields and tap "Set up": the app joins that network and talks to that address instead of the
     factory ones, and carries on as in steps 5 to 7. The app takes the printer's address from the printer's own network
     when it can, so the address field is only needed when it cannot. The business's WiFi password is still the one you
     type in "WiFi password": the printer's details only say where it is.
@@ -1103,7 +1105,7 @@ Involved: PRINTING-F03, PRINTING-F25, PRINTING-F28, EXPENSE-F02, EXPENSE-F03, CO
 HUB_APP-F36 (ERPlora/app)
 
 ### PRINTING-F28 Set up an Epson WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:c2927f582887 -->
+<!-- from WORKBOOK.md sha256:5b54400862ca -->
 Status: not done — the ERPlora app for Android and the "Set up my network printer" window set it up following Epson's
 documentation, but we have not tried it with a printer yet (ERPlora/app#153)
 Actor: administrator, manager
@@ -1116,7 +1118,8 @@ Steps:
 3. Choose "Epson WiFi" in "Brand". The option only shows if the installed app can set it up.
 4. "WiFi network" comes already filled in with the network the tablet is connected to. Type its password in "WiFi
    password" and, in "Printer's password", the one on the sheet it printed or on the printer's label. "Set up" does not
-   turn on without both. The passwords only travel to the printer: they are not kept in the Hub or in any log.
+   turn on without both. The passwords only travel to the printer: they are not kept in the Hub or in any log. Under
+   them, "Enter my printer's details" shows from the start, as in PRINTING-F27.
 5. Tap "Set up". Android asks whether the tablet connects to the printer's network: accept it. The window says
    "Connecting to the printer…".
 6. The app gives it the business's WiFi and waits for the printer to restart by itself, about a minute: "Waiting for

@@ -27,7 +27,7 @@ test('PRINTING-F02: inside the app a printer found without a name is named in Sp
   }, ADDRESS);
   await page.reload();
   await printersReady(page);
-  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  await shown(page).locator('[data-testid=printing-printers-primary-action]').click();
   const modal = dialog(page, 'printing-discover');
   const row = modal.locator('[data-testid=printing-discover-row]');
   await expect(row.locator('h3')).toHaveText(NAMED);
