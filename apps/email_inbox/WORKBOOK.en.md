@@ -401,7 +401,7 @@ with Microsoft again, answering and writing from it say why nothing goes out.
 Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F23
 
 ### EMAIL_INBOX-F04 Disconnect an account
-<!-- from WORKBOOK.md sha256:3849664ea06a -->
+<!-- from WORKBOOK.md sha256:2852f7faf194 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -415,7 +415,7 @@ In: the account and the confirmation.
 Out: the account, its password, its access list and the copy of its conversations, notes, drafts and pending sendings,
 erased from the Hub; the mailbox is not touched. Notice `email_inbox.account.disconnected`.
 If it fails: "The account could not be disconnected" with the reason, and the account stays connected.
-Involved: CHAT-F11, CHAT-F13
+Involved: no other app
 
 ### EMAIL_INBOX-F05 Receive email in the inbox
 <!-- from WORKBOOK.md sha256:f76b8791f8c9 -->
@@ -542,7 +542,7 @@ has access to says "You have no access to this email account.".
 Involved: Customers (the record's name), BASE-F119
 
 ### EMAIL_INBOX-F10 Open an attachment
-<!-- from WORKBOOK.md sha256:55e9812bdfe1 -->
+<!-- from WORKBOOK.md sha256:4433a97c607d -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -555,7 +555,7 @@ In: the chosen email and attachment.
 Out: nothing changes, neither in the Hub nor in the mailbox.
 If it fails: if the email is no longer in the mailbox, "This email is no longer in the mailbox."; if the server does
 not answer, "The attachment could not be fetched from the mailbox. Try again in a few minutes.".
-Involved: CHAT-F07
+Involved: no other app
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
 <!-- from WORKBOOK.md sha256:16ce4d609379 -->
@@ -812,7 +812,7 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### EMAIL_INBOX-F23 Connect a Microsoft mailbox
-<!-- from WORKBOOK.md sha256:7b9e90a0e1f3 -->
+<!-- from WORKBOOK.md sha256:7633d4273010 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -846,9 +846,7 @@ Steps:
 In: the address and the sign-in on Microsoft's page; the password is typed there, never in the Hub.
 Out: the account, with the Microsoft permission stored encrypted like the passwords: nothing returns it, not the
 screen, the API, a log or the assistant; whoever connected it, on its access list; the first reading of the last 30
-days; notice `email_inbox.account.connected`. With a Microsoft account, what a customer writes through the business's
-chat stays only in the Hub, with no copy in the mailbox's inbox (Microsoft does not let a received email be created
-there): it is answered from the inbox (CHAT-F08), not from the usual email program (CHAT-F09).
+days; notice `email_inbox.account.connected`.
 If it fails: if the person cancels or does not give permission on Microsoft's page, the window goes back to the address
 without connecting anything: "ERPlora was not given permission at Microsoft.". If their organisation asks for an
 administrator's approval, the explanation and the approval link of step 3, and nothing is connected until it is
@@ -1002,7 +1000,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.draft.get` | A draft by its id (a new email's, only to whoever writes it); it is no tool of the assistant | F24, F26 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:f19edb12d824 -->
+<!-- from WORKBOOK.md sha256:3b6a99e05b37 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1023,7 +1021,6 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.conversation.move` | To "Important" or to "Other", once or always for its sender | F07 |
 | `email_inbox.conversation.link_customer` | Links to a record, creates the record or unlinks | F18 |
 | `email_inbox.note.add` / `email_inbox.note.delete` | Internal notes | F17 |
-| `email_inbox.account.set_chat` | Marks the account the business's chat uses, which then goes first (or unmarks it); it is no tool of the assistant and has no route in the API | F01 |
 | `email_inbox.draft.save` | Keeps a reply or a new email as it is, with its key and the version it starts from; refuses one that starts from an older version or is not whoever saves it's; it is no tool of the assistant | F24 |
 | `email_inbox.draft.discard` | Deletes one's own draft with its attachments | F24 |
 | `email_inbox.draft.take` | Gives whoever asks somebody else's draft in a conversation | F25 |
@@ -1036,13 +1033,15 @@ From the system (no public route):
 | Operation | Who calls it | Flows |
 |---|---|---|
 | `email_inbox.account.sync` | the worker's task that reads the accounts | F05, F06, F14 |
+| `email_inbox.account.next_sync`, `email_inbox.account.record_sync` | the task that reads the accounts: when it is due and how it went | F03, F05 |
+| `email_inbox.message.store`, `email_inbox.message.remove_gone` | the reading: stores each batch and takes out what is no longer in the mailbox | F05, F06, F08, F14 |
+| `email_inbox.attachment.locate` | opening an attachment: where it is in the mailbox, or what the Hub keeps while the mailbox does not have it | F10 |
+| `email_inbox.delivery.next_resume` | the scheduler: when there is some sending to retry | F12, F13, F20 |
 | `email_inbox.message.claim_delivery`, `email_inbox.message.record_delivery` | the sendings | F12, F13, F20 |
 | `email_inbox.delivery.resume` | the worker's task that retries the sendings | F12, F13, F20 |
 | `email_inbox.conversation.claim_for_customer`, `email_inbox.conversation.release_customer` | the reactions to Customers | F08 |
 | `email_inbox.conversation.move_customer` | the reactions to Customers | F22 |
 | `email_inbox.conversation.erase_for_customer` | the reactions to Customers | F21 |
-| `email_inbox.message.receive` | the business's chat: keeps its visitor's message as an email received and leaves it in the mailbox's inbox | F05 |
-| `email_inbox.conversation.transcript` | the business's chat: the conversation as its visitor sees it, without notes or mailbox data | F09 |
 | `email_inbox.draft.next_due`, `email_inbox.draft.send_due` | the worker's task of every minute: when the first draft sent goes out, and sending those whose time came | F27 |
 
 ### What it announces

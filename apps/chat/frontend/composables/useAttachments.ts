@@ -1,19 +1,21 @@
-// The files of a customer's conversation, which the Hub brings from the business's mailbox when they are asked for
-// (`chat.public.attachment`, in base64). The photos and videos the chat shows in their place are brought as soon as
-// their message is on screen and appear once they came; one that cannot come is shown as a file. Any other file is
-// brought when it is opened.
+// The files of a conversation, which the Hub brings from the business's file store when they are asked for, in base64:
+// the chat page through the public door (`chat.public.attachment`), the team through its own read
+// (`chat.attachment.get`). The photos and videos the chat shows in their place are brought as soon as their message is
+// on screen and appear once they came; one that cannot come is shown as a file. Any other file is brought when it is
+// opened.
 import { attachmentKind, type SupportChatAttachment, type SupportChatMessage } from '@erplora/ui/components';
-import type { ApiClient } from '@erplora/ui/sdk';
 import { toastError } from '@erplora/ui/shell';
 import { computed, onScopeDispose, reactive, watch } from 'vue';
 
+import { openAttachment } from '../../../../base/frontend/lib/attachments';
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
-import { openAttachment } from '../../../email_inbox/frontend/lib/attachments';
+import type { AttachmentOut } from '../operations';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 export interface AttachmentSource {
-  key: () => string;
+  /** Brings a file of the conversation. */
+  fetch: (attachment: SupportChatAttachment) => Promise<AttachmentOut>;
   messages: () => readonly SupportChatMessage[];
 }
 
@@ -25,17 +27,15 @@ export interface AttachmentDeps {
 
 const inPlace = (attachment: SupportChatAttachment): boolean => attachmentKind(attachment.content_type) !== 'file';
 
-export function useAttachments(api: ApiClient, source: AttachmentSource, deps: AttachmentDeps) {
+export function useAttachments(source: AttachmentSource, deps: AttachmentDeps) {
   /** The photos and videos that came, by id: their address in the browser, or '' for one that could not come. */
   const urls = reactive(new Map<string, string>());
   const asked = new Set<string>();
-  const fetchIt = (attachment: SupportChatAttachment) =>
-    api.call('chat.public.attachment', { key: source.key(), attachment_id: attachment.id });
 
   async function bring(attachment: SupportChatAttachment): Promise<void> {
     asked.add(attachment.id);
     try {
-      const got = await fetchIt(attachment);
+      const got = await source.fetch(attachment);
       urls.set(attachment.id, URL.createObjectURL(base64ToBlob(got.content_base64, got.content_type || attachment.content_type)));
     } catch {
       urls.set(attachment.id, '');
@@ -66,7 +66,7 @@ export function useAttachments(api: ApiClient, source: AttachmentSource, deps: A
   function open(attachment: SupportChatAttachment, event: MouseEvent): void {
     if (urls.get(attachment.id)) return;
     event.preventDefault();
-    openAttachment(attachment, () => fetchIt(attachment), { t: deps.t, win: deps.win }).catch((error: Error) =>
+    openAttachment(attachment, () => source.fetch(attachment), { t: deps.t, win: deps.win }).catch((error: Error) =>
       toastError(error.message),
     );
   }

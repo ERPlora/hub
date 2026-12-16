@@ -1,13 +1,18 @@
-// ChatConversation (CHAT-F06, F07, F11, F12): the open chat page's own part. On a first visit, the step that asks for the
-// name and the email; then the conversation, the same window as ERPlora's support chat with the business's words. The
-// key of the conversation stays in the browser by the business, a personal link brings it in its fragment, and one that
-// opens nothing sends the customer back to the first step, saying so.
+// ChatConversation (CHAT-F06, F07, F11, F12, F13, F18): the open chat page's own part, the same window as ERPlora's
+// support chat with the business's words. A first visit is the empty conversation with the email above the box, sent
+// with the first message, and who uses it under the box; then, under the conversation, whether the answers go by email.
+// The key stays in the browser by the business, an email's link brings it in its fragment (with a mark when the link
+// is the one to stop the emails, which only asks), and one that opens nothing goes back to the start, saying so.
 import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  askingToStop,
+  click,
+  confirmStopping,
   fakeDoor as door,
+  ionValue,
   memoryStorage,
   mountChat,
   settle,
@@ -22,9 +27,10 @@ const STORED = 'chat.key.salon-aurora';
 const PATH = '/p/salon-aurora/chat';
 const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
 const PHOTO = { id: 'a1', name: 'color.jpg', content_type: 'image/jpeg', size: 1200 };
+const READ = (emails: boolean, messages: SupportChatMessage[] = []) => ({ messages, has_more: false, emails });
 
 function message(id: string, fields: Partial<SupportChatMessage> = {}): SupportChatMessage {
-  return { id, author: 'customer', author_name: 'Carmen', text: id, created_at: new Date().toISOString(), attachments: [], ...fields };
+  return { id, author: 'customer', author_name: '', text: id, created_at: new Date().toISOString(), attachments: [], ...fields };
 }
 
 async function open(api: ApiClient) {
@@ -34,8 +40,15 @@ async function open(api: ApiClient) {
   });
   await settle();
   const texts = () => m.wrapper.findAll('[data-testid="support-chat-message"]').map((el) => el.text());
-  return { ...m, texts };
+  const email = () => m.inDoc('chat-start-email') as (HTMLElement & { value?: string; errorText?: string }) | null;
+  const box = () => (m.inDoc('support-chat-input') as HTMLElement & { value?: string }).value;
+  const asking = () => askingToStop(m.wrapper);
+  const follows = (first: string, then: string) =>
+    !!(m.inDoc(first)!.compareDocumentPosition(m.inDoc(then)!) & Node.DOCUMENT_POSITION_FOLLOWING);
+  return { ...m, texts, email, box, asking, follows };
 }
+
+const opsOf = (calls: { op: string }[]) => calls.map(({ op }) => op);
 
 beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
@@ -49,65 +62,114 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('ChatConversation', () => {
-  it('asks a first visitor for the name and the email, then opens an empty conversation', async () => {
+describe('ChatConversation: a first visit', () => {
+  it('is the empty conversation, with the email above the box and who uses it under the box', async () => {
     const { api, calls } = door({});
     const s = await open(api);
-    expect(s.find('chat-start').exists()).toBe(true);
-    expect(s.find('support-chat').exists()).toBe(false);
-    await startAs(s);
-    expect(s.find('chat-start').exists()).toBe(false);
     expect(s.find('support-chat-empty').text()).toBe('How can we help you?');
-    expect(s.find('support-chat').find('[role="log"]').exists()).toBe(false);
+    expect(s.follows('chat-start-email', 'support-chat-input')).toBe(true);
+    expect(s.follows('support-chat-input', 'chat-privacy')).toBe(true);
+    expect(s.find('chat-emails').exists()).toBe(false);
     expect(calls).toEqual([]);
   });
 
-  it('sends the first message with the name and the email, and keeps the key it gets in this browser', async () => {
+  it('sends the email with the first message, keeps the key it gets, and then says the answers go by email', async () => {
     const { api, calls } = door({ 'chat.public.send': { key: KEY, message: message('m1', { text: 'Hola' }) } });
     const s = await open(api);
-    await startAs(s);
+    await ionValue(s.email(), ' carmen@example.com ', 'ionInput');
     await write(s, 'Hola');
     expect(calls[0].op).toBe('chat.public.send');
-    expect(calls[0].input).toMatchObject({ key: '', name: 'Carmen', email: 'carmen@example.com', website: '', text: 'Hola' });
+    expect(calls[0].input).toMatchObject({ key: '', email: 'carmen@example.com', website: '', text: 'Hola' });
     expect(localStorage.getItem(STORED)).toBe(KEY);
     expect(s.texts()).toEqual([expect.stringContaining('Hola')]);
     expect(s.find('support-chat').find('[role="log"]').attributes('aria-label')).toBe('Chat with Salón Aurora');
+    expect([s.email(), s.inDoc('chat-privacy')]).toEqual([null, null]);
+    expect(s.find('chat-emails').text()).toBe('We send each answer to your email.');
   });
 
-  it('opens the conversation this browser keeps, with who answered', async () => {
+  it('says under the field what the email lacks, keeping what was written, and sends nothing', async () => {
+    const { api, calls } = door({});
+    const s = await open(api);
+    await write(s, 'Hola');
+    expect(s.email()?.errorText).toBe('Enter your email.');
+    await ionValue(s.email(), 'carmen@', 'ionInput');
+    expect(s.email()?.errorText).toBeFalsy();
+    await click(s.inDoc('support-chat-send'));
+    await settle();
+    expect([s.email()?.errorText, s.email()?.value, s.box()]).toEqual(['Enter a valid email address.', 'carmen@', 'Hola']);
+    expect(s.find('support-chat-send-failed').exists()).toBe(false);
+    expect(calls).toEqual([]);
+  });
+
+  it('says under the field why the server refused the email, keeping the message, and nothing above the box', async () => {
+    const refused = new ApiError(422, 'invalid_payload', 'Check the highlighted details.', { email: 'Enter a valid email address.' });
+    const { api } = door({ 'chat.public.send': refused });
+    const s = await open(api);
+    await startAs(s);
+    await write(s, 'Hola');
+    expect([s.email()?.value, s.email()?.errorText, s.box()]).toEqual(['carmen@example.com', 'Enter a valid email address.', 'Hola']);
+    expect(s.find('support-chat-send-failed').exists()).toBe(false);
+    expect(localStorage.getItem(STORED)).toBeNull();
+  });
+
+  it('sends the hidden field as a robot filled it', async () => {
+    const { api, calls } = door({ 'chat.public.send': { key: KEY, message: message('m1') } });
+    const s = await open(api);
+    const trap = s.inDoc('chat-start-trap-input') as HTMLInputElement;
+    trap.value = 'http://spam.example';
+    trap.dispatchEvent(new Event('input'));
+    await startAs(s);
+    await write(s, 'Hola');
+    expect(calls[0].input).toMatchObject({ email: 'carmen@example.com', website: 'http://spam.example' });
+  });
+});
+
+describe('ChatConversation: coming back', () => {
+  it('opens the conversation this browser keeps, with who answered and whether the answers go by email', async () => {
     localStorage.setItem(STORED, KEY);
     const { api, calls } = door({
-      'chat.public.messages': { messages: [message('m1'), message('m2', { author: 'agent', author_name: 'Marta' })], has_more: false },
+      'chat.public.messages': READ(false, [message('m1'), message('m2', { author: 'agent', author_name: 'Marta' })]),
     });
     const s = await open(api);
     expect(calls[0]).toEqual({ op: 'chat.public.messages', input: { key: KEY } });
-    expect(s.find('chat-start').exists()).toBe(false);
+    expect([s.email(), s.inDoc('chat-privacy')]).toEqual([null, null]);
     expect(s.find('support-chat-author').text()).toBe('Marta');
     expect(s.texts()).toHaveLength(2);
+    expect(s.find('chat-emails').text()).toContain('You get no emails from this conversation.');
   });
 
   it('opens a personal link’s conversation, keeps its key and wipes it from the address bar', async () => {
     window.history.replaceState(null, '', `${PATH}#${KEY}`);
-    const { api, calls } = door({ 'chat.public.messages': { messages: [message('m1')], has_more: false } });
-    await open(api);
+    const { api, calls } = door({ 'chat.public.messages': READ(true, [message('m1')]) });
+    const s = await open(api);
     expect(calls[0]).toEqual({ op: 'chat.public.messages', input: { key: KEY } });
-    expect(window.location.hash).toBe('');
-    expect(window.location.pathname).toBe(PATH);
+    expect([window.location.pathname, window.location.hash]).toEqual([PATH, '']);
     expect(localStorage.getItem(STORED)).toBe(KEY);
+    expect(s.asking()).toBe(false);
   });
 
-  it('sends a key that opens nothing back to the first step, saying so', async () => {
+  it('sends a key that opens nothing back to the start, saying so above the email', async () => {
     localStorage.setItem(STORED, KEY);
     const { api } = door({ 'chat.public.messages': NOT_FOUND });
     const s = await open(api);
     expect(s.find('chat-start-lost').text()).toContain(NOT_FOUND.message);
+    expect(s.follows('chat-start-lost', 'chat-start-email')).toBe(true);
     expect(localStorage.getItem(STORED)).toBeNull();
   });
 
-  it('shows a photo in its place once it came from the mailbox', async () => {
+  it('a personal link that opens nothing says so and leaves the conversation this browser kept', async () => {
+    localStorage.setItem(STORED, 'older');
+    window.history.replaceState(null, '', `${PATH}#${KEY}`);
+    const { api } = door({ 'chat.public.messages': NOT_FOUND });
+    const s = await open(api);
+    expect(s.find('chat-start-lost').text()).toContain(NOT_FOUND.message);
+    expect(localStorage.getItem(STORED)).toBe('older');
+  });
+
+  it('shows a photo in its place once it came from the business’s file store', async () => {
     localStorage.setItem(STORED, KEY);
     const { api, calls } = door({
-      'chat.public.messages': { messages: [message('m1', { attachments: [PHOTO] })], has_more: false },
+      'chat.public.messages': READ(true, [message('m1', { attachments: [PHOTO] })]),
       'chat.public.attachment': { filename: 'color.jpg', content_type: 'image/jpeg', content_base64: 'AAEC' },
     });
     const s = await open(api);
@@ -115,25 +177,58 @@ describe('ChatConversation', () => {
     expect(s.find('support-chat-image').find('img').attributes('src')).toBe('blob:hub/photo');
   });
 
-  it('goes back to the first step when the server refuses the name or the email, saying it under the field', async () => {
-    const refused = new ApiError(422, 'invalid_payload', 'Enter a valid email address.', { email: 'Enter a valid email address.' });
-    const { api } = door({ 'chat.public.send': refused });
-    const s = await open(api);
-    await startAs(s);
-    await write(s, 'Hola');
-    const email = s.inDoc('chat-start-email') as HTMLElement & { value?: string; errorText?: string };
-    expect([email.value, email.errorText]).toEqual(['carmen@example.com', 'Enter a valid email address.']);
-    expect(s.find('support-chat').exists()).toBe(false);
-    expect(localStorage.getItem(STORED)).toBeNull();
-  });
-
   it('says above the box why a message did not leave, keeping what was written', async () => {
     localStorage.setItem(STORED, KEY);
     const tooMany = new ApiError(429, 'chat.too_many_messages', 'You have sent many messages in a row. Wait a few minutes and try again.');
-    const { api } = door({ 'chat.public.messages': { messages: [], has_more: false }, 'chat.public.send': tooMany });
+    const { api } = door({ 'chat.public.messages': READ(true), 'chat.public.send': tooMany });
     const s = await open(api);
     await write(s, '¿Me contestáis?');
     expect(s.find('support-chat-send-failed').text()).toContain(tooMany.message);
-    expect((s.inDoc('support-chat-input') as HTMLElement & { value?: string }).value).toBe('¿Me contestáis?');
+    expect(s.box()).toBe('¿Me contestáis?');
+  });
+
+  it('tells the page when a message finds the chat closed', async () => {
+    localStorage.setItem(STORED, KEY);
+    const closed = new ApiError(409, 'chat.closed', 'This chat is not available.');
+    const { api } = door({ 'chat.public.messages': READ(true), 'chat.public.send': closed });
+    const s = await open(api);
+    await write(s, 'Hola');
+    expect(s.wrapper.emitted('closed')).toHaveLength(1);
+  });
+});
+
+describe('ChatConversation: the emails', () => {
+  it('asks before stopping them when opened from the link to stop them, and «Cancel» stops nothing', async () => {
+    window.history.replaceState(null, '', `${PATH}#${KEY}&emails=off`);
+    const { api, calls } = door({ 'chat.public.messages': READ(true, [message('m1')]) });
+    const s = await open(api);
+    expect([s.asking(), window.location.hash, localStorage.getItem(STORED)]).toEqual([true, '', KEY]);
+    await click(s.inDoc('chat-emails-ask-cancel'));
+    await settle();
+    expect(s.asking()).toBe(false);
+    expect(opsOf(calls)).not.toContain('chat.public.set_emails');
+    expect(s.find('chat-emails').text()).toBe('We send each answer to your email.');
+  });
+
+  it('stops them once the customer confirms, and «Get them again» asks for them again', async () => {
+    window.history.replaceState(null, '', `${PATH}#${KEY}&emails=off`);
+    const { api, calls } = door({
+      'chat.public.messages': READ(true, [message('m1')]),
+      'chat.public.set_emails': [{ emails: false }, { emails: true }],
+    });
+    const s = await open(api);
+    await confirmStopping(s, calls, KEY);
+    await click(s.inDoc('chat-emails-resume'));
+    await settle();
+    expect(calls.at(-1)).toEqual({ op: 'chat.public.set_emails', input: { key: KEY, emails: true } });
+    expect(s.find('chat-emails').text()).toBe('We send each answer to your email.');
+  });
+
+  it('a link to stop them that opens nothing asks nothing, and says so', async () => {
+    window.history.replaceState(null, '', `${PATH}#${KEY}&emails=off`);
+    const { api } = door({ 'chat.public.messages': NOT_FOUND });
+    const s = await open(api);
+    expect(s.asking()).toBe(false);
+    expect(s.find('chat-start-lost').text()).toContain(NOT_FOUND.message);
   });
 });

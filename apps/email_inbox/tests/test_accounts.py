@@ -1,6 +1,6 @@
 """The models of a connected account: its keys and defaults, the database guards (one connection per address whatever
-its case, one account for the chat, one access row per person, one rule per sender, one state per folder) and what
-disconnecting removes with it."""
+its case, one access row per person, one rule per sender, one state per folder) and what disconnecting removes with
+it."""
 
 from apps.email_inbox.models import (
     Account,
@@ -44,13 +44,7 @@ def test_a_new_account_reads_its_last_30_days_first():
         smtp_username="info@salon.example",
         password_token="sealed",
     )
-    assert (account.status, account.is_gmail, account.is_chat, account.synced_at, account.connected_by) == (
-        "importing",
-        False,
-        False,
-        None,
-        None,
-    )
+    assert (account.status, account.is_gmail, account.synced_at, account.connected_by) == ("importing", False, None, None)
     assert account.connected_at is not None
 
 
@@ -59,17 +53,11 @@ def test_an_address_is_connected_once_whatever_its_case():
     assert violates("email_inbox_account_address_unique", lambda: make_account("Citas@Salon.example"))
 
 
-def test_one_account_at_most_is_the_chat_s():
-    make_account("citas@salon.example", is_chat=True)
-    make_account("info@salon.example")
-    assert violates("email_inbox_account_one_chat", lambda: make_account("pedidos@salon.example", is_chat=True))
-
-
-def test_the_chat_s_account_goes_first_then_the_order_they_were_connected():
+def test_the_accounts_go_in_the_order_they_were_connected():
     first = make_account("info@salon.example")
     second = make_account("pedidos@salon.example")
-    chat = make_account("citas@salon.example", is_chat=True)
-    assert list(Account.objects.all()) == [chat, first, second]
+    third = make_account("citas@salon.example")
+    assert list(Account.objects.all()) == [first, second, third]
 
 
 def test_one_access_row_per_person_and_account():

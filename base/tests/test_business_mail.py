@@ -92,6 +92,15 @@ def test_it_leaves_as_the_platform_with_the_replies_to_the_business_and_its_file
     assert tuple(attached) == ("FACT-2026-000001.pdf", b"%PDF-1.7 x", "application/pdf")
 
 
+def test_a_letter_of_the_platform_with_nowhere_to_reply_and_no_file_leaves_with_neither(settings):
+    settings.DEFAULT_FROM_EMAIL = "ERPlora <noreply@erplora.com>"
+    business_mail.send(business_mail.Letter(to="ana@example.com", subject="Your reply", body="Hello", key=KEY))
+    [sent] = mail.outbox
+    assert (sent.from_email, sent.to, sent.body) == ("ERPlora <noreply@erplora.com>", ["ana@example.com"], "Hello")
+    assert (sent.reply_to, sent.attachments, sent.message()["Reply-To"]) == ([], [], None)
+    assert sent.message().get_content_type() == "text/plain"
+
+
 def test_the_same_letter_always_carries_the_same_id_so_a_mailbox_shows_it_once(settings):
     settings.DEFAULT_FROM_EMAIL = "ERPlora <noreply@erplora.com>"
     business_mail.send(letter())

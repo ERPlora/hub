@@ -306,20 +306,6 @@ def test_an_email_sent_from_the_hub_read_in_the_sent_folder_is_not_repeated():
     assert events(names.MESSAGE_RECEIVED) == []
 
 
-def test_an_email_the_chat_left_in_the_inbox_is_not_repeated_nor_counted_again():
-    account = make_account()
-    conversation = make_conversation(account, unread_count=1, channel="chat")
-    left = make_message(conversation, "c1@salon.example", origin="chat")
-
-    store(account, email(4, message_id="c1@salon.example"))
-
-    left.refresh_from_db()
-    conversation.refresh_from_db()
-    assert (left.folder, left.uid, left.origin) == ("inbox", 4, "chat")
-    assert conversation.unread_count == 1
-    assert Message.objects.count() == 1
-
-
 def test_an_email_read_in_one_folder_keeps_its_place_when_seen_in_the_other():
     account = make_account()
     store(account, email(1))

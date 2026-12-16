@@ -1,6 +1,7 @@
 """What every read of the customer app shares, and services/ too inside the command's own transaction: how a person
-names a card (by its id, else by its email, phone or name), a group, a tag or a custom field (by its name), the country
-a phone without prefix belongs to, and how a list pages, sorts and counts its cards."""
+names a card (by its id, else by its email, phone or name), a group, a tag or a custom field (by its name), the one live
+card of an email address, the country a phone without prefix belongs to, and how a list pages, sorts and counts its
+cards."""
 
 from uuid import UUID
 
@@ -74,6 +75,16 @@ def find_customer(
     if customer is None:
         raise NotFound(CUSTOMER_UNAVAILABLE, code=CUSTOMER_UNAVAILABLE_CODE)
     return customer
+
+
+def only_card_with_email(address: str) -> UUID | None:
+    """The one live card with ``address``, compared without minding capitals: what another app joins a customer's
+    conversation to. ``None`` with no address, or when no live card or several have it."""
+    address = address.strip()
+    if not address:
+        return None
+    ids = list(Customer.objects.live().filter(email__iexact=address).values_list("id", flat=True)[:2])
+    return ids[0] if len(ids) == 1 else None
 
 
 def _by_id(rows: QuerySet, item_id: UUID, *, missing, code: str):

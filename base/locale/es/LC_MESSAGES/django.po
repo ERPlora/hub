@@ -3312,3 +3312,7 @@ msgstr "nota"
 
 msgid "notes"
 msgstr "notas"
+
+#: schemas/base64_files.py:11
+msgid "This file could not be read."
+msgstr "No se ha podido leer este archivo."

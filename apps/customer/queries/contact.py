@@ -13,6 +13,15 @@ def sees_contact(ctx: OperationContext) -> bool:
     return ctx.has(VIEW_CUSTOMER_CONTACT)
 
 
+def masked_address(address: str) -> str:
+    """``address`` as whoever does not see the customers' contact details reads it, as Google accounts mask it: its
+    first letter and its domain («ana.lopez@gmail.com» → «a•••@gmail.com»)."""
+    local, at, domain = address.partition("@")
+    if not local and not at:
+        return ""
+    return f"{local[:1]}•••{at}{domain}"
+
+
 def holds(ctx: OperationContext, term: str, through: str = "") -> Q:
     """The cards whose name, tax id or company holds ``term`` (already normalized), and their email or phone for
     whoever sees them; ``through`` a relation to a card («customer__»), the rows joined to such a card."""
