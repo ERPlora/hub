@@ -1,7 +1,7 @@
 // A conversation as the team sees it, the same in the conversations' screen and in any other window that shows it: the
 // conversation and its newest messages followed live, the earlier ones read back, read for the whole team while it is
 // on screen (also when a message arrives meanwhile), answered with a key of its own per answer (the same on a retry, so
-// the server keeps it once), and closed or reopened. Nothing is sent while the team has no answer left.
+// the server keeps it once), and closed or reopened.
 import {
   type SupportChatDraft,
   type SupportChatThread,
@@ -75,13 +75,10 @@ export function useTeamConversation(conversationId: string, newKey: () => string
 
   useReadWhileShown(conversationId, () => !!conversation.value?.unread);
 
-  /** Sends an answer; `false` when the team has none left until the customer writes again. */
-  async function send(draft: SupportChatDraft): Promise<boolean> {
-    if (conversation.value?.replies_left === 0) return false;
+  async function send(draft: SupportChatDraft): Promise<void> {
     const message = await api.call('chat.message.send', { conversation_id: conversationId, ...draft, client_key: clientKey });
     clientKey = newKey();
     kept(message);
-    return true;
   }
 
   async function setStatus(next: ConversationStatus): Promise<void> {

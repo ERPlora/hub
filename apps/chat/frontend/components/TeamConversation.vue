@@ -130,6 +130,7 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
         :agent-name="$t('chat.team.agentName')"
         :customer-name="name"
         :attachment-url="attachmentUrl"
+        :can-send="repliesLeft > 0"
         :send="team.send"
         @retry="team.retry"
         @load-more="team.loadEarlier"

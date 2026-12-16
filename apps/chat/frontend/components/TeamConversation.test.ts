@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   type BusinessMountOptions,
+  click,
   errorFrame,
   ionValue,
   mountTeam,
@@ -96,9 +97,21 @@ describe('TeamConversation', () => {
       'The team has sent 3 messages in a row. You can write again when the customer answers.',
     );
     expect(s.find('chat-team-replies-left').exists()).toBe(false);
+    expect(s.wrapper.findComponent(SupportChat).props('canSend')).toBe(false);
     await writeMessage(s, 'Otra cosa');
+    expect((s.inDoc('support-chat-send') as HTMLButtonElement).disabled).toBe(true);
     expect(posted(s, SEND)).toEqual([]);
     expect((s.inDoc('support-chat-input') as HTMLElement & { value?: string }).value).toBe('Otra cosa');
+  });
+
+  it('the customer writing again lets the team send what was waiting in the box', async () => {
+    const s = await setup(conversationRow({ replies_left: 0 }));
+    await writeMessage(s, 'Otra cosa');
+    await s.result(GET, conversationRow({ replies_left: 3 }), {}, 2);
+    expect(s.wrapper.findComponent(SupportChat).props('canSend')).toBe(true);
+    await click(s.inDoc('support-chat-send'));
+    await settle();
+    expect(posted(s, SEND).map((call) => call.body)).toEqual([expect.objectContaining({ text: 'Otra cosa' })]);
   });
 
   it('closes and reopens it with Open / Closed', async () => {

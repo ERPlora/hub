@@ -1,6 +1,6 @@
 // A conversation as the team sees it (CHAT-F03, F08, F09, F19): the conversation and its newest messages followed live,
 // the earlier ones read back, opened = read for the whole team (also when a message arrives while it is open), answered
-// with a key of its own per answer, closed or reopened, and nothing sent while the team has no answer left.
+// with a key of its own per answer, and closed or reopened.
 import { ApiError, useLive } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 import { type Component, defineComponent, h, ref } from 'vue';
@@ -99,19 +99,13 @@ describe('useTeamConversation', () => {
     await expect(s.conversation.send(DRAFT)).rejects.toBeInstanceOf(ApiError);
     const kept = message('m9', { author: 'agent', author_name: 'Marta', text: DRAFT.text });
     s.answerBy({ [SEND]: [200, kept] });
-    expect(await s.conversation.send(DRAFT)).toBe(true);
+    await s.conversation.send(DRAFT);
     await s.conversation.send({ text: 'Otra', attachments: [] });
     const [first, retry, next] = posted(s, SEND).map((call) => call.body as Record<string, unknown>);
     expect(first).toMatchObject({ conversation_id: CONVERSATION, ...DRAFT });
     expect(retry.client_key).toBe(first.client_key);
     expect(next.client_key).not.toBe(first.client_key);
     expect(s.conversation.thread.value.messages.map((m) => m.id)).toEqual(['m1', 'm2', 'm9']);
-  });
-
-  it('with no answer left, nothing is sent until the customer writes again', async () => {
-    const s = await setup(conversationRow({ replies_left: 0 }));
-    expect(await s.conversation.send(DRAFT)).toBe(false);
-    expect(posted(s, SEND)).toEqual([]);
   });
 
   it('the server’s refusal of a fourth answer in a row reaches the box', async () => {
