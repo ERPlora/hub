@@ -1,11 +1,10 @@
 // ChatClosedEmails (CHAT-F13, F18): with the chat closed its conversations are not shown, but the link of an email to
 // stop the emails still works. The page reads only whether that conversation gets them and asks, as it does open; any
 // link's key leaves the address bar, and takes the place of the kept one only once it opens its conversation.
-import { ConfirmDialog } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { click, fakeDoor as door, memoryStorage, mountChat, settle, VISITOR } from '../__tests__/mount-chat';
+import { askingToStop, click, confirmStopping, fakeDoor as door, memoryStorage, mountChat, settle, VISITOR } from '../__tests__/mount-chat';
 import ChatClosedEmails from './ChatClosedEmails.vue';
 
 const KEY = 'k'.repeat(43);
@@ -19,10 +18,7 @@ async function open(api: ApiClient, address = STOP) {
   window.history.replaceState(null, '', address);
   const m = await mountChat(ChatClosedEmails, { props: { api, slug: 'salon-aurora' }, session: VISITOR });
   await settle();
-  const asking = () => {
-    const dialog = m.wrapper.findComponent(ConfirmDialog);
-    return dialog.exists() && dialog.props('open');
-  };
+  const asking = () => askingToStop(m.wrapper);
   return { ...m, asking };
 }
 
@@ -46,11 +42,7 @@ describe('ChatClosedEmails', () => {
   it('stops them once the customer confirms, says so and keeps the link’s key', async () => {
     const { api, calls } = door({ 'chat.public.messages': READ(true), 'chat.public.set_emails': { emails: false } });
     const s = await open(api);
-    await click(s.inDoc('chat-emails-ask-submit'));
-    await settle();
-    expect(calls.at(-1)).toEqual({ op: 'chat.public.set_emails', input: { key: KEY, emails: false } });
-    expect(s.asking()).toBe(false);
-    expect(s.find('chat-emails').text()).toContain('You get no emails from this conversation.');
+    await confirmStopping(s, calls, KEY);
     expect(localStorage.getItem(STORED)).toBe(KEY);
   });
 

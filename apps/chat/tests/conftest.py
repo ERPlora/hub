@@ -4,19 +4,24 @@ Every test with the database runs as production does: inside business A's own da
 ``in_business_a``). Business B (``hub_b``) has its own database beside it; a test of B asks for ``hub_b`` and enters it.
 """
 
+import datetime as dt
 import uuid
 
 import pytest
 from django.core.cache import cache
 from django.core.files.storage import storages
 from django.test import RequestFactory
+from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
 from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
-from live.operations import get
+from live.operations import INTERNAL, get
+from pydantic import BaseModel
 
 from apps.chat.keys import hash_key, key_for
 from apps.chat.models import Conversation, Message
+from apps.chat.schemas import NoIn
+from base.schemas.scheduler import PendingOut
 from base.sensitive import VIEW_CUSTOMER_CONTACT
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from control.models.hubs import Hub
@@ -26,6 +31,8 @@ __all__ = ["B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "in_business_a"]
 
 #: Where a visitor of the tests comes from, as the door reads it.
 VISITOR_ADDRESS = "203.0.113.7"
+#: Where the tests of the chat's emails stop the clock.
+NOON = dt.datetime(2026, 12, 14, 12, 0, tzinfo=dt.UTC)
 
 
 def ctx_for(role: str = "hub_admin", scope: Scope = A, actor="tester", language: str = "en") -> OperationContext:
@@ -99,6 +106,34 @@ def named(name: str, scope: Scope = A) -> None:
 
 def events(name: str) -> list[dict]:
     return [event.payload for event in OutboxEvent.objects.filter(name=name).order_by("created_at", "id")]
+
+
+def minutes(count: float) -> dt.timedelta:
+    return dt.timedelta(minutes=count)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """The clock stopped at noon; ``clock(at)`` moves it."""
+
+    def move(at: dt.datetime) -> None:
+        monkeypatch.setattr(timezone, "now", lambda: at)
+
+    move(NOON)
+    return move
+
+
+def assert_task_operations(next_due: str, commands: list[tuple[str, type[BaseModel], type[BaseModel]]]) -> None:
+    """A scheduled task's operations: ``next_due`` says when it is due and each of ``commands`` is a step of its run, with
+    its input and its answer; none is the assistant's or the API's, and only the system holds their permission."""
+    assert (get(next_due).kind, get(next_due).input, get(next_due).output) == ("query", NoIn, PendingOut)
+    for name, op_input, op_output in commands:
+        op = get(name)
+        assert (op.kind, op.input, op.output) == ("command", op_input, op_output)
+    for name in (next_due, *(name for name, _, _ in commands)):
+        op = get(name)
+        assert (op.permission, op.ai_spec(), op.expose_api) == ("chat.receive", INTERNAL, False)
+        assert not ctx_for("hub_owner").has(op.permission)
 
 
 @pytest.fixture
