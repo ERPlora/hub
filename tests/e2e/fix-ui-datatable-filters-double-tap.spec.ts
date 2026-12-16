@@ -13,7 +13,7 @@ import { capture } from './captures';
 import { cleanUp, createCard, e2eName } from './customer-helpers';
 import { choose, deleteFlowsNamed } from './flow-helpers';
 import { api } from './hub-api';
-import { signedInSpanish } from './login';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { settled, untilStill } from './still';
@@ -167,6 +167,7 @@ for (const size of LANDSCAPES) {
 
       const [first, second] = pace.busyMs ? await doubleTapApplyBusy(page, 'customer-list', pace.busyMs) : await doubleTapApply(page, 'customer-list');
       await capture(page, `hub-3702-customers-after-double-tap${pace.busyMs ? '-slow' : ''}-${size.label}`);
+      await saveSessionForTheSweep(context);
 
       expect(first).toBe('customer-list-filters-apply');
       expect(second, 'the second tap lands on the list, where «Aplicar» was').toMatch(/^customer-list-/);
