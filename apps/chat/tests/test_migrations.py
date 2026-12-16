@@ -4,8 +4,9 @@ own conversations, both ways.
 0003 forgets the conversations of before, whose messages were the inbox's. 0004 drops the foreign keys a business that
 had the chat before still has towards the inbox, takes the inbox's columns out of the state and keeps them in the
 database, nullable, for the code of before, adds the chat's own messages and files, and leaves the website button off
-for the settings saved from then on. 0005 keeps closed the chat whose settings named no account, as it was. They run
-on a business's own database, cloned from the template for each test, through the migrator's alias.
+for the settings saved from then on. 0005 keeps closed the chat whose settings named no account, as it was. 0006
+drops those columns, with whatever still hangs on them, and going back brings them again as 0004 left them. They run on
+a business's own database, cloned from the template for each test, through the migrator's alias.
 """
 
 import io
@@ -27,6 +28,8 @@ BEFORE = [(APP, "0002_custom_data")]
 FORGOTTEN = [(APP, "0003_forget_inbox_conversations")]
 OWN = [(APP, "0004_own_conversations")]
 CLOSED = [(APP, "0005_close_chats_without_an_account")]
+DROPPED = [(APP, "0006_drop_inbox_columns")]
+INBOX_COLUMNS = {"chat_settings": "account_id", "chat_conversation": "inbox_conversation_id"}
 
 
 @HUB_DB
@@ -201,3 +204,52 @@ def test_0005_goes_back_leaving_the_settings_as_they_are(database):
     old = migrate(database, OWN)
     settings = old.get_model(APP, "Settings").objects.using(alias).get()
     assert (settings.is_open, settings.website_button) == (False, True)
+
+
+def links_towards_the_inbox(database, table: str) -> list[str]:
+    with database.cursor() as cursor:
+        found = database.introspection.get_constraints(cursor, table).items()
+    return [name for name, link in found if link["foreign_key"] and link["foreign_key"][0].startswith("email_inbox_")]
+
+
+def test_0006_drops_the_inbox_columns_with_the_links_a_business_of_before_still_has(database):
+    alias = database.alias
+    old = migrate(database, FORGOTTEN)
+    account, inbox = an_inbox_conversation(database)
+    old.get_model(APP, "Settings").objects.using(alias).create(account=account.id)
+    old.get_model(APP, "Conversation").objects.using(alias).create(
+        inbox_conversation=inbox.id, token_hash="e" * 64, language="es"
+    )
+    migrate(database, CLOSED)
+    linked_as_before(database)
+    with database.cursor() as cursor:
+        cursor.execute("CREATE INDEX chat_settings_account_id_left ON chat_settings (account_id)")
+
+    new = migrate(database, DROPPED)
+    for table, column in INBOX_COLUMNS.items():
+        assert column not in columns(database, table)
+        assert links_towards_the_inbox(database, table) == []
+    assert new.get_model(APP, "Settings").objects.using(alias).count() == 1
+    assert new.get_model(APP, "Conversation").objects.using(alias).count() == 1
+    type(inbox).objects.using(alias).filter(pk=inbox.id).delete()
+    type(account).objects.using(alias).filter(pk=account.id).delete()
+
+
+def test_a_new_business_never_has_the_inbox_columns_and_0006_goes_back_to_them_as_0004_left_them(database):
+    for table, column in INBOX_COLUMNS.items():
+        assert column not in columns(database, table)
+
+    migrate(database, CLOSED)
+    for table, column in INBOX_COLUMNS.items():
+        with database.cursor() as cursor:
+            description = {c.name: c for c in database.introspection.get_table_description(cursor, table)}
+            kept = database.introspection.get_constraints(cursor, table).values()
+        assert description[column].null_ok
+        assert database.introspection.get_field_type(description[column].type_code, description[column]) == "UUIDField"
+        assert not [constraint for constraint in kept if column in constraint["columns"]]
+    old = migrate(database, FORGOTTEN)
+    old.get_model(APP, "Settings").objects.using(database.alias).create(account=uuid.uuid4())
+
+    migrate(database, DROPPED)
+    for table, column in INBOX_COLUMNS.items():
+        assert column not in columns(database, table)

@@ -4,12 +4,11 @@
 import { expect, type Locator, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { settled } from './still';
 import { signedIn } from './flow-helpers';
-import { THREE_SIZES } from './screen';
+import { rememberInterfaceSize, THREE_SIZES } from './screen';
 import { measureInOneFont } from './text-cut';
 
 const CHOICES = { en: ['System (auto)', 'Light', 'Dark'], es: ['Sistema (auto)', 'Claro', 'Oscuro'] };
@@ -35,12 +34,6 @@ async function unread(segment: Locator): Promise<string[]> {
   );
 }
 
-/** Sets the owner's interface scale as the screen's slider does. */
-async function scaleTo(context: Parameters<typeof api>[0], scale: number): Promise<void> {
-  const saved = await api(context, A, 'POST', '/me/preferences', { ui_scale: scale });
-  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
-}
-
 for (const language of ['en', 'es'] as const) {
   test(`«My profile» in ${language}: the colour mode reads every choice whole at the three sizes, at 100 % and at 120 %`, async ({ browser }) => {
     const { context, page } = await signedIn(browser, '/profile', { width: 1440, height: 900 });
@@ -48,7 +41,7 @@ for (const language of ['en', 'es'] as const) {
       await measureInOneFont(context);
       if (language === 'es') await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
       for (const scale of [100, 120]) {
-        await scaleTo(context, scale);
+        await rememberInterfaceSize(page, scale);
         await page.goto(`${A}/profile`);
         const mode = shown(page).getByTestId('profile-mode');
         await expect(mode).toContainText(CHOICES[language][0]);
@@ -62,7 +55,6 @@ for (const language of ['en', 'es'] as const) {
         }
       }
     } finally {
-      await scaleTo(context, 100);
       await context.close();
     }
   });
