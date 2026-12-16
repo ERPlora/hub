@@ -123,9 +123,7 @@ def _row(draft: Draft) -> dict:
 def list_drafts(ctx: OperationContext, params: DraftListIn) -> dict:
     rows = _reachable(ctx).filter(author_id=actor_id(ctx), status=Draft.Status.DRAFT)
     if params.search:
-        rows = rows.filter(
-            contains_text(params.search, "subject", "text", "conversation__subject") | Q(to__icontains=params.search)
-        )
+        rows = rows.filter(contains_text(params.search, "subject", "text", "conversation__subject", "to"))
     rows = rows.select_related("account", "conversation").order_by("-saved_at", "-id")
     return page(rows, params, _row)
 
