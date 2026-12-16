@@ -111,29 +111,37 @@ async function onPage(page: Page, phone: boolean): Promise<void> {
   await expect(panel(page)).toHaveAttribute('data-open', 'false');
 }
 
-/** How far the highlight painted over the text lies from the text itself: its content box against the text box's, in
- *  whole pixels, the lines each takes, and whether both write with the same type. */
+/** How far the highlight painted over the text lies from the text itself, in whole pixels: its content box against the
+ *  text box's, the height its lines take against the text's, whether it writes with the same type, and whether it is
+ *  the one on top there. */
 function highlightOffset(page: Page) {
   return composer(page).evaluate((root) => {
-    const box = (element: Element) => {
+    const box = (element: HTMLElement) => {
       const rect = element.getBoundingClientRect();
       const style = getComputedStyle(element);
       const px = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
-      const left = rect.left + px('padding-left') + px('border-left-width');
-      const top = rect.top + px('padding-top') + px('border-top-width');
-      const width = rect.width - px('padding-left') - px('padding-right') - px('border-left-width') - px('border-right-width');
-      const type = [style.fontFamily, style.fontSize, style.lineHeight, style.letterSpacing, style.whiteSpace].join(' ');
-      return { left, top, width, line: parseFloat(style.lineHeight), padding: px('padding-top') + px('padding-bottom'), type };
+      const across = px('padding-left') + px('padding-right') + px('border-left-width') + px('border-right-width');
+      return {
+        left: rect.left + px('padding-left') + px('border-left-width'),
+        top: rect.top + px('padding-top') + px('border-top-width'),
+        width: rect.width - across,
+        height: element.scrollHeight - px('padding-top') - px('padding-bottom'),
+        type: [style.fontFamily, style.fontSize, style.lineHeight, style.letterSpacing, style.whiteSpace, style.wordBreak].join(' '),
+      };
     };
     const painted = root.querySelector('[data-testid$="-changed"]') as HTMLElement;
     const text = root.querySelector('[data-testid$="-text"] textarea') as HTMLTextAreaElement;
     const [over, under] = [box(painted), box(text)];
+    const mark = painted.querySelector('mark')!.getClientRects()[0];
+    const onTop = document.elementFromPoint(mark.left + 2, mark.top + mark.height / 2);
     return {
       left: Math.round(over.left - under.left),
       top: Math.round(over.top - under.top),
       width: Math.round(over.width - under.width),
-      lines: [Math.round((painted.scrollHeight - over.padding) / over.line), Math.round((text.scrollHeight - under.padding) / under.line)],
+      height: Math.round(over.height - under.height),
+      lines: Math.round(under.height / mark.height),
       sameType: over.type === under.type,
+      onTop: painted.contains(onTop),
     };
   });
 }
@@ -255,10 +263,9 @@ for (const size of SIZES) {
     const mark = part(page, 'changed').locator('mark');
     await expect(mark).toHaveText(PARKING);
     await composer(page).scrollIntoViewIfNeeded();
-    expect(await highlightOffset(page)).toEqual({ left: 0, top: 0, width: 0, lines: [expect.any(Number), expect.any(Number)], sameType: true });
-    const { lines } = await highlightOffset(page);
-    expect(lines[0], 'the highlight wraps the text as the text does').toBe(lines[1]);
-    expect(lines[0]).toBeGreaterThan(5);
+    const offset = await highlightOffset(page);
+    expect(offset, 'the highlight lies right over the text, wrapped as it is').toEqual({ left: 0, top: 0, width: 0, height: 0, lines: offset.lines, sameType: true, onTop: true });
+    expect(offset.lines, 'a text of several lines').toBeGreaterThan(5);
     await capturedAtSizes(page, `email-inbox-assistant-changed-${size.label}`, [size], () => expect(mark).toBeVisible());
     await held.evaluate((node) => node.parentNode?.removeChild(node));
     keep(`email-inbox-assistant-start-${size.label}`, [size]);
