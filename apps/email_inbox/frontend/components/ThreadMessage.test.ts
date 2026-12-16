@@ -1,8 +1,8 @@
 // One email of the thread (EMAIL_INBOX-F09, F10, F12, F14): who sent it, to whom, when (on the business clock) and its
 // subject when it changes; its body and its files; what was sent from the Hub with its state (Sending…, Sent, or Not
 // sent with the server's reason and «Retry»); «From another program» for a reply sent from the mailbox's own program;
-// «Through the chat» for what the business's chat wrote; «In reply to…» when it answers an earlier email than the one
-// before it; an older email folded to one line until it is opened.
+// «In reply to…» when it answers an earlier email than the one before it; an older email folded to one line until it
+// is opened.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { click, message, mountInbox, words } from '../__tests__/mount-inbox';
@@ -59,12 +59,10 @@ describe('ThreadMessage', () => {
     expect(wrapper.emitted('retry')).toHaveLength(1);
   });
 
-  it('marks a reply sent from another program, and what the chat wrote', async () => {
+  it('marks a reply sent from another program', async () => {
     const other = await mountMessage({ direction: 'outbound', origin: 'mailbox', status: 'received', from_name: 'Salón' });
     expect(other.said('email-inbox-message-origin')).toBe('From another program');
     expect(other.find('email-inbox-message-state').exists()).toBe(false);
-    const chat = await mountMessage({ origin: 'chat' });
-    expect(chat.said('email-inbox-message-origin')).toBe('Through the chat');
     const mail = await mountMessage();
     expect(mail.find('email-inbox-message-origin').exists()).toBe(false);
   });

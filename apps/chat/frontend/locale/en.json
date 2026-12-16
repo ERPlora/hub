@@ -11,18 +11,14 @@
       "saved": "Settings saved.",
       "saveError": "The settings could not be saved"
     },
-    "account": {
-      "title": "Chat account",
-      "none": "There is no account in the Email inbox",
-      "connect": "Connect account"
-    },
     "page": {
       "title": "Chat page",
       "open": "Open",
       "closed": "Closed",
       "scan": "Scan to write to us",
       "qrAlt": "QR code of the chat page",
-      "qrFile": "chat-qr"
+      "qrFile": "chat-qr",
+      "switch": "Open to customers"
     },
     "website": {
       "title": "Chat button on the website",
@@ -41,16 +37,61 @@
       "businessFallback": "this business"
     },
     "start": {
-      "heading": "Write to us",
-      "name": "Name",
       "email": "Email",
-      "begin": "Start",
       "privacy": "Your details will be used by {business} to answer you, and ERPlora will process them on behalf of {business}. Read the",
       "privacyLink": "privacy policy",
       "website": "Website",
-      "nameRequired": "Enter your name.",
       "emailRequired": "Enter your email.",
       "emailInvalid": "Enter a valid email address."
+    },
+    "emails": {
+      "on": "We send each answer to your email.",
+      "off": "You get no emails from this conversation.",
+      "resume": "Get them again",
+      "ask": "Stop getting emails from this conversation?",
+      "stop": "Stop getting them",
+      "cancel": "Cancel"
+    },
+    "conversations": {
+      "title": "Chat",
+      "search": "Search email or name…",
+      "searchWithoutContact": "Search name…",
+      "entity": {
+        "one": "conversation",
+        "many": "conversations"
+      },
+      "columns": {
+        "customer": "Customer",
+        "lastMessage": "Last message",
+        "time": "Time",
+        "status": "Status",
+        "unread": "Unread"
+      },
+      "status": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "unread": "Unread",
+      "read": "Read",
+      "open": "Open",
+      "yesterday": "Yesterday",
+      "empty": "No conversations yet.",
+      "noResults": "No conversation matches.",
+      "loadError": "The conversations could not be loaded",
+      "retry": "Try again",
+      "reconnecting": "Reconnecting…",
+      "forbidden": "You do not have permission",
+      "appInactive": "This app is not active in this business"
+    },
+    "team": {
+      "noEmails": "Gets no emails from this conversation",
+      "viewCard": "View card",
+      "status": "Status",
+      "conversation": "Chat with {customer}",
+      "emptyHeading": "No messages yet",
+      "agentName": "The team",
+      "repliesLeft": "The team can send {count} more message until the customer answers. | The team can send {count} more messages until the customer answers.",
+      "noRepliesLeft": "The team has sent {count} message in a row. You can write again when the customer answers. | The team has sent {count} messages in a row. You can write again when the customer answers."
     }
   }
 }

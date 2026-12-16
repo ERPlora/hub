@@ -1,10 +1,29 @@
-"""Chat's live queries: its settings and the bell's count follow its own changes and the inbox's accounts."""
+"""Chat's live queries: its settings follow its own changes, and the team's screen follows every message, read, status,
+card and erasure, so that a conversation moves up by itself on every open screen (CHAT-F02, F14); an open conversation
+also says at once when its customer stops or asks again for the emails (CHAT-F18)."""
 
 from live.live_registry import live_registry
 
 from apps.chat import events
+from apps.customer import events as customer
 
-FOLLOWED = [events.SETTINGS_UPDATED, "email_inbox.account.disconnected", "email_inbox.account.updated"]
+CONVERSATIONS = [
+    events.CONVERSATION_STARTED,
+    events.MESSAGE_RECEIVED,
+    events.MESSAGE_SENT,
+    events.CONVERSATION_READ,
+    events.STATUS_CHANGED,
+    events.CUSTOMER_LINKED,
+    events.CONVERSATION_ERASED,
+]
+CARD = [
+    customer.CUSTOMER_UPDATED,
+    customer.CUSTOMER_MERGED,
+    customer.CUSTOMER_DELETED,
+    customer.CUSTOMER_RESTORED,
+    customer.CUSTOMER_ERASED,
+]
+UNREAD = [events.MESSAGE_RECEIVED, events.CONVERSATION_READ, events.CONVERSATION_ERASED]
 
 
 def chat_queries():
@@ -15,9 +34,12 @@ def test_the_registry_is_valid():
     assert live_registry.check() == []
 
 
-def test_the_settings_and_the_bell_follow_the_chat_and_its_account():
-    assert chat_queries() == {"chat.settings.get": FOLLOWED, "chat.page.closed_count": FOLLOWED}
-
-
-def test_disconnecting_the_chats_account_re_runs_both():
-    assert live_registry.affected(["email_inbox.account.disconnected"]) >= {"chat.settings.get", "chat.page.closed_count"}
+def test_the_settings_and_the_team_s_screen_follow_what_changes_them():
+    assert chat_queries() == {
+        "chat.settings.get": [events.SETTINGS_UPDATED],
+        "chat.conversation.list": [*CONVERSATIONS, *CARD],
+        "chat.conversation.get": [*CONVERSATIONS, events.EMAILS_CHANGED, *CARD],
+        "chat.message.list": [events.MESSAGE_RECEIVED, events.MESSAGE_SENT, events.CONVERSATION_ERASED],
+        "chat.conversation.count_unread": UNREAD,
+        "chat.conversation.notices": [*UNREAD, events.CUSTOMER_LINKED, *CARD],
+    }

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next chat\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 02:27+0100\n"
+"POT-Creation-Date: 2026-12-15 20:08+0100\n"
 "PO-Revision-Date: 2026-12-04 02:30+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -14,169 +14,454 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
 "1 : 2;\n"
+"Generated-By: Babel 2.18.0\n"
 
-#: apps.py:18
+#: apps.py:15
 msgctxt "app name"
 msgid "Chat"
 msgstr "Chat"
 
-#: apps.py:23
+# | msgid ""
+# | "Let customers write to you from your website or a QR code, and answer "
+# | "them in the Email inbox."
+#: apps.py:20
 msgid ""
 "Let customers write to you from your website or a QR code, and answer them "
-"in the Email inbox."
-msgstr "Que tus clientes te escriban desde tu web o con un QR, y contéstales en la Bandeja de correo."
+"from the Hub."
+msgstr ""
+"Que tus clientes te escriban desde tu web o con un QR, y contéstales desde "
+"el Hub."
 
-#: apps.py:25
+#: apps.py:22
 msgid ""
 "Chat gives your business a chat page your website's button and a printed QR "
-"code lead to. The customer writes their name and email, without an account, "
-"and chats with photos and files; your team answers in the Email inbox like "
-"any email, and every answer also reaches the customer's email with a link "
-"back to the chat. It uses an account you already connected in the inbox: no "
-"other password."
-msgstr "Chat da a tu negocio una página de chat a la que llevan el botón de tu web y un QR impreso. El cliente escribe su nombre y su correo, sin cuenta, y chatea con fotos y archivos; tu equipo contesta en la Bandeja de correo como cualquier correo, y cada respuesta llega también al correo del cliente con un enlace para volver al chat. Usa una cuenta que ya conectaste en la bandeja: ninguna otra contraseña."
+"code lead to. The customer writes with their email, without an account, and "
+"sends photos and files; the message reaches your team at once, with the bell "
+"and a sound, and by email if nobody reads it within 5 minutes. Whoever has "
+"the chat's permission answers it from the Hub, and each answer reaches the "
+"customer's email too, with the link to continue in the chat and to stop "
+"those emails."
+msgstr ""
+"Chat da a tu negocio una página de chat a la que llevan el botón de tu web y "
+"un QR impreso. El cliente escribe con su correo, sin cuenta, y manda fotos y "
+"archivos; el mensaje llega al momento a tu equipo, con la campana y un "
+"sonido, y por correo si nadie lo lee en 5 minutos. Quien tiene el permiso "
+"del chat lo contesta desde el Hub, y cada respuesta le llega también al "
+"correo, con el enlace para seguir en el chat y para dejar de recibir esos "
+"correos."
 
-#: apps.py:34
-msgid "Choose the chat's account, share its page and show its website button"
-msgstr "Elegir la cuenta del chat, compartir su página y enseñar su botón en la web"
+#: apps.py:39
+msgid "See the chat's conversations and answer them"
+msgstr "Ver las conversaciones del chat y contestarlas"
 
-#: apps.py:35
+# | msgid ""
+# | "Choose the chat's account, share its page and show its website button"
+#: apps.py:40
+msgid "Open or close the chat, share its page and show its website button"
+msgstr ""
+"Abrir o cerrar el chat, compartir su página y enseñar su botón en la web"
+
+#: apps.py:41
 msgid "Write on the chat page"
 msgstr "Escribir en la página del chat"
 
-#: apps.py:53
+#: apps.py:78
+msgctxt "chat menu"
+msgid "Conversations"
+msgstr "Conversaciones"
+
+#: apps.py:85
 msgctxt "chat menu"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: apps.py:64
-msgid "Chat closed to customers"
-msgstr "Chat cerrado para los clientes"
+#: apps.py:90
+msgid "Unread chat conversations"
+msgstr "Conversaciones del chat sin leer"
 
-#: apps.py:70
-msgid "The chat is closed to your customers"
-msgid_plural "The chat is closed to your customers"
-msgstr[0] "El chat está cerrado para tus clientes"
-msgstr[1] "El chat está cerrado para tus clientes"
-msgstr[2] "El chat está cerrado para tus clientes"
+#: apps.py:96
+#, python-format
+msgid "%(count)d unread chat conversation"
+msgid_plural "%(count)d unread chat conversations"
+msgstr[0] "%(count)d conversación del chat sin leer"
+msgstr[1] "%(count)d conversaciones del chat sin leer"
+msgstr[2] "%(count)d conversaciones del chat sin leer"
 
-#: apps.py:74
-msgid "Choose the email account the chat uses in its settings."
-msgstr "Elige en sus ajustes la cuenta de correo que usa el chat."
+#: apps.py:98
+msgid ""
+"If nobody reads a message in 5 minutes, an email goes to whoever answers the "
+"chat."
+msgstr ""
+"Si nadie lee un mensaje en 5 minutos, sale un correo a quienes contestan el "
+"chat."
 
-#: apps.py:75
-msgid "Go to Settings"
-msgstr "Ir a Ajustes"
+#: apps.py:99
+msgid "Read the conversations"
+msgstr "Leer las conversaciones"
+
+#: apps.py:108
+#, python-brace-format
+msgid "Chat · {display_name}"
+msgstr "Chat · {display_name}"
+
+#: apps.py:108
+msgid "New chat message"
+msgstr "Mensaje nuevo en el chat"
 
 #: models.py:20
 msgid "single row"
 msgstr "fila única"
 
-#: models.py:24
-msgid "chat account"
-msgstr "cuenta del chat"
+# | msgid "Chat closed to customers"
+#: models.py:21
+msgid "open to customers"
+msgstr "abierto a los clientes"
 
-#: models.py:30
+#: models.py:22
 msgid "button on the website"
 msgstr "botón en la web"
 
-#: models.py:31
+#: models.py:23 models.py:74
 msgid "updated at"
 msgstr "actualizado el"
 
-#: models.py:32
+#: models.py:24
 msgid "updated by"
 msgstr "actualizado por"
 
-#: models.py:35 models.py:36
+#: models.py:27 models.py:28
 msgid "chat settings"
 msgstr "ajustes del chat"
 
-#: models.py:43
+#: models.py:35
 msgid "Chat settings"
 msgstr "Ajustes del chat"
 
-#: models.py:52
-msgid "inbox conversation"
-msgstr "conversación de la bandeja"
+#: models.py:42
+msgctxt "chat conversation"
+msgid "Open"
+msgstr "Abierta"
 
-#: models.py:56
-msgid "key hash"
-msgstr "hash de la llave"
+#: models.py:43
+msgctxt "chat conversation"
+msgid "Closed"
+msgstr "Cerrada"
+
+#: models.py:45
+msgid "customer's email"
+msgstr "email del cliente"
+
+#: models.py:52
+msgid "customer"
+msgstr "cliente"
+
+#: models.py:55
+msgid "status"
+msgstr "estado"
 
 #: models.py:57
 msgid "language"
 msgstr "idioma"
 
 #: models.py:58
+msgid "key hash"
+msgstr "hash de la llave"
+
+#: models.py:59
 msgid "started on"
 msgstr "empezada el"
 
-#: models.py:61
+#: models.py:60
+msgid "last message"
+msgstr "último mensaje"
+
+#: models.py:62
+msgid "last message, preview"
+msgstr "último mensaje, principio"
+
+#: models.py:65
+msgid "unread since"
+msgstr "sin leer desde"
+
+#: models.py:67
+msgid "answers in a row"
+msgstr "respuestas seguidas"
+
+#: models.py:69
+msgid "emails stopped at"
+msgstr "correos dados de baja el"
+
+#: models.py:70
+msgid "team alerted at"
+msgstr "equipo avisado el"
+
+#: models.py:72
+msgid "emails to the team sent"
+msgstr "correos al equipo enviados"
+
+#: models.py:73
+msgid "email to the team claimed until"
+msgstr "correo al equipo tomado hasta"
+
+#: models.py:77
 msgid "chat conversation"
 msgstr "conversación del chat"
 
-#: models.py:62
+#: models.py:78
 msgid "chat conversations"
 msgstr "conversaciones del chat"
 
-#: queries.py:36
+#: models.py:89
+msgctxt "chat author"
+msgid "Customer"
+msgstr "Cliente"
+
+#: models.py:90
+msgctxt "chat author"
+msgid "Team"
+msgstr "Equipo"
+
+#: models.py:96
+msgctxt "chat email"
+msgid "None"
+msgstr "Ninguno"
+
+#: models.py:97
+msgctxt "chat email"
+msgid "Waiting"
+msgstr "Pendiente"
+
+#: models.py:98
+msgctxt "chat email"
+msgid "Being sent"
+msgstr "Enviándose"
+
+#: models.py:99
+msgctxt "chat email"
+msgid "Sent"
+msgstr "Enviado"
+
+#: models.py:100
+msgctxt "chat email"
+msgid "Not sent"
+msgstr "No enviado"
+
+# | msgid "chat conversation"
+#: models.py:103
+msgid "conversation"
+msgstr "conversación"
+
+#: models.py:105
+msgid "author"
+msgstr "autor"
+
+#: models.py:106
+msgid "author's name"
+msgstr "nombre del autor"
+
+#: models.py:107
+msgid "text"
+msgstr "texto"
+
+#: models.py:108
+msgid "sender's key"
+msgstr "clave del remitente"
+
+#: models.py:109
+msgid "sent at"
+msgstr "enviado el"
+
+# | msgid "Chat closed to customers"
+#: models.py:111
+msgid "email to the customer"
+msgstr "correo al cliente"
+
+#: models.py:114
+msgid "email due at"
+msgstr "correo pendiente para"
+
+#: models.py:115
+msgid "email tries"
+msgstr "intentos del correo"
+
+#: models.py:118
+msgid "chat message"
+msgstr "mensaje del chat"
+
+# | msgid "chat settings"
+#: models.py:119
+msgid "chat messages"
+msgstr "mensajes del chat"
+
+#: models.py:132
+msgid "message"
+msgstr "mensaje"
+
+#: models.py:133
+msgid "name"
+msgstr "nombre"
+
+#: models.py:134
+msgid "type"
+msgstr "tipo"
+
+#: models.py:135
+msgid "size"
+msgstr "tamaño"
+
+#: models.py:136
+msgid "file"
+msgstr "archivo"
+
+#: models.py:139
+msgid "chat file"
+msgstr "archivo del chat"
+
+# | msgid "chat settings"
+#: models.py:140
+msgid "chat files"
+msgstr "archivos del chat"
+
+#: queries/attachments.py:28
+msgid "The file could not be brought. Try again."
+msgstr "No se ha podido traer el archivo. Inténtalo de nuevo."
+
+#: queries/attachments.py:29
+msgid "That file is no longer in this conversation."
+msgstr "Ese archivo ya no está en esta conversación."
+
+#: queries/conversations.py:26
+msgid "This conversation no longer exists."
+msgstr "Esta conversación ya no existe."
+
+#: queries/public.py:23
 msgid "This link no longer opens any conversation. You can start another."
 msgstr "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
 
-#: schemas.py:16
-msgid "That email is not a valid address."
-msgstr "Ese correo no es una dirección válida."
+#: queries/reply_emails.py:33
+#, python-format
+msgid "%(business)s answered you in the chat"
+msgstr "%(business)s te ha contestado en el chat"
 
-#: schemas.py:17
+#: queries/team_alerts.py:37
+#, python-format
+msgid "%(customer)s is waiting for an answer in the chat"
+msgstr "%(customer)s espera respuesta en el chat"
+
+#: schemas/messages.py:21
 msgid "Write a message or attach a file."
 msgstr "Escribe un mensaje o adjunta un archivo."
 
-#: schemas.py:19
+#: schemas/messages.py:24
+#, python-format
+msgid "Up to %(count)d file and %(mb)d MB in all."
+msgid_plural "Up to %(count)d files and %(mb)d MB in all."
+msgstr[0] "Hasta %(count)d archivo y %(mb)d MB en total."
+msgstr[1] "Hasta %(count)d archivos y %(mb)d MB en total."
+msgstr[2] "Hasta %(count)d archivos y %(mb)d MB en total."
+
+#: schemas/public.py:24
 msgid "We could not take this message. Try again in a few minutes."
-msgstr "No hemos podido recibir este mensaje. Inténtalo de nuevo en unos minutos."
+msgstr ""
+"No hemos podido recibir este mensaje. Inténtalo de nuevo en unos minutos."
 
-#: services.py:58
-msgid "That account is no longer connected in the Email inbox."
-msgstr "Esa cuenta ya no está conectada en la Bandeja de correo."
+#: services/replies.py:31
+#, python-format
+msgid ""
+"The team has sent %(count)d message in a row. You can write again when the "
+"customer answers."
+msgid_plural ""
+"The team has sent %(count)d messages in a row. You can write again when the "
+"customer answers."
+msgstr[0] ""
+"El equipo ha mandado %(count)d mensaje seguido. Podrás escribir de nuevo "
+"cuando el cliente conteste."
+msgstr[1] ""
+"El equipo ha mandado %(count)d mensajes seguidos. Podrás escribir de nuevo "
+"cuando el cliente conteste."
+msgstr[2] ""
+"El equipo ha mandado %(count)d mensajes seguidos. Podrás escribir de nuevo "
+"cuando el cliente conteste."
 
-#: services.py:59
+#: services/sending.py:45
 msgid "This chat is not available."
 msgstr "Este chat no está disponible."
 
-#: services.py:60
-msgid "Enter your name."
-msgstr "Escribe tu nombre."
-
-#: services.py:61
+#: services/sending.py:46
 msgid "Enter your email."
 msgstr "Escribe tu correo."
 
-#: services.py:62
-msgid "You have sent many messages in a row. Wait a few minutes and try again."
-msgstr "Has enviado muchos mensajes seguidos. Espera unos minutos y vuelve a intentarlo."
+#: services/sending.py:47
+msgid "This chat cannot take files right now. Send the message without them."
+msgstr ""
+"No se pueden recibir archivos en este chat ahora mismo. Manda el mensaje sin "
+"ellos."
 
-#: services.py:63
+#: services/sending.py:48
+msgid "The message could not be sent. What you wrote is still here: try again."
+msgstr ""
+"No se ha podido enviar el mensaje. Lo que has escrito sigue aquí: inténtalo "
+"de nuevo."
+
+#: services/sending.py:49
+msgid "You have sent many messages in a row. Wait a few minutes and try again."
+msgstr ""
+"Has enviado muchos mensajes seguidos. Espera unos minutos y vuelve a "
+"intentarlo."
+
+#: services/sending.py:50
 #, python-format
 msgid ""
 "%(business)s is receiving many messages right now. Try again in a few "
 "minutes."
-msgstr "%(business)s está recibiendo muchos mensajes ahora mismo. Inténtalo de nuevo en unos minutos."
+msgstr ""
+"%(business)s está recibiendo muchos mensajes ahora mismo. Inténtalo de nuevo "
+"en unos minutos."
 
-#: services.py:64
+#: services/sending.py:51
 msgid "This business"
 msgstr "Este negocio"
 
-#: services.py:140
+#: templates/chat/reply_email.txt:1
 #, python-format
-msgid "Continue in the chat: %(link)s"
-msgstr "Seguir en el chat: %(link)s"
+msgid "%(author)s, of %(business)s, answered you in the chat on %(when)s:"
+msgstr "%(author)s, de %(business)s, te ha contestado en el chat el %(when)s:"
 
-#: services.py:161
+#: templates/chat/reply_email.txt:1
 #, python-format
-msgid "Chat with %(business)s"
-msgstr "Chat con %(business)s"
+msgid "%(business)s answered you in the chat on %(when)s:"
+msgstr "%(business)s te ha contestado en el chat el %(when)s:"
 
-#: services.py:161
-msgid "Chat"
-msgstr "Chat"
+#: templates/chat/reply_email.txt:5
+#, python-format
+msgid "It comes with %(counter)s file, which opens in the chat."
+msgid_plural "It comes with %(counter)s files, which open in the chat."
+msgstr[0] "Lleva %(counter)s archivo, que se abre en el chat."
+msgstr[1] "Lleva %(counter)s archivos, que se abren en el chat."
+msgstr[2] "Lleva %(counter)s archivos, que se abren en el chat."
+
+#: templates/chat/reply_email.txt:7
+msgid "Continue in the chat:"
+msgstr "Seguir en el chat:"
+
+#: templates/chat/reply_email.txt:9
+msgid "To answer, write in the chat: replies to this email reach nobody."
+msgstr ""
+"Para contestar, escribe en el chat: las respuestas a este correo no llegan a "
+"nadie."
+
+#: templates/chat/reply_email.txt:10
+msgid "Stop receiving these emails:"
+msgstr "Dejar de recibir estos correos:"
+
+#: templates/chat/team_alert.txt:1
+#, python-format
+msgid ""
+"%(customer)s wrote in the chat of %(business)s and nobody has read it yet:"
+msgstr ""
+"%(customer)s ha escrito en el chat de %(business)s y nadie lo ha leído "
+"todavía:"
+
+#: templates/chat/team_alert.txt:5
+msgid "Open the conversation:"
+msgstr "Abrir la conversación:"

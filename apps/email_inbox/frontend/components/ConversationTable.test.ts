@@ -1,8 +1,7 @@
 // The conversations of the chosen account and view (EMAIL_INBOX-F09, F11): each row says the contact (bold with a dot
-// while it has unread emails, «Chat» when the business's chat started it) and under it the subject with the start of
-// the text, the account (only in «All»), who it is assigned to, its status and when the last email came, with its
-// attachments and its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order;
-// every state.
+// while it has unread emails) and under it the subject with the start of the text, the account (only in «All»), who it
+// is assigned to, its status and when the last email came, with its attachments and its unread emails; a tap (or
+// «Open») opens it; «Write an email» for whoever may answer; the order; every state.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { columnHeaders, downloadList, listQueryOf, openRow, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
@@ -19,7 +18,6 @@ const ROWS = [
   conversation({
     id: 'c2',
     display_name: 'Ana Beltrán',
-    channel: 'chat',
     unread_count: 0,
     assigned_to_id: 'p1',
     assigned_to_name: 'Marta',
@@ -48,13 +46,11 @@ describe('ConversationTable', () => {
     expect(listQueryOf(wrapper)).toEqual({ operation: 'email_inbox.conversation.list', params: QUERY });
   });
 
-  it('marks the contact of a conversation with unread emails, and the one the chat started', async () => {
+  it('marks the contact of a conversation with unread emails', async () => {
     const { row } = await mountTable();
     expect(row(0).classes()).toContain('ei-contact--unread');
     expect(row(0).text()).toContain('Carmen Ruiz');
     expect(row(1).classes()).not.toContain('ei-contact--unread');
-    expect(row(1).find('[data-testid="email-inbox-chat-mark"]').text()).toBe('Chat');
-    expect(row(0).find('[data-testid="email-inbox-chat-mark"]').exists()).toBe(false);
   });
 
   it('on a phone keeps the contact with its subject and when the last email came; the rest waits under the row', async () => {

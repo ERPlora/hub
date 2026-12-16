@@ -51,17 +51,17 @@ class NotSent(Exception):
 
 @dataclass(frozen=True)
 class Letter:
-    """One email to one customer, with one file."""
+    """One email to one customer: with where its replies go and one file, or, from the platform, with neither."""
 
     to: str
-    reply_to: str
     subject: str
     body: str
     #: Names the letter: a mailbox that gets it twice shows it once.
     key: uuid.UUID
-    filename: str
-    content: bytes
-    content_type: str
+    reply_to: str = ""
+    filename: str = ""
+    content: bytes = b""
+    content_type: str = ""
 
 
 @dataclass(frozen=True)
@@ -124,8 +124,8 @@ def send(letter: Letter) -> None:
         subject=" ".join(letter.subject.split()),
         body=letter.body,
         to=[letter.to],
-        reply_to=[letter.reply_to],
-        attachments=[(letter.filename, letter.content, letter.content_type)],
+        reply_to=[letter.reply_to] if letter.reply_to else [],
+        attachments=[(letter.filename, letter.content, letter.content_type)] if letter.filename else [],
         headers={"Message-ID": f"<{letter.key}@{_sender_domain()}>"},
     )
     try:

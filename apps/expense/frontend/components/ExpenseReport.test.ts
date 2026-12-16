@@ -49,6 +49,25 @@ describe('ExpenseReport', () => {
     expect(s.params('expense.balance.summary')).toContainEqual({ period: '2026' });
   });
 
+  it('reads the balance of the dates chosen and keeps them in the address', async () => {
+    const s = await setup();
+    await s.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'range' } });
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ period: '2026-12-01/2026-12-31' });
+    expect(s.params('expense.balance.summary')).toContainEqual({ period: '2026-12-01/2026-12-31' });
+    expect(s.params('expense.balance.breakdown')).toContainEqual({ period: '2026-12-01/2026-12-31' });
+  });
+
+  it('opens the list in the same dates and does not repeat them beside their fields', async () => {
+    const fiscal = { period: '2025-07-01/2026-06-30', date_from: '2025-07-01', date_to: '2026-06-30' } as const;
+    const s = await setup('en', `/expense/dashboard?period=${fiscal.period}`);
+    expect(s.params('expense.balance.summary')).toEqual([{ period: fiscal.period }]);
+    await show(s, balance(fiscal), { ...BREAKDOWN, ...fiscal });
+    expect(s.wrapper.find('.expense-report__range').exists()).toBe(false);
+    expect(sections(s)[0].props('to')).toEqual({ path: '/expense/expenses', query: { status: 'confirmed', ...fiscal } });
+    expect(s.wrapper.getComponent(ExpenseBars).props('items')[0].to).toEqual({ path: '/expense/expenses', query: { category: 'supplies', ...fiscal } });
+  });
+
   it('opens on the month in course', async () => {
     const s = await setup('en', '/expense/dashboard');
     const [{ period }] = s.params('expense.balance.summary') as { period: string }[];

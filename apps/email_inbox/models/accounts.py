@@ -2,7 +2,6 @@
 where each of its folders was left and what was chosen for its senders."""
 
 from django.db import models
-from django.db.models import Q
 from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -60,8 +59,6 @@ class Account(UUIDModel):
     status_message = models.CharField(_("server's answer"), max_length=500, blank=True)
     # Gmail keeps by itself a copy of what is sent: nothing is appended to its sent folder.
     is_gmail = models.BooleanField(_("Gmail"), default=False)
-    # The account the business's chat uses: it goes first in the inbox.
-    is_chat = models.BooleanField(_("chat's account"), default=False)
     connected_by = models.ForeignKey(
         "base.HubUser",
         null=True,
@@ -86,10 +83,9 @@ class Account(UUIDModel):
     class Meta:
         verbose_name = _("email account")
         verbose_name_plural = _("email accounts")
-        ordering = ["-is_chat", "connected_at", "id"]
+        ordering = ["connected_at", "id"]
         constraints = [
             models.UniqueConstraint(Lower("address"), name="email_inbox_account_address_unique"),
-            models.UniqueConstraint(fields=["is_chat"], condition=Q(is_chat=True), name="email_inbox_account_one_chat"),
         ]
 
     def __str__(self) -> str:

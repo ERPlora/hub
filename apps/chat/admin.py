@@ -1,5 +1,5 @@
-"""Django admin of Chat, read only: which account the chat uses, and which inbox conversation each chat conversation
-is. What a conversation says is the Email inbox's; a conversation's key is never shown."""
+"""Django admin of Chat, read only: its settings and its conversations, without what the customer wrote; a conversation's
+key is never shown."""
 
 from django.contrib import admin
 
@@ -19,11 +19,11 @@ class ReadOnlyAdmin(admin.ModelAdmin):
 
 @admin.register(Settings)
 class SettingsAdmin(ReadOnlyAdmin):
-    list_display = ("account", "website_button", "updated_at", "updated_by")
-    fields = ("id", "account", "website_button", "updated_at", "updated_by")
+    list_display = ("is_open", "website_button", "updated_at", "updated_by")
+    fields = ("id", "is_open", "website_button", "updated_at", "updated_by")
 
 
 @admin.register(Conversation)
 class ConversationAdmin(ReadOnlyAdmin):
-    list_display = ("id", "inbox_conversation", "language", "started_at")
-    fields = ("id", "inbox_conversation", "language", "started_at")
+    list_display = ("id", "status", "language", "started_at", "last_message_at")
+    fields = ("id", "status", "language", "started_at", "last_message_at")

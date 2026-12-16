@@ -1,4 +1,4 @@
-"""Connecting, correcting and disconnecting an account, who sees it and which one the chat uses (EMAIL_INBOX-F01–F04).
+"""Connecting, correcting and disconnecting an account, and who sees it (EMAIL_INBOX-F01–F04).
 
 Finding and trying the servers waits on other servers, so it runs before the first statement of its operation: no
 transaction, lock nor place of the business's database is held while they answer (``discover`` touches no database at
@@ -9,7 +9,6 @@ in an output, an event nor a log.
 import logging
 
 from django.db import IntegrityError
-from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -26,8 +25,6 @@ from apps.email_inbox.queries.accounts import CONFIGURE, people_of, team, team_r
 from apps.email_inbox.schemas.accounts import (
     EmailAccountAccessIn,
     EmailAccountAccessOut,
-    EmailAccountChatIn,
-    EmailAccountChatOut,
     EmailAccountConnectIn,
     EmailAccountConnectOut,
     EmailAccountDiscoverIn,
@@ -330,7 +327,7 @@ def set_access(ctx: OperationContext, data: EmailAccountAccessIn) -> dict:
     return _access_out(account)
 
 
-# Disconnecting, and the chat's
+# Disconnecting
 
 
 @operation(
@@ -364,28 +361,3 @@ def disconnect(ctx: OperationContext, data: EmailAccountRefIn) -> dict:
     record_event(ctx, events.ACCOUNT_DISCONNECTED, {"id": str(account_id)})
     account.delete()
     return {"id": account_id}
-
-
-@operation(
-    "email_inbox.account.set_chat",
-    kind="command",
-    permission=CONFIGURE,
-    input=EmailAccountChatIn,
-    output=EmailAccountChatOut,
-    ai={
-        "description": "Not an assistant tool: the business's chat marks its account from its own settings.",
-        "risk": "high",
-    },
-)
-def set_chat(ctx: OperationContext, data: EmailAccountChatIn) -> dict:
-    rows = list(Account.objects.select_for_update().filter(Q(is_chat=True) | Q(pk=data.account_id)).order_by("pk"))
-    if data.account_id is not None and data.account_id not in {row.pk for row in rows}:
-        raise NotFound(str(NO_ACCESS), code=NO_ACCESS_CODE)
-    # The one marked before is unmarked first: one chat's account at a time is a constraint of the database.
-    for account in sorted(rows, key=lambda row: row.pk == data.account_id):
-        marked = account.pk == data.account_id
-        if account.is_chat != marked:
-            account.is_chat = marked
-            account.save(update_fields=["is_chat", "updated_at"])
-            record_event(ctx, events.ACCOUNT_UPDATED, {"id": str(account.pk)})
-    return {"account_id": data.account_id}

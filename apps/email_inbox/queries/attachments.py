@@ -1,5 +1,5 @@
 """Where a file of an email is (EMAIL_INBOX-F10): in the Hub's copy while the mailbox does not have the email yet (one
-sent from the Hub or left by the chat), else in the mailbox's copy of the email, at its folder and UID, or by its id at
+sent from the Hub), else in the mailbox's copy of the email, at its folder and UID, or by its id at
 Microsoft for a Microsoft account.
 
 ``email_inbox.attachment.locate`` is what ``email_inbox.attachment.fetch``, which waits on the mailbox with no database
