@@ -191,7 +191,7 @@ test('the assistant fills a new email’s To, Subject and text, never with an ad
   await expect(page).toHaveURL(/[?&]compose=new/);
   await openAssistant(page);
   await expect(panel(page).locator('[data-testid=assistant-page-context]')).toContainText('Correo nuevo');
-  const order = `Hola:\n\nNecesitamos dos cajas de champú para el lunes.\n\nGracias ${RUN}`;
+  const order = 'Hola:\n\nNecesitamos dos cajas de champú para el lunes.\n\nGracias';
   const to = ['pedidos@proveedor.example', 'copia@fuera.example'];
   writes(turn, { to, subject: 'Pedido de champú', text: order }, 'Te he dejado el correo escrito.');
   await ask(page, 'escribe a pedidos@proveedor.example pidiendo dos cajas de champú');
