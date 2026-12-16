@@ -65,7 +65,11 @@ def _ordering(sort: str, direction: str) -> list:
 
 def filter_invoices(ctx: OperationContext, params: InvoiceFiltersIn):
     """The invoices the caller sees that match the list's search and filters."""
-    invoices = INVOICES.visible(ctx)
+    return narrowed(INVOICES.visible(ctx), params)
+
+
+def narrowed(invoices, params: InvoiceFiltersIn):
+    """Of ``invoices``, those that match the list's search and filters."""
     if params.search:
         text = params.search.strip()
         invoices = invoices.filter(contains_text(text, "number", "customer_name", "customer_tax_id"))

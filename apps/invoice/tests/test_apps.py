@@ -141,6 +141,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.revenue",
         "invoice.invoice.revenue_breakdown",
         "invoice.invoice.owed",
+        "invoice.invoice.totals",
         "invoice.invoice.get",
         "invoice.invoice.by_source",
         "invoice.invoice.document",
@@ -235,7 +236,8 @@ def test_every_operation_is_described_for_the_assistant():
     # template's logo is the image file the person picks in its window, as the business's logo is (base.business.logo_set);
     # the name of a line's product or service, what a manual invoice will be and the records a write takes by the words
     # a person said (queries/said.py) are the assistant's card's own; what each customer owes is a read of Sales orders'
-    # screen.
+    # screen; what the documents of the Invoices list add up to is that list's strip of figures (the assistant asks the
+    # revenue).
     for internal in (
         "invoice.record.get",
         "invoice.invoice.create_preview",
@@ -250,6 +252,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.template.logo_set",
         "invoice.template.logo_remove",
         "invoice.invoice.owed",
+        "invoice.invoice.totals",
     ):
         assert ops.pop(internal).ai is INTERNAL, internal
     for name, op in ops.items():
