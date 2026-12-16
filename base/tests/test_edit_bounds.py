@@ -1,8 +1,8 @@
 """An edit takes a figure within the same limits as creating the record: a figure creating refuses, editing refuses too.
 
-When an edit accepted what creating refused, the edit gave that value a meaning of its own: a weight per box of 0 kg,
-refused when creating a product, removed the weight when editing it, so the zero a person typed was saved as no
-weight at all without a word. Emptying a field is said with null, never with a figure the field cannot hold.
+An edit that takes what creating refuses gives that value a meaning of its own (a weight per box of 0 kg read as «no
+weight»), and the figure a person typed is then saved as something else without a word. Emptying a field is said
+with null, never with a figure the field cannot hold.
 """
 
 from live.operations import registry

@@ -21,7 +21,7 @@ function withDecimalPoint(raw: string): string | null {
 }
 
 /** What a quantity field holds: `{ ok, value }` with the API decimal (`null` when empty), or `{ ok: false }`; with
- *  `positive`, a zero is refused too (`zero: true`), never read as an empty field. */
+ *  `positive`, a zero is refused too (`zero: true`). */
 export function readQuantity(text: string, { positive = false } = {}): QuantityRead {
   const raw = text.trim().replaceAll(' ', '');
   if (raw === '') return { ok: true, value: null };
