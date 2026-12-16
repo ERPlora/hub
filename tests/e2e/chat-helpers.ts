@@ -1,7 +1,7 @@
-// The chat's specs: the business's chat account on the run's fake mail servers (email-inbox-helpers.ts), its settings,
-// and the customer's page in a browser of its own, without a session, in the language of that browser.
+// The chat's specs: `a` named as a business with the Chat on, the team signed in in Spanish, the customer's page in a
+// browser of its own, without a session, in the language of that browser, and the conversations as the team's API and
+// the business's database say them.
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
 
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -9,32 +9,32 @@ import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { type Registration, registerBusinessIn, registrationOf } from './business';
 import { capture } from './captures';
 import { api } from './hub-api';
+import { signedInSpanish } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
-import { closeWindows, connectAccount, FAKE_MAIL, fakeMailUp, forgetAccounts, ownerAt, readMailboxes } from './email-inbox-helpers';
 
-export const CHAT_ACCOUNT = 'citas@salon.example';
-export const OTHER_ACCOUNT = 'info@salon.example';
-export const CHAT_APPS = ['customer', 'email_inbox', 'chat'] as const;
+export const CHAT_APPS = ['customer', 'chat'] as const;
 export const CHAT_PAGE = `${A}/p/a/chat`;
-const DESK = { width: 1440, height: 900 };
+export const DESK = { width: 1440, height: 900 };
 
-/** The name `a` goes by while a chat spec runs: the chat page, its subject and its words carry it. */
+/** The name `a` goes by while a chat spec runs: the chat page and the words of the website carry it. */
 export const BUSINESS = 'Salón Aurora';
 
-/** `a` registered as `BUSINESS`, the way erplora.com registers it; its registration as found, to put back after. */
-export async function namedBusiness(): Promise<Registration> {
-  const found = registrationOf('a');
-  await registerBusinessIn({ ...found, name: BUSINESS }, found.country);
-  expect(psql("select name from base_hub where slug = 'a'")).toBe(BUSINESS);
-  return found;
+/** The windows the specs open as the team, closed after each test: an open one keeps its live stream. */
+const opened: BrowserContext[] = [];
+
+/** The owner of `a`, signed in in Spanish at `size` (a desk's by default) on `next`. */
+export async function teamAt(browser: Browser, next: string, size = DESK): Promise<{ context: BrowserContext; page: Page }> {
+  const signed = await signedInSpanish(browser, size, next);
+  opened.push(signed.context);
+  return signed;
 }
 
-/** `a` registered again as it was found. */
-async function nameBack(found: Registration | undefined): Promise<void> {
-  if (found) await registerBusinessIn(found, found.country);
+/** Closes every window `teamAt` opened. */
+export async function closeWindows(): Promise<void> {
+  for (const context of opened.splice(0)) await context.close();
 }
 
 /** What the tests of a chat spec share: the customer's browser, open for the whole file. */
@@ -42,31 +42,24 @@ export interface ChatSpec {
   customer: { context: BrowserContext; page: Page };
 }
 
-/** How a chat spec starts: the apps it needs, whether the chat opens with its account, and what it does with the
- *  owner's browser once all is ready (`before`) and before all is put back (`after`). */
 interface ChatSpecOptions {
   apps?: readonly string[];
-  open?: boolean;
   before?: (owner: BrowserContext) => Promise<void>;
   after?: (owner: BrowserContext) => Promise<void>;
 }
 
-/** Registers the hooks of a chat spec. Before its tests: `a` named `BUSINESS` with `apps` on, its accounts forgotten,
- *  the chat's account connected and read once (its history comes then; what the chat leaves after it is new) and saved
- *  as the chat's when `open`, the door's limits forgotten and the customer's browser open. After them, all put back. */
-export function chatSpec({ apps = CHAT_APPS, open = true, before, after }: ChatSpecOptions = {}): ChatSpec {
+/** Registers the hooks of a chat spec. Before its tests: `a` named `BUSINESS` with `apps` on, the door's limits
+ *  forgotten and the customer's browser open. After them, all put back as found. */
+export function chatSpec({ apps = CHAT_APPS, before, after }: ChatSpecOptions = {}): ChatSpec {
   const turnedOn: string[] = [];
   const kept = {} as ChatSpec;
-  let registered: Registration | undefined;
+  let found: Registration | undefined;
   test.beforeAll(async ({ browser }) => {
-    fakeMailUp();
-    registered = await namedBusiness();
-    const { context } = await ownerAt(browser);
+    found = registrationOf('a');
+    await registerBusinessIn({ ...found, name: BUSINESS }, found.country);
+    expect(psql("select name from base_hub where slug = 'a'")).toBe(BUSINESS);
+    const { context } = await teamAt(browser, '/');
     await turnOnMissing(context, A, apps, turnedOn);
-    await forgetAccounts(context);
-    await connectAccount(context, CHAT_ACCOUNT);
-    readMailboxes();
-    if (open) await chatSettings(context, { account: CHAT_ACCOUNT });
     forgetChatLimits();
     await before?.(context);
     await closeWindows();
@@ -77,16 +70,15 @@ export function chatSpec({ apps = CHAT_APPS, open = true, before, after }: ChatS
     try {
       await kept.customer?.context.close();
       forgetChatLimits();
-      const { context } = await ownerAt(browser);
+      const { context } = await teamAt(browser, '/');
       try {
         await after?.(context);
       } finally {
-        await forgetAccounts(context);
         await turnOffTurnedOn(context, A, turnedOn);
       }
       await closeWindows();
     } finally {
-      await nameBack(registered);
+      if (found) await registerBusinessIn(found, found.country);
     }
   });
   return kept;
@@ -105,32 +97,38 @@ export async function atEachSize(page: Page, name: string, ready: () => Promise<
 }
 
 /** The chat's settings saved through the API, as «Save» sends them. */
-export async function chatSettings(context: BrowserContext, body: { account?: string; website_button?: boolean }): Promise<void> {
+export async function chatSettings(context: BrowserContext, body: { open?: boolean; website_button?: boolean }): Promise<void> {
   const saved = await api(context, A, 'POST', '/chat/settings/update', body);
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }
 
-/** A customer's browser with no session, in Spanish, at a desk's size. */
-export async function customerBrowser(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ viewport: DESK, locale: 'es-ES' });
+/** A customer's browser with no session, in Spanish, at `size` (a desk's by default). */
+export async function customerBrowser(browser: Browser, size = DESK): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ viewport: size, locale: 'es-ES' });
   return { context, page: await context.newPage() };
 }
 
-/** The chat page opened in `page` (with `hash`, a personal link's), once it has its business. */
+/** The chat page opened in `page` (with `hash`, an email's link's), once it has its business. */
 export async function openChat(page: Page, hash = ''): Promise<void> {
   await page.goto(`${CHAT_PAGE}${hash}`);
   await expect(page.getByTestId('chat-door-loading')).toHaveCount(0);
   await expect(page.getByTestId('chat-door-title')).toHaveText('Chat');
 }
 
-export const composerBox = (page: Page): Locator => shown(page).locator('[data-testid=support-chat-input] textarea');
-export const sendButton = (page: Page): Locator => shown(page).getByTestId('support-chat-send');
-export const draftFiles = (page: Page): Locator => shown(page).getByTestId('support-chat-draft-file');
-export const sendFailed = (page: Page): Locator => shown(page).getByTestId('support-chat-send-failed');
+export const composerBox = (scope: Page | Locator): Locator => inView(scope).locator('[data-testid=support-chat-input] textarea');
+export const sendButton = (scope: Page | Locator): Locator => inView(scope).getByTestId('support-chat-send');
+export const draftFiles = (scope: Page | Locator): Locator => inView(scope).getByTestId('support-chat-draft-file');
+export const sendFailed = (scope: Page | Locator): Locator => inView(scope).getByTestId('support-chat-send-failed');
+export const emailField = (page: Page): Locator => shown(page).getByTestId('chat-start-email');
 
-/** The messages of the conversation by whoever wrote them: the customer's on the right, the business's on the left. */
-export const messagesBy = (page: Page, author: 'customer' | 'agent'): Locator =>
-  shown(page).locator(`[data-testid=support-chat-message][data-author=${author}]`);
+/** The messages of the conversation by whoever wrote them. */
+export const messagesBy = (scope: Page | Locator, author: 'customer' | 'agent'): Locator =>
+  inView(scope).locator(`[data-testid=support-chat-message][data-author=${author}]`);
+
+/** What is on view of `scope`: the page without what the screens Ionic keeps underneath hold, or a window as it is. */
+function inView(scope: Page | Locator): Locator {
+  return 'goto' in scope ? shown(scope) : scope;
+}
 
 /** Each of `parts` keeps at least 8 px from the sides and the bottom of the chat page's frame: nothing touches its edge. */
 export async function expectRoomInFrame(page: Page, parts: Locator[]): Promise<void> {
@@ -143,20 +141,19 @@ export async function expectRoomInFrame(page: Page, parts: Locator[]): Promise<v
   }
 }
 
-/** The first step filled with `name` and `email` and «Start» pressed: the conversation, still empty. */
-export async function startChat(page: Page, name: string, email: string): Promise<void> {
-  await page.locator('[data-testid=chat-start-name] input').fill(name);
-  await page.locator('[data-testid=chat-start-email] input').fill(email);
-  await page.getByTestId('chat-start-begin').click();
-  await expect(shown(page).getByTestId('support-chat-empty')).toContainText('¿En qué podemos ayudarte?');
+/** `text` written in the box and sent: it is the newest message of `author` on view. */
+export async function sendText(scope: Page | Locator, text: string, author: 'customer' | 'agent' = 'customer'): Promise<void> {
+  await composerBox(scope).fill(text);
+  await sendButton(scope).click();
+  await expect(messagesBy(scope, author).last()).toContainText(text);
+  await expect(composerBox(scope)).toHaveValue('');
 }
 
-/** `text` written in the box and sent: it is the customer's newest message. */
-export async function sendText(page: Page, text: string): Promise<void> {
-  await composerBox(page).fill(text);
-  await sendButton(page).click();
-  await expect(messagesBy(page, 'customer').last()).toContainText(text);
-  await expect(composerBox(page)).toHaveValue('');
+/** A new conversation: `email` above the box and `text` sent with it, as a customer starts one. */
+export async function startChat(page: Page, email: string, text: string): Promise<void> {
+  await emailField(page).locator('input').fill(email);
+  await sendText(page, text);
+  await expect(emailField(page)).toHaveCount(0);
 }
 
 /** A photo drawn in the browser and saved as a PNG named `name`, as one picked from a phone's gallery. */
@@ -176,7 +173,7 @@ export async function photo(page: Page, name: string): Promise<{ name: string; m
   return { name, mimeType: 'image/png', buffer: Buffer.from(dataUrl.split(',')[1], 'base64') };
 }
 
-/** The key of the conversation this browser keeps for `a`, or `''`. */
+/** The key of the conversation this browser keeps for `a`, or `''`: the one each email of its answers carries. */
 export const keptKey = (page: Page): Promise<string> => page.evaluate(() => localStorage.getItem('chat.key.a') ?? '');
 
 /** `text` sent `times` times through the chat page's door, as its script sends a message: the device's real calls. */
@@ -200,80 +197,56 @@ export async function sendThroughTheDoor(page: Page, text: string, times: number
   );
 }
 
-/** Runs `code` in a `manage.py shell` of `a`, trusting the fake mail servers as the stack's Hub does; what it printed. */
-function inA(code: string): string {
-  const env = { ...process.env, SSL_CERT_FILE: join(FAKE_MAIL.dir, 'ca-bundle.pem') };
-  return execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8', env }).trim();
-}
-
 /** What the page's door has counted of this machine and of `a`, forgotten, as when its minutes have passed: every visit
  *  of the run comes from 127.0.0.1, one device, and a run starts more conversations than it may in an hour. */
 export function forgetChatLimits(): void {
-  inA(`
+  const code = `
 import hashlib, hmac
 from django.conf import settings
 from django.core.cache import cache
 from base import throttle
 device = hmac.new(settings.SECRET_KEY.encode(), b"127.0.0.1", hashlib.sha256).hexdigest()
-counted = [f"chat:a:{device}:messages", f"chat:a:{device}:conversations", "chat:a:messages"]
-for name in counted:
+for name in (f"chat:a:{device}:messages", f"chat:a:{device}:conversations", "chat:a:messages"):
     cache.delete(throttle.KEY_PREFIX + name)
-`);
-}
-
-/** An email of a mailbox as a mail program shows its head. */
-export interface MailboxEmail {
-  from: string;
-  replyTo: string;
-  subject: string;
-  messageId: string;
-}
-
-/** Every email in `folder` of `address` on the fake IMAP server, oldest first, read without marking any. */
-export function mailboxEmails(address: string, folder = 'INBOX'): MailboxEmail[] {
-  const code = `
-import imaplib, json, ssl, sys
-from email import message_from_bytes, policy
-box = imaplib.IMAP4_SSL("127.0.0.1", ${FAKE_MAIL.imapPort}, ssl_context=ssl.create_default_context())
-box.login(sys.argv[1], sys.argv[2])
-box.select(sys.argv[3], readonly=True)
-found = box.uid("SEARCH", None, "ALL")[1][0].split()
-heads = [message_from_bytes(box.uid("FETCH", uid, "(RFC822.HEADER)")[1][0][1], policy=policy.default) for uid in found]
-fields = {"from": "From", "replyTo": "Reply-To", "subject": "Subject", "messageId": "Message-ID"}
-print(json.dumps([{key: str(head[name] or "") for key, name in fields.items()} for head in heads]))
 `;
-  const env = { ...process.env, SSL_CERT_FILE: join(FAKE_MAIL.dir, 'ca-bundle.pem') };
-  const out = execFileSync('uv', ['run', 'python', '-c', code, address, FAKE_MAIL.password, folder], { cwd: HUB_DIR, encoding: 'utf8', env });
-  return JSON.parse(out) as MailboxEmail[];
+  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8' });
 }
 
-/** An email as its reader sees it: its heads decoded and the text of its plain part. */
-export interface ReadEmail {
-  from: string;
-  to: string;
-  subject: string;
-  messageId: string;
-  inReplyTo: string;
-  text: string;
+/** A conversation as the team's list gives it. */
+export interface Conversation {
+  id: string;
+  email: string;
+  display_name: string;
+  status: 'open' | 'closed';
+  unread: boolean;
+  replies_left: number;
+  emails: boolean;
 }
 
-/** The email `raw`, as the fake SMTP server took it, read as a mail program reads it. */
-export function readEmail(raw: string): ReadEmail {
-  const code = `
-import json, sys
-from email import message_from_bytes, policy
-mail = message_from_bytes(sys.stdin.buffer.read(), policy=policy.default)
-heads = {"from": "From", "to": "To", "subject": "Subject", "messageId": "Message-ID", "inReplyTo": "In-Reply-To"}
-body = mail.get_body(preferencelist=("plain",))
-print(json.dumps({**{key: str(mail[name] or "") for key, name in heads.items()}, "text": body.get_content() if body else ""}))
-`;
-  return JSON.parse(execFileSync('uv', ['run', 'python', '-c', code], { cwd: HUB_DIR, encoding: 'utf8', input: raw })) as ReadEmail;
+/** The conversation of `email` the team's list gives first (the newest), or undefined. */
+export async function conversationOf(context: BrowserContext, email: string): Promise<Conversation | undefined> {
+  const listed = await api<{ rows: Conversation[] }>(context, A, 'GET', `/chat/conversations?search=${encodeURIComponent(email)}`);
+  expect(listed.status, JSON.stringify(listed.data)).toBe(200);
+  return listed.data.rows.find((row) => row.email === email);
 }
 
-/** The Message-ID of the newest message of the conversation whose contact is `email`, written by `direction`. */
-export function messageIdOf(email: string, direction: 'inbound' | 'outbound'): string {
-  return psql(
-    `select m.message_id from email_inbox_message m join email_inbox_conversation c on c.id = m.conversation_id ` +
-      `where c.contact_address = '${email}' and m.direction = '${direction}' order by m.created_at desc limit 1`,
-  );
+/** Every conversation of `a` read by the team, as opening each one leaves it: the bell counts none. */
+export async function readEveryConversation(context: BrowserContext): Promise<void> {
+  const listed = await api<{ rows: Conversation[] }>(context, A, 'GET', '/chat/conversations?unread=true&limit=100');
+  expect(listed.status, JSON.stringify(listed.data)).toBe(200);
+  for (const row of listed.data.rows) {
+    const read = await api(context, A, 'POST', '/chat/conversations/read', { conversation_id: row.id });
+    expect(read.status, JSON.stringify(read.data)).toBe(200);
+  }
 }
+
+/** The row of the team's list for the conversation `id`. */
+export const conversationRow = (page: Page, id: string): Locator =>
+  shown(page).locator(`[data-testid=chat-conversations-row][data-id="${id}"]`);
+
+/** The window of the conversation over the team's list: Ionic presents it outside the page on view. */
+export const conversationWindow = (page: Page): Locator => page.locator('ion-modal.chat-window');
+
+/** Where the email of the newest answer of the team in the conversation `id` is: `sent`, `queued`… or `''` for none. */
+export const newestAnswerEmail = (id: string): string =>
+  psql(`select email_status from chat_message where conversation_id = '${id}' and author = 'team' order by created_at desc limit 1`);

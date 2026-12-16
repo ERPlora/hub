@@ -1,0 +1,156 @@
+// TeamConversation (CHAT-F03, F07, F08, F09, F18, F19): a conversation as the team answers it, the piece the
+// conversations' screen shows in its window and any other window can show. Above, the customer's email, the link to
+// their card for whoever opens the customers, whether they get the answers by email, and Open / Closed; below, the
+// thread and the box of `SupportChat` from the team's side, with, above the box, how many answers the team may still
+// send, and none sent without one.
+import { SupportChat } from '@erplora/ui/components';
+import { untitledIconButtons } from '@erplora/ui/testing';
+import { describe, expect, it } from 'vitest';
+
+import {
+  type BusinessMountOptions,
+  click,
+  errorFrame,
+  ionValue,
+  mountTeam,
+  settle,
+  TEAM,
+  writeMessage,
+} from '../__tests__/mount-chat';
+import { CONVERSATION, conversationRow, message } from '../__tests__/team';
+import type { ConversationOut } from '../operations';
+import TeamConversation from './TeamConversation.vue';
+import source from './TeamConversation.vue?raw';
+
+const GET = 'chat.conversation.get';
+const MESSAGES = 'chat.message.list';
+const SEND = '/api/chat/messages/send';
+const STATUS = '/api/chat/conversations/set_status';
+const ANSWER = message('m9', { author: 'agent', author_name: 'Marta', text: 'Sí, a las 10' });
+
+async function setup(row: ConversationOut = conversationRow(), options: BusinessMountOptions = {}) {
+  const s = await mountTeam(TeamConversation, { props: { conversationId: CONVERSATION }, ...options });
+  s.answerBy({ [SEND]: [200, ANSWER], [STATUS]: [200, row] });
+  await s.live();
+  await s.result(GET, row);
+  await s.result(MESSAGES, { messages: [message('m1', { text: '¿Tenéis hueco el sábado?' })], has_more: false });
+  const text = (testid: string) => s.find(testid).text();
+  return { ...s, text };
+}
+
+const posted = (s: Awaited<ReturnType<typeof setup>>, path: string) => s.sent().filter((call) => call.path === path);
+
+describe('TeamConversation', () => {
+  it('says the customer’s email above the thread and links their card for whoever opens the customers', async () => {
+    const s = await setup(conversationRow(), { session: { ...TEAM, permissions: ['chat.reply', 'customer.view'] } });
+    expect(s.text('chat-team-email')).toBe('carmen@correo.example');
+    expect(s.find('chat-team-card').attributes('href')).toBe('/customer/customers/01a16000-0000-7000-8000-0000000000d1');
+    expect(s.find('chat-team-no-emails').exists()).toBe(false);
+  });
+
+  it('no card link for whoever does not open the customers, nor without a card; no email when it is the name', async () => {
+    expect((await setup()).find('chat-team-card').exists()).toBe(false);
+    const bare = await setup(conversationRow({ customer_id: null, customer_name: '', display_name: 'carmen@correo.example' }), {
+      session: { ...TEAM, permissions: ['chat.reply', 'customer.view'] },
+    });
+    expect(bare.find('chat-team-card').exists()).toBe(false);
+    expect(bare.find('chat-team-email').exists()).toBe(false);
+  });
+
+  it('says when the customer gets no emails of this conversation (CHAT-F18)', async () => {
+    const s = await setup(conversationRow({ emails: false }));
+    expect(s.text('chat-team-no-emails')).toBe('Gets no emails from this conversation');
+  });
+
+  it('tells the window that shows it who the conversation is with', async () => {
+    const s = await setup();
+    expect(s.wrapper.emitted('named')?.at(-1)).toEqual(['Carmen Ruiz']);
+  });
+
+  it('paints the thread from the team’s side, its answers on the right', async () => {
+    const s = await setup();
+    const chat = s.wrapper.findComponent(SupportChat);
+    expect(chat.props('side')).toBe('agent');
+    expect(chat.props('customerName')).toBe('Carmen Ruiz');
+    expect(chat.props('messages').map((m: { id: string }) => m.id)).toEqual(['m1']);
+  });
+
+  it('says above the box how many answers the team may still send (CHAT-F19)', async () => {
+    expect((await setup()).text('chat-team-replies-left')).toBe('The team can send 3 more messages until the customer answers.');
+    expect((await setup(conversationRow({ replies_left: 1 }))).text('chat-team-replies-left')).toBe(
+      'The team can send 1 more message until the customer answers.',
+    );
+  });
+
+  it('answers from the box, and the answer shows in the thread', async () => {
+    const s = await setup();
+    await writeMessage(s, 'Sí, a las 10');
+    expect(posted(s, SEND).map((call) => call.body)).toEqual([
+      expect.objectContaining({ conversation_id: CONVERSATION, text: 'Sí, a las 10', attachments: [] }),
+    ]);
+    expect(s.wrapper.findComponent(SupportChat).props('messages').map((m: { id: string }) => m.id)).toEqual(['m1', 'm9']);
+  });
+
+  it('with no answer left, says so above the box and sends nothing, keeping what was written', async () => {
+    const s = await setup(conversationRow({ replies_left: 0 }));
+    expect(s.text('chat-team-no-replies-left')).toBe(
+      'The team has sent 3 messages in a row. You can write again when the customer answers.',
+    );
+    expect(s.find('chat-team-replies-left').exists()).toBe(false);
+    expect(s.wrapper.findComponent(SupportChat).props('canSend')).toBe(false);
+    await writeMessage(s, 'Otra cosa');
+    expect((s.inDoc('support-chat-send') as HTMLButtonElement).disabled).toBe(true);
+    expect(posted(s, SEND)).toEqual([]);
+    expect((s.inDoc('support-chat-input') as HTMLElement & { value?: string }).value).toBe('Otra cosa');
+  });
+
+  it('the customer writing again lets the team send what was waiting in the box', async () => {
+    const s = await setup(conversationRow({ replies_left: 0 }));
+    await writeMessage(s, 'Otra cosa');
+    await s.result(GET, conversationRow({ replies_left: 3 }), {}, 2);
+    expect(s.wrapper.findComponent(SupportChat).props('canSend')).toBe(true);
+    await click(s.inDoc('support-chat-send'));
+    await settle();
+    expect(posted(s, SEND).map((call) => call.body)).toEqual([expect.objectContaining({ text: 'Otra cosa' })]);
+  });
+
+  it('closes and reopens it with Open / Closed', async () => {
+    const s = await setup();
+    expect((s.inDoc('chat-team-status') as HTMLElement & { value?: string }).value).toBe('open');
+    await ionValue(s.inDoc('chat-team-status'), 'closed');
+    await settle();
+    expect(posted(s, STATUS).map((call) => call.body)).toEqual([{ conversation_id: CONVERSATION, status: 'closed' }]);
+  });
+
+  it('a status that cannot change says why inside it', async () => {
+    const s = await setup();
+    s.answerBy({ [STATUS]: [503, { error: { code: 'internal_error', message: 'The chat is not reachable.' } }] });
+    await ionValue(s.inDoc('chat-team-status'), 'closed');
+    await settle();
+    expect(s.text('chat-team-status-error')).toBe('The chat is not reachable.');
+  });
+
+  it('a conversation that no longer exists says so instead of its thread', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(s.subId(GET), 'chat.conversation_not_found'));
+    await settle();
+    expect(s.text('chat-team-gone')).toBe('msg chat.conversation_not_found');
+    expect(s.wrapper.findComponent(SupportChat).exists()).toBe(false);
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await setup(conversationRow({ emails: false, replies_left: 2 }), { locale: 'es' });
+    expect(s.text('chat-team-no-emails')).toBe('No recibe correos de esta conversación');
+    expect(s.text('chat-team-replies-left')).toBe('El equipo puede mandar 2 mensajes más hasta que el cliente conteste.');
+    // Ionic's segment hosts answer no textContent in happy-dom: their words are read from their markup.
+    expect(s.find('chat-team-status').element.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).toBe('Abierta Cerrada');
+    const none = await setup(conversationRow({ replies_left: 0 }), { locale: 'es' });
+    expect(none.text('chat-team-no-replies-left')).toBe(
+      'El equipo ha mandado 3 mensajes seguidos. Podrás escribir de nuevo cuando el cliente conteste.',
+    );
+  });
+
+  it('every button that is only an icon says what it does', () => {
+    expect(untitledIconButtons(source)).toEqual([]);
+  });
+});

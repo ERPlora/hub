@@ -1,5 +1,5 @@
 """Django admin of Chat: its settings and its conversations, read only. A conversation's key is never shown, not even
-its hash: the admin is support's window, and the conversation itself is the Email inbox's."""
+its hash, nor what the customer wrote: the admin is support's window."""
 
 import pytest
 from django.contrib import admin
@@ -36,6 +36,6 @@ def test_nobody_adds_changes_or_deletes_from_the_admin(staff_request, model):
     assert model_admin.has_delete_permission(request) is False
 
 
-def test_the_key_of_a_conversation_never_shows():
+def test_the_key_of_a_conversation_and_what_the_customer_wrote_never_show():
     shown = set(ConversationAdmin.list_display) | set(ConversationAdmin.fields)
-    assert "token_hash" not in shown
+    assert not shown & {"token_hash", "email", "last_message_preview"}

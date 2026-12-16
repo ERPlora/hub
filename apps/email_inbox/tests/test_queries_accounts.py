@@ -48,11 +48,11 @@ def test_a_person_sees_the_accounts_they_have_access_to_with_their_unread(owner,
     assert rows[0].people is None and rows[0].imap_host is None
 
 
-def test_the_chats_account_goes_first(owner):
+def test_the_accounts_come_as_they_were_connected(owner):
+    make_account("pedidos@salon.example", people=(owner.person,))
     make_account("citas@salon.example", people=(owner.person,))
-    make_account("chat@salon.example", people=(owner.person,), is_chat=True)
     rows = run("email_inbox.account.list", {}, as_person(owner, "hub_owner")).rows
-    assert [(row.address, row.is_chat) for row in rows] == [("chat@salon.example", True), ("citas@salon.example", False)]
+    assert [row.address for row in rows] == ["pedidos@salon.example", "citas@salon.example"]
 
 
 def test_nobody_reaches_no_account():

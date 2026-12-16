@@ -1,23 +1,24 @@
-// The files of a customer's conversation, which the page brings from the business's mailbox through the public door:
-// the photos and videos as soon as their message is on screen, shown once they came; any other file when it is opened.
-import type { SupportChatMessage } from '@erplora/ui/components';
-import { type ApiClient, ApiError } from '@erplora/ui/sdk';
+// The files of a conversation, which the chat page (through the public door) and the team's window (through the team's
+// own read) bring from the business's file store: the photos and videos as soon as their message is on screen, shown
+// once they came; any other file when it is opened.
+import type { SupportChatAttachment, SupportChatMessage } from '@erplora/ui/components';
+import { ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
+import type { AttachmentOut } from '../operations';
 import { useAttachments } from './useAttachments';
 
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/shell', async (original) => ({ ...(await original<object>()), toastError }));
 
-const KEY = 'k'.repeat(43);
 const PHOTO = { id: 'a1', name: 'color.jpg', content_type: 'image/jpeg', size: 1200 };
 const VIDEO = { id: 'a2', name: 'pelo.mp4', content_type: 'video/mp4', size: 9000 };
 const PDF = { id: 'a3', name: 'cuidados.pdf', content_type: 'application/pdf', size: 184_000 };
 const GONE = new ApiError(404, 'email_inbox.attachment_gone', 'This file is no longer available.');
 
 function message(id: string, attachments: SupportChatMessage['attachments']): SupportChatMessage {
-  return { id, author: 'customer', author_name: 'Carmen', text: '', created_at: '2030-03-05T10:00:00Z', attachments };
+  return { id, author: 'customer', author_name: '', text: '', created_at: '2030-03-05T10:00:00Z', attachments };
 }
 
 const flush = async () => {
@@ -27,17 +28,16 @@ const flush = async () => {
 
 function setup(answer: (id: string) => Promise<unknown>) {
   const asked: string[] = [];
-  const call = vi.fn(async (_op: string, input: { key: string; attachment_id: string }) => {
-    expect(input.key).toBe(KEY);
-    asked.push(input.attachment_id);
-    return answer(input.attachment_id);
+  const fetch = vi.fn(async (attachment: SupportChatAttachment) => {
+    asked.push(attachment.id);
+    return answer(attachment.id) as Promise<AttachmentOut>;
   });
   const messages = shallowRef<SupportChatMessage[]>([]);
   const scope = effectScope();
   const tab = { location: { href: '' }, close: vi.fn() };
   const win = { open: vi.fn(() => tab) };
   const files = scope.run(() =>
-    useAttachments({ call } as unknown as ApiClient, { key: () => KEY, messages: () => messages.value }, { t: (key) => key, win }),
+    useAttachments({ fetch, messages: () => messages.value }, { t: (key) => key, win }),
   )!;
   return { files, messages, asked, scope, tab, win };
 }

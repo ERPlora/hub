@@ -1,48 +1,40 @@
 // A customer's conversation on the chat page, through base's public door: the newest messages when the page opens with a
 // key, the earlier ones on demand, each message sent once (its own key, the same on a retry), the first with the
-// customer's name and email, and the newest read again every 10 s while the page is in sight.
+// customer's email, and the newest read again every 10 s while the page is in sight. Each read also says whether the
+// customer gets the team's answers by email.
 import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick } from 'vue';
 
-import { fakeDoor as door } from '../__tests__/mount-chat';
+import { fakeDoor as door, keysIn } from '../__tests__/mount-chat';
 import { useConversation } from './useConversation';
-import { type KeyDeps, useConversationKey } from './useConversationKey';
+import { useConversationKey } from './useConversationKey';
 
 const KEY = 'k'.repeat(43);
 const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
 
 function message(id: string, author: 'customer' | 'agent' = 'customer'): SupportChatMessage {
-  return { id, author, author_name: author === 'agent' ? 'Marta' : 'Carmen', text: id, created_at: '2030-03-05T10:00:00Z', attachments: [] };
+  return { id, author, author_name: author === 'agent' ? 'Marta' : '', text: id, created_at: '2030-03-05T10:00:00Z', attachments: [] };
 }
 
-function memory(stored: Record<string, string> = {}): KeyDeps {
-  const items = new Map(Object.entries(stored));
-  return {
-    storage: {
-      getItem: (name) => items.get(name) ?? null,
-      setItem: (name, value) => void items.set(name, value),
-      removeItem: (name) => void items.delete(name),
-    },
-    location: { hash: '', pathname: '/p/salon-aurora/chat', search: '' },
-    history: { state: null, replaceState: () => undefined },
-  };
-}
+const STORED = 'chat.key.salon-aurora';
 
 let visibility: DocumentVisibilityState = 'visible';
 let uuids = 0;
 
-function start(api: ApiClient, stored: Record<string, string> = {}) {
+/** The conversation of the key this browser kept (`stored`) or of a personal link's fragment (`hash`). */
+function start(api: ApiClient, stored: Record<string, string> = {}, hash = '') {
   const scope = effectScope();
-  const keys = useConversationKey('salon-aurora', memory(stored));
+  const items = new Map(Object.entries(stored));
+  const keys = useConversationKey('salon-aurora', keysIn(items, hash));
   const chat = scope.run(() =>
     useConversation(api, keys, {
-      contact: () => ({ name: 'Carmen', email: 'carmen@example.com', website: '' }),
+      contact: () => ({ email: 'carmen@example.com', website: '' }),
       newKey: () => `uuid-${++uuids}`,
     }),
   )!;
-  return { chat, keys, scope };
+  return { chat, keys, scope, items };
 }
 
 const flush = async () => {
@@ -71,7 +63,7 @@ afterEach(() => {
 describe('useConversation', () => {
   it('opens the conversation this browser keeps by its newest messages', async () => {
     const { api, calls } = door({ 'chat.public.messages': [{ messages: [message('m1'), message('m2', 'agent')], has_more: true }] });
-    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
+    const { chat, scope } = start(api, { [STORED]: KEY });
     expect(chat.loading.value).toBe(true);
     await flush();
     expect(calls).toEqual([{ op: 'chat.public.messages', input: { key: KEY } }]);
@@ -92,7 +84,7 @@ describe('useConversation', () => {
 
   it('forgets a key that opens nothing, and says why', async () => {
     const { api } = door({ 'chat.public.messages': [NOT_FOUND] });
-    const { chat, keys, scope } = start(api, { 'chat.key.salon-aurora': KEY });
+    const { chat, keys, scope } = start(api, { [STORED]: KEY });
     await flush();
     expect(keys.key.value).toBe('');
     expect(chat.lost.value).toBe(NOT_FOUND.message);
@@ -100,10 +92,76 @@ describe('useConversation', () => {
     scope.stop();
   });
 
+  it('keeps a personal link’s key in place of the one this browser had once it opens its conversation', async () => {
+    const { api, calls } = door({ 'chat.public.messages': [{ messages: [message('m1')], has_more: false }] });
+    const { items, scope } = start(api, { [STORED]: 'older' }, `#${KEY}`);
+    await flush();
+    expect(calls[0]).toEqual({ op: 'chat.public.messages', input: { key: KEY } });
+    expect(items.get(STORED)).toBe(KEY);
+    scope.stop();
+  });
+
+  it('a personal link that opens nothing leaves the key this browser had, and says why', async () => {
+    const { api } = door({ 'chat.public.messages': [NOT_FOUND] });
+    const { chat, keys, items, scope } = start(api, { [STORED]: 'older' }, `#${KEY}`);
+    await flush();
+    expect([keys.key.value, chat.lost.value, items.get(STORED)]).toEqual(['', NOT_FOUND.message, 'older']);
+    scope.stop();
+  });
+
+  it('keeps a personal link’s key once a message goes with it, though its first read failed', async () => {
+    const busy = new ApiError(503, 'base.hub_busy', 'The business is busy.');
+    const { api } = door({ 'chat.public.messages': [busy], 'chat.public.send': { key: KEY, message: message('m1') } });
+    const { chat, items, scope } = start(api, { [STORED]: 'older' }, `#${KEY}`);
+    await flush();
+    expect([chat.failed.value, items.get(STORED)]).toEqual([true, 'older']);
+    await chat.send({ text: 'Hola', attachments: [] });
+    expect(items.get(STORED)).toBe(KEY);
+    scope.stop();
+  });
+
+  it('says whether the customer gets the emails as each read says, and nothing before the first', async () => {
+    const { api } = door({
+      'chat.public.messages': [
+        { messages: [message('m1')], has_more: false, emails: false },
+        { messages: [message('m1')], has_more: false, emails: true },
+      ],
+    });
+    const { chat, scope } = start(api, { [STORED]: KEY });
+    expect(chat.emails.value).toBeNull();
+    await flush();
+    expect(chat.emails.value).toBe(false);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(chat.emails.value).toBe(true);
+    scope.stop();
+  });
+
+  it('a read already on its way does not undo what the customer chose of the emails', async () => {
+    let answerSecond: (page: unknown) => void = () => undefined;
+    const slow = () => new Promise((resolve) => (answerSecond = resolve));
+    const { api } = door({ 'chat.public.messages': [{ messages: [], has_more: false, emails: true }, slow] });
+    const { chat, scope } = start(api, { [STORED]: KEY });
+    await flush();
+    await vi.advanceTimersByTimeAsync(10_000);
+    chat.chose(false);
+    answerSecond({ messages: [], has_more: false, emails: true });
+    await flush();
+    expect(chat.emails.value).toBe(false);
+    scope.stop();
+  });
+
+  it('a conversation the first message starts gets the emails', async () => {
+    const { api } = door({ 'chat.public.send': [{ key: KEY, message: message('m1') }] });
+    const { chat, scope } = start(api);
+    await chat.send({ text: 'Hola', attachments: [] });
+    expect(chat.emails.value).toBe(true);
+    scope.stop();
+  });
+
   it('says a conversation that does not load, and loads it again on «Try again»', async () => {
     const failure = new ApiError(0, 'network_error', 'No connection');
     const { api, calls } = door({ 'chat.public.messages': [failure, { messages: [message('m1')], has_more: false }] });
-    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
+    const { chat, scope } = start(api, { [STORED]: KEY });
     await flush();
     expect(chat.failed.value).toBe(true);
     await chat.retry();
@@ -120,7 +178,7 @@ describe('useConversation', () => {
         { messages: [message('m1'), message('m2')], has_more: false },
       ],
     });
-    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
+    const { chat, scope } = start(api, { [STORED]: KEY });
     await flush();
     await chat.loadEarlier();
     expect(calls[1]).toEqual({ op: 'chat.public.messages', input: { key: KEY, before: 'm3' } });
@@ -128,7 +186,7 @@ describe('useConversation', () => {
     scope.stop();
   });
 
-  it('sends the first message with the customer’s name and email, and keeps the key it gets', async () => {
+  it('sends the first message with the customer’s email, and keeps the key it gets', async () => {
     const { api, calls } = door({
       'chat.public.send': [{ key: KEY, message: message('m1') }, { key: KEY, message: message('m2') }],
       'chat.public.messages': [{ messages: [message('m1'), message('m2')], has_more: false }],
@@ -138,7 +196,7 @@ describe('useConversation', () => {
     await chat.send(draft);
     expect(calls[0]).toEqual({
       op: 'chat.public.send',
-      input: { key: '', name: 'Carmen', email: 'carmen@example.com', website: '', ...draft, client_key: 'uuid-1' },
+      input: { key: '', email: 'carmen@example.com', website: '', ...draft, client_key: 'uuid-1' },
     });
     expect(keys.key.value).toBe(KEY);
     expect(chat.thread.value.messages).toEqual([message('m1')]);
@@ -167,7 +225,7 @@ describe('useConversation', () => {
       'chat.public.messages': [{ messages: [message('m1')], has_more: false }],
       'chat.public.send': [NOT_FOUND],
     });
-    const { chat, keys, scope } = start(api, { 'chat.key.salon-aurora': KEY });
+    const { chat, keys, scope } = start(api, { [STORED]: KEY });
     await flush();
     await expect(chat.send({ text: 'Hola', attachments: [] })).rejects.toBe(NOT_FOUND);
     expect(keys.key.value).toBe('');
@@ -183,7 +241,7 @@ describe('useConversation', () => {
         { messages: [message('m1'), message('m2', 'agent')], has_more: false },
       ],
     });
-    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
+    const { chat, scope } = start(api, { [STORED]: KEY });
     await flush();
     await vi.advanceTimersByTimeAsync(10_000);
     expect(calls).toHaveLength(2);
@@ -223,7 +281,7 @@ describe('useConversation', () => {
       'chat.public.messages': [slow, { messages: [message('m1'), message('m2')], has_more: false }],
       'chat.public.send': [{ key: KEY, message: message('m2') }],
     });
-    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
+    const { chat, scope } = start(api, { [STORED]: KEY });
     await chat.send({ text: 'm2', attachments: [] });
     answerFirst({ messages: [message('m1')], has_more: false });
     await flush();
