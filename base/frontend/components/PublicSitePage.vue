@@ -109,9 +109,11 @@ function current(href: string): 'page' | undefined {
 </template>
 
 <style scoped>
+/* The page's own background too: the shell rounds the content's corners, and the device's canvas would show there. */
 .public-site {
   font-family: var(--ion-font-family);
   color: var(--ion-text-color);
+  background: var(--ion-background-color);
 }
 .public-site__row {
   display: flex;

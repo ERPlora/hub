@@ -1,5 +1,6 @@
 // The look of the business's published website on one of its public pages: the site's colours of the mode it shows in,
 // its letters, as the CSS variables Ionic and the theme read, set on the page itself (CSSOM: the CSP allows no <style>).
+// The page and its cards are on the site's page colour, as the website's own cards; its bands, on the site's surface.
 // A site in «auto» follows the visitor's device; one in light or dark stays in it, whatever the device says.
 import { describe, expect, it } from 'vitest';
 import { effectScope, nextTick, ref } from 'vue';
@@ -38,8 +39,8 @@ describe('the look of the website on a public page', () => {
       '--ion-color-primary-contrast': '#ffffff',
       '--ion-color-primary-contrast-rgb': '255, 255, 255',
       '--ion-color-medium': '#6b5547',
-      '--ion-card-background': '#f6ece2',
-      '--ion-item-background': '#f6ece2',
+      '--ion-card-background': '#fffaf5',
+      '--ion-item-background': '#fffaf5',
       '--ion-border-color': '#e8d6c6',
       '--ep-border': '#e8d6c6',
       '--ep-text-muted': '#6b5547',
@@ -60,7 +61,7 @@ describe('the look of the website on a public page', () => {
       '--ion-text-color': '#f5ebe2',
       '--ion-color-primary': '#f08a5d',
       '--ion-color-primary-contrast': '#000000',
-      '--ion-card-background': '#241912',
+      '--ion-card-background': '#1a120d',
       '--ep-primary-text': '#f4a27d',
     });
   });
