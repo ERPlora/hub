@@ -6,6 +6,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { endDictation, installSpeech, say, speechLog } from '@erplora/ui/testing/speech';
+import { afterADoubleTap } from './click-landing';
 import { testid } from './page-on-view';
 import { newNotebook } from './reports-blocks';
 import { localOwner } from './reports-local-auth';
@@ -48,6 +49,7 @@ for (const size of REPORT_SIZES) {
       // Without a connection the browser hears nobody: a tap says so and listens to nothing.
       const started = (await page.evaluate(speechLog)).starts;
       await context.setOffline(true);
+      await afterADoubleTap(page);
       await mic(page).click();
       await expect(problem(page)).toHaveText('No connection: dictating needs the internet.');
       expect((await page.evaluate(speechLog)).starts).toBe(started);

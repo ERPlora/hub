@@ -11,6 +11,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
@@ -227,10 +228,12 @@ test('INVOICE-F39: what the server refuses is said under its field, and an emplo
   await submit.click();
   await expect(dialog.locator('[data-testid=invoice-template-name]')).toContainText('This field is required.');
   await dialog.locator('[data-testid=invoice-template-name] input').fill(REFORMS.toUpperCase());
+  await afterADoubleTap(page);
   await submit.click();
   await expect(dialog.locator('[data-testid=invoice-template-name]')).toContainText('There is already a template with that name.');
   await dialog.locator('[data-testid=invoice-template-name] input').fill(WEDDINGS);
   await dialog.locator('[data-testid=invoice-template-color] input').fill('#zz');
+  await afterADoubleTap(page);
   await submit.click();
   await expect(dialog.locator('[data-testid=invoice-template-color]')).toContainText('#1A73E8');
   await dialog.locator('[data-testid=invoice-template-color] input').fill('#225588');

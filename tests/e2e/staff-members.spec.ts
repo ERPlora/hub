@@ -9,6 +9,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture, shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { hostPage, login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
@@ -89,6 +90,7 @@ test('the owner adds, links, edits, deactivates and terminates staff, live, with
     await expect(page.locator('[data-testid=staff-member-form-first_name] input')).toHaveValue(alone.first);
     await page.screenshot({ path: shot('staff-members-422') });
     await page.locator('[data-testid=staff-member-form-email] input').fill('ana.e2e@example.com');
+    await afterADoubleTap(page);
     await page.locator('[data-testid=staff-member-form-submit]').click();
     await expect(page.locator('ion-modal[data-testid=staff-member-form]')).toBeHidden();
     await expect(rowOf(page, aloneName)).toBeVisible();

@@ -10,6 +10,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture, shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { login } from './login';
 import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
@@ -170,6 +171,7 @@ test('SALE-F01 — a dictation stopped once the connection is gone is thrown awa
     await page.context().setOffline(true);
     // A dictation can always be stopped: the key is not greyed while it listens.
     await expect(announced(page)).not.toHaveAttribute('aria-disabled', 'true');
+    await afterADoubleTap(page);
     await key(page).click();
     await expect(toastSaying(page, 'No connection: talking to the assistant needs the internet.')).toBeVisible();
     await expect(announced(page)).toHaveAccessibleName('Speak');

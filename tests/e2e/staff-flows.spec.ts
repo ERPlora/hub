@@ -9,6 +9,7 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { horizontalOverflow, shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
@@ -55,6 +56,7 @@ test('STAFF-F01: «+» adds a professional born Active; a refused email is told 
     await expect(email).toHaveClass(/ion-invalid/);
     await threeShots(page, 'STAFF-F01', () => email);
     await page.locator('[data-testid=staff-member-form-email] input').fill('');
+    await afterADoubleTap(page);
     await page.locator('[data-testid=staff-member-form-submit]').click();
     await expect(form).toBeHidden();
     await search(page, 'staff-members', last);

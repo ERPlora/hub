@@ -4,6 +4,7 @@
 // details go back as they were and what the run issues is deleted.
 import { expect, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -55,6 +56,7 @@ test('INVOICE-F27: the owner saves the payment details, and an IBAN that does no
   await expect(iban).toContainText('That IBAN is not valid.');
 
   await iban.locator('input').fill('es91 2100 0418 4502 0005 1332');
+  await afterADoubleTap(page);
   await save.click();
   await expect(shown(page).locator('[data-testid=invoice-payment-saved]')).toHaveText('Payment details saved.');
   await expect(iban.locator('input')).toHaveValue(IBAN);

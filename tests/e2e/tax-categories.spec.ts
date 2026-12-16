@@ -8,6 +8,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown, THREE_SIZES as FILTER_VIEWPORTS } from './page-on-view';
@@ -97,6 +98,7 @@ test('TAX-F02: a malformed key is refused under Key; a good category closes the 
   await page.screenshot({ path: shot('tax-categories-new-422-1280') });
 
   await dialog.locator('[data-testid=tax-category-form-key] input').fill(key);
+  await afterADoubleTap(page);
   await dialog.locator('[data-testid=tax-category-form-submit]').click();
   await expect(dialog).toBeHidden();
   const search = shown(page).locator('[data-testid=tax-categories-search] input');
