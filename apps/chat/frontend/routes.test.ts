@@ -1,6 +1,6 @@
 // The chat app's `routes.ts`: routes → pages and nothing else (main.ts reads the default export). The team's conversations
-// and the settings, behind a session; the chat page base's public door serves without one (`/p/<slug>/chat`); and the
-// chat's piece that runs on every screen, which is no screen.
+// and the settings, behind a session; the chat page base's public door serves without one (`/p/<slug>/chat`); the
+// chat's piece that runs on every screen and its piece of the topbar, which are no screens.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,7 @@ import routes from './routes';
 vi.mock('./pages/ConversationsPage.vue', () => ({ default: { name: 'ConversationsPage' } }));
 vi.mock('./pages/SettingsPage.vue', () => ({ default: { name: 'SettingsPage' } }));
 vi.mock('./components/ChatEntry.vue', () => ({ default: { name: 'ChatEntry' } }));
+vi.mock('./components/ChatBarButton.vue', () => ({ default: { name: 'ChatBarButton' } }));
 vi.mock('./pages/PublicChatPage.vue', () => ({ default: { name: 'PublicChatPage' } }));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -37,11 +38,17 @@ describe('chat routes.ts', () => {
       ['/chat/settings', true],
       ['/p/:slug/chat', false],
       ['/chat/entry', true],
+      ['/chat/bar', true],
     ]);
   });
 
   it('runs its entry on every screen of a signed-in person, as no screen of its own', () => {
     expect(routes.filter((r) => r.meta?.background).map((r) => r.path)).toEqual(['/chat/entry']);
+  });
+
+  it('puts its button in the topbar of a signed-in person, as no screen of its own', () => {
+    expect(routes.filter((r) => r.meta?.topbar).map((r) => r.path)).toEqual(['/chat/bar']);
+    expect(route('/chat/bar').meta?.background).toBeUndefined();
   });
 
   it('the bell and the device’s notices lead to the conversations (apps.py `bell` and `notices`)', () => {
@@ -72,6 +79,7 @@ describe('chat routes.ts', () => {
     expect(await load(route('/chat/settings'))).toEqual({ name: 'SettingsPage' });
     expect(await load(route('/p/:slug/chat'))).toEqual({ name: 'PublicChatPage' });
     expect(await load(route('/chat/entry'))).toEqual({ name: 'ChatEntry' });
+    expect(await load(route('/chat/bar'))).toEqual({ name: 'ChatBarButton' });
   });
 
   it('imports types only at the top, so main.ts can glob it before the shell boots', () => {

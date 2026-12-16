@@ -44,6 +44,8 @@ class ChatConfig(LiveAppConfig):
     # The page base's public door serves without a session at /p/<slug>/chat: whoever opens it holds ``chat.public``
     # and nothing else.
     public_pages = {"chat": "chat.public"}
+    # The business's website opens that page in a window, a frame of its own host.
+    public_framed = {"chat"}
     # A message carries up to 20 MB of photos and files, a third bigger in base64.
     public_body_bytes = 28 * 1024 * 1024
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included).

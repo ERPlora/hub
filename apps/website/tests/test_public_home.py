@@ -314,14 +314,24 @@ def open_chat() -> None:
 
 
 def chat_buttons(page: str) -> list[str]:
+    """Where the page's chat button opens the chat page: in its window's frame, or by its link."""
+    return chat_windows(page) + chat_links(page)
+
+
+def chat_windows(page: str) -> list[str]:
+    return re.findall(r'<iframe\b[^>]*\bdata-src="([^"]*)"', page)
+
+
+def chat_links(page: str) -> list[str]:
     return re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*\bdata-ep-chat\b', page)
 
 
 def test_an_open_chat_that_wants_it_puts_its_button_on_the_page(client):
-    # flow: WEBSITE-F10 — at the bottom right, to the chat page on the business's address.
+    # flow: WEBSITE-F10 — at the bottom right, opening the chat page on the business's address in a window.
     open_chat()
     publish()
-    assert chat_buttons(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    assert chat_windows(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    assert chat_links(visit(client).content.decode()) == []
     assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in visit(client, language="es").content.decode()
 
 
@@ -352,7 +362,7 @@ def test_the_kept_page_follows_the_chat_s_switch_within_a_minute(client, monkeyp
     later(monkeypatch, 122)
     assert chat_buttons(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
     # One page kept for the publication, painted again each time.
-    assert cache.get(page_cache_key(A.key, 1, "en", local_day(""), "EUR"))["html"].count("data-ep-chat") == 1
+    assert len(chat_buttons(cache.get(page_cache_key(A.key, 1, "en", local_day(""), "EUR"))["html"])) == 1
 
 
 def test_with_the_chat_off_in_the_business_the_page_has_no_button(client, monkeypatch):

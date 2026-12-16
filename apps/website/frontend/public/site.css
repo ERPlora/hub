@@ -339,6 +339,30 @@ body:has(> .ws-chat) > footer > .container {
   padding-block-end: 4.5rem;
 }
 
+/* The chat's window: the chat page in a frame that fills it. From the tablet up, as tall as the page lets it (up to
+   45rem); on a phone, Bootstrap's full screen (`modal-fullscreen-sm-down`). */
+.ws-chat-window .modal-body {
+  display: flex;
+  min-block-size: 0;
+}
+
+.ws-chat-frame {
+  flex: 1 1 auto;
+  inline-size: 100%;
+  border: 0;
+}
+
+@media (min-width: 576px) {
+  .ws-chat-window .modal-dialog {
+    block-size: calc(100% - var(--bs-modal-margin) * 2);
+    max-block-size: 45rem;
+  }
+
+  .ws-chat-window .modal-content {
+    block-size: 100%;
+  }
+}
+
 /* 3. The templates' character */
 
 /* Classic: centred and warm, serif display over a sans text, the cover across the whole header. */

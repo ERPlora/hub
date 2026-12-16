@@ -244,8 +244,16 @@ export async function readEveryConversation(context: BrowserContext): Promise<vo
 export const conversationRow = (page: Page, id: string): Locator =>
   shown(page).locator(`[data-testid=chat-conversations-row][data-id="${id}"]`);
 
-/** The window of the conversation over the team's list: Ionic presents it outside the page on view. */
-export const conversationWindow = (page: Page): Locator => page.locator('ion-modal.chat-window');
+/** The window of the conversation over the team's list: Ionic presents it outside the page on view. (The topbar's chat
+ *  window is another `ion-modal.chat-window`, always in the page while Chat is on.) */
+export const conversationWindow = (page: Page): Locator => page.locator('ion-modal[data-testid=chat-window]');
+
+/** The team's chat window `window` fills a phone's screen at `size`, as a long form does. */
+export async function expectWindowFillsThePhone(window: Locator, size: { width: number; height: number }): Promise<void> {
+  await expect
+    .poll(async () => window.locator('.ep-form-modal__content').boundingBox(), { message: 'the window fills the phone' })
+    .toMatchObject({ x: 0, y: 0, width: size.width, height: size.height });
+}
 
 /** Where the email of the newest answer of the team in the conversation `id` is: `sent`, `queued`… or `''` for none. */
 export const newestAnswerEmail = (id: string): string =>

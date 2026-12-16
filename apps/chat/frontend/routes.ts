@@ -1,7 +1,8 @@
 // Routes → pages of the chat app, and nothing else: menu, permissions and active apps come from the server
-// (`base.session.me`). Its piece that runs on every screen is a background route, which the shell keeps out of the
-// router and mounts while a person is signed in. Types only: `main.ts` globs this file eagerly and Vite hoists that glob
-// above the shell's boot hooks. Each page is its own chunk (`import()`).
+// (`base.session.me`). Its piece that runs on every screen is a background route, and its button in the topbar a topbar
+// route: the shell keeps both out of the router and mounts them while a person is signed in. Types only: `main.ts`
+// globs this file eagerly and Vite hoists that glob above the shell's boot hooks. Each page is its own chunk
+// (`import()`).
 import type { RouteRecordRaw } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
@@ -25,6 +26,11 @@ const routes: RouteRecordRaw[] = [
     path: '/chat/entry',
     component: () => import('./components/ChatEntry.vue'),
     meta: { auth: true, background: true },
+  },
+  {
+    path: '/chat/bar',
+    component: () => import('./components/ChatBarButton.vue'),
+    meta: { auth: true, topbar: true },
   },
 ];
 

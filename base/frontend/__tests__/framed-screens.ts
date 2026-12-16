@@ -1,6 +1,7 @@
 // The screens of the Hub as its routes open them (screens-paint-the-bar, screens-one-back): every route of base and of
 // each app that loads a page, read off its `routes.ts` without running it, and which of them open in the shell's frame
-// (a screen with its own frame, `meta.chrome: false`, and a piece that is no screen, `meta.background`, do not).
+// (a screen with its own frame, `meta.chrome: false`, and a piece that is no screen, `meta.background` or `meta.topbar`,
+// do not).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -36,7 +37,8 @@ function ownFrame(route: ts.ObjectLiteralExpression): boolean {
   const flags = bare(meta) as ts.ObjectLiteralExpression;
   return (
     property(flags, 'chrome')?.kind === ts.SyntaxKind.FalseKeyword ||
-    property(flags, 'background')?.kind === ts.SyntaxKind.TrueKeyword
+    property(flags, 'background')?.kind === ts.SyntaxKind.TrueKeyword ||
+    property(flags, 'topbar')?.kind === ts.SyntaxKind.TrueKeyword
   );
 }
 

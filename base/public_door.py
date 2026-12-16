@@ -3,7 +3,9 @@
 
 An app gives a page by naming it in its ``LiveAppConfig``: ``public_pages = {"<page>": "<permission>"}``, its path under
 ``/p/<slug>/`` and the one permission of its own that whoever opens it holds. A page whose calls carry files declares the
-largest body they may weigh, ``public_body_bytes`` (Django's ceiling, 2.5 MB, for every other page). A permission of another app's, or one the
+largest body they may weigh, ``public_body_bytes`` (Django's ceiling, 2.5 MB, for every other page). A page is framed by
+nobody (``frame-ancestors 'none'``) unless its app names it in ``public_framed``: then only its own host frames it, as
+the business's website does in its chat's window. A permission of another app's, or one the
 app does not declare, opens nothing: the door hands it to anybody. Two views serve a page, only on the host of a
 business that has the app on and only when ``<slug>`` is that business's own (``request.hub``, the host gate): the
 business is never read from the address, so another's slug is not found.
@@ -30,6 +32,7 @@ import pydantic
 from django.conf import settings
 from django.core import checks
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
+from django.utils.csp import CSP
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 from live.context import OperationContext, Scope
@@ -48,6 +51,8 @@ from base.request_body import take_body
 #: Where an app names its pages without a session, in its ``LiveAppConfig``, and the largest body their calls take.
 PUBLIC_PAGES = "public_pages"
 PUBLIC_BODY_BYTES = "public_body_bytes"
+#: The pages an app lets its own host frame.
+PUBLIC_FRAMED = "public_framed"
 #: The block of the page's HTML with the business's money.
 DOOR_BLOCK_ID = "public-door"
 
@@ -64,12 +69,15 @@ class Entry:
     app: str
     permission: str
     body_bytes: int | None = None
+    framed: bool = False
 
 
 def pages() -> dict[str, Entry]:
     """Every page the installed apps give, by its path; what ``base.E020`` refuses is left out."""
     return {
-        path: Entry(config.label, permission, getattr(config, PUBLIC_BODY_BYTES, None))
+        path: Entry(
+            config.label, permission, getattr(config, PUBLIC_BODY_BYTES, None), path in getattr(config, PUBLIC_FRAMED, ())
+        )
         for config in all_live_app_configs()
         if not _problems(config)
         for path, permission in getattr(config, PUBLIC_PAGES, {}).items()
@@ -140,8 +148,17 @@ def open_page(request: HttpRequest, slug: str, name: str, key: str = "") -> Http
     money = {"currency": currency, "currency_decimals": business.currency_decimals(currency)}
     sends = public_recaptcha.page_block(entry.permission)
     if not sends:
-        return spa.shell(request, blocks={DOOR_BLOCK_ID: money})
-    return public_recaptcha.admit_google(spa.shell(request, blocks={DOOR_BLOCK_ID: {**money, "recaptcha": sends}}))
+        page = spa.shell(request, blocks={DOOR_BLOCK_ID: money})
+    else:
+        page = public_recaptcha.admit_google(spa.shell(request, blocks={DOOR_BLOCK_ID: {**money, "recaptcha": sends}}))
+    return framed_by_its_host(page) if entry.framed else page
+
+
+def framed_by_its_host(page: HttpResponse) -> HttpResponse:
+    """``page``, which its own host may frame and no other site."""
+    page._csp_config = {**(getattr(page, "_csp_config", None) or settings.SECURE_CSP), "frame-ancestors": [CSP.SELF]}
+    page["X-Frame-Options"] = "SAMEORIGIN"
+    return page
 
 
 @never_cache

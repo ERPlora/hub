@@ -18,7 +18,16 @@ from apps.website.models import Site
 from apps.website.queries.public import CATALOG_TTL, PAGE_TTL, page_cache_key
 from apps.website.render import local_day
 from apps.website.tests.conftest import HOST, HUB_DB, A, B, ctx_for, full_content
-from apps.website.tests.test_public_home import A_HOST, B_HOST, chat_buttons, menus_links, open_chat, publish, run
+from apps.website.tests.test_public_home import (
+    A_HOST,
+    B_HOST,
+    chat_links,
+    chat_windows,
+    menus_links,
+    open_chat,
+    publish,
+    run,
+)
 from base import custom_domains
 from base.models import Hub
 from base.tenancy.connections import hub_alias
@@ -198,8 +207,10 @@ def test_the_chat_s_button_leaves_the_domain_for_the_chat_page_on_the_business_s
     # The chat page is no page of the domain: only the website and its images are there.
     open_chat()
     publish()
-    assert chat_buttons(visit(client).content.decode()) == [f"https://{HOST}/p/{A.key}/chat"]
-    assert chat_buttons(visit(client, host=SLUG_HOST).content.decode()) == [f"/p/{A.key}/chat"]
+    on_domain = visit(client).content.decode()
+    assert (chat_links(on_domain), chat_windows(on_domain)) == ([f"https://{HOST}/p/{A.key}/chat"], [])
+    on_address = visit(client, host=SLUG_HOST).content.decode()
+    assert (chat_links(on_address), chat_windows(on_address)) == ([], [f"/p/{A.key}/chat"])
 
 
 def test_the_link_to_the_menus_leaves_the_domain_for_the_menus_page_on_the_business_s_own_address(client, connected):

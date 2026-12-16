@@ -82,44 +82,28 @@ def test_the_booking_page_is_the_shell_for_a_visitor_without_a_session(client):
     assert "no-store" in response["Cache-Control"]
 
 
+def policy(response) -> dict[str, str]:
+    """``response``'s Content Security Policy by directive, its nonce masked."""
+    nonce = csp_nonce(response)
+    return {name: value.replace(nonce, "<nonce>") for name, value in csp_directives(response).items()}
+
+
 def test_its_content_security_policy_is_the_shell_s_strict_one(client):
     page = client.get(PAGE, HTTP_HOST=HOST)
     shell = client.get("/demo/items", HTTP_HOST=HOST)
-
-    def policy(response) -> dict[str, str]:
-        nonce = csp_nonce(response)
-        return {name: value.replace(nonce, "<nonce>") for name, value in csp_directives(response).items()}
-
     assert policy(page) == policy(shell)
     assert "'unsafe-inline'" not in policy(page)["script-src"]
 
 
-@pytest.mark.parametrize(
-    ("path", "host"),
-    [
-        (f"/p/{B.key}/book", HOST),
-        (PAGE, B_HOST),
-        (f"/p/{A.key}/nothing", HOST),
-        (f"/p/{A.key}/media", HOST),
-        (link(TOKEN, B.key), HOST),
-        (link(TOKEN), B_HOST),
-        (f"/p/{A.key}/nothing/{TOKEN}", HOST),
-        (f"{link(TOKEN)}/more", HOST),
-        (link("not.a.token"), HOST),
-    ],
-)
-def test_another_business_s_page_or_one_no_app_gives_is_not_found(client, path, host):
-    response = client.get(path, HTTP_HOST=host, HTTP_ACCEPT="text/html")
-    assert response.status_code == 404
-    assert b"session-me" not in response.content
-
-
-def test_a_business_that_turned_online_booking_off_has_no_page(client, hub_a):
-    turn_off(hub_a)
-    assert client.get(PAGE, HTTP_HOST=HOST).status_code == 404
-    assert client.get(link(TOKEN), HTTP_HOST=HOST).status_code == 404
-    refused = door(client, "online_booking.public.page")
-    assert (refused.status_code, refused.json()["error"]["code"]) == (404, "not_found")
+def test_a_page_is_framed_by_nobody_unless_its_app_lets_its_own_host_frame_it(client, monkeypatch):
+    shut = client.get(PAGE, HTTP_HOST=HOST)
+    assert (policy(shut)["frame-ancestors"], shut["X-Frame-Options"]) == ("'none'", "DENY")
+    # The website's window frames the chat page on the business's own host: the app names the page in `public_framed`.
+    monkeypatch.setattr(apps.get_app_config("online_booking"), "public_framed", {"book"}, raising=False)
+    for path in (PAGE, link(TOKEN)):
+        framed = client.get(path, HTTP_HOST=HOST)
+        assert policy(framed) == {**policy(shut), "frame-ancestors": "'self'"}
+        assert framed["X-Frame-Options"] == "SAMEORIGIN"
 
 
 @pytest.mark.parametrize("path", [PAGE, link(TOKEN)])

@@ -1,15 +1,16 @@
 // flow: CHAT-F02 CHAT-F03 CHAT-F08 CHAT-F09 CHAT-F10 CHAT-F18 CHAT-F19
 // The team's side of the chat, in a hidden Chrome (chat-helpers.ts), with the customer's page open in a browser of its
 // own: the list with the conversation of a customer whose email is that of one card of Customers, named by it and
-// marked unread, found by the email; opened in its window, read for the whole team; the team's answer, which reaches
-// the customer's page and leaves by email; closed and reopened, and opened again by the customer's next message; three
-// answers in a row and no fourth until the customer writes; and the customer who stops the emails from an email's link,
-// which the team sees, and asks for them again. Each screen captured in the three sizes, in Spanish.
+// marked unread, found by the email; opened in its window (the whole screen on a phone), read for the whole team; the
+// team's answer, which reaches the customer's page and leaves by email; closed and reopened, and opened again by the
+// customer's next message; three answers in a row and no fourth until the customer writes; and the customer who stops
+// the emails from an email's link, which the team sees, and asks for them again. Each screen captured in the three
+// sizes, in Spanish.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { expectRowShows } from './opened-row';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import {
   atEachSize,
@@ -20,6 +21,8 @@ import {
   conversationRow,
   conversationWindow,
   customerBrowser,
+  DESK,
+  expectWindowFillsThePhone,
   keptKey,
   messagesBy,
   newestAnswerEmail,
@@ -32,6 +35,7 @@ import {
 
 test.describe.configure({ mode: 'serial' });
 
+const [PHONE] = THREE_SIZES;
 const RUN = Date.now();
 const CARMEN = { name: `Carmen Ruiz ${RUN}`, email: `carmen.${RUN}@cliente.example` };
 const QUESTION = '¿Tenéis hueco el sábado para un corte?';
@@ -95,6 +99,9 @@ test('CHAT-F02, F03: the conversation is in the list by the card’s name and un
   await expect(repliesNote(page)).toHaveText('El equipo puede mandar 3 mensajes más hasta que el cliente conteste.');
   await carmenOnceIt(context, (read) => !read.unread, 'read for the whole team once opened');
   await atEachSize(page, 'window', () => expect(messagesBy(window, 'customer')).toHaveCount(1));
+  await page.setViewportSize(PHONE);
+  await expectWindowFillsThePhone(window, PHONE);
+  await page.setViewportSize(DESK);
 
   await window.getByTestId('chat-window-close').click();
   await expect(window).toBeHidden();
