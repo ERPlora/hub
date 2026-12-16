@@ -47,6 +47,8 @@ export interface Chrome {
   name: Record<string, string>;
   footerName: Record<string, string>;
   links: string[];
+  /** Where each link of the bar starts; all 0 while they are folded behind «Menu». */
+  linkStarts: number[];
   footerLinks: string[];
   login: string;
   toggle: boolean;
@@ -79,6 +81,7 @@ export function chromeOf(page: Page, parts: ChromeParts): Promise<Chrome> {
       name: letters(one(p.brand)),
       footerName: letters(one(p.footerName)),
       links: texts(p.links),
+      linkStarts: [...document.querySelectorAll(p.links)].map((el) => Math.round(el.getBoundingClientRect().left)),
       footerLinks: texts(p.footerLinks),
       login: one(p.login).textContent?.trim() ?? '',
       toggle: toggle !== null && toggle.getBoundingClientRect().width > 0,

@@ -164,6 +164,14 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
     flex-direction: row;
     justify-content: flex-end;
     order: 1;
+    margin-right: 1rem;
+  }
+  .public-site--classic .public-site__links {
+    margin-right: 0;
+  }
+  .public-site--classic .public-site__links,
+  .public-site--modern .public-site__links {
+    gap: 0.25rem;
   }
   .public-site__actions {
     order: 2;
@@ -218,7 +226,7 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
 }
 .public-site__footer-login .public-site__login {
   padding: 0.25rem 1rem;
-  font-size: 0.875em;
+  font-size: 0.875rem;
 }
 .public-site__credit {
   margin: 1.5rem 0 0;
@@ -310,9 +318,11 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
 .public-site--minimal .public-site__footer-name {
   font-size: 0.875em;
 }
-.public-site--minimal .public-site__link,
-.public-site--minimal .public-site__bar .public-site__login {
+.public-site--minimal .public-site__link {
   font-size: 0.875em;
+}
+.public-site--minimal .public-site__bar .public-site__login {
+  font-size: 0.875rem;
 }
 .public-site--minimal .public-site__footer {
   border-top: 0;

@@ -124,6 +124,7 @@ test('COMBO-F17: with the website published, in each template, the page wears it
       expect.soft(worn.name, `name, ${where}`).toEqual(own.name);
       expect.soft(worn.footerName, `footer name, ${where}`).toEqual(own.footerName);
       expect.soft(worn.links, `bar links, ${where}`).toEqual(own.links);
+      expect.soft(worn.linkStarts, `where the bar links start, ${where}`).toEqual(own.linkStarts);
       expect.soft(worn.footerLinks, `footer links, ${where}`).toEqual(own.footerLinks);
       expect.soft([worn.login, worn.toggle], `log in and menu, ${where}`).toEqual([own.login, own.toggle]);
     }
