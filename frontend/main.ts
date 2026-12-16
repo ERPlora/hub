@@ -263,7 +263,7 @@ export async function boot(
     translate: (key, values) => (app.config.globalProperties as unknown as { $t: Translate }).$t(key, values),
     logout: () => void signOut(doc),
     toast: (message) => toastSuccess(message),
-    paint: (mode, palette, scale) => applyUserThemePreferences(mode, palette as ThemePalette | null, undefined, scale),
+    paint: (mode, palette) => applyUserThemePreferences(mode, palette as ThemePalette | null),
     reset: resetUserThemePreferences,
     label: () => session.session.value?.user?.label,
     stream: client.stream,
