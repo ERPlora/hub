@@ -17,6 +17,7 @@ import { capture, shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { horizontalOverflow, shown, THREE_SIZES as SIZES } from './page-on-view';
+import { INTERFACE_SIZE_KEY } from './screen';
 import { collectProblems } from './problems';
 import { psql } from './psql';
 import { settled, untilStill } from './still';
@@ -153,7 +154,7 @@ test('the owner enters with the account, names themselves and chooses their PIN 
   });
 });
 
-test('BASE-F64: the personal interface scale is saved, painted and kept at every viewport', async () => {
+test('BASE-F64: the interface size is kept by the device, painted and fits at every viewport', async () => {
   const page = owner.page;
   await page.goto(`${origin}/profile`);
   const profile = shown(page);
@@ -168,35 +169,34 @@ test('BASE-F64: the personal interface scale is saved, painted and kept at every
   }
 
   async function chooseScale(scale: number): Promise<void> {
-    const saving = page.waitForResponse(
-      (response) =>
-        response.url().endsWith('/api/me/preferences') &&
-        response.request().method() === 'POST' &&
-        response.request().postDataJSON().ui_scale === scale,
-    );
     await range.evaluate((control, next) => {
       (control as HTMLElement & { value: number }).value = next;
       control.dispatchEvent(new CustomEvent('ionChange', { bubbles: true, detail: { value: next } }));
     }, scale);
-    const answer = await saving;
-    expect(answer.status()).toBe(200);
-    expect(((await answer.json()) as { ui_scale: number }).ui_scale).toBe(scale);
     await expectScale(scale);
+    expect(await page.evaluate((key) => localStorage.getItem(key), INTERFACE_SIZE_KEY)).toBe(String(scale));
   }
 
   await expectScale(100);
-  for (const scale of [80, 90, 100, 110, 120] as const) {
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/me/preferences')) asked.push(request.method());
+  });
+  for (const scale of [60, 70, 80, 90, 100, 110, 120] as const) {
     await chooseScale(scale);
     for (const size of SIZES) {
       await page.setViewportSize({ width: size.width, height: size.height });
       await untilStill(page);
       expect(await horizontalOverflow(page), `${scale}% at ${size.label}`).toBeLessThanOrEqual(1);
-      if (scale === 120 && size.width === 834) {
+      if ((scale === 60 || scale === 120) && size.width === 834) {
         await range.scrollIntoViewIfNeeded();
-        await capture(page, 'APP-BASE-3-BASE-F64-scale-120-834', { fullPage: true });
+        await capture(page, `APP-BASE-3-BASE-F64-scale-${scale}-834`, { fullPage: true });
       }
     }
   }
+  // The account keeps no size: nothing is saved for the person, and their profile does not name one.
+  expect(asked).toEqual([]);
+  expect((await api<Record<string, unknown>>(owner.context, origin, 'GET', '/me/profile')).data).not.toHaveProperty('ui_scale');
 
   await page.reload();
   await expectScale(120);
