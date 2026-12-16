@@ -7,7 +7,7 @@ import dataclasses
 import datetime as dt
 import logging
 
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
@@ -41,8 +41,6 @@ UNDO = dt.timedelta(seconds=10)
 #: How many drafts one pass of the worker sends per business.
 DUE_BATCH = 50
 
-TAKEN_BACK_CODE = "email_inbox.draft_taken_back"
-TAKEN_BACK = _("This email was taken back: it did not leave.")
 NO_LONGER_REACHES = _("Whoever wrote it no longer has access to %(address)s.")
 NOT_LEFT = _("This email could not leave: try sending it again.")
 
@@ -125,15 +123,21 @@ def _left(message: Message | None, reason: str = "") -> dict:
     return {"left": message is not None, "message_id": message.pk if message else None, "conversation_id": conversation_id, "reason": reason}
 
 
-def _locked_or_left(ctx: OperationContext, draft_id) -> Draft | Message:
-    """The draft ``draft_id``, locked; once it left, its email (which took its id); out of reach, ``NotFound``."""
+def _locked_or_left(ctx: OperationContext, draft_id, *, own_out_of_reach: bool = False) -> Draft | Message:
+    """The draft ``draft_id``, locked; once it left, its email (which took its id); out of reach, ``NotFound``. With
+    ``own_out_of_reach``, also the person's own draft on an account they no longer reach, only to say why it stays."""
     draft = reachable_draft(ctx, draft_id, lock=True)
     if draft is not None:
         return draft
     left = Message.objects.filter(pk=draft_id, account__in=access.accounts_of(ctx)).first()
-    if left is None:
-        raise gone()
-    return left
+    if left is not None:
+        return left
+    person = acting_hub_user(ctx)
+    if own_out_of_reach and person is not None:
+        rows = Draft.objects.select_for_update(of=("self",)).select_related("account", "author")
+        if (own := rows.filter(pk=draft_id, author=person).first()) is not None:
+            return own
+    raise gone()
 
 
 @operation(
@@ -165,6 +169,7 @@ def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
         "account_id": draft.account_id,
         "send_at": draft.send_at,
         "seconds_left": UNDO.total_seconds(),
+        "version": draft.version,
     }
 
 
@@ -191,18 +196,19 @@ def cancel_send(ctx: OperationContext, data: DraftRefIn) -> dict:
     "email_inbox.draft.send_now",
     kind="command",
     permission="email_inbox.reply",
-    input=DraftRefIn,
+    input=DraftSendIn,
     output=LeftOut,
     ai=NOT_A_TOOL,
 )
-def send_now(ctx: OperationContext, data: DraftRefIn) -> dict:
-    """Into the sending queue now; one that cannot leave is a draft again, and the answer says why, once."""
-    found = _locked_or_left(ctx, data.id)
+def send_now(ctx: OperationContext, data: DraftSendIn) -> dict:
+    """Into the sending queue now, the send of ``data.version``; one that cannot leave is a draft again, and the answer
+    says why, once. A send no longer on its way (taken back, or sent again since) is left as it is, with nothing to say."""
+    found = _locked_or_left(ctx, data.id, own_out_of_reach=True)
     if isinstance(found, Message):
         return _left(found)
     refuse_unless_own(found, acting_hub_user(ctx))
-    if found.status != Draft.Status.SENDING:
-        raise Conflict(str(TAKEN_BACK), code=TAKEN_BACK_CODE)
+    if found.status != Draft.Status.SENDING or found.version != data.version:
+        return _left(None)
     if reason := _why_not(found):
         _back(ctx, found, reason)
         return _left(None, reason)
@@ -226,13 +232,15 @@ def send_due(ctx: OperationContext, data: DueIn) -> dict:
     rows = rows.select_for_update(of=("self",), skip_locked=True).select_related("account", "conversation", "author")
     sent = 0
     for draft in list(rows.order_by("send_at", "id")[:DUE_BATCH]):
-        try:
-            with atomic():
-                sent += _send_one(ctx, draft)
-        except Exception:
-            logger.exception("email_inbox: the draft %s could not leave; it is a draft again", draft.pk)
-            with atomic():
-                _back(ctx, Draft.objects.select_related("account").get(pk=draft.pk), str(NOT_LEFT))
+        # Why it did not leave is read by its author, in the language they sent it in.
+        with translation.override(draft.language or None):
+            try:
+                with atomic():
+                    sent += _send_one(ctx, draft)
+            except Exception:
+                logger.exception("email_inbox: the draft %s could not leave; it is a draft again", draft.pk)
+                with atomic():
+                    _back(ctx, Draft.objects.select_related("account").get(pk=draft.pk), str(NOT_LEFT))
     return {"emails": sent}
 
 

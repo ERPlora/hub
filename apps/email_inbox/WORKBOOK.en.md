@@ -932,14 +932,15 @@ If it fails: the reason with **Retry**. With no drafts, "You have no drafts.".
 Involved: EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F27 Undo a send
-<!-- from WORKBOOK.md sha256:960d6ec875b9 -->
+<!-- from WORKBOOK.md sha256:d34d888983f7 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. On pressing **Send** in a reply or in a new email, the notice "Sent" comes with **Undo** for 10 seconds, as in Gmail;
-   the Hub counts the time, not the device's clock. A reply also shows, in the composer's place, "Sending…" with
+   the Hub counts the time, not the device's clock, and each send waits its own, also one undone and sent again from
+   another tab. A reply also shows, in the composer's place, "Sending…" with
    **Undo**, after a reload too; the others read "Marta is sending a reply".
 2. **Undo**, from the notice or from the conversation, brings it back to the composer as it was, to change it or send
    it again; for a new email, it opens its page again in the inbox, even if pressed from another screen.
@@ -949,7 +950,10 @@ In: the draft sent.
 Out: the email in the sending queue, once even if it is asked at the same time from the screen, from another tab and
 from the Hub; or, undone, a draft again. Notices `email_inbox.draft.scheduled` on sending, `email_inbox.draft.cancelled`
 on undoing and `email_inbox.message.sent` when it goes out.
-If it fails: if **Undo** comes once it has gone out, "This email has already left.". If meanwhile the account stops
+If it fails: if **Undo** comes once it has gone out, "This email has already left.". If it does not reach the Hub (no
+connection), it says so and the notice stays with **Undo** while there is time; once it is over, the screen no longer
+sends it: the Hub sends it within the next minute, and a reply can still be undone from its conversation. If meanwhile
+the account stops
 accepting the password or whoever wrote it loses access to it, it does not go out and is a draft again, with a single
 notice that says so and the reason in its composer ("Whoever wrote it no longer has access to citas@…"). If something
 else fails when the Hub sends it, it goes back to draft with "This email could not leave: try sending it again." and
@@ -998,7 +1002,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.draft.get` | A draft by its id (a new email's, only to whoever writes it); it is no tool of the assistant | F24, F26 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:59b49b45f1a7 -->
+<!-- from WORKBOOK.md sha256:f19edb12d824 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1025,7 +1029,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.draft.take` | Gives whoever asks somebody else's draft in a conversation | F25 |
 | `email_inbox.draft.send` | Checks the draft as any email and leaves it going out 10 seconds later; it is no tool of the assistant | F12, F13, F27 |
 | `email_inbox.draft.cancel_send` | Brings back to a draft one that is going out, or says it already left | F27 |
-| `email_inbox.draft.send_now` | Puts it in the sending queue now, with the draft's id and key; asked again, it gives the same email; it is no tool of the assistant | F27 |
+| `email_inbox.draft.send_now` | Puts it in the sending queue now, with the draft's id and key, if the send it names (its version) is still the current one; asked again, it gives the same email; it is no tool of the assistant | F27 |
 
 From the system (no public route):
 

@@ -155,13 +155,14 @@ class DraftSentOut(Schema):
     account_id: UUID = Field(description="The account it leaves from.")
     send_at: datetime = Field(description="When it leaves unless it is taken back before.")
     seconds_left: float = Field(description="How long until then, on the Hub's clock.")
+    version: int = Field(description="The version it leaves with: asking it to leave names this one.")
 
 
 class LeftOut(Schema):
     left: bool = Field(description="Whether it is in the sending queue now (or already was).")
     message_id: UUID | None = Field(description="Its email, once it left.")
     conversation_id: UUID | None = Field(description="Its conversation, once it left.")
-    reason: str = Field("", description="Why it did not leave: it is a draft again.")
+    reason: str = Field("", description="Why it did not leave: it is a draft again. Empty when that send is no longer the one on its way.")
 
 
 class DueIn(Schema):

@@ -7,7 +7,6 @@ import uuid
 
 import pytest
 from django.utils import timezone
-from live.errors import Conflict
 
 from apps.email_inbox.models import AccountAccess, Draft, Message
 from apps.email_inbox.services import sending
@@ -45,13 +44,13 @@ def on_its_way(luis):
         "text": "Sí",
     }
     draft = run("email_inbox.draft.save", payload, as_person(luis))
-    run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
+    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
     Draft.objects.filter(pk=draft.id).update(send_at=timezone.now() - dt.timedelta(seconds=1))
-    return draft
+    return going
 
 
-def now(luis, draft):
-    return lambda: run("email_inbox.draft.send_now", {"id": str(draft.id)}, as_person(luis))
+def now(luis, going):
+    return lambda: run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(luis))
 
 
 def outcome(result) -> str:
@@ -93,8 +92,8 @@ def test_undo_at_the_same_moment_wins_or_is_told_it_left_never_both(luis, on_its
     if left:
         assert (outcome(undone), outcome(sent)) == ("email_inbox.already_sent", "ok")
     else:
-        assert (outcome(undone), outcome(sent)) == ("ok", "email_inbox.draft_taken_back")
-        assert isinstance(sent, Conflict)
+        assert (outcome(undone), outcome(sent)) == ("ok", "ok")
+        assert (sent.left, sent.reason) == (False, "")
 
 
 @pytest.fixture

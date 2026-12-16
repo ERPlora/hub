@@ -52,6 +52,11 @@ def act(name, user, draft):
     return run(f"email_inbox.draft.{name}", {"id": str(draft.id)}, as_person(user))
 
 
+def leave_now(user, going, language="en"):
+    """What the screen asks when the notice of ``going`` (what «Send» answered) ends."""
+    return run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(user, language=language))
+
+
 # ── Send: on its way, nothing leaves yet ────────────────────────────────────────────────────────────────────────────
 
 
@@ -146,8 +151,8 @@ def test_undo_makes_it_a_draft_again(clock, citas, lucia, luis):
 
 def test_undo_once_it_left_says_so(clock, citas, lucia, luis):
     draft = written(luis, lucia)
-    send(luis, draft)
-    act("send_now", luis, draft)
+    going = send(luis, draft)
+    leave_now(luis, going)
 
     with pytest.raises(Conflict) as refused:
         act("cancel_send", luis, draft)
@@ -176,10 +181,10 @@ def test_it_leaves_as_any_reply_with_the_drafts_id_key_recipients_and_files(cloc
         cc=[{"address": "jorge@cliente.example", "name": "Jorge"}],
         attachments=[{"name": "menu.pdf", "content_type": "application/pdf", "data": pdf}],
     )
-    send(luis, draft)
+    going = send(luis, draft)
     clock(10)
 
-    sent = act("send_now", luis, draft)
+    sent = leave_now(luis, going)
 
     message = Message.objects.get(pk=draft.id)
     assert (sent.left, sent.message_id, sent.conversation_id) == (True, draft.id, lucia.id)
@@ -200,43 +205,64 @@ def test_it_leaves_as_any_reply_with_the_drafts_id_key_recipients_and_files(cloc
 def test_a_reply_answers_the_email_it_was_started_on(clock, citas, lucia, luis):
     draft = written(luis, lucia)
     make_message(lucia, "m2@cliente.example", from_address="lucia@cliente.example", subject="Otra cosa", sent_at=NOW)
-    send(luis, draft)
+    going = send(luis, draft)
 
-    act("send_now", luis, draft)
+    leave_now(luis, going)
 
     assert Message.objects.get(pk=draft.id).in_reply_to == "m1@cliente.example"
 
 
 def test_asking_again_hands_over_the_same_email(clock, citas, lucia, luis):
     draft = written(luis, lucia)
-    send(luis, draft)
-    first = act("send_now", luis, draft)
+    going = send(luis, draft)
+    first = leave_now(luis, going)
 
-    again = act("send_now", luis, draft)
+    again = leave_now(luis, going)
 
     assert (again.left, again.message_id) == (True, first.message_id)
     assert Message.objects.filter(direction="outbound").count() == 1
 
 
-def test_one_taken_back_does_not_leave(clock, citas, lucia, luis):
+def test_one_taken_back_does_not_leave_and_its_notice_has_nothing_to_say(clock, citas, lucia, luis):
     draft = written(luis, lucia)
-    send(luis, draft)
+    going = send(luis, draft)
     act("cancel_send", luis, draft)
 
-    with pytest.raises(Conflict) as refused:
-        act("send_now", luis, draft)
+    out = leave_now(luis, going)
 
-    assert refused.value.code == "email_inbox.draft_taken_back"
+    assert (out.left, out.reason) == (False, "")
+    assert (Draft.objects.get(pk=draft.id).status, Draft.objects.get(pk=draft.id).version) == ("draft", 3)
     assert not Message.objects.filter(direction="outbound").exists()
+
+
+def test_the_timer_of_an_earlier_send_neither_sends_nor_changes_the_one_sent_again(clock, citas, lucia, luis):
+    """Tab A sends; tab B undoes it, corrects it and sends it again: A's timer must not send B's before its seconds."""
+    draft = written(luis, lucia)
+    first = send(luis, draft)
+    back = act("cancel_send", luis, draft)
+    written(luis, lucia, text="Corregido", send_key=str(draft.send_key), version=back.version)
+    clock(5)
+    again = send(luis, draft, version=back.version + 1)
+    before = Draft.objects.get(pk=draft.id)
+
+    out = leave_now(luis, first)
+
+    assert (first.version, again.version) == (2, 5)
+    assert (out.left, out.message_id, out.reason) == (False, None, "")
+    row = Draft.objects.get(pk=draft.id)
+    assert (row.status, row.version, row.send_at, row.error_message) == ("sending", 5, before.send_at, "")
+    assert not Message.objects.filter(direction="outbound").exists()
+    assert leave_now(luis, again).left is True
+    assert leave_now(luis, first).left is True
 
 
 def test_a_draft_out_of_reach_is_as_if_it_did_not_exist(clock, citas, lucia, luis, make_user):
     draft = written(luis, lucia)
-    send(luis, draft)
+    going = send(luis, draft)
     stranger = make_user("pablo", first_name="Pablo")
 
     with pytest.raises(NotFound):
-        act("send_now", stranger, draft)
+        leave_now(stranger, going)
 
 
 def test_a_new_email_starts_its_conversation_joined_to_the_card(clock, citas, luis):
@@ -248,9 +274,9 @@ def test_a_new_email_starts_its_conversation_joined_to_the_card(clock, citas, lu
         subject="Pedido de cítricos",
         text="Dos cajas.",
     )
-    send(luis, draft)
+    going = send(luis, draft)
 
-    sent = act("send_now", luis, draft)
+    sent = leave_now(luis, going)
 
     conversation = Conversation.objects.get(pk=sent.conversation_id)
     assert (conversation.subject, conversation.customer_id) == ("Pedido de cítricos", card.id)
@@ -276,26 +302,43 @@ def test_the_worker_sends_those_whose_time_came_as_their_author(clock, citas, lu
 
 def test_one_whose_author_lost_the_account_comes_back_as_a_draft_saying_why(clock, citas, lucia, luis):
     draft = written(luis, lucia)
+    going = send(luis, draft)
+    AccountAccess.objects.filter(person=luis.person).delete()
+    clock(10)
+
+    out = leave_now(luis, going)
+
+    assert (out.left, out.reason) == (False, "Whoever wrote it no longer has access to citas@salon.example.")
+    assert system("email_inbox.draft.send_due", {}).emails == 0
+    row = Draft.objects.get(pk=draft.id)
+    assert (row.status, row.error_message) == ("draft", out.reason)
+    assert not Message.objects.filter(direction="outbound").exists()
+    assert len(events("email_inbox.draft.cancelled")) == 1
+    # Told why, and nothing more: the draft and its account stay out of his reach.
+    with pytest.raises(NotFound):
+        act("cancel_send", luis, draft)
+    with pytest.raises(NotFound):
+        run("email_inbox.draft.get", {"id": str(draft.id)}, as_person(luis))
+
+
+def test_one_whose_author_lost_the_account_is_brought_back_by_the_worker_saying_why(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
     send(luis, draft)
     AccountAccess.objects.filter(person=luis.person).delete()
     clock(10)
 
-    with pytest.raises(NotFound):
-        act("send_now", luis, draft)
     assert system("email_inbox.draft.send_due", {}).emails == 0
 
     row = Draft.objects.get(pk=draft.id)
     assert (row.status, row.error_message) == ("draft", "Whoever wrote it no longer has access to citas@salon.example.")
-    assert not Message.objects.filter(direction="outbound").exists()
-    assert len(events("email_inbox.draft.cancelled")) == 1
 
 
 def test_one_whose_account_stopped_meanwhile_comes_back_as_a_draft_saying_why_once(clock, citas, lucia, luis):
     draft = written(luis, lucia)
-    send(luis, draft)
+    going = send(luis, draft)
     Account.objects.filter(pk=citas.pk).update(status=Account.Status.PASSWORD_REJECTED)
 
-    out = act("send_now", luis, draft)
+    out = leave_now(luis, going)
 
     assert (out.left, out.message_id) == (False, None)
     assert "no longer accepts its password" in out.reason
@@ -310,7 +353,9 @@ def test_one_whose_account_stopped_meanwhile_comes_back_as_a_draft_saying_why_on
     assert Draft.objects.get(pk=draft.id).error_message == ""
 
 
-def test_one_that_cannot_leave_goes_back_with_why_and_the_others_leave(clock, citas, lucia, luis, monkeypatch):
+def broken_and_fine(monkeypatch, citas, lucia, luis, *, after_writing=False):
+    """Two drafts on their way: the reply breaks as it leaves (before or after its email is written), the new email
+    does not."""
     broken = written(luis, lucia)
     send(luis, broken)
     fine = save(luis, account_id=str(citas.id), to=[{"address": "a@b.example"}], subject="Pedido")
@@ -318,11 +363,18 @@ def test_one_that_cannot_leave_goes_back_with_why_and_the_others_leave(clock, ci
     real = draft_sending.queue
 
     def queue(ctx, conversation, data, mail, person):
-        if mail["id"] == broken.id:
-            raise RuntimeError("the server of this email fell over")
-        return real(ctx, conversation, data, mail, person)
+        if mail["id"] != broken.id:
+            return real(ctx, conversation, data, mail, person)
+        if after_writing:
+            real(ctx, conversation, data, mail, person)
+        raise RuntimeError("the server of this email fell over")
 
     monkeypatch.setattr(draft_sending, "queue", queue)
+    return broken, fine
+
+
+def test_one_that_cannot_leave_goes_back_with_why_and_the_others_leave(clock, citas, lucia, luis, monkeypatch):
+    broken, fine = broken_and_fine(monkeypatch, citas, lucia, luis)
     clock(10)
 
     assert system("email_inbox.draft.send_due", {}).emails == 1
@@ -332,6 +384,18 @@ def test_one_that_cannot_leave_goes_back_with_why_and_the_others_leave(clock, ci
     assert (row.status, row.error_message) == ("draft", "This email could not leave: try sending it again.")
     clock(60)
     assert system("email_inbox.draft.send_due", {}).emails == 0
+
+
+def test_one_that_fails_after_writing_undoes_only_what_it_wrote(clock, citas, lucia, luis, monkeypatch):
+    broken, fine = broken_and_fine(monkeypatch, citas, lucia, luis, after_writing=True)
+    clock(10)
+
+    assert system("email_inbox.draft.send_due", {}).emails == 1
+
+    assert list(Message.objects.filter(direction="outbound").values_list("pk", flat=True)) == [fine.id]
+    assert [event["id"] for event in events("email_inbox.message.sent")] == [str(fine.id)]
+    row = Draft.objects.get(pk=broken.id)
+    assert (row.status, row.error_message) == ("draft", "This email could not leave: try sending it again.")
 
 
 def test_one_whose_key_already_left_is_not_sent_twice_and_the_others_leave(clock, citas, lucia, luis):
@@ -356,3 +420,33 @@ def test_the_task_quotes_in_the_language_its_author_sent_it_in(clock, citas, luc
     system("email_inbox.draft.send_due", {})
 
     assert "escribió:" in Message.objects.get(pk=draft.id).quoted.splitlines()[0]
+
+
+#: Why a draft came back from its way, in Spanish: what its author reads when the Hub speaks Spanish to them.
+SPANISH = {
+    "lost": "Quien lo escribió ya no tiene acceso a citas@salon.example.",
+    "stopped": "La cuenta citas@salon.example ha dejado de aceptar la contraseña: hasta que se corrija no llega su correo "
+    "ni sale nada desde ella.",
+    "broken": "Este correo no ha podido salir: vuelve a enviarlo.",
+}
+
+
+def fell_over(*args):
+    raise RuntimeError("the server of this email fell over")
+
+
+@pytest.mark.parametrize("why", sorted(SPANISH))
+def test_the_task_says_why_it_did_not_leave_in_its_authors_language(why, clock, citas, lucia, luis, monkeypatch):
+    draft = written(luis, lucia)
+    run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis, language="es"))
+    if why == "lost":
+        AccountAccess.objects.filter(person=luis.person).delete()
+    elif why == "stopped":
+        Account.objects.filter(pk=citas.pk).update(status=Account.Status.PASSWORD_REJECTED)
+    else:
+        monkeypatch.setattr(draft_sending, "queue", fell_over)
+    clock(10)
+
+    system("email_inbox.draft.send_due", {})
+
+    assert Draft.objects.get(pk=draft.id).error_message == SPANISH[why]

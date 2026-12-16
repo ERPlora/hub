@@ -132,6 +132,18 @@ def test_without_it_drafts_are_not_searched_by_their_addresses(staff, lacking, c
     assert get(client, "/email_inbox/drafts", search="zoe.ruiz").json()["rows"] == []
 
 
+def test_with_it_a_draft_is_found_by_its_addresses(staff, client):
+    client.force_login(staff["eva"])
+    post(client, "/email_inbox/drafts/save", {
+        "send_key": "018f0000-0000-7000-8000-0000000000d5",
+        "version": 0,
+        "conversation_id": str(staff["nameless"].id),
+        "to": [{"address": NAMELESS}],
+    })
+    rows = get(client, "/email_inbox/drafts", search="zoe.ruiz").json()["rows"]
+    assert [row["to"] for row in rows] == [[{"address": NAMELESS, "name": ""}]]
+
+
 def test_without_it_the_inbox_is_still_read_and_worked(staff, lacking, client):
     client.force_login(staff["eva"])
     conversation = str(staff["nameless"].id)

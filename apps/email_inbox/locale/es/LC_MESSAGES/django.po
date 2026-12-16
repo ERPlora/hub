@@ -783,9 +783,6 @@ msgstr "Este correo ya ha salido."
 msgid "This email is on its way: undo it to change it."
 msgstr "Este correo está saliendo: deshazlo para cambiarlo."
 
-msgid "This email was taken back: it did not leave."
-msgstr "Este correo se ha deshecho: no ha salido."
-
 
 msgid "language"
 msgstr "idioma"

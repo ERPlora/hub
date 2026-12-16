@@ -910,7 +910,8 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. Al pulsar **Enviar** en una respuesta o en un correo nuevo, sale el aviso «Enviado» con **Deshacer** durante 10
-   segundos, como en Gmail; el tiempo lo cuenta el Hub, no el reloj del dispositivo. Una respuesta enseña además, en el
+   segundos, como en Gmail; el tiempo lo cuenta el Hub, no el reloj del dispositivo, y cada envío espera los suyos,
+   también el que se deshace y se envía otra vez desde otra pestaña. Una respuesta enseña además, en el
    lugar del redactor, «Enviando…» con **Deshacer**, también tras recargar; los demás leen «Marta está enviando una
    respuesta».
 2. **Deshacer**, del aviso o de la conversación, lo devuelve al redactor como estaba, para cambiarlo o enviarlo otra
@@ -921,7 +922,9 @@ Entra: el borrador enviado.
 Sale: el correo en la cola de envío, una sola vez aunque se pida a la vez desde la pantalla, desde otra pestaña y desde
 el Hub; o, deshecho, otra vez borrador. Avisos `email_inbox.draft.scheduled` al enviar, `email_inbox.draft.cancelled`
 al deshacer y `email_inbox.message.sent` cuando sale.
-Si falla: si **Deshacer** llega cuando ya ha salido, «Este correo ya ha salido.». Si mientras tanto la cuenta deja de
+Si falla: si **Deshacer** llega cuando ya ha salido, «Este correo ya ha salido.». Si no llega al Hub (sin conexión),
+lo dice y el aviso sigue con **Deshacer** mientras queda tiempo; acabado, la pantalla ya no lo envía: lo envía el Hub en
+el minuto siguiente, y una respuesta aún se puede deshacer desde su conversación. Si mientras tanto la cuenta deja de
 aceptar la contraseña o quien lo escribió pierde el acceso a ella, no sale y vuelve a ser borrador, con un solo aviso
 que lo dice y el motivo en su redactor («Quien lo escribió ya no tiene acceso a citas@…»). Si falla otra cosa al
 enviarlo el Hub, vuelve a borrador con «Este correo no ha podido salir: vuelve a enviarlo.» y los demás salen igual;
@@ -994,7 +997,7 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.draft.take` | Pasa a quien lo pide el borrador de otra persona en una conversación | F25 |
 | `email_inbox.draft.send` | Comprueba el borrador como cualquier correo y lo deja saliendo 10 segundos después; no es herramienta del asistente | F12, F13, F27 |
 | `email_inbox.draft.cancel_send` | Devuelve a borrador uno que está saliendo, o dice que ya salió | F27 |
-| `email_inbox.draft.send_now` | Lo pone en la cola de envío ya, con el id y la clave del borrador; pedido otra vez, da el mismo correo; no es herramienta del asistente | F27 |
+| `email_inbox.draft.send_now` | Lo pone en la cola de envío ya, con el id y la clave del borrador, si el envío que nombra (su versión) sigue siendo el vigente; pedido otra vez, da el mismo correo; no es herramienta del asistente | F27 |
 
 Del sistema (sin ruta pública):
 
@@ -1111,7 +1114,10 @@ papel tiene.
   tarea del worker `send_drafts`, cada minuto y solo con algo saliendo (su `pending` es `draft.next_due`). Las dos
   bloquean el borrador (`SELECT … FOR UPDATE`, la tarea con `SKIP LOCKED`), lo pasan a la cola de envío de siempre con
   el id y la clave del borrador y lo borran en la misma transacción: quien llega después encuentra el correo y lo
-  devuelve, y deshacer entonces dice que ya salió. Un borrador se guarda con la versión de la que parte; si ya no es la
+  devuelve, y deshacer entonces dice que ya salió. «Enviar» devuelve la versión con la que sale y la pantalla la nombra
+  al pedir `draft.send_now`: un envío que ya no es el vigente (deshecho, o enviado otra vez desde otra pestaña) se deja
+  como está, sin aviso. Lo que dice por qué no salió se escribe en el idioma de quien lo envió, también cuando lo envía
+  la tarea. Un borrador se guarda con la versión de la que parte; si ya no es la
   suya, se rechaza en lugar de pisar lo que se guardó en otra pestaña o por otra persona.
 - **Una respuesta por conversación.** Hay como mucho un borrador por conversación, a medias o saliendo (restricción
   única en `conversation`, sin mirar su estado): mientras una sale nadie empieza otra, y deshacer siempre la devuelve.

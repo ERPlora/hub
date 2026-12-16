@@ -219,5 +219,5 @@ async def draft_cancel_send(request, data: DraftRefIn):
 
 
 @bind(router, "email_inbox.draft.send_now", "/email_inbox/drafts/send-now")
-async def draft_send_now(request, data: DraftRefIn):
+async def draft_send_now(request, data: DraftSendIn):
     return await run_operation(request, services.draft_sending.send_now, data)

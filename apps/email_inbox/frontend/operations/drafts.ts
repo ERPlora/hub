@@ -84,6 +84,8 @@ export interface DraftSentOut {
   send_at: string;
   /** How long until then, on the Hub's clock. */
   seconds_left: number;
+  /** The version it leaves with: asking it to leave names this one. */
+  version: number;
 }
 
 export interface LeftOut {
@@ -91,7 +93,7 @@ export interface LeftOut {
   left: boolean;
   message_id: string | null;
   conversation_id: string | null;
-  /** Why it did not leave: it is a draft again. */
+  /** Why it did not leave: it is a draft again. Empty when that send is no longer the one on its way. */
   reason: string;
 }
 
@@ -105,6 +107,6 @@ declare module '@erplora/ui/sdk' {
     'email_inbox.draft.take': { input: { id: string }; output: DraftOut };
     'email_inbox.draft.send': { input: { id: string; version: number }; output: DraftSentOut };
     'email_inbox.draft.cancel_send': { input: { id: string }; output: DraftOut };
-    'email_inbox.draft.send_now': { input: { id: string }; output: LeftOut };
+    'email_inbox.draft.send_now': { input: { id: string; version: number }; output: LeftOut };
   }
 }
