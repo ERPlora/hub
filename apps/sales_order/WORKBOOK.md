@@ -207,7 +207,9 @@ Pasos:
    las cifras que dependen de ellos salen con «≈» y abajo «Estimado: N líneas sin pesar».
 Entra: las líneas en pantalla.
 Sale: el pedido revisado, en pantalla.
-Si falla: un descuento fuera de 0 a 100 o con más de dos decimales sale debajo de su campo.
+Si falla: un descuento fuera de 0 a 100 o con más de dos decimales dice debajo de su campo «Escribe un descuento de 0 a
+100, con dos decimales como mucho», y el campo sigue abierto con lo escrito hasta corregirlo o quitar la línea. Mientras
+lo diga, «Guardar pedido» y «Entregar y facturar» no siguen: llevan a ese campo.
 Implicados: SALES_ORDER-F02
 
 ### SALES_ORDER-F05 Guardar el pedido para entregarlo después
@@ -223,7 +225,8 @@ Pasos:
 Entra: el cliente, las líneas, la entrega y la nota.
 Sale: el pedido pendiente. Pedidos de venta avisa de un pedido nuevo (`sales_order.order.created`).
 Si falla: «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. Dos pedidos
-guardados a la vez nunca comparten número.
+guardados a la vez nunca comparten número. Con un descuento mal escrito no se guarda nada: el botón
+lleva a ese descuento.
 Implicados: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Entregar y facturar un pedido

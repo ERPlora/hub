@@ -27,12 +27,6 @@ function setColor(color: string): void {
   colorChanged();
 }
 
-/** A text that is no colour reaches the form as it is, so it is never saved as the colour before it. */
-function typedColor(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  if (input.type !== 'color' && !isColor(input.value)) setColor(input.value);
-}
-
 /** The colour says under itself why it is not one once it is left. */
 function submit(): void {
   if (!isColor(form.value.color)) (document.activeElement as HTMLElement | null)?.blur();
@@ -120,14 +114,12 @@ const canDismiss = useUnsavedFormOnOpen('invoice-template-form', edited, open);
           ref="colorGroup"
           name="color"
         >
-          <div @input="typedColor">
-            <ColorInput
-              :model-value="form.color"
-              :label="$t('invoice.templates.form.color')"
-              testid="invoice-template-color"
-              @update:model-value="setColor"
-            />
-          </div>
+          <ColorInput
+            :model-value="form.color"
+            :label="$t('invoice.templates.form.color')"
+            testid="invoice-template-color"
+            @update:model-value="setColor"
+          />
           <p
             v-if="fieldErrors.color"
             class="template-form__refused"
