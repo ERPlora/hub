@@ -10,9 +10,7 @@ function reason(error: unknown): string {
 export function useNotebookReader(id: string, state: NotebookState) {
   const client = useLiveClient();
 
-  async function recalculate(blockId: string): Promise<void> {
-    if (state.calculating(blockId)) return;
-    state.begin(blockId);
+  async function calculate(blockId: string): Promise<void> {
     try {
       state.apply(await client.api.call('reports.block.recalculate', { id: blockId }));
     } catch (failure) {
@@ -22,8 +20,17 @@ export function useNotebookReader(id: string, state: NotebookState) {
     }
   }
 
+  async function recalculate(blockId: string): Promise<void> {
+    if (state.calculating(blockId)) return;
+    state.begin(blockId);
+    await calculate(blockId);
+  }
+
+  /** Every block shows its steps from the start, while they are calculated one after another. */
   async function recalculateAll(): Promise<void> {
-    for (const block of state.report.value?.blocks ?? []) await recalculate(block.id);
+    const ids = (state.report.value?.blocks ?? []).map((block) => block.id).filter((id) => !state.calculating(id));
+    ids.forEach(state.begin);
+    for (const id of ids) await calculate(id);
   }
 
   async function open(): Promise<void> {

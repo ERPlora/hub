@@ -146,7 +146,7 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F14 | Change the report's period | done | all |
 
 ### REPORTS-F01 Calculate a block
-<!-- from WORKBOOK.md sha256:51b084b7b5ce -->
+<!-- from WORKBOOK.md sha256:fe7c23fff508 -->
 Status: done
 Vertical: all
 Actor: system
@@ -169,7 +169,8 @@ opens, with their permissions.
 Out: the block's last result, or why it could not be calculated, in plain words; notice `reports.block.calculated`.
 How it is calculated inside never reaches the screen. While it is calculated, no transaction of the business stays
 open.
-If it fails: a calculation that does not come out even adjusted, "This block could not be calculated."; after the
+If it fails: a calculation that does not come out even adjusted, or that shows nothing, "This block could not be
+calculated."; after the
 time, "The calculation took too long."; a source over the limit, "There is too much data in the
 sales to calculate at once: shorten the period or filter more.", with nothing calculated on half the data; if the
 calculation is not available, "The calculation could not be done right now: try again in a moment." with **Retry**. A source the person cannot read, or of an app that is off, is not read: the block says which. If no source

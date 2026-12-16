@@ -22,7 +22,7 @@ from live.operations import get, operation
 from apps.reports import assistant, periods, runner, sources, writer
 from apps.reports.models import Report
 from apps.reports.queries import BLOCK_NOT_FOUND, find_block, find_report
-from apps.reports.schemas import BlockOut, BlockRefIn, BlockRunIn, BlockRunOut, SourceIn
+from apps.reports.schemas import BlockOut, BlockRefIn, BlockRunIn, BlockRunOut, RunnerErrorOut, SourceIn
 from base import operations as platform
 from base import outbound
 from base.assistant import once
@@ -40,6 +40,13 @@ TOO_SLOW = _("The calculation took too long.")
 QUOTA = _("You have used the assistant's messages in your plan this month.")
 #: What the person reads of a failure, by its reason; any other, ``FAILED``.
 PLAIN = {"timeout": TOO_SLOW, "assistant.quota_exceeded": QUOTA, "assistant.unavailable": UNAVAILABLE}
+#: A code that ran to its end with nothing to show failed: kept as calculated, its block would open blank. The model
+#: that corrects the code hears this; the person reads ``FAILED``.
+SHOWED_NOTHING = RunnerErrorOut(
+    kind="code_error",
+    message="The code ran to its end without showing anything: show the answer with show.text and show.figure, then "
+    "show.chart or show.table.",
+)
 
 
 @dataclass(frozen=True)
@@ -205,10 +212,10 @@ def _calculate(ready: _Ready, code: str) -> dict:
         answer = runner.invoke(event, tenant=ready.tenant)
     except runner.RunnerUnavailable:
         return _failed("runner_unavailable", gettext(UNAVAILABLE))
-    if answer.ok:
+    if answer.ok and any(_readable(output) for output in answer.outputs):
         outputs = [output.model_dump() for output in answer.outputs]
         return {"status": "done", "outputs": outputs, "stdout": answer.stdout, "duration_ms": answer.duration_ms}
-    error = answer.error
+    error = answer.error or SHOWED_NOTHING
     return {
         **_failed(error.kind, gettext(PLAIN.get(error.kind, FAILED))),
         # The code's own error, for the model that corrects it and for whoever looks after the Hub: never shown.
@@ -216,6 +223,11 @@ def _calculate(ready: _Ready, code: str) -> dict:
         "stdout": answer.stdout,
         "duration_ms": answer.duration_ms,
     }
+
+
+def _readable(output) -> bool:
+    """Whether ``output`` shows the person something: any piece but a blank sentence."""
+    return output.type != "text" or bool(output.text.strip())
 
 
 def _failed(code: str, message: str) -> dict:

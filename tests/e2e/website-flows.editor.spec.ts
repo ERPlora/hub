@@ -4,9 +4,13 @@
 // `a`, a visitor without a session and the same three sizes.
 import { expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { api } from './hub-api';
+import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { insideTheApp, pressBack as androidBack } from './system-back-helpers';
+import { askedQuestion, discardChanges } from './unsaved-back-helpers';
 import {
   field,
   getSite,
@@ -88,6 +92,41 @@ test('WEBSITE-F02: a design, a palette with its colours changed and the backgrou
   await expect(page.getByTestId('website-colours-reset')).toHaveCount(0);
   await save(page);
   expect((await getSite()).theme).toMatchObject({ palette: 'rose', custom: null });
+});
+
+// flow: WEBSITE-F02
+test('WEBSITE-F02: a colour written wrong is not saved, and the bar’s arrow and Android’s Back ask before leaving it', async () => {
+  // Inside the installed app, so Android's Back can be pressed: a page of its own, the owner's session.
+  const page = await owner.context.newPage();
+  try {
+    await insideTheApp(page);
+    await reset(page);
+    const primary = field(page, 'website-colour-primary');
+    const before = await primary.inputValue();
+    await primary.fill('#12zz');
+    await primary.blur();
+    await expect(page.getByTestId('website-colour-primary')).toContainText('Write the colour as #RRGGBB, for example #1A73E8.');
+    await expect(page.getByTestId('website-save-state')).toHaveText(/Unsaved changes/);
+
+    // The bar's arrow asks; «Keep editing» stays with what was written.
+    const asked = await askedQuestion(page, () => shown(page).locator('[data-testid=topbar-back]').click(), 'the arrow');
+    await capture(page, 'APP-WEBSITE-F02-colour-written-wrong-question');
+    await asked.locator('.ep-form-modal__cancel').click();
+    await expect(asked).toBeHidden();
+    expect(new URL(page.url()).pathname).toBe('/website');
+    await expect(primary).toHaveValue('#12zz');
+    await threeShots(page, 'F02-colour-written-wrong', () => page.getByTestId('website-colour-primary'), () => showView(page, 'Edit'));
+    await expect(page.getByTestId('website-save-state')).toHaveText(/Unsaved changes/);
+
+    // Android's Back asks too; «Discard changes» leaves, and the colours saved before stay.
+    await discardChanges(page, () => androidBack(page));
+    await expect.poll(() => new URL(page.url()).pathname).not.toBe('/website');
+    expect((await getSite()).theme).toMatchObject({ palette: 'ocean', custom: null });
+    await page.goto(`${A}/website`);
+    await expect(field(page, 'website-colour-primary')).toHaveValue(before);
+  } finally {
+    await page.close();
+  }
 });
 
 // flow: WEBSITE-F03

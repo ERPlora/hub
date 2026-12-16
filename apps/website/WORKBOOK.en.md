@@ -215,7 +215,7 @@ correct it and «Discard changes» leaves without it.
 Involved: WEBSITE-F02, WEBSITE-F03, WEBSITE-F04, WEBSITE-F11, WEBSITE-F12
 
 ### WEBSITE-F02 Choose the design, the palette and the background
-<!-- from WORKBOOK.md sha256:87a87367e681 -->
+<!-- from WORKBOOK.md sha256:418de0b20432 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -229,7 +229,9 @@ In: the template, the palette, the two own colours (or none: the palette's) and 
 Out: the same content in another design or other colours; nothing is lost on changing. Notice
 `website.site.updated`.
 If it fails: a colour written wrong is not saved and the field says so:
-«Write the colour as #RRGGBB, for example #1A73E8.».
+«Write the colour as #RRGGBB, for example #1A73E8.». While it is still wrong, the top reads «Unsaved changes» and
+leaving the screen (the bar's arrow, Android's Back or the menu) asks first «Discard changes?», without waiting for the
+save: «Keep editing» keeps it to be corrected and «Discard changes» leaves with the saved colours.
 Involved: WEBSITE-F01, WEBSITE-F06
 
 ### WEBSITE-F03 Show or hide a section
