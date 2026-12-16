@@ -1,8 +1,8 @@
-// flow: EXPENSE-F10, EXPENSE-F12
+// flow: EXPENSE-F10, EXPENSE-F12, EXPENSE-F13
 // The Panel of Expenses, the app's report with the balance in it: a year of expenses across categories and suppliers at
 // the three sizes and in both themes, a period with nothing in it, and whoever cannot see the business figures; next to
 // them, Invoicing's revenue report, whose layout it follows. The year it fills is its own and is wiped after it.
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { uniqueName } from './business';
@@ -206,6 +206,62 @@ test("the Panel next to Invoicing's revenue report, whose layout it follows", as
   try {
     await expect(shown(page).getByTestId('invoice-revenue-months')).toHaveAttribute('data-state', /ready|empty/);
     await snapAtSizes(page, 'expense-panel-compare-invoice', 'light', [SIZES[1], SIZES[2]]);
+  } finally {
+    await context.close();
+  }
+});
+
+const ORDINALS = ['1.er', '2.º', '3.er', '4.º'];
+
+/** The quarter in course and the one before it, as the period selector names them and as the Panel's address says them. */
+function quarters(today = new Date()) {
+  const index = Math.floor(today.getMonth() / 3) + 1;
+  const year = today.getFullYear();
+  const [previousYear, previousIndex] = index === 1 ? [year - 1, 4] : [year, index - 1];
+  return {
+    current: { label: `${ORDINALS[index - 1]} trimestre de ${year}`, code: `${year}-Q${index}` },
+    previous: { label: `${ORDINALS[previousIndex - 1]} trimestre de ${previousYear}` },
+  };
+}
+
+async function onHome(page: Page): Promise<Locator> {
+  await page.goto('/');
+  const panel = shown(page).locator('.expense-panel');
+  await expect(panel.getByTestId('expense-panel-balance')).toHaveAttribute('data-state', /ready|empty/);
+  await panel.scrollIntoViewIfNeeded();
+  return panel;
+}
+
+// The balance panel on the Home: the device keeps the kind of period chosen in it for the next visit, never the period
+// reached with the arrows, and the panel opens the Panel on the period it shows.
+test('EXPENSE-F13: the Home panel reads the quarter chosen in it, keeps it for the next visit and opens the Panel on it', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[2], '/');
+  context.setDefaultTimeout(30_000);
+  const { current, previous } = quarters();
+  try {
+    const panel = await onHome(page);
+    const balance = panel.getByTestId('expense-panel-balance');
+    await expect(balance).toContainText('Resultado del mes');
+
+    await panel.getByTestId('expense-period-type').click();
+    await page.locator('ion-select-popover ion-radio').filter({ hasText: 'Trimestre' }).click();
+    await expect(page.locator('ion-select-popover')).toHaveCount(0);
+    await expect(panel.getByTestId('expense-period-current')).toHaveText(current.label);
+    await expect(balance).toContainText('Resultado del trimestre');
+    await expect(balance).toHaveAttribute('data-state', /ready|empty/);
+    await snapAtSizes(page, 'expense-home-quarter', 'light', SIZES);
+    await page.setViewportSize(SIZES[2]);
+
+    await panel.getByTestId('expense-period-previous').click();
+    await expect(panel.getByTestId('expense-period-current')).toHaveText(previous.label);
+    const again = await onHome(page);
+    await expect(again.getByTestId('expense-period-current')).toHaveText(current.label);
+    await expect(again.getByTestId('expense-panel-balance')).toContainText('Resultado del trimestre');
+
+    await again.getByTestId('expense-panel-balance').click();
+    await expect(page).toHaveURL(new RegExp(`/expense/dashboard\\?period=${current.code}$`));
+    await expect(shown(page).getByTestId('expense-period-current')).toHaveText(current.label);
   } finally {
     await context.close();
   }
