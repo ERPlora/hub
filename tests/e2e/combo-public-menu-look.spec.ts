@@ -23,9 +23,10 @@ const RUN = stamp();
 const DAY = `E2E Menú del día ${RUN}`;
 const KIDS = `E2E Menú infantil ${RUN}`;
 const PAGE = '/p/a/menu';
-/** Minimal's letters (apps/website/look.py): a reading serif for the text, a sans for the headings. */
-const TEXT_FAMILY = /^Charter, Bitstream Charter/;
-const DISPLAY_FAMILY = /^Avenir Next, Avenir,/;
+/** Minimal's letters (apps/website/look.py): a reading serif for the text, a sans for the headings, as the browser
+ *  writes them back (a name of several words between quotes). */
+const TEXT_FAMILY = /^Charter, "Bitstream Charter",/;
+const DISPLAY_FAMILY = /^"Avenir Next", Avenir,/;
 /** Terracotta's light page (apps/website/palettes.json), which a site always in light keeps on a device in dark mode. */
 const TERRACOTTA_PAGE = '#fffaf6';
 
