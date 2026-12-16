@@ -39,7 +39,7 @@ const saved = computed(() => threadTime(props.draft.saved_at, { locale: locale.v
 const leaves = computed(() => t('email_inbox.scheduled.at', scheduledFor(props.draft.send_at ?? '', { locale: locale.value, timeZone: props.zone })));
 const actions = computed(() =>
   [
-    { id: 'send-now', icon: 'ion:send-outline', label: t('email_inbox.scheduled.sendNow'), run: () => emit('send-now') },
+    { id: 'send-now', icon: 'ion:send', label: t('email_inbox.scheduled.sendNow'), run: () => emit('send-now') },
     { id: 'reschedule', icon: 'ion:time-outline', label: t('email_inbox.scheduled.reschedule'), run: pick },
     { id: 'cancel', icon: 'ion:close-circle-outline', label: t('email_inbox.scheduled.cancel'), run: () => emit('cancel') },
   ].filter((action) => !failed.value || action.id === 'reschedule'),

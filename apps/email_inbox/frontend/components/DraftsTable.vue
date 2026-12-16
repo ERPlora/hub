@@ -72,7 +72,7 @@ const words = computed(() =>
 const actions = computed<DataTableAction<DraftRowOut>[]>(() =>
   later
     ? [
-        { id: 'send-now', label: t('email_inbox.scheduled.sendNow'), icon: 'ion:send-outline', hidden: failed },
+        { id: 'send-now', label: t('email_inbox.scheduled.sendNow'), icon: 'ion:send', hidden: failed },
         { id: 'retry', label: t('email_inbox.scheduled.retry'), showLabel: true, hidden: (row) => !failed(row) },
         { id: 'reschedule', label: t('email_inbox.scheduled.reschedule'), icon: 'ion:time-outline', disabled: () => !props.zone },
         { id: 'cancel', label: t('email_inbox.scheduled.cancel'), icon: 'ion:close-circle-outline', menuOnly: true },
