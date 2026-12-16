@@ -47,7 +47,7 @@ from .drafts import (
     refuse_unless_own,
     told,
 )
-from .sending import new_conversation, queue, refuse_stopped, reply_mail, stopped
+from .sending import NOT_A_TOOL, new_conversation, queue, refuse_stopped, reply_mail, stopped
 
 logger = logging.getLogger(__name__)
 
@@ -61,12 +61,6 @@ NOT_LEFT = _("This email could not leave: try sending it again.")
 IN_THE_PAST = _("Pick a time from now on.")
 REPLY_IN_PROGRESS_CODE = "email_inbox.reply_in_progress"
 REPLY_IN_PROGRESS = _("There is another reply being written in this conversation: send it or throw it away first.")
-
-NOT_A_TOOL = {
-    "description": "Not an assistant tool: the person sends what the inbox's composer holds, never the assistant.",
-    "risk": "high",
-}
-
 
 def _addresses(entries: list[dict]) -> list[str]:
     return [entry["address"] for entry in entries]

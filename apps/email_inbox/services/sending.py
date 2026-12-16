@@ -10,7 +10,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, system_context
 from live.errors import Conflict, NotFound, OperationError
-from live.operations import INTERNAL, atomic, get, operation
+from live.operations import atomic, get, operation
 from live.outbox import record_event
 
 from apps.customer.models import Customer
@@ -212,6 +212,14 @@ def _already(ctx: OperationContext, key: UUID) -> Message | None:
     return message
 
 
+#: What only the person does: send what the inbox's composer holds (EMAIL_INBOX-F19). High, so no automation runs it
+#: either; integrations send through the API.
+NOT_A_TOOL = {
+    "description": "Not an assistant tool: the person sends what the inbox's composer holds, never the assistant.",
+    "risk": "high",
+}
+
+
 @operation(
     "email_inbox.message.send",
     kind="command",
@@ -219,8 +227,7 @@ def _already(ctx: OperationContext, key: UUID) -> Message | None:
     input=SendIn,
     output=SentOut,
     expose_api=True,
-    # The assistant never sends: it writes in the composer open on the page, and the person sends it (EMAIL_INBOX-F19).
-    ai=INTERNAL,
+    ai=NOT_A_TOOL,
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
     already = _already(ctx, data.send_key)
@@ -242,7 +249,7 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     input=RetryIn,
     output=SentOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai=NOT_A_TOOL,
 )
 def retry_message(ctx: OperationContext, data: RetryIn) -> dict:
     rows = Message.objects.filter(account__in=access.accounts_of(ctx)).select_related("account")

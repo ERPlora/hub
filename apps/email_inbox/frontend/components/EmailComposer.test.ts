@@ -287,7 +287,7 @@ describe('EmailComposer: a new email', () => {
 
 describe('EmailComposer: what the assistant writes', () => {
   /** A reply mounted under a page that takes its composer, as the inbox's page does. */
-  async function mountReached(start: DraftOut | null = null) {
+  async function mountReached(start: DraftOut | null = null, scheduled: DraftOut[] = []) {
     let reached: ComposerHandle | null = null;
     const slot = { attach: (handle: ComposerHandle) => ((reached = handle), () => (reached = null)) };
     const m = await mountInbox(EmailComposer, {
@@ -296,7 +296,7 @@ describe('EmailComposer: what the assistant writes', () => {
       provide: { [COMPOSER_SLOT as symbol]: slot },
     });
     await m.live();
-    await m.result('email_inbox.draft.for_conversation', { draft: start, reply_to: [LUCIA] });
+    await m.result('email_inbox.draft.for_conversation', { draft: start, scheduled, reply_to: [LUCIA] });
     return { ...m, composer: () => m.wrapper.findComponent(InboxComposer), reached: () => reached! };
   }
 
@@ -320,5 +320,15 @@ describe('EmailComposer: what the assistant writes', () => {
     m.composer().vm.$emit('undo-assistant');
     await flush();
     expect([prop(m.composer(), 'modelValue'), prop(m.composer(), 'assistantDraft'), prop(m.composer(), 'changed')]).toEqual(['Hola Carmen,', false, null]);
+  });
+
+  it('writes another reply apart from one scheduled in its conversation, which it never touches', async () => {
+    const later = draft({ id: 'd7', status: 'scheduled', text: 'Recordatorio de la cita', send_at: '2026-12-04T07:00:00Z' });
+    const m = await mountReached(null, [later]);
+    expect(m.reached().state().holder).toEqual({ kind: 'own' });
+    m.reached().write({ text: 'Te confirmo el viernes.', kept: [] });
+    await flush();
+    expect(prop(m.composer(), 'modelValue')).toBe('Te confirmo el viernes.');
+    expect(later.text).toBe('Recordatorio de la cita');
   });
 });

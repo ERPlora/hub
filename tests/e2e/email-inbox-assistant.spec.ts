@@ -115,6 +115,7 @@ for (const size of SIZES) {
     await expect(composer(page)).toBeVisible();
     const sentBefore = sentEmails().length;
 
+    await part(page, 'invite').click();
     await part(page, 'assistant').click();
     await expect(panel(page)).toHaveAttribute('data-open', 'true');
     await expect(panel(page).locator('[data-testid=assistant-page-context]')).toContainText(`${subject} · Lucía Ferrer`);

@@ -1355,9 +1355,11 @@ papel tiene.
   guarda la versión anterior para **Deshacer**. El panel no lleva al servidor lo que hay abierto: el modelo lo sabe por
   `email_composer_read`. El recibo de lo revisado sale de las llamadas a `email_inbox.message.list` de ese turno, nunca de
   lo que diga el modelo, y cada conversación del recibo se lee con los permisos de quien escribe
-  (`email_inbox.conversation.detail`). `message.send` y `message.retry` son `INTERNAL`: ninguna herramienta del
+  (`email_inbox.conversation.detail`). `message.send` y `message.retry` no son herramientas del asistente y llevan riesgo
+  alto, como enviar y programar un borrador, para que tampoco los corra una automatización: ninguna herramienta del
   asistente envía ni programa un correo. Pruebas: `frontend/lib/composerTools.test.ts`,
-  `frontend/composables/useComposerAssistant.test.ts`, `tests/test_assistant_never_sends.py` y la de navegador
+  `frontend/lib/reviewedConversations.test.ts`, `frontend/composables/useComposerAssistant.test.ts`,
+  `frontend/composables/useInboxAssistant.test.ts`, `tests/test_assistant_never_sends.py` y la de navegador
   `email-inbox-assistant.spec.ts`.
 - **Las cuentas de Microsoft** (F23) se leen y se envían por Microsoft Graph, nunca por IMAP y SMTP, con el
   mismo análisis y la misma escritura de correos en MIME: la bandeja de entrada y Enviados con `messages/delta`, que

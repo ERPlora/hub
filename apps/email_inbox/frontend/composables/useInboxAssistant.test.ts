@@ -80,6 +80,14 @@ const run = (name: string, args: Record<string, unknown> = {}, signal = new Abor
   named(name).run(args, signal, { call_id: 'p1', continuation: null });
 const parts = (answer: unknown) => (answer as { parts: PageReplyParts }).parts;
 
+/** A read of this turn returned the emails of the earlier conversation. */
+function readEarlierEmails(): void {
+  thread.conversation.push(
+    { role: 'assistant', content: '', tool_calls: [{ id: 'c1', type: 'function', function: { name: 'email_inbox__message__list', arguments: '{}' } }] },
+    { role: 'tool', tool_call_id: 'c1', content: JSON.stringify({ rows: [{ conversation_id: EARLIER }] }) },
+  );
+}
+
 describe('useInboxAssistant', () => {
   it('offers nothing and says nothing while no composer is open', () => {
     expect(toValue(tools)).toEqual([]);
@@ -146,10 +154,7 @@ describe('useInboxAssistant', () => {
   });
 
   it('says under its answer the earlier conversations a read of the turn returned, once, as the person may see them', async () => {
-    thread.conversation.push(
-      { role: 'assistant', content: '', tool_calls: [{ id: 'c1', type: 'function', function: { name: 'email_inbox__message__list', arguments: '{}' } }] },
-      { role: 'tool', tool_call_id: 'c1', content: JSON.stringify({ rows: [{ conversation_id: EARLIER }] }) },
-    );
+    readEarlierEmails();
     call.mockResolvedValue({ id: EARLIER, subject: 'Comunión de Hugo', display_name: 'Lucía Ferrer', last_message_at: '2026-05-02T10:00:00Z', channel: 'email' });
     const open = composer();
     attach(open.handle);
@@ -167,10 +172,7 @@ describe('useInboxAssistant', () => {
   });
 
   it('says no conversation the person may not open', async () => {
-    thread.conversation.push(
-      { role: 'assistant', content: '', tool_calls: [{ id: 'c1', type: 'function', function: { name: 'email_inbox__message__list', arguments: '{}' } }] },
-      { role: 'tool', tool_call_id: 'c1', content: JSON.stringify({ rows: [{ conversation_id: EARLIER }] }) },
-    );
+    readEarlierEmails();
     call.mockRejectedValue(new Error('No access'));
     attach(composer().handle);
     expect(parts(await run('email_composer_write', { version: 'composer-1:0', text: 'Hola' })).receipt).toBeUndefined();
