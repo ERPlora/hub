@@ -14,7 +14,7 @@ from live.errors import Conflict, InvalidPayload, NotFound
 from apps.customer.models import Customer
 from apps.email_inbox.models import Account, AccountAccess, Conversation, Draft, Message, OutgoingFile
 
-from .conftest import HUB_DB, NOW, as_person, events, make_account, make_conversation, make_message, run, system
+from .conftest import HUB_DB, NOW, as_person, events, make_message, run, system
 
 pytestmark = HUB_DB
 
@@ -31,46 +31,15 @@ def clock(monkeypatch):
     return move
 
 
-@pytest.fixture
-def luis(make_user):
-    return make_user("luis", first_name="Luis", last_name="Gil")
-
-
-@pytest.fixture
-def ana(make_user):
-    return make_user("ana", first_name="Ana", last_name="Ruiz")
-
-
-@pytest.fixture
-def citas(luis, ana):
-    return make_account("citas@salon.example", people=(luis.person, ana.person))
-
-
-@pytest.fixture
-def thread(citas):
-    conversation = make_conversation(citas, "lucia@cliente.example", contact_name="Lucía Ferrer", subject="Cena")
-    make_message(
-        conversation,
-        "m1@cliente.example",
-        from_address="lucia@cliente.example",
-        from_name="Lucía Ferrer",
-        subject="Cena",
-        text="¿Tenéis sitio el viernes?",
-        references="m0@cliente.example",
-        sent_at=NOW - dt.timedelta(hours=1),
-    )
-    return conversation
-
-
 def save(user, **fields):
     payload = {"send_key": str(uuid.uuid4()), "version": 0, **fields}
     return run("email_inbox.draft.save", payload, as_person(user))
 
 
-def written(user, thread, **fields):
+def written(user, lucia, **fields):
     fields.setdefault("text", "El viernes tenemos sitio.")
     fields.setdefault("to", [{"address": "lucia@cliente.example", "name": "Lucía Ferrer"}])
-    return save(user, conversation_id=str(thread.id), **fields)
+    return save(user, conversation_id=str(lucia.id), **fields)
 
 
 def send(user, draft, version=None):
@@ -84,23 +53,23 @@ def act(name, user, draft):
 # ── Send: on its way, nothing leaves yet ────────────────────────────────────────────────────────────────────────────
 
 
-def test_send_leaves_it_on_its_way_for_ten_seconds_and_nothing_leaves_yet(clock, citas, thread, luis):
-    draft = written(luis, thread)
+def test_send_leaves_it_on_its_way_for_ten_seconds_and_nothing_leaves_yet(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
 
     out = send(luis, draft)
 
     row = Draft.objects.get(pk=draft.id)
     assert (row.status, row.send_at, row.version) == ("sending", NOW + dt.timedelta(seconds=10), 2)
-    assert (out.id, out.send_at, out.conversation_id) == (draft.id, NOW + dt.timedelta(seconds=10), thread.id)
+    assert (out.id, out.send_at, out.conversation_id) == (draft.id, NOW + dt.timedelta(seconds=10), lucia.id)
     assert not Message.objects.filter(direction="outbound").exists()
     assert events("email_inbox.draft.scheduled") == [
-        {"id": str(draft.id), "conversation_id": str(thread.id), "account_id": str(citas.id)}
+        {"id": str(draft.id), "conversation_id": str(lucia.id), "account_id": str(citas.id)}
     ]
 
 
-def test_what_the_person_does_not_see_is_not_sent(clock, citas, thread, luis):
-    draft = written(luis, thread)
-    written(luis, thread, text="Cambiado en otra pestaña", send_key=str(draft.send_key), version=1)
+def test_what_the_person_does_not_see_is_not_sent(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
+    written(luis, lucia, text="Cambiado en otra pestaña", send_key=str(draft.send_key), version=1)
 
     with pytest.raises(Conflict) as refused:
         send(luis, draft, version=1)
@@ -108,8 +77,8 @@ def test_what_the_person_does_not_see_is_not_sent(clock, citas, thread, luis):
     assert refused.value.code == "email_inbox.draft_changed"
 
 
-def test_only_its_author_sends_it(clock, citas, thread, luis, ana):
-    draft = written(luis, thread)
+def test_only_its_author_sends_it(clock, citas, lucia, luis, ana):
+    draft = written(luis, lucia)
 
     with pytest.raises(Conflict) as refused:
         send(ana, draft)
@@ -117,8 +86,8 @@ def test_only_its_author_sends_it(clock, citas, thread, luis, ana):
     assert refused.value.code == "email_inbox.draft_not_yours"
 
 
-def test_an_account_that_no_longer_takes_its_password_refuses_it_with_why(clock, citas, thread, luis):
-    draft = written(luis, thread)
+def test_an_account_that_no_longer_takes_its_password_refuses_it_with_why(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
     Account.objects.filter(pk=citas.pk).update(status=Account.Status.PASSWORD_REJECTED)
 
     with pytest.raises(Conflict) as refused:
@@ -146,8 +115,8 @@ def test_a_new_email_is_checked_as_any_email_before_it_goes(clock, citas, luis):
 # ── Undo ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def test_undo_makes_it_a_draft_again(clock, citas, thread, luis):
-    draft = written(luis, thread)
+def test_undo_makes_it_a_draft_again(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
     send(luis, draft)
 
     back = act("cancel_send", luis, draft)
@@ -156,13 +125,13 @@ def test_undo_makes_it_a_draft_again(clock, citas, thread, luis):
     assert (row.status, row.send_at, row.version) == ("draft", None, 3)
     assert (back.status, back.text, back.version) == ("draft", "El viernes tenemos sitio.", 3)
     assert events("email_inbox.draft.cancelled") == [
-        {"id": str(draft.id), "conversation_id": str(thread.id), "account_id": str(citas.id)}
+        {"id": str(draft.id), "conversation_id": str(lucia.id), "account_id": str(citas.id)}
     ]
     assert act("cancel_send", luis, draft).version == 3
 
 
-def test_undo_once_it_left_says_so(clock, citas, thread, luis):
-    draft = written(luis, thread)
+def test_undo_once_it_left_says_so(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
     send(luis, draft)
     act("send_now", luis, draft)
 
@@ -172,10 +141,10 @@ def test_undo_once_it_left_says_so(clock, citas, thread, luis):
     assert refused.value.code == "email_inbox.already_sent"
 
 
-def test_undo_while_another_reply_is_being_written_keeps_both_apart(clock, citas, thread, luis):
-    draft = written(luis, thread)
+def test_undo_while_another_reply_is_being_written_keeps_both_apart(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
     send(luis, draft)
-    written(luis, thread, text="Otra respuesta")
+    written(luis, lucia, text="Otra respuesta")
 
     with pytest.raises(Conflict) as refused:
         act("cancel_send", luis, draft)
@@ -184,8 +153,8 @@ def test_undo_while_another_reply_is_being_written_keeps_both_apart(clock, citas
     assert Draft.objects.get(pk=draft.id).status == "sending"
 
 
-def test_nobody_else_takes_it_back(clock, citas, thread, luis, ana):
-    draft = written(luis, thread)
+def test_nobody_else_takes_it_back(clock, citas, lucia, luis, ana):
+    draft = written(luis, lucia)
     send(luis, draft)
 
     with pytest.raises(Conflict) as refused:
@@ -197,11 +166,11 @@ def test_nobody_else_takes_it_back(clock, citas, thread, luis, ana):
 # ── It leaves: from the screen or from the worker ───────────────────────────────────────────────────────────────────
 
 
-def test_it_leaves_as_any_reply_with_the_drafts_id_key_recipients_and_files(clock, citas, thread, luis):
+def test_it_leaves_as_any_reply_with_the_drafts_id_key_recipients_and_files(clock, citas, lucia, luis):
     pdf = base64.b64encode(b"%PDF-menu").decode()
     draft = written(
         luis,
-        thread,
+        lucia,
         cc=[{"address": "jorge@cliente.example", "name": "Jorge"}],
         attachments=[{"name": "menu.pdf", "content_type": "application/pdf", "data": pdf}],
     )
@@ -211,7 +180,7 @@ def test_it_leaves_as_any_reply_with_the_drafts_id_key_recipients_and_files(cloc
     sent = act("send_now", luis, draft)
 
     message = Message.objects.get(pk=draft.id)
-    assert (sent.id, sent.status, sent.conversation_id) == (draft.id, "queued", thread.id)
+    assert (sent.id, sent.status, sent.conversation_id) == (draft.id, "queued", lucia.id)
     assert (message.send_key, message.status, message.subject) == (draft.send_key, "queued", "Re: Cena")
     assert message.to == [{"address": "lucia@cliente.example", "name": "Lucía Ferrer"}]
     assert message.cc == [{"address": "jorge@cliente.example", "name": "Jorge"}]
@@ -222,13 +191,13 @@ def test_it_leaves_as_any_reply_with_the_drafts_id_key_recipients_and_files(cloc
     assert list(OutgoingFile.objects.values_list("message", "draft")) == [(message.pk, None)]
     assert not Draft.objects.exists()
     assert events("email_inbox.message.sent") == [
-        {"id": str(draft.id), "conversation_id": str(thread.id), "account_id": str(citas.id)}
+        {"id": str(draft.id), "conversation_id": str(lucia.id), "account_id": str(citas.id)}
     ]
 
 
-def test_a_reply_answers_the_email_it_was_started_on(clock, citas, thread, luis):
-    draft = written(luis, thread)
-    make_message(thread, "m2@cliente.example", from_address="lucia@cliente.example", subject="Otra cosa", sent_at=NOW)
+def test_a_reply_answers_the_email_it_was_started_on(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
+    make_message(lucia, "m2@cliente.example", from_address="lucia@cliente.example", subject="Otra cosa", sent_at=NOW)
     send(luis, draft)
 
     act("send_now", luis, draft)
@@ -236,8 +205,8 @@ def test_a_reply_answers_the_email_it_was_started_on(clock, citas, thread, luis)
     assert Message.objects.get(pk=draft.id).in_reply_to == "m1@cliente.example"
 
 
-def test_asking_again_hands_over_the_same_email(clock, citas, thread, luis):
-    draft = written(luis, thread)
+def test_asking_again_hands_over_the_same_email(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
     send(luis, draft)
     first = act("send_now", luis, draft)
 
@@ -247,8 +216,8 @@ def test_asking_again_hands_over_the_same_email(clock, citas, thread, luis):
     assert Message.objects.filter(direction="outbound").count() == 1
 
 
-def test_one_taken_back_does_not_leave(clock, citas, thread, luis):
-    draft = written(luis, thread)
+def test_one_taken_back_does_not_leave(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
     send(luis, draft)
     act("cancel_send", luis, draft)
 
@@ -259,8 +228,8 @@ def test_one_taken_back_does_not_leave(clock, citas, thread, luis):
     assert not Message.objects.filter(direction="outbound").exists()
 
 
-def test_a_draft_out_of_reach_is_as_if_it_did_not_exist(clock, citas, thread, luis, make_user):
-    draft = written(luis, thread)
+def test_a_draft_out_of_reach_is_as_if_it_did_not_exist(clock, citas, lucia, luis, make_user):
+    draft = written(luis, lucia)
     send(luis, draft)
     stranger = make_user("pablo", first_name="Pablo")
 
@@ -286,8 +255,8 @@ def test_a_new_email_starts_its_conversation_joined_to_the_card(clock, citas, lu
     assert Message.objects.get(pk=draft.id).to == [{"address": "pedidos@frutas.example", "name": "Frutas Dávila"}]
 
 
-def test_the_worker_sends_those_whose_time_came_as_their_author(clock, citas, thread, luis):
-    due = written(luis, thread)
+def test_the_worker_sends_those_whose_time_came_as_their_author(clock, citas, lucia, luis):
+    due = written(luis, lucia)
     send(luis, due)
     later = save(luis, account_id=str(citas.id), to=[{"address": "a@b.example"}], subject="Luego")
     clock(5)
@@ -303,8 +272,8 @@ def test_the_worker_sends_those_whose_time_came_as_their_author(clock, citas, th
     assert system("email_inbox.draft.next_due", {}).at == NOW + dt.timedelta(seconds=15)
 
 
-def test_one_whose_author_lost_the_account_comes_back_as_a_draft(clock, citas, thread, luis):
-    draft = written(luis, thread)
+def test_one_whose_author_lost_the_account_comes_back_as_a_draft(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
     send(luis, draft)
     AccountAccess.objects.filter(person=luis.person).delete()
     clock(10)
@@ -316,8 +285,8 @@ def test_one_whose_author_lost_the_account_comes_back_as_a_draft(clock, citas, t
     assert len(events("email_inbox.draft.cancelled")) == 1
 
 
-def test_one_whose_account_stopped_meanwhile_comes_back_as_a_draft(clock, citas, thread, luis):
-    draft = written(luis, thread)
+def test_one_whose_account_stopped_meanwhile_comes_back_as_a_draft(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
     send(luis, draft)
     Account.objects.filter(pk=citas.pk).update(status=Account.Status.PASSWORD_REJECTED)
 

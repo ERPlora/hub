@@ -2,32 +2,10 @@
 // whether anything was written beyond what a new one starts with, and what a save sends.
 import { describe, expect, it } from 'vitest';
 
-import type { DraftOut } from '../operations/drafts';
 import { blank, formOf, sameForm, saveFields, startingForm } from './draftForm';
+import { draftOut, LUCIA } from '../__tests__/draft-out';
 
-const LUCIA = { address: 'lucia@cliente.example', name: 'Lucía Ferrer' };
-
-const draft = (over: Partial<DraftOut> = {}): DraftOut => ({
-  id: 'd1',
-  send_key: 'k1',
-  account_id: 'a1',
-  account_address: 'citas@salon.example',
-  conversation_id: 'c1',
-  answers_id: 'm1',
-  to: [LUCIA],
-  cc: [],
-  subject: '',
-  text: 'Hola',
-  attachments: [],
-  author_id: 'u1',
-  author_name: 'Luis',
-  mine: true,
-  status: 'draft',
-  send_at: null,
-  saved_at: '2026-12-03T10:00:00Z',
-  version: 1,
-  ...over,
-});
+const draft = draftOut;
 
 describe('draftForm', () => {
   it('starts a reply to whom it goes and a new email empty', () => {

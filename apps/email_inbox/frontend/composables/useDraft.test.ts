@@ -8,31 +8,11 @@ import { defineComponent, h } from 'vue';
 import { flush, mountInbox } from '../__tests__/mount-inbox';
 import type { DraftOut } from '../operations/drafts';
 import { type DraftTarget, useDraft } from './useDraft';
+import { draftOut, LUCIA } from '../__tests__/draft-out';
 
-const LUCIA = { address: 'lucia@cliente.example', name: 'Lucía Ferrer' };
 const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z' };
 
-const draft = (over: Partial<DraftOut> = {}): DraftOut => ({
-  id: 'd1',
-  send_key: 'k1',
-  account_id: 'a1',
-  account_address: 'citas@salon.example',
-  conversation_id: 'c1',
-  answers_id: 'm1',
-  to: [LUCIA],
-  cc: [],
-  subject: '',
-  text: 'Hola',
-  attachments: [],
-  author_id: 'u1',
-  author_name: 'Luis Gil',
-  mine: true,
-  status: 'draft',
-  send_at: null,
-  saved_at: '2026-12-03T11:59:00Z',
-  version: 1,
-  ...over,
-});
+const draft = draftOut;
 
 let captured: ReturnType<typeof useDraft> | undefined;
 
@@ -113,7 +93,7 @@ describe('useDraft: a reply', () => {
     expect(call.body).toMatchObject({ conversation_id: 'c1', to: [LUCIA], cc: [], text: 'El viernes tenemos sitio.', kept_files: [], attachments: [], version: 0 });
     expect((call.body as { send_key: string }).send_key).toMatch(/^[0-9a-f-]{36}$/);
     expect(s.it.state.value).toBe('saved');
-    expect(s.it.savedAt.value).toBe('2026-12-03T11:59:00Z');
+    expect(s.it.savedAt.value).toBe('2026-12-03T11:41:00Z');
   });
 
   it('saves the next change from the version the last save gave', async () => {

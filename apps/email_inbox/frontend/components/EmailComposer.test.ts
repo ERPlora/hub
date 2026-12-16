@@ -9,36 +9,16 @@ import { account, click, flush, message, mountInbox, prop, words } from '../__te
 import type { DraftOut } from '../operations/drafts';
 import EmailComposer from './EmailComposer.vue';
 import EmailFields from './EmailFields.vue';
+import { draftOut, LUCIA } from '../__tests__/draft-out';
 
 const confirm = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('@erplora/ui/components', async (original) =>
   (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(original, confirm),
 );
 
-const LUCIA = { address: 'lucia@cliente.example', name: 'Lucía Ferrer' };
 const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z' };
 
-const draft = (over: Partial<DraftOut> = {}): DraftOut => ({
-  id: 'd1',
-  send_key: 'k1',
-  account_id: 'a1',
-  account_address: 'citas@salon.example',
-  conversation_id: 'c1',
-  answers_id: 'm1',
-  to: [LUCIA],
-  cc: [],
-  subject: '',
-  text: 'Hola',
-  attachments: [],
-  author_id: 'u1',
-  author_name: 'Luis Gil',
-  mine: true,
-  status: 'draft',
-  send_at: null,
-  saved_at: '2026-12-03T11:41:00Z',
-  version: 1,
-  ...over,
-});
+const draft = draftOut;
 
 async function mountReply(start: DraftOut | null = null, answers: Record<string, [number, unknown]> = {}) {
   const m = await mountInbox(EmailComposer, {
