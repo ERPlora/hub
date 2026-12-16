@@ -3172,6 +3172,7 @@
       "zones": "Zones",
       "approved": "Approved",
       "answered_by": "Answered by",
+      "answers_id": "Email it answers",
       "details": "Details",
       "url": "Address",
       "headers": "Headers",

@@ -17,7 +17,7 @@ import AttachButton from './AttachButton.vue';
 import PickedFiles from './PickedFiles.vue';
 
 const props = defineProps<{ conversation: ConversationOut }>();
-const emit = defineEmits<{ dirty: [holding: boolean]; assist: [] }>();
+const emit = defineEmits<{ dirty: [holding: boolean]; assist: []; sending: [now: boolean] }>();
 
 const t = useT();
 const session = useSession();
@@ -33,6 +33,7 @@ let key = crypto.randomUUID();
 const holding = computed(() => text.value.trim() !== '' || cc.value.trim() !== '' || files.files.value.length > 0);
 const ready = computed(() => (text.value.trim() !== '' || files.files.value.length > 0) && !send.pending.value);
 watch(holding, (now) => emit('dirty', now));
+watch(send.pending, (now) => emit('sending', now));
 
 async function submit(): Promise<void> {
   if (!ready.value) return;

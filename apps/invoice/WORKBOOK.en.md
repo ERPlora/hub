@@ -824,7 +824,7 @@ stay "pending", in sight, until "Issue now" (INVOICE-F06).
 Involved: SALE-F31
 
 ### INVOICE-F10 The rectifying invoice by differences when refunding part of a sale
-<!-- from WORKBOOK.md sha256:30f073474289 -->
+<!-- from WORKBOOK.md sha256:b4ff6256bf19 -->
 Status: done — Sales asks for it within the same refund
 Actor: system
 Screen: none
@@ -842,10 +842,11 @@ Steps:
 4. With the sale refunded whole, the original and its rectifying invoices add up to zero to the cent,
    rate by rate.
 In: the refund from Sales (`sale.sale.refunded`), as in INVOICE-F09.
-Out: one rectifying invoice per refund document; the original is cancelled only when it is left at zero.
+Out: one rectifying invoice per refund document; the original is cancelled only when it is left at zero. Sales
+takes what each rectifying invoice took off from its tax and base figures (SALE-F28).
 If it fails: the same refund twice is a single document, and never more than what is left of the
 original is rectified.
-Involved: SALE-F31
+Involved: SALE-F31, SALE-F28
 
 ### INVOICE-F11 Number each document in its series and its year
 <!-- from WORKBOOK.md sha256:87f39aa36111 -->

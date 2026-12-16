@@ -46,7 +46,7 @@ import { useCheckTable } from '../composables/pos/useCheckTable';
 import { useDrawerFocus } from '../composables/pos/useDrawerFocus';
 import { useLinkedCheck } from '../composables/pos/useLinkedCheck';
 import { useStaffNames } from '../composables/pos/useStaffNames';
-import { useSystemBack } from '../composables/pos/useSystemBack';
+import { useSystemBack } from '../../../../base/frontend/lib/system-back-layers';
 import { type OpenLine, useTill, type WriteResult } from '../composables/pos/useTill';
 import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useWordsOf } from '../composables/pos/useWordsOf';

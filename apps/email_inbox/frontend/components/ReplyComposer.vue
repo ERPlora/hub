@@ -8,7 +8,7 @@ import type { ConversationOut } from '../operations/conversations';
 import ReplyBox from './ReplyBox.vue';
 
 defineProps<{ conversation: ConversationOut }>();
-const emit = defineEmits<{ dirty: [holding: boolean]; assist: [] }>();
+const emit = defineEmits<{ dirty: [holding: boolean]; assist: []; sending: [now: boolean] }>();
 defineSlots<{ note?: () => unknown }>();
 
 const tab = ref<'reply' | 'note'>('reply');
@@ -51,6 +51,7 @@ function choose(value: unknown): void {
       :conversation="conversation"
       @dirty="(holding) => emit('dirty', holding)"
       @assist="emit('assist')"
+      @sending="(now) => emit('sending', now)"
     />
     <div
       v-show="tab === 'note'"

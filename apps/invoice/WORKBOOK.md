@@ -811,10 +811,11 @@ Pasos:
    exactamente lo que queda, y entonces la original pasa a «Cancelada».
 4. Con la venta devuelta entera, la original y sus rectificativas suman cero al céntimo, tipo a tipo.
 Entra: la devolución de Ventas (`sale.sale.refunded`), como en INVOICE-F09.
-Sale: una rectificativa por documento de devolución; la original se cancela solo cuando queda a cero.
+Sale: una rectificativa por documento de devolución; la original se cancela solo cuando queda a cero. Ventas
+resta de su cifra de impuesto y de su base lo que restó cada rectificativa (SALE-F28).
 Si falla: la misma devolución dos veces es un solo documento, y nunca se rectifica más de lo que queda
 de la original.
-Implicados: SALE-F31
+Implicados: SALE-F31, SALE-F28
 
 ### INVOICE-F11 Numerar cada documento en su serie y su año
 Estado: hecho
