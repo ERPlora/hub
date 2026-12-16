@@ -242,9 +242,29 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
   }
 }
 
-/* Each template's character, as the website's (its template's classes on _topbar.html and _footer.html). */
+/* Each template's character, as the website's (its template's classes on _topbar.html and _footer.html): Bootstrap's
+ * fluid fs-4 and fs-3, and the spacing of site.css's ws-display and ws-tracking. */
+.public-site--classic .public-site__brand,
+.public-site--classic .public-site__footer-name,
+.public-site--bold .public-site__brand {
+  font-size: calc(1.275rem + 0.3vw);
+  letter-spacing: -0.01em;
+}
+.public-site--bold .public-site__footer-name {
+  font-size: calc(1.3rem + 0.6vw);
+  letter-spacing: -0.01em;
+}
+@media (min-width: 1200px) {
+  .public-site--classic .public-site__brand,
+  .public-site--classic .public-site__footer-name,
+  .public-site--bold .public-site__brand {
+    font-size: 1.5rem;
+  }
+  .public-site--bold .public-site__footer-name {
+    font-size: 1.75rem;
+  }
+}
 .public-site--classic .public-site__brand {
-  font-size: 1.5rem;
   font-weight: 600;
 }
 .public-site--classic .public-site__links {
@@ -252,6 +272,10 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
 }
 .public-site--classic .public-site__footer-name {
   font-weight: 600;
+}
+.public-site--modern .public-site__brand,
+.public-site--modern .public-site__footer-name {
+  letter-spacing: -0.035em;
 }
 .public-site--modern .public-site__brand {
   font-weight: 700;
@@ -269,14 +293,17 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
   border-color: var(--ion-color-primary);
   color: var(--ion-color-primary-contrast);
 }
-/* Minimal: the name small, in spaced capitals and the text's letter; the footer without a band, under a rule. */
+/* Minimal: the name in spaced capitals and the text's letter, small in the footer; the footer without a band, under a
+ * rule. */
 .public-site--minimal .public-site__brand,
 .public-site--minimal .public-site__footer-name {
   font-family: inherit;
-  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+.public-site--minimal .public-site__footer-name {
+  font-size: 0.875rem;
 }
 .public-site--minimal .public-site__link,
 .public-site--minimal .public-site__bar .public-site__login {
@@ -307,12 +334,6 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
 .public-site--bold .public-site__footer-links {
   font-weight: 700;
   text-transform: uppercase;
-}
-.public-site--bold .public-site__brand {
-  font-size: 1.5rem;
-}
-.public-site--bold .public-site__footer-name {
-  font-size: 1.75rem;
 }
 .public-site--bold .public-site__link,
 .public-site--bold .public-site__login {

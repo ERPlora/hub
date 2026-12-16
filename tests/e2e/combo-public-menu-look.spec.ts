@@ -100,15 +100,14 @@ test('COMBO-F17: without a website, a tab per menu shows one at a time and the a
   await context.close();
 });
 
-for (const template of TEMPLATES) {
-  test(`COMBO-F17: with the website published in ${template}, the page wears its bar, footer, colours and letters`, async ({ browser }) => {
-    if (!owner) throw new Error('beforeAll did not run');
-    const site = baseline(template);
-    await publishSite(owner.context, { ...site, theme: { palette: 'terracotta', custom: null, mode: 'light' } });
-    // On a device in dark mode: the website in light keeps its page light, and so does the menus' page.
-    const context = await browser.newContext({ locale: 'es-ES', colorScheme: 'dark', viewport: WIDE });
-    const website = await context.newPage();
-    const menus = await context.newPage();
+test('COMBO-F17: with the website published, in each template, the page wears its bar, footer, colours and letters', async ({ browser }) => {
+  if (!owner) throw new Error('beforeAll did not run');
+  // On a device in dark mode: the website in light keeps its page light, and so does the menus' page.
+  const context = await browser.newContext({ locale: 'es-ES', colorScheme: 'dark', viewport: WIDE });
+  const website = await context.newPage();
+  const menus = await context.newPage();
+  for (const template of TEMPLATES) {
+    await publishSite(owner.context, { ...baseline(template), theme: { palette: 'terracotta', custom: null, mode: 'light' } });
     for (const size of THREE_SIZES) {
       const where = `${template} ${size.width}x${size.height}`;
       await website.setViewportSize(size);
@@ -127,8 +126,8 @@ for (const template of TEMPLATES) {
       expect.soft(worn.footerLinks, `footer links, ${where}`).toEqual(own.footerLinks);
       expect.soft([worn.login, worn.toggle], `log in and menu, ${where}`).toEqual([own.login, own.toggle]);
     }
-    expect(await fontOf(menus, '.combo-door')).toMatch(LETTERS[template].text);
-    expect(await fontOf(menus, `[data-testid=combo-door-menu-${kidsId}-name]`)).toMatch(LETTERS[template].display);
+    expect.soft(await fontOf(menus, '.combo-door'), `text, ${template}`).toMatch(LETTERS[template].text);
+    expect.soft(await fontOf(menus, `[data-testid=combo-door-menu-${kidsId}-name]`), `headings, ${template}`).toMatch(LETTERS[template].display);
     await capturedAtEachSize(menus, `combo-public-menu-${template}`, `combo-door-menu-${kidsId}`);
     const footer = menus.getByTestId('combo-door-site-footer');
     for (const size of THREE_SIZES) {
@@ -137,9 +136,9 @@ for (const template of TEMPLATES) {
       await expect(footer).toBeInViewport();
       await capturedFitting(menus, `combo-public-menu-${template}-footer-${size.width}x${size.height}`, `${size.width}x${size.height}`);
     }
-    await context.close();
-  });
-}
+  }
+  await context.close();
+});
 
 test('COMBO-F17: with a single menu published there are no tabs', async ({ browser }) => {
   if (!owner) throw new Error('beforeAll did not run');
