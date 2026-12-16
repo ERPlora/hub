@@ -133,7 +133,10 @@ function highlightOffset(page: Page) {
     const text = root.querySelector('[data-testid$="-text"] textarea') as HTMLTextAreaElement;
     const [over, under] = [box(painted), box(text)];
     const mark = painted.querySelector('mark')!.getClientRects()[0];
+    // It lets taps through to the text, so it is asked to take them for a moment to see whether it is the one on top.
+    painted.style.pointerEvents = 'auto';
     const onTop = document.elementFromPoint(mark.left + 2, mark.top + mark.height / 2);
+    painted.style.pointerEvents = '';
     return {
       left: Math.round(over.left - under.left),
       top: Math.round(over.top - under.top),
