@@ -41,6 +41,35 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
     expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 1, discount: '0' }]);
   });
 
+  it('keeps a refused discount as typed until it is put right or its line goes, and names the first line with one', () => {
+    const draft = useOrderDraft();
+    draft.setBoxes(BEER, 1);
+    draft.setBoxes(COLA, 1);
+    draft.setDiscount('p1', '10');
+    draft.setDiscount('p5', '5,555');
+    draft.setDiscount('p1', '101');
+    expect([draft.refusedDiscounts.value, draft.refusedLine.value]).toEqual([{ p5: '5,555', p1: '101' }, 'p1']);
+    draft.setDiscount('p1', '10');
+    expect([draft.refusedDiscounts.value, draft.refusedLine.value]).toEqual([{ p5: '5,555' }, 'p5']);
+    draft.setLineBoxes('p5', 0);
+    expect([draft.refusedDiscounts.value, draft.refusedLine.value]).toEqual([{}, null]);
+    draft.setDiscount('p1', '101');
+    draft.setBoxes(BEER, 0);
+    expect(draft.refusedLine.value).toBeNull();
+  });
+
+  it('forgets the refused discounts of the order it leaves', () => {
+    const draft = useOrderDraft();
+    draft.setBoxes(BEER, 1);
+    draft.setDiscount('p1', '101');
+    draft.reset();
+    expect(draft.refusedDiscounts.value).toEqual({});
+    draft.setBoxes(BEER, 1);
+    draft.setDiscount('p1', '101');
+    draft.load(orderOut({ lines: [lineOut()] }), customerRow());
+    expect(draft.refusedDiscounts.value).toEqual({});
+  });
+
   it('repeats an order’s boxes at today’s prices, without its discounts, leaving out what is no longer sold', () => {
     const draft = useOrderDraft();
     draft.setBoxes(BEER, 1);

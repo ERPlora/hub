@@ -74,7 +74,7 @@
       "empty": "No lines yet",
       "discount": "Discount: {name}",
       "discountField": "Discount (%)",
-      "discountInvalid": "Write a discount from 0 to 100",
+      "discountInvalid": "Write a discount from 0 to 100, with at most two decimals",
       "remove": "Remove: {name}",
       "delivery": "Delivery",
       "note": "Order note",

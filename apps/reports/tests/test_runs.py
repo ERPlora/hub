@@ -64,6 +64,15 @@ def failed(message: str = "KeyError: 'total'") -> dict:
     return {"ok": False, "error": error, "stdout": "", "duration_ms": 30}
 
 
+def shown(*outputs: dict) -> dict:
+    """The function's answer to a code that ran to its end and showed ``outputs``, which may be none."""
+    return {"ok": True, "outputs": list(outputs), "stdout": "2\n", "duration_ms": 420}
+
+
+#: What a code that ran to its end shows when it shows nothing a person can read: no piece, or only a blank sentence.
+SHOWS_NOTHING = [[], [{"type": "text", "text": " "}]]
+
+
 @pytest.fixture
 def function(monkeypatch, settings):
     settings.REPORTS_RUNNER_FUNCTION = "erplora-test-reports-runner"
@@ -205,6 +214,15 @@ def test_a_code_that_fails_again_is_said_in_plain_words_and_its_error_stays_on_t
     assert told(block)["error"] == {"reason": "code_error", "message": "This block could not be calculated."}
     assert "KeyError" not in block.model_dump_json() and "KeyError" not in block.told
     assert "KeyError" in Block.objects.get().traceback
+
+
+@pytest.mark.parametrize("outputs", SHOWS_NOTHING)
+def test_a_code_that_shows_nothing_is_corrected_on_the_hub_in_the_same_request(function, door, ana, outputs):
+    Customer.objects.create(name="Ana García")
+    function(shown(*outputs), done())
+    block = ask(notebook(), person_ctx(ana), codes=['print(len(data["customers"]))', CODE])
+    assert (block.result.status, block.result.corrected) == ("done", True)
+    assert json.loads(door.sent[1]["messages"][-1]["content"])["kind"] == "code_error"
 
 
 def customers_block(sources=None) -> tuple[Report, Block]:
@@ -398,6 +416,17 @@ def test_recalculating_needs_only_to_see_reports(function, make_user):
     viewer = type(viewer)(scope=viewer.scope, actor=viewer.actor, language="en",
                           permissions=frozenset({"reports.view", "customer.view"}))
     assert recalculate(block.pk, viewer).result.status == "done"
+
+
+@pytest.mark.parametrize("outputs", SHOWS_NOTHING)
+def test_recalculating_a_code_that_shows_nothing_fails_the_block_instead_of_leaving_it_blank(function, ana, outputs):
+    """A block kept as calculated with nothing to show would open as its title over a hole: it fails, and says so."""
+    _report, block = customers_block()
+    function(shown(*outputs))
+    again = recalculate(block.pk, person_ctx(ana))
+    assert (again.result.status, again.result.error.reason, again.result.outputs) == ("failed", "code_error", [])
+    assert again.result.error.message == "This block could not be calculated."
+    assert Block.objects.get(pk=block.pk).traceback
 
 
 # Two businesses
