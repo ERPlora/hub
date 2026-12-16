@@ -3,6 +3,9 @@ through the app's real operations."""
 
 import uuid
 
+from apps.email_inbox.models import Account, AccountAccess
+from apps.email_inbox.services import draft_sending
+
 from .conftest import as_person, run
 
 
@@ -33,3 +36,18 @@ def leave_now(user, going, language="en"):
 def schedule(user, draft, at, version=None, language="en"):
     payload = {"id": str(draft.id), "version": version or draft.version, "send_at": at.isoformat()}
     return run("email_inbox.draft.schedule", payload, as_person(user, language=language))
+
+
+def fell_over(*args):
+    raise RuntimeError("the server of this email fell over")
+
+
+def cannot_leave(why: str, account, user, monkeypatch) -> None:
+    """What keeps a draft from leaving: its author ``lost`` the account, the account ``stopped`` taking its password, or
+    its server ``broke`` as it was handed over."""
+    if why == "lost":
+        AccountAccess.objects.filter(person=user.person).delete()
+    elif why == "stopped":
+        Account.objects.filter(pk=account.pk).update(status=Account.Status.PASSWORD_REJECTED)
+    else:
+        monkeypatch.setattr(draft_sending, "queue", fell_over)

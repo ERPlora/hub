@@ -180,7 +180,8 @@ quitan con su aspa y crecen al escribir otra dirección (con las fichas de Clien
 si hace falta, el texto, que crece con lo que escribes, y **…** para ver el correo que se cita. Abajo, **Adjuntar**,
 **Redactar con el asistente**, **Descartar el borrador** (la papelera), cómo va el borrador («Guardando…», «Borrador
 guardado · 12:41» o «No se pudo guardar el borrador»), **Enviar más tarde** (el reloj, con «Mañana a las 8:00»,
-«Mañana a las 13:00» y «Elegir fecha y hora») y **Enviar**. Los botones son solo su icono, con su nombre
+«Mañana a las 13:00» y «Elegir fecha y hora»; no está en una conversación del chat del negocio, que se contesta en el
+momento) y **Enviar**. Los botones son solo su icono, con su nombre
 al pasar por encima. Lo que escribes se guarda solo unos segundos después de parar.
 
 Si otra persona tiene una respuesta a medias, encima del redactor sale «Borrador de Marta · guardado ayer 19:32» (o

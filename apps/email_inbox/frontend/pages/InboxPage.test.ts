@@ -27,7 +27,6 @@ import ConnectAccountModal from '../components/ConnectAccountModal.vue';
 import ConversationPane from '../components/ConversationPane.vue';
 import ConversationTable from '../components/ConversationTable.vue';
 import DraftsTable from '../components/DraftsTable.vue';
-import ScheduledTable from '../components/ScheduledTable.vue';
 import EmailFields from '../components/EmailFields.vue';
 import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
@@ -271,7 +270,7 @@ describe('InboxPage', () => {
     m.wrapper.findComponent(AccountColumn).vm.$emit('update:folder', 'scheduled');
     await flush();
     expect(m.router.currentRoute.value.query.folder).toBe('scheduled');
-    expect([m.wrapper.findComponent(ScheduledTable).exists(), m.wrapper.findComponent(DraftsTable).exists()]).toEqual([true, false]);
+    expect(m.wrapper.findComponent(DraftsTable).props('folder')).toBe('scheduled');
     m.wrapper.findComponent(AccountColumn).vm.$emit('update:folder', null);
     await flush();
     expect(m.router.currentRoute.value.query.folder).toBeUndefined();
@@ -281,10 +280,10 @@ describe('InboxPage', () => {
   it('opens a scheduled reply in its conversation and a scheduled new email on its page', async () => {
     const m = await setup({ path: '/email_inbox/inbox?folder=scheduled', api: () => Response.json(DRAFT) });
     await m.result(ACCOUNTS, { rows: [account()] });
-    m.wrapper.findComponent(ScheduledTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: 'c1' });
+    m.wrapper.findComponent(DraftsTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: 'c1' });
     await flush();
     expect(m.router.currentRoute.value.query).toMatchObject({ folder: 'scheduled', conversation: 'c1' });
-    m.wrapper.findComponent(ScheduledTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: null });
+    m.wrapper.findComponent(DraftsTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: null });
     await flush();
     expect(m.router.currentRoute.value.query).toMatchObject({ folder: 'scheduled', compose: DRAFT_ID });
   });

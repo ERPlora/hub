@@ -7,11 +7,11 @@ import datetime as dt
 
 import pytest
 
-from apps.email_inbox.models import Account, AccountAccess, Draft, Message
+from apps.email_inbox.models import Draft, Message
 from apps.email_inbox.services import draft_sending
 
 from .conftest import HUB_DB, NOW, as_person, events, run, system
-from .drafting import leave_now, save, schedule, send, written
+from .drafting import cannot_leave, leave_now, save, schedule, send, written
 
 pytestmark = HUB_DB
 
@@ -66,12 +66,7 @@ def test_a_time_changed_never_leaves_at_the_old_one(clock, citas, lucia, luis):
 @pytest.mark.parametrize("why", ["lost", "stopped", "broken"])
 def test_one_that_cannot_leave_is_not_sent_says_why_and_is_told_once(why, clock, citas, lucia, luis, monkeypatch):
     later = schedule(luis, written(luis, lucia), AT)
-    if why == "lost":
-        AccountAccess.objects.filter(person=luis.person).delete()
-    elif why == "stopped":
-        Account.objects.filter(pk=citas.pk).update(status=Account.Status.PASSWORD_REJECTED)
-    else:
-        monkeypatch.setattr(draft_sending, "queue", fell_over)
+    cannot_leave(why, citas, luis, monkeypatch)
     clock(HOURS_20)
 
     assert due() == 0
@@ -133,17 +128,10 @@ SPANISH = {
 }
 
 
-def fell_over(*args):
-    raise RuntimeError("the server of this email fell over")
-
-
 @pytest.mark.parametrize("why", sorted(SPANISH))
 def test_why_it_did_not_leave_is_in_the_language_it_was_scheduled_in(why, clock, citas, lucia, luis, monkeypatch):
     schedule(luis, written(luis, lucia), AT, language="es")
-    if why == "lost":
-        AccountAccess.objects.filter(person=luis.person).delete()
-    else:
-        monkeypatch.setattr(draft_sending, "queue", fell_over)
+    cannot_leave(why, citas, luis, monkeypatch)
     clock(HOURS_20)
 
     due()
@@ -161,12 +149,13 @@ def test_it_quotes_in_the_language_it_was_scheduled_in(clock, citas, lucia, luis
 
 
 def test_the_undo_notice_of_an_earlier_send_neither_sends_nor_changes_it(clock, citas, lucia, luis):
+    """Undone and scheduled in another tab, the first tab's notice ends: what it asks is no longer the email there."""
     going = send(luis, written(luis, lucia))
     back = run("email_inbox.draft.cancel_send", {"id": str(going.id)}, as_person(luis))
     later = schedule(luis, back, AT)
 
     out = leave_now(luis, going)
 
-    assert (out.left, out.reason) == (False, "")
+    assert (out.left, out.reason) == (False, "This draft was changed in another tab or on another device.")
     row = Draft.objects.get(pk=later.id)
     assert (row.status, row.send_at, row.version) == ("scheduled", AT, later.version)

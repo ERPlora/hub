@@ -191,13 +191,13 @@ def test_send_now_sends_it_at_once_with_its_id_and_key(state, clock, citas, luci
     assert leave_now(luis, later).message_id == later.id
 
 
-def test_send_now_of_a_time_changed_elsewhere_sends_nothing(clock, citas, lucia, luis):
+def test_send_now_of_a_time_changed_elsewhere_sends_nothing_and_says_why(clock, citas, lucia, luis):
     later = schedule(luis, written(luis, lucia), TOMORROW_8)
     moved = schedule(luis, later, LATER)
 
     out = leave_now(luis, later)
 
-    assert (out.left, out.reason) == (False, "")
+    assert (out.left, out.reason) == (False, "This draft was changed in another tab or on another device.")
     assert not Message.objects.filter(direction="outbound").exists()
     assert leave_now(luis, moved).left is True
 

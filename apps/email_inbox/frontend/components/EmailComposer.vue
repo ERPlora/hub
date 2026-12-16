@@ -44,8 +44,18 @@ const props = withDefaults(
     accounts?: readonly AccountOut[];
     notePending?: boolean;
     noteError?: string;
+    /** «Send later» beside «Send»: not in a conversation of the business's chat, which is answered at once. */
+    schedulable?: boolean;
   }>(),
-  { address: undefined, contact: undefined, thread: () => [], accounts: () => [], notePending: false, noteError: undefined },
+  {
+    address: undefined,
+    contact: undefined,
+    thread: () => [],
+    accounts: () => [],
+    notePending: false,
+    noteError: undefined,
+    schedulable: true,
+  },
 );
 const emit = defineEmits<{
   sent: [sent: DraftSentOut];
@@ -214,7 +224,10 @@ defineExpose({ flush: draft.flush, written: draft.written });
         </template>
       </InlineFeedback>
     </template>
-    <template #later="{ sendable }">
+    <template
+      v-if="schedulable"
+      #later="{ sendable }"
+    >
       <SendLaterButton
         :time-zone="zone ?? 'UTC'"
         :disabled="!sendable || !zone"

@@ -16,7 +16,7 @@ from apps.email_inbox.models import Account, AccountAccess, Conversation, Draft,
 from apps.email_inbox.services import draft_sending
 
 from .conftest import HUB_DB, NOW, as_person, events, make_message, run, system
-from .drafting import act, leave_now, save, send, written
+from .drafting import act, cannot_leave, leave_now, save, send, written
 
 pytestmark = HUB_DB
 
@@ -395,20 +395,11 @@ SPANISH = {
 }
 
 
-def fell_over(*args):
-    raise RuntimeError("the server of this email fell over")
-
-
 @pytest.mark.parametrize("why", sorted(SPANISH))
 def test_the_task_says_why_it_did_not_leave_in_its_authors_language(why, clock, citas, lucia, luis, monkeypatch):
     draft = written(luis, lucia)
     run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis, language="es"))
-    if why == "lost":
-        AccountAccess.objects.filter(person=luis.person).delete()
-    elif why == "stopped":
-        Account.objects.filter(pk=citas.pk).update(status=Account.Status.PASSWORD_REJECTED)
-    else:
-        monkeypatch.setattr(draft_sending, "queue", fell_over)
+    cannot_leave(why, citas, luis, monkeypatch)
     clock(10)
 
     system("email_inbox.draft.send_due", {})

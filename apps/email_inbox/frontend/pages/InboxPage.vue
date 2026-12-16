@@ -22,7 +22,6 @@ import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
 import InboxLayout from '../components/InboxLayout.vue';
 import InboxNotices, { blockingError } from '../components/InboxNotices.vue';
-import ScheduledTable from '../components/ScheduledTable.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
 import { useConnectedCount } from '../composables/useConnectedCount';
 import { useFolders } from '../composables/useFolders';
@@ -186,13 +185,10 @@ function kept(draft: DraftOut): void {
         />
       </template>
       <DraftsTable
-        v-if="folder.open.value === 'drafts'"
+        v-if="folder.open.value"
+        :key="folder.open.value"
         :zone="zone"
-        @open="openDraft"
-      />
-      <ScheduledTable
-        v-else-if="folder.open.value === 'scheduled'"
-        :zone="zone"
+        :folder="folder.open.value"
         @open="openDraft"
       />
       <template v-else>

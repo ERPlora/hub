@@ -153,7 +153,7 @@ access.". With accounts connected but none the viewer has access to: "You have n
 **Go to Settings** for whoever can configure.
 
 #### Conversation
-<!-- from WORKBOOK.md sha256:d902a0892f75 -->
+<!-- from WORKBOOK.md sha256:118df9b5f08f -->
 It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
 **Close** beside the list, **Back to the list** on the whole page. It shows the contact, their address (only to whoever
 sees customers' contact details), the account and the status; the linked Customers record (with a link) or **Link to a
@@ -177,7 +177,7 @@ cross and grow as you write another address (with the matching Customers records
 the text, which grows as you write, and **…** to see the email being quoted. Below, **Attach**, **Draft with the
 assistant**, **Discard the draft** (the bin), how the draft is doing ("Saving…", "Draft saved · 12:41 PM" or "The
 draft could not be saved"), **Send later** (the clock, with "Tomorrow at 8:00 AM", "Tomorrow at 1:00 PM" and "Pick
-date and time") and **Send**. The buttons are their icon alone, with their name on hover. What you write is
+date and time"; not in a conversation of the business's chat, which is answered at once) and **Send**. The buttons are their icon alone, with their name on hover. What you write is
 kept by itself a few seconds after you stop.
 
 If somebody else has a reply half written, above the composer comes "Draft by Marta · saved yesterday 7:32 PM" (or

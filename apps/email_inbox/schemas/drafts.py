@@ -183,7 +183,11 @@ class LeftOut(Schema):
     left: bool = Field(description="Whether it is in the sending queue now (or already was).")
     message_id: UUID | None = Field(description="Its email, once it left.")
     conversation_id: UUID | None = Field(description="Its conversation, once it left.")
-    reason: str = Field("", description="Why it did not leave: it is a draft again. Empty when that send is no longer the one on its way.")
+    reason: str = Field(
+        "",
+        description="Why it did not leave: one on its way is a draft again, a scheduled one stays as it was. Empty when "
+        "that send is no longer the one on its way.",
+    )
 
 
 class DueIn(Schema):

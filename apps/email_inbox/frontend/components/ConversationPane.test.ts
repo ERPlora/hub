@@ -219,6 +219,14 @@ describe('ConversationPane', () => {
     expect(asked).toEqual(['/api/email_inbox/drafts/send-now', '/api/email_inbox/drafts/schedule', '/api/email_inbox/drafts/cancel']);
   });
 
+  it('lets a reply be scheduled in an email conversation, not in one of the business’s chat', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    expect(prop(m.wrapper.findComponent(EmailComposer), 'schedulable')).toBe(true);
+    await m.result('email_inbox.conversation.detail', conversation({ channel: 'chat' }), {}, 2);
+    expect(prop(m.wrapper.findComponent(EmailComposer), 'schedulable')).toBe(false);
+  });
+
   it('hands what is scheduled from its composer to the page', async () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());

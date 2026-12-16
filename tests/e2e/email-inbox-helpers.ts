@@ -17,6 +17,7 @@ import { type Browser, type BrowserContext, expect, type Page, request, test } f
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { api } from './hub-api';
 import { signedInSpanish } from './login';
+import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { A } from './stack';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
@@ -139,6 +140,47 @@ export function deliver(address: string, eml: string, folder = 'INBOX'): void {
   const box = join(DIR, 'seed', address, folder);
   mkdirSync(box, { recursive: true });
   writeFileSync(join(box, `${Date.now()}-${Math.random().toString(16).slice(2)}.eml`), eml);
+}
+
+/** The sizes the inbox's screens are captured at: a desk, a tablet and a phone. */
+export const INBOX_SIZES = [
+  { label: '1280', width: 1280, height: 860 },
+  { label: '820', width: 820, height: 1180 },
+  { label: '390', width: 390, height: 844 },
+] as const;
+
+/** The conversation open in the page, its composer, the composer's text and how its draft is doing. */
+export const openedConversation = (page: Page) => shown(page).locator('[data-testid=email-inbox-conversation]');
+export const replyComposer = (page: Page) => openedConversation(page).locator('[data-testid=email-inbox-composer]');
+export const replyText = (page: Page) => replyComposer(page).locator('[data-testid=email-inbox-composer-text] textarea');
+export const draftStatus = (page: Page) => replyComposer(page).locator('[data-testid=email-inbox-composer-status]');
+
+/** A customer writes to `address` a new email, which the fake mailbox takes and the inbox reads. */
+export async function customerWrites(address: string, mail: { from: string; subject: string; messageId: string; text: string }): Promise<void> {
+  deliver(address, rawEmail({ ...mail, to: address }));
+  await expect.poll(() => allDelivered(), { message: 'the fake mailbox took the email' }).toBe(true);
+  readMailboxes();
+}
+
+/** Each spec of the file owns the inbox with `address` connected and read, where a customer's email waits. */
+export function inboxWithCustomerEmail(address: string, mail: { from: string; subject: string; messageId: string; text: string }): void {
+  eachSpecOwnsTheInbox({ connect: address, read: true });
+  test.beforeAll(() => customerWrites(address, mail));
+}
+
+/** Opens the conversation of the contact called `name` from the list. */
+export async function openContact(page: Page, name: string): Promise<void> {
+  await shown(page).locator('[data-testid=email-inbox-contact]', { hasText: name }).first().click();
+  await expect(openedConversation(page)).toBeVisible();
+}
+
+/** Writes `words` in the reply's composer, unfolding it first, and waits until its draft is kept. */
+export async function writeReply(page: Page, words: string): Promise<void> {
+  await expect(replyComposer(page)).toBeVisible();
+  const invite = replyComposer(page).locator('[data-testid=email-inbox-composer-invite]');
+  if (await invite.isVisible()) await invite.click();
+  await replyText(page).fill(words);
+  await expect(draftStatus(page)).toContainText('Borrador guardado', { timeout: 15_000 });
 }
 
 /** Whether the fake IMAP server has taken every email dropped for it (it takes them within a second). */

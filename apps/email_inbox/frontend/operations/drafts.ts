@@ -108,7 +108,8 @@ export interface LeftOut {
   left: boolean;
   message_id: string | null;
   conversation_id: string | null;
-  /** Why it did not leave: it is a draft again. Empty when that send is no longer the one on its way. */
+  /** Why it did not leave: one on its way is a draft again, a scheduled one stays as it was. Empty when that send is no
+   *  longer the one on its way. */
   reason: string;
 }
 
