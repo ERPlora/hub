@@ -74,10 +74,16 @@ async function atEachSize(page: Page, name: string, more: (label: string) => Pro
   }
 }
 
+/** The check the owner's device has on screen at the till, which it comes back to on its own (SALE-F17). */
+let onScreen: string | null = null;
+
 /** At the till, the check `checkId` says it is an online order and whose it is, and whatever `more` looks for, at each
- *  size. */
+ *  size. A check of a test before still on the device, with lines and no table, is parked when the till asks. */
 async function tillShows(page: Page, checkId: string, name: string, shot: string, more = async () => {}): Promise<void> {
+  const before = onScreen;
   await page.goto(`${A}/sale/pos?order=${checkId}`);
+  if (before && before !== checkId) await page.locator('[data-testid=pos-dirty-park]').click();
+  onScreen = checkId;
   await tillReady(page);
   await checkAtEachSize(page, SIZES, async (label) => {
     const heading = shown(page).locator('.pos-heading');
