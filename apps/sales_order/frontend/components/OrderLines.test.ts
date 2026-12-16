@@ -49,8 +49,36 @@ describe('OrderLines (SALES_ORDER-F04)', () => {
     expect(s.said('sales-order-line-p1')).toContain('151,60 €');
     field.vm.$emit('update:modelValue', '150');
     await flush();
-    expect(field.props('errorText')).toBe('Escribe un descuento de 0 a 100');
+    expect(field.props('errorText')).toBe('Escribe un descuento de 0 a 100, con dos decimales como mucho');
     expect(s.draft.linesIn()[0].discount).toBe('5');
+  });
+
+  it('says a discount with three decimals is refused for its decimals', async () => {
+    const s = await setup('en');
+    await s.find('sales-order-line-p1-discount').trigger('click');
+    await flush();
+    s.wrapper.findComponent(DecimalInput).vm.$emit('update:modelValue', '5.555');
+    await flush();
+    expect(s.wrapper.findComponent(DecimalInput).props('errorText')).toBe('Write a discount from 0 to 100, with at most two decimals');
+  });
+
+  it('keeps a refused discount on screen, as typed and with its reason, until it is put right', async () => {
+    const s = await setup();
+    await s.find('sales-order-line-p1-discount').trigger('click');
+    await flush();
+    s.wrapper.findComponent(DecimalInput).vm.$emit('update:modelValue', '101');
+    await flush();
+    const p1Field = () => s.wrapper.findAllComponents(DecimalInput).find((field) => field.props('testid') === 'sales-order-line-p1-discount-field');
+    await s.find('sales-order-line-p5-discount').trigger('click');
+    await flush();
+    expect([p1Field()?.props('modelValue'), p1Field()?.props('errorText')]).toEqual(['101', 'Escribe un descuento de 0 a 100, con dos decimales como mucho']);
+    await s.find('sales-order-line-p1-discount').trigger('click');
+    await flush();
+    expect(p1Field()?.props('modelValue')).toBe('101');
+    expect(s.find('sales-order-line-p1-discount').attributes('aria-expanded')).toBe('true');
+    p1Field()?.vm.$emit('update:modelValue', '7,5');
+    await flush();
+    expect([p1Field()?.props('errorText'), s.draft.linesIn()[0].discount]).toEqual([undefined, '7.5']);
   });
 
   it('names its icon buttons for whoever does not see them', async () => {
