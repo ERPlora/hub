@@ -645,8 +645,8 @@ Pasos:
    marcado, y «Reservar» si el negocio reserva por internet) y el mismo pie (el nombre, su línea y los mismos enlaces).
    Sin web publicada, encabezan la página el logo y el nombre del negocio.
 3. Con más de un menú publicado, debajo hay una pestaña por menú, con su nombre y en el orden de la lista de menús, y se
-   ve solo el elegido: al abrir, el primero. La dirección recuerda el menú abierto (`?menu=…`): al recargarla, al
-   compartirla o desde un QR hecho con ella se abre ese mismo menú, y una que nombra un menú que ya no está publicado
+   ve solo el elegido: al abrir, el primero. La dirección recuerda el menú abierto: al recargarla, al compartirla o
+   desde un QR hecho con ella se abre ese mismo menú, y una que nombra un menú que ya no está publicado
    abre el primero. Con un solo menú publicado no hay pestañas.
 4. Del menú que se ve: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y cada plato
    («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si lo tiene

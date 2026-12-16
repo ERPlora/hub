@@ -656,7 +656,7 @@ the assistant does not offer it. Through the assistant, a name that fits several
 Involved: COMBO-F03, COMBO-F04, COMBO-F17, COMBO-F18
 
 ### COMBO-F17 See the published menus from a phone, without a session
-<!-- from WORKBOOK.md sha256:250464c4c97e -->
+<!-- from WORKBOOK.md sha256:fae7de7ea160 -->
 Status: done
 Actor: customer (without a session)
 Screen: Menus page (`/p/<business>/menu`, on the business's address)
@@ -668,8 +668,8 @@ Steps:
    menus", marked, and "Book" if the business takes bookings online) and the same footer (the name, its line and the
    same links). Without a published website, the business's logo and name head the page.
 3. With more than one menu published, below there is a tab per menu, with its name and in the order of the list of
-   menus, and only the chosen one shows: on opening, the first. The address remembers the open menu (`?menu=…`): on
-   reloading it, sharing it or from a QR made with it the same menu opens, and one that names a menu no longer
+   menus, and only the chosen one shows: on opening, the first. The address remembers the open menu: on reloading it,
+   sharing it or from a QR made with it the same menu opens, and one that names a menu no longer
    published opens the first. With a single menu published there are no tabs.
 4. Of the menu shown: its photo, its name and its closed price in the business's currency ("€13.90"); and each course
    ("Starters", "Mains"…) with what can be picked today, each choice with its supplement with its sign if it has one

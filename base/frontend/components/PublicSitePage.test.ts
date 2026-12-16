@@ -87,7 +87,7 @@ describe('PublicSitePage', () => {
   it('paints the page in the site’s colours and letters, in the mode the device shows for a site in auto', async () => {
     const light = (await open(LOOK)).inDoc('door') as HTMLElement;
     expect(light.style.getPropertyValue('--ion-background-color')).toBe('#fffaf5');
-    expect(light.style.getPropertyValue('--ep-display-font')).toBe('Iowan Old Style, Georgia, serif');
+    expect(light.style.getPropertyValue('--site-display-font')).toBe('Iowan Old Style, Georgia, serif');
     const dark = (await open(LOOK, { dark: true })).inDoc('door') as HTMLElement;
     expect(dark.style.getPropertyValue('--ion-background-color')).toBe('#1a120d');
     const alwaysLight = (await open({ ...LOOK, mode: 'light' }, { dark: true })).inDoc('door') as HTMLElement;

@@ -3,6 +3,7 @@
 // (`openPublicDoor(...).look`): the site's bar and footer around the page, in the site's colours and letters, so that
 // going from the website to the page does not show. Without a published website it is the page alone, as the app paints
 // it. The colours and letters go on the page's element as variables (`usePublicLook`); everything inside reads them.
+import { openExternalLink } from '@erplora/ui/shell';
 import { IonContent, IonPage } from '@ionic/vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -17,6 +18,8 @@ const style = usePublicLook(() => props.look);
 const route = useRoute();
 const logo = computed(() => ownImageUrl(props.look?.logo_url ?? ''));
 const year = new Date().getFullYear();
+/** The credit's link, opened as every link out of the Hub (in the installed app, in the system browser). */
+const ERPLORA = 'https://erplora.com';
 
 function current(href: string): 'page' | undefined {
   return href === route.path ? 'page' : undefined;
@@ -99,9 +102,10 @@ function current(href: string): 'page' | undefined {
         </div>
         <p class="public-site__credit">
           © {{ year }} <a
-            href="https://erplora.com"
+            :href="ERPLORA"
             target="_blank"
             rel="noopener"
+            @click="openExternalLink(ERPLORA, $event)"
           >ERPlora</a>
         </p>
       </footer>

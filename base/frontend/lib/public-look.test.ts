@@ -47,7 +47,7 @@ describe('the look of the website on a public page', () => {
       '--ep-surface-muted': '#f6ece2',
       '--ep-primary-text': '#9c3812',
       '--ion-font-family': 'Avenir Next, Arial, sans-serif',
-      '--ep-display-font': 'Iowan Old Style, Georgia, serif',
+      '--site-display-font': 'Iowan Old Style, Georgia, serif',
     });
     expect(style['--ion-color-step-50']).toBe('color-mix(in srgb, #2a1d15 5%, #fffaf5)');
     expect(style['--ion-color-step-850']).toBe('color-mix(in srgb, #2a1d15 85%, #fffaf5)');

@@ -383,7 +383,7 @@ Pasos:
    abierto, el botón redondo del chat de abajo a la derecha abre la página del chat.
 5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
    de los menús del negocio con el aspecto de la web: su diseño, su paleta, su fondo y sus letras, con la misma barra y
-   el mismo pie (COMBO-F17).
+   el mismo pie.
 6. Si Reservas online acepta reservas (su página de reservas está encendida), **Reservar** va en la barra, después de
    «Nuestros menús», y es el primer botón de la portada, delante de «Escríbenos por WhatsApp» (o «Contáctanos») y
    «Cómo llegar»; los dos abren la página de reservas del negocio.

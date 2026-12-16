@@ -79,7 +79,7 @@ export function lookStyle(look: PublicLook, dark: boolean): Record<string, strin
     '--ep-primary-tint': `color-mix(in srgb, ${primary} 12%, ${surface})`,
     '--ep-primary-text': colours.link,
     '--ion-font-family': look.letters.text,
-    '--ep-display-font': look.letters.display,
+    '--site-display-font': look.letters.display,
     ...Object.fromEntries(STEPS.map((step) => [`--ion-color-step-${step}`, `color-mix(in srgb, ${text} ${step / 10}%, ${bg})`])),
   };
 }
