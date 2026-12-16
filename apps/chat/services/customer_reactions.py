@@ -1,6 +1,7 @@
 """Reactions to Customers (``events.py``): a card made, corrected or brought back claims the conversations of its email
 that have no live card (CHAT-F16), a merged card hands them to the one that stays, a deleted card lets them go and an
-erased card erases them, with their messages and their files (CHAT-F17). Each changes nothing when repeated."""
+erased card erases them, with their messages, their files and the block of each email none of whose conversations is
+left (CHAT-F17). Each changes nothing when repeated."""
 
 import logging
 from uuid import UUID
@@ -15,6 +16,7 @@ from live.outbox import record_event
 from apps.chat import events
 from apps.chat.models import Attachment, Conversation
 from apps.chat.queries.attachments import stored
+from apps.chat.queries.blocking import blocks_of
 from apps.chat.queries.conversations import RECEIVE
 from apps.chat.schemas.conversations import ReactionOut
 from apps.customer.services.writes import lock_card_of_its_email, lock_cards_with_emails, lock_customers
@@ -106,9 +108,17 @@ def erase_for_customer(ctx: OperationContext, data: ErasedIn) -> dict:
     for conversation in rows:
         record_event(ctx, events.CONVERSATION_ERASED, {"id": str(conversation.id)})
         conversation.delete()
+    _unblock_gone({conversation.email for conversation in rows})
     if keys:
         on_commit(lambda: _forget(ctx, keys))
     return {"count": len(rows)}
+
+
+def _unblock_gone(emails: set[str]) -> None:
+    """Drops the block of each of ``emails`` with no conversation left: it was personal data of the erased customer."""
+    for email in emails:
+        if not Conversation.objects.filter(email__iexact=email).exists():
+            blocks_of(email).delete()
 
 
 def _forget(ctx: OperationContext, keys: list[str]) -> None:

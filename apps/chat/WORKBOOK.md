@@ -547,6 +547,7 @@ Pantalla: ninguna (se borra desde la ficha, en Clientes)
 Pasos:
 1. En Clientes se borran los datos personales de una ficha.
 2. Todas las conversaciones del chat unidas a esa ficha se borran, con sus mensajes y sus archivos, y salen de la lista.
+   Si su correo estaba bloqueado y no le queda otra conversación, el bloqueo también se quita.
 3. Si el cliente vuelve a escribir, empieza una conversación nueva.
 Entra: el aviso `customer.customer.erased`.
 Sale: las conversaciones, sus mensajes y sus archivos, borrados; aviso `chat.conversation.erased` por cada una.
@@ -645,11 +646,12 @@ Pasos:
    escrito conservado; quien empieza una conversación con ese correo lo ve debajo del campo del correo.
 3. La conversación sigue en la lista, con lo que se escribió, y el equipo puede seguir contestándola.
 4. Para desbloquearlo, abre el menú «⋮» de la misma conversación y pulsa **Desbloquear**: vuelve a poder escribir.
+5. Borrar los datos del cliente en Clientes quita también su bloqueo, si no le queda otra conversación (CHAT-F17).
 Entra: la conversación y su correo.
 Sale: el correo bloqueado, con quién lo bloqueó y cuándo, o desbloqueado; aviso `chat.conversation.blocked` o
 `chat.conversation.unblocked`. Bloquearlo otra vez, o desde otra conversación del mismo correo, no cambia nada.
 Si falla: el motivo dentro de la ventana; nada cambia.
-Implicados: CHAT-F06, CHAT-F07
+Implicados: CHAT-F06, CHAT-F07, CHAT-F17
 
 ### CHAT-F23 Las conversaciones se borran a los 365 días de su último mensaje
 Estado: no hecho

@@ -568,7 +568,7 @@ If it fails: the Customers notice is tried again; repeating it changes nothing.
 Involved: CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F07, CUSTOMER-F13, CUSTOMER-F33
 
 ### CHAT-F17 Erasing a customer's data erases their conversations
-<!-- from WORKBOOK.md sha256:c0ebf1a0ad34 -->
+<!-- from WORKBOOK.md sha256:2269588146e9 -->
 Status: done
 Vertical: common
 Actor: system
@@ -576,7 +576,7 @@ Screen: none (it is erased from the record, in Customers)
 Steps:
 1. In Customers, the personal data of a record is erased.
 2. All the chat conversations linked to that record are erased, with their messages and their files, and leave the
-   list.
+   list. If their email was blocked and has no other conversation left, the block is removed too.
 3. If the customer writes again, a new conversation starts.
 In: the notice `customer.customer.erased`.
 Out: the conversations, their messages and their files, erased; notice `chat.conversation.erased` for each one.
@@ -669,7 +669,7 @@ does not show.
 Involved: CHAT-F02, CHAT-F03, CHAT-F08, CHAT-F09
 
 ### CHAT-F22 Block and unblock a visitor
-<!-- from WORKBOOK.md sha256:9d5b60c31d3e -->
+<!-- from WORKBOOK.md sha256:c61d3915cd33 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -682,11 +682,13 @@ Steps:
    written kept; whoever starts a conversation with that email sees it under the email field.
 3. The conversation stays in the list, with what was written, and the team can go on answering it.
 4. To unblock them, open the "⋮" menu of the same conversation and press **Unblock**: they can write again.
+5. Erasing the customer's data in Customers also removes their block, if they have no other conversation left
+   (CHAT-F17).
 In: the conversation and its email.
 Out: the email blocked, with who blocked it and when, or unblocked; notice `chat.conversation.blocked` or
 `chat.conversation.unblocked`. Blocking it again, or from another conversation of the same email, changes nothing.
 If it fails: the reason inside the window; nothing changes.
-Involved: CHAT-F06, CHAT-F07
+Involved: CHAT-F06, CHAT-F07, CHAT-F17
 
 ### CHAT-F23 Conversations are erased 365 days after their last message
 <!-- from WORKBOOK.md sha256:c750922ffbf5 -->
