@@ -8,8 +8,9 @@ import pytest
 from live.context import OperationContext
 from live.errors import PermissionDenied
 
-from apps.invoice.tests.conftest import A, HUB_DB, ctx_with, run
+from apps.invoice.tests.conftest import A, HUB_DB, ctx_with, deliver, run
 from apps.invoice.tests.manual import HUNDRED, RECIPIENT, line, manual
+from apps.invoice.tests.refunded import refund
 from base.models import Membership
 from base.permissions import access_for
 
@@ -31,6 +32,10 @@ NOTHING = {
 
 def totals(ctx: OperationContext | None = None, **filters) -> dict:
     return run("invoice.invoice.totals", filters, ctx).model_dump()
+
+
+def listed(**filters) -> set[str]:
+    return {row.number for row in run("invoice.invoice.list", {"limit": 100, **filters}).rows}
 
 
 def person(make_user, username: str, role: str) -> OperationContext:
@@ -128,3 +133,25 @@ def test_who_opens_everyone_s_invoices_without_the_business_s_totals_adds_up_onl
 def test_whoever_cannot_see_invoices_cannot_ask_it():
     with pytest.raises(PermissionDenied):
         totals(ctx_with("customer.view"))
+
+
+def test_still_to_collect_and_overdue_are_what_the_list_keeps_under_those_statuses(at, product, charge):
+    product("Wax", "WAX", 605, "product.generic")
+    at(DEC_1)
+    late = manual(due_date="2026-12-15")
+    later = manual(due_date="2027-01-15")
+    rectified = manual(due_date="2026-12-15")
+    run("invoice.invoice.rectify", {"invoice_id": str(rectified.id), "reason": "Returned"})
+    ticket = run("invoice.invoice.create", {"series_code": "TICKET", "lines": [line(4000)]})
+    replacing = run("invoice.invoice.substitute", {"number": ticket.number, **RECIPIENT}).invoice
+    sale = charge("totals-refund", [{"product": "WAX"}])
+    deliver("sale.sale.completed")
+    refund(sale, 605)
+    at(DEC_30)
+
+    figures = totals()
+    pending, overdue = listed(status="pending"), listed(status="overdue")
+    assert pending == {late.number, later.number, replacing.number}
+    assert overdue == {late.number}
+    assert (figures["pending_count"], figures["overdue_count"]) == (len(pending), len(overdue))
+

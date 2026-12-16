@@ -61,7 +61,7 @@ VERIFACTU_STATUS = (
     "reaction to invoice.invoice.issued seals it later)."
 )
 #: What the list's status filter takes: the statuses an invoice keeps, and those past their due date.
-StatusFilter = Literal[*Invoice.Status.values, "overdue"]
+StatusFilter = Literal[*Invoice.Status.values, "pending", "overdue"]
 SourceType = Literal[*Invoice.Source.values]
 WithholdingRate = Literal[*RATES]
 
@@ -77,8 +77,9 @@ class InvoiceFiltersIn(Schema):
     )
     status: StatusFilter | None = Field(
         None,
-        description="Only those in this status: issued (not paid yet, overdue or not), paid or cancelled; or overdue: "
-        "issued and not paid once their due date has passed.",
+        description="Only those in this status: issued (not paid yet, overdue or not), paid or cancelled; pending: still "
+        "to be collected (issued and not paid, without rectifying invoices, tickets replaced by a full invoice or what "
+        "erplora.com already collected); or overdue: still to be collected once their due date has passed.",
     )
     invoice_type: InvoiceTypeCode | None = Field(
         None, description="Only this type: F1, F2, F3 or R1–R5."
