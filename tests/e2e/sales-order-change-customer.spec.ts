@@ -8,7 +8,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 
 import { capture } from './captures';
 import { api } from './hub-api';
-import { signedInSpanish } from './login';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { cleanSalesOrders, customerWithoutGroup, hook, orderPanel, shopFor } from './sales-order-helpers';
 import { A } from './stack';
@@ -109,6 +109,7 @@ for (const { label: width, ...viewport } of THREE_SIZES) {
   test(`the lines take the new customer's price when the customer changes, at ${width}`, async ({ browser }) => {
     test.setTimeout(240_000);
     const { context, page } = await signedInSpanish(browser, { ...viewport }, '/sales_order/new');
+    await saveSessionForTheSweep(context);
     const tag = `${width}-${Date.now().toString(36)}`;
     const shop = await shopFor(context, tag);
     const port = await customerWithoutGroup(context, tag);
