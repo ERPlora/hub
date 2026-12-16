@@ -138,6 +138,17 @@ describe('ConversationPane', () => {
     expect(reader.find('email-inbox-composer').exists()).toBe(false);
   });
 
+  it('tells the page while an internal note is being written, as a reply, so leaving asks first', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    m.wrapper.findComponent(InboxNoteForm as unknown as Component).vm.$emit('update:modelValue', 'Llamarla');
+    await flush();
+    expect(m.wrapper.emitted('dirty')).toEqual([[true]]);
+    m.wrapper.findComponent(InboxNoteForm as unknown as Component).vm.$emit('update:modelValue', '  ');
+    await flush();
+    expect(m.wrapper.emitted('dirty')).toEqual([[true], [false]]);
+  });
+
   it('holds its way out while the reply is on its way, and tells the page', async () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());

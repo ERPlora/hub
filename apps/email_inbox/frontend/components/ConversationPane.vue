@@ -49,6 +49,10 @@ const assistant = useAssistantDraft();
 /** The reply is on its way: the conversation stays until it is taken or refused. */
 const sending = ref(false);
 watch(sending, (now) => emit('sending', now));
+/** A reply or an internal note is being written: leaving it asks first. */
+const replying = ref(false);
+const writing = computed(() => replying.value || noteText.value.trim() !== '');
+watch(writing, (now) => emit('dirty', now));
 
 /** The assistant opens beside the conversation with the reply's question, the conversation named. */
 function assist(): void {
@@ -174,7 +178,7 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
       <ReplyComposer
         v-if="canReply"
         :conversation="conversation"
-        @dirty="(now) => emit('dirty', now)"
+        @dirty="(now) => (replying = now)"
         @assist="assist"
         @sending="(now) => (sending = now)"
       >
