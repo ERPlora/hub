@@ -1136,7 +1136,11 @@ Pasos:
 1. Abre **Ventas / TPV → Ventas**. Arriba, el periodo («Hoy» por defecto, «7 días», «30 días»,
    «Todo»), contado en el día del negocio.
 2. Las cifras del periodo: «Tiques», «Ingresos», «Tique medio», «IVA», «Descuentos» y «Anuladas».
-   «Ingresos» ya resta lo devuelto. La cifra del impuesto lleva el nombre del impuesto con que se
+   «Ingresos» e «IVA» ya restan lo devuelto, y también la base imponible que da el asistente: el
+   impuesto y la base de una devolución son los que restó su factura rectificativa, los mismos que restan
+   los ingresos del Inicio, así que las dos pantallas cuadran; una devolución cuya rectificativa aún no se
+   ha emitido no resta su impuesto hasta que se emite. Como en los ingresos, cada devolución cuenta en el
+   día de su venta. La cifra del impuesto lleva el nombre del impuesto con que se
    declararon las ventas del periodo: «IVA», «IGIC» si todas se cobraron con IGIC (Canarias) o «IPSI»
    (Ceuta y Melilla). Si en el periodo hay ventas de dos impuestos (porque el negocio cambió de
    territorio a mitad, por ejemplo), se llama «Impuestos». Sin ventas en el periodo, lleva el impuesto del
@@ -1160,7 +1164,7 @@ Pasos:
    número y su cliente) se añaden con ⋮ («Personalizar panel»). Se ponen al día solos al cobrar, anular o devolver
    una venta, sin recargar. Los paneles cuentan con la misma regla que las cifras de la pantalla: todo el
    negocio o sus ventas.
-Entra: nada de otras apps.
+Entra: de Facturación, la base y el impuesto que restó la rectificativa de cada devolución.
 Sale: nada guardado. Lo vendido por cada profesional en el periodo (lo pide el asistente para la comisión)
 cuenta con la misma regla: quien no ve todo el negocio recibe solo las líneas de sus ventas y, de las sesiones
 de bono gastadas fuera del cobro, las de su ficha. Personal lo pide como la plataforma, para que la fila de cada
@@ -1191,7 +1195,8 @@ importe. Escribe una cifra, por ejemplo 12,50.», «Este importe no puede ser ne
 euros, «Este importe se puede leer de dos maneras…»), y una fecha final anterior a la inicial, «La fecha
 final no puede ser anterior a la inicial.»; ninguno de los dos filtra y manda el periodo. En el Inicio, un panel
 de un día sin ventas dice 0, y uno que no se puede leer, «No disponible».
-Implicados: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
+Implicados: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24, INVOICE-F09,
+INVOICE-F10, INVOICE-F44
 
 ### SALE-F29 Ver y reimprimir el documento de una venta
 Estado: hecho
