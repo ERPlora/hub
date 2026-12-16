@@ -37,6 +37,7 @@ from live.markdown import render_markdown
 from apps.website.booking_link import view as book_view
 from apps.website.chat_button import view as chat_view
 from apps.website.choices import DAY_LABELS
+from apps.website.look import letters_css
 from apps.website.menu_link import view as menus_view
 from apps.website.palettes import BLACK, WHITE, mix, resolve, rgb
 from apps.website.schemas import DAYS, TEMPLATES, Content, Theme
@@ -122,7 +123,7 @@ def render_site(  # noqa: PLR0913
             "login_url": f"{hub_address}{LOGIN_PATH}" if hub_address else f"/{LOGIN_PATH}",
             "static": bool(hub_address),
             "canonical": canonical,
-            "theme": _theme(valid_theme),
+            "theme": _theme(valid_theme, template),
             "site_name": site_name,
             # The letter on the header's gradient when there is no cover.
             "initial": site_name[:1].upper(),
@@ -227,8 +228,9 @@ def price_label(item: dict, currency: str) -> str:
 # The parts of the page
 
 
-def _theme(theme: Theme) -> dict[str, str]:
-    """The page's mode and its palette as Bootstrap's CSS variables, for light and for dark (``base.html``).
+def _theme(theme: Theme, template: str) -> dict[str, str]:
+    """The page's mode, its palette as Bootstrap's CSS variables, for light and for dark, and its template's letters
+    (``base.html``).
 
     ``auto`` paints light first: the public bundle sets ``data-bs-theme`` from the visitor's device and follows it."""
     colours = resolve(theme.palette, theme.custom.model_dump() if theme.custom else None)
@@ -242,7 +244,7 @@ def _theme(theme: Theme) -> dict[str, str]:
         "mode": theme.mode,
         "first_paint": "light" if theme.mode == "auto" else theme.mode,
         "color_scheme": "light dark" if theme.mode == "auto" else theme.mode,
-        "css": blocks,
+        "css": blocks + letters_css(template),
     }
 
 
