@@ -139,7 +139,7 @@ def test_without_a_request_the_choice_is_kept_and_there_is_no_answer_to_leave_it
 
 def test_preferences_the_screen_could_not_save_leave_no_language(client, ana):
     client.cookies[COOKIE] = "es"
-    response = post(client, "/me/preferences", {"language": "fr", "theme_mode": "", "palette": "", "ui_scale": 100})
+    response = post(client, "/me/preferences", {"language": "fr", "theme_mode": "", "palette": ""})
     assert response.status_code == 422
     assert COOKIE not in response.cookies
     assert session_language(client) == "es"
