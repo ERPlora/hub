@@ -137,6 +137,30 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, scroller + srOnly + folded + off)).toEqual([]);
   });
 
+  test('e2e-text-cut: a text past the edge of the screen, which Ionic’s body clips, is cut there', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.setContent(
+      `<!doctype html><html><body style="margin: 0; overflow: hidden; font: 16px sans-serif"><div style="width: 480px">${LONG} ${LONG}</div></body></html>`,
+    );
+    expect(await cutTexts(page)).toEqual([{ kind: 'cut', box: 'body', text: `${LONG} ${LONG}` }]);
+  });
+
+  // At 320 the five sections of Inventory slid along the foot of the screen and «Categorías» showed cut by its edge.
+  test('e2e-text-cut: a strip of up to five tabs whose edge runs through a tab cuts it; one made to scroll, or of six, slides by design', async ({
+    page,
+  }) => {
+    const labels = ['Panel', 'Productos', 'Movimientos', 'Categorías', 'Ajustes', 'Informes'];
+    const strip = (width: number, count = 5, more = '') =>
+      `<ion-segment class="tabbar ${more}" style="display: flex; width: ${width}px; overflow-x: auto; scrollbar-width: none; font: 11px/1.1 sans-serif">${labels
+        .slice(0, count)
+        .map((label) => `<ion-segment-button style="flex: 0 0 82px; display: block; text-align: center"><ion-label>${label}</ion-label></ion-segment-button>`)
+        .join('')}</ion-segment>`;
+    expect(await pageOf(page, strip(300))).toEqual([{ kind: 'cut', box: 'ion-segment.tabbar', text: 'Categorías' }]);
+    expect(await pageOf(page, strip(410)), 'with room for its five tabs').toEqual([]);
+    expect(await pageOf(page, strip(300, 5, 'segment-scrollable')), 'a strip the screen made to scroll, as the till’s categories').toEqual([]);
+    expect(await pageOf(page, strip(300, 6)), 'six tabs never fit a phone: the strip slides as its last resort').toEqual([]);
+  });
+
   test('e2e-text-cut: a text for screen readers only is not cut, whatever its box measures', async ({ page }) => {
     const clipped = `display: flex; width: 16px; min-height: 44px; ${NOWRAP}`;
     const inset = `<span style="position: absolute; ${clipped}; clip-path: inset(50%)">${LONG}</span>`;
