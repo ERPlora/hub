@@ -231,7 +231,7 @@
       "discard": "Discard",
       "loadLatest": "Load the latest",
       "title": "Drafts",
-      "count": "{count} drafts",
+      "count": "{count} draft | {count} drafts",
       "columns": {
         "to": "To",
         "subject": "Subject",

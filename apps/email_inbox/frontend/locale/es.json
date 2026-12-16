@@ -231,7 +231,7 @@
       "discard": "Descartar",
       "loadLatest": "Cargar el último",
       "title": "Borradores",
-      "count": "{count} borradores",
+      "count": "{count} borrador | {count} borradores",
       "columns": {
         "to": "Para",
         "subject": "Asunto",
