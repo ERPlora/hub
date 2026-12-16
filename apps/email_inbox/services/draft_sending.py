@@ -125,6 +125,7 @@ def _locked_or_left(ctx: OperationContext, draft_id) -> Draft | Message:
 @operation(
     "email_inbox.draft.send",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="email_inbox.reply",
     input=DraftSendIn,
     output=DraftSentOut,
@@ -171,6 +172,8 @@ def cancel_send(ctx: OperationContext, data: DraftRefIn) -> dict:
 @operation(
     "email_inbox.draft.send_now",
     kind="command",
+    # Its database, and the server only after the COMMIT: a cut before it runs it again, and nothing has left yet.
+    repeatable=True,
     permission="email_inbox.reply",
     input=DraftRefIn,
     output=SentOut,
