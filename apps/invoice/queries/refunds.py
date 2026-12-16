@@ -12,7 +12,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import get, operation
 
-from apps.invoice.models import Invoice
+from apps.invoice.queries.ownership import INVOICES
 from apps.invoice.schemas.refunds import RefundGetIn, RefundOut
 from base.business import money_text
 from base.operations import call
@@ -66,11 +66,11 @@ def get_refund(ctx: OperationContext, params: RefundGetIn) -> dict:
     }
 
 
-def taken_off(refund_ids) -> tuple[int, int]:
+def taken_off(ctx: OperationContext, refund_ids) -> tuple[int, int]:
     """The base and the tax, in cents, that the rectifying invoices of the Sales refunds ``refund_ids`` (ids, or a
-    query of them) took off, the same documents the Home's income adds up. A refund whose rectifying invoice is not
-    issued yet takes off nothing until it is."""
-    figures = Invoice.objects.filter(source_refund_id__in=refund_ids).aggregate(
+    query of them) took off, of the documents the caller's figures add up, as the Home's income does. A refund whose
+    rectifying invoice is not issued yet takes off nothing until it is."""
+    figures = INVOICES.counted(ctx).filter(source_refund_id__in=refund_ids).aggregate(
         base=Coalesce(Sum("base_amount"), 0), tax=Coalesce(Sum("tax_amount"), 0)
     )
     return -figures["base"], -figures["tax"]

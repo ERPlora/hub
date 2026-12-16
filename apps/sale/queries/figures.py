@@ -96,7 +96,7 @@ def stats(ctx: OperationContext, params: PeriodIn) -> dict:
     )
     revenue = counted["gross"] - counted["refunded"]
     count = counted["count"]
-    base_back, tax_back = taken_off(Refund.objects.filter(sale__in=charged).values("id"))
+    base_back, tax_back = taken_off(ctx, Refund.objects.filter(sale__in=charged).values("id"))
     return {
         "count": count,
         "total_revenue": revenue,

@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import HUB_DB, run
 from apps.sale.tests.test_integration_invoice import ISSUER, issuer
+from apps.sale.tests.test_queries_figures import get, post
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("nothing_leaves")]
 
@@ -113,3 +114,20 @@ def test_a_refund_waiting_for_its_rectifying_invoice_takes_its_tax_off_once_it_i
     run("invoice.issuer.update", ISSUER)
     run("sale.sale.issue_documents", {"sale_id": str(sale.id)})
     assert sales_figures() == (220, 200, 20) == home_figures()
+
+
+@issues
+def test_an_employees_figures_take_off_what_a_manager_gave_back_on_her_sale_and_nothing_of_anothers(people):
+    ana, bea, marta = (people[name][1] for name in ("ana", "bea", "marta"))
+    canes = {"product": "CAN", "quantity": "2"}
+    for client, key in ((ana, "fig-ana-0001"), (bea, "fig-bea-0001")):
+        sale = post(client, "/sale/sales", {"idempotency_key": key, "lines": [canes], "payments": [{"method": "card"}]})
+        back = {
+            "sale_id": sale["id"],
+            "reason": "Spilt",
+            "allocations": [{"payment_id": sale["payments"][0]["id"], "amount": 220}],
+            "lines": [{"line_id": sale["lines"][0]["id"], "quantity": "1"}],
+        }
+        assert post(marta, "/sale/sales/refund", back)["invoice_status"] == "issued"
+    stats = get(ana, "/sale/sales/stats")
+    assert (stats["total_revenue"], stats["net_total"], stats["tax_total"]) == (220, 200, 20)
