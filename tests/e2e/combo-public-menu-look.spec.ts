@@ -3,9 +3,10 @@
 // it in Spanish, in a hidden Chrome against the real Menus, Inventory and Website apps:
 //   - without a published website the page keeps the app's look, without the website's bar; a tab per menu shows
 //     one at a time and the address names the one open (`?menu=`), which a reload or a shared link opens again;
-//   - with the website published (Minimal, Terracotta, always light), the page wears the website's bar and footer, its
-//     colours, also on a device in dark mode, and its letters, the same the website's own page paints with; captured at
-//     375, 820 and 1440 with no sideways scroll;
+//   - with the website published in each of its four templates (Terracotta, always light, on a device in dark mode), the
+//     page wears the website's bar and footer as the website paints them: measured on both at 375, 820 and 1440, the
+//     same edges, colours, letters of the name, links, «Entrar» and «Menú»; and its letters; captured at each size with
+//     no sideways scroll;
 //   - with a single menu published there are no tabs.
 // Hub `a`'s site is put back as found and offline, and the menus and their dishes deleted, also when a test fails.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
@@ -15,8 +16,9 @@ import { api } from './hub-api';
 import { createProduct, stamp } from './inventory-helpers';
 import { scrolledTo } from './page-on-view';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
+import { chromeOf, pageChrome, WEBSITE_CHROME } from './public-site-chrome';
 import { A } from './stack';
-import { forgetWebsiteAnswer, menuSpecDone, ownerOfTheSite, publishSite, type Site, WIDE } from './website-helpers';
+import { baseline, forgetWebsiteAnswer, menuSpecDone, ownerOfTheSite, publishSite, type Site, WIDE } from './website-helpers';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -24,12 +26,14 @@ const RUN = stamp();
 const DAY = `E2E Menú del día ${RUN}`;
 const KIDS = `E2E Menú infantil ${RUN}`;
 const PAGE = '/p/a/menu';
-/** Minimal's letters (apps/website/look.py): a reading serif for the text, a sans for the headings, as the browser
- *  writes them back (a name of several words between quotes). */
-const TEXT_FAMILY = /^Charter, "Bitstream Charter",/;
-const DISPLAY_FAMILY = /^"Avenir Next", Avenir,/;
-/** Terracotta's light page (apps/website/palettes.json), which a site always in light keeps on a device in dark mode. */
-const TERRACOTTA_PAGE = '#fffaf6';
+const TEMPLATES = ['classic', 'modern', 'minimal', 'bold'] as const;
+/** Each template's letters (apps/website/look.py) as the browser writes them back: the text's, the headings'. */
+const LETTERS: Record<(typeof TEMPLATES)[number], { text: RegExp; display: RegExp }> = {
+  classic: { text: /^"Avenir Next", Avenir,/, display: /^"Iowan Old Style", "Palatino Linotype",/ },
+  modern: { text: /^"Avenir Next", Avenir,/, display: /^"Avenir Next", Avenir,/ },
+  minimal: { text: /^Charter, "Bitstream Charter",/, display: /^"Avenir Next", Avenir,/ },
+  bold: { text: /^"Avenir Next", Avenir,/, display: /^"Avenir Next Condensed", "Bahnschrift SemiCondensed",/ },
+};
 
 let owner: { context: BrowserContext; page: Page } | undefined;
 let found: Site | undefined;
@@ -96,39 +100,46 @@ test('COMBO-F17: without a website, a tab per menu shows one at a time and the a
   await context.close();
 });
 
-test('COMBO-F17: with the website published, the page wears its bar, footer, colours and letters', async ({ browser }) => {
-  if (!owner || !found) throw new Error('beforeAll did not run');
-  await publishSite(owner.context, { template: 'minimal', theme: { palette: 'terracotta', mode: 'light' }, content: found.content });
-  const site = await customer(browser, 'dark', '/');
-  const websiteText = await fontOf(site.page, 'body');
-  const websiteHeading = await fontOf(site.page, '.ws-display');
-  expect(websiteText).toMatch(TEXT_FAMILY);
-  expect(websiteHeading).toMatch(DISPLAY_FAMILY);
-  await site.context.close();
-
-  const { context, page } = await customer(browser, 'dark', `${PAGE}?menu=${kidsId}`);
-  const bar = page.getByTestId('combo-door-site-bar');
-  await expect(bar).toBeVisible();
-  await expect(page.getByTestId('combo-door-site-home')).toHaveAttribute('href', '/');
-  await expect(bar.locator('nav a')).toHaveText(['Nuestros menús']);
-  await expect(bar.locator('nav a')).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByTestId('combo-door-business-name')).toHaveCount(0);
-  await expect(page.getByTestId('combo-door-title')).toHaveText('Nuestros menús');
-  await expect(card(page, kidsId)).toBeVisible();
-  expect(await fontOf(page, '.combo-door')).toBe(websiteText);
-  expect(await fontOf(page, `[data-testid=combo-door-menu-${kidsId}-name]`)).toBe(websiteHeading);
-  const pageColour = await page.locator('.public-site').evaluate((el) => getComputedStyle(el).getPropertyValue('--ion-background-color'));
-  expect(pageColour.trim()).toBe(TERRACOTTA_PAGE);
-  await capturedAtEachSize(page, 'combo-public-menu-website', `combo-door-menu-${kidsId}`);
-  const footer = page.getByTestId('combo-door-site-footer');
-  for (const size of THREE_SIZES) {
-    await page.setViewportSize(size);
-    await scrolledTo(footer);
-    await expect(footer).toBeInViewport();
-    await capturedFitting(page, `combo-public-menu-website-footer-${size.width}x${size.height}`, `${size.width}x${size.height}`);
-  }
-  await context.close();
-});
+for (const template of TEMPLATES) {
+  test(`COMBO-F17: with the website published in ${template}, the page wears its bar, footer, colours and letters`, async ({ browser }) => {
+    if (!owner) throw new Error('beforeAll did not run');
+    const site = baseline(template);
+    await publishSite(owner.context, { ...site, theme: { palette: 'terracotta', custom: null, mode: 'light' } });
+    // On a device in dark mode: the website in light keeps its page light, and so does the menus' page.
+    const context = await browser.newContext({ locale: 'es-ES', colorScheme: 'dark', viewport: WIDE });
+    const website = await context.newPage();
+    const menus = await context.newPage();
+    for (const size of THREE_SIZES) {
+      const where = `${template} ${size.width}x${size.height}`;
+      await website.setViewportSize(size);
+      await menus.setViewportSize(size);
+      expect((await website.goto(`${A}/`))?.status()).toBe(200);
+      expect((await menus.goto(`${A}${PAGE}?menu=${kidsId}`))?.status()).toBe(200);
+      await expect(card(menus, kidsId)).toBeVisible();
+      const own = await chromeOf(website, WEBSITE_CHROME);
+      const worn = await chromeOf(menus, pageChrome('combo-door'));
+      expect.soft(worn.bar, `bar, ${where}`).toEqual(own.bar);
+      expect.soft(worn.footer, `footer, ${where}`).toEqual(own.footer);
+      expect.soft([own.bar.left, own.bar.right, own.footer.left, own.footer.right], `edges, ${where}`).toEqual([0, size.width, 0, size.width]);
+      expect.soft(worn.name, `name, ${where}`).toEqual(own.name);
+      expect.soft(worn.footerName, `footer name, ${where}`).toEqual(own.footerName);
+      expect.soft(worn.links, `bar links, ${where}`).toEqual(own.links);
+      expect.soft(worn.footerLinks, `footer links, ${where}`).toEqual(own.footerLinks);
+      expect.soft([worn.login, worn.toggle], `log in and menu, ${where}`).toEqual([own.login, own.toggle]);
+    }
+    expect(await fontOf(menus, '.combo-door')).toMatch(LETTERS[template].text);
+    expect(await fontOf(menus, `[data-testid=combo-door-menu-${kidsId}-name]`)).toMatch(LETTERS[template].display);
+    await capturedAtEachSize(menus, `combo-public-menu-${template}`, `combo-door-menu-${kidsId}`);
+    const footer = menus.getByTestId('combo-door-site-footer');
+    for (const size of THREE_SIZES) {
+      await menus.setViewportSize(size);
+      await scrolledTo(footer);
+      await expect(footer).toBeInViewport();
+      await capturedFitting(menus, `combo-public-menu-${template}-footer-${size.width}x${size.height}`, `${size.width}x${size.height}`);
+    }
+    await context.close();
+  });
+}
 
 test('COMBO-F17: with a single menu published there are no tabs', async ({ browser }) => {
   if (!owner) throw new Error('beforeAll did not run');

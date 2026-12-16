@@ -35,9 +35,23 @@ export interface PublicLook {
   /** Empty: the site's bar shows no logo. */
   logo_url: string;
   footer_text: string;
-  /** The business's other pages the site's bar links to, each label in the visitor's language. */
-  links: { href: string; label: string }[];
+  /** The links of the site's bar and of its footer, as it paints them, each label in the visitor's language. */
+  bar_links: LookLink[];
+  footer_links: LookLink[];
+  /** «Log in», to the team's sign-in. */
+  login: LookLink;
 }
+
+export interface LookLink {
+  href: string;
+  label: string;
+}
+
+/** The parts of the page a template always paints dark, whatever the page's mode: Bold's bar and footer, as the
+ *  website's own (`data-bs-theme="dark"` in its template). */
+const DARK_PARTS: Readonly<Record<string, readonly LookPart[]>> = { bold: ['bar', 'footer'] };
+
+export type LookPart = 'bar' | 'footer';
 
 const DARK = '(prefers-color-scheme: dark)';
 /** Ionic's surface steps, as the theme's palettes derive them: the text this much over the page. */
@@ -82,6 +96,12 @@ export function lookStyle(look: PublicLook, dark: boolean): Record<string, strin
     '--site-display-font': look.letters.display,
     ...Object.fromEntries(STEPS.map((step) => [`--ion-color-step-${step}`, `color-mix(in srgb, ${text} ${step / 10}%, ${bg})`])),
   };
+}
+
+/** The variables a part of the page wears on top of the page's: the site's dark ones where its template paints that
+ *  part dark; none elsewhere. */
+export function lookPartStyle(look: PublicLook, part: LookPart): Record<string, string> {
+  return DARK_PARTS[look.template]?.includes(part) ? lookStyle(look, true) : {};
 }
 
 /** The variables of `look` in the mode the page shows in, followed while the caller lives; none without a look. */

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { effectScope, nextTick, ref } from 'vue';
 
 import { LOOK } from '../__tests__/public-look';
-import { lookIsDark, lookStyle, usePublicLook } from './public-look';
+import { lookIsDark, lookPartStyle, lookStyle, usePublicLook } from './public-look';
 
 /** A device whose colour scheme the test switches, as `matchMedia` reports it. */
 function device(dark: boolean) {
@@ -64,6 +64,15 @@ describe('the look of the website on a public page', () => {
       '--ion-card-background': '#1a120d',
       '--ep-primary-text': '#f4a27d',
     });
+  });
+
+  it('Bold paints its bar and its footer with the site’s dark colours, whatever the page’s mode; the others, none', () => {
+    const bold = { ...LOOK, template: 'bold' };
+    expect(lookPartStyle(bold, 'bar')).toEqual(lookStyle(bold, true));
+    expect(lookPartStyle(bold, 'footer')).toEqual(lookStyle(bold, true));
+    for (const template of ['classic', 'modern', 'minimal']) {
+      expect([lookPartStyle({ ...LOOK, template }, 'bar'), lookPartStyle({ ...LOOK, template }, 'footer')]).toEqual([{}, {}]);
+    }
   });
 
   it('a site in light or dark stays so; one in auto follows the device', () => {

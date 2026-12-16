@@ -1,36 +1,101 @@
-/* PublicSitePage: a public page in the look of the business's website, its bar, its footer and its links. */
+/* PublicSitePage: a public page in the look of the business's website. Its bar and footer follow the website's own
+ * (apps/website/templates/website/_topbar.html and _footer.html, in Bootstrap 5.3 with apps/website/frontend/public/
+ * site.css): the same container widths, the see-through bar that stays on top, the links folded behind «Menu» below
+ * 992 px, and each template's character; tests/e2e/combo-public-menu-look.spec.ts measures them against the website.
+ * The colours are the site's palette, set as variables on the page (and on the bar and the footer where the template
+ * paints them dark), and the letters its template's. */
+
 /* The page's own background too: the shell rounds the content's corners, and the device's canvas would show there. */
 .public-site {
   font-family: var(--ion-font-family);
   color: var(--ion-text-color);
   background: var(--ion-background-color);
+  line-height: 1.65;
+}
+
+/* The shell pads and rounds every screen's content (polish.css of @erplora/ui); the website's bar and footer go from
+ * edge to edge, so here the page drops both and each part keeps its own room. */
+ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  border-radius: 0;
+}
+ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::part(background),
+ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::part(scroll) {
+  border-radius: 0;
+}
+
+/* Bootstrap's container: 12 px each side, and its widths per breakpoint. */
+.public-site__row,
+.public-site__footer-body {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 0.75rem;
+  box-sizing: border-box;
+}
+@media (min-width: 576px) {
+  .public-site__row,
+  .public-site__footer-body {
+    max-width: 540px;
+  }
+}
+@media (min-width: 768px) {
+  .public-site__row,
+  .public-site__footer-body {
+    max-width: 720px;
+  }
+}
+@media (min-width: 992px) {
+  .public-site__row,
+  .public-site__footer-body {
+    max-width: 960px;
+  }
+}
+@media (min-width: 1200px) {
+  .public-site__row,
+  .public-site__footer-body {
+    max-width: 1140px;
+  }
+}
+@media (min-width: 1400px) {
+  .public-site__row,
+  .public-site__footer-body {
+    max-width: 1320px;
+  }
+}
+
+/* The bar: on top while the page scrolls, see-through over it (site.css's ws-glass). */
+.public-site__bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  color: var(--ion-text-color);
+}
+.public-site__nav {
+  padding-block: 1rem;
+  background-color: rgba(var(--ion-background-color-rgb), 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid rgba(var(--ion-text-color-rgb), 0.08);
 }
 .public-site__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 2rem;
-  width: 100%;
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 0 1rem;
-  box-sizing: border-box;
-}
-.public-site__bar {
-  padding-block: 0.75rem;
-  border-bottom: 1px solid var(--ep-border);
-  background: var(--ion-background-color);
 }
 .public-site__brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   min-width: 0;
+  margin-right: 1rem;
+  padding-block: 0.3125rem;
   color: var(--ion-text-color);
   font-family: var(--site-display-font);
-  font-size: 1.375rem;
-  font-weight: 600;
+  font-size: 1.25rem;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -41,18 +106,49 @@
   object-fit: contain;
   border-radius: var(--ep-radius-sm);
 }
-.public-site__links {
+.public-site__actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.25rem;
+  align-items: center;
+  gap: 0.5rem;
 }
-.public-site__links--column {
-  flex-direction: column;
-}
-.public-site__link {
+.public-site__login {
   display: inline-flex;
   align-items: center;
   min-height: var(--ep-touch-min);
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--ep-primary-text);
+  border-radius: 50rem;
+  color: var(--ep-primary-text);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.public-site__login:hover {
+  border-color: var(--ion-color-primary);
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+}
+.public-site__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ep-touch-min);
+  min-height: var(--ep-touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ion-text-color);
+  font-size: 1.5rem;
+}
+.public-site__links {
+  display: none;
+  flex-basis: 100%;
+  flex-direction: column;
+}
+.public-site__links--open {
+  display: flex;
+}
+.public-site__link {
+  padding-block: 0.5rem;
   color: var(--ep-text-muted);
   text-decoration: none;
 }
@@ -60,36 +156,168 @@
 .public-site__link[aria-current='page'] {
   color: var(--ion-text-color);
 }
-.public-site__link[aria-current='page'] {
-  text-decoration: underline 2px var(--ion-color-primary);
-  text-underline-offset: 0.4em;
+@media (min-width: 992px) {
+  .public-site__links {
+    display: flex;
+    flex: 1 1 auto;
+    flex-basis: auto;
+    flex-direction: row;
+    justify-content: flex-end;
+    order: 1;
+  }
+  .public-site__actions {
+    order: 2;
+  }
+  .public-site__toggle {
+    display: none;
+  }
+  .public-site__link {
+    padding-inline: 0.5rem;
+  }
 }
+
+/* The footer: a band of the site's surface, its name and line, its links, «Log in», and the credit under a rule. */
 .public-site__footer {
-  margin-top: 2.5rem;
-  padding-block: 2rem 1.5rem;
+  padding-block: 3rem 1.5rem;
   border-top: 1px solid var(--ep-border);
   background: var(--ep-surface-muted);
+  color: var(--ion-text-color);
 }
-.public-site__footer .public-site__row {
-  align-items: flex-start;
+.public-site__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
 }
 .public-site__signature {
+  grid-column: 1 / -1;
   min-width: 0;
+}
+.public-site__footer-name {
+  display: inline-block;
+  color: inherit;
+  font-family: var(--site-display-font);
+  font-size: 1.5rem;
+  text-decoration: none;
 }
 .public-site__line {
   margin: 0.5rem 0 0;
   color: var(--ep-text-muted);
   font-size: 0.875rem;
 }
+.public-site__footer-links {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.public-site__footer-links a {
+  color: var(--ep-text-muted);
+  text-decoration: none;
+}
+.public-site__footer-login .public-site__login {
+  padding: 0.25rem 1rem;
+  font-size: 0.875rem;
+}
 .public-site__credit {
-  max-width: 1140px;
-  margin: 1.5rem auto 0;
-  padding: 1rem 1rem 0;
-  box-sizing: border-box;
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
   border-top: 1px solid var(--ep-border);
   color: var(--ep-text-muted);
   font-size: 0.875rem;
 }
 .public-site__credit a {
   color: inherit;
+}
+@media (min-width: 768px) {
+  .public-site__columns {
+    grid-template-columns: 6fr 3fr 3fr;
+  }
+  .public-site__signature {
+    grid-column: auto;
+  }
+  .public-site__footer-login {
+    text-align: end;
+  }
+}
+
+/* Each template's character, as the website's (its template's classes on _topbar.html and _footer.html). */
+.public-site--classic .public-site__brand {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.public-site--classic .public-site__links {
+  justify-content: center;
+}
+.public-site--classic .public-site__footer-name {
+  font-weight: 600;
+}
+.public-site--modern .public-site__brand {
+  font-weight: 700;
+}
+.public-site--modern .public-site__link {
+  font-weight: 500;
+}
+.public-site--modern .public-site__footer-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.public-site--modern .public-site__footer-login .public-site__login,
+.public-site--bold .public-site__footer-login .public-site__login {
+  background: var(--ion-color-primary);
+  border-color: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+}
+/* Minimal: the name small, in spaced capitals and the text's letter; the footer without a band, under a rule. */
+.public-site--minimal .public-site__brand,
+.public-site--minimal .public-site__footer-name {
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.public-site--minimal .public-site__link,
+.public-site--minimal .public-site__bar .public-site__login {
+  font-size: 0.875rem;
+}
+.public-site--minimal .public-site__footer {
+  border-top: 0;
+  background: transparent;
+}
+.public-site--minimal .public-site__footer-body {
+  max-width: min(100%, 800px);
+}
+.public-site--minimal .public-site__columns {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ep-border);
+}
+.public-site--minimal .public-site__credit {
+  border-top: 0;
+  padding-top: 0;
+}
+.public-site--minimal .public-site__footer-login .public-site__login {
+  border-color: transparent;
+}
+/* Bold: its bar and footer in the site's dark colours (set on them), the name and the links in capitals. */
+.public-site--bold .public-site__brand,
+.public-site--bold .public-site__footer-name,
+.public-site--bold .public-site__link,
+.public-site--bold .public-site__footer-links {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.public-site--bold .public-site__brand {
+  font-size: 1.5rem;
+}
+.public-site--bold .public-site__footer-name {
+  font-size: 1.75rem;
+}
+.public-site--bold .public-site__link,
+.public-site--bold .public-site__login {
+  font-weight: 600;
+}
+.public-site--bold .public-site__footer {
+  border-top: 0;
 }

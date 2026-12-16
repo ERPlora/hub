@@ -1785,6 +1785,9 @@
       "logoAlt": "Logo de {business}",
       "businessFallback": "este negocio"
     },
+    "publicSite": {
+      "menu": "Menú"
+    },
     "filter": {
       "notWhole": "Escribe un número entero."
     },

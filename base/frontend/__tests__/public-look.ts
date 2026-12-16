@@ -1,5 +1,6 @@
 // The look a business's published website hands its other public pages (`website.public.look`), as base's door embeds
-// it in a page's HTML: a classic site in Terracotta-like colours, «auto» mode, with «Our menus» and «Book» in its bar.
+// it in a page's HTML: a classic site in Terracotta-like colours, «auto» mode, with «Our menus», «Book» and its «About us»
+// section in its bar, «Our menus» and the section in its footer, and «Log in».
 import type { PublicLook } from '../lib/public-look';
 
 export const LOOK: PublicLook = {
@@ -33,8 +34,14 @@ export const LOOK: PublicLook = {
   name: 'Casa Pepa',
   logo_url: '/p/media/casa-pepa/website/img/logo.webp',
   footer_text: 'Casa Pepa S.L.',
-  links: [
+  bar_links: [
     { href: '/p/casa-pepa/menu', label: 'Our menus' },
     { href: '/p/casa-pepa/book', label: 'Book' },
+    { href: '/#about', label: 'About us' },
   ],
+  footer_links: [
+    { href: '/p/casa-pepa/menu', label: 'Our menus' },
+    { href: '/#about', label: 'About us' },
+  ],
+  login: { href: '/auth/login', label: 'Log in' },
 };
