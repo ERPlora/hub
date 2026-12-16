@@ -3,10 +3,12 @@ does, the QR of its page, the table and its zone; only the tables asked for, or 
 downloads it."""
 
 import base64
+import json
 import re
 from dataclasses import replace
 
 import pytest
+from live import assistant as shared
 from live.errors import OperationError, PermissionDenied
 
 from apps.online_order.queries import qr_cards
@@ -125,3 +127,28 @@ def test_a_business_prints_only_its_own_tables(monkeypatch, hub_b):
     with pytest.raises(OperationError) as refused:
         run("online_order.qr_code.pdf", {"table_ids": [str(in_b.id)]})
     assert refused.value.code == "online_order.no_qr_codes"
+
+
+def test_the_assistant_hands_the_person_the_file_and_the_model_hears_only_its_name():
+    regenerate(make_table("1"))
+    call = {"call_id": "c1", "name": shared.tool_name("online_order.qr_code.pdf"), "arguments": "{}"}
+    function = {"name": call["name"], "arguments": call["arguments"]}
+    asking = {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": function}]}
+    data = {"messages": [{"role": "user", "content": "give me the QR codes of the tables as a PDF"}, asking], "pending": [call]}
+
+    plan = run("base.assistant.turn", data).model_dump(mode="json")
+
+    [ran] = plan["executed"]
+    assert (ran["name"], ran["outcome"]) == ("online_order.qr_code.pdf", "ok")
+    assert (ran["file"]["filename"], ran["file"]["content_type"]) == ("Table QR codes.pdf", "application/pdf")
+    assert base64.b64decode(ran["file"]["content"]).startswith(b"%PDF-")
+    assert ran["file"]["content"] not in json.dumps(plan["append"]) + json.dumps(plan["messages"])
+
+
+def test_the_page_is_printed_with_the_sheet_s_look(monkeypatch):
+    regenerate(make_table("1"))
+    looks = []
+    monkeypatch.setattr(qr_cards.pdf, "render_pdf", lambda page, stylesheets=(): looks.extend(stylesheets) or b"%PDF-1.7 cards")
+    run("online_order.qr_code.pdf")
+    [look] = looks
+    assert "size: A4" in look and "grid-template-columns: repeat(3, 1fr)" in look and "dashed" in look

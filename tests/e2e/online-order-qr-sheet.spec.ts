@@ -172,6 +172,13 @@ test('ONLINE_ORDER-F02: the QR codes of the tables as one PDF, as the list stand
 
   await row(second.id).locator('ion-checkbox').click();
   await expect(row(second.id).locator('ion-checkbox')).toHaveJSProperty('checked', true);
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await expect(row(second.id)).toBeVisible();
+    await untilStill(page);
+    await capture(page, `ONLINE-ORDER-QR-CODES-ticked-${size.label}`);
+  }
+  await page.setViewportSize(SIZES[0]);
   await afterADoubleTap(page);
   expect((await download()).asked).toEqual([second.id]);
 });

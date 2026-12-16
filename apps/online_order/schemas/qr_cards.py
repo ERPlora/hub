@@ -5,6 +5,8 @@ from uuid import UUID
 from ninja import Field, Schema
 from pydantic import ConfigDict
 
+from base.schemas.assistant import A_HANDED_FILE
+
 #: The most tables one PDF is asked for by id, and the most cards it holds.
 MAX_CARDS = 500
 
@@ -20,6 +22,6 @@ class QrCardsIn(Schema):
 
 
 class QrCardsPdfOut(Schema):
-    filename: str
-    content_type: str
-    content_base64: str
+    filename: str = Field(description="The file's name, in the language of whoever asks for it.")
+    content_type: str = Field(description="The file's type, a PDF.")
+    content_base64: str = Field(description="The PDF, in base64.", json_schema_extra=A_HANDED_FILE)
