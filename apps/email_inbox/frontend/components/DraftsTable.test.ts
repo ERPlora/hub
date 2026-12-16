@@ -16,9 +16,14 @@ const row = (over: Partial<DraftRowOut> = {}): DraftRowOut => ({
   account_id: 'a1',
   account_address: 'citas@salon.example',
   to: [{ address: 'pedidos@frutas.example', name: 'Frutas Dávila' }],
+  recipients: 'Frutas Dávila',
   subject: 'Pedido de cítricos',
   preview: 'Dos cajas de naranjas',
   saved_at: '2026-12-03T11:20:00Z',
+  status: 'draft',
+  send_at: null,
+  error: '',
+  version: 1,
   ...over,
 });
 

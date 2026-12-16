@@ -1,15 +1,18 @@
 // «Write an email» in the inbox's page (EMAIL_INBOX-F13, F24): beside the list on a wide page or the whole page
 // otherwise, titled «New email» with its own way out; the composer of a new email from the person's accounts (with one,
-// already set), on the draft it goes on with; what is kept, sent or could not be kept goes to the page; while it is
-// being sent its way out is held; the assistant opens beside it and closes nothing.
+// already set), on the draft it goes on with; what is kept, sent, scheduled or could not be kept goes to the page; while
+// it is being sent its way out is held; one opened from «Scheduled» shows as in the thread, with its buttons, until it is
+// a draft again (EMAIL_INBOX-F29); the assistant opens beside it and closes nothing.
 import { configureAssistant, createAssistant, InboxComposer, installAssistant, useAssistant } from '@erplora/ui/components';
 import { toastInfo } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { account, flush, mountInbox, prop } from '../__tests__/mount-inbox';
+import { draftOut } from '../__tests__/draft-out';
 import ComposePane from './ComposePane.vue';
 import EmailComposer from './EmailComposer.vue';
 import PaneTop from './PaneTop.vue';
+import ScheduledMessage from './ScheduledMessage.vue';
 
 const ACCOUNTS = [account(), account({ id: 'a2', address: 'pedidos@salon.example' })];
 
@@ -38,6 +41,8 @@ describe('ComposePane', () => {
 
   it('writes from the account chosen in the inbox, or the person’s only one, on the draft it goes on with', async () => {
     const chosen = await mountCompose({ accountId: 'a2', draftId: 'd1' });
+    await chosen.live();
+    await chosen.result('email_inbox.draft.get', draftOut({ conversation_id: null }));
     expect([prop(chosen.composer(), 'account'), prop(chosen.composer(), 'accounts')]).toEqual(['a2', ACCOUNTS]);
     const target = prop<{ accountId: () => string; draftId: string | null }>(chosen.composer(), 'target');
     expect([target.accountId(), target.draftId]).toEqual(['a2', 'd1']);
@@ -64,14 +69,17 @@ describe('ComposePane', () => {
     expect(prop<{ accountId: () => string }>(m.composer(), 'target').accountId()).toBe('a2');
   });
 
-  it('hands the page what is kept, what is sent and what could not be kept', async () => {
+  it('hands the page what is kept, what is sent, what is scheduled and what could not be kept', async () => {
     const m = await mountCompose();
     const sent = { id: 'd1', conversation_id: null, account_id: 'a1', send_at: '2026-12-03T12:00:10Z' };
+    const later = draftOut({ conversation_id: null, status: 'scheduled', send_at: '2026-12-04T07:00:00Z' });
     m.composer().vm.$emit('saved', { id: 'd1' });
     m.composer().vm.$emit('sent', sent);
+    m.composer().vm.$emit('scheduled', later);
     m.composer().vm.$emit('holding', true);
     expect(m.wrapper.emitted('saved')).toEqual([[{ id: 'd1' }]]);
     expect(m.wrapper.emitted('sent')).toEqual([[sent]]);
+    expect(m.wrapper.emitted('scheduled')).toEqual([[later]]);
     expect(m.wrapper.emitted('dirty')).toEqual([[true]]);
   });
 
@@ -109,5 +117,20 @@ describe('ComposePane', () => {
     expect(m.wrapper.emitted('close')).toBeUndefined();
     expect(useAssistant().state.draft).toBe('Draft a new email from pedidos@salon.example.');
     expect(useAssistant().state.open).toBe(true);
+  });
+
+  it('shows a scheduled new email opened from «Scheduled» as in the thread, and its composer once it is a draft again', async () => {
+    const m = await mountCompose({ draftId: 'd9' });
+    await m.live();
+    expect(m.params('email_inbox.draft.get')).toEqual([{ id: 'd9' }]);
+    expect(m.composer().exists()).toBe(false);
+    const later = draftOut({ id: 'd9', conversation_id: null, status: 'scheduled', send_at: '2026-12-04T07:00:00Z' });
+    await m.result('email_inbox.draft.get', later);
+    expect([prop<{ id: string }>(m.wrapper.findComponent(ScheduledMessage), 'draft').id, m.composer().exists()]).toEqual(['d9', false]);
+    m.wrapper.findComponent(ScheduledMessage).vm.$emit('cancel');
+    await flush();
+    expect(m.sent().map((call) => call.path)).toContain('/api/email_inbox/drafts/cancel');
+    await m.result('email_inbox.draft.get', { ...later, status: 'draft', send_at: null }, {}, 2);
+    expect([m.wrapper.findComponent(ScheduledMessage).exists(), m.composer().exists()]).toEqual([false, true]);
   });
 });

@@ -2,29 +2,39 @@
 // A conversation in the inbox's page, beside the list or on the whole page: its subject at the top with its own way
 // out, the contact and the account, its facts, the thread from the oldest email to the most recent and, for whoever may
 // answer, the composer to reply or leave a note. The reply is kept as a draft by itself; a note half written, or a draft
-// that could not be kept, is told to the page, which asks before throwing it away. The assistant opens beside it and
-// takes the reply's question, without closing anything.
+// that could not be kept, is told to the page, which asks before throwing it away. What is scheduled shows after the
+// thread, its author's buttons acting on it. The assistant opens beside it and takes the reply's question, without
+// closing anything.
 import { InboxAssignee, InboxNote, type InboxPerson, InboxStatusChoice, InlineFeedback } from '@erplora/ui/components';
+import { useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useConversation } from '../composables/useConversation';
 import { useNotes } from '../composables/useNotes';
+import { useScheduledSend } from '../composables/useScheduledSend';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useTeamSearch } from '../composables/useTeamSearch';
 import { threadTime } from '../lib/time';
 import ConversationFacts from './ConversationFacts.vue';
 import ConversationHead from './ConversationHead.vue';
-import type { DraftSentOut } from '../operations/drafts';
+import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import EmailComposer from './EmailComposer.vue';
 import PaneTop from './PaneTop.vue';
+import ScheduledMessage from './ScheduledMessage.vue';
 import ThreadView from './ThreadView.vue';
 
 const TESTID = 'email-inbox-conversation';
 
 const props = defineProps<{ conversationId: string; zone: string | undefined; wide: boolean }>();
-const emit = defineEmits<{ close: []; dirty: [holding: boolean]; sending: [now: boolean]; sent: [sent: DraftSentOut] }>();
+const emit = defineEmits<{
+  close: [];
+  dirty: [holding: boolean];
+  sending: [now: boolean];
+  sent: [sent: DraftSentOut];
+  scheduled: [draft: DraftOut];
+}>();
 
 const t = useT();
 const locale = useLocale();
@@ -50,6 +60,9 @@ const writing = computed(() => replying.value || noteText.value.trim() !== '');
 watch(writing, (now) => emit('dirty', now));
 const composer = useTemplateRef<InstanceType<typeof EmailComposer>>('composer');
 const thread = computed(() => messages.data.value?.rows ?? []);
+const kept = useLive('email_inbox.draft.for_conversation', { conversation_id: props.conversationId });
+const scheduled = computed(() => kept.data.value?.scheduled ?? []);
+const scheduling = useScheduledSend(() => props.zone);
 /** The reply it writes, in this conversation: the page opens another one in a new pane. */
 const target = { conversationId: props.conversationId };
 
@@ -179,6 +192,17 @@ defineExpose({ flush });
           />
         </template>
       </ThreadView>
+      <ScheduledMessage
+        v-for="one in scheduled"
+        :key="one.id"
+        :draft="one"
+        :zone="zone"
+        :contact="conversation.display_name"
+        :busy="scheduling.busy(one.id)"
+        @send-now="scheduling.sendNow(one)"
+        @reschedule="(at) => scheduling.reschedule(one, at)"
+        @cancel="scheduling.cancel(one, () => undefined, { quiet: true })"
+      />
       <EmailComposer
         v-if="canReply"
         ref="composer"
@@ -194,6 +218,7 @@ defineExpose({ flush });
         @holding="(now) => (replying = now)"
         @sending="(now) => (sending = now)"
         @sent="(out) => emit('sent', out)"
+        @scheduled="(out) => emit('scheduled', out)"
         @assist="assist"
         @add-note="noting.add"
       />

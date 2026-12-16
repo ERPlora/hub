@@ -50,3 +50,6 @@ live("email_inbox.conversation.count_awaiting_reply", on=E.AWAITING_REPLY_EVENTS
 live("email_inbox.conversation.count_assigned", on=E.ASSIGNED_AWAITING_EVENTS)
 live("email_inbox.conversation.notices", on=[*E.AWAITING_REPLY_EVENTS, *CARD])
 live("email_inbox.conversation.assigned_notices", on=[E.ASSIGNED, *REACH, *CARD])
+# The person's scheduled emails that were not sent (F30), whose notices name a card.
+live("email_inbox.draft.count_failed", on=E.FAILED_EVENTS)
+live("email_inbox.draft.failed_notices", on=[*E.FAILED_EVENTS, *CARD])

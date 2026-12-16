@@ -88,7 +88,9 @@
       },
       "signedOut": "The account {address} lost its permission at Microsoft: until someone signs in with Microsoft again, its email does not arrive and nothing is sent from it.",
       "draft": "Draft",
-      "draftBy": "Draft by {name}"
+      "draftBy": "Draft by {name}",
+      "scheduledMark": "Scheduled",
+      "notSentMark": "Not sent"
     },
     "conversation": {
       "loading": "Loading…",
@@ -210,7 +212,7 @@
       },
       "loadError": "The accounts could not be loaded",
       "disconnectTitle": "Disconnect the account {address}?",
-      "disconnectMessage": "Its conversations, its notes and its drafts are deleted from the Hub. The emails stay in the mailbox.",
+      "disconnectMessage": "Its conversations, its notes, its drafts and its scheduled emails are deleted from the Hub. The emails stay in the mailbox.",
       "disconnected": "Account disconnected.",
       "disconnectError": "The account could not be disconnected"
     },
@@ -249,6 +251,34 @@
       "keptInDrafts": "Saved in Drafts",
       "sending": "Sending…",
       "sendingBy": "{name} is sending a reply"
+    },
+    "scheduled": {
+      "title": "Scheduled",
+      "count": "{count} scheduled | {count} scheduled",
+      "columns": {
+        "to": "To",
+        "subject": "Subject",
+        "account": "Account",
+        "sends": "Sends",
+        "status": "Status"
+      },
+      "entity": {
+        "one": "scheduled email",
+        "many": "scheduled emails"
+      },
+      "search": "Search scheduled…",
+      "empty": "Nothing is scheduled.",
+      "noResults": "No results",
+      "loadError": "The scheduled emails could not be loaded",
+      "at": "Scheduled for {day} at {time}",
+      "scheduled": "Scheduled",
+      "notSent": "Not sent",
+      "sendNow": "Send now",
+      "reschedule": "Change the time",
+      "cancel": "Cancel the send",
+      "retry": "Retry",
+      "cancelled": "Send cancelled: it is a draft again.",
+      "label": "Scheduled email"
     }
   }
 }

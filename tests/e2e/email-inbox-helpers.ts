@@ -193,6 +193,30 @@ print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_
   return inA(code);
 }
 
+/** The worker's task of every minute once the scheduled emails' time has come: each is due now and leaves, or stays
+ *  «Not sent» (`email_inbox.draft.send_due`), each handed to its server after its COMMIT, in that process. */
+export function sendScheduledDue(): string {
+  const code = `${OUTBOUND_AT_ONCE}
+from django.utils import timezone
+from apps.email_inbox.models import Draft
+from live.context import Scope, system_context
+from live.operations import get
+Draft.objects.filter(status="scheduled").update(send_at=timezone.now())
+op = get("email_inbox.draft.send_due")
+print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
+`;
+  return inA(code);
+}
+
+/** What a reading of `address` leaves when its server refuses the password (`password_rejected`), or takes it again
+ *  (`connected`): written as the reading writes it, without waiting for one. */
+export function accountState(address: string, status: 'password_rejected' | 'connected'): void {
+  inA(`from apps.email_inbox.models import Account
+Account.objects.filter(address=${JSON.stringify(address)}).update(status=${JSON.stringify(status)})
+print("ok")
+`);
+}
+
 /** Runs `code` in a shell on `a`'s database, as the worker would: what is handed over after its COMMIT is done in that
  *  process, and the shell trusts the fake servers' certificate and address as the stack's Hub does. Gives what it
  *  printed last. */

@@ -69,3 +69,11 @@ export function threadTime(value: string, options: ThreadTimeOptions): string {
   const weekday = new Intl.DateTimeFormat(options.locale || 'en', { weekday: 'short', timeZone: options.timeZone }).format(instant);
   return `${weekday.replace(/\.$/, '')} ${time}`;
 }
+
+/** The day (`16/12`, `12/16`) and the time (`8:00`, `8:00 AM`) a scheduled email leaves, on the business clock. */
+export function scheduledFor(value: string, options: Pick<ListTimeOptions, 'locale' | 'timeZone'>): { day: string; time: string } {
+  const instant = new Date(value);
+  const locale = options.locale || 'en';
+  const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', timeZone: options.timeZone }).format(instant);
+  return { day, time: formatTimeOfDay(wallClockIn(options.timeZone, instant).slice(11), locale) };
+}

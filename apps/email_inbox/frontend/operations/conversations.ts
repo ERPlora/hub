@@ -49,6 +49,8 @@ export interface ConversationOut {
   /** Who is writing a reply in it (the list marks it). */
   draft_author_id?: string | null;
   draft_author_name?: string;
+  /** Whether an email is scheduled in it: `failed` when one could not leave. */
+  scheduled_state?: '' | 'scheduled' | 'failed';
 }
 
 export interface UnreadFiguresOut {

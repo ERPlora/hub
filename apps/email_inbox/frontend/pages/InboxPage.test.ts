@@ -27,6 +27,7 @@ import ConnectAccountModal from '../components/ConnectAccountModal.vue';
 import ConversationPane from '../components/ConversationPane.vue';
 import ConversationTable from '../components/ConversationTable.vue';
 import DraftsTable from '../components/DraftsTable.vue';
+import ScheduledTable from '../components/ScheduledTable.vue';
 import EmailFields from '../components/EmailFields.vue';
 import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
@@ -73,9 +74,18 @@ function byDraft({ url }: { url: string }): Response {
 
 const subject = (m: { wrapper: VueWrapper }) => m.wrapper.findComponent(EmailFields).props('subject');
 
+/** The page of a new email opened on its draft follows it live: it is written in once the Hub says it is a draft. */
+async function opened(m: { result: (op: 'email_inbox.draft.get', data: unknown, match: Record<string, unknown>) => Promise<void> }, id: string) {
+  await m.result('email_inbox.draft.get', { ...DRAFT, id, subject: SUBJECTS[id] ?? '' }, { id });
+  await flush();
+}
+
 /** «Sent» with «Undo» is its own piece (`useUndoSend`): the page hands it what was sent and what to do once undone. */
 const undoable = vi.hoisted(() => vi.fn());
 vi.mock('../composables/useUndoSend', () => ({ useUndoSend: () => ({ undoable, undo: vi.fn() }) }));
+/** «Scheduled for…» with «Undo» is its own piece too (`useScheduledSend`). */
+const announce = vi.hoisted(() => vi.fn());
+vi.mock('../composables/useScheduledSend', () => ({ useScheduledSend: () => ({ announce }) }));
 const ACCOUNTS = 'email_inbox.account.list';
 
 async function setup(options: MountOptions = {}) {
@@ -249,19 +259,53 @@ describe('InboxPage', () => {
     expect(m.router.currentRoute.value.query.conversation).toBe('c1');
   });
 
-  it('shows «Drafts» in place of the conversations, kept in the address, until an account is chosen', async () => {
+  it('shows «Drafts» or «Scheduled» in place of the conversations, kept in the address, until an account is chosen', async () => {
     const m = await setup();
     await m.result(ACCOUNTS, { rows: [account()] });
-    m.wrapper.findComponent(AccountColumn).vm.$emit('update:drafts', true);
+    m.wrapper.findComponent(AccountColumn).vm.$emit('update:folder', 'drafts');
     await flush();
     expect(m.router.currentRoute.value.query.folder).toBe('drafts');
     expect(m.wrapper.findComponent(DraftsTable).exists()).toBe(true);
     expect(m.wrapper.findComponent(ConversationTable).exists()).toBe(false);
-    expect(m.wrapper.findComponent(AccountColumn).props('drafts')).toBe(true);
-    m.wrapper.findComponent(AccountColumn).vm.$emit('update:drafts', false);
+    expect(m.wrapper.findComponent(AccountColumn).props('folder')).toBe('drafts');
+    m.wrapper.findComponent(AccountColumn).vm.$emit('update:folder', 'scheduled');
+    await flush();
+    expect(m.router.currentRoute.value.query.folder).toBe('scheduled');
+    expect([m.wrapper.findComponent(ScheduledTable).exists(), m.wrapper.findComponent(DraftsTable).exists()]).toEqual([true, false]);
+    m.wrapper.findComponent(AccountColumn).vm.$emit('update:folder', null);
     await flush();
     expect(m.router.currentRoute.value.query.folder).toBeUndefined();
     expect(m.wrapper.findComponent(ConversationTable).exists()).toBe(true);
+  });
+
+  it('opens a scheduled reply in its conversation and a scheduled new email on its page', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?folder=scheduled', api: () => Response.json(DRAFT) });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ScheduledTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: 'c1' });
+    await flush();
+    expect(m.router.currentRoute.value.query).toMatchObject({ folder: 'scheduled', conversation: 'c1' });
+    m.wrapper.findComponent(ScheduledTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: null });
+    await flush();
+    expect(m.router.currentRoute.value.query).toMatchObject({ folder: 'scheduled', compose: DRAFT_ID });
+  });
+
+  it('says when a scheduled reply leaves, keeping its conversation; a scheduled new email goes back to the list', async () => {
+    announce.mockClear();
+    const later = { ...DRAFT, conversation_id: 'c1', status: 'scheduled', send_at: '2026-12-04T07:00:00Z' };
+    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationPane).vm.$emit('scheduled', later);
+    await flush();
+    expect(announce).toHaveBeenCalledWith(later, expect.any(Function));
+    expect(m.router.currentRoute.value.query.conversation).toBe('c1');
+    m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
+    await flush();
+    m.wrapper.findComponent(ComposePane).vm.$emit('scheduled', { ...later, id: DRAFT_ID, conversation_id: null });
+    await flush();
+    expect(m.wrapper.findComponent(ComposePane).exists()).toBe(false);
+    announce.mock.calls.at(-1)![1]({ ...DRAFT, conversation_id: null });
+    await flush();
+    expect(m.router.currentRoute.value.query.compose).toBe(DRAFT_ID);
   });
 
   it('opens a reply’s draft in its conversation and a new email’s on its page', async () => {
@@ -279,12 +323,13 @@ describe('InboxPage', () => {
   it('opens each draft with its own words: one, another, then a new email', async () => {
     const m = await setup({ path: `/email_inbox/inbox?folder=drafts&compose=${D1}`, api: byDraft });
     await m.result(ACCOUNTS, { rows: [account()] });
-    await flush();
+    await opened(m, D1);
     expect(subject(m)).toBe('Uno');
     m.wrapper.findComponent(DraftsTable).vm.$emit('open', { id: D2, conversation_id: null });
     await flush();
+    await opened(m, D2);
     expect(subject(m)).toBe('Dos');
-    m.wrapper.findComponent(AccountColumn).vm.$emit('update:drafts', false);
+    m.wrapper.findComponent(AccountColumn).vm.$emit('update:folder', null);
     await flush();
     m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
     await flush();
@@ -302,15 +347,17 @@ describe('InboxPage', () => {
     await flush();
     undoable.mock.calls.at(-1)![1]({ ...DRAFT, id: D1 });
     await flush();
+    await opened(m, D1);
     expect(subject(m)).toBe('Uno');
   });
 
-  it('counts the person’s drafts for the column', async () => {
+  it('counts the person’s drafts and scheduled emails for the column', async () => {
     const m = await setup();
     await m.result(ACCOUNTS, { rows: [account()] });
-    expect(m.params('email_inbox.draft.list')).toContainEqual({ limit: 1 });
+    expect(m.params('email_inbox.draft.list')).toEqual(expect.arrayContaining([{ limit: 1 }, { limit: 1, scheduled: true }]));
     await m.result('email_inbox.draft.list', { rows: [], total: 4, limit: 1, offset: 0 }, { limit: 1 });
-    expect(m.wrapper.findComponent(AccountColumn).props('draftCount')).toBe(4);
+    await m.result('email_inbox.draft.list', { rows: [], total: 1, limit: 1, offset: 0 }, { limit: 1, scheduled: true });
+    expect(m.wrapper.findComponent(AccountColumn).props('counts')).toEqual({ drafts: 4, scheduled: 1 });
   });
 
   it('opens no new email for whoever may not answer, even from a link', async () => {

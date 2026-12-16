@@ -7,6 +7,8 @@ refused as an action they may not do.
 No basic role lacks the permission today: these tests take the employee's role without it, as a role the business
 makes may be. Every caller is a person signed in to business A."""
 
+import base64
+import datetime as dt
 import json
 
 import pytest
@@ -216,3 +218,32 @@ def test_a_card_made_from_a_nameless_conversation_takes_the_address_as_its_name_
     client.force_login(staff["eva"])
     made = post(client, "/email_inbox/conversations/customer", {"id": str(staff["nameless"].id), "create": True}).json()
     assert (made["display_name"], made["customer_name"], made["contact_address"]) == (MASKED, MASKED, None)
+
+
+def test_without_it_scheduled_emails_and_their_download_come_without_their_addresses(staff, lacking, client):
+    client.force_login(staff["eva"])
+    draft = post(client, "/email_inbox/drafts/save", {
+        "send_key": "018f0000-0000-7000-8000-0000000000d5",
+        "version": 0,
+        "conversation_id": str(staff["nameless"].id),
+        "to": [{"address": NAMELESS}],
+        "text": "Sí",
+    }).json()
+    at = (NOW + dt.timedelta(days=400)).isoformat()
+    scheduled = post(client, "/email_inbox/drafts/schedule", {"id": draft["id"], "version": draft["version"], "send_at": at})
+    assert (scheduled.status_code, scheduled.json()["to"]) == (200, None)
+    [row] = get(client, "/email_inbox/drafts", scheduled="true").json()["rows"]
+    assert (row["to"], row["recipients"]) == (None, MASKED)
+    seen = get(client, "/email_inbox/drafts/conversation", conversation_id=str(staff["nameless"].id)).json()
+    assert seen["scheduled"][0]["to"] is None
+    columns = [{"key": "recipients", "label": "To"}, {"key": "subject", "label": "Subject"}]
+    asked = {
+        "operation": "email_inbox.draft.list",
+        "params": json.dumps({"scheduled": True}),
+        "format": "csv",
+        "title": "Scheduled",
+        "columns": json.dumps(columns),
+    }
+    file = get(client, "/lists/export", **asked).json()
+    written = base64.b64decode(file["content_base64"]).decode("utf-8-sig")
+    assert MASKED in written and NAMELESS not in written

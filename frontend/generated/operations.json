@@ -2575,6 +2575,10 @@
     "method": "post",
     "path": "/api/email_inbox/drafts/send-now"
   },
+  "email_inbox.draft.schedule": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/schedule"
+  },
   "flow.flow.list": {
     "method": "get",
     "path": "/api/flow/flows"

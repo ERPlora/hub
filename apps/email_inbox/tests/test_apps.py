@@ -133,6 +133,7 @@ def test_the_bell_counts_the_customer_emails_waiting_for_an_answer():
         "microsoft_signed_out",
         "awaiting_reply",
         "assigned_to_me",
+        "scheduled_failed",
     ]
     counter = by_key(inbox().bell, "awaiting_reply")
     assert isinstance(counter, BellCounter)
@@ -179,7 +180,7 @@ def test_the_bell_counts_what_somebody_else_assigned_to_the_person():
 def test_it_tells_the_device_of_each_customer_email_left_waiting():
     """EMAIL_INBOX-F05: «Email · {display_name}» with the subject; a tap opens that conversation. Refreshed by an email
     arriving, a conversation opened again or moved to «Important»."""
-    assert [notice.key for notice in inbox().notices] == ["awaiting_reply", "assigned"]
+    assert [notice.key for notice in inbox().notices] == ["awaiting_reply", "assigned", "scheduled_failed"]
     notice = by_key(inbox().notices, "awaiting_reply")
     assert isinstance(notice, DeviceNotice)
     assert (notice.operation, list(notice.when), dict(notice.params)) == ("email_inbox.conversation.notices", [], {})
@@ -201,3 +202,27 @@ def test_it_tells_the_device_of_each_conversation_somebody_else_assigned_to_the_
     assert set(notice.refresh_on) <= set(live_registry.subscribable[notice.operation])
     with translation.override("es"):
         assert [str(text) for text in notice.title] == ["Conversación asignada a ti"]
+
+
+def test_whoever_scheduled_an_email_that_was_not_sent_is_told_on_the_bell_and_the_device():
+    """EMAIL_INBOX-F30: «1 scheduled email was not sent», leading to «Scheduled»; on the device, with whom it was for and
+    why, a tap opening that email."""
+    counter = by_key(inbox().bell, "scheduled_failed")
+    assert (counter.operation, counter.route, counter.icon, counter.permission, counter.severity) == (
+        "email_inbox.draft.count_failed",
+        "/email_inbox/inbox?folder=scheduled",
+        "ion:time-outline",
+        "email_inbox.reply",
+        "danger",
+    )
+    assert_counter_follows_its_events_and_shows_its_icon(counter, events.ALL)
+    notice = by_key(inbox().notices, "scheduled_failed")
+    assert [str(text) for text in notice.body] == ["{display_name}", "{reason}"]
+    assert (notice.route, notice.permission) == ("/email_inbox/inbox?{opens}", "email_inbox.reply")
+    assert list(notice.refresh_on) == [events.DRAFT_FAILED]
+    assert set(notice.refresh_on) <= set(live_registry.subscribable[notice.operation])
+    with translation.override("es"):
+        assert [str(text) for text in notice.title] == ["Un correo programado no se ha enviado"]
+        assert counter.title % {"count": 1} == "1 correo programado no se ha enviado"
+        assert counter.title % {"count": 2} == "2 correos programados no se han enviado"
+        assert str(counter.action_label) == "Ver el correo"

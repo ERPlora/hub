@@ -1,8 +1,8 @@
 // The composer of a reply and of a new email (EMAIL_INBOX-F12, F13, F17, F24, F25): the library's InboxComposer with the
 // email's fields, its draft saved by itself and said, somebody else's draft read with «Take the draft», a draft changed
-// elsewhere said with «Load the latest», discarding asked first, the internal note, and «Send», whose answer the page
-// takes for «Undo»; a refusal keeps what is written with its reason.
-import { InboxComposer, InboxDraftLine } from '@erplora/ui/components';
+// elsewhere said with «Load the latest», discarding asked first, the internal note, «Send», whose answer the page
+// takes for «Undo», and «Send later» beside it (EMAIL_INBOX-F28); a refusal keeps what is written with its reason.
+import { InboxComposer, InboxDraftLine, SendLaterButton } from '@erplora/ui/components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { account, click, flush, message, mountInbox, prop, words } from '../__tests__/mount-inbox';
@@ -178,6 +178,32 @@ describe('EmailComposer: a reply', () => {
     await flush();
     expect(prop(no.composer(), 'error')).toBe('The account no longer accepts its password.');
     expect(prop(no.composer(), 'modelValue')).toBe('Hola');
+  });
+
+  it('schedules with «Send later» on the business clock, tells the page and folds; a refusal keeps it', async () => {
+    const later = draft({ status: 'scheduled', send_at: '2026-12-04T07:00:00Z', version: 2 });
+    const m = await mountReply(draft(), { '/api/email_inbox/drafts/schedule': [200, later] });
+    const clock = m.wrapper.findComponent(SendLaterButton);
+    expect([prop(clock, 'timeZone'), prop(clock, 'disabled')]).toEqual(['Europe/Madrid', false]);
+    clock.vm.$emit('schedule', '2026-12-04T07:00:00.000Z');
+    await flush();
+    expect(m.sent().find((call) => call.path === '/api/email_inbox/drafts/schedule')?.body).toEqual({ id: 'd1', version: 1, send_at: '2026-12-04T07:00:00.000Z' });
+    expect(m.wrapper.emitted('scheduled')).toEqual([[later]]);
+    expect(prop(m.composer(), 'open')).toBe(false);
+    const refused = { error: { code: 'email_inbox.password_rejected', message: 'The account no longer accepts its password.' } };
+    const no = await mountReply(draft(), { '/api/email_inbox/drafts/schedule': [409, refused] });
+    no.wrapper.findComponent(SendLaterButton).vm.$emit('schedule', '2026-12-04T07:00:00.000Z');
+    await flush();
+    expect([prop(no.composer(), 'error'), prop(no.composer(), 'modelValue')]).toEqual(['The account no longer accepts its password.', 'Hola']);
+  });
+
+  it('keeps «Send later» off with nothing to send, or with somebody else’s draft', async () => {
+    const empty = await mountReply();
+    empty.composer().vm.$emit('update:open', true);
+    await flush();
+    expect(prop(empty.wrapper.findComponent(SendLaterButton), 'disabled')).toBe(true);
+    const theirs = await mountReply(draft({ mine: false, author_name: 'Marta' }));
+    expect(prop(theirs.wrapper.findComponent(SendLaterButton), 'disabled')).toBe(true);
   });
 
   it('says whom a reply must go to when «To» was emptied, and keeps what is written', async () => {

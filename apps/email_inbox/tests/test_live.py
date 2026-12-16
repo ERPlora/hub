@@ -72,6 +72,7 @@ def test_the_drafts_follow_each_draft_and_the_email_that_leaves():
         E.DRAFT_TAKEN,
         E.DRAFT_SCHEDULED,
         E.DRAFT_CANCELLED,
+        E.DRAFT_FAILED,
         E.MESSAGE_SENT,
     ]
     assert followed["email_inbox.draft.list"] == drafts
@@ -91,3 +92,5 @@ def test_what_the_bell_and_the_device_are_told_follows_its_events():
     assert followed["email_inbox.conversation.count_assigned"] == [*awaiting, E.ASSIGNED]
     assert followed["email_inbox.conversation.notices"] == [*awaiting, *CARD]
     assert followed["email_inbox.conversation.assigned_notices"] == [E.ASSIGNED, *REACH, *CARD]
+    assert followed["email_inbox.draft.count_failed"] == E.FAILED_EVENTS
+    assert followed["email_inbox.draft.failed_notices"] == [*E.FAILED_EVENTS, *CARD]

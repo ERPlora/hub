@@ -8,7 +8,6 @@ import datetime as dt
 import uuid
 
 import pytest
-from django.utils import timezone
 from live.errors import Conflict, InvalidPayload, NotFound
 
 from apps.customer.models import Customer
@@ -17,44 +16,9 @@ from apps.email_inbox.models import Account, AccountAccess, Conversation, Draft,
 from apps.email_inbox.services import draft_sending
 
 from .conftest import HUB_DB, NOW, as_person, events, make_message, run, system
+from .drafting import act, leave_now, save, send, written
 
 pytestmark = HUB_DB
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    """A clock the test moves: it starts at ``NOW``."""
-    moment = {"now": NOW}
-    monkeypatch.setattr(timezone, "now", lambda: moment["now"])
-
-    def move(seconds: float) -> None:
-        moment["now"] += dt.timedelta(seconds=seconds)
-
-    return move
-
-
-def save(user, **fields):
-    payload = {"send_key": str(uuid.uuid4()), "version": 0, **fields}
-    return run("email_inbox.draft.save", payload, as_person(user))
-
-
-def written(user, lucia, **fields):
-    fields.setdefault("text", "El viernes tenemos sitio.")
-    fields.setdefault("to", [{"address": "lucia@cliente.example", "name": "Lucía Ferrer"}])
-    return save(user, conversation_id=str(lucia.id), **fields)
-
-
-def send(user, draft, version=None):
-    return run("email_inbox.draft.send", {"id": str(draft.id), "version": version or draft.version}, as_person(user))
-
-
-def act(name, user, draft):
-    return run(f"email_inbox.draft.{name}", {"id": str(draft.id)}, as_person(user))
-
-
-def leave_now(user, going, language="en"):
-    """What the screen asks when the notice of ``going`` (what «Send» answered) ends."""
-    return run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(user, language=language))
 
 
 # ── Send: on its way, nothing leaves yet ────────────────────────────────────────────────────────────────────────────
@@ -72,7 +36,7 @@ def test_send_leaves_it_on_its_way_for_ten_seconds_and_nothing_leaves_yet(clock,
     assert out.seconds_left == 10
     assert not Message.objects.filter(direction="outbound").exists()
     assert events("email_inbox.draft.scheduled") == [
-        {"id": str(draft.id), "conversation_id": str(lucia.id), "account_id": str(citas.id)}
+        {"id": str(draft.id), "conversation_id": str(lucia.id), "account_id": str(citas.id), "later": False}
     ]
 
 

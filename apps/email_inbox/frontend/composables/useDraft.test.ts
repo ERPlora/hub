@@ -130,6 +130,27 @@ describe('useDraft: a reply', () => {
     expect([s.it.form.value.text, s.it.error.value]).toEqual(['Hola', 'The account no longer accepts its password.']);
   });
 
+  it('schedules what is unsaved first, from the version the person sees, and starts again', async () => {
+    const later = draft({ text: 'Hola, Lucía', version: 3, status: 'scheduled', send_at: '2026-12-04T07:00:00Z' });
+    const s = await reply({
+      '/api/email_inbox/drafts/save': [200, draft({ text: 'Hola, Lucía', version: 2 })],
+      '/api/email_inbox/drafts/schedule': [200, later],
+    }, draft());
+    s.it.form.value.text = 'Hola, Lucía';
+    const scheduled = await s.it.schedule('2026-12-04T07:00:00.000Z');
+    expect(s.calls('save')).toHaveLength(1);
+    expect(s.calls('schedule').map((call) => call.body)).toEqual([{ id: 'd1', version: 2, send_at: '2026-12-04T07:00:00.000Z' }]);
+    expect(scheduled).toEqual(later);
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], subject: '', text: '' });
+  });
+
+  it('keeps what is written with the reason when scheduling is refused', async () => {
+    const refused = { error: { code: 'email_inbox.password_rejected', message: 'The account no longer accepts its password.' } };
+    const s = await reply({ '/api/email_inbox/drafts/schedule': [409, refused] }, draft());
+    expect(await s.it.schedule('2026-12-04T07:00:00.000Z')).toBeNull();
+    expect([s.it.form.value.text, s.it.error.value]).toEqual(['Hola', 'The account no longer accepts its password.']);
+  });
+
   it('throws it away and starts again', async () => {
     const s = await reply({}, draft());
     await s.it.discard();

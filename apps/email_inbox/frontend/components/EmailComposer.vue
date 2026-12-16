@@ -1,9 +1,16 @@
 <script setup lang="ts">
 // The composer of a reply (at the foot of a conversation, with its internal note) and of a new email (on its page): the
 // library's InboxComposer with the email's fields, its draft kept by itself and said, somebody else's draft read with
-// «Take the draft», a draft changed elsewhere said with «Load the latest», throwing it away asked first, and «Send»,
-// whose answer goes to the page for «Undo».
-import { type InboxComposerMode, InboxComposer, InboxDraftLine, InlineFeedback, useConfirm } from '@erplora/ui/components';
+// «Take the draft», a draft changed elsewhere said with «Load the latest», throwing it away asked first, «Send», whose
+// answer goes to the page for «Undo», and «Send later» beside it, whose scheduled email goes to the page for its notice.
+import {
+  type InboxComposerMode,
+  InboxComposer,
+  InboxDraftLine,
+  InlineFeedback,
+  SendLaterButton,
+  useConfirm,
+} from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -42,6 +49,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{
   sent: [sent: DraftSentOut];
+  scheduled: [draft: DraftOut];
   saved: [draft: DraftOut];
   assist: [];
   'add-note': [text: string];
@@ -108,6 +116,14 @@ async function send(): Promise<void> {
   if (!sent) return;
   if (reply) open.value = false;
   emit('sent', sent);
+}
+
+/** «Send later»: scheduled for ``at``, it leaves the composer, and the page says when it leaves. */
+async function later(at: string): Promise<void> {
+  const scheduled = await draft.schedule(at);
+  if (!scheduled) return;
+  if (reply) open.value = false;
+  emit('scheduled', scheduled);
 }
 
 async function discard(): Promise<void> {
@@ -197,6 +213,14 @@ defineExpose({ flush: draft.flush, written: draft.written });
           </ion-button>
         </template>
       </InlineFeedback>
+    </template>
+    <template #later="{ sendable }">
+      <SendLaterButton
+        :time-zone="zone ?? 'UTC'"
+        :disabled="!sendable || !zone"
+        :testid="`${testid}-later`"
+        @schedule="later"
+      />
     </template>
     <template #fields>
       <EmailFields

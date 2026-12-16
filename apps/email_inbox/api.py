@@ -19,7 +19,14 @@ from apps.email_inbox.schemas.accounts import (
     EmailAgentListIn,
 )
 from apps.email_inbox.schemas.attachments import AttachmentFetchIn
-from apps.email_inbox.schemas.drafts import DraftListIn, DraftRefIn, DraftSaveIn, DraftSendIn, ForConversationIn
+from apps.email_inbox.schemas.drafts import (
+    DraftListIn,
+    DraftRefIn,
+    DraftSaveIn,
+    DraftScheduleIn,
+    DraftSendIn,
+    ForConversationIn,
+)
 from apps.email_inbox.schemas.conversations import (
     AssignIn,
     ConversationListIn,
@@ -221,3 +228,8 @@ async def draft_cancel_send(request, data: DraftRefIn):
 @bind(router, "email_inbox.draft.send_now", "/email_inbox/drafts/send-now")
 async def draft_send_now(request, data: DraftSendIn):
     return await run_operation(request, services.draft_sending.send_now, data)
+
+
+@bind(router, "email_inbox.draft.schedule", "/email_inbox/drafts/schedule")
+async def draft_schedule(request, data: DraftScheduleIn):
+    return await run_operation(request, services.draft_sending.schedule, data)

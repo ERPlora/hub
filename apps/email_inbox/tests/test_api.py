@@ -46,6 +46,7 @@ ROUTES = {
     ("POST", "/email_inbox/drafts/send", "email_inbox.draft.send"),
     ("POST", "/email_inbox/drafts/cancel", "email_inbox.draft.cancel_send"),
     ("POST", "/email_inbox/drafts/send-now", "email_inbox.draft.send_now"),
+    ("POST", "/email_inbox/drafts/schedule", "email_inbox.draft.schedule"),
 }
 
 

@@ -12,6 +12,7 @@ from live.outbox import record_event
 
 from apps.email_inbox import events
 from apps.email_inbox.models import Draft, Message
+from apps.email_inbox.models.drafts import ACTIVE, LATER
 from apps.email_inbox.queries import access
 from apps.email_inbox.queries.drafts import (
     DRAFT_GONE,
@@ -38,13 +39,16 @@ ALREADY_SENT_CODE = "email_inbox.already_sent"
 ALREADY_SENT = _("This email has already left.")
 REPLY_ON_ITS_WAY_CODE = "email_inbox.reply_on_its_way"
 REPLY_ON_ITS_WAY = _("A reply to this conversation is on its way: wait until it leaves or until it is undone.")
+SCHEDULED_CODE = "email_inbox.draft_scheduled"
+SCHEDULED = _("This email is scheduled: cancel its sending to change it.")
 
 NOT_A_TOOL = {"description": "Not an assistant tool: the inbox's composer keeps what is written.", "risk": "high"}
 
 
-def told(ctx: OperationContext, name: str, draft: Draft) -> None:
+def told(ctx: OperationContext, name: str, draft: Draft, **extra) -> None:
     conversation_id = str(draft.conversation_id) if draft.conversation_id else None
-    record_event(ctx, name, {"id": str(draft.id), "conversation_id": conversation_id, "account_id": str(draft.account_id)})
+    payload = {"id": str(draft.id), "conversation_id": conversation_id, "account_id": str(draft.account_id), **extra}
+    record_event(ctx, name, payload)
 
 
 def gone() -> NotFound:
@@ -58,6 +62,8 @@ def refuse_unless_own(draft: Draft, person) -> None:
 
 
 def refuse_unless_draft(draft: Draft) -> None:
+    if draft.status in LATER:
+        raise Conflict(str(SCHEDULED), code=SCHEDULED_CODE)
     if draft.status != Draft.Status.DRAFT:
         raise Conflict(str(ON_ITS_WAY), code=ON_ITS_WAY_CODE)
 
@@ -68,8 +74,9 @@ def refuse_unless_current(draft: Draft, version: int) -> None:
 
 
 def _refuse_a_second_reply(conversation) -> None:
-    """One reply at a time in a conversation: the one being written, or the one on its way, which «Undo» brings back."""
-    present = Draft.objects.filter(conversation=conversation).values_list("status", flat=True).first()
+    """One reply at a time in a conversation: the one being written, or the one on its way, which «Undo» brings back.
+    What is scheduled for later does not count."""
+    present = Draft.objects.filter(conversation=conversation, status__in=ACTIVE).values_list("status", flat=True).first()
     if present == Draft.Status.SENDING:
         raise Conflict(str(REPLY_ON_ITS_WAY), code=REPLY_ON_ITS_WAY_CODE)
     if present is not None:

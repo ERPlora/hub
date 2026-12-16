@@ -193,10 +193,11 @@ function chooseOrder(value: unknown): void {
           :class="{ 'ei-summary--unread': row.unread_count > 0 }"
           data-testid="email-inbox-summary"
         >
-          <template v-if="row.draft_author_id">
+          <template v-if="row.draft_author_id || row.scheduled_state">
             <DraftMark
               :author-id="row.draft_author_id"
               :author-name="row.draft_author_name"
+              :scheduled-state="row.scheduled_state"
             /> ·
           </template>
           <strong class="ei-summary__subject">{{ row.subject }}</strong>

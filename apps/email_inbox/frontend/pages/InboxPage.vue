@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Email inbox › Inbox: opening it asks the Hub to read the person's accounts now; their accounts beside the
-// conversations of the chosen one (or all) and view, or the person's drafts; a conversation, or «Write an email», opens
-// in the page beside the list (or on the whole page), kept in the address so a link opens it; what is sent says «Sent»
-// with «Undo» for a few seconds; what is written is kept as a draft first, and only a note half written (or a draft
-// that could not be kept) asks before leaving; with no account, why and what to do.
+// conversations of the chosen one (or all) and view, or the person's drafts or scheduled emails; a conversation, or
+// «Write an email», opens in the page beside the list (or on the whole page), kept in the address so a link opens it;
+// what is sent says «Sent» with «Undo» for a few seconds, and what is scheduled says when it leaves, with «Undo»; what
+// is written is kept as a draft first, and only a note half written (or a draft that could not be kept) asks before
+// leaving; with no account, why and what to do.
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
@@ -21,13 +22,15 @@ import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
 import InboxLayout from '../components/InboxLayout.vue';
 import InboxNotices, { blockingError } from '../components/InboxNotices.vue';
+import ScheduledTable from '../components/ScheduledTable.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
 import { useConnectedCount } from '../composables/useConnectedCount';
-import { useDraftsFolder } from '../composables/useDraftsFolder';
+import { useFolders } from '../composables/useFolders';
 import { useInboxFilters } from '../composables/useInboxFilters';
 import { useInboxList } from '../composables/useInboxList';
 import { useInboxPane } from '../composables/useInboxPane';
 import { useOpenerFocus } from '../composables/useOpenerFocus';
+import { useScheduledSend } from '../composables/useScheduledSend';
 import { useUndoSend } from '../composables/useUndoSend';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ConversationOut } from '../operations/conversations';
@@ -60,8 +63,9 @@ const reading = useCommand('email_inbox.account.refresh');
 onMounted(() => void reading.run({}).catch(() => undefined));
 
 const panes = useInboxPane();
-const folder = useDraftsFolder();
+const folder = useFolders();
 const { undoable } = useUndoSend();
+const scheduling = useScheduledSend(() => zone.value);
 /** Each new email opened is a page of its own; once kept, its draft goes on in that same page. */
 let newOnes = 0;
 const keptAs = new Map<string, string>();
@@ -134,6 +138,13 @@ function sent(out: DraftSentOut): void {
   undoable(out, undone);
 }
 
+/** Scheduled: a new email's page closes, a reply stays in its conversation, and a notice says when it leaves. */
+function scheduled(out: DraftOut): void {
+  holding.value = false;
+  if (pane.value?.kind === 'compose') void panes.close();
+  scheduling.announce(out, undone);
+}
+
 /** A new email once kept: its address names its draft, so a reload or a link goes on with it. */
 function kept(draft: DraftOut): void {
   if (pane.value?.kind !== 'compose' || pane.value.id === draft.id) return;
@@ -166,16 +177,21 @@ function kept(draft: DraftOut): void {
       <template #accounts>
         <AccountColumn
           v-model:selected="accountId"
-          :drafts="folder.open.value"
-          :draft-count="folder.count.value"
+          :folder="folder.open.value"
+          :counts="folder.counts.value"
           :accounts="accounts"
           :loading="accountsStatus === 'loading'"
-          @update:drafts="folder.show"
+          @update:folder="folder.show"
           @connect="connecting = true"
         />
       </template>
       <DraftsTable
-        v-if="folder.open.value"
+        v-if="folder.open.value === 'drafts'"
+        :zone="zone"
+        @open="openDraft"
+      />
+      <ScheduledTable
+        v-else-if="folder.open.value === 'scheduled'"
         :zone="zone"
         @open="openDraft"
       />
@@ -224,6 +240,7 @@ function kept(draft: DraftOut): void {
           :zone="zone"
           :wide="wide"
           @sent="sent"
+          @scheduled="scheduled"
           @close="leaveThen(panes.close)"
           @dirty="(now) => (holding = now)"
           @sending="(now) => (sending = now)"
@@ -239,6 +256,7 @@ function kept(draft: DraftOut): void {
           :wide="wide"
           @close="leaveThen(panes.close)"
           @sent="sent"
+          @scheduled="scheduled"
           @saved="kept"
           @dirty="(now) => (holding = now)"
           @sending="(now) => (sending = now)"

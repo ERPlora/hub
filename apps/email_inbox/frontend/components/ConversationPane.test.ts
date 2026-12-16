@@ -3,7 +3,9 @@
 // the thread from the oldest email to the most recent, and the composer for whoever may answer; «Loading…», «The
 // conversation could not be loaded» or «You have no access to this email account.»; a change refused says why; a note
 // half written or a reply that could not be kept is told to the page, which asks before throwing it away; what is sent
-// goes to the page for «Undo»; the assistant opens beside it and closes nothing.
+// goes to the page for «Undo»; what is scheduled shows at the end of the thread, for everyone who reads it, and its
+// author sends it now, changes its time or cancels it from there (EMAIL_INBOX-F28, F29); the assistant opens beside it
+// and closes nothing.
 import {
   configureAssistant,
   createAssistant,
@@ -22,6 +24,8 @@ import ConversationPane from './ConversationPane.vue';
 import CustomerLink from './CustomerLink.vue';
 import PaneTop from './PaneTop.vue';
 import EmailComposer from './EmailComposer.vue';
+import ScheduledMessage from './ScheduledMessage.vue';
+import { draftOut } from '../__tests__/draft-out';
 
 // Thursday 3 December 2026 in Madrid: what came that day says its time alone.
 beforeEach(() => {
@@ -194,6 +198,33 @@ describe('ConversationPane', () => {
     expect(m.top().props('held')).toBe(false);
     expect(m.wrapper.emitted('sending')).toEqual([[true], [false]]);
     expect(m.wrapper.emitted('sent')).toEqual([[sent]]);
+  });
+
+  it('shows its scheduled emails after the thread, and its author acts on them through the server', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    const later = draftOut({ id: 's1', status: 'scheduled', send_at: '2026-12-04T07:00:00Z', version: 3 });
+    const theirs = draftOut({ id: 's2', status: 'failed', mine: false, author_name: 'Marta', error: 'No salió.' });
+    await m.result('email_inbox.draft.for_conversation', { draft: null, scheduled: [later, theirs], reply_to: [] });
+    const shown = m.wrapper.findAllComponents(ScheduledMessage);
+    expect(shown.map((one) => prop<{ id: string }>(one, 'draft').id)).toEqual(['s1', 's2']);
+    expect(prop(shown[0], 'contact')).toBe('Carmen Ruiz');
+    const thread = m.find('email-inbox-thread').element;
+    expect(thread.compareDocumentPosition(shown[0].element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    shown[0].vm.$emit('send-now');
+    shown[0].vm.$emit('reschedule', '2026-12-04T08:00:00.000Z');
+    shown[0].vm.$emit('cancel');
+    await flush();
+    const asked = m.sent().filter((call) => call.path.startsWith('/api/email_inbox/drafts/')).map((call) => call.path);
+    expect(asked).toEqual(['/api/email_inbox/drafts/send-now', '/api/email_inbox/drafts/schedule', '/api/email_inbox/drafts/cancel']);
+  });
+
+  it('hands what is scheduled from its composer to the page', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    const later = draftOut({ status: 'scheduled', send_at: '2026-12-04T07:00:00Z' });
+    m.wrapper.findComponent(EmailComposer).vm.$emit('scheduled', later);
+    expect(m.wrapper.emitted('scheduled')).toEqual([[later]]);
   });
 
   it('hands the reply to the assistant with the conversation named, and closes nothing', async () => {

@@ -3,6 +3,7 @@
 // draft live: the person's own is taken from another device while nothing is unsaved here, somebody else's is read
 // (with whether they are typing) until it is taken, and one on its way is read in the composer's place until it leaves
 // or is undone. A new email is read back once by its id. Leaving the browser with something not kept yet asks first.
+// Sending it and scheduling it for later both save what is unsaved first and start a new draft once the Hub takes it.
 import type { ApiError } from '@erplora/ui/sdk';
 import { computed, onBeforeUnmount, type Ref, ref, watch } from 'vue';
 
@@ -35,8 +36,9 @@ function follow(d: Draft): void {
   });
 }
 
-/** Send the draft as the person sees it, saved first; `null` with the reason when it does not go. */
-async function sendIt(d: Draft, saver: DraftSaver): Promise<DraftSentOut | null> {
+/** Hand the draft as the person sees it, saved first, to ``ask`` (send it, or schedule it); `null` with the reason when
+ *  it does not go. */
+async function sendIt<T>(d: Draft, saver: DraftSaver, ask: (base: DraftOut) => Promise<T>): Promise<T | null> {
   d.error.value = '';
   try {
     const base = (await saver.flush()) ? d.base.value : null;
@@ -44,12 +46,22 @@ async function sendIt(d: Draft, saver: DraftSaver): Promise<DraftSentOut | null>
       d.error.value = d.conflict.value || d.saveError.value;
       return null;
     }
-    const out = await d.client.api.call('email_inbox.draft.send', { id: base.id, version: base.version });
+    const out = await ask(base);
     startAgain(d);
     return out;
   } catch (failure) {
     d.error.value = (failure as ApiError).message;
     return null;
+  }
+}
+
+/** Run ``job`` with ``flag`` up. */
+async function going<T>(flag: Ref<boolean>, job: () => Promise<T>): Promise<T> {
+  flag.value = true;
+  try {
+    return await job();
+  } finally {
+    flag.value = false;
   }
 }
 
@@ -137,12 +149,12 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     sending,
     taking,
     flush: () => saver.flush(),
-    send: async () => {
-      sending.value = true;
-      const out = await sendIt(d, saver);
-      sending.value = false;
-      return out;
-    },
+    send: (): Promise<DraftSentOut | null> =>
+      going(sending, () => sendIt(d, saver, (base) => d.client.api.call('email_inbox.draft.send', { id: base.id, version: base.version }))),
+    schedule: (at: string): Promise<DraftOut | null> =>
+      going(sending, () =>
+        sendIt(d, saver, (base) => d.client.api.call('email_inbox.draft.schedule', { id: base.id, version: base.version, send_at: at })),
+      ),
     discard: () => busy(d, ref(false), () => discardIt(d, saver)),
     take: () => busy(d, taking, () => takeIt(d)),
     loadLatest: () => loadLatest(d),

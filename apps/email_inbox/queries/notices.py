@@ -1,6 +1,7 @@
 """What the inbox tells a person, for the bell and the device: the customer emails waiting for an answer
-(EMAIL_INBOX-F05) and what somebody else assigned to them (F15). Only «Important» (newsletters and notices tell
-nobody) and only the accounts the person sees; a new email of an assigned conversation is told only to whoever has it."""
+(EMAIL_INBOX-F05), what somebody else assigned to them (F15) and their own scheduled emails that were not sent (F30).
+Only «Important» (newsletters and notices tell nobody) and only the accounts the person sees; a new email of an
+assigned conversation is told only to whoever has it."""
 
 from django.db.models import QuerySet
 from django.db.models.functions import Coalesce
@@ -8,10 +9,19 @@ from django.utils import timezone
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
-from apps.email_inbox.models import Conversation, View
+from apps.email_inbox.models import Conversation, Draft, View
 from apps.email_inbox.queries import access
 from apps.email_inbox.queries.conversations import AWAITING_REPLY, actor_id, display_name
-from apps.email_inbox.schemas.notices import AssignedCountOut, AwaitingCountOut, NoticeCountIn, NoticesIn, NoticesOut
+from apps.email_inbox.queries.drafts import recipients
+from apps.email_inbox.schemas.notices import (
+    AssignedCountOut,
+    AwaitingCountOut,
+    FailedCountOut,
+    FailedNoticesOut,
+    NoticeCountIn,
+    NoticesIn,
+    NoticesOut,
+)
 from base.inbox_notices import NOTICES_WINDOW, given_by_another, given_since, hears_new_messages
 
 
@@ -93,3 +103,45 @@ def assigned_notices(ctx: OperationContext, data: NoticesIn) -> dict:
     device tells each (conversation, instant) once, so assigned to them again is told again."""
     since = data.since or timezone.now() - NOTICES_WINDOW
     return _told(ctx, _important(ctx).filter(given_since(actor_id(ctx), since)), "assigned_at", data.limit)
+
+
+def _not_sent(ctx: OperationContext):
+    """The caller's own scheduled emails that could not leave, on the accounts they reach."""
+    rows = Draft.objects.filter(status=Draft.Status.FAILED, account__in=access.accounts_of(ctx))
+    return rows.filter(author_id=actor_id(ctx)) if actor_id(ctx) else rows.none()
+
+
+@operation(
+    "email_inbox.draft.count_failed",
+    kind="query",
+    permission="email_inbox.reply",
+    input=NoticeCountIn,
+    output=FailedCountOut,
+    ai=INTERNAL,
+)
+def count_failed(ctx: OperationContext, data: NoticeCountIn) -> dict:
+    return {"count": _not_sent(ctx).count()}
+
+
+def _failed_row(ctx: OperationContext, draft: Draft) -> dict:
+    if draft.conversation is not None:
+        shown, opens = display_name(ctx, draft.conversation), f"conversation={draft.conversation_id}"
+    else:
+        shown, opens = recipients(ctx, draft.to[:1]), f"compose={draft.id}"
+    return {"id": draft.id, "at": draft.send_at, "display_name": shown, "reason": draft.error_message, "opens": opens}
+
+
+@operation(
+    "email_inbox.draft.failed_notices",
+    kind="query",
+    permission="email_inbox.reply",
+    input=NoticesIn,
+    output=FailedNoticesOut,
+    ai=INTERNAL,
+)
+def failed_notices(ctx: OperationContext, data: NoticesIn) -> dict:
+    """Each of the caller's scheduled emails that was to leave since ``data.since`` and could not: the device tells each
+    (email, time it was to leave) once, so one scheduled again that fails again is told again."""
+    since = data.since or timezone.now() - NOTICES_WINDOW
+    rows = _not_sent(ctx).filter(send_at__gte=since).select_related("conversation__customer")
+    return {"rows": [_failed_row(ctx, draft) for draft in rows.order_by("-send_at", "-id")[: data.limit]]}

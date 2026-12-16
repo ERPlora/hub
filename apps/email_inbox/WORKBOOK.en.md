@@ -89,17 +89,18 @@ send in many organisations, which come with authenticated sending turned off and
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Inbox
-<!-- from WORKBOOK.md sha256:cfd5aa9c5a5a -->
+<!-- from WORKBOOK.md sha256:dc0a85fbdcab -->
 Here are the conversations of the email accounts you have access to. On the left, your accounts with their unread
 emails and "All" at the top; on the right, the conversations of the chosen account, with "Important" and "Other" above,
 the most recent activity first. Search by contact, subject or text, or filter by status, assignment, unread, customer,
 who is waiting for a reply or from which day they were received. When you open one, its thread comes up in the page
 itself, beside the list on a computer or on the whole page on a tablet or a phone: from there you answer, assign it,
 change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts, also
-in the page. What you write is kept by itself as a draft, and in "Drafts" you have yours.
+in the page. What you write is kept by itself as a draft, and in "Drafts" you have yours. With the clock beside
+**Send** you leave it scheduled for later, and in "Scheduled" you have what is going to leave.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:2d3199b452e8 -->
+<!-- from WORKBOOK.md sha256:476935fb2891 -->
 Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
 to. On desktop and tablet, two columns:
 
@@ -107,19 +108,21 @@ to. On desktop and tablet, two columns:
   connected, with its number of unread conversations. An account that has stopped accepting its password carries
   "Check the password" next to its address; a Microsoft one whose permission has stopped being valid, "Sign in with
   Microsoft again". Below the accounts, **Drafts**, with how many you have half written, which shows your list of
-  drafts instead of the conversations (see "Drafts").
+  drafts instead of the conversations (see "Drafts"), and **Scheduled**, with how many you have still to leave, which
+  shows your scheduled emails (see "Scheduled").
 - **The conversations**, on the right, with **Important** and **Other** above. Each row says the **contact** (the name
   of their Customers record, the sender's name or their address) and, below it, the **subject** with the start of the
   text, the **account** (only in "All"), **Assigned to**, the **status** (Open, Pending, Closed), whether anything is **unread**
   or has **attachments** and the time of the **last email** (the time if it is today, "Yesterday", or the date, on the
   business's clock). A conversation with a reply half written says so before the subject: "Draft" if it is yours,
-  "Draft by Marta" if it is somebody else's. Search box "Search contact or text…"; **Filters**, next to the search box (on the phone,
+  "Draft by Marta" if it is somebody else's; if there is none, one with a scheduled email says "Scheduled", or "Not
+  sent" if one could not leave. Search box "Search contact or text…"; **Filters**, next to the search box (on the phone,
   in a sheet over the list), with **Status**, **Assigned to** (To me, Unassigned, a person), **Unread**, **Customer**,
   **Waiting for a reply** and **Received since** (a day), and **Apply**; the order, **Newest first** or **Oldest
   first**; 50 per page. Tapping the row (or **Open**) opens the conversation.
 
 On the phone, a single column: the accounts move to a selector above the list, with "All" to begin with and "Drafts"
-at the end. The list is
+and "Scheduled" at the end. The list is
 the same table and keeps the contact with its subject and the time of the last email in sight; the rest shows when the
 row opens with its arrow.
 
@@ -150,7 +153,7 @@ access.". With accounts connected but none the viewer has access to: "You have n
 **Go to Settings** for whoever can configure.
 
 #### Conversation
-<!-- from WORKBOOK.md sha256:78c31351a9c2 -->
+<!-- from WORKBOOK.md sha256:d902a0892f75 -->
 It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
 **Close** beside the list, **Back to the list** on the whole page. It shows the contact, their address (only to whoever
 sees customers' contact details), the account and the status; the linked Customers record (with a link) or **Link to a
@@ -173,7 +176,8 @@ account, with your name), **To** in chips, already with the reply address of the
 cross and grow as you write another address (with the matching Customers records as suggestions), **Cc** if needed,
 the text, which grows as you write, and **…** to see the email being quoted. Below, **Attach**, **Draft with the
 assistant**, **Discard the draft** (the bin), how the draft is doing ("Saving…", "Draft saved · 12:41 PM" or "The
-draft could not be saved") and **Send**. The buttons are their icon alone, with their name on hover. What you write is
+draft could not be saved"), **Send later** (the clock, with "Tomorrow at 8:00 AM", "Tomorrow at 1:00 PM" and "Pick
+date and time") and **Send**. The buttons are their icon alone, with their name on hover. What you write is
 kept by itself a few seconds after you stop.
 
 If somebody else has a reply half written, above the composer comes "Draft by Marta · saved yesterday 7:32 PM" (or
@@ -184,14 +188,21 @@ A conversation has a single reply at a time, half written or on its way. While o
 comes "Sending…" with **Undo** for whoever sent it, and "Marta is sending a reply" for the others, who cannot start
 another one; reloading the page still shows it. If it comes back without leaving, the composer says why.
 
+What is scheduled does not count in that rule: with a scheduled email you go on replying, and a conversation may hold
+several. Each one goes at the end of the thread, with a dashed border, who scheduled it, whom it goes to, its text and
+"Scheduled for 12/16 at 8:00 AM" (on the business's clock); whoever scheduled it has **Send now**, **Change the time**
+and **Cancel the send** in its header. One that could not leave says "Not sent" with the reason, **Retry** and
+**Change the time**. Everyone else reads it, without those buttons.
+
 #### Write an email
-<!-- from WORKBOOK.md sha256:058f7d2943f4 -->
+<!-- from WORKBOOK.md sha256:979e4ec0cf6e -->
 It opens with **Write an email**, beside the list or on the whole page like a conversation, with "New email" at the
 top. It is the same composer as for replying, with **From** (the accounts whoever opens it can write in; with only one,
 already chosen), **To** in chips (with the Customers records as suggestions), **Cc** if needed, **Subject** and the
-text; below, **Attach**, **Draft with the assistant**, **Discard the draft**, how the draft is doing and **Send**. It is
-kept by itself; leaving with something written asks nothing: it stays in "Drafts" and a notice says so ("Saved in
-Drafts"). Opening it from "Drafts" picks it up where it was.
+text; below, **Attach**, **Draft with the assistant**, **Discard the draft**, how the draft is doing and **Send**, with
+**Send later** beside it. It is kept by itself; leaving with something written asks nothing: it stays in "Drafts" and a
+notice says so ("Saved in Drafts"). Opening it from "Drafts" picks it up where it was. A scheduled one opens from
+"Scheduled" as in the thread: its text, when it leaves and its buttons.
 
 #### Drafts
 <!-- from WORKBOOK.md sha256:c8d79cca74d5 -->
@@ -201,6 +212,16 @@ recent at the top: **To**, **Subject** with the start of the text, **Account** a
 Tapping the row (or **Open**) opens a reply in its conversation and a new email on its page, with what was written.
 With no drafts: "You have no drafts.". You only see yours; somebody else's half-written reply is seen in its
 conversation.
+
+#### Scheduled
+<!-- from WORKBOOK.md sha256:0631b05be143 -->
+It opens with **Scheduled** in the accounts column (on the phone, in the selector). A table with your scheduled emails,
+the one that leaves first at the top: **To**, **Subject** with the start of the text, **Account** and **Sends** (the day
+and the time on the business's clock, or "Not sent" if it could not leave); the search looks at the addresses, the
+subject and the text, and it downloads in Excel, PDF or CSV. Row actions: **Send now** (on one not sent, **Retry**),
+**Change the time** and, in the three dots, **Cancel the send**. Tapping the row opens a reply in its conversation and a
+new email on its page. With nothing scheduled: "Nothing is scheduled.". You only see yours; somebody else's is seen in
+its conversation.
 
 ### Settings
 <!-- from WORKBOOK.md sha256:a903de312149 -->
@@ -249,7 +270,7 @@ The list of the business's team, each person by name with their checkbox. Whoeve
 cannot be unticked. Buttons **Save** and **Cancel**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:4697bf6e3334 -->
+<!-- from WORKBOOK.md sha256:9600ebb34db4 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
@@ -257,6 +278,7 @@ cannot be unticked. Buttons **Save** and **Cancel**.
 | Conversation | "Loading…" | — | "The conversation could not be loaded" | "You have no access to this email account." |
 | Write an email | "Saving…" while it saves the draft; **Send** busy while it sends | — | "The draft could not be saved"; on sending, "Could not send. What you wrote is still here." with the reason and **Retry** | it only opens with some account that can be written in and for whoever can answer |
 | Drafts | indicator in the table | "You have no drafts." / "No results" | the reason + **Retry** | only for whoever can answer |
+| Scheduled | indicator in the table | "Nothing is scheduled." / "No results" | the reason + **Retry** | only for whoever can answer |
 | Settings | indicator | "There is no email account yet." | the reason + **Retry** | same as the inbox |
 | Connect an account (window) | "Looking for the settings…" while it looks; **Connect** busy while it tries the server; **Sign in with Microsoft** busy until Microsoft's page opens, and "Connecting with Microsoft…" on coming back | — | the server's or Microsoft's reason, at the top | only the owner and the administrator open it |
 
@@ -274,7 +296,7 @@ account", which is a window, asks the same. Opening the assistant asks nothing a
 and what was written stays.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f5841ac25167 -->
+<!-- from WORKBOOK.md sha256:cb6cea25a89c -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -305,6 +327,9 @@ and what was written stays.
 | EMAIL_INBOX-F25 | See somebody else's draft and take it | done | common |
 | EMAIL_INBOX-F26 | See my drafts in "Drafts" | done | common |
 | EMAIL_INBOX-F27 | Undo a send | done | common |
+| EMAIL_INBOX-F28 | Schedule an email | done | common |
+| EMAIL_INBOX-F29 | See my scheduled emails, send them now, change their time or cancel them | done | common |
+| EMAIL_INBOX-F30 | A scheduled email that does not leave | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
 <!-- from WORKBOOK.md sha256:83d1d11565ce -->
@@ -401,19 +426,20 @@ with Microsoft again, answering and writing from it say why nothing goes out.
 Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F23
 
 ### EMAIL_INBOX-F04 Disconnect an account
-<!-- from WORKBOOK.md sha256:3849664ea06a -->
+<!-- from WORKBOOK.md sha256:15e193a4bfac -->
 Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
 Steps:
 1. In **Settings**, press **Disconnect** on the account's row.
-2. Read "Disconnect the account citas@…?" with the warning that its conversations, its notes and its drafts are erased
-   from the Hub and that the emails stay in the mailbox; press **Disconnect** (or **Cancel**).
+2. Read "Disconnect the account citas@…?" with the warning that its conversations, its notes, its drafts and its
+   scheduled emails are erased from the Hub and that the emails stay in the mailbox; press **Disconnect** (or
+   **Cancel**).
 3. The account leaves Settings and the whole team's inbox, and "Account disconnected." appears.
 In: the account and the confirmation.
-Out: the account, its password, its access list and the copy of its conversations, notes, drafts and pending sendings,
-erased from the Hub; the mailbox is not touched. Notice `email_inbox.account.disconnected`.
+Out: the account, its password, its access list and the copy of its conversations, notes, drafts, scheduled emails and
+pending sendings, erased from the Hub; the mailbox is not touched. Notice `email_inbox.account.disconnected`.
 If it fails: "The account could not be disconnected" with the reason, and the account stays connected.
 Involved: CHAT-F11, CHAT-F13
 
@@ -580,7 +606,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:9f24308709db -->
+<!-- from WORKBOOK.md sha256:4fc55eae82a9 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -590,7 +616,8 @@ Steps:
    the email you are answering (the one the email asks for, if it has one; if not, the sender's); in **To** and in
    **Cc** someone else can be added.
 2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept) and
-   press **Send** (or Ctrl+Enter). While you write, what is written is kept by itself as a draft (EMAIL_INBOX-F24).
+   press **Send** (or Ctrl+Enter), or the clock so it leaves later (EMAIL_INBOX-F28). While you write, what is
+   written is kept by itself as a draft (EMAIL_INBOX-F24).
 3. In the composer's place comes "Sending…" with **Undo**, and the notice "Sent" with **Undo** for 10 seconds
    (EMAIL_INBOX-F27); after them, the email shows up in the thread, "Sending…", and as soon as the server accepts it,
    it becomes "Sent".
@@ -612,7 +639,7 @@ out twice.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F13 Write a new email
-<!-- from WORKBOOK.md sha256:2ef90825a4e0 -->
+<!-- from WORKBOOK.md sha256:b11e8d7a5523 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -624,7 +651,8 @@ Steps:
    suggestion), **Cc** if needed, the **Subject** and the text, and attach whatever is needed: for example, an order to
    a supplier's sales rep. It is kept by itself as a draft (EMAIL_INBOX-F24).
 3. Press **Send**: you go back to the list with the notice "Sent" and **Undo** for 10 seconds (EMAIL_INBOX-F27); after
-   them, the email starts a conversation of that account and goes out as when answering.
+   them, the email starts a conversation of that account and goes out as when answering. With the clock, it leaves
+   later (EMAIL_INBOX-F28).
 In: the account, the addresses, the subject, the text, the attachments and a sending key.
 Out: a new conversation with its email, sent as when answering (EMAIL_INBOX-F12); if **To** is the address of a
 Customers record, the conversation is linked to it.
@@ -960,6 +988,82 @@ else fails when the Hub sends it, it goes back to draft with "This email could n
 the others still go out; it is not retried on its own.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 
+### EMAIL_INBOX-F28 Schedule an email
+<!-- from WORKBOOK.md sha256:dc9787294b69 -->
+Status: done
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. Write a reply or a new email and, instead of **Send**, press **Send later** (the clock, beside it).
+2. Choose **Tomorrow at 8:00 AM**, **Tomorrow at 1:00 PM** or **Pick date and time**, which opens "Send later" with
+   **Day** and **Time** from tomorrow at 9:00 AM, and press **Schedule**. The times are those of the business's clock,
+   wherever the device is, also on the day the clocks change; a time already gone cannot be chosen.
+3. The notice "Scheduled for 12/16 at 8:00 AM" comes up with **Undo**, which brings it back to the composer as it was.
+   A reply stays at the end of the thread, with a dashed border and "Scheduled for 12/16 at 8:00 AM", and the
+   conversation says "Scheduled" on its row; the composer is free to go on replying. A new email closes its page and
+   stays in "Scheduled" (EMAIL_INBOX-F29).
+4. At its time the Hub sends it, even if nobody has the inbox open: it leaves once, like any email (EMAIL_INBOX-F12),
+   with whoever scheduled it as the sender.
+In: the draft and the instant it leaves.
+Out: the scheduled draft, of whoever scheduled it, which counts apart from the conversation's half-written reply;
+notice `email_inbox.draft.scheduled` (with `later`); at its time, the email in the sending queue, once, and
+`email_inbox.message.sent`.
+If it fails: it is checked as when sending it: with nobody in **To**, "Enter who it goes to."; a badly written address,
+the account asking for its password to be checked or no access to it, it says so and it is not scheduled. A time
+already gone: "Pick a time from now on.". If the draft has changed in another tab or on another device, it is not
+scheduled and it says so. If at its time it cannot leave, EMAIL_INBOX-F30.
+Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, EMAIL_INBOX-F29, EMAIL_INBOX-F30
+
+### EMAIL_INBOX-F29 See my scheduled emails, send them now, change their time or cancel them
+<!-- from WORKBOOK.md sha256:9d9b9d2285de -->
+Status: done
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. In the accounts column, tap **Scheduled** (on the phone, in the accounts selector): the table shows your scheduled
+   emails, the one that leaves first at the top, with To, Subject and the start of the text, Account and Sends. Search
+   by an address (only whoever sees the contact details), the subject or the text, and download it if needed.
+2. **Send now** sends it at once, without waiting for its time; the notice "Sent" comes up.
+3. **Change the time** opens "Send later" with **Day** and **Time**: with **Schedule** it leaves at the new time and
+   never at the old one.
+4. **Cancel the send** (in the three dots) makes it a draft again: a reply goes back to its conversation's composer and
+   a new email, to "Drafts".
+5. The same is done from the thread, with the icons in its header; tapping the row opens a reply in its conversation
+   and a new email on its page.
+In: whoever scheduled it, with the accounts they have access to.
+Out: the email in the sending queue (send now), the new time (change the time) or the draft again (cancel); notices
+`email_inbox.draft.scheduled` (with `later`) on changing the time, `email_inbox.draft.cancelled` on cancelling and
+`email_inbox.message.sent` when it leaves.
+If it fails: only whoever scheduled it sends it, changes its time or cancels it; the others see it in the thread. If it
+has already left, "This email has already left.". If the conversation already has another reply half written or on
+its way, cancelling steps on neither: "There is another reply being written in this conversation: send it or throw it
+away first." (or the one of a reply on its way), and the scheduled one stays as it was. If it cannot leave when sent
+now, it says so with the reason and stays scheduled. If it has changed in another tab or on another device, it is not
+written over and it says so. With nothing scheduled, "Nothing is scheduled.".
+Involved: EMAIL_INBOX-F24, EMAIL_INBOX-F28, EMAIL_INBOX-F30
+
+### EMAIL_INBOX-F30 A scheduled email that does not leave
+<!-- from WORKBOOK.md sha256:3ec6b3019ff2 -->
+Status: done
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. At its time, the Hub cannot send it: the account has stopped accepting its password or Microsoft's permission,
+   whoever scheduled it no longer has access to the account, or something else fails.
+2. It is not tried again by itself: it stays in "Scheduled" with "Not sent", and in its thread it says "Not sent" with
+   the reason, in the language of whoever scheduled it. The conversation says "Not sent" on its row.
+3. Whoever scheduled it gets the notice "1 scheduled email was not sent" on the bell, which opens "Scheduled", and on
+   the device "A scheduled email was not sent", with whom it was for and the reason, which opens that email.
+4. **Retry** sends it at once; **Change the time** schedules it again.
+In: the scheduled email whose time comes.
+Out: the scheduled email as "Not sent", with its reason; notice `email_inbox.draft.failed`. The other emails due at the
+same time still leave.
+If it fails: if on retrying it still cannot leave, it says so with the reason and stays as "Not sent".
+Involved: EMAIL_INBOX-F03, EMAIL_INBOX-F28, EMAIL_INBOX-F29
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:ec353996d2ed -->
 
@@ -974,7 +1078,7 @@ address is refused to them as an action without permission. Writing a new email 
 starts a new conversation, which says nothing about anyone.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:b6ef09d422e7 -->
+<!-- from WORKBOOK.md sha256:85953df580f0 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -997,12 +1101,14 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.conversation.find` | The conversation an action of the assistant takes by the words said (its contact, its record or its subject), as the action finds it: what the card names it by and what the action checks beforehand; it is no tool of the assistant and has no route | F07, F09, F15–F18 |
 | `email_inbox.conversation.assignee` | The person of the team it is assigned to, said in words or "me", as assigning finds them; with the conversation said, it refuses someone without access to its account, as assigning does; it is no tool of the assistant and has no route | F15 |
 | `email_inbox.conversation.customer` | The customer record that is linked, said by its name, phone or email, as linking finds it; it is no tool of the assistant and has no route | F18 |
-| `email_inbox.draft.list` | The drafts of whoever asks, from the most recent to the oldest, searched by address, subject or text; it is no tool of the assistant | F26 |
-| `email_inbox.draft.for_conversation` | The reply half written in a conversation, whoever's it is, and who a reply goes to unless it says otherwise; it is no tool of the assistant | F24, F25 |
+| `email_inbox.draft.list` | The drafts of whoever asks, from the most recent to the oldest, or their scheduled emails (`scheduled`), the one that leaves first at the top, searched by address, subject or text; it is no tool of the assistant | F26, F29 |
+| `email_inbox.draft.for_conversation` | The reply half written in a conversation, whoever's it is, its scheduled emails and who a reply goes to unless it says otherwise; it is no tool of the assistant | F24, F25, F28 |
+| `email_inbox.draft.count_failed` | How many scheduled emails of whoever asks could not leave: their notice on the bell; it is no tool of the assistant and has no route | F30 |
+| `email_inbox.draft.failed_notices` | The scheduled emails of whoever asks that could not leave, from the most recent to the oldest, with whom they were for and the reason: the device's notices; it is no tool of the assistant and has no route | F30 |
 | `email_inbox.draft.get` | A draft by its id (a new email's, only to whoever writes it); it is no tool of the assistant | F24, F26 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:f19edb12d824 -->
+<!-- from WORKBOOK.md sha256:c3ca975da296 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1028,8 +1134,9 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.draft.discard` | Deletes one's own draft with its attachments | F24 |
 | `email_inbox.draft.take` | Gives whoever asks somebody else's draft in a conversation | F25 |
 | `email_inbox.draft.send` | Checks the draft as any email and leaves it going out 10 seconds later; it is no tool of the assistant | F12, F13, F27 |
-| `email_inbox.draft.cancel_send` | Brings back to a draft one that is going out, or says it already left | F27 |
-| `email_inbox.draft.send_now` | Puts it in the sending queue now, with the draft's id and key, if the send it names (its version) is still the current one; asked again, it gives the same email; it is no tool of the assistant | F27 |
+| `email_inbox.draft.schedule` | Checks the draft as any email and schedules it for an instant to come, or changes the time of one scheduled or not sent; it is no tool of the assistant | F28, F29 |
+| `email_inbox.draft.cancel_send` | Brings back to a draft one that is going out, scheduled or not sent (if its conversation does not already have another reply half written or on its way), or says it already left | F27, F29 |
+| `email_inbox.draft.send_now` | Puts it in the sending queue now, with the draft's id and key, if the send it names (its version) is still the current one; one scheduled or not sent leaves at once; asked again, it gives the same email; it is no tool of the assistant | F27, F29, F30 |
 
 From the system (no public route):
 
@@ -1043,10 +1150,10 @@ From the system (no public route):
 | `email_inbox.conversation.erase_for_customer` | the reactions to Customers | F21 |
 | `email_inbox.message.receive` | the business's chat: keeps its visitor's message as an email received and leaves it in the mailbox's inbox | F05 |
 | `email_inbox.conversation.transcript` | the business's chat: the conversation as its visitor sees it, without notes or mailbox data | F09 |
-| `email_inbox.draft.next_due`, `email_inbox.draft.send_due` | the worker's task of every minute: when the first draft sent goes out, and sending those whose time came | F27 |
+| `email_inbox.draft.next_due`, `email_inbox.draft.send_due` | the worker's task of every minute: when the first draft sent or scheduled goes out, and sending those whose time came | F27, F28, F30 |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:a68993919fd7 -->
+<!-- from WORKBOOK.md sha256:81931456d2db -->
 
 `email_inbox.account.connected`, `email_inbox.account.updated`, `email_inbox.account.access_changed`,
 `email_inbox.account.disconnected`, `email_inbox.account.synced`, `email_inbox.message.received`,
@@ -1055,8 +1162,10 @@ From the system (no public route):
 `email_inbox.conversation.moved`, `email_inbox.conversation.customer_linked`, `email_inbox.conversation.erased`,
 `email_inbox.note.added`, `email_inbox.note.deleted`, `email_inbox.draft.created`, `email_inbox.draft.saved`,
 `email_inbox.draft.discarded`,
-`email_inbox.draft.taken`, `email_inbox.draft.scheduled`, `email_inbox.draft.cancelled`.
-They carry identifiers, never an address, a name, a subject or the text of an email or of a draft.
+`email_inbox.draft.taken`, `email_inbox.draft.scheduled`, `email_inbox.draft.cancelled`, `email_inbox.draft.failed`.
+They carry identifiers, never an address, a name, a subject or the text of an email or of a draft;
+`email_inbox.draft.scheduled` also says with `later` whether it was scheduled for later (true) or leaves with its
+seconds to take it back (false).
 
 ### What it reacts to and what it needs from other apps
 <!-- from WORKBOOK.md sha256:382678ee2f37 -->

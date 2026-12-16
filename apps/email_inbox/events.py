@@ -38,10 +38,13 @@ DRAFT_CREATED = "email_inbox.draft.created"
 DRAFT_SAVED = "email_inbox.draft.saved"
 DRAFT_DISCARDED = "email_inbox.draft.discarded"
 DRAFT_TAKEN = "email_inbox.draft.taken"
-#: Sent: on its way, leaving a few seconds later unless its author takes it back.
+#: Sent: on its way, leaving a few seconds later unless its author takes it back (``later`` false); or scheduled for a
+#: time to come, or moved to another time (``later`` true).
 DRAFT_SCHEDULED = "email_inbox.draft.scheduled"
-#: Taken back before it left, or back from its way because it could not leave: a draft again.
+#: Taken back before it left, back from its way because it could not leave, or a scheduled one cancelled: a draft again.
 DRAFT_CANCELLED = "email_inbox.draft.cancelled"
+#: Scheduled, and it could not leave at its time: «Not sent», told to whoever scheduled it.
+DRAFT_FAILED = "email_inbox.draft.failed"
 
 ALL = [
     ACCOUNT_CONNECTED,
@@ -67,11 +70,42 @@ ALL = [
     DRAFT_TAKEN,
     DRAFT_SCHEDULED,
     DRAFT_CANCELLED,
+    DRAFT_FAILED,
 ]
-#: What changes the drafts one sees: one written, thrown away, taken, sent or taken back, and one that left.
-DRAFT_EVENTS = [DRAFT_CREATED, DRAFT_SAVED, DRAFT_DISCARDED, DRAFT_TAKEN, DRAFT_SCHEDULED, DRAFT_CANCELLED, MESSAGE_SENT]
-#: What changes the mark of a conversation's row: a draft appears, goes, changes hands or goes out; never each save.
-DRAFT_MARK_EVENTS = [DRAFT_CREATED, DRAFT_DISCARDED, DRAFT_TAKEN, DRAFT_SCHEDULED, DRAFT_CANCELLED, MESSAGE_SENT]
+#: What changes the drafts one sees: one written, thrown away, taken, sent, scheduled, taken back or not sent, and one
+#: that left.
+DRAFT_EVENTS = [
+    DRAFT_CREATED,
+    DRAFT_SAVED,
+    DRAFT_DISCARDED,
+    DRAFT_TAKEN,
+    DRAFT_SCHEDULED,
+    DRAFT_CANCELLED,
+    DRAFT_FAILED,
+    MESSAGE_SENT,
+]
+#: What changes the mark of a conversation's row: a draft appears, goes, changes hands, goes out, is scheduled or is not
+#: sent; never each save.
+DRAFT_MARK_EVENTS = [
+    DRAFT_CREATED,
+    DRAFT_DISCARDED,
+    DRAFT_TAKEN,
+    DRAFT_SCHEDULED,
+    DRAFT_CANCELLED,
+    DRAFT_FAILED,
+    MESSAGE_SENT,
+]
+#: What changes the person's scheduled emails that were not sent (F30; the bell's count and the device's notices): one
+#: not sent, sent now, scheduled again or cancelled, and what the person reaches.
+FAILED_EVENTS = [
+    DRAFT_FAILED,
+    DRAFT_SCHEDULED,
+    DRAFT_CANCELLED,
+    MESSAGE_SENT,
+    ERASED,
+    ACCOUNT_ACCESS_CHANGED,
+    ACCOUNT_DISCONNECTED,
+]
 
 #: What changes whether a conversation of «Important» the person reaches waits for an answer (EMAIL_INBOX-F05; the
 #: bell's count): an email in or out, its status, a move between «Important» and «Other», its erasure, and which

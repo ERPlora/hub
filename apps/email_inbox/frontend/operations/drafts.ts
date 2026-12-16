@@ -23,6 +23,9 @@ export interface DraftSaveIn {
   version: number;
 }
 
+/** draft; sending: on its way, still to be taken back; scheduled: leaving at `send_at`; failed: scheduled, not sent. */
+export type DraftStatus = 'draft' | 'sending' | 'scheduled' | 'failed';
+
 export interface DraftFileOut {
   id: string;
   name: string;
@@ -47,11 +50,11 @@ export interface DraftOut {
   author_name: string;
   /** Whoever asks writes it: only they change it, send it or throw it away. */
   mine: boolean;
-  status: 'draft' | 'sending';
+  status: DraftStatus;
   send_at: string | null;
   saved_at: string;
   version: number;
-  /** Why it came back from its way without leaving, until it changes. */
+  /** Why it came back from its way without leaving, or why a scheduled one was not sent. */
   error: string;
 }
 
@@ -61,17 +64,29 @@ export interface DraftRowOut {
   account_id: string;
   account_address: string;
   to: Recipient[] | null;
+  /** Who it goes to as the inbox names them: names, else addresses (masked to whoever may not see them). */
+  recipients: string;
   subject: string;
   preview: string;
   saved_at: string;
+  status: DraftStatus;
+  /** When a scheduled one leaves. */
+  send_at: string | null;
+  /** Why a scheduled one was not sent. */
+  error: string;
+  version: number;
 }
 
 export interface DraftListIn extends PageIn {
   search?: string;
+  /** The person's scheduled emails, the soonest first, instead of their drafts. */
+  scheduled?: boolean;
 }
 
 export interface ForConversationOut {
   draft: DraftOut | null;
+  /** Its emails scheduled for later, whoever scheduled them, the soonest first; also those not sent. */
+  scheduled: DraftOut[];
   /** Who a reply goes to unless it says otherwise; `null` to whoever does not see the customers' addresses. */
   reply_to: Recipient[] | null;
 }
@@ -108,5 +123,6 @@ declare module '@erplora/ui/sdk' {
     'email_inbox.draft.send': { input: { id: string; version: number }; output: DraftSentOut };
     'email_inbox.draft.cancel_send': { input: { id: string }; output: DraftOut };
     'email_inbox.draft.send_now': { input: { id: string; version: number }; output: LeftOut };
+    'email_inbox.draft.schedule': { input: { id: string; version: number; send_at: string }; output: DraftOut };
   }
 }

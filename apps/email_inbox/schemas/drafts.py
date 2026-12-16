@@ -1,5 +1,5 @@
 """Schemas of the drafts: an email written in the Hub kept as its author leaves it, read back, thrown away, taken by
-somebody else of the team, and sent with a few seconds to take it back."""
+somebody else of the team, sent with a few seconds to take it back, and scheduled to leave later."""
 
 from datetime import datetime
 from typing import Annotated, Literal
@@ -102,11 +102,14 @@ class DraftOut(Schema):
     author_id: UUID | None = Field(description="Who writes it.")
     author_name: str = Field(description="Their name.")
     mine: bool = Field(description="Whether whoever asks writes it: only they change it, send it or throw it away.")
-    status: Literal[*Draft.Status.values] = Field(description="draft, or sending: on its way, still to be taken back.")
-    send_at: datetime | None = Field(description="When one on its way leaves.")
+    status: Literal[*Draft.Status.values] = Field(
+        description="draft; sending: on its way, still to be taken back; scheduled: leaving at send_at; failed: "
+        "scheduled, and it could not leave."
+    )
+    send_at: datetime | None = Field(description="When one on its way or scheduled leaves.")
     saved_at: datetime = Field(description="When it was last saved.")
     version: int = Field(description="Its version, the one the next save starts from.")
-    error: str = Field(description="Why it came back from its way without leaving, until it changes.")
+    error: str = Field(description="Why it came back from its way without leaving, or why a scheduled one was not sent.")
 
 
 class DraftRefIn(Schema):
@@ -117,9 +120,16 @@ class DraftSendIn(DraftRefIn):
     version: int = Field(ge=1, description="The version the person sees: one changed since is not sent.")
 
 
+class DraftScheduleIn(DraftSendIn):
+    send_at: datetime = Field(description="When it leaves: an instant to come.")
+
+
 class DraftListIn(PageIn):
     search: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = Field(
         "", description="Text its addresses, subject or text hold."
+    )
+    scheduled: bool = Field(
+        False, description="The person's scheduled emails, the soonest first, instead of their drafts."
     )
 
 
@@ -130,12 +140,20 @@ class DraftRowOut(Schema):
     account_address: str = Field(description="That account's address.")
     to: list[RecipientOut] | None = Field(description="Who it goes to.", json_schema_extra=CUSTOMER_CONTACT)
     subject: str = Field(description="Its subject (a reply's: its conversation's, with «Re:»).")
+    recipients: str = Field(
+        description="Who it goes to as the inbox names them: their names, else their addresses, masked to whoever "
+        "does not see the customers' contact details."
+    )
     preview: str = Field(description="The start of its text.")
     saved_at: datetime = Field(description="When it was last saved.")
+    status: Literal[*Draft.Status.values] = Field(description="draft, sending, scheduled or failed (not sent).")
+    send_at: datetime | None = Field(description="When a scheduled one leaves.")
+    error: str = Field(description="Why a scheduled one was not sent.")
+    version: int = Field(description="Its version: sending it now or changing its time names this one.")
 
 
 class DraftPage(Page[DraftRowOut]):
-    """One page of the person's drafts."""
+    """One page of the person's drafts, or of their scheduled emails."""
 
 
 class ForConversationIn(Schema):
@@ -144,6 +162,9 @@ class ForConversationIn(Schema):
 
 class ForConversationOut(Schema):
     draft: DraftOut | None = Field(description="The reply being written in it, by whoever writes it; none if none.")
+    scheduled: list[DraftOut] = Field(
+        description="Its emails scheduled for later, whoever scheduled them, the soonest first; also those not sent."
+    )
     reply_to: list[RecipientOut] | None = Field(
         description="Who a reply goes to unless it says otherwise.", json_schema_extra=CUSTOMER_CONTACT
     )
@@ -166,7 +187,7 @@ class LeftOut(Schema):
 
 
 class DueIn(Schema):
-    """No input: the drafts on their way whose time came."""
+    """No input: the drafts on their way and the scheduled ones whose time came."""
 
 
 class DueOut(Schema):

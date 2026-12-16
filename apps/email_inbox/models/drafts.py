@@ -17,6 +17,10 @@ class Draft(UUIDModel):
         DRAFT = "draft", pgettext_lazy("email draft", "Draft")
         # Sent, and leaving at ``send_at`` unless its author takes it back before.
         SENDING = "sending", pgettext_lazy("email draft", "On its way")
+        # Scheduled by its author to leave at ``send_at``, a time to come.
+        SCHEDULED = "scheduled", pgettext_lazy("email draft", "Scheduled")
+        # Scheduled, and it could not leave at its time: why, in ``error_message``.
+        FAILED = "failed", pgettext_lazy("email draft", "Not sent")
 
     account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="drafts", verbose_name=_("account"))
     conversation = models.ForeignKey(
@@ -56,7 +60,8 @@ class Draft(UUIDModel):
     send_key = models.UUIDField(_("send key"), unique=True)
     # Raised by each change: a save based on an older one is refused, never written over it.
     version = models.PositiveIntegerField(_("version"), default=1)
-    # Why it came back from its way without leaving, for its author; emptied by the next change.
+    # Why it came back from its way without leaving, or why a scheduled one was not sent, for its author; emptied by the
+    # next change.
     error_message = models.CharField(_("why it did not leave"), max_length=500, blank=True)
     # The language of whoever sent it: what leaves later (the quote's line) is written in it.
     language = models.CharField(_("language"), max_length=10, blank=True)
@@ -67,9 +72,14 @@ class Draft(UUIDModel):
         verbose_name = _("draft")
         verbose_name_plural = _("drafts")
         ordering = ["-saved_at", "-id"]
-        # One reply at a time in a conversation, being written or on its way: «Undo» always finds its place free.
+        # One reply at a time in a conversation, being written or on its way: «Undo» always finds its place free. What
+        # is scheduled for later does not count, as in Gmail: the conversation goes on being answered.
         constraints = [
-            models.UniqueConstraint(fields=["conversation"], name="email_inbox_draft_one_per_conversation"),
+            models.UniqueConstraint(
+                fields=["conversation"],
+                condition=models.Q(status__in=["draft", "sending"]),
+                name="email_inbox_draft_one_per_conversation",
+            ),
         ]
         indexes = [
             models.Index(fields=["status", "send_at"], name="email_draft_due_idx"),
@@ -78,3 +88,9 @@ class Draft(UUIDModel):
 
     def __str__(self) -> str:
         return self.subject or str(self.send_key)
+
+
+#: The states of the one reply a conversation holds at a time: being written, or on its way with «Undo».
+ACTIVE = (Draft.Status.DRAFT, Draft.Status.SENDING)
+#: The states of what is scheduled: still to leave at its time, or «Not sent» when it could not.
+LATER = (Draft.Status.SCHEDULED, Draft.Status.FAILED)
