@@ -10,7 +10,7 @@ import { EMPLOYEE, errorFrame, flush, memoryStorage, mountBase, subId } from '..
 import { SESSION_CHANGED } from '../lib/access';
 import BlueprintCard from './BlueprintCard.vue';
 
-const TEMPLATES = ['restaurant.es', 'hair_salon.es', 'restaurant.en', 'hair_salon.en', 'bakery.es'].map((key) => template(key));
+const TEMPLATES = ['restaurant.es', 'hair_salon.es', 'invoicing.es', 'distribution.es', 'bakery.es'].map((key) => template(key));
 
 beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));
 afterEach(() => {
@@ -42,10 +42,10 @@ const offered = (m: Awaited<ReturnType<typeof card>>) =>
   m.wrapper.findAll('[data-testid="blueprint-card-template"]').map((row) => row.attributes('data-id'));
 
 describe('BlueprintCard', () => {
-  it('offers up to four templates of the catalogue, one per kind of business, in its order, to an administrator of an empty business', async () => {
+  it('offers the first four templates of the server\'s list, in its order, to an administrator of an empty business', async () => {
     const m = await card();
     expect(m.wrapper.get('h2').text()).toBe('Start with a business like yours');
-    expect(offered(m)).toEqual(['restaurant.es', 'hair_salon.es', 'bakery.es']);
+    expect(offered(m)).toEqual(['restaurant.es', 'hair_salon.es', 'invoicing.es', 'distribution.es']);
     expect(m.wrapper.get('[data-id="restaurant.es"]').text()).toContain('A restaurant.es ready to use');
   });
 

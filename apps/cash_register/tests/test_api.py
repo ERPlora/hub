@@ -9,7 +9,7 @@ from live.ninja import ensure_api_parity
 
 from apps.cash_register.api import router
 from apps.cash_register.models import Count
-from apps.cash_register.tests.conftest import HUB_DB
+from apps.cash_register.tests.conftest import HUB_DB, ctx_for, run
 from apps.flow.tests.test_api import get, post
 from base.tests.routes import spa_routes
 from config.api import api
@@ -159,6 +159,31 @@ def test_the_close_summary_is_read_over_http_before_closing(employee_client):
     assert asked.status_code == 409
     assert asked.json()["error"]["code"] == "cash_register.closing_balance_required"
     assert get(employee_client, "/cash_register/sessions/current").json()["session"]["status"] == "open"
+
+
+@HUB_DB
+def test_a_blind_count_lists_the_cashier_only_the_cash_written_by_hand_until_the_session_closes(employee_client):
+    run("cash_register.settings.update", {"require_blind_count": True})
+    session = post(employee_client, "/cash_register/sessions/open", {"opening_balance": 10000}).json()
+    post(employee_client, "/cash_register/movements", {"type": "out", "amount": 2000, "description": "Ice"})
+    # What Tips records in the open session: a tip in cash, one paid out of the drawer and one by card.
+    for type_, amount, method in (("in", 1200, "cash"), ("out", 50, "cash"), ("in", 300, "card")):
+        run("cash_register.movement.add", {"type": type_, "amount": amount, "method_type": method, "app": "tip"})
+
+    def listed() -> tuple[int, list[tuple[str, int, str]]]:
+        page = get(employee_client, "/cash_register/movements", session_id=session["id"]).json()
+        return page["total"], sorted((row["type"], row["amount"], row["app"]) for row in page["rows"])
+
+    every_line = [("in", 300, "tip"), ("in", 1200, "tip"), ("out", 50, "tip"), ("out", 2000, "")]
+    assert listed() == (1, [("out", 2000, "")])
+    detail = get(employee_client, "/cash_register/sessions/detail", session=session["number"]).json()
+    assert detail["summary"]["movement_count"] == 1
+    # Positive control: whoever may see the expected reads every line of the same session.
+    assert run("cash_register.movement.list", {"session_id": session["id"]}, ctx_for("hub_manager")).total == 4
+
+    closed = post(employee_client, "/cash_register/sessions/close", {"session_id": session["id"], "closing_balance": 9150})
+    assert closed.status_code == 200
+    assert listed() == (4, every_line)
 
 
 @HUB_DB

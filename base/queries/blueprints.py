@@ -59,15 +59,17 @@ IMPORTS_SHOWN = 50
     ),
 )
 def blueprint_list(ctx: OperationContext, data: BlueprintListIn) -> dict:
-    """The seeds by vertical: the hub's country first, then the person's language, then the hub's vertical."""
+    """One seed per vertical, in the business's language (the person's when it has none): the hub's country first,
+    then that language, then the hub's vertical."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
-        country, vertical = (hub.country, hub.vertical) if hub else ("", "")
+        country, vertical, language = (hub.country, hub.vertical, hub.language) if hub else ("", "", "")
+        language = language or ctx.language
         seeds = sorted(
-            blueprint.seeds.catalog(),
+            blueprint.seeds.in_language(language),
             key=lambda seed: (
                 bool(country) and seed.country != country,
-                seed.language != ctx.language,
+                seed.language != language,
                 bool(vertical) and seed.vertical != vertical,
                 seed.key,
             ),
