@@ -78,7 +78,18 @@ async function takeAndSave(page: Page, shop: Shop, width: string): Promise<void>
 
   const panel = await orderPanel(page);
   await hook(panel, `sales-order-line-${shop.beer.id}-discount`).click();
-  await hook(panel, `sales-order-line-${shop.beer.id}-discount-field`).locator('input').fill('5');
+  const discount = hook(panel, `sales-order-line-${shop.beer.id}-discount-field`);
+  for (const typed of ['101', '5,555']) {
+    await discount.locator('input').fill(typed);
+    await expect(discount).toContainText('Escribe un descuento de 0 a 100, con dos decimales como mucho');
+    await hook(panel, 'sales-order-save').click();
+    await hook(panel, 'sales-order-deliver').click();
+    await expect(discount.locator('input')).toBeFocused();
+    await expect(page.locator('ion-modal[data-testid=sales-order-deliver-modal]:not(.overlay-hidden)')).toHaveCount(0);
+  }
+  await capture(page, `sales-order-refused-discount-${width}`);
+  expect(await ordersOf(page.context(), shop)).toEqual([]);
+  await discount.locator('input').fill('5');
   await expect(hook(panel, 'sales-order-breakdown-estimate')).toBeVisible();
   await snap(page, 'F04', width);
   await hook(panel, 'sales-order-save').click();
