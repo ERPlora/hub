@@ -113,7 +113,8 @@ Arriba a la derecha, la última de la barra, después de «Mis apps», de los de
 instalada, de «Cambiar de negocio» (HUB_APP-F04 de ERPlora/app), también en el móvil. Reúne lo que pide una acción
 y sigue siendo verdad hasta que se resuelve: «Todavía no puedes facturar», una factura del plan sin pagar, los
 eventos caídos, los límites del plan, los roles por revisar, las citas por confirmar, los clientes de WhatsApp
-esperando respuesta, una impresora que no imprime… Ningún aviso se descarta: se va solo cuando se resuelve.
+esperando respuesta, una impresora que no imprime, una versión nueva de la app de Google Play… Ningún aviso se
+descarta: se va solo cuando se resuelve.
 
 - **La campana.** Sin nada pendiente, solo la campana. Con algo, pasa a una píldora con la campana y el número, en el
   color y con el icono del aviso más grave (urgente, atención o información). Si un aviso tiene plazo, como la hora de
@@ -534,6 +535,7 @@ En la pantalla Archivos:
 | BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 | BASE-F137 | Retirar la placa de una persona | hecho |
 | BASE-F138 | Descargar una lista en Excel, PDF o CSV | hecho |
+| BASE-F139 | Ver en la campana que hay una versión nueva de la app de Google Play y actualizarla | parcial — falta comprobarlo en una tableta con la app instalada desde Google Play |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -3901,6 +3903,32 @@ avisaría a esta persona. Quien no administra el negocio no tiene «Sistema»: l
 dispositivo.
 Implicados: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F24 (ERPlora/app), BASE-F39, BASE-F113,
 KITCHEN-F16, APPOINTMENT-F28
+
+### BASE-F139 Ver en la campana que hay una versión nueva de la app de Google Play y actualizarla
+Estado: parcial — falta comprobarlo en una tableta con la app instalada desde Google Play
+Actor: propietario, administrador
+Pantalla: la campana
+Operaciones: ninguna
+Pasos:
+  1. En la app de ERPlora instalada desde Google Play, el Hub pregunta a la app si hay una versión nueva al abrirse,
+     cada vez que vuelve a primer plano y cada 6 horas, y la app se lo pregunta a Google Play (HUB_APP-F31).
+  2. Si la hay, a quien administra el negocio la campana le enseña «Nueva versión de ERPlora: {versión}», con «Se
+     descarga mientras sigues trabajando y se instala cuando reinicies la aplicación.» y el botón «Actualizar». Llega
+     como un aviso nuevo, salvo mientras se cobra, y se queda en la campana.
+  3. «Actualizar» abre la ventana de Google Play. Si la persona acepta, la versión se descarga mientras se sigue
+     trabajando y el aviso pasa a «Descargando ERPlora {versión}», con «Puedes seguir trabajando. Cuando termine,
+     podrás reiniciar la aplicación para instalarla.», sin botón; el Hub vuelve a preguntar cada 30 segundos.
+  4. Con la descarga terminada llega un aviso nuevo, «ERPlora {versión} está lista para instalarse», con «Reinicia la
+     aplicación cuando no estés atendiendo a nadie.» y el botón «Reiniciar». Al pulsarlo, Google Play instala la
+     versión y abre la app otra vez en ella. La app nunca se reinicia sola.
+Entra: lo que dice Google Play de la app de este dispositivo.
+Sale: nada guardado en el Hub: la versión la instala Google Play.
+Si falla: si Google Play no abre su ventana o no instala la versión, «Google Play no ha podido actualizar ERPlora.
+Inténtalo más tarde.», y el aviso sigue ahí. Si la persona cierra la ventana de Google Play sin aceptar, el aviso
+sigue ofreciendo la versión. Sin Google Play, sin cuenta de Google en la tableta, si Google no contesta o con una app
+anterior a esta función, no sale nada. No sale en un navegador, en las apps del ordenador ni en la de Microsoft Store,
+ni a quien no administra el negocio.
+Implicados: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Devolver un negocio a un momento pasado desde el admin de Hubs
 Estado: hecho (la acción y la restauración, en su sitio o en una copia aparte, y recuperar desde la copia aparte los

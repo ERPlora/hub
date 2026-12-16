@@ -99,12 +99,12 @@ The table of the latest sales: "Date", "Sale", "Customer", "Method", "Amount" an
 and the amount stay; the rest shows when the row is opened with its arrow. It also opens with the Home's link ending in #actividad.
 
 ### The bell
-<!-- from WORKBOOK.md sha256:235126782bc5 -->
+<!-- from WORKBOOK.md sha256:b1456cb117ce -->
 At the top right, the last one in the bar, after "My apps", the assistant's sparkles and, in the installed app,
 "Change business" (HUB_APP-F04 of ERPlora/app), on a phone too. It gathers what asks for an action and stays true
 until it is solved: "You cannot issue invoices yet", an unpaid invoice of the plan, the failed events, the
 plan's limits, the roles to review, the appointments to confirm, the WhatsApp customers waiting for an answer, a printer
-that does not print… No notice is dismissed: it goes by itself once it is solved.
+that does not print, a new version of the Google Play app… No notice is dismissed: it goes by itself once it is solved.
 
 - **The bell.** With nothing pending, just the bell. With something, it becomes a pill with the bell and the number,
   in the colour and with the icon of the gravest notice (urgent, attention or information). If a notice has a
@@ -432,7 +432,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:b7a6c94f3fb0 -->
+<!-- from WORKBOOK.md sha256:f85e93744bb4 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -569,6 +569,7 @@ On the Employees screens and the API documentation:
 | BASE-F136 | See an app's documents in Files | done |
 | BASE-F137 | Take a person's badge away | done |
 | BASE-F138 | Download a list in Excel, PDF or CSV | done |
+| BASE-F139 | See in the bell that there is a new version of the Google Play app and update it | partial — it has yet to be tried on a tablet with the app installed from Google Play |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -4043,6 +4044,33 @@ nothing would notify this person. Whoever does not run the business has no "Syst
 that device.
 Involved: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F24 (ERPlora/app), BASE-F39, BASE-F113,
 KITCHEN-F16, APPOINTMENT-F28
+
+### BASE-F139 See in the bell that there is a new version of the Google Play app and update it
+<!-- from WORKBOOK.md sha256:4574fd57b2ca -->
+Status: partial — it has yet to be tried on a tablet with the app installed from Google Play
+Actor: owner, administrator
+Screen: the bell
+Operations: none
+Steps:
+  1. In the ERPlora app installed from Google Play, the Hub asks the app whether there is a new version when it opens,
+     each time it comes back to the foreground and every 6 hours, and the app asks Google Play (HUB_APP-F31).
+  2. If there is one, the bell shows whoever runs the business "New version of ERPlora: {version}", with "It downloads
+     while you keep working and installs when you restart the app." and the "Update" button. It arrives as a new
+     notice, except while a payment is being taken, and stays in the bell.
+  3. "Update" opens Google Play's window. If the person accepts, the version downloads while work goes on and the
+     notice turns into "Downloading ERPlora {version}", with "You can keep working. When it finishes, you can restart
+     the app to install it.", with no button; the Hub asks again every 30 seconds.
+  4. Once the download is over a new notice arrives, "ERPlora {version} is ready to install", with "Restart the app
+     when you are not serving anyone." and the "Restart" button. When it is pressed, Google Play installs the version
+     and opens the app again in it. The app never restarts by itself.
+In: what Google Play says about this device's app.
+Out: nothing saved in the Hub: Google Play installs the version.
+If it fails: if Google Play does not open its window or does not install the version, "Google Play could not update
+ERPlora. Try again later.", and the notice stays. If the person closes Google Play's window without accepting, the
+notice keeps offering the version. Without Google Play, without a Google account on the tablet, if Google does not
+answer or with an app older than this feature, nothing shows. It does not show in a browser, in the computer apps or
+in the Microsoft Store one, nor to whoever does not run the business.
+Involved: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
 <!-- from WORKBOOK.md sha256:0b102c454f7a -->
