@@ -17,8 +17,9 @@ QR_CODE_REGENERATED = "online_order.qr_code.regenerated"
 ORDER_SENT = "online_order.order.sent"
 ORDER_ACCEPTED = "online_order.order.accepted"
 ORDER_REJECTED = "online_order.order.rejected"
+ORDER_CANCELLED = "online_order.order.cancelled"
 #: What changes the orders waiting for the staff.
-ORDER_EVENTS = (ORDER_SENT, ORDER_ACCEPTED, ORDER_REJECTED)
+ORDER_EVENTS = (ORDER_SENT, ORDER_ACCEPTED, ORDER_REJECTED, ORDER_CANCELLED)
 
 SETTINGS_UPDATED = "online_order.settings.updated"
 CUSTOMER_REASSIGNED = "online_order.customer.reassigned"
