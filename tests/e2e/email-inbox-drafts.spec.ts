@@ -196,10 +196,14 @@ test('a reply on its way takes the composer’s place: «Undo» for its author, 
   await owner.page.reload();
   const mine = sending(owner.page);
   await expect(mine).toContainText('Enviando…', { timeout: 15_000 });
-  await capturedAtSizes(owner.page, 'email-inbox-reply-sending', SIZES, async () => {
+  const undoInSight = async () => {
     await mine.scrollIntoViewIfNeeded();
     await expect(mine.locator('[data-testid=email-inbox-composer-sending-undo]')).toBeVisible();
-  });
+  };
+  await capturedAtSizes(owner.page, 'email-inbox-reply-sending', SIZES, undoInSight);
+  await owner.page.emulateMedia({ colorScheme: 'dark' });
+  await capturedAtSizes(owner.page, 'email-inbox-reply-sending-dark', [SIZES[0]], undoInSight);
+  await owner.page.emulateMedia({ colorScheme: 'light' });
   // The others read it in Spanish too, like the rest of the captures.
   await employee.context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
   await employee.page.reload();
