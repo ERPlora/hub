@@ -48,18 +48,26 @@ export function currentColours(theme: Colouring): CustomColours {
   return theme.custom ? { ...theme.custom } : ownColours(theme.palette);
 }
 
-/** The owner's colours once `key` is `value` (`#rrggbb`), the other one kept; `null` when the pair is the palette's
- * own again (the server stores it so too). */
+/** Whether a text is a colour as the server takes it, `#rrggbb`. */
+export function isColour(value: string): boolean {
+  return /^#[0-9a-f]{6}$/i.test(value);
+}
+
+/** The owner's colours once `key` is `value` (`#rrggbb`, or what is being written), the other one kept; `null` when
+ * the pair is the palette's own again (the server stores it so too). */
 export function withColour(theme: Colouring, key: keyof CustomColours, value: string): CustomColours | null {
-  const next = { ...currentColours(theme), [key]: value.toLowerCase() };
+  const next = { ...currentColours(theme), [key]: value };
   const own = ownColours(theme.palette);
   return next.primary === own.primary && next.accent === own.accent ? null : next;
 }
 
-/** The colours a theme is drawn with in the editor: the main and second colour on show, and the light and dark page
- * (the palette's, or those the owner's colours are derived on). */
+/** The colours a theme is drawn with in the editor: the main and second colour on show (one still being written, the
+ * palette's own), and the light and dark page (the palette's, or those the owner's colours are derived on). */
 export function themeColours(theme: Colouring): ThemeColours {
-  const { primary, accent } = currentColours(theme);
+  const shown = currentColours(theme);
+  const own = ownColours(theme.palette);
+  const primary = isColour(shown.primary) ? shown.primary : own.primary;
+  const accent = isColour(shown.accent) ? shown.accent : own.accent;
   if (theme.custom) return { primary, accent, bg: DERIVED_BG, dark: DERIVED_DARK };
   const { light, dark } = CURATED[theme.palette];
   return { primary, accent, bg: light.bg, dark: dark.bg };
