@@ -49,7 +49,7 @@ describe('ProductFormModal: approximate weight per box (INVENTORY-F26)', () => {
     expect(other.sent('/api/inventory/products').box_weight).toBeNull();
   });
 
-  it('opens with the weight it has, sends only its change and sends zero to remove it', async () => {
+  it('opens with the weight it has, sends only its change and sends null to remove it', async () => {
     const loin = product({ unit: 'kg', pricing_unit: 'kg', box_weight: '5.000' });
     const s = await setup({ product: loin });
     expect(s.el(FIELD)?.value).toBe('5');
@@ -63,7 +63,44 @@ describe('ProductFormModal: approximate weight per box (INVENTORY-F26)', () => {
     await again.type(FIELD, '');
     again.net.onApi(() => ok({ ...loin, box_weight: null }));
     await again.submit();
-    expect(again.sent('/api/inventory/products/update')).toEqual({ id: 'p1', box_weight: '0' });
+    expect(again.sent('/api/inventory/products/update')).toEqual({ id: 'p1', box_weight: null });
+  });
+
+  it('says a weight of zero under the field and saves nothing while it is there, on an edit and on a new product', async () => {
+    const loin = product({ unit: 'kg', pricing_unit: 'kg', box_weight: '5.000' });
+    for (const zero of ['0', '0,000']) {
+      const s = await setup({ product: loin });
+      await s.type(FIELD, zero);
+      await s.submit();
+      expect(s.el(FIELD)?.errorText, zero).toBe('Type a quantity greater than 0.');
+      expect(s.calls('/api/inventory/products/update'), zero).toHaveLength(0);
+    }
+
+    const created = await setup();
+    await created.fillRequired();
+    await created.pick(UNIT, 'kg');
+    await created.type(FIELD, '0');
+    await created.submit();
+    expect(created.el(FIELD)?.errorText).toBe('Type a quantity greater than 0.');
+    expect(created.calls('/api/inventory/products')).toHaveLength(0);
+  });
+
+  it('takes the reason away once the weight is corrected or emptied', async () => {
+    const loin = product({ unit: 'kg', pricing_unit: 'kg', box_weight: '5.000' });
+    const s = await setup({ product: loin });
+    await s.type(FIELD, '0');
+    await s.submit();
+    expect(s.el(FIELD)?.errorText).toBe('Type a quantity greater than 0.');
+
+    await s.type(FIELD, '');
+    expect(s.el(FIELD)?.errorText).toBeFalsy();
+    await s.type(FIELD, '0');
+    expect(s.el(FIELD)?.errorText).toBe('Type a quantity greater than 0.');
+    await s.type(FIELD, '4,5');
+    expect(s.el(FIELD)?.errorText).toBeFalsy();
+    s.net.onApi(() => ok({ ...loin, box_weight: '4.500' }));
+    await s.submit();
+    expect(s.sent('/api/inventory/products/update')).toEqual({ id: 'p1', box_weight: '4.5' });
   });
 
   it('says a weight it cannot read under the field and does not save', async () => {
@@ -81,5 +118,9 @@ describe('ProductFormModal: approximate weight per box (INVENTORY-F26)', () => {
     const s = await setup({}, { locale: 'es' });
     await s.pick(UNIT, 'kg');
     expect(s.el(FIELD)?.label).toBe('Peso aproximado por caja (kg)');
+    await s.fillRequired();
+    await s.type(FIELD, '0');
+    await s.submit();
+    expect(s.el(FIELD)?.errorText).toBe('Escribe una cantidad mayor que 0.');
   });
 });

@@ -247,7 +247,7 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
     pricing_unit: UnitCode | None = Field(
         None, description="New unit the price refers to."
     )
-    box_weight: Quantity | None = Field(None, ge=0, description=BOX_WEIGHT + " 0 removes it.")
+    box_weight: Quantity | None = Field(None, gt=0, description=BOX_WEIGHT + " Sent as null, it is removed.")
     track_stock: bool | None = Field(
         None, description="Track (true) or stop tracking (false) its stock."
     )

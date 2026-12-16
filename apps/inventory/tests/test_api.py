@@ -158,6 +158,21 @@ def test_an_invalid_product_is_422_per_field(admin_client):
 
 
 @HUB_DB
+def test_an_edit_refuses_a_weight_per_box_of_zero_under_its_field_and_keeps_the_one_it_had(admin_client):
+    """A zero typed in «Approximate weight per box (kg)» was saved as no weight at all, without a word."""
+    loin = post(admin_client, "/inventory/products", {"name": "Pork loin", "sku": "LOM", "price": 900, "tax_category_key": TAX, "unit": "kg", "box_weight": "5"})
+    assert loin.status_code == 201, loin.content
+
+    for weight in ("0", "0.000"):
+        response = post(admin_client, "/inventory/products/update", {"id": loin.json()["id"], "box_weight": weight})
+        assert (response.status_code, set(response.json()["error"]["fields"])) == (422, {"box_weight"})
+    assert get(admin_client, "/inventory/products/detail", product="LOM").json()["box_weight"] == "5.000"
+
+    emptied = post(admin_client, "/inventory/products/update", {"id": loin.json()["id"], "box_weight": None})
+    assert (emptied.status_code, emptied.json()["box_weight"]) == (200, None)
+
+
+@HUB_DB
 def test_the_sku_is_not_editable(admin_client):
     response = post(admin_client, "/inventory/products/update", {"product": "X", "sku": "NEW"})
     assert (response.status_code, set(response.json()["error"]["fields"])) == (422, {"sku"})
