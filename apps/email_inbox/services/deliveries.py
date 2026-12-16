@@ -119,8 +119,13 @@ def _through_graph(ctx: OperationContext, message: Message, step: str) -> Callab
 def claim_delivery(ctx: OperationContext, data: DeliveryRefIn) -> dict:
     now = timezone.now()
     message = due(now).select_for_update(of=("self",), skip_locked=True).filter(pk=data.id).first()
-    step = step_of(message) if message is not None else None
+    if message is None:
+        return {"claimed": False}
+    step = step_of(message)
     if step is None:
+        # Nothing of it is handed over here (a chat's message the code of before left): it stops waiting.
+        message.next_attempt_at = None
+        message.save(update_fields=["next_attempt_at"])
         return {"claimed": False}
     message.claimed_until = now + LEASE
     message.attempts += 1

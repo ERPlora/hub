@@ -222,6 +222,28 @@ def test_nothing_waits_nothing_is_pending_and_a_stopped_account_waits_for_its_pa
     assert system("email_inbox.delivery.resume").emails == 0
 
 
+def test_an_email_waiting_with_nothing_left_to_hand_over_here_stops_waiting(
+    fake_mail, thread, django_capture_on_commit_callbacks
+):
+    # A chat's message the code of before left waiting to be kept in the inbox, which this code no longer does.
+    stale = Message.objects.create(
+        account=thread.account,
+        conversation=thread,
+        origin="chat",
+        message_id="c1@salon.example",
+        sent_at=timezone.now(),
+        next_attempt_at=timezone.now() - dt.timedelta(minutes=1),
+    )
+    assert pending() is not None
+
+    assert resume(django_capture_on_commit_callbacks).emails == 1
+
+    stale.refresh_from_db()
+    assert (stale.next_attempt_at, stale.attempts, stale.claimed_until) == (None, 0, None)
+    assert pending() is None
+    assert fake_mail.received == []
+
+
 def test_the_delivery_steps_are_the_systems_own(luis, thread):
     from live.errors import PermissionDenied
 
