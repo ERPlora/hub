@@ -3,6 +3,10 @@ import type { ConversationOut, MessageOut } from '../operations';
 
 export const CONVERSATION = '01a16000-0000-7000-8000-0000000000c1';
 
+/** Where the team blocks and unblocks the visitor of a conversation. */
+export const BLOCK = '/api/chat/conversations/block';
+export const UNBLOCK = '/api/chat/conversations/unblock';
+
 export function conversationRow(over: Partial<ConversationOut> = {}): ConversationOut {
   return {
     id: CONVERSATION,

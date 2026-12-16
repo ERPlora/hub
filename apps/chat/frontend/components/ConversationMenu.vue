@@ -28,7 +28,6 @@ function dismissed(): void {
 <template>
   <ion-button
     fill="clear"
-    class="conversation-menu"
     data-testid="chat-team-menu"
     :disabled="pending"
     :aria-label="$t('chat.team.more')"
@@ -68,10 +67,3 @@ function dismissed(): void {
     </ion-list>
   </ion-popover>
 </template>
-
-<style scoped>
-.conversation-menu {
-  min-height: var(--ep-touch-min);
-  margin: 0;
-}
-</style>

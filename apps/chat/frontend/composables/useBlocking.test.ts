@@ -4,22 +4,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
+import { confirmSpy } from '../__tests__/confirm-spy';
 import { mountTeam, settle } from '../__tests__/mount-chat';
-import { CONVERSATION, conversationRow } from '../__tests__/team';
+import { BLOCK, CONVERSATION, conversationRow, UNBLOCK } from '../__tests__/team';
 import { useBlocking } from './useBlocking';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
-vi.mock('@erplora/ui/components', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/components')>()),
-  useConfirm: () => ({ confirm: mocks.confirm }),
-}));
+vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/confirm-spy')).componentsWithConfirmSpy(importOriginal));
 
-const BLOCK = '/api/chat/conversations/block';
-const UNBLOCK = '/api/chat/conversations/unblock';
 const REFUSED = { error: { code: 'internal_error', message: 'The chat is not reachable.' } };
 
 async function setup(locale: 'en' | 'es' = 'en') {
-  mocks.confirm.mockReset();
+  confirmSpy.mockReset();
   let blocking!: ReturnType<typeof useBlocking>;
   const Host = defineComponent({
     setup() {
@@ -37,9 +32,9 @@ const posted = (s: Awaited<ReturnType<typeof setup>>, path: string) => s.sent().
 describe('useBlocking', () => {
   it('asks first what blocking does, and blocks on a yes', async () => {
     const s = await setup();
-    mocks.confirm.mockResolvedValue(true);
+    confirmSpy.mockResolvedValue(true);
     await s.blocking.block();
-    expect(mocks.confirm).toHaveBeenCalledWith({
+    expect(confirmSpy).toHaveBeenCalledWith({
       title: 'Block this visitor?',
       message: 'Neither this conversation nor anybody who gives its email will be able to write in the chat. You can unblock it from this same conversation.',
       tone: 'danger',
@@ -50,7 +45,7 @@ describe('useBlocking', () => {
 
   it('blocks nothing when the person says no', async () => {
     const s = await setup();
-    mocks.confirm.mockResolvedValue(false);
+    confirmSpy.mockResolvedValue(false);
     await s.blocking.block();
     expect(posted(s, BLOCK)).toEqual([]);
   });
@@ -58,7 +53,7 @@ describe('useBlocking', () => {
   it('unblocks at once, without asking', async () => {
     const s = await setup();
     await s.blocking.unblock();
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(posted(s, UNBLOCK).map((call) => call.body)).toEqual([{ conversation_id: CONVERSATION }]);
   });
 
@@ -76,7 +71,7 @@ describe('useBlocking', () => {
 
   it('says a refusal in the server’s words, until the next try', async () => {
     const s = await setup();
-    mocks.confirm.mockResolvedValue(true);
+    confirmSpy.mockResolvedValue(true);
     s.answerBy({ [BLOCK]: [503, REFUSED] });
     await s.blocking.block();
     expect(s.blocking.error.value?.message).toBe('The chat is not reachable.');
@@ -87,9 +82,9 @@ describe('useBlocking', () => {
 
   it('asks in Spanish', async () => {
     const s = await setup('es');
-    mocks.confirm.mockResolvedValue(false);
+    confirmSpy.mockResolvedValue(false);
     await s.blocking.block();
-    expect(mocks.confirm).toHaveBeenCalledWith({
+    expect(confirmSpy).toHaveBeenCalledWith({
       title: '¿Bloquear a este visitante?',
       message: 'Ni esta conversación ni nadie que dé su correo podrá escribir en el chat. Puedes desbloquearlo desde esta misma conversación.',
       tone: 'danger',

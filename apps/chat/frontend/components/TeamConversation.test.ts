@@ -9,6 +9,7 @@ import { PopoverStub } from '@erplora/ui/testing/ionic';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
+import { confirmSpy } from '../__tests__/confirm-spy';
 import {
   type BusinessMountOptions,
   click,
@@ -19,23 +20,17 @@ import {
   TEAM,
   writeMessage,
 } from '../__tests__/mount-chat';
-import { CONVERSATION, conversationRow, message } from '../__tests__/team';
+import { BLOCK, CONVERSATION, conversationRow, message, UNBLOCK } from '../__tests__/team';
 import type { ConversationOut } from '../operations';
 import TeamConversation from './TeamConversation.vue';
 import source from './TeamConversation.vue?raw';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
-vi.mock('@erplora/ui/components', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/components')>()),
-  useConfirm: () => ({ confirm: mocks.confirm }),
-}));
+vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/confirm-spy')).componentsWithConfirmSpy(importOriginal));
 
 const GET = 'chat.conversation.get';
 const MESSAGES = 'chat.message.list';
 const SEND = '/api/chat/messages/send';
 const STATUS = '/api/chat/conversations/set_status';
-const BLOCK = '/api/chat/conversations/block';
-const UNBLOCK = '/api/chat/conversations/unblock';
 const ANSWER = message('m9', { author: 'agent', author_name: 'Marta', text: 'Sí, a las 10' });
 
 async function setup(row: ConversationOut = conversationRow(), options: BusinessMountOptions = {}) {
@@ -159,20 +154,20 @@ describe('TeamConversation', () => {
   });
 
   it('blocks the visitor from its «⋮» once the person says yes, and unblocks a blocked one at once', async () => {
-    mocks.confirm.mockReset().mockResolvedValue(true);
+    confirmSpy.mockReset().mockResolvedValue(true);
     const s = await setup();
     await pick(s, 'chat-team-block');
-    expect(mocks.confirm).toHaveBeenCalledTimes(1);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
     expect(posted(s, BLOCK).map((call) => call.body)).toEqual([{ conversation_id: CONVERSATION }]);
     await s.result(GET, conversationRow({ blocked: true }), {}, 2);
     expect(s.text('chat-team-blocked')).toBe('Blocked');
     await pick(s, 'chat-team-unblock');
     expect(posted(s, UNBLOCK).map((call) => call.body)).toEqual([{ conversation_id: CONVERSATION }]);
-    expect(mocks.confirm).toHaveBeenCalledTimes(1);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
   });
 
   it('a block that cannot be done says why inside it', async () => {
-    mocks.confirm.mockReset().mockResolvedValue(true);
+    confirmSpy.mockReset().mockResolvedValue(true);
     const s = await setup();
     s.answerBy({ [BLOCK]: [503, { error: { code: 'internal_error', message: 'The chat is not reachable.' } }] });
     await pick(s, 'chat-team-block');
