@@ -35,12 +35,23 @@ export interface Product {
   allergens: string[];
 }
 
-/** Deletes every `E2E` product, movement, category, link and learned text and `e2e.inv_*` tax category. */
+/** Each `[table, column]` that points at a product (its movements and categories, a price of a list, a kitchen route, a
+ *  menu's choice…), read from the foreign keys of the hub's database: whatever another spec left on an `E2E` product
+ *  never keeps it from being deleted. */
+function productReferences(): string[][] {
+  const rows = psql(
+    `select c.conrelid::regclass || '|' || a.attname from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey) where c.contype = 'f' and c.confrelid = 'inventory_product'::regclass`,
+  );
+  return rows.split('\n').filter(Boolean).map((row) => row.split('|'));
+}
+
+/** Deletes every `E2E` product, with what points at it, and every `E2E` category, link and learned text and
+ *  `e2e.inv_*` tax category. */
 export function cleanInventory(): void {
   const products = `select id from inventory_product where sku like 'E2E-%'`;
   const categories = `select id from inventory_category where name like 'E2E %'`;
-  psql(`delete from inventory_stockmovement where product_id in (${products})`);
-  psql(`delete from inventory_productcategory where product_id in (${products}) or category_id in (${categories})`);
+  for (const [table, column] of productReferences()) psql(`delete from ${table} where ${column} in (${products})`);
+  psql(`delete from inventory_productcategory where category_id in (${categories})`);
   psql(`delete from inventory_product where sku like 'E2E-%'`);
   psql(`delete from inventory_category where name like 'E2E %'`);
   psql(`delete from tax_taxalias where alias like 'e2e %'`);
