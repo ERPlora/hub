@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// The conversations of the chosen account and view in a server-side DataTable: contact, subject with the start of the
-// text, account (only in «All»), assigned to, status and when the last email came (on the business clock), with its
-// attachments and its unread emails; the order beside the search; «Write an email» for whoever may answer.
+// The conversations of the chosen account and view in a server-side DataTable: the contact with the subject and the
+// start of the text under it (the table cannot move a column under the name as it narrows, and the subject is what
+// tells conversations apart), account (only in «All»), assigned to, status and when the last email came (on the
+// business clock), with its attachments and its unread emails; the order beside the search; «Write an email» for
+// whoever may answer.
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -40,6 +42,8 @@ const props = defineProps<{
   filterFields: DataTableFilterField[];
   /** The business's time zone. */
   zone: string | undefined;
+  /** The conversation open beside the list: its row is marked. */
+  current?: string | null;
 }>();
 const emit = defineEmits<{
   open: [row: ConversationOut];
@@ -72,15 +76,8 @@ const when = (value: string | null) => listTime(value, { locale: locale.value, y
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
   { key: 'display_name', label: t('email_inbox.inbox.columns.contact'), cell: 'contact' },
-  {
-    key: 'summary',
-    label: t('email_inbox.inbox.columns.subject'),
-    priority: 4,
-    exportKey: 'subject',
-    cell: 'summary',
-    minWidth: '12rem',
-    format: (_, row) => [row.subject, row.last_message_preview].filter(Boolean).join(' — '),
-  },
+  // Painted under the contact; its own column only in the file «Download» writes.
+  { key: 'subject', label: t('email_inbox.inbox.columns.subject'), exportOnly: true },
   ...(props.showAccount
     ? [{ key: 'account_address', label: t('email_inbox.inbox.columns.account'), priority: 6, cell: 'account', format: (v: unknown) => localPart(String(v)) }]
     : []),
@@ -142,6 +139,7 @@ function chooseOrder(value: unknown): void {
     :actions="actions"
     :columns="columns"
     :primary-action="primaryAction"
+    :current="current ?? null"
     route-query
     @update:search="(value: string) => emit('update:search', value)"
     @filters-change="(applied: DataTableFilters) => emit('filtersChange', applied)"
@@ -176,25 +174,25 @@ function chooseOrder(value: unknown): void {
         :class="{ 'ei-contact--unread': row.unread_count > 0 }"
         data-testid="email-inbox-contact"
       >
-        <span
-          v-if="row.unread_count > 0"
-          class="ei-contact__dot"
-          aria-hidden="true"
-        />
-        <span class="ei-contact__name">{{ row.display_name }}</span>
-      </span>
-    </template>
-    <template #summary="{ row }">
-      <span
-        class="ei-summary"
-        :class="{ 'ei-summary--unread': row.unread_count > 0 }"
-        data-testid="email-inbox-summary"
-      >
-        <strong class="ei-summary__subject">{{ row.subject }}</strong>
-        <span
-          v-if="row.last_message_preview"
-          class="ei-summary__preview"
-        > — {{ row.last_message_preview }}</span>
+        <span class="ei-contact__line">
+          <span
+            v-if="row.unread_count > 0"
+            class="ei-contact__dot"
+            aria-hidden="true"
+          />
+          <span class="ei-contact__name">{{ row.display_name }}</span>
+        </span>
+        <small
+          class="ei-summary"
+          :class="{ 'ei-summary--unread': row.unread_count > 0 }"
+          data-testid="email-inbox-summary"
+        >
+          <strong class="ei-summary__subject">{{ row.subject }}</strong>
+          <span
+            v-if="row.last_message_preview"
+            class="ei-summary__preview"
+          > — {{ row.last_message_preview }}</span>
+        </small>
       </span>
     </template>
     <template #account="{ row }">
@@ -257,13 +255,19 @@ function chooseOrder(value: unknown): void {
 </template>
 
 <style scoped>
-.ei-contact,
+.ei-contact__line,
 .ei-assignee,
 .ei-account,
 .ei-when {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+}
+.ei-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 .ei-contact__name {
@@ -286,9 +290,11 @@ function chooseOrder(value: unknown): void {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 .ei-summary__subject {
-  font-weight: 400;
+  font-weight: 600;
 }
 .ei-summary--unread .ei-summary__subject {
   font-weight: 700;

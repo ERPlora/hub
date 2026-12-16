@@ -1,12 +1,15 @@
 <script setup lang="ts">
 // One email of the thread: who sent it, to whom and when; its subject when it changes; its body and its files; the state
 // of what the Hub sent, with «Retry» when the server refused it; where it came from when that is not the mailbox's
-// usual way. An older email folds to one line until it is opened.
+// usual way; which earlier email it answers, when the thread says so. An older email folds to one line until it is
+// opened, by a tap or by the reply that leads to it.
 import { formatDateTime, StatusPill, UserAvatar } from '@erplora/ui/components';
+import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
+import { threadTime } from '../lib/time';
 import type { MessageAddressOut, MessageOut } from '../operations/messages';
 import AttachmentList from './AttachmentList.vue';
 import EmailBody from './EmailBody.vue';
@@ -17,17 +20,29 @@ const props = defineProps<{
   zone: string | undefined;
   /** It says its subject: it is not the thread's. */
   showSubject: boolean;
-  /** It starts folded to one line. */
+  /** It starts folded to one line; it opens when this turns false. */
   collapsed: boolean;
   retrying?: boolean;
+  /** The earlier email it answers, when it is not the one before it: who sent it and when. */
+  replyTo?: { id: string; name: string; at: string };
 }>();
-const emit = defineEmits<{ retry: [] }>();
+const emit = defineEmits<{ retry: []; goto: [id: string] }>();
 
 const t = useT();
 const locale = useLocale();
 const open = ref(!props.collapsed);
+watch(
+  () => props.collapsed,
+  (folded) => {
+    if (!folded) open.value = true;
+  },
+);
 
-const when = computed(() => formatDateTime(props.message.sent_at, locale.value, { timeZone: props.zone }));
+/** When, as short as a mail program says it in a thread, with the whole date at a hover. */
+const short = (value: string) => threadTime(value, { locale: locale.value, timeZone: props.zone });
+const full = (value: string) => formatDateTime(value, locale.value, { timeZone: props.zone });
+const when = computed(() => short(props.message.sent_at));
+const whole = computed(() => full(props.message.sent_at));
 const fromHub = computed(() => props.message.direction === 'outbound' && props.message.origin === 'hub');
 
 const origin = computed(() => {
@@ -56,6 +71,8 @@ const showAddress = computed(() => !!props.message.from_address && props.message
     class="ei-message"
     :class="{ 'ei-message--out': message.direction === 'outbound', 'ei-message--folded': !open }"
     data-testid="email-inbox-message"
+    :data-message-id="message.id"
+    tabindex="-1"
   >
     <button
       v-if="!open"
@@ -65,18 +82,24 @@ const showAddress = computed(() => !!props.message.from_address && props.message
       @click="open = true"
     >
       <UserAvatar
+        class="ei-message__avatar"
         size="sm"
         decorative
         :name="message.from_name"
       />
-      <strong class="ei-message__who">{{ message.from_name }}</strong>
-      <small
-        v-if="origin"
-        class="ei-message__origin"
-        data-testid="email-inbox-message-origin"
-      >{{ origin }}</small>
+      <span class="ei-message__by">
+        <strong class="ei-message__who">{{ message.from_name }}</strong>
+        <small
+          v-if="origin"
+          class="ei-message__origin"
+          data-testid="email-inbox-message-origin"
+        >{{ origin }}</small>
+      </span>
       <span class="ei-message__preview">{{ message.text }}</span>
-      <small class="ei-message__when">{{ when }}</small>
+      <small
+        class="ei-message__when"
+        :title="whole"
+      >{{ when }}</small>
     </button>
     <template v-else>
       <header class="ei-message__head">
@@ -118,8 +141,23 @@ const showAddress = computed(() => !!props.message.from_address && props.message
         <small
           class="ei-message__when"
           data-testid="email-inbox-message-when"
+          :title="whole"
         >{{ when }}</small>
       </header>
+      <p
+        v-if="replyTo"
+        class="ei-message__reply-to"
+      >
+        <HubIcon name="ion:arrow-undo-outline" />
+        <button
+          type="button"
+          data-testid="email-inbox-message-reply-to"
+          :title="full(replyTo.at)"
+          @click="emit('goto', replyTo.id)"
+        >
+          {{ t('email_inbox.thread.inReplyTo', { name: replyTo.name, when: short(replyTo.at) }) }}
+        </button>
+      </p>
       <p
         v-if="showSubject && message.subject"
         class="ei-message__subject"
@@ -188,13 +226,18 @@ const showAddress = computed(() => !!props.message.from_address && props.message
 .ei-message--out {
   background: var(--ep-surface-muted);
 }
+/* A folded email in one line: who, the start of its text and when; in a narrow thread, the text on its own line under
+   who and when, so it is read on a phone and beside the list. */
 .ei-message--folded {
+  container-type: inline-size;
   padding: 0;
 }
 .ei-message__summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'avatar by preview when';
   align-items: center;
-  gap: 12px;
+  gap: 2px 12px;
   width: 100%;
   min-height: var(--ep-touch-lg, 52px);
   padding: 8px 16px;
@@ -205,8 +248,28 @@ const showAddress = computed(() => !!props.message.from_address && props.message
   text-align: start;
   cursor: pointer;
 }
+.ei-message__avatar {
+  grid-area: avatar;
+}
+.ei-message__by {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  grid-area: by;
+  min-width: 0;
+}
+.ei-message__summary .ei-message__when {
+  grid-area: when;
+}
+@container (max-width: 520px) {
+  .ei-message__summary {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'avatar by when' 'avatar preview preview';
+  }
+}
 .ei-message__preview {
-  flex: 1;
+  grid-area: preview;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -244,6 +307,25 @@ const showAddress = computed(() => !!props.message.from_address && props.message
   color: var(--ep-primary-text);
   font-size: 0.8125rem;
   font-weight: 600;
+}
+.ei-message__reply-to {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ep-primary-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.ei-message__reply-to button {
+  min-height: var(--ep-touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 .ei-message__subject {
   margin: 0;

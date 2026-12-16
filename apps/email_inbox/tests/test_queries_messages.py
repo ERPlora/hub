@@ -5,7 +5,11 @@ import datetime as dt
 import uuid
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.errors import NotFound
+
+from base.tenancy.context import current_alias
 
 from .conftest import HUB_DB, NOW, as_person, make_account, make_conversation, make_message, run
 
@@ -113,6 +117,62 @@ def test_a_failed_send_says_the_server_s_answer(thread):
     rows = run("email_inbox.message.list", {"id": str(thread["ana"].id)}, as_person(thread["luis"])).rows
     failed = next(row for row in rows if row.id == thread["answered"].id)
     assert (failed.status, failed.error_code, failed.error_message) == ("failed", "554", "Message too large")
+
+
+def answers(thread) -> dict:
+    rows = run("email_inbox.message.list", {"id": str(thread["ana"].id)}, as_person(thread["luis"])).rows
+    return {row.id: row.answers_id for row in rows}
+
+
+def answering(message, earlier) -> None:
+    message.in_reply_to = earlier.message_id
+    message.save(update_fields=["in_reply_to"])
+
+
+def test_each_email_says_which_email_of_its_conversation_it_answers(thread):
+    """The line «In reply to…» of a thread that forks: Ana writes back to her first email, not to the last one."""
+    answering(thread["answered"], thread["asked"])
+    answering(thread["elsewhere"], thread["answered"])
+    answering(thread["again"], thread["asked"])
+    assert answers(thread) == {
+        thread["asked"].id: None,
+        thread["answered"].id: thread["asked"].id,
+        thread["elsewhere"].id: thread["answered"].id,
+        thread["again"].id: thread["asked"].id,
+    }
+
+
+def test_an_email_answering_one_the_conversation_does_not_have_answers_none(thread, make_user):
+    thread["again"].in_reply_to = "lost@cliente.example"
+    thread["again"].save(update_fields=["in_reply_to"])
+    other = make_conversation(thread["ana"].account, "otro@cliente.example")
+    elsewhere = make_message(other, "x1@cliente.example", sent_at=NOW - 40 * MINUTE)
+    answering(thread["elsewhere"], elsewhere)
+    found = answers(thread)
+    assert (found[thread["again"].id], found[thread["elsewhere"].id]) == (None, None)
+
+
+def test_what_each_email_answers_is_read_at_once_for_the_whole_page(thread):
+    luis = as_person(thread["luis"])
+    answering(thread["again"], thread["asked"])
+
+    def reads() -> int:
+        with CaptureQueriesContext(connections[current_alias()]) as queries:
+            run("email_inbox.message.list", {"id": str(thread["ana"].id)}, luis)
+        return len(queries)
+
+    reads()
+    one = reads()
+    for index in range(3):
+        later = make_message(thread["ana"], f"a{index + 3}@cliente.example", sent_at=NOW + (index + 1) * MINUTE)
+        answering(later, thread["answered"])
+    assert reads() == one
+
+
+def test_one_email_read_by_its_id_says_what_it_answers(thread):
+    answering(thread["answered"], thread["asked"])
+    email = run("email_inbox.message.get", {"id": str(thread["answered"].id)}, as_person(thread["luis"]))
+    assert email.answers_id == thread["asked"].id
 
 
 def test_the_emails_of_an_account_out_of_reach_are_as_if_they_did_not_exist(thread, make_user):

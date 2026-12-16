@@ -1,8 +1,12 @@
 // Email inbox › Inbox (EMAIL_INBOX-F05, F09, F11, F13; «Bandeja de entrada»): opening it asks to read the accounts now;
 // the person's accounts beside the conversations of the chosen one (or all) and view, with their unread figures; a
-// conversation opens in its window above the list, kept in the address; «Write an email» opens its window and the new
-// conversation once sent; with no account, why and what to do; the app off or no permission, in place of the list.
+// conversation, or «Write an email», opens in the page beside the list (or on the whole page), kept in the address, and
+// the new email's conversation once sent; leaving what is being written asks first; with no account, why and what to
+// do; the app off or no permission, in place of the list.
+import { unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
+
+import { answerUnsavedQuestion } from '../../../../base/frontend/__tests__/unsaved-form';
 
 import {
   account,
@@ -14,14 +18,16 @@ import {
   itPaintsTheTabsItsSessionOpens,
   mountInbox,
   type MountOptions,
+  READER,
 } from '../__tests__/mount-inbox';
 import AccountColumn from '../components/AccountColumn.vue';
-import ComposeModal from '../components/ComposeModal.vue';
+import ComposePane from '../components/ComposePane.vue';
 import ConnectAccountModal from '../components/ConnectAccountModal.vue';
+import ConversationPane from '../components/ConversationPane.vue';
 import ConversationTable from '../components/ConversationTable.vue';
-import ConversationWindow from '../components/ConversationWindow.vue';
 import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
+import InboxLayout from '../components/InboxLayout.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
 import InboxPage from './InboxPage.vue';
 import source from './InboxPage.vue?raw';
@@ -118,28 +124,121 @@ describe('InboxPage', () => {
     expect(m.wrapper.findComponent(AccountColumn).props('selected')).toBe('');
   });
 
-  it('opens a conversation in its window, kept in the address, and closes it', async () => {
+  it('opens a conversation beside the list, kept in the address, and closes it with its own way out', async () => {
     const m = await setup();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation());
     await flush();
     expect(m.router.currentRoute.value.query.conversation).toBe('c1');
-    expect(m.wrapper.findComponent(ConversationWindow).props('conversationId')).toBe('c1');
-    m.wrapper.findComponent(ConversationWindow).vm.$emit('close');
+    expect(m.wrapper.findComponent(InboxLayout).props('open')).toBe(true);
+    expect(m.wrapper.findComponent(ConversationPane).props('conversationId')).toBe('c1');
+    expect(m.wrapper.findComponent(ConversationTable).exists(), 'the list stays as it was under it').toBe(true);
+    expect(m.wrapper.findComponent(ConversationTable).props('current'), 'its row marked in the list').toBe('c1');
+    m.wrapper.findComponent(ConversationPane).vm.$emit('close');
     await flush();
     expect(m.router.currentRoute.value.query.conversation).toBeUndefined();
-    expect(m.wrapper.findComponent(ConversationWindow).exists()).toBe(false);
+    expect(m.wrapper.findComponent(ConversationPane).exists()).toBe(false);
+    expect(m.wrapper.findComponent(ConversationTable).props('current')).toBeNull();
   });
 
-  it('writes an email from the chosen account and opens its conversation once sent', async () => {
+  it('opens what a link names, also over the list the bell leads to', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?assigned=me&conversation=c7' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    await m.reopen();
+    expect(m.wrapper.findComponent(ConversationPane).props('conversationId')).toBe('c7');
+    expect(m.params(LIST).at(-1)).toMatchObject({ assigned: 'me' });
+  });
+
+  it('writes an email from the chosen account in its place and opens its conversation once sent', async () => {
     const m = await setup();
     await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(AccountColumn).vm.$emit('update:selected', 'a1');
     m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
     await flush();
-    expect(m.wrapper.findComponent(ComposeModal).props()).toMatchObject({ open: true, accounts: [account()] });
-    m.wrapper.findComponent(ComposeModal).vm.$emit('sent', 'c9');
+    expect(m.router.currentRoute.value.query.compose).toBe('new');
+    expect(m.wrapper.findComponent(ComposePane).props()).toMatchObject({ accounts: [account()], accountId: 'a1' });
+    m.wrapper.findComponent(ComposePane).vm.$emit('sent', 'c9');
     await flush();
-    expect(m.router.currentRoute.value.query.conversation).toBe('c9');
+    expect(m.router.currentRoute.value.query).toMatchObject({ conversation: 'c9' });
+    expect(m.router.currentRoute.value.query.compose).toBeUndefined();
+    expect(m.wrapper.findComponent(ConversationPane).props('conversationId')).toBe('c9');
+  });
+
+  it('opens no new email for whoever may not answer, even from a link', async () => {
+    const m = await setup({ session: READER, path: '/email_inbox/inbox?compose=new' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    expect(m.wrapper.findComponent(ComposePane).exists()).toBe(false);
+    expect(m.wrapper.findComponent(InboxLayout).props('open')).toBe(false);
+  });
+
+  it('asks before throwing away what is being written, and keeps it on «Keep editing»', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', true);
+    await flush();
+    expect(unsavedOn(m.wrapper.findComponent(InboxLayout).element), 'the bar asks before leaving the screen').toBe(true);
+    const ways: [string, () => void][] = [
+      ['its own way out', () => m.wrapper.findComponent(ConversationPane).vm.$emit('close')],
+      ['another conversation', () => m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation({ id: 'c2' }))],
+      ['a new email', () => m.wrapper.findComponent(ConversationTable).vm.$emit('compose')],
+    ];
+    for (const [way, take] of ways) {
+      take();
+      await flush();
+      expect(document.body.textContent, way).toContain('Discard changes?');
+      expect(document.body.textContent, way).toContain('What you wrote has not been sent.');
+      await answerUnsavedQuestion('keep');
+      expect(m.router.currentRoute.value.query.conversation, way).toBe('c1');
+    }
+    m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation({ id: 'c2' }));
+    await flush();
+    await answerUnsavedQuestion('discard');
+    await flush();
+    expect(m.router.currentRoute.value.query.conversation).toBe('c2');
+    expect(unsavedOn(m.wrapper.findComponent(InboxLayout).element)).toBe(false);
+  });
+
+  it('while what is open is sending, keeps it: no other row, no new email and no way out until it is done', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', true);
+    m.wrapper.findComponent(ConversationPane).vm.$emit('sending', true);
+    await flush();
+    m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation({ id: 'c2' }));
+    m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
+    m.wrapper.findComponent(ConversationPane).vm.$emit('close');
+    await flush();
+    expect(document.body.textContent).not.toContain('Discard changes?');
+    expect(m.router.currentRoute.value.query).toEqual({ conversation: 'c1' });
+    m.wrapper.findComponent(ConversationPane).vm.$emit('sending', false);
+    m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', false);
+    m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation({ id: 'c2' }));
+    await flush();
+    expect(m.router.currentRoute.value.query.conversation).toBe('c2');
+  });
+
+  it('gives the focus back to the row that opened the conversation once it closes', async () => {
+    const m = await setup({ attachTo: document.body });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    await m.result(LIST, conversationPage([conversation()]));
+    const row = document.querySelector<HTMLElement>('[data-testid="email-inbox-row"]')!;
+    row.focus();
+    m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation());
+    await flush();
+    expect(document.activeElement, 'the title of what opened').not.toBe(row);
+    m.wrapper.findComponent(ConversationPane).vm.$emit('close');
+    await flush();
+    expect(document.activeElement).toBe(row);
+    m.wrapper.unmount();
+  });
+
+  it('opens the same conversation again without asking anything', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', true);
+    m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation());
+    await flush();
+    expect(document.body.textContent).not.toContain('Discard changes?');
   });
 
   it('says there is no account yet, and connects the first one', async () => {
@@ -184,18 +283,6 @@ describe('InboxPage', () => {
     m.net.lastStream().push(errorFrame(m.subId(LIST), 'boom'));
     await flush();
     expect(m.wrapper.findComponent(ConversationTable).props('error')).toBe('The conversations could not be loaded');
-  });
-
-  it('mounts the conversation’s window in a place of its own, never before another window', async () => {
-    // Ionic moves a window it presented out of its place: a window mounted before it would be inserted before a node that
-    // is no longer there, and the browser refuses it (the conversation never opened after «Write an email»).
-    const m = await setup();
-    await m.result(ACCOUNTS, { rows: [account()] });
-    await m.router.replace({ query: { conversation: 'c1' } });
-    await flush();
-    const slot = m.find('email-inbox-window-slot');
-    expect(slot.findComponent(ConversationWindow).exists()).toBe(true);
-    expect(slot.element.children).toHaveLength(1);
   });
 
   it('keeps its looks in its components: no style of its own', () => {

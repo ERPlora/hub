@@ -3,6 +3,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOnMissing } from './app-commands';
+import { cleanSalonAndCards } from './appointment-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { THREE_SIZES as VIEWPORTS } from './page-on-view';
@@ -10,6 +11,7 @@ import { A } from './stack';
 import { thisDeviceNamed } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, captureConfirmation, captureStill, card, leave, openPanelAtTheDesk, openPanelInSpanish, ownerIn, signedInWith } from './assistant-panel';
 import { panelSpec } from './provider-helpers';
+import { post } from './service-helpers';
 import { zoneWithTable } from './table-zone';
 
 panelSpec();
@@ -26,18 +28,34 @@ async function labelRead(context: BrowserContext, path: string, name: string): P
 }
 
 /** A business is born with every app off: Appointments and the apps it needs, off again at the end if they were. */
-const CITAS = ['customer', 'service', 'staff', 'schedule', 'appointment'];
-/** A customer, a service and a professional by ids that name nothing in this business: the card leaves them out. */
-const [CUSTOMER_ID, SERVICE_ID, MEMBER_ID] = [
-  '0192f0b2-1111-7000-8000-000000000001',
-  '0192f0b2-2222-7000-8000-000000000002',
-  '0192f0b2-3333-7000-8000-000000000003',
-];
+const CITAS = ['tax', 'customer', 'service', 'staff', 'schedule', 'appointment'];
+/** What these tests make goes by this name, and away before and after them. */
+const TAG = 'E2E Tarjeta reserva';
 
-/** Asks for a booking of `services` on 2 Nov 2026 at 10:00 through the front desk, its customer and professional by
- *  `CUSTOMER_ID` and `MEMBER_ID`, and checks at each size that its card says `line` and none of `never`, saved as `key`. */
-async function bookingCardSays(page: Page, services: unknown[], line: string, never: readonly string[], key: string): Promise<void> {
-  const booking = { customer_id: CUSTOMER_ID, services, staff_id: MEMBER_ID, start: '2026-11-02T10:00:00+01:00', source: 'counter' };
+interface Salon {
+  customer: { id: string; name: string };
+  service: { id: string; name: string };
+  member: { id: string; full_name: string };
+  dye: { id: string; name: string };
+}
+
+/** A service of the salon named `<TAG> <name>`, through Services' API. */
+const aService = (context: BrowserContext, name: string): Promise<Salon['service']> =>
+  post(context, '/service/services', { name: `${TAG} ${name}`, price: 2000, duration_minutes: 30, tax_category_key: 'service.generic' });
+
+/** A customer, a professional, a cut and a dye, through each app's own API: a booking names records the business has,
+ *  or the assistant asks which before any card. */
+async function aSalon(context: BrowserContext): Promise<Salon> {
+  cleanSalonAndCards(TAG);
+  const customer = await post<Salon['customer']>(context, '/customer/customers', { name: `${TAG} Lucía`, phone: `6${String(Date.now()).slice(-8)}` });
+  const member = await post<Salon['member']>(context, '/staff/members', { first_name: `${TAG} Ana`, last_name: 'López' });
+  return { customer, member, service: await aService(context, 'Corte'), dye: await aService(context, 'Tinte') };
+}
+
+/** Asks for a booking of `services` on 2 Nov 2026 at 10:00 through the front desk, for the salon's customer with its
+ *  professional, and checks at each size that its card says `line` and none of `never`, saved as `key`. */
+async function bookingCardSays(page: Page, salon: Salon, services: unknown[], line: string, never: readonly string[], key: string): Promise<void> {
+  const booking = { customer_id: salon.customer.id, services, staff_id: salon.member.id, start: '2026-11-02T10:00:00+01:00', source: 'counter' };
   await askForACard(page, `E2E-ASK appointment__appointment__create ${JSON.stringify(booking)}`);
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -47,29 +65,41 @@ async function bookingCardSays(page: Page, services: unknown[], line: string, ne
   }
 }
 
+/** A booking's card line in Spanish: its customer, when it starts, `service`, its professional and its channel, each by
+ *  its name. */
+const bookingLine = (salon: Salon, service: string): string =>
+  `Crear en Citas: ${salon.customer.name} · Empieza a las: 2 nov 2026, 10:00 · Servicios: ${service} · Profesional: ${salon.member.full_name} · Reservada por: Mostrador`;
+
+/** The ids a booking's card never shows: the salon's customer, professional and services. */
+const idsOf = (salon: Salon): string[] => [salon.customer.id, salon.member.id, salon.service.id, salon.dye.id];
+
 // flow: assistant-card (BASE-F97)
-// A booking's card says its day and time as the person's language writes them, at the business's hour, its channel by
-// the label Appointments gives it, and nobody by an id. Cancelled: nothing is booked.
+// A booking's card says its customer, its service and its professional by their names, its day and time as the
+// person's language writes them, at the business's hour, and its channel in words; nobody by an id. Cancelled: nothing
+// is booked.
 test('assistant-card — in Spanish a booking says its day and time and its channel in words, and nobody by an id', async ({ browser }) => {
   const { context, page, turnedOn } = await signedInWith(browser, CITAS);
+  const salon = await aSalon(context);
   await openPanelInSpanish(page);
-  const raw = ['2026-11-02', '+01:00', 'counter', CUSTOMER_ID, SERVICE_ID, MEMBER_ID];
-  const line = 'Crear en Citas: 2 nov 2026, 10:00 · Servicios: 1 elemento · Reservada por: Mostrador';
-  await bookingCardSays(page, [{ service_id: SERVICE_ID }], line, raw, 'FIX-HUB-BASE-ASSISTANT-CARD-SHOWS-RAW-VALUES');
+  const raw = ['2026-11-02', '+01:00', 'counter', ...idsOf(salon)];
+  const line = bookingLine(salon, salon.service.name);
+  await bookingCardSays(page, salon, [{ service_id: salon.service.id }], line, raw, 'FIX-HUB-BASE-ASSISTANT-CARD-SHOWS-RAW-VALUES');
   await cancelAtComputerSize(page);
+  cleanSalonAndCards(TAG);
   await leave(context, turnedOn);
 });
 
 // flow: assistant-card (BASE-F97)
 // hub#860: with no id, the assistant sends a booking's service as a person says it («Tinte») and the card said «1
-// elemento»: now it says the service by that name, with the day, the time and the channel in words. Cancelled: nothing
-// is booked.
+// elemento»: now it says the service it finds by those words, by its name. Cancelled: nothing is booked.
 test('assistant-card — in Spanish a booking whose service comes by its name says that name, never how many', async ({ browser }) => {
   const { context, page, turnedOn } = await signedInWith(browser, CITAS);
+  const salon = await aSalon(context);
   await openPanelInSpanish(page);
-  const line = 'Crear en Citas: 2 nov 2026, 10:00 · Servicios: Tinte · Reservada por: Mostrador';
-  await bookingCardSays(page, [{ service: 'Tinte' }], line, ['elemento', CUSTOMER_ID, MEMBER_ID], 'hub-860-service-by-name');
+  const line = bookingLine(salon, salon.dye.name);
+  await bookingCardSays(page, salon, [{ service: salon.dye.name }], line, ['elemento', ...idsOf(salon)], 'hub-860-service-by-name');
   await cancelAtComputerSize(page);
+  cleanSalonAndCards(TAG);
   await leave(context, turnedOn);
 });
 

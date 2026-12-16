@@ -1,5 +1,7 @@
 """The emails of a conversation: the inbox's thread."""
 
+from uuid import UUID
+
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
@@ -32,7 +34,16 @@ def _from_name(ctx: OperationContext, row: Message) -> str:
     return contact_shown(ctx, row.from_name, row.from_address)
 
 
-def message_out(ctx: OperationContext, row: Message) -> dict:
+def answered_ids(conversation_id: UUID, rows: list[Message]) -> dict[str, UUID]:
+    """The ids of the emails of the conversation that ``rows`` answer, by their Message-ID, read at once."""
+    wanted = {row.in_reply_to for row in rows if row.in_reply_to}
+    if not wanted:
+        return {}
+    found = Message.objects.filter(conversation_id=conversation_id, message_id__in=wanted)
+    return dict(found.values_list("message_id", "id"))
+
+
+def message_out(ctx: OperationContext, row: Message, answered: dict[str, UUID]) -> dict:
     return {
         "id": row.id,
         "conversation_id": row.conversation_id,
@@ -54,6 +65,7 @@ def message_out(ctx: OperationContext, row: Message) -> dict:
         "sent_by_name": row.sent_by_name,
         "error_code": row.error_code,
         "error_message": row.error_message,
+        "answers_id": answered.get(row.in_reply_to) if row.in_reply_to else None,
     }
 
 
@@ -84,7 +96,9 @@ def message_out(ctx: OperationContext, row: Message) -> dict:
 def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
     conversation = find_conversation(ctx, params.id, params.conversation)
     rows = Message.objects.filter(conversation=conversation).order_by("-sent_at", "-id")
-    return page(rows, params, lambda row: message_out(ctx, row))
+    found = page(rows, params, lambda row: row)
+    answered = answered_ids(conversation.id, found["rows"])
+    return {**found, "rows": [message_out(ctx, row, answered) for row in found["rows"]]}
 
 
 # Not an assistant tool: what names an email on the card of sending it again, by its subject; the model finds the emails
@@ -101,4 +115,4 @@ def get_message(ctx: OperationContext, data: MessageRefIn) -> dict:
     found = Message.objects.filter(conversation__in=access.conversations_of(ctx), pk=data.id).first()
     if found is None:
         raise NotFound(str(access.NO_ACCESS), code=access.NO_ACCESS_CODE)
-    return message_out(ctx, found)
+    return message_out(ctx, found, answered_ids(found.conversation_id, [found]))

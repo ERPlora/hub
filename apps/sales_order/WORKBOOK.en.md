@@ -209,7 +209,7 @@ If it fails: a product that is no longer sold does not go into the order.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
-<!-- from WORKBOOK.md sha256:db8c2f307885 -->
+<!-- from WORKBOOK.md sha256:62c42cbd497b -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -223,11 +223,13 @@ Steps:
    weigh".
 In: the lines on screen.
 Out: the order reviewed, on screen.
-If it fails: a discount out of 0 to 100 or with more than two decimals comes out under its field.
+If it fails: a discount out of 0 to 100 or with more than two decimals says under its field "Write a discount from 0 to
+100, with at most two decimals", and the field stays open with what was typed until it is put right or the line is
+removed. While it says so, "Save order" and "Deliver and invoice" do not go on: they take you to that field.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F05 Save the order to deliver it later
-<!-- from WORKBOOK.md sha256:ae3d0c21cb83 -->
+<!-- from WORKBOOK.md sha256:ddade8dd7f8e -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -240,7 +242,8 @@ Steps:
 In: the customer, the lines, the delivery and the note.
 Out: the pending order. Sales orders tells of a new order (`sales_order.order.created`).
 If it fails: "The order could not be saved" with the reason and "Retry"; the order stays on screen. Two orders saved
-at once never share a number.
+at once never share a number. With a discount written wrong nothing is saved: the button takes you to
+that discount.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order

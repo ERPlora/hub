@@ -43,6 +43,8 @@ export interface MessageOut {
   sent_by_name: string;
   error_code: string;
   error_message: string;
+  /** The email of this conversation it answers (its In-Reply-To), if the conversation has it. */
+  answers_id: string | null;
 }
 
 export interface AttachmentIn {

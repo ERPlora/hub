@@ -3186,6 +3186,7 @@
       "zones": "Zonas",
       "approved": "Aprobada",
       "answered_by": "Contestada por",
+      "answers_id": "Correo al que contesta",
       "details": "Detalles",
       "url": "Dirección",
       "headers": "Cabeceras",

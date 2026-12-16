@@ -228,7 +228,10 @@ Entra: la plantilla, la paleta, los dos colores propios (o ninguno: los de la pa
 Sale: el mismo contenido con otro diseño o con otros colores; nada se pierde al cambiar. Aviso
 `website.site.updated`.
 Si falla: un color mal escrito no se guarda y el campo lo dice:
-«Escribe el color como #RRGGBB, por ejemplo #1A73E8.».
+«Escribe el color como #RRGGBB, por ejemplo #1A73E8.». Mientras siga mal escrito, arriba se lee «Cambios sin
+guardar» y salir de la pantalla (la flecha de la barra, el Atrás de Android o el menú) pregunta antes «¿Descartar los
+cambios?», sin esperar al guardado: «Seguir editando» lo conserva para corregirlo y «Descartar cambios» sale con los
+colores guardados.
 Implicados: WEBSITE-F01, WEBSITE-F06
 
 ### WEBSITE-F03 Mostrar u ocultar una sección

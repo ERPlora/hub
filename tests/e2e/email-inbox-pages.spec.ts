@@ -1,0 +1,147 @@
+// flow: EMAIL_INBOX-F09 EMAIL_INBOX-F13 EMAIL_INBOX-F19
+// The conversation and the new email in the inbox's page, in a hidden Chrome against the run's fake mail servers
+// (email-inbox-helpers.ts), with the worker's reading of the mailboxes played by the spec: a conversation opened from
+// the list goes in the address, so a reload (a link, the notice of a conversation assigned) opens it again; on a desk it
+// sits beside the list, on a tablet and a phone it takes the whole page and its own Back returns to the list; the email
+// that answers an earlier one than the email before it says «En respuesta a…»; «Escribir un correo» opens the new email
+// in the page and, with the assistant open beside it, what was written stays and can still be written; closing it with
+// something written asks first. Each screen captured in the three sizes, in Spanish.
+import { expect, type Page, test } from '@playwright/test';
+
+import { allDelivered, deliver, eachSpecOwnsTheInbox, ownerAt, rawEmail, readMailboxes } from './email-inbox-helpers';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { capturedAtSizes } from './service-helpers';
+import { openAssistant, pressAssistant } from './topbar';
+
+test.describe.configure({ mode: 'serial' });
+
+const ACCOUNT = 'citas@salon.example';
+const LUCIA = 'Lucía Ferrer <lucia.ferrer@estudionorte.example>';
+const SUBJECT = 'Cena de empresa, 12 personas';
+const FIRST = `cena-${Date.now()}@estudionorte.example`;
+const NEW_SUBJECT = 'Cena del viernes 8 de enero';
+
+const contact = (page: Page, name: string) => shown(page).locator('[data-testid=email-inbox-contact]:visible', { hasText: name }).first();
+const conversation = (page: Page) => shown(page).locator('[data-testid=email-inbox-conversation]');
+const compose = (page: Page) => shown(page).locator('[data-testid=email-inbox-compose]');
+const list = (page: Page) => shown(page).locator('.ei-layout__main');
+
+/** Whether each line of the conversation's facts has its words above its controls (true) or beside them (false). */
+function factLines(page: Page): Promise<boolean[]> {
+  return shown(page)
+    .locator('[data-testid=email-inbox-conversation]')
+    .evaluate((pane) =>
+      [
+        ['.ei-facts__label', '[data-testid=email-inbox-customer-link]'],
+        ['.inbox-assignee__label', '.inbox-assignee__label + *'],
+        ['.inbox-status-choice__label', '.inbox-status-choice__label + *'],
+      ].map(([label, control]) => {
+        const words = pane.querySelector(label)!.getBoundingClientRect();
+        const first = pane.querySelector(control)!.getBoundingClientRect();
+        return first.top >= words.bottom - 2;
+      }),
+    );
+}
+
+/** How wide the start of the text of each folded email shows. */
+function foldedPreviews(page: Page): Promise<number[]> {
+  return shown(page)
+    .locator('[data-testid=email-inbox-conversation] .ei-message__preview')
+    .evaluateAll((previews) => previews.map((preview) => Math.round(preview.getBoundingClientRect().width)));
+}
+/** An email's Date counts whole seconds: the next one, a second later, is the later one of the thread. */
+const aSecondLater = () => new Promise((resolve) => setTimeout(resolve, 1_100));
+
+eachSpecOwnsTheInbox({ connect: ACCOUNT, read: true });
+
+test('a conversation goes in the address: beside the list on a desk, the whole page elsewhere with its own Back', async ({ browser }) => {
+  deliver(ACCOUNT, rawEmail({
+    from: LUCIA,
+    to: ACCOUNT,
+    subject: SUBJECT,
+    messageId: FIRST,
+    text: 'Somos un equipo de 12 personas y queremos celebrar la cena de empresa el sábado 19.',
+  }));
+  await aSecondLater();
+  deliver(ACCOUNT, rawEmail({
+    from: `Salón Aurora <${ACCOUNT}>`,
+    to: LUCIA,
+    subject: `Re: ${SUBJECT}`,
+    messageId: `respuesta-${Date.now()}@salon.example`,
+    inReplyTo: FIRST,
+    text: 'Sí, el sábado 19 a las 21:00 os juntamos en una mesa para 12.',
+  }), 'Sent');
+  await aSecondLater();
+  deliver(ACCOUNT, rawEmail({
+    from: LUCIA,
+    to: ACCOUNT,
+    subject: `Re: ${SUBJECT}`,
+    messageId: `otra-${Date.now()}@estudionorte.example`,
+    inReplyTo: FIRST,
+    text: 'Otra cosa: el viernes 8 de enero queremos repetir con otro equipo, unas 20 personas.',
+  }));
+  await expect.poll(() => allDelivered(), { message: 'the fake mailbox took the three emails' }).toBe(true);
+  readMailboxes();
+  const { page } = await ownerAt(browser);
+  await contact(page, 'Lucía').click();
+  await expect(page).toHaveURL(/[?&]conversation=/);
+  // A link opens it as the list left it: a reload, the notice of a conversation assigned.
+  await page.reload();
+  const opened = conversation(page);
+  await expect(opened.locator('[data-testid=email-inbox-conversation-title]')).toHaveText(SUBJECT);
+  // Lucía writes again answering her first email, not the business's reply in between.
+  const again = opened.locator('[data-testid=email-inbox-message]').last();
+  await expect(again.locator('[data-testid=email-inbox-message-reply-to]')).toContainText('En respuesta a Lucía Ferrer', { timeout: 30_000 });
+  await expect(opened.locator('[data-testid=email-inbox-message-reply-to]')).toHaveCount(1);
+  await capturedAtSizes(page, 'email-inbox-conversation-page', FLOW_VIEWPORTS, async (viewport) => {
+    await expect(opened).toBeVisible();
+    const beside = viewport.width >= 1280;
+    await expect(list(page), `the list beside it at ${viewport.label}`).toBeVisible({ visible: beside });
+    expect(new Set(await factLines(page)).size, `the three lines of facts laid out alike at ${viewport.label}`).toBe(1);
+    for (const width of await foldedPreviews(page)) expect(width, `a folded email’s text is read at ${viewport.label}`).toBeGreaterThan(100);
+  });
+  // Back at a desk of 1280, beside the list: the conversation is at its narrowest there.
+  for (const width of await foldedPreviews(page)) expect(width, 'a folded email’s text is read beside the list').toBeGreaterThan(100);
+  // Beside the docked assistant a tablet's page is as narrow as a phone's: the facts still split alike.
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await openAssistant(page);
+  await expect.poll(async () => new Set(await factLines(page)).size, { message: 'the three lines of facts laid out alike' }).toBe(1);
+  await pressAssistant(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(list(page)).toBeHidden();
+  await opened.locator('[data-testid=email-inbox-conversation-close]').click();
+  await expect(opened).toBeHidden();
+  await expect(page).not.toHaveURL(/conversation=/);
+  await expect(contact(page, 'Lucía')).toBeVisible();
+});
+
+test('«Escribir un correo» opens its page; the assistant opens beside it and what was written stays', async ({ browser }) => {
+  const { page } = await ownerAt(browser);
+  await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
+  await expect(page).toHaveURL(/[?&]compose=new/);
+  const written = compose(page);
+  await expect(written.locator('[data-testid=email-inbox-compose-title]')).toHaveText('Correo nuevo');
+  await written.locator('[data-testid=email-inbox-compose-subject] input').fill(NEW_SUBJECT);
+  await written.locator('[data-testid=email-inbox-compose-text] textarea').fill('Hola, Lucía:');
+  await capturedAtSizes(page, 'email-inbox-compose-page', FLOW_VIEWPORTS, () => expect(written.locator('[data-testid=email-inbox-compose-send]')).toBeVisible());
+
+  const panel = await openAssistant(page);
+  await expect(written, 'the assistant closes nothing').toBeVisible();
+  await expect(written.locator('[data-testid=email-inbox-compose-subject] input')).toHaveValue(NEW_SUBJECT);
+  const text = written.locator('[data-testid=email-inbox-compose-text] textarea');
+  await text.fill('Hola, Lucía:\n\nOs esperamos el viernes 8 de enero a las 21:00.');
+  await expect(text).toHaveValue('Hola, Lucía:\n\nOs esperamos el viernes 8 de enero a las 21:00.');
+  await expect(panel).toHaveAttribute('data-open', 'true');
+  await capturedAtSizes(page, 'email-inbox-compose-assistant', FLOW_VIEWPORTS.filter((size) => size.width >= 834), () =>
+    expect(written.locator('[data-testid=email-inbox-compose-send]')).toBeVisible(),
+  );
+
+  await written.locator('[data-testid=email-inbox-compose-close]').click();
+  const question = page.locator('.ep-confirm-dialog').last();
+  await expect(question).toContainText('¿Descartar los cambios?');
+  await expect(question).toContainText('Lo que has escrito no se ha enviado.');
+  await question.getByRole('button', { name: 'Seguir editando' }).click();
+  await expect(text).toHaveValue('Hola, Lucía:\n\nOs esperamos el viernes 8 de enero a las 21:00.');
+  await expect(page).toHaveURL(/[?&]compose=new/);
+});

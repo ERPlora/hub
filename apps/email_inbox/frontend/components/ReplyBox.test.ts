@@ -35,6 +35,15 @@ describe('ReplyBox', () => {
     expect(none.find('email-inbox-reply-assist').exists()).toBe(false);
   });
 
+  it('tells the conversation while its email is on its way, and when it is refused', async () => {
+    const m = await mountBox([409, { error: { code: 'email_inbox.account_rejected', message: 'The account asks to check its password.' } }]);
+    await m.type('Hola');
+    await click(m.find('email-inbox-reply-send').element);
+    await flush();
+    expect(m.wrapper.emitted('sending')).toEqual([[true], [false]]);
+    expect(m.find('email-inbox-reply-error').text()).toContain('The account asks to check its password.');
+  });
+
   it('says it goes from the account with the person’s name, to the address the email asks for', async () => {
     const { find } = await mountBox();
     expect(words(find('email-inbox-reply-from').element)).toBe('From: Lucía · citas@salon.example');

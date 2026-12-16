@@ -64,6 +64,10 @@ class MessageOut(Schema):
     sent_by_name: str = Field(description="Who sent it from the Hub; empty for anything else.")
     error_code: str = Field(description="Why it was not sent: the server's code.")
     error_message: str = Field(description="Why it was not sent: the server's answer.")
+    answers_id: UUID | None = Field(
+        description="The email of this conversation it answers (by its In-Reply-To); empty if it has none or the "
+        "conversation does not have it."
+    )
 
 
 class MessagePage(Page[MessageOut]):

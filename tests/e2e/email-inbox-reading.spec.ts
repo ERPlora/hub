@@ -30,7 +30,7 @@ const CARMEN = 'Carmen Ruiz <carmen@correo.example>';
 const SUBJECT = 'Cambiar mi cita del viernes';
 const CARMEN_ID = `cita-${Date.now()}@correo.example`;
 
-const dialog = (page: Page, testid: string) => page.locator(`ion-modal[data-testid=${testid}]`);
+const conversation = (page: Page) => shown(page).locator('[data-testid=email-inbox-conversation]');
 const contact = (page: Page, name: string) => shown(page).locator('[data-testid=email-inbox-contact]:visible', { hasText: name }).first();
 
 eachSpecOwnsTheInbox({ connect: ACCOUNT, read: true });
@@ -63,10 +63,11 @@ test('a customer’s email lands in «Important» and a newsletter in «Other»,
   await expect(contact(page, 'Cosmética')).toBeVisible();
   await capturedAtSizes(page, 'email-inbox-inbox-other', FLOW_VIEWPORTS, () => expect(contact(page, 'Cosmética')).toBeVisible());
   await contact(page, 'Cosmética').click();
-  const opened = dialog(page, 'email-inbox-conversation');
+  const opened = conversation(page);
   await opened.locator('[data-testid=email-inbox-move]').click();
+  await expect(page.locator('[data-testid=email-inbox-move-heading]')).toHaveText('Mover a Importantes');
   await page.locator('[data-testid=email-inbox-move-once]').click();
-  await expect(opened.locator('[data-testid=email-inbox-move]')).toContainText('Mover a Otros');
+  await expect(page.locator('[data-testid=email-inbox-move-heading]')).toBeHidden();
   await opened.locator('[data-testid=email-inbox-conversation-close]').click();
   await shown(page).locator('[data-testid=email-inbox-view-important]').click();
   await expect(contact(page, 'Cosmética')).toBeVisible();
@@ -75,7 +76,7 @@ test('a customer’s email lands in «Important» and a newsletter in «Other»,
 test('the conversation opens with its quoted text folded, and its PDF opens in a new tab', async ({ browser }) => {
   const { context, page } = await ownerAt(browser);
   await contact(page, 'Carmen').click();
-  const opened = dialog(page, 'email-inbox-conversation');
+  const opened = conversation(page);
   await expect(opened.locator('[data-testid=email-inbox-text]')).toContainText('sábado por la mañana');
   const folded = opened.locator('details.ei-body__fold');
   await expect(folded.locator('summary')).toHaveText('Ver texto citado');
@@ -92,7 +93,7 @@ test('a reply leaves through the account in the same thread, with one «Re:» an
   const { page } = await ownerAt(browser);
   const before = sentEmails().length;
   await contact(page, 'Carmen').click();
-  const opened = dialog(page, 'email-inbox-conversation');
+  const opened = conversation(page);
   await opened.locator('[data-testid=email-inbox-reply-text] textarea').fill('Te cambio al sábado a las 10.');
   await capturedAtSizes(page, 'email-inbox-reply', FLOW_VIEWPORTS, () => expect(opened.locator('[data-testid=email-inbox-reply-send]')).toBeVisible());
   await opened.locator('[data-testid=email-inbox-reply-send]').click();
@@ -118,7 +119,7 @@ test('a reply sent from another mail program, read from «Sent», says so in the
   readMailboxes();
   const { page } = await ownerAt(browser);
   await contact(page, 'Carmen').click();
-  const opened = dialog(page, 'email-inbox-conversation');
+  const opened = conversation(page);
   const origin = opened.locator('[data-testid=email-inbox-message-origin]', { hasText: 'Desde otro programa' });
   await expect(origin).toBeVisible({ timeout: 30_000 });
   await capturedAtSizes(page, 'email-inbox-other-program', FLOW_VIEWPORTS, () => expect(origin).toBeVisible());

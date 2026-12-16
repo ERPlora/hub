@@ -1,6 +1,6 @@
-// The top of a conversation's window (EMAIL_INBOX-F07, F09): the contact, their address (only to whoever sees the
-// customers' contact details: the server sends it empty otherwise), the account, and «Move to Other» or «Move to
-// Important» for whoever may answer.
+// The top of a conversation (EMAIL_INBOX-F07, F09): the contact, their address (only to whoever sees the
+// customers' contact details: the server sends it empty otherwise), the account, and its «⋮» with «Move to Other» or
+// «Move to Important» for whoever may answer.
 import { describe, expect, it } from 'vitest';
 
 import { conversation, mountInbox, READER, words } from '../__tests__/mount-inbox';
