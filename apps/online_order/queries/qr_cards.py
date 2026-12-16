@@ -82,17 +82,17 @@ def file_name(ctx: OperationContext) -> str:
     output=QrCardsPdfOut,
     expose_api=True,
     ai={
-        "description": "Writes one A4 PDF file with the QR card of each table, to print and cut out: what scanning "
-        "does, the table's QR, its number and its zone, in the floor plan's order. Only the tables given by id, or "
-        "every table; a table without a QR yet has no card.",
+        "description": "One A4 PDF file with the QR card of each table, to print and cut out: what scanning does, "
+        "the table's QR, its number and its zone, in the floor plan's order. Only the tables given by id, or every "
+        "table; a table without a QR yet has no card.",
         "asks": {
             "en": (
                 "give me the QR codes of the tables as a PDF",
-                "download the QR codes of the terrace tables",
+                "I need every table's QR code in one file to print",
             ),
             "es": (
                 "dame en PDF los QR de las mesas",
-                "descárgame los QR de las mesas de la terraza",
+                "necesito los códigos QR de todas las mesas en un archivo para imprimirlos",
             ),
         },
     },
