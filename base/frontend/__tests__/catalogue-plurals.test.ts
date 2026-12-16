@@ -109,6 +109,14 @@ function hubCataloguePairs(): { frontend: string; EN: Map<string, string>; ES: M
     .map(({ dir }) => ({ frontend: relative(HUB, dir), EN: read(dir, 'en'), ES: read(dir, 'es') }));
 }
 
+/** A sentence of a page's receipt (`key: '<key>'` in a file that answers with `pageReply` of `@erplora/ui`): the panel
+ *  translates it with the number of the receipt's links. */
+const RECEIPT_SENTENCE = /\bkey:\s*(['"`])([\w.-]+)\1/g;
+
+function receiptSentencesOf(text: string): string[] {
+  return text.includes('pageReply') ? [...text.matchAll(RECEIPT_SENTENCE)].map((match) => match[2]) : [];
+}
+
 /** A call that translates a key written out whole: `t('<key>'`, `$t("<key>"`; the key is the second group. */
 const TRANSLATE_CALL = /\bt\(\s*(['"`])([\w.-]+)\1/g;
 
@@ -197,6 +205,18 @@ describe('translationsOf', () => {
   });
 });
 
+describe('receiptSentencesOf', () => {
+  it('reads the sentences a page hands the panel’s receipt, which the panel says with the number of its links', () => {
+    const source = [
+      "import { pageReply } from '@erplora/ui/components';",
+      "const said = one ? { key: 'a.rows', values: { contact } } : { key: 'a.uses', values: {} };",
+      "const other = { key: 'a.title' };",
+    ].join('\n');
+    expect(receiptSentencesOf(source)).toEqual(['a.rows', 'a.uses', 'a.title']);
+    expect(receiptSentencesOf(source.replace('pageReply', 'somethingElse'))).toEqual([]);
+  });
+});
+
 describe('every catalogue of the Hub, and the code that paints it', () => {
   it('says a count with its singular and plural forms, in English and in Spanish', () => {
     const pairs = hubCataloguePairs();
@@ -210,6 +230,7 @@ describe('every catalogue of the Hub, and the code that paints it', () => {
     const find = (text: string): number[] => {
       const found = translationsOf(text, withForms);
       for (const { key } of found) named.add(key);
+      for (const key of receiptSentencesOf(text)) named.add(key);
       return found.filter(({ passes }) => !passes).map(({ line }) => line);
     };
     expect(await findingsByApp(hubFrontends({ ui: false }), find)).toEqual({});

@@ -40,10 +40,10 @@ async function receiptOf(client: Client, ids: readonly string[]): Promise<Assist
   if (!found.length) return undefined;
   const contacts = new Set(found.map((one) => one.display_name));
   const [contact] = contacts;
+  const sentence = contacts.size === 1 ? { key: 'email_inbox.assistant.reviewedWith', values: { contact } } : { key: 'email_inbox.assistant.reviewed', values: {} };
   return {
     icon: 'ion:search-outline',
-    key: contacts.size === 1 ? 'email_inbox.assistant.reviewedWith' : 'email_inbox.assistant.reviewed',
-    values: contacts.size === 1 ? { contact } : {},
+    ...sentence,
     links: found.map((one) => ({
       title: one.subject,
       date: one.last_message_at ?? one.created_at,

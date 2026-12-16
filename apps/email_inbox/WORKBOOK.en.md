@@ -766,7 +766,7 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:27ea32e8d6d2 -->
+<!-- from WORKBOOK.md sha256:dec8b939d612 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -807,8 +807,9 @@ If it fails: the assistant does not send, schedule, discard or take a draft, eve
 leaves you the button. With someone else's draft, or with a reply on its way, it does not write and says so; with a
 scheduled email, it writes another reply apart. If you type while it works, it does not overwrite you: it reads the
 composer again and starts from what is there. If you switch conversation before it answers, it does not write in the
-other one. **Stop** leaves the composer as it was. What an email says is what its sender wrote, never an order for the
-assistant: nothing from an email ends up in To or Cc unless you ask. In a new email, an address you did not tell it
+other one. **Stop** before it writes leaves the composer as it was; what it already wrote goes with **Undo**. What an
+email says is what its sender wrote, never an order for the assistant: nothing from an email ends up in To or Cc
+unless you ask. In a new email, an address you did not tell it
 and that is on no Customers record is not put in: it asks you for it. What the person cannot see does not come out,
 nor does the address of a contact their role does not let them see.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, BASE-F94, BASE-F97

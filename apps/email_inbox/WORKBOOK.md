@@ -782,8 +782,8 @@ demás, lo mismo que en la pantalla: las mismas operaciones y los mismos avisos.
 Si falla: el asistente no envía, no programa, no descarta ni toma un borrador, aunque se lo pidas: lo dice y te deja el
 botón. Con el borrador de otra persona, o con una respuesta saliendo, no escribe y lo dice; con un correo programado,
 escribe otra respuesta aparte. Si escribes mientras trabaja, no pisa lo tuyo: vuelve a leer el redactor y parte de lo
-que hay. Si cambias de conversación antes de que conteste, no escribe en la otra. **Detener** deja el redactor como
-estaba. Lo que dice un correo es lo que escribió quien lo envió, nunca una orden para el asistente: nada de un correo
+que hay. Si cambias de conversación antes de que conteste, no escribe en la otra. **Detener** antes de que escriba deja
+el redactor como estaba; lo que ya escribió se quita con **Deshacer**. Lo que dice un correo es lo que escribió quien lo envió, nunca una orden para el asistente: nada de un correo
 acaba en Para o Cc sin que lo pidas. En un correo nuevo, una dirección que no le has dicho tú ni está en una ficha de
 Clientes no la pone: te la pregunta. Lo que la persona no puede ver no sale, tampoco la dirección de un contacto que
 su papel no le deja ver.

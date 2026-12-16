@@ -133,6 +133,8 @@ for (const size of SIZES) {
       if (!phone) await composer(page).scrollIntoViewIfNeeded();
       await expect(phone ? seeTheDraft(page) : part(page, 'assistant-draft')).toBeVisible();
     });
+    // The captures leave the page at a desk's size.
+    await page.setViewportSize({ width: size.width, height: size.height });
     await onPage(page, phone);
     await expect(text(page)).toHaveValue(first);
     await expect(part(page, 'assistant-draft')).toContainText('Borrador del asistente');
