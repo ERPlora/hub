@@ -6,8 +6,8 @@ import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, effectScope, type EffectScope, h, nextTick, shallowRef } from 'vue';
 
-import { SHELL_BACK_EVENT } from '../../../../../base/frontend/lib/system-back';
-import { useSystemBack } from './useSystemBack';
+import { SHELL_BACK_EVENT } from './system-back';
+import { useSystemBack } from './system-back-layers';
 
 const scopes: EffectScope[] = [];
 const wrappers: VueWrapper[] = [];

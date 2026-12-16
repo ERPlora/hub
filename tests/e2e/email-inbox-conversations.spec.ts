@@ -2,10 +2,9 @@
 // flow: EMAIL_INBOX-F18
 // The email inbox's conversations, in a hidden Chrome against the run's fake mail servers (email-inbox-helpers.ts): with
 // citas@ connected and nothing in it, «No conversations.»; «Write an email» to a customer, which leaves through the
-// account's SMTP server and opens its conversation in its window; a reply in the same window; «Create card», «Assign to
-// me», an internal note and «Closed»; «Move to
-// Other» only this conversation, which moves it to «Other»; the search and a filter with its chip. Each screen captured in
-// the three sizes, in Spanish.
+// account's SMTP server and opens its conversation in the page; a reply in the same conversation; «Create card», «Assign
+// to me», an internal note and «Closed»; «Move to Other» only this conversation, from its «⋮», which moves it to «Other»;
+// the search and a filter with its chip. Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -17,7 +16,7 @@ const ACCOUNT = 'citas@salon.example';
 const CUSTOMER = `carmen.${Date.now()}@correo.example`;
 const SUBJECT = 'Cambiar mi cita del viernes';
 
-const dialog = (page: Page, testid: string) => page.locator(`ion-modal[data-testid=${testid}]`);
+const pane = (page: Page, testid: string) => shown(page).locator(`[data-testid=${testid}]`);
 
 eachSpecOwnsTheInbox({ connect: ACCOUNT });
 
@@ -32,7 +31,7 @@ test('a new email leaves through the account, opens its conversation, gets a rep
   const { page } = await ownerAt(browser);
   const before = sentEmails().length;
   await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
-  const compose = dialog(page, 'email-inbox-compose');
+  const compose = pane(page, 'email-inbox-compose');
   await expect(compose).toBeVisible();
   await compose.locator('[data-testid=email-inbox-compose-to] input').fill(CUSTOMER);
   await compose.locator('[data-testid=email-inbox-compose-subject] input').fill(SUBJECT);
@@ -41,7 +40,7 @@ test('a new email leaves through the account, opens its conversation, gets a rep
   await compose.locator('[data-testid=email-inbox-compose-send]').click();
   await expect(compose).toBeHidden();
 
-  const opened = dialog(page, 'email-inbox-conversation');
+  const opened = pane(page, 'email-inbox-conversation');
   await expect(opened).toBeVisible();
   await expect(opened.locator('[data-testid=email-inbox-message-state]').last()).toContainText('Enviado', { timeout: 30_000 });
   await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took the email' }).toBeGreaterThan(before);
@@ -74,8 +73,9 @@ test('a new email leaves through the account, opens its conversation, gets a rep
   await capturedAtSizes(page, 'email-inbox-conversation', FLOW_VIEWPORTS, () => expect(opened.locator('[data-testid=email-inbox-thread]')).toBeVisible());
 
   await opened.locator('[data-testid=email-inbox-move]').click();
+  await expect(page.locator('[data-testid=email-inbox-move-heading]')).toHaveText('Mover a Otros');
   await page.locator('[data-testid=email-inbox-move-once]').click();
-  await expect(opened.locator('[data-testid=email-inbox-move]')).toContainText('Mover a Importantes');
+  await expect(page.locator('[data-testid=email-inbox-move-heading]')).toBeHidden();
   await opened.locator('[data-testid=email-inbox-conversation-close]').click();
   await expect(opened).toBeHidden();
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The top of a conversation's window: the contact (and their address, when the server gives it), the account, the
-// chat's mark, and the move between «Important» and «Other» for whoever may answer.
+// The top of a conversation: the contact (and their address, when the server gives it), the account, the
+// chat's mark, and its «⋮» with the move between «Important» and «Other» for whoever may answer.
 import { UserAvatar } from '@erplora/ui/components';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';

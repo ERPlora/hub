@@ -120,3 +120,8 @@ def test_a_session_spent_outside_the_till_re_runs_who_it_counts_for_and_no_money
     assert "sale.voucher_session.recorded" in queries["sale.sale.by_staff"]
     for money in ("sale.sale.stats", "sale.sale.today", "sale.sale.last_7_days"):
         assert "sale.voucher_session.recorded" not in queries[money]
+
+
+def test_a_rectifying_invoice_issued_later_re_runs_the_period_figures_whose_tax_it_takes_off():
+    # SALE-F28: a refund takes its tax off when its rectifying invoice is issued, at once or later («Issue now»).
+    assert "sale.sale.stats" in live_registry.affected([events.SALE_INVOICED])

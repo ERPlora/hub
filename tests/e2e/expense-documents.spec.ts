@@ -20,15 +20,23 @@ let provider: Provider | undefined;
 
 test.describe.configure({ mode: 'serial' });
 
+/** What this spec uploads, by its documents' names: wiped before and after it, as the expenses it confirms stay to pay. */
+function wipe(): void {
+  const uploaded = `select id from expense_expense where file_name like 'expense-%.pdf' or file_name in ('weekly-cleaning-plan.pdf', 'hosting-invoice-usd.pdf')`;
+  psql(`delete from expense_expensetaxline where expense_id in (${uploaded}); delete from expense_expense where id in (${uploaded});`);
+}
+
 test.beforeAll(async ({ browser }) => {
   provider = await seededProvider();
   const { context } = await hostPage(browser, A, { next: '/expense/dashboard' });
   await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
   await context.close();
+  wipe();
 });
 
 test.afterAll(async ({ browser }) => {
   try {
+    wipe();
     const { context } = await hostPage(browser, A);
     await turnOffTurnedOn(context, A, turnedOn);
     await context.close();

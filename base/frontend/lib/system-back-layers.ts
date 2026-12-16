@@ -1,5 +1,6 @@
-// `useSystemBack()`: Android's Back on the installed app closes the till's own layers (the ⋮ screen menu, «Open
-// checks», the phone's check drawer) — sheets of the app, not Ionic overlays, which the shell cannot see nor close.
+// `useSystemBack()`: Android's Back on the installed app closes an app's own layers (the till's ⋮ screen menu, its
+// «Open checks» and its phone's check drawer; the inbox's conversation over its list) — parts of the app, not Ionic
+// overlays, which the shell cannot see nor close.
 // Base's contract (`base/frontend/lib/system-back.ts`, `erplora:back`): on every press the shell dispatches a
 // cancelable event on `window`; an app with something open closes its TOPMOST layer synchronously and calls
 // `preventDefault()`, and the shell keeps the screen. With nothing open the event is left alone: the shell's Back.
@@ -10,7 +11,7 @@
 // by Ionic, with whatever was open, and that one must not take the Back of the screen on top.
 import { getCurrentInstance, onScopeDispose, watch, type WatchSource } from 'vue';
 
-import { SHELL_BACK_EVENT } from '../../../../../base/frontend/lib/system-back';
+import { SHELL_BACK_EVENT } from './system-back';
 
 /** Ionic's class on a page of its stack that is not on view. */
 const HIDDEN_PAGE = '.ion-page-hidden';
