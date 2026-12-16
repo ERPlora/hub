@@ -1,5 +1,5 @@
 // The conversation or the new email open beside the list (EMAIL_INBOX-F09, F13): each has its own address
-// (`?conversation=<id>`, `?compose=new`) over the list's; opening one is a step of the history, another over it takes
+// (`?conversation=<id>`, `?compose=new` or a draft's id) over the list's; opening one is a step of the history, another over it takes
 // its step, and closing it with its own button goes back, or puts the list's address in its place when the list is not
 // behind it (a link, a reload with other filters).
 import { mount } from '@vue/test-utils';
@@ -59,8 +59,9 @@ describe('paneOf', () => {
     expect(paneOf({})).toBeNull();
     expect(paneOf({ conversation: 'c1', view: 'other' })).toEqual({ kind: 'conversation', id: 'c1' });
     expect(paneOf({ conversation: '' })).toBeNull();
-    expect(paneOf({ compose: 'new' })).toEqual({ kind: 'compose' });
-    expect(paneOf({ compose: 'new', conversation: 'c1' })).toEqual({ kind: 'compose' });
+    expect(paneOf({ compose: 'new' })).toEqual({ kind: 'compose', id: null });
+    expect(paneOf({ compose: 'new', conversation: 'c1' })).toEqual({ kind: 'compose', id: null });
+    expect(paneOf({ compose: '019b2c3d-0000-7000-8000-0000000000d1' })).toEqual({ kind: 'compose', id: '019b2c3d-0000-7000-8000-0000000000d1' });
     expect(paneOf({ compose: 'old' })).toBeNull();
   });
 });
@@ -101,9 +102,11 @@ describe('useInboxPane', () => {
     expect(query(router)).toEqual({ view: 'other', conversation: 'c2' });
     await pane.compose();
     expect(query(router)).toEqual({ view: 'other', compose: 'new' });
+    await pane.compose('019b2c3d-0000-7000-8000-0000000000d1');
+    expect(query(router)).toEqual({ view: 'other', compose: '019b2c3d-0000-7000-8000-0000000000d1' });
     await pane.openConversation('c9');
     expect(query(router)).toEqual({ view: 'other', conversation: 'c9' });
-    expect([push.mock.calls.length, replace.mock.calls.length]).toEqual([0, 3]);
+    expect([push.mock.calls.length, replace.mock.calls.length]).toEqual([0, 4]);
   });
 
   it('closed with its own button, it goes back in the history instead of adding a step', async () => {

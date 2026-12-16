@@ -100,6 +100,15 @@ def _apply(draft: Draft, data: DraftSaveIn) -> bool:
     return changed
 
 
+def _moved(ctx: OperationContext, draft: Draft, data: DraftSaveIn) -> bool:
+    """A new email goes from the account the person chooses now, of those they reach; a reply stays its conversation's."""
+    if draft.conversation_id is not None or data.account_id is None or data.account_id == draft.account_id:
+        return False
+    draft.account = access.account(ctx, data.account_id)
+    draft.files.update(account=draft.account)
+    return True
+
+
 def _files(draft: Draft, data: DraftSaveIn, person) -> bool:
     """Keep the files ``data`` keeps and adds, 25 MB at most together; whether any came or went."""
     current = {row.pk: row.size for row in draft.files.all()}
@@ -142,7 +151,7 @@ def save_draft(ctx: OperationContext, data: DraftSaveIn) -> dict:
     created = draft is None
     if created:
         draft = _new(ctx, data, person)
-    changed = _apply(draft, data) | _files(draft, data, person)
+    changed = _moved(ctx, draft, data) | _apply(draft, data) | _files(draft, data, person)
     if created or changed:
         if not created:
             draft.version += 1

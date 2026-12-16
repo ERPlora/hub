@@ -109,6 +109,13 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
   },
 ]);
 
+/** «Draft» on the person's own reply being written, «Draft by Marta» on somebody else's. */
+function draftMark(row: ConversationOut): string {
+  return row.draft_author_id === session.user.value?.id
+    ? t('email_inbox.inbox.draft')
+    : t('email_inbox.inbox.draftBy', { name: row.draft_author_name ?? '' });
+}
+
 function chooseOrder(value: unknown): void {
   if ((value === 'newest' || value === 'oldest') && value !== props.order) emit('update:order', value);
 }
@@ -192,6 +199,12 @@ function chooseOrder(value: unknown): void {
           :class="{ 'ei-summary--unread': row.unread_count > 0 }"
           data-testid="email-inbox-summary"
         >
+          <template v-if="row.draft_author_id">
+            <span
+              class="ei-summary__draft"
+              data-testid="email-inbox-draft-mark"
+            >{{ draftMark(row) }}</span> ·
+          </template>
           <strong class="ei-summary__subject">{{ row.subject }}</strong>
           <span
             v-if="row.last_message_preview"
@@ -260,6 +273,10 @@ function chooseOrder(value: unknown): void {
 </template>
 
 <style scoped>
+.ei-summary__draft {
+  color: var(--ep-warning-text);
+  font-weight: 700;
+}
 .ei-contact__line,
 .ei-assignee,
 .ei-account,

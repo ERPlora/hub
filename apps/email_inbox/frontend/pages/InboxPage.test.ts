@@ -1,10 +1,10 @@
-// Email inbox › Inbox (EMAIL_INBOX-F05, F09, F11, F13; «Bandeja de entrada»): opening it asks to read the accounts now;
-// the person's accounts beside the conversations of the chosen one (or all) and view, with their unread figures; a
-// conversation, or «Write an email», opens in the page beside the list (or on the whole page), kept in the address, and
-// the new email's conversation once sent; leaving what is being written asks first; with no account, why and what to
-// do; the app off or no permission, in place of the list.
+// Email inbox › Inbox (EMAIL_INBOX-F05, F09, F11, F13, F26, F27; «Bandeja de entrada»): opening it asks to read the
+// accounts now; the person's accounts beside the conversations of the chosen one (or all) and view, with their unread
+// figures, or «Drafts»; a conversation, or «Write an email», opens in the page beside the list (or on the whole page),
+// kept in the address; what is sent says «Sent» with «Undo»; a note half written asks first before leaving; with no
+// account, why and what to do; the app off or no permission, in place of the list.
 import { unsavedOn } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { answerUnsavedQuestion } from '../../../../base/frontend/__tests__/unsaved-form';
 
@@ -25,6 +25,7 @@ import ComposePane from '../components/ComposePane.vue';
 import ConnectAccountModal from '../components/ConnectAccountModal.vue';
 import ConversationPane from '../components/ConversationPane.vue';
 import ConversationTable from '../components/ConversationTable.vue';
+import DraftsTable from '../components/DraftsTable.vue';
 import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
 import InboxLayout from '../components/InboxLayout.vue';
@@ -33,6 +34,32 @@ import InboxPage from './InboxPage.vue';
 import source from './InboxPage.vue?raw';
 
 const LIST = 'email_inbox.conversation.list';
+const DRAFT_ID = '019b2c3d-0000-7000-8000-0000000000d1';
+const SENT = { id: DRAFT_ID, conversation_id: 'c1', account_id: 'a1', send_at: new Date(Date.now() + 10_000).toISOString() };
+const DRAFT = {
+  id: DRAFT_ID,
+  send_key: 'k1',
+  account_id: 'a1',
+  account_address: 'citas@salon.example',
+  conversation_id: null,
+  answers_id: null,
+  to: [],
+  cc: [],
+  subject: 'Pedido',
+  text: '',
+  attachments: [],
+  author_id: 'u1',
+  author_name: 'Lucía',
+  mine: true,
+  status: 'draft',
+  send_at: null,
+  saved_at: '2026-12-03T11:00:00Z',
+  version: 2,
+};
+
+/** «Sent» with «Undo» is its own piece (`useUndoSend`): the page hands it what was sent and what to do once undone. */
+const undoable = vi.hoisted(() => vi.fn());
+vi.mock('../composables/useUndoSend', () => ({ useUndoSend: () => undoable }));
 const ACCOUNTS = 'email_inbox.account.list';
 
 async function setup(options: MountOptions = {}) {
@@ -149,19 +176,94 @@ describe('InboxPage', () => {
     expect(m.params(LIST).at(-1)).toMatchObject({ assigned: 'me' });
   });
 
-  it('writes an email from the chosen account in its place and opens its conversation once sent', async () => {
+  it('writes an email from the chosen account in its place and goes back to the list once sent, with «Undo»', async () => {
+    undoable.mockClear();
     const m = await setup();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(AccountColumn).vm.$emit('update:selected', 'a1');
     m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
     await flush();
     expect(m.router.currentRoute.value.query.compose).toBe('new');
-    expect(m.wrapper.findComponent(ComposePane).props()).toMatchObject({ accounts: [account()], accountId: 'a1' });
-    m.wrapper.findComponent(ComposePane).vm.$emit('sent', 'c9');
+    expect(m.wrapper.findComponent(ComposePane).props()).toMatchObject({ accounts: [account()], accountId: 'a1', draftId: null });
+    m.wrapper.findComponent(ComposePane).vm.$emit('sent', { ...SENT, conversation_id: null });
     await flush();
-    expect(m.router.currentRoute.value.query).toMatchObject({ conversation: 'c9' });
     expect(m.router.currentRoute.value.query.compose).toBeUndefined();
-    expect(m.wrapper.findComponent(ConversationPane).props('conversationId')).toBe('c9');
+    expect(m.wrapper.findComponent(ComposePane).exists()).toBe(false);
+    expect(undoable).toHaveBeenCalledWith({ ...SENT, conversation_id: null }, expect.any(Function));
+  });
+
+  it('opens the new email again with its draft when its sending is undone', async () => {
+    undoable.mockClear();
+    const m = await setup({ api: () => Response.json(DRAFT) });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
+    await flush();
+    m.wrapper.findComponent(ComposePane).vm.$emit('sent', { ...SENT, id: DRAFT_ID, conversation_id: null });
+    await flush();
+    undoable.mock.calls.at(-1)![1](DRAFT);
+    await flush();
+    expect(m.router.currentRoute.value.query.compose).toBe(DRAFT_ID);
+    expect(m.wrapper.findComponent(ComposePane).props('draftId')).toBe(DRAFT_ID);
+  });
+
+  it('names the new email’s draft in the address once it is kept, without a step more in the history', async () => {
+    const m = await setup();
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
+    await flush();
+    const pushed = vi.spyOn(m.router, 'push');
+    m.wrapper.findComponent(ComposePane).vm.$emit('saved', { id: DRAFT_ID, conversation_id: null });
+    await flush();
+    expect(m.router.currentRoute.value.query.compose).toBe(DRAFT_ID);
+    expect(pushed).not.toHaveBeenCalled();
+  });
+
+  it('a reply sent says «Sent» with «Undo» and keeps its conversation open, also once undone', async () => {
+    undoable.mockClear();
+    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationPane).vm.$emit('sent', SENT);
+    await flush();
+    expect(undoable).toHaveBeenCalledWith(SENT, expect.any(Function));
+    expect(m.router.currentRoute.value.query.conversation).toBe('c1');
+    undoable.mock.calls.at(-1)![1]({ ...DRAFT, conversation_id: 'c1' });
+    await flush();
+    expect(m.router.currentRoute.value.query.conversation).toBe('c1');
+  });
+
+  it('shows «Drafts» in place of the conversations, kept in the address, until an account is chosen', async () => {
+    const m = await setup();
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(AccountColumn).vm.$emit('update:drafts', true);
+    await flush();
+    expect(m.router.currentRoute.value.query.folder).toBe('drafts');
+    expect(m.wrapper.findComponent(DraftsTable).exists()).toBe(true);
+    expect(m.wrapper.findComponent(ConversationTable).exists()).toBe(false);
+    expect(m.wrapper.findComponent(AccountColumn).props('drafts')).toBe(true);
+    m.wrapper.findComponent(AccountColumn).vm.$emit('update:drafts', false);
+    await flush();
+    expect(m.router.currentRoute.value.query.folder).toBeUndefined();
+    expect(m.wrapper.findComponent(ConversationTable).exists()).toBe(true);
+  });
+
+  it('opens a reply’s draft in its conversation and a new email’s on its page', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?folder=drafts', api: () => Response.json(DRAFT) });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(DraftsTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: 'c1' });
+    await flush();
+    expect(m.router.currentRoute.value.query).toMatchObject({ folder: 'drafts', conversation: 'c1' });
+    m.wrapper.findComponent(DraftsTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: null });
+    await flush();
+    expect(m.router.currentRoute.value.query).toMatchObject({ folder: 'drafts', compose: DRAFT_ID });
+    expect(m.wrapper.findComponent(ComposePane).props('draftId')).toBe(DRAFT_ID);
+  });
+
+  it('counts the person’s drafts for the column', async () => {
+    const m = await setup();
+    await m.result(ACCOUNTS, { rows: [account()] });
+    expect(m.params('email_inbox.draft.list')).toContainEqual({ limit: 1 });
+    await m.result('email_inbox.draft.list', { rows: [], total: 4, limit: 1, offset: 0 }, { limit: 1 });
+    expect(m.wrapper.findComponent(AccountColumn).props('draftCount')).toBe(4);
   });
 
   it('opens no new email for whoever may not answer, even from a link', async () => {

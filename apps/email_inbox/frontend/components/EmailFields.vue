@@ -1,0 +1,147 @@
+<script setup lang="ts">
+// The fields of an email over the composer's text: «From» (a reply's account and the person, said; the accounts a new
+// email may go from, chosen), «To» in chips with the customers that match as suggestions, «Cc» behind its button unless
+// it already has someone, and «Subject» for a new email.
+import { useLiveClient } from '@erplora/ui/sdk';
+import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { ref } from 'vue';
+
+import { useT } from '../../../../base/frontend/lib/translate';
+import type { AccountOut } from '../operations/accounts';
+import type { Recipient } from '../operations/drafts';
+import RecipientChips from './RecipientChips.vue';
+
+withDefaults(
+  defineProps<{
+    testid: string;
+    /** A reply's account and the person, as said; without it, a new email chooses among ``accounts``. */
+    from?: string;
+    accounts?: readonly AccountOut[];
+    disabled?: boolean;
+  }>(),
+  { from: undefined, accounts: () => [], disabled: false },
+);
+const to = defineModel<Recipient[]>('to', { required: true });
+const cc = defineModel<Recipient[]>('cc', { required: true });
+const subject = defineModel<string>('subject', { required: true });
+const account = defineModel<string>('account', { required: true });
+
+/** How many customers are suggested at a time. */
+const SUGGESTED = 8;
+
+const t = useT();
+const client = useLiveClient();
+const copying = ref(cc.value.length > 0);
+
+async function suggest(text: string): Promise<Recipient[]> {
+  const page = await client.api.call('customer.customer.list', { search: text, limit: SUGGESTED });
+  return page.rows.filter((row) => !!row.email).map((row) => ({ address: row.email as string, name: row.name }));
+}
+</script>
+
+<template>
+  <div class="ei-fields">
+    <p
+      v-if="from"
+      class="ei-fields__row ei-fields__from"
+      :data-testid="`${testid}-from`"
+    >
+      <span class="ei-fields__label">{{ t('email_inbox.composer.fromLabel') }}</span>
+      <span>{{ from }}</span>
+    </p>
+    <ion-select
+      v-else
+      v-model="account"
+      class="ei-fields__account"
+      mode="md"
+      interface="popover"
+      label-placement="start"
+      :label="t('email_inbox.composer.fromLabel')"
+      :disabled="disabled"
+      :data-testid="`${testid}-from`"
+    >
+      <ion-select-option
+        v-for="row in accounts"
+        :key="row.id"
+        :value="row.id"
+      >
+        {{ row.address }}
+      </ion-select-option>
+    </ion-select>
+    <div class="ei-fields__row">
+      <RecipientChips
+        v-model="to"
+        :label="t('email_inbox.composer.toLabel')"
+        :testid="`${testid}-to`"
+        :disabled="disabled"
+        :suggest="suggest"
+      />
+      <ion-button
+        v-if="!copying && !disabled"
+        fill="clear"
+        size="small"
+        :data-testid="`${testid}-cc-toggle`"
+        @click="copying = true"
+      >
+        {{ t('email_inbox.composer.cc') }}
+      </ion-button>
+    </div>
+    <div
+      v-if="copying"
+      class="ei-fields__row"
+      :data-testid="`${testid}-cc`"
+    >
+      <RecipientChips
+        v-model="cc"
+        :label="t('email_inbox.composer.cc')"
+        :testid="`${testid}-cc-chips`"
+        :disabled="disabled"
+        :suggest="suggest"
+      />
+    </div>
+    <ion-input
+      v-if="!from"
+      v-model="subject"
+      class="ei-fields__subject"
+      mode="md"
+      label-placement="start"
+      :label="t('email_inbox.compose.subject')"
+      :disabled="disabled"
+      :data-testid="`${testid}-subject`"
+    />
+  </div>
+</template>
+
+<style scoped>
+.ei-fields {
+  display: flex;
+  flex-direction: column;
+}
+.ei-fields > * + * {
+  border-top: 1px solid var(--ep-border);
+}
+.ei-fields__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ep-touch-min);
+  margin: 0;
+  padding: 2px 10px 2px 14px;
+}
+.ei-fields__from {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.ei-fields__label {
+  flex: none;
+  min-width: 3rem;
+  color: var(--ep-text-muted);
+}
+.ei-fields__account,
+.ei-fields__subject {
+  --padding-start: 14px;
+  --padding-end: 10px;
+  min-height: var(--ep-touch-min);
+  font-size: 0.875rem;
+}
+</style>

@@ -335,3 +335,15 @@ def test_taking_ones_own_changes_nothing(citas, thread, luis):
     taken = run("email_inbox.draft.take", {"id": str(out.id)}, as_person(luis))
 
     assert taken.version == 1 and events("email_inbox.draft.taken") == []
+
+
+def test_a_new_email_moves_to_another_account_of_the_person(citas, luis, make_user):
+    pedidos = make_account("pedidos@salon.example", people=(luis.person,))
+    first = save(luis, account_id=str(citas.id), subject="Pedido")
+
+    moved = save(luis, account_id=str(pedidos.id), subject="Pedido", send_key=str(first.send_key), version=1)
+
+    assert (moved.account_id, moved.account_address, moved.version) == (pedidos.id, "pedidos@salon.example", 2)
+    other = make_account("info@salon.example", people=(make_user("pablo").person,))
+    with pytest.raises(NotFound):
+        save(luis, account_id=str(other.id), send_key=str(first.send_key), version=2)

@@ -46,6 +46,9 @@ export interface ConversationOut {
   last_inbound_at: string | null;
   awaiting_reply: boolean;
   created_at: string;
+  /** Who is writing a reply in it (the list marks it). */
+  draft_author_id?: string | null;
+  draft_author_name?: string;
 }
 
 export interface UnreadFiguresOut {

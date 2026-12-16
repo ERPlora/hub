@@ -1,0 +1,93 @@
+// «Sent» with «Undo» (EMAIL_INBOX-F27): the notice stays for the seconds left before the email leaves; at their end the
+// page asks for it to leave; «Undo» before that takes it back and hands the draft back; one that left already, or one
+// refused as it leaves, is said and comes back as a draft.
+import * as shell from '@erplora/ui/shell';
+import { toast, toastError } from '@erplora/ui/shell';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
+
+import { flush, mountInbox } from '../__tests__/mount-inbox';
+import type { DraftOut } from '../operations/drafts';
+import { useUndoSend } from './useUndoSend';
+
+const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z' };
+const BACK = { id: 'd1', text: 'Hola', status: 'draft' } as DraftOut;
+
+let undoable: ReturnType<typeof useUndoSend> | undefined;
+const Host = defineComponent({
+  setup() {
+    undoable = useUndoSend();
+    return () => h('div');
+  },
+});
+
+async function setup(answers: Record<string, [number, unknown]> = {}) {
+  const m = await mountInbox(Host, {
+    api: ({ url }) => {
+      const [status, body] = answers[new URL(url, 'http://a.localhost').pathname] ?? [200, BACK];
+      return Response.json(body, { status });
+    },
+  });
+  const undone = vi.fn();
+  vi.mocked(toast).mockReturnValue('n1');
+  const dismissed = vi.spyOn(shell, 'dismissToast').mockReturnValue(true);
+  undoable!(SENT, undone);
+  const paths = () => m.sent().map((call) => [call.path, call.body]);
+  const action = () => vi.mocked(toast).mock.calls[0][0].action!;
+  return { ...m, undone, paths, action, dismissed };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  vi.setSystemTime(new Date('2026-12-03T12:00:00Z'));
+});
+
+afterEach(() => vi.useRealTimers());
+
+describe('useUndoSend', () => {
+  it('says it was sent, with «Undo», for the seconds left', async () => {
+    await setup();
+    expect(vi.mocked(toast)).toHaveBeenCalledWith(expect.objectContaining({ message: 'Sent', tone: 'success', duration: 10_000 }));
+    expect(vi.mocked(toast).mock.calls[0][0].action?.label).toBe('Undo');
+  });
+
+  it('asks for it to leave when the seconds end, and the notice goes', async () => {
+    const s = await setup();
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(s.paths()).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1_100);
+    await flush();
+    expect(s.paths()).toEqual([['/api/email_inbox/drafts/send-now', { id: 'd1' }]]);
+    expect(s.dismissed).toHaveBeenCalledWith('n1');
+    expect(s.undone).not.toHaveBeenCalled();
+  });
+
+  it('takes it back with «Undo» and hands the draft back; it no longer leaves', async () => {
+    const s = await setup();
+    s.action().run();
+    await flush();
+    expect(s.paths()).toEqual([['/api/email_inbox/drafts/cancel', { id: 'd1' }]]);
+    expect(s.undone).toHaveBeenCalledWith(BACK);
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(s.paths()).toHaveLength(1);
+  });
+
+  it('says so when «Undo» comes once it left', async () => {
+    const left = { error: { code: 'email_inbox.already_sent', message: 'This email has already left.' } };
+    const s = await setup({ '/api/email_inbox/drafts/cancel': [409, left] });
+    s.action().run();
+    await flush();
+    expect(vi.mocked(toastError)).toHaveBeenCalledWith('This email has already left.');
+    expect(s.undone).not.toHaveBeenCalled();
+  });
+
+  it('brings it back as a draft with the reason when it is refused as it leaves', async () => {
+    const stopped = { error: { code: 'email_inbox.password_rejected', message: 'The account no longer accepts its password.' } };
+    const s = await setup({ '/api/email_inbox/drafts/send-now': [409, stopped] });
+    await vi.advanceTimersByTimeAsync(10_100);
+    await flush();
+    expect(s.paths().map(([path]) => path)).toEqual(['/api/email_inbox/drafts/send-now', '/api/email_inbox/drafts/cancel']);
+    expect(vi.mocked(toastError)).toHaveBeenCalledWith('The account no longer accepts its password.');
+    expect(s.undone).toHaveBeenCalledWith(BACK);
+  });
+});

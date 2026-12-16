@@ -1,87 +1,79 @@
 <script setup lang="ts">
-// «Write an email» in the inbox's page, beside the list or on the whole page: from one of the person's accounts (with
-// one, already set), to whoever is typed, with its subject, text and files. The email's key is kept until the Hub takes
-// it, so sending again never sends it twice; once taken, its conversation opens. A refused field says why under it; a
-// refusal of no field says so above, keeping what was written, with «Retry». What is typed is told to the page, which
-// asks before throwing it away; the assistant opens beside it without closing anything.
-import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/vue';
-import { computed, ref, useTemplateRef, watch } from 'vue';
+// «Write an email» in the inbox's page, beside the list or on the whole page: the composer of a new email, from one of
+// the person's accounts (with one, already set), kept as a draft by itself, so leaving keeps it in «Drafts». Opened from
+// «Drafts», it goes on with that draft. Once kept the page is told its id, so a link or a reload opens the same one;
+// once sent the page takes it for «Undo». While it is being sent it stays; the assistant opens beside it.
+import { toastInfo } from '@erplora/ui/shell';
+import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue';
 
 import { useAssistantDraft } from '../composables/useAssistantDraft';
-import { useAttachments } from '../composables/useAttachments';
 import { useT } from '../../../../base/frontend/lib/translate';
-import { addressList, fieldError } from '../../../../base/frontend/lib/addresses';
 import type { AccountOut } from '../operations/accounts';
-import AttachButton from './AttachButton.vue';
+import type { DraftOut, DraftSentOut } from '../operations/drafts';
+import EmailComposer from './EmailComposer.vue';
 import PaneTop from './PaneTop.vue';
-import PickedFiles from './PickedFiles.vue';
 
 const TESTID = 'email-inbox-compose';
 
-const props = defineProps<{ accounts: readonly AccountOut[]; accountId: string; wide: boolean }>();
-const emit = defineEmits<{ close: []; sent: [conversationId: string]; dirty: [holding: boolean]; sending: [now: boolean] }>();
+const props = defineProps<{
+  accounts: readonly AccountOut[];
+  accountId: string;
+  /** The draft it goes on with; `null` for a new one. */
+  draftId: string | null;
+  wide: boolean;
+  zone: string | undefined;
+}>();
+const emit = defineEmits<{
+  close: [];
+  sent: [sent: DraftSentOut];
+  saved: [draft: DraftOut];
+  dirty: [holding: boolean];
+  sending: [now: boolean];
+}>();
 
 const t = useT();
-const send = useCommand('email_inbox.message.send');
-const files = useAttachments();
 const assistant = useAssistantDraft();
 /** The account it is written from at first: the one chosen in the inbox, or the person's only one. */
-const firstFrom = () => props.accountId || (props.accounts.length === 1 ? props.accounts[0].id : '');
-const form = ref({ from: firstFrom(), to: '', cc: '', subject: '', text: '' });
-const failure = ref<ApiError | null>(null);
-const key = crypto.randomUUID();
+const account = ref(props.accountId || (props.accounts.length === 1 ? props.accounts[0].id : ''));
+const from = computed(() => account.value || (props.accounts.length === 1 ? props.accounts[0].id : ''));
+/** The draft it writes: a new one, or the one it goes on with; it goes from the account chosen when it is kept. */
+const target = { accountId: () => from.value, draftId: props.draftId };
+const sending = ref(false);
+/** What is written could not be kept: leaving does not say it stays in «Drafts». */
+const holding = ref(false);
+const composer = useTemplateRef<InstanceType<typeof EmailComposer>>('composer');
 
-const { fieldErrors, refusedFields } = useFormRefusal(useTemplateRef('composeForm'), failure);
-/** A refusal that belongs to no field (the account's server, the network…). */
-const notSent = computed(() => (failure.value && Object.keys(refusedFields.value).length === 0 ? failure.value.message : ''));
-const invalid = (reason: string) => ({ 'ion-invalid ion-touched': !!reason });
-
-// The accounts may arrive after it opened.
-watch(
-  () => props.accounts,
-  () => {
-    if (!form.value.from) form.value = { ...form.value, from: firstFrom() };
-  },
-);
-// What is typed counts as unsent; the account it goes from does not.
-const holding = computed(() => {
-  const { to, cc, subject, text } = form.value;
-  return [to, cc, subject, text].some((typed) => typed.trim() !== '') || files.files.value.length > 0;
+// Leaving with something written keeps it in «Drafts», and says so (the composer keeps it as it goes).
+onBeforeUnmount(() => {
+  if (composer.value?.written && !holding.value) toastInfo(t('email_inbox.drafts.keptInDrafts'));
 });
-watch(holding, (now) => emit('dirty', now));
-watch(send.pending, (now) => emit('sending', now));
 
-/** While the email is on its way it stays: closing it then would say it was not sent, and it could leave twice. */
+/** While the email is on its way it stays: closing it then could send it twice. */
 function leave(): void {
-  if (!send.pending.value) emit('close');
+  if (!sending.value) emit('close');
 }
 
 /** The assistant opens beside it with the question, from the account chosen. */
 function assist(): void {
-  const from = props.accounts.find((row) => row.id === form.value.from)?.address ?? props.accounts[0]?.address ?? '';
-  assistant.draft(t('email_inbox.compose.assistQuestion', { account: from }));
+  const address = props.accounts.find((row) => row.id === from.value)?.address ?? props.accounts[0]?.address ?? '';
+  assistant.draft(t('email_inbox.compose.assistQuestion', { account: address }));
 }
 
-async function submit(): Promise<void> {
-  failure.value = null;
-  try {
-    const sent = await send.run({
-      account_id: form.value.from,
-      to: addressList(form.value.to),
-      cc: addressList(form.value.cc),
-      subject: form.value.subject,
-      text: form.value.text,
-      attachments: await files.payload(),
-      send_key: key,
-    });
-    emit('sent', sent.conversation_id);
-  } catch (error) {
-    failure.value = error as ApiError;
-  }
+function onHolding(now: boolean): void {
+  holding.value = now;
+  emit('dirty', now);
 }
+
+function onSending(now: boolean): void {
+  sending.value = now;
+  emit('sending', now);
+}
+
+defineExpose({
+  /** Before the page leaves it: kept now; whether nothing written is lost, and whether there was anything. */
+  flush: async (): Promise<boolean> => (composer.value ? composer.value.flush() : true),
+  written: () => !!composer.value?.written,
+});
 </script>
 
 <template>
@@ -94,158 +86,22 @@ async function submit(): Promise<void> {
       :title="t('email_inbox.compose.title')"
       :wide="wide"
       :testid="TESTID"
-      :held="send.pending.value"
+      :held="sending"
       @close="leave"
     />
-    <InlineFeedback
-      v-if="notSent"
-      tone="danger"
-      role="alert"
-      :data-testid="`${TESTID}-error`"
-      :heading="t('email_inbox.compose.notSent')"
-    >
-      {{ notSent }}
-      <template #actions>
-        <ion-button
-          fill="outline"
-          size="small"
-          :data-testid="`${TESTID}-retry`"
-          :disabled="send.pending.value"
-          @click="submit"
-        >
-          {{ t('email_inbox.retry') }}
-        </ion-button>
-      </template>
-    </InlineFeedback>
-    <form
-      ref="composeForm"
-      class="ei-compose__form ep-form-fields"
-      novalidate
-      @submit.prevent="submit"
-    >
-      <ion-select
-        v-model="form.from"
-        mode="md"
-        fill="outline"
-        label-placement="floating"
-        interface="popover"
-        name="account_id"
-        :data-testid="`${TESTID}-from`"
-        :label="t('email_inbox.compose.from')"
-        :error-text="fieldErrors.account_id"
-        :class="invalid(fieldErrors.account_id ?? '')"
-      >
-        <ion-select-option
-          v-for="row in accounts"
-          :key="row.id"
-          :value="row.id"
-        >
-          {{ row.address }}
-        </ion-select-option>
-      </ion-select>
-      <ion-input
-        v-model="form.to"
-        mode="md"
-        fill="outline"
-        label-placement="floating"
-        inputmode="email"
-        name="to"
-        :data-testid="`${TESTID}-to`"
-        :label="t('email_inbox.compose.to')"
-        :error-text="fieldError(fieldErrors, 'to')"
-        :class="invalid(fieldError(fieldErrors, 'to'))"
-      />
-      <ion-input
-        v-model="form.cc"
-        mode="md"
-        fill="outline"
-        label-placement="floating"
-        inputmode="email"
-        name="cc"
-        :data-testid="`${TESTID}-cc`"
-        :label="t('email_inbox.compose.cc')"
-        :helper-text="t('email_inbox.composer.ccHint')"
-        :error-text="fieldError(fieldErrors, 'cc')"
-        :class="invalid(fieldError(fieldErrors, 'cc'))"
-      />
-      <ion-input
-        v-model="form.subject"
-        mode="md"
-        fill="outline"
-        label-placement="floating"
-        name="subject"
-        :data-testid="`${TESTID}-subject`"
-        :label="t('email_inbox.compose.subject')"
-        :error-text="fieldError(fieldErrors, 'subject')"
-        :class="invalid(fieldError(fieldErrors, 'subject'))"
-      />
-      <ion-textarea
-        v-model="form.text"
-        mode="md"
-        fill="outline"
-        label-placement="floating"
-        auto-grow
-        :rows="6"
-        name="text"
-        :data-testid="`${TESTID}-text`"
-        :label="t('email_inbox.compose.text')"
-        :error-text="fieldErrors.text"
-        :class="invalid(fieldErrors.text ?? '')"
-      />
-      <PickedFiles
-        :testid="TESTID"
-        :files="files.files.value"
-        @remove="files.remove"
-      />
-    </form>
-    <div class="ei-compose__bar">
-      <AttachButton
-        :testid="TESTID"
-        :disabled="send.pending.value"
-        @pick="files.add"
-      />
-      <ion-button
-        v-if="assistant.allowed.value"
-        fill="clear"
-        :data-testid="`${TESTID}-assist`"
-        :disabled="send.pending.value"
-        :aria-label="t('email_inbox.composer.assist')"
-        :title="t('email_inbox.composer.assist')"
-        @click="assist"
-      >
-        <HubIcon
-          slot="icon-only"
-          name="ion:sparkles-outline"
-        />
-      </ion-button>
-      <span class="ei-compose__spacer" />
-      <ion-button
-        fill="clear"
-        :data-testid="`${TESTID}-cancel`"
-        :disabled="send.pending.value"
-        @click="leave"
-      >
-        {{ t('email_inbox.cancel') }}
-      </ion-button>
-      <ion-button
-        :data-testid="`${TESTID}-send`"
-        :disabled="send.pending.value"
-        :aria-label="t('email_inbox.composer.send')"
-        :title="t('email_inbox.composer.send')"
-        @click="submit"
-      >
-        <ion-spinner
-          v-if="send.pending.value"
-          slot="icon-only"
-          name="crescent"
-        />
-        <HubIcon
-          v-else
-          slot="icon-only"
-          name="ion:send"
-        />
-      </ion-button>
-    </div>
+    <EmailComposer
+      ref="composer"
+      v-model:account="account"
+      :testid="TESTID"
+      :target="target"
+      :zone="zone"
+      :accounts="accounts"
+      @sent="(out) => emit('sent', out)"
+      @saved="(draft) => emit('saved', draft)"
+      @holding="onHolding"
+      @sending="onSending"
+      @assist="assist"
+    />
   </section>
 </template>
 
@@ -255,17 +111,5 @@ async function submit(): Promise<void> {
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-}
-.ei-compose__bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-.ei-compose__spacer {
-  flex: 1;
-}
-.ei-compose__bar ion-button {
-  min-height: var(--ep-touch-min);
 }
 </style>
