@@ -10,7 +10,7 @@ from pydantic import StringConstraints
 from apps.tax.models import CATEGORY_KEY_MAX_LENGTH, CATEGORY_KEY_RE
 from apps.tax.schemas.fields import DIRECTION, SEARCH, Direction, OperationClass, Page, PageIn
 from apps.tax.schemas.jurisdiction import COUNTRY, REGION, OptionalCountry, OptionalRegion, _RegionOfTheCountry
-from apps.tax.schemas.references import CATEGORY_REF, CategoryRef
+from apps.tax.schemas.references import A_TAX_CATEGORY, CATEGORY, CATEGORY_REF, CategoryRef
 
 NewCategoryKey = Annotated[
     str,
@@ -28,8 +28,8 @@ Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length
 
 
 class CategoryListIn(_RegionOfTheCountry, PageIn):
-    """The active categories; each row says its rate in force today where ``country_code`` and
-    ``region_code`` say."""
+    """The categories (the active ones unless ``status`` says otherwise); each row says its rate in force today where
+    ``country_code`` and ``region_code`` say."""
 
     search: str | None = Field(
         None,
@@ -52,6 +52,10 @@ class CategoryListIn(_RegionOfTheCountry, PageIn):
     )
     is_system: bool | None = Field(
         None, description="True: factory categories only; false: the business's own."
+    )
+    status: Literal["active", "inactive", "all"] = Field(
+        "active",
+        description="active (the ones offered to choose), inactive (the deactivated ones) or all.",
     )
     sort: Literal[
         "key",
@@ -84,6 +88,17 @@ class CategoryIn(Schema):
     is_system: bool = Field(
         False, description="Mark it as a factory category (shown as «System»)."
     )
+
+
+class CategoryRefIn(Schema):
+    key: CategoryRef = Field(title=CATEGORY, description=CATEGORY_REF, json_schema_extra=A_TAX_CATEGORY)
+
+
+class CategoryUpdateIn(CategoryRefIn):
+    """A category of the business's own, corrected: its key never changes; what is left out stays as it is."""
+
+    name: Name | None = Field(None, description="The new name; empty keeps it.")
+    description: Description | None = Field(None, description="The new description; empty keeps it.")
 
 
 class CategoryOut(Schema):

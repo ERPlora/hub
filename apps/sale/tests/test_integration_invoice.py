@@ -75,6 +75,35 @@ def test_two_categories_at_ten_percent_declare_what_the_ticket_charged(issuer, b
     )
 
 
+def test_what_was_sold_and_sent_to_verifactu_never_changes_with_its_own_tax_category(issuer):
+    # TAX-F20, TAX-F21: correcting the name of a category of the business's own, or deactivating it, changes neither
+    # the sale nor its ticket nor the ticket's registration record: they keep the key, the rate and the rule they froze.
+    from apps.inventory.models import Product
+    from apps.invoice.models import InvoiceLine
+    from apps.sale.models.sales import SaleLine
+    from apps.verifactu.models.records import Record
+
+    run("tax.category.create", {"key": "own.flowers", "name": "Flowres"})
+    run("tax.rule.create", {"country_code": "ES", "tax_category_key": "own.flowers", "rate_pct": "10"})
+    run("inventory.product.create", {"name": "Roses", "sku": "ROS", "price": 1100, "tax_category_key": "own.flowers"})
+    sale = charge("own-category-0001", {"product": "ROS"})
+
+    def kept():
+        return [
+            list(model.objects.values().order_by("id"))
+            for model in (Sale, SaleLine, Invoice, InvoiceLine, Record)
+        ]
+
+    before = kept()
+    assert [(line["tax_category_key"], line["tax_rate"]) for line in before[1]] == [("own.flowers", Decimal("10.00"))]
+    assert len(before[4]) == 1  # positive control: the ticket's registration record exists
+    run("tax.category.update", {"key": "own.flowers", "name": "Flowers", "description": "Cut flowers"})
+    run("tax.category.deactivate", {"key": "own.flowers"})
+    assert kept() == before
+    assert Product.objects.get(sku="ROS").tax_category.is_active is False
+    assert run("sale.sale.get", {"sale_id": str(sale.id)}).invoice_number == sale.invoice_number
+
+
 # ── The fiscal chain in the same transaction (SALE-F01, F04, F30, F31; INVOICE-F01, F02, F07, F09, F10) ──
 
 RECIPIENT = {

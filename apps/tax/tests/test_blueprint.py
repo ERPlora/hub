@@ -124,6 +124,19 @@ def test_loading_it_again_duplicates_nothing_and_leaves_the_factory_catalogue_al
     assert (part["status"], part["already"], part["created"]) == ("already", 2, 0)
 
 
+def test_a_file_that_brings_a_category_the_business_deactivated_leaves_it_deactivated(ctx):
+    own_taxes(ctx)
+    file = exported(ctx, ["tax"])
+    call(ctx, "tax.category.deactivate", key=BOOKS)
+
+    report = loaded_back(ctx, file)
+
+    [part] = app_report(report, "tax")["datasets"]
+    assert (part["status"], part["already"], part["created"]) == ("already", 2, 0)
+    [books] = call(ctx, "tax.category.list", status="inactive", limit=100).rows
+    assert (books.key, books.is_active) == (BOOKS, False)
+
+
 def test_a_file_never_touches_a_factory_category_even_if_it_names_one(ctx):
     rows = [{"key": "restaurant.food", "name": "Mine", "rules": [{"country_code": "ES", "rate_pct": "3"}]}]
     bundle = blueprint.archive.Bundle(

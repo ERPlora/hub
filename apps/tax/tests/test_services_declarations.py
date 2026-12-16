@@ -8,7 +8,7 @@ from live.operations import get
 from apps.tax import assistant_card
 from apps.tax.models import TaxAlias, TaxCategory, TaxRule
 from apps.tax.schemas.aliases import AliasIn, AliasOut
-from apps.tax.schemas.categories import CategoryIn, CategoryOut
+from apps.tax.schemas.categories import CategoryIn, CategoryOut, CategoryRefIn, CategoryUpdateIn
 from apps.tax.schemas.rules import RuleBulkIn, RuleBulkOut, RuleEndIn, RuleIn, RuleOut, RuleRefIn
 from apps.tax.schemas.settings import TaxSettingsIn, TaxSettingsOut
 
@@ -21,6 +21,10 @@ from .conftest import HUB_DB, category, create_rule, outbox, refused, run
     ("name", "input", "output", "expose_api", "risk"),
     [
         ("tax.category.create", CategoryIn, CategoryOut, False, "normal"),
+        ("tax.category.update", CategoryUpdateIn, CategoryOut, False, "normal"),
+        # Whatever still has a deactivated category cannot be sold until it gets another one.
+        ("tax.category.deactivate", CategoryRefIn, CategoryOut, False, "high"),
+        ("tax.category.activate", CategoryRefIn, CategoryOut, False, "high"),
         ("tax.alias.create", AliasIn, AliasOut, False, "normal"),
         # A rule decides what is charged and declared: fiscal, so high.
         ("tax.rule.create", RuleIn, RuleOut, False, "high"),

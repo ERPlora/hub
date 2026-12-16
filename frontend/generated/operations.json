@@ -507,6 +507,18 @@
     "method": "post",
     "path": "/api/tax/categories"
   },
+  "tax.category.update": {
+    "method": "post",
+    "path": "/api/tax/categories/update"
+  },
+  "tax.category.deactivate": {
+    "method": "post",
+    "path": "/api/tax/categories/deactivate"
+  },
+  "tax.category.activate": {
+    "method": "post",
+    "path": "/api/tax/categories/activate"
+  },
   "tax.rule.list": {
     "method": "get",
     "path": "/api/tax/rules"

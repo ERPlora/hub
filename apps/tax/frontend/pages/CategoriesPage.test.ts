@@ -13,7 +13,7 @@ import type { Component } from 'vue';
 import type { CategoryRowOut } from '../operations/categories';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 import { BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountTax } from '../__tests__/mount-tax';
-import CategoryCreateModal from '../components/CategoryCreateModal.vue';
+import CategoryFormModal from '../components/CategoryFormModal.vue';
 import SetupNotice from '../components/SetupNotice.vue';
 import CategoriesPage from './CategoriesPage.vue';
 import source from './CategoriesPage.vue?raw';
@@ -290,11 +290,11 @@ describe('CategoriesPage: who may create (TAX-F02)', () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.find('tax-categories-readonly').exists()).toBe(false);
-    const modal = s.wrapper.findComponent(CategoryCreateModal);
+    const modal = s.wrapper.findComponent(CategoryFormModal);
     expect(modal.props('open')).toBe(false);
     await s.find('tax-categories-add').trigger('click');
     await flush();
-    expect(s.wrapper.findComponent(CategoryCreateModal).props('open')).toBe(true);
+    expect(s.wrapper.findComponent(CategoryFormModal).props('open')).toBe(true);
   });
 
   it('an employee only looks: the read-only notice, no «+», no dialog', async () => {
@@ -302,17 +302,30 @@ describe('CategoriesPage: who may create (TAX-F02)', () => {
     await s.show(EMPTY);
     expect(s.find('tax-categories-readonly').text()).toBe('You can view the tax rules but not change them.');
     expect(s.find('tax-categories-add').exists()).toBe(false);
-    expect(s.wrapper.findComponent(CategoryCreateModal).exists()).toBe(false);
+    expect(s.wrapper.findComponent(CategoryFormModal).exists()).toBe(false);
   });
 });
 
 describe('CategoriesPage: the rest', () => {
   it('on a phone keeps the name, whether it is active and the rate today; the rest waits under the row', async () => {
     layOutPhone();
-    const s = await setup();
+    const s = await setup({ session: EMPLOYEE });
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Active', 'Rate today']);
     expect(await openRow(s.wrapper, 'service.health')).toEqual({ Key: 'service.health', Description: 'Exempt (art. 20)', Origin: 'System' });
+  });
+
+  it('on a phone, beside the actions of whoever manages, whether it is active is the next to wait under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Rate today']);
+    expect(await openRow(s.wrapper, 'service.health')).toEqual({
+      Key: 'service.health',
+      Description: 'Exempt (art. 20)',
+      Origin: 'System',
+      Active: 'Yes',
+    });
   });
 
   it('has no OutfitKit tag and formats nothing by hand', () => {

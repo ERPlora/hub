@@ -8,6 +8,7 @@ import json
 
 import pytest
 from django.db import connections
+from django.test import Client
 from live.ninja import ensure_api_parity
 
 from apps.flow.tests.test_api import get
@@ -21,6 +22,9 @@ ROUTES = {
     ("GET", "/tax/categories", "tax.category.list"),
     ("GET", "/tax/categories/detail", "tax.category.get"),
     ("POST", "/tax/categories", "tax.category.create"),
+    ("POST", "/tax/categories/update", "tax.category.update"),
+    ("POST", "/tax/categories/deactivate", "tax.category.deactivate"),
+    ("POST", "/tax/categories/activate", "tax.category.activate"),
     ("GET", "/tax/rules", "tax.rule.list"),
     ("GET", "/tax/rules/status", "tax.rule.status"),
     ("GET", "/tax/rules/parent_candidates", "tax.rule.parent_candidates"),
@@ -287,6 +291,26 @@ def test_a_new_category_its_rule_and_an_alias(admin_client):
     assert [(row["key"], row["rate_pct"]) for row in page["rows"]] == [
         ("product.books", "4.00")
     ]
+
+
+@HUB_DB
+def test_correct_deactivate_and_bring_back_an_own_category(admin_client, make_user):
+    post(admin_client, "/tax/categories", {"key": "product.books", "name": "Libors"})
+    fixed = post(admin_client, "/tax/categories/update", {"key": "product.books", "name": "Libros"})
+    assert (fixed.status_code, fixed.json()["key"], fixed.json()["name"]) == (200, "product.books", "Libros")
+    off = post(admin_client, "/tax/categories/deactivate", {"key": "Libros"})
+    assert (off.status_code, off.json()["is_active"]) == (200, False)
+    assert get(admin_client, "/tax/categories", search="libros").json()["total"] == 0
+    inactive = get(admin_client, "/tax/categories", status="inactive").json()
+    assert [row["key"] for row in inactive["rows"]] == ["product.books"]
+    employee_client = Client()
+    employee_client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    denied = post(employee_client, "/tax/categories/activate", {"key": "product.books"})
+    assert (denied.status_code, denied.json()["error"]["code"]) == (403, "permission_denied")
+    on = post(admin_client, "/tax/categories/activate", {"key": "product.books"})
+    assert (on.status_code, on.json()["is_active"]) == (200, True)
+    factory = post(admin_client, "/tax/categories/deactivate", {"key": "restaurant.food"})
+    assert (factory.status_code, factory.json()["error"]["code"]) == (409, "tax.category_system")
 
 
 @HUB_DB

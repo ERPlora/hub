@@ -34,8 +34,8 @@ cambia es qué categorías vende cada uno, no cómo funciona.
 
 Quién la usa:
 
-- El **propietario**, el **administrador** y el **responsable** crean categorías, reglas y alias, ponen
-  fecha de fin a una regla y la desactivan o reactivan.
+- El **propietario**, el **administrador** y el **responsable** crean categorías, reglas y alias, corrigen,
+  desactivan o reactivan una categoría propia, ponen fecha de fin a una regla y la desactivan o reactivan.
 - El **empleado** no abre sus pantallas (por su dirección, «Sin acceso» (BASE-F118)); el TPV y el asistente calculan con sus reglas.
 - El **asistente** (por voz o por texto, con la sesión de quien habla) hace lo mismo: «desactiva la regla
   de la cerveza en Alemania», «pon fin al tipo reducido el 31 de diciembre». Antes de una acción pide
@@ -100,23 +100,28 @@ Impuestos se abre desde el menú **Impuestos** y tiene cuatro pestañas en la ba
 aviso «Tus impuestos» para quien puede gestionarlos, el mismo paso que trae el Inicio en «Termina de configurar tu
 negocio» (TAX-F17). Todas siguen el permiso de quien mira: con solo consulta
 sale el aviso «Puedes consultar las reglas fiscales pero no modificarlas.», desaparece el botón **+** y,
-en Reglas, las acciones de fila. La app exige el permiso en cada acción aunque la pantalla enseñe el
+en Categorías y Reglas, las acciones de fila. La app exige el permiso en cada acción aunque la pantalla enseñe el
 botón.
 
 ### Categorías
 Aquí están las categorías fiscales a las que apuntan tus productos, tus servicios y tus menús: su clave, que no cambia
 nunca, su nombre y el tipo que se cobra hoy en tu país («21,00 %», «Exenta»…). Las de origen «Sistema» vienen de
-fábrica; las «Propia» las creas tú con **+**. Busca por clave o por nombre, o filtra por columna. Mientras tu país no
-tenga ningún tipo vigente, arriba sale el aviso «Tus impuestos» para quien puede gestionarlos.
+fábrica; las «Propia» las creas tú con **+**, y en su fila corriges su nombre con «Editar» o la retiras con
+«Desactivar». De entrada salen las activas, y el filtro Estado enseña las desactivadas. Busca por clave o por nombre, o
+filtra por columna. Mientras tu país no tenga ningún tipo vigente, arriba sale el aviso «Tus impuestos» para quien
+puede gestionarlos.
 
 #### Detalle
 Tabla con Nombre, Clave, Descripción, Origen («Sistema» o «Propia»), Activa y el tipo vigente en el
 país del negocio («21,00 %», «Exenta»…); si no cabe, lo último en salir son el tipo vigente y si está activa, y lo que
 sale espera al abrir la fila. Buscador «Buscar clave o nombre…» (clave, nombre y descripción,
 guardados o traducidos), filtros por columna (Clave, Nombre, Descripción y Origen) y orden por cualquier
-columna; 50 por página, ordenadas por clave de entrada. Las de fábrica salen con su nombre en el idioma
+columna; 50 por página, ordenadas por clave de entrada. Filtro Estado («Activas», «Desactivadas», «Todas»; de
+entrada, «Activas»), fuera del embudo. Las de fábrica salen con su nombre en el idioma
 de la persona; las propias, con el texto que se tecleó. Botón **+** que abre el panel de alta (Clave,
-Nombre, Descripción, «Añadir»). Sin acciones de fila.
+Nombre, Descripción, «Añadir»). Acciones de fila, solo en una propia: «Editar», que abre «Editar categoría fiscal» (la
+Clave se ve pero no se cambia; Nombre, Descripción y «Guardar»), y «Desactivar»; en una
+desactivada, «Editar» y «Reactivar». Una de fábrica no tiene acciones.
 
 ### Reglas
 Aquí está el tipo de cada categoría en cada país o región y desde qué día se aplica, con su calificación: sujeta,
@@ -176,7 +181,8 @@ pero no cambiarlo.»). Es la pantalla de TAX-F11.
 
 ## Cambios sin guardar en Android
 
-En «Nueva categoría fiscal», «Nuevo alias de categoría», «Nueva regla fiscal» y «Fecha de fin de la regla», el
+En «Nueva categoría fiscal», «Editar categoría fiscal», «Nuevo alias de categoría», «Nueva regla fiscal» y «Fecha de
+fin de la regla», el
 botón atrás del móvil pregunta «¿Descartar los cambios?» cuando hay algo escrito o elegido sin guardar: «Seguir
 editando» conserva lo tecleado y «Descartar cambios» cierra la ventana sin guardarlo. Con la ventana como se abrió,
 atrás la cierra sin preguntar (BASE-F05).
@@ -202,6 +208,8 @@ atrás la cierra sin preguntar (BASE-F05).
 | TAX-F17 | Avisar de que faltan tipos para el país del negocio | hecho |
 | TAX-F18 | Calcular el impuesto de un importe | hecho |
 | TAX-F19 | Entregar las reglas y las categorías a Ventas, Facturación, Inventario y Servicios | hecho |
+| TAX-F20 | Corregir una categoría fiscal propia | hecho |
+| TAX-F21 | Desactivar y reactivar una categoría fiscal propia | hecho |
 
 ### TAX-F01 Ver las categorías fiscales
 Estado: hecho
@@ -209,7 +217,8 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Categorías
 Pasos:
 1. Abre **Impuestos**, en la pestaña **Categorías**.
-2. Busca por clave o nombre, o filtra por Origen («Sistema» o «Propia»).
+2. Busca por clave o nombre, o filtra por Origen («Sistema» o «Propia»); con Estado «Desactivadas» (o «Todas») salen
+   las propias que se retiraron.
 3. Lee la Clave: es lo que guardan los productos y los servicios y no cambia nunca; el Nombre es solo
    una etiqueta. La columna del tipo dice qué se cobra hoy en el país del negocio.
 Entra: nada; lee las categorías y las reglas vigentes hoy.
@@ -555,6 +564,43 @@ Si falla: el cajero no cobra con un tipo supuesto.
 Implicados: COMBO-F09, INVENTORY-F01, INVENTORY-F02, INVOICE-F01, INVOICE-F03, MODIFIER-F07, SALE-F01,
 SALE-F07, SERVICE-F01
 
+### TAX-F20 Corregir una categoría fiscal propia
+Estado: hecho
+Actor: propietario, administrador, responsable
+Pantalla: Categorías
+Pasos:
+1. En la fila de una categoría «Propia» pulsa «Editar»: se abre «Editar categoría fiscal».
+2. La Clave se ve pero no se cambia; corrige el Nombre o la Descripción.
+3. Pulsa «Guardar». La ventana se cierra y la fila sale con el texto nuevo.
+Entra: la categoría y su nombre o su descripción nuevos.
+Sale: la misma categoría, con la misma clave, con el texto nuevo (`tax.category.updated`); las Reglas y los Alias la
+nombran con él. Guardar el mismo texto no cambia nada. Lo ya vendido y lo ya enviado a VeriFactu no cambia: cada línea
+guarda la clave, el tipo y la regla con que se cobró.
+Si falla: un nombre vacío sale debajo de su campo; una categoría de fábrica no se cambia («Una categoría fiscal de
+fábrica no se puede cambiar.»); una que ya no existe, «Esta categoría fiscal no existe.». No se guarda nada.
+Implicados: ninguno
+
+### TAX-F21 Desactivar y reactivar una categoría fiscal propia
+Estado: hecho
+Actor: propietario, administrador, responsable
+Pantalla: Categorías
+Pasos:
+1. En la fila de una categoría «Propia» pulsa «Desactivar» y confirma en «Desactivar categoría fiscal» con
+   «Desactivar categoría» («Dejará de ofrecerse al elegir la categoría fiscal de un producto, un servicio o un menú, y lo
+   que aún la tenga no se podrá vender hasta que le elijas otra o la reactives. Lo ya vendido no cambia.»).
+2. La categoría desaparece de la tabla; para verla, elige Estado «Desactivadas».
+3. Para recuperarla, en esa vista pulsa «Reactivar» (sin confirmación).
+Entra: la categoría elegida.
+Sale: la categoría inactiva o activa (`tax.category.deactivated` / `tax.category.activated`); su clave, su nombre y sus
+reglas no cambian. Una desactivada deja de salir al elegir la categoría fiscal de un producto, un servicio, una sección
+del precio libre, un menú o una opción, y lo que todavía la tiene queda como sin categoría: Productos y Servicios lo
+marcan «Sin configurar» y el TPV no lo cobra hasta que se le elija otra o se reactive. Reactivarla lo deja vender otra
+vez con sus reglas. Lo ya vendido y lo ya enviado a VeriFactu no cambia.
+Si falla: una de fábrica no se desactiva («Una categoría fiscal de fábrica no se puede cambiar.»); desactivar una ya
+desactivada o reactivar una ya activa: «Esa categoría fiscal ya está desactivada.» / «Esa categoría fiscal ya está
+activa.»; reactivar sale en un aviso.
+Implicados: COMBO-F02, INVENTORY-F02, MODIFIER-F04, SALE-F01, SALE-F35, SERVICE-F01
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de la propia
@@ -570,7 +616,7 @@ reactivarla, la última desactivada).
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Las categorías, con búsqueda, filtro de origen, páginas (hasta 100) y su tipo vigente hoy en un país y región | ver | F01, F19 | `tax.category.list` |
+| Las categorías (las activas o, al pedirlo, las desactivadas), con búsqueda, filtro de origen, páginas (hasta 100) y su tipo vigente hoy en un país y región | ver | F01, F19, F21 | `tax.category.list` |
 | Una categoría por su clave, su nombre o un alias, con su nombre traducido y con la etiqueta que dice su tipo de hoy en el país y la región del negocio («Producto — general · 21 %»; sin una regla en vigor, solo el nombre): la que lee la tarjeta del asistente (BASE-F97) | ver | F02, F19 | `tax.category.get` |
 | Las reglas, con búsqueda, filtros (país, región, categoría, tipo, calificación, estado) y páginas | ver | F03 | `tax.rule.list` |
 | Cuántas reglas raíz aplican hoy en el país del negocio y si los impuestos están configurados (el aviso y el paso «Tus impuestos» del Inicio) | ver | F17 | `tax.rule.status` |
@@ -589,6 +635,9 @@ Categorías, reglas, alias, el estado de configuración, las raíces de un compo
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Crea una categoría fiscal propia | gestionar | F02, F15 | `tax.category.create` |
+| Corrige el nombre o la descripción de una categoría propia | gestionar | F20 | `tax.category.update` |
+| Desactiva una categoría propia | gestionar | F21 | `tax.category.deactivate` |
+| Reactiva una categoría propia | gestionar | F21 | `tax.category.activate` |
 | Crea una regla (raíz o componente) | gestionar | F04, F05, F06, F11 | `tax.rule.create` |
 | Crea hasta 100 reglas raíz, todas o ninguna | gestionar | F12 | `tax.rule.bulk_create` |
 | Pone la fecha de fin de una regla | gestionar | F07 | `tax.rule.end` |
@@ -602,6 +651,9 @@ Categorías, reglas, alias, el estado de configuración, las raíces de un compo
 | Aviso | Cuándo | Qué lleva | Servicio |
 |---|---|---|---|
 | Categoría nueva | Crear una categoría | Cuál (`id`, `key`) | `tax.category.created` |
+| Categoría corregida | Corregir su nombre o su descripción | Cuál (`id`, `key`) | `tax.category.updated` |
+| Categoría desactivada | Desactivarla | Cuál (`id`, `key`) | `tax.category.deactivated` |
+| Categoría reactivada | Reactivarla | Cuál (`id`, `key`) | `tax.category.activated` |
 | Regla nueva | Crear una regla (también por lote, una por regla) | Cuál, su país, región, categoría y % | `tax.rule.created` |
 | Regla con fecha de fin | Poner la fecha de fin | Cuál y su fecha de fin | `tax.rule.ended` |
 | Regla desactivada | Desactivar | Cuál | `tax.rule.deactivated` |
@@ -609,10 +661,10 @@ Categorías, reglas, alias, el estado de configuración, las raíces de un compo
 | Alias nuevo | Crear un alias | Cuál, su texto y su categoría | `tax.alias.created` |
 | Territorio fiscal cambiado | Guardar otro territorio | El país y el territorio (vacío = todo el país) | `tax.settings.updated` |
 
-Qué refresca cada aviso: las categorías, con «categoría nueva», con los cuatro de reglas y con
-«territorio fiscal cambiado» (el tipo vigente sale en la tabla); las reglas y el estado de
-configuración, con los cuatro de reglas y el del territorio; los ajustes, con «territorio fiscal
-cambiado»; los alias, con «alias nuevo». En Ventas, la caja abierta y el tipo de las secciones se
+Qué refresca cada aviso: las categorías, con los cuatro de categorías, con los cuatro de reglas y con
+«territorio fiscal cambiado» (el tipo vigente sale en la tabla); las reglas, con los cuatro de reglas, el del
+territorio y «categoría corregida» (nombran su categoría); el estado de configuración, con los cuatro de reglas y el
+del territorio; los ajustes, con «territorio fiscal cambiado»; los alias, con «alias nuevo» y «categoría corregida». En Ventas, la caja abierta y el tipo de las secciones se
 recalculan con los cuatro de reglas y con el del territorio; en Facturación, el tipo general con que arranca
 una línea de la factura manual, también.
 
@@ -634,7 +686,7 @@ Nada: Impuestos no depende de ninguna app ni reacciona a avisos de otras.
 | Permiso | Propietario | Administrador | Responsable | Empleado | Servicio |
 |---|---|---|---|---|---|
 | Ver categorías, reglas, alias y el territorio fiscal, y calcular | sí | sí | sí | sí | `tax.view` |
-| Crear categorías, reglas y alias; poner fecha de fin, desactivar y reactivar reglas; cambiar el territorio fiscal | sí | sí | sí | no | `tax.manage` |
+| Crear categorías, reglas y alias; corregir, desactivar y reactivar categorías propias; poner fecha de fin, desactivar y reactivar reglas; cambiar el territorio fiscal | sí | sí | sí | no | `tax.manage` |
 
 Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`, `hub_employee`).
 La gestoría (`hub_accountant`) solo tiene «Ver categorías, reglas, alias y el territorio fiscal, y calcular», como
@@ -660,8 +712,12 @@ el empleado: lee los impuestos en cada venta y en cada factura, y no cambia nada
 - **Contrato con quien enlaza una categoría**: `TaxCategory` tiene clave UUIDv7 y `key` única (la
   `tax_category_key` enlazable). Ponen su FK aquí, todas `PROTECT`, Inventario (producto y categoría),
   Servicios (servicio y ajustes), Ventas (sección), Menús y combos (menú) y Suplementos (opción). Ninguna
-  operación borra ni desactiva una categoría; desactivarla en el admin del Hub no es un borrado (no espera a
-  ninguna escritura) y deja sin vender lo que la nombra hasta que se elija otra.
+  operación borra una categoría. `tax.category.deactivate` desactiva una propia (una de fábrica, nunca) y, como
+  desactivarla en el admin del Hub, no es un borrado: toma la fila con `FOR NO KEY UPDATE`, que no espera a la lectura
+  retenida de otra app (`FOR KEY SHARE`), y deja sin vender lo que la nombra hasta que se elija otra o se reactive,
+  porque las cinco apps leen una categoría inactiva como ninguna. Corregir una propia (`tax.category.update`) no
+  toca su clave. Lo vigilan `tests/test_services_categories.py` y, con Ventas, Facturación y VeriFactu de verdad,
+  `apps/sale/tests/test_integration_invoice.py` y `apps/sale/tests/test_integration_tax.py`.
 - **La lectura retenida de una categoría** (`queries.categories.held_categories(keys)`, hub#62): `FOR KEY SHARE` en
   orden de clave, el mismo patrón que `held()` de Inventario. La usa Servicios al guardar un servicio, el
   alta en bloque o sus ajustes, para que un borrado a la vez espere a la escritura o la rechace como una
@@ -728,7 +784,11 @@ el empleado: lee los impuestos en cada venta y en cada factura, y no cambia nada
   guarda por `tax.settings.update` (su actor y su evento en el outbox) y no se añade una segunda fila ni se
   borra la que hay (borrarla movería el negocio a todo el país en silencio).
 - **Listas y API**: las listas aceptan los filtros, la búsqueda y el orden (`sort`, `dir`) de sus tablas;
-  las filas llevan también Activa, siempre «Sí»: ninguna operación archiva una categoría o un alias. El alta
+  las filas llevan también Activa. Categorías acepta además `status` (`active` de entrada, lo que ven los selectores
+  de las otras apps; `inactive`; `all`); ninguna operación archiva un alias, así que en Alias es siempre «Sí». Una
+  categoría propia desactivada se nombra también por su nombre (`own_category_by_name`) para reactivarla por voz. El
+  volcado de una copia (`blueprint.py`) lleva las activas, y una carga deja como está una categoría cuya clave ya
+  existe, también desactivada. El alta
   de alias acepta Origen y la de categoría, `is_system` (solo por la API). `expose_api`: `tax.category.list`/`get`, `tax.rule.list`, `tax.alias.list`/`resolve`, `tax.rule.end` y
   `tax.rule.activate`.
 - **Asistente**: cada operación declara `ai` (descripción; en las escrituras, `risk`: `high` en las de
@@ -827,7 +887,7 @@ el empleado: lee los impuestos en cada venta y en cada factura, y no cambia nada
   Facturación.
 - No guarda el país del negocio: es el de su cuenta de ERPlora. Sí guarda su territorio fiscal (TAX-F11).
 - No edita una regla (se cambia con fecha de fin y una regla nueva) ni borra reglas, categorías o
-  alias; no renombra ni archiva una categoría o un alias.
+  alias; no renombra ni archiva un alias ni una categoría de fábrica (una propia, sí: TAX-F20 y TAX-F21).
 - No hace depender el recargo de equivalencia del cliente: se suma a toda venta de la categoría.
 - No traduce los códigos de exención ni de régimen ni habla con la AEAT.
 - No siembra tipos de IGIC, IPSI, recargo de equivalencia ni de otros países.

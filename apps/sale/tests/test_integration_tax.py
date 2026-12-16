@@ -420,3 +420,19 @@ def test_a_tax_category_of_the_business_without_a_rule_is_named_as_it_was_typed(
         assert refusal.code == "sale.no_tax_rule"
         assert "“Fresh flowers”" in refusal.message
         assert "own.flowers" not in refusal.message
+
+
+def test_a_product_of_a_deactivated_own_category_is_sold_again_once_it_is_brought_back(product):
+    # TAX-F21: deactivating a category of the business's own leaves what still has it without a category to sell
+    # with, until another one is chosen or the category is brought back with its rules.
+    run("tax.category.create", {"key": "own.flowers", "name": "Fresh flowers"})
+    run("tax.rule.create", {"country_code": "ES", "tax_category_key": "own.flowers", "rate_pct": "10"})
+    product("Roses", "ROS", 1100, "own.flowers")
+    run("tax.category.deactivate", {"key": "own.flowers"})
+    with pytest.raises(Conflict) as refusal:
+        charge("tax-key-3641", {"product": "ROS"})
+    assert refusal.value.code == "sale.tax_category_missing"
+    assert not Sale.objects.exists()
+    run("tax.category.activate", {"key": "own.flowers"})
+    [line] = charge("tax-key-3641", {"product": "ROS"}).lines
+    assert (line.tax_category_key, line.tax_rate) == ("own.flowers", Decimal("10.00"))

@@ -20,6 +20,7 @@ from base.ordering import list_order
 from base.text_search import contains_text
 
 CATEGORY_NOT_FOUND = _("This tax category does not exist.")
+STATUS_FILTERS = {"active": {"is_active": True}, "inactive": {"is_active": False}, "all": {}}
 
 
 def _translated(field_name: str, attribute: str) -> Case:
@@ -76,15 +77,15 @@ def category_label(category: TaxCategory) -> str:
                 "muéstrame las categorías de IVA con su porcentaje",
             ),
         },
-        "description": "List the active tax categories (the key products and services link to), with the "
-        "rate each one has today in a country and region (the business's unless a country is named); search by "
-        "key, name or description."
+        "description": "List the active tax categories (the key products and services link to), or the deactivated "
+        "ones on asking, with the rate each one has today in a country and region (the business's unless a country "
+        "is named); search by key, name or description."
     },
 )
 def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     """Sorted by the column asked, ``key`` and ``id`` as the tie-break; each row with today's rate."""
     with translation.override(ctx.language):
-        categories = TaxCategory.objects.filter(is_active=True).annotate(
+        categories = TaxCategory.objects.filter(**STATUS_FILTERS[params.status]).annotate(
             shown_name=_translated("name", "name"), shown_description=_translated("description", "description")
         )
         if params.search:

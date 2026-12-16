@@ -4,6 +4,9 @@ The tax app reacts to no event of another app, so this module only names its own
 """
 
 CATEGORY_CREATED = "tax.category.created"
+CATEGORY_UPDATED = "tax.category.updated"
+CATEGORY_DEACTIVATED = "tax.category.deactivated"
+CATEGORY_ACTIVATED = "tax.category.activated"
 ALIAS_CREATED = "tax.alias.created"
 RULE_CREATED = "tax.rule.created"
 RULE_ENDED = "tax.rule.ended"
@@ -14,6 +17,9 @@ SETTINGS_UPDATED = "tax.settings.updated"
 
 ALL = [
     CATEGORY_CREATED,
+    CATEGORY_UPDATED,
+    CATEGORY_DEACTIVATED,
+    CATEGORY_ACTIVATED,
     ALIAS_CREATED,
     RULE_CREATED,
     RULE_ENDED,
@@ -21,6 +27,8 @@ ALL = [
     RULE_ACTIVATED,
     SETTINGS_UPDATED,
 ]
+#: Every event that changes a category's row: its name, or whether it is offered to choose.
+CATEGORY_EVENTS = [CATEGORY_CREATED, CATEGORY_UPDATED, CATEGORY_DEACTIVATED, CATEGORY_ACTIVATED]
 #: Every event that may change which rules apply today (TAX-F17, the Home's «Your taxes»): a rule, never the region.
 RULE_IN_FORCE_EVENTS = [RULE_CREATED, RULE_ENDED, RULE_DEACTIVATED, RULE_ACTIVATED]
 #: Every event that changes which rate applies: a rule, or the business's region.

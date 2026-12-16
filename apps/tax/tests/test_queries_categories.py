@@ -109,12 +109,15 @@ def test_categories_sort_by_any_column_of_the_screen(no_seed):
     assert keys(sort="is_system", dir="desc")[0] == "product.c"
 
 
-def test_only_active_categories_are_listed_and_the_row_says_it(no_seed):
+def test_the_active_categories_to_begin_with_and_the_deactivated_ones_on_asking(no_seed):
     category("product.a")
     TaxCategory.objects.create(key="product.old", name="Old", is_active=False)
     page = categories()
     assert [(r.key, r.is_active) for r in page.rows] == [("product.a", True)]
     assert page.total == 1
+    inactive = categories(status="inactive")
+    assert ([(r.key, r.is_active) for r in inactive.rows], inactive.total) == ([("product.old", False)], 1)
+    assert [(r.key, r.is_active) for r in categories(status="all").rows] == [("product.a", True), ("product.old", False)]
 
 
 def test_an_own_category_is_found_by_its_own_text(no_seed):

@@ -3,7 +3,15 @@
 import pytest
 
 from apps.tax.schemas.aliases import AliasOut
-from apps.tax.schemas.categories import CategoryIn, CategoryListIn, CategoryNamedOut, CategoryOut, CategoryRowOut
+from apps.tax.schemas.categories import (
+    CategoryIn,
+    CategoryListIn,
+    CategoryNamedOut,
+    CategoryOut,
+    CategoryRefIn,
+    CategoryRowOut,
+    CategoryUpdateIn,
+)
 
 from .schema_checks import invalid_fields
 
@@ -19,6 +27,8 @@ def test_category_list_filters_and_sort():
         "display_name": None,
         "display_description": None,
         "is_system": None,
+        # The active ones to begin with: what another app offers to choose (TAX-F21).
+        "status": "active",
         "sort": "key",
         "dir": "asc",
         # No country: the rate column is read in the business's jurisdiction (TAX-F11).
@@ -39,6 +49,12 @@ def test_category_list_filters_and_sort():
     ):
         assert CategoryListIn(sort=sort).sort == sort
     assert invalid_fields(CategoryListIn, sort="rate_pct") == {"sort"}
+    assert [CategoryListIn(status=status).status for status in ("active", "inactive", "all")] == [
+        "active",
+        "inactive",
+        "all",
+    ]
+    assert invalid_fields(CategoryListIn, status="archived") == {"status"}
 
 
 def test_the_rows_carry_the_columns_of_the_screens():
@@ -70,3 +86,14 @@ def test_category_in():
 @pytest.mark.parametrize("key", ["Product", "1x", "product-books", "x" * 81, ""])
 def test_a_new_category_key_has_the_canonical_shape(key):
     assert invalid_fields(CategoryIn, key=key, name="Books") == {"key"}
+
+
+def test_a_category_is_named_to_change_it_and_its_key_is_never_a_new_one():
+    assert CategoryRefIn(key=" Libros ").key == "Libros"
+    assert invalid_fields(CategoryRefIn, key=" ") == {"key"}
+    change = CategoryUpdateIn(key="product.books", name="  Books ")
+    assert change.model_dump() == {"key": "product.books", "name": "Books", "description": None}
+    assert list(CategoryUpdateIn.model_fields) == ["key", "name", "description"]
+    assert invalid_fields(CategoryUpdateIn, key="product.books", name=" ") == {"name"}
+    assert invalid_fields(CategoryUpdateIn, key="product.books", name="x" * 256) == {"name"}
+    assert invalid_fields(CategoryUpdateIn, key="product.books", description="x" * 1001) == {"description"}
