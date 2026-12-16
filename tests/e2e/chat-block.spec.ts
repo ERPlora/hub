@@ -61,7 +61,8 @@ test('CHAT-F22: the team blocks the visitor from the conversation’s «⋮» on
   conversation = found!;
   await conversationRow(page, conversation.id).locator('th').click();
   const window = conversationWindow(page);
-  await expect(window.getByTestId('chat-team-email')).toHaveText(VISITOR);
+  // Without a card, the email is the conversation's name, its window's title.
+  await expect(window.locator('.ep-form-modal__title')).toContainText(VISITOR);
   await expect(window.getByTestId('chat-team-blocked')).toHaveCount(0);
 
   await pick(page, 'chat-team-block');
