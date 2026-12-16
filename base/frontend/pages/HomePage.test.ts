@@ -18,7 +18,7 @@ async function home(options: { path?: string; locale?: 'en' | 'es' } = {}) {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
   vi.setSystemTime(new Date(2026, 9, 22, 9, 30));
 });
 
@@ -47,6 +47,29 @@ describe('HomePage', () => {
     const m = await home();
     expect(m.wrapper.get('h1').text()).toBe('Good evening');
     expect(m.wrapper.get('[data-testid="home-date"]').text()).toBe('Today, Thursday, October 22');
+  });
+
+  // A POS tablet keeps the Home open for days: the heading follows the clock, not the moment the page was mounted.
+  it('moves to the new date at midnight while the Home stays open', async () => {
+    vi.setSystemTime(new Date(2026, 9, 22, 23, 59, 30));
+    embed('Bar Pepe');
+    const m = await home({ locale: 'es' });
+    expect(m.wrapper.get('[data-testid="home-date"]').text()).toBe('Hoy, jueves, 22 de octubre');
+
+    vi.advanceTimersByTime(60_000);
+    await flush();
+    expect(m.wrapper.get('[data-testid="home-date"]').text()).toBe('Hoy, viernes, 23 de octubre');
+  });
+
+  it('moves to the next greeting when its hour comes while the Home stays open', async () => {
+    vi.setSystemTime(new Date(2026, 9, 22, 19, 59, 30));
+    embed('');
+    const m = await home();
+    expect(m.wrapper.get('h1').text()).toBe('Good afternoon');
+
+    vi.advanceTimersByTime(60_000);
+    await flush();
+    expect(m.wrapper.get('h1').text()).toBe('Good evening');
   });
 
   it('«Summary»: under the greeting how the business is working, then the templates card, «My apps», the checklist and the board', async () => {
