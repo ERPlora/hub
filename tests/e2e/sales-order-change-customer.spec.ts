@@ -1,7 +1,8 @@
 // Changing the customer of an order being taken, in the three viewports (390, 834 and 1440 wide), as the owner of `a`, in
 // Spanish: from a bar with its group's price list to one without, and back. Each line takes the new customer's price,
 // the one its row in the catalog shows, and what the order says on screen (the line and the total without VAT) is what
-// is saved. Every row carries the run's tag; the orders go away after the file.
+// is saved; prices that could not be read say so, with «Reintentar», and hold the order until they are. Every row
+// carries the run's tag; the orders go away after the file.
 // flow: SALES_ORDER-F01 SALES_ORDER-F02 SALES_ORDER-F05
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -95,6 +96,32 @@ async function changeAndSave(page: Page, context: BrowserContext, productId: str
   expect([lineAmount, withoutVat]).toEqual([plain(euros(saved.lines[0].amount)), plain(euros(saved.base_amount))]);
 }
 
+/** The prices for `then` fail once: the order says so with «Reintentar» and cannot be saved until they are read. */
+async function failAndRetry(page: Page, productId: string, first: Customer, then: Customer, flow: string) {
+  await page.goto(`${A}/sales_order/new`);
+  await pick(page, first);
+  await catalogRow(page, productId);
+  await hook(page, `sales-order-product-${productId}-quantity-plus`).click();
+  const prices = '**/api/sales_order/prices**';
+  await page.route(prices, (route) => route.fulfill({ status: 500, json: { error: { code: 'server_error', message: 'Sin conexión' } } }));
+
+  await hook(page, 'sales-order-change-customer').click();
+  await pick(page, then);
+  const rowPrice = plain(await (await catalogRow(page, productId)).locator('.product-rows__price').textContent());
+  const panel = await orderPanel(page);
+  await expect(hook(panel, 'sales-order-prices-failed')).toContainText('No se pudieron cargar los precios de este cliente');
+  await expect(hook(panel, 'sales-order-save')).toHaveJSProperty('disabled', true);
+  await settled(page);
+  expect(await horizontalOverflow(page), `${flow}: no sideways scroll`).toBeLessThanOrEqual(0);
+  await capture(page, `APP-SALES-ORDER-${flow}`);
+
+  await page.unroute(prices);
+  await hook(panel, 'sales-order-prices-retry').click();
+  await expect(hook(panel, `sales-order-line-${productId}`).locator('.order-lines__meta')).toHaveText(rowPrice);
+  await expect(hook(panel, 'sales-order-prices-failed')).toHaveCount(0);
+  await expect(hook(panel, 'sales-order-save')).toHaveJSProperty('disabled', false);
+}
+
 for (const { label: width, ...viewport } of THREE_SIZES) {
   test(`the lines take the new customer's price when the customer changes, at ${width}`, async ({ browser }) => {
     test.setTimeout(240_000);
@@ -107,6 +134,8 @@ for (const { label: width, ...viewport } of THREE_SIZES) {
     const other = await customerWithoutGroup(context, `2-${tag}`);
     await test.step('from a customer without a price list to one with it', () =>
       changeAndSave(page, context, shop.beer.id, other, shop.bar, `F02-change-customer-to-price-list-${width}`));
+    await test.step('prices that could not be read say so and hold the order until they are', () =>
+      failAndRetry(page, shop.beer.id, shop.bar, other, `F02-change-customer-prices-failed-${width}`));
     await context.close();
   });
 }

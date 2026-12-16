@@ -81,6 +81,7 @@
       "save": "Guardar pedido",
       "deliver": "Entregar y facturar",
       "saveFailed": "No se pudo guardar el pedido",
+      "pricesFailed": "No se pudieron cargar los precios de este cliente",
       "saved": "Pedido {number} guardado",
       "updated": "Pedido {number} actualizado",
       "review": "Revisar pedido",

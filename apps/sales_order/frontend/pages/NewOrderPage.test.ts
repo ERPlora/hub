@@ -9,12 +9,14 @@ import { customerRow, flush, LOIN, mountSalesOrder, orderOut, page, productRow }
 import NewOrderPage from './NewOrderPage.vue';
 
 const PLAZA = customerRow();
+const ARCOS = customerRow({ id: 'c2', name: 'Bar Los Arcos', tax_id: 'B46778890' });
 const USUAL = { price_list: 'Tarifa Hostelería', last_order: null, rows: [productRow({ last_boxes: 10 }), LOIN] };
 const CATALOG = { price_list: 'Tarifa Hostelería', rows: [productRow(), LOIN], total: 2, limit: 100, offset: 0, categories: [] };
 const ANSWERS: Record<string, [number, unknown]> = {
   '/api/sales_order/usual': [200, USUAL],
   '/api/sales_order/catalog': [200, CATALOG],
   '/api/sales_order/customers': [200, { ...page([PLAZA]), recent: [] }],
+  '/api/sales_order/prices': [200, { rows: [productRow(), LOIN] }],
 };
 const SAVES: Record<string, [number, unknown]> = { ...ANSWERS, '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] };
 
@@ -22,8 +24,8 @@ async function setup(path = '/sales_order/new', answers = ANSWERS) {
   const m = await mountSalesOrder(NewOrderPage, { path, answers, locale: 'es' });
   await m.live();
   await flush();
-  const choose = async () => {
-    m.wrapper.findComponent(CustomerPicker).vm.$emit('choose', PLAZA);
+  const choose = async (customer = PLAZA) => {
+    m.wrapper.findComponent(CustomerPicker).vm.$emit('choose', customer);
     await flush();
     await flush();
   };
@@ -57,6 +59,24 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
     expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
     await s.choose();
     expect(s.find('sales-order-line-p1').exists()).toBe(true);
+  });
+
+  it('prices what was put down again for the customer chosen instead, as it will be saved', async () => {
+    const s = await setup('/sales_order/new', { ...ANSWERS, '/api/sales_order/prices': [200, { rows: [productRow({ price: 1680 })] }] });
+    await s.choose();
+    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
+    await flush();
+    s.wrapper.findComponent(CustomerHeader).vm.$emit('change');
+    await flush();
+    await s.choose(ARCOS);
+    expect(s.sent().find((call) => call.path === '/api/sales_order/prices')?.query).toEqual({ customer_id: 'c2', product_ids: 'p1' });
+    expect(s.find('sales-order-line-p1').text().replace(/\s+/g, ' ')).toContain('16,80 €');
+  });
+
+  it('keeps the customer of a pending order being changed', async () => {
+    const s = await setup('/sales_order/new?change=o142', { ...ANSWERS, '/api/sales_order/orders/detail': [200, orderOut()] });
+    await flush();
+    expect(s.wrapper.findComponent(CustomerHeader).props('canChange')).toBe(false);
   });
 
   it('saves the order and is ready for the next customer', async () => {

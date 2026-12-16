@@ -93,4 +93,47 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
       ],
     ]);
   });
+
+  it('prices the lines on screen again for the customer chosen instead, the way the order will be saved', async () => {
+    const s = await setup({ '/api/sales_order/prices': [200, { rows: [productRow({ price: 1680 })] }] });
+    s.draft().customer.value = customerRow();
+    s.draft().setBoxes(productRow(), 10);
+    s.draft().customer.value = customerRow({ id: 'c2', name: 'Bar Los Arcos' });
+
+    const pricing = s.take().reprice();
+    expect(s.take().pricing.value).toBe('loading');
+    await pricing;
+
+    expect(s.sent().at(-1)).toMatchObject({ path: '/api/sales_order/prices', query: { customer_id: 'c2', product_ids: 'p1' } });
+    expect([s.take().pricing.value, s.draft().items.value[0].price]).toEqual(['ready', 1680]);
+  });
+
+  it('says when the lines could not be priced for the customer chosen instead, until they are', async () => {
+    const s = await setup({ '/api/sales_order/prices': [500, { error: { code: 'server_error', message: 'Inténtalo de nuevo.' } }] });
+    s.draft().customer.value = customerRow({ id: 'c2' });
+    s.draft().setBoxes(productRow(), 10);
+
+    await s.take().reprice();
+
+    expect([s.take().pricing.value, s.take().pricingFailure.value, s.draft().items.value[0].price]).toEqual(['error', 'Inténtalo de nuevo.', 1596]);
+  });
+
+  it('asks for no prices without lines on screen', async () => {
+    const s = await setup();
+    s.draft().customer.value = customerRow();
+    await s.take().reprice();
+    expect([s.sent().filter((call) => call.path === '/api/sales_order/prices'), s.take().pricing.value]).toEqual([[], 'ready']);
+  });
+
+  it('keeps only the prices of the last customer chosen', async () => {
+    const s = await setup({ '/api/sales_order/prices': [200, { rows: [productRow({ price: 1680 })] }] });
+    s.draft().customer.value = customerRow({ id: 'c2' });
+    s.draft().setBoxes(productRow(), 10);
+    const first = s.take().reprice();
+    s.draft().customer.value = customerRow({ id: 'c3' });
+    const second = s.take().reprice();
+    await Promise.all([first, second]);
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/prices').map((call) => call.query.customer_id)).toEqual(['c2', 'c3']);
+    expect(s.take().pricing.value).toBe('ready');
+  });
 });
