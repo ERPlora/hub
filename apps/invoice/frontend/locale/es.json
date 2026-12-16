@@ -36,6 +36,7 @@
     },
     "status": {
       "issued": "Emitida",
+      "pending": "Pendiente de cobro",
       "overdue": "Vencida",
       "paid": "Pagada",
       "cancelled": "Cancelada"

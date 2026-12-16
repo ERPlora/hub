@@ -1,7 +1,8 @@
 // The strip of figures over the Invoices list (INVOICE-F16): what its documents add up to, what is still to be collected
-// and what is overdue, for the list's search and filters but its status, which is what a figure picks. The figure the
-// list shows is pressed; pressing another picks its status, and pressing the pressed one again shows every status.
-import { StatCard } from '@erplora/ui/components';
+// and what is overdue, for the list's search and filters but its status, which is what a figure picks: the library's
+// StatStrip with the app's reading, words and statuses. The figure the list shows is picked; picking another sets its
+// status, and picking none (the picked one again) or «Invoiced» shows every status.
+import { StatStrip } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { business, errorFrame, flush, mountInvoice } from '../__tests__/mount-invoice';
@@ -23,31 +24,33 @@ async function setup(params: Record<string, unknown> = FILTERS, locale: 'en' | '
   const m = await mountInvoice(InvoiceListFigures, { path: '/invoice/invoices', locale, props: { params } });
   const call = await m.live();
   await m.result('base.business.get', business());
-  const cards = () => m.wrapper.findAllComponents(StatCard);
-  const shown = () => cards().map((card) => [card.props('label'), plain(card.props('value') ?? ''), card.props('note')]);
-  const pressed = () => cards().map((card) => card.props('pressed'));
-  return { ...m, call, cards, shown, pressed };
+  const strip = () => m.wrapper.getComponent(StatStrip);
+  type Figure = { key: string; label: string; value?: string | null; note?: string; icon: string; tone?: number };
+  const figures = () => strip().props('figures') as Figure[];
+  const shown = () => figures().map((f) => [f.label, plain(f.value ?? ''), f.note]);
+  return { ...m, call, strip, figures, shown };
 }
 
 describe('InvoiceListFigures', () => {
   it('adds up the list with its search and filters, never its status, and is loading until it answers', async () => {
     const s = await setup({ ...FILTERS, status: 'paid' });
     expect(s.params(OP)).toEqual([FILTERS]);
-    expect(s.cards().map((card) => card.props('loading'))).toEqual([true, true, true]);
+    expect([s.strip().props('loading'), s.strip().props('testid')]).toEqual([true, 'invoice-list-figures']);
   });
 
   it('says what is invoiced, still to collect and overdue, with how many invoices, in Spanish', async () => {
     const s = await setup(FILTERS, 'es');
     await s.result(OP, TOTALS);
+    expect(s.strip().props('label')).toBe('Totales de la lista');
     expect(s.shown()).toEqual([
       ['Facturado', '14.520,00 €', '12 facturas'],
       ['Pendiente de cobro', '1.331,00 €', '3 facturas'],
       ['Vencido', '0,00 €', '0 facturas'],
     ]);
-    expect(s.cards().map((card) => [card.props('icon'), card.props('tone')])).toEqual([
-      ['ion:receipt-outline', 4],
-      ['ion:time-outline', 5],
-      ['ion:alert-circle-outline', 3],
+    expect(s.figures().map((f) => [f.key, f.icon, f.tone])).toEqual([
+      ['invoiced', 'ion:receipt-outline', 4],
+      ['pending', 'ion:time-outline', 5],
+      ['overdue', 'ion:alert-circle-outline', 3],
     ]);
   });
 
@@ -57,43 +60,32 @@ describe('InvoiceListFigures', () => {
     expect(s.shown()[2]).toEqual(['Overdue', '€12.10', '1 invoice']);
   });
 
-  it('is a group of figures named for a screen reader', async () => {
-    const s = await setup(FILTERS, 'es');
-    const strip = s.find('invoice-list-figures');
-    expect(strip.classes()).toEqual(expect.arrayContaining(['ep-stat-grid', 'ep-stat-grid--strip']));
-    expect([strip.attributes('role'), strip.attributes('aria-label')]).toEqual(['group', 'Totales de la lista']);
-  });
-
   it.each([
-    [undefined, [true, false, false]],
-    ['issued', [false, true, false]],
-    ['overdue', [false, false, true]],
-    ['paid', [false, false, false]],
-  ])('with the list showing status %s, the figure that shows it is pressed', async (status, pressed) => {
+    [undefined, 'invoiced'],
+    ['pending', 'pending'],
+    ['overdue', 'overdue'],
+    ['issued', null],
+    ['paid', null],
+  ])('with the list showing status %s, the figure picked is %s', async (status, picked) => {
     const s = await setup(status ? { status } : {});
-    await s.result(OP, TOTALS);
-    expect(s.pressed()).toEqual(pressed);
+    expect(s.strip().props('picked')).toBe(picked);
   });
 
-  it('pressing a figure picks its status; pressing the pressed one again shows every status', async () => {
+  it('picking a figure sets its status; «Invoiced», or none, shows every status', async () => {
     const s = await setup({});
-    await s.result(OP, TOTALS);
-    for (const card of s.cards()) card.vm.$emit('press');
-    expect(s.wrapper.emitted('pick')).toEqual([[undefined], ['issued'], ['overdue']]);
-    await s.wrapper.setProps({ params: { status: 'overdue' } });
-    s.cards()[2].vm.$emit('press');
-    expect(s.wrapper.emitted('pick')?.at(-1)).toEqual([undefined]);
+    for (const key of ['pending', 'overdue', 'invoiced', null]) s.strip().vm.$emit('pick', key);
+    expect(s.wrapper.emitted('pick')).toEqual([['pending'], ['overdue'], [undefined], [undefined]]);
   });
 
-  it('a failed read says so on every figure, with Retry', async () => {
+  it('a failed read says so on the strip, and Retry asks again', async () => {
     const s = await setup();
     await s.result(OP, TOTALS);
     s.call.push(errorFrame(s.subId(OP), 'invoice.boom'));
     await flush();
-    expect(s.cards().map((card) => [card.props('error'), card.props('value')])).toEqual([
-      [true, null],
-      [true, null],
-      [true, null],
-    ]);
+    expect([s.strip().props('error'), s.figures().map((f) => f.value)]).toEqual([true, [null, null, null]]);
+    const failed = s.net.lastStream();
+    s.strip().vm.$emit('retry');
+    await s.reopen();
+    expect(s.net.lastStream()).not.toBe(failed);
   });
 });

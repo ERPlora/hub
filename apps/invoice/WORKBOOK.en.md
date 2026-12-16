@@ -983,15 +983,17 @@ numbers, or one that was never used; before the first number of a series it does
 Involved: none
 
 ### INVOICE-F16 Find an invoice
-<!-- from WORKBOOK.md sha256:d0ac7df59bfb -->
+<!-- from WORKBOOK.md sha256:b749e1660766 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoices
 Steps:
 1. Open **Invoicing → Invoices**.
 2. Type in "Search invoices…" a number, a customer's name or a tax ID; or filter (status, type, series,
-   source, date, total); or tap a column to sort. The status "Overdue" keeps the ones that have not been paid and
-   whose due date has passed, on the business's day; the ones replaced by a full invoice do not count.
+   source, date, total); or tap a column to sort. The status "Still to collect" keeps the issued ones that are left to
+   collect: not the rectifying invoices, nor a ticket replaced by its full invoice (what is owed is the invoice), nor
+   what erplora.com already collected. The status "Overdue" keeps the ones still to collect whose due date has passed,
+   on the business's day.
 3. The table shows the matching ones, 50 at a time; the latest issued, on top. An employee only sees theirs:
    the ones they issued and the ones of their sales (the ones they charged and the ones attributed to their
    Staff record), and what follows one of them: the full invoice that replaced a ticket of theirs and the
@@ -1001,8 +1003,9 @@ Steps:
    "Invoiced", the total with VAT of its documents (rectifying invoices take off, and the full invoice that replaces
    a ticket of the same list is not added again); "Still to collect", what is left to collect of them, without what
    the customer withholds; and "Overdue", the part of it whose due date has passed. Each figure says how many
-   invoices they are. Tapping "Still to collect" leaves the issued ones in the list, and "Overdue", the overdue ones;
-   "Invoiced", or tapping the marked figure again, shows them all. The figure of what the list shows is marked.
+   invoices they are, the same ones its status leaves in the list. Tapping "Still to collect" leaves the ones still to
+   collect in the list, and "Overdue", the overdue ones; "Invoiced", or tapping the marked figure again, shows them all.
+   The figure of what the list shows is marked. On a phone each figure goes on a row of its own, with the whole amount.
    Whoever does not see the business's totals (an employee) adds up only theirs.
 5. Tap "View", or the row, to open it.
 In: the hub's invoices the person sees.

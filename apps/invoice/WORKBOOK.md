@@ -949,8 +949,10 @@ Pantalla: Facturas
 Pasos:
 1. Abre **Facturación → Facturas**.
 2. Escribe en «Buscar facturas…» un número, un nombre de cliente o un NIF; o filtra (estado, tipo,
-   serie, origen, fecha, total); o pulsa una columna para ordenar. El estado «Vencida» deja las que no se han cobrado
-   y cuyo vencimiento ya pasó, en el día del negocio; las sustituidas por una factura completa no cuentan.
+   serie, origen, fecha, total); o pulsa una columna para ordenar. El estado «Pendiente de cobro» deja las emitidas que
+   quedan por cobrar: no las rectificativas, ni un tique sustituido por su factura completa (lo que se debe es la
+   factura), ni lo que ya cobró erplora.com. El estado «Vencida» deja las pendientes de cobro cuyo vencimiento ya pasó,
+   en el día del negocio.
 3. La tabla enseña las que casan, de 50 en 50; lo último emitido, arriba. Un empleado solo ve las suyas:
    las que emitió él y las de sus ventas (las que cobró y las que se atribuyeron a su ficha de Personal), y
    lo que sigue a una de ellas: la factura completa que sustituyó a un tique suyo y la rectificativa de
@@ -960,8 +962,9 @@ Pasos:
    «Facturado», el total con IVA de sus documentos (las rectificativas restan, y la factura completa que sustituye
    a un tique de la misma lista no se suma otra vez); «Pendiente de cobro», lo que queda por cobrar de ellos, sin lo
    que retiene el cliente; y «Vencido», la parte de eso cuyo vencimiento ya pasó. Cada cifra dice cuántas facturas
-   son. Tocar «Pendiente de cobro» deja en la lista las emitidas, y «Vencido», las vencidas; «Facturado», o tocar
-   otra vez la cifra marcada, las enseña todas. Sale marcada la cifra de lo que enseña la lista. Quien no ve los
+   son, las mismas que deja en la lista su estado. Tocar «Pendiente de cobro» deja en la lista las pendientes de cobro,
+   y «Vencido», las vencidas; «Facturado», o tocar otra vez la cifra marcada, las enseña todas. Sale marcada la cifra
+   de lo que enseña la lista. En el teléfono cada cifra va en su propia fila, con el importe entero. Quien no ve los
    totales del negocio (un empleado) suma solo las suyas.
 5. Pulsa «Ver», o la fila, para abrirla.
 Entra: las facturas del hub que la persona ve.

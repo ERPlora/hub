@@ -36,6 +36,7 @@
     },
     "status": {
       "issued": "Issued",
+      "pending": "Still to collect",
       "overdue": "Overdue",
       "paid": "Paid",
       "cancelled": "Cancelled"

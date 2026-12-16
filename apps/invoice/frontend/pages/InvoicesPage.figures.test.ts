@@ -1,6 +1,6 @@
 // Invoicing → Invoices (INVOICE-F16): the strip of figures over the list adds up what the list shows, with its search and
 // its filters, and pressing a figure filters the list by that status, from the first page.
-import { StatCard } from '@erplora/ui/components';
+import { StatStrip } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { errorFrame, flush } from '../__tests__/mount-invoice';
@@ -21,16 +21,17 @@ describe('InvoicesPage: the figures over the list', () => {
     expect(s.wrapper.findComponent(InvoiceListFigures).props('params')).toMatchObject({ status: 'paid' });
   });
 
-  it('pressing «Overdue» filters the list by that status from the first page, and pressing it again shows them all', async () => {
+  it('picking «Still to collect» filters the list by that status from the first page, and picking none shows them all', async () => {
     const s = await setup();
     await s.show(PAGE);
     await s.filter({ invoice_type: 'F1' });
-    const overdue = () => s.wrapper.findAllComponents(StatCard)[2];
-    overdue().vm.$emit('press');
+    const strip = () => s.wrapper.getComponent(StatStrip);
+    strip().vm.$emit('pick', 'pending');
     await flush();
-    expect(s.params()).toEqual([{ status: 'overdue', invoice_type: 'F1', ...LIST }]);
-    expect(s.prop('filters')).toEqual({ invoice_type: 'F1', status: 'overdue' });
-    overdue().vm.$emit('press');
+    expect(s.params()).toEqual([{ status: 'pending', invoice_type: 'F1', ...LIST }]);
+    expect(s.prop('filters')).toEqual({ invoice_type: 'F1', status: 'pending' });
+    expect(strip().props('picked')).toBe('pending');
+    strip().vm.$emit('pick', null);
     await flush();
     expect(s.params()).toEqual([{ invoice_type: 'F1', ...LIST }]);
     expect(s.prop('filters')).toEqual({ invoice_type: 'F1' });

@@ -145,7 +145,7 @@ const actions = computed<DataTableAction<InvoiceRowOut>[]>(() => [
 ]);
 
 /** A figure of the strip pressed: the list shows that status, or every status. */
-function pickStatus(status: 'issued' | 'overdue' | undefined): void {
+function pickStatus(status: 'pending' | 'overdue' | undefined): void {
   const next = { ...filters.value };
   delete next.status;
   filters.value = status ? { ...next, status } : next;
