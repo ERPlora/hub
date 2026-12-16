@@ -1,12 +1,12 @@
 import { defineComponent } from 'vue';
 import { describe, expect, it } from 'vitest';
 
-import { flush, mountReports } from '../__tests__/mount-reports';
+import { type Answers, flush, mountReports } from '../__tests__/mount-reports';
 import { block, report } from '../__tests__/fixtures';
 import type { ReportOut } from '../operations';
 import { useNotebook } from './useNotebook';
 
-async function setup(saved: ReportOut = report()) {
+async function setup(saved: ReportOut = report(), recalculated: Answers[string] = [200, block()]) {
   const Host = defineComponent({
     setup: () => ({ notebook: useNotebook('r1') }),
     template: '<div />',
@@ -14,7 +14,7 @@ async function setup(saved: ReportOut = report()) {
   const m = await mountReports(Host, {
     answers: {
       '/api/reports/reports/detail': [200, saved],
-      '/api/reports/blocks/recalculate': [200, block()],
+      '/api/reports/blocks/recalculate': recalculated,
     },
   });
   await flush();
@@ -30,6 +30,24 @@ describe('useNotebook', () => {
     expect(m.params('reports.report.detail')).toEqual([]);
     expect(m.notebook.report.value?.id).toBe('r1');
     expect(m.notebook.status.value).toBe('ready');
+  });
+
+  it('shows every block calculating as the report opens, and calculates them one after another', async () => {
+    const releases: ((response: Response) => void)[] = [];
+    const held = () => new Promise<Response>((resolve) => releases.push(resolve));
+    const saved = { ...report(), blocks: [{ ...block('b1'), result: null }, { ...block('b2'), position: 2, result: null }] };
+    const { notebook, ...m } = await setup(saved, held);
+    const asked = () => m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').map((call) => call.body);
+    expect([notebook.calculating('b1'), notebook.calculating('b2')]).toEqual([true, true]);
+    expect(asked()).toEqual([{ id: 'b1' }]);
+    releases[0](Response.json(block('b1')));
+    await flush();
+    expect([notebook.calculating('b1'), notebook.calculating('b2')]).toEqual([false, true]);
+    expect(asked()).toEqual([{ id: 'b1' }, { id: 'b2' }]);
+    releases[1](Response.json({ ...block('b2'), position: 2 }));
+    await flush();
+    expect([notebook.calculating('b1'), notebook.calculating('b2')]).toEqual([false, false]);
+    expect(notebook.report.value?.blocks.map((item) => item.result?.status)).toEqual(['done', 'done']);
   });
 
   it('keeps a block-level recalculation error and can retry it', async () => {
