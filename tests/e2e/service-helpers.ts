@@ -100,7 +100,16 @@ export async function rowAction(page: Page, table: string, id: string, action: s
   const landed = await clickLanding(page, within.locator(`[data-testid=${hook}]`).or(within.locator(`[data-testid=${menuHook}]`)).first());
   if (landed === hook) return;
   if (landed !== menuHook) throw new Error(`rowAction ${hook}: the click landed on ${landed ?? 'nothing'}, neither the button nor «⋮»`);
-  await page.locator(`ion-popover [data-testid=${hook}]`).click();
+  const entry = page.locator(`ion-popover [data-testid=${hook}]`);
+  const inRow = within.locator(`[data-testid=${hook}]`);
+  // «⋮» was pressed as the row unfolded its actions after a resize: the entry left the menu for a button of the row.
+  await expect(entry.or(inRow).first()).toBeVisible();
+  if (await entry.isVisible()) return entry.click();
+  const menu = page.locator('ion-popover.data-table__row-menu').last();
+  await menu.waitFor({ state: 'visible' });
+  await page.keyboard.press('Escape');
+  await menu.waitFor({ state: 'hidden' });
+  await inRow.click();
 }
 
 /** `table`'s row `id` offers `action`: its button, or an entry of its «⋮» (a row shows two buttons at most), which is
