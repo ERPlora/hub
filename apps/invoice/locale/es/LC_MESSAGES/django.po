@@ -1571,6 +1571,34 @@ msgctxt "document row"
 msgid "kind"
 msgstr "clase"
 
+#: line_kinds.py
+msgid "Kilogram (kg)"
+msgstr "Kilogramo (kg)"
+
+#: line_kinds.py
+msgid "Gram (g)"
+msgstr "Gramo (g)"
+
+#: line_kinds.py
+msgid "Tonne (t)"
+msgstr "Tonelada (t)"
+
+#: line_kinds.py
+msgid "Litre (l)"
+msgstr "Litro (l)"
+
+#: line_kinds.py
+msgid "Millilitre (ml)"
+msgstr "Mililitro (ml)"
+
+#: line_kinds.py
+msgid "Minute (min)"
+msgstr "Minuto (min)"
+
+#: line_kinds.py
+msgid "Hour (h)"
+msgstr "Hora (h)"
+
 #: models.py models_quote.py
 msgid "attention of"
 msgstr "a la atención de"

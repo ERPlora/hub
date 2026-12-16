@@ -17,7 +17,7 @@ from apps.sales_order.models import SalesOrder, SalesOrderLine
 from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import DeliverIn, OrderIn, OrderOut, OrderPatchIn
 from apps.sales_order.services.orders import changed_order, new_order, refresh_totals, today
-from apps.sales_order.totals import delivered_quantity, line_amount, line_quantity, net_price
+from apps.sales_order.totals import KILO, delivered_quantity, line_amount, line_quantity, net_price
 from base.operations import call
 
 UNWEIGHED = ngettext_lazy("%(count)d line still to weigh.", "%(count)d lines still to weigh.", "count")
@@ -68,6 +68,7 @@ def _invoice(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderLin
         {
             "description": line.name,
             "quantity": str(line_quantity(as_line(line))),
+            "unit": KILO if line.weighed else "",
             "unit_price": net_price(line.unit_price, line.discount),
             "tax_category_key": line.tax_category_key,
             "product_id": str(line.product_id),
