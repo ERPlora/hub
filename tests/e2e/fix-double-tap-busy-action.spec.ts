@@ -1,12 +1,14 @@
 // A tablet often repeats a tap, about 0.15 s after the first. A button that turns off while its action runs still took
 // that second tap when the page attended it once the action was done: Printing → Printers «Test» queued two test pages,
-// and «Remove price» of a price list removed the price and then said «That price no longer exists.». And a list row's
-// action that the page leaves on took it as soon as a quick action was done: Reports «Duplicate» made two copies. Each
-// case double taps as the QA's tablet held sideways does: the action goes out once and nothing says it failed.
-// flow: PRINTING-F05 PRICING-F08 REPORTS-F07
+// «Remove price» of a price list removed the price and then said «That price no longer exists.», and «Save» of a new
+// customer made two cards of the same person. And a list row's action that the page leaves on took it as soon as a
+// quick action was done: Reports «Duplicate» made two copies. Each case double taps as the QA's tablet held sideways
+// does: the action goes out once and nothing says it failed.
+// flow: PRINTING-F05 PRICING-F08 CUSTOMER-F01 REPORTS-F07
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { doubleTap } from './click-landing';
+import { cleanUp as cleanCustomers, customersReady, e2eName, inputOf } from './customer-helpers';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -30,6 +32,7 @@ const REPORT = `${TAG} Weekly sales`;
 function cleanUp(): void {
   forgetTagged(TAG);
   cleanPricing();
+  cleanCustomers();
   const reports = `select id from reports_report where title like '%${TAG} %'`;
   psql([`delete from reports_block where report_id in (${reports})`, `delete from reports_report where id in (${reports})`].join('; '));
 }
@@ -47,8 +50,8 @@ async function onTablet(browser: Browser, next: string): Promise<{ page: Page; c
 }
 
 /** Nothing on the page says the action failed: neither the server's refusal nor an error notice. */
-async function noFailureShown(page: Page, refusal: string): Promise<void> {
-  await expect(page.getByText(refusal)).toHaveCount(0);
+async function noFailureShown(page: Page, refusal?: string): Promise<void> {
+  if (refusal) await expect(page.getByText(refusal)).toHaveCount(0);
   await expect(page.locator('[data-testid="toast"][data-tone="error"]')).toHaveCount(0);
 }
 
@@ -101,6 +104,27 @@ test('PRICING-F08: a double tap on «Remove price» removes the price once and s
     await expect(confirm).toBeHidden();
     await expect(row(page, ITEMS, name)).toHaveCount(0);
     expect(psql(`select count(*) from pricing_priceitem where id = '${item.id}'`)).toBe('0');
+  } finally {
+    await close();
+  }
+});
+
+test('CUSTOMER-F01: a double tap on «Save» of a new customer makes one card', async ({ browser }) => {
+  const { page, close } = await onTablet(browser, '/customer/customers');
+  try {
+    await customersReady(page);
+    await shown(page).locator('[data-testid=customer-list-add]').click();
+    const dialog = page.locator('ion-modal[data-testid=customer-create]');
+    const name = e2eName('Tap150');
+    await inputOf(dialog, 'customer-form-name').fill(name);
+    await settled(page);
+
+    const statuses = await doubleTap(page, dialog.locator('[data-testid=customer-create-submit]'), '/customer/customers');
+
+    expect(statuses, 'the cards the double tap asked for').toEqual([201]);
+    expect(psql(`select count(*) from customer_customer where name = '${name}'`)).toBe('1');
+    await expect(dialog).toBeHidden();
+    await noFailureShown(page);
   } finally {
     await close();
   }
