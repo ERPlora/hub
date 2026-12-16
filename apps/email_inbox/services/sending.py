@@ -10,7 +10,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, system_context
 from live.errors import Conflict, NotFound, OperationError
-from live.operations import atomic, get, operation
+from live.operations import INTERNAL, atomic, get, operation
 from live.outbox import record_event
 
 from apps.customer.models import Customer
@@ -219,28 +219,8 @@ def _already(ctx: OperationContext, key: UUID) -> Message | None:
     input=SendIn,
     output=SentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "reply by email to Ana that Thursday at 10 works",
-                "email pedidos@proveedor.example asking for two boxes of shampoo",
-                "answer the Reformas Lema email",
-            ),
-            "es": (
-                "contesta por correo a Ana que el jueves a las 10 le va bien",
-                "escribe un correo a pedidos@proveedor.example pidiendo dos cajas de champú",
-                "responde al correo de Reformas Lema",
-            ),
-        },
-        "description": "Writes an email from one of the business's connected email accounts and delivers it: a reply in "
-        "a conversation (conversation_id; it goes to whoever the email it answers asks, in its thread, with one «Re:» "
-        "and that email quoted below), or a new email (account_id, to and subject), which starts a conversation of its "
-        "own. It leaves for real, once, from the account's own server, signed with the name of whoever writes it; its "
-        "key is new for each email and the same on a retry.",
-        # What leaves cannot be called back: the person reads the whole email on the card and sends it.
-        "risk": "high",
-        "items": {"attachments": lambda ctx, files: [file.name for file in files]},
-    },
+    # The assistant never sends: it writes in the composer open on the page, and the person sends it (EMAIL_INBOX-F19).
+    ai=INTERNAL,
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
     already = _already(ctx, data.send_key)
@@ -262,15 +242,7 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     input=RetryIn,
     output=SentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("send again the email that did not go out", "retry the failed email to Ana"),
-            "es": ("vuelve a enviar el correo que no salió", "reintenta el correo a Ana que no se envió"),
-        },
-        "description": "Sends again an email of the business's email accounts that its server did not take, with the "
-        "same key: it never leaves twice.",
-        "risk": "high",
-    },
+    ai=INTERNAL,
 )
 def retry_message(ctx: OperationContext, data: RetryIn) -> dict:
     rows = Message.objects.filter(account__in=access.accounts_of(ctx)).select_related("account")

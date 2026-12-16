@@ -3,6 +3,7 @@
 // library's InboxComposer with the email's fields, its draft kept by itself and said, somebody else's draft read with
 // «Take the draft», a draft changed elsewhere said with «Load the latest», throwing it away asked first, «Send», whose
 // answer goes to the page for «Undo», and «Send later» beside it, whose scheduled email goes to the page for its notice.
+// The assistant opens beside it from its button and writes in it through the inbox's page, marked with «Undo».
 import {
   type InboxComposerMode,
   InboxComposer,
@@ -13,10 +14,10 @@ import {
 } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import { useAssistantDraft } from '../composables/useAssistantDraft';
+import { assistantAllowed, useComposerAssistant } from '../composables/useComposerAssistant';
 import { useUndoSend } from '../composables/useUndoSend';
 import type { DraftTarget } from '../composables/draftState';
 import { useDraft } from '../composables/useDraft';
@@ -38,6 +39,8 @@ const props = withDefaults(
     address?: string;
     /** Whom a reply goes to, as the inbox names them: said instead of addresses that may not be shown. */
     contact?: string;
+    /** A reply's conversation, by its subject: what the assistant is told is open. */
+    subject?: string;
     /** A reply's thread: the email it answers is quoted from it. */
     thread?: readonly MessageOut[];
     /** The accounts a new email may go from. */
@@ -50,6 +53,7 @@ const props = withDefaults(
   {
     address: undefined,
     contact: undefined,
+    subject: undefined,
     thread: () => [],
     accounts: () => [],
     notePending: false,
@@ -61,7 +65,6 @@ const emit = defineEmits<{
   sent: [sent: DraftSentOut];
   scheduled: [draft: DraftOut];
   saved: [draft: DraftOut];
-  assist: [];
   'add-note': [text: string];
   /** Something written could not be kept: leaving asks first. */
   holding: [holding: boolean];
@@ -75,13 +78,27 @@ const t = useT();
 const locale = useLocale();
 const session = useSession();
 const { confirm } = useConfirm();
-const assistant = useAssistantDraft();
 const draft = useDraft(props.target, (saved) => emit('saved', saved));
 const sendings = useUndoSend();
 const undoing = ref(false);
 const reply = 'conversationId' in props.target;
 const mode = ref(reply ? 'reply' : 'new');
 const open = ref(!reply);
+const allowed = computed(() => assistantAllowed(session));
+const shown = useTemplateRef<{ $el: HTMLElement }>('shown');
+const assistant = useComposerAssistant({
+  draft,
+  open,
+  mode,
+  reply,
+  conversationId: 'conversationId' in props.target ? props.target.conversationId : null,
+  about: () => ({
+    subject: props.subject ?? '',
+    contact: props.contact ?? '',
+    account: props.address ?? props.accounts.find((one) => one.id === account.value)?.address ?? '',
+  }),
+  shown: () => shown.value?.$el,
+});
 const modes = computed<InboxComposerMode[]>(() =>
   reply
     ? [
@@ -161,6 +178,7 @@ defineExpose({ flush: draft.flush, written: draft.written });
 <template>
   <InboxComposer
     v-if="draft.ready.value"
+    ref="shown"
     v-model="text"
     v-model:open="open"
     v-model:mode="mode"
@@ -169,7 +187,9 @@ defineExpose({ flush: draft.flush, written: draft.written });
     :placeholder="reply ? undefined : t('email_inbox.compose.placeholder')"
     :testid="testid"
     attachable
-    :assistant="assistant.allowed.value"
+    :assistant="allowed"
+    :assistant-draft="assistant.marked.value"
+    :changed="assistant.changed.value"
     :draft-state="draft.state.value"
     :saved-time="when(draft.savedAt.value)"
     :can-send="canSend"
@@ -180,7 +200,8 @@ defineExpose({ flush: draft.flush, written: draft.written });
     :note-error="noteError"
     @send="send"
     @discard="discard"
-    @assist="emit('assist')"
+    @assist="assistant.ask"
+    @undo-assistant="assistant.undo"
     @files="draft.addFiles"
     @add-note="(written) => emit('add-note', written)"
   >

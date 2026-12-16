@@ -294,7 +294,9 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
             ),
         },
         "description": "One email conversation, named by its id, its contact, its customer card or its subject: its "
-        "account, its customer card, who has it, its status and its view.",
+        "account, its customer card, who has it, its status and its view. To answer it, the person opens it at "
+        "/email_inbox/inbox?conversation=<its id>, and you write the reply in its composer there; a new email opens at "
+        "/email_inbox/inbox?compose=new. No tool of yours sends an email: the person sends it.",
     },
 )
 def conversation_detail(ctx: OperationContext, data: ConversationRefIn) -> dict:

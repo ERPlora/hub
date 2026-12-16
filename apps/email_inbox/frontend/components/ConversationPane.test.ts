@@ -10,6 +10,7 @@ import {
   configureAssistant,
   createAssistant,
   InboxAssignee,
+  InboxComposer,
   InboxNote,
   InboxStatusChoice,
   installAssistant,
@@ -242,18 +243,22 @@ describe('ConversationPane', () => {
     expect(m.wrapper.emitted('scheduled')).toEqual([[later]]);
   });
 
-  it('hands the reply to the assistant with the conversation named, and closes nothing', async () => {
+  it('opens the assistant beside it from its composer, with its question box left as it was, and closes nothing', async () => {
     configureAssistant({ canUse: () => true } as unknown as Parameters<typeof configureAssistant>[0]);
     installAssistant(createAssistant({ post: async () => new Response() } as unknown as Parameters<typeof createAssistant>[0]));
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
-    m.wrapper.findComponent(EmailComposer).vm.$emit('assist');
+    await m.result('email_inbox.draft.for_conversation', { draft: null, scheduled: [], reply_to: [] });
+    m.wrapper.findComponent(InboxComposer).vm.$emit('assist');
     await flush();
     expect(m.wrapper.emitted('close')).toBeUndefined();
     expect(document.body.textContent).not.toContain('Discard changes?');
-    expect(useAssistant().state.draft).toBe(
-      'Draft a reply to Carmen Ruiz in the email conversation “Cambiar mi cita del viernes” of citas@salon.example.',
-    );
-    expect(useAssistant().state.open).toBe(true);
+    expect([useAssistant().state.draft, useAssistant().state.open]).toEqual(['', true]);
+  });
+
+  it('names its conversation to the composer the assistant writes in', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    expect(prop(m.wrapper.findComponent(EmailComposer), 'subject')).toBe('Cambiar mi cita del viernes');
   });
 });

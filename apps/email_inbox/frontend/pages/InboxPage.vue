@@ -4,7 +4,7 @@
 // «Write an email», opens in the page beside the list (or on the whole page), kept in the address so a link opens it;
 // what is sent says «Sent» with «Undo» for a few seconds, and what is scheduled says when it leaves, with «Undo»; what
 // is written is kept as a draft first, and only a note half written (or a draft that could not be kept) asks before
-// leaving; with no account, why and what to do.
+// leaving; with no account, why and what to do. While a composer is open, the assistant beside it writes in it.
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
@@ -25,6 +25,7 @@ import InboxNotices, { blockingError } from '../components/InboxNotices.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
 import { useConnectedCount } from '../composables/useConnectedCount';
 import { useFolders } from '../composables/useFolders';
+import { useInboxAssistant } from '../composables/useInboxAssistant';
 import { useInboxFilters } from '../composables/useInboxFilters';
 import { useInboxList } from '../composables/useInboxList';
 import { useInboxPane } from '../composables/useInboxPane';
@@ -39,6 +40,7 @@ const tabs = useAppTabs('email_inbox');
 const t = useT();
 const session = useSession();
 const zone = useBusinessZone();
+useInboxAssistant({ newEmail: () => t('email_inbox.compose.title') });
 
 const { data: accountList, status: accountsStatus, error: accountsError } = useLive('email_inbox.account.list', {});
 const accounts = computed(() => accountList.value?.rows);

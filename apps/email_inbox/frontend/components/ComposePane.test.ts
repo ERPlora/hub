@@ -108,15 +108,14 @@ describe('ComposePane', () => {
     expect(vi.mocked(toastInfo)).toHaveBeenCalledWith('Saved in Drafts');
   });
 
-  it('hands it to the assistant from the account chosen, and closes nothing', async () => {
+  it('opens the assistant beside it, with its question box left as it was, and closes nothing', async () => {
     configureAssistant({ canUse: () => true } as unknown as Parameters<typeof configureAssistant>[0]);
     installAssistant(createAssistant({ post: async () => new Response() } as unknown as Parameters<typeof createAssistant>[0]));
     const m = await mountCompose({ accountId: 'a2' });
-    m.composer().vm.$emit('assist');
+    m.wrapper.findComponent(InboxComposer).vm.$emit('assist');
     await flush();
     expect(m.wrapper.emitted('close')).toBeUndefined();
-    expect(useAssistant().state.draft).toBe('Draft a new email from pedidos@salon.example.');
-    expect(useAssistant().state.open).toBe(true);
+    expect([useAssistant().state.draft, useAssistant().state.open]).toEqual(['', true]);
   });
 
   it('shows a scheduled new email opened from «Scheduled» as in the thread, and its composer once it is a draft again', async () => {
