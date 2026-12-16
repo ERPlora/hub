@@ -5,6 +5,7 @@ import { type Page, expect, test } from '@playwright/test';
 
 import { uniqueName } from './business';
 import { record, shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { A } from './stack';
@@ -74,6 +75,7 @@ test('add line: optimistic, 409 rollback with toast, server keeps only saved lin
     await new Promise((r) => setTimeout(r, 800));
     await route.continue();
   });
+  await afterADoubleTap(page);
   await addLine(page, 'Second line');
   await expect(page.locator('[data-testid=demo-line-pending]')).toBeVisible();
   await page.screenshot({ path: shot('04-optimistic-pending-line') });

@@ -267,6 +267,15 @@ msgstr "Di qué regla: su id, o su país y su categoría."
 msgid "There is already a tax category with that key."
 msgstr "Ya hay una categoría fiscal con esa clave."
 
+msgid "A factory tax category cannot be changed."
+msgstr "Una categoría fiscal de fábrica no se puede cambiar."
+
+msgid "That tax category is already active."
+msgstr "Esa categoría fiscal ya está activa."
+
+msgid "That tax category is already deactivated."
+msgstr "Esa categoría fiscal ya está desactivada."
+
 msgid "That alias already exists."
 msgstr "Ese alias ya existe."
 

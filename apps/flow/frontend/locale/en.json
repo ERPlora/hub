@@ -957,6 +957,9 @@
       "task__task__updated": "a task changes",
       "tax__alias__created": "a tax alias is created",
       "tax__category__created": "a tax category is created",
+      "tax__category__activated": "a tax category is turned on",
+      "tax__category__deactivated": "a tax category is turned off",
+      "tax__category__renamed": "a tax category is corrected",
       "tax__rule__activated": "a tax rule is turned on",
       "tax__rule__created": "a tax rule is created",
       "tax__rule__deactivated": "a tax rule is turned off",
@@ -1413,6 +1416,7 @@
       "online_order__public__payment": "Read how a card payment a phone started from its table is going",
       "online_order__public__send": "Send an online order",
       "online_order__qr_code__list": "Look for the tables' QR codes",
+      "online_order__qr_code__pdf": "Make the PDF of the tables' QR codes",
       "online_order__qr_code__table": "Find the table whose QR code is regenerated",
       "online_order__settings__get": "Read the online orders settings",
       "online_order__settings__update": "Change the online orders settings",
@@ -1730,6 +1734,7 @@
       "tax__category__create": "Create a tax category",
       "tax__category__get": "Read a tax category",
       "tax__category__list": "Look for tax categories",
+      "tax__category__rename": "Correct a tax category",
       "tax__rate__calculate": "Work out a tax",
       "tax__rule__get": "Read a tax rule",
       "tax__rule__countries": "Look for the countries with tax rules",
@@ -4207,6 +4212,11 @@
         "done": "Done",
         "in_progress": "In Progress",
         "todo": "To Do"
+      },
+      "tax__category": {
+        "active": "Active",
+        "all": "All",
+        "inactive": "Deactivated"
       },
       "tax__rule": {
         "active": "Active",

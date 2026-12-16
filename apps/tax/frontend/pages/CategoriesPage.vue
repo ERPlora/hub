@@ -1,22 +1,35 @@
 <script setup lang="ts">
-// Taxes → Categories (TAX-F01, F02): the live `tax.category.list` in a server-side DataTable — Name,
+// Taxes → Categories (TAX-F01, F02, F20, F21): the live `tax.category.list` in a server-side DataTable — Name,
 // Key, Description, Origin («System» or «Custom»), Active and the rate in force today in the
-// business's country —, search, column filters behind the table's funnel, sort by any column, 50 a page sorted by key. «+» opens
-// «New tax category» for whoever can manage; the new row arrives through the stream (no refetch).
-import { type DataTableColumn, type DataTableFilters, DataTable, EmptyState } from '@erplora/ui/components';
+// business's country —, search, Status (Active to begin with · Deactivated · All), column filters behind the table's
+// funnel, sort by any column, 50 a page sorted by key. For whoever can manage: «+» opens «New tax category», and a
+// category of the business's own offers «Edit» (its form window), «Deactivate» (confirmed) or,
+// once deactivated, «Restore». Every change comes back through the stream (no refetch).
+import {
+  ConfirmDialog,
+  type DataTableAction,
+  type DataTableColumn,
+  type DataTableFilters,
+  DataTable,
+  EmptyState,
+} from '@erplora/ui/components';
+import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
-import CategoryCreateModal from '../components/CategoryCreateModal.vue';
+import CategoryFormModal from '../components/CategoryFormModal.vue';
 import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
+import StatusSelect from '../components/StatusSelect.vue';
+import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatPercent } from '../lib/format';
 import { chargesNoTax } from '../lib/rules';
-import type { CategoryListIn, CategoryRowOut } from '../operations/categories';
+import type { CategoryListIn, CategoryOut, CategoryRowOut } from '../operations/categories';
+import type { StatusFilter } from '../operations/fields';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('tax');
@@ -27,9 +40,10 @@ const t = useT();
 const locale = useLocale();
 
 const table = useServerTable({ sort: 'key' });
-/** The table's filters (its funnel): a filter not in use is absent. */
+const categoryStatus = ref<StatusFilter>('active');
+/** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
-watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
+watch([filters, categoryStatus], ([now, state]) => table.restart({ narrowed: Object.keys(now).length > 0 || state !== 'active' }));
 
 /** The filters as the query takes them: Origin is a yes/no. */
 function filterParams(values: DataTableFilters): Partial<CategoryListIn> {
@@ -37,12 +51,13 @@ function filterParams(values: DataTableFilters): Partial<CategoryListIn> {
   return { ...text, ...(origin ? { is_system: origin === 'true' } : {}) };
 }
 
-const listParams = () => ({ ...filterParams(filters.value), ...table.query.value }) as CategoryListIn;
+/** Status goes to the server only when it is not the active ones, which the server lists without it. */
+const statusParam = (): Partial<CategoryListIn> => (categoryStatus.value === 'active' ? {} : { status: categoryStatus.value });
+const listParams = () => ({ ...filterParams(filters.value), ...statusParam(), ...table.query.value }) as CategoryListIn;
 const { data: result, status, error, refresh } = useLiveList('tax.category.list', listParams, () => table.windows.value);
 table.followResult(result);
 
 const { blocked, filterErrors, tableError } = useListErrors(error, status);
-const creating = ref(false);
 
 /** «21.00%» («21,00 %») in force today; a class without tax says its class; no rule, «—». */
 function rateToday(row: CategoryRowOut): string {
@@ -90,6 +105,55 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
   },
   { key: 'rate_pct', label: t('tax.categories.columns.rate'), align: 'right', priority: 1, format: (_, row) => rateToday(row) },
 ]);
+
+// ── A category of the business's own: edit, deactivate, restore ─────────────────────────────────────────────────────
+/** The category the form window shows: `null` for a new one. */
+const editing = ref<CategoryOut | null>(null);
+const formOpen = ref(false);
+
+function openForm(category: CategoryOut | null): void {
+  editing.value = category;
+  formOpen.value = true;
+}
+
+const deactivation = useCommand('tax.category.deactivate');
+const { restoring, confirmOpen, askToDeactivate, deactivate, restore } = useActiveSwitch({
+  deactivation,
+  activation: useCommand('tax.category.activate'),
+  refOf: (row: CategoryRowOut) => ({ tax_category_key: row.key }),
+  idOf: (row: CategoryRowOut) => row.key,
+});
+
+const actions = computed<DataTableAction<CategoryRowOut>[]>(() =>
+  canManage.value
+    ? [
+        { id: 'edit', label: t('tax.categories.actions.edit'), icon: 'create-outline', hidden: (row) => row.is_system },
+        {
+          id: 'deactivate',
+          label: t('tax.categories.actions.deactivate'),
+          icon: 'ban-outline',
+          color: 'danger',
+          hidden: (row) => row.is_system || !row.is_active,
+        },
+        {
+          id: 'restore',
+          label: t('tax.categories.actions.restore'),
+          icon: 'arrow-undo-outline',
+          color: 'success',
+          hidden: (row) => row.is_system || row.is_active,
+          loading: (row) => restoring.value === row.key,
+        },
+      ]
+    : [],
+);
+
+function onAction({ actionId, row }: { actionId: string; row: CategoryRowOut }): void {
+  // The server checks the permission on every command; the page does not offer what it would refuse.
+  if (!canManage.value || row.is_system) return;
+  if (actionId === 'edit') openForm(row);
+  else if (actionId === 'deactivate' && row.is_active) askToDeactivate(row);
+  else if (actionId === 'restore' && !row.is_active) void restore(row);
+}
 </script>
 
 <template>
@@ -127,6 +191,7 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
       :loading="status === 'loading'"
       :error="tableError"
       :addable="canManage"
+      :actions="actions"
       :search-placeholder="$t('tax.categories.search')"
       :labels="{ add: $t('tax.add'), loadError: $t('tax.categories.loadError'), retry: $t('tax.live.retry') }"
       :columns="columns"
@@ -135,9 +200,16 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
-      @add="creating = true"
+      @add="openForm(null)"
+      @action="onAction"
       @retry="refresh()"
     >
+      <template #filters>
+        <StatusSelect
+          v-model="categoryStatus"
+          testid="tax-categories-status"
+        />
+      </template>
       <template #origin="{ row }">
         <span
           v-if="row.is_system"
@@ -161,10 +233,23 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
         />
       </template>
     </DataTable>
-    <CategoryCreateModal
-      v-if="canManage"
-      v-model:open="creating"
-    />
+    <template v-if="canManage">
+      <CategoryFormModal
+        v-model:open="formOpen"
+        :category="editing"
+      />
+      <ConfirmDialog
+        v-model:open="confirmOpen"
+        testid="tax-category-deactivate"
+        tone="danger"
+        :title="$t('tax.categories.deactivate.title')"
+        :message="$t('tax.categories.deactivate.message')"
+        :confirm-label="$t('tax.categories.deactivate.confirm')"
+        :pending="deactivation.pending.value"
+        :error="deactivation.error.value"
+        @confirm="deactivate"
+      />
+    </template>
   </AppPage>
 </template>
 

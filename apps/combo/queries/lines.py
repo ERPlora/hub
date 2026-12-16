@@ -13,6 +13,7 @@ from live.operations import operation
 from apps.combo.models import ChoiceOption, Combo
 from apps.combo.schemas.till import ResolvedOut, ResolveIn
 from apps.inventory.models import ProductCategory
+from apps.tax.queries.categories import chargeable
 
 from .dish_options import Dish, categories, options_amount, priced, takeaway_key, weights
 from .offers import premises_key, sold_by_unit, takeaway_targets
@@ -198,7 +199,7 @@ def resolve_line(combo: Combo, data: ResolveIn, targets: frozenset[str]) -> dict
     supply, away = _billing(combo, data)
     if not charging and not combo.is_active:
         raise Conflict(str(NOT_ON_SALE), code="combo.not_on_sale")
-    if supply == Combo.SupplyKind.SERVICE and not combo.tax_category.is_active:
+    if supply == Combo.SupplyKind.SERVICE and not chargeable(combo.tax_category):
         raise Conflict(str(MENU_UNTAXED), code="combo.tax_category_missing")
     picks, extras = _picked(combo, data)
     if not picks:

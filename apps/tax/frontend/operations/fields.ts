@@ -12,6 +12,10 @@ export type OperationClass = 'subject' | 'subject_reverse' | 'exempt' | 'not_sub
 
 export type SortDir = 'asc' | 'desc';
 
+/** What a list that keeps the deactivated ones shows: the active ones to begin with. */
+export const STATUS_FILTERS = ['active', 'inactive', 'all'] as const;
+export type StatusFilter = (typeof STATUS_FILTERS)[number];
+
 export interface PageIn {
   limit?: number;
   offset?: number;
