@@ -10,9 +10,12 @@ from django.utils import timezone
 
 from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import HUB_DB, run
-from apps.sale.tests.test_integration_invoice import issuer
+from apps.sale.tests.test_integration_invoice import ISSUER, issuer
 
-pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
+pytestmark = [HUB_DB, pytest.mark.usefixtures("nothing_leaves")]
+
+#: The business can issue its documents from the start; without it they wait.
+issues = pytest.mark.usefixtures("issuer")
 
 #: The issuer fixture of the invoice integration tests: the business's tax identity, as the owner sets it.
 __all__ = ["issuer"]
@@ -30,7 +33,7 @@ def charge(key: str, *lines: dict):
     return run("sale.sale.complete", {"idempotency_key": key, "lines": list(lines), "payments": [{"method": "card"}]})
 
 
-def give_back(sale, amount: int, *returned: tuple, key: str | None = None):
+def give_back(sale, amount: int, *returned: tuple, key: str | None = None, document: str = "issued"):
     """A refund of ``amount`` cents to the sale's card, bringing back ``returned`` (each a line and its units)."""
     refund = run(
         "sale.sale.refund",
@@ -42,7 +45,7 @@ def give_back(sale, amount: int, *returned: tuple, key: str | None = None):
             **({"idempotency_key": key} if key else {}),
         },
     )
-    assert refund.invoice_status == "issued"
+    assert refund.invoice_status == document
     return refund
 
 
@@ -58,6 +61,7 @@ def home_figures() -> tuple[int, int, int]:
     return income.total, income.base, income.tax
 
 
+@issues
 def test_giving_back_one_of_two_canes_takes_its_tax_off_the_tax_figure():
     # 2 × 2.20 € at 10 %, VAT included: 4.00 € of base and 0.40 € of VAT; one cane back is 0.20 € of VAT.
     sale = charge("fig-cane", {"product": "CAN", "quantity": "2"})
@@ -66,6 +70,7 @@ def test_giving_back_one_of_two_canes_takes_its_tax_off_the_tax_figure():
     assert sales_figures() == (220, 200, 20)
 
 
+@issues
 def test_an_article_given_back_takes_off_its_own_rate_not_the_sales_average():
     # A coffee at 21 % (1.00 € + 0.21 €) and a steak at 10 % (16.36 € + 1.64 €): the coffee back is 0.21 € of VAT.
     sale = charge("fig-mixed", {"product": "COF"}, {"product": "STK"})
@@ -74,6 +79,7 @@ def test_an_article_given_back_takes_off_its_own_rate_not_the_sales_average():
     assert sales_figures() == (1800, 1636, 164)
 
 
+@issues
 def test_the_sales_figures_square_with_the_homes_income_after_refunds_and_voids():
     two_drinks = charge("fig-square-1", {"product": "TAP"}, {"product": "CAN"})
     give_back(two_drinks, 220, (two_drinks.lines[1], "1"))
@@ -89,6 +95,7 @@ def test_the_sales_figures_square_with_the_homes_income_after_refunds_and_voids(
     assert revenue == base + tax and revenue == 150 + 1800 - 300
 
 
+@issues
 def test_a_refund_counts_on_the_day_of_its_sale_as_revenue_does():
     today = timezone.localdate()
     yesterdays = charge("fig-yesterday", {"product": "CAN", "quantity": "2"})
@@ -96,3 +103,13 @@ def test_a_refund_counts_on_the_day_of_its_sale_as_revenue_does():
     give_back(yesterdays, 220, (yesterdays.lines[0], "1"))
     charge("fig-today", {"product": "COF"})
     assert sales_figures(date_from=str(today), date_to=str(today)) == (121, 100, 21)
+
+
+def test_a_refund_waiting_for_its_rectifying_invoice_takes_its_tax_off_once_it_is_issued():
+    # Without the business's tax identity the ticket and its rectifying invoice wait (INVOICE-F06).
+    sale = charge("fig-waiting", {"product": "CAN", "quantity": "2"})
+    give_back(sale, 220, (sale.lines[0], "1"), document="pending")
+    assert sales_figures() == (220, 400, 40)
+    run("invoice.issuer.update", ISSUER)
+    run("sale.sale.issue_documents", {"sale_id": str(sale.id)})
+    assert sales_figures() == (220, 200, 20) == home_figures()
