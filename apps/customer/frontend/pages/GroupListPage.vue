@@ -5,20 +5,18 @@
 // from its edit). «Add» and «Edit» (also a tap on the row) to whoever configures; «Delete» to the
 // owner and the admin.
 import {
-  type DataTableAction,
   type DataTableColumn,
   type DataTableFilters,
   DataTable,
   EmptyState,
   InlineFeedback,
-  useRecordWindow,
 } from '@erplora/ui/components';
-import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import EntityDeleteDialog from '../components/EntityDeleteDialog.vue';
 import GroupFormModal from '../components/GroupFormModal.vue';
+import { useConfigRows } from '../lib/useConfigRows';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { type SortDir, useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
@@ -70,25 +68,14 @@ const columns = computed<DataTableColumn<GroupRow>[]>(() => [
   },
 ]);
 
-const actions = computed<DataTableAction<GroupRow>[]>(() => [
-  ...(canConfigure.value ? [{ id: 'edit', label: t('customer.common.edit'), icon: 'ion:create-outline' }] : []),
-  ...(canDelete.value ? [{ id: 'delete', label: t('customer.common.delete'), icon: 'ion:trash-outline', color: 'danger' }] : []),
-]);
-
-const client = useLiveClient();
 /** The group open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
-const { record, shown: editing, open: formOpen, show: edit, create } = useRecordWindow<GroupRow>({
+const { actions, record, shown: editing, open: formOpen, show: edit, create, deleting, onAction } = useConfigRows<GroupRow>({
+  detail: 'customer.group.detail',
   rows: () => result.value?.rows ?? [],
-  read: (id) => client.api.call('customer.group.detail', { id }),
-  readError: () => t('customer.groups.loadError'),
-  allowed: () => canConfigure.value,
+  readError: 'customer.groups.loadError',
+  canConfigure,
+  canDelete,
 });
-const deleting = ref<{ id: string; name: string } | null>(null);
-
-function onAction(event: { actionId: string; row: GroupRow }): void {
-  if (event.actionId === 'edit') edit(event.row);
-  if (event.actionId === 'delete') deleting.value = { id: event.row.id, name: event.row.name };
-}
 
 function onSort(next: { sort: string; dir: SortDir }): void {
   list.setSort(next);

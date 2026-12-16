@@ -46,14 +46,23 @@ async function setup(options: MountOptions = {}) {
   /** The record the table keeps in the address. */
   const record = () => (table().props() as Record<string, unknown>).record;
   const reads = () => m.sent().filter((call) => call.path === DETAIL);
-  return { ...m, table, sheet, shown, record, reads };
+  /** A tap on the row of `group`. */
+  async function tap(group: GroupOut): Promise<void> {
+    table().vm.$emit('rowClick', group);
+    await flush();
+  }
+  /** The sheet's «Close». */
+  async function close(): Promise<void> {
+    sheet().vm.$emit('update:open', false);
+    await flush();
+  }
+  return { ...m, table, sheet, shown, record, reads, tap, close };
 }
 
 describe('GroupsPage: the sheet of a group has its own address', () => {
   it('a tap on a row opens its sheet and names it to the table, which keeps it in the address', async () => {
     const s = await setup();
-    s.table().vm.$emit('rowClick', ROWS[1]);
-    await flush();
+    await s.tap(ROWS[1]);
     expect([s.record(), ...s.shown()]).toEqual(['g2', true, ROWS[1]]);
     expect(s.reads()).toEqual([]);
   });
@@ -67,13 +76,10 @@ describe('GroupsPage: the sheet of a group has its own address', () => {
 
   it('closing the sheet takes it out of the address; Back closes it', async () => {
     const s = await setup();
-    s.table().vm.$emit('rowClick', ROWS[0]);
-    await flush();
-    s.sheet().vm.$emit('update:open', false);
-    await flush();
+    await s.tap(ROWS[0]);
+    await s.close();
     expect([s.record(), s.shown()[0]]).toEqual([null, false]);
-    s.table().vm.$emit('rowClick', ROWS[0]);
-    await flush();
+    await s.tap(ROWS[0]);
     s.table().vm.$emit('update:record', null);
     await flush();
     expect(s.shown()[0]).toBe(false);
@@ -81,8 +87,7 @@ describe('GroupsPage: the sheet of a group has its own address', () => {
 
   it('once Ionic has dismissed it, the sheet leaves the page', async () => {
     const s = await setup();
-    s.table().vm.$emit('rowClick', ROWS[0]);
-    await flush();
+    await s.tap(ROWS[0]);
     s.sheet().vm.$emit('update:open', false);
     s.sheet().vm.$emit('closed');
     await flush();
@@ -91,11 +96,9 @@ describe('GroupsPage: the sheet of a group has its own address', () => {
 
   it('the sheet carries «Copy link»; «Edit» opens the form without an address', async () => {
     const s = await setup();
-    s.table().vm.$emit('rowClick', ROWS[0]);
-    await flush();
+    await s.tap(ROWS[0]);
     expect(s.sheet().findComponent(CopyLinkButton).attributes('data-testid')).toBe('modifier-sheet-copy-link');
-    s.sheet().vm.$emit('update:open', false);
-    await flush();
+    await s.close();
     s.table().vm.$emit('action', { actionId: 'edit', row: ROWS[0] });
     await flush();
     expect([s.record(), s.wrapper.findComponent(GroupFormModal).props('open')]).toEqual([null, true]);
