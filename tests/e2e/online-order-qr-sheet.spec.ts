@@ -10,6 +10,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -171,5 +172,6 @@ test('ONLINE_ORDER-F02: the QR codes of the tables as one PDF, as the list stand
 
   await row(second.id).locator('ion-checkbox').click();
   await expect(row(second.id).locator('ion-checkbox')).toHaveJSProperty('checked', true);
+  await afterADoubleTap(page);
   expect((await download()).asked).toEqual([second.id]);
 });
