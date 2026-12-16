@@ -102,12 +102,13 @@ test('COMBO-F17: without a website, a tab per menu shows one at a time and the a
 
 test('COMBO-F17: with the website published, in each template, the page wears its bar, footer, colours and letters', async ({ browser }) => {
   if (!owner) throw new Error('beforeAll did not run');
-  // On a device in dark mode: the website in light keeps its page light, and so does the menus' page.
-  const context = await browser.newContext({ locale: 'es-ES', colorScheme: 'dark', viewport: WIDE });
-  const website = await context.newPage();
-  const menus = await context.newPage();
   for (const template of TEMPLATES) {
     await publishSite(owner.context, { ...baseline(template), theme: { palette: 'terracotta', custom: null, mode: 'light' } });
+    // A browser of its own per template: the website lets a browser keep its page a minute. On a device in dark mode,
+    // the website in light keeps its page light, and so does the menus' page.
+    const context = await browser.newContext({ locale: 'es-ES', colorScheme: 'dark', viewport: WIDE });
+    const website = await context.newPage();
+    const menus = await context.newPage();
     for (const size of THREE_SIZES) {
       const where = `${template} ${size.width}x${size.height}`;
       await website.setViewportSize(size);
@@ -136,8 +137,8 @@ test('COMBO-F17: with the website published, in each template, the page wears it
       await expect(footer).toBeInViewport();
       await capturedFitting(menus, `combo-public-menu-${template}-footer-${size.width}x${size.height}`, `${size.width}x${size.height}`);
     }
+    await context.close();
   }
-  await context.close();
 });
 
 test('COMBO-F17: with a single menu published there are no tabs', async ({ browser }) => {
