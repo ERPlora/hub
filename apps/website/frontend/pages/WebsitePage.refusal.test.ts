@@ -47,10 +47,19 @@ describe('WebsitePage: a refused save', () => {
   it.each(['primary', 'accent'])('the %s colour written wrong is a change not saved that holds the screen at once', async (key) => {
     const s = await setup();
     const holds = () => unsavedOn(s.wrapper.findComponent(AppPage).element);
-    const colour = s.wrapper.get(`[data-testid="website-colour-${key}"]`).element;
+    const state = () => s.wrapper.get('[data-testid="website-save-state"]').text();
+    const colour = s.wrapper.get(`[data-testid="website-colour-${key}"]`).element as HTMLElement & { value?: string };
+    const saved = colour.value;
     await ionValue(colour, '#12zz', 'ionInput');
-    expect([s.wrapper.get('[data-testid="website-save-state"]').text(), holds()]).toEqual(['Unsaved changes', true]);
+    expect([state(), holds()]).toEqual(['Unsaved changes', true]);
     await ionValue(colour, '#12aa34', 'ionInput');
-    expect([s.wrapper.get('[data-testid="website-save-state"]').text(), holds()]).toEqual(['Unsaved changes', false]);
+    expect([state(), holds()]).toEqual(['Unsaved changes', false]);
+
+    // Refused, and then written back as it was saved: nothing is left to hold.
+    await ionValue(colour, '#12zz', 'ionInput');
+    await s.wrapper.get('[data-testid="website-save"]').trigger('click');
+    await settle();
+    await ionValue(colour, saved, 'ionInput');
+    expect([state(), holds()]).toEqual(['All changes saved', false]);
   });
 });
