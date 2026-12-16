@@ -1335,10 +1335,6 @@ msgstr "apariencia"
 msgid "palette"
 msgstr "paleta"
 
-#: models.py:262
-msgid "interface size"
-msgstr "Tamaño de la interfaz"
-
 #: models.py:243
 msgid "profile"
 msgstr "perfil"

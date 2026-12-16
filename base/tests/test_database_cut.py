@@ -404,7 +404,7 @@ APP_SAVES = [
     (
         "base",
         "/api/me/preferences",
-        {"language": "en", "theme_mode": "dark", "palette": "ocean", "ui_scale": 100},
+        {"language": "en", "theme_mode": "dark", "palette": "ocean"},
         "base.profile.updated",
     ),
 ]

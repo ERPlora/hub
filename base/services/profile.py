@@ -217,7 +217,7 @@ def preferences_set(ctx: OperationContext, data: PreferencesIn) -> dict:
     language = queries.profile.language_of(user, ctx.scope.key) or settings.LANGUAGE_CODE
     if "language" in changes:
         chosen_language.choose(ctx.request, language)
-    return {"language": language, "theme_mode": profile.theme_mode, "palette": profile.palette, "ui_scale": profile.ui_scale}
+    return {"language": language, "theme_mode": profile.theme_mode, "palette": profile.palette}
 
 
 #: The largest photo, in bytes (before base64); the old Hub's.

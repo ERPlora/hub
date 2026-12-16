@@ -58,7 +58,6 @@ def test_without_a_profile_it_is_the_account_s_name_and_the_business_s_preferenc
     answer = get(client)
     assert (answer["first_name"], answer["last_name"], answer["contact_email"]) == ("Ana", "", "")
     assert (answer["language"], answer["theme_mode"], answer["palette"], answer["avatar_url"]) == ("", "", "", "")
-    assert answer["ui_scale"] == 100
     assert (answer["role"], answer["has_pin"], answer["pin_length"]) == ("hub_manager", False, 4)
 
 
@@ -94,37 +93,33 @@ def test_the_contact_email_must_be_an_email_and_gives_no_access(client, ana):
 
 
 def test_the_language_and_the_appearance_are_kept_and_the_language_applies_at_once(client, ana, hub_a):
-    response = post(client, "/me/preferences", {"language": "en", "theme_mode": "dark", "palette": "forest", "ui_scale": 100})
+    response = post(client, "/me/preferences", {"language": "en", "theme_mode": "dark", "palette": "forest"})
     assert response.status_code == 200
     assert response.cookies[settings.LANGUAGE_COOKIE_NAME].value == "en"
     with use_hub(hub_a):
         profile = Profile.objects.get(username="saas:1")
     assert (profile.language, profile.theme_mode, profile.palette) == ("en", "dark", "forest")
-    back = post(client, "/me/preferences", {"language": "", "theme_mode": "", "palette": "", "ui_scale": 100})
+    back = post(client, "/me/preferences", {"language": "", "theme_mode": "", "palette": ""})
     business = Hub.objects.get(pk=hub_a.pk).language or settings.LANGUAGE_CODE
     assert back.cookies[settings.LANGUAGE_COOKIE_NAME].value == business
 
 
-@pytest.mark.parametrize("scale", [80, 90, 100, 110, 120])
-def test_every_interface_scale_is_saved_returned_and_read_back(client, ana, hub_a, scale):
-    response = post(client, "/me/preferences", {"language": "", "theme_mode": "", "palette": "", "ui_scale": scale})
-    assert response.status_code == 200
-    assert response.json()["ui_scale"] == scale
+def test_the_interface_size_is_the_device_s_and_the_profile_neither_keeps_nor_returns_it(client, ana, hub_a):
+    response = post(client, "/me/preferences", {"ui_scale": 90})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid_payload"
     with use_hub(hub_a):
-        assert Profile.objects.get(username="saas:1").ui_scale == scale
-    assert get(client)["ui_scale"] == scale
+        assert not OutboxEvent.objects.filter(name="base.profile.updated").exists()
+    assert "ui_scale" not in post(client, "/me/preferences", {"theme_mode": "dark"}).json()
+    assert "ui_scale" not in get(client)
 
 
 @pytest.mark.parametrize(
     "body",
     [
-        {"language": "fr", "theme_mode": "", "palette": "", "ui_scale": 100},
-        {"language": "", "theme_mode": "neon", "palette": "", "ui_scale": 100},
-        {"language": "", "theme_mode": "", "palette": "pink", "ui_scale": 100},
-        *[
-            {"language": "", "theme_mode": "", "palette": "", "ui_scale": scale}
-            for scale in [75, 85, 95, 105, 115, 125, 130]
-        ],
+        {"language": "fr", "theme_mode": "", "palette": ""},
+        {"language": "", "theme_mode": "neon", "palette": ""},
+        {"language": "", "theme_mode": "", "palette": "pink"},
     ],
 )
 def test_a_preference_it_does_not_offer_is_refused(client, ana, body):
@@ -132,7 +127,7 @@ def test_a_preference_it_does_not_offer_is_refused(client, ana, body):
 
 
 #: What «My profile» keeps for a person who chose each of their preferences.
-CHOSEN = {"language": "es", "theme_mode": "dark", "palette": "forest", "ui_scale": 120}
+CHOSEN = {"language": "es", "theme_mode": "dark", "palette": "forest"}
 
 
 @pytest.mark.parametrize(
@@ -141,7 +136,6 @@ CHOSEN = {"language": "es", "theme_mode": "dark", "palette": "forest", "ui_scale
         {"language": "en"},
         {"theme_mode": "light"},
         {"palette": "ocean"},
-        {"ui_scale": 90},
         # Back to the business's is a choice as any other: only the one that is sent.
         {"language": ""},
         {"theme_mode": ""},
@@ -157,20 +151,20 @@ def test_a_preference_that_is_not_sent_stays_as_it_was(client, ana, hub_a, chang
     expected = {**CHOSEN, **change}
     assert {name: getattr(profile, name) for name in expected} == expected
     answer = response.json()
-    assert {name: answer[name] for name in ("theme_mode", "palette", "ui_scale")} == {
-        name: expected[name] for name in ("theme_mode", "palette", "ui_scale")
+    assert {name: answer[name] for name in ("theme_mode", "palette")} == {
+        name: expected[name] for name in ("theme_mode", "palette")
     }
 
 
 def test_a_preference_sent_as_null_stays_as_it_was(client, ana):
     assert post(client, "/me/preferences", CHOSEN).status_code == 200
-    body = {"language": "en", "theme_mode": None, "palette": None, "ui_scale": None}
+    body = {"language": "en", "theme_mode": None, "palette": None}
     assert post(client, "/me/preferences", body).status_code == 200
     answer = get(client)
     assert {name: answer[name] for name in CHOSEN} == {**CHOSEN, "language": "en"}
 
 
-@pytest.mark.parametrize("body", [{}, {"language": None, "ui_scale": None}])
+@pytest.mark.parametrize("body", [{}, {"language": None, "palette": None}])
 def test_preferences_that_name_none_are_refused_and_change_nothing(client, ana, hub_a, body):
     assert post(client, "/me/preferences", CHOSEN).status_code == 200
     response = post(client, "/me/preferences", body)
@@ -185,7 +179,7 @@ def test_preferences_that_name_none_are_refused_and_change_nothing(client, ana, 
 def test_the_first_preference_of_a_person_leaves_the_others_as_the_business_s(client, ana):
     assert post(client, "/me/preferences", {"theme_mode": "dark"}).status_code == 200
     answer = get(client)
-    assert {name: answer[name] for name in CHOSEN} == {"language": "", "theme_mode": "dark", "palette": "", "ui_scale": 100}
+    assert {name: answer[name] for name in CHOSEN} == {"language": "", "theme_mode": "dark", "palette": ""}
 
 
 def test_a_photo_is_kept_in_the_hub_s_files_and_shown_to_its_people_only(client, ana):
@@ -228,6 +222,6 @@ def test_a_person_who_joins_with_an_account_without_a_name_is_not_named_by_their
     fake_saas(body={"user_id": "77", "email": address, "name": address, "locale": "es", "role": "hub_employee"})
     callback(client, {"code": "c1", "next": "/"})
     assert get(client)["first_name"] == "nora.ruiz+bar"
-    post(client, "/me/preferences", {"language": "en", "theme_mode": "", "palette": "", "ui_scale": 100})
+    post(client, "/me/preferences", {"language": "en", "theme_mode": "", "palette": ""})
     with use_hub(hub_a):
         assert Profile.objects.get(username="saas:77").first_name == "nora.ruiz+bar"
