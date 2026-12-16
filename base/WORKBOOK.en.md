@@ -99,7 +99,7 @@ The table of the latest sales: "Date", "Sale", "Customer", "Method", "Amount" an
 and the amount stay; the rest shows when the row is opened with its arrow. It also opens with the Home's link ending in #actividad.
 
 ### The bell
-<!-- from WORKBOOK.md sha256:db4fadc6e93d -->
+<!-- from WORKBOOK.md sha256:b1456cb117ce -->
 At the top right, the last one in the bar, after "My apps", the assistant's sparkles and, in the installed app,
 "Change business" (HUB_APP-F04 of ERPlora/app), on a phone too. It gathers what asks for an action and stays true
 until it is solved: "You cannot issue invoices yet", an unpaid invoice of the plan, the failed events, the
@@ -113,7 +113,11 @@ that does not print, a new version of the Google Play app… No notice is dismis
 - **The arrival.** A new notice comes in as a card under the bar, at the top right (full width on a phone), stays a
   few seconds and settles in the bell, which pulses; with the assistant open, it comes in to its left. While a sale is
   being charged at the till it does not show: the bell only pulses. The first result on opening the page announces
-  nothing.
+  nothing. Like the short notices, the card takes the tap of no button or field of the screen: it moves down below
+  those it would cover, a short stretch at most, and if there is no room there (a list with its tools and its first
+  row, such as Online orders › Orders) it stays where it is and the tap reaches what lies under it, except on its own
+  buttons. With the mouse over it, it holds still; touched with a finger, it still goes in its time. Once its button
+  leads to its screen, it settles in the bell.
 - **The panel.** Tapping the bell opens a panel from the right, over the screen and over the assistant (full width on
   a phone): on top, the gravest notice, with its sentence and its button (for example "Set up your business
   details"); below, the others in rows ("3 appointments to confirm"), and tapping a row puts it on top. Each notice is
