@@ -13,8 +13,8 @@ Gastos guarda lo que el negocio **recibe** de sus proveedores: las **facturas** 
 gestor) y los **tiques** (la gasolina, la ferretería). Se suelta el PDF o se hace una foto; el programa
 lee el documento y propone sus datos; la persona los revisa junto al documento y confirma. Con lo
 confirmado y lo facturado, el **balance**: lo que entra, lo que sale, el IVA que saldrá a pagar y lo que
-se debe a los proveedores, por mes, trimestre, semestre o año, también de periodos pasados, y siempre
-por la fecha de emisión de cada documento.
+se debe a los proveedores, por mes, trimestre, semestre o año, también de periodos pasados, o entre dos
+fechas cualesquiera, y siempre por la fecha de emisión de cada documento.
 
 - Cada documento crea al momento un gasto **«Leyendo»**; el programa lo lee aparte, sin que la persona
   espere, y lo deja **«Por revisar»** con los datos propuestos.
@@ -72,19 +72,21 @@ la revisión de un gasto se abre desde la lista. El Panel es el informe de la ap
 
 ### Panel
 El informe de la app, con un solo periodo para toda la página: Mes, Trimestre, Semestre o Año, con flechas al
-periodo anterior y al siguiente, también de años pasados; se abre en el mes en curso y todo cuenta por la fecha
-de emisión. De arriba abajo:
+periodo anterior y al siguiente, también de años pasados, o «Fechas», con una fecha de inicio y una de fin en
+lugar de las flechas; se abre en el mes en curso y todo cuenta por la fecha de emisión. El periodo va en la
+dirección. De arriba abajo:
 - las cifras del periodo: Ingresos, Gastos, Resultado (con «Resultado positivo» o «Resultado negativo») y
   Pendiente de pagar a proveedores, con cuántos gastos son;
 - debajo, «Por revisar» y «Sin datos de factura», de todas las fechas; para quien ve el banco, «Cargos sin factura»
   del periodo (EXPENSE-F29); e IVA repercutido, IVA soportado e IVA a pagar (o, si sale a favor, IVA a compensar),
   como estimación;
-- los gastos por mes en barras, de los doce meses hasta el del periodo, que va resaltado;
+- los gastos por mes en barras, de los doce meses hasta el último del periodo, que va resaltado;
 - los gastos por categoría y los proveedores con más gasto (los cinco primeros);
 - los últimos documentos por revisar y los próximos vencimientos.
 
 «Gastos», «Pendiente de pagar», «Por revisar» y «Sin datos de factura» abren la lista con esos gastos (las tres
-últimas, en «Todas las fechas»); una categoría o un proveedor, la lista de ese periodo filtrada por él; un
+últimas, en «Todas las fechas»); una categoría o un proveedor, la lista de ese periodo filtrada por él; con
+«Fechas», la lista sale en esas mismas fechas; un
 documento por revisar o un vencimiento, su gasto. Los gastos por mes, los últimos por revisar y los próximos
 vencimientos llevan un botón que abre la lista con todos ellos.
 
@@ -94,8 +96,8 @@ o «30/11/26» si su columna es estrecha), Base, IVA, Total, Estado («Leyendo»
 vencimiento); Proveedor, Número, Fecha, Total, Estado y Pago la ordenan entera al tocar su cabecera; mientras un documento se lee, su base y su IVA salen con «—». En el teléfono quedan a la vista
 el proveedor y el total, y lo demás sale al abrir la fila; con más ancho entran antes el estado, la fecha y el
 pago. Encima, el periodo: Mes,
-Trimestre, Semestre, Año o «Todas las fechas», con flechas al periodo anterior y al siguiente; se abre en el
-mes en curso. Buscador por proveedor, NIF o número y filtros de
+Trimestre, Semestre, Año, «Fechas» (una fecha de inicio y una de fin, sin flechas) o «Todas las fechas», con
+flechas al periodo anterior y al siguiente; se abre en el mes en curso. Buscador por proveedor, NIF o número y filtros de
 estado, tipo (factura o tique), categoría, pago, proveedor y «Sin datos de factura». Botones de icono para **subir** (elegir
 uno o varios PDF o imágenes) y para **hacer una foto**. En el ordenador, los ficheros también se arrastran
 y se sueltan en cualquier punto de la pantalla: mientras se arrastran, toda ella se oscurece como detrás de una
@@ -398,7 +400,8 @@ Pasos:
 2. O abre la pestaña **Gastos**: la lista del mes en curso, del más reciente al más antiguo, 50 por
    página (hasta 100), con la base, el IVA y el total de cada gasto.
 3. Cambia el periodo: Mes, Trimestre, Semestre o Año, con flechas al anterior y al siguiente, también de
-   años pasados, o «Todas las fechas». Las fechas son las de emisión del documento, nunca la de subida ni
+   años pasados; «Fechas», con la fecha de inicio y la de fin que quiera (al elegirlo, salen las del periodo
+   que tenía), o «Todas las fechas». Las fechas son las de emisión del documento, nunca la de subida ni
    la de confirmación; un documento que aún se está leyendo no tiene fecha y solo sale en «Todas las
    fechas».
 4. Busca o filtra, y toca un gasto para abrirlo.
@@ -427,9 +430,13 @@ Actor: propietario, administrador, responsable, gestoría
 Pantalla: Panel
 Pasos:
 1. Abre **Gastos**: el Panel sale en el mes en curso. Elige el tipo de periodo (Mes, Trimestre, Semestre o
-   Año) y pasa al anterior o al siguiente con las flechas, también a años pasados.
+   Año) y pasa al anterior o al siguiente con las flechas, también a años pasados; o elige «Fechas» y escribe
+   la fecha de inicio y la de fin, por ejemplo del 1 de julio al 30 de junio para un año fiscal que no es el
+   natural (al elegirlo, salen las del periodo que tenía). El periodo queda en la dirección: al recargar o
+   compartir el enlace, sale el mismo.
 2. Mira las cifras, los gastos por mes, los gastos por categoría, los proveedores con más gasto y los
-   próximos vencimientos. Toca una categoría o un proveedor para ver sus gastos del periodo en la lista.
+   próximos vencimientos. Toca una categoría o un proveedor para ver sus gastos del periodo en la lista, en
+   las mismas fechas.
 Entra: los ingresos de Facturación del mismo periodo (INVOICE-F45, INVOICE-F46) y los gastos confirmados
 por su fecha de emisión, nunca por la de subida ni la de confirmación: una factura de marzo confirmada en
 diciembre cuenta en marzo, en el primer trimestre, en el primer semestre y en su año.
@@ -442,11 +449,13 @@ Sale: nada guardado. Las cifras:
   tiques) y su resta, como estimación: «IVA a pagar» si el repercutido es mayor, o «IVA a compensar», en
   positivo, si es mayor el soportado.
 - Pendiente de pagar: el total de los gastos confirmados sin pagar, de cualquier fecha, y cuántos son.
-- Gastos por mes: los de cada uno de los doce meses hasta el del periodo, con el mismo criterio que Gastos.
+- Gastos por mes: los de cada uno de los doce meses hasta el último del periodo, con el mismo criterio que
+  Gastos.
 - Gastos por categoría y proveedores con más gasto: los gastos del periodo, con el mismo criterio que Gastos;
   de los proveedores, los cinco con más gasto.
-Si falla: «No se pudo cargar el balance» con el motivo y «Reintentar».
-Implicados: INVOICE-F45, EXPENSE-F04, EXPENSE-F13
+Si falla: «No se pudo cargar el balance» con el motivo y «Reintentar». Un periodo que aún no ha empezado,
+también unas fechas que empiezan después de hoy: «Ese periodo aún no ha empezado.», junto al periodo.
+Implicados: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 Ver en el Inicio el balance del mes
 Estado: hecho
@@ -480,7 +489,8 @@ Actor: propietario, administrador, responsable, gestoría
 Pantalla: el asistente
 Pasos:
 1. Pregunta al asistente, por ejemplo «¿cuánto he gastado este trimestre?», «¿cuánto gasté en el primer
-   semestre de 2026?», «¿qué facturas tengo por revisar?» o «¿qué le debo a mis proveedores?».
+   semestre de 2026?», «¿cuánto gasté del 1 de julio de 2025 al 30 de junio de 2026?», «¿qué facturas tengo
+   por revisar?» o «¿qué le debo a mis proveedores?».
 2. Pide un cambio, por ejemplo «marca como pagada la factura de Iberdrola de marzo»: el asistente enseña
    la tarjeta y lo hace al decirle que sí.
 Entra: los gastos, los proveedores y el balance que la persona puede ver.

@@ -25,7 +25,7 @@ Para qué: incorporar al negocio las facturas y los tiques recibidos y comprobar
 8. EXPENSE-F08 — otro gasto confirmado se corrige y conserva su número de registro.
 9. EXPENSE-F11 — la ficha del proveedor queda con sus datos fiscales correctos.
 10. EXPENSE-F17 — un documento sin lectura disponible vuelve a la cola.
-11. EXPENSE-F12 — en el Panel se contrastan el periodo, los meses, las categorías, los proveedores y los vencimientos.
+11. EXPENSE-F12 — en el Panel se contrastan el periodo, los meses, las categorías, los proveedores y los vencimientos; con «Fechas», un año fiscal de julio a junio, que sigue igual al recargar y al abrir la lista desde una categoría.
 12. EXPENSE-F13 — el resumen del mes queda accesible desde Inicio.
 13. BASE-F136, EXPENSE-F14 — los documentos confirmados se localizan también desde Archivos.
 14. EXPENSE-F15 — la misma consulta y un cambio se resuelven hablando con el asistente.
