@@ -36,32 +36,47 @@ def test_an_order_sent_while_its_qr_is_regenerated_waits_and_writes_nothing(dish
     assert (Order.objects.count(), TableCode.objects.filter(code=old).exists()) == (0, False)
 
 
+def sent_from(code: str, dishes):
+    """The id of the order of a cola the phone of the table whose QR carries ``code`` sends."""
+    return run("online_order.public.send", {"code": code, "lines": [{"product_id": str(dishes["cola"].id)}]}, visitor()).id
+
+
 def waiting_orders(dishes, how_many: int) -> list:
     code = regenerate(make_table("4"))
-    line = {"product_id": str(dishes["cola"].id)}
-    return [run("online_order.public.send", {"code": code, "lines": [line]}, visitor()).id for _ in range(how_many)]
+    return [sent_from(code, dishes) for _ in range(how_many)]
 
 
 def decide(name: str, order_id):
     return lambda: run(name, {"id": str(order_id)}, ctx_for("hub_employee"))
 
 
-def test_two_orders_of_a_table_without_a_check_accepted_at_once_open_one_check(dishes):
-    first, second = waiting_orders(dishes, 2)
-    with meanwhile(writes("table_tablesession"), decide("online_order.order.accept", second)) as other:
-        decide("online_order.order.accept", first)()
+def decided_once(first, second, status: str, sessions: int) -> None:
+    """``first`` decides the order while ``second`` waits for its row: ``second`` is told it is decided, and the order
+    stays as ``first`` left it, with ``sessions`` checks opened."""
+    with meanwhile(writes("online_order_order"), second) as other:
+        first()
+    assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
+    assert (Order.objects.get().status, TableSession.objects.count()) == (status, sessions)
+
+
+def both_in_one_check(other) -> None:
+    """The order that waited went in too: both accepted, in the one check opened, with the lines of both."""
     assert getattr(other[0], "status", other[0]) == "accepted"
     assert set(Order.objects.values_list("status", flat=True)) == {"accepted"}
     [session] = TableSession.objects.all()
     assert Check.objects.get(pk=session.order_id).lines.count() == 2
 
 
+def test_two_orders_of_a_table_without_a_check_accepted_at_once_open_one_check(dishes):
+    first, second = waiting_orders(dishes, 2)
+    with meanwhile(writes("table_tablesession"), decide("online_order.order.accept", second)) as other:
+        decide("online_order.order.accept", first)()
+    both_in_one_check(other)
+
+
 def test_an_order_decided_by_two_people_at_once_is_decided_once(dishes):
     [order_id] = waiting_orders(dishes, 1)
-    with meanwhile(writes("online_order_order"), decide("online_order.order.reject", order_id)) as other:
-        decide("online_order.order.accept", order_id)()
-    assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
-    assert (Order.objects.get().status, TableSession.objects.count()) == ("accepted", 1)
+    decided_once(decide("online_order.order.accept", order_id), decide("online_order.order.reject", order_id), "accepted", 1)
 
 
 def test_an_order_whose_table_code_is_gone_is_still_decided_once(dishes):
@@ -85,39 +100,28 @@ def test_two_orders_of_a_table_without_a_check_sent_at_once_open_one_check_when_
 
     with meanwhile(writes("table_tablesession"), send) as other:
         send()
-    assert getattr(other[0], "status", other[0]) == "accepted"
-    assert set(Order.objects.values_list("status", flat=True)) == {"accepted"}
-    [session] = TableSession.objects.all()
-    assert Check.objects.get(pk=session.order_id).lines.count() == 2
+    both_in_one_check(other)
 
 
 def cancel(code: str, order_id):
     return lambda: run("online_order.public.cancel", {"code": code, "id": str(order_id)}, visitor())
 
 
-def waiting_order(dishes) -> tuple[str, object]:
-    code = regenerate(make_table("4"))
-    return code, run("online_order.public.send", {"code": code, "lines": [{"product_id": str(dishes["cola"].id)}]}, visitor()).id
-
-
 def test_an_order_its_customer_cancels_while_the_staff_accepts_it_is_accepted_once(dishes):
-    code, order_id = waiting_order(dishes)
-    with meanwhile(writes("online_order_order"), cancel(code, order_id)) as other:
-        decide("online_order.order.accept", order_id)()
-    assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
-    assert (Order.objects.get().status, TableSession.objects.count()) == ("accepted", 1)
+    code = regenerate(make_table("4"))
+    order_id = sent_from(code, dishes)
+    decided_once(decide("online_order.order.accept", order_id), cancel(code, order_id), "accepted", 1)
 
 
 def test_an_order_the_staff_accepts_while_its_customer_cancels_it_is_cancelled_once(dishes):
-    code, order_id = waiting_order(dishes)
-    with meanwhile(writes("online_order_order"), decide("online_order.order.accept", order_id)) as other:
-        cancel(code, order_id)()
-    assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
-    assert (Order.objects.get().status, TableSession.objects.count()) == ("cancelled", 0)
+    code = regenerate(make_table("4"))
+    order_id = sent_from(code, dishes)
+    decided_once(cancel(code, order_id), decide("online_order.order.accept", order_id), "cancelled", 0)
 
 
 def test_an_order_cancelled_with_its_qr_while_it_is_regenerated_waits_and_cancels_nothing(dishes):
-    code, order_id = waiting_order(dishes)
+    code = regenerate(make_table("4"))
+    order_id = sent_from(code, dishes)
     table_id = TableCode.objects.get(code=code).table_id
     with meanwhile(writes("online_order_tablecode"), cancel(code, order_id)) as other:
         run("online_order.qr_code.regenerate", {"id": str(table_id)}, ctx_for())

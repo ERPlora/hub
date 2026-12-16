@@ -9,59 +9,41 @@
 import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { login } from './login';
 import {
   addDishAndOpenTheOrder,
   atEachSize,
+  chooseTableOnTheTill,
   endPhoneRun,
   newTableCode,
   type PhoneRun,
   runTable,
   startPhoneRun,
-  TILL_SIZES,
 } from './online-order-helpers';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { addToTill, stamp, tillReady } from './sale-helpers';
+import { stamp } from './sale-helpers';
 import { A } from './stack';
 
 const RUN = stamp();
 const ZONE = `e2e Patio ${RUN}`;
 const DISH = `e2e Bravas ${RUN}`;
-const CURRENT_CHECK_KEY = 'erplora.sale.pos.currentCheck';
 let started: PhoneRun;
-let tillCheck: string | null = null;
 
 test.beforeAll(async ({ browser }) => {
   started = await startPhoneRun(browser, ZONE, { name: DISH, sku: `E2E-CANCEL-${RUN}`, price: 550 });
 });
 
-test.afterAll(async () => {
-  try {
-    if (tillCheck) await api(started.owner, A, 'POST', '/sale/orders/void_ordered', { order_id: tillCheck });
-  } finally {
-    await endPhoneRun(started);
-  }
-});
+test.afterAll(() => endPhoneRun(started));
 
 function ordersOf(tableId: string): string {
   return psql(`select string_agg(status, ',' order by created_at) from online_order_order where table_id = '${tableId}'`);
 }
 
 test('ONLINE_ORDER-F19: the customer cancels their waiting order, gets it back to change it, and the till frees the table at once', async () => {
-  const { owner, page, phone, run } = started;
+  const { owner, phone, run } = started;
   const tableId = await runTable(started, RUN);
   const code = await newTableCode(owner, tableId);
-
-  await page.setViewportSize(TILL_SIZES[0]);
-  await login(page, A, '/sale/pos');
-  await tillReady(page);
-  await addToTill(page, { id: run.productId, sku: `E2E-CANCEL-${RUN}` });
-  tillCheck = await page.evaluate((key) => localStorage.getItem(key), CURRENT_CHECK_KEY);
-  await shown(page).locator('[data-testid=pos-table-trigger]').click();
-  const sheet = page.locator('ion-modal[data-testid=pos-table]');
-  await sheet.locator('ion-searchbar input').fill(RUN);
-  const tile = sheet.locator(`[data-testid=pos-table-tile-${tableId}]`);
+  const tile = await chooseTableOnTheTill(started, `E2E-CANCEL-${RUN}`, { id: tableId, number: RUN });
   await expect(tile).toContainText('Available');
 
   await phone.goto(`${A}/p/a/order/${code}`);
