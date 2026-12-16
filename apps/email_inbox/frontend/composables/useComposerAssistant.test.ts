@@ -68,6 +68,14 @@ function setup(options: { reply?: boolean; draft?: Draft; mode?: string; open?: 
   return { it, draft, open, mode, attached, wrapper };
 }
 
+/** The assistant writes each of `texts` in turn. */
+async function writes(s: ReturnType<typeof setup>, ...texts: string[]): Promise<void> {
+  for (const text of texts) {
+    s.attached.value!.write({ text, kept: [] });
+    await nextTick();
+  }
+}
+
 describe('useComposerAssistant', () => {
   it('reaches the page while ready, and leaves it when the composer goes', async () => {
     const draft = fakeDraft();
@@ -113,10 +121,7 @@ describe('useComposerAssistant', () => {
 
   it('undoes one version at a time, down to what the person wrote', async () => {
     const s = setup({ draft: fakeDraft('lo mío') });
-    s.attached.value!.write({ text: 'primera', kept: [] });
-    await nextTick();
-    s.attached.value!.write({ text: 'segunda', kept: [] });
-    await nextTick();
+    await writes(s, 'primera', 'segunda');
     s.it.undo();
     await nextTick();
     expect([s.draft.form.value.text, s.it.marked.value, s.it.changed.value]).toEqual(['primera', true, null]);
@@ -138,10 +143,7 @@ describe('useComposerAssistant', () => {
 
   it('forgets every version once the composer goes on with another draft: «Undo» never brings one back', async () => {
     const s = setup({ draft: fakeDraft('lo mío') });
-    s.attached.value!.write({ text: 'primera', kept: [] });
-    await nextTick();
-    s.attached.value!.write({ text: 'segunda', kept: [] });
-    await nextTick();
+    await writes(s, 'primera', 'segunda');
     s.draft.form.value = { ...s.draft.form.value, text: '' };
     s.draft.generation.value += 1;
     await nextTick();

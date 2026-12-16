@@ -95,6 +95,15 @@ async function ask(page: Page, words: string): Promise<void> {
   await expect(panel(page).locator('[data-testid="assistant-send"]')).toBeVisible({ timeout: 30_000 });
 }
 
+/** The conversation `id` open at `size`, its composer unfolded and the assistant opened from it. */
+async function assistFrom(page: Page, size: { width: number; height: number }, id: string): Promise<void> {
+  await page.setViewportSize({ width: size.width, height: size.height });
+  await page.goto(`${A}/email_inbox/inbox?conversation=${id}`);
+  await part(page, 'invite').click();
+  await part(page, 'assistant').click();
+  await expect(panel(page)).toHaveAttribute('data-open', 'true');
+}
+
 /** On a phone the panel covers the page: «Ver el borrador» shows the composer. */
 async function onPage(page: Page, phone: boolean): Promise<void> {
   if (!phone) return;
@@ -145,14 +154,8 @@ for (const size of SIZES) {
     const reviewed = await earlier(owner.context);
     const { page } = owner;
     const turn = playedTurn(page);
-    await page.setViewportSize({ width: size.width, height: size.height });
-    await page.goto(`${A}/email_inbox/inbox?conversation=${id}`);
-    await expect(composer(page)).toBeVisible();
     const sentBefore = sentEmails().length;
-
-    await part(page, 'invite').click();
-    await part(page, 'assistant').click();
-    await expect(panel(page)).toHaveAttribute('data-open', 'true');
+    await assistFrom(page, size, id);
     await expect(panel(page).locator('[data-testid=assistant-page-context]')).toContainText(`${subject} · Lucía Ferrer`);
 
     const first = 'Hola, Lucía:\n\nEl sábado tenemos sitio para 12. Os preparamos dos menús sin gluten.\n\nUn saludo';
@@ -228,10 +231,7 @@ for (const size of SIZES) {
     const id = await conversationId(owner.context, markedAt(size.label));
     const { page } = owner;
     const turn = playedTurn(page);
-    await page.setViewportSize({ width: size.width, height: size.height });
-    await page.goto(`${A}/email_inbox/inbox?conversation=${id}`);
-    await part(page, 'invite').click();
-    await part(page, 'assistant').click();
+    await assistFrom(page, size, id);
     const box = panel(page).locator('[data-testid="assistant-input"] textarea');
     const suggestion = panel(page).locator('[data-testid=assistant-shortcut]');
     await expect(panel(page).locator('[data-testid=assistant-empty]')).toContainText('¿Qué quieres responder?');
