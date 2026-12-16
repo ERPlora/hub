@@ -17,6 +17,7 @@ import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { asks, type Body, call, lastHeard, playedTurn, readThenAsks, says } from './played-turn';
 import { capturedAtSizes } from './service-helpers';
+import { untilStill } from './still';
 import { A } from './stack';
 import { openAssistant } from './topbar';
 import {
@@ -266,6 +267,8 @@ for (const size of SIZES) {
     const mark = part(page, 'changed').locator('mark');
     await expect(mark).toHaveText(PARKING);
     await composer(page).scrollIntoViewIfNeeded();
+    // On a phone the panel is still sliding away: measured once nothing moves.
+    await untilStill(page, 'the composer, the panel gone');
     const offset = await highlightOffset(page);
     expect(offset, 'the highlight lies right over the text, wrapped as it is').toEqual({ left: 0, top: 0, width: 0, height: 0, lines: offset.lines, sameType: true, onTop: true });
     expect(offset.lines, 'a text of several lines').toBeGreaterThan(5);
