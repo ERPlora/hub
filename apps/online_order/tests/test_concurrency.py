@@ -89,3 +89,28 @@ def test_two_orders_of_a_table_without_a_check_sent_at_once_open_one_check_when_
     assert set(Order.objects.values_list("status", flat=True)) == {"accepted"}
     [session] = TableSession.objects.all()
     assert Check.objects.get(pk=session.order_id).lines.count() == 2
+
+
+def cancel(code: str, order_id):
+    return lambda: run("online_order.public.cancel", {"code": code, "id": str(order_id)}, visitor())
+
+
+def waiting_order(dishes) -> tuple[str, object]:
+    code = regenerate(make_table("4"))
+    return code, run("online_order.public.send", {"code": code, "lines": [{"product_id": str(dishes["cola"].id)}]}, visitor()).id
+
+
+def test_an_order_its_customer_cancels_while_the_staff_accepts_it_is_accepted_once(dishes):
+    code, order_id = waiting_order(dishes)
+    with meanwhile(writes("online_order_order"), cancel(code, order_id)) as other:
+        decide("online_order.order.accept", order_id)()
+    assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
+    assert (Order.objects.get().status, TableSession.objects.count()) == ("accepted", 1)
+
+
+def test_an_order_the_staff_accepts_while_its_customer_cancels_it_is_cancelled_once(dishes):
+    code, order_id = waiting_order(dishes)
+    with meanwhile(writes("online_order_order"), decide("online_order.order.accept", order_id)) as other:
+        cancel(code, order_id)()
+    assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
+    assert (Order.objects.get().status, TableSession.objects.count()) == ("cancelled", 0)

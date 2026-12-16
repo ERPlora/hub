@@ -109,11 +109,17 @@ def test_whoever_may_not_see_the_orders_reads_nothing(table_code, dishes):
 
 
 def test_the_list_and_the_count_follow_the_orders():
-    assert live_registry.subscribable[COUNT] == [events.ORDER_SENT, events.ORDER_ACCEPTED, events.ORDER_REJECTED]
+    assert live_registry.subscribable[COUNT] == [
+        events.ORDER_SENT,
+        events.ORDER_ACCEPTED,
+        events.ORDER_REJECTED,
+        events.ORDER_CANCELLED,
+    ]
     assert live_registry.subscribable[LIST] == [
         events.ORDER_SENT,
         events.ORDER_ACCEPTED,
         events.ORDER_REJECTED,
+        events.ORDER_CANCELLED,
         events.CUSTOMER_REASSIGNED,
         events.CUSTOMER_ERASED_IN,
         events.CUSTOMER_ERASED,
@@ -135,7 +141,12 @@ def test_the_bell_counts_the_waiting_orders_for_whoever_may_see_them():
         "online_order.view_order",
         "warning",
     )
-    assert list(counter.refresh_on) == [events.ORDER_SENT, events.ORDER_ACCEPTED, events.ORDER_REJECTED]
+    assert list(counter.refresh_on) == [
+        events.ORDER_SENT,
+        events.ORDER_ACCEPTED,
+        events.ORDER_REJECTED,
+        events.ORDER_CANCELLED,
+    ]
     assert counter.title % {"count": 2} == "2 orders to accept"
     assert counter.body % {"count": 1} == "An order for pickup or delivery is waiting: accept it or reject it."
     assert counter.body % {"count": 2} == "Orders for pickup or delivery are waiting: accept them or reject them."
