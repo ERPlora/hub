@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The menu a customer reads on their phone after scanning their table's QR (ONLINE_ORDER-F03) and orders from
 // (ONLINE_ORDER-F04): the business and the table with its zone above it, the orders sent from this phone with their
-// status (ONLINE_ORDER-F06), the set menus and then each category with its dishes. Opening a dish reads its options;
+// status (ONLINE_ORDER-F06), the set menus and then each category with its dishes. A pending order of the table can be
+// cancelled, and what it had goes back to the order to change it and send it again (ONLINE_ORDER-F19). Opening a dish reads its options;
 // opening a set menu shows its courses; either is added to the order, which the page's footer opens and sends. Its
 // calls go through base's public door, with the table's code in their body. Outside the opening hours, when the business
 // takes orders only within them, the menu still shows but the order is not sent (ONLINE_ORDER-F07). Without a table's
@@ -17,6 +18,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useProductGroups } from '../../../sale/frontend/composables/pos/useDishGroups';
+import { useOrderCancel } from '../composables/useOrderCancel';
 import { useSentOrders } from '../composables/useSentOrders';
 import { type AheadDetails, aheadBlock, aheadWays, NO_DETAILS, turnedOffBy, type Way } from '../lib/ahead';
 import { addLine, basketCount, type BasketLine, basketTotal, PORTION, setQuantity, toSend } from '../lib/basket';
@@ -35,7 +37,8 @@ const { t, locale } = useBaseI18n();
 const menu = ref<PublicMenuOut | null>(null);
 const loading = ref(true);
 const failure = ref<ApiError | null>(null);
-const { orders: sentOrders, notActive: codeGone, reconnecting, track } = useSentOrders(props.api, props.code);
+const { orders: sentOrders, notActive: codeGone, reconnecting, track, cancel } = useSentOrders(props.api, props.code);
+const cancelling = useOrderCancel(cancel, restore);
 const notActive = computed(() => failure.value?.code === 'online_order.qr_not_active' || codeGone.value);
 const isEmpty = computed(() => !!menu.value && !menu.value.groups.length && !menu.value.combos.length);
 /** The send was refused because the hours ended while ordering. */
@@ -145,6 +148,13 @@ function add(added: Added): void {
   sheetOpen.value = false;
 }
 
+/** What a cancelled order had, back in the order and open, to change it and send it again. */
+function restore(back: BasketLine[]): void {
+  if (!back.length) return;
+  lines.value = back.reduce(addLine, lines.value);
+  basketOpen.value = true;
+}
+
 function changeQuantity(key: number, quantity: number): void {
   lines.value = setQuantity(lines.value, key, quantity);
 }
@@ -154,7 +164,7 @@ async function send(): Promise<void> {
   sendError.value = null;
   try {
     const who = ahead.value ? aheadBlock(ahead.value) : {};
-    track(await props.api.call('online_order.public.send', { ...where, lines: toSend(lines.value), ...who }));
+    track(await props.api.call('online_order.public.send', { ...where, lines: toSend(lines.value), ...who }), lines.value);
     lines.value = [];
     basketOpen.value = false;
   } catch (error) {
@@ -270,6 +280,10 @@ onMounted(load);
               :orders="sentOrders"
               :money="money"
               :reconnecting="reconnecting"
+              :cancellable="!!code"
+              :cancelling="cancelling.pending.value"
+              :error="cancelling.failure.value"
+              @cancel="cancelling.ask"
             />
             <template v-if="!nothingOffered">
               <EmptyState

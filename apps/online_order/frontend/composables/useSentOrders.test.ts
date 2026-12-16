@@ -8,6 +8,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
+import type { BasketLine } from '../lib/basket';
 import type { PublicOrderOut } from '../operations';
 import { REREAD_MS } from './rereadWhile';
 import { MAX_SENT, useSentOrders } from './useSentOrders';
@@ -37,6 +38,11 @@ function host(answers: Answer[]) {
     if (answer instanceof Error) throw answer;
     return { orders: answer };
   });
+  return { ...mountSent(call), call };
+}
+
+/** `useSentOrders` of `CODE` in a component of its own, calling the server through `call`. */
+function mountSent(call: unknown) {
   let sent!: ReturnType<typeof useSentOrders>;
   const wrapper = mount(
     defineComponent({
@@ -46,7 +52,7 @@ function host(answers: Answer[]) {
       },
     }),
   );
-  return { sent, call, wrapper };
+  return { sent, wrapper };
 }
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
@@ -164,5 +170,52 @@ describe('useSentOrders', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     await flush();
     expect(call).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useSentOrders, cancelling an order of the table (ONLINE_ORDER-F19)', () => {
+  const COLA: BasketLine = { key: 1, kind: 'dish', ref: 'cola', name: 'Cola', price: 250, picks: [], quantity: 1, notes: '', unit: 'ud', ratio: [1, 1] };
+  const DECIDED = new ApiError(409, 'online_order.order_decided', 'This order has already been decided.');
+
+  function cancelHost(cancelled: Error | null, reads: PublicOrderOut[][]) {
+    const call = vi.fn<(op: string, input: object) => Promise<unknown>>(async (op) => {
+      if (op === 'online_order.public.cancel') {
+        if (cancelled) throw cancelled;
+        return { id: 'o1', status: 'cancelled' };
+      }
+      return { orders: reads.length > 1 ? reads.shift()! : reads[0] };
+    });
+    return { sent: mountSent(call).sent, call };
+  }
+
+  it('cancels it with the table’s code, reads the orders again and gives back what its basket had', async () => {
+    const { sent, call } = cancelHost(null, [[order('o1')], [order('o1', 'cancelled')]]);
+    sent.track({ id: 'o1', status: 'pending', total: 250 }, [COLA]);
+    await flush();
+    const back = await sent.cancel('o1');
+    await flush();
+    expect(call).toHaveBeenCalledWith('online_order.public.cancel', { code: CODE, id: 'o1' });
+    expect(back.map((line) => [line.name, line.quantity])).toEqual([['Cola', 1]]);
+    expect(sent.orders.value.map((one) => one.status)).toEqual(['cancelled']);
+    expect(await sent.cancel('o1')).toEqual([]);
+  });
+
+  it('reads the orders again when the staff decided it first, so its real status shows, and says why', async () => {
+    const { sent, call } = cancelHost(DECIDED, [[order('o1')], [order('o1', 'accepted')]]);
+    sent.track({ id: 'o1', status: 'pending', total: 250 }, []);
+    await flush();
+    await expect(sent.cancel('o1')).rejects.toBe(DECIDED);
+    await flush();
+    expect(call.mock.calls.filter(([op]) => op === 'online_order.public.orders')).toHaveLength(2);
+    expect(sent.orders.value.map((one) => one.status)).toEqual(['accepted']);
+  });
+
+  it('stops showing the orders once the QR is no longer active', async () => {
+    const { sent } = cancelHost(NOT_ACTIVE, [[order('o1')]]);
+    sent.track({ id: 'o1', status: 'pending', total: 250 }, []);
+    await flush();
+    await expect(sent.cancel('o1')).rejects.toBe(NOT_ACTIVE);
+    expect(sent.orders.value).toEqual([]);
+    expect(sent.notActive.value).toBe(true);
   });
 });

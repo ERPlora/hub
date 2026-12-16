@@ -102,7 +102,14 @@
       "acceptedPickupMessage": "Ya va a cocina. Se paga al recogerlo.",
       "acceptedDeliveryMessage": "Ya va a cocina. Se paga al recibirlo.",
       "rejected": "Rechazado",
-      "rejectedMessage": "El local no lo ha aceptado. Pide ayuda al personal."
+      "rejectedMessage": "El local no lo ha aceptado. Pide ayuda al personal.",
+      "cancelled": "Cancelado",
+      "cancelledMessage": "Lo has cancelado.",
+      "cancel": "Cancelar pedido",
+      "cancelTitle": "¿Cancelar este pedido?",
+      "cancelMessage": "Lo que pediste vuelve a tu pedido, para cambiarlo o enviarlo otra vez.",
+      "keep": "Mantenerlo",
+      "cancelOffline": "Sin conexión. Compruébala y vuelve a intentarlo."
     },
     "orders": {
       "columns": {

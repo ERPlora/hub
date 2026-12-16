@@ -19,6 +19,7 @@ const door = openPublicDoor(useLiveClient().config, {
     'online_order.public.menu',
     'online_order.public.options',
     'online_order.public.send',
+    'online_order.public.cancel',
     'online_order.public.orders',
     'online_order.public.check',
     'online_order.public.pay',
