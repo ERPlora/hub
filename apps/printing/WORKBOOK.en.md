@@ -258,7 +258,7 @@ changes?" when something typed or chosen has not been saved: "Keep editing" keep
 the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:e75464d9c7a4 -->
+<!-- from WORKBOOK.md sha256:bfaee8a30c85 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -288,7 +288,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F24 | The business's logo comes out on the receipt, the bill and the invoice | common | done |
 | PRINTING-F25 | Switch to automatic a network printer straight out of the box | common | done |
 | PRINTING-F26 | Leave the bill and the receipt to the main till | common | done |
-| PRINTING-F27 | Set up a WiFi printer straight out of the box | common | not done — missing in the ERPlora app for Android and in the "Set up my network printer" window |
+| PRINTING-F27 | Set up a WiFi printer straight out of the box | common | partial — yet to be tried with a printer as it is since version 1.1.42 of the app, the manual way too |
 | PRINTING-F28 | Set up an Epson WiFi printer straight out of the box | common | not done — done following Epson's documentation, yet to be tried with a printer |
 
 ### PRINTING-F01 See how printing is going
@@ -1025,12 +1025,12 @@ Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, 
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Set up a WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:24c0d16b2d31 -->
-Status: not done — the ERPlora app for Android has yet to join for a moment the network the printer gives out, give
-it the business's WiFi, restart it and find it on that WiFi afterwards; and the "Set up my network printer" window has
-yet to carry the "Iggual WiFi" brand with its form and the help for the printer's button (ERPlora/app#123). The
-manual way is also missing, with "Enter my printer's details" and "Fill in from a photo", and the app accepting those
-details (hub#3590)
+<!-- from WORKBOOK.md sha256:06d2c05f4523 -->
+Status: partial — the ERPlora app for Android, since version 1.1.42, and the "Set up my network printer" window do
+every step, the manual way with "Enter my printer's details" and "Fill in from a photo" too. With a printer at hand,
+these have yet to be tried: the automatic way as it is since that version (the try with a printer was on an earlier
+version), the manual way with a unit that comes with another network, another key or another address, the photo of its
+sheet, a printer of another family and a WiFi key that is wrong or has symbols (hub#3590, ERPlora/app#123)
 Actor: administrator, manager
 Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app for
 Android 10 or later)

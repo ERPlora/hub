@@ -4,7 +4,7 @@ import { defineComponent, h } from 'vue';
 
 import type { SetupItem, SetupStatus } from '../operations/home';
 import type { BellCounter } from '../operations-bell';
-import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
+import { errorFrame, flush, installedApp, leaveInstalledApp, mountBase, subId } from '../__tests__/mount-base';
 import { useHubActionNotices } from './action-notices';
 
 let source: ActionNoticeSource;
@@ -74,7 +74,19 @@ const notice = (id: string): ActionNotice | undefined => notices().find((n) => n
 
 afterEach(() => {
   applySurface('web');
+  leaveInstalledApp();
   document.body.innerHTML = '';
+});
+
+describe('useHubActionNotices: a new version of the Google Play copy', () => {
+  it('joins the notices of the bell', async () => {
+    installedApp('play', { erplora_play_update: () => ({ state: 'available', version: '1.1.44' }) });
+    const s = await setup();
+    await s.setupStatus(status([]));
+    await s.counters([counter('demo.open_items', 2)]);
+    await flush();
+    expect(notices().map((n) => n.id)).toEqual(['demo.open_items', 'base.play_update']);
+  });
 });
 
 describe('useHubActionNotices: the counters of the bell', () => {
