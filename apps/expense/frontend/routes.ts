@@ -2,11 +2,6 @@ import type { RouteRecordRaw } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
   {
-    path: '/expense/dashboard',
-    component: () => import('./pages/DashboardPage.vue'),
-    meta: { auth: true },
-  },
-  {
     path: '/expense/expenses',
     component: () => import('./pages/ExpensesPage.vue'),
     meta: { auth: true },
@@ -19,6 +14,11 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/expense/bank',
     component: () => import('./pages/BankPage.vue'),
+    meta: { auth: true },
+  },
+  {
+    path: '/expense/dashboard',
+    component: () => import('./pages/DashboardPage.vue'),
     meta: { auth: true },
   },
   {
