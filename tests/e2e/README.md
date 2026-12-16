@@ -58,7 +58,7 @@ Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de ot
 | `detectors.ts` | los dos detectores que corren en la página: qué se mueve (`movingInPage`) y si una captura repite su parte de arriba (`repeatedTop`) |
 | `demo-items.ts` | los elementos de la app de demo: crearlos, leerlos y borrarlos todos (`clearItems`) por la API, y la lista |
 | `dev-server.ts` | el `runserver` y su Vite: si contestan, quién escucha en un puerto y arrancarlo otra vez |
-| `topbar.ts` | la barra de arriba: «Mis apps» (`MY_APPS_DOOR`, `topbarApps`), el asistente y `compactBar` |
+| `topbar.ts` | la barra de arriba: «Mis apps» (`MY_APPS_DOOR`, `topbarApps`), el asistente, `compactBar` y el botón que abre el menú lateral fijo, que nace recogido a sus iconos (`PINNED_MENU_MIN`, `unfoldPinnedMenu`) |
 | `router.ts` | abrir una pantalla desde dentro del Hub, como uno de sus enlaces, sin cargar la página (`openInside`) |
 | `busy-page.ts` | abrir una página del negocio de la pila y volver a abrirla mientras el Hub contesta que está ocupado (503 «Too many requests» en texto plano, el límite de una transacción del plan Gratis), como hace `api` con una petición (`openWhenFree`) |
 | `live-streams.ts` | los `/api/live` que abre una página, con `decodeSubs` |

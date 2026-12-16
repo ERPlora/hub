@@ -137,7 +137,9 @@ mientras la documentación de la API está mostrada (BASE-F91), y aparece o se v
 recargar. Un empleado ve «Inicio», «Empleados», «Archivos», «Apps» y «Ajustes». Una entrada que la persona no tiene,
 abierta por su dirección, dice «Sin acceso» (BASE-F118). Abajo, el código QR para abrirlo en el móvil (BASE-F132),
 «Mejorar plan» (solo el propietario) y «Gestionar en erplora.com». Las entradas van antes que el pie: si el menú no tiene
-alto para las dos cosas, el código se pliega a una fila que lo enseña al tocarla.
+alto para las dos cosas, el código se pliega a una fila que lo enseña al tocarla. En una pantalla ancha (un ordenador, una
+tableta en horizontal) el menú está fijo y nace recogido a sus iconos; el botón de la barra lo despliega y lo recoge, y el
+dispositivo recuerda cómo se dejó (BASE-F140).
 
 ### «Mejorar plan»
 Al pie del menú lateral, entre el código QR y «Gestionar en erplora.com». Abre la página del plan de este negocio en
@@ -529,6 +531,7 @@ En la pantalla Archivos:
 | BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 | BASE-F137 | Retirar la placa de una persona | hecho |
 | BASE-F138 | Descargar una lista en Excel, PDF o CSV | hecho |
+| BASE-F140 | Recoger y desplegar el menú lateral | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -855,6 +858,29 @@ Sale: nada guardado en el negocio.
 Si falla: si el código no se puede dibujar, en su lugar sale la dirección para escribirla en el móvil, también encima de
 la página al tocar la fila. Una ventana privada no instala nada: ahí el Hub funciona igual, como una página más.
 Implicados: BASE-F11
+
+### BASE-F140 Recoger y desplegar el menú lateral
+Estado: hecho
+Actor: cualquiera que haya entrado en el negocio
+Pantalla: El menú lateral y su botón en la barra superior
+Operaciones: ninguna
+Pasos:
+  1. En una pantalla ancha (un ordenador, una tableta en horizontal), el menú lateral está fijo a la izquierda y, en un
+     dispositivo en el que nadie lo ha desplegado, nace recogido a sus iconos: cada entrada es su icono, que dice su
+     nombre al pasar por encima; la persona, arriba, sus iniciales, y el código QR, su icono (BASE-F132). La pantalla
+     ocupa el resto del ancho.
+  2. Pulsa el botón del menú en la barra superior («Expandir menú»): el menú se despliega con sus textos, el nombre de la
+     persona y el código QR. Pulsado otra vez («Colapsar menú»), vuelve a sus iconos.
+  3. Como lo deja, se queda: en todas las pantallas y apps, al recargar la página y al volver otro día. Lo recuerda el
+     dispositivo, no la cuenta: vale para todo el que entre en él, y otro dispositivo de la misma persona sigue como lo
+     dejaron allí.
+  4. En el teléfono y en la tableta en vertical el menú no está fijo: se abre con el botón de la barra, siempre con sus
+     textos, y se cierra al elegir una entrada.
+Entra: nada.
+Sale: nada guardado en el negocio ni en la cuenta; el dispositivo recuerda si el menú queda recogido o desplegado.
+Si falla: si el navegador no deja guardar nada (el almacenamiento del sitio bloqueado), el menú se recoge y se despliega
+igual, pero al recargar vuelve a nacer recogido.
+Implicados: BASE-F132, BASE-F11
 
 ### BASE-F12 Pedirle al asistente que repase la configuración
 Estado: hecho

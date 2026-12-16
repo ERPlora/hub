@@ -124,7 +124,7 @@ that does not print… No notice is dismissed: it goes by itself once it is solv
   it goes.
 
 ### The side menu
-<!-- from WORKBOOK.md sha256:883276d59037 -->
+<!-- from WORKBOOK.md sha256:c2c2cc3f390a -->
 On the left (on a phone, from the bar's button): the person at the top and the platform's entries in two groups,
 "Home", "Employees", "Files" · "Apps", "System", "API", "Settings". Each one shows only to whoever holds the
 permission its screen opens with, as in Square or Toast: "System", to whoever runs the business; "API", besides, while
@@ -132,7 +132,9 @@ the API documentation is shown (BASE-F91), and it appears or goes when the switc
 employee sees "Home", "Employees", "Files", "Apps" and "Settings". An entry the person does not have, opened by its
 address, says "No access" (BASE-F118). At the bottom, the QR code to open it on a phone (BASE-F132), "Upgrade plan"
 (the owner only) and "Manage on erplora.com". The entries come before the foot: if the menu is not tall enough for both,
-the code folds into a row that shows it on a tap.
+the code folds into a row that shows it on a tap. On a wide screen (a computer, a tablet in landscape) the menu is pinned
+and starts folded to its icons; the bar's button expands and collapses it, and the device remembers how it was left
+(BASE-F140).
 
 ### "Upgrade plan"
 <!-- from WORKBOOK.md sha256:ead81da17fe8 -->
@@ -429,7 +431,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:b7a6c94f3fb0 -->
+<!-- from WORKBOOK.md sha256:baf8c067b477 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -566,6 +568,7 @@ On the Employees screens and the API documentation:
 | BASE-F136 | See an app's documents in Files | done |
 | BASE-F137 | Take a person's badge away | done |
 | BASE-F138 | Download a list in Excel, PDF or CSV | done |
+| BASE-F140 | Collapse and expand the side menu | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -901,6 +904,29 @@ Out: nothing saved in the business.
 If it fails: if the code cannot be drawn, the address to type on the phone shows in its place, also over the page when
 the row is tapped. A private window installs nothing: there the Hub works the same, as one more page.
 Involved: BASE-F11
+
+### BASE-F140 Collapse and expand the side menu
+<!-- from WORKBOOK.md sha256:1fefd82c648b -->
+Status: done
+Actor: anyone who has entered the business
+Screen: The side menu and its button on the top bar
+Operations: none
+Steps:
+  1. On a wide screen (a computer, a tablet in landscape), the side menu is pinned on the left and, on a device where
+     nobody has expanded it, it starts folded to its icons: each entry is its icon, which says its name on hover; the
+     person, at the top, their initials, and the QR code, its icon (BASE-F132). The screen takes the rest of the width.
+  2. Tap the menu button on the top bar ("Expand menu"): the menu opens with its labels, the person's name and the QR
+     code. Tapped again ("Collapse menu"), it goes back to its icons.
+  3. As they leave it, it stays: on every screen and app, when the page reloads and when they come back another day. The
+     device remembers it, not the account: it holds for everyone who uses it, and another device of the same person stays
+     as it was left there.
+  4. On a phone and on a tablet in portrait the menu is not pinned: it opens with the bar's button, always with its
+     labels, and closes when an entry is picked.
+In: nothing.
+Out: nothing saved in the business or the account; the device remembers whether the menu stays collapsed or expanded.
+If it fails: if the browser lets nothing be saved (the site's storage blocked), the menu collapses and expands the same,
+but after a reload it starts folded again.
+Involved: BASE-F132, BASE-F11
 
 ### BASE-F12 Ask the assistant to go over the setup
 <!-- from WORKBOOK.md sha256:89d11e47cb24 -->
