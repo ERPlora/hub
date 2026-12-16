@@ -4,9 +4,12 @@ the cash brought in and taken out by hand. What came in shows by payment method 
 paid out; the expected cash is the one it always was (only cash counts). The cash register knows no such app by name.
 """
 
+from django.utils import timezone
 from live.models import OutboxEvent
 
 from apps.cash_register.models import Movement
+from apps.cash_register.queries.figures import visible_lines
+from apps.cash_register.queries.lines import Line
 from apps.cash_register.tests.conftest import B, HUB_DB, ctx_for, open_session, run
 from apps.printing.models import PrintJob
 from base.tenancy.context import use_hub
@@ -136,6 +139,19 @@ def test_a_blind_count_hides_them_from_the_cashier_as_every_total():
         (APP, "Demo by card", 0),
         (APP, "Demo paid out", 0),
     ]
+
+
+def test_a_blind_count_keeps_only_what_a_person_wrote_by_hand_whatever_the_type_or_the_app():
+    # Every type a line can have, written by hand and recorded by another app: what is not cash a person brought in or
+    # took out is hidden, so a type or an app added later is hidden too until someone decides otherwise.
+    lines = [
+        Line(key=f"{type_}-{app}", session_id=None, type=type_, amount=100, method_type="cash", method_name="",
+             created_at=timezone.now(), created_by="tester", app=app)
+        for type_ in Movement.Type.values
+        for app in ("", APP)
+    ]
+    assert [(line.type, line.app) for line in visible_lines(True, lines)] == [("in", ""), ("out", "")]
+    assert visible_lines(False, lines) == lines
 
 
 def test_they_are_never_sales_and_stay_in_their_closed_session():

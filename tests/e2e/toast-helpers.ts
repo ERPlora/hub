@@ -71,14 +71,21 @@ export async function dismissToasts(page: Page): Promise<void> {
 }
 
 /**
- * The URL of `@erplora/ui/shell` as the page's own entry imports it, read from the module Vite serves: importing that
- * same URL in the page reaches the very module the shell runs, with its stack, and not a copy of it.
+ * The URL of the module `path` matches as the page's own entry imports it, read from the module Vite serves: importing
+ * that same URL in the page reaches the very module the page runs, with its state, and not a copy of it.
  */
-export async function shellUrl(page: Page): Promise<string> {
+async function entryImport(page: Page, path: string, name: string): Promise<string> {
   const entry = await page.locator('script[type="module"][src*="/frontend/main.ts"]').getAttribute('src');
-  if (!entry) throw new Error('shellUrl(): the page has no Vite entry (is the Hub served by runserver with its Vite?)');
+  if (!entry) throw new Error('entryImport(): the page has no Vite entry (is the Hub served by runserver with its Vite?)');
   const code = await (await page.request.get(new URL(entry, page.url()).href)).text();
-  const specifier = /from\s*["']([^"']*(?:\/ui\/src\/shell\/index\.ts|erplora_ui_shell\.js)[^"']*)["']/.exec(code)?.[1];
-  if (!specifier) throw new Error('shellUrl(): the entry does not import @erplora/ui/shell');
+  const specifier = new RegExp(`from\\s*["']([^"']*(?:${path})[^"']*)["']`).exec(code)?.[1];
+  if (!specifier) throw new Error(`entryImport(): the entry does not import ${name}`);
   return new URL(specifier, new URL(entry, page.url())).href;
 }
+
+/** The URL of `@erplora/ui/shell` the page runs, with its stack of toasts and its action center. */
+export const shellUrl = (page: Page): Promise<string> =>
+  entryImport(page, String.raw`\/ui\/src\/shell\/index\.ts|erplora_ui_shell\.js`, '@erplora/ui/shell');
+
+/** The URL of the Vue the page runs: a ref made with it is one the shell watches. */
+export const vueUrl = (page: Page): Promise<string> => entryImport(page, String.raw`\/\.vite\/deps\/vue\.js`, 'vue');
