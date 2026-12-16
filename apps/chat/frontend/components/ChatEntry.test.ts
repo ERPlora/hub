@@ -1,7 +1,7 @@
 // ChatEntry: the chat's piece that runs on every screen of a signed-in person (a background route of routes.ts). With
 // Chat on in the business and the permission to answer it, the Hub rings when a customer writes (CHAT-F14), and it holds
-// the topbar's chat window (CHAT-F21), closed until the bar's button asks for it; without either, it follows nothing
-// and holds no window. It paints nothing else of its own.
+// the topbar's chat window (CHAT-F14, CHAT-F21), closed until the address of the screen in view opens it; without
+// either, it follows nothing and holds no window. It paints nothing else of its own.
 import { describe, expect, it } from 'vitest';
 
 import { flush, mountTeam, TEAM } from '../__tests__/mount-chat';

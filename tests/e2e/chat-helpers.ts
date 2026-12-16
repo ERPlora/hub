@@ -284,6 +284,12 @@ export const conversationRow = (page: Page, id: string): Locator =>
  *  window is another `ion-modal.chat-window`, always in the page while Chat is on.) */
 export const conversationWindow = (page: Page): Locator => page.locator('ion-modal[data-testid=chat-window]');
 
+/** The topbar's chat window, over whatever screen is on view: Ionic presents it outside the page on view. */
+export const barWindow = (page: Page): Locator => page.locator('ion-modal[data-testid=chat-bar-window]');
+
+/** The rows of the conversations' list in the topbar's chat window. */
+export const barRows = (page: Page): Locator => barWindow(page).locator('[data-testid=chat-bar-conversations-row]');
+
 /** The team's chat window `window` fills a phone's screen at `size`, as a long form does. */
 export async function expectWindowFillsThePhone(window: Locator, size: { width: number; height: number }): Promise<void> {
   await expect

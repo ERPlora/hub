@@ -2,7 +2,7 @@
 // server-side DataTable, the newest message first, 50 a page — the customer with the start of their last message and
 // the mark of what is unread, when it came on the business's clock, open or closed —, the search and the filters by
 // status and unread going to the server; a row opens its conversation in a window over the list, kept in the address,
-// which is also where the bell and the device's notice open it; every state of the screen.
+// which is also where the team's email opens it; every state of the screen.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
@@ -166,7 +166,7 @@ describe('ConversationsPage: the conversation in its window', () => {
     expect(s.wrapper.findComponent(ConversationWindow).props('conversationId')).toBe('');
   });
 
-  it('the address of the bell’s and the device’s notice opens that conversation (`?conversation=`)', async () => {
+  it('the address of the team’s email opens that conversation (`?conversation=`)', async () => {
     const s = await setup({ path: `/chat/conversations?conversation=${LUIS.id}` });
     expect(s.wrapper.findComponent(ConversationWindow).props('conversationId')).toBe(LUIS.id);
   });

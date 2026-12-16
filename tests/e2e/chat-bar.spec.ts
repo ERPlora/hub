@@ -5,7 +5,7 @@
 // thread, the team answers it and «Back» returns to the list; closed, the screen is as it was, search included. On a
 // phone the window fills the screen and stays open once «⋮» has gone. With Chat turned off the button goes. List and
 // thread captured at the three sizes, in Spanish.
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { turnOn } from './app-commands';
 import { capture } from './captures';
@@ -14,6 +14,8 @@ import { testid, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import { compactBar, pressBarAction, topbar, topbarMore, topbarMoreMenu } from './topbar';
 import {
+  barRows,
+  barWindow,
   chatSpec,
   conversationOf,
   expectWindowFillsThePhone,
@@ -34,10 +36,6 @@ const SCREENS = [
   { name: 'home', path: '/', size: PHONE, search: '' },
 ] as const;
 
-/** The topbar's chat window: Ionic presents it outside the page on view. */
-const barWindow = (page: Page): Locator => page.locator('ion-modal[data-testid=chat-bar-window]');
-const rows = (page: Page): Locator => barWindow(page).locator('[data-testid=chat-bar-conversations-row]');
-
 for (const [n, screen] of SCREENS.entries()) {
   test(`CHAT-F21: on ${screen.name} at ${screen.size.label}, the bar’s chat lists the conversations over the screen and answers one`, async ({ browser }) => {
     const email = `barra.${n}.${Date.now()}@cliente.example`;
@@ -54,13 +52,14 @@ for (const [n, screen] of SCREENS.entries()) {
     await pressBarAction(page, 'chat-bar-button');
     if (await compactBar(page)) await expect(topbarMoreMenu(page)).toHaveCount(0);
     await expect(barWindow(page)).toBeVisible();
+    expect(new URL(page.url()).pathname, 'over the screen, not instead of it').toBe(screen.path);
     await expect(barWindow(page).locator('.ep-form-modal__title')).toHaveText('Chat');
-    await expect(rows(page).first()).toHaveAttribute('data-id', conversation.id);
-    await expect(rows(page).first().getByTestId('chat-bar-conversations-unread-name')).toHaveText(email);
+    await expect(barRows(page).first()).toHaveAttribute('data-id', conversation.id);
+    await expect(barRows(page).first().getByTestId('chat-bar-conversations-unread-name')).toHaveText(email);
     await capture(page, `chat-bar-list-${screen.name}-${screen.size.label}`);
     if (screen.size === PHONE) await expectWindowFillsThePhone(barWindow(page), PHONE);
 
-    await rows(page).first().locator('th').click();
+    await barRows(page).first().locator('th').click();
     await expect(messagesBy(barWindow(page), 'customer')).toContainText(text);
     await expect(barWindow(page).getByTestId('chat-team-status')).toBeVisible();
     await sendText(barWindow(page), `Abrimos de 10 a 14 (${n})`, 'agent');
@@ -68,10 +67,10 @@ for (const [n, screen] of SCREENS.entries()) {
     await expect.poll(async () => (await conversationOf(context, email))?.unread).toBe(false);
 
     await barWindow(page).getByTestId('chat-bar-window-back').click();
-    await expect(rows(page).first()).toHaveAttribute('data-id', conversation.id);
+    await expect(barRows(page).first()).toHaveAttribute('data-id', conversation.id);
     await barWindow(page).getByTestId('chat-bar-window-close').click();
     await expect(barWindow(page)).toBeHidden();
-    expect(page.url(), 'the screen as it was').toBe(before);
+    await expect(page, 'the screen as it was').toHaveURL(before);
     if (screen.search) await expect(testid(page, 'customer-list-search').locator('input')).toHaveValue(screen.search);
   });
 }

@@ -6,7 +6,7 @@ email and their message reaches you at once. Your team answers from Chat's scree
 sound and the app's notice; if nobody reads it within 5 minutes, an email reaches them. With each answer, the customer gets an email with the link to continue the conversation.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:116f60fee223 -->
+<!-- from WORKBOOK.md sha256:c7aeac4961c8 -->
 
 - **A single chat page**, on your business's address, which the QR code you download in the settings and put wherever
   you like (the counter, the table or the shop window) and the link of each email lead to; if you turn its button on,
@@ -19,8 +19,9 @@ sound and the app's notice; if nobody reads it within 5 minutes, an email reache
 - **A single chat per business.** Everyone with Chat's permission sees all the conversations and answers them, with no
   inbox per person, no assigning and no internal notes. Each conversation carries the customer's email and is open or
   closed; a new message from the customer reopens it. Opening it marks it as read for the whole team.
-- **You answer from any screen.** The chat's button on the top bar opens the conversations in a window over whatever
-  you are doing (a payment, the diary), and on closing it you are where you were.
+- **You answer from any screen.** The chat's button on the top bar, the bell and the app's notice open the
+  conversations in a window over whatever you are doing (the till, the diary), and on closing it you are where you
+  were, with the check half done.
 - **You find out at once.** The Hub's bell counts the conversations with something unread, every open Hub rings with
   the chime of the Kitchen screen and the installed ERPlora app shows a notice while it is open. If a message has gone 5
   minutes without anyone reading it, an email goes to those who answer the chat.
@@ -89,11 +90,11 @@ the header is for bulk sending (Google), not for the answer of a conversation.
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Conversations
-<!-- from WORKBOOK.md sha256:b0155ac21619 -->
+<!-- from WORKBOOK.md sha256:83b014238c65 -->
 For the whole team with Chat's permission. Here are the conversations with your customers, open and closed, the one with
 the latest message on top; search by the customer's email or name, or filter by status or by unread. When you open one,
 its thread shows in a window: from there you answer, also with photos or files, and close or reopen it. From any other
-screen, the chat's button on the top bar opens the same conversations in a window.
+screen, the chat's button on the top bar, the bell and the app's notice open the same conversations in a window.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:e1a9fed7ad66 -->
@@ -120,20 +121,22 @@ team can still send until the customer answers; with none left, **Send** cannot 
 window the customer sees, from the team's side.
 
 #### From the top bar
-<!-- from WORKBOOK.md sha256:cdcc92da1d32 -->
+<!-- from WORKBOOK.md sha256:92c5a490f9d6 -->
 With Chat on, the top bar of any screen carries the chat's button, only with its icon, without a number (the number is
 on the bell); on a narrow screen it is in the bar's "⋮" menu, as **Chat**. It opens a window over the screen with the
 conversations, the one with the latest message on top with its unread mark; on tapping one, its thread, the same as in
-the conversation's window, with **Back** to the list. On a mobile it fills the screen. On closing it you stay on the
-screen you were on, with what you had half done; the next time it opens on the list.
+the conversation's window, with **Back** to the list. On a mobile it fills the screen. The bell and the app's notice
+open this same window; the notice, straight on its conversation. On closing it, or with the browser's Back, you stay on
+the screen you were on, with what you had half done (the till's check included); the next time it opens on the list.
 
 #### The bell, the sound and the app's notice
-<!-- from WORKBOOK.md sha256:ca1f0f8d53a4 -->
-The bar's bell counts the conversations with something unread ("2 unread chat conversations") and leads to **Chat →
-Conversations**. Every Hub opened by someone with Chat's permission rings when a customer's message arrives, with the
-chime of the Kitchen screen, as soon as someone has touched the page since it was opened. The installed ERPlora app, on
-the computer and on Android, shows a system notice while it is open, with who wrote and what they wrote; tapping it
-opens that conversation.
+<!-- from WORKBOOK.md sha256:65bbb42b8c25 -->
+The bar's bell counts the conversations with something unread ("2 unread chat conversations"); its **Read the
+conversations** button, on the bell and on the card of the notice that arrives, opens the top bar's chat window over
+the screen you are on, without leaving it. Every Hub opened by someone with Chat's permission rings when a customer's
+message arrives, with the chime of the Kitchen screen, as soon as someone has touched the page since it was opened. The
+installed ERPlora app, on the computer and on Android, shows a system notice while it is open, with who wrote and what
+they wrote; tapping it opens that conversation in the same window, over the screen you are on.
 
 #### The email to the team
 <!-- from WORKBOOK.md sha256:e2ecba5c7360 -->
@@ -502,24 +505,26 @@ be read, the reason with **Retry**.
 Involved: CHAT-F01, CHAT-F05, CHAT-F10, CHAT-F18
 
 ### CHAT-F14 Finding out: the bell, the sound and the app's notice
-<!-- from WORKBOOK.md sha256:343b54a13fbc -->
+<!-- from WORKBOOK.md sha256:a2c2ce2aa3d9 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
 Screen: Conversations
 Steps:
 1. When a customer's message arrives, the Hub's bell counts the conversations with something unread ("2 unread chat
-   conversations") and leads to **Chat → Conversations**.
+   conversations") and a card with the notice arrives; its **Read the conversations** button, on the card and on the
+   bell, opens the top bar's chat window over the screen you are on (CHAT-F21).
 2. Every open Hub rings with the chime of the Kitchen screen. The browser only lets a page ring once someone has touched
    it since it was opened: until that first touch or key, the sound waits.
 3. In the installed ERPlora app, on the computer and on Android, a system notice shows while it is open, with who wrote
-   and what they wrote; tapping it opens that conversation.
-4. As soon as someone opens the conversation, the bell goes down on every screen.
+   and what they wrote; tapping it opens that conversation in the same window, over the screen you are on.
+4. As soon as someone opens the conversation, the bell goes down on every screen. On closing the window you stay on the
+   screen you were on, with what you had half done: at the till, the check and its total are still there.
 In: the customers' messages.
 Out: the bell's counter and the device's notices; nothing changes.
 If it fails: without a connection, the bell and the notices catch up on coming back; a sound missed meanwhile is not
 repeated.
-Involved: CHAT-F03, CHAT-F06, CHAT-F07, the top bar's bell, the installed app's notices
+Involved: CHAT-F03, CHAT-F06, CHAT-F07, CHAT-F21, the top bar's bell, the installed app's notices
 
 ### CHAT-F15 The email to the team if nobody reads within 5 minutes
 <!-- from WORKBOOK.md sha256:5cfd17c1ff60 -->
@@ -643,18 +648,19 @@ website carries no button.
 Involved: CHAT-F05, CHAT-F06, WEBSITE-F10
 
 ### CHAT-F21 Open the chat from the Hub's top bar
-<!-- from WORKBOOK.md sha256:6107d250bf81 -->
+<!-- from WORKBOOK.md sha256:65f9bd5179bc -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
-Screen: Conversations (from the top bar's button, on any screen)
+Screen: Conversations (from the top bar's button, the bell or the app's notice, on any screen)
 Steps:
 1. With Chat on, on any screen of the Hub, tap the chat's button on the top bar, only with its icon; on a narrow screen
-   it is in the bar's "⋮" menu, as **Chat**.
+   it is in the bar's "⋮" menu, as **Chat**. The bell and the app's notice open the same window (CHAT-F14).
 2. A window opens with the conversations, the one with the latest message on top with its unread mark.
 3. Tap one: its thread, with its files and **Open / Closed**; answer as on Chat's screen, and **Back** goes back to the
    list.
-4. On closing the window you stay on the screen you were on, with what you had half done.
+4. On closing the window, or with the browser's Back, you stay on the screen you were on, with what you had half done
+   (the till's check included).
 In: Chat's permission.
 Out: the same as on Chat's screen: opening a conversation marks it as read and answering sends the answer.
 If it fails: if the conversations do not load, the reason with **Retry** inside the window; a message that does not go
