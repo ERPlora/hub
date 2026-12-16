@@ -58,7 +58,7 @@ describe('GroupsPage: the sheet of a group has its own address', () => {
     expect(s.reads()).toEqual([]);
   });
 
-  it('a link to a group that is not on the page of the list reads it by its id and opens its sheet, for an employee too', async () => {
+  it('a link to a group that is not on the page of the list reads it by its id and opens its sheet, also for whoever only reads the groups', async () => {
     const s = await setup({ session: EMPLOYEE, path: '/modifier/groups?open=g9&modal=record', answers: { [DETAIL]: [200, SIDES] } });
     await flush();
     expect(s.reads().map((call) => call.query)).toEqual([{ id: 'g9' }]);

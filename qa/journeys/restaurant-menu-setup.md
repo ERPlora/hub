@@ -24,7 +24,7 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 10. INVENTORY-F05 — ningún producto queda sin IVA.
 11. INVENTORY-F03 — se desactiva un plato de temporada.
 12. MODIFIER-F01, MODIFIER-F02 — los grupos «Punto de la carne» y «Extras».
-13. MODIFIER-F04 — poco hecha, al punto y muy hecha; en «Extras», «Extra de queso».
+13. MODIFIER-F04 — poco hecha, al punto y muy hecha; en «Extras», «Extra de queso», con «Extras» abierto desde el enlace copiado de su hoja.
 14. MODIFIER-F11 — «Extra de queso» lleva leche.
 15. MODIFIER-F05 — «Punto de la carne» a la categoría de las carnes y «Extras» a la tarta.
 16. MODIFIER-F03 — un grupo de la plantilla que sobra se renombra y luego se borra.
