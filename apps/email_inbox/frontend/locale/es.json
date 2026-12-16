@@ -287,11 +287,11 @@
       "reply": {
         "prompt": "¿Qué quieres responder?",
         "suggestion": "Contesta que lo miramos y le decimos algo hoy",
-        "placeholder": "Dime qué quieres responder"
+        "placeholder": "Dime qué respondo"
       },
       "new": {
         "prompt": "Dime a quién y qué quieres escribir.",
-        "placeholder": "Dime a quién y qué escribir"
+        "placeholder": "¿A quién y qué escribo?"
       },
       "adjust": "Pide un ajuste"
     }

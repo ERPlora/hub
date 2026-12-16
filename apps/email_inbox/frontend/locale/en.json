@@ -287,11 +287,11 @@
       "reply": {
         "prompt": "What do you want to answer?",
         "suggestion": "Answer that we will look into it and get back to them today",
-        "placeholder": "Tell me what you want to answer"
+        "placeholder": "Tell me what to answer"
       },
       "new": {
         "prompt": "Tell me whom you want to write to and what.",
-        "placeholder": "Tell me whom to write to and what"
+        "placeholder": "Whom to write, and what?"
       },
       "adjust": "Ask for a change"
     }

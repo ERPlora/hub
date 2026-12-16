@@ -753,7 +753,7 @@ Pasos:
 1. Con una conversación abierta, toca **Redactar con el asistente** en su redactor (o el asistente de la barra de
    arriba): se abre al lado y dice arriba lo que tienes abierto, «Cena de empresa, 12 personas · Lucía Ferrer». Si aún no
    le has pedido nada, pregunta «¿Qué quieres responder?», con una sugerencia que se pide con un toque, y su caja dice
-   «Dime qué quieres responder»; cuando ya ha escrito, «Pide un ajuste». En el móvil ocupa la pantalla entera.
+   «Dime qué respondo»; cuando ya ha escrito, «Pide un ajuste». En el móvil ocupa la pantalla entera.
 2. Dile qué quieres responder: «dile que el jueves a las 10 le va bien». Contesta con una línea y escribe la respuesta
    en el redactor, sin enviarla: si estaba plegado, se despliega, y si ya tenía texto, lo sustituye. Debajo del texto
    sale «Borrador del asistente» con **Deshacer**, y se guarda como cualquier borrador (EMAIL_INBOX-F24).

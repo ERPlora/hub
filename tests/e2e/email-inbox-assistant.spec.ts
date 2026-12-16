@@ -247,7 +247,7 @@ for (const size of SIZES) {
     const suggestion = panel(page).locator('[data-testid=assistant-shortcut]');
     await expect(panel(page).locator('[data-testid=assistant-empty]')).toContainText('¿Qué quieres responder?');
     await expect(suggestion).toHaveText('Contesta que lo miramos y le decimos algo hoy');
-    await expect(box).toHaveAttribute('placeholder', 'Dime qué quieres responder');
+    await expect(box).toHaveAttribute('placeholder', 'Dime qué respondo');
     await capturedAtSizes(page, `email-inbox-assistant-start-${size.label}`, [size], () => expect(suggestion).toBeVisible());
     await page.setViewportSize({ width: size.width, height: size.height });
 

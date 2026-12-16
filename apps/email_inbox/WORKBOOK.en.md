@@ -766,7 +766,7 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:545cdfa98a24 -->
+<!-- from WORKBOOK.md sha256:322d4a82ca6f -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -775,7 +775,7 @@ Steps:
 1. With a conversation open, tap **Draft with the assistant** in its composer (or the assistant in the top bar): it
    opens beside it and says at the top what you have open, "Company dinner, 12 people · Lucía Ferrer". If you have not
    asked it anything yet, it asks "What do you want to answer?", with a suggestion you ask for with a tap, and its box
-   says "Tell me what you want to answer"; once it has written, "Ask for a change". On a phone it takes the whole
+   says "Tell me what to answer"; once it has written, "Ask for a change". On a phone it takes the whole
    screen.
 2. Tell it what you want to answer: "tell her Thursday at 10 suits us". It answers with a line and writes the reply in
    the composer, without sending it: if the composer was folded, it unfolds, and if it already had text, it replaces
