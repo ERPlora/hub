@@ -1,14 +1,9 @@
 // The public page's letters come from the page itself: apps/website/look.py writes each template's families as
 // `--ws-display-font` and `--ws-text-font` in the page's <style>, and the business's other public pages get the same
 // families from it. The stylesheet names no family of its own, so the two can never drift apart.
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { describe, expect, it } from 'vitest';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const SITE_CSS = readFileSync(join(HERE, 'site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+import { SITE_CSS } from '../__tests__/site-css';
 
 /** The declarations of the rule whose selector list is exactly `selector`. */
 function rule(selector: string): string {

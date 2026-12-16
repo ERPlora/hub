@@ -1,0 +1,95 @@
+/* PublicSitePage: a public page in the look of the business's website, its bar, its footer and its links. */
+/* The page's own background too: the shell rounds the content's corners, and the device's canvas would show there. */
+.public-site {
+  font-family: var(--ion-font-family);
+  color: var(--ion-text-color);
+  background: var(--ion-background-color);
+}
+.public-site__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+.public-site__bar {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--ep-border);
+  background: var(--ion-background-color);
+}
+.public-site__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  color: var(--ion-text-color);
+  font-family: var(--ep-display-font);
+  font-size: 1.375rem;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.public-site__logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: var(--ep-radius-sm);
+}
+.public-site__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+.public-site__links--column {
+  flex-direction: column;
+}
+.public-site__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ep-touch-min);
+  color: var(--ep-text-muted);
+  text-decoration: none;
+}
+.public-site__link:hover,
+.public-site__link[aria-current='page'] {
+  color: var(--ion-text-color);
+}
+.public-site__link[aria-current='page'] {
+  text-decoration: underline 2px var(--ion-color-primary);
+  text-underline-offset: 0.4em;
+}
+.public-site__footer {
+  margin-top: 2.5rem;
+  padding-block: 2rem 1.5rem;
+  border-top: 1px solid var(--ep-border);
+  background: var(--ep-surface-muted);
+}
+.public-site__footer .public-site__row {
+  align-items: flex-start;
+}
+.public-site__signature {
+  min-width: 0;
+}
+.public-site__line {
+  margin: 0.5rem 0 0;
+  color: var(--ep-text-muted);
+  font-size: 0.875rem;
+}
+.public-site__credit {
+  max-width: 1140px;
+  margin: 1.5rem auto 0;
+  padding: 1rem 1rem 0;
+  box-sizing: border-box;
+  border-top: 1px solid var(--ep-border);
+  color: var(--ep-text-muted);
+  font-size: 0.875rem;
+}
+.public-site__credit a {
+  color: inherit;
+}

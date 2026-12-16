@@ -2,17 +2,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick } from 'vue';
 
+import { fakeMedia } from '../__tests__/fake-media';
 import { useMediaQuery } from './media-query';
-
-function fakeMedia(matches: boolean) {
-  const listeners = new Set<(event: { matches: boolean }) => void>();
-  const media = {
-    matches,
-    addEventListener: vi.fn((_: string, fn: (event: { matches: boolean }) => void) => listeners.add(fn)),
-    removeEventListener: vi.fn((_: string, fn: (event: { matches: boolean }) => void) => listeners.delete(fn)),
-  };
-  return { media, matchMedia: vi.fn(() => media), change: (now: boolean) => listeners.forEach((fn) => fn({ matches: now })) };
-}
 
 describe('useMediaQuery', () => {
   it('answers the query and follows it until its scope ends', async () => {

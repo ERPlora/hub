@@ -47,13 +47,15 @@ def linked(monkeypatch, *paths: str) -> None:
 # The letters
 
 
-def test_each_template_has_the_letters_of_its_headings_and_of_its_text():
-    assert LETTERS == {
-        "classic": {"display": SERIF_DISPLAY, "text": SANS},
-        "modern": {"display": SANS, "text": SANS},
-        "minimal": {"display": SANS, "text": SERIF_TEXT},
-        "bold": {"display": CONDENSED, "text": SANS},
-    }
+@pytest.mark.parametrize(
+    ("template", "headings", "text"),
+    [("classic", SERIF_DISPLAY, SANS), ("modern", SANS, SANS), ("minimal", SANS, SERIF_TEXT), ("bold", CONDENSED, SANS)],
+)
+def test_each_template_has_the_letters_of_its_headings_and_of_its_text(template, headings, text):
+    assert (LETTERS[template]["display"], LETTERS[template]["text"]) == (headings, text)
+
+
+def test_every_template_has_its_letters():
     assert set(LETTERS) == set(TEMPLATES)
 
 

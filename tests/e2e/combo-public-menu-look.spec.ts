@@ -10,6 +10,7 @@
 // Hub `a`'s site is put back as found and offline, and the menus and their dishes deleted, also when a test fails.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { call } from './combo-menus-helpers';
 import { api } from './hub-api';
 import { createProduct, stamp } from './inventory-helpers';
 import { scrolledTo } from './page-on-view';
@@ -36,9 +37,7 @@ let dayId = '';
 let kidsId = '';
 
 async function created(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<string> {
-  const res = await api<{ id: string }>(context, A, 'POST', path, body);
-  expect(res.status, `${path}: ${JSON.stringify(res.data)}`).toBe(201);
-  return res.data.id;
+  return (await call<{ id: string }>(context, 'POST', path, body, 201)).id;
 }
 
 async function publishedMenu(context: BrowserContext, name: string, dish: string): Promise<string> {
