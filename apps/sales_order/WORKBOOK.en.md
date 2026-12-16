@@ -76,10 +76,11 @@ one tap away. Then, "Customers": a table with Customer (their name and their tow
 they owe; if they have overdue invoices, "Overdue" with its amount, in red). Tapping a customer starts their order.
 
 #### Take the order
-<!-- from WORKBOOK.md sha256:ab21c2cb05c6 -->
+<!-- from WORKBOOK.md sha256:9d976f8b50d8 -->
 The header says the customer, their tax ID, their price list ("Tarifa Hostelería") if they have one and "Pending" with
 what they owe; if they have overdue invoices, a red notice says how many and how much they add up to. The two-arrows
-button ("Change customer") chooses again and keeps what was put down. Below, "Usual" ("Repeat the last order", with the
+button ("Change customer") chooses again and keeps what was put down, at the new customer's prices; on changing a
+pending order it does not show. Below, "Usual" ("Repeat the last order", with the
 date and the lines of that order, and what the customer has ordered, the most ordered first, with "Last time: N"),
 "Catalog" (the categories of Inventory) and the magnifier ("Search everything"). Each row says the product, its price
 without VAT for that customer (sold by weight, "≈ 5 kg/box · €8.10/kg"), "N left" if it is at its minimum or below,
@@ -116,7 +117,7 @@ and Payment ("Paid" or "Due on …"), and the Note if it has one. The lines (Pro
 their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:4ed1f3321359 -->
+<!-- from WORKBOOK.md sha256:308b6889602f -->
 
 | State | What the person sees |
 |---|---|
@@ -130,6 +131,7 @@ their kilos and the price per kilo) and the breakdown. On a pending one, "Delive
 | Still to weigh | "N lines still to weigh" and each field without kilos says "Write the kilos": the invoice waits. |
 | Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
 | Loading failed | "The customers", "the products" or "the orders could not be loaded", with "Retry". |
+| Prices failed | "The prices for this customer could not be loaded" with "Retry" on changing the customer or opening a pending order; until they are, the order is not saved. |
 | App inactive | "This app is not active in this business". |
 
 ## Flows
@@ -172,7 +174,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:314bace0a489 -->
+<!-- from WORKBOOK.md sha256:4e899a7b528b -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -185,12 +187,15 @@ Steps:
 4. A product sold by weight shows the approximate weight of the box and the price per kilo, and its amount comes with
    "≈".
 5. On a tablet and a phone, the bar at the bottom keeps adding up; "Review order" opens the order.
+6. With lines put down, "Change customer" and choose another: each line takes the new customer's price, the one its row
+   says, and the bar, the breakdown and the total follow it. It is the price the order is saved with.
 In: the active products of Inventory with their tax category, their stock, their unit and their weight per box; each
 one's price for that customer, from Price lists (their group's price list or, without one, the catalog's), without VAT;
 each product's VAT rate, from Taxes.
 Out: the lines on screen, not saved yet. A product out of stock can be ordered, with its notice.
 If it fails: "The products could not be loaded" with "Retry". A product without a tax category does not come out: it
-could not be invoiced.
+could not be invoiced. If the new customer's prices do not load, the order says "The prices for this customer could not
+be loaded" with "Retry", and until they are it is neither saved nor delivered.
 Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18
 
 ### SALES_ORDER-F03 Repeat the last order with today's prices
@@ -318,19 +323,23 @@ If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:71db01f5ab56 -->
+<!-- from WORKBOOK.md sha256:58d768b2ea82 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
 Steps:
 1. In **Orders**, "⋮" → "Change" of a pending order: the taking of the order opens with "Change P-2026-0142", its
-   customer, its lines with their discounts, its delivery and its note.
+   customer, its lines with their discounts, its delivery and its note. Each line comes at today's price, the one it
+   is saved with, even if the order was taken at another. The customer does not change: for another one, it is
+   cancelled and a new order is taken.
 2. Change what is needed and press "Save order": "Order P-2026-0142 updated" comes out. Or "Deliver and invoice" saves
    it and invoices it at once.
 In: the pending order.
 Out: the order with its new lines, each one with today's price; Sales orders tells of the change
 (`sales_order.order.updated`).
-If it fails: an order no longer pending is not changed: "This order is no longer pending delivery".
+If it fails: an order no longer pending is not changed: "This order is no longer pending delivery". If today's prices
+do not load, the order says "The prices for this customer could not be loaded" with "Retry", and until they are it is
+neither saved nor delivered.
 Involved: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancel a pending order
@@ -395,7 +404,7 @@ Involved: CUSTOMER-F16
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:6678a6d6df9d -->
+<!-- from WORKBOOK.md sha256:0dc97d9323ce -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -404,6 +413,7 @@ Involved: CUSTOMER-F16
 | The customers to choose from, with their last order and what they owe, and the three recent ones | view | F01 | `sales_order.order.customers` |
 | A customer's usual (what they have ordered, with the quantity of the last time) and their last order, with today's prices | view | F02, F03 | `sales_order.order.usual` |
 | The catalog for a customer: products by category or search, with their price without VAT, their VAT and their stock | view | F02 | `sales_order.order.catalog` |
+| Some products at a customer's price, as the catalog has them, for the lines already put down on changing the customer | view | F02 | `sales_order.order.prices` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:bd4bdda0d75a -->

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The order on screen (SALES_ORDER-F04 to F06): its lines, the delivery day (not before today) and the note, what it
-// adds up to, and «Save order» or «Deliver and invoice». If saving fails, the order stays as it is with «Retry».
+// adds up to, and «Save order» or «Deliver and invoice». If saving fails, the order stays as it is with «Retry»; while its
+// lines are priced for the customer chosen instead, or if that failed (with «Retry»), it cannot be saved.
 // While it has something not saved, leaving the screen asks first. While a discount is refused, neither goes on: the
 // person is taken to that discount instead.
 import { DateField, EmptyState, InlineFeedback } from '@erplora/ui/components';
@@ -22,13 +23,17 @@ const props = withDefaults(
     heading?: boolean;
     saving?: boolean;
     failure?: string | null;
+    /** Its lines, priced for the customer on screen: `loading` while they are read again for another one. */
+    pricing?: 'ready' | 'loading' | 'error';
+    pricingFailure?: string | null;
   }>(),
-  { heading: false, saving: false, failure: null },
+  { heading: false, saving: false, failure: null, pricing: 'ready', pricingFailure: null },
 );
-const emit = defineEmits<{ save: []; deliver: [] }>();
+const emit = defineEmits<{ save: []; deliver: []; reprice: [] }>();
 useUnsavedScreen(props.draft.unsaved);
 
 const empty = computed(() => props.draft.items.value.length === 0);
+const held = computed(() => empty.value || props.saving || props.pricing !== 'ready');
 const lines = useTemplateRef<InstanceType<typeof OrderLines>>('lines');
 
 function unlessRefused(then: () => void): void {
@@ -76,6 +81,25 @@ function unlessRefused(then: () => void): void {
           </ion-button>
         </template>
       </InlineFeedback>
+      <InlineFeedback
+        v-if="pricing === 'error'"
+        data-testid="sales-order-prices-failed"
+        tone="danger"
+        role="alert"
+        :heading="$t('sales_order.panel.pricesFailed')"
+      >
+        {{ pricingFailure }}
+        <template #actions>
+          <ion-button
+            data-testid="sales-order-prices-retry"
+            fill="outline"
+            size="small"
+            @click="$emit('reprice')"
+          >
+            {{ $t('sales_order.retry') }}
+          </ion-button>
+        </template>
+      </InlineFeedback>
       <EmptyState
         v-if="empty"
         icon="document-text-outline"
@@ -118,7 +142,7 @@ function unlessRefused(then: () => void): void {
         <ion-button
           data-testid="sales-order-save"
           fill="outline"
-          :disabled="empty || saving"
+          :disabled="held"
           @click="unlessRefused(() => emit('save'))"
         >
           <ion-spinner
@@ -130,7 +154,7 @@ function unlessRefused(then: () => void): void {
         </ion-button>
         <ion-button
           data-testid="sales-order-deliver"
-          :disabled="empty || saving"
+          :disabled="held"
           @click="unlessRefused(() => emit('deliver'))"
         >
           {{ $t('sales_order.panel.deliver') }}
