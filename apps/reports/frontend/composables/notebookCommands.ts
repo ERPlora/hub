@@ -2,7 +2,7 @@ import { useLiveClient } from '@erplora/ui/sdk';
 
 import { addToBoard } from '../../../../base/frontend/lib/home-board';
 import type { BlockOut, ChartView, ReportOut, ReportPeriodIn } from '../operations';
-import { addCopy, moveBlock, removeBlock } from '../lib/blocks';
+import { addCopy, keepResult, keepResults, moveBlock, removeBlock } from '../lib/blocks';
 import type { NotebookState } from './notebookState';
 
 export function useNotebookCommands(id: string, state: NotebookState) {
@@ -24,7 +24,7 @@ export function useNotebookCommands(id: string, state: NotebookState) {
 
   async function duplicate(block: BlockOut): Promise<void> {
     const copy = await client.api.call('reports.block.duplicate', { id: block.id });
-    if (state.report.value) update(addCopy(state.report.value.blocks, copy));
+    if (state.report.value) update(addCopy(state.report.value.blocks, keepResult(copy, block)));
   }
 
   async function move(block: BlockOut, position: number): Promise<void> {
@@ -38,7 +38,8 @@ export function useNotebookCommands(id: string, state: NotebookState) {
   }
 
   async function save(title: string): Promise<void> {
-    state.report.value = await client.api.call('reports.report.save', { id, title });
+    const saved = await client.api.call('reports.report.save', { id, title });
+    state.report.value = { ...saved, blocks: keepResults(saved.blocks, state.report.value?.blocks ?? []) };
   }
 
   async function changePeriod(choice: Omit<ReportPeriodIn, 'id'>, recalculate: () => Promise<void>): Promise<void> {

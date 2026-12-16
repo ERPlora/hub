@@ -161,7 +161,8 @@ con sus permisos.
 Sale: el último resultado del bloque, o por qué no se pudo calcular, dicho en llano; aviso `reports.block.calculated`.
 Cómo se calcula por dentro no sale nunca a la pantalla. Mientras se calcula no queda abierta ninguna transacción del
 negocio.
-Si falla: un cálculo que no sale ni ajustado, «No se ha podido calcular este bloque.»; pasado el tiempo, «El cálculo ha
+Si falla: un cálculo que no sale ni ajustado, o que no enseña nada, «No se ha podido calcular este bloque.»;
+pasado el tiempo, «El cálculo ha
 tardado demasiado.»; una fuente por encima del tope, «Hay demasiados datos en las ventas para
 calcularlos de una vez: acorta el periodo o filtra más.», sin calcular nada sobre datos a medias; si el cálculo no
 está disponible, «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar**. Una fuente que la
