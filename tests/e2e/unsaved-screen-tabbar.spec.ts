@@ -6,28 +6,20 @@
 // Spanish, with a capture of the bar after «Keep editing» at each size.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
-import { hostPage, signedInSpanish } from './login';
+import { appsOnForTheFile } from './local-owner-apps';
+import { signedInSpanish } from './login';
 import { FLEET_SIZES, shown, testid } from './page-on-view';
 import { cleanSalesOrders, shopFor } from './sales-order-helpers';
 import { A } from './stack';
 
 const UPRIGHT = { width: 820, height: 1180 };
 const SIDEWAYS = { width: 1180, height: 820 };
-const turnedOn: string[] = [];
 
-test.beforeAll(async ({ browser }) => {
-  const { context } = await hostPage(browser, A);
-  await turnOnMissing(context, A, ['sales_order', 'expense'], turnedOn);
-  await context.close();
-});
+appsOnForTheFile(['sales_order', 'expense']);
 
-test.afterAll(async ({ browser }) => {
+test.afterAll(() => {
   cleanSalesOrders();
-  const { context } = await hostPage(browser, A);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
 });
 
 const question = (page: Page): Locator => page.locator('ion-modal.ep-confirm-dialog').last();
