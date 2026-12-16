@@ -4,6 +4,8 @@ Requests go to business A's host (``HOST``, scope ``A``) with Django's sync test
 transaction.
 """
 
+import base64
+
 import pytest
 from live.ninja import ensure_api_parity
 
@@ -18,6 +20,7 @@ from .conftest import HOST, HUB_DB, A, make_table
 ROUTES = {
     ("GET", "/online_order/qr_codes", "online_order.qr_code.list"),
     ("POST", "/online_order/qr_codes/regenerate", "online_order.qr_code.regenerate"),
+    ("GET", "/online_order/qr_codes/pdf", "online_order.qr_code.pdf"),
     ("GET", "/online_order/orders", "online_order.order.list"),
     ("GET", "/online_order/orders/count_pending", "online_order.order.count_pending"),
     ("POST", "/online_order/orders/accept", "online_order.order.accept"),
@@ -74,6 +77,17 @@ def test_a_manager_regenerates_a_table_s_code_and_reads_it(manager_client):
     [row] = listed.json()["rows"]
     assert (row["code"], row["url"]) == (made.json()["code"], made.json()["url"])
     assert row["url"].startswith(f"http://{HOST}/p/{A.key}/order/")
+
+
+@HUB_DB
+def test_a_manager_downloads_the_cards_of_the_tables_asked_for(manager_client):
+    four, five = make_table("4"), make_table("5")
+    for table in (four, five):
+        post(manager_client, "/online_order/qr_codes/regenerate", {"id": str(table.id)})
+    response = get(manager_client, "/online_order/qr_codes/pdf", table_ids=[str(four.id), str(five.id)])
+    assert response.status_code == 200
+    assert response.json()["filename"] == "Table QR codes.pdf"
+    assert base64.b64decode(response.json()["content_base64"]).startswith(b"%PDF-")
 
 
 @HUB_DB
