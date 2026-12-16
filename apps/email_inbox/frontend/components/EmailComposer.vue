@@ -88,9 +88,10 @@ const answered = computed(() => {
   return props.thread.find((one) => one.id === own) ?? props.thread.find((one) => one.direction === 'inbound') ?? props.thread[0];
 });
 
-// Something kept, or somebody else's draft, shows open; a new email is always open.
-watch([() => draft.mine.value?.id, () => draft.other.value?.id, () => draft.onItsWay.value?.id], () => {
+// Something kept, or somebody else's draft, shows open; a new email is always open. A reply that has left folds it back.
+watch([() => draft.mine.value?.id, () => draft.other.value?.id, () => draft.onItsWay.value?.id], (_, [, , was]) => {
   if (draft.locked.value || draft.written.value) open.value = true;
+  else if (reply && was) open.value = false;
 });
 watch(draft.holding, (now) => emit('holding', now));
 watch(draft.sending, (now) => emit('sending', now));

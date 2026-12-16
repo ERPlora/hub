@@ -124,6 +124,15 @@ describe('EmailComposer: a reply', () => {
     expect(m.sent().map((call) => [call.path, call.body])).toContainEqual(['/api/email_inbox/drafts/cancel', { id: 'd1' }]);
   });
 
+  it('folds back once its reply on its way has left, and stays open with the words if it comes back', async () => {
+    const m = await mountReply(draft({ status: 'sending', text: 'Sale ya' }));
+    await m.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] }, {}, 2);
+    expect([prop(m.composer(), 'open'), prop(m.composer(), 'disabled')]).toEqual([false, false]);
+    const back = await mountReply(draft({ status: 'sending', text: 'Sale ya' }));
+    await back.result('email_inbox.draft.for_conversation', { draft: draft({ text: 'Sale ya', version: 4 }), reply_to: [LUCIA] }, {}, 2);
+    expect([prop(back.composer(), 'open'), prop(back.composer(), 'modelValue')]).toEqual([true, 'Sale ya']);
+  });
+
   it('tells who sends somebody else’s reply on its way, with no «Take the draft»', async () => {
     const m = await mountReply(draft({ status: 'sending', mine: false, author_name: 'Marta' }));
     const line = m.wrapper.findComponent(SendingLine);
@@ -169,6 +178,17 @@ describe('EmailComposer: a reply', () => {
     await flush();
     expect(prop(no.composer(), 'error')).toBe('The account no longer accepts its password.');
     expect(prop(no.composer(), 'modelValue')).toBe('Hola');
+  });
+
+  it('says whom a reply must go to when «To» was emptied, and keeps what is written', async () => {
+    const refused = { error: { code: 'invalid_payload', message: 'Enter who it goes to.', fields: { to: 'Enter who it goes to.' } } };
+    const m = await mountReply(draft(), { '/api/email_inbox/drafts/send': [422, refused] });
+    m.wrapper.findComponent(EmailFields).vm.$emit('update:to', []);
+    await flush();
+    m.composer().vm.$emit('send');
+    await flush();
+    expect(m.sent().find((call) => call.path === '/api/email_inbox/drafts/save')?.body).toMatchObject({ to: [] });
+    expect([prop(m.composer(), 'error'), prop(m.composer(), 'modelValue')]).toEqual(['Enter who it goes to.', 'Hola']);
   });
 
   it('sends only with something written or a file', async () => {
