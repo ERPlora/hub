@@ -424,7 +424,6 @@ test('CASH_REGISTER-F16: «Print» sends the Z report to the receipt printer; wi
     await setUpFromItself(context, REPORT_DEVICE, `${LABEL} device`, target);
     await fleetShots(page, 'CASH_REGISTER-F16-sent', async (p) => {
       await dismissToasts(p);
-      await afterADoubleTap(p);
       await print.click();
       await expect(toastSaying(p, `Sent to ${name}.`)).toBeVisible();
     });
