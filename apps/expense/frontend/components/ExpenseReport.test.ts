@@ -148,6 +148,26 @@ describe('ExpenseReport', () => {
     expect(reconnect).toHaveBeenCalledOnce();
   });
 
+  it('says under the picker that the period has not started, as no data rather than a failed load', async () => {
+    const s = await setup('en', '/expense/dashboard?period=2027-01');
+    const reason = 'That period has not started yet.';
+    const refusal = { code: 'invoice.revenue_not_started', message: reason, fields: { period: reason } };
+    for (const op of ['expense.balance.summary', 'expense.balance.breakdown'] as const) {
+      const id = subId(s.client, op, { period: '2027-01' });
+      s.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id, error: refusal })}\n\n`);
+    }
+    await flush();
+    expect(s.wrapper.get('[data-testid="expense-period-error"]').text()).toBe(reason);
+    expect(s.wrapper.find('[data-testid="expense-balance-retry"]').exists()).toBe(false);
+    const balanceCards = s.wrapper.findAllComponents(StatCard).filter((card) => card.props('testid')?.startsWith('expense-balance'));
+    expect(balanceCards.map((card) => [card.props('loading'), card.props('error')])).toEqual(Array(7).fill([false, false]));
+    const chart = s.wrapper.getComponent(BarChart);
+    expect([chart.props('loading'), chart.props('error')]).toEqual([false, false]);
+    expect(s.wrapper.findAllComponents(ExpenseBars).map((bars) => [bars.props('loading'), bars.props('error')])).toEqual(Array(2).fill([false, false]));
+    const upcoming = s.wrapper.getComponent(UpcomingList);
+    expect([upcoming.props('loading'), upcoming.props('error')]).toEqual([false, false]);
+  });
+
   it('says the app is not active instead of a page of failed figures', async () => {
     const s = await setup();
     s.net.lastStream().push(errorFrame(subId(s.client, 'expense.balance.summary', { period: '2026-12' }), 'app_inactive'));

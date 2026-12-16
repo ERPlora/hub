@@ -442,7 +442,7 @@ corrected.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:7675b7f45e53 -->
+<!-- from WORKBOOK.md sha256:99bfa948c759 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Dashboard
@@ -471,7 +471,8 @@ Out: nothing saved. The figures:
 - Expenses by category and suppliers you spent most on: the period's expenses, counted as Expenses; of the
   suppliers, the five you spent most on.
 If it fails: "The balance could not be loaded" with the reason and "Retry". A period that has not started yet,
-also dates that start after today, gives that same notice with the reason "That period has not started yet.".
+also dates that start after today, is not a failure: "That period has not started yet." shows under the period
+picker and each block says there is no data, with no "Retry".
 Involved: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 See the month's balance on the Home
