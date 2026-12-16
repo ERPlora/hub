@@ -10,6 +10,8 @@
     "save": "Guardar",
     "retry": "Reintentar",
     "close": "Cerrar",
+    "backToList": "Volver a la lista",
+    "unsent": "Lo que has escrito no se ha enviado.",
     "noPermission": "No tienes permiso",
     "live": {
       "reconnecting": "Reconectando…",
@@ -98,6 +100,7 @@
       "unlink": "Desunir",
       "assignedTo": "Asignada a",
       "statusLabel": "Estado",
+      "more": "Más acciones",
       "moveToOther": "Mover a Otros",
       "moveToImportant": "Mover a Importantes",
       "moveOnce": "Solo esta conversación",
@@ -106,6 +109,7 @@
       "actionError": "No se pudo hacer el cambio"
     },
     "thread": {
+      "inReplyTo": "En respuesta a {name} · {when}",
       "label": "Correos de la conversación",
       "to": "Para: {addresses}",
       "cc": "Cc: {addresses}",
@@ -141,6 +145,7 @@
     },
     "compose": {
       "title": "Correo nuevo",
+      "notSent": "No se pudo enviar. Lo escrito sigue aquí.",
       "from": "Desde",
       "to": "Para",
       "cc": "Cc",

@@ -2227,12 +2227,12 @@ es una línea.
   (`ion-modal`, como `PosSheet`) las cierra la shell; las capas propias del TPV, que la shell no ve —el menú ⋮
   (`ScreenMenu.vue`), «Cuentas abiertas» (`OpenChecksPopover`, abierto desde `PosCart.vue`) y el cajón de la cuenta
   del móvil (`PosPage.vue`, solo con la disposición del móvil: en columna no es una capa)— contestan al contrato
-  `erplora:back` de `base/frontend/lib/system-back.ts` con `useSystemBack` (`frontend/composables/pos/`): una pila de
+  `erplora:back` de `base/frontend/lib/system-back.ts` con `useSystemBack` (`base/frontend/lib/system-back-layers.ts`): una pila de
   las capas abiertas (en el orden en que se abrieron, `flush: 'sync'`) y un solo escuchador en `window` mientras no
   está vacía; cada pulsación cierra la de arriba y llama a `preventDefault()`, y un atrás que otro ya tomó se deja.
   Solo cuentan las capas de la pantalla a la vista: otra app abierta desde ⠿ con el cajón o el ⋮ abiertos deja el TPV
   montado debajo (Ionic lo oculta con `ion-page-hidden`), y esa capa no se queda el atrás de la pantalla de encima.
-  Una capa propia nueva del TPV se suma con `useSystemBack(abierta, cerrar)`. Tests: `useSystemBack.test.ts`,
+  Una capa propia nueva del TPV se suma con `useSystemBack(abierta, cerrar)`. Tests: `system-back-layers.test.ts` (de `base`),
   `ScreenMenu.test.ts`, `PosCart.test.ts`, `PosPage.phone.test.ts` y la e2e
   `tests/e2e/sale-pos-system-back.spec.ts` (el puente de la app simulado como en `shell-nav.spec.ts`).
 

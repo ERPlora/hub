@@ -1,8 +1,10 @@
 // When the last email of a conversation came, as the inbox's list says it: the time if it is today, «Yesterday», or the
-// date, always on the business's clock (a tablet on another zone must not move an email by a day).
+// date, always on the business's clock (a tablet on another zone must not move an email by a day). And when each email
+// of a thread came, as short as a mail program says it: the time if it is today, the day of the week and the time for
+// the six days before, and the date before that.
 import { describe, expect, it } from 'vitest';
 
-import { listTime } from './time';
+import { listTime, threadTime } from './time';
 
 const MADRID = 'Europe/Madrid';
 const NOW = new Date('2026-12-03T10:00:00Z'); // 11:00 in Madrid, Thursday 3 December
@@ -27,5 +29,24 @@ describe('listTime', () => {
   it('says nothing without a time, and gives back what is no time as it came', () => {
     expect(listTime(null, { locale: 'es', yesterday: 'Ayer', timeZone: MADRID, now: NOW })).toBe('');
     expect(listTime('soon', { locale: 'es', yesterday: 'Ayer', timeZone: MADRID, now: NOW })).toBe('soon');
+  });
+});
+
+describe('threadTime', () => {
+  const es = { locale: 'es', timeZone: MADRID, now: NOW };
+  it('says the time of an email of today', () => {
+    expect(threadTime('2026-12-03T08:42:00Z', es)).toBe('9:42');
+    expect(threadTime('2026-12-03T08:42:00Z', { ...es, locale: 'en' })).toBe('9:42 AM');
+  });
+
+  it('says the day of the week and the time for the six days before', () => {
+    expect(threadTime('2026-12-02T12:00:00Z', es)).toBe('mié 13:00');
+    expect(threadTime('2026-12-02T12:00:00Z', { ...es, locale: 'en' })).toBe('Wed 1:00 PM');
+    expect(threadTime('2026-11-27T12:00:00Z', es)).toBe('vie 13:00');
+  });
+
+  it('says the date of an older one, with the year when it is another', () => {
+    expect(threadTime('2026-11-26T12:00:00Z', es)).toBe('26 nov');
+    expect(threadTime('2025-11-30T12:00:00Z', es)).toBe('30 nov 2025');
   });
 });

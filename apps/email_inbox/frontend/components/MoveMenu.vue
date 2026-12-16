@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// «Move to Other» / «Move to Important»: a menu that asks whether only this conversation moves or every one of its
-// sender, as Outlook asks when an email leaves the focused inbox.
+// The conversation's «⋮»: «Move to Other» / «Move to Important», asking whether only this conversation moves or every
+// one of its sender, as Outlook asks when an email leaves the focused inbox.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonListHeader, IonPopover } from '@ionic/vue';
 import { computed, ref } from 'vue';
@@ -22,14 +22,19 @@ function choose(always: boolean): void {
 
 <template>
   <ion-button
-    size="small"
     fill="clear"
     class="ei-move"
     data-testid="email-inbox-move"
     :disabled="busy"
+    :aria-label="$t('email_inbox.conversation.more')"
+    :title="$t('email_inbox.conversation.more')"
+    aria-haspopup="true"
     @click="opened = $event"
   >
-    {{ $t(label) }}
+    <HubIcon
+      slot="icon-only"
+      name="ion:ellipsis-vertical"
+    />
   </ion-button>
   <ion-popover
     :is-open="opened !== null"
@@ -38,7 +43,9 @@ function choose(always: boolean): void {
     @did-dismiss="opened = null"
   >
     <ion-list lines="none">
-      <ion-list-header>{{ $t(label) }}</ion-list-header>
+      <ion-list-header data-testid="email-inbox-move-heading">
+        {{ $t(label) }}
+      </ion-list-header>
       <ion-item
         button
         :detail="false"

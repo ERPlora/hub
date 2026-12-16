@@ -7,7 +7,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonPopover } from '@ionic/vue';
 import { onBeforeUnmount, shallowRef } from 'vue';
 
-import { useSystemBack } from '../../composables/pos/useSystemBack';
+import { useSystemBack } from '../../../../../base/frontend/lib/system-back-layers';
 import { isActive, isCapable, onChange, toggle } from '../../lib/fullscreen';
 
 const open = shallowRef(false);
