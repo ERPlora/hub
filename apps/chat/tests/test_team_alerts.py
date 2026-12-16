@@ -15,7 +15,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.utils import timezone
 from live.context import system_context
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat.mail import LEASE
 from apps.chat.models import Attachment, Conversation
@@ -26,33 +26,28 @@ from base import business_mail, scheduler
 from base.models import Hub, Membership
 from base.models.profile import Profile
 from base.roles import OFF, ON
-from base.schemas.scheduler import PendingOut
 from base.tenancy.context import current_alias
 from base.tests.roles import a_role, held_by
 
-from .conftest import HUB_DB, A, Browser, conversation, ctx_for, named, run, team, written
+from .conftest import (
+    HUB_DB,
+    NOON,
+    A,
+    Browser,
+    assert_task_operations,
+    conversation,
+    minutes,
+    named,
+    run,
+    team,
+    written,
+)
 
 pytestmark = HUB_DB
 
-NOON = dt.datetime(2026, 12, 14, 12, 0, tzinfo=dt.UTC)
 NEXT = "chat.team_alert.next_due"
 CARMEN = "carmen@correo.example"
 QUESTION = "¿Tenéis hueco el sábado?"
-
-
-def minutes(count: float) -> dt.timedelta:
-    return dt.timedelta(minutes=count)
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    """The clock stopped at noon; ``clock(at)`` moves it."""
-
-    def move(at: dt.datetime) -> None:
-        monkeypatch.setattr(timezone, "now", lambda: at)
-
-    move(NOON)
-    return move
 
 
 @pytest.fixture
@@ -111,18 +106,14 @@ def link(chat: Conversation) -> str:
 
 
 def test_declarations():
-    assert (get(NEXT).kind, get(NEXT).input, get(NEXT).output) == ("query", NoIn, PendingOut)
-    for name, op_input, op_output in [
-        ("chat.team_alert.run", NoIn, RunOut),
-        ("chat.team_alert.claim", ConversationRef, AlertClaimOut),
-        ("chat.team_alert.record", AlertRecordIn, AlertRecordOut),
-    ]:
-        op = get(name)
-        assert (op.kind, op.input, op.output) == ("command", op_input, op_output)
-    for name in (NEXT, "chat.team_alert.run", "chat.team_alert.claim", "chat.team_alert.record"):
-        op = get(name)
-        assert (op.permission, op.ai_spec(), op.expose_api) == ("chat.receive", INTERNAL, False)
-        assert not ctx_for("hub_owner").has(op.permission)
+    assert_task_operations(
+        NEXT,
+        [
+            ("chat.team_alert.run", NoIn, RunOut),
+            ("chat.team_alert.claim", ConversationRef, AlertClaimOut),
+            ("chat.team_alert.record", AlertRecordIn, AlertRecordOut),
+        ],
+    )
 
 
 def test_the_task_runs_every_minute_on_demand():

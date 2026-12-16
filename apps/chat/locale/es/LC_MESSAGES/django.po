@@ -352,10 +352,6 @@ msgstr "%(customer)s espera respuesta en el chat"
 msgid "Write a message or attach a file."
 msgstr "Escribe un mensaje o adjunta un archivo."
 
-#: schemas/messages.py:22
-msgid "This file could not be read."
-msgstr "No se ha podido leer este archivo."
-
 #: schemas/messages.py:24
 #, python-format
 msgid "Up to %(count)d file and %(mb)d MB in all."
@@ -372,9 +368,18 @@ msgstr ""
 #: services/replies.py:31
 #, python-format
 msgid ""
+"The team has sent %(count)d message in a row. You can write again when the "
+"customer answers."
+msgid_plural ""
 "The team has sent %(count)d messages in a row. You can write again when the "
 "customer answers."
-msgstr ""
+msgstr[0] ""
+"El equipo ha mandado %(count)d mensaje seguido. Podrás escribir de nuevo "
+"cuando el cliente conteste."
+msgstr[1] ""
+"El equipo ha mandado %(count)d mensajes seguidos. Podrás escribir de nuevo "
+"cuando el cliente conteste."
+msgstr[2] ""
 "El equipo ha mandado %(count)d mensajes seguidos. Podrás escribir de nuevo "
 "cuando el cliente conteste."
 

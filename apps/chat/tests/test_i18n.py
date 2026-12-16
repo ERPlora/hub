@@ -27,7 +27,6 @@ def visible_texts() -> set[str]:
         attachments.FILE_GONE,
         messages.EMPTY_MESSAGE,
         public.NOT_TAKEN,
-        messages.FILE_UNREADABLE,
         messages.TOO_MANY_FILES,
         page.LINK_GONE,
         sending.CLOSED,

@@ -3,12 +3,14 @@
 // with the first message, and who uses it under the box; then, under the conversation, whether the answers go by email.
 // The key stays in the browser by the business, an email's link brings it in its fragment (with a mark when the link
 // is the one to stop the emails, which only asks), and one that opens nothing goes back to the start, saying so.
-import { ConfirmDialog, type SupportChatMessage } from '@erplora/ui/components';
+import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  askingToStop,
   click,
+  confirmStopping,
   fakeDoor as door,
   ionValue,
   memoryStorage,
@@ -40,10 +42,7 @@ async function open(api: ApiClient) {
   const texts = () => m.wrapper.findAll('[data-testid="support-chat-message"]').map((el) => el.text());
   const email = () => m.inDoc('chat-start-email') as (HTMLElement & { value?: string; errorText?: string }) | null;
   const box = () => (m.inDoc('support-chat-input') as HTMLElement & { value?: string }).value;
-  const asking = () => {
-    const dialog = m.wrapper.findComponent(ConfirmDialog);
-    return dialog.exists() && dialog.props('open');
-  };
+  const asking = () => askingToStop(m.wrapper);
   const follows = (first: string, then: string) =>
     !!(m.inDoc(first)!.compareDocumentPosition(m.inDoc(then)!) & Node.DOCUMENT_POSITION_FOLLOWING);
   return { ...m, texts, email, box, asking, follows };
@@ -218,11 +217,7 @@ describe('ChatConversation: the emails', () => {
       'chat.public.set_emails': [{ emails: false }, { emails: true }],
     });
     const s = await open(api);
-    await click(s.inDoc('chat-emails-ask-submit'));
-    await settle();
-    expect(calls.at(-1)).toEqual({ op: 'chat.public.set_emails', input: { key: KEY, emails: false } });
-    expect(s.asking()).toBe(false);
-    expect(s.find('chat-emails').text()).toContain('You get no emails from this conversation.');
+    await confirmStopping(s, calls, KEY);
     await click(s.inDoc('chat-emails-resume'));
     await settle();
     expect(calls.at(-1)).toEqual({ op: 'chat.public.set_emails', input: { key: KEY, emails: true } });

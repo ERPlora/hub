@@ -42,6 +42,25 @@ export let everyApp = 0;
 const baseline = () =>
   writeApps(`delete from base_appactivation where host = 'a'; insert into base_appactivation select * from ${ROWS}`);
 
+/** The apps these specs turn on and off by name: they stay chosen. */
+const NAMED = ['flow', 'online_order', 'printing', 'reservation', 'task', 'verifactu', 'website'];
+
+/** `a` chooses as many apps as Gratis allows, as these tests count: the roots `seed_local_hubs` chose beyond them (how
+ *  many depends on what each app requires) stay on without being chosen, as in a business born with them. */
+async function chooseAsManyAsGratis(): Promise<void> {
+  const chosen = "select app from base_appactivation where host = 'a' and state = 'on' and chosen";
+  const count = () => Number(psql(`select count(*) from (${chosen}) as chosen`));
+  const surplus = count() - GRATIS.max_apps;
+  if (surplus > 0) {
+    const named = NAMED.map((app) => `'${app}'`).join(', ');
+    await writeApps(
+      `update base_appactivation set chosen = false where host = 'a' and app in ` +
+        `(${chosen} and app not in (${named}) order by app limit ${surplus})`,
+    );
+  }
+  expect(count(), `a chooses Gratis's ${GRATIS.max_apps} apps`).toBe(GRATIS.max_apps);
+}
+
 async function keepHubA(): Promise<void> {
   photo = keepPhotoOfA(BACKUP);
   hubId = photo.hubId;
@@ -55,9 +74,7 @@ async function keepHubA(): Promise<void> {
   });
   // The development reference stays on without taking a chosen place of Gratis; Reports is a customer app now.
   await writeApps("update base_appactivation set chosen = false where host = 'a' and app = 'demo'");
-  // Expenses stays off in `a`, as in a business that never turned it on: with it on, `a` would choose one app more than
-  // Gratis allows, and these tests count Gratis's 20.
-  await writeApps("update base_appactivation set state = 'off', chosen = false where host = 'a' and app = 'expense'");
+  await chooseAsManyAsGratis();
   psql(`drop table if exists ${ROWS}; create table ${ROWS} as select * from base_appactivation where host = 'a'`);
   everyApp = Number(psql(`select count(*) from ${ROWS} where state = 'on'`));
   expect(everyApp, 'seed_local_hubs wrote every app of a, on').toBeGreaterThan(0);
