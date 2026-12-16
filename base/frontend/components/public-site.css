@@ -202,7 +202,7 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
 .public-site__line {
   margin: 0.5rem 0 0;
   color: var(--ep-text-muted);
-  font-size: 0.875rem;
+  font-size: 0.875em;
 }
 .public-site__footer-links {
   display: grid;
@@ -210,7 +210,7 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.875rem;
+  font-size: 0.875em;
 }
 .public-site__footer-links a {
   color: var(--ep-text-muted);
@@ -218,14 +218,14 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
 }
 .public-site__footer-login .public-site__login {
   padding: 0.25rem 1rem;
-  font-size: 0.875rem;
+  font-size: 0.875em;
 }
 .public-site__credit {
   margin: 1.5rem 0 0;
   padding-top: 1rem;
   border-top: 1px solid var(--ep-border);
   color: var(--ep-text-muted);
-  font-size: 0.875rem;
+  font-size: 0.875em;
 }
 .public-site__credit a {
   color: inherit;
@@ -302,12 +302,17 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+/* Its text a little larger and airier, as the website's (site.css's ws-minimal). */
+.public-site--minimal {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
 .public-site--minimal .public-site__footer-name {
-  font-size: 0.875rem;
+  font-size: 0.875em;
 }
 .public-site--minimal .public-site__link,
 .public-site--minimal .public-site__bar .public-site__login {
-  font-size: 0.875rem;
+  font-size: 0.875em;
 }
 .public-site--minimal .public-site__footer {
   border-top: 0;
