@@ -7,7 +7,6 @@ from django.db.models.functions import Coalesce
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
-from apps.invoice.models import Invoice
 from apps.invoice.queries.invoices import narrowed
 from apps.invoice.queries.overdue import overdue
 from apps.invoice.queries.owed import still_owed
@@ -31,7 +30,7 @@ def list_totals(ctx: OperationContext, params: InvoiceFiltersIn) -> dict:
     # The full invoice that replaces a ticket of the same list repeats the ticket's figures.
     added = listed.exclude(invoice_type=REPLACEMENT, substitutes__in=listed)
     invoiced = added.aggregate(amount=Coalesce(Sum("total_amount"), 0), count=Count("id"))
-    late = Q(pk__in=Invoice.objects.filter(overdue()).values("pk"))
+    late = Q(pk__in=listed.filter(overdue()).values("pk"))
     left = still_owed(listed).aggregate(
         amount=Coalesce(Sum("left"), 0),
         count=Count("id"),
