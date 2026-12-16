@@ -51,7 +51,7 @@ System's
 against what the plan includes and, like Google Workspace, the yellow notice at 80 % and the red one when full.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:6b333f2143c0 -->
+<!-- from WORKBOOK.md sha256:4ea9aad7ec44 -->
 
 - You come in with your ERPlora account; the Hub has no sign-in of its own. On a shared till, after that, each
   person enters with their PIN or their badge.
@@ -62,6 +62,9 @@ against what the plan includes and, like Google Workspace, the yellow notice at 
   the Home only in development, in the tests and in a demo business: never in a customer's.
 - A double tap on a button or on a row's action (on a tablet a tap often repeats) does the action once and shows no
   error notice; if the action says it went well, it says so once.
+- If the first tap changes what is under the finger (a window that shrinks, a list that moves the next row up), the
+  second tap of a double tap does not reach what is left underneath. Two taps in a row on the same thing (an item of
+  the till, the "+" of a quantity) count twice.
 
 ## Screens
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
