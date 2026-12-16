@@ -57,5 +57,6 @@ const invalid = computed(() => ({ 'ion-invalid': !!props.fieldErrors.unit, 'ion-
     name="box_weight"
     :error-text="fieldErrors.box_weight"
     :show-error="showError"
+    positive
   />
 </template>
