@@ -11,7 +11,11 @@ from django.utils import timezone
 from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import HUB_DB, run
 from apps.sale.tests.test_integration_invoice import ISSUER, issuer
-from apps.sale.tests.test_queries_figures import get, post
+from apps.sale.tests.test_queries_figures import CARD, get, post
+from base.models import Membership
+from base.permissions import permissions_of_role
+from base.roles import ON
+from base.tests.roles import a_role, held_by
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("nothing_leaves")]
 
@@ -116,12 +120,13 @@ def test_a_refund_waiting_for_its_rectifying_invoice_takes_its_tax_off_once_it_i
     assert sales_figures() == (220, 200, 20) == home_figures()
 
 
-@issues
-def test_an_employees_figures_take_off_what_a_manager_gave_back_on_her_sale_and_nothing_of_anothers(people):
-    ana, bea, marta = (people[name][1] for name in ("ana", "bea", "marta"))
+def two_canes_each_and_one_given_back_by_the_manager(people) -> None:
+    """Ana and Bea, employees, each sell 2 canes (4.40 €); Marta, the manager, gives one cane back of each sale."""
+    marta = people["marta"][1]
     canes = {"product": "CAN", "quantity": "2"}
-    for client, key in ((ana, "fig-ana-0001"), (bea, "fig-bea-0001")):
-        sale = post(client, "/sale/sales", {"idempotency_key": key, "lines": [canes], "payments": [{"method": "card"}]})
+    for name in ("ana", "bea"):
+        key = f"fig-{name}-0001"
+        sale = post(people[name][1], "/sale/sales", {"idempotency_key": key, "lines": [canes], "payments": CARD})
         back = {
             "sale_id": sale["id"],
             "reason": "Spilt",
@@ -129,5 +134,26 @@ def test_an_employees_figures_take_off_what_a_manager_gave_back_on_her_sale_and_
             "lines": [{"line_id": sale["lines"][0]["id"], "quantity": "1"}],
         }
         assert post(marta, "/sale/sales/refund", back)["invoice_status"] == "issued"
-    stats = get(ana, "/sale/sales/stats")
-    assert (stats["total_revenue"], stats["net_total"], stats["tax_total"]) == (220, 200, 20)
+
+
+def figures_of(client) -> tuple[int, int, int]:
+    stats = get(client, "/sale/sales/stats")
+    return stats["total_revenue"], stats["net_total"], stats["tax_total"]
+
+
+@issues
+def test_an_employees_figures_take_off_what_a_manager_gave_back_on_her_sale_and_nothing_of_anothers(people):
+    two_canes_each_and_one_given_back_by_the_manager(people)
+    assert figures_of(people["ana"][1]) == (220, 200, 20)
+
+
+@issues
+def test_a_role_that_counts_everyones_sales_takes_off_every_refund_even_without_seeing_everyones_invoices(people):
+    # The business's own role: everyone's sales and the business totals, but only her own invoices.
+    employee = dict.fromkeys(permissions_of_role(Membership.Role.EMPLOYEE), ON)
+    held_by(
+        people["ana"][0],
+        a_role("Shift lead", **employee, sale__view_all_sales=ON, base__view_business_totals=ON),
+    )
+    two_canes_each_and_one_given_back_by_the_manager(people)
+    assert figures_of(people["ana"][1]) == (440, 400, 40)
