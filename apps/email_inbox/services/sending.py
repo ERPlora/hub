@@ -42,10 +42,17 @@ NOT_RETRYABLE = _("Only an email that did not leave is sent again.")
 _NOT_SENT = {REFUSED_CODE: business_mail.REFUSED, NO_ANSWER_CODE: business_mail.UNAVAILABLE}
 
 
+def stopped(account: Account) -> str:
+    """Why nothing leaves ``account`` now; empty while it talks to its servers."""
+    if account.status != Account.Status.PASSWORD_REJECTED:
+        return ""
+    why = SIGNED_OUT if account.transport == Account.Transport.GRAPH else PASSWORD_REJECTED
+    return str(why % {"address": account.address})
+
+
 def refuse_stopped(account: Account) -> None:
-    if account.status == Account.Status.PASSWORD_REJECTED:
-        why = SIGNED_OUT if account.transport == Account.Transport.GRAPH else PASSWORD_REJECTED
-        raise Conflict(str(why % {"address": account.address}), code=PASSWORD_REJECTED_CODE)
+    if why := stopped(account):
+        raise Conflict(why, code=PASSWORD_REJECTED_CODE)
 
 
 def sent_out(message: Message) -> dict:

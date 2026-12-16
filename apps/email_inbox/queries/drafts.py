@@ -16,7 +16,8 @@ from live.operations import INTERNAL, operation
 from apps.email_inbox import composing
 from apps.email_inbox.models import Conversation, Draft, Message
 from apps.email_inbox.queries import access
-from apps.email_inbox.queries.conversations import actor_id, page
+from apps.customer.queries.contact import sees_contact
+from apps.email_inbox.queries.conversations import actor_id, page, refuse_addresses
 from apps.email_inbox.schemas.drafts import (
     DraftListIn,
     DraftOut,
@@ -92,6 +93,7 @@ def draft_out(ctx: OperationContext, draft: Draft) -> dict:
         "send_at": draft.send_at,
         "saved_at": draft.saved_at,
         "version": draft.version,
+        "error": draft.error_message,
     }
 
 
@@ -123,7 +125,10 @@ def _row(draft: Draft) -> dict:
 def list_drafts(ctx: OperationContext, params: DraftListIn) -> dict:
     rows = _reachable(ctx).filter(author_id=actor_id(ctx), status=Draft.Status.DRAFT)
     if params.search:
-        rows = rows.filter(contains_text(params.search, "subject", "text", "conversation__subject", "to"))
+        refuse_addresses(ctx, params.search)
+        # Its addresses are searched only by whoever may see them.
+        fields = ("subject", "text", "conversation__subject", *(("to",) if sees_contact(ctx) else ()))
+        rows = rows.filter(contains_text(params.search, *fields))
     rows = rows.select_related("account", "conversation").order_by("-saved_at", "-id")
     return page(rows, params, _row)
 
@@ -153,11 +158,7 @@ def get_draft(ctx: OperationContext, params: DraftRefIn) -> dict:
 )
 def for_conversation(ctx: OperationContext, params: ForConversationIn) -> dict:
     conversation = access.conversation(ctx, params.conversation_id)
-    draft = (
-        Draft.objects.filter(conversation=conversation, status=Draft.Status.DRAFT)
-        .select_related("account", "author")
-        .first()
-    )
+    draft = Draft.objects.filter(conversation=conversation).select_related("account", "author").first()
     recipient = reply_recipient(conversation, answered_by_reply(conversation))
     return {"draft": draft_out(ctx, draft) if draft else None, "reply_to": [recipient] if recipient["address"] else []}
 

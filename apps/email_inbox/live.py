@@ -34,7 +34,7 @@ INBOX = [
 live("email_inbox.account.list", on=[*ACCOUNT, *UNREAD])
 for count in ("email_inbox.account.count_rejected", "email_inbox.account.count_signed_out"):
     live(count, on=[E.ACCOUNT_CONNECTED, E.ACCOUNT_UPDATED, E.ACCOUNT_DISCONNECTED, E.ACCOUNT_SYNCED])
-live("email_inbox.conversation.list", on=[*INBOX, *REACH, *CARD, *E.DRAFT_EVENTS])
+live("email_inbox.conversation.list", on=[*INBOX, *REACH, *CARD, *E.DRAFT_MARK_EVENTS])
 live("email_inbox.conversation.detail", on=[*INBOX, *REACH, *CARD])
 live(
     "email_inbox.message.list",

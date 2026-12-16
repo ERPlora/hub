@@ -14,6 +14,8 @@ from live.errors import Conflict, InvalidPayload, NotFound
 from apps.customer.models import Customer
 from apps.email_inbox.models import Account, AccountAccess, Conversation, Draft, Message, OutgoingFile
 
+from apps.email_inbox.services import draft_sending
+
 from .conftest import HUB_DB, NOW, as_person, events, make_message, run, system
 
 pytestmark = HUB_DB
@@ -61,6 +63,8 @@ def test_send_leaves_it_on_its_way_for_ten_seconds_and_nothing_leaves_yet(clock,
     row = Draft.objects.get(pk=draft.id)
     assert (row.status, row.send_at, row.version) == ("sending", NOW + dt.timedelta(seconds=10), 2)
     assert (out.id, out.send_at, out.conversation_id) == (draft.id, NOW + dt.timedelta(seconds=10), lucia.id)
+    # The screen counts its seconds from the server's own clock, not the device's.
+    assert out.seconds_left == 10
     assert not Message.objects.filter(direction="outbound").exists()
     assert events("email_inbox.draft.scheduled") == [
         {"id": str(draft.id), "conversation_id": str(lucia.id), "account_id": str(citas.id)}
@@ -95,6 +99,16 @@ def test_an_account_that_no_longer_takes_its_password_refuses_it_with_why(clock,
 
     assert refused.value.code == "email_inbox.password_rejected"
     assert "citas@salon.example" in refused.value.message
+    assert Draft.objects.get(pk=draft.id).status == "draft"
+
+
+def test_a_reply_with_nobody_in_to_is_not_sent_and_says_why(clock, citas, lucia, luis):
+    draft = written(luis, lucia, to=[])
+
+    with pytest.raises(InvalidPayload) as refused:
+        send(luis, draft)
+
+    assert refused.value.fields == {"to": "Enter who it goes to."}
     assert Draft.objects.get(pk=draft.id).status == "draft"
 
 
@@ -141,18 +155,6 @@ def test_undo_once_it_left_says_so(clock, citas, lucia, luis):
     assert refused.value.code == "email_inbox.already_sent"
 
 
-def test_undo_while_another_reply_is_being_written_keeps_both_apart(clock, citas, lucia, luis):
-    draft = written(luis, lucia)
-    send(luis, draft)
-    written(luis, lucia, text="Otra respuesta")
-
-    with pytest.raises(Conflict) as refused:
-        act("cancel_send", luis, draft)
-
-    assert refused.value.code == "email_inbox.reply_in_progress"
-    assert Draft.objects.get(pk=draft.id).status == "sending"
-
-
 def test_nobody_else_takes_it_back(clock, citas, lucia, luis, ana):
     draft = written(luis, lucia)
     send(luis, draft)
@@ -180,7 +182,7 @@ def test_it_leaves_as_any_reply_with_the_drafts_id_key_recipients_and_files(cloc
     sent = act("send_now", luis, draft)
 
     message = Message.objects.get(pk=draft.id)
-    assert (sent.id, sent.status, sent.conversation_id) == (draft.id, "queued", lucia.id)
+    assert (sent.left, sent.message_id, sent.conversation_id) == (True, draft.id, lucia.id)
     assert (message.send_key, message.status, message.subject) == (draft.send_key, "queued", "Re: Cena")
     assert message.to == [{"address": "lucia@cliente.example", "name": "Lucía Ferrer"}]
     assert message.cc == [{"address": "jorge@cliente.example", "name": "Jorge"}]
@@ -212,7 +214,7 @@ def test_asking_again_hands_over_the_same_email(clock, citas, lucia, luis):
 
     again = act("send_now", luis, draft)
 
-    assert again.id == first.id
+    assert (again.left, again.message_id) == (True, first.message_id)
     assert Message.objects.filter(direction="outbound").count() == 1
 
 
@@ -272,28 +274,85 @@ def test_the_worker_sends_those_whose_time_came_as_their_author(clock, citas, lu
     assert system("email_inbox.draft.next_due", {}).at == NOW + dt.timedelta(seconds=15)
 
 
-def test_one_whose_author_lost_the_account_comes_back_as_a_draft(clock, citas, lucia, luis):
+def test_one_whose_author_lost_the_account_comes_back_as_a_draft_saying_why(clock, citas, lucia, luis):
     draft = written(luis, lucia)
     send(luis, draft)
     AccountAccess.objects.filter(person=luis.person).delete()
     clock(10)
 
+    with pytest.raises(NotFound):
+        act("send_now", luis, draft)
     assert system("email_inbox.draft.send_due", {}).emails == 0
 
-    assert Draft.objects.get(pk=draft.id).status == "draft"
+    row = Draft.objects.get(pk=draft.id)
+    assert (row.status, row.error_message) == ("draft", "Whoever wrote it no longer has access to citas@salon.example.")
     assert not Message.objects.filter(direction="outbound").exists()
     assert len(events("email_inbox.draft.cancelled")) == 1
 
 
-def test_one_whose_account_stopped_meanwhile_comes_back_as_a_draft(clock, citas, lucia, luis):
+def test_one_whose_account_stopped_meanwhile_comes_back_as_a_draft_saying_why_once(clock, citas, lucia, luis):
     draft = written(luis, lucia)
     send(luis, draft)
     Account.objects.filter(pk=citas.pk).update(status=Account.Status.PASSWORD_REJECTED)
 
-    with pytest.raises(Conflict) as refused:
-        act("send_now", luis, draft)
+    out = act("send_now", luis, draft)
 
-    assert refused.value.code == "email_inbox.password_rejected"
+    assert (out.left, out.message_id) == (False, None)
+    assert "no longer accepts its password" in out.reason
+    row = Draft.objects.get(pk=draft.id)
+    assert (row.status, row.error_message) == ("draft", out.reason)
+    seen = run("email_inbox.draft.for_conversation", {"conversation_id": str(lucia.id)}, as_person(luis)).draft
+    assert seen.error == out.reason
     clock(10)
     assert system("email_inbox.draft.send_due", {}).emails == 0
-    assert Draft.objects.get(pk=draft.id).status == "draft"
+    assert len(events("email_inbox.draft.cancelled")) == 1
+    written(luis, lucia, text="Corregido", send_key=str(draft.send_key), version=row.version)
+    assert Draft.objects.get(pk=draft.id).error_message == ""
+
+
+def test_one_that_cannot_leave_goes_back_with_why_and_the_others_leave(clock, citas, lucia, luis, monkeypatch):
+    broken = written(luis, lucia)
+    send(luis, broken)
+    fine = save(luis, account_id=str(citas.id), to=[{"address": "a@b.example"}], subject="Pedido")
+    send(luis, fine)
+    real = draft_sending.queue
+
+    def queue(ctx, conversation, data, mail, person):
+        if mail["id"] == broken.id:
+            raise RuntimeError("the server of this email fell over")
+        return real(ctx, conversation, data, mail, person)
+
+    monkeypatch.setattr(draft_sending, "queue", queue)
+    clock(10)
+
+    assert system("email_inbox.draft.send_due", {}).emails == 1
+
+    assert Message.objects.filter(pk=fine.id).exists()
+    row = Draft.objects.get(pk=broken.id)
+    assert (row.status, row.error_message) == ("draft", "This email could not leave: try sending it again.")
+    clock(60)
+    assert system("email_inbox.draft.send_due", {}).emails == 0
+
+
+def test_one_whose_key_already_left_is_not_sent_twice_and_the_others_leave(clock, citas, lucia, luis):
+    left = written(luis, lucia)
+    send(luis, left)
+    make_message(lucia, "x@salon.example", send_key=uuid.UUID(str(left.send_key)), direction="outbound", origin="hub")
+    fine = save(luis, account_id=str(citas.id), to=[{"address": "a@b.example"}], subject="Pedido")
+    send(luis, fine)
+    clock(10)
+
+    assert system("email_inbox.draft.send_due", {}).emails == 1
+
+    assert Message.objects.filter(send_key=left.send_key).count() == 1
+    assert not Draft.objects.exists()
+
+
+def test_the_task_quotes_in_the_language_its_author_sent_it_in(clock, citas, lucia, luis):
+    draft = written(luis, lucia)
+    run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis, language="es"))
+    clock(10)
+
+    system("email_inbox.draft.send_due", {})
+
+    assert "escribió:" in Message.objects.get(pk=draft.id).quoted.splitlines()[0]

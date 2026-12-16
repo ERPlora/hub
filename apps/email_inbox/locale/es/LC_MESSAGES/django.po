@@ -786,5 +786,18 @@ msgstr "Este correo está saliendo: deshazlo para cambiarlo."
 msgid "This email was taken back: it did not leave."
 msgstr "Este correo se ha deshecho: no ha salido."
 
-msgid "Another reply is being written in this conversation: send it or throw it away first."
-msgstr "Ya se está escribiendo otra respuesta en esta conversación: envíala o descártala antes."
+
+msgid "language"
+msgstr "idioma"
+
+msgid "why it did not leave"
+msgstr "por qué no salió"
+
+msgid "A reply to this conversation is on its way: wait until it leaves or until it is undone."
+msgstr "Se está enviando una respuesta en esta conversación: espera a que salga o a que se deshaga."
+
+msgid "This email could not leave: try sending it again."
+msgstr "Este correo no ha podido salir: vuelve a enviarlo."
+
+msgid "Whoever wrote it no longer has access to %(address)s."
+msgstr "Quien lo escribió ya no tiene acceso a %(address)s."

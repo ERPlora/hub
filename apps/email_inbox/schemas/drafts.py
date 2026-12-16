@@ -106,6 +106,7 @@ class DraftOut(Schema):
     send_at: datetime | None = Field(description="When one on its way leaves.")
     saved_at: datetime = Field(description="When it was last saved.")
     version: int = Field(description="Its version, the one the next save starts from.")
+    error: str = Field(description="Why it came back from its way without leaving, until it changes.")
 
 
 class DraftRefIn(Schema):
@@ -153,6 +154,14 @@ class DraftSentOut(Schema):
     conversation_id: UUID | None = Field(description="The conversation of a reply; empty for a new email.")
     account_id: UUID = Field(description="The account it leaves from.")
     send_at: datetime = Field(description="When it leaves unless it is taken back before.")
+    seconds_left: float = Field(description="How long until then, on the Hub's clock.")
+
+
+class LeftOut(Schema):
+    left: bool = Field(description="Whether it is in the sending queue now (or already was).")
+    message_id: UUID | None = Field(description="Its email, once it left.")
+    conversation_id: UUID | None = Field(description="Its conversation, once it left.")
+    reason: str = Field("", description="Why it did not leave: it is a draft again.")
 
 
 class DueIn(Schema):

@@ -746,6 +746,7 @@
       "email_inbox__conversation__erased": "se borra una conversación de correo",
       "email_inbox__note__added": "se apunta una nota en una conversación de correo",
       "email_inbox__note__deleted": "se borra una nota de una conversación de correo",
+      "email_inbox__draft__created": "se empieza el borrador de un correo",
       "email_inbox__draft__saved": "se guarda el borrador de un correo",
       "email_inbox__draft__discarded": "se descarta el borrador de un correo",
       "email_inbox__draft__taken": "alguien toma el borrador de un correo de otra persona",

@@ -43,14 +43,17 @@ def test_one_draft_is_written_in_a_conversation_at_a_time(citas, lucia, luis, an
     )
 
 
-def test_one_on_its_way_leaves_room_for_the_next_reply_and_new_emails_are_many(citas, lucia, luis):
+def test_one_on_its_way_holds_its_conversation_and_new_emails_are_many(citas, lucia, luis):
     sending = Draft.Status.SENDING
     Draft.objects.create(account=citas, conversation=lucia, author=luis.person, send_key=uuid.uuid4(), status=sending)
-    Draft.objects.create(account=citas, conversation=lucia, author=luis.person, send_key=uuid.uuid4())
     Draft.objects.create(account=citas, author=luis.person, send_key=uuid.uuid4())
     Draft.objects.create(account=citas, author=luis.person, send_key=uuid.uuid4())
 
-    assert Draft.objects.count() == 4
+    assert violates(
+        "email_inbox_draft_one_per_conversation",
+        lambda: Draft.objects.create(account=citas, conversation=lucia, author=luis.person, send_key=uuid.uuid4()),
+    )
+    assert Draft.objects.count() == 3
 
 
 def test_disconnecting_the_account_takes_its_drafts_and_their_files(citas, lucia, luis):
@@ -75,9 +78,10 @@ def test_a_reply_is_kept_as_its_author_leaves_it_answering_the_last_email(citas,
     assert (draft.to, draft.cc) == (to, [{"address": "jorge@cliente.example", "name": ""}])
     assert (draft.text, draft.status, draft.version) == ("El viernes tenemos sitio.", "draft", 1)
     assert (out.mine, out.author_name, out.account_address, out.version) == (True, "Luis Gil", "citas@salon.example", 1)
-    assert events("email_inbox.draft.saved") == [
+    assert events("email_inbox.draft.created") == [
         {"id": str(draft.id), "conversation_id": str(lucia.id), "account_id": str(citas.id)}
     ]
+    assert events("email_inbox.draft.saved") == []
 
 
 def test_a_new_email_is_kept_for_its_account_without_a_conversation(citas, luis):
@@ -96,7 +100,7 @@ def test_each_save_raises_its_version_and_only_a_change_is_told(citas, lucia, lu
     same = reply(luis, lucia, text="Hola, Lucía", send_key=key, version=2)
 
     assert (second.id, second.version, same.version) == (first.id, 2, 2)
-    assert len(events("email_inbox.draft.saved")) == 2
+    assert (len(events("email_inbox.draft.created")), len(events("email_inbox.draft.saved"))) == (1, 1)
 
 
 def test_a_save_based_on_an_older_version_is_refused_not_written_over(citas, lucia, luis):
@@ -117,6 +121,24 @@ def test_a_second_reply_in_the_same_conversation_is_refused_while_the_first_is_k
         reply(ana, lucia, text="Lo escribe Ana")
 
     assert refused.value.code == "email_inbox.draft_changed"
+
+
+def test_no_reply_is_started_while_one_is_on_its_way_and_it_says_why(citas, lucia, luis, ana):
+    out = reply(luis, lucia, to=[{"address": "reservas@cliente.example"}])
+    run("email_inbox.draft.send", {"id": str(out.id), "version": 1}, as_person(luis))
+
+    with pytest.raises(Conflict) as refused:
+        reply(ana, lucia, text="Lo escribe Ana")
+
+    assert refused.value.code == "email_inbox.reply_on_its_way"
+    assert "on its way" in refused.value.message
+
+
+def test_a_reply_started_without_its_addresses_goes_to_whom_the_email_asks(citas, lucia, luis):
+    out = reply(luis, lucia, to=None, cc=None)
+
+    assert Draft.objects.get(pk=out.id).to == [{"address": "reservas@cliente.example", "name": "Lucía"}]
+    assert Draft.objects.get(pk=out.id).cc == []
 
 
 def test_only_its_author_changes_it(citas, lucia, luis, ana):
@@ -245,20 +267,24 @@ def test_drafts_lists_the_persons_own_latest_first_searched(citas, lucia, luis, 
     assert mine.rows[1].to[0].address == "reservas@cliente.example"
 
 
-def test_one_on_its_way_is_not_among_the_drafts(citas, lucia, luis):
+def test_one_on_its_way_is_not_among_the_drafts_and_its_conversation_shows_it_to_all(citas, lucia, luis, ana):
     out = reply(luis, lucia)
     Draft.objects.filter(pk=out.id).update(status=Draft.Status.SENDING, send_at=timezone.now())
 
     assert run("email_inbox.draft.list", {}, as_person(luis)).rows == []
-    assert run("email_inbox.draft.for_conversation", {"conversation_id": str(lucia.id)}, as_person(luis)).draft is None
+    seen = run("email_inbox.draft.for_conversation", {"conversation_id": str(lucia.id)}, as_person(ana)).draft
+    assert (seen.id, seen.status, seen.author_name, seen.mine) == (out.id, "sending", "Luis Gil", False)
 
 
-def test_the_list_of_conversations_marks_whose_draft_each_one_has(citas, lucia, luis, ana):
-    reply(luis, lucia)
+def test_the_list_of_conversations_marks_whose_draft_each_one_has_also_on_its_way(citas, lucia, luis, ana):
+    out = reply(luis, lucia)
 
     rows = run("email_inbox.conversation.list", {}, as_person(ana)).rows
+    Draft.objects.filter(pk=out.id).update(status=Draft.Status.SENDING, send_at=timezone.now())
+    sending = run("email_inbox.conversation.list", {}, as_person(ana)).rows
 
     assert [(row.draft_author_id, row.draft_author_name) for row in rows] == [(luis.person.id, "Luis Gil")]
+    assert [(row.draft_author_id, row.draft_author_name) for row in sending] == [(luis.person.id, "Luis Gil")]
 
 
 # ── Throwing it away and taking it ──────────────────────────────────────────────────────────────────────────────────

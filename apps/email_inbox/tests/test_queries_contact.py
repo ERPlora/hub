@@ -118,6 +118,20 @@ def test_without_it_a_save_that_does_not_say_its_addresses_keeps_them(staff, lac
     assert (draft.to, draft.cc, draft.text) == ([{"address": NAMELESS, "name": ""}], [{"address": ANA, "name": ""}], "Hola")
 
 
+def test_without_it_drafts_are_not_searched_by_their_addresses(staff, lacking, client):
+    client.force_login(staff["eva"])
+    post(client, "/email_inbox/drafts/save", {
+        "send_key": "018f0000-0000-7000-8000-0000000000d4",
+        "version": 0,
+        "conversation_id": str(staff["nameless"].id),
+        "to": [{"address": NAMELESS}],
+    })
+    assert get(client, "/email_inbox/drafts", search="@gmail.com").status_code == 403
+    assert get(client, "/email_inbox/drafts", search="zoe.ruiz").json()["rows"] == []
+    client.force_login(staff["olga"])
+    assert get(client, "/email_inbox/drafts", search="zoe.ruiz").json()["rows"] == []
+
+
 def test_without_it_the_inbox_is_still_read_and_worked(staff, lacking, client):
     client.force_login(staff["eva"])
     conversation = str(staff["nameless"].id)

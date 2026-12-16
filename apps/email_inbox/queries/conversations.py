@@ -156,7 +156,7 @@ def conversation_out(ctx: OperationContext, row: Conversation) -> dict:
 
 def _authors_of_drafts(conversation_ids: list[UUID]) -> dict[UUID, dict]:
     """Whose reply is being written in each of ``conversation_ids`` that has one: the list marks it."""
-    rows = Draft.objects.filter(conversation_id__in=conversation_ids, status=Draft.Status.DRAFT)
+    rows = Draft.objects.filter(conversation_id__in=conversation_ids)
     rows = with_own_names(rows.select_related("author"), "author")
     return {
         row.conversation_id: {"draft_author_id": row.author_id, "draft_author_name": team_name_at(row, "author")}

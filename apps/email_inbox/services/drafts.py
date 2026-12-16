@@ -19,6 +19,7 @@ from apps.email_inbox.queries.drafts import (
     answered_by_reply,
     draft_out,
     reachable_draft,
+    reply_recipient,
 )
 from apps.email_inbox.schemas.drafts import DraftOut, DraftRefIn, DraftSaveIn
 from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, TOO_HEAVY, size_of
@@ -35,6 +36,8 @@ ON_ITS_WAY_CODE = "email_inbox.draft_on_its_way"
 ON_ITS_WAY = _("This email is on its way: undo it to change it.")
 ALREADY_SENT_CODE = "email_inbox.already_sent"
 ALREADY_SENT = _("This email has already left.")
+REPLY_ON_ITS_WAY_CODE = "email_inbox.reply_on_its_way"
+REPLY_ON_ITS_WAY = _("A reply to this conversation is on its way: wait until it leaves or until it is undone.")
 
 NOT_A_TOOL = {"description": "Not an assistant tool: the inbox's composer keeps what is written.", "risk": "high"}
 
@@ -64,6 +67,15 @@ def refuse_unless_current(draft: Draft, version: int) -> None:
         raise Conflict(str(DRAFT_CHANGED), code=DRAFT_CHANGED_CODE)
 
 
+def _refuse_a_second_reply(conversation) -> None:
+    """One reply at a time in a conversation: the one being written, or the one on its way, which «Undo» brings back."""
+    present = Draft.objects.filter(conversation=conversation).values_list("status", flat=True).first()
+    if present == Draft.Status.SENDING:
+        raise Conflict(str(REPLY_ON_ITS_WAY), code=REPLY_ON_ITS_WAY_CODE)
+    if present is not None:
+        raise Conflict(str(DRAFT_CHANGED), code=DRAFT_CHANGED_CODE)
+
+
 def _new(ctx: OperationContext, data: DraftSaveIn, person) -> Draft:
     """The draft a first save starts: a reply answering the email at the foot of its conversation, or a new email."""
     if data.version != 0:
@@ -72,7 +84,11 @@ def _new(ctx: OperationContext, data: DraftSaveIn, person) -> Draft:
         raise Conflict(str(ALREADY_SENT), code=ALREADY_SENT_CODE)
     if data.conversation_id is not None:
         conversation = access.conversation(ctx, data.conversation_id)
-        draft = Draft(account=conversation.account, conversation=conversation, answers=answered_by_reply(conversation))
+        _refuse_a_second_reply(conversation)
+        answered = answered_by_reply(conversation)
+        draft = Draft(account=conversation.account, conversation=conversation, answers=answered)
+        # Whoever does not see the addresses starts a reply to whom the email asks, as everybody else does.
+        draft.to = [reply_recipient(conversation, answered)] if data.to is None else []
     else:
         draft = Draft(account=access.account(ctx, data.account_id))
     draft.author, draft.send_key = person, data.send_key
@@ -155,9 +171,9 @@ def save_draft(ctx: OperationContext, data: DraftSaveIn) -> dict:
     if created or changed:
         if not created:
             draft.version += 1
-        draft.saved_at = timezone.now()
+        draft.saved_at, draft.error_message = timezone.now(), ""
         draft.save()
-        told(ctx, events.DRAFT_SAVED, draft)
+        told(ctx, events.DRAFT_CREATED if created else events.DRAFT_SAVED, draft)
     return draft_out(ctx, draft)
 
 

@@ -3,22 +3,24 @@ the screen asks for it to leave when its notice ends (``send_now``), and the wor
 the screen did not (``send_due``). Both lock the draft and turn it into an email of the sending queue with the draft's
 id and key, so it leaves once whoever comes first; «Undo» before that makes it a draft again."""
 
+import dataclasses
 import datetime as dt
+import logging
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.ninja import field_message
-from live.operations import INTERNAL, operation
+from live.operations import INTERNAL, atomic, operation
 from pydantic import ValidationError
 
 from apps.email_inbox import events
-from apps.email_inbox.models import Account, Draft, Message
+from apps.email_inbox.models import Draft, Message
 from apps.email_inbox.queries import access
 from apps.email_inbox.queries.drafts import RECEIVE, answered_by_reply, draft_out, reachable_draft
-from apps.email_inbox.schemas.drafts import DraftOut, DraftRefIn, DraftSendIn, DraftSentOut, DueIn, DueOut
-from apps.email_inbox.schemas.sending import SendIn, SentOut
+from apps.email_inbox.schemas.drafts import DraftOut, DraftRefIn, DraftSendIn, DraftSentOut, DueIn, DueOut, LeftOut
+from apps.email_inbox.schemas.sending import TO_MISSING, SendIn
 from base.services.sessions import acting_hub_user
 
 from .drafts import (
@@ -30,7 +32,9 @@ from .drafts import (
     refuse_unless_own,
     told,
 )
-from .sending import new_conversation, queue, refuse_stopped, reply_mail, sent_out
+from .sending import new_conversation, queue, refuse_stopped, reply_mail, stopped
+
+logger = logging.getLogger(__name__)
 
 #: How long «Undo» takes a sent draft back before it leaves; fixed, as Gmail's default.
 UNDO = dt.timedelta(seconds=10)
@@ -39,8 +43,8 @@ DUE_BATCH = 50
 
 TAKEN_BACK_CODE = "email_inbox.draft_taken_back"
 TAKEN_BACK = _("This email was taken back: it did not leave.")
-REPLY_IN_PROGRESS_CODE = "email_inbox.reply_in_progress"
-REPLY_IN_PROGRESS = _("Another reply is being written in this conversation: send it or throw it away first.")
+NO_LONGER_REACHES = _("Whoever wrote it no longer has access to %(address)s.")
+NOT_LEFT = _("This email could not leave: try sending it again.")
 
 NOT_A_TOOL = {
     "description": "Not an assistant tool: the person sends what the inbox's composer holds, never the assistant.",
@@ -53,7 +57,10 @@ def _addresses(entries: list[dict]) -> list[str]:
 
 
 def _as_email(draft: Draft) -> SendIn:
-    """The email ``draft`` is, checked as any email before it goes; a refusal says which field."""
+    """The email ``draft`` is, checked as any email before it goes; a refusal says which field. A reply goes to whom
+    its «To» says, so one with nobody there is refused as a new email is."""
+    if not draft.to:
+        raise InvalidPayload(str(TO_MISSING), fields={"to": str(TO_MISSING)})
     try:
         return SendIn(
             conversation_id=draft.conversation_id,
@@ -74,9 +81,14 @@ def _named(checked: list[str], entries: list[dict]) -> list[dict]:
     return [{"address": address, "name": entry.get("name", "")} for address, entry in zip(checked, entries, strict=True)]
 
 
-def _leave(ctx: OperationContext, draft: Draft) -> Message:
+def _leave(ctx: OperationContext, draft: Draft) -> Message | None:
     """Turn ``draft`` into an email of the sending queue, its author's, and drop it: a reply to the email it was started
-    on (or the conversation's last) in its conversation, or a new email that starts its own."""
+    on (or the conversation's last) in its conversation, or a new email that starts its own. One whose key already left
+    is dropped and sends nothing (``None``). Its quote is written in its author's language."""
+    if Message.objects.filter(send_key=draft.send_key).exists():
+        draft.delete()
+        return None
+    ctx = dataclasses.replace(ctx, language=draft.language or ctx.language)
     data = _as_email(draft)
     if draft.conversation is not None:
         conversation = access.conversation(ctx, draft.conversation_id, lock=True)
@@ -86,29 +98,31 @@ def _leave(ctx: OperationContext, draft: Draft) -> Message:
         mail = {"subject": data.subject}
     if data.to:
         mail["to"] = _named(data.to, draft.to)
-    mail.update(id=draft.pk, cc=_named(data.cc, draft.cc))
+    mail.update(id=draft.pk, cc=_named(data.cc, draft.cc or []))
     message = queue(ctx, conversation, data, mail, draft.author)
     draft.delete()
     return message
 
 
-def _may_leave(draft: Draft) -> bool:
-    """Whether ``draft`` may leave now: its author still reaches its account, and the account still talks to its
-    servers."""
+def _why_not(draft: Draft) -> str:
+    """Why ``draft`` cannot leave now: its author no longer reaches its account, or the account stopped; else empty."""
     account = draft.account
-    return (
-        draft.author is not None
-        and account.status != Account.Status.PASSWORD_REJECTED
-        and access.has_access(account, draft.author)
-    )
+    if draft.author is None or not access.has_access(account, draft.author):
+        return str(NO_LONGER_REACHES % {"address": account.address})
+    return stopped(account)
 
 
-def _back(ctx: OperationContext, draft: Draft) -> None:
-    """``draft`` is a draft again: taken back, or back from its way because it could not leave."""
-    draft.status, draft.send_at = Draft.Status.DRAFT, None
+def _back(ctx: OperationContext, draft: Draft, reason: str = "") -> None:
+    """``draft`` is a draft again: taken back, or back from its way with why it could not leave, for its author."""
+    draft.status, draft.send_at, draft.error_message = Draft.Status.DRAFT, None, reason
     draft.version += 1
-    draft.save(update_fields=["status", "send_at", "version"])
+    draft.save(update_fields=["status", "send_at", "version", "error_message"])
     told(ctx, events.DRAFT_CANCELLED, draft)
+
+
+def _left(message: Message | None, reason: str = "") -> dict:
+    conversation_id = message.conversation_id if message else None
+    return {"left": message is not None, "message_id": message.pk if message else None, "conversation_id": conversation_id, "reason": reason}
 
 
 def _locked_or_left(ctx: OperationContext, draft_id) -> Draft | Message:
@@ -142,9 +156,16 @@ def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
     _as_email(draft)
     draft.status, draft.send_at = Draft.Status.SENDING, timezone.now() + UNDO
     draft.version += 1
-    draft.save(update_fields=["status", "send_at", "version"])
+    draft.language, draft.error_message = ctx.language, ""
+    draft.save(update_fields=["status", "send_at", "version", "language", "error_message"])
     told(ctx, events.DRAFT_SCHEDULED, draft)
-    return {"id": draft.id, "conversation_id": draft.conversation_id, "account_id": draft.account_id, "send_at": draft.send_at}
+    return {
+        "id": draft.id,
+        "conversation_id": draft.conversation_id,
+        "account_id": draft.account_id,
+        "send_at": draft.send_at,
+        "seconds_left": UNDO.total_seconds(),
+    }
 
 
 @operation(
@@ -162,9 +183,6 @@ def cancel_send(ctx: OperationContext, data: DraftRefIn) -> dict:
         raise Conflict(str(ALREADY_SENT), code=ALREADY_SENT_CODE)
     refuse_unless_own(found, acting_hub_user(ctx))
     if found.status == Draft.Status.SENDING:
-        writing = Draft.objects.filter(conversation_id=found.conversation_id, status=Draft.Status.DRAFT)
-        if found.conversation_id is not None and writing.exists():
-            raise Conflict(str(REPLY_IN_PROGRESS), code=REPLY_IN_PROGRESS_CODE)
         _back(ctx, found)
     return draft_out(ctx, found)
 
@@ -174,18 +192,22 @@ def cancel_send(ctx: OperationContext, data: DraftRefIn) -> dict:
     kind="command",
     permission="email_inbox.reply",
     input=DraftRefIn,
-    output=SentOut,
+    output=LeftOut,
     ai=NOT_A_TOOL,
 )
 def send_now(ctx: OperationContext, data: DraftRefIn) -> dict:
+    """Into the sending queue now; one that cannot leave is a draft again, and the answer says why, once."""
     found = _locked_or_left(ctx, data.id)
     if isinstance(found, Message):
-        return sent_out(found)
+        return _left(found)
     refuse_unless_own(found, acting_hub_user(ctx))
     if found.status != Draft.Status.SENDING:
         raise Conflict(str(TAKEN_BACK), code=TAKEN_BACK_CODE)
-    refuse_stopped(found.account)
-    return sent_out(_leave(ctx, found))
+    if reason := _why_not(found):
+        _back(ctx, found, reason)
+        return _left(None, reason)
+    key = found.send_key
+    return _left(_leave(ctx, found) or Message.objects.get(send_key=key))
 
 
 # Not an assistant tool: the worker's scheduled task.
@@ -198,15 +220,25 @@ def send_now(ctx: OperationContext, data: DraftRefIn) -> dict:
     ai=INTERNAL,
 )
 def send_due(ctx: OperationContext, data: DueIn) -> dict:
-    """Send, as this business, the drafts on their way whose time came and nobody else is sending; one that cannot
-    leave (its author no longer reaches its account, or the account stopped) is a draft again."""
+    """Send, as this business, the drafts on their way whose time came and nobody else is sending, each in a savepoint
+    of its own: one that cannot leave is a draft again with why, for its author, and the others still leave."""
     rows = Draft.objects.filter(status=Draft.Status.SENDING, send_at__lte=timezone.now())
     rows = rows.select_for_update(of=("self",), skip_locked=True).select_related("account", "conversation", "author")
     sent = 0
-    for draft in rows.order_by("send_at", "id")[:DUE_BATCH]:
-        if _may_leave(draft):
-            _leave(ctx, draft)
-            sent += 1
-        else:
-            _back(ctx, draft)
+    for draft in list(rows.order_by("send_at", "id")[:DUE_BATCH]):
+        try:
+            with atomic():
+                sent += _send_one(ctx, draft)
+        except Exception:
+            logger.exception("email_inbox: the draft %s could not leave; it is a draft again", draft.pk)
+            with atomic():
+                _back(ctx, Draft.objects.select_related("account").get(pk=draft.pk), str(NOT_LEFT))
     return {"emails": sent}
+
+
+def _send_one(ctx: OperationContext, draft: Draft) -> int:
+    """How many emails ``draft`` hands to the sending queue: one, or none when it cannot leave or already left."""
+    if reason := _why_not(draft):
+        _back(ctx, draft, reason)
+        return 0
+    return 1 if _leave(ctx, draft) is not None else 0

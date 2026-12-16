@@ -1008,7 +1008,8 @@ Del sistema (sin ruta pública):
 `email_inbox.message.sent`, `email_inbox.message.delivered`, `email_inbox.message.failed`,
 `email_inbox.conversation.read`, `email_inbox.conversation.assigned`, `email_inbox.conversation.status_changed`,
 `email_inbox.conversation.moved`, `email_inbox.conversation.customer_linked`, `email_inbox.conversation.erased`,
-`email_inbox.note.added`, `email_inbox.note.deleted`, `email_inbox.draft.saved`, `email_inbox.draft.discarded`,
+`email_inbox.note.added`, `email_inbox.note.deleted`, `email_inbox.draft.created`, `email_inbox.draft.saved`,
+`email_inbox.draft.discarded`,
 `email_inbox.draft.taken`, `email_inbox.draft.scheduled`, `email_inbox.draft.cancelled`.
 Llevan identificadores, nunca una dirección, un nombre, un asunto ni un texto de un correo o de un borrador.
 

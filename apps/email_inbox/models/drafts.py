@@ -1,7 +1,6 @@
 """An email being written in the Hub: kept as its author leaves it, never in the mailbox's drafts folder."""
 
 from django.db import models
-from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -57,6 +56,10 @@ class Draft(UUIDModel):
     send_key = models.UUIDField(_("send key"), unique=True)
     # Raised by each change: a save based on an older one is refused, never written over it.
     version = models.PositiveIntegerField(_("version"), default=1)
+    # Why it came back from its way without leaving, for its author; emptied by the next change.
+    error_message = models.CharField(_("why it did not leave"), max_length=500, blank=True)
+    # The language of whoever sent it: what leaves later (the quote's line) is written in it.
+    language = models.CharField(_("language"), max_length=10, blank=True)
     saved_at = models.DateTimeField(_("saved at"), default=timezone.now)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
 
@@ -64,12 +67,9 @@ class Draft(UUIDModel):
         verbose_name = _("draft")
         verbose_name_plural = _("drafts")
         ordering = ["-saved_at", "-id"]
+        # One reply at a time in a conversation, being written or on its way: «Undo» always finds its place free.
         constraints = [
-            models.UniqueConstraint(
-                fields=["conversation"],
-                condition=Q(status="draft"),
-                name="email_inbox_draft_one_per_conversation",
-            ),
+            models.UniqueConstraint(fields=["conversation"], name="email_inbox_draft_one_per_conversation"),
         ]
         indexes = [
             models.Index(fields=["status", "send_at"], name="email_draft_due_idx"),
