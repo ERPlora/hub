@@ -1,0 +1,154 @@
+"""Schemas of the drafts: an email written in the Hub kept as its author leaves it, read back, thrown away, taken by
+somebody else of the team, and sent with a few seconds to take it back."""
+
+from datetime import datetime
+from typing import Annotated, Literal
+from uuid import UUID
+
+from django.utils.translation import gettext_noop
+from ninja import Field, Schema
+from pydantic import StringConstraints, model_validator
+
+from apps.email_inbox.models import Draft
+from apps.email_inbox.schemas.accounts import AN_ACCOUNT
+from apps.email_inbox.schemas.conversations import A_CONVERSATION, CONVERSATION, Page, PageIn
+from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, REPLY_OR_NEW, AttachmentIn, weighing_at_most
+
+#: The most addresses one line of a draft (To, Cc) keeps.
+MAX_RECIPIENTS = 100
+
+
+class RecipientIn(Schema):
+    address: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=254)] = Field(
+        description="An address as typed: it is checked when the email is sent."
+    )
+    name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = Field(
+        "", description="Its name, when it was chosen from the customers."
+    )
+
+
+class RecipientOut(Schema):
+    address: str = Field(description="The address.")
+    name: str = Field(description="Its name, or empty.")
+
+
+class DraftSaveIn(Schema):
+    send_key: UUID = Field(
+        description="The draft's own key, new for each email written and the same at each save: its email leaves with "
+        "it, so it never leaves twice.",
+        json_schema_extra={"attempt_key": True},
+    )
+    conversation_id: UUID | None = Field(
+        None,
+        title=CONVERSATION,
+        description="The conversation a reply is written in. Leave it out for a new email of account_id.",
+        json_schema_extra=A_CONVERSATION,
+    )
+    account_id: UUID | None = Field(
+        None,
+        title=gettext_noop("Send from"),
+        description="The account a new email is written from.",
+        json_schema_extra=AN_ACCOUNT,
+    )
+    to: list[RecipientIn] = Field(default_factory=list, max_length=MAX_RECIPIENTS, description="Who it goes to.")
+    cc: list[RecipientIn] = Field(default_factory=list, max_length=MAX_RECIPIENTS, description="Copied, if anyone.")
+    subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
+        "", description="The subject of a new email; a reply keeps its conversation's."
+    )
+    text: str = Field("", max_length=100_000, description="What it says.")
+    kept_files: list[UUID] = Field(
+        default_factory=list, description="The files it already carries that stay; the others are taken off."
+    )
+    attachments: Annotated[list[AttachmentIn], weighing_at_most(MAX_ATTACHMENTS)] = Field(
+        default_factory=list, description="Files added now; 25 MB at most with those that stay."
+    )
+    version: int = Field(
+        ge=0, description="The version this save starts from (0 for a new draft): one changed since is not written over."
+    )
+
+    @model_validator(mode="after")
+    def _reply_or_new(self) -> "DraftSaveIn":
+        if (self.conversation_id is None) == (self.account_id is None):
+            raise ValueError(str(REPLY_OR_NEW))
+        return self
+
+
+class DraftFileOut(Schema):
+    id: UUID = Field(description="The file kept with the draft.")
+    name: str = Field(description="Its name.")
+    content_type: str = Field(description="Its type.")
+    size: int = Field(description="Its size, in bytes.")
+
+
+class DraftOut(Schema):
+    id: UUID = Field(description="The draft.")
+    send_key: UUID = Field(description="Its key: the one each save gives.")
+    account_id: UUID = Field(description="The account it is written from.")
+    account_address: str = Field(description="That account's address.")
+    conversation_id: UUID | None = Field(description="The conversation of a reply; empty for a new email.")
+    answers_id: UUID | None = Field(description="The email a reply answers.")
+    to: list[RecipientOut] = Field(description="Who it goes to.")
+    cc: list[RecipientOut] = Field(description="Copied.")
+    subject: str = Field(description="Its subject.")
+    text: str = Field(description="What it says.")
+    attachments: list[DraftFileOut] = Field(description="The files it carries.")
+    author_id: UUID | None = Field(description="Who writes it.")
+    author_name: str = Field(description="Their name.")
+    mine: bool = Field(description="Whether whoever asks writes it: only they change it, send it or throw it away.")
+    status: Literal[*Draft.Status.values] = Field(description="draft, or sending: on its way, still to be taken back.")
+    send_at: datetime | None = Field(description="When one on its way leaves.")
+    saved_at: datetime = Field(description="When it was last saved.")
+    version: int = Field(description="Its version, the one the next save starts from.")
+
+
+class DraftRefIn(Schema):
+    id: UUID = Field(description="The draft.")
+
+
+class DraftSendIn(DraftRefIn):
+    version: int = Field(ge=1, description="The version the person sees: one changed since is not sent.")
+
+
+class DraftListIn(PageIn):
+    search: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = Field(
+        "", description="Text its addresses, subject or text hold."
+    )
+
+
+class DraftRowOut(Schema):
+    id: UUID = Field(description="The draft.")
+    conversation_id: UUID | None = Field(description="The conversation of a reply; empty for a new email.")
+    account_id: UUID = Field(description="The account it is written from.")
+    account_address: str = Field(description="That account's address.")
+    to: list[RecipientOut] = Field(description="Who it goes to.")
+    subject: str = Field(description="Its subject (a reply's: its conversation's, with «Re:»).")
+    preview: str = Field(description="The start of its text.")
+    saved_at: datetime = Field(description="When it was last saved.")
+
+
+class DraftPage(Page[DraftRowOut]):
+    """One page of the person's drafts."""
+
+
+class ForConversationIn(Schema):
+    conversation_id: UUID = Field(title=CONVERSATION, description="The conversation.", json_schema_extra=A_CONVERSATION)
+
+
+class ForConversationOut(Schema):
+    draft: DraftOut | None = Field(description="The reply being written in it, by whoever writes it; none if none.")
+    reply_to: list[RecipientOut] = Field(description="Who a reply goes to unless it says otherwise.")
+
+
+class DraftSentOut(Schema):
+    id: UUID = Field(description="The draft on its way; its email takes this id when it leaves.")
+    conversation_id: UUID | None = Field(description="The conversation of a reply; empty for a new email.")
+    account_id: UUID = Field(description="The account it leaves from.")
+    send_at: datetime = Field(description="When it leaves unless it is taken back before.")
+
+
+class DueIn(Schema):
+    """No input: the drafts on their way whose time came."""
+
+
+class DueOut(Schema):
+    emails: int = Field(description="Emails handed to the sending queue.")

@@ -2264,6 +2264,8 @@
       "document_type": "Tipo de documento",
       "documents_pending": "Documentos pendientes",
       "done": "Hecho",
+      "draft_author_id": "Autor del borrador",
+      "draft_author_name": "Nombre del autor del borrador",
       "due_from": "Vence desde",
       "due_to": "Vence hasta",
       "due_within_days": "Vence en (días)",

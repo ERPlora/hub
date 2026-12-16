@@ -1,0 +1,80 @@
+"""An email being written in the Hub: kept as its author leaves it, never in the mailbox's drafts folder."""
+
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
+from live.models import UUIDModel
+
+from .accounts import Account
+from .conversations import Conversation, Message
+
+
+class Draft(UUIDModel):
+    """A reply in a conversation, or a new email of an account (no conversation), as its author is writing it."""
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", pgettext_lazy("email draft", "Draft")
+        # Sent, and leaving at ``send_at`` unless its author takes it back before.
+        SENDING = "sending", pgettext_lazy("email draft", "On its way")
+
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="drafts", verbose_name=_("account"))
+    conversation = models.ForeignKey(
+        Conversation,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="drafts",
+        verbose_name=_("conversation"),
+    )
+    # The email a reply answers, as it was when the reply was started.
+    answers = models.ForeignKey(
+        Message,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name=_("answers"),
+    )
+    author = models.ForeignKey(
+        "base.HubUser",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        db_column="author_hub_user_id",
+        verbose_name=_("author"),
+    )
+    # Lists of {"address", "name"}, as typed: checked when it is sent.
+    to = models.JSONField(pgettext_lazy("email", "to"), default=list, blank=True)
+    cc = models.JSONField(_("cc"), default=list, blank=True)
+    subject = models.CharField(_("subject"), max_length=500, blank=True)
+    text = models.TextField(_("text"), blank=True)
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.DRAFT)
+    send_at = models.DateTimeField(_("leaves at"), null=True, blank=True)
+    # The key of its email: the same however many times it is asked to leave.
+    send_key = models.UUIDField(_("send key"), unique=True)
+    # Raised by each change: a save based on an older one is refused, never written over it.
+    version = models.PositiveIntegerField(_("version"), default=1)
+    saved_at = models.DateTimeField(_("saved at"), default=timezone.now)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("draft")
+        verbose_name_plural = _("drafts")
+        ordering = ["-saved_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["conversation"],
+                condition=Q(status="draft"),
+                name="email_inbox_draft_one_per_conversation",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["status", "send_at"], name="email_draft_due_idx"),
+            models.Index(fields=["author", "-saved_at"], name="email_draft_author_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return self.subject or str(self.send_key)

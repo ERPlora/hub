@@ -13,7 +13,7 @@ from live.operations import operation
 
 from apps.customer.queries.contact import holds, sees_contact
 from apps.customer.search import name_key, normalize
-from apps.email_inbox.models import Conversation, Message
+from apps.email_inbox.models import Conversation, Draft, Message
 from apps.email_inbox.queries import access
 from apps.email_inbox.schemas.conversations import (
     ConversationListIn,
@@ -154,6 +154,16 @@ def conversation_out(ctx: OperationContext, row: Conversation) -> dict:
     }
 
 
+def _authors_of_drafts(conversation_ids: list[UUID]) -> dict[UUID, dict]:
+    """Whose reply is being written in each of ``conversation_ids`` that has one: the list marks it."""
+    rows = Draft.objects.filter(conversation_id__in=conversation_ids, status=Draft.Status.DRAFT)
+    rows = with_own_names(rows.select_related("author"), "author")
+    return {
+        row.conversation_id: {"draft_author_id": row.author_id, "draft_author_name": team_name_at(row, "author")}
+        for row in rows
+    }
+
+
 def page(rows: QuerySet, params: PageIn, convert: Callable) -> dict:
     """One page of ``rows`` (already ordered with the id as the tie-break) and how many there are."""
     found = list(rows[params.offset : params.offset + params.limit])
@@ -252,7 +262,10 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
     rows = _filtered(ctx, rows, params).select_related("account", "customer", "assigned_to")
     rows = with_own_names(rows, "assigned_to")
     ordered = rows.order_by(*list_order("last_message_at", descending=params.order == "newest", nulls_last=True))
-    return {**page(ordered, params, lambda row: conversation_out(ctx, row)), "unread": unread_figures(ctx)}
+    found = page(ordered, params, lambda row: conversation_out(ctx, row))
+    marks = _authors_of_drafts([row["id"] for row in found["rows"]])
+    found["rows"] = [{**row, **marks.get(row["id"], {})} for row in found["rows"]]
+    return {**found, "unread": unread_figures(ctx)}
 
 
 @operation(

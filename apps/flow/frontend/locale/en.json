@@ -2264,6 +2264,8 @@
       "document_type": "Document type",
       "documents_pending": "Documents pending",
       "done": "Done",
+      "draft_author_id": "Draft author",
+      "draft_author_name": "Draft author name",
       "due_from": "Due from",
       "due_to": "Due to",
       "due_within_days": "Due within days",

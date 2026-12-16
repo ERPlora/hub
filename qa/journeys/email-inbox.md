@@ -26,15 +26,18 @@ Para qué: conectar las direcciones de correo del negocio y llevar sus conversac
 9. EMAIL_INBOX-F10 — abre el PDF.
 10. EMAIL_INBOX-F15 — se la asigna.
 11. EMAIL_INBOX-F17 — deja una nota para el propietario.
-12. EMAIL_INBOX-F12 — contesta con la hora nueva.
-13. EMAIL_INBOX-F14 — el propietario añade algo desde su programa de correo de siempre.
-14. EMAIL_INBOX-F16 — la empleada la cierra; la clienta da las gracias y vuelve a abierta.
-15. EMAIL_INBOX-F18 — alguien sin ficha escribe a citas@: la empleada le crea la ficha.
-16. EMAIL_INBOX-F19 — el propietario pide al asistente que resuma la conversación de la clienta y que le conteste.
-17. EMAIL_INBOX-F13 — el propietario escribe un pedido a un proveedor desde pedidos@.
-18. EMAIL_INBOX-F03 — la contraseña de pedidos@ cambia en el buzón: la bandeja lo avisa y el propietario la corrige.
-19. EMAIL_INBOX-F04 — pedidos@, desconectada.
-20. EMAIL_INBOX-F23 — la persona que no administra el Microsoft 365 intenta conectar info@: copia el enlace de aprobación y se lo envía al propietario.
-21. EMAIL_INBOX-F23, EMAIL_INBOX-F02 — aprobado, el propietario conecta info@ iniciando sesión con Microsoft; solo la ve él.
-22. EMAIL_INBOX-F05, EMAIL_INBOX-F12 — una clienta escribe a info@ y el propietario le contesta desde la bandeja.
-23. EMAIL_INBOX-F03 — se retira el permiso de ERPlora en Microsoft: la bandeja lo avisa y el propietario vuelve a iniciar sesión con Microsoft.
+12. EMAIL_INBOX-F24 — empieza la respuesta en la tableta, sale sin enviarla y la retoma desde el móvil.
+13. EMAIL_INBOX-F25 — el propietario abre la conversación, ve que la empleada está escribiendo y no contesta dos veces.
+14. EMAIL_INBOX-F12, EMAIL_INBOX-F27 — la empleada la envía, la deshace para corregir la hora y la envía otra vez.
+15. EMAIL_INBOX-F14 — el propietario añade algo desde su programa de correo de siempre.
+16. EMAIL_INBOX-F16 — la empleada la cierra; la clienta da las gracias y vuelve a abierta.
+17. EMAIL_INBOX-F18 — alguien sin ficha escribe a citas@: la empleada le crea la ficha.
+18. EMAIL_INBOX-F19 — el propietario pide al asistente que resuma la conversación de la clienta y que le conteste.
+19. EMAIL_INBOX-F13, EMAIL_INBOX-F24 — el propietario empieza un pedido a un proveedor desde pedidos@ y lo deja a medias.
+20. EMAIL_INBOX-F26, EMAIL_INBOX-F13 — lo retoma desde «Borradores», lo termina y lo envía.
+21. EMAIL_INBOX-F03 — la contraseña de pedidos@ cambia en el buzón: la bandeja lo avisa y el propietario la corrige.
+22. EMAIL_INBOX-F04 — pedidos@, desconectada.
+23. EMAIL_INBOX-F23 — la persona que no administra el Microsoft 365 intenta conectar info@: copia el enlace de aprobación y se lo envía al propietario.
+24. EMAIL_INBOX-F23, EMAIL_INBOX-F02 — aprobado, el propietario conecta info@ iniciando sesión con Microsoft; solo la ve él.
+25. EMAIL_INBOX-F05, EMAIL_INBOX-F12 — una clienta escribe a info@ y el propietario le contesta desde la bandeja.
+26. EMAIL_INBOX-F03 — se retira el permiso de ERPlora en Microsoft: la bandeja lo avisa y el propietario vuelve a iniciar sesión con Microsoft.

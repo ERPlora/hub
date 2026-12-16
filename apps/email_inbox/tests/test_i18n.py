@@ -8,6 +8,7 @@ from django.utils.translation import override
 from apps.email_inbox import graph, microsoft, queries, schemas, services
 from apps.email_inbox.models.accounts import Account, AccountAccess, Folder, SenderRule, View
 from apps.email_inbox.models.conversations import Conversation, Message, Note, OutgoingFile
+from apps.email_inbox.models.drafts import Draft
 from base.tests.po import (
     catalogue_key,
     compiled_differences,
@@ -33,7 +34,7 @@ def visible_texts() -> set:
         *config.permissions.values(),
         *module_texts(schemas, queries, services, microsoft, graph),
     ]
-    lazies += model_texts((Account, Folder, AccountAccess, SenderRule, Conversation, Message, OutgoingFile, Note))
+    lazies += model_texts((Account, Folder, AccountAccess, SenderRule, Conversation, Message, OutgoingFile, Note, Draft))
     # ``Security`` is left out: its labels are the protocols' own names, the same in every language.
     for choices in (
         View,
@@ -45,6 +46,7 @@ def visible_texts() -> set:
         Message.Direction,
         Message.Origin,
         Message.Status,
+        Draft.Status,
     ):
         lazies += list(choices.labels)
     with override("en"):

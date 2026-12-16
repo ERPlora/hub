@@ -1,0 +1,196 @@
+"""Drafts (EMAIL_INBOX-F24, F25): what is written in the Hub is kept as its author leaves it, a few seconds after they
+stop typing, and only a change is told; its author throws it away; anybody who may answer takes a reply's draft. A save
+that starts from an older version, or that is not its author's, is refused: nothing is written over in silence."""
+
+from django.db import IntegrityError
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import Conflict, InvalidPayload, NotFound
+from live.operations import atomic, operation
+from live.outbox import record_event
+
+from apps.email_inbox import events
+from apps.email_inbox.models import Draft, Message
+from apps.email_inbox.queries import access
+from apps.email_inbox.queries.drafts import (
+    DRAFT_GONE,
+    DRAFT_GONE_CODE,
+    answered_by_reply,
+    draft_out,
+    reachable_draft,
+)
+from apps.email_inbox.schemas.drafts import DraftOut, DraftRefIn, DraftSaveIn
+from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, TOO_HEAVY, size_of
+from base.queries.people import team_name
+from base.services.sessions import acting_hub_user
+
+from .sending import keep_files
+
+DRAFT_CHANGED_CODE = "email_inbox.draft_changed"
+DRAFT_CHANGED = _("This draft was changed in another tab or on another device.")
+NOT_YOURS_CODE = "email_inbox.draft_not_yours"
+NOT_YOURS = _("This draft is %(name)s's: take it to write in it.")
+ON_ITS_WAY_CODE = "email_inbox.draft_on_its_way"
+ON_ITS_WAY = _("This email is on its way: undo it to change it.")
+ALREADY_SENT_CODE = "email_inbox.already_sent"
+ALREADY_SENT = _("This email has already left.")
+
+NOT_A_TOOL = {"description": "Not an assistant tool: the inbox's composer keeps what is written.", "risk": "high"}
+
+
+def told(ctx: OperationContext, name: str, draft: Draft) -> None:
+    conversation_id = str(draft.conversation_id) if draft.conversation_id else None
+    record_event(ctx, name, {"id": str(draft.id), "conversation_id": conversation_id, "account_id": str(draft.account_id)})
+
+
+def gone() -> NotFound:
+    return NotFound(str(DRAFT_GONE), code=DRAFT_GONE_CODE)
+
+
+def refuse_unless_own(draft: Draft, person) -> None:
+    """Only its author changes a draft, sends it or throws it away; whoever else sees it is told whose it is."""
+    if person is None or draft.author_id != person.pk:
+        raise Conflict(str(NOT_YOURS % {"name": team_name(draft.author) or "?"}), code=NOT_YOURS_CODE)
+
+
+def refuse_unless_draft(draft: Draft) -> None:
+    if draft.status != Draft.Status.DRAFT:
+        raise Conflict(str(ON_ITS_WAY), code=ON_ITS_WAY_CODE)
+
+
+def refuse_unless_current(draft: Draft, version: int) -> None:
+    if draft.version != version:
+        raise Conflict(str(DRAFT_CHANGED), code=DRAFT_CHANGED_CODE)
+
+
+def _new(ctx: OperationContext, data: DraftSaveIn, person) -> Draft:
+    """The draft a first save starts: a reply answering the email at the foot of its conversation, or a new email."""
+    if data.version != 0:
+        raise Conflict(str(DRAFT_GONE), code=DRAFT_GONE_CODE)
+    if Message.objects.filter(send_key=data.send_key).exists():
+        raise Conflict(str(ALREADY_SENT), code=ALREADY_SENT_CODE)
+    if data.conversation_id is not None:
+        conversation = access.conversation(ctx, data.conversation_id)
+        draft = Draft(account=conversation.account, conversation=conversation, answers=answered_by_reply(conversation))
+    else:
+        draft = Draft(account=access.account(ctx, data.account_id))
+    draft.author, draft.send_key = person, data.send_key
+    _apply(draft, data)
+    try:
+        with atomic():
+            draft.save()
+    except IntegrityError:
+        # Another reply is being written in this conversation, or this key was just taken: the person sees it.
+        raise Conflict(str(DRAFT_CHANGED), code=DRAFT_CHANGED_CODE) from None
+    return draft
+
+
+def _apply(draft: Draft, data: DraftSaveIn) -> bool:
+    """Write what ``data`` says into ``draft``; whether anything changed."""
+    said = {
+        "to": [entry.model_dump() for entry in data.to],
+        "cc": [entry.model_dump() for entry in data.cc],
+        "subject": data.subject if draft.conversation_id is None else draft.subject,
+        "text": data.text,
+    }
+    changed = any(getattr(draft, field) != value for field, value in said.items())
+    for field, value in said.items():
+        setattr(draft, field, value)
+    return changed
+
+
+def _files(draft: Draft, data: DraftSaveIn, person) -> bool:
+    """Keep the files ``data`` keeps and adds, 25 MB at most together; whether any came or went."""
+    current = {row.pk: row.size for row in draft.files.all()}
+    kept = set(data.kept_files) & current.keys()
+    weight = sum(current[pk] for pk in kept) + sum(size_of(file.data) for file in data.attachments)
+    if weight > MAX_ATTACHMENTS:
+        message = str(TOO_HEAVY % {"mb": MAX_ATTACHMENTS // (1024 * 1024)})
+        raise InvalidPayload(message, fields={"attachments": message})
+    gone_ids = current.keys() - kept
+    draft.files.filter(pk__in=gone_ids).delete()
+    keep_files(draft.account, data.attachments, person, draft=draft)
+    return bool(gone_ids or data.attachments)
+
+
+def _existing(ctx: OperationContext, data: DraftSaveIn, person) -> Draft | None:
+    found = Draft.objects.select_for_update(of=("self",)).filter(send_key=data.send_key).first()
+    if found is None:
+        return None
+    draft = reachable_draft(ctx, found.pk)
+    if draft is None:
+        raise gone()
+    refuse_unless_own(draft, person)
+    refuse_unless_draft(draft)
+    refuse_unless_current(draft, data.version)
+    return draft
+
+
+@operation(
+    "email_inbox.draft.save",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="email_inbox.reply",
+    input=DraftSaveIn,
+    output=DraftOut,
+    ai=NOT_A_TOOL,
+)
+def save_draft(ctx: OperationContext, data: DraftSaveIn) -> dict:
+    person = acting_hub_user(ctx)
+    draft = _existing(ctx, data, person)
+    created = draft is None
+    if created:
+        draft = _new(ctx, data, person)
+    changed = _apply(draft, data) | _files(draft, data, person)
+    if created or changed:
+        if not created:
+            draft.version += 1
+        draft.saved_at = timezone.now()
+        draft.save()
+        told(ctx, events.DRAFT_SAVED, draft)
+    return draft_out(ctx, draft)
+
+
+@operation(
+    "email_inbox.draft.discard",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="email_inbox.reply",
+    input=DraftRefIn,
+    output=DraftRefIn,
+    ai=NOT_A_TOOL,
+)
+def discard_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
+    draft = reachable_draft(ctx, data.id, lock=True)
+    if draft is None:
+        raise gone()
+    refuse_unless_own(draft, acting_hub_user(ctx))
+    refuse_unless_draft(draft)
+    told(ctx, events.DRAFT_DISCARDED, draft)
+    draft.delete()
+    return {"id": data.id}
+
+
+@operation(
+    "email_inbox.draft.take",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="email_inbox.reply",
+    input=DraftRefIn,
+    output=DraftOut,
+    ai=NOT_A_TOOL,
+)
+def take_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
+    draft = reachable_draft(ctx, data.id, lock=True)
+    if draft is None or draft.conversation_id is None:
+        raise gone()
+    refuse_unless_draft(draft)
+    person = acting_hub_user(ctx)
+    if person is not None and draft.author_id != person.pk:
+        draft.author = person
+        draft.version += 1
+        draft.saved_at = timezone.now()
+        draft.save(update_fields=["author", "version", "saved_at"])
+        told(ctx, events.DRAFT_TAKEN, draft)
+    return draft_out(ctx, draft)

@@ -45,7 +45,8 @@ def test_the_bells_count_follows_the_accounts_state():
 
 def test_each_screen_of_the_conversations_and_its_events():
     followed = live_registry.subscribable
-    assert followed["email_inbox.conversation.list"] == [*INBOX, *REACH, *CARD]
+    # The list marks whose reply each conversation has.
+    assert followed["email_inbox.conversation.list"] == [*INBOX, *REACH, *CARD, *E.DRAFT_EVENTS]
     assert followed["email_inbox.conversation.detail"] == [*INBOX, *REACH, *CARD]
     assert followed["email_inbox.message.list"] == [
         E.MESSAGE_RECEIVED,
@@ -57,6 +58,23 @@ def test_each_screen_of_the_conversations_and_its_events():
     ]
     assert followed["email_inbox.note.list"] == [E.NOTE_ADDED, E.NOTE_DELETED, E.ERASED, *REACH]
     assert "email_inbox.conversation.transcript" not in followed
+
+
+def test_the_drafts_follow_each_draft_and_the_email_that_leaves():
+    followed = live_registry.subscribable
+    drafts = [*E.DRAFT_EVENTS, E.ERASED, *REACH]
+    assert E.DRAFT_EVENTS == [
+        E.DRAFT_SAVED,
+        E.DRAFT_DISCARDED,
+        E.DRAFT_TAKEN,
+        E.DRAFT_SCHEDULED,
+        E.DRAFT_CANCELLED,
+        E.MESSAGE_SENT,
+    ]
+    assert followed["email_inbox.draft.list"] == drafts
+    assert followed["email_inbox.draft.get"] == drafts
+    # Where a reply goes changes with each email the other side sends.
+    assert followed["email_inbox.draft.for_conversation"] == [*E.DRAFT_EVENTS, E.MESSAGE_RECEIVED, E.ERASED, *REACH]
 
 
 def test_the_registry_is_valid():
