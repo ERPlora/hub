@@ -89,14 +89,19 @@ la dirección para encargar del negocio.
 
 ### Códigos QR
 Aquí tienes todas las mesas del local, en el orden del plano de sala, cada una con la dirección que abre su QR y
-cuándo se generó. Desde aquí imprimes la hoja con el QR de cada mesa para recortarlo y dejarlo en ella, imprimes el de
-una sola mesa y, si un QR ya no debe valer, lo regeneras.
+cuándo se generó. Desde aquí imprimes la hoja con el QR de cada mesa para recortarlo y dejarlo en ella, la descargas en
+un PDF con todas las mesas, las de una zona o las que marques, imprimes el de una sola mesa y, si un QR ya no debe
+valer, lo regeneras.
 
 #### Detalle
 Menú **Pedidos online → Códigos QR**. Lista: Mesa («Mesa 4»), Zona («Sin zona» si no tiene), Dirección y Generado («Sin
 QR todavía» en una mesa sin código); en el teléfono se ven la mesa y su zona, y lo demás al abrir la fila. Arriba, **Imprimir hoja**: abre el diálogo de impresión
 del aparato con una tarjeta por mesa con QR, tres por fila, cada una con «Escanea para pedir», el QR, «Mesa 4» y su
-zona, y su borde discontinuo para recortarla; en la app instalada va a su pantalla de imprimir. Por fila, **Imprimir
+zona, y su borde discontinuo para recortarla; en la app instalada va a su pantalla de imprimir. A su lado, el botón de
+descarga (**Descargar los QR en PDF**, solo con su icono) baja un solo PDF en A4 con esas mismas tarjetas, de las mesas
+tal como está la lista: las marcadas con su casilla o, sin ninguna marcada, las de la zona elegida en el filtro **Zona**
+(el embudo), y todas sin filtro; las mesas sin QR no salen. Se llama «QR de las mesas.pdf»: en la app instalada va a
+Descargas y dice dónde; en el navegador, a sus descargas. Por fila, **Imprimir
 QR** (solo esa mesa) y **Regenerar QR**, que pide confirmación («¿Regenerar el QR de la mesa 4 (Terraza)?»), o
 **Generar QR** en una mesa que aún no tiene. Si hay mesas sin QR, un aviso dice cuántas no salen en la hoja, con
 **Generar los QR que faltan**. El QR se dibuja en el propio aparato: la hoja no pide nada a internet.
@@ -211,7 +216,7 @@ debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil 
 
 | Pantalla | Cargando | Vacío | Error |
 |---|---|---|---|
-| Códigos QR | La lista en carga; **Imprimir hoja**, apagado hasta tener todas las mesas | «Aún no hay mesas», con **Ir a Mesas** a quien puede añadirlas | El de la lista con «Reintentar»; el de generar o regenerar, en un aviso efímero con su motivo; «No se ha podido imprimir la hoja.» |
+| Códigos QR | La lista en carga; **Imprimir hoja** y **Descargar los QR en PDF**, apagados hasta tener todas las mesas; mientras se prepara el PDF, **Descargar los QR en PDF** espera, y se queda apagado si ninguna mesa de las que deja la lista tiene QR | «Aún no hay mesas», con **Ir a Mesas** a quien puede añadirlas | El de la lista con «Reintentar»; el de generar o regenerar, en un aviso efímero con su motivo; «No se ha podido imprimir la hoja.»; el de descargar el PDF, en un aviso efímero con su motivo («No se han podido descargar los QR: …») |
 | Ajustes | «Cargando…»; las zonas, en carga; mientras se guarda, **Guardar** espera; mientras se dibuja el QR, **Imprimir QR** y **Descargar QR** esperan | Los ajustes, no aplica: hasta guardarlos, los de fábrica. Sin zonas, «Aún no hay zonas de reparto» con «Añade una por cada zona a la que llevas los encargos, con sus códigos postales.»; con **Encargos a domicilio** encendido, en su lugar, «Sin zonas de reparto, nadie puede encargar a domicilio.» con **Añadir zona** | «No se han podido cargar los ajustes.»; el de guardar, en un aviso sobre **Guardar** con su motivo; «No se han podido cargar las zonas de reparto.» con «Reintentar»; el de guardar una zona, en su ventana y debajo de su campo; el de eliminarla, en un aviso efímero; «No se pudo copiar el enlace: selecciónalo y cópialo a mano.»; «No se ha podido dibujar el QR.»; «No se ha podido imprimir el QR.» con su motivo; el de descargar, en un aviso efímero |
 | Pedidos | La lista en carga; mientras se acepta o se rechaza un pedido, sus dos botones esperan | «No hay pedidos por aceptar», con «Los pedidos de las mesas sin cuenta abierta y los encargos aparecerán aquí.» | El de la lista con «Reintentar»; el de aceptar o rechazar, en un aviso efímero con su motivo |
 | Página para encargar | Los de la Página de la mesa | Los de la Página de la mesa | Los de la Página de la mesa, salvo el del QR, que aquí no hay; sin recoger ni llevar a domicilio, «Este negocio no acepta encargos para recoger ahora» (o «… a domicilio ahora», si solo llevaba a domicilio) con «Vuelve a intentarlo más tarde o llama al local.», solo con el nombre del negocio; un campo vacío del encargo, debajo del campo; un teléfono que no es válido, su motivo de Clientes; «Esa hora ya ha pasado: elige una más tarde.»; «A esa hora no se recoge: elige una hora dentro del horario de hoy.» («A esa hora no se entrega…», a domicilio); «No llevamos pedidos a ese código postal.», debajo de **Código postal**; el pedido mínimo de su zona, encima de **Enviar pedido**; si el negocio apaga una de las dos mientras se encarga, su motivo en el pedido, que se queda con la otra para enviarlo |
@@ -224,7 +229,7 @@ debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil 
 | ID | Flujo | Estado |
 |---|---|---|
 | ONLINE_ORDER-F01 | Generar o regenerar el QR de una mesa | hecho |
-| ONLINE_ORDER-F02 | Ver e imprimir la hoja de QR de las mesas | hecho |
+| ONLINE_ORDER-F02 | Ver, imprimir y descargar la hoja de QR de las mesas | hecho |
 | ONLINE_ORDER-F03 | El cliente abre la carta desde el QR de su mesa | hecho |
 | ONLINE_ORDER-F04 | El cliente pide desde su mesa | hecho |
 | ONLINE_ORDER-F05 | Aceptar o rechazar el primer pedido de una mesa | hecho |
@@ -266,9 +271,9 @@ cambiar los QR de las mesas («No tienes permiso»; en pantalla no le salen los 
 para en la primera mesa que falla: las anteriores ya tienen su QR.
 Implicados: ONLINE_ORDER-F02, TABLE-F02, TABLE-F04
 
-### ONLINE_ORDER-F02 Ver e imprimir la hoja de QR de las mesas
+### ONLINE_ORDER-F02 Ver, imprimir y descargar la hoja de QR de las mesas
 Estado: hecho
-Actor: propietario, administrador o responsable; el asistente, con la sesión de quien habla, da la lista
+Actor: propietario, administrador o responsable; el asistente, con la sesión de quien habla, da la lista y el PDF
 Pantalla: Códigos QR
 Pasos:
 1. Abre **Pedidos online → Códigos QR**: cada mesa con su número, su zona y, si ya tiene código, la dirección de
@@ -276,10 +281,17 @@ Pasos:
 2. Pulsa **Imprimir hoja**: el diálogo de impresión del aparato trae un QR por mesa con su número y su zona, para
    recortar y dejar en cada mesa. Las mesas que aún no tienen QR no salen, y la pantalla dice cuántas son.
 3. Para una sola mesa (la del QR regenerado), **Imprimir QR** en su fila trae solo la suya.
+4. Para tenerla como fichero, pulsa **Descargar los QR en PDF**: baja un solo PDF en A4 con las mismas tarjetas, de las
+   mesas que deja la lista: las que marcas con su casilla o, sin marcar ninguna, las de la zona elegida en el filtro
+   **Zona**, y todas si no hay filtro. Hablando con el asistente («dame en PDF los QR de las mesas de la terraza»),
+   entrega el mismo fichero.
 Entra: las mesas y sus zonas, de Mesas.
-Sale: nada; solo se lee y se imprime.
+Sale: nada; solo se lee, se imprime y se descarga.
 Si falla: sin mesas dadas de alta, «Aún no hay mesas», con **Ir a Mesas**; si el aparato no imprime, «No se ha podido
-imprimir la hoja.»; quien no puede ver los QR de las mesas no ve la pestaña («No tienes permiso» por la API).
+imprimir la hoja.»; si ninguna de las mesas elegidas tiene QR, **Descargar los QR en PDF** se queda apagado (por la API,
+«Ninguna de esas mesas tiene QR todavía: genéralo primero.»); si el servidor no puede hacer el PDF, «No se han podido
+descargar los QR: El PDF no se puede hacer ahora mismo. Inténtalo más tarde.»; quien no puede ver los QR de las mesas no
+ve la pestaña («No tienes permiso» por la API).
 Implicados: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
 
 ### ONLINE_ORDER-F03 El cliente abre la carta desde el QR de su mesa
@@ -673,6 +685,7 @@ zona.
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las mesas en el orden del plano de sala, cada una con su zona y, si ya lo tiene, su código, la dirección de su página y cuándo se generó, en páginas (hasta 100) | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.list` |
+| Un solo PDF en A4 con la tarjeta del QR de cada mesa para imprimir y recortar («Escanea para pedir», el QR, la mesa y su zona), en el orden del plano de sala: las mesas dichas por su id o, sin ellas, todas; las que aún no tienen QR no salen, y si no queda ninguna lo dice | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.pdf` |
 | Lo que queda por pagar de la cuenta abierta de la mesa de un código, línea a línea y lo apuntara quien lo apuntara, con su descuento y su total (las dos de una cuenta dividida, juntas), y si se puede pagar ahora con tarjeta o por qué no: Redsys apagada o sin el pago desde la mesa, la mesa sin cuenta abierta o con la cuenta dividida, el negocio exige un cliente en cada venta o no queda nada por cobrar; nada de otras mesas, ni impuestos ni costes | cualquiera con el QR de la mesa, sin sesión | F06, REDSYS-F02, REDSYS-F03 | `online_order.public.check` |
 | Cómo va un pago con tarjeta que ha empezado un móvil desde la mesa de un código, por su id: su estado, su importe y cuándo se empezó; el de otra mesa, el de otro negocio o uno que no existe no sale, igual en los tres casos | cualquiera con el QR de la mesa, sin sesión, con Redsys encendida | REDSYS-F04 | `online_order.public.payment` |
 | La carta de la mesa de un código, o sin código la de encargar: el nombre del negocio, el número y la zona de la mesa, si ahora se puede pedir, los platos a la venta que se muestran en la carta por categoría y los menús con sus platos; sin código, también si están apagados los encargos para recoger y los de a domicilio (apagados o sin zonas de reparto) y, con los de a domicilio encendidos, los códigos postales, el pedido mínimo y el envío de cada zona, sin su nombre; con los dos apagados, solo el nombre del negocio y que están apagados | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F03, F07, F09, F12, F13, F14 | `online_order.public.menu` |
