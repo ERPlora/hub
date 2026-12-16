@@ -14,6 +14,7 @@ import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
+import { type Site, siteBackOffline } from './website-helpers';
 
 export const CHAT_APPS = ['customer', 'chat'] as const;
 export const CHAT_PAGE = `${A}/p/a/chat`;
@@ -96,10 +97,33 @@ export async function atEachSize(page: Page, name: string, ready: () => Promise<
   await page.setViewportSize(DESK);
 }
 
+type ChatSettings = { open?: boolean; website_button?: boolean };
+
 /** The chat's settings saved through the API, as «Save» sends them. */
-export async function chatSettings(context: BrowserContext, body: { open?: boolean; website_button?: boolean }): Promise<void> {
+export async function chatSettings(context: BrowserContext, body: ChatSettings): Promise<void> {
   const saved = await api(context, A, 'POST', '/chat/settings/update', body);
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+}
+
+/** A chat spec with the business's website on and published, then the chat's `settings` if given; after its tests the
+ *  chat's website button goes off and the site back offline as it was found. */
+export function websiteChatSpec(settings?: ChatSettings): ChatSpec {
+  let found: Site | undefined;
+  return chatSpec({
+    apps: [...CHAT_APPS, 'website'],
+    before: async (owner) => {
+      const site = await api<Site>(owner, A, 'GET', '/website/site');
+      expect(site.status).toBe(200);
+      found = site.data;
+      const published = await api(owner, A, 'POST', '/website/site/publish');
+      expect(published.status, JSON.stringify(published.data)).toBe(200);
+      if (settings) await chatSettings(owner, settings);
+    },
+    after: async (owner) => {
+      await chatSettings(owner, { open: true, website_button: false });
+      if (found) await siteBackOffline(owner, found);
+    },
+  });
 }
 
 /** A customer's browser with no session, in Spanish, at `size` (a desk's by default). */
@@ -154,6 +178,18 @@ export async function startChat(page: Page, email: string, text: string): Promis
   await emailField(page).locator('input').fill(email);
   await sendText(page, text);
   await expect(emailField(page)).toHaveCount(0);
+}
+
+/** A visitor of the chat page, in a browser of their own, starts a conversation with `text`. */
+export async function visitorWrites(browser: Browser, email: string, text: string): Promise<void> {
+  forgetChatLimits();
+  const visitor = await customerBrowser(browser);
+  try {
+    await openChat(visitor.page);
+    await startChat(visitor.page, email, text);
+  } finally {
+    await visitor.context.close();
+  }
 }
 
 /** A photo drawn in the browser and saved as a PNG named `name`, as one picked from a phone's gallery. */

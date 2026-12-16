@@ -5,7 +5,7 @@
 // thread, the team answers it and «Back» returns to the list; closed, the screen is as it was, search included. On a
 // phone the window fills the screen and stays open once «⋮» has gone. With Chat turned off the button goes. List and
 // thread captured at the three sizes, in Spanish.
-import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOn } from './app-commands';
 import { capture } from './captures';
@@ -16,14 +16,11 @@ import { compactBar, pressBarAction, topbar, topbarMore, topbarMoreMenu } from '
 import {
   chatSpec,
   conversationOf,
-  customerBrowser,
   expectWindowFillsThePhone,
-  forgetChatLimits,
   messagesBy,
-  openChat,
   sendText,
-  startChat,
   teamAt,
+  visitorWrites,
 } from './chat-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -40,18 +37,6 @@ const SCREENS = [
 /** The topbar's chat window: Ionic presents it outside the page on view. */
 const barWindow = (page: Page): Locator => page.locator('ion-modal[data-testid=chat-bar-window]');
 const rows = (page: Page): Locator => barWindow(page).locator('[data-testid=chat-bar-conversations-row]');
-
-/** A visitor of the chat page, in a browser of their own, starts a conversation with `text`. */
-async function visitorWrites(browser: Browser, email: string, text: string): Promise<void> {
-  forgetChatLimits();
-  const visitor = await customerBrowser(browser);
-  try {
-    await openChat(visitor.page);
-    await startChat(visitor.page, email, text);
-  } finally {
-    await visitor.context.close();
-  }
-}
 
 for (const [n, screen] of SCREENS.entries()) {
   test(`CHAT-F21: on ${screen.name} at ${screen.size.label}, the bar’s chat lists the conversations over the screen and answers one`, async ({ browser }) => {

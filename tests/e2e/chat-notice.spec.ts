@@ -15,13 +15,10 @@ import {
   conversationOf,
   conversationRow,
   conversationWindow,
-  customerBrowser,
-  forgetChatLimits,
   messagesBy,
-  openChat,
   readEveryConversation,
-  startChat,
   teamAt,
+  visitorWrites,
 } from './chat-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -52,18 +49,6 @@ async function countNotes(context: BrowserContext, page: Page): Promise<void> {
 }
 
 const notes = (page: Page): Promise<number> => page.evaluate(() => (window as unknown as { __chatNotes: number }).__chatNotes);
-
-/** A visitor of the chat page, in a browser of their own, starts a conversation with `text`. */
-async function visitorWrites(browser: Parameters<typeof customerBrowser>[0], email: string, text: string): Promise<void> {
-  forgetChatLimits();
-  const visitor = await customerBrowser(browser);
-  try {
-    await openChat(visitor.page);
-    await startChat(visitor.page, email, text);
-  } finally {
-    await visitor.context.close();
-  }
-}
 
 for (const [n, screen] of SCREENS.entries()) {
   test(`CHAT-F14: on ${screen.name} at ${screen.size.label}, a visitor’s message rings, raises the bell and its card opens the conversation`, async ({ browser }) => {
