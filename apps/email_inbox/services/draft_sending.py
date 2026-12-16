@@ -172,8 +172,6 @@ def cancel_send(ctx: OperationContext, data: DraftRefIn) -> dict:
 @operation(
     "email_inbox.draft.send_now",
     kind="command",
-    # Its database, and the server only after the COMMIT: a cut before it runs it again, and nothing has left yet.
-    repeatable=True,
     permission="email_inbox.reply",
     input=DraftRefIn,
     output=SentOut,
