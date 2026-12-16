@@ -12,7 +12,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import BeforeValidator, ConfigDict, PrivateAttr, model_validator
 
-from apps.invoice.line_kinds import LineKind
+from apps.invoice.line_kinds import LINE_UNITS, LineKind
 from apps.invoice.models import NAME_MAX_LENGTH, SERIES_CODE_MAX_LENGTH, Invoice
 from apps.invoice.schemas.blocks import (
     CONTACT,
@@ -154,8 +154,7 @@ class LineDefaultsOut(Schema):
 
 
 LINE_UNIT = "The unit its quantity is counted in and its price is for («kg»); empty for a count of units."
-#: The units of measure a line is counted in, Inventory's but for the count of units, which is empty.
-LineUnit = Literal["", "kg", "g", "t", "l", "ml", "min", "h"]
+LineUnit = Literal["", *(code for code, _label in LINE_UNITS)]
 
 
 class ManualLineIn(Schema):

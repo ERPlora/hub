@@ -8,6 +8,7 @@ from typing import get_args
 import pytest
 
 from apps.inventory.models import Unit
+from apps.invoice.line_kinds import LINE_UNITS
 from apps.invoice.schemas.invoices import LineUnit
 from apps.invoice.tests.a4_lines import printed_line
 from apps.invoice.tests.conftest import HUB_DB, deliver, run
@@ -82,6 +83,9 @@ def test_refunding_the_whole_sale_rectifies_each_line_with_its_unit(issuer, shel
 
 def test_a_line_issued_by_hand_is_counted_in_a_unit_of_inventory_or_in_units():
     assert set(get_args(LineUnit)) == {"", *Unit.values} - {Unit.UNIT}
+    assert {code: str(label) for code, label in LINE_UNITS} == {
+        code: str(label) for code, label in Unit.choices if code != Unit.UNIT
+    }
 
 
 def test_an_invoice_issued_by_hand_keeps_the_unit_each_line_is_counted_in(issuer):
