@@ -63,6 +63,15 @@ class UsualOut(Schema):
     rows: list[ProductRow] = Field(description="What they have ordered, the most ordered first, up to a hundred.")
 
 
+class PricesIn(Schema):
+    customer_id: UUID = Field(description=CUSTOMER_ID)
+    product_ids: list[UUID] = Field(min_length=1, max_length=100, description="The products of the order on screen.")
+
+
+class PricesOut(Schema):
+    rows: list[ProductRow] = Field(description="Each of those products still on sale, priced for this customer, in order.")
+
+
 class CategoryRow(Schema):
     id: UUID
     name: str

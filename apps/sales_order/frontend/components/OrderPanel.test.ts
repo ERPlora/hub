@@ -72,4 +72,18 @@ describe('OrderPanel (SALES_ORDER-F04, F05, F06)', () => {
     const s = await setup({ saving: true });
     expect([s.off('sales-order-save'), s.off('sales-order-deliver')]).toEqual([true, true]);
   });
+
+  it('waits while the lines are priced for the customer chosen instead', async () => {
+    const s = await setup({ pricing: 'loading' });
+    expect([s.off('sales-order-save'), s.off('sales-order-deliver'), s.find('sales-order-prices-failed').exists()]).toEqual([true, true, false]);
+  });
+
+  it('says when the lines could not be priced for the customer chosen instead, with «Reintentar», and saves nothing meanwhile', async () => {
+    const s = await setup({ pricing: 'error', pricingFailure: 'Sin conexión' });
+    const failed = s.find('sales-order-prices-failed').text();
+    expect([failed.includes('No se pudieron cargar los precios de este cliente'), failed.includes('Sin conexión')]).toEqual([true, true]);
+    expect([s.off('sales-order-save'), s.off('sales-order-deliver')]).toEqual([true, true]);
+    await s.find('sales-order-prices-retry').trigger('click');
+    expect(s.wrapper.emitted('reprice')).toHaveLength(1);
+  });
 });

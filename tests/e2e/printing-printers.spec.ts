@@ -104,7 +104,7 @@ async function byName(context: BrowserContext, name: string): Promise<Printer> {
 async function wifiSetUp(page: Page, brand: string): Promise<Locator> {
   await login(page, A, '/printing/printers');
   await printersReady(page);
-  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  await shown(page).locator('[data-testid=printing-printers-primary-action]').click();
   await dialog(page, 'printing-discover').locator('[data-testid=printing-discover-set-up]').click();
   const setup = dialog(page, 'printing-setup');
   await pick(page, setup.locator('[data-testid=printing-setup-brand]'), brand);
@@ -212,7 +212,8 @@ test('PRINTING-F04: the owner gives the printer another role and deactivates it'
 test('PRINTING-F02: in a browser «Search printers» says it cannot look, and adding by address stays', async ({ page }) => {
   await login(page, A, '/printing/printers');
   await printersReady(page);
-  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  // The search sits in the table's bar, right after the «+».
+  await shown(page).locator('[data-testid=printing-printers-add] + [data-testid=printing-printers-primary-action]').click();
   const modal = dialog(page, 'printing-discover');
   await expect(modal.locator('[data-testid=printing-discover-browser]')).toBeVisible();
   await expect(modal.locator('[data-testid=printing-discover-again]')).toHaveCount(0);
@@ -245,7 +246,7 @@ test('PRINTING-F02: inside the app «Search printers» lists what the device fou
   await printersReady(page);
   // Inside the app nobody is told about a browser.
   await expect(shown(page).locator('[data-testid=printing-printers-app-note]')).not.toContainText(/browser|navegador/);
-  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  await shown(page).locator('[data-testid=printing-printers-primary-action]').click();
   const modal = dialog(page, 'printing-discover');
   await expect(modal.locator('[data-testid=printing-discover-row]')).toHaveCount(1);
   await expect(modal.locator('[data-testid=printing-discover-row]')).toContainText(FOUND);
@@ -261,7 +262,7 @@ test('PRINTING-F02: inside the app «Search printers» lists what the device fou
   await expect.poll(async () => (await byName(context, FOUND))?.target).toBe(`network:${FOUND_ADDRESS}:9100`);
 
   // Searching again: the business already has it.
-  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  await shown(page).locator('[data-testid=printing-printers-primary-action]').click();
   await expect(modal.locator('[data-testid=printing-discover-row-0-added]')).toBeVisible();
   await expect(modal.locator('[data-testid=printing-discover-row-0-add]')).toHaveCount(0);
 });
@@ -281,7 +282,7 @@ test('PRINTING-F25: inside the app a new network printer is switched to automati
   }, SET_UP_ADDRESS);
   await login(page, A, '/printing/printers');
   await printersReady(page);
-  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  await shown(page).locator('[data-testid=printing-printers-primary-action]').click();
   const discover = dialog(page, 'printing-discover');
   await expect(discover.locator('[data-testid=printing-discover-empty]')).toBeVisible();
   await fleetShots(page, 'APP-PRINTING-F25-search', async () => {
@@ -322,6 +323,7 @@ test('PRINTING-F27: inside the app a WiFi printer out of the box takes the busin
 
   const setup = await wifiSetUp(page, 'Iggual WiFi');
   await expect(setup.locator('[data-testid=printing-setup-row]')).toHaveCount(0);
+  await expect(setup.locator('[data-testid=printing-setup-details]')).toBeVisible();
   await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', true);
   await fill(setup, 'printing-setup-password', WIFI_PASSWORD);
   await fleetShots(page, 'APP-PRINTING-F27-form', async () => {
@@ -338,7 +340,7 @@ test('PRINTING-F27: inside the app a WiFi printer out of the box takes the busin
   });
 
   // The printer's own details, as they come from the factory, corrected with what its sheet says.
-  await unavailable.locator('[data-testid=printing-setup-details]').click();
+  await setup.locator('[data-testid=printing-setup-details]').click();
   await expect(setup.locator('[data-testid=printing-setup-printer-ssid] input')).toHaveValue('Printer');
   await expect(setup.locator('[data-testid=printing-setup-printer-password] input')).toHaveValue('');
   await expect(setup.locator('[data-testid=printing-setup-printer-address] input')).toHaveValue('10.10.100.254');
@@ -388,6 +390,7 @@ test('PRINTING-F28: inside the app an Epson WiFi takes the business’s WiFi wit
   const sent: string[] = [];
   page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`));
   const setup = await wifiSetUp(page, 'Epson WiFi');
+  await expect(setup.locator('[data-testid=printing-setup-details]')).toBeVisible();
   await fill(setup, 'printing-setup-password', WIFI_PASSWORD);
   await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', true);
   await fill(setup, 'printing-setup-printer-key', EPSON_KEY);
@@ -417,7 +420,7 @@ test('PRINTING-F03: the employee does not open the printers: «No access» by th
   // Not in an employee's menu (BASE-F118): the till prints without opening them.
   await expect(testid(page, 'no-access')).toBeVisible();
   await expect(shown(page).locator('[data-testid=printing-printers-add]')).toHaveCount(0);
-  await expect(shown(page).locator('[data-testid=printing-printers-discover]')).toHaveCount(0);
+  await expect(shown(page).locator('[data-testid=printing-printers-primary-action]')).toHaveCount(0);
 });
 
 test('PRINTING-F23: the owner tests the cash drawer from the printer’s row', async ({ page, context }) => {

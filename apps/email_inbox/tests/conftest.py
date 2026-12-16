@@ -143,6 +143,42 @@ def make_user(db):
 
 
 @pytest.fixture
+def luis(make_user):
+    """Luis, an employee of business A."""
+    return make_user("luis", first_name="Luis", last_name="Gil")
+
+
+@pytest.fixture
+def ana(make_user):
+    """Ana, another employee of business A."""
+    return make_user("ana", first_name="Ana", last_name="Ruiz")
+
+
+@pytest.fixture
+def citas(luis, ana):
+    """citas@, which Luis and Ana see."""
+    return make_account("citas@salon.example", people=(luis.person, ana.person))
+
+
+@pytest.fixture
+def lucia(citas):
+    """A conversation of citas@ with Lucía: her email asks the reply to go to another address of hers."""
+    conversation = make_conversation(citas, "lucia@cliente.example", contact_name="Lucía Ferrer", subject="Cena")
+    make_message(
+        conversation,
+        "m1@cliente.example",
+        from_address="lucia@cliente.example",
+        from_name="Lucía Ferrer",
+        subject="Cena",
+        text="¿Tenéis sitio el viernes?",
+        references="m0@cliente.example",
+        reply_to=[{"address": "reservas@cliente.example", "name": "Lucía"}],
+        sent_at=NOW - dt.timedelta(hours=1),
+    )
+    return conversation
+
+
+@pytest.fixture
 def owner(make_user):
     """Marta, the owner of business A."""
     return make_user("marta", role="hub_owner", first_name="Marta")

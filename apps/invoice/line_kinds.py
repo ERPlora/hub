@@ -11,6 +11,7 @@ from collections.abc import Iterable
 
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 
@@ -32,6 +33,16 @@ BLOCK_KINDS = (
 CATALOG_SOURCES = (
     ("product", pgettext_lazy("catalog item", "Product")),
     ("service", pgettext_lazy("catalog item", "Service")),
+)
+#: The units of measure an item is counted in and its price is for, as Inventory names them; a count of units has none.
+LINE_UNITS = (
+    ("kg", _("Kilogram (kg)")),
+    ("g", _("Gram (g)")),
+    ("t", _("Tonne (t)")),
+    ("l", _("Litre (l)")),
+    ("ml", _("Millilitre (ml)")),
+    ("min", _("Minute (min)")),
+    ("h", _("Hour (h)")),
 )
 #: What a section or a note of a quote keeps at zero; an invoice's line has a discount and a surcharge too.
 QUOTE_FIGURES = ("quantity", "unit_price", "tax_rate", "base_amount", "tax_amount", "total_amount")

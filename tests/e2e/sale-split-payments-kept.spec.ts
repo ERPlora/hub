@@ -7,10 +7,10 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { api } from './hub-api';
-import { cleanInventory, createProduct, presentedDialog, type Product } from './inventory-helpers';
+import { cleanInventory, type Product } from './inventory-helpers';
 import { login } from './login';
 import { shown } from './page-on-view';
+import { chargeSheet, drinkAndCard } from './sale-checkout-helpers';
 import { cleanSales, newestSaleOf, openTillCart, stamp, tillReady } from './sale-helpers';
 import { THREE_SIZES } from './screen';
 import { A } from './stack';
@@ -25,13 +25,7 @@ let product: Product;
 let card: string;
 
 test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: A });
-  const page = await context.newPage();
-  await login(page, A, '/sale/pos');
-  product = await createProduct(context, { name: `E2E Split ${RUN}`, sku: `E2E-SPLITKEEP-${RUN}`, price: 370, tax_category_key: 'restaurant.drink' });
-  const methods = await api<{ rows: { id: string; type: string }[] }>(context, A, 'GET', '/sale/payment_methods');
-  card = methods.data.rows.find((row) => row.type === 'card')!.id;
-  await context.close();
+  ({ product, card } = await drinkAndCard(browser, { name: `E2E Split ${RUN}`, sku: `E2E-SPLITKEEP-${RUN}`, price: 370 }));
 });
 
 test.afterAll(() => {
@@ -41,10 +35,6 @@ test.afterAll(() => {
 
 /** A tap on the backdrop, in the window's top-left corner: outside the sheet at every size once it has shrunk. */
 const tapOutside = (page: Page) => page.mouse.click(4, 4);
-
-/** «Charge» pressed: its sheet, once Ionic has presented it (a tap outside before that does nothing). */
-const chargeSheet = (page: Page): Promise<Locator> =>
-  presentedDialog(page, 'sale-checkout-modal', () => shown(page).locator('[data-testid=pos-charge]').click());
 
 /** On the till with the run's product on the check: «Charge», «Split the payment», €2.00 by card, then the rest by
  *  card. Covered, the sheet keeps only its two payments taken. */

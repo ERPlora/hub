@@ -19,6 +19,7 @@ from apps.email_inbox.schemas.accounts import (
     EmailAgentListIn,
 )
 from apps.email_inbox.schemas.attachments import AttachmentFetchIn
+from apps.email_inbox.schemas.drafts import DraftListIn, DraftRefIn, DraftSaveIn, DraftSendIn, ForConversationIn
 from apps.email_inbox.schemas.conversations import (
     AssignIn,
     ConversationListIn,
@@ -171,3 +172,52 @@ async def account_refresh(request):
 @bind(router, "email_inbox.attachment.fetch", "/email_inbox/attachments/fetch")
 async def attachment_fetch(request, data: AttachmentFetchIn):
     return await run_operation(request, services.attachments.fetch, data)
+
+
+# Drafts
+
+
+@bind(router, "email_inbox.draft.list", "/email_inbox/drafts")
+async def draft_list(request, params: Query[DraftListIn]):
+    return await run_operation(request, queries.drafts.list_drafts, params)
+
+
+@bind(router, "email_inbox.draft.get", "/email_inbox/drafts/detail")
+async def draft_get(request, params: Query[DraftRefIn]):
+    return await run_operation(request, queries.drafts.get_draft, params)
+
+
+@bind(router, "email_inbox.draft.for_conversation", "/email_inbox/drafts/conversation")
+async def draft_for_conversation(request, params: Query[ForConversationIn]):
+    return await run_operation(request, queries.drafts.for_conversation, params)
+
+
+@bind(router, "email_inbox.draft.save", "/email_inbox/drafts/save")
+@decorate_view(accept_body_up_to(MAX_SEND_BODY))
+async def draft_save(request, data: DraftSaveIn):
+    return await run_operation(request, services.drafts.save_draft, data)
+
+
+@bind(router, "email_inbox.draft.discard", "/email_inbox/drafts/discard")
+async def draft_discard(request, data: DraftRefIn):
+    return await run_operation(request, services.drafts.discard_draft, data)
+
+
+@bind(router, "email_inbox.draft.take", "/email_inbox/drafts/take")
+async def draft_take(request, data: DraftRefIn):
+    return await run_operation(request, services.drafts.take_draft, data)
+
+
+@bind(router, "email_inbox.draft.send", "/email_inbox/drafts/send")
+async def draft_send(request, data: DraftSendIn):
+    return await run_operation(request, services.draft_sending.send_draft, data)
+
+
+@bind(router, "email_inbox.draft.cancel_send", "/email_inbox/drafts/cancel")
+async def draft_cancel_send(request, data: DraftRefIn):
+    return await run_operation(request, services.draft_sending.cancel_send, data)
+
+
+@bind(router, "email_inbox.draft.send_now", "/email_inbox/drafts/send-now")
+async def draft_send_now(request, data: DraftSendIn):
+    return await run_operation(request, services.draft_sending.send_now, data)

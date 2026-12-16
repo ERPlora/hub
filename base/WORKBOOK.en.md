@@ -51,7 +51,7 @@ System's
 against what the plan includes and, like Google Workspace, the yellow notice at 80 % and the red one when full.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:6b333f2143c0 -->
+<!-- from WORKBOOK.md sha256:4ea9aad7ec44 -->
 
 - You come in with your ERPlora account; the Hub has no sign-in of its own. On a shared till, after that, each
   person enters with their PIN or their badge.
@@ -62,6 +62,9 @@ against what the plan includes and, like Google Workspace, the yellow notice at 
   the Home only in development, in the tests and in a demo business: never in a customer's.
 - A double tap on a button or on a row's action (on a tablet a tap often repeats) does the action once and shows no
   error notice; if the action says it went well, it says so once.
+- If the first tap changes what is under the finger (a window that shrinks, a list that moves the next row up), the
+  second tap of a double tap does not reach what is left underneath. Two taps in a row on the same thing (an item of
+  the till, the "+" of a quantity) count twice.
 
 ## Screens
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
@@ -669,7 +672,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:edf6ad8d66cf -->
+<!-- from WORKBOOK.md sha256:092776fc6f32 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -695,8 +698,9 @@ Steps:
      record, to its list, and from the main screen of an app, to the Home. On a screen with unsaved changes (settings,
      a record or an editor whose "Save" has not been pressed), the arrow first asks "Discard changes?" ("What you
      changed on this screen has not been saved."): "Keep editing" stays with what was changed and "Discard changes"
-     leaves. Any other way out of that screen (the side menu, "My apps", a link) asks the same; with no changes, it
-     leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
+     leaves. Any other way out of that screen (the side menu, "My apps", a link, a tab of the bar at the bottom) asks
+     the same; after "Keep editing", the bar at the bottom still marks the screen's tab and the next way out asks
+     again. With no changes, it leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
      there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
      page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
      with the interface size at 120 %; the apps that do not fit scroll inside the sheet.

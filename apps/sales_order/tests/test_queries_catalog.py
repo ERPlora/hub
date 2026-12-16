@@ -17,6 +17,10 @@ def usual(customer_card):
     return run("sales_order.order.usual", {"customer_id": str(customer_card.id)})
 
 
+def prices(customer_card, *product_ids):
+    return run("sales_order.order.prices", {"customer_id": str(customer_card.id), "product_ids": [str(each) for each in product_ids]})
+
+
 def test_the_catalog_has_every_product_on_sale_priced_for_the_customer_by_name(shop):
     page = catalog(shop.plaza)
 
@@ -109,6 +113,24 @@ def test_a_usual_product_no_longer_on_sale_is_left_out(shop):
     take(shop.plaza, (shop.beer, 10), (shop.cola, 4))
     run("inventory.product.update", {"id": str(shop.cola.id), "is_active": False})
     assert [row.name for row in usual(shop.plaza).rows] == ["Cerveza rubia caja 24 × 33 cl"]
+
+
+def test_the_products_of_an_order_take_the_price_of_another_customer_as_their_catalog_rows(shop):
+    for customer_card in (shop.plaza, shop.arcos):
+        by_catalog = {row.product_id: (row.price, row.tax_rate, row.out_of_stock) for row in catalog(customer_card).rows}
+        found = prices(customer_card, shop.cola.id, shop.beer.id)
+        assert [(row.product_id, row.price, row.tax_rate, row.out_of_stock) for row in found.rows] == [
+            (shop.cola.id, *by_catalog[shop.cola.id]),
+            (shop.beer.id, *by_catalog[shop.beer.id]),
+        ]
+    assert [row.price for row in prices(shop.plaza, shop.beer.id).rows] == [1596]
+    assert [row.price for row in prices(shop.arcos, shop.beer.id).rows] == [1680]
+
+
+def test_a_product_of_an_order_no_longer_on_sale_has_no_price(shop):
+    run("inventory.product.update", {"id": str(shop.cola.id), "is_active": False})
+    found = prices(shop.arcos, shop.beer.id, shop.cola.id, uuid.uuid7())
+    assert [row.name for row in found.rows] == ["Cerveza rubia caja 24 × 33 cl"]
 
 
 def test_an_employee_reads_the_catalog(shop):

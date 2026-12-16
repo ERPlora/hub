@@ -17,6 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
@@ -228,6 +229,7 @@ test('COMBO-F03, F05, F06: several dishes at once, choices and courses changed, 
   const sweets = await call<{ id: string }>(context, 'POST', '/inventory/categories', { name: `${TAG} Sweets ${STAMP}` }, 201);
   await product(context, 'FLA', 'Flan', 400, 'restaurant.food', [sweets.id]);
   await product(context, 'CAK', 'Cake', 450, 'restaurant.food', [sweets.id]);
+  await afterADoubleTap(page);
   const dessert = await addCourse(page, 'Dessert');
   await shown(page).locator(`[data-testid=combo-course-${dessert}-bulk]`).click();
   await expect(bulk).toBeVisible();

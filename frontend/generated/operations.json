@@ -2539,6 +2539,42 @@
     "method": "post",
     "path": "/api/email_inbox/notes/delete"
   },
+  "email_inbox.draft.list": {
+    "method": "get",
+    "path": "/api/email_inbox/drafts"
+  },
+  "email_inbox.draft.get": {
+    "method": "get",
+    "path": "/api/email_inbox/drafts/detail"
+  },
+  "email_inbox.draft.for_conversation": {
+    "method": "get",
+    "path": "/api/email_inbox/drafts/conversation"
+  },
+  "email_inbox.draft.save": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/save"
+  },
+  "email_inbox.draft.discard": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/discard"
+  },
+  "email_inbox.draft.take": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/take"
+  },
+  "email_inbox.draft.send": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/send"
+  },
+  "email_inbox.draft.cancel_send": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/cancel"
+  },
+  "email_inbox.draft.send_now": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/send-now"
+  },
   "flow.flow.list": {
     "method": "get",
     "path": "/api/flow/flows"
@@ -3890,6 +3926,10 @@
   "sales_order.order.catalog": {
     "method": "get",
     "path": "/api/sales_order/catalog"
+  },
+  "sales_order.order.prices": {
+    "method": "get",
+    "path": "/api/sales_order/prices"
   },
   "sales_order.order.create": {
     "method": "post",
