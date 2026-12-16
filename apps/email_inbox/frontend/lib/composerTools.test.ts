@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { addressesNotSaid, changedRange, type ComposerState, READ_TOOL, readOut, WRITE_TOOL, wanted, writeRefusal } from './composerTools';
+import { addressesNotSaid, changedRange, type ComposerState, READ_TOOL, readOut, WRITE_TOOL, wanted, whyKept, writeRefusal } from './composerTools';
 
 const reply = (over: Partial<ComposerState> = {}): ComposerState => ({
   id: 'c3',
@@ -13,6 +13,7 @@ const reply = (over: Partial<ComposerState> = {}): ComposerState => ({
   form: { to: [{ address: 'lucia@ferrer.example', name: 'Lucía' }], cc: [], subject: '', text: 'Hola Lucía,' },
   hidden: false,
   holder: { kind: 'own' },
+  assisted: false,
   ...over,
 });
 
@@ -104,6 +105,11 @@ describe('wanted', () => {
   it('keeps the To of a new email whose addresses the person does not see', () => {
     expect(wanted({ text: 'Hola', to: ['a@b.example'] }, fresh({ hidden: true }))).toEqual({ text: 'Hola', kept: ['to'] });
   });
+
+  it('says why it kept To: a reply’s conversation, or addresses the person does not see', () => {
+    expect(whyKept(reply())).toMatch(/A reply goes to its conversation/);
+    expect(whyKept(fresh({ hidden: true }))).toMatch(/does not see this email’s addresses/);
+  });
 });
 
 describe('changedRange', () => {
@@ -134,6 +140,13 @@ describe('addressesNotSaid', () => {
     const said = 'escribe a Pedidos.Proveedor@example.com y a Lucía';
     const to = ['pedidos.proveedor@example.com', 'lucia@ferrer.example', 'jefe@salon.example', 'otro@fuera.example'];
     expect(await addressesNotSaid(to, { said, already: ['jefe@salon.example'], isCustomer })).toEqual(['otro@fuera.example']);
+  });
+
+  it('takes an address the person said only whole: a part of a longer one is not said', async () => {
+    const isNone = async () => false;
+    const said = 'escribe a maria.lopez@gmail.com y a «Pedidos@Proveedor.example».';
+    const to = ['lopez@gmail.com', 'pedidos@proveedor.example', 'maria.lopez@gmail.com', 'gmail.com'];
+    expect(await addressesNotSaid(to, { said, already: [], isCustomer: isNone })).toEqual(['lopez@gmail.com', 'gmail.com']);
   });
 
   it('asks the customers nothing when the person said every address', async () => {

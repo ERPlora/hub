@@ -283,7 +283,17 @@
     "assistant": {
       "reviewed": "He revisado {count} conversación anterior | He revisado {count} conversaciones anteriores",
       "reviewedWith": "He revisado {count} conversación anterior con {contact} | He revisado {count} conversaciones anteriores con {contact}",
-      "seeDraft": "Ver el borrador"
+      "seeDraft": "Ver el borrador",
+      "reply": {
+        "prompt": "¿Qué quieres responder?",
+        "suggestion": "Contesta que lo miramos y le decimos algo hoy",
+        "placeholder": "Dime qué quieres responder"
+      },
+      "new": {
+        "prompt": "Dime a quién y qué quieres escribir.",
+        "placeholder": "Dime a quién y qué escribir"
+      },
+      "adjust": "Pide un ajuste"
     }
   }
 }

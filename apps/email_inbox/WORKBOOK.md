@@ -751,8 +751,9 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada, asistente
 Pasos:
 1. Con una conversación abierta, toca **Redactar con el asistente** en su redactor (o el asistente de la barra de
-   arriba): se abre al lado y dice arriba lo que tienes abierto, «Cena de empresa, 12 personas · Lucía Ferrer». En el
-   móvil ocupa la pantalla entera.
+   arriba): se abre al lado y dice arriba lo que tienes abierto, «Cena de empresa, 12 personas · Lucía Ferrer». Si aún no
+   le has pedido nada, pregunta «¿Qué quieres responder?», con una sugerencia que se pide con un toque, y su caja dice
+   «Dime qué quieres responder»; cuando ya ha escrito, «Pide un ajuste». En el móvil ocupa la pantalla entera.
 2. Dile qué quieres responder: «dile que el jueves a las 10 le va bien». Contesta con una línea y escribe la respuesta
    en el redactor, sin enviarla: si estaba plegado, se despliega, y si ya tenía texto, lo sustituye. Debajo del texto
    sale «Borrador del asistente» con **Deshacer**, y se guarda como cualquier borrador (EMAIL_INBOX-F24).
@@ -766,7 +767,8 @@ Pasos:
    la conversación con el asistente sigue donde estaba.
 6. Lo envías tú, con **Enviar** o **Enviar más tarde** del redactor (EMAIL_INBOX-F12, EMAIL_INBOX-F28).
 7. Con **Escribir un correo** abierto, dile a quién y qué: «escribe a pedidos@proveedor.es pidiendo dos cajas de
-   champú». Rellena Para, Asunto y el texto, sin enviarlo, y los ajustes van igual. Arriba dice «Correo nuevo».
+   champú». Rellena Para, Asunto y el texto, sin enviarlo, y los ajustes van igual. Arriba dice «Correo nuevo» y, si aún
+   no le has pedido nada, «Dime a quién y qué quieres escribir.».
 8. Sin nada abierto, busca, filtra, ordena y resume: «resume la conversación con Reformas Lema», «¿qué correos de
    proveedores de esta semana siguen sin contestar?». Si le pides contestar o escribir, te da el enlace para abrir esa
    conversación o un correo nuevo, y allí se lo pides.
@@ -1092,7 +1094,7 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.conversation.assigned_notices` | Las conversaciones de **Importantes** que otra persona le ha asignado a quien pregunta, de la más reciente a la más antigua: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F15 |
 | `email_inbox.note.get` | Una nota por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F17 |
 | `email_inbox.account.get` | Una cuenta por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F02, F04, F13 |
-| `email_inbox.message.get` | Un correo por su id: con lo que la tarjeta lo nombra al reintentar su envío; no es herramienta del asistente ni tiene ruta | F12, F13 |
+| `email_inbox.message.get` | Un correo por su id: lo lee un paso de Automatizaciones con el id que trae un aviso; no es herramienta del asistente ni tiene ruta | F12, F13 |
 | `email_inbox.account.senders` | Las cuentas desde las que puede enviar una persona: lo que lee el correo del negocio para ofrecer «Enviar desde»; no es herramienta del asistente ni tiene ruta en la API | F20 |
 | `email_inbox.conversation.find` | La conversación que una acción del asistente toma por las palabras dichas (su contacto, su ficha o su asunto), como la encuentra la acción: con lo que la tarjeta la nombra y lo que la acción comprueba antes; no es herramienta del asistente ni tiene ruta | F07, F09, F15–F18 |
 | `email_inbox.conversation.assignee` | La persona del equipo a la que se asigna, dicha con palabras o «me», como la encuentra asignar; con la conversación dicha, rechaza a quien no tiene acceso a su cuenta, como asignar; no es herramienta del asistente ni tiene ruta | F15 |

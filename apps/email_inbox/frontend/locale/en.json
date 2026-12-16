@@ -283,7 +283,17 @@
     "assistant": {
       "reviewed": "I reviewed {count} earlier conversation | I reviewed {count} earlier conversations",
       "reviewedWith": "I reviewed {count} earlier conversation with {contact} | I reviewed {count} earlier conversations with {contact}",
-      "seeDraft": "See the draft"
+      "seeDraft": "See the draft",
+      "reply": {
+        "prompt": "What do you want to answer?",
+        "suggestion": "Answer that we will look into it and get back to them today",
+        "placeholder": "Tell me what you want to answer"
+      },
+      "new": {
+        "prompt": "Tell me whom you want to write to and what.",
+        "placeholder": "Tell me whom to write to and what"
+      },
+      "adjust": "Ask for a change"
     }
   }
 }

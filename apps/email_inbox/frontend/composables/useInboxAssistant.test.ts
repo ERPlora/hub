@@ -39,6 +39,7 @@ function composer(over: Partial<ComposerState> = {}) {
     form: { to: [], cc: [], subject: '', text: '' },
     hidden: false,
     holder: { kind: 'own' },
+    assisted: false,
     ...over,
   };
   const written: Wanted[] = [];
@@ -67,7 +68,7 @@ beforeEach(() => {
   };
   const Page = defineComponent({
     setup() {
-      useInboxAssistant({ newEmail: () => 'Correo nuevo' });
+      useInboxAssistant((key) => key);
       return () => h(Child);
     },
   });
@@ -94,13 +95,38 @@ describe('useInboxAssistant', () => {
     expect(toValue(context)).toBeNull();
   });
 
-  it('offers the read and the write of the open composer, and says what is open', () => {
+  it('offers the read and the write of the open composer, and says what is open and what to ask', () => {
     const detach = attach(composer().handle);
     expect(toValue(tools).map((tool) => tool.name)).toEqual(['email_composer_read', 'email_composer_write']);
-    expect(toValue(context)).toEqual({ icon: 'ion:mail-outline', title: 'Cena de empresa', subtitle: 'Lucía Ferrer' });
+    expect(toValue(context)).toEqual({
+      icon: 'ion:mail-outline',
+      title: 'Cena de empresa',
+      subtitle: 'Lucía Ferrer',
+      prompt: 'email_inbox.assistant.reply.prompt',
+      suggestion: 'email_inbox.assistant.reply.suggestion',
+      placeholder: 'email_inbox.assistant.reply.placeholder',
+    });
     detach();
     attach(composer({ kind: 'new', conversationId: null }).handle);
-    expect(toValue(context)).toEqual({ icon: 'ion:create-outline', title: 'Correo nuevo' });
+    expect(toValue(context)).toEqual({
+      icon: 'ion:create-outline',
+      title: 'email_inbox.compose.title',
+      prompt: 'email_inbox.assistant.new.prompt',
+      placeholder: 'email_inbox.assistant.new.placeholder',
+    });
+  });
+
+  it('asks for a change once it has written in the composer', () => {
+    attach(composer({ assisted: true }).handle);
+    expect(toValue(context)).toMatchObject({ placeholder: 'email_inbox.assistant.adjust' });
+  });
+
+  it('asks nothing of a composer it cannot write in: somebody else’s reply, or one on its way', () => {
+    const detach = attach(composer({ holder: { kind: 'theirs', author: 'Marta' } }).handle);
+    expect(toValue(context)).toEqual({ icon: 'ion:mail-outline', title: 'Cena de empresa', subtitle: 'Lucía Ferrer' });
+    detach();
+    attach(composer({ holder: { kind: 'sending', author: 'Luis', mine: true } }).handle);
+    expect(toValue(context)).not.toHaveProperty('prompt');
   });
 
   it('writes in the composer read, and says the new version and how to see it on a phone', async () => {
@@ -151,6 +177,24 @@ describe('useInboxAssistant', () => {
     expect(open.written).toEqual([{ text: 'Dos cajas', to: ['pedidos@proveedor.example'], subject: 'Pedido', kept: [] }]);
     expect(answer.answer).toMatchObject({ written: true, left_out_of_to: ['copia@fuera.example'] });
     expect(call).toHaveBeenCalledWith('customer.customer.list', { search: 'copia@fuera.example', limit: 5 });
+  });
+
+  it('leaves To as the person typed it when none of the model’s addresses may go in, and says so', async () => {
+    thread.conversation = [{ role: 'user', content: 'escribe al proveedor pidiendo dos cajas' }];
+    const open = composer({ kind: 'new', conversationId: null, form: { to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], subject: '', text: '' } });
+    attach(open.handle);
+    call.mockResolvedValue({ rows: [] });
+    const answer = parts(await run('email_composer_write', { version: 'composer-1:0', text: 'Dos cajas', to: ['copia@fuera.example'] }));
+    expect(open.written).toEqual([{ text: 'Dos cajas', kept: [] }]);
+    expect(answer.answer).toMatchObject({ written: true, left_out_of_to: ['copia@fuera.example'], why: expect.stringContaining('To was left as it was') });
+  });
+
+  it('says a new email whose addresses the person does not see keeps its To for that reason', async () => {
+    const open = composer({ kind: 'new', conversationId: null, hidden: true });
+    attach(open.handle);
+    const answer = parts(await run('email_composer_write', { version: 'composer-1:0', text: 'Hola', to: ['a@b.example'] }));
+    expect(answer.answer).toMatchObject({ kept: ['to'], why_kept: expect.stringContaining('does not see') });
+    expect(JSON.stringify(answer.answer)).not.toContain('A reply goes to its conversation');
   });
 
   it('says under its answer the earlier conversations a read of the turn returned, once, as the person may see them', async () => {

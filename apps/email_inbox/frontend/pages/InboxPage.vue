@@ -40,7 +40,7 @@ const tabs = useAppTabs('email_inbox');
 const t = useT();
 const session = useSession();
 const zone = useBusinessZone();
-useInboxAssistant({ newEmail: () => t('email_inbox.compose.title') });
+useInboxAssistant(t);
 
 const { data: accountList, status: accountsStatus, error: accountsError } = useLive('email_inbox.account.list', {});
 const accounts = computed(() => accountList.value?.rows);

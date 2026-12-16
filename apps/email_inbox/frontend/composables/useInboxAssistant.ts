@@ -16,7 +16,7 @@ import {
 import { useLiveClient } from '@erplora/ui/sdk';
 import { provide, shallowRef } from 'vue';
 
-import { addressesNotSaid, type ComposerState, NOT_OPEN, READ_TOOL, readOut, versionOf, wanted, WRITE_TOOL, writeRefusal } from '../lib/composerTools';
+import { addressesNotSaid, type ComposerState, NOT_OPEN, READ_TOOL, readOut, versionOf, wanted, type Wanted, whyKept, WRITE_TOOL, writeRefusal } from '../lib/composerTools';
 import { reviewedIn, saidByThePerson } from '../lib/reviewedConversations';
 import type { ConversationOut } from '../operations/conversations';
 import { COMPOSER_SLOT, type ComposerHandle } from './useComposerAssistant';
@@ -24,13 +24,32 @@ import { COMPOSER_SLOT, type ComposerHandle } from './useComposerAssistant';
 /** The words of the action that, on a phone, closes the assistant to show what it wrote. */
 const SEE_THE_DRAFT = 'email_inbox.assistant.seeDraft';
 const LEFT_OUT = 'The person did not tell you these addresses and no customer card has them: they are not in To. Ask the person.';
+const NONE_IN =
+  'The person did not tell you these addresses and no customer card has them: none went in, and To was left as it was. Ask the person.';
 
 type Client = ReturnType<typeof useLiveClient>;
 
-function contextOf(state: ComposerState | undefined, newEmail: string): AssistantPageContext | null {
+const subjectOf = (change: Wanted) => (change.subject !== undefined ? { subject: change.subject } : {});
+
+type Say = (key: string) => string;
+
+/** What the panel says of the open composer: what it is and, while the assistant may write in it, what to ask. */
+function contextOf(state: ComposerState | undefined, t: Say): AssistantPageContext | null {
   if (!state) return null;
-  if (state.kind === 'new') return { icon: 'ion:create-outline', title: newEmail };
-  return state.subject ? { icon: 'ion:mail-outline', title: state.subject, subtitle: state.contact } : { icon: 'ion:mail-outline', title: state.contact };
+  const said: AssistantPageContext =
+    state.kind === 'new'
+      ? { icon: 'ion:create-outline', title: t('email_inbox.compose.title') }
+      : { icon: 'ion:mail-outline', ...(state.subject ? { title: state.subject, subtitle: state.contact } : { title: state.contact }) };
+  if (state.holder.kind !== 'own') return said;
+  const asking =
+    state.kind === 'new'
+      ? { prompt: t('email_inbox.assistant.new.prompt'), placeholder: t('email_inbox.assistant.new.placeholder') }
+      : {
+          prompt: t('email_inbox.assistant.reply.prompt'),
+          suggestion: t('email_inbox.assistant.reply.suggestion'),
+          placeholder: t('email_inbox.assistant.reply.placeholder'),
+        };
+  return { ...said, ...asking, ...(state.assisted ? { placeholder: t('email_inbox.assistant.adjust') } : {}) };
 }
 
 /** The receipt of the earlier conversations `ids`, each read as the person may see it; none when none can be read. */
@@ -59,7 +78,7 @@ async function isCustomer(client: Client, address: string): Promise<boolean> {
   return page.rows.some((row) => row.email?.toLowerCase() === address.toLowerCase());
 }
 
-export function useInboxAssistant(words: { newEmail: () => string }) {
+export function useInboxAssistant(t: Say) {
   const open = shallowRef<ComposerHandle | null>(null);
   provide(COMPOSER_SLOT, {
     attach(handle) {
@@ -94,11 +113,13 @@ export function useInboxAssistant(words: { newEmail: () => string }) {
     const hearers = { said: saidByThePerson(thread), already: state.form.to.map((one) => one.address), isCustomer: (address: string) => isCustomer(client, address) };
     const [left, receipt] = await Promise.all([addressesNotSaid(change.to ?? [], hearers), receiptOf(client, reviewed.ids)]);
     if (signal.aborted) return undefined;
-    writable(handle, args).write(change.to ? { ...change, to: change.to.filter((one) => !left.includes(one)) } : change);
+    // With none of its addresses allowed, To stays as the person typed it.
+    const to = change.to?.filter((one) => !left.includes(one));
+    writable(handle, args).write({ text: change.text, kept: change.kept, ...(to?.length ? { to } : {}), ...subjectOf(change) });
     reviewed.calls.forEach((call) => said.add(call));
     const notes = {
-      ...(left.length ? { left_out_of_to: left, why: LEFT_OUT } : {}),
-      ...(change.kept.length ? { kept: change.kept, why_kept: 'A reply goes to its conversation: only its text was written.' } : {}),
+      ...(left.length ? { left_out_of_to: left, why: to?.length ? LEFT_OUT : NONE_IN } : {}),
+      ...(change.kept.length ? { kept: change.kept, why_kept: whyKept(state) } : {}),
     };
     return pageReply({ answer: { written: true, version: versionOf(handle.state()), ...notes }, ...(receipt ? { receipt } : {}), seeOnPage: SEE_THE_DRAFT });
   }
@@ -111,5 +132,5 @@ export function useInboxAssistant(words: { newEmail: () => string }) {
         ]
       : [],
   );
-  useAssistantPageContext(() => contextOf(open.value?.state(), words.newEmail()));
+  useAssistantPageContext(() => contextOf(open.value?.state(), t));
 }

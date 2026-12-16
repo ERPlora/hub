@@ -766,15 +766,17 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:dec8b939d612 -->
+<!-- from WORKBOOK.md sha256:545cdfa98a24 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox, assistant
 Steps:
 1. With a conversation open, tap **Draft with the assistant** in its composer (or the assistant in the top bar): it
-   opens beside it and says at the top what you have open, "Company dinner, 12 people · Lucía Ferrer". On a phone it
-   takes the whole screen.
+   opens beside it and says at the top what you have open, "Company dinner, 12 people · Lucía Ferrer". If you have not
+   asked it anything yet, it asks "What do you want to answer?", with a suggestion you ask for with a tap, and its box
+   says "Tell me what you want to answer"; once it has written, "Ask for a change". On a phone it takes the whole
+   screen.
 2. Tell it what you want to answer: "tell her Thursday at 10 suits us". It answers with a line and writes the reply in
    the composer, without sending it: if the composer was folded, it unfolds, and if it already had text, it replaces
    it. Below the text comes "Assistant's draft" with **Undo**, and it is kept like any draft (EMAIL_INBOX-F24).
@@ -789,7 +791,7 @@ Steps:
 6. You send it, with the composer's **Send** or **Send later** (EMAIL_INBOX-F12, EMAIL_INBOX-F28).
 7. With **Write an email** open, tell it to whom and what: "write to pedidos@proveedor.es asking for two boxes of
    shampoo". It fills in To, Subject and the text, without sending it, and changes work the same way. At the top it
-   says "New email".
+   says "New email" and, if you have not asked it anything yet, "Tell me whom you want to write to and what.".
 8. With nothing open, it searches, filters, sorts and summarises: "summarise the conversation with Reformas Lema",
    "which suppliers' emails from this week are still unanswered?". If you ask it to answer or write, it gives you the
    link to open that conversation or a new email, and you ask it there.
@@ -1114,7 +1116,7 @@ address is refused to them as an action without permission. Writing a new email 
 starts a new conversation, which says nothing about anyone.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:ff45cefb1bea -->
+<!-- from WORKBOOK.md sha256:c5ec899797c3 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -1132,7 +1134,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.conversation.assigned_notices` | The conversations in **Important** someone else assigned to whoever asks, newest first: the device's notices; it is no tool of the assistant and has no route | F15 |
 | `email_inbox.note.get` | A note by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F17 |
 | `email_inbox.account.get` | An account by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F02, F04, F13 |
-| `email_inbox.message.get` | An email by its id: what the card names it by when its sending is retried; it is no tool of the assistant and has no route | F12, F13 |
+| `email_inbox.message.get` | An email by its id: what a step of Automations reads with the id a notice brings; it is no tool of the assistant and has no route | F12, F13 |
 | `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
 | `email_inbox.conversation.find` | The conversation an action of the assistant takes by the words said (its contact, its record or its subject), as the action finds it: what the card names it by and what the action checks beforehand; it is no tool of the assistant and has no route | F07, F09, F15–F18 |
 | `email_inbox.conversation.assignee` | The person of the team it is assigned to, said in words or "me", as assigning finds them; with the conversation said, it refuses someone without access to its account, as assigning does; it is no tool of the assistant and has no route | F15 |

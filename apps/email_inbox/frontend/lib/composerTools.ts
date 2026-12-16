@@ -25,6 +25,8 @@ export interface ComposerState {
   /** Its addresses are not shown to the person. */
   hidden: boolean;
   holder: Holder;
+  /** The assistant has written in it, and it has not all been undone. */
+  assisted: boolean;
 }
 
 type ToolSpec = Omit<AssistantPageTool, 'run' | 'parameters'> & {
@@ -120,6 +122,13 @@ export interface Wanted {
   kept: ('to' | 'subject')[];
 }
 
+/** Why a write left To or Subject as they were (`Wanted.kept`), as the model hears it. */
+export function whyKept(state: ComposerState): string {
+  return state.kind === 'reply'
+    ? 'A reply goes to its conversation: only its text was written.'
+    : 'The person does not see this email’s addresses: To was left as it was.';
+}
+
 export function wanted(args: Record<string, unknown>, state: ComposerState): Wanted {
   const text = String(args.text);
   const asked = (['to', 'subject'] as const).filter((name) => args[name] !== undefined);
@@ -148,6 +157,14 @@ export function changedRange(before: string, after: string): { start: number; en
   return start < end ? { start, end } : null;
 }
 
+/** Something with an «@» between two words, without the punctuation around it. */
+const AN_ADDRESS = /[^\s<>()[\]{},;:"'«»“”‘’]+@[^\s<>()[\]{},;:"'«»“”‘’]+/g;
+
+/** The addresses written whole in `text`, each without the dots that end a sentence after it. */
+function addressesIn(text: string): string[] {
+  return [...text.matchAll(AN_ADDRESS)].map(([found]) => found.replace(/[.!?¡¿]+$/, ''));
+}
+
 interface Hearers {
   /** Every word the person wrote to the assistant. */
   said: string;
@@ -160,9 +177,8 @@ interface Hearers {
 /** The addresses of `to` that neither the person said nor the composer had nor a customer card has: what was read in an
  *  email never goes in To on its own. */
 export async function addressesNotSaid(to: readonly string[], { said, already, isCustomer }: Hearers): Promise<string[]> {
-  const heard = said.toLowerCase();
-  const had = new Set(already.map((one) => one.toLowerCase()));
-  const unheard = to.filter((one) => !heard.includes(one.toLowerCase()) && !had.has(one.toLowerCase()));
+  const known = new Set([...addressesIn(said), ...already].map((one) => one.toLowerCase()));
+  const unheard = to.filter((one) => !known.has(one.toLowerCase()));
   const cards = await Promise.all(unheard.map((one) => isCustomer(one).catch(() => false)));
   return unheard.filter((_, at) => !cards[at]);
 }

@@ -25,6 +25,8 @@ interface DraftPart {
   form: Ref<DraftForm>;
   ready: Ref<boolean>;
   hidden: Ref<boolean>;
+  /** Moves when the composer goes on with another draft (`useDraft`). */
+  generation: Readonly<Ref<number>>;
   other: Ref<Pick<DraftOut, 'author_name'> | null>;
   onItsWay: Ref<Pick<DraftOut, 'author_name' | 'mine'> | null>;
 }
@@ -60,12 +62,15 @@ export function assistantAllowed(session: ReturnType<typeof useSession>): boolea
   }
 }
 
-/** What the composer holds, as versions: a count that moves with every change, and whether the last one is the
- *  assistant's (`put`, marked, with what it changed) or the person's, which leaves it unmarked. */
+/** What the composer holds, as versions: a count that moves with every change, whether the last one is the assistant's
+ *  (`put`, marked, with what it changed) or the person's, which leaves it unmarked, and what it held before each of
+ *  the assistant's writes; all of it starts again with another draft. */
 function useVersions(draft: DraftPart) {
   const version = ref(0);
   const marked = ref(false);
   const changed = shallowRef<{ start: number; end: number } | null>(null);
+  /** What the composer held before each of the assistant's writes, for «Undo». */
+  const history = shallowRef<DraftForm[]>([]);
   /** The form as the assistant left it: a change that is not it is the person's. */
   let left: string | null = null;
   watch(
@@ -80,12 +85,19 @@ function useVersions(draft: DraftPart) {
     { deep: true },
   );
   watch(() => [draft.other.value, draft.onItsWay.value], () => (version.value += 1));
+  // A draft sent, scheduled, thrown away, taken or loaded again ends its versions: «Undo» never brings one back.
+  watch(draft.generation, () => {
+    history.value = [];
+    left = null;
+    marked.value = false;
+    changed.value = null;
+  });
   function put(form: DraftForm): void {
     left = JSON.stringify(form);
     draft.form.value = form;
     version.value += 1;
   }
-  return { version, marked, changed, put };
+  return { version, marked, changed, history, put };
 }
 
 /** `handle` reaches the inbox's page while the draft is ready, until the composer goes. */
@@ -105,8 +117,7 @@ function reachThePage(handle: ComposerHandle, ready: Ref<boolean>): void {
 export function useComposerAssistant(options: Options) {
   const { draft, open, mode, reply } = options;
   const id = `composer-${(composers += 1)}`;
-  const { version, marked, changed, put } = useVersions(draft);
-  const history = shallowRef<DraftForm[]>([]);
+  const { version, marked, changed, history, put } = useVersions(draft);
 
   function write(change: Wanted): void {
     const now = formOf(draft.form.value);
@@ -141,6 +152,7 @@ export function useComposerAssistant(options: Options) {
         form: draft.form.value,
         hidden: draft.hidden.value,
         holder: holderOf(draft),
+        assisted: history.value.length > 0,
       }),
       write,
     },

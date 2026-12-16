@@ -38,12 +38,20 @@ const EARLIER = `Comunión de Hugo ${RUN}`;
 const READ = 'email_composer_read';
 const WRITE = 'email_composer_write';
 const subjectAt = (label: string) => `Cena de empresa ${label} ${RUN}`;
+const markedAt = (label: string) => `Mesa para el sábado ${label} ${RUN}`;
+const LONG =
+  'Hola, Lucía:\n\nGracias por escribirnos. El sábado tenemos sitio para 12 a las 21:00 en la sala grande, junto a la ' +
+  'ventana, y os preparamos dos menús sin gluten como nos pedisteis.\n\nSi necesitáis cambiar la hora, decídnoslo con un ' +
+  'día de antelación.\n\nUn saludo,\nCasa Lumbre';
+const PARKING = 'Hay aparcamiento gratuito en la puerta.';
+const WITH_PARKING = LONG.replace('pedisteis.', `pedisteis. ${PARKING}`);
 
 inboxWithCustomerEmail(ACCOUNT, { from: LUCIA, subject: EARLIER, messageId: `earlier-${RUN}@cliente.example`, text: 'Para la comunión seremos 20, dos con menú sin gluten.' });
 test.beforeAll(async () => {
   for (const size of SIZES) {
     const mail = { from: LUCIA, subject: subjectAt(size.label), messageId: `lucia-${size.label}-${RUN}@cliente.example`, text: '¿Tenéis sitio para 12 el sábado?' };
     await customerWrites(ACCOUNT, mail);
+    await customerWrites(ACCOUNT, { ...mail, subject: markedAt(size.label), messageId: `marked-${size.label}-${RUN}@cliente.example` });
   }
 });
 
@@ -92,6 +100,33 @@ async function onPage(page: Page, phone: boolean): Promise<void> {
   if (!phone) return;
   await seeTheDraft(page).click();
   await expect(panel(page)).toHaveAttribute('data-open', 'false');
+}
+
+/** How far the highlight painted over the text lies from the text itself: its content box against the text box's, in
+ *  whole pixels, the lines each takes, and whether both write with the same type. */
+function highlightOffset(page: Page) {
+  return composer(page).evaluate((root) => {
+    const box = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      const px = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
+      const left = rect.left + px('padding-left') + px('border-left-width');
+      const top = rect.top + px('padding-top') + px('border-top-width');
+      const width = rect.width - px('padding-left') - px('padding-right') - px('border-left-width') - px('border-right-width');
+      const type = [style.fontFamily, style.fontSize, style.lineHeight, style.letterSpacing, style.whiteSpace].join(' ');
+      return { left, top, width, line: parseFloat(style.lineHeight), padding: px('padding-top') + px('padding-bottom'), type };
+    };
+    const painted = root.querySelector('[data-testid$="-changed"]') as HTMLElement;
+    const text = root.querySelector('[data-testid$="-text"] textarea') as HTMLTextAreaElement;
+    const [over, under] = [box(painted), box(text)];
+    return {
+      left: Math.round(over.left - under.left),
+      top: Math.round(over.top - under.top),
+      width: Math.round(over.width - under.width),
+      lines: [Math.round((painted.scrollHeight - over.padding) / over.line), Math.round((text.scrollHeight - under.padding) / under.line)],
+      sameType: over.type === under.type,
+    };
+  });
 }
 
 /** Copies the captures of `name` at `sizes` beside the test's results, which outlive the stack. */
@@ -181,6 +216,53 @@ for (const size of SIZES) {
     await expect.poll(() => sentEmails().length, { message: 'the person sent it, once' }).toBe(sentBefore + 1);
     await expect(opened(page).locator('[data-testid=email-inbox-message]').last()).toContainText('llegad a las 21:00');
     keep(`email-inbox-assistant-draft-${size.label}`, [size]);
+  });
+}
+
+for (const size of SIZES) {
+  const phone = size.width < 768;
+
+  test(`the panel starts with what to answer, and what the assistant changed is marked right over its text, at ${size.label}`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const owner = await ownerAt(browser);
+    const id = await conversationId(owner.context, markedAt(size.label));
+    const { page } = owner;
+    const turn = playedTurn(page);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto(`${A}/email_inbox/inbox?conversation=${id}`);
+    await part(page, 'invite').click();
+    await part(page, 'assistant').click();
+    const box = panel(page).locator('[data-testid="assistant-input"] textarea');
+    const suggestion = panel(page).locator('[data-testid=assistant-shortcut]');
+    await expect(panel(page).locator('[data-testid=assistant-empty]')).toContainText('¿Qué quieres responder?');
+    await expect(suggestion).toHaveText('Contesta que lo miramos y le decimos algo hoy');
+    await expect(box).toHaveAttribute('placeholder', 'Dime qué quieres responder');
+    await capturedAtSizes(page, `email-inbox-assistant-start-${size.label}`, [size], () => expect(suggestion).toBeVisible());
+    await page.setViewportSize({ width: size.width, height: size.height });
+
+    writes(turn, { text: LONG }, 'Te he dejado la respuesta en el redactor.');
+    await suggestion.click();
+    await expect(answers(page)).toHaveCount(1);
+    await expect(panel(page).locator('[data-testid="assistant-send"]')).toBeVisible({ timeout: 30_000 });
+    expect(JSON.stringify(turn.bodies[0].messages.at(-1)), 'the suggestion is what was asked').toContain('Contesta que lo miramos');
+    await expect(box).toHaveAttribute('placeholder', 'Pide un ajuste');
+
+    // Held still while it is measured and captured, before it fades.
+    const held = await page.addStyleTag({ content: '[data-testid$="-changed"] { animation-play-state: paused !important; }' });
+    writes(turn, { text: WITH_PARKING }, 'He añadido lo del aparcamiento.');
+    await ask(page, 'añade que hay aparcamiento');
+    await onPage(page, phone);
+    const mark = part(page, 'changed').locator('mark');
+    await expect(mark).toHaveText(PARKING);
+    await composer(page).scrollIntoViewIfNeeded();
+    expect(await highlightOffset(page)).toEqual({ left: 0, top: 0, width: 0, lines: [expect.any(Number), expect.any(Number)], sameType: true });
+    const { lines } = await highlightOffset(page);
+    expect(lines[0], 'the highlight wraps the text as the text does').toBe(lines[1]);
+    expect(lines[0]).toBeGreaterThan(5);
+    await capturedAtSizes(page, `email-inbox-assistant-changed-${size.label}`, [size], () => expect(mark).toBeVisible());
+    await held.evaluate((node) => node.parentNode?.removeChild(node));
+    keep(`email-inbox-assistant-start-${size.label}`, [size]);
+    keep(`email-inbox-assistant-changed-${size.label}`, [size]);
   });
 }
 

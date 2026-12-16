@@ -331,4 +331,20 @@ describe('EmailComposer: what the assistant writes', () => {
     expect(prop(m.composer(), 'modelValue')).toBe('Te confirmo el viernes.');
     expect(later.text).toBe('Recordatorio de la cita');
   });
+
+  it('forgets the assistant’s versions once its reply is sent: the next «Undo» never brings one back', async () => {
+    const m = await mountReached();
+    for (const text of ['Primera', 'Segunda']) {
+      m.reached().write({ text, kept: [] });
+      await flush();
+    }
+    m.composer().vm.$emit('send');
+    await flush();
+    expect([m.wrapper.emitted('sent')?.length, prop(m.composer(), 'assistantDraft')]).toEqual([1, false]);
+    m.reached().write({ text: 'Tercera', kept: [] });
+    await flush();
+    m.composer().vm.$emit('undo-assistant');
+    await flush();
+    expect([prop(m.composer(), 'modelValue'), prop(m.composer(), 'assistantDraft')]).toEqual(['', false]);
+  });
 });

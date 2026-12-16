@@ -21,6 +21,7 @@ function fakeDraft(text = '') {
     onItsWay,
     ready: ref(true),
     hidden: ref(false),
+    generation: ref(0),
     locked: computed(() => !!other.value || !!onItsWay.value),
   };
 }
@@ -99,6 +100,17 @@ describe('useComposerAssistant', () => {
     expect(s.mode.value).toBe('new');
   });
 
+  it('says the assistant has written in it until every version is undone', async () => {
+    const s = setup({ draft: fakeDraft('lo mío') });
+    expect(s.attached.value!.state().assisted).toBe(false);
+    s.attached.value!.write({ text: 'primera', kept: [] });
+    await nextTick();
+    expect(s.attached.value!.state().assisted).toBe(true);
+    s.it.undo();
+    await nextTick();
+    expect(s.attached.value!.state().assisted).toBe(false);
+  });
+
   it('undoes one version at a time, down to what the person wrote', async () => {
     const s = setup({ draft: fakeDraft('lo mío') });
     s.attached.value!.write({ text: 'primera', kept: [] });
@@ -113,15 +125,35 @@ describe('useComposerAssistant', () => {
     expect([s.draft.form.value.text, s.it.marked.value]).toEqual(['lo mío', false]);
   });
 
-  it('undoes only what the assistant wrote: a Cc the person added stays', async () => {
-    const s = setup({ draft: fakeDraft('lo mío') });
-    s.attached.value!.write({ text: 'del asistente', kept: [] });
+  it('undoes a new email’s To and Subject with its text', async () => {
+    const s = setup({ reply: false, draft: fakeDraft() });
+    s.draft.form.value = { to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], subject: 'Pedido', text: 'Lo mío' };
     await nextTick();
-    s.draft.form.value = { ...s.draft.form.value, cc: [{ address: 'jefe@casalumbre.example', name: '' }] };
+    s.attached.value!.write({ text: 'Del asistente', to: ['otro@proveedor.example'], subject: 'Pedido urgente', kept: [] });
     await nextTick();
     s.it.undo();
     await nextTick();
-    expect([s.draft.form.value.text, s.draft.form.value.cc.length]).toEqual(['lo mío', 1]);
+    expect(s.draft.form.value).toEqual({ to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], subject: 'Pedido', text: 'Lo mío' });
+  });
+
+  it('forgets every version once the composer goes on with another draft: «Undo» never brings one back', async () => {
+    const s = setup({ draft: fakeDraft('lo mío') });
+    s.attached.value!.write({ text: 'primera', kept: [] });
+    await nextTick();
+    s.attached.value!.write({ text: 'segunda', kept: [] });
+    await nextTick();
+    s.draft.form.value = { ...s.draft.form.value, text: '' };
+    s.draft.generation.value += 1;
+    await nextTick();
+    expect([s.it.marked.value, s.it.changed.value]).toEqual([false, null]);
+    s.attached.value!.write({ text: 'tercera', kept: [] });
+    await nextTick();
+    s.it.undo();
+    await nextTick();
+    expect([s.draft.form.value.text, s.it.marked.value]).toEqual(['', false]);
+    s.it.undo();
+    await nextTick();
+    expect(s.draft.form.value.text).toBe('');
   });
 
   it('makes the text the person’s once they type: no mark, no highlight, a new version', async () => {
