@@ -124,7 +124,22 @@ def test_last_year_is_its_own_income_and_expenses(at):
     assert (summary("2026").income, summary("2026").expenses) == (0, 10000)
 
 
-@pytest.mark.parametrize("period", ["2026-Q5", "2026-H3", "2026-S1", "next_week"])
+def test_a_range_of_dates_is_its_own_income_and_expenses(at):
+    at(("Europe/Madrid", dt.datetime(2025, 7, 1, 11, 0, tzinfo=dt.UTC)))
+    manual(issue_date="2025-07-01", lines=[line(40000, "21")])
+    at(DEC_18)
+    confirmed(number="F-1", issue_date=dt.date(2025, 6, 30))
+    confirmed(number="F-2", issue_date=dt.date(2026, 6, 30), category="rent")
+    confirmed(number="F-3", issue_date=dt.date(2026, 7, 1))
+    fiscal_year = summary("2025-07-01/2026-06-30")
+    assert (fiscal_year.period, fiscal_year.date_from, fiscal_year.date_to) == ("2025-07-01/2026-06-30", dt.date(2025, 7, 1), dt.date(2026, 6, 30))
+    assert (fiscal_year.income, fiscal_year.expenses, fiscal_year.expense_count, fiscal_year.vat_due) == (40000, 10000, 1, 8400 - 2100)
+    split = breakdown("2025-07-01/2026-06-30")
+    assert [(row.category, row.amount) for row in split.categories] == [("rent", 10000)]
+    assert (split.months[0].month, split.months[-1].month) == (dt.date(2025, 7, 1), dt.date(2026, 6, 1))
+
+
+@pytest.mark.parametrize("period", ["2026-Q5", "2026-H3", "2026-S1", "next_week", "2026-07-01..2026-08-01"])
 def test_a_period_that_is_not_one_is_refused(period):
     with pytest.raises(ValidationError):
         summary(period)
