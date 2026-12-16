@@ -153,6 +153,9 @@ class LineDefaultsOut(Schema):
     )
 
 
+LINE_UNIT = "The unit its quantity is counted in and its price is for («kg»); empty for a count of units."
+
+
 class ManualLineIn(Schema):
     kind: Kind = Field(LineKind.ITEM, description=KIND)
     description: _text(255, min_length=1) = Field(description="What is invoiced.", json_schema_extra=IN_OWN_WORDS)
@@ -163,6 +166,7 @@ class ManualLineIn(Schema):
         decimal_places=3,
         description="Quantity, up to three decimals.",
     )
+    unit: _text(8) = Field("", description=LINE_UNIT)
     unit_price: int | None = Field(
         None,
         ge=0,
@@ -306,9 +310,7 @@ class BreakdownOut(Schema):
 
 class InvoiceLineOut(DocumentLineOut):
     id: UUID
-    unit: str = Field(
-        description="The unit its quantity is counted in and its price is for («kg»); empty for a count of units."
-    )
+    unit: str = Field(description=LINE_UNIT)
     unit_price: Decimal = Field(
         description="Unit price WITHOUT VAT and before any discount, in cents with two decimals."
     )

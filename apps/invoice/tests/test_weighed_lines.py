@@ -2,12 +2,12 @@
 quantity is counted in, and the A4 writes the quantity with it and the price per that unit, as the till's check and the
 ticket do: «0,25 kg» and «29,08 € / kg», never «0,25» and «29,08 €»."""
 
-import re
 from decimal import Decimal
 
 import pytest
 
-from apps.invoice.tests.conftest import HUB_DB, ctx_for, deliver, run
+from apps.invoice.tests.a4_lines import printed_line
+from apps.invoice.tests.conftest import HUB_DB, deliver, run
 from apps.invoice.tests.refunded import refund
 from apps.sale.models.sales import Sale
 
@@ -32,15 +32,6 @@ def shelf(product):
 def charged(charge, key, lines, **more):
     sale = charge(key, lines, **more)
     return sale, deliver("sale.sale.completed").invoice
-
-
-def printed_line(invoice, description: str, language: str) -> tuple[str, str]:
-    """The quantity and the price the A4 of ``invoice`` writes on the line of ``description``, in ``language``."""
-    page = run("invoice.invoice.page", {"invoice_id": str(invoice.id)}, ctx_for(language=language)).html
-    row = re.search(rf"<tr[^>]*>\s*<td[^>]*>{re.escape(description)}</td>(.*?)</tr>", page, re.S)
-    assert row is not None, f"no line {description!r} on the page"
-    quantity, price = re.findall(r'<td class="num">(.*?)</td>', row.group(1))[:2]
-    return quantity, price
 
 
 def test_a_line_sold_by_weight_keeps_its_unit_and_a_line_of_units_none(issuer, shelf, charge):
@@ -84,6 +75,19 @@ def test_refunding_the_whole_sale_rectifies_each_line_with_its_unit(issuer, shel
 
     assert [(line.quantity, line.unit) for line in rect.lines] == [(Decimal("-0.250"), "kg")]
     assert printed_line(rect, "Prawns", "es") == ("-0,25 kg", "29,08\xa0€ / kg")
+
+
+def test_an_invoice_issued_by_hand_keeps_the_unit_each_line_is_counted_in(issuer):
+    lines = [
+        {"description": "Pork loin", "quantity": "10.35", "unit": "kg", "unit_price": 810, "tax_rate": "10"},
+        {"description": "Lager case", "quantity": "2", "unit_price": 1596, "tax_rate": "21"},
+    ]
+
+    invoice = run("invoice.invoice.create", {**RECIPIENT, "lines": lines})
+
+    assert [(line.quantity, line.unit) for line in invoice.lines] == [(Decimal("10.350"), "kg"), (Decimal("2.000"), "")]
+    assert printed_line(invoice, "Pork loin", "es") == ("10,35 kg", "8,10\xa0€ / kg")
+    assert printed_line(invoice, "Lager case", "es") == ("2", "15,96\xa0€")
 
 
 def prawns_given_back(charge, key: str):
