@@ -432,27 +432,27 @@ async function snapLoadedAtSizes(page: Page, name: string, ready: Locator, schem
   if (original) await page.setViewportSize(original);
 }
 
-test('EXPENSE-F10: Expenses opens on its dashboard and its screens are the tab bar every app has', async ({ browser }) => {
+test('EXPENSE-F10: Expenses opens on its list of expenses and its screens are the tab bar every app has', async ({ browser }) => {
   test.setTimeout(300_000);
   const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/');
   context.setDefaultTimeout(30_000);
   try {
     await page.emulateMedia({ colorScheme: 'light' });
     await shown(page).getByTestId('home-my-app').filter({ hasText: 'Gastos' }).click();
-    await expect(page).toHaveURL(/\/expense\/dashboard$/);
+    await expect(page).toHaveURL(/\/expense\/expenses$/);
     const tabs = shown(page).locator('.section-tabbar ion-segment-button');
-    await expect(tabs).toHaveText(['Panel', 'Gastos', 'Proveedores', 'Extractos', 'Ajustes']);
-    await expect(shown(page).getByTestId('tab-dashboard')).toHaveClass(/segment-button-checked/);
-    const month = shown(page).getByTestId('expense-balance-expenses').and(shown(page).locator('[data-state="ready"]'));
-    await snapLoadedAtSizes(page, 'expense-tabs-dashboard', month);
+    await expect(tabs).toHaveText(['Gastos', 'Proveedores', 'Extractos', 'Panel', 'Ajustes']);
+    await expect(shown(page).getByTestId('tab-expenses')).toHaveClass(/segment-button-checked/);
+    const list = shown(page).locator('.data-table').getByText('Iberdrola Clientes').first();
+    await snapLoadedAtSizes(page, 'expense-tabs-expenses', list);
     await page.emulateMedia({ colorScheme: 'dark' });
-    await snapLoadedAtSizes(page, 'expense-tabs-dashboard', month, 'dark');
+    await snapLoadedAtSizes(page, 'expense-tabs-expenses', list, 'dark');
     await page.emulateMedia({ colorScheme: 'light' });
 
     const screens = [
-      ['expenses', shown(page).locator('.data-table').getByText('Iberdrola Clientes').first()],
       ['suppliers', shown(page).getByTestId('expense-suppliers').getByText('Iberdrola Clientes').first()],
       ['bank', shown(page).getByTestId('expense-bank-charges').getByText('Todavía no has subido ningún extracto')],
+      ['dashboard', shown(page).getByTestId('expense-balance-expenses').and(shown(page).locator('[data-state="ready"]'))],
       ['settings', shown(page).getByTestId('expense-settings')],
     ] as const;
     for (const [tab, ready] of screens) {
