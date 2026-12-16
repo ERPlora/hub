@@ -18,8 +18,10 @@ withDefaults(
     from?: string;
     accounts?: readonly AccountOut[];
     disabled?: boolean;
+    /** Whom it goes to, said without the address, to whoever may not see the customers' addresses. */
+    hiddenTo?: string;
   }>(),
-  { from: undefined, accounts: () => [], disabled: false },
+  { from: undefined, accounts: () => [], disabled: false, hiddenTo: undefined },
 );
 const to = defineModel<Recipient[]>('to', { required: true });
 const cc = defineModel<Recipient[]>('cc', { required: true });
@@ -68,7 +70,18 @@ async function suggest(text: string): Promise<Recipient[]> {
         {{ row.address }}
       </ion-select-option>
     </ion-select>
-    <div class="ei-fields__row">
+    <p
+      v-if="hiddenTo"
+      class="ei-fields__row ei-fields__from"
+      :data-testid="`${testid}-to-hidden`"
+    >
+      <span class="ei-fields__label">{{ t('email_inbox.composer.toLabel') }}</span>
+      <span>{{ hiddenTo }}</span>
+    </p>
+    <div
+      v-else
+      class="ei-fields__row"
+    >
       <RecipientChips
         v-model="to"
         :label="t('email_inbox.composer.toLabel')"
@@ -87,7 +100,7 @@ async function suggest(text: string): Promise<Recipient[]> {
       </ion-button>
     </div>
     <div
-      v-if="copying"
+      v-if="copying && !hiddenTo"
       class="ei-fields__row"
       :data-testid="`${testid}-cc`"
     >

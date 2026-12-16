@@ -26,6 +26,8 @@ const props = withDefaults(
     zone: string | undefined;
     /** A reply's account and the person, as said. */
     from?: string;
+    /** Whom a reply goes to, as the inbox names them: said instead of addresses that may not be shown. */
+    contact?: string;
     /** A reply's thread: the email it answers is quoted from it. */
     thread?: readonly MessageOut[];
     /** The accounts a new email may go from. */
@@ -33,7 +35,7 @@ const props = withDefaults(
     notePending?: boolean;
     noteError?: string;
   }>(),
-  { from: undefined, thread: () => [], accounts: () => [], notePending: false, noteError: undefined },
+  { from: undefined, contact: undefined, thread: () => [], accounts: () => [], notePending: false, noteError: undefined },
 );
 const emit = defineEmits<{
   sent: [sent: DraftSentOut];
@@ -178,6 +180,7 @@ defineExpose({ flush: draft.flush, written: draft.written });
         :from="from"
         :accounts="accounts"
         :disabled="!!draft.other.value"
+        :hidden-to="draft.hidden.value ? contact || '—' : undefined"
       />
     </template>
     <template

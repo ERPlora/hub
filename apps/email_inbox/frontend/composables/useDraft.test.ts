@@ -87,6 +87,22 @@ describe('useDraft: a reply', () => {
     expect(s.it.written.value).toBe(false);
   });
 
+  it('puts whom a reply goes to once it is known, also when the person started typing before', async () => {
+    const s = await setup({ conversationId: 'c1' });
+    s.it.form.value.text = 'Hola';
+    await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] });
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], subject: '', text: 'Hola' });
+  });
+
+  it('keeps the addresses it may not show: whoever does not see the customers’ addresses saves without them', async () => {
+    const s = await setup({ conversationId: 'c1' });
+    await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: null });
+    expect([s.it.form.value.to, s.it.hidden.value]).toEqual([[], true]);
+    s.it.form.value.text = 'Hola';
+    await wait(2100);
+    expect(s.calls('save')[0].body).toMatchObject({ to: null, cc: null, text: 'Hola' });
+  });
+
   it('saves 2 seconds after the person stops, from version 0, and says how it went', async () => {
     const s = await reply();
     s.it.form.value.text = 'El viernes tenemos sitio.';

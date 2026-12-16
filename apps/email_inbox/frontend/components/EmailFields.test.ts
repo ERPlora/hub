@@ -53,6 +53,13 @@ describe('EmailFields', () => {
     expect(m.sent().map((call) => [call.path, call.query])).toEqual([['/api/customer/customers', { search: 'fru', limit: '8' }]]);
   });
 
+  it('says whom a reply goes to without the address to whoever may not see it', async () => {
+    const m = await mountFields({ to: [], hiddenTo: 'c•••@correo.example' });
+    expect(words(m.find('f-to-hidden').element)).toBe('To c•••@correo.example');
+    expect(m.wrapper.findAllComponents(RecipientChips)).toHaveLength(0);
+    expect(m.find('f-cc-toggle').exists()).toBe(false);
+  });
+
   it('is read only while locked', async () => {
     const m = await mountFields({ disabled: true });
     expect(m.wrapper.findComponent(RecipientChips).props('disabled')).toBe(true);

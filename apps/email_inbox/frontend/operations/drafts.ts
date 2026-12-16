@@ -12,8 +12,9 @@ export interface DraftSaveIn {
   send_key: string;
   conversation_id?: string;
   account_id?: string;
-  to: Recipient[];
-  cc: Recipient[];
+  /** `null` keeps those the draft has: whoever does not see the customers' addresses never gets them. */
+  to: Recipient[] | null;
+  cc: Recipient[] | null;
   subject: string;
   text: string;
   kept_files: string[];
@@ -36,8 +37,9 @@ export interface DraftOut {
   account_address: string;
   conversation_id: string | null;
   answers_id: string | null;
-  to: Recipient[];
-  cc: Recipient[];
+  /** `null` to whoever does not see the customers' addresses. */
+  to: Recipient[] | null;
+  cc: Recipient[] | null;
   subject: string;
   text: string;
   attachments: DraftFileOut[];
@@ -56,7 +58,7 @@ export interface DraftRowOut {
   conversation_id: string | null;
   account_id: string;
   account_address: string;
-  to: Recipient[];
+  to: Recipient[] | null;
   subject: string;
   preview: string;
   saved_at: string;
@@ -68,8 +70,8 @@ export interface DraftListIn extends PageIn {
 
 export interface ForConversationOut {
   draft: DraftOut | null;
-  /** Who a reply goes to unless it says otherwise. */
-  reply_to: Recipient[];
+  /** Who a reply goes to unless it says otherwise; `null` to whoever does not see the customers' addresses. */
+  reply_to: Recipient[] | null;
 }
 
 export interface DraftSentOut {

@@ -84,17 +84,22 @@ test('a reply is kept by itself, survives a reload and goes on where it was', as
   await writeReply(page, 'Hola, Lucía:\n\nEl sábado tenemos sitio para 12.');
   await page.reload();
   await expect(text(page)).toHaveValue('Hola, Lucía:\n\nEl sábado tenemos sitio para 12.', { timeout: 15_000 });
-  await capturedAtSizes(page, 'email-inbox-draft-own', SIZES, () => expect(status(page)).toContainText('Borrador guardado'));
+  const inSight = async () => {
+    await composer(page).scrollIntoViewIfNeeded();
+    await expect(status(page)).toContainText('Borrador guardado');
+  };
+  await capturedAtSizes(page, 'email-inbox-draft-own', SIZES, inSight);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await capturedAtSizes(page, 'email-inbox-draft-own-dark', [SIZES[0]], () => expect(status(page)).toContainText('Borrador guardado'));
+  await capturedAtSizes(page, 'email-inbox-draft-own-dark', [SIZES[0]], inSight);
   await page.emulateMedia({ colorScheme: 'light' });
   for (const size of [SIZES[0], SIZES[1]]) {
     await page.setViewportSize({ width: size.width, height: size.height });
     const panel = await openAssistant(page);
     await expect(panel).toHaveAttribute('data-open', 'true');
     await expect(text(page), 'the assistant closes nothing').toHaveValue(/sitio para 12/);
-    await capturedAtSizes(page, 'email-inbox-draft-assistant', [size], () => expect(composer(page)).toBeVisible());
+    await capturedAtSizes(page, 'email-inbox-draft-assistant', [size], inSight);
     await pressAssistant(page);
+    await expect(panel).not.toHaveAttribute('data-open', 'true');
   }
   // «Drafts» lists it, and a tap opens its conversation with it.
   await page.setViewportSize({ width: 1280, height: 860 });
@@ -115,13 +120,9 @@ test('somebody else’s draft is read, not written over, and taken', async ({ br
   const owner = await ownerAt(browser);
   await employeeSees(owner.context);
   const id = await conversationId(owner.context);
-  // The owner's own draft goes first: one reply is written in a conversation at a time.
-  await openLucia(owner.page);
-  const discard = composer(owner.page).locator('[data-testid=email-inbox-composer-discard]');
-  if (await discard.isVisible()) {
-    await discard.click();
-    await owner.page.locator('.ep-confirm-dialog').last().getByRole('button', { name: 'Descartar' }).click();
-  }
+  // The owner's own drafts go first: one reply is written in a conversation at a time.
+  const mine = await api<{ rows: { id: string }[] }>(owner.context, A, 'GET', '/email_inbox/drafts');
+  for (const row of mine.data.rows) await api(owner.context, A, 'POST', '/email_inbox/drafts/discard', { id: row.id });
   const saved = await api<{ id: string }>(employee.context, A, 'POST', '/email_inbox/drafts/save', {
     send_key: crypto.randomUUID(),
     conversation_id: id,
@@ -130,11 +131,15 @@ test('somebody else’s draft is read, not written over, and taken', async ({ br
     version: 0,
   });
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+  await openLucia(owner.page);
   const line = composer(owner.page).locator('[data-testid=email-inbox-composer-draft-line]');
   await expect(line).toContainText('está escribiendo una respuesta', { timeout: 15_000 });
   await expect(text(owner.page)).toHaveValue('Te lo confirmo esta tarde.');
   await expect(text(owner.page)).toHaveAttribute('readonly', '');
-  await capturedAtSizes(owner.page, 'email-inbox-draft-other', SIZES, () => expect(line).toBeVisible());
+  await capturedAtSizes(owner.page, 'email-inbox-draft-other', SIZES, async () => {
+    await line.scrollIntoViewIfNeeded();
+    await expect(line).toBeVisible();
+  });
   await line.locator('[data-testid=email-inbox-composer-draft-line-take]').click();
   await expect(line).toBeHidden();
   await text(owner.page).fill('Te lo confirmo esta tarde. Un saludo.');

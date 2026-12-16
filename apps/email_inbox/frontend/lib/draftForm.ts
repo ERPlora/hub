@@ -14,11 +14,12 @@ export function startingForm(to: readonly Recipient[]): DraftForm {
   return { to: to.map((one) => ({ ...one })), cc: [], subject: '', text: '' };
 }
 
-/** The fields of a draft the server keeps (or of a form), as copies the composer may change. */
+/** The fields of a draft the server keeps (or of a form), as copies the composer may change; addresses it may not
+ *  show, none. */
 export function formOf(draft: DraftForm | DraftOut): DraftForm {
   return {
-    to: draft.to.map((one) => ({ ...one })),
-    cc: draft.cc.map((one) => ({ ...one })),
+    to: (draft.to ?? []).map((one) => ({ ...one })),
+    cc: (draft.cc ?? []).map((one) => ({ ...one })),
     subject: draft.subject,
     text: draft.text,
   };

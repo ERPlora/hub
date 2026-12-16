@@ -187,6 +187,7 @@ defineExpose({ flush });
         :target="target"
         :zone="zone"
         :from="from"
+        :contact="conversation.display_name"
         :thread="thread"
         :note-pending="noting.adding.value"
         :note-error="noting.error.value"

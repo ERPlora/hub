@@ -22,16 +22,19 @@ const NOT_THE_ONE_KEPT = new Set(['email_inbox.draft_changed', 'email_inbox.draf
 /** The draft as the Hub has it: the conversation's (live), or a new email's, read once. */
 function useKept(target: DraftTarget) {
   const replyTo = shallowRef<Recipient[]>([]);
+  /** Whom a reply goes to is not shown to whoever may not see the customers' addresses. */
+  const replyHidden = ref(false);
   const server = shallowRef<DraftOut | null>(null);
   const loadError = ref('');
   if ('conversationId' in target) {
     const live = useLive('email_inbox.draft.for_conversation', { conversation_id: target.conversationId });
     watch(live.data, (now) => {
       if (!now) return;
-      replyTo.value = now.reply_to;
+      replyHidden.value = now.reply_to === null;
+      replyTo.value = now.reply_to ?? [];
       server.value = now.draft;
     });
-    return { replyTo, server, loadError, reload: async () => undefined };
+    return { replyTo, replyHidden, server, loadError, reload: async () => undefined };
   }
   const client = useLiveClient();
   const draftId = target.draftId;
@@ -44,7 +47,7 @@ function useKept(target: DraftTarget) {
     }
   }
   void reload();
-  return { replyTo, server, loadError, reload };
+  return { replyTo, replyHidden, server, loadError, reload };
 }
 
 /** A clock for «is typing», moving every 15 seconds while the page is open. */
@@ -72,6 +75,8 @@ interface Draft {
   savedAt: Ref<string | null>;
   conflict: Ref<string>;
   saveError: Ref<string>;
+  /** Its addresses are not shown here: a save leaves them as they are unless some are written. */
+  hidden: Ref<boolean>;
   key: { value: string };
   onSaved?: (saved: DraftOut) => void;
 }
@@ -98,6 +103,7 @@ function draftOf(target: DraftTarget, onSaved?: (saved: DraftOut) => void): Draf
     savedAt: ref<string | null>(null),
     conflict: ref(''),
     saveError: ref(''),
+    hidden: ref(false),
     key: { value: crypto.randomUUID() },
     onSaved,
   };
@@ -116,6 +122,7 @@ function adopt(d: Draft, draft: DraftOut | null): void {
   d.savedAt.value = own?.saved_at ?? null;
   d.state.value = own ? 'saved' : undefined;
   d.conflict.value = '';
+  d.hidden.value = draft ? draft.to === null : d.read.replyHidden.value;
 }
 
 function startAgain(d: Draft): void {
@@ -131,8 +138,14 @@ function follow(d: Draft): void {
     if (!server && d.base.value) d.key.value = crypto.randomUUID();
     adopt(d, server);
   });
-  watch(d.start, () => {
-    if (!d.base.value && !d.other.value && !d.dirty.value) adopt(d, null);
+  watch(d.start, (start) => {
+    if (d.base.value || d.other.value) return;
+    if (!d.dirty.value) adopt(d, null);
+    else if (d.form.value.to.length === 0 && d.snapshot.value.form.to.length === 0) {
+      // Typed before it was known whom a reply goes to: it goes there, and the rest stays as typed.
+      d.form.value = { ...d.form.value, to: formOf(start).to };
+      d.snapshot.value = { ...d.snapshot.value, form: { ...d.snapshot.value.form, to: formOf(start).to } };
+    }
   });
 }
 
@@ -172,6 +185,13 @@ async function dropBlank(d: Draft): Promise<boolean> {
   return true;
 }
 
+/** What a save says of the form: the addresses it may not show stay as they are while none is written. */
+function savedFields(d: Draft) {
+  const fields = saveFields(d.form.value);
+  if (!d.hidden.value) return fields;
+  return { ...fields, to: fields.to.length ? fields.to : null, cc: fields.cc.length ? fields.cc : null };
+}
+
 const whereOf = (target: DraftTarget) =>
   'conversationId' in target ? { conversation_id: target.conversationId } : { account_id: target.accountId() };
 
@@ -185,7 +205,7 @@ async function keep(d: Draft): Promise<boolean> {
     const out = await d.client.api.call('email_inbox.draft.save', {
       send_key: d.key.value,
       ...whereOf(d.target),
-      ...saveFields(d.form.value),
+      ...savedFields(d),
       kept_files: d.file.kept.value.map((one) => one.id),
       attachments: await d.file.payload(sent.picked),
       version: d.base.value?.version ?? 0,
@@ -259,6 +279,7 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     other: d.other,
     typing: computed(() => !!d.other.value && now.value - Date.parse(d.other.value.saved_at) < TYPING_MS),
     mine: d.base,
+    hidden: d.hidden,
     written: computed(() => !blank(d.form.value, d.start.value, d.file.count.value)),
     holding: computed(() => d.dirty.value && d.state.value === 'failed'),
     sending,

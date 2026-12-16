@@ -89,8 +89,8 @@ def _new(ctx: OperationContext, data: DraftSaveIn, person) -> Draft:
 def _apply(draft: Draft, data: DraftSaveIn) -> bool:
     """Write what ``data`` says into ``draft``; whether anything changed."""
     said = {
-        "to": [entry.model_dump() for entry in data.to],
-        "cc": [entry.model_dump() for entry in data.cc],
+        "to": draft.to if data.to is None else [entry.model_dump() for entry in data.to],
+        "cc": draft.cc if data.cc is None else [entry.model_dump() for entry in data.cc],
         "subject": data.subject if draft.conversation_id is None else draft.subject,
         "text": data.text,
     }

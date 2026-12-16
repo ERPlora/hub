@@ -13,6 +13,7 @@ from apps.email_inbox.models import Draft
 from apps.email_inbox.schemas.accounts import AN_ACCOUNT
 from apps.email_inbox.schemas.conversations import A_CONVERSATION, CONVERSATION, Page, PageIn
 from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, REPLY_OR_NEW, AttachmentIn, weighing_at_most
+from base.sensitive import CUSTOMER_CONTACT
 
 #: The most addresses one line of a draft (To, Cc) keeps.
 MAX_RECIPIENTS = 100
@@ -50,8 +51,14 @@ class DraftSaveIn(Schema):
         description="The account a new email is written from.",
         json_schema_extra=AN_ACCOUNT,
     )
-    to: list[RecipientIn] = Field(default_factory=list, max_length=MAX_RECIPIENTS, description="Who it goes to.")
-    cc: list[RecipientIn] = Field(default_factory=list, max_length=MAX_RECIPIENTS, description="Copied, if anyone.")
+    to: list[RecipientIn] | None = Field(
+        default_factory=list,
+        max_length=MAX_RECIPIENTS,
+        description="Who it goes to; none keeps those it has (whoever does not see the customers' addresses).",
+    )
+    cc: list[RecipientIn] | None = Field(
+        default_factory=list, max_length=MAX_RECIPIENTS, description="Copied, if anyone; none keeps those it has."
+    )
     subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
         "", description="The subject of a new email; a reply keeps its conversation's."
     )
@@ -87,8 +94,8 @@ class DraftOut(Schema):
     account_address: str = Field(description="That account's address.")
     conversation_id: UUID | None = Field(description="The conversation of a reply; empty for a new email.")
     answers_id: UUID | None = Field(description="The email a reply answers.")
-    to: list[RecipientOut] = Field(description="Who it goes to.")
-    cc: list[RecipientOut] = Field(description="Copied.")
+    to: list[RecipientOut] | None = Field(description="Who it goes to.", json_schema_extra=CUSTOMER_CONTACT)
+    cc: list[RecipientOut] | None = Field(description="Copied.", json_schema_extra=CUSTOMER_CONTACT)
     subject: str = Field(description="Its subject.")
     text: str = Field(description="What it says.")
     attachments: list[DraftFileOut] = Field(description="The files it carries.")
@@ -120,7 +127,7 @@ class DraftRowOut(Schema):
     conversation_id: UUID | None = Field(description="The conversation of a reply; empty for a new email.")
     account_id: UUID = Field(description="The account it is written from.")
     account_address: str = Field(description="That account's address.")
-    to: list[RecipientOut] = Field(description="Who it goes to.")
+    to: list[RecipientOut] | None = Field(description="Who it goes to.", json_schema_extra=CUSTOMER_CONTACT)
     subject: str = Field(description="Its subject (a reply's: its conversation's, with «Re:»).")
     preview: str = Field(description="The start of its text.")
     saved_at: datetime = Field(description="When it was last saved.")
@@ -136,7 +143,9 @@ class ForConversationIn(Schema):
 
 class ForConversationOut(Schema):
     draft: DraftOut | None = Field(description="The reply being written in it, by whoever writes it; none if none.")
-    reply_to: list[RecipientOut] = Field(description="Who a reply goes to unless it says otherwise.")
+    reply_to: list[RecipientOut] | None = Field(
+        description="Who a reply goes to unless it says otherwise.", json_schema_extra=CUSTOMER_CONTACT
+    )
 
 
 class DraftSentOut(Schema):
