@@ -2,7 +2,7 @@
 // and, when the language kept in «My profile» changes (the assistant's card, another tab), reads the session again,
 // whose language the shell follows, so the open app speaks it without a reload; an appearance chosen anew there is
 // painted at once, as «My profile» paints it. It paints nothing of its own.
-import { type SessionMe, themeMode, themePalette, themeScale } from '@erplora/ui/shell';
+import { type SessionMe, setThemeScale, themeMode, themePalette, themeScale } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
@@ -26,7 +26,6 @@ function profile(language: ProfileLanguage, change: Partial<Profile> = {}): Prof
     language,
     theme_mode: '',
     palette: '',
-    ui_scale: 100,
     role: 'hub_owner',
     has_pin: false,
     pin_length: 4,
@@ -109,21 +108,19 @@ describe('PreferencesFollower', () => {
     expect(dark()).toBe(true);
   });
 
-  it('a palette and a scale chosen anew are painted, and back to the business’s appearance undoes them', async () => {
+  it('a palette chosen anew is painted, back to the business’s appearance undoes it, and the device keeps its size', async () => {
+    setThemeScale(70);
     const m = await open();
     await m.result(m.call, 'base.profile.get', profile('en'));
 
-    await m.result(m.call, 'base.profile.get', profile('en', { theme_mode: 'dark', palette: 'forest', ui_scale: 110 }), 2);
-    expect([themePalette.value, themeScale.value, dark()]).toEqual(['forest', 110, true]);
+    await m.result(m.call, 'base.profile.get', profile('en', { theme_mode: 'dark', palette: 'forest' }), 2);
+    expect([themePalette.value, themeScale.value, dark()]).toEqual(['forest', 70, true]);
 
-    await m.result(m.call, 'base.profile.get', profile('en', { theme_mode: 'dark', palette: 'forest', ui_scale: 120 }), 3);
-    expect(themeScale.value).toBe(120);
-
-    await m.result(m.call, 'base.profile.get', profile('en', { theme_mode: 'dark', palette: 'terracotta', ui_scale: 120 }), 4);
+    await m.result(m.call, 'base.profile.get', profile('en', { theme_mode: 'dark', palette: 'terracotta' }), 3);
     expect(themePalette.value).toBe('terracotta');
 
-    await m.result(m.call, 'base.profile.get', profile('en'), 5);
-    expect([themeMode.value, themePalette.value, themeScale.value, dark()]).toEqual(['system', 'erplora', 100, false]);
+    await m.result(m.call, 'base.profile.get', profile('en'), 4);
+    expect([themeMode.value, themePalette.value, themeScale.value, dark()]).toEqual(['system', 'erplora', 70, false]);
   });
 
   it('the first answer paints nothing: the way in already painted the person’s appearance', async () => {

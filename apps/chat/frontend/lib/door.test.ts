@@ -15,6 +15,7 @@ describe('the public door of the chat page', () => {
       '/p/salon-aurora/api/chat.public.messages',
       '/p/salon-aurora/api/chat.public.send',
       '/p/salon-aurora/api/chat.public.attachment',
+      '/p/salon-aurora/api/chat.public.set_emails',
     ]);
   });
 

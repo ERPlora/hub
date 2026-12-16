@@ -66,15 +66,14 @@ def send(endpoint: Endpoint, password: str, message: EmailMessage) -> Outcome:
     return Outcome(DONE) if taken else Outcome(REFUSED)
 
 
-def keep(endpoint: Endpoint, password: str, raw: bytes, folder: str, *, seen: bool = True) -> Outcome:
-    """Append ``raw`` to ``folder`` of the mailbox at ``endpoint`` (``SENT_FOLDER``: its sent folder), read already
-    unless ``seen`` is false."""
+def keep(endpoint: Endpoint, password: str, raw: bytes, folder: str) -> Outcome:
+    """Append ``raw`` to ``folder`` of the mailbox at ``endpoint`` (``SENT_FOLDER``: its sent folder), read already."""
     try:
         with mailserver.imap(endpoint, password) as client:
             name = folder or client.find_special_folder(SENT_USE)
             if not name:
                 return Outcome(NOWHERE)
-            client.append(name, raw, flags=(SEEN,) if seen else ())
+            client.append(name, raw, flags=(SEEN,))
     except MailServerError as failure:
         return _failed(failure)
     return Outcome(DONE)

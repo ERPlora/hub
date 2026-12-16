@@ -7,7 +7,7 @@ import pytest
 from django.utils import translation
 from live.errors import InvalidPayload
 
-from apps.invoice.revenue_periods import NOT_STARTED, resolve
+from apps.invoice.revenue_periods import INVALID_RANGE, NOT_STARTED, resolve
 
 D = dt.date
 
@@ -85,6 +85,41 @@ def test_a_given_quarter_or_half_is_resolved_on_the_business_day(period, today, 
     assert stretches(resolve(period, today)) == expected
 
 
+@pytest.mark.parametrize(
+    ("period", "today", "expected"),
+    [
+        # A fiscal year from July to June, finished: whole, against the same number of days just before it.
+        ("2025-07-01/2026-06-30", D(2026, 12, 18), (D(2025, 7, 1), D(2026, 6, 30), D(2026, 6, 30), D(2024, 7, 1), D(2025, 6, 30), D(2025, 6, 30))),
+        # Two months under way: up to today, against as many days into the 62 days before.
+        ("2026-12-01/2027-01-31", D(2026, 12, 18), (D(2026, 12, 1), D(2027, 1, 31), D(2026, 12, 18), D(2026, 9, 30), D(2026, 11, 30), D(2026, 10, 17))),
+        # Any days, not whole months.
+        ("2026-03-10/2026-03-20", D(2026, 12, 18), (D(2026, 3, 10), D(2026, 3, 20), D(2026, 3, 20), D(2026, 2, 27), D(2026, 3, 9), D(2026, 3, 9))),
+        # A single day, against the day before.
+        ("2026-12-18/2026-12-18", D(2026, 12, 18), (D(2026, 12, 18), D(2026, 12, 18), D(2026, 12, 18), D(2026, 12, 17), D(2026, 12, 17), D(2026, 12, 17))),
+    ],
+)
+def test_a_range_of_dates_is_resolved_against_the_same_days_just_before(period, today, expected):
+    assert stretches(resolve(period, today)) == expected
+
+
+def test_a_range_that_has_not_started_is_refused():
+    with translation.override("en"), pytest.raises(InvalidPayload) as refused:
+        resolve("2026-12-01/2027-06-30", D(2026, 11, 30))
+    assert refused.value.code == NOT_STARTED
+    assert refused.value.fields == {"period": "That period has not started yet."}
+
+
+@pytest.mark.parametrize("period", ["2026-06-30/2026-01-01", "2026-02-30/2026-03-31", "2026-01-01/2026-04-31"])
+def test_a_range_that_ends_before_it_starts_or_has_a_day_that_does_not_exist_is_refused(period):
+    with translation.override("en"), pytest.raises(InvalidPayload) as refused:
+        resolve(period, D(2026, 12, 18))
+    assert refused.value.code == INVALID_RANGE == "invoice.revenue_invalid_range"
+    assert refused.value.fields == {"period": "That range of dates is not valid."}
+    with translation.override("es"), pytest.raises(InvalidPayload) as refused:
+        resolve(period, D(2026, 12, 18))
+    assert refused.value.fields == {"period": "Ese rango de fechas no es válido."}
+
+
 @pytest.mark.parametrize("period", ["2027", "2027-01", "2026-12", "2027-Q1", "2027-H1"])
 def test_a_period_that_has_not_started_is_refused(period):
     with translation.override("en"), pytest.raises(InvalidPayload) as refused:
@@ -93,7 +128,10 @@ def test_a_period_that_has_not_started_is_refused(period):
     assert refused.value.fields == {"period": "That period has not started yet."}
 
 
-@pytest.mark.parametrize("period", ["next_week", "2026-13", "2026-1", "1999", "26-10", "2026-Q5", "2026-Q0", "2026-H3", "2026Q1", "2026-S1"])
+@pytest.mark.parametrize(
+    "period",
+    ["next_week", "2026-13", "2026-1", "1999", "26-10", "2026-Q5", "2026-Q0", "2026-H3", "2026Q1", "2026-S1", "2026-01-01/2026-02", "2026-01-01-2026-02-01"],
+)
 def test_an_unknown_period_is_refused(period):
     with pytest.raises(ValueError, match=period):
         resolve(period, D(2026, 12, 18))

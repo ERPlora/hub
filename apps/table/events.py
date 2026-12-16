@@ -106,9 +106,14 @@ CUSTOMER_EVENTS = [
     "customer.customer.merged",
     "customer.customer.restored",
 ]
-#: An order from a table's QR that arrives or is decided changes whether the table is Occupied. Online orders' events, by
+#: An order from a table's QR that arrives, is decided or is cancelled changes whether the table is Occupied. Online orders' events, by
 #: name: Tables does not require that app.
-ONLINE_ORDER_EVENTS = ["online_order.order.sent", "online_order.order.accepted", "online_order.order.rejected"]
+ONLINE_ORDER_EVENTS = [
+    "online_order.order.sent",
+    "online_order.order.accepted",
+    "online_order.order.rejected",
+    "online_order.order.cancelled",
+]
 
 #: Event of another app → the operation of this app that reacts to it.
 REACTIONS = {

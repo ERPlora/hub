@@ -34,8 +34,8 @@ class FolderInline(_ReadOnly, admin.TabularInline):
 
 @admin.register(Account)
 class AccountAdmin(_ReadOnly, admin.ModelAdmin):
-    list_display = ("address", "transport", "status", "is_chat", "connected_at", "synced_at")
-    list_filter = ("transport", "status", "is_chat")
+    list_display = ("address", "transport", "status", "connected_at", "synced_at")
+    list_filter = ("transport", "status")
     search_fields = ("address",)
     fields = (
         "address",
@@ -44,7 +44,6 @@ class AccountAdmin(_ReadOnly, admin.ModelAdmin):
         "status",
         "status_message",
         "is_gmail",
-        "is_chat",
         "imap_host",
         "imap_port",
         "imap_security",

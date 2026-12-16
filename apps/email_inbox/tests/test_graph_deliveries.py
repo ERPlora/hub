@@ -1,22 +1,18 @@
 """What leaves a Microsoft account after the COMMIT (EMAIL_INBOX-F12, F13, F23), through Graph: the same email in MIME,
 in one ``sendMail`` or, over 3 MB, as a draft with its files uploaded; Microsoft keeps it in Sent Items, so the Hub keeps
-no copy of its own. A refusal fails the email with Microsoft's reason, Microsoft silent tries again, a grant no longer
-valid stops the account; and the chat's message has no copy in a Microsoft inbox, its files staying in the Hub. Against
-the fake Microsoft of ``fake_microsoft``."""
+no copy of its own. A refusal fails the email with Microsoft's reason, Microsoft silent tries again, and a grant no
+longer valid stops the account. Against the fake Microsoft of ``fake_microsoft``."""
 
 import base64
-import uuid
 from email import message_from_bytes, policy
 
 import pytest
 
 from apps.email_inbox import events as names
-from apps.email_inbox.models import Message, OutgoingFile
 from apps.email_inbox.tests.fake_microsoft import fake_microsoft, graph_error, token_error
 from apps.email_inbox.tests.mailbox_samples import luis, reply, thread
-from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, events, make_microsoft_account, system
+from .conftest import HUB_DB, events, make_microsoft_account
 
 #: The fixtures this module takes from the fake Microsoft and the shared samples.
 __all__ = ["fake_microsoft", "luis", "reply", "thread"]
@@ -32,7 +28,7 @@ def b64(content: bytes) -> str:
 
 @pytest.fixture
 def citas(fake_microsoft, luis):
-    return make_microsoft_account(fake_microsoft.grant(ADDRESS), people=(luis.person,), is_chat=True)
+    return make_microsoft_account(fake_microsoft.grant(ADDRESS), people=(luis.person,))
 
 
 def test_a_reply_leaves_in_mime_and_microsoft_keeps_it_in_sent_items(fake_microsoft, reply):
@@ -112,27 +108,6 @@ def test_a_grant_no_longer_valid_stops_the_account_and_the_email_says_why(fake_m
     assert (citas.status, citas.sync_due_at) == ("password_rejected", None)
     assert (message.status, message.error_code) == ("failed", "email_inbox.password_rejected")
     assert message.error_message == "AADSTS50173: The provided grant has expired."
-
-
-def test_a_chats_message_has_no_copy_in_a_microsoft_inbox_and_keeps_its_files_in_the_hub(
-    fake_microsoft, citas, django_capture_on_commit_callbacks
-):
-    payload = {
-        "account_id": str(citas.id),
-        "from_name": "Ana López",
-        "from_address": "ana@cliente.example",
-        "subject": "Cita para el jueves",
-        "text": "¿Tenéis hueco el jueves?",
-        "client_key": str(uuid.uuid4()),
-        "attachments": [{"name": "foto.jpg", "content_type": "image/jpeg", "data": b64(b"jpeg")}],
-    }
-    with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
-        out = system("email_inbox.message.receive", payload)
-
-    message = Message.objects.get(pk=out.message_id)
-    assert (message.next_attempt_at, message.claimed_until) == (None, None)
-    assert OutgoingFile.objects.filter(message=message).count() == 1
-    assert fake_microsoft.graph_requests() == []
 
 
 def test_erploras_own_application_refused_tries_the_email_again_and_leaves_the_account_as_it_was(

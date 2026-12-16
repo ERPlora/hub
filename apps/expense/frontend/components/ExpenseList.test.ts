@@ -124,6 +124,18 @@ describe('ExpenseList', () => {
     expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-01-01', date_to: '2026-03-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
   });
 
+  it('lists the dates chosen, read from the address too when they are no calendar period', async () => {
+    const s = await setup({ path: '/expense/expenses?date_from=2026-03-10&date_to=2026-04-20' });
+    expect((s.wrapper.get('[data-testid="expense-period-type"]').element as HTMLElement & { value?: string }).value).toBe('range');
+    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-03-10', date_to: '2026-04-20', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
+    await s.router.replace('/expense/expenses?period=2026-Q2&date_from=2026-04-01&date_to=2026-06-30');
+    await flush();
+    await s.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'range' } });
+    await flush();
+    expect(s.router.currentRoute.value.query).toMatchObject({ period: '2026-04-01/2026-06-30', date_from: '2026-04-01', date_to: '2026-06-30' });
+    expect(s.wrapper.find('[data-testid="expense-period-previous"]').exists()).toBe(false);
+  });
+
   it('sorts on the server by supplier, number, date, total, status or payment, from the first page', async () => {
     const s = await setup();
     const columns = (s.table().props() as Record<string, unknown>).columns as { key: string; sortable?: boolean }[];

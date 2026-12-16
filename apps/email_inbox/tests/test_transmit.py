@@ -123,15 +123,6 @@ def test_a_folder_named_by_the_reading_is_used_as_it_is(fake_mail, mailbox):
     assert len(mailbox.messages("Enviados")) == 1
 
 
-def test_a_chats_message_goes_to_the_inbox_unread(fake_mail, mailbox):
-    incoming, _outgoing = endpoints(fake_mail)
-
-    assert transmit.keep(incoming, PASSWORD, b"Subject: Hola\r\n\r\nHola\r\n", "INBOX", seen=False).kind == transmit.DONE
-
-    [kept] = mailbox.messages("INBOX")
-    assert kept.flags == set()
-
-
 def test_a_mailbox_without_a_sent_folder_keeps_no_copy(fake_mail, mailbox):
     incoming, _outgoing = endpoints(fake_mail)
     mailbox._folders.pop("Sent")  # the fake mailbox has no way to drop a folder of its own

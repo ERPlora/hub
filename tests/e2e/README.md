@@ -873,9 +873,9 @@ CI=1 pnpm e2e tests/e2e/whatsapp-inbox.spec.ts
 
 `HUB_INTERNAL_URL` sale de la orden (`http://127.0.0.1:<puerto del Hub>`): no se repite a mano.
 
-## La Bandeja de correo (`email-inbox-*.spec.ts` y `chat-*.spec.ts`)
+## La Bandeja de correo (`email-inbox-*.spec.ts`)
 
-Las specs de la bandeja y las del chat hablan con los servidores de correo de mentira de la propia app
+Las specs de la bandeja hablan con los servidores de correo de mentira de la propia app
 (`apps/email_inbox/tests/fake_mail.py`: IMAP y SMTP en `127.0.0.1`, con su propia autoridad de certificados), nunca con
 una cuenta de verdad. Con `--microsoft-port` sirven también un Microsoft de mentira
 (`apps/email_inbox/tests/fake_microsoft_server.py`: su inicio de sesión y su Graph, con el mismo certificado), al que
@@ -907,6 +907,15 @@ CI=1 pnpm e2e tests/e2e/email-inbox-accounts.spec.ts
 
 La pila de la pasada (`scripts/nightly_e2e.py`, arriba) hace estos tres pasos sola, con los servidores en los puertos +3 y
 +4 de su Hub, el Microsoft de mentira en el +7 y su carpeta dentro del worktree de la pasada.
+
+## El Chat (`chat-*.spec.ts`)
+
+Las specs del Chat no usan los servidores de correo de mentira: el correo de cada respuesta al cliente sale por el
+correo de la plataforma, que la pila escribe en la consola del Hub. Lo que comprueban es que salió, en la columna
+`email_status` de `chat_message` (`newestAnswerEmail` de `chat-helpers.ts`); lo que dice el correo lo prueban los tests
+de pytest de la app. El enlace de un correo es la dirección de la página del chat con la llave que guarda el navegador
+del cliente (`keptKey`), y el de la baja añade `&emails=off`. Todas escriben desde `127.0.0.1`, una sola conexión para
+los límites de la página: `forgetChatLimits` los olvida antes de escribir como otro cliente.
 
 ## La QA maestra (`base-qa-master.spec.ts`)
 

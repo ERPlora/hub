@@ -1,5 +1,5 @@
-// The hub's source of the action center (`createShell({ actionNotices })`): every counter of the bell above zero and,
-// while a step blocks invoicing, «You cannot issue invoices yet», as data. The shell paints them; no screen does.
+// The hub's source of the action center (`createShell({ actionNotices })`): every counter of the bell above zero,
+// while a step blocks invoicing, «You cannot issue invoices yet», and a new version of the Google Play copy, as data. The shell paints them; no screen does.
 // A counter's gravity and words come from the server, already in the person's language. A counter that leads to
 // erplora.com (the plan's unpaid invoice) opens it outside the hub, and only on the web: what is paid, like what sells,
 // is never offered inside the installed app.
@@ -19,6 +19,7 @@ import type { BellCounter } from '../operations-bell';
 import { useBellCounters } from './bell-counters';
 import { blockingItems } from './home';
 import { useBaseI18n } from './i18n';
+import { usePlayUpdateNotice } from './play-update-notice';
 
 type Translate = ReturnType<typeof useBaseI18n>['t'];
 
@@ -87,6 +88,7 @@ export function useHubActionNotices(): ActionNoticeSource {
   const { isWeb } = useSurface();
   const bell = useBellCounters();
   const setup = useLive('base.setup.status', {});
+  const appUpdate = usePlayUpdateNotice();
 
   /** A route the router has (its hash aside): one that falls on the 404 leads nowhere. */
   const reachable = (route: string) => route !== '' && router.resolve(route).name !== 'not-found';
@@ -100,7 +102,7 @@ export function useHubActionNotices(): ActionNoticeSource {
     if (!answered(bell.counters.value, bell.status.value) || !answered(setup.data.value, setup.status.value)) return undefined;
     const counters = (bell.counters.value?.counters ?? []).map((counter) => counterNotice(counter, destination));
     const blocking = blockingNotice(setup.data.value, { t, locale: locale.value }, reachable);
-    return blocking ? [...counters, blocking] : counters;
+    return [...counters, blocking, appUpdate.value].filter((notice) => notice !== undefined);
   });
   const failed = computed(() => bell.status.value === 'error' || setup.status.value === 'error');
 

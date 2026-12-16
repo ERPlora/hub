@@ -7,15 +7,13 @@ from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
 
-from apps.customer.models import Customer
-from apps.customer.services.writes import lock_customers
+from apps.customer.services.writes import lock_card_of_its_email, lock_cards_with_emails, lock_customers
 from apps.email_inbox import events
 from apps.email_inbox.models import Conversation
-from apps.email_inbox.queries.customers import only_card_of
 from apps.email_inbox.queries.sync import RECEIVE
 from apps.email_inbox.schemas.customer_reactions import CustomerEventIn, MergedEventIn, ReactionOut
 
-from .storing import link_to_card, locked_cards_of, set_card
+from .storing import link_to_card, set_card
 
 
 @operation(
@@ -32,10 +30,8 @@ from .storing import link_to_card, locked_cards_of, set_card
 )
 def claim_for_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     # The card before its address's conversations; one deleted meanwhile claims nothing.
-    if not lock_customers([data.id]):
-        return {"count": 0}
-    card = Customer.objects.live().filter(pk=data.id).first()
-    if card is None or not card.email.strip() or only_card_of(card.email) != card.id:
+    card = lock_card_of_its_email(data.id)
+    if card is None:
         return {"count": 0}
     rows = Conversation.objects.select_for_update(of=("self",)).filter(
         Q(customer__isnull=True) | Q(customer__deleted_at__isnull=False),
@@ -80,7 +76,7 @@ def move_customer(ctx: OperationContext, data: MergedEventIn) -> dict:
 )
 def release_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     addresses = Conversation.objects.filter(customer_id=data.id).values_list("contact_key", flat=True)
-    claims = locked_cards_of(set(addresses))
+    claims = lock_cards_with_emails(set(addresses))
     rows = list(Conversation.objects.select_for_update().filter(customer_id=data.id))
     for conversation in rows:
         set_card(ctx, conversation, None)

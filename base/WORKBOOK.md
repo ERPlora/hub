@@ -113,14 +113,20 @@ Arriba a la derecha, la última de la barra, después de «Mis apps», de los de
 instalada, de «Cambiar de negocio» (HUB_APP-F04 de ERPlora/app), también en el móvil. Reúne lo que pide una acción
 y sigue siendo verdad hasta que se resuelve: «Todavía no puedes facturar», una factura del plan sin pagar, los
 eventos caídos, los límites del plan, los roles por revisar, las citas por confirmar, los clientes de WhatsApp
-esperando respuesta, una impresora que no imprime… Ningún aviso se descarta: se va solo cuando se resuelve.
+esperando respuesta, una impresora que no imprime, una versión nueva de la app de Google Play… Ningún aviso se
+descarta: se va solo cuando se resuelve.
 
 - **La campana.** Sin nada pendiente, solo la campana. Con algo, pasa a una píldora con la campana y el número, en el
   color y con el icono del aviso más grave (urgente, atención o información). Si un aviso tiene plazo, como la hora de
   la cita más próxima por confirmar, el anillo de la campana se va vaciando en la última semana antes de él.
 - **La llegada.** Un aviso nuevo entra como tarjeta bajo la barra, arriba a la derecha (a lo ancho en el móvil), se
   queda unos segundos y se recoge en la campana, que late; con el asistente abierto, entra a su izquierda. Mientras
-  se cobra en el TPV no sale: solo late la campana. El primer resultado al abrir la página no anuncia nada.
+  se cobra en el TPV no sale: solo late la campana. El primer resultado al abrir la página no anuncia nada. Como los
+  avisos breves, la tarjeta no le quita el toque a ningún botón ni campo de la pantalla: baja por debajo de los que
+  taparía, un tramo corto como mucho, y si ahí no hay sitio (una lista con sus herramientas y su primera fila, como
+  Pedidos online › Pedidos) se queda donde está y el toque llega a lo que tiene debajo, salvo en sus propios botones.
+  Con el ratón encima se queda quieta; tocada con el dedo, se va igual a su tiempo. En cuanto su botón lleva a su
+  pantalla, se recoge en la campana.
 - **El panel.** Al tocarla se abre un panel desde la derecha, por encima de la pantalla y del asistente (a lo ancho en
   el móvil): arriba, el aviso más grave, con su frase y su botón (por ejemplo, «Configurar los datos del negocio»);
   debajo, los demás en filas («3 citas por confirmar»), y tocar una fila la pone arriba. Cada aviso lo dice la app que
@@ -213,7 +219,7 @@ con «Importar» (lo que se abre), «Exportar» y
 «Restablecer»; lo elegido queda en el enlace, así que se puede compartir y Atrás sale de Ajustes.
 
 - **Importar**: «Elige qué cargar», con «Subir desde archivo» y la tabla de las plantillas, con
-  «Buscar plantillas»; cada una con su descripción, su idioma, su país, su versión, lo que trae y «Usar plantilla». Después,
+  «Buscar plantillas»; cada una con su descripción, su país, su versión, lo que trae y «Usar plantilla». Después,
   «Revisa lo que trae» y el «Informe de la importación».
 - **Exportar**: el nombre y el idioma del archivo, «¿Para qué es este archivo?», las apps con sus casillas
   «App» y «Datos», y «Exportar».
@@ -256,8 +262,8 @@ aquí.», «¿Quién se pone?» con las caras, el teclado y «Cancelar».
 
 ### Mi perfil
 Desde «Perfil» del menú de usuario. Arriba, la persona (cara, nombre y rol); debajo, «Datos de la cuenta» (con la
-foto), «Preferencias» (idioma y apariencia: paleta, tema y tamaño de interfaz del 80 al 120%, por defecto 100%) y
-«PIN».
+foto), «Preferencias» (idioma y apariencia: paleta, tema y tamaño de interfaz del 60 al 120%, por defecto 100%, que
+guarda el dispositivo) y «PIN».
 
 ### Soporte
 Desde «Soporte» del menú de usuario o con «Leer la respuesta» de la campana. La conversación con el soporte de ERPlora
@@ -531,6 +537,7 @@ En la pantalla Archivos:
 | BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 | BASE-F137 | Retirar la placa de una persona | hecho |
 | BASE-F138 | Descargar una lista en Excel, PDF o CSV | hecho |
+| BASE-F139 | Ver en la campana que hay una versión nueva de la app de Google Play y actualizarla | parcial — falta comprobarlo en una tableta con la app instalada desde Google Play |
 | BASE-F140 | Recoger y desplegar el menú lateral | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
@@ -610,7 +617,8 @@ Pasos:
   2. Pulsa «Configurar»: se abre la pantalla de la app que completa ese paso.
   3. Al volver al Inicio, la lista ya cuenta el paso como hecho si se completó.
   4. Mientras el negocio está vacío, quien lo administra empieza más arriba, en «Empieza con un negocio como el
-     tuyo»: «Ver todas las plantillas» abre «Datos y copias», donde se carga una plantilla o una copia.
+     tuyo», con las plantillas en el idioma del negocio: «Ver todas las plantillas» abre «Datos y copias», donde se
+     carga una plantilla o una copia.
 Entra: la pantalla que cada paso declara.
 Sale: nada desde aquí.
 Si falla: mientras esa pantalla no existe en el hub, el paso sale sin «Configurar» (un botón que lleva a
@@ -1256,22 +1264,25 @@ Pantalla: Ajustes · Datos y copias (Importar)
 Pasos:
   1. Abre «Ajustes» en el menú lateral; en «Datos y copias», «Importar» es lo que se abre, con «Elige qué cargar».
      Una plantilla llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.
-  2. Mientras llegan, «Cargando plantillas…». Después, una fila por plantilla: su nombre, su «Descripción», su
-     «Idioma» y su «País» por su nombre, la «Versión» en palabras («Versión 1») y lo que «Trae» (cuántas categorías,
-     productos, servicios, zonas, mesas o grupos y etiquetas de clientes). En el teléfono quedan el nombre y el idioma;
-     lo demás se ve al abrir la fila con su flecha. Primero las del país del negocio y, dentro, las del idioma de la
-     persona.
+  2. Mientras llegan, «Cargando plantillas…». Después, una fila por tipo de negocio, con su plantilla en el idioma del
+     negocio (si el negocio no tiene idioma, en el de la persona; si un tipo de negocio no tiene plantilla en ese
+     idioma, la de inglés y, si tampoco la tiene, la que haya): su nombre, su «Descripción», su «País» por su nombre,
+     la «Versión» en palabras («Versión 1») y lo que «Trae» (cuántas categorías, productos, servicios, zonas, mesas o
+     grupos y etiquetas de clientes). En el teléfono queda el nombre; lo demás se ve al abrir la fila con su flecha.
+     Primero las del país del negocio y, dentro, la del tipo de negocio que eligió al darse de alta. Son las mismas que
+     ofrecen el Inicio y el asistente.
   3. «Buscar plantillas» busca por el nombre, la descripción o las apps que trae.
   4. Pulsa «Usar plantilla» en la que le sirva: el botón gira mientras se lee y se abre «Revisa lo que
      trae».
-Entra: las plantillas del Hub, una por sector e idioma (hoy restaurante, peluquería y facturación, en español y en
-inglés).
+Entra: las plantillas del Hub, una por tipo de negocio en el idioma del negocio (hoy restaurante, peluquería,
+facturación y distribución, cada una en español y en inglés). Un fichero `.blueprint.zip` propio se carga en cualquier
+idioma (BASE-F30).
 Sale: nada guardado hasta cargarla.
 Si falla: «No se han podido cargar las plantillas ahora mismo. Puedes importar un archivo igualmente.» con «Reintentar»;
 sin plantillas, «Todavía no hay plantillas para tu negocio.»; una búsqueda sin resultado, «Ninguna plantilla coincide
 con tu búsqueda.»; si la plantilla no se puede leer, «No se pudo leer el fichero:» con el motivo y se queda en la
 elección. Quien no administra el negocio lee «Solo un administrador puede ver e importar plantillas.».
-Implicados: INVENTORY-F12, BASE-F31
+Implicados: INVENTORY-F12, BASE-F31, BASE-F38
 
 ### BASE-F30 Subir un fichero para importar
 Estado: hecho
@@ -1532,9 +1543,9 @@ Pasos:
   1. Mientras el negocio no tiene nada de lo que trae una plantilla (un negocio nace con todas las apps
      desactivadas salvo Impuestos), quien lo administra ve arriba «Empieza con un negocio como el tuyo» («Elige el que más se
      parezca al tuyo: activamos sus apps y cargamos su catálogo de una vez. Después tendrás que poner tus
-     propios datos.»): hasta cuatro plantillas, una por
-     tipo de negocio y en su idioma si la hay (primero las de su país), con su descripción y «Usar esta»; «Ver todas las plantillas» abre «Datos y
-     copias» y «Ahora no» cierra la tarjeta en este dispositivo.
+     propios datos.»): hasta cuatro plantillas, una por tipo de negocio y en el idioma del negocio (primero las de su
+     país), las mismas que «Datos y copias», con su descripción y «Usar esta»; «Ver todas las plantillas» abre «Datos
+     y copias» y «Ahora no» cierra la tarjeta en este dispositivo.
   2. Pulsa «Usar esta»: «Preparando «Restaurante»…» mientras se activan sus apps y se carga, sin pantallas
      intermedias.
   3. En la misma tarjeta, «Ya tienes tus apps y tu catálogo» («Lo que queda es lo que solo puedes contestar tú: los
@@ -1555,7 +1566,7 @@ el informe»; si no se pudo abrir, «No se ha podido abrir esa plantilla» con �
 motivo e «Intentar otra vez»; si se cortó a medias, «La configuración no ha terminado» con «Puede que parte ya esté
 dentro. Compruébalo en Ajustes › Datos antes de volver a intentarlo.» y «Ver el informe», sin reintento. Si las
 plantillas no se pueden leer, «No se han podido cargar las plantillas para empezar.» con «Reintentar» y «Ahora no».
-Implicados: BASE-F01, INVENTORY-F12, VERIFACTU-F01
+Implicados: BASE-F01, BASE-F29, INVENTORY-F12, VERIFACTU-F01
 
 ### BASE-F39 Abrir Sistema y moverse por sus pestañas
 Estado: hecho
@@ -2159,30 +2170,36 @@ Pasos:
   3. «Elegir imagen» sube una foto JPG, PNG o WebP de hasta 2 MB («Foto actualizada»); «Quitar» la borra («Foto
      quitada»).
   4. En «Preferencias», «Idioma» («Usar el idioma del negocio», «Español», «English») y «Apariencia» («Paleta de
-     tema», «Tema»: «Sistema (auto)», «Claro», «Oscuro», y «Tamaño de la interfaz»: 80, 90, 100, 110 o 120%, por
-     defecto 100%) se guardan al elegir y se aplican al momento en cualquier dispositivo; «Usar la apariencia del
-     negocio» deshace lo propio y devuelve el tamaño a 100%. El idioma pasa a toda la aplicación abierta, también a
+     tema», «Tema»: «Sistema (auto)», «Claro», «Oscuro») se guardan al elegir y se aplican al momento en cualquier
+     dispositivo; «Usar la apariencia del negocio» deshace lo propio. «Tamaño de la interfaz» (60, 70, 80, 90, 100,
+     110 o 120%, por defecto 100%; «Escala toda la interfaz del 60% al 120%. Se guarda en este dispositivo, para quien
+     lo use.») se aplica al momento y lo guarda este dispositivo, no la cuenta: cada dispositivo recuerda el suyo, sea
+     quien sea quien entre, y «Usar la apariencia del negocio» no lo toca. El idioma pasa a toda la aplicación abierta, también a
      los textos que manda el servidor (el menú lateral, «Mis apps», el checklist, los paneles de Inicio y la campana),
      sin recargar ni volver a Inicio, y lo mismo en sus otros dispositivos con la sesión abierta, al momento y al
      recargar, aunque allí se eligiera otro idioma la última vez. Con «Usar el idioma del negocio», el dispositivo donde
      lo elige pasa al del negocio, y los demás, al recargar.
   5. Si se lo pide al asistente («ponme el idioma en inglés»), la tarjeta dice solo lo que ha pedido, con el nombre de
-     su dato («Idioma: English», «Tamaño de la interfaz: 110%»; lo que vuelve a ser del negocio, por su nombre: «El
-     idioma del negocio»). Al confirmarla cambia solo eso, y el tema, la
-     paleta y el tamaño que no nombra siguen como estaban. El idioma nuevo se aplica igual que desde el selector: la
+     su dato («Idioma: English», «Paleta: Océano»; lo que vuelve a ser del negocio, por su nombre: «El
+     idioma del negocio»). Al confirmarla cambia solo eso, y el tema y la
+     paleta que no nombra siguen como estaban. El idioma nuevo se aplica igual que desde el selector: la
      aplicación abierta pasa a él sin recargar, y sigue en él al recargar o volver a abrirla, también en sus otros
-     dispositivos. Con la apariencia («ponme el modo oscuro»), igual: la aplicación abierta pasa al tema, la paleta o el
-     tamaño nuevos sin recargar.
+     dispositivos. Con la apariencia («ponme el modo oscuro»), igual: la aplicación abierta pasa al tema o la paleta
+     nuevos sin recargar. El tamaño de la interfaz no lo cambia el asistente: es de cada dispositivo y se elige aquí.
 Entra: el perfil de quien tiene la sesión.
 Sale: su nombre en este negocio (el que sale en el menú lateral, en las caras y en «Dispositivos»; sin él, el menú
 lateral y las caras dicen el de su ficha de Personal vinculada, STAFF-F03), su foto, su idioma
-y su apariencia, incluido el tamaño de interfaz, que le siguen en cualquier dispositivo en el que entre, con su PIN,
+y su apariencia, que le siguen en cualquier dispositivo en el que entre, con su PIN,
 su placa o su cuenta, o en el que ya tenga la sesión abierta. Con «Usar el idioma del negocio», el del negocio, entre
 como entre, también cuando el negocio lo cambia (BASE-F51). El correo es solo de contacto: no cambia la cuenta de erplora.com.
+El tamaño de la interfaz se queda en el navegador de este dispositivo, para quien entre después, también tras cerrar
+la sesión; «Cambiar de negocio» en la app lo borra con lo demás que el negocio guardaba en él.
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
 conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: «No se pudo guardar el perfil»; foto rechazada:
 «No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
-preferencias. Comprueba la conexión e inténtalo de nuevo.».
+preferencias. Comprueba la conexión e inténtalo de nuevo.»; un navegador que no deja guardar el tamaño: «Este
+dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que recargues la página.», y el tamaño
+elegido se ve igual.
 Implicados: BASE-F51
 
 ### BASE-F65 Cambiar mi PIN desde Mi perfil
@@ -3169,8 +3186,8 @@ Pasos:
      su visita!» suelto, que se lee como si se cambiara algo que se llama así). Cada dato detrás, y una cifra, un
      importe, un sí o un no o un valor de una lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
      dice qué es: «Cambiar en Servicios: Mechas · Precio mínimo: 65,00 €», nunca «Mechas · 65,00 €», que se lee igual
-     que su precio; «Cambiar en Mi perfil: Tamaño de la interfaz: 110%» y «Cambiar en Control horario: Radio permitido
-     (m): 50 m», nunca «110%» ni «50 m» sueltos, que no dicen qué cambia; «Crear en
+     que su precio; «Cambiar en Mi perfil: Paleta: Océano» y «Cambiar en Control horario: Radio permitido
+     (m): 50 m», nunca «Océano» ni «50 m» sueltos, que no dicen qué cambia; «Crear en
      Ventas / TPV: Varios · Categoría fiscal: Producto — general · 21 % · Posición: 0»; «Abrir en Mesas: Mesa: 4 · Comensales:
      3». Un importe, todo dato que su app declara como
      dinero, sale en la moneda del negocio (nunca en céntimos), también dentro de un dato que agrupa otros, y el
@@ -3918,6 +3935,32 @@ avisaría a esta persona. Quien no administra el negocio no tiene «Sistema»: l
 dispositivo.
 Implicados: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F24 (ERPlora/app), BASE-F39, BASE-F113,
 KITCHEN-F16, APPOINTMENT-F28
+
+### BASE-F139 Ver en la campana que hay una versión nueva de la app de Google Play y actualizarla
+Estado: parcial — falta comprobarlo en una tableta con la app instalada desde Google Play
+Actor: propietario, administrador
+Pantalla: la campana
+Operaciones: ninguna
+Pasos:
+  1. En la app de ERPlora instalada desde Google Play, el Hub pregunta a la app si hay una versión nueva al abrirse,
+     cada vez que vuelve a primer plano y cada 6 horas, y la app se lo pregunta a Google Play (HUB_APP-F31).
+  2. Si la hay, a quien administra el negocio la campana le enseña «Nueva versión de ERPlora: {versión}», con «Se
+     descarga mientras sigues trabajando y se instala cuando reinicies la aplicación.» y el botón «Actualizar». Llega
+     como un aviso nuevo, salvo mientras se cobra, y se queda en la campana.
+  3. «Actualizar» abre la ventana de Google Play. Si la persona acepta, la versión se descarga mientras se sigue
+     trabajando y el aviso pasa a «Descargando ERPlora {versión}», con «Puedes seguir trabajando. Cuando termine,
+     podrás reiniciar la aplicación para instalarla.», sin botón; el Hub vuelve a preguntar cada 30 segundos.
+  4. Con la descarga terminada llega un aviso nuevo, «ERPlora {versión} está lista para instalarse», con «Reinicia la
+     aplicación cuando no estés atendiendo a nadie.» y el botón «Reiniciar». Al pulsarlo, Google Play instala la
+     versión y abre la app otra vez en ella. La app nunca se reinicia sola.
+Entra: lo que dice Google Play de la app de este dispositivo.
+Sale: nada guardado en el Hub: la versión la instala Google Play.
+Si falla: si Google Play no abre su ventana o no instala la versión, «Google Play no ha podido actualizar ERPlora.
+Inténtalo más tarde.», y el aviso sigue ahí. Si la persona cierra la ventana de Google Play sin aceptar, el aviso
+sigue ofreciendo la versión. Sin Google Play, sin cuenta de Google en la tableta, si Google no contesta o con una app
+anterior a esta función, no sale nada. No sale en un navegador, en las apps del ordenador ni en la de Microsoft Store,
+ni a quien no administra el negocio.
+Implicados: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Devolver un negocio a un momento pasado desde el admin de Hubs
 Estado: hecho (la acción y la restauración, en su sitio o en una copia aparte, y recuperar desde la copia aparte los

@@ -2,7 +2,7 @@
 
 Each email goes to the conversation of its thread (``threads``), or starts one with the other side: whom it asks to be
 answered, else its sender; whom it went to for one of the sent folder. One email per Message-ID in an account: one the
-Hub sent, or the business's chat left, comes back from the mailbox and only learns where it is there. An email of the
+Hub sent comes back from the mailbox and only learns where it is there. An email of the
 other side counts as unread and opens its conversation again; one from the sent folder that did not leave the Hub is
 the business's answer from another mail program. A conversation keeps its view unless the sender's chosen view, or a
 person's email in «Other», says otherwise (``classify``). The conversation joins the one customer card with its address.
@@ -16,10 +16,9 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer.models import Customer
-from apps.customer.services.writes import lock_customers
+from apps.customer.services.writes import lock_cards_with_emails
 from apps.email_inbox import classify, events, threads
 from apps.email_inbox.models import Account, Conversation, Folder, Message, OutgoingFile, SenderRule, View
-from apps.email_inbox.queries.customers import only_card_of
 from apps.email_inbox.queries.sync import READING_HOLD, RECEIVE
 from apps.email_inbox.schemas.storing import ReadEmailIn, RemoveGoneIn, RemoveGoneOut, StoreIn, StoreOut
 
@@ -40,7 +39,7 @@ PREVIEW_MAX = 160
     },
 )
 def store(ctx: OperationContext, data: StoreIn) -> dict:
-    cards = locked_cards_of({_contact(item, outbound=data.folder == SENT)[0] for item in data.emails})
+    cards = lock_cards_with_emails({_contact(item, outbound=data.folder == SENT)[0] for item in data.emails})
     account = Account.objects.select_for_update().filter(pk=data.account_id).first()
     if account is None:
         return {"found": False, "stored": 0, "matched": 0}
@@ -99,19 +98,6 @@ def remove_gone(ctx: OperationContext, data: RemoveGoneIn) -> dict:
     for conversation in conversations:
         _settle(conversation)
     return {"removed": removed}
-
-
-def locked_cards_of(addresses) -> dict[str, object]:
-    """The one live card of each address (lowercased) of ``addresses``, locked in id order before the conversations
-    they join (as Customers' writes lock a card before what points at it); an address with none or several, none.
-    Each card is read again once locked: the write it waited for may have changed its address or taken it out."""
-    wanted = {address.lower(): only_card_of(address) for address in addresses if address}
-    lock_customers([card_id for card_id in wanted.values() if card_id is not None])
-    return {
-        address: card_id
-        for address, card_id in wanted.items()
-        if card_id is not None and only_card_of(address) == card_id
-    }
 
 
 def link_to_card(ctx: OperationContext, conversation: Conversation, card_id) -> bool:
@@ -243,7 +229,7 @@ def _newest(conversation: Conversation, message: Message) -> None:
 
 
 def _found_in_the_mailbox(message: Message, item: ReadEmailIn, data: StoreIn) -> None:
-    """An email the inbox already has (sent from the Hub, left by the chat, or read before) learns where it is in the
+    """An email the inbox already has (sent from the Hub, or read before) learns where it is in the
     mailbox: its files there no longer need their copy in the Hub. One already read in the other folder stays."""
     if message.folder not in ("", data.folder):
         return

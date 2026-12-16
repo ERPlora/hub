@@ -1832,11 +1832,15 @@ Pasos:
    anterior: octubre frente a septiembre, el primer trimestre frente al último del año anterior, el segundo semestre
    frente al primero, el año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre,
    preguntado en diciembre, es el de este año); el periodo en curso cuenta hasta hoy.
+4. Para unas fechas cualesquiera («¿cuánto facturamos del 1 de julio de 2025 al 30 de junio de 2026?») contesta lo
+   mismo de esos días, los dos incluidos, comparado con los mismos días justo antes. Es la misma cuenta que usa el
+   Panel de Gastos con «Fechas» (EXPENSE-F12).
 Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
 Sale: la respuesta; nada guardado.
-Si falla: si no entiende el periodo, pregunta cuál; si el periodo aún no ha empezado, lo dice. A quien no ve las
-facturas de todos y los totales del negocio (un empleado) le dice que no tiene permiso para ver los ingresos del negocio.
-Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
+Si falla: si no entiende el periodo, pregunta cuál; si el periodo aún no ha empezado, lo dice; unas fechas que acaban
+antes de empezar no son un periodo, y lo dice. A quien no ve las facturas de todos y los totales del negocio (un
+empleado) le dice que no tiene permiso para ver los ingresos del negocio.
+Implicados: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Añadir a un presupuesto o a una factura un producto o un servicio del catálogo
 Estado: hecho

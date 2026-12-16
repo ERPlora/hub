@@ -31,7 +31,7 @@ Para qué: que cada persona entre como le toca (cuenta, PIN o placa), con su rol
 15. BASE-F04 — el responsable entra y ve qué pasos tiene que configurar un administrador.
 16. BASE-F55 — el responsable entra en la tableta con su PIN.
 17. BASE-F65 — el responsable cambia su PIN en Mi perfil.
-18. BASE-F64 — su foto, su idioma y la apariencia oscura.
+18. BASE-F64 — su foto, su idioma y la apariencia oscura; en la tableta pone la interfaz al 70 %, y en su móvil sigue al 100 % y el empleado que entra después en la tableta la ve al 70 %.
 19. BASE-F79, BASE-F56 — el empleado recibe una placa y entra pasándola.
 20. BASE-F78 — al empleado se le retira el PIN.
 21. BASE-F137 — el empleado pierde la tarjeta: se le retira la placa.

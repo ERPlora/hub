@@ -15,7 +15,7 @@ import { cardDeletes } from './customer-helpers';
 import { pickTime } from './date-time-fields';
 import { createProduct } from './inventory-helpers';
 import { relayPass } from './outbox-relay';
-import { drawerOff, restoreDrawer } from './sale-helpers';
+import { addToTill, drawerOff, restoreDrawer, tillReady } from './sale-helpers';
 import { capturedFitting, THREE_SIZES } from './screen';
 
 /** The owner of `a` signed in on a desk, with Online orders on (recorded in `turnedOn`) and the run's zone `zone`. */
@@ -125,7 +125,7 @@ export async function letOnlineOrdersGo(owner: BrowserContext, turnedOn: string[
 /** What a spec whose phone orders from a table starts from: the owner of `a` with Online orders and Kitchen on and the
  *  drawer off, the run's zone and dish, and a phone without a session; `run` lists what it made, for `endPhoneRun`. */
 export async function startPhoneRun(browser: Browser, zone: string, dish: { name: string; sku: string; price: number }) {
-  const run = { tables: [] as string[], turnedOn: [] as string[], zoneId: '', productId: '' };
+  const run = { tables: [] as string[], turnedOn: [] as string[], zoneId: '', productId: '', tillCheck: '' };
   const { owner, page, zoneId } = await ownerWithOnlineOrders(browser, zone, run.turnedOn);
   run.zoneId = zoneId;
   await turnOnMissing(owner, A, ['kitchen'], run.turnedOn);
@@ -137,9 +137,11 @@ export async function startPhoneRun(browser: Browser, zone: string, dish: { name
 
 export type PhoneRun = Awaited<ReturnType<typeof startPhoneRun>>;
 
-/** What `startPhoneRun` made, gone, and what it turned on, off again. */
+/** What `startPhoneRun` made, gone (the till's check `chooseTableOnTheTill` opened, voided), and what it turned on, off
+ *  again. */
 export async function endPhoneRun({ owner, visitor, run }: PhoneRun): Promise<void> {
   try {
+    if (run.tillCheck) await api(owner, A, 'POST', '/sale/orders/void_ordered', { order_id: run.tillCheck });
     await forgetTheRun(owner, run);
   } finally {
     restoreDrawer();
@@ -164,6 +166,21 @@ export async function atEachSize(page: Page, name: string, ready: () => Promise<
     await test.info().attach(`${name}-${size.width}x${size.height}`, { body, contentType: 'image/png' });
   }
   await page.setViewportSize(TILL_SIZES[0]);
+}
+
+/** The till on the owner's page with a check of the run's dish `sku` on screen and «Choose table» open, searched for the
+ *  run's table `table`: that table's tile. The check is the run's, for `endPhoneRun`. */
+export async function chooseTableOnTheTill(started: PhoneRun, sku: string, table: { id: string; number: string }) {
+  const { page, run } = started;
+  await page.setViewportSize(TILL_SIZES[0]);
+  await login(page, A, '/sale/pos');
+  await tillReady(page);
+  await addToTill(page, { id: run.productId, sku });
+  run.tillCheck = (await page.evaluate(() => localStorage.getItem('erplora.sale.pos.currentCheck'))) ?? '';
+  await shown(page).locator('[data-testid=pos-table-trigger]').click();
+  const sheet = page.locator('ion-modal[data-testid=pos-table]');
+  await sheet.locator('ion-searchbar input').fill(table.number);
+  return sheet.locator(`[data-testid=pos-table-tile-${table.id}]`);
 }
 
 /** A table numbered `number` in the run's zone, listed in what the run made: its id. */

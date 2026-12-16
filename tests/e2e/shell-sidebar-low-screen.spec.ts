@@ -10,6 +10,7 @@ import { api } from './hub-api';
 import { login, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
+import { rememberInterfaceSize } from './screen';
 import { PINNED_MENU_MIN, unfoldPinnedMenu } from './topbar';
 
 interface Size {
@@ -166,12 +167,11 @@ test('1440x900 at an interface size of 120 %: every entry shows whole, and the Q
   const size: Size = { label: '1440x900-120', width: 1440, height: 900, roomy: false };
   const { context, page } = await signedIn(browser, size, 'en');
   try {
-    expect((await api(context, A, 'POST', '/me/preferences', { ui_scale: 120 })).status).toBe(200);
+    await rememberInterfaceSize(page, 120);
     await page.reload();
     await expect.poll(() => page.evaluate(() => document.documentElement.style.zoom)).toBe('120%');
     await expectEntriesWholeAndQrAtHand(page, size, 'en', 'SHELL-SIDEBAR-LOW-1440x900-120-en');
   } finally {
-    expect((await api(context, A, 'POST', '/me/preferences', { ui_scale: 100 })).status).toBe(200);
     await context.close();
   }
 });

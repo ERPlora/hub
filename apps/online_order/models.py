@@ -36,6 +36,7 @@ class Order(UUIDModel):
         PENDING = "pending", _("Pending")
         ACCEPTED = "accepted", _("Accepted")
         REJECTED = "rejected", _("Rejected")
+        CANCELLED = "cancelled", _("Cancelled by the customer")
 
     class Channel(models.TextChoices):
         # The values of the kitchen's order types.
@@ -63,7 +64,8 @@ class Order(UUIDModel):
     # In the currency's minor unit, as the server priced it, with the delivery charge.
     total = models.PositiveIntegerField(_("total"))
     created_at = models.DateTimeField(_("sent at"), default=timezone.now)
-    # Who accepted or rejected it, by their id; empty when it went straight into the table's open check.
+    # Who accepted or rejected it, by their id; empty when it went straight into the table's open check or its customer
+    # cancelled it.
     decided_by = models.CharField(_("decided by"), max_length=64, blank=True, default="", db_default="")
     decided_at = models.DateTimeField(_("decided at"), null=True, blank=True)
 

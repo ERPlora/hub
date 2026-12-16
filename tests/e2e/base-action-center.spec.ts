@@ -32,6 +32,7 @@ import {
   expectTheServersWords,
   featuredNotice,
   featureNotice,
+  holdArrival,
   noticeButton,
   noticeIn,
   openActionCenter,
@@ -175,7 +176,7 @@ async function expectArrival(page: Page, context: BrowserContext, shotOf: (state
   const card = arrivalCard(page);
   await expect(card).toBeVisible();
   await expect(card).toContainText(DEMO_NOTICE);
-  await card.hover();
+  await holdArrival(page);
   await shotOf('arrival');
   await page.mouse.move(1, 1);
   await expect(card).toBeHidden({ timeout: 15_000 });
@@ -241,7 +242,7 @@ async function expectBesideTheAssistant(page: Page, context: BrowserContext, sho
   await raiseDemoNotice(context);
   const card = arrivalCard(page);
   await expect(card).toBeVisible();
-  await card.hover();
+  await holdArrival(page);
   const [cardBox, assistantBox] = await Promise.all([card.boundingBox(), assistant.boundingBox()]);
   expect(cardBox!.x + cardBox!.width, 'the card to the left of the assistant').toBeLessThanOrEqual(assistantBox!.x + 1);
   await shotOf('assistant-arrival');

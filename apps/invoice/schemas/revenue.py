@@ -8,16 +8,17 @@ from typing import Annotated
 from ninja import Field, Schema
 from pydantic import StringConstraints
 
-from apps.invoice.revenue_periods import GIVEN, RevenuePeriod
+from apps.invoice.revenue_periods import GIVEN, RANGE, RevenuePeriod
 
 MONEY = {"money": True}
-#: One of the report's periods, or a given month, quarter, half or year.
-Period = RevenuePeriod | Annotated[str, StringConstraints(pattern=GIVEN)]
+#: One of the report's periods, a given month, quarter, half or year, or a range of dates.
+Period = RevenuePeriod | Annotated[str, StringConstraints(pattern=GIVEN)] | Annotated[str, StringConstraints(pattern=RANGE)]
 PERIOD = (
     "The period, on the business's calendar: this_month, last_month, this_quarter or this_year (this month by "
     "default), or a given month as YYYY-MM (2026-10; one said without its year is the latest that has started), "
     "quarter as YYYY-Q1 to YYYY-Q4 (2026-Q1), half-year as YYYY-H1 or YYYY-H2 (2026-H2, the second half) or year as "
-    "YYYY (2025), compared with the one before. One under way counts up to today."
+    "YYYY (2025), compared with the one before; or any range of dates as YYYY-MM-DD/YYYY-MM-DD (2025-07-01/2026-06-30, "
+    "both days included), compared with the same number of days just before it. One under way counts up to today."
 )
 DAILY = "The running total without tax at the end of each day, from the period's first day."
 #: A day's running total: an amount, so the mark goes on each one, never on the list.

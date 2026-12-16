@@ -2,6 +2,7 @@
 // ahead, above the menu. Each one with what it asks for, its total and when it was sent, a delivery one also with when it
 // is delivered, and its status in a pill with what it means for the customer: pending, accepted (one ordered ahead, when
 // it is paid) or rejected. While a read does not get through, it says it is reconnecting and keeps what it shows.
+import { untitledIconButtons } from '@erplora/ui/testing';
 import { describe, expect, it } from 'vitest';
 
 import { mountInShell, settle } from '../__tests__/mount-online-order';
@@ -10,6 +11,10 @@ import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { PublicOrderOut } from '../operations';
 import SentOrders from './SentOrders.vue';
+
+const [source] = Object.values(
+  import.meta.glob('./SentOrders.vue', { query: '?raw', import: 'default', eager: true }) as Record<string, string>,
+);
 
 const ORDERS: PublicOrderOut[] = [
   {
@@ -33,10 +38,10 @@ const ORDERS: PublicOrderOut[] = [
   { ...CROQUETTES_SENT, id: 'o1' },
 ];
 
-async function setup(reconnecting = false, locale: 'en' | 'es' = 'en', orders = ORDERS) {
+async function setup(reconnecting = false, locale: 'en' | 'es' = 'en', orders = ORDERS, more: object = {}) {
   const mounted = await mountInShell(
     SentOrders,
-    { props: { orders, money: MONEY, reconnecting }, locale, session: VISITOR },
+    { props: { orders, money: MONEY, reconnecting, ...more }, locale, session: VISITOR },
     { path: '/p/casa-pepe/order/code', session: VISITOR, messages: { en, es } },
   );
   await settle();
@@ -115,5 +120,38 @@ describe('SentOrders', () => {
     expect(pending).toContain('16,00 €');
     expect(pending).toContain('El local lo confirmará enseguida.');
     expect(words(s.inDoc('oo-sent-order-o3')!)).toContain('El local no lo ha aceptado. Pide ayuda al personal.');
+  });
+
+  it.each([
+    { locale: 'en', label: 'Cancelled', said: 'You cancelled it.' },
+    { locale: 'es', label: 'Cancelado', said: 'Lo has cancelado.' },
+  ] as const)('says an order its customer cancelled is cancelled ($locale)', async ({ locale, label, said }) => {
+    const s = await setup(false, locale, [{ ...CROQUETTES_SENT, id: 'c1', status: 'cancelled' }]);
+    const row = words(s.inDoc('oo-sent-order-c1')!);
+    expect(row).toContain(label);
+    expect(row).toContain(said);
+  });
+
+  it('offers to cancel only a pending order of a table, with its icon and its name for whoever cannot see it', async () => {
+    expect((await setup()).inDoc('oo-sent-cancel-o1')).toBeNull();
+    const s = await setup(false, 'es', ORDERS, { cancellable: true });
+    const cancel = s.inDoc('oo-sent-cancel-o1')!;
+    expect([cancel.getAttribute('aria-label'), cancel.getAttribute('title')]).toEqual(['Cancelar pedido', 'Cancelar pedido']);
+    expect(words(cancel)).toBe('');
+    expect(s.inDoc('oo-sent-cancel-o2')).toBeNull();
+    expect(s.inDoc('oo-sent-cancel-o3')).toBeNull();
+    expect(untitledIconButtons(source)).toEqual([]);
+    (cancel as HTMLElement).click();
+    await settle();
+    expect(s.wrapper.emitted('cancel')).toEqual([[ORDERS[2]]]);
+  });
+
+  it('waits on the order being cancelled and says why a cancellation did not go through', async () => {
+    const s = await setup(false, 'en', ORDERS, { cancellable: true, cancelling: 'o1', error: 'This order has already been decided.' });
+    const cancel = s.inDoc('oo-sent-cancel-o1')!;
+    expect((cancel as HTMLElement & { disabled: boolean }).disabled).toBe(true);
+    expect(cancel.querySelector('ion-spinner')).not.toBeNull();
+    expect(words(s.inDoc('oo-sent-cancel-error')!)).toBe('This order has already been decided.');
+    expect(s.inDoc('oo-sent-cancel-error')!.getAttribute('role')).toBe('alert');
   });
 });
