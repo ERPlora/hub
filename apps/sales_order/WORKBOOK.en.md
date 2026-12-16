@@ -252,7 +252,7 @@ that discount.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:8d6db03f9a93 -->
+<!-- from WORKBOOK.md sha256:8ac8b4231c35 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -266,9 +266,10 @@ Steps:
 In: the order (the one on screen, which is saved at the same time, or a pending one from the list) and the customer's
 card, which Invoicing reads for the invoice.
 Out: in a single step, the invoice of Invoicing with one line per line of the order (by the boxes, or by the real kilos
-on a line sold by weight, at the order's price with its discount), unpaid and with its due date on credit, or paid; the
-order invoiced with its invoice; and the notice of the delivery (`sales_order.order.delivered`, with the lines and
-their quantities delivered), with which Inventory lowers the stock (INVENTORY-F39).
+on a line sold by weight, at the order's price with its discount; the line of a product sold by weight says on its A4
+and in its PDF the kilos and the price per kilo: "10.35 kg" at "€8.10 / kg"), unpaid and with its due date on credit,
+or paid; the order invoiced with its invoice; and the notice of the delivery (`sales_order.order.delivered`, with the
+lines and their quantities delivered), with which Inventory lowers the stock (INVENTORY-F39).
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
 window and nothing of the delivery is saved: the order stays as it was. An order no longer pending: "This order is no
 longer pending delivery".

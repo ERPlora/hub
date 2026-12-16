@@ -248,7 +248,8 @@ Pasos:
 Entra: el pedido (el de pantalla, que se guarda a la vez, o uno pendiente de la lista) y la ficha del cliente, que
 Facturación lee para la factura.
 Sale: en un solo paso, la factura de Facturación con una línea por línea del pedido (por las cajas, o por los kilos
-reales en una al peso, al precio del pedido con su descuento), sin cobrar y con su vencimiento a crédito, o cobrada;
+reales en una al peso, al precio del pedido con su descuento; la de un producto al peso dice en su A4 y en su PDF los
+kilos y el precio por kilo: «10,35 kg» a «8,10 € / kg»), sin cobrar y con su vencimiento a crédito, o cobrada;
 el pedido facturado con su factura; y el aviso de la entrega (`sales_order.order.delivered`, con las líneas y sus
 cantidades entregadas), con el que Inventario baja el stock (INVENTORY-F39).
 Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el emisor sin configurar) sale en la ventana

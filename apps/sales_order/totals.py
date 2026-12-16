@@ -7,6 +7,8 @@ from decimal import ROUND_HALF_UP, Decimal
 
 HUNDRED = Decimal(100)
 THOUSANDTH = Decimal("0.001")
+#: The unit a line sold by weight is counted, priced and invoiced in.
+KILO = "kg"
 #: How many of each unit of weight a kilo is.
 KILO_IN = {"kg": Decimal(1), "g": Decimal(1000), "t": Decimal("0.001")}
 
