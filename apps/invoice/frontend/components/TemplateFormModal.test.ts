@@ -96,11 +96,7 @@ describe('TemplateFormModal', () => {
     await ionValue(s.field('name'), 'ZZA3-Prueba', 'ionInput');
     expect(prop(s.field('name'), 'errorText') || '').toBe('');
 
-    const color = document.createElement('input');
-    s.field('color')?.appendChild(color);
-    color.value = '#12';
-    color.dispatchEvent(new Event('input', { bubbles: true }));
-    await flush();
+    await ionValue(s.field('color'), '#12', 'ionInput');
     await s.submit();
 
     expect(s.sent()).toHaveLength(1);
@@ -110,15 +106,9 @@ describe('TemplateFormModal', () => {
 
   it('a text that is no colour is not saved as the colour before it', async () => {
     const s = await setup();
-    const input = document.createElement('input');
-    s.field('color')?.appendChild(input);
-    input.value = '#zz';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    await flush();
+    await ionValue(s.field('color'), '#zz', 'ionInput');
     await s.submit();
     expect([s.sent(), s.open.value]).toEqual([[], true]);
-    input.value = 'AA3300';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
     await ionValue(s.field('color'), 'AA3300', 'ionInput');
     s.answerBy({ [CREATE]: [201, WEDDINGS] });
     await s.submit();

@@ -41,7 +41,7 @@ import { usePreviewReload } from '../composables/usePreviewReload';
 import { useT } from '../composables/useT';
 import { copyOf, errorUnder, sameDraft, toDraft, toSaveIn } from '../lib/draft';
 import { defaultHours } from '../lib/hours';
-import { themeColours } from '../lib/palettes';
+import { isColour, themeColours } from '../lib/palettes';
 import { websiteShare } from '../lib/share';
 import { makeUploader } from '../lib/upload';
 import type { CatalogSource, Content, SaveIn, ThemeMode } from '../operations';
@@ -84,8 +84,14 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 const dirty = computed(() => !!draft.value && !!saved.value && !sameDraft(draft.value, saved.value));
 const saving = computed(() => save.pending.value);
-// A change is saved by itself, also on leaving; what is lost on leaving is a change the server refused.
-useUnsavedScreen(() => dirty.value && !!save.error.value);
+/** A colour written wrong, which the server never takes. */
+const mistyped = computed(() => {
+  const custom = draft.value?.theme.custom;
+  return !!custom && !(isColour(custom.primary) && isColour(custom.accent));
+});
+// A change is saved by itself, also on leaving; what is lost on leaving is a change the server refused, or a colour
+// written wrong, which it is asked about at once instead of two seconds later.
+useUnsavedScreen(() => dirty.value && (!!save.error.value || mistyped.value));
 /** A field's reason goes as soon as that field changes, and the notice of a refusal by fields with the first change. */
 const { fieldErrors: fields, showsError } = useFormRefusal(useTemplateRef('editor'), save.error);
 const state = computed(() => {

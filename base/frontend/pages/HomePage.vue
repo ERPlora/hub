@@ -18,26 +18,29 @@ import WidgetBoard from '../components/WidgetBoard.vue';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { heading } from '../lib/home';
 import { useBaseI18n } from '../lib/i18n';
+import { useNow } from '../lib/now';
 import '../home.css';
 
 type Tab = 'summary' | 'activity';
 
 /** The hash of «Activity» (the old hub's address, kept for its links). */
 const ACTIVITY_HASH = '#actividad';
+/** The heading's date and greeting change at most a minute late, also with the Home kept open for days. */
+const CLOCK_TICK_MS = 60_000;
 
 const { t, locale } = useBaseI18n();
 const route = useRoute();
 const router = useRouter();
 
 const business = readJsonBlock<HubHome>('hub-home')?.name;
-const now = new Date();
+const now = useNow(CLOCK_TICK_MS);
 const title = computed(() => {
-  const head = heading(business, now.getHours());
+  const head = heading(business, now.value.getHours());
   return head.kind === 'business' ? head.name : t(`base.home.greeting.${head.slot}`);
 });
 const today = computed(() =>
   t('base.home.today', {
-    date: new Intl.DateTimeFormat(locale.value, { weekday: 'long', day: 'numeric', month: 'long' }).format(now),
+    date: new Intl.DateTimeFormat(locale.value, { weekday: 'long', day: 'numeric', month: 'long' }).format(now.value),
   }),
 );
 
