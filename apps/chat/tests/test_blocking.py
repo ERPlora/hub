@@ -16,6 +16,7 @@ from apps.chat.keys import key_for
 from apps.chat.models import Attachment, BlockedEmail, Conversation, Message
 from apps.chat.schemas import ConversationRef
 from apps.chat.schemas.conversations import ConversationOut
+from apps.chat.services import sending
 
 from .conftest import HUB_DB, Browser, conversation, run, team
 from .conftest import events as recorded
@@ -190,6 +191,20 @@ def test_once_unblocked_the_conversation_and_the_email_write_again():
     assert again.key == key == key_for(chat.id)
     assert other.key != key
     assert Message.objects.count() == 3
+
+
+def test_a_refused_message_does_not_count_towards_the_limits_of_the_device():
+    browser = Browser()
+    _key, chat = started(browser)
+    block(chat)
+
+    for _ in range(sending.VISITOR_CONVERSATIONS):
+        with pytest.raises(OperationError) as refused:
+            browser.send(email=CARMEN)
+        assert refused.value.code == "chat.blocked"
+    browser.send(email="luis@correo.example")
+
+    assert Conversation.objects.count() == 2
 
 
 def test_another_email_still_writes_while_one_is_blocked():

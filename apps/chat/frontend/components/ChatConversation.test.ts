@@ -274,6 +274,8 @@ describe('ChatConversation: blocked by the business', () => {
     await write(s, 'Hola');
     expect([s.email()?.errorText, s.box()]).toEqual([CANNOT_WRITE, 'Hola']);
     expect(s.find('support-chat-send-failed').exists()).toBe(false);
+    // Another email may still start a conversation.
+    expect(s.wrapper.findComponent(SupportChat).props('canSend')).toBe(true);
   });
 
   it('lets them write again once a read says the business unblocked it', async () => {

@@ -191,6 +191,27 @@ describe('useConversation', () => {
     scope.stop();
   });
 
+  it('a first message refused for a blocked email leaves the page free to send with another one', async () => {
+    const blocked = new ApiError(403, 'chat.blocked', 'You cannot write in this chat.', { email: 'You cannot write in this chat.' });
+    const { api } = door({ 'chat.public.send': [blocked] });
+    const { chat, scope } = start(api);
+    await expect(chat.send({ text: 'Hola', attachments: [] })).rejects.toBe(blocked);
+    expect(chat.blocked.value).toBe(false);
+    scope.stop();
+  });
+
+  it('a key that opens nothing forgets that its conversation was blocked', async () => {
+    const { api } = door({
+      'chat.public.messages': [{ messages: [message('m1')], has_more: false, emails: true, blocked: true }, NOT_FOUND],
+    });
+    const { chat, scope } = start(api, { [STORED]: KEY });
+    await flush();
+    expect(chat.blocked.value).toBe(true);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect([chat.lost.value, chat.blocked.value]).toEqual([NOT_FOUND.message, false]);
+    scope.stop();
+  });
+
   it('a conversation the first message starts gets the emails', async () => {
     const { api } = door({ 'chat.public.send': [{ key: KEY, message: message('m1') }] });
     const { chat, scope } = start(api);

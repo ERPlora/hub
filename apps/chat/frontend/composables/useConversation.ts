@@ -169,7 +169,8 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
       sent = await api.call('chat.public.send', { key, ...contact, ...draft, client_key: clientKey });
     } catch (error) {
       if (isLost(error)) forget(error);
-      if (error instanceof ApiError && error.code === BLOCKED) blocked.value = true;
+      // A first message refused for its email says so under the email: another one may still start a conversation.
+      if (key && error instanceof ApiError && error.code === BLOCKED) blocked.value = true;
       throw error;
     }
     clientKey = newKey();
