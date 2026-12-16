@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
+from django.conf import settings
+
 from base.blueprint.archive import PURPOSE_TEMPLATE, Bundle, _in_order, _rows, manifest
 from base.catalog.verticals import template_apps
 
@@ -67,9 +69,11 @@ def catalog() -> list[Template]:
 
 
 def in_language(language: str) -> list[Template]:
-    """One seed per vertical: the one in ``language`` or, when the vertical has none in it, the first there is."""
+    """One seed per vertical: the one in ``language``; when the vertical has none in it, the English one, or else the
+    first there is."""
     chosen: dict[str, Template] = {}
-    for seed in sorted(catalog(), key=lambda seed: (seed.language != language, seed.key)):
+    fallback = settings.LANGUAGE_CODE
+    for seed in sorted(catalog(), key=lambda seed: (seed.language != language, seed.language != fallback, seed.key)):
         chosen.setdefault(seed.vertical, seed)
     return list(chosen.values())
 

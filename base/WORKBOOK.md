@@ -1233,11 +1233,11 @@ Pasos:
      Una plantilla llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.
   2. Mientras llegan, «Cargando plantillas…». Después, una fila por tipo de negocio, con su plantilla en el idioma del
      negocio (si el negocio no tiene idioma, en el de la persona; si un tipo de negocio no tiene plantilla en ese
-     idioma, la que haya): su nombre, su «Descripción», su «País» por su nombre, la «Versión» en palabras
-     («Versión 1») y lo que «Trae» (cuántas categorías, productos, servicios, zonas, mesas o grupos y etiquetas de
-     clientes). En el teléfono queda el nombre; lo demás se ve al abrir la fila con su flecha. Primero las del país
-     del negocio y, dentro, la del tipo de negocio que eligió al darse de alta. Son las mismas que ofrecen el Inicio y
-     el asistente.
+     idioma, la de inglés y, si tampoco la tiene, la que haya): su nombre, su «Descripción», su «País» por su nombre,
+     la «Versión» en palabras («Versión 1») y lo que «Trae» (cuántas categorías, productos, servicios, zonas, mesas o
+     grupos y etiquetas de clientes). En el teléfono queda el nombre; lo demás se ve al abrir la fila con su flecha.
+     Primero las del país del negocio y, dentro, la del tipo de negocio que eligió al darse de alta. Son las mismas que
+     ofrecen el Inicio y el asistente.
   3. «Buscar plantillas» busca por el nombre, la descripción o las apps que trae.
   4. Pulsa «Usar plantilla» en la que le sirva: el botón gira mientras se lee y se abre «Revisa lo que
      trae».

@@ -1287,7 +1287,7 @@ passes. A demo business has every app, the paid ones too, to try them.
 Involved: APPS-F07
 
 ### BASE-F29 Choose a template of the catalogue to import
-<!-- from WORKBOOK.md sha256:779a743adceb -->
+<!-- from WORKBOOK.md sha256:d3c2758d831f -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1296,11 +1296,11 @@ Steps:
      template fills your apps with its data — a menu, services, tables — ready to use.
   2. While they arrive, "Loading templates…". Then one row per kind of business, with its template in the business's
      language (if the business has no language, in the person's; if a kind of business has no template in that
-     language, whichever there is): its name, its "Description", its "Country" by name, the "Version" in words
-     ("Version 1") and what "It brings" (how many categories, products, services, areas, tables or customer groups
-     and tags). On the phone the name stays; the rest shows when the row is opened with its arrow. First those of the
-     business's country and, among them, the one of the kind of business it chose when it signed up. They are the same
-     the Home and the assistant offer.
+     language, the English one and, if it has none either, whichever there is): its name, its "Description", its
+     "Country" by name, the "Version" in words ("Version 1") and what "It brings" (how many categories, products,
+     services, areas, tables or customer groups and tags). On the phone the name stays; the rest shows when the row is
+     opened with its arrow. First those of the business's country and, among them, the one of the kind of business it
+     chose when it signed up. They are the same the Home and the assistant offer.
   3. "Search templates" searches by the name, the description or the apps it brings.
   4. Tap "Use template" on the one that fits: the button spins while it is read and "Review what it brings"
      opens.

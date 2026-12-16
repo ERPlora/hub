@@ -88,6 +88,13 @@ def test_a_kind_of_business_without_a_template_in_that_language_offers_the_one_t
     assert keys_listed(owner) == [*ENGLISH, "bakery.es"]
 
 
+def test_a_business_in_a_language_without_templates_is_offered_the_english_ones(owner, monkeypatch):
+    with_seeds(monkeypatch, ("restaurant.de", "ES"))
+    Hub.objects.filter(slug=A.key).update(language="fr")
+
+    assert keys_listed(owner) == ENGLISH
+
+
 def test_the_hubs_country_goes_first_but_does_not_choose_the_language(owner, monkeypatch):
     with_seeds(monkeypatch, ("restaurant.fr", "FR"), ("bakery.fr", "FR"))
     Hub.objects.filter(slug=A.key).update(country="FR", language="es")
