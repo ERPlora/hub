@@ -650,7 +650,9 @@ Pasos:
      de una app, al Inicio. En una pantalla con cambios sin guardar (unos ajustes, una ficha o un editor con su
      «Guardar» sin pulsar), la flecha pregunta antes «¿Descartar los cambios?» («Lo que has cambiado en esta pantalla
      no se ha guardado.»): «Seguir editando» se queda con lo cambiado y «Descartar cambios» sale. Lo mismo pregunta
-     cualquier otra salida de esa pantalla (el menú lateral, «Mis apps», un enlace); sin cambios, sale al momento.
+     cualquier otra salida de esa pantalla (el menú lateral, «Mis apps», un enlace, una pestaña de la barra de abajo);
+     tras «Seguir editando», la barra de abajo sigue marcando la pestaña de la pantalla y la siguiente salida vuelve a
+     preguntar. Sin cambios, sale al momento.
      También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps;
      tocar una la abre.
      «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la

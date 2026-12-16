@@ -667,7 +667,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:edf6ad8d66cf -->
+<!-- from WORKBOOK.md sha256:092776fc6f32 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -693,8 +693,9 @@ Steps:
      record, to its list, and from the main screen of an app, to the Home. On a screen with unsaved changes (settings,
      a record or an editor whose "Save" has not been pressed), the arrow first asks "Discard changes?" ("What you
      changed on this screen has not been saved."): "Keep editing" stays with what was changed and "Discard changes"
-     leaves. Any other way out of that screen (the side menu, "My apps", a link) asks the same; with no changes, it
-     leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
+     leaves. Any other way out of that screen (the side menu, "My apps", a link, a tab of the bar at the bottom) asks
+     the same; after "Keep editing", the bar at the bottom still marks the screen's tab and the next way out asks
+     again. With no changes, it leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
      there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
      page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
      with the interface size at 120 %; the apps that do not fit scroll inside the sheet.
