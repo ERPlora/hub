@@ -93,4 +93,34 @@ describe('useNotebook', () => {
     expect(m.notebook.report.value?.period).toBe('last_7_days');
     expect(m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').length).toBeGreaterThan(1);
   });
+
+  it('keeps the result on screen when someone else has calculated the block since and the answer brings none', async () => {
+    const m = await setup();
+    const unseen = { ...block(), result: null };
+    const shown = () => m.notebook.report.value?.blocks.map((item) => item.result?.status);
+    m.answerBy({
+      '/api/reports/blocks/chart': [200, { ...unseen, chart: 'bar' }],
+      '/api/reports/blocks/duplicate': [201, { ...unseen, id: 'copy', position: 2 }],
+      '/api/reports/reports/save': [200, { ...report(), title: 'Saved title', blocks: [unseen, { ...unseen, id: 'copy', position: 2 }] }],
+    });
+    await m.notebook.setChart(block(), 'bar');
+    expect([m.notebook.report.value?.blocks[0].chart, shown()]).toEqual(['bar', ['done']]);
+    await m.notebook.duplicate(block());
+    expect(shown()).toEqual(['done', 'done']);
+    await m.notebook.save('Saved title');
+    expect([m.notebook.report.value?.title, shown()]).toEqual(['Saved title', ['done', 'done']]);
+  });
+
+  it('calculates once each block still waiting its turn when the period changes as the report opens', async () => {
+    const releases: ((response: Response) => void)[] = [];
+    const held = () => new Promise<Response>((resolve) => releases.push(resolve));
+    const saved = { ...report(), blocks: [block('b1'), { ...block('b2'), position: 2 }] };
+    const m = await setup(saved, held);
+    m.answerBy({ '/api/reports/reports/period': [200, { ...saved, period: 'last_7_days' }], '/api/reports/blocks/recalculate': held });
+    await m.notebook.changePeriod({ period: 'last_7_days', period_from: null, period_to: null });
+    releases[0](Response.json(block('b1')));
+    await flush();
+    const asked = m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').map((call) => (call.body as { id: string }).id);
+    expect(asked.filter((id) => id === 'b2')).toHaveLength(1);
+  });
 });
