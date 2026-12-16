@@ -124,7 +124,7 @@ kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y factur
 | Falta pesar | «Falta pesar N líneas» y cada campo sin kilos dice «Escribe los kilos»: la factura espera. |
 | Error al guardar | «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. |
 | Error al cargar | «No se pudieron cargar los clientes», «los productos» o «los pedidos», con «Reintentar». |
-| Error en los precios | «No se pudieron cargar los precios de este cliente» con «Reintentar» al cambiar de cliente; hasta tenerlos, el pedido no se guarda. |
+| Error en los precios | «No se pudieron cargar los precios de este cliente» con «Reintentar» al cambiar de cliente o al abrir un pedido pendiente; hasta tenerlos, el pedido no se guarda. |
 | App inactiva | «Esta app no está activa en este negocio». |
 
 ## Flujos
@@ -307,14 +307,17 @@ Actor: empleado, responsable, administrador
 Pantalla: Nuevo pedido
 Pasos:
 1. En **Pedidos**, «⋮» → «Cambiar» de un pedido pendiente: se abre la toma del pedido con «Cambiar P-2026-0142», su
-   cliente, sus líneas con sus descuentos, su entrega y su nota. El cliente no se cambia: para otro, se cancela y se
-   toma un pedido nuevo.
+   cliente, sus líneas con sus descuentos, su entrega y su nota. Cada línea sale con el precio de hoy, el que se
+   guarda, aunque el pedido se tomara con otro. El cliente no se cambia: para otro, se cancela y se toma un pedido
+   nuevo.
 2. Cambia lo que haga falta y pulsa «Guardar pedido»: sale «Pedido P-2026-0142 actualizado». O «Entregar y facturar»
    lo guarda y lo factura a la vez.
 Entra: el pedido pendiente.
 Sale: el pedido con sus líneas nuevas, cada una con el precio de hoy; Pedidos de venta avisa del cambio
 (`sales_order.order.updated`).
-Si falla: un pedido que ya no está pendiente no se cambia: «Este pedido ya no está pendiente de entrega».
+Si falla: un pedido que ya no está pendiente no se cambia: «Este pedido ya no está pendiente de entrega». Si no se
+cargan los precios de hoy, el pedido dice «No se pudieron cargar los precios de este cliente» con «Reintentar», y hasta
+tenerlos no se guarda ni se entrega.
 Implicados: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancelar un pedido pendiente

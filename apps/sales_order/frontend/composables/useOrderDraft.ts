@@ -130,7 +130,7 @@ function lineActions({ items, refusedDiscounts }: DraftState) {
   return { boxesOf: (productId: string) => find(productId)?.boxes ?? 0, setBoxes, setLineBoxes, setDiscount, setKilos, repeat };
 }
 
-/** The lines priced for another customer from their `rows`, as the catalog prices them; a line they do not bring keeps
+/** The lines priced for the customer today from their `rows`, as the catalog prices them; a line they do not bring keeps
  *  its price. */
 function reprice({ items }: DraftState, rows: ProductRow[]): void {
   for (const item of items.value) {
@@ -199,7 +199,12 @@ export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
     ...lineActions(state),
     setDelivery: (day: string) => (state.delivery.value = day),
     setNote: (text: string) => (state.note.value = text),
-    reprice: (rows: ProductRow[]) => reprice(state, rows),
+    /** A price read again is nothing the person wrote: an order with nothing to save still has nothing to save. */
+    reprice: (rows: ProductRow[]) => {
+      const untouched = content() === opened.value;
+      reprice(state, rows);
+      if (untouched) opened.value = content();
+    },
     load: (order: OrderOut, owner: CustomerRow) => {
       loadOrder(state, order, owner);
       opened.value = content();

@@ -117,7 +117,7 @@ and Payment ("Paid" or "Due on …"), and the Note if it has one. The lines (Pro
 their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:9af8c3114a37 -->
+<!-- from WORKBOOK.md sha256:308b6889602f -->
 
 | State | What the person sees |
 |---|---|
@@ -131,7 +131,7 @@ their kilos and the price per kilo) and the breakdown. On a pending one, "Delive
 | Still to weigh | "N lines still to weigh" and each field without kilos says "Write the kilos": the invoice waits. |
 | Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
 | Loading failed | "The customers", "the products" or "the orders could not be loaded", with "Retry". |
-| Prices failed | "The prices for this customer could not be loaded" with "Retry" on changing the customer; until they are, the order is not saved. |
+| Prices failed | "The prices for this customer could not be loaded" with "Retry" on changing the customer or opening a pending order; until they are, the order is not saved. |
 | App inactive | "This app is not active in this business". |
 
 ## Flows
@@ -323,20 +323,23 @@ If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:5961381d58ba -->
+<!-- from WORKBOOK.md sha256:58d768b2ea82 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
 Steps:
 1. In **Orders**, "⋮" → "Change" of a pending order: the taking of the order opens with "Change P-2026-0142", its
-   customer, its lines with their discounts, its delivery and its note. The customer does not change: for another one,
-   it is cancelled and a new order is taken.
+   customer, its lines with their discounts, its delivery and its note. Each line comes at today's price, the one it
+   is saved with, even if the order was taken at another. The customer does not change: for another one, it is
+   cancelled and a new order is taken.
 2. Change what is needed and press "Save order": "Order P-2026-0142 updated" comes out. Or "Deliver and invoice" saves
    it and invoices it at once.
 In: the pending order.
 Out: the order with its new lines, each one with today's price; Sales orders tells of the change
 (`sales_order.order.updated`).
-If it fails: an order no longer pending is not changed: "This order is no longer pending delivery".
+If it fails: an order no longer pending is not changed: "This order is no longer pending delivery". If today's prices
+do not load, the order says "The prices for this customer could not be loaded" with "Retry", and until they are it is
+neither saved nor delivered.
 Involved: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancel a pending order

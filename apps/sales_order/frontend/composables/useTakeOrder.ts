@@ -16,17 +16,19 @@ function refusalOf(error: unknown): FormModalError {
 }
 
 /** What takes an existing order to the screen: a pending one to change it, any one to repeat it. */
-function orderLoaders(client: LiveClient, draft: OrderDraft) {
+function orderLoaders(client: LiveClient, draft: OrderDraft, reprice: () => Promise<void>) {
   async function customerOf(id: string): Promise<CustomerRow | null> {
     const found = await client.api.call('sales_order.order.customers', { customer_id: id });
     return found.rows[0] ?? null;
   }
 
-  /** Takes a pending order to change it. */
+  /** Takes a pending order to change it, its lines at today's prices: the ones it is saved with. */
   async function change(id: string): Promise<void> {
     const order = await client.api.call('sales_order.order.get', { id });
     const customer = await customerOf(order.customer_id);
-    if (customer) draft.load(order, customer);
+    if (!customer) return;
+    draft.load(order, customer);
+    await reprice();
   }
 
   /** Takes an order's boxes for its customer at today's prices; its number. */
@@ -44,8 +46,8 @@ function orderLoaders(client: LiveClient, draft: OrderDraft) {
   return { change, repeat };
 }
 
-/** The lines on screen priced again for the customer chosen instead, as the order will be saved; only the answer for the
- *  last customer chosen counts. */
+/** The lines on screen priced again for the customer chosen instead, or a pending order's for today, as the order will be
+ *  saved; only the answer for the last customer chosen counts. */
 function linePrices(client: LiveClient, draft: OrderDraft) {
   const pricing = ref<'ready' | 'loading' | 'error'>('ready');
   const pricingFailure = ref<string | null>(null);
@@ -78,6 +80,7 @@ function linePrices(client: LiveClient, draft: OrderDraft) {
 
 export function useTakeOrder(draft: OrderDraft) {
   const client = useLiveClient();
+  const prices = linePrices(client, draft);
   const create = useCommand('sales_order.order.create');
   const update = useCommand('sales_order.order.update');
   const delivery = useCommand('sales_order.order.deliver');
@@ -122,7 +125,7 @@ export function useTakeOrder(draft: OrderDraft) {
     }
   }
 
-  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft), ...linePrices(client, draft) };
+  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft, prices.reprice), ...prices };
 }
 
 export type TakeOrder = ReturnType<typeof useTakeOrder>;

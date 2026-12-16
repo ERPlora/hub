@@ -1,9 +1,9 @@
 // Changing the customer of an order being taken, in the three viewports (390, 834 and 1440 wide), as the owner of `a`, in
 // Spanish: from a bar with its group's price list to one without, and back. Each line takes the new customer's price,
 // the one its row in the catalog shows, and what the order says on screen (the line and the total without VAT) is what
-// is saved; prices that could not be read say so, with «Reintentar», and hold the order until they are. Every row
-// carries the run's tag; the orders go away after the file.
-// flow: SALES_ORDER-F01 SALES_ORDER-F02 SALES_ORDER-F05
+// is saved, also in a pending order opened to change after a price went up; prices that could not be read say so, with
+// «Reintentar», and hold the order until they are. Every row carries the run's tag; the orders go away after the file.
+// flow: SALES_ORDER-F01 SALES_ORDER-F02 SALES_ORDER-F05 SALES_ORDER-F10
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -21,6 +21,7 @@ interface Customer {
 }
 
 interface Saved {
+  id: string;
   base_amount: number;
   lines: { product_id: string; amount: number }[];
 }
@@ -47,6 +48,13 @@ async function catalogRow(page: Page, productId: string): Promise<Locator> {
   return row;
 }
 
+/** The price the row of the catalog says for the customer on screen, once the business's currency has loaded. */
+async function rowPriceOf(page: Page, productId: string): Promise<string> {
+  const price = (await catalogRow(page, productId)).locator('.product-rows__price');
+  await expect(price).toContainText('€');
+  return plain(await price.textContent());
+}
+
 async function snap(page: Page, flow: string): Promise<void> {
   await settled(page);
   expect(await horizontalOverflow(page), `${flow}: no sideways scroll`).toBeLessThanOrEqual(0);
@@ -62,7 +70,7 @@ async function changeCustomer(page: Page, productId: string, first: Customer, th
   for (let box = 0; box < 3; box++) await hook(page, `sales-order-product-${productId}-quantity-plus`).click();
   await hook(page, 'sales-order-change-customer').click();
   await pick(page, then);
-  const rowPrice = plain(await (await catalogRow(page, productId)).locator('.product-rows__price').textContent());
+  const rowPrice = await rowPriceOf(page, productId);
   const panel = await orderPanel(page);
   return { rowPrice, panel, line: hook(panel, `sales-order-line-${productId}`) };
 }
@@ -73,20 +81,43 @@ async function savedOrder(context: BrowserContext, customer: Customer): Promise<
   return (await api<Saved>(context, A, 'GET', `/sales_order/orders/detail?id=${listed.data.rows[0].id}`)).data;
 }
 
+/** Saves the order on screen: what its line and its total said is what was saved for `customer`. The line's amount. */
+async function savedAsShown(page: Page, context: BrowserContext, panel: Locator, line: Locator, customer: Customer, said: RegExp) {
+  const lineAmount = plain(await line.locator('.order-lines__amount').textContent());
+  const subtotal = hook(panel, 'sales-order-breakdown-row').filter({ hasText: 'Total sin IVA' }).locator('dd');
+  const withoutVat = plain(await subtotal.textContent());
+
+  await hook(panel, 'sales-order-save').click();
+  await expect(toastSaying(page, said)).toBeVisible();
+  const saved = await savedOrder(context, customer);
+  expect([lineAmount, withoutVat]).toEqual([plain(euros(saved.lines[0].amount)), plain(euros(saved.base_amount))]);
+  return lineAmount;
+}
+
 /** What the line and the total said on screen after changing the customer is what was saved, at the price the row of
  *  the catalog shows for `then`. */
 async function changeAndSave(page: Page, context: BrowserContext, productId: string, first: Customer, then: Customer, flow: string) {
   const { rowPrice, panel, line } = await changeCustomer(page, productId, first, then);
   await expect(line.locator('.order-lines__meta')).toHaveText(rowPrice);
   await snap(page, flow);
-  const lineAmount = plain(await line.locator('.order-lines__amount').textContent());
-  const subtotal = hook(panel, 'sales-order-breakdown-row').filter({ hasText: 'Total sin IVA' }).locator('dd');
-  const withoutVat = plain(await subtotal.textContent());
+  await savedAsShown(page, context, panel, line, then, /Pedido P-\d{4}-\d{4} guardado/);
+}
 
-  await hook(panel, 'sales-order-save').click();
-  await expect(toastSaying(page, /Pedido P-\d{4}-\d{4} guardado/)).toBeVisible();
-  const saved = await savedOrder(context, then);
-  expect([lineAmount, withoutVat]).toEqual([plain(euros(saved.lines[0].amount)), plain(euros(saved.base_amount))]);
+/** The pending order of `customer`, opened to change after its product's price went up: its line says today's price, the
+ *  one its row of the catalog shows, and that is what is saved. */
+async function changeAtTodaysPrice(page: Page, context: BrowserContext, productId: string, customer: Customer, flow: string) {
+  const pending = await savedOrder(context, customer);
+  const dearer = await api(context, A, 'POST', '/inventory/products/update', { id: productId, price: 2420 });
+  expect(dearer.status, JSON.stringify(dearer.data)).toBe(200);
+
+  await page.goto(`${A}/sales_order/new?change=${pending.id}`);
+  const rowPrice = await rowPriceOf(page, productId);
+  const panel = await orderPanel(page);
+  const line = hook(panel, `sales-order-line-${productId}`);
+  await expect(line.locator('.order-lines__meta')).toHaveText(rowPrice);
+  await snap(page, flow);
+  const lineAmount = await savedAsShown(page, context, panel, line, customer, /Pedido P-\d{4}-\d{4} actualizado/);
+  expect(lineAmount).not.toBe(plain(euros(pending.lines[0].amount)));
 }
 
 /** The prices for `then` fail once: the order says so with «Reintentar» and cannot be saved until they are read. */
@@ -115,6 +146,8 @@ for (const { label: width, ...viewport } of THREE_SIZES) {
     const port = await customerWithoutGroup(context, tag);
     await test.step('from a customer with a price list to one without', () =>
       changeAndSave(page, context, shop.beer.id, shop.bar, port, `F02-change-customer-to-catalog-${width}`));
+    await test.step('a pending order opened to change says today’s price, the one it is saved with', () =>
+      changeAtTodaysPrice(page, context, shop.beer.id, port, `F10-change-at-todays-price-${width}`));
     const other = await customerWithoutGroup(context, `2-${tag}`);
     await test.step('from a customer without a price list to one with it', () =>
       changeAndSave(page, context, shop.beer.id, other, shop.bar, `F02-change-customer-to-price-list-${width}`));

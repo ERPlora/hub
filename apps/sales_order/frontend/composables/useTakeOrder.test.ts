@@ -77,6 +77,21 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect(s.sent().at(-1)).toMatchObject({ path: '/api/sales_order/orders/update', body: { id: 'o142', lines: [{ product_id: 'p1', boxes: 10, discount: '0' }] } });
   });
 
+  it.each([
+    ['at today’s prices, the ones it is saved with', [200, { rows: [productRow({ price: 1680 })] }], [1680, 'ready', null]],
+    ['held while today’s prices could not be read', [500, { error: { code: 'server_error', message: 'Inténtalo de nuevo.' } }], [1596, 'error', 'Inténtalo de nuevo.']],
+  ] as const)('takes a pending order to change it %s, with nothing to save yet', async (_said, prices, shown) => {
+    const s = await setup({
+      '/api/sales_order/orders/detail': [200, orderOut()],
+      '/api/sales_order/customers': [200, { ...page([customerRow()]), recent: [] }],
+      '/api/sales_order/prices': [...prices],
+    });
+    await s.take().change('o142');
+    expect(s.sent().at(-1)).toMatchObject({ path: '/api/sales_order/prices', query: { customer_id: 'c1', product_ids: 'p1' } });
+    expect([s.draft().items.value[0].price, s.take().pricing.value, s.take().pricingFailure.value]).toEqual(shown);
+    expect(s.draft().unsaved.value).toBe(false);
+  });
+
   it('repeats an order for its customer at today’s prices', async () => {
     const order = orderOut({ number: 'P-2026-0137', lines: [lineOut(), lineOut({ id: 'l2', product_id: 'p5', boxes: 4 })] });
     const s = await setup({

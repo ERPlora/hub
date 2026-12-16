@@ -145,6 +145,16 @@ describe('what the order on screen has not saved yet (BASE-F05)', () => {
     expect(draft.unsaved.value).toBe(true);
   });
 
+  it('today’s prices of a pending order taken to change are nothing the person wrote, and what they wrote is still held', () => {
+    const draft = useOrderDraft();
+    draft.load(orderOut({ lines: [lineOut()] }), customerRow());
+    draft.reprice([productRow({ price: 1680 })]);
+    expect([draft.items.value[0].price, draft.unsaved.value]).toEqual([1680, false]);
+    draft.setNote('Por la mañana');
+    draft.reprice([productRow({ price: 1700 })]);
+    expect([draft.items.value[0].price, draft.unsaved.value]).toEqual([1700, true]);
+  });
+
   it('a pending order taken to change holds nothing once saved and emptied', () => {
     const draft = useOrderDraft();
     draft.load(orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut()] }), customerRow());
