@@ -19,6 +19,7 @@ import { randomUUID } from 'node:crypto';
 
 import { type BrowserContext, expect, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -307,6 +308,7 @@ test('INVENTORY-F25: the sheet shows the barcode and each press queues one label
     printers.push(created.data.id);
     // A «Label» printer that no device prints yet: the label waits in its queue, never «Sent to».
     const notice = sheet.locator('[data-testid=inventory-product-detail-label]');
+    await afterADoubleTap(page);
     await sheet.locator('[data-testid=inventory-product-detail-print-label]').click();
     await expect(notice).toHaveText(waitsIn(labels));
     await expect(notice).toHaveAttribute('data-tone', 'warning');

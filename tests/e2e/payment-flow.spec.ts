@@ -7,6 +7,7 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture, shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { horizontalOverflow, shown, testid } from './page-on-view';
@@ -273,6 +274,7 @@ test('PAYMENT-F04: «Mark as sent» and «Mark as completed» take an Approved p
       ['Mark as completed', 'Completed'],
     ] as const) {
       await expect(shown(page).locator(`[data-testid=payment-payments-row-${approved.id}-advance]`).first()).toContainText(label);
+      await afterADoubleTap(page);
       await rowAction(page, 'payment-payments', approved.id, 'advance');
       await expect(row).toContainText(status);
     }

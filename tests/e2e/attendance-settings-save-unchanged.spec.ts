@@ -7,6 +7,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
@@ -51,6 +52,7 @@ test('ATTENDANCE-F04 — after a failed save, «Save» with nothing changed says
 
     await hours.fill(kept);
     await expect(failed, `${where}: a refusal that names no field stays while typing`).toBeVisible();
+    await afterADoubleTap(page);
     await save.click();
     await expect(saved, `${where}: what is on screen is what is saved`).toBeVisible();
     await expect(failed, `${where}: the failed save's notice goes with it`).toHaveCount(0);

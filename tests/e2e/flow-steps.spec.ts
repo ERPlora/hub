@@ -11,6 +11,7 @@
 import { expect, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -114,6 +115,7 @@ for (const viewport of VIEWPORTS) {
       await expect(name).toHaveValue(secret.toLowerCase());
       await name.fill(secret);
       await expect(editor.locator('[data-testid=flow-http-secrets-s1-problem]')).toHaveCount(0);
+      await afterADoubleTap(page);
       await editor.locator('[data-testid=flow-http-secrets-s1-save]').click();
       await expect(toastSaying(page, `${secret} saved. Its value can no longer be shown.`)).toBeVisible();
       await expect(editor.locator(`[data-testid=flow-http-secrets-s1-name-${secret}]`)).toHaveText(secret);

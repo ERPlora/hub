@@ -8,6 +8,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { connectAccount, FAKE_MAIL, forgetAccounts, ownerAt, readMailboxes } from './email-inbox-helpers';
@@ -169,6 +170,7 @@ test('CHAT-F02: with no account in the inbox, «Connect account» opens the inbo
   await atEachSize(page, 'connect-window', () => expect(connect.getByTestId('email-inbox-imap-host')).toBeVisible());
   await connect.getByTestId('email-inbox-connect-submit').click();
   await expect(connect.getByTestId('email-inbox-access')).toBeVisible({ timeout: 30_000 });
+  await afterADoubleTap(page);
   await connect.getByTestId('email-inbox-connect-submit').click();
   await expect(connect).toBeHidden();
 
