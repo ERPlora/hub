@@ -54,7 +54,9 @@ describe('ExpensePanel', () => {
 
   it('reads the period chosen in the panel, remembers its kind and never shows the figures of the one before', async () => {
     const mounted = await setup('en');
+    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
     await mounted.result('expense.balance.summary', balance({ period: month.period }));
+    expect(mounted.wrapper.getComponent(StatCard).props('loading')).toBe(false);
     await mounted.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'year' } });
     await flush();
     expect(mounted.params('expense.balance.summary')).toContainEqual({ period: year.period });
