@@ -8,7 +8,8 @@
 // on an issued invoice and for whoever may issue; «Rectify» only where it applies and for whoever may
 // rectify; «+» opens the sheet of a new invoice. A refused row action is said above the table. Issued, rectified
 // and paid invoices come back through the stream by themselves: nothing here refetches. «Download in Excel», for whoever
-// sees everyone's invoices, saves what the list keeps (its search and its filters, whatever page it shows).
+// sees everyone's invoices, saves what the list keeps (its search and its filters, whatever page it shows). Over the list,
+// the strip of what it adds up to, with its search and filters; a figure pressed filters the list by its status.
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -22,6 +23,7 @@ import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import InvoiceListFigures from '../components/InvoiceListFigures.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import RectifyModal from '../components/RectifyModal.vue';
 import { useMarkPaid } from '../composables/useMarkPaid';
@@ -142,6 +144,13 @@ const actions = computed<DataTableAction<InvoiceRowOut>[]>(() => [
     : []),
 ]);
 
+/** A figure of the strip pressed: the list shows that status, or every status. */
+function pickStatus(status: 'issued' | 'overdue' | undefined): void {
+  const next = { ...filters.value };
+  delete next.status;
+  filters.value = status ? { ...next, status } : next;
+}
+
 const rectifyOpen = shallowRef(false);
 const rectifying = shallowRef<InvoiceRowOut | null>(null);
 
@@ -174,6 +183,11 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       testid="invoice-list"
       :status="status"
       :error="error"
+    />
+    <InvoiceListFigures
+      v-if="!blocked"
+      :params="table.filterParams.value"
+      @pick="pickStatus"
     />
     <DataTable
       v-if="!blocked"
