@@ -120,7 +120,7 @@ const deactivation = useCommand('tax.category.deactivate');
 const { restoring, confirmOpen, askToDeactivate, deactivate, restore } = useActiveSwitch({
   deactivation,
   activation: useCommand('tax.category.activate'),
-  refOf: (row: CategoryRowOut) => ({ key: row.key }),
+  refOf: (row: CategoryRowOut) => ({ tax_category_key: row.key }),
   idOf: (row: CategoryRowOut) => row.key,
 });
 

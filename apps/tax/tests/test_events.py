@@ -16,7 +16,7 @@ def declared():
 def test_the_ten_events():
     assert declared() == {
         "CATEGORY_CREATED": "tax.category.created",
-        "CATEGORY_UPDATED": "tax.category.updated",
+        "CATEGORY_RENAMED": "tax.category.renamed",
         "CATEGORY_DEACTIVATED": "tax.category.deactivated",
         "CATEGORY_ACTIVATED": "tax.category.activated",
         "ALIAS_CREATED": "tax.alias.created",
@@ -54,7 +54,7 @@ def test_the_category_events_are_grouped():
     # Every one of them changes a category's row: its name, or whether it is offered to choose.
     assert events.CATEGORY_EVENTS == [
         events.CATEGORY_CREATED,
-        events.CATEGORY_UPDATED,
+        events.CATEGORY_RENAMED,
         events.CATEGORY_DEACTIVATED,
         events.CATEGORY_ACTIVATED,
     ]

@@ -31,11 +31,12 @@ export interface CategoryIn {
 
 /** A category by its key, its name or an alias. */
 export interface CategoryRefIn {
-  key: string;
+  /** Its key, its name or an alias. */
+  tax_category_key: string;
 }
 
 /** A category of the business's own, corrected: what is left out stays as it is. */
-export interface CategoryUpdateIn extends CategoryRefIn {
+export interface CategoryRenameIn extends CategoryRefIn {
   name?: string;
   description?: string;
 }
@@ -62,7 +63,7 @@ declare module '@erplora/ui/sdk' {
     'tax.category.list': { input: CategoryListIn; output: Page<CategoryRowOut> };
     'tax.category.get': { input: CategoryGetIn; output: CategoryOut & { label: string } };
     'tax.category.create': { input: CategoryIn; output: CategoryOut };
-    'tax.category.update': { input: CategoryUpdateIn; output: CategoryOut };
+    'tax.category.rename': { input: CategoryRenameIn; output: CategoryOut };
     'tax.category.deactivate': { input: CategoryRefIn; output: CategoryOut };
     'tax.category.activate': { input: CategoryRefIn; output: CategoryOut };
   }

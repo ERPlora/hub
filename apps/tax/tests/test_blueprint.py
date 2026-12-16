@@ -127,7 +127,7 @@ def test_loading_it_again_duplicates_nothing_and_leaves_the_factory_catalogue_al
 def test_a_file_that_brings_a_category_the_business_deactivated_leaves_it_deactivated(ctx):
     own_taxes(ctx)
     file = exported(ctx, ["tax"])
-    call(ctx, "tax.category.deactivate", key=BOOKS)
+    call(ctx, "tax.category.deactivate", tax_category_key=BOOKS)
 
     report = loaded_back(ctx, file)
 

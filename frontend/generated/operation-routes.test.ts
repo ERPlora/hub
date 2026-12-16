@@ -26,7 +26,7 @@ describe('OPERATION_ROUTES', () => {
       'tax.category.list': { method: 'get', path: '/api/tax/categories' },
       'tax.category.get': { method: 'get', path: '/api/tax/categories/detail' },
       'tax.category.create': { method: 'post', path: '/api/tax/categories' },
-      'tax.category.update': { method: 'post', path: '/api/tax/categories/update' },
+      'tax.category.rename': { method: 'post', path: '/api/tax/categories/rename' },
       'tax.category.deactivate': { method: 'post', path: '/api/tax/categories/deactivate' },
       'tax.category.activate': { method: 'post', path: '/api/tax/categories/activate' },
       'tax.rule.list': { method: 'get', path: '/api/tax/rules' },

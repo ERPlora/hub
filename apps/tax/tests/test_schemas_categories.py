@@ -10,7 +10,7 @@ from apps.tax.schemas.categories import (
     CategoryOut,
     CategoryRefIn,
     CategoryRowOut,
-    CategoryUpdateIn,
+    CategoryRenameIn,
 )
 
 from .schema_checks import invalid_fields
@@ -89,20 +89,20 @@ def test_a_new_category_key_has_the_canonical_shape(key):
 
 
 def test_a_category_is_named_to_change_it_and_its_key_is_never_a_new_one():
-    assert CategoryRefIn(key=" Libros ").key == "Libros"
-    assert invalid_fields(CategoryRefIn, key=" ") == {"key"}
-    change = CategoryUpdateIn(key="product.books", name="  Books ")
-    assert change.model_dump() == {"key": "product.books", "name": "Books", "description": None}
-    assert list(CategoryUpdateIn.model_fields) == ["key", "name", "description"]
-    assert invalid_fields(CategoryUpdateIn, key="product.books", name=" ") == {"name"}
-    assert invalid_fields(CategoryUpdateIn, key="product.books", name="x" * 256) == {"name"}
-    assert invalid_fields(CategoryUpdateIn, key="product.books", description="x" * 1001) == {"description"}
+    assert CategoryRefIn(tax_category_key=" Libros ").tax_category_key == "Libros"
+    assert invalid_fields(CategoryRefIn, tax_category_key=" ") == {"tax_category_key"}
+    change = CategoryRenameIn(tax_category_key="product.books", name="  Books ")
+    assert change.model_dump() == {"tax_category_key": "product.books", "name": "Books", "description": None}
+    assert list(CategoryRenameIn.model_fields) == ["tax_category_key", "name", "description"]
+    assert invalid_fields(CategoryRenameIn, tax_category_key="product.books", name=" ") == {"name"}
+    assert invalid_fields(CategoryRenameIn, tax_category_key="product.books", name="x" * 256) == {"name"}
+    assert invalid_fields(CategoryRenameIn, tax_category_key="product.books", description="x" * 1001) == {"description"}
 
 
 def test_correcting_says_what_is_kept_and_what_is_cleared():
     # The assistant reads these: a text left out keeps it; an empty description clears it (a name cannot be empty).
-    fields = CategoryUpdateIn.model_fields
+    fields = CategoryRenameIn.model_fields
     assert fields["name"].description == "The new name; left out, it is kept."
     assert fields["description"].description == "The new description; left out, it is kept, and empty, it is cleared."
-    assert CategoryUpdateIn(key="product.books", description="").description == ""
-    assert CategoryUpdateIn(key="product.books").description is None
+    assert CategoryRenameIn(tax_category_key="product.books", description="").description == ""
+    assert CategoryRenameIn(tax_category_key="product.books").description is None

@@ -246,12 +246,12 @@ def test_an_option_of_a_deactivated_own_category_is_not_sold_until_it_is_brought
     )
     _, options = burger
     order_id = open_check()
-    run("tax.category.deactivate", {"key": "own.flowers"})
+    run("tax.category.deactivate", {"tax_category_key": "own.flowers"})
     with pytest.raises(Conflict) as refusal:
         add(order_id, rose, options["rare"])
     assert refusal.value.code == "modifier.tax_category_missing"
     assert "“Rose”" in refusal.value.message
-    run("tax.category.activate", {"key": "own.flowers"})
+    run("tax.category.activate", {"tax_category_key": "own.flowers"})
     add(order_id, rose, options["rare"])
     sale = charge(order_id, "mod-rose-3641")
     assert [(line.name, line.tax_category_key, line.tax_rate) for line in sale.lines] == [

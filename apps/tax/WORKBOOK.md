@@ -573,7 +573,7 @@ Pasos:
 2. La Clave se ve pero no se cambia; corrige el Nombre o la Descripción.
 3. Pulsa «Guardar». La ventana se cierra y la fila sale con el texto nuevo.
 Entra: la categoría y su nombre o su descripción nuevos.
-Sale: la misma categoría, con la misma clave, con el texto nuevo (`tax.category.updated`); las Reglas y los Alias la
+Sale: la misma categoría, con la misma clave, con el texto nuevo (`tax.category.renamed`); las Reglas y los Alias la
 nombran con él. Guardar el mismo texto no cambia nada. Lo ya vendido y lo ya enviado a VeriFactu no cambia: cada línea
 guarda la clave, el tipo y la regla con que se cobró.
 Si falla: un nombre vacío sale debajo de su campo; una categoría de fábrica no se cambia («Una categoría fiscal de
@@ -638,7 +638,7 @@ Categorías, reglas, alias, el estado de configuración, las raíces de un compo
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Crea una categoría fiscal propia | gestionar | F02, F15 | `tax.category.create` |
-| Corrige el nombre o la descripción de una categoría propia | gestionar | F20 | `tax.category.update` |
+| Corrige el nombre o la descripción de una categoría propia | gestionar | F20 | `tax.category.rename` |
 | Desactiva una categoría propia | gestionar | F21 | `tax.category.deactivate` |
 | Reactiva una categoría propia | gestionar | F21 | `tax.category.activate` |
 | Crea una regla (raíz o componente) | gestionar | F04, F05, F06, F11 | `tax.rule.create` |
@@ -654,7 +654,7 @@ Categorías, reglas, alias, el estado de configuración, las raíces de un compo
 | Aviso | Cuándo | Qué lleva | Servicio |
 |---|---|---|---|
 | Categoría nueva | Crear una categoría | Cuál (`id`, `key`) | `tax.category.created` |
-| Categoría corregida | Corregir su nombre o su descripción | Cuál (`id`, `key`) | `tax.category.updated` |
+| Categoría corregida | Corregir su nombre o su descripción | Cuál (`id`, `key`) | `tax.category.renamed` |
 | Categoría desactivada | Desactivarla | Cuál (`id`, `key`) | `tax.category.deactivated` |
 | Categoría reactivada | Reactivarla | Cuál (`id`, `key`) | `tax.category.activated` |
 | Regla nueva | Crear una regla (también por lote, una por regla) | Cuál, su país, región, categoría y % | `tax.rule.created` |
@@ -721,7 +721,7 @@ el empleado: lee los impuestos en cada venta y en cada factura, y no cambia nada
   La regla es una sola, `queries.categories.chargeable(categoría)` (y `not_chargeable()`, el mismo filtro para una
   lista): la leen Inventario y Servicios («Sin configurar»), Ventas para la sección de una línea a precio libre,
   Suplementos para una opción con categoría propia (409 `modifier.tax_category_missing`), Menús y combos para el
-  menú y sus platos, y Pedidos de venta, por la marca del producto de Inventario. Corregir una propia (`tax.category.update`) no
+  menú y sus platos, y Pedidos de venta, por la marca del producto de Inventario. Corregir una propia (`tax.category.rename`) no
   toca su clave. Lo vigilan `tests/test_services_categories.py` y, con Ventas, Facturación y VeriFactu de verdad,
   `apps/sale/tests/test_integration_invoice.py` y `apps/sale/tests/test_integration_tax.py`.
 - **La lectura retenida de una categoría** (`queries.categories.held_categories(keys)`, hub#62): `FOR KEY SHARE` en

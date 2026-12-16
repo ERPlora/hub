@@ -19,7 +19,7 @@ const t = useT();
 const blank = () => ({ key: '', name: '', description: '' });
 const form = ref(blank());
 const creation = useCommand('tax.category.create');
-const update = useCommand('tax.category.update');
+const update = useCommand('tax.category.rename');
 const editing = computed(() => props.category !== null);
 const command = computed(() => (editing.value ? update : creation));
 const pending = computed(() => command.value.pending.value);
@@ -42,9 +42,11 @@ function set(field: keyof ReturnType<typeof blank>, value: unknown): void {
 }
 
 async function save(): Promise<void> {
-  const data = { key: form.value.key.trim(), name: form.value.name.trim(), description: form.value.description.trim() };
+  const key = form.value.key.trim();
+  const texts = { name: form.value.name.trim(), description: form.value.description.trim() };
   try {
-    await command.value.run(data);
+    if (editing.value) await update.run({ tax_category_key: key, ...texts });
+    else await creation.run({ key, ...texts });
   } catch {
     return; // `error` holds it and the dialog paints it.
   }

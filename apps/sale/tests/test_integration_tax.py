@@ -428,12 +428,12 @@ def test_a_product_of_a_deactivated_own_category_is_sold_again_once_it_is_brough
     run("tax.category.create", {"key": "own.flowers", "name": "Fresh flowers"})
     run("tax.rule.create", {"country_code": "ES", "tax_category_key": "own.flowers", "rate_pct": "10"})
     product("Roses", "ROS", 1100, "own.flowers")
-    run("tax.category.deactivate", {"key": "own.flowers"})
+    run("tax.category.deactivate", {"tax_category_key": "own.flowers"})
     with pytest.raises(Conflict) as refusal:
         charge("tax-key-3641", {"product": "ROS"})
     assert refusal.value.code == "sale.tax_category_missing"
     assert not Sale.objects.exists()
-    run("tax.category.activate", {"key": "own.flowers"})
+    run("tax.category.activate", {"tax_category_key": "own.flowers"})
     [line] = charge("tax-key-3641", {"product": "ROS"}).lines
     assert (line.tax_category_key, line.tax_rate) == ("own.flowers", Decimal("10.00"))
 
@@ -445,12 +445,12 @@ def test_an_open_price_section_of_a_deactivated_own_category_is_not_sold_until_i
     run("sale.department.create", {"name": "Flowers", "tax_category_key": "own.flowers"})
     order_id = str(run("sale.order.open", {"label": "Counter"}).id)
     flowers = {"order_id": order_id, "department": "Flowers", "unit_price": 500}
-    run("tax.category.deactivate", {"key": "own.flowers"})
+    run("tax.category.deactivate", {"tax_category_key": "own.flowers"})
     with pytest.raises(Conflict) as refusal:
         run("sale.order.add_open_line", flowers)
     assert refusal.value.code == "sale.tax_category_missing"
     assert "“Flowers”" in refusal.value.message
-    run("tax.category.activate", {"key": "own.flowers"})
+    run("tax.category.activate", {"tax_category_key": "own.flowers"})
     run("sale.order.add_open_line", flowers)
     sale = run(
         "sale.sale.complete",

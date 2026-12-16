@@ -99,10 +99,10 @@ def test_a_product_of_a_deactivated_own_category_is_left_out_until_it_is_brought
     run("tax.rule.create", {"country_code": "ES", "tax_category_key": "shop.flowers", "rate_pct": "10"})
     roses = product("Rosas", "ROS-01", 900, tax="shop.flowers")
     bar = customer("Bar Los Arcos")
-    run("tax.category.deactivate", {"key": "shop.flowers"})
+    run("tax.category.deactivate", {"tax_category_key": "shop.flowers"})
     today = run("inventory.product.get", {"id": str(roses.id)})
     assert Pricer(ctx_for(), bar.id).priced([today]) == []
-    run("tax.category.activate", {"key": "shop.flowers"})
+    run("tax.category.activate", {"tax_category_key": "shop.flowers"})
     again = run("inventory.product.get", {"id": str(roses.id)})
     assert [(each.product_id, each.tax_category_key) for each in Pricer(ctx_for(), bar.id).priced([again])] == [
         (roses.id, "shop.flowers")

@@ -97,8 +97,8 @@ def test_what_was_sold_and_sent_to_verifactu_never_changes_with_its_own_tax_cate
     before = kept()
     assert [(line["tax_category_key"], line["tax_rate"]) for line in before[1]] == [("own.flowers", Decimal("10.00"))]
     assert len(before[4]) == 1  # positive control: the ticket's registration record exists
-    run("tax.category.update", {"key": "own.flowers", "name": "Flowers", "description": "Cut flowers"})
-    run("tax.category.deactivate", {"key": "own.flowers"})
+    run("tax.category.rename", {"tax_category_key": "own.flowers", "name": "Flowers", "description": "Cut flowers"})
+    run("tax.category.deactivate", {"tax_category_key": "own.flowers"})
     assert kept() == before
     assert Product.objects.get(sku="ROS").tax_category.is_active is False
     assert run("sale.sale.get", {"sale_id": str(sale.id)}).invoice_number == sale.invoice_number

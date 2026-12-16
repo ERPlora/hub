@@ -91,10 +91,10 @@ class CategoryIn(Schema):
 
 
 class CategoryRefIn(Schema):
-    key: CategoryRef = Field(title=CATEGORY, description=CATEGORY_REF, json_schema_extra=A_TAX_CATEGORY)
+    tax_category_key: CategoryRef = Field(title=CATEGORY, description=CATEGORY_REF, json_schema_extra=A_TAX_CATEGORY)
 
 
-class CategoryUpdateIn(CategoryRefIn):
+class CategoryRenameIn(CategoryRefIn):
     """A category of the business's own, corrected: its key never changes; what is left out stays as it is."""
 
     name: Name | None = Field(None, description="The new name; left out, it is kept.")

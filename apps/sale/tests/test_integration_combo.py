@@ -390,11 +390,11 @@ def test_a_menu_charged_at_a_deactivated_own_category_is_not_sold_until_it_is_br
     setup("combo.group.create", {"combo": "Soup menu", "name": "Soup"})
     soup = str(setup("combo.option.create", {"combo": "Soup menu", "group": "Soup", "product": "SOU"}).id)
     order_id = open_check()
-    run("tax.category.deactivate", {"key": "own.menus"})
+    run("tax.category.deactivate", {"tax_category_key": "own.menus"})
     with pytest.raises(Conflict) as refusal:
         add_menu(order_id, choices(soup), combo="Soup menu")
     assert refusal.value.code == "combo.tax_category_missing"
-    run("tax.category.activate", {"key": "own.menus"})
+    run("tax.category.activate", {"tax_category_key": "own.menus"})
     add_menu(order_id, choices(soup), combo="Soup menu")
     [sold] = charge("menu-3641", order_id=order_id).lines
     assert (sold.name, sold.tax_category_key, sold.line_total) == ("Soup menu", "own.menus", 900)

@@ -7,7 +7,7 @@ from live.operations import get
 
 from apps.tax import events
 from apps.tax.models import TaxCategory
-from apps.tax.schemas.categories import CategoryIn, CategoryRefIn, CategoryUpdateIn
+from apps.tax.schemas.categories import CategoryIn, CategoryRefIn, CategoryRenameIn
 from apps.tax.services.categories import create_category
 from base.tenancy.context import use_hub
 
@@ -63,15 +63,15 @@ def test_a_repeated_key_is_refused_on_its_field(no_seed):
     assert TaxCategory.objects.count() == 1 and outbox() == []
 
 
-# tax.category.update (TAX-F20)
+# tax.category.rename (TAX-F20)
 
 
 def update(reference, role="hub_admin", scope=A, **fields):
-    return run("tax.category.update", CategoryUpdateIn(key=reference, **fields), role=role, scope=scope)
+    return run("tax.category.rename", CategoryRenameIn(tax_category_key=reference, **fields), role=role, scope=scope)
 
 
 def switch(name, reference, role="hub_admin"):
-    return run(name, CategoryRefIn(key=reference), role=role)
+    return run(name, CategoryRefIn(tax_category_key=reference), role=role)
 
 
 @HUB_DB
@@ -91,7 +91,7 @@ def test_correct_the_name_and_description_of_an_own_category_and_keep_its_key(no
         "Libros de papel",
     )
     assert outbox() == [
-        (events.CATEGORY_UPDATED, A.key, {"id": str(books.id), "key": "product.books"})
+        (events.CATEGORY_RENAMED, A.key, {"id": str(books.id), "key": "product.books"})
     ]
 
 
@@ -213,7 +213,7 @@ def test_a_change_in_one_business_leaves_the_other_as_it_is(no_seed, hub_b):
     with use_hub(hub_b):
         category("product.books", name="Books of B")
         update("product.books", scope=B, name="Libros de B")
-        assert run("tax.category.deactivate", CategoryRefIn(key="product.books"), scope=B).is_active is False
+        assert run("tax.category.deactivate", CategoryRefIn(tax_category_key="product.books"), scope=B).is_active is False
         assert TaxCategory.objects.values_list("name", "is_active").get(key="product.books") == ("Libros de B", False)
     assert TaxCategory.objects.values_list("name", "is_active").get() == ("Libros", True)
     assert outbox() == []

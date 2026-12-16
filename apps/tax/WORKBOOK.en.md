@@ -582,7 +582,7 @@ Involved: COMBO-F09, INVENTORY-F01, INVENTORY-F02, INVOICE-F01, INVOICE-F03, MOD
 SALE-F07, SERVICE-F01
 
 ### TAX-F20 Correct a custom tax category
-<!-- from WORKBOOK.md sha256:f6289a8bbee1 -->
+<!-- from WORKBOOK.md sha256:b458023710ec -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Categories
@@ -591,7 +591,7 @@ Steps:
 2. The Key is shown but not changed; correct the Name or the Description.
 3. Tap "Save". The window closes and the row shows the new text.
 In: the category and its new name or description.
-Out: the same category, with the same key, with the new text (`tax.category.updated`); Rules and Aliases name it with
+Out: the same category, with the same key, with the new text (`tax.category.renamed`); Rules and Aliases name it with
 it. Saving the same text changes nothing. What was already sold and already sent to VeriFactu does not change: each
 line keeps the key, the rate and the rule it was charged with.
 If it fails: an empty name shows under its field; a factory category is not changed ("A factory tax category cannot be
@@ -657,12 +657,12 @@ Categories, rules, aliases, the setup status, the roots of a component, the coun
 be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:7cca1c557ffe -->
+<!-- from WORKBOOK.md sha256:16246d4ec98e -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Creates a custom tax category | manage | F02, F15 | `tax.category.create` |
-| Corrects the name or the description of a custom category | manage | F20 | `tax.category.update` |
+| Corrects the name or the description of a custom category | manage | F20 | `tax.category.rename` |
 | Deactivates a custom category | manage | F21 | `tax.category.deactivate` |
 | Restores a custom category | manage | F21 | `tax.category.activate` |
 | Creates a rule (root or component) | manage | F04, F05, F06, F11 | `tax.rule.create` |
@@ -674,12 +674,12 @@ be followed live.
 | Saves the business's tax region (or the whole country) | manage | F11 | `tax.settings.update` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:bd4f50afd84a -->
+<!-- from WORKBOOK.md sha256:78d15dc0fa83 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
 | New category | Creating a category | Which one (`id`, `key`) | `tax.category.created` |
-| Category corrected | Correcting its name or its description | Which one (`id`, `key`) | `tax.category.updated` |
+| Category corrected | Correcting its name or its description | Which one (`id`, `key`) | `tax.category.renamed` |
 | Category deactivated | Deactivating it | Which one (`id`, `key`) | `tax.category.deactivated` |
 | Category restored | Restoring it | Which one (`id`, `key`) | `tax.category.activated` |
 | New rule | Creating a rule (also by batch, one per rule) | Which one, its country, region, category and % | `tax.rule.created` |

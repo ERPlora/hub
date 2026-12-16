@@ -13,7 +13,7 @@ from apps.tax import events
 from apps.tax.models import TaxCategory
 from apps.tax.queries.categories import CATEGORY_NOT_FOUND, category_row
 from apps.tax.queries.naming import category_by_reference, own_category_by_name
-from apps.tax.schemas.categories import CategoryIn, CategoryOut, CategoryRefIn, CategoryUpdateIn
+from apps.tax.schemas.categories import CategoryIn, CategoryOut, CategoryRefIn, CategoryRenameIn
 
 CATEGORY_EXISTS = _("There is already a tax category with that key.")
 CATEGORY_SYSTEM = _("A factory tax category cannot be changed.")
@@ -39,6 +39,7 @@ CATEGORY_ALREADY_INACTIVE = _("That tax category is already deactivated.")
                 "da de alta una categoría fiscal para los libros",
                 "añade una categoría de IVA que se llame Comida para llevar",
                 "nueva categoría de impuestos product.flores con el nombre Flores",
+                "hazme una categoría fiscal nueva para las flores",
             ),
         },
         "description": "Create a tax category with its key (the one products and services link to, such as "
@@ -74,11 +75,11 @@ def _own_category(reference: str) -> TaxCategory:
 
 
 @operation(
-    "tax.category.update",
+    "tax.category.rename",
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="tax.manage",
-    input=CategoryUpdateIn,
+    input=CategoryRenameIn,
     output=CategoryOut,
     ai={
         "asks": {
@@ -93,21 +94,20 @@ def _own_category(reference: str) -> TaxCategory:
                 "que la categoría de impuestos product.flores se llame Flores y plantas",
             ),
         },
-        "description": "Correct the name or the description of a tax category of the business's own, named by its "
-        "key, its name or an alias; its key never changes and a factory category is never changed. What was sold "
-        "does not change.",
+        "description": "Correct the label or the description of a tax category of the business's own, found by its key "
+        "or by an alias; its key never changes and a factory category is never changed. What was sold does not change.",
         "risk": "normal",
     },
 )
-def update_category(ctx: OperationContext, data: CategoryUpdateIn) -> dict:
-    category = _own_category(data.key)
+def rename_category(ctx: OperationContext, data: CategoryRenameIn) -> dict:
+    category = _own_category(data.tax_category_key)
     said = {field: value for field, value in (("name", data.name), ("description", data.description)) if value is not None}
     changed = [field for field, value in said.items() if getattr(category, field) != value]
     if changed:
         for field in changed:
             setattr(category, field, said[field])
         category.save(update_fields=[*changed, "updated_at"])
-        record_event(ctx, events.CATEGORY_UPDATED, {"id": str(category.id), "key": category.key})
+        record_event(ctx, events.CATEGORY_RENAMED, {"id": str(category.id), "key": category.key})
     return category_row(category)
 
 
@@ -157,7 +157,7 @@ def _switch(ctx: OperationContext, category: TaxCategory, active: bool) -> dict:
     },
 )
 def deactivate_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
-    return _switch(ctx, _own_category(data.key), active=False)
+    return _switch(ctx, _own_category(data.tax_category_key), active=False)
 
 
 @operation(
@@ -186,7 +186,7 @@ def deactivate_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
     },
 )
 def activate_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
-    return _switch(ctx, _own_category(data.key), active=True)
+    return _switch(ctx, _own_category(data.tax_category_key), active=True)
 
 
 def _category(reference: str, field: str = "tax_category_key") -> TaxCategory:

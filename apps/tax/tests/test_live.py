@@ -10,7 +10,7 @@ EVENTS_SOURCE = Path(events.__file__).read_text()
 # The business's region changes which rate applies, as a rule does (TAX-F11).
 CATEGORY_EVENTS = [
     "tax.category.created",
-    "tax.category.updated",
+    "tax.category.renamed",
     "tax.category.deactivated",
     "tax.category.activated",
 ]
@@ -36,12 +36,12 @@ def test_each_list_and_its_events():
         # The rate column changes with every rule event.
         "tax.category.list": [*CATEGORY_EVENTS, *RULE_EVENTS],
         # The rules and the aliases say their category by its name (TAX-F20).
-        "tax.rule.list": [*RULE_EVENTS, "tax.category.updated"],
+        "tax.rule.list": [*RULE_EVENTS, "tax.category.renamed"],
         "tax.rule.status": RULE_EVENTS,
         # The pickers of the rules screen follow the rules.
         "tax.rule.parent_candidates": RULE_EVENTS,
         "tax.rule.countries": RULE_EVENTS,
-        "tax.alias.list": ["tax.alias.created", "tax.category.updated"],
+        "tax.alias.list": ["tax.alias.created", "tax.category.renamed"],
         "tax.settings.get": ["tax.settings.updated"],
     }
 

@@ -507,9 +507,9 @@
     "method": "post",
     "path": "/api/tax/categories"
   },
-  "tax.category.update": {
+  "tax.category.rename": {
     "method": "post",
-    "path": "/api/tax/categories/update"
+    "path": "/api/tax/categories/rename"
   },
   "tax.category.deactivate": {
     "method": "post",

@@ -10,7 +10,7 @@ from ninja import Query, Router
 from apps.tax import queries, services
 from apps.tax.schemas.aliases import AliasIn, AliasListIn, AliasResolveIn
 from apps.tax.schemas.calculation import CalculateIn
-from apps.tax.schemas.categories import CategoryGetIn, CategoryIn, CategoryListIn, CategoryRefIn, CategoryUpdateIn
+from apps.tax.schemas.categories import CategoryGetIn, CategoryIn, CategoryListIn, CategoryRefIn, CategoryRenameIn
 from apps.tax.schemas.rules import (
     RuleBulkIn,
     RuleCountriesIn,
@@ -44,9 +44,9 @@ async def category_create(request, data: CategoryIn):
     return await run_operation(request, services.categories.create_category, data)
 
 
-@bind(router, "tax.category.update", "/tax/categories/update")
-async def category_update(request, data: CategoryUpdateIn):
-    return await run_operation(request, services.categories.update_category, data)
+@bind(router, "tax.category.rename", "/tax/categories/rename")
+async def category_rename(request, data: CategoryRenameIn):
+    return await run_operation(request, services.categories.rename_category, data)
 
 
 @bind(router, "tax.category.deactivate", "/tax/categories/deactivate")

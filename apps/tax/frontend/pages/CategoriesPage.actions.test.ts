@@ -94,7 +94,7 @@ describe('CategoriesPage: the row actions (TAX-F20, TAX-F21)', () => {
     expect(s.sent()).toEqual([]);
     s.answer(200, { ...BOOKS, is_active: false });
     await click(s.inDoc('tax-category-deactivate-submit'));
-    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/tax/categories/deactivate', query: {}, body: { key: 'product.books' } }]);
+    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/tax/categories/deactivate', query: {}, body: { tax_category_key: 'product.books' } }]);
     expect(s.wrapper.findComponent(ConfirmDialog).props('open')).toBe(false);
   });
 
@@ -116,7 +116,7 @@ describe('CategoriesPage: the row actions (TAX-F20, TAX-F21)', () => {
     await s.result(OP, page(OLD));
     s.answer(409, { error: { code: 'tax.category_already_active', message: 'That tax category is already active.' } });
     await s.action('product.old', 'restore');
-    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/tax/categories/activate', query: {}, body: { key: 'product.old' } }]);
+    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/tax/categories/activate', query: {}, body: { tax_category_key: 'product.old' } }]);
     expect(toastError).toHaveBeenCalledWith('That tax category is already active.');
   });
 

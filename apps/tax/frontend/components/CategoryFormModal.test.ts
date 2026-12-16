@@ -134,13 +134,13 @@ describe('CategoryFormModal with a category (TAX-F20)', () => {
     expect(s.add().disabled).toBe(false);
   });
 
-  it('sends tax.category.update with the key and the corrected texts, then closes', async () => {
+  it('sends tax.category.rename with the key and the corrected texts, then closes', async () => {
     const s = await setup('en', BOOKS);
     s.answer(200, { ...BOOKS, name: 'Books' });
     await s.fill({ name: ' Books ', description: '' });
     await click(s.add());
     expect(s.sent()).toEqual([
-      { method: 'POST', path: '/api/tax/categories/update', query: {}, body: { key: 'product.books', name: 'Books', description: '' } },
+      { method: 'POST', path: '/api/tax/categories/rename', query: {}, body: { tax_category_key: 'product.books', name: 'Books', description: '' } },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
