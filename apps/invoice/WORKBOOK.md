@@ -956,16 +956,24 @@ Pasos:
    lo que sigue a una de ellas: la factura completa que sustituyó a un tique suyo y la rectificativa de
    cualquiera de ellas, aunque la emita el responsable. El responsable, el propietario y el administrador ven
    las de todos.
-4. Pulsa «Ver», o la fila, para abrirla.
+4. Encima de la tabla, tres cifras dicen lo que suma la lista con su búsqueda y sus filtros, menos el estado:
+   «Facturado», el total con IVA de sus documentos (las rectificativas restan, y la factura completa que sustituye
+   a un tique de la misma lista no se suma otra vez); «Pendiente de cobro», lo que queda por cobrar de ellos, sin lo
+   que retiene el cliente; y «Vencido», la parte de eso cuyo vencimiento ya pasó. Cada cifra dice cuántas facturas
+   son. Tocar «Pendiente de cobro» deja en la lista las emitidas, y «Vencido», las vencidas; «Facturado», o tocar
+   otra vez la cifra marcada, las enseña todas. Sale marcada la cifra de lo que enseña la lista. Quien no ve los
+   totales del negocio (un empleado) suma solo las suyas.
+5. Pulsa «Ver», o la fila, para abrirla.
 Entra: las facturas del hub que la persona ve.
-Sale: nada; solo se lee.
-Si falla: sin resultados, «Sin resultados»; con un error, el mensaje y «Reintentar». El total se lee como
+Sale: nada; solo se lee. Las cifras se mueven solas al emitir, cobrar o rectificar una factura.
+Si falla: sin resultados, «Sin resultados»; con un error, el mensaje y «Reintentar»; si las cifras no se pueden leer,
+cada una lo dice con «Reintentar», y la lista sigue. El total se lee como
 en cualquier campo de importe del Hub y como en las demás listas («1.000,50», «1,000.50», «2 500» y
 «12,50 €» filtran); uno que no se puede leer lo dice bajo su campo con las palabras del campo de importe
 («Esto no es un importe. Escribe una cifra, por ejemplo 12,50.», «Este importe no puede ser negativo.» o, con
 «1.000» en euros, «Este importe se puede leer de dos maneras…»), y una fecha final anterior a la inicial,
 «La fecha final no puede ser anterior a la inicial.»; ninguno de los dos filtra.
-Implicados: INVOICE-F03, INVOICE-F24
+Implicados: INVOICE-F03, INVOICE-F19, INVOICE-F24, INVOICE-F45
 
 ### INVOICE-F17 Ver una factura
 Estado: hecho
