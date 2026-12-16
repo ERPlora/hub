@@ -345,6 +345,10 @@ msgctxt "website"
 msgid "Our menus"
 msgstr "Nuestros menús"
 
+msgctxt "website"
+msgid "Book"
+msgstr "Reservar"
+
 msgctxt "website cta"
 msgid "Find us"
 msgstr "Cómo llegar"
