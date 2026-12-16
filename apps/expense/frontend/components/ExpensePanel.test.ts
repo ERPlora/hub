@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 
 import { balance, expensePage } from '../__tests__/fixtures';
-import { flush, mountExpense } from '../__tests__/mount-expense';
+import { errorFrame, flush, mountExpense } from '../__tests__/mount-expense';
 import { HOME_PERIOD_KEY } from '../composables/useHomePeriod';
 import { changeExpensePeriodKind, currentExpensePeriod, moveExpensePeriod } from '../lib/expensePeriod';
 import ExpensePanel from './ExpensePanel.vue';
@@ -83,6 +83,21 @@ describe('ExpensePanel', () => {
     expect(card.props('label')).toBe('Resultado del periodo');
     expect(card.props('to')).toEqual({ path: '/expense/dashboard', query: { period: dates } });
     expect(localStorage.getItem(HOME_PERIOD_KEY)).toBe('quarter');
+  });
+
+  it('says the balance of the period chosen could not load, instead of loading for ever', async () => {
+    const mounted = await setup();
+    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
+    await mounted.result('expense.balance.summary', balance({ period: month.period }));
+    await mounted.wrapper.get('[data-testid="expense-period-next"]').trigger('click');
+    await flush();
+    const next = moveExpensePeriod(month, 1);
+    mounted.net.lastStream().push(errorFrame(mounted.subId('expense.balance.summary', { period: next.period }), 'invoice.revenue_not_started'));
+    await flush();
+    const card = mounted.wrapper.getComponent(StatCard);
+    expect(card.props('loading')).toBe(false);
+    expect(card.props('error')).toBe(true);
+    expect(card.props('value')).toBeNull();
   });
 
   it('keeps its own error and retry without affecting the rest of Home', async () => {
