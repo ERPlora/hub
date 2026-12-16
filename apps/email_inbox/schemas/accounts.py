@@ -1,5 +1,5 @@
-"""Schemas of the connected accounts: reading them in the inbox and in Settings, finding and trying their servers, who
-sees each one and the chat's account. No output carries a password, nor its sealed form."""
+"""Schemas of the connected accounts: reading them in the inbox and in Settings, finding and trying their servers, and
+who sees each one. No output carries a password, nor its sealed form."""
 
 from datetime import datetime
 from typing import Annotated, Literal
@@ -79,7 +79,6 @@ class EmailAccountOut(Schema):
         description="imap: read and sent through its own servers with its password; graph: a Microsoft mailbox, "
         "reached by signing in with Microsoft (password_rejected then means its permission must be given again)."
     )
-    is_chat: bool = Field(description="Whether the business's chat uses it (it goes first).")
     unread: int = Field(description="Its conversations with unread emails, in «Important».")
     connected_at: datetime = Field(description="When it was connected.")
     synced_at: datetime | None = Field(description="Its last good reading.")
@@ -98,7 +97,7 @@ class EmailAccountOut(Schema):
 
 
 class EmailAccountListOut(Schema):
-    rows: list[EmailAccountOut] = Field(description="The accounts, the chat's first, then as they were connected.")
+    rows: list[EmailAccountOut] = Field(description="The accounts, as they were connected.")
 
 
 class EmailAccountSendersIn(Schema):
@@ -209,7 +208,7 @@ class EmailAccountUpdateIn(Schema):
     smtp_username: Username = Field(description="The outgoing server's user.")
 
 
-# Who sees it, disconnecting it, the chat's
+# Who sees it, disconnecting it
 
 
 class EmailAccountRefIn(Schema):
@@ -236,11 +235,3 @@ class EmailAccountAccessIn(Schema):
 class EmailAccountAccessOut(Schema):
     id: UUID = Field(description="The account's id.")
     people: list[EmailAccountPersonOut] = Field(description="Who sees it now.")
-
-
-class EmailAccountChatIn(Schema):
-    account_id: UUID | None = Field(description="The account the business's chat uses; none: no account.")
-
-
-class EmailAccountChatOut(Schema):
-    account_id: UUID | None = Field(description="The account the chat uses now.")

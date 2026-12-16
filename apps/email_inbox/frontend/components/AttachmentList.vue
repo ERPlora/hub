@@ -8,7 +8,7 @@ import { ref } from 'vue';
 
 import { formatSize } from '../../../../base/frontend/lib/files';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import { openAttachment } from '../lib/attachments';
+import { openAttachment } from '../../../../base/frontend/lib/attachments';
 import type { MessageFileOut } from '../operations/messages';
 
 const props = defineProps<{ conversationId: string; files: readonly MessageFileOut[] }>();

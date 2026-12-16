@@ -17,7 +17,7 @@ import FixAccountModal from './FixAccountModal.vue';
 type Column = { key: string; format: (value: unknown, row: unknown) => string };
 
 const ROWS = [
-  account({ is_chat: true, people: [{ id: 'p1', name: 'Lucía' }, { id: 'p2', name: 'Marta' }], connected_by: { id: 'p1', name: 'Lucía' } }),
+  account({ people: [{ id: 'p1', name: 'Lucía' }, { id: 'p2', name: 'Marta' }], connected_by: { id: 'p1', name: 'Lucía' } }),
   account({ id: 'a2', address: 'info@salon.example', status: 'password_rejected', synced_at: null, people: [{ id: 'p1', name: 'Lucía' }] }),
 ];
 
@@ -50,7 +50,7 @@ describe('AccountSettings', () => {
   it('lists each account with its state, who sees it and its last reading', async () => {
     const m = await mountSettings();
     await m.result('email_inbox.account.list', { rows: ROWS });
-    expect(words(m.find('email-inbox-settings-account-a1').element)).toBe('citas@salon.example Business chat');
+    expect(words(m.find('email-inbox-settings-account-a1').element)).toBe('citas@salon.example');
     const states = m.wrapper.findAll('[data-testid="email-inbox-settings-status"]').map((el) => el.text().trim());
     expect(states).toEqual(['Connected', 'Check the password']);
     const people = prop<Column[]>(m.table(), 'columns').find((c: { key: string }) => c.key === 'people')!;

@@ -1,6 +1,5 @@
 """What an email sent from the Hub carries, as a mail program leaves it: who from, to whom, the thread, one «Re:», the
-quote below, the chat's footer in what leaves (never in what is kept) and the files; and the copy of a chat's message
-that the mailbox's inbox gets."""
+quote below, its links clickable and the files."""
 
 import datetime as dt
 import email
@@ -10,7 +9,7 @@ from uuid import UUID
 from django.utils import translation
 
 from apps.email_inbox import composing
-from apps.email_inbox.composing import ChatCopy, File, Outgoing
+from apps.email_inbox.composing import File, Outgoing
 
 WHEN = dt.datetime(2026, 10, 15, 10, 0, tzinfo=dt.UTC)
 KEY = UUID("01900000-0000-7000-8000-000000000001")
@@ -127,15 +126,12 @@ def test_the_text_and_its_formatted_copy_carry_the_quote_below():
     assert "¿Hueco el jueves?" in body["text/html"].split("<blockquote")[1]
 
 
-def test_the_chats_footer_goes_after_the_text_with_its_link_clickable():
-    footer = "Sigue la conversación en el chat: https://salon.example/chat/c/abc?k=1&l=2"
-    body = parts(composing.compose(outgoing(footer=footer, quoted="Ana wrote:\n> Hola")))
+def test_a_link_in_the_text_is_clickable_in_the_formatted_copy():
+    text = "La reserva, aquí: https://salon.example/citas?k=1&l=2"
+    html = parts(composing.compose(outgoing(text=text, quoted="Ana wrote:\n> Hola")))["text/html"]
 
-    plain = body["text/plain"]
-    assert plain.index("El jueves") < plain.index(footer) < plain.index("> Hola")
-    html = body["text/html"]
-    assert '<a href="https://salon.example/chat/c/abc?k=1&amp;l=2">' in html
-    assert html.index("Sigue la conversación") < html.index("<blockquote")
+    assert '<a href="https://salon.example/citas?k=1&amp;l=2">' in html
+    assert html.index("La reserva") < html.index("<blockquote")
 
 
 def test_what_was_typed_is_never_markup_in_the_formatted_copy():
@@ -155,49 +151,3 @@ def test_the_files_go_attached():
     assert attached.get_filename() == "presupuesto.pdf"
     assert attached.get_content_type() == "application/pdf"
     assert attached.get_content() == b"%PDF-1.7 fake"
-
-
-def test_the_chats_copy_comes_from_the_customer_and_is_marked_automatic():
-    copy = composing.chat_copy(
-        ChatCopy(
-            account="citas@salon.example",
-            customer=("Ana López", "ana@cliente.example"),
-            subject="Cita para el jueves",
-            text="¿Tenéis hueco el jueves?",
-            message_id=f"{KEY}@salon.example",
-            date=WHEN,
-            in_reply_to="m1@salon.example",
-            references=("m0@salon.example", "m1@salon.example"),
-            files=(File("foto.jpg", "image/jpeg", b"\xff\xd8jpeg"),),
-        )
-    )
-    mail = email.message_from_bytes(copy, policy=policy.default)
-
-    assert mail["From"].addresses[0].display_name == "Ana López"
-    assert mail["From"].addresses[0].addr_spec == "citas@salon.example"
-    assert mail["Reply-To"].addresses[0].addr_spec == "ana@cliente.example"
-    assert mail["To"].addresses[0].addr_spec == "citas@salon.example"
-    assert mail["Message-ID"] == f"<{KEY}@salon.example>"
-    assert mail["In-Reply-To"] == "<m1@salon.example>"
-    assert mail["References"] == "<m0@salon.example> <m1@salon.example>"
-    assert mail["Auto-Submitted"] == "auto-generated"
-    assert mail["Subject"] == "Cita para el jueves"
-    assert mail.get_body(("plain",)).get_content().startswith("¿Tenéis hueco el jueves?")
-    assert [part.get_filename() for part in mail.iter_attachments()] == ["foto.jpg"]
-
-
-def test_the_first_chat_message_starts_its_thread():
-    copy = composing.chat_copy(
-        ChatCopy(
-            account="citas@salon.example",
-            customer=("", "ana@cliente.example"),
-            subject="Hola",
-            text="Hola",
-            message_id=f"{KEY}@salon.example",
-            date=WHEN,
-        )
-    )
-    mail = email.message_from_bytes(copy, policy=policy.default)
-
-    assert mail["In-Reply-To"] is None
-    assert mail["References"] is None

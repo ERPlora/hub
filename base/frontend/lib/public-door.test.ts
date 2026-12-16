@@ -60,7 +60,7 @@ describe('reCAPTCHA on the sends of a public page', () => {
     currency_decimals: 2,
     recaptcha: { site_key: 'site-key', actions: { 'chat.public.send': 'chat_public_send' } },
   });
-  const MESSAGE = { key: 'k', name: '', email: '', text: 'Hola', attachments: [], client_key: 'c1' };
+  const MESSAGE = { email: 'carmen@example.com', text: 'Hola', attachments: [], client_key: 'c1' };
   const body = (d: ReturnType<typeof deps>, call = 0) => JSON.parse(String((d.fetchImpl.mock.calls[call] as [string, RequestInit])[1].body));
 
   it('a send carries Google’s token of its action; a read asks for none', async () => {
