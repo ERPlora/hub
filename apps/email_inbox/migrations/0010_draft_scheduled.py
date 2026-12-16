@@ -27,7 +27,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('base', '0042_custom_data'),
-        ('email_inbox', '0008_chat_emails_as_mailbox_emails'),
+        ('email_inbox', '0009_drop_chat_columns'),
     ]
 
     operations = [
