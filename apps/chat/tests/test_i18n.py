@@ -5,8 +5,8 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.chat.models import Attachment, Conversation, Message, Settings
-from apps.chat.queries import attachments, conversations
+from apps.chat.models import Attachment, BlockedEmail, Conversation, Message, Settings
+from apps.chat.queries import attachments, blocking, conversations
 from apps.chat.queries import public as page
 from apps.chat.schemas import messages, public
 from apps.chat.services import sending
@@ -37,8 +37,9 @@ def visible_texts() -> set[str]:
         sending.TOO_MANY,
         sending.BUSY,
         sending.THIS_BUSINESS,
+        blocking.CANNOT_WRITE,
     ]
-    lazies += model_texts((Settings, Conversation, Message, Attachment))
+    lazies += model_texts((Settings, Conversation, Message, Attachment, BlockedEmail))
     with translation.override("en"):
         return {catalogue_key(text) for text in lazies}
 
@@ -62,4 +63,5 @@ def test_spanish_texts():
         assert str(sending.NO_ROOM) == "No se pueden recibir archivos en este chat ahora mismo. Manda el mensaje sin ellos."
         assert str(page.LINK_GONE) == "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
         assert str(conversations.GONE) == "Esta conversación ya no existe."
+        assert str(blocking.CANNOT_WRITE) == "No puedes escribir en este chat."
         assert str(Conversation._meta.get_field("started_at").verbose_name) == "empezada el"

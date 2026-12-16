@@ -1,5 +1,5 @@
 """Chat's live queries: its settings follow its own changes, and the team's screen follows every message, read, status,
-card and erasure, so that a conversation moves up by itself on every open screen (CHAT-F02, F14); an open conversation
+card, block and erasure, so that a conversation moves up by itself on every open screen (CHAT-F02, F14); an open conversation
 also says at once when its customer stops or asks again for the emails (CHAT-F18)."""
 
 from live.live_registry import live_registry
@@ -15,6 +15,8 @@ CONVERSATIONS = [
     events.STATUS_CHANGED,
     events.CUSTOMER_LINKED,
     events.CONVERSATION_ERASED,
+    events.CONVERSATION_BLOCKED,
+    events.CONVERSATION_UNBLOCKED,
 ]
 CARD = [
     customer.CUSTOMER_UPDATED,
