@@ -194,7 +194,8 @@ describe('SetUpPrinterModal with a WiFi printer', () => {
     expect(invoke).toHaveBeenCalledWith('erplora_set_up_wifi_printer', { brand: 'iggual_wifi', ssid: 'Bar Pepe', password: 'clave 1', onStep: steps });
     expect(s.find('printing-setup-working').text()).toBe('Connecting to the printer…');
     expect(s.find('printing-setup-working').attributes('role')).toBe('status');
-    expect([field(s, 'printing-setup-ssid')?.disabled, field(s, 'printing-setup-password')?.disabled, field(s, 'printing-setup-submit')?.disabled]).toEqual([true, true, true]);
+    const disabled = ['printing-setup-ssid', 'printing-setup-password', 'printing-setup-details', 'printing-setup-submit'].map((id) => field(s, id)?.disabled);
+    expect(disabled).toEqual([true, true, true, true]);
     steps.onmessage('searching');
     await flush();
     expect(s.find('printing-setup-working').text()).toBe("Waiting for the printer on the business's WiFi…");
@@ -225,7 +226,7 @@ describe('SetUpPrinterModal with a WiFi printer', () => {
     expect(notice.find('.heading').text()).toBe('La tableta no se ha podido conectar a la impresora.');
     expect(notice.find('.body').text()).toMatch(/^Acepta la conexión que pide Android\. Si no encuentra la impresora, haz que emita su red:/);
     expect(notice.findAll('.body .ep-prose > ol > li')).toHaveLength(5);
-    expect(notice.find('[data-testid="printing-setup-details"]').text()).toBe('Poner los datos de mi impresora');
+    expect(notice.element.nextElementSibling).toBe(s.inDoc('printing-setup-details'));
     expect([field(s, 'printing-setup-password')?.value, field(s, 'printing-setup-submit')?.disabled]).toEqual(['clave 1', false]);
     await click(s.inDoc('printing-setup-submit'));
     expect(invoke.mock.calls.filter(([command]) => command === 'erplora_set_up_wifi_printer')).toHaveLength(2);
@@ -287,15 +288,16 @@ describe('SetUpPrinterModal with a WiFi printer’s own details', () => {
       erplora_set_up_wifi_printer: (args) => (++tries === 1 ? Promise.reject('printer_network_unavailable') : then(args)),
     });
     const s = await onWifi({ locale: 'es', password: 'clave 1' });
-    expect(s.inDoc('printing-setup-details')).toBeNull();
     await click(s.inDoc('printing-setup-submit'));
     await flush();
     const asked = () => invoke.mock.calls.filter(([command]) => command === 'erplora_set_up_wifi_printer').map(([, args]) => args);
     return { ...s, asked };
   }
 
-  it('only after the tablet could not reach the printer, its details open as they come from the factory', async () => {
-    const s = await unreached();
+  it('a WiFi brand offers them from the start, closed, and they open as they come from the factory', async () => {
+    inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }) });
+    const s = await onWifi({ locale: 'es' });
+    expect(words(s.find('printing-setup-details').element)).toBe('Poner los datos de mi impresora');
     expect(field(s, 'printing-setup-printer-ssid')).toBeNull();
     await click(s.inDoc('printing-setup-details'));
     expect([field(s, 'printing-setup-printer-ssid')?.value, field(s, 'printing-setup-printer-password')?.value, field(s, 'printing-setup-printer-address')?.value]).toEqual([
@@ -303,6 +305,13 @@ describe('SetUpPrinterModal with a WiFi printer’s own details', () => {
       '',
       '10.10.100.254',
     ]);
+    expect(s.inDoc('printing-setup-details')).toBeNull();
+  });
+
+  it('a cable brand, searched for, does not offer them', async () => {
+    inApp({ erplora_find_printers_to_set_up: async () => [FACTORY] });
+    const s = await setup('es');
+    expect(rowsOf(s.inDoc('printing-setup'))).toHaveLength(1);
     expect(s.inDoc('printing-setup-details')).toBeNull();
   });
 
@@ -332,7 +341,8 @@ describe('SetUpPrinterModal with a WiFi printer’s own details', () => {
     await s.wrapper.setProps({ open: true });
     await flush();
     expect(field(s, 'printing-setup-printer-password')).toBeNull();
-    expect(s.inDoc('printing-setup-details')).toBeNull();
+    // Closed again: only the offer to open them is left.
+    expect(s.inDoc('printing-setup-details')).not.toBeNull();
   });
 });
 
@@ -375,7 +385,7 @@ describe('SetUpPrinterModal with each brand the app sends', () => {
     expect(s.find('printing-setup-network-unavailable').findAll('ol > li')).toHaveLength(5);
   });
 
-  it('Epson WiFi asks for the printer’s password from the start: «Set up» waits for it, and it is forgotten on closing', async () => {
+  it('Epson WiFi asks for the printer’s password from the start, and offers its other details: «Set up» waits for it, and it is forgotten on closing', async () => {
     const { invoke, ...s } = await onEpson({ erplora_set_up_wifi_printer: async () => ON_EPSON });
     const key = field(s, 'printing-setup-printer-key') as (Field & { helperText?: string; autocomplete?: string }) | null;
     expect([key?.label, key?.type, key?.autocomplete, key?.helperText]).toEqual([
@@ -384,6 +394,7 @@ describe('SetUpPrinterModal with each brand the app sends', () => {
       'off',
       'Viene en la hoja que imprime la impresora al encenderse y en su etiqueta.',
     ]);
+    expect(s.inDoc('printing-setup-details')).not.toBeNull();
     expect(field(s, 'printing-setup-submit')?.disabled).toBe(true);
     await ionValue(s.inDoc('printing-setup-printer-key'), 'k3y-0n-l4bel', 'ionInput');
     expect(field(s, 'printing-setup-submit')?.disabled).toBe(false);

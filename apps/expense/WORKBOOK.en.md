@@ -60,11 +60,12 @@ needed"), and "Not this one" undoes a wrong match.
 - Documents count in the **plan's space**, like those of Files, with a limit of 25 MB per file.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:eeca187c0502 -->
+<!-- from WORKBOOK.md sha256:7633b2b07c75 -->
 
-Expenses opens from **"My apps"** on its **Dashboard**. Its screens are the tabs at the bottom, as in the
-other apps: Dashboard, Expenses, Suppliers, Statements and Settings (this one, only for whoever may change the
-settings); the review of an expense opens from the list. The Dashboard is the app's report, with the balance in it.
+Expenses opens from **"My apps"** on its list of **Expenses**, as Invoicing opens on its list of invoices. Its screens
+are the tabs at the bottom, as in the other apps: Expenses, Suppliers, Statements, Dashboard and Settings (this one,
+only for whoever may change the settings); the review of an expense opens from the list. The Dashboard is the app's
+report, with the balance in it, and it also opens from the balance panel on the Home.
 
 ### Dashboard
 <!-- from WORKBOOK.md sha256:de02effaa26d -->
@@ -404,21 +405,21 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:60081f0a6944 -->
+<!-- from WORKBOOK.md sha256:58c01831d797 -->
 Status: done
 Actor: owner, administrator, manager, accountant
-Screen: Dashboard, Expenses
+Screen: Expenses, Dashboard
 Steps:
-1. Open **Expenses**: the Dashboard gives "To review" and "No invoice data", the latest documents to review
-   and "Pending payment". Tap "To review", "No invoice data" or "Pending payment" to see only those in the
-   list, across all dates, or tap a document to review it.
-2. Or open the **Expenses** tab: the list of the current month, newest first, 50 per page (up to 100),
-   with the base, the VAT and the total of each expense.
-3. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,
+1. Open **Expenses**: the list of the current month shows, newest first, 50 per page (up to 100), with the
+   base, the VAT and the total of each expense.
+2. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,
    also of past years; "Dates", with whatever start date and end date you want (on choosing it, those of
    the period you had come up), or "All dates". The dates are the document's issue dates, never when it was
    uploaded or confirmed; a document still being read has no date and only shows in "All dates".
-4. Search or filter, and tap an expense to open it.
+3. Search or filter, and tap an expense to open it.
+4. Or open the **Dashboard** tab: it gives "To review" and "No invoice data", the latest documents to review
+   and "Pending payment". Tap "To review", "No invoice data" or "Pending payment" to see only those in the
+   list, across all dates, or tap a document to review it.
 In: the business's expenses.
 Out: nothing saved. A period without expenses says "No expenses in this period".
 If it fails: "The expenses could not be loaded" with the reason and "Retry".
@@ -441,15 +442,15 @@ corrected.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:626c0451e725 -->
+<!-- from WORKBOOK.md sha256:7675b7f45e53 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Dashboard
 Steps:
-1. Open **Expenses**: the Dashboard shows the current month. Pick the period type (Month, Quarter,
-   Half-year or Year) and move to the previous or the next one with the arrows, also to past years; or pick
-   "Dates" and set the start date and the end date, for example from 1 July to 30 June for a fiscal year that
-   is not the calendar one (on choosing it, those of the period you had come up). The period stays in the
+1. Open **Expenses** and tap the **Dashboard** tab: it shows the current month. Pick the period type (Month,
+   Quarter, Half-year or Year) and move to the previous or the next one with the arrows, also to past years; or
+   pick "Dates" and set the start date and the end date, for example from 1 July to 30 June for a fiscal year
+   that is not the calendar one (on choosing it, those of the period you had come up). The period stays in the
    address: reloading or sharing the link shows the same one.
 2. Look at the figures, the expenses by month, the expenses by category, the suppliers you spent most on and
    the next due dates. Tap a category or a supplier to see its expenses of the period in the list, on the

@@ -5,6 +5,7 @@
 //   - CUSTOMER-F01: «Add» with a phone that is not one of its country, then a right one.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -52,6 +53,7 @@ test('CUSTOMER-F29: a select without options, and a name another field has, lose
     await expect(typed, `refused, round ${round}`).toHaveClass(/ion-invalid/);
     await inputOf(twin, 'customer-field-form-name').fill(`${name} 2`);
     await expect(typed, `corrected, round ${round}`).not.toHaveClass(/ion-invalid/);
+    await afterADoubleTap(page);
   }
   await save(twin);
   await expect(twin).toBeHidden();
@@ -72,6 +74,7 @@ test('CUSTOMER-F01: a phone that is not one of its country loses its reason once
   await expect(phone).toHaveClass(/ion-invalid/);
   await inputOf(dialog, 'customer-form-phone').fill('+34 600 111 222');
   await expect(phone).not.toHaveClass(/ion-invalid/);
+  await afterADoubleTap(page);
   await dialog.locator('[data-testid=customer-create-submit]').click();
   await expect(dialog).toBeHidden();
 });

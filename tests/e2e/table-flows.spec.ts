@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
@@ -202,6 +203,7 @@ test('TABLE-F08: the room settings (guests on seating, amber and red)', async ({
     await view.locator('[data-testid=table-settings-save]').click();
     await expect(view.locator('[data-testid=table-settings]')).toContainText('The red warning cannot come before the amber one.');
     await red.fill('80');
+    await afterADoubleTap(page);
     await view.locator('[data-testid=table-settings-save]').click();
     await expect(view.locator('[data-testid=table-settings-saved]')).toBeVisible();
     const saved = await api<{ timer_warning_minutes: number; timer_critical_minutes: number }>(context, A, 'GET', '/table/settings');
