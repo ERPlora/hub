@@ -1278,6 +1278,7 @@
       "sales_order__order__customers": "Look for customers to take an order for",
       "sales_order__order__get": "Read a sales order",
       "sales_order__order__list": "Look for sales orders",
+      "sales_order__order__prices": "Read the prices of some products for a customer",
       "sales_order__order__update": "Change a sales order",
       "sales_order__order__usual": "Read what a customer usually orders",
       "invoice__invoice__mark_paid": "Mark an invoice as paid",

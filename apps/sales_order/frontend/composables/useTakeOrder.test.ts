@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { COLA, customerRow, flush, lineOut, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
+import { type Answers, COLA, customerRow, flush, lineOut, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
 import { useOrderDraft } from './useOrderDraft';
 import { useTakeOrder } from './useTakeOrder';
 
-async function setup(answers: Record<string, [number, unknown]> = {}) {
+async function setup(answers: Answers = {}) {
   let draft!: ReturnType<typeof useOrderDraft>;
   let take!: ReturnType<typeof useTakeOrder>;
   const Host = defineComponent({
@@ -77,6 +77,21 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect(s.sent().at(-1)).toMatchObject({ path: '/api/sales_order/orders/update', body: { id: 'o142', lines: [{ product_id: 'p1', boxes: 10, discount: '0' }] } });
   });
 
+  it.each([
+    ['at today’s prices, the ones it is saved with', [200, { rows: [productRow({ price: 1680 })] }], [1680, 'ready', null]],
+    ['held while today’s prices could not be read', [500, { error: { code: 'server_error', message: 'Inténtalo de nuevo.' } }], [1596, 'error', 'Inténtalo de nuevo.']],
+  ] as const)('takes a pending order to change it %s, with nothing to save yet', async (_said, prices, shown) => {
+    const s = await setup({
+      '/api/sales_order/orders/detail': [200, orderOut()],
+      '/api/sales_order/customers': [200, { ...page([customerRow()]), recent: [] }],
+      '/api/sales_order/prices': [...prices],
+    });
+    await s.take().change('o142');
+    expect(s.sent().at(-1)).toMatchObject({ path: '/api/sales_order/prices', query: { customer_id: 'c1', product_ids: 'p1' } });
+    expect([s.draft().items.value[0].price, s.take().pricing.value, s.take().pricingFailure.value]).toEqual(shown);
+    expect(s.draft().unsaved.value).toBe(false);
+  });
+
   it('repeats an order for its customer at today’s prices', async () => {
     const order = orderOut({ number: 'P-2026-0137', lines: [lineOut(), lineOut({ id: 'l2', product_id: 'p5', boxes: 4 })] });
     const s = await setup({
@@ -92,5 +107,56 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
         ['p5', 4, 1368],
       ],
     ]);
+  });
+
+  it('prices the lines on screen again for the customer chosen instead, the way the order will be saved', async () => {
+    const s = await setup({ '/api/sales_order/prices': [200, { rows: [productRow({ price: 1680 })] }] });
+    s.draft().customer.value = customerRow();
+    s.draft().setBoxes(productRow(), 10);
+    s.draft().customer.value = customerRow({ id: 'c2', name: 'Bar Los Arcos' });
+
+    const pricing = s.take().reprice();
+    expect(s.take().pricing.value).toBe('loading');
+    await pricing;
+
+    expect(s.sent().at(-1)).toMatchObject({ path: '/api/sales_order/prices', query: { customer_id: 'c2', product_ids: 'p1' } });
+    expect([s.take().pricing.value, s.draft().items.value[0].price]).toEqual(['ready', 1680]);
+  });
+
+  it('says when the lines could not be priced for the customer chosen instead, until they are', async () => {
+    const s = await setup({ '/api/sales_order/prices': [500, { error: { code: 'server_error', message: 'Inténtalo de nuevo.' } }] });
+    s.draft().customer.value = customerRow({ id: 'c2' });
+    s.draft().setBoxes(productRow(), 10);
+
+    await s.take().reprice();
+
+    expect([s.take().pricing.value, s.take().pricingFailure.value, s.draft().items.value[0].price]).toEqual(['error', 'Inténtalo de nuevo.', 1596]);
+  });
+
+  it('asks for no prices without lines on screen', async () => {
+    const s = await setup();
+    s.draft().customer.value = customerRow();
+    await s.take().reprice();
+    expect([s.sent().filter((call) => call.path === '/api/sales_order/prices'), s.take().pricing.value]).toEqual([[], 'ready']);
+  });
+
+  it.each([
+    ['prices', () => Response.json({ rows: [productRow({ price: 1500 })] })],
+    ['failure', () => Response.json({ error: { code: 'server_error', message: 'Inténtalo de nuevo.' } }, { status: 500 })],
+  ])('keeps the prices of the last customer chosen when the %s for the one before comes later', async (_said, before) => {
+    let late!: (answer: Response) => void;
+    const answers = [
+      () => new Promise<Response>((resolve) => (late = resolve)),
+      () => Promise.resolve(Response.json({ rows: [productRow({ price: 1680 })] })),
+    ];
+    const s = await setup({ '/api/sales_order/prices': () => answers.shift()!() });
+    s.draft().customer.value = customerRow({ id: 'c2' });
+    s.draft().setBoxes(productRow(), 10);
+    const first = s.take().reprice();
+    s.draft().customer.value = customerRow({ id: 'c3' });
+    await s.take().reprice();
+    late(before());
+    await first;
+    expect([s.draft().items.value[0].price, s.take().pricing.value, s.take().pricingFailure.value]).toEqual([1680, 'ready', null]);
   });
 });

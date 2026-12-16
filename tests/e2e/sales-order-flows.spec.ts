@@ -5,14 +5,14 @@
 // scrolls sideways. Every row carries the run's tag; the orders and the invoices go away after the file.
 // flow: SALES_ORDER-F01 SALES_ORDER-F02 SALES_ORDER-F03 SALES_ORDER-F04 SALES_ORDER-F05 SALES_ORDER-F06 SALES_ORDER-F07
 // flow: SALES_ORDER-F08 SALES_ORDER-F09 SALES_ORDER-F10 SALES_ORDER-F11 SALES_ORDER-F12
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
 import { cleanInvoices, readyToInvoice } from './invoice-helpers';
 import { signedInSpanish } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
-import { cleanSalesOrders, type Shop, shopFor } from './sales-order-helpers';
+import { cleanSalesOrders, hook, orderPanel, type Shop, shopFor } from './sales-order-helpers';
 import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { settled } from './still';
@@ -31,22 +31,6 @@ async function snap(page: Page, flow: string, width: string): Promise<void> {
   await settled(page);
   expect(await horizontalOverflow(page), `${flow} at ${width}: no sideways scroll`).toBeLessThanOrEqual(0);
   await capture(page, `APP-SALES-ORDER-${flow}-${width}`);
-}
-
-/** What `scope` (the page on screen, a panel or a window) marks with the `data-testid` `id`. */
-const hook = (scope: Page | Locator, id: string): Locator =>
-  ('goto' in scope ? shown(scope) : scope).locator(`[data-testid="${id}"]`);
-
-/** The order beside the products on a wide screen, or in the window «Revisar pedido» opens on a narrow one. */
-async function orderPanel(page: Page): Promise<Locator> {
-  const review = hook(page, 'sales-order-review');
-  if (await review.isVisible()) {
-    await review.click();
-    const window = page.locator('ion-modal[data-testid=sales-order-panel-window]:not(.overlay-hidden)');
-    await expect(window).toBeVisible();
-    return window;
-  }
-  return shown(page).locator('.take-layout__aside');
 }
 
 async function chooseCustomer(page: Page, shop: Shop): Promise<void> {

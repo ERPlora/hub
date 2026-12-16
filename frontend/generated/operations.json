@@ -3895,6 +3895,10 @@
     "method": "get",
     "path": "/api/sales_order/catalog"
   },
+  "sales_order.order.prices": {
+    "method": "get",
+    "path": "/api/sales_order/prices"
+  },
   "sales_order.order.create": {
     "method": "post",
     "path": "/api/sales_order/orders"

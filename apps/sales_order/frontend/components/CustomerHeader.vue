@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Whom the order is for (SALES_ORDER-F01): the customer, their tax ID, the price list that prices them and what they
-// owe; a red notice when they have overdue invoices; and the icon button that goes back to choose another.
+// owe; a red notice when they have overdue invoices; and the icon button that goes back to choose another, which a pending
+// order being changed does not have: it stays with its customer.
 import { formatMoney, InlineFeedback } from '@erplora/ui/components';
 import { IonButton, IonIcon } from '@ionic/vue';
 import { computed } from 'vue';
@@ -9,7 +10,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { CustomerRow } from '../operations';
 
-const props = defineProps<{ customer: CustomerRow; priceList: string | null }>();
+const props = withDefaults(defineProps<{ customer: CustomerRow; priceList: string | null; canChange?: boolean }>(), { canChange: true });
 defineEmits<{ change: [] }>();
 
 const { t, locale } = useBaseI18n();
@@ -50,6 +51,7 @@ const overdue = computed(() => props.customer.overdue_count ?? 0);
         </div>
       </div>
       <ion-button
+        v-if="canChange"
         data-testid="sales-order-change-customer"
         fill="clear"
         :aria-label="$t('sales_order.header.changeCustomer')"
