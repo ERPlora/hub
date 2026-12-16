@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { COLA, customerRow, flush, lineOut, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
+import { type Answers, COLA, customerRow, flush, lineOut, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
 import { useOrderDraft } from './useOrderDraft';
 import { useTakeOrder } from './useTakeOrder';
 
-async function setup(answers: Record<string, [number, unknown]> = {}) {
+async function setup(answers: Answers = {}) {
   let draft!: ReturnType<typeof useOrderDraft>;
   let take!: ReturnType<typeof useTakeOrder>;
   const Host = defineComponent({
@@ -125,15 +125,23 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect([s.sent().filter((call) => call.path === '/api/sales_order/prices'), s.take().pricing.value]).toEqual([[], 'ready']);
   });
 
-  it('keeps only the prices of the last customer chosen', async () => {
-    const s = await setup({ '/api/sales_order/prices': [200, { rows: [productRow({ price: 1680 })] }] });
+  it.each([
+    ['prices', () => Response.json({ rows: [productRow({ price: 1500 })] })],
+    ['failure', () => Response.json({ error: { code: 'server_error', message: 'Inténtalo de nuevo.' } }, { status: 500 })],
+  ])('keeps the prices of the last customer chosen when the %s for the one before comes later', async (_said, before) => {
+    let late!: (answer: Response) => void;
+    const answers = [
+      () => new Promise<Response>((resolve) => (late = resolve)),
+      () => Promise.resolve(Response.json({ rows: [productRow({ price: 1680 })] })),
+    ];
+    const s = await setup({ '/api/sales_order/prices': () => answers.shift()!() });
     s.draft().customer.value = customerRow({ id: 'c2' });
     s.draft().setBoxes(productRow(), 10);
     const first = s.take().reprice();
     s.draft().customer.value = customerRow({ id: 'c3' });
-    const second = s.take().reprice();
-    await Promise.all([first, second]);
-    expect(s.sent().filter((call) => call.path === '/api/sales_order/prices').map((call) => call.query.customer_id)).toEqual(['c2', 'c3']);
-    expect(s.take().pricing.value).toBe('ready');
+    await s.take().reprice();
+    late(before());
+    await first;
+    expect([s.draft().items.value[0].price, s.take().pricing.value, s.take().pricingFailure.value]).toEqual([1680, 'ready', null]);
   });
 });

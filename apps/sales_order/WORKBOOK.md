@@ -78,7 +78,8 @@ debe; si tiene facturas vencidas, «Vencido» con su importe, en rojo). Tocar un
 #### Tomar el pedido
 La cabecera dice el cliente, su NIF, su tarifa («Tarifa Hostelería») si tiene una y «Pendiente» con lo que debe; si
 tiene facturas vencidas, un aviso rojo dice cuántas y cuánto suman. El botón de las dos flechas («Cambiar de cliente»)
-vuelve a elegirlo y conserva lo apuntado. Debajo, «Habitual» («Repetir el último pedido», con la fecha y las líneas de
+vuelve a elegirlo y conserva lo apuntado, con los precios del cliente nuevo; al cambiar un pedido pendiente no sale.
+Debajo, «Habitual» («Repetir el último pedido», con la fecha y las líneas de
 ese pedido, y lo que el cliente ha pedido, lo más pedido primero, con «Última vez: N»), «Catálogo» (las categorías de
 Inventario) y la lupa («Buscar en todo»). Cada fila dice el producto, su precio sin IVA para ese cliente (en uno al
 peso, «≈ 5 kg/caja · 8,10 €/kg»), «Quedan N» si está en su mínimo o por debajo, «Sin stock» si no queda, y la cantidad
@@ -123,6 +124,7 @@ kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y factur
 | Falta pesar | «Falta pesar N líneas» y cada campo sin kilos dice «Escribe los kilos»: la factura espera. |
 | Error al guardar | «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. |
 | Error al cargar | «No se pudieron cargar los clientes», «los productos» o «los pedidos», con «Reintentar». |
+| Error en los precios | «No se pudieron cargar los precios de este cliente» con «Reintentar» al cambiar de cliente; hasta tenerlos, el pedido no se guarda. |
 | App inactiva | «Esta app no está activa en este negocio». |
 
 ## Flujos
@@ -172,12 +174,15 @@ Pasos:
 3. Pon la cantidad de cajas de cada producto con − y + o tecleándola: la línea sale en el pedido con su importe.
 4. Un producto al peso enseña el peso aproximado de la caja y el precio por kilo, y su importe sale con «≈».
 5. En la tableta y el teléfono, la barra de abajo va sumando; «Revisar pedido» abre el pedido.
+6. Con líneas apuntadas, «Cambiar de cliente» y elige otro: cada línea pasa al precio del cliente nuevo, el que dice su
+   fila, y la barra, el desglose y el total lo siguen. Es el precio con el que se guarda.
 Entra: los productos activos de Inventario con su categoría fiscal, su stock, su unidad y su peso por caja; el precio
 de cada uno para ese cliente, de Tarifas (la tarifa de su grupo o, sin ella, el del catálogo), sin IVA; el tipo de IVA
 de cada producto, de Impuestos.
 Sale: las líneas en pantalla, sin guardar todavía. Un producto sin stock se puede pedir, con su aviso.
 Si falla: «No se pudieron cargar los productos» con «Reintentar». Un producto sin categoría fiscal no sale: no se
-podría facturar.
+podría facturar. Si no se cargan los precios del cliente nuevo, el pedido dice «No se pudieron cargar los precios de
+este cliente» con «Reintentar», y hasta tenerlos no se guarda ni se entrega.
 Implicados: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18
 
 ### SALES_ORDER-F03 Repetir el último pedido con los precios de hoy
@@ -302,7 +307,8 @@ Actor: empleado, responsable, administrador
 Pantalla: Nuevo pedido
 Pasos:
 1. En **Pedidos**, «⋮» → «Cambiar» de un pedido pendiente: se abre la toma del pedido con «Cambiar P-2026-0142», su
-   cliente, sus líneas con sus descuentos, su entrega y su nota.
+   cliente, sus líneas con sus descuentos, su entrega y su nota. El cliente no se cambia: para otro, se cancela y se
+   toma un pedido nuevo.
 2. Cambia lo que haga falta y pulsa «Guardar pedido»: sale «Pedido P-2026-0142 actualizado». O «Entregar y facturar»
    lo guarda y lo factura a la vez.
 Entra: el pedido pendiente.
@@ -376,6 +382,7 @@ Implicados: CUSTOMER-F16
 | Los clientes para elegir, con su último pedido y lo que deben, y los tres recientes | ver | F01 | `sales_order.order.customers` |
 | Lo habitual de un cliente (lo que ha pedido, con la cantidad de la última vez) y su último pedido, con los precios de hoy | ver | F02, F03 | `sales_order.order.usual` |
 | El catálogo para un cliente: productos por categoría o búsqueda, con su precio sin IVA, su IVA y su stock | ver | F02 | `sales_order.order.catalog` |
+| Unos productos con el precio de un cliente, como el catálogo, para las líneas ya apuntadas al cambiar de cliente | ver | F02 | `sales_order.order.prices` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
