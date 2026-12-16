@@ -146,11 +146,11 @@ for (const size of SIZES) {
       if (phone) await openAssistant(page);
       writes(turn, { text: wanted }, 'Cambiado.');
       await ask(page, words);
+      await expect(panel(page).locator('[data-testid=assistant-page-receipt-toggle]'), 'the earlier conversation is said once').toHaveCount(1);
       await onPage(page, phone);
       await expect(text(page)).toHaveValue(wanted);
     }
     await expect(part(page, 'changed').locator('mark')).toHaveText(/Estimada|cordial/);
-    await expect(panel(page).locator('[data-testid=assistant-page-receipt-toggle]'), 'the earlier conversation is said once').toHaveCount(1);
 
     await part(page, 'undo-assistant').click();
     await expect(text(page)).toHaveValue(shorter);
