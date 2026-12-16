@@ -593,13 +593,16 @@ Pasos:
 Entra: la categoría elegida.
 Sale: la categoría inactiva o activa (`tax.category.deactivated` / `tax.category.activated`); su clave, su nombre y sus
 reglas no cambian. Una desactivada deja de salir al elegir la categoría fiscal de un producto, un servicio, una sección
-del precio libre, un menú o una opción, y lo que todavía la tiene queda como sin categoría: Productos y Servicios lo
-marcan «Sin configurar» y el TPV no lo cobra hasta que se le elija otra o se reactive. Reactivarla lo deja vender otra
-vez con sus reglas. Lo ya vendido y lo ya enviado a VeriFactu no cambia.
+del precio libre, un menú o una opción, y lo que todavía la tiene no se vende hasta que se le elija otra o se reactive:
+Productos y Servicios lo marcan «Sin configurar», el TPV no añade ese producto, ese servicio, una línea de esa sección
+ni esa opción, ni un menú que se cobra a ese tipo en el local (para llevar, un menú se cobra siempre por plato), y un
+pedido de venta no lleva ese producto.
+Reactivarla lo deja vender otra vez con sus reglas. Lo ya vendido y lo ya enviado a VeriFactu no cambia.
 Si falla: una de fábrica no se desactiva («Una categoría fiscal de fábrica no se puede cambiar.»); desactivar una ya
 desactivada o reactivar una ya activa: «Esa categoría fiscal ya está desactivada.» / «Esa categoría fiscal ya está
 activa.»; reactivar sale en un aviso.
-Implicados: COMBO-F02, INVENTORY-F02, MODIFIER-F04, SALE-F01, SALE-F35, SERVICE-F01
+Implicados: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F09, SALE-F35, SALES_ORDER-F02,
+SERVICE-F01
 
 ## Servicios: lo que entra y lo que sale
 
@@ -714,8 +717,11 @@ el empleado: lee los impuestos en cada venta y en cada factura, y no cambia nada
   Servicios (servicio y ajustes), Ventas (sección), Menús y combos (menú) y Suplementos (opción). Ninguna
   operación borra una categoría. `tax.category.deactivate` desactiva una propia (una de fábrica, nunca) y, como
   desactivarla en el admin del Hub, no es un borrado: toma la fila con `FOR NO KEY UPDATE`, que no espera a la lectura
-  retenida de otra app (`FOR KEY SHARE`), y deja sin vender lo que la nombra hasta que se elija otra o se reactive,
-  porque las cinco apps leen una categoría inactiva como ninguna. Corregir una propia (`tax.category.update`) no
+  retenida de otra app (`FOR KEY SHARE`), y deja sin vender lo que la nombra hasta que se elija otra o se reactive.
+  La regla es una sola, `queries.categories.chargeable(categoría)` (y `not_chargeable()`, el mismo filtro para una
+  lista): la leen Inventario y Servicios («Sin configurar»), Ventas para la sección de una línea a precio libre,
+  Suplementos para una opción con categoría propia (409 `modifier.tax_category_missing`), Menús y combos para el
+  menú y sus platos, y Pedidos de venta, por la marca del producto de Inventario. Corregir una propia (`tax.category.update`) no
   toca su clave. Lo vigilan `tests/test_services_categories.py` y, con Ventas, Facturación y VeriFactu de verdad,
   `apps/sale/tests/test_integration_invoice.py` y `apps/sale/tests/test_integration_tax.py`.
 - **La lectura retenida de una categoría** (`queries.categories.held_categories(keys)`, hub#62): `FOR KEY SHARE` en

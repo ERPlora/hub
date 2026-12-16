@@ -10,7 +10,7 @@ import pytest
 from django.utils import timezone, translation
 from live.errors import NotFound
 
-from apps.tax.models import TaxCategory
+from apps.tax.models import TaxCategory, TaxRule
 from apps.tax.queries.categories import tax_category_name
 from apps.tax.schemas.categories import CategoryGetIn
 from base.models import Hub
@@ -226,3 +226,17 @@ def test_a_category_says_the_rate_of_the_businesss_country_never_another_one():
     with use_hub(Hub.objects.get(slug=A.key)):
         assert label("product.generic") == "Producto — general · 23\xa0%"
         assert label("restaurant.food") == "Restauración — comida"
+
+
+def test_a_line_is_charged_only_at_a_category_that_exists_and_is_active(no_seed):
+    # TAX-F21: the one rule every app that sells with a category reads (a product, a service, a section, an option,
+    # a menu): a deactivated category is as none, also in a list's filter.
+    from apps.tax.queries.categories import chargeable, not_chargeable
+
+    live = category("product.a")
+    gone = TaxCategory.objects.create(key="product.gone", name="Gone", is_active=False)
+    assert [chargeable(live), chargeable(gone), chargeable(None)] == [True, False, False]
+    rule(live)
+    rule(gone)
+    refused = TaxRule.objects.filter(not_chargeable("category"))
+    assert [found.category.key for found in refused] == ["product.gone"]

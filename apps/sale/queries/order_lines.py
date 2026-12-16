@@ -15,6 +15,7 @@ from apps.sale.queries.departments import find_tax_category, line_department
 from apps.sale.queries.line_parts import GRID_FALLBACK, WHOLE, check_grid, provisional_total
 from apps.sale.queries.other_apps import call_app
 from apps.sale.schemas.lines import ComboLineFields, LineFields, OpenLineFields, ProductLineIn
+from apps.tax.queries.categories import chargeable
 from base.allergens import in_order
 from base.sensitive import recording_costs
 
@@ -289,6 +290,8 @@ def freeze_open_line(ctx: OperationContext, data: OpenLineFields) -> OrderLine:
         raise PermissionDenied(str(OPEN_PRICE_PERMISSION))
     department = line_department(data)
     category = department.tax_category if department else find_tax_category(data.tax_category_key)
+    if not chargeable(category):
+        raise Conflict(missing_tax(department.name), code="sale.tax_category_missing")
     with translation.override(ctx.language):
         name = data.name or (department.name if department else category.display_name)
     check_grid(data.quantity, GRID_FALLBACK, "ud")

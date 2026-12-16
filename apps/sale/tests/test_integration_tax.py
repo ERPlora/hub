@@ -436,3 +436,25 @@ def test_a_product_of_a_deactivated_own_category_is_sold_again_once_it_is_brough
     run("tax.category.activate", {"key": "own.flowers"})
     [line] = charge("tax-key-3641", {"product": "ROS"}).lines
     assert (line.tax_category_key, line.tax_rate) == ("own.flowers", Decimal("10.00"))
+
+
+def test_an_open_price_section_of_a_deactivated_own_category_is_not_sold_until_it_is_brought_back(db):
+    # TAX-F21: a section charges at its tax category, so a deactivated one stops it as it stops a product.
+    run("tax.category.create", {"key": "own.flowers", "name": "Fresh flowers"})
+    run("tax.rule.create", {"country_code": "ES", "tax_category_key": "own.flowers", "rate_pct": "10"})
+    run("sale.department.create", {"name": "Flowers", "tax_category_key": "own.flowers"})
+    order_id = str(run("sale.order.open", {"label": "Counter"}).id)
+    flowers = {"order_id": order_id, "department": "Flowers", "unit_price": 500}
+    run("tax.category.deactivate", {"key": "own.flowers"})
+    with pytest.raises(Conflict) as refusal:
+        run("sale.order.add_open_line", flowers)
+    assert refusal.value.code == "sale.tax_category_missing"
+    assert "“Flowers”" in refusal.value.message
+    run("tax.category.activate", {"key": "own.flowers"})
+    run("sale.order.add_open_line", flowers)
+    sale = run(
+        "sale.sale.complete",
+        {"idempotency_key": "tax-key-3641-section", "order_id": order_id, "payments": [{"method": "card"}]},
+    )
+    [sold] = sale.lines
+    assert (sold.tax_category_key, sold.tax_rate, sold.line_total) == ("own.flowers", Decimal("10.00"), 500)

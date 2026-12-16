@@ -3,7 +3,7 @@ person names it, and the categories a write of another app holds while it names 
 
 from collections.abc import Iterable
 
-from django.db.models import Case, CharField, F, Value, When
+from django.db.models import Case, CharField, F, Q, Value, When
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -32,6 +32,17 @@ def _translated(field_name: str, attribute: str) -> Case:
         if str(getattr(label, attribute))
     ]
     return Case(*whens, default=F(field_name), output_field=CharField())
+
+
+def chargeable(category: TaxCategory | None) -> bool:
+    """Whether a new line may be charged at ``category``: there is one and Taxes has it active. A deactivated one (TAX-F21)
+    is as none for every app that sells with it: a product, a service, an open-price section, an option or a menu."""
+    return category is not None and category.is_active
+
+
+def not_chargeable(field: str = "tax_category") -> Q:
+    """The rows whose tax category ``field`` names cannot be charged at, as ``chargeable`` reads it, for a list's filter."""
+    return Q(**{f"{field}__isnull": True}) | Q(**{f"{field}__is_active": False})
 
 
 def category_row(category: TaxCategory) -> dict:

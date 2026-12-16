@@ -232,3 +232,29 @@ def test_an_employee_adds_options_with_her_own_session(burger):
         ctx_for("hub_employee"),
     )
     assert check.lines[0].unit_price == 900
+
+
+def test_an_option_of_a_deactivated_own_category_is_not_sold_until_it_is_brought_back(burger):
+    # TAX-F21: an option on a line of its own charges at its own tax category, so a deactivated one stops it.
+    run("tax.category.create", {"key": "own.flowers", "name": "Fresh flowers"})
+    run("tax.rule.create", {"country_code": "ES", "tax_category_key": "own.flowers", "rate_pct": "21"})
+    rose = str(
+        setup(
+            "modifier.option.create",
+            {"group": "Extras", "name": "Rose", "price_delta": 200, "tax_category_key": "own.flowers"},
+        ).id
+    )
+    _, options = burger
+    order_id = open_check()
+    run("tax.category.deactivate", {"key": "own.flowers"})
+    with pytest.raises(Conflict) as refusal:
+        add(order_id, rose, options["rare"])
+    assert refusal.value.code == "modifier.tax_category_missing"
+    assert "“Rose”" in refusal.value.message
+    run("tax.category.activate", {"key": "own.flowers"})
+    add(order_id, rose, options["rare"])
+    sale = charge(order_id, "mod-rose-3641")
+    assert [(line.name, line.tax_category_key, line.tax_rate) for line in sale.lines] == [
+        ("Burger", FOOD, Decimal("10")),
+        ("Rose", "own.flowers", Decimal("21")),
+    ]

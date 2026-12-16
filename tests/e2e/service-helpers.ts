@@ -128,9 +128,8 @@ export async function offersRowAction(page: Page, table: string, id: string, act
   return offered;
 }
 
-/** The hooks `DataTable` gives a row action of `table`: its button (and its entry inside «⋮»), and the row's «⋮». */
-/** The testids of a row's action and of its «⋮», quoted where they are used: a row's id may hold a dot (a tax category's
- *  key). */
+/** The hooks `DataTable` gives a row action of `table`: its button (and its entry inside «⋮»), and the row's «⋮»; quoted
+ *  where they are used, as a row's id may hold a dot (a tax category's key). */
 function rowHooks(table: string, id: string, action: string): { hook: string; menuHook: string } {
   return { hook: `${table}-row-${id}-${action}`, menuHook: `${table}-row-${id}-menu` };
 }

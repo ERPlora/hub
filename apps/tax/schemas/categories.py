@@ -97,8 +97,10 @@ class CategoryRefIn(Schema):
 class CategoryUpdateIn(CategoryRefIn):
     """A category of the business's own, corrected: its key never changes; what is left out stays as it is."""
 
-    name: Name | None = Field(None, description="The new name; empty keeps it.")
-    description: Description | None = Field(None, description="The new description; empty keeps it.")
+    name: Name | None = Field(None, description="The new name; left out, it is kept.")
+    description: Description | None = Field(
+        None, description="The new description; left out, it is kept, and empty, it is cleared."
+    )
 
 
 class CategoryOut(Schema):
