@@ -14,6 +14,7 @@ from django.db.models.functions import Coalesce
 from live.context import OperationContext
 from live.operations import AI, operation
 
+from apps.invoice.queries.refunds import taken_off
 from apps.sale import pricing
 from apps.sale.models.refunds import Refund, RefundLine
 from apps.sale.models.sales import Sale, SaleLine
@@ -64,8 +65,8 @@ def declared_tax_kind(sales) -> str | None:
     output=StatsOut,
     ai=AI(
         description="How the business is doing in a period of business days (a week, a month, a quarter; inclusive; "
-        "empty = all): tickets, revenue (refunds taken off), average ticket, taxable base, tax, discounts, refunds and "
-        "voided sales, in cents; and the tax the sales were declared with (VAT, IGIC, IPSI; empty when they mix "
+        "empty = all): tickets, revenue, taxable base and tax (refunds taken off), average ticket, discounts, refunds "
+        "and voided sales, in cents; and the tax the sales were declared with (VAT, IGIC, IPSI; empty when they mix "
         "taxes).",
         asks={
             "en": (
@@ -95,12 +96,13 @@ def stats(ctx: OperationContext, params: PeriodIn) -> dict:
     )
     revenue = counted["gross"] - counted["refunded"]
     count = counted["count"]
+    base_back, tax_back = taken_off(Refund.objects.filter(sale__in=charged).values("id"))
     return {
         "count": count,
         "total_revenue": revenue,
         "avg_ticket": pricing.half_up(Fraction(revenue, count)) if count else 0,
-        "net_total": counted["net"],
-        "tax_total": counted["tax"],
+        "net_total": counted["net"] - base_back,
+        "tax_total": counted["tax"] - tax_back,
         "discount_total": counted["discounts"],
         "refunded_total": counted["refunded"],
         "voided_count": sales.filter(status=Sale.Status.VOIDED).count(),

@@ -1,14 +1,18 @@
-"""Refunds of the Sales app, as an invoice names them: Sales reads the refund, asked by name (``sale.refund.get``)."""
+"""Refunds of the Sales app, as an invoice names them: Sales reads the refund, asked by name (``sale.refund.get``); and
+what their rectifying invoices took off, which Sales' figures take off as the Home's income does."""
 
 from dataclasses import replace
 
 from babel.numbers import get_currency_precision
+from django.db.models import Sum
+from django.db.models.functions import Coalesce
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import get, operation
 
+from apps.invoice.models import Invoice
 from apps.invoice.schemas.refunds import RefundGetIn, RefundOut
 from base.business import money_text
 from base.operations import call
@@ -60,3 +64,13 @@ def get_refund(ctx: OperationContext, params: RefundGetIn) -> dict:
         "invoice_number": refund.invoice_number,
         "label": f"{refund.sale_number} · {given_back}",
     }
+
+
+def taken_off(refund_ids) -> tuple[int, int]:
+    """The base and the tax, in cents, that the rectifying invoices of the Sales refunds ``refund_ids`` (ids, or a
+    query of them) took off, the same documents the Home's income adds up. A refund whose rectifying invoice is not
+    issued yet takes off nothing until it is."""
+    figures = Invoice.objects.filter(source_refund_id__in=refund_ids).aggregate(
+        base=Coalesce(Sum("base_amount"), 0), tax=Coalesce(Sum("tax_amount"), 0)
+    )
+    return -figures["base"], -figures["tax"]

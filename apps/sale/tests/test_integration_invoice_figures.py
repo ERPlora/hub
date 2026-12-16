@@ -1,0 +1,98 @@
+"""The tax and the taxable base of the Sales figures take off what a refund gave back (SALE-F28), as «Revenue» takes
+off its money: by what the refund's rectifying invoice took off, the same documents the Home's income adds up
+(INVOICE-F44), so the two screens square. Sale and Invoicing together, no mocks; nothing leaves the machine.
+"""
+
+import datetime as dt
+
+import pytest
+from django.utils import timezone
+
+from apps.sale.models.sales import Sale
+from apps.sale.tests.conftest import HUB_DB, run
+from apps.sale.tests.test_integration_invoice import issuer
+
+pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
+
+#: The issuer fixture of the invoice integration tests: the business's tax identity, as the owner sets it.
+__all__ = ["issuer"]
+
+
+@pytest.fixture(autouse=True)
+def menu(product):
+    product("Cane", "CAN", 220, "restaurant.drink")
+    product("Tapa", "TAP", 150, "restaurant.food")
+    product("Coffee", "COF", 121, "product.generic")
+    product("Steak", "STK", 1800, "restaurant.food")
+
+
+def charge(key: str, *lines: dict):
+    return run("sale.sale.complete", {"idempotency_key": key, "lines": list(lines), "payments": [{"method": "card"}]})
+
+
+def give_back(sale, amount: int, *returned: tuple, key: str | None = None):
+    """A refund of ``amount`` cents to the sale's card, bringing back ``returned`` (each a line and its units)."""
+    refund = run(
+        "sale.sale.refund",
+        {
+            "sale_id": str(sale.id),
+            "reason": "Spilt",
+            "allocations": [{"payment_id": str(sale.payments[0].id), "amount": amount}],
+            "lines": [{"line_id": str(line.id), "quantity": units} for line, units in returned],
+            **({"idempotency_key": key} if key else {}),
+        },
+    )
+    assert refund.invoice_status == "issued"
+    return refund
+
+
+def sales_figures(**period) -> tuple[int, int, int]:
+    """Revenue, taxable base and tax, as the Sales screen's figures say them."""
+    stats = run("sale.sale.stats", period)
+    return stats.total_revenue, stats.net_total, stats.tax_total
+
+
+def home_figures() -> tuple[int, int, int]:
+    """The month's income with tax, without it and its tax, as the Home's panel says them."""
+    income = run("invoice.invoice.revenue", {"period": "this_month"})
+    return income.total, income.base, income.tax
+
+
+def test_giving_back_one_of_two_canes_takes_its_tax_off_the_tax_figure():
+    # 2 × 2.20 € at 10 %, VAT included: 4.00 € of base and 0.40 € of VAT; one cane back is 0.20 € of VAT.
+    sale = charge("fig-cane", {"product": "CAN", "quantity": "2"})
+    assert sales_figures() == (440, 400, 40)
+    give_back(sale, 220, (sale.lines[0], "1"))
+    assert sales_figures() == (220, 200, 20)
+
+
+def test_an_article_given_back_takes_off_its_own_rate_not_the_sales_average():
+    # A coffee at 21 % (1.00 € + 0.21 €) and a steak at 10 % (16.36 € + 1.64 €): the coffee back is 0.21 € of VAT.
+    sale = charge("fig-mixed", {"product": "COF"}, {"product": "STK"})
+    coffee = next(line for line in sale.lines if line.name == "Coffee")
+    give_back(sale, 121, (coffee, "1"))
+    assert sales_figures() == (1800, 1636, 164)
+
+
+def test_the_sales_figures_square_with_the_homes_income_after_refunds_and_voids():
+    two_drinks = charge("fig-square-1", {"product": "TAP"}, {"product": "CAN"})
+    give_back(two_drinks, 220, (two_drinks.lines[1], "1"))
+    steak = charge("fig-square-2", {"product": "STK"})
+    give_back(steak, 300, key="fig-square-money")
+    whole = charge("fig-square-3", {"product": "COF"}, {"product": "TAP"})
+    give_back(whole, 100, key="fig-square-whole-1")
+    give_back(whole, 171, key="fig-square-whole-2")
+    voided = charge("fig-square-4", {"product": "STK"})
+    run("sale.sale.void", {"sale_id": str(voided.id), "reason": "Wrong table"})
+    assert sales_figures() == home_figures()
+    revenue, base, tax = sales_figures()
+    assert revenue == base + tax and revenue == 150 + 1800 - 300
+
+
+def test_a_refund_counts_on_the_day_of_its_sale_as_revenue_does():
+    today = timezone.localdate()
+    yesterdays = charge("fig-yesterday", {"product": "CAN", "quantity": "2"})
+    Sale.objects.filter(pk=yesterdays.id).update(business_day=today - dt.timedelta(days=1))
+    give_back(yesterdays, 220, (yesterdays.lines[0], "1"))
+    charge("fig-today", {"product": "COF"})
+    assert sales_figures(date_from=str(today), date_to=str(today)) == (121, 100, 21)

@@ -1187,7 +1187,7 @@ charging them is refused ("Services is not active in this business…").
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
-<!-- from WORKBOOK.md sha256:a7624823c2d0 -->
+<!-- from WORKBOOK.md sha256:f6aeede6156b -->
 Status: done
 Vertical: common
 Actor: employee (the history and the figures of their sales), manager (everyone's)
@@ -1196,7 +1196,11 @@ Steps:
 1. Open **Sales & POS → Sales**. At the top, the period ("Today" by default, "7 days", "30 days",
    "All"), counted in the business day.
 2. The period's figures: "Tickets", "Revenue", "Avg. ticket", "VAT", "Discounts" and "Voided". "Revenue"
-   already takes off what was refunded. The tax figure carries the name of the tax the period's sales
+   and "VAT" already take off what was refunded, and so does the taxable base the assistant gives: a
+   refund's tax and base are what its rectifying invoice took off, the same ones Home's income takes off,
+   so the two screens square; a refund whose rectifying invoice has not been issued yet does not take off
+   its tax until it is issued. As in the revenue, each refund counts on its sale's day. The tax figure
+   carries the name of the tax the period's sales
    were declared with: "VAT", "IGIC" if all of them were charged with IGIC (Canary Islands) or "IPSI"
    (Ceuta and Melilla). If in the period there are sales of two taxes (because the business changed
    territory halfway, for example), it is called "Taxes". With no sales in the period, it carries the tax
@@ -1221,7 +1225,7 @@ Steps:
    added with ⋮ ("Customize panel"). They update by themselves when a sale is charged, voided or refunded,
    without reloading. The panels count by the same rule as the screen's figures: the whole business or
    their own sales.
-In: nothing from other apps.
+In: from Invoicing, the base and the tax that each refund's rectifying invoice took off.
 Out: nothing saved. What each professional sold in the period (the assistant asks for it for the commission)
 counts by the same rule: whoever does not see the whole business gets only the lines of their own sales and, of
 the voucher sessions spent outside the till, those of their record. Staff asks for it as the platform, so that each
@@ -1252,7 +1256,8 @@ cannot be negative." or, with "1.000" in euros, "This amount can be read in two 
 before the start one, "The end date cannot be before the start date."; neither of them filters and the
 period rules. On Home, a panel for a day with no sales says 0, and one that cannot
 be read, "Unavailable".
-Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
+Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24, INVOICE-F09,
+INVOICE-F10, INVOICE-F44
 
 ### SALE-F29 See and reprint a sale's document
 <!-- from WORKBOOK.md sha256:3c94c7f54d2c -->
