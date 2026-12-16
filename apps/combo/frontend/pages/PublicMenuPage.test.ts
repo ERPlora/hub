@@ -97,6 +97,7 @@ describe('PublicMenuPage', () => {
     vi.mocked(openDoor).mockReturnValue({
       api: { call: vi.fn(() => new Promise(() => undefined)) },
       money: computed(() => undefined),
+      look: null,
     } as never);
     const s = await open();
     expect(text(s.inDoc('combo-door-loading'))).toBe('Loading the menus…');
