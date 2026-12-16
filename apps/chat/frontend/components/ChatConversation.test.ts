@@ -1,9 +1,10 @@
-// ChatConversation (CHAT-F06, F07, F11, F12, F13, F18): the open chat page's own part, the same window as ERPlora's
+// ChatConversation (CHAT-F06, F07, F11, F12, F13, F18, F22): the open chat page's own part, the same window as ERPlora's
 // support chat with the business's words. A first visit is the empty conversation with the email above the box, sent
 // with the first message, and who uses it under the box; then, under the conversation, whether the answers go by email.
 // The key stays in the browser by the business, an email's link brings it in its fragment (with a mark when the link
-// is the one to stop the emails, which only asks), and one that opens nothing goes back to the start, saying so.
-import { ConfirmDialog, type SupportChatMessage } from '@erplora/ui/components';
+// is the one to stop the emails, which only asks), and one that opens nothing goes back to the start, saying so. A
+// conversation the business blocked lets nobody write in it, and says why above the box.
+import { ConfirmDialog, SupportChat, type SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -25,7 +26,8 @@ const STORED = 'chat.key.salon-aurora';
 const PATH = '/p/salon-aurora/chat';
 const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
 const PHOTO = { id: 'a1', name: 'color.jpg', content_type: 'image/jpeg', size: 1200 };
-const READ = (emails: boolean, messages: SupportChatMessage[] = []) => ({ messages, has_more: false, emails });
+const READ = (emails: boolean, messages: SupportChatMessage[] = [], blocked = false) => ({ messages, has_more: false, emails, blocked });
+const CANNOT_WRITE = 'You cannot write in this chat.';
 
 function message(id: string, fields: Partial<SupportChatMessage> = {}): SupportChatMessage {
   return { id, author: 'customer', author_name: '', text: id, created_at: new Date().toISOString(), attachments: [], ...fields };
@@ -59,6 +61,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -235,5 +238,62 @@ describe('ChatConversation: the emails', () => {
     const s = await open(api);
     expect(s.asking()).toBe(false);
     expect(s.find('chat-start-lost').text()).toContain(NOT_FOUND.message);
+  });
+});
+
+describe('ChatConversation: blocked by the business', () => {
+  it('lets nobody write in a blocked conversation and says why above the box, keeping what was written', async () => {
+    localStorage.setItem(STORED, KEY);
+    const { api, calls } = door({ 'chat.public.messages': READ(true, [message('m1')], true) });
+    const s = await open(api);
+    expect(s.find('chat-blocked').text()).toBe(CANNOT_WRITE);
+    expect(s.follows('chat-blocked', 'support-chat-input')).toBe(true);
+    expect(s.wrapper.findComponent(SupportChat).props('canSend')).toBe(false);
+    await write(s, '¿Seguís ahí?');
+    expect(opsOf(calls)).not.toContain('chat.public.send');
+    expect(s.box()).toBe('¿Seguís ahí?');
+  });
+
+  it('a message the server refuses because it was blocked meanwhile is held, and the box says why', async () => {
+    localStorage.setItem(STORED, KEY);
+    const blocked = new ApiError(403, 'chat.blocked', CANNOT_WRITE);
+    const { api } = door({ 'chat.public.messages': READ(true, [message('m1')]), 'chat.public.send': blocked });
+    const s = await open(api);
+    expect(s.find('chat-blocked').exists()).toBe(false);
+    await write(s, '¿Seguís ahí?');
+    expect(s.find('chat-blocked').text()).toBe(CANNOT_WRITE);
+    expect(s.find('support-chat-send-failed').exists()).toBe(false);
+    expect(s.box()).toBe('¿Seguís ahí?');
+  });
+
+  it('starting with a blocked email says the server’s words under the email, keeping the message', async () => {
+    const blocked = new ApiError(403, 'chat.blocked', CANNOT_WRITE, { email: CANNOT_WRITE });
+    const { api } = door({ 'chat.public.send': blocked });
+    const s = await open(api);
+    await startAs(s);
+    await write(s, 'Hola');
+    expect([s.email()?.errorText, s.box()]).toEqual([CANNOT_WRITE, 'Hola']);
+    expect(s.find('support-chat-send-failed').exists()).toBe(false);
+  });
+
+  it('lets them write again once a read says the business unblocked it', async () => {
+    // Only the page's reading again every 10 s runs on a clock the test moves.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    localStorage.setItem(STORED, KEY);
+    const { api } = door({ 'chat.public.messages': [READ(true, [], true), READ(true, [], false)] });
+    const s = await open(api);
+    expect(s.find('chat-blocked').exists()).toBe(true);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await settle();
+    expect(s.find('chat-blocked').exists()).toBe(false);
+    expect(s.wrapper.findComponent(SupportChat).props('canSend')).toBe(true);
+  });
+
+  it('says why in Spanish', async () => {
+    localStorage.setItem(STORED, KEY);
+    const { api } = door({ 'chat.public.messages': READ(true, [], true) });
+    const s = await open(api);
+    await s.setLocale('es');
+    expect(s.find('chat-blocked').text()).toBe('No puedes escribir en este chat.');
   });
 });

@@ -14,6 +14,7 @@ export function conversationRow(over: Partial<ConversationOut> = {}): Conversati
     unread: false,
     replies_left: 3,
     emails: true,
+    blocked: false,
     started_at: '2030-03-12T08:00:00Z',
     last_message_at: '2030-03-12T09:00:00Z',
     last_message_preview: '¿Tenéis hueco el sábado?',

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // A conversation as the team answers it, the piece any window of the team shows (the conversations' screen and the
 // topbar's, keyed by the conversation): above, what the window puts first (the topbar's «Back»), the customer's email,
-// their card for whoever opens the customers, whether they get the answers by email and Open / Closed; below, the
-// thread and the box from the team's side, and above the box how many answers the team may still send until the
-// customer writes again.
-import { InlineFeedback, SupportChat } from '@erplora/ui/components';
+// their card for whoever opens the customers, whether they get the answers by email, whether they are blocked, Open /
+// Closed and the «⋮» that blocks or unblocks them; below, the thread and the box from the team's side, and above the
+// box how many answers the team may still send until the customer writes again.
+import { InlineFeedback, StatusPill, SupportChat } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonLabel, IonNote, IonSegment, IonSegmentButton } from '@ionic/vue';
@@ -13,8 +13,10 @@ import { RouterLink } from 'vue-router';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useAttachments } from '../composables/useAttachments';
+import { useBlocking } from '../composables/useBlocking';
 import { useTeamConversation } from '../composables/useTeamConversation';
 import type { ConversationStatus } from '../operations';
+import ConversationMenu from './ConversationMenu.vue';
 
 const props = defineProps<{ conversationId: string }>();
 /** Who the conversation is with, for the title of the window that shows it. */
@@ -30,6 +32,8 @@ const session = useSession();
 const { api } = useLiveClient();
 const team = useTeamConversation(props.conversationId);
 const { conversation, thread, loading, failed, gone, statusPending, statusError } = team;
+const blocking = useBlocking(props.conversationId);
+const { pending: blockPending, error: blockError } = blocking;
 const { shown, attachmentUrl, open } = useAttachments(
   {
     fetch: (attachment) => api.call('chat.attachment.get', { conversation_id: props.conversationId, attachment_id: attachment.id }),
@@ -101,6 +105,13 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
           >
             {{ $t('chat.team.noEmails') }}
           </ion-note>
+          <StatusPill
+            v-if="conversation?.blocked"
+            size="sm"
+            tone="danger"
+            data-testid="chat-team-blocked"
+            :label="$t('chat.conversations.blocked')"
+          />
         </p>
         <ion-segment
           v-if="conversation"
@@ -121,6 +132,13 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
             <ion-label>{{ $t(`chat.conversations.status.${status}`) }}</ion-label>
           </ion-segment-button>
         </ion-segment>
+        <ConversationMenu
+          v-if="conversation"
+          :blocked="conversation.blocked"
+          :pending="blockPending"
+          @block="blocking.block"
+          @unblock="blocking.unblock"
+        />
       </header>
       <InlineFeedback
         v-if="statusError"
@@ -129,6 +147,14 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
         data-testid="chat-team-status-error"
       >
         {{ statusError.message }}
+      </InlineFeedback>
+      <InlineFeedback
+        v-if="blockError"
+        tone="danger"
+        role="alert"
+        data-testid="chat-team-block-error"
+      >
+        {{ blockError.message }}
       </InlineFeedback>
       <SupportChat
         class="team-conversation__chat"

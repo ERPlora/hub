@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next chat\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 09:33+0100\n"
+"POT-Creation-Date: 2026-12-16 10:07+0100\n"
 "PO-Revision-Date: 2026-12-04 02:30+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -50,36 +50,36 @@ msgstr ""
 "correo, con el enlace para seguir en el chat y para dejar de recibir esos "
 "correos."
 
-#: apps.py:40
+#: apps.py:42
 msgid "See the chat's conversations and answer them"
 msgstr "Ver las conversaciones del chat y contestarlas"
 
 # | msgid ""
 # | "Choose the chat's account, share its page and show its website button"
-#: apps.py:41
+#: apps.py:43
 msgid "Open or close the chat, share its page and show its website button"
 msgstr ""
 "Abrir o cerrar el chat, compartir su página y enseñar su botón en la web"
 
-#: apps.py:42
+#: apps.py:44
 msgid "Write on the chat page"
 msgstr "Escribir en la página del chat"
 
-#: apps.py:81
+#: apps.py:83
 msgctxt "chat menu"
 msgid "Conversations"
 msgstr "Conversaciones"
 
-#: apps.py:88
+#: apps.py:90
 msgctxt "chat menu"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: apps.py:100
+#: apps.py:102
 msgid "Unread chat conversations"
 msgstr "Conversaciones del chat sin leer"
 
-#: apps.py:106
+#: apps.py:108
 #, python-format
 msgid "%(count)d unread chat conversation"
 msgid_plural "%(count)d unread chat conversations"
@@ -87,7 +87,7 @@ msgstr[0] "%(count)d conversación del chat sin leer"
 msgstr[1] "%(count)d conversaciones del chat sin leer"
 msgstr[2] "%(count)d conversaciones del chat sin leer"
 
-#: apps.py:108
+#: apps.py:110
 msgid ""
 "If nobody reads a message in 5 minutes, an email goes to whoever answers the "
 "chat."
@@ -95,16 +95,16 @@ msgstr ""
 "Si nadie lee un mensaje en 5 minutos, sale un correo a quienes contestan el "
 "chat."
 
-#: apps.py:109
+#: apps.py:111
 msgid "Read the conversations"
 msgstr "Leer las conversaciones"
 
-#: apps.py:118
+#: apps.py:120
 #, python-brace-format
 msgid "Chat · {display_name}"
 msgstr "Chat · {display_name}"
 
-#: apps.py:118
+#: apps.py:120
 msgid "New chat message"
 msgstr "Mensaje nuevo en el chat"
 
@@ -393,7 +393,7 @@ msgid "We could not take this message. Try again in a few minutes."
 msgstr ""
 "No hemos podido recibir este mensaje. Inténtalo de nuevo en unos minutos."
 
-#: services/replies.py:31
+#: services/replies.py:32
 #, python-format
 msgid ""
 "The team has sent %(count)d message in a row. You can write again when the "

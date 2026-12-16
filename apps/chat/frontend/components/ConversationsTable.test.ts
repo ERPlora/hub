@@ -1,6 +1,6 @@
 // ConversationsTable (CHAT-F02, CHAT-F21): the conversations' table, the live `chat.conversation.list`, the newest
 // message first, 50 a page — the customer in bold while something is unread, the start of the last message, its time,
-// open or closed and unread —; a row, or its «Open», asks to open its conversation. On the conversations' screen it is
+// open or closed (and «Blocked» for a blocked visitor) and unread —; a row, or its «Open», asks to open its conversation. On the conversations' screen it is
 // searched, filtered, downloaded and kept in the address (ConversationsPage.test.ts); in the topbar's window, over any
 // screen, it is the plain list, which leaves the address of the screen under it alone.
 import { DataTable, EmptyState } from '@erplora/ui/components';
@@ -46,6 +46,12 @@ describe('ConversationsTable in the topbar’s window', () => {
     expect(s.wrapper.findAll('[data-testid=chat-bar-conversations-unread-name]').map((name) => name.text())).toEqual(['Carmen Ruiz']);
   });
 
+  it('says «Blocked» beside the status of a blocked visitor (CHAT-F22)', async () => {
+    const s = await inWindow();
+    await s.result(LIST, { ...PAGE, rows: [conversationRow({ blocked: true }), LUIS] });
+    expect(s.wrapper.findAll('[data-testid=chat-bar-conversations-blocked]').map((pill) => pill.text())).toEqual(['Blocked']);
+  });
+
   it('a row, or its «Open», asks to open its conversation, and the screen’s address stays as it was', async () => {
     const s = await inWindow();
     await s.result(LIST, PAGE);
@@ -78,5 +84,7 @@ describe('ConversationsTable in the topbar’s window', () => {
     const s = await inWindow({ locale: 'es' });
     await s.result(LIST, PAGE);
     expect(s.prop<Column[]>('columns').map((column) => column.label)).toEqual(['Cliente', 'Último mensaje', 'Hora', 'Estado', 'Sin leer']);
+    await s.result(LIST, { ...PAGE, rows: [conversationRow({ blocked: true })] }, {}, 2);
+    expect(s.find('chat-bar-conversations-blocked').text()).toBe('Bloqueado');
   });
 });

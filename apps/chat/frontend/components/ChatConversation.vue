@@ -2,8 +2,8 @@
 // The open chat page's own part: the conversation, in the same window as ERPlora's support chat with the business's
 // words. Before the first message, the customer's email goes above the box, sent with it, and who uses it under the box;
 // once the conversation has its key, under it, whether its answers go by email. A key that opens nothing goes back to
-// the start, which says so.
-import { SupportChat, type SupportChatDraft } from '@erplora/ui/components';
+// the start, which says so. A conversation the business blocked takes no message, and says why above the box.
+import { InlineFeedback, SupportChat, type SupportChatDraft } from '@erplora/ui/components';
 import { type ApiClient, ApiError, useRecaptcha } from '@erplora/ui/sdk';
 import { shallowRef, watch } from 'vue';
 
@@ -37,7 +37,7 @@ const website = shallowRef('');
 /** What the email lacks, in the page's or the server's words. */
 const emailError = shallowRef('');
 const conversation = useConversation(props.api, keys, { contact: () => ({ email: email.value.trim(), website: website.value }) });
-const { thread, loading, failed, lost, emails, send, loadEarlier, retry } = conversation;
+const { thread, loading, failed, lost, emails, blocked, send, loadEarlier, retry } = conversation;
 const choice = useEmails(props.api, keys, conversation);
 const { shown, attachmentUrl, open } = useAttachments(
   {
@@ -72,6 +72,8 @@ async function sendMessage(draft: SupportChatDraft): Promise<boolean> {
       return false;
     }
     if (refusal?.code === 'chat.closed') emit('closed');
+    // Said above the box once the conversation knows it is blocked: what was written stays there.
+    if (blocked.value) return false;
     throw error;
   }
 }
@@ -91,21 +93,31 @@ async function sendMessage(draft: SupportChatDraft): Promise<boolean> {
       empty-message=""
       :agent-name="businessName"
       :attachment-url="attachmentUrl"
+      :can-send="!blocked"
       :send="sendMessage"
       @retry="retry"
       @load-more="loadEarlier"
       @open-attachment="open"
     >
       <template
-        v-if="!key"
+        v-if="!key || blocked"
         #fields
       >
         <ChatStart
+          v-if="!key"
           v-model:email="email"
           v-model:website="website"
           :error="emailError"
           :lost="lost"
         />
+        <InlineFeedback
+          v-else
+          tone="warning"
+          role="status"
+          data-testid="chat-blocked"
+        >
+          {{ $t('chat.door.blocked') }}
+        </InlineFeedback>
       </template>
     </SupportChat>
     <ChatPrivacy

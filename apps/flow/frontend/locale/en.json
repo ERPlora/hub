@@ -1016,6 +1016,8 @@
       "chat__conversation__customer_linked": "a chat conversation is linked to a customer",
       "chat__conversation__erased": "a chat conversation is erased",
       "chat__conversation__emails_changed": "a chat customer stops or asks again for the emails of the answers",
+      "chat__conversation__blocked": "a chat visitor is blocked",
+      "chat__conversation__unblocked": "a chat visitor is unblocked",
       "redsys__settings__updated": "the Redsys settings change",
       "redsys__payment__started": "a customer goes to pay their check by card",
       "redsys__payment__paid": "a card payment from a table is charged",

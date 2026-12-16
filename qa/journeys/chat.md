@@ -31,6 +31,7 @@ Para qué: abrir el chat del negocio a los clientes, que una clienta escriba des
 13. CHAT-F18 — la clienta se da de baja desde el enlace de un correo, la empleada lo ve y después ella vuelve a pedirlos.
 14. CHAT-F15 — un cliente sin ficha escribe a la hora de cerrar y nadie abre su conversación en 5 minutos.
 15. CHAT-F12 — el mismo cliente manda muchos mensajes seguidos desde su móvil.
-16. CHAT-F13 — el propietario cierra el chat por vacaciones; la empleada contesta al último cliente igualmente.
-17. CHAT-F01 — a la vuelta, el propietario lo abre otra vez.
-18. CUSTOMER-F16, CHAT-F17 — la clienta pide que borren sus datos y el propietario los borra en Clientes.
+16. CHAT-F22 — como sigue molestando, la empleada lo bloquea desde su conversación: ya no puede escribir en ella ni empezar otra con su correo; al día siguiente lo desbloquea y vuelve a poder.
+17. CHAT-F13 — el propietario cierra el chat por vacaciones; la empleada contesta al último cliente igualmente.
+18. CHAT-F01 — a la vuelta, el propietario lo abre otra vez.
+19. CUSTOMER-F16, CHAT-F17 — la clienta pide que borren sus datos y el propietario los borra en Clientes.
