@@ -288,6 +288,9 @@ export function qrWindow(page: Page) {
     sheet: modal.frameLocator(frame).locator('.qr-sheet'),
     download: modal.locator('[data-testid=online-order-qr-window-download]'),
     print: modal.locator('[data-testid=online-order-qr-window-print]'),
+    ticket: modal.locator('[data-testid=online-order-qr-window-ticket]'),
+    /** Where the frame of the page sits, and where the window's paper does. */
+    boxes: async () => ({ frame: await modal.locator(frame).boundingBox(), paper: await modal.locator('ion-content').boundingBox() }),
     close: modal.locator('[data-testid=online-order-qr-window-close]'),
     /** Each card of the page: its words and whether its QR is drawn inside the page. */
     cards: (): Promise<PrintedQr['cards']> =>

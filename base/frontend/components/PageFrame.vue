@@ -36,17 +36,17 @@ const state = shallowRef<'loading' | 'ready' | 'failed'>('loading');
 const refusal = shallowRef('');
 const height = shallowRef(0);
 /** The width of what the page holds, when fitted to it. */
-const width = shallowRef(0);
+const contentWidth = shallowRef(0);
 const stageWidth = shallowRef(0);
 const loads = shallowRef(0);
-const paperWidth = computed(() => width.value || A4_WIDTH);
+const paperWidth = computed(() => contentWidth.value || A4_WIDTH);
 const scale = computed(() => (stageWidth.value > 0 ? Math.min(1, stageWidth.value / paperWidth.value) : 1));
 
 function arrived(): void {
   const doc = frame.value?.contentDocument;
   const content = doc?.querySelector(props.marker);
   if (doc && content) {
-    if (props.fit) width.value = Math.ceil(content.getBoundingClientRect().width);
+    if (props.fit) contentWidth.value = Math.ceil(content.getBoundingClientRect().width);
     height.value = doc.documentElement.scrollHeight;
     state.value = 'ready';
     emit('ready');
@@ -72,7 +72,7 @@ function reload(): void {
   state.value = 'loading';
   // Measured from nothing: a page's height is never less than its frame's.
   height.value = 0;
-  width.value = 0;
+  contentWidth.value = 0;
   loads.value += 1;
 }
 
@@ -100,7 +100,7 @@ defineExpose({ print });
   <div
     class="page-frame"
     :class="{ 'page-frame--fit': props.fit }"
-    :style="width ? { '--page-frame-width': `${width + 2}px` } : undefined"
+    :style="contentWidth ? { '--page-frame-width': `${contentWidth + 2}px` } : undefined"
   >
     <InlineFeedback
       v-if="state === 'failed'"
@@ -147,7 +147,7 @@ defineExpose({ print });
         :src="props.src"
         :title="props.title"
         sandbox="allow-same-origin allow-modals"
-        :style="{ height: `${height}px`, transform: `scale(${scale})`, ...(width ? { width: `${width}px` } : {}) }"
+        :style="{ height: `${height}px`, transform: `scale(${scale})`, ...(contentWidth ? { width: `${contentWidth}px` } : {}) }"
         :data-testid="`${props.testid}-frame`"
         @load="arrived"
       />
