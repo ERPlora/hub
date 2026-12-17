@@ -72,7 +72,7 @@ describe.each([
     await m.live();
     await m.result(screen.list as never, page([screen.row]));
     await flush();
-    expect(m.wrapper.findComponent(screen.window as Component).props('open')).toBe(false);
+    expect((m.wrapper.findComponent(screen.window as Component).props() as Record<string, unknown>).open).toBe(false);
     expect(m.sent().filter((call) => call.path.endsWith('/detail'))).toEqual([]);
   });
 });
