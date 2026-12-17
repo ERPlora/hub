@@ -21,8 +21,10 @@ Con cada respuesta, el cliente recibe un correo con el enlace para seguir la con
   web la abre en una ventana encima de la web, sin salir de ella, desde el botón y desde «Chat» en su barra y en su pie. El cliente escribe su mensaje y su correo, sin cuenta ni código, y el mensaje llega al momento; también puede
   mandar fotos o archivos. Se ve bien en el móvil y en el ordenador, en el idioma de su navegador.
 - **El navegador recuerda su conversación.** Al volver desde el mismo navegador la ve sin dar nada más. En otro
-  dispositivo, o si su navegador la ha olvidado, la abre con el enlace de cualquier correo con una respuesta. Escribir
-  un correo no enseña las conversaciones de ese correo.
+  dispositivo, o si su navegador la ha olvidado, la abre con el enlace de cualquier correo con una respuesta.
+- **Un correo, una conversación.** Cada correo tiene una sola conversación con tu negocio, con un enlace que no
+  cambia. Escribir con un correo que ya la tiene, sin su enlace, deja el mensaje en ella sin enseñarla, y el enlace
+  para seguirla le llega a ese correo.
 - **Un solo chat por negocio.** Todo el que tiene el permiso del Chat ve todas las conversaciones y las contesta, sin
   bandejas por persona, sin asignar y sin notas internas. Cada conversación lleva el correo del cliente y está abierta o
   cerrada; un mensaje nuevo del cliente la reabre. Abrirla la da por leída para todo el equipo.
@@ -42,7 +44,9 @@ Con cada respuesta, el cliente recibe un correo con el enlace para seguir la con
   borra también sus conversaciones.
 - **Contra el abuso**, la comprobación de que escribe una persona, límites de mensajes seguidos y un campo oculto para
   robots, como en Reservas online. Si alguien molesta, lo bloqueas desde su conversación: ni ella ni nadie que dé su
-  correo puede volver a escribir, hasta que lo desbloqueas desde la misma conversación. La página no manda correos a nadie: el único correo que recibe el cliente es la respuesta de una persona de tu equipo. Los archivos del chat
+  correo puede volver a escribir, hasta que lo desbloqueas desde la misma conversación. La página solo manda un correo
+  cuando alguien escribe sin el enlace con un correo que ya tiene conversación: el enlace para seguirla, a ese correo y
+  como mucho uno por hora; los demás que recibe el cliente son las respuestas de tu equipo. Los archivos del chat
   cuentan en el espacio de ficheros de tu plan.
 
 Sirve igual a la peluquería (la clienta pregunta si hay hueco el sábado y manda una foto del color que quiere) y al
@@ -194,6 +198,10 @@ El enlace de un correo con una respuesta abre la misma página con esa conversac
 darse de baja abre la conversación con la pregunta «¿Dejar de recibir correos de esta conversación?», **Dejar de
 recibirlos** y **Cancelar**.
 
+Si el correo ya tiene una conversación con el negocio y el navegador no tiene su enlace, el mensaje entra en ella, pero
+la página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a <correo> el
+enlace para seguir esta conversación.», y el cuadro queda vacío para escribir otro.
+
 Con el chat cerrado, debajo del logo y el nombre: «El chat de <negocio> no está disponible», con **Ir a la web** si el
 negocio tiene su página web publicada, sin conversaciones. Abierta con el enlace de darse de baja de un correo, debajo
 sale la misma pregunta y, tras contestarla, si recibe o no los correos de esa conversación.
@@ -203,6 +211,11 @@ Con cada respuesta del equipo, al momento, un correo desde el correo de ERPlora 
 del negocio, la respuesta (quién la escribió, cuándo y su texto; sus archivos se abren en el chat) y **Seguir en el
 chat**, que abre esa conversación en cualquier dispositivo. Al pie dice que se contesta en el chat (responder al correo
 no llega a nadie) y lleva «Dejar de recibir estos correos». Va en el idioma de su conversación.
+
+Si alguien escribe sin el enlace con un correo que ya tiene conversación, a ese correo le llega, como mucho uno por
+hora, «Tu conversación con <negocio>»: «Has escrito en el chat de <negocio> con este correo. Sigue la conversación
+aquí:», con el enlace de la conversación, «Si no has sido tú, no tienes que hacer nada.» y «Dejar de recibir estos
+correos». Con la baja puesta no sale.
 
 ## Estados de cada pantalla
 
@@ -310,12 +323,13 @@ Pasos:
 2. Pulsa **Imprimir**: se imprime la hoja con el logo, el nombre del negocio, el QR y «Escanea para escribirnos», para
    el mostrador, la mesa o el escaparate.
 3. O pulsa **Descargar**: se guarda el QR como imagen PNG, para ponerlo donde quieras.
-4. Quien escanea el QR o abre el enlace llega a la página del chat.
+4. Quien escanea el QR o abre el enlace llega a la página del chat y escribe con su correo; si ese correo ya tiene
+   conversación, la sigue con el enlace que le llega a ese correo (CHAT-F11).
 Entra: la dirección de la página del chat, que no cambia.
 Sale: nada cambia en el Hub.
 Si falla: si el QR no se puede dibujar, en su lugar «No se ha podido dibujar el QR.», y **Imprimir** y **Descargar** no
 se pueden pulsar; si no se puede imprimir, un aviso con el motivo.
-Implicados: CHAT-F06
+Implicados: CHAT-F06, CHAT-F11
 
 ### CHAT-F05 Enseñar u ocultar el botón en la web
 Estado: hecho
@@ -349,9 +363,14 @@ Pasos:
 4. En **Chat → Conversaciones** aparece una conversación nueva, abierta y sin leer, con su correo, o con el nombre de
    su ficha de Clientes si ese correo es el de una sola ficha.
 5. El navegador recuerda la conversación: al volver a la página la ve.
+6. Si ese correo ya tiene una conversación con el negocio, el mensaje entra en ella y le llega al negocio igual, pero la
+   página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a <correo> el
+   enlace para seguir esta conversación.», y el enlace le llega a ese correo (CHAT-F11).
 Entra: el correo, el texto y los archivos del cliente; el idioma de su navegador.
 Sale: la conversación con su primer mensaje y su llave, que guarda el navegador; avisos `chat.conversation.started` y
-`chat.message.received`. La campana, el sonido y el aviso de la app (CHAT-F14).
+`chat.message.received`. La campana, el sonido y el aviso de la app (CHAT-F14). Con un correo que ya tenía
+conversación, el mensaje en ella, el aviso `chat.message.received` y el correo con su enlace, sin llave para el
+navegador.
 Si falla: un correo vacío dice «Escribe tu correo.» y uno que no es una dirección, «Escribe una dirección de correo
 válida.», debajo de su campo, con lo escrito conservado. Si el mensaje no sale, encima del cuadro «No se ha podido
 enviar el mensaje. Lo que has escrito sigue aquí: inténtalo de nuevo.», con el texto y los archivos conservados;
@@ -431,12 +450,15 @@ Pasos:
 4. El correo dice que se contesta en el chat: responder a ese correo no llega a nadie. Al pie lleva «Dejar de recibir
    estos correos».
 5. Si el cliente se ha dado de baja de los correos de esa conversación, no sale ninguno.
-Entra: la respuesta del equipo y si el cliente quiere los correos de esa conversación.
+6. Si alguien escribe sin el enlace con el correo de la conversación, a ese correo le llega su enlace (CHAT-F11), con
+   «Dejar de recibir estos correos», como mucho uno por hora.
+Entra: la respuesta del equipo, o el mensaje escrito sin el enlace, y si el cliente quiere los correos de esa
+conversación.
 Sale: el correo, en el idioma de la conversación; la conversación no cambia.
 Si falla: si el correo no sale, se vuelve a intentar al minuto siguiente y después cada vez más espaciado (2, 4, 8…
 minutos), hasta 8 intentos en unas dos horas, sin repetir lo que ya salió; a una dirección que no admite correo no se le
 vuelve a intentar.
-Implicados: CHAT-F08, CHAT-F11, CHAT-F18
+Implicados: CHAT-F06, CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Volver a la conversación en el mismo navegador o con el enlace del correo
 Estado: hecho
@@ -448,14 +470,20 @@ Pasos:
    mientras tanto.
 2. Desde otro dispositivo, o si su navegador la ha olvidado, toca **Seguir en el chat** en cualquier correo con una
    respuesta: se abre esa conversación, y ese navegador la recuerda desde entonces.
-3. Dar su correo en otro navegador empieza una conversación nueva, sin enseñar ninguna anterior.
-Entra: la llave que guarda el navegador o la del enlace.
-Sale: la conversación, para leer y seguir escribiendo.
+3. Si en otro navegador, sin el enlace, escribe con su correo, el mensaje entra en su conversación, pero la página no la
+   enseña: dice «Mensaje enviado. Te hemos enviado a <correo> el enlace para seguir esta conversación.», y a ese correo
+   le llega «Tu conversación con <negocio>», con el enlace, como mucho uno por hora (CHAT-F10). Con ese enlace se abre la
+   conversación entera, con ese mensaje. Quien escribe con un correo que no es el suyo no ve nada de la conversación.
+4. El enlace es siempre el mismo para ese correo, también si su conversación se borró y vuelve a escribir: entonces
+   abre la nueva.
+Entra: la llave que guarda el navegador o la del enlace; o su correo sin el enlace.
+Sale: la conversación, para leer y seguir escribiendo; con su correo sin el enlace, el mensaje en ella y el correo con
+el enlace.
 Si falla: un enlace que ya no abre nada (se borraron los datos del cliente) dice «Este enlace ya no abre ninguna
 conversación. Puedes empezar otra.», con lo necesario para empezar otra, y el navegador sigue recordando la
 conversación que tenía. Si la conversación no se puede cargar, el motivo con **Reintentar**, y se puede seguir
 escribiendo.
-Implicados: CHAT-F06, CHAT-F10, CHAT-F17
+Implicados: CHAT-F06, CHAT-F10, CHAT-F17, CHAT-F23
 
 ### CHAT-F12 Demasiados mensajes seguidos
 Estado: hecho
@@ -558,8 +586,8 @@ Pantalla: ninguna (se borra desde la ficha, en Clientes)
 Pasos:
 1. En Clientes se borran los datos personales de una ficha.
 2. Todas las conversaciones del chat unidas a esa ficha se borran, con sus mensajes y sus archivos, y salen de la lista.
-   Si su correo estaba bloqueado y no le queda otra conversación, el bloqueo también se quita.
-3. Si el cliente vuelve a escribir, empieza una conversación nueva.
+   Si su correo estaba bloqueado, el bloqueo también se quita.
+3. Si el cliente vuelve a escribir, empieza una conversación nueva, que abre el mismo enlace de sus correos.
 Entra: el aviso `customer.customer.erased`.
 Sale: las conversaciones, sus mensajes y sus archivos, borrados; aviso `chat.conversation.erased` por cada una.
 Si falla: el aviso se vuelve a intentar; repetirlo no cambia nada.
@@ -582,7 +610,7 @@ Pasos:
 6. Con el chat cerrado el enlace funciona igual: la página dice que el chat no está disponible, no enseña la
    conversación y, debajo, pregunta y da de baja (CHAT-F13).
 Entra: la llave de la conversación y lo que elige el cliente.
-Sale: la conversación con sus correos o sin ellos; las demás conversaciones de ese correo no cambian.
+Sale: la conversación con sus correos o sin ellos; con la baja puesta tampoco sale el correo con su enlace (CHAT-F11).
 Si falla: si no se puede guardar, el motivo encima de la pregunta o del estado, sin cambiar nada, y se puede repetir.
 Un enlace que ya no abre nada, como al volver a la conversación.
 Implicados: CHAT-F03, CHAT-F10, CHAT-F11, CHAT-F13
@@ -656,13 +684,13 @@ Pasos:
    visitante?»: «Bloqueado» sale junto a su correo y en su fila de la lista.
 2. Desde entonces, ni esa conversación ni nadie que dé ese correo, con mayúsculas o sin ellas, puede escribir: en la
    página del chat, **Enviar** no se puede pulsar y encima del cuadro dice «No puedes escribir en este chat.», con lo
-   escrito conservado; quien empieza una conversación con ese correo lo ve debajo del campo del correo.
+   escrito conservado; quien escribe con ese correo desde otro navegador lo ve debajo del campo del correo.
 3. La conversación sigue en la lista, con lo que se escribió, y el equipo puede seguir contestándola.
 4. Para desbloquearlo, abre el menú «⋮» de la misma conversación y pulsa **Desbloquear**: vuelve a poder escribir.
-5. Borrar los datos del cliente en Clientes quita también su bloqueo, si no le queda otra conversación (CHAT-F17).
+5. Borrar los datos del cliente en Clientes quita también su bloqueo (CHAT-F17).
 Entra: la conversación y su correo.
 Sale: el correo bloqueado, con quién lo bloqueó y cuándo, o desbloqueado; aviso `chat.conversation.blocked` o
-`chat.conversation.unblocked`. Bloquearlo otra vez, o desde otra conversación del mismo correo, no cambia nada.
+`chat.conversation.unblocked`. Bloquearlo otra vez no cambia nada.
 Si falla: el motivo dentro de la ventana; nada cambia.
 Implicados: CHAT-F06, CHAT-F07, CHAT-F17
 
@@ -673,9 +701,8 @@ Actor: sistema
 Pantalla: ninguna (se ve en Conversaciones)
 Pasos:
 1. Una vez al día se borran las conversaciones cuyo último mensaje cumplió 365 días, con sus mensajes y sus archivos,
-   sin mandar la transcripción a nadie. Si su correo estaba bloqueado y no le queda otra conversación, el bloqueo
-   también se quita.
-2. Salen de la lista, y el enlace de sus correos ya no abre nada.
+   sin mandar la transcripción a nadie. Si su correo estaba bloqueado, el bloqueo también se quita.
+2. Salen de la lista, y el enlace de sus correos ya no abre nada hasta que ese correo vuelve a escribir.
 3. Si el cliente vuelve a escribir, empieza una conversación nueva.
 Entra: la fecha del último mensaje de cada conversación.
 Sale: las conversaciones, sus mensajes y sus archivos, borrados; aviso `chat.conversation.erased` por cada una.
@@ -736,16 +763,16 @@ nombres de las fichas.
 | `chat.conversation.set_status` | Abierta o cerrada | F09, F21 |
 | `chat.conversation.block` | Bloquea el correo de la conversación, con quién y cuándo: ni sus conversaciones ni nadie que lo dé vuelve a escribir; repetir no cambia nada | F22 |
 | `chat.conversation.unblock` | Desbloquea el correo de la conversación; repetir no cambia nada | F22 |
-| `chat.public.send` | Guarda un mensaje del cliente con sus archivos; el primero, con su correo, empieza la conversación, la une a la ficha de ese correo y da la llave que guarda la página; uno nuevo reabre la conversación cerrada y deja al equipo otra vez 3 mensajes; pide una clave por mensaje, y repetir no lo duplica; rechaza el de una conversación bloqueada y el que da un correo bloqueado | F06, F07, F12, F16, F19, F20, F22 |
+| `chat.public.send` | Guarda un mensaje del cliente con sus archivos; el primero de un correo empieza su conversación, la une a la ficha de ese correo y da la llave que guarda la página; uno sin llave con un correo que ya tiene conversación entra en ella sin dar nada de ella y manda a ese correo su enlace, como mucho uno por hora; uno nuevo reabre la conversación cerrada y deja al equipo otra vez 3 mensajes; pide una clave por mensaje, y repetir no lo duplica; rechaza el de una conversación bloqueada y el que da un correo bloqueado | F06, F07, F11, F12, F16, F19, F20, F22 |
 | `chat.public.set_emails` | Con la llave de la conversación, guarda si el cliente quiere o no los correos de sus respuestas, también con el chat cerrado | F13, F18 |
 
 Del sistema (sin ruta pública):
 
 | Operación | Quién la llama | Flujos |
 |---|---|---|
-| `chat.reply_email.claim`, `chat.reply_email.record` | el correo de cada respuesta al cliente: lo toma con su arriendo y apunta cómo acabó | F10 |
+| `chat.reply_email.claim`, `chat.reply_email.record` | el correo de cada respuesta al cliente, y el del enlace de su conversación: lo toma con su arriendo y apunta cómo acabó | F10, F11 |
 | `chat.reply_email.next_due` | el planificador: cuándo hay que volver a intentar el correo de una respuesta que no salió | F10 |
-| `chat.reply_email.run` | la tarea programada que vuelve a intentar los correos al cliente que no salieron | F10 |
+| `chat.reply_email.run` | la tarea programada que vuelve a intentar los correos al cliente que no salieron | F10, F11 |
 | `chat.team_alert.next_due` | el planificador: cuándo toca el siguiente correo al equipo | F15 |
 | `chat.team_alert.run` | la tarea programada de cada minuto que manda los correos al equipo | F15 |
 | `chat.team_alert.claim`, `chat.team_alert.record` | cada correo al equipo: lo toma y apunta a quién le salió | F15 |
@@ -802,17 +829,25 @@ Todas las claves son UUIDv7.
   estaba abierto a los clientes si sus ajustes tenían una cuenta de correo: los ajustes guardados sin cuenta pasan a
   `is_open` cerrado y los que la tenían, abierto. Un negocio con el Chat encendido que nunca guardó sus ajustes queda
   abierto, pero su web no enseña el botón hasta que lo encienda.
-- `Conversation`: `email` (el que dio el cliente), `customer` (FK nula a la ficha, `SET_NULL`), `status` (abierta o
-  cerrada), `language` (`en` o `es`, el de la página al empezar), `token_hash` (SHA-256 de la llave del enlace, única),
+- `Conversation`: `email` (el que dio el cliente; una conversación por correo, sin distinguir mayúsculas ni los espacios
+  de los lados, con la restricción única `chat_conversation_one_per_email` sobre `LOWER(TRIM(email))`), `customer` (FK
+  nula a la ficha, `SET_NULL`), `status` (abierta o cerrada), `language` (`en` o `es`, el de la página al empezar),
+  `token_hash` (SHA-256 de la llave del enlace, única), `link_emailed_at` (cuándo salió por última vez su enlace a su
+  correo para alguien que escribió sin él),
   `started_at`, `last_message_at` y `last_message_preview` (para la lista), `unread_since` (el
   primer mensaje del cliente sin leer; nulo, leída), `replies_in_a_row` (las respuestas del equipo desde el último
   mensaje del cliente), `unsubscribed_at` (cuándo se dio de baja de los correos; nulo, los recibe), `team_alerted_at`,
   `team_alert_keys` (los correos al equipo de su primer mensaje sin leer que ya salieron, para no repetirlos),
   `alert_claimed_until` (el arriendo del correo al equipo) y `updated_at`. La tabla `chat_conversation` se conserva.
+  La migración `0008` junta las conversaciones de un mismo correo en la de su mensaje más reciente, con los mensajes y
+  los archivos de las demás, la ficha si la elegida no tenía y su primer mensaje sin leer, borra las demás y vuelve a
+  firmar la llave de todas; hacia atrás no las separa y vuelve a firmar cada llave por el id de su conversación. La
+  `0009` pone la restricción.
 - `Message`: `conversation`, `author` (cliente o equipo), `author_name` (la firma de quien contesta, al escribir),
   `text`, `client_key` (única: un reintento no duplica), `created_at` y, en una respuesta del equipo, su correo al
-  cliente: `email_status` (ninguno, pendiente, enviándose, enviado o no enviado; ninguno en los del cliente y en las
-  respuestas con la baja puesta o de una demo), `email_due_at` (cuándo toca su próximo intento o acaba el arriendo de
+  cliente: `email_status` (ninguno, pendiente, enviándose, enviado o no enviado; ninguno en los del cliente, salvo el que
+  se escribió sin la llave con un correo que ya tenía conversación, que lleva el correo con su enlace, y en los mensajes
+  con la baja puesta o de una demo), `email_due_at` (cuándo toca su próximo intento o acaba el arriendo de
   quien lo envía; nulo, terminado, con su índice parcial) y `email_tries`.
 - `Attachment`: `message`, `name`, `content_type`, `size` y `file_key` (`chat/<id>` en `storages["hub_files"]`, bajo el
   prefijo del negocio); sin deduplicar.
@@ -832,9 +867,14 @@ Todas las claves son UUIDv7.
   conversación en el cuerpo. Los archivos viajan en base64 dentro del JSON, como en el chat de soporte: la puerta acepta
   en esas llamadas un cuerpo de hasta 28 MB (20 MB de archivos en base64). El primer mensaje lleva el campo trampa
   (`website`) de Reservas online.
-- **La llave de la conversación.** `key_for`: HMAC de la clave del Hub sobre el id de la conversación, de la que se
-  guarda el SHA-256. `chat.public.send` la da con el primer mensaje y la página la guarda por negocio en el
-  almacenamiento del navegador (`useConversationKey`). Los correos la llevan en el fragmento
+- **La llave de la conversación.** `key_for` (`keys.py`): HMAC-SHA256 de la clave del Hub sobre el negocio (su id,
+  `base.operations.hub_id`, el mismo que guarda su base en `base_hub_identity`) y el correo sin mayúsculas ni espacios
+  a los lados, en base64url sin relleno, de la que se guarda el SHA-256. Es siempre la misma para ese negocio y ese
+  correo, también si su conversación se borró y se empieza otra. Cada mensaje del cliente y cada respuesta vuelven a
+  guardar su hash (`seal`): una conversación que firmó el código anterior por su id, durante un despliegue, toma la de
+  su correo con su siguiente mensaje. `chat.public.send` la da con el primer mensaje de un correo y con cada mensaje que
+  la trae, y la página guarda la que le da cada respuesta, por negocio, en el almacenamiento del navegador
+  (`useConversationKey`). Los correos la llevan en el fragmento
   (`/p/<slug>/chat#<llave>`), que el navegador nunca manda al servidor: no queda en los registros de acceso ni del
   balanceador. La página la lee y la quita de la barra de direcciones, con el chat abierto o cerrado, y la guarda en
   lugar de la que tenía solo cuando abre su conversación: un enlace viejo no le hace olvidar la que ya tenía. Con el
@@ -850,9 +890,21 @@ Todas las claves son UUIDv7.
   lecturas y `chat.public.set_emails` no lo llevan: no envían nada a nadie.
 - **Un mensaje, una vez.** Cada mensaje lleva una clave que pone la página o la ventana del equipo (la misma al
   reintentar): `Message.client_key` es única.
+- **Un correo, una conversación.** Sin llave, `chat.public.send` busca la conversación del correo con la misma
+  expresión que la restricción (`of_email` de `queries/public.py`) y la bloquea; sin ninguna, la empieza. Dos primeros
+  mensajes de un mismo correo a la vez: el segundo choca con la restricción y entra en la conversación del primero. Con
+  conversación, el mensaje entra en ella con todo lo de un mensaje del cliente (la reabre, queda sin leer, avisa y deja
+  al equipo otra vez 3 mensajes), pero la respuesta no lleva ni la llave ni el mensaje (`key: ""`, `message: null`), y
+  un reintento con su clave contesta lo mismo; la llave solo la da el mensaje que empezó la conversación o el que la
+  trajo. Ese mensaje deja pendiente el correo con el enlace por la misma cola que el de cada respuesta, salvo si salió
+  otro hace menos de una hora (`link_emailed_at`), con la baja puesta o en una demo, y la respuesta a la página es la
+  misma en todos los casos. La página lo dice encima del campo del correo (`chat-start-emailed`) y no guarda nada. Sin
+  la llave no se lee nada de la conversación: ni sus mensajes, ni sus archivos, ni las consultas vivas, que son del
+  equipo (el visitante solo tiene `chat.public`).
 - **Los límites**, con `base.throttle` (la caché, sin filas), por la huella de la conexión (HMAC de su dirección de red
-  con la clave del Hub, como Reservas online): 20 mensajes cada 10 minutos y 3 conversaciones nuevas por hora por
-  conexión, y 300 mensajes por hora por negocio. 429 `chat.too_many_messages` y `chat.busy`, en el idioma del
+  con la clave del Hub, como Reservas online): 20 mensajes cada 10 minutos y 3 mensajes sin llave por hora (los que
+  empiezan una conversación o escriben con un correo que ya la tiene) por conexión, y 300 mensajes por hora por
+  negocio. 429 `chat.too_many_messages` y `chat.busy`, en el idioma del
   visitante.
 - **Sin conexión viva para el cliente.** Un visitante no tiene sesión para las consultas vivas: la página vuelve a leer
   `chat.public.messages` cada 10 segundos mientras está abierta, también en segundo plano (el navegador espacia esas
@@ -884,6 +936,10 @@ Todas las claves son UUIDv7.
     de la marca, pregunta si se confirma y quita las dos de la barra de direcciones; como el fragmento, la marca no
     llega al servidor. Con `unsubscribed_at` puesto no sale ninguno. Una dirección que el servidor de correo rechaza no
     se vuelve a intentar.
+  - Al cliente, el enlace de su conversación, cuando alguien escribe sin la llave con su correo: lo lleva el mensaje
+    del cliente que lo pidió, por la misma cola (`email_status`, `claim`, `record`, el reintento y el `Message-ID`), con
+    `letter_of` de `queries/reply_emails.py` escribiendo «Tu conversación con <negocio>» (`chat/link_email.txt`) en
+    lugar de la respuesta: el enlace, «Si no has sido tú, no tienes que hacer nada.» y el de baja.
   - Al equipo: uno por conversación y persona, a la gente del negocio con usuario, correo y el permiso `chat.reply`; al
     apuntarlo se pone `team_alerted_at`. Si a alguien no le salió, `team_alert_keys` guarda los que sí salieron y el
     reintento solo manda los que faltan. Sin la dirección del cliente para quien no ve el contacto de los clientes.
@@ -899,7 +955,7 @@ Todas las claves son UUIDv7.
 - **Las tareas programadas**, cada una con su consulta `pending` y tomando las conversaciones con `SKIP LOCKED` (las de
   los correos, también con su arriendo):
   - el reintento del correo al cliente (`chat.reply_email.run`), cada minuto: toca en el próximo intento de una
-    respuesta (`email_due_at`): un minuto después de escrita si su entrega tras el COMMIT se perdió; tras un intento
+    respuesta o de un enlace (`email_due_at`): un minuto después de escrita si su entrega tras el COMMIT se perdió; tras un intento
     que el servidor de correo no aceptó, el doble de la espera anterior (1, 2, 4… minutos), hasta 8 intentos, unas dos
     horas, y después queda como no enviado; y, mientras una entrega lo tiene, cuando acaba su arriendo;
   - el correo al equipo (`chat.team_alert.run`), cada minuto: toca cuando `unread_since` cumple 5 minutos con
@@ -908,7 +964,7 @@ Todas las claves son UUIDv7.
     la conversación más antigua (`last_message_at`, con su índice) cumple 365 días. Cada vuelta borra como mucho 500,
     las más antiguas primero, y las que quedan, la siguiente. Borra con la misma pieza que el borrado con los datos del
     cliente (`erase` de `services/erasure.py`): un aviso por conversación en la misma transacción, sus mensajes y sus
-    archivos con ella, los ficheros del almacén tras el COMMIT y el bloqueo del correo al que no le queda ninguna.
+    archivos con ella, los ficheros del almacén tras el COMMIT y el bloqueo de su correo.
 - **Clientes.** `requires = ["customer"]`. «La única ficha viva con ese correo, sin distinguir mayúsculas» es una pieza
   de `apps/customer` (`lock_card_with_email`). `events.py` declara `REACTIONS` y `react`, como la Bandeja de correo:
   `created`, `updated` y `restored` → `claim_for_customer`; `merged` → `move_customer`; `deleted` →
@@ -930,17 +986,16 @@ Todas las claves son UUIDv7.
   equipo, y los sirven solo las operaciones del Chat. A la página del cliente el rechazo le llega con su propio texto,
   no con el del plan del negocio.
 - **El bloqueo.** `chat.conversation.block` bloquea la fila de la conversación y guarda su correo en `BlockedEmail` con
-  `get_or_create` sobre `email__iexact`, así que bloquear dos conversaciones del mismo correo a la vez lo guarda una
-  vez; `chat.conversation.unblock` borra la fila de ese correo. Solo avisan (`chat.conversation.blocked` y
+  `get_or_create` sobre `email__iexact`, así que bloquearlo dos veces a la vez lo guarda una vez; `chat.conversation.unblock` borra la fila de ese correo. Solo avisan (`chat.conversation.blocked` y
   `chat.conversation.unblocked`) si algo cambió. `chat.public.send` rechaza con 403 `chat.blocked` el mensaje de una
-  conversación cuyo correo está bloqueado y el primero que da un correo bloqueado (con el motivo también en el campo
+  conversación cuyo correo está bloqueado, también el que llega sin la llave con ese correo (con el motivo en el campo
   `email`), antes de contar los límites y sin guardar nada, ni el mensaje ni sus archivos. `chat.public.messages`
   dice `blocked`, y la página no deja enviar y lo dice encima del cuadro; la conversación del equipo y cada fila de la
   lista dicen `blocked` (un `Exists` sobre el correo). En la ventana, el «⋮» de la conversación (`ConversationMenu`)
   ofrece una sola opción, con icono y texto, y la pide cuando el menú ya se ha ido; bloquear pregunta antes
   (`useConfirm`) y desbloquear no. El equipo sigue contestando, y sus correos salen salvo baja.
-  Borrar los datos del cliente (F17) o el borrado al año (F23) quitan también el bloqueo del correo al que no le
-  queda ninguna conversación.
+  Borrar los datos del cliente (F17) o el borrado al año (F23) quitan también el bloqueo de su correo, que no tiene
+  otra conversación.
 - **Fuera del asistente.** Todas las operaciones llevan `ai=INTERNAL`; `chat.message.send`,
   `chat.conversation.set_status`, `chat.conversation.block` y `chat.conversation.unblock`, además, `risk: high` con
   una descripción «Not an assistant tool…», para que tampoco las haga sola una automatización.
@@ -992,7 +1047,8 @@ Todas las claves son UUIDv7.
 - **No pide confirmar el correo ni una cuenta al cliente**: escribe y su mensaje llega al momento.
 - **No recuerda el dispositivo con una cookie ni pide un código**: el navegador guarda la llave de su conversación, y
   el enlace de cada correo la abre en cualquier otro.
-- **No enseña conversaciones por saber un correo**: solo las abre su llave.
+- **No enseña conversaciones por saber un correo**: solo las abre su llave, y escribir con un correo manda el enlace a
+  ese correo.
 - **No es una bandeja por persona**: un solo chat por negocio, sin asignar ni notas internas.
 - **No usa el correo del negocio**: los correos salen del correo de ERPlora, y nadie contesta respondiendo a ellos.
 - **No deja perseguir al cliente**: como mucho 3 mensajes seguidos del equipo sin que conteste.

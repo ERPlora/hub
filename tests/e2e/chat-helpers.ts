@@ -181,6 +181,13 @@ export async function startChat(page: Page, email: string, text: string): Promis
   await expect(emailField(page)).toHaveCount(0);
 }
 
+/** `text` sent with `email` above the box, from a browser without the conversation's key. */
+export async function writeWithEmail(page: Page, email: string, text: string): Promise<void> {
+  await emailField(page).locator('input').fill(email);
+  await composerBox(page).fill(text);
+  await sendButton(page).click();
+}
+
 /** A visitor of the chat page, in a browser of their own, starts a conversation with `text`. */
 export async function visitorWrites(browser: Browser, email: string, text: string): Promise<void> {
   forgetChatLimits();

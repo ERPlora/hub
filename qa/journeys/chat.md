@@ -26,12 +26,12 @@ Para qué: abrir el chat del negocio a los clientes, que una clienta escriba des
 8. CHAT-F21 — otro cliente escribe desde la ventana de la web mientras la empleada cobra en Vender: le contesta desde el botón del chat de la barra superior y, al cerrar la ventana, sigue con la venta a medias.
 9. CHAT-F07 — la clienta manda la foto del color que quiere y un PDF con un presupuesto de otra peluquería.
 10. CHAT-F19 — la empleada manda los precios en tres mensajes seguidos y el cuarto espera a que la clienta conteste.
-11. CHAT-F11 — la clienta contesta desde el ordenador de casa, con el enlace del último correo.
+11. CHAT-F11 — desde el ordenador de casa, la clienta escribe primero con su correo, sin el enlace: no ve la conversación y le llega el enlace al correo; con él la abre entera, con ese mensaje, y sigue contestando.
 12. CHAT-F09 — la empleada da la conversación por cerrada; la clienta escribe otra vez desde el móvil y se abre sola.
 13. CHAT-F18 — la clienta se da de baja desde el enlace de un correo, la empleada lo ve y después ella vuelve a pedirlos.
 14. CHAT-F15 — un cliente sin ficha escribe a la hora de cerrar y nadie abre su conversación en 5 minutos.
 15. CHAT-F12 — el mismo cliente manda muchos mensajes seguidos desde su móvil.
-16. CHAT-F22 — como sigue molestando, la empleada lo bloquea desde su conversación: ya no puede escribir en ella ni empezar otra con su correo; al día siguiente lo desbloquea y vuelve a poder.
+16. CHAT-F22 — como sigue molestando, la empleada lo bloquea desde su conversación: ya no puede escribir en ella ni con su correo desde otro navegador; al día siguiente lo desbloquea y vuelve a poder.
 17. CHAT-F13 — el propietario cierra el chat por vacaciones; la empleada contesta al último cliente igualmente.
 18. CHAT-F01 — a la vuelta, el propietario lo abre otra vez.
 19. CUSTOMER-F16, CHAT-F17 — la clienta pide que borren sus datos y el propietario los borra en Clientes.

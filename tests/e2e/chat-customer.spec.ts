@@ -31,6 +31,7 @@ import {
   sendThroughTheDoor,
   startChat,
   teamAt,
+  writeWithEmail,
 } from './chat-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -154,9 +155,7 @@ test('CHAT-F11: the same browser keeps the conversation, the email’s link open
   const third = await customerBrowser(browser);
   try {
     await openChat(third.page);
-    await emailField(third.page).locator('input').fill(LUCIA.toUpperCase());
-    await composerBox(third.page).fill(ELSEWHERE);
-    await sendButton(third.page).click();
+    await writeWithEmail(third.page, LUCIA.toUpperCase(), ELSEWHERE);
     const emailed = shown(third.page).getByTestId('chat-start-emailed');
     await expect(emailed).toHaveText(`Mensaje enviado. Te hemos enviado a ${LUCIA.toUpperCase()} el enlace para seguir esta conversación.`);
     await expect(composerBox(third.page)).toHaveValue('');
