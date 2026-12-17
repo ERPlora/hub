@@ -2608,7 +2608,8 @@ Pasos:
   2. **Acceso** dice cómo entra: «Cuenta» siempre, y «PIN» y «Placa» si los tiene (por ejemplo, «Cuenta + PIN +
      Placa»).
   3. **Estado** dice «Activo» o, si erplora.com ya la invitó y aún no ha entrado, «Aún no ha entrado».
-  4. Busca con «Buscar persona…». Quien administra toca una fila para abrir su ficha.
+  4. Busca con «Buscar persona…». Quien administra toca una fila para abrir su ficha, que tiene su propia dirección: con
+     «Copiar enlace», en la barra, se manda a otra persona que administra, que la abre tal cual.
 Entra: las personas del negocio.
 Sale: nada guardado. Se pone al día sola cuando alguien elige o pierde su PIN o su placa, o recibe otro rol del negocio.
 Si falla: «No se pudo cargar el personal de este negocio.» con «Reintentar».
@@ -2633,7 +2634,8 @@ Pasos:
      facturas y no cambia ningún ajuste, y no ocupa plaza del plan. Por eso no se le da un rol propio: con él, una
      plaza gratis podría hacer más que leer.
   4. Al tocar un rol se abre «Qué permite»: lo que este rol deja hacer en este negocio, app por app. Arriba, el nombre
-     del rol y «Personas con este rol: 2»; un rol de erplora.com se da allí y aquí no se cambia. Debajo, un panel por app: «El
+     del rol, «Copiar enlace» en la barra (lo manda a otra persona, que lo abre tal cual) y «Personas con este rol: 2»;
+     un rol de erplora.com se da allí y aquí no se cambia. Debajo, un panel por app: «El
      negocio» primero, después cada app encendida por su nombre y «Datos sensibles» al final. En cada panel, la frase de
      cada permiso y su estado: «Permitido», «Con aprobación» (lo hace si un responsable lo aprueba con su PIN en ese
      momento) o «No». Por ejemplo, el empleado ve en «Ventas / TPV» «Anular una venta» con «Con aprobación». Una app

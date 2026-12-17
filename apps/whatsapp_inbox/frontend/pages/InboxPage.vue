@@ -5,10 +5,11 @@
 // date, on the business clock) —, «Filter contact or phone…» (a number typed any way; «Filter contact…» to whoever
 // does not see the numbers), column filters by status, assignment and unread, «Waiting for a reply» (whom the bell counts),
 // 50 a page, the latest activity first. «Open» (or the row) opens the conversation in a panel above the
-// list, kept in the address (`?conversation=`). Above it: «Reconnecting…», the number not connected or to
-// reconnect («Go to Settings», where it is connected, for whoever configures), the month's messages spent or a plan
-// that includes none (with «Upgrade plan», erplora.com's plans, for the owner), a number erased. A
-// conversation an automatic answer could not answer says «Needs attention» by its name (F20).
+// list, kept in the address (`?conversation=`): opening it is a step of the history, which Back undoes. Above
+// it: «Reconnecting…», the number not connected or to reconnect («Go to Settings», where it is connected, for
+// whoever configures), the month's messages spent or a plan that includes none (with «Upgrade plan», erplora.com's
+// plans, for the owner), a number erased. A conversation an automatic answer could not answer says «Needs attention»
+// by its name (F20).
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -22,7 +23,7 @@ import {
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 import ConversationPanel from '../components/ConversationPanel.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -36,6 +37,7 @@ import { formatMessageTime } from '../lib/format';
 import { nearCap, noAllowance } from '../lib/plan';
 import { kindLabel } from '../lib/thread';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations/conversations';
+import { useAddressWindow } from '../../../../base/frontend/lib/address-window';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('whatsapp_inbox');
@@ -50,7 +52,6 @@ const SETTINGS = '/whatsapp_inbox/settings';
 const t = useT();
 const locale = useLocale();
 const zone = useBusinessZone();
-const route = useRoute();
 const router = useRouter();
 
 const table = useServerTable({ sort: 'last_message_at', dir: 'desc' });
@@ -90,17 +91,11 @@ const upgradeUrl = computed(() => (mayBuy.value && channel.value?.plans_url) || 
 // From 80 % of the month's messages, how many are left (WHATSAPP_INBOX-F13).
 const left = computed(() => nearCap(channel.value));
 
-// The open conversation lives in the address, so a link (the bell, another app) opens it.
-const openId = computed(() => (typeof route.query.conversation === 'string' ? route.query.conversation : ''));
-function open(row: ConversationOut): void {
-  void router.replace({ query: { ...route.query, conversation: row.id } });
-}
-
-function close(): void {
-  const rest = { ...route.query };
-  delete rest.conversation;
-  void router.replace({ query: rest });
-}
+// The open conversation lives in the address, so a link (the bell, another app) opens it; Back closes it.
+const conversation = useAddressWindow('conversation');
+const openId = conversation.openId;
+const open = (row: ConversationOut) => conversation.open(row.id);
+const close = conversation.close;
 
 function onErased(): void {
   close();

@@ -2702,7 +2702,7 @@ If it fails: until they accept, they show as "Not in yet".
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:b6602e0579f5 -->
+<!-- from WORKBOOK.md sha256:891272909f6f -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
@@ -2715,7 +2715,8 @@ Steps:
   2. **Access** says how they get in: "Account" always, and "PIN" and "Badge" if they have them (for example,
      "Account + PIN + Badge").
   3. **Status** says "Active" or, if erplora.com already invited them and they have not come in yet, "Not in yet".
-  4. They search with "Search person…". Whoever runs the business taps a row to open the person's page.
+  4. They search with "Search person…". Whoever runs the business taps a row to open the person's page, which has its
+     own address: with "Copy link", in the bar, it is sent to another person who runs the business, who opens it as it is.
 In: the people of the business.
 Out: nothing saved. It updates by itself when somebody chooses or loses their PIN or their badge, or is given another
 role of the business.
@@ -2723,7 +2724,7 @@ If it fails: "The people of this business could not be loaded." with "Retry".
 Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F130, BASE-F137
 
 ### BASE-F82 See the business's roles and what each one allows
-<!-- from WORKBOOK.md sha256:3357e1cc9a59 -->
+<!-- from WORKBOOK.md sha256:557adc052305 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Roles; Employees · Roles · What it allows
@@ -2742,7 +2743,8 @@ Steps:
      change any setting, and it takes no place of the plan. That is why it is given no role of your own: with one, a
      free place could do more than read.
   4. Tapping a role opens "What it allows": what this role lets a person do in this business, app by app. At the top,
-     the role's name and "People with this role: 2"; a role of erplora.com is given there and is not changed here.
+     the role's name, "Copy link" in the bar (it sends it to another person, who opens it as it is) and "People with
+     this role: 2"; a role of erplora.com is given there and is not changed here.
      Below, a panel per app: "The business" first, then each app that is on by its name and "Sensitive data" last.
      In each panel, the phrase of each permission and its state: "Allowed", "With approval" (the person does it if a
      manager approves it with their PIN there and then) or "No". For example, the employee sees in "Sales

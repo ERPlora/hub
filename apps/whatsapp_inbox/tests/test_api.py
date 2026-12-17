@@ -13,7 +13,7 @@ from live.ninja import ensure_api_parity
 from apps.flow.tests.test_api import get, post
 from apps.whatsapp_inbox.api import router
 from apps.whatsapp_inbox.models.conversations import Message
-from apps.whatsapp_inbox.tests.conftest import A, HUB_DB, connect, receive
+from apps.whatsapp_inbox.tests.conftest import A, B, HUB_DB, connect, receive
 from base.tests.routes import spa_routes
 from base.tenancy.context import current_alias
 from config.api import api
@@ -84,6 +84,7 @@ ROUTES = {
     ("POST", "/whatsapp_inbox/notes", "whatsapp_inbox.note.add"),
     ("POST", "/whatsapp_inbox/notes/delete", "whatsapp_inbox.note.delete"),
     ("GET", "/whatsapp_inbox/templates", "whatsapp_inbox.template.list"),
+    ("GET", "/whatsapp_inbox/templates/detail", "whatsapp_inbox.template.detail"),
     ("POST", "/whatsapp_inbox/templates", "whatsapp_inbox.template.create"),
     ("POST", "/whatsapp_inbox/templates/update", "whatsapp_inbox.template.update"),
     ("POST", "/whatsapp_inbox/templates/retry", "whatsapp_inbox.template.retry"),
@@ -345,3 +346,26 @@ def test_a_header_file_is_read_by_its_id_over_http(employee_client, hub_files):
 
     gone = get(employee_client, "/whatsapp_inbox/templates/samples/detail", id="0199e000-0000-7000-8000-0000000000c5")
     assert (gone.status_code, gone.json()["error"]["code"]) == (404, "whatsapp_inbox.sample_not_found")
+
+
+@HUB_DB
+def test_a_link_to_a_template_reads_its_row_of_settings_by_its_id(admin_client):
+    connect(templates=[{"name": "recordatorio", "language": "es", "body": "Hola", "meta_id": "m"}])
+    [row] = get(admin_client, "/whatsapp_inbox/templates").json()["rows"]
+
+    read = get(admin_client, "/whatsapp_inbox/templates/detail", id=row["id"])
+    assert (read.status_code, read.json()) == (200, row)
+
+    gone = get(admin_client, "/whatsapp_inbox/templates/detail", id="0199e000-0000-7000-8000-0000000000c6")
+    assert (gone.status_code, gone.json()["error"]["code"]) == (404, "whatsapp_inbox.template_not_found")
+
+
+@HUB_DB
+def test_another_business_does_not_read_a_template_by_its_id(client, make_user, hub_b):
+    client.force_login(make_user("boss", host=A.key, role="hub_admin"))
+    connect(templates=[{"name": "recordatorio", "language": "es", "body": "Hola", "meta_id": "m"}])
+    [row] = get(client, "/whatsapp_inbox/templates").json()["rows"]
+    client.force_login(make_user("eve", host=B.key, role="hub_admin"))
+
+    read = get(client, "/whatsapp_inbox/templates/detail", host=f"{B.key}.localhost", id=row["id"])
+    assert (read.status_code, read.json()["error"]["code"]) == (404, "whatsapp_inbox.template_not_found")

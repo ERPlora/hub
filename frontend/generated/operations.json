@@ -2463,6 +2463,10 @@
     "method": "get",
     "path": "/api/whatsapp_inbox/templates"
   },
+  "whatsapp_inbox.template.detail": {
+    "method": "get",
+    "path": "/api/whatsapp_inbox/templates/detail"
+  },
   "whatsapp_inbox.template.create": {
     "method": "post",
     "path": "/api/whatsapp_inbox/templates"

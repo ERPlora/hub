@@ -155,6 +155,9 @@ CHECK_ONLY = {
 #: What only the bell and the device's notices read (WHATSAPP_INBOX-F07): what somebody else assigned to a person, whose
 #: list the assistant and the API already have with «Assigned to: Me».
 NOTICE_ONLY = {"whatsapp_inbox.conversation.count_assigned", "whatsapp_inbox.conversation.assigned_notices"}
+#: What only the link of a template open in its window over Settings reads (WHATSAPP_INBOX-F30): its row of the list by
+#: its id, over the session's route; the assistant and the API keys already have the templates in their list.
+LINK_ONLY = {"whatsapp_inbox.template.detail"}
 
 
 def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
@@ -169,10 +172,11 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # the assistant's card names a header's file by; note.get and template.get, what it names a note and a template by
     # (hub#571); channel.health, the number's state in the Home's health row; delivery.next_resume, when the worker's
     # resume has something to do; conversation.find, .assignee and .customer, what a write checks the words said with;
-    # WHATSAPP_INBOX-F07 the bell's count and the device's notices of what somebody else assigned to a person.
-    assert len(ops) == 57
+    # WHATSAPP_INBOX-F07 the bell's count and the device's notices of what somebody else assigned to a person;
+    # WHATSAPP_INBOX-F30 template.detail, what the link of a template open in its window reads.
+    assert len(ops) == 58
     for name, op in ops.items():
-        if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY:
+        if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY | LINK_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name
             continue
         assert isinstance(op.ai, dict) and len(str(op.ai.get("description", ""))) > 20, name

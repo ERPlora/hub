@@ -111,6 +111,7 @@ export interface TemplateRefIn {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'whatsapp_inbox.template.list': { input: TemplateListIn; output: Page<TemplateOut> };
+    'whatsapp_inbox.template.detail': { input: TemplateRefIn; output: TemplateOut };
     'whatsapp_inbox.template.create': { input: TemplateCreateIn; output: TemplateOut };
     'whatsapp_inbox.template.update': { input: TemplateUpdateIn; output: TemplateOut };
     'whatsapp_inbox.template.retry': { input: TemplateRefIn; output: TemplateOut };
