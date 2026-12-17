@@ -4,12 +4,13 @@
 // a link opens the window again, also when the record is not on the page of the list, read by its id. Closing it takes
 // it out of the address. Only who manages prices opens one, as a tap on its row. The window carries «Copy link» and
 // fills a phone's screen; «New rule» and «Add price» are the usual sheet, empty and without an address.
-import { CopyLinkButton } from '@erplora/ui/components';
+import { CopyLinkButton, DataTable } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { Component } from 'vue';
 
 import { business, priceItem, priceList, rule } from '../__tests__/fixtures';
-import { EMPLOYEE, type MountOptions, mountPricing, page } from '../__tests__/mount-pricing';
+import { EMPLOYEE, flush, type MountOptions, mountPricing, page } from '../__tests__/mount-pricing';
 import PriceItemFormModal from '../components/PriceItemFormModal.vue';
 import RuleFormModal from '../components/RuleFormModal.vue';
 import RulesTable from '../components/RulesTable.vue';
@@ -78,5 +79,18 @@ describe('ListDetailPage: the price list at its own address', () => {
     expect(copy().exists()).toBe(false);
     await m.result('pricing.price_list.get', priceList());
     expect(copy().attributes('data-testid')).toBe('pricing-detail-copy-link');
+  });
+});
+
+describe('ListDetailPage: a deactivated list keeps its prices as they are', () => {
+  it('a link to one of its prices opens no window once the list is known to be deactivated', async () => {
+    const m = await mountPricing(ListDetailPage, { path: '/pricing/lists/l1?open=i1&modal=record', props: { id: 'l1' } });
+    await m.live();
+    await m.result('pricing.price_list.get', priceList({ is_active: false }));
+    await m.result('pricing.price_item.list', page(ITEMS));
+    const table = m.wrapper.findComponent(DataTable as unknown as Component);
+    table.vm.$emit('update:record', 'i1');
+    await flush();
+    expect([(table.props() as Record<string, unknown>).record, m.wrapper.findComponent(PriceItemFormModal).props('open')]).toEqual([null, false]);
   });
 });
