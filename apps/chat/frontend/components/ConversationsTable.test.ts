@@ -3,12 +3,11 @@
 // open or closed (and «Blocked» for a blocked visitor) and unread —; a row, or its «Open», asks to open its conversation. On the conversations' screen it is
 // searched, filtered, downloaded and kept in the address (ConversationsPage.test.ts); in the topbar's window, over any
 // screen, it is the plain list, which leaves the address of the screen under it alone.
-import { DataTable, EmptyState } from '@erplora/ui/components';
+import { EmptyState } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
-import type { Component } from 'vue';
 
-import { type BusinessMountOptions, errorFrame, flush, mountTeam } from '../__tests__/mount-chat';
-import { conversationRow } from '../__tests__/team';
+import { type BusinessMountOptions, errorFrame, flush } from '../__tests__/mount-chat';
+import { conversationRow, mountConversations } from '../__tests__/team';
 import ConversationsTable from './ConversationsTable.vue';
 
 const LIST = 'chat.conversation.list';
@@ -18,14 +17,8 @@ const PAGE = { rows: [CARMEN, LUIS], total: 2, limit: 50, offset: 0 };
 
 type Column = { key: string; label: string; filter?: unknown };
 
-async function inWindow(options: BusinessMountOptions = {}) {
-  const s = await mountTeam(ConversationsTable, { props: { inWindow: true }, path: '/sale/pos?tab=open', ...options });
-  await s.live();
-  await s.result('base.business.get', { timezone: 'Europe/Madrid' });
-  const table = () => s.wrapper.findComponent(DataTable as unknown as Component);
-  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
-  return { ...s, table, prop };
-}
+const inWindow = (options: BusinessMountOptions = {}) =>
+  mountConversations(ConversationsTable, { props: { inWindow: true }, path: '/sale/pos?tab=open', ...options });
 
 describe('ConversationsTable in the topbar’s window', () => {
   it('is the plain list, the newest message first, 50 a page: no search, no filters, no download', async () => {

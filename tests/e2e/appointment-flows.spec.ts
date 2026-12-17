@@ -12,6 +12,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
@@ -174,6 +175,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       const duration = shown(page).locator('[data-testid=appointment-settings-default_duration] input');
       await expect(duration).toBeVisible();
       await duration.fill(String(45 + index));
+      await afterADoubleTap(page);
       await shown(page).locator('[data-testid=appointment-settings-save]').click();
       await expect(shown(page).locator('[data-testid=appointment-settings-saved]')).toContainText('Settings saved.');
       await capture(page, 'APPOINTMENT-F19');

@@ -102,7 +102,7 @@ encima, primero la de actividad más reciente. Busca por contacto, asunto o text
 leer, cliente, quién espera respuesta o desde qué día se recibieron. Al abrir una, su hilo sale en la propia página,
 junto a la lista en un ordenador o en la página entera en una tableta o un móvil: desde ahí contestas, la asignas,
 cambias su estado o dejas una nota interna. Con «Escribir un correo» empiezas uno nuevo desde una de tus cuentas, también
-en la página.
+en la página. Lo que escribes se guarda solo como borrador, y en «Borradores» tienes los tuyos.
 
 #### Detalle
 Menú **Bandeja de correo → Bandeja de entrada** (título «Bandeja de correo»). La ven todos los roles, cada persona con
@@ -111,17 +111,21 @@ las cuentas a las que tiene acceso. En escritorio y tableta, dos columnas:
 - **Las cuentas**, a la izquierda: «Todas» arriba y debajo cada cuenta por su dirección, en el orden en que se
   conectaron, con su número de conversaciones sin leer. Una cuenta que ha dejado de aceptar la contraseña lleva
   «Revisa la contraseña» junto a su dirección; una de Microsoft cuyo permiso ha dejado de valer, «Vuelve a iniciar
-  sesión con Microsoft».
+  sesión con Microsoft». Debajo de las cuentas, **Borradores**, con cuántos tienes a medias, que enseña tu lista de
+  borradores en lugar de las conversaciones (ver «Borradores»).
 - **Las conversaciones**, a la derecha, con **Importantes** y **Otros** encima. Cada fila dice el **contacto** (el
   nombre de su ficha de Clientes, el nombre del remitente o su dirección) y, debajo, el **asunto** con el principio del
   texto, la **cuenta** (solo en «Todas»), **Asignada a**, el **estado** (Abierta, Pendiente, Cerrada), si hay algo **sin leer**
-  o **adjuntos** y la hora del **último correo** (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio).
+  o **adjuntos** y la hora del **último correo** (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio). Una
+  conversación con una respuesta a medias lo dice delante del asunto: «Borrador» si es tuya, «Borrador de Marta» si es
+  de otra persona.
   Buscador «Buscar contacto o texto…»; **Filtros**, junto al buscador (en el móvil, en una hoja sobre la
   lista), con **Estado**, **Asignada a** (A mí, Sin asignar, una persona), **Sin leer**, **Cliente**, **Esperan
   respuesta** y **Recibidas desde** (un día), y **Aplicar**; el orden, **Más recientes primero** o **Más antiguas primero**; 50 por página. Tocar la
   fila (o **Abrir**) abre la conversación.
 
-En el móvil, una sola columna: las cuentas pasan a un selector encima de la lista, con «Todas» de entrada. La lista es
+En el móvil, una sola columna: las cuentas pasan a un selector encima de la lista, con «Todas» de entrada y
+«Borradores» al final. La lista es
 la misma tabla y deja a la vista el contacto con su asunto y la hora del último correo; lo demás sale al abrir la fila
 con su flecha.
 
@@ -167,13 +171,37 @@ va plano, en orden de llegada: un correo que contesta a uno anterior que no es e
 respuesta a Marta · lun 9:05», que lleva a ese correo y lo abre. Las notas internas van en amarillo, con su
 autor y su hora. **Ver anteriores** si hay más.
 
-Debajo, el cuadro para escribir con dos pestañas: **Responder** (**Para**, ya puesto, **Cc** opcional, el texto,
-**Adjuntar** y **Enviar**) y **Nota interna** (**Añadir nota**).
+Al pie del hilo, el redactor, plegado en «Escribe una respuesta…», que lo abre para responder, con el icono de **Nota
+interna** al lado. Abierto, elige entre **Responder** y **Nota interna**. Para responder: **De** (la cuenta de la
+conversación, con tu nombre), **Para** en fichas, ya con la dirección de respuesta del correo al que contestas, que se
+quitan con su aspa y crecen al escribir otra dirección (con las fichas de Clientes que coinciden como sugerencia), **Cc**
+si hace falta, el texto, que crece con lo que escribes, y **…** para ver el correo que se cita. Abajo, **Adjuntar**,
+**Redactar con el asistente**, **Descartar el borrador** (la papelera), cómo va el borrador («Guardando…», «Borrador
+guardado · 12:41» o «No se pudo guardar el borrador») y **Enviar**. Los botones son solo su icono, con su nombre
+al pasar por encima. Lo que escribes se guarda solo unos segundos después de parar.
+
+Si otra persona tiene una respuesta a medias, encima del redactor sale «Borrador de Marta · guardado ayer 19:32» (o
+«Marta está escribiendo una respuesta», si lo guardó hace menos de 2 minutos) con **Tomar el borrador**; el texto se lee,
+con su nombre en **De**, pero no se cambia ni se envía hasta tomarlo. **Nota interna** sigue funcionando.
+
+Una conversación tiene una sola respuesta a la vez, a medias o saliendo. Mientras una sale, en el lugar del redactor
+se lee «Enviando…» con **Deshacer** para quien la envió, y «Marta está enviando una respuesta» para los demás, que no
+pueden empezar otra; recargar la página lo sigue enseñando. Si vuelve sin salir, el redactor dice por qué.
 
 #### Escribir un correo
 Se abre con **Escribir un correo**, junto a la lista o en la página entera como una conversación, con «Correo nuevo»
-arriba. Campos: **Desde** (las cuentas en las que puede escribir quien la abre; con una sola, ya puesta), **Para**,
-**Cc** (opcional), **Asunto**, el texto y **Adjuntar**. Botones **Enviar** y **Cancelar**.
+arriba. Es el mismo redactor que al responder, con **Desde** (las cuentas en las que puede escribir quien la abre; con
+una sola, ya puesta), **Para** en fichas (con las fichas de Clientes como sugerencia), **Cc** si hace falta, **Asunto**
+y el texto; abajo, **Adjuntar**, **Redactar con el asistente**, **Descartar el borrador**, cómo va el borrador y
+**Enviar**. Se guarda solo; salir con algo escrito no pregunta: queda en «Borradores» y un aviso lo dice («Guardado en
+Borradores»). Abrirlo desde «Borradores» lo retoma donde estaba.
+
+#### Borradores
+Se abre con **Borradores** en la columna de cuentas (en el móvil, en el selector). Una tabla con tus borradores, el
+más reciente arriba: **Para**, **Asunto** con el principio del texto, **Cuenta** y **Guardado** (la hora si es de hoy,
+«Ayer», o la fecha, en el reloj del negocio); el buscador mira las direcciones, el asunto y el texto. Tocar la fila (o
+**Abrir**) abre una respuesta en su conversación y un correo nuevo en su página, con lo escrito. Sin borradores: «No
+tienes borradores.». Solo ves los tuyos; la respuesta a medias de otra persona se ve en su conversación.
 
 ### Ajustes
 Solo para el propietario y el administrador. Aquí conectas las cuentas de correo del negocio, decides quién del equipo
@@ -226,19 +254,22 @@ puede desmarcar. Botones **Guardar** y **Cancelar**.
 |---|---|---|---|---|
 | Bandeja de entrada | indicador en la lista; las cuentas, «Cargando…» | «Todavía no hay ninguna cuenta de correo.» / «No tienes acceso a ninguna cuenta de correo.» / «Sin conversaciones.» / «Sin resultados» | el motivo + **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de la lista |
 | Conversación | «Cargando…» | — | «No se pudo cargar la conversación» | «No tienes acceso a esta cuenta de correo.» |
-| Escribir un correo | **Enviar** ocupado mientras guarda | — | el motivo debajo de su campo, o arriba «No se pudo enviar. Lo escrito sigue aquí.» con el que da el Hub y **Reintentar** | solo se abre con alguna cuenta en la que se pueda escribir y para quien puede contestar |
+| Escribir un correo | «Guardando…» mientras guarda el borrador; **Enviar** ocupado mientras envía | — | «No se pudo guardar el borrador»; al enviar, «No se pudo enviar. Lo escrito sigue aquí.» con el motivo y **Reintentar** | solo se abre con alguna cuenta en la que se pueda escribir y para quien puede contestar |
+| Borradores | indicador en la tabla | «No tienes borradores.» / «Sin resultados» | el motivo + **Reintentar** | solo para quien puede contestar |
 | Ajustes | indicador | «Todavía no hay ninguna cuenta de correo.» | el motivo + **Reintentar** | igual que la bandeja |
 | Conectar una cuenta (ventana) | «Buscando la configuración…» mientras busca; **Conectar** ocupado mientras prueba con el servidor; **Iniciar sesión con Microsoft** ocupado hasta que se abre la página de Microsoft, y «Conectando con Microsoft…» al volver | — | el motivo del servidor o de Microsoft, arriba | solo propietario y administrador la abren |
 
 ## Cambios sin guardar
 
-En «Escribir un correo» y en las pestañas **Responder** y **Nota interna** de una conversación, cerrarlos con su botón,
-abrir otra conversación o un correo nuevo, la flecha de la barra de arriba y el botón atrás del móvil preguntan
-«¿Descartar los cambios?» cuando hay algo escrito sin enviar: «Seguir editando» conserva lo tecleado y «Descartar
-cambios» lo deja. Mientras sale un correo, ni el correo nuevo ni la conversación se cierran, ni se abre otra
-conversación u otro correo: si el Hub lo rechaza, todo vuelve a funcionar y el motivo se ve. Lo
-mismo en «Conectar una cuenta», que es una ventana. Abrir el asistente no pregunta ni cierra nada: se abre al lado y lo
-escrito sigue ahí. Sin nada escrito, se cierra sin preguntar.
+Una respuesta y un correo nuevo se guardan solos como borrador, como en cualquier programa de correo: cerrarlos con su
+botón, abrir otra conversación o un correo nuevo, la flecha de la barra de arriba y el botón atrás del móvil no
+preguntan, y lo escrito sigue en su conversación o en «Borradores». Solo si el borrador no se ha podido guardar
+preguntan «¿Descartar los cambios?»; recargar o cerrar la pestaña con lo último aún sin guardar lo pregunta el
+navegador. Una nota interna a medias, que no se guarda sola, también pregunta: «Seguir
+editando» conserva lo tecleado y «Descartar cambios» lo deja. Mientras sale un correo, ni el correo nuevo ni la
+conversación se cierran, ni se abre otra conversación u otro correo: si el Hub lo rechaza, todo vuelve a funcionar y el
+motivo se ve. «Conectar una cuenta», que es una ventana, pregunta igual. Abrir el asistente no pregunta ni cierra nada:
+se abre al lado y lo escrito sigue ahí.
 
 ## Flujos
 
@@ -267,6 +298,10 @@ escrito sigue ahí. Sin nada escrito, se cierra sin preguntar.
 | EMAIL_INBOX-F21 | Borrar las conversaciones de un cliente desde su ficha | hecho | común |
 | EMAIL_INBOX-F22 | Unir dos fichas del mismo cliente | hecho | común |
 | EMAIL_INBOX-F23 | Conectar un buzón de Microsoft | hecho | común |
+| EMAIL_INBOX-F24 | Guardar y retomar un borrador, y descartarlo | hecho | común |
+| EMAIL_INBOX-F25 | Ver el borrador de otra persona y tomarlo | hecho | común |
+| EMAIL_INBOX-F26 | Ver mis borradores en «Borradores» | hecho | común |
+| EMAIL_INBOX-F27 | Deshacer un envío | hecho | común |
 
 ### EMAIL_INBOX-F01 Conectar una cuenta de correo
 Estado: hecho
@@ -369,12 +404,12 @@ Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. En **Ajustes**, pulsa **Desconectar** en la fila de la cuenta.
-2. Lee «¿Desconectar la cuenta citas@…?» con el aviso de que se borran sus conversaciones y sus notas del Hub, y de que
-   los correos siguen en el buzón; pulsa **Desconectar** (o **Cancelar**).
+2. Lee «¿Desconectar la cuenta citas@…?» con el aviso de que se borran sus conversaciones, sus notas y sus borradores
+   del Hub, y de que los correos siguen en el buzón; pulsa **Desconectar** (o **Cancelar**).
 3. La cuenta sale de Ajustes y de la bandeja de todo el equipo, y aparece «Cuenta desconectada.».
 Entra: la cuenta y la confirmación.
-Sale: la cuenta, su contraseña, su lista de acceso y la copia de sus conversaciones, sus notas y sus envíos pendientes,
-borradas del Hub; el buzón no se toca. Aviso `email_inbox.account.disconnected`.
+Sale: la cuenta, su contraseña, su lista de acceso y la copia de sus conversaciones, sus notas, sus borradores y sus
+envíos pendientes, borradas del Hub; el buzón no se toca. Aviso `email_inbox.account.disconnected`.
 Si falla: «No se pudo desconectar la cuenta» con el motivo, y la cuenta sigue conectada.
 Implicados: ninguna otra app
 
@@ -519,7 +554,8 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. Escribe en el buscador un contacto, una parte del asunto o del texto: la lista se queda con las conversaciones que lo
-   dicen, de la cuenta y la vista elegidas. Cada fila lleva el asunto y el principio del texto debajo del contacto.
+   dicen, de la cuenta y la vista elegidas. Cada fila lleva el asunto y el principio del texto debajo del contacto, y
+   «Borrador» o «Borrador de Marta» delante si alguien tiene una respuesta a medias.
 2. En **Filtros**, elige **Estado** (Abierta, Pendiente, Cerrada), **Asignada a** (A mí, Sin asignar o una persona),
    **Sin leer**, **Cliente**, **Esperan respuesta** o **Recibidas desde** y pulsa **Aplicar**.
 3. **Esperan respuesta** deja las conversaciones abiertas cuyo último correo es del otro lado: alguien escribió y nadie
@@ -538,22 +574,28 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. Abre la conversación; al pie del hilo, pestaña **Responder**. **Para** ya trae la dirección de respuesta del correo al que contestas
-   (la que pide el correo, si la trae; si no, la de quien lo envió); en **Cc** se puede añadir a alguien más.
+1. Abre la conversación; al pie del hilo, toca «Escribe una respuesta…». **Para** ya trae la dirección de respuesta del
+   correo al que contestas (la que pide el correo, si la trae; si no, la de quien lo envió); en **Para** y en **Cc** se
+   puede añadir a alguien más.
 2. Escribe el texto, añade archivos con **Adjuntar** si hace falta (hasta 25 MB entre todos, lo que aceptan Gmail,
-   Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro).
-3. El correo aparece en el hilo, «Enviando…», y en cuanto el servidor lo acepta pasa a «Enviado».
+   Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro). Mientras escribes, lo escrito se guarda solo como borrador
+   (EMAIL_INBOX-F24).
+3. En el lugar del redactor sale «Enviando…» con **Deshacer**, y el aviso «Enviado» con **Deshacer** durante 10
+   segundos (EMAIL_INBOX-F27); pasados, el correo aparece en el hilo, «Enviando…», y en cuanto el servidor lo acepta
+   pasa a «Enviado».
 4. Sale desde la dirección de la cuenta, con tu nombre, en el mismo hilo y con el mismo asunto, con el correo anterior
    citado debajo, como lo deja cualquier programa de correo. No va marcado como automático: un chat o un formulario
    que funciona encima del correo lo recibe en su conversación, como si se hubiera contestado desde un programa de
    correo.
 5. Queda también en «Enviados» del buzón (Gmail lo guarda solo), y la conversación deja de esperar respuesta.
-Entra: la conversación, el texto, los adjuntos, el Cc y una clave del envío (la pantalla y el asistente la generan; la
-misma al reintentar).
+Entra: la conversación, el texto, los adjuntos, Para, Cc y una clave del envío (la pantalla y el asistente la generan;
+la misma al reintentar).
 Sale: el correo guardado y, tras el guardado, enviado por el servidor de la cuenta; avisos `email_inbox.message.sent`
 y, al acabar, `email_inbox.message.delivered` o `email_inbox.message.failed`.
-Si falla: si no se puede ni guardar, el cuadro conserva el texto con el motivo (la cuenta pide revisar la contraseña,
-o ya no se tiene acceso a ella). Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
+Si falla: si no se puede ni guardar (la cuenta pide revisar la contraseña, ya no se tiene acceso a ella, una dirección
+está mal escrita o **Para** se ha quedado vacío, «Escribe a quién va.»), el redactor conserva el texto con «No se pudo
+enviar. Lo escrito sigue aquí.», el motivo y **Reintentar**. Quien no ve los datos de contacto no ve las direcciones:
+su respuesta va a las que ya tenía. Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
 «Enviando…». Si el servidor lo rechaza, el correo dice «No enviado» con lo que dice el servidor (por ejemplo, que los
 adjuntos pesan demasiado) y **Reintentar**, que lo envía otra vez con la misma clave: nunca sale dos veces.
 Implicados: EMAIL_INBOX-F05
@@ -566,17 +608,18 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. Pulsa **Escribir un correo**: se abre «Correo nuevo» junto a la lista (en un ordenador) o en la página entera (en una
    tableta o un móvil).
-2. Elige **Desde** (una de las cuentas a las que tienes acceso), escribe **Para**, **Cc** si hace falta, el **Asunto** y
-   el texto, y adjunta lo que haga falta: por ejemplo, un pedido al comercial de un proveedor.
-3. Pulsa **Enviar**: el correo empieza una conversación de esa cuenta, que se abre en su lugar, y sale como al
-   contestar.
+2. Elige **Desde** (una de las cuentas a las que tienes acceso), escribe **Para** (una ficha de Clientes que coincide
+   sale como sugerencia), **Cc** si hace falta, el **Asunto** y el texto, y adjunta lo que haga falta: por ejemplo, un
+   pedido al comercial de un proveedor. Se guarda solo como borrador (EMAIL_INBOX-F24).
+3. Pulsa **Enviar**: vuelves a la lista con el aviso «Enviado» y **Deshacer** durante 10 segundos (EMAIL_INBOX-F27);
+   pasados, el correo empieza una conversación de esa cuenta y sale como al contestar.
 Entra: la cuenta, las direcciones, el asunto, el texto, los adjuntos y una clave del envío.
 Sale: una conversación nueva con su correo, enviado como al contestar (EMAIL_INBOX-F12); si **Para** es la dirección de
 una ficha de Clientes, la conversación queda unida a ella.
-Si falla: una dirección mal escrita sale debajo de su campo y no se envía nada; sin destinatario, «Escribe a quién
-va.»; sin asunto, «Escribe el asunto.». Si no se puede ni guardar (la cuenta pide revisar la contraseña, o ya no se
-tiene acceso a ella), «No se pudo enviar. Lo escrito sigue aquí.» con el motivo y **Reintentar**, que lo envía con la
-misma clave. El resto, como al contestar.
+Si falla: no se envía nada y el redactor dice «No se pudo enviar. Lo escrito sigue aquí.» con el motivo (una dirección
+mal escrita; sin destinatario, «Escribe a quién va.»; sin asunto, «Escribe el asunto.»; la cuenta pide revisar la
+contraseña, o ya no se tiene acceso a ella) y **Reintentar**, que lo envía con la misma clave. El resto, como al
+contestar.
 Implicados: EMAIL_INBOX-F12, Clientes
 
 ### EMAIL_INBOX-F14 Contestar desde el programa de correo de siempre
@@ -644,7 +687,8 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. En la conversación, al pie del hilo, pestaña **Nota interna**: escribe y pulsa **Añadir nota**.
+1. En la conversación, al pie del hilo, toca el icono de **Nota interna** (o elígelo en el redactor abierto): escribe y
+   pulsa **Añadir nota**.
 2. La nota sale en el hilo, en amarillo, con su autor (por su nombre, nunca su correo) y su hora; el otro lado nunca la
    ve y no va al buzón.
 3. Quien la escribió, el responsable, el administrador y el propietario pueden **Borrarla**.
@@ -797,6 +841,94 @@ nada se conecta. Si este Hub no tiene configurado el inicio de sesión con Micro
 cuentas de Microsoft 365 y Outlook.com todavía no se pueden conectar.» y **Conectar** no se puede pulsar.
 Implicados: EMAIL_INBOX-F01, EMAIL_INBOX-F03, EMAIL_INBOX-F05
 
+### EMAIL_INBOX-F24 Guardar y retomar un borrador, y descartarlo
+Estado: hecho
+Vertical: común
+Actor: empleado, responsable, administrador, propietario
+Pantalla: Bandeja de entrada
+Pasos:
+1. Escribe una respuesta en una conversación o un correo nuevo: unos segundos después de parar, el redactor dice
+   «Guardando…» y luego «Borrador guardado · 12:41». No hay botón de guardar.
+2. Sal cuando quieras, sin enviar: no pregunta. Una respuesta queda en su conversación, con «Borrador» en su fila; un
+   correo nuevo, en «Borradores», con el aviso «Guardado en Borradores».
+3. Vuelve desde cualquier dispositivo: la conversación abre su redactor con lo escrito y los adjuntos, y un correo nuevo
+   se retoma desde «Borradores» (EMAIL_INBOX-F26).
+4. Para tirarlo, **Descartar el borrador** (la papelera), con «¿Descartar el borrador?»: **Descartar** lo borra y
+   **Cancelar** lo deja.
+Entra: lo escrito (Para, Cc, Asunto en un correo nuevo, el texto y los adjuntos) y una clave propia del borrador, que es
+la de su envío.
+Sale: el borrador, de quien lo escribe, guardado en el Hub y nunca en la carpeta Borradores del buzón; avisos
+`email_inbox.draft.created` al empezarlo, `email_inbox.draft.saved` solo cuando algo cambió (también **Desde** en un
+correo nuevo) y `email_inbox.draft.discarded`.
+Si falla: «No se pudo guardar el borrador» en el redactor, con lo escrito a la vista; se vuelve a intentar con el
+siguiente cambio, y salir pregunta «¿Descartar los cambios?». Si el mismo borrador se ha cambiado en otra pestaña o en
+otro dispositivo, no se pisa: sale «Este borrador ha cambiado en otra pestaña o en otro dispositivo.» con **Cargar el
+último**, que trae lo que se guardó allí (o, si allí se descartó o se envió, un redactor vacío).
+Implicados: EMAIL_INBOX-F12, EMAIL_INBOX-F13
+
+### EMAIL_INBOX-F25 Ver el borrador de otra persona y tomarlo
+Estado: hecho
+Vertical: común
+Actor: empleado, responsable, administrador, propietario
+Pantalla: Bandeja de entrada
+Pasos:
+1. Una conversación en la que otra persona tiene una respuesta a medias lo dice en su fila («Borrador de Marta») y, al
+   abrirla, encima del redactor: «Borrador de Marta · guardado ayer 19:32», o «Marta está escribiendo una respuesta» si
+   lo guardó hace menos de 2 minutos.
+2. Su texto se lee en el redactor, pero no se cambia, no se adjunta, no se descarta ni se envía: así no se contesta
+   dos veces. La nota interna sigue funcionando.
+3. Si hace falta seguirla (Marta no está), **Tomar el borrador**: pasa a ser tuyo, con lo que escribió, y lo sigues.
+   Marta ve entonces «Borrador de» y tu nombre.
+Entra: la conversación abierta y, para tomarlo, quien lo toma.
+Sale: el borrador, de quien lo toma; aviso `email_inbox.draft.taken`.
+Si falla: si se está enviando, no se toma ni se empieza otra respuesta: «Se está enviando una respuesta en esta
+conversación: espera a que salga o a que se deshaga.». Si Marta escribe después de que lo tomes, a ella no se le guarda
+y lo ve: «Este borrador es de Luis: tómalo para escribir en él.».
+Implicados: EMAIL_INBOX-F24
+
+### EMAIL_INBOX-F26 Ver mis borradores en «Borradores»
+Estado: hecho
+Vertical: común
+Actor: empleado, responsable, administrador, propietario
+Pantalla: Bandeja de entrada
+Pasos:
+1. En la columna de cuentas, toca **Borradores** (en el móvil, en el selector de cuentas): la tabla enseña tus
+   borradores, el más reciente arriba, con Para, Asunto y el principio del texto, Cuenta y Guardado.
+2. Busca por una dirección, el asunto o el texto (por una dirección, solo quien ve los datos de contacto).
+3. Toca uno: una respuesta abre su conversación con el redactor como lo dejaste; un correo nuevo, su página.
+Entra: quien mira, con las cuentas a las que tiene acceso.
+Sale: nada cambia.
+Si falla: el motivo con **Reintentar**. Sin borradores, «No tienes borradores.».
+Implicados: EMAIL_INBOX-F24
+
+### EMAIL_INBOX-F27 Deshacer un envío
+Estado: hecho
+Vertical: común
+Actor: empleado, responsable, administrador, propietario
+Pantalla: Bandeja de entrada
+Pasos:
+1. Al pulsar **Enviar** en una respuesta o en un correo nuevo, sale el aviso «Enviado» con **Deshacer** durante 10
+   segundos, como en Gmail; el tiempo lo cuenta el Hub, no el reloj del dispositivo, y cada envío espera los suyos,
+   también el que se deshace y se envía otra vez desde otra pestaña. Una respuesta enseña además, en el
+   lugar del redactor, «Enviando…» con **Deshacer**, también tras recargar; los demás leen «Marta está enviando una
+   respuesta».
+2. **Deshacer**, del aviso o de la conversación, lo devuelve al redactor como estaba, para cambiarlo o enviarlo otra
+   vez; en un correo nuevo, vuelve a abrir su página en la bandeja, aunque se pulse desde otra pantalla.
+3. Si no se deshace, al acabar el aviso sale como cualquier correo (EMAIL_INBOX-F12). Si se cierra la pantalla antes,
+   lo envía el Hub en el minuto siguiente.
+Entra: el borrador enviado.
+Sale: el correo en la cola de envío, una sola vez aunque se pida a la vez desde la pantalla, desde otra pestaña y desde
+el Hub; o, deshecho, otra vez borrador. Avisos `email_inbox.draft.scheduled` al enviar, `email_inbox.draft.cancelled`
+al deshacer y `email_inbox.message.sent` cuando sale.
+Si falla: si **Deshacer** llega cuando ya ha salido, «Este correo ya ha salido.». Si no llega al Hub (sin conexión),
+lo dice y el aviso sigue con **Deshacer** mientras queda tiempo; acabado, la pantalla ya no lo envía: lo envía el Hub en
+el minuto siguiente, y una respuesta aún se puede deshacer desde su conversación. Si mientras tanto la cuenta deja de
+aceptar la contraseña o quien lo escribió pierde el acceso a ella, no sale y vuelve a ser borrador, con un solo aviso
+que lo dice y el motivo en su redactor («Quien lo escribió ya no tiene acceso a citas@…»). Si falla otra cosa al
+enviarlo el Hub, vuelve a borrador con «Este correo no ha podido salir: vuelve a enviarlo.» y los demás salen igual;
+no se reintenta solo.
+Implicados: EMAIL_INBOX-F12, EMAIL_INBOX-F13
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente y la API, con las mismas reglas y los mismos permisos. Además del
@@ -832,6 +964,9 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.conversation.find` | La conversación que una acción del asistente toma por las palabras dichas (su contacto, su ficha o su asunto), como la encuentra la acción: con lo que la tarjeta la nombra y lo que la acción comprueba antes; no es herramienta del asistente ni tiene ruta | F07, F09, F15–F18 |
 | `email_inbox.conversation.assignee` | La persona del equipo a la que se asigna, dicha con palabras o «me», como la encuentra asignar; con la conversación dicha, rechaza a quien no tiene acceso a su cuenta, como asignar; no es herramienta del asistente ni tiene ruta | F15 |
 | `email_inbox.conversation.customer` | La ficha de cliente que se une, dicha por su nombre, teléfono o correo, como la encuentra unirla; no es herramienta del asistente ni tiene ruta | F18 |
+| `email_inbox.draft.list` | Los borradores de quien pregunta, del más reciente al más antiguo, con búsqueda por dirección, asunto o texto; no es herramienta del asistente | F26 |
+| `email_inbox.draft.for_conversation` | La respuesta a medias de una conversación, sea de quien sea, y a quién va una respuesta si no dice otra cosa; no es herramienta del asistente | F24, F25 |
+| `email_inbox.draft.get` | Un borrador por su id (el de un correo nuevo, solo a quien lo escribe); no es herramienta del asistente | F24, F26 |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -854,6 +989,12 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.conversation.move` | A «Importantes» o a «Otros», una vez o siempre para su remitente | F07 |
 | `email_inbox.conversation.link_customer` | Une a una ficha, crea la ficha o desune | F18 |
 | `email_inbox.note.add` / `email_inbox.note.delete` | Notas internas | F17 |
+| `email_inbox.draft.save` | Guarda una respuesta o un correo nuevo tal como va, con su clave y la versión de la que parte; rechaza la que parte de una versión anterior o no es de quien la guarda; no es herramienta del asistente | F24 |
+| `email_inbox.draft.discard` | Borra un borrador propio con sus adjuntos | F24 |
+| `email_inbox.draft.take` | Pasa a quien lo pide el borrador de otra persona en una conversación | F25 |
+| `email_inbox.draft.send` | Comprueba el borrador como cualquier correo y lo deja saliendo 10 segundos después; no es herramienta del asistente | F12, F13, F27 |
+| `email_inbox.draft.cancel_send` | Devuelve a borrador uno que está saliendo, o dice que ya salió | F27 |
+| `email_inbox.draft.send_now` | Lo pone en la cola de envío ya, con el id y la clave del borrador, si el envío que nombra (su versión) sigue siendo el vigente; pedido otra vez, da el mismo correo; no es herramienta del asistente | F27 |
 
 Del sistema (sin ruta pública):
 
@@ -869,6 +1010,7 @@ Del sistema (sin ruta pública):
 | `email_inbox.conversation.claim_for_customer`, `email_inbox.conversation.release_customer` | las reacciones a Clientes | F08 |
 | `email_inbox.conversation.move_customer` | las reacciones a Clientes | F22 |
 | `email_inbox.conversation.erase_for_customer` | las reacciones a Clientes | F21 |
+| `email_inbox.draft.next_due`, `email_inbox.draft.send_due` | la tarea del worker de cada minuto: cuándo sale el primer borrador enviado y enviar los que tocan | F27 |
 
 ### Lo que avisa
 
@@ -877,8 +1019,10 @@ Del sistema (sin ruta pública):
 `email_inbox.message.sent`, `email_inbox.message.delivered`, `email_inbox.message.failed`,
 `email_inbox.conversation.read`, `email_inbox.conversation.assigned`, `email_inbox.conversation.status_changed`,
 `email_inbox.conversation.moved`, `email_inbox.conversation.customer_linked`, `email_inbox.conversation.erased`,
-`email_inbox.note.added`, `email_inbox.note.deleted`.
-Llevan identificadores, nunca una dirección, un nombre, un asunto ni un texto de un correo.
+`email_inbox.note.added`, `email_inbox.note.deleted`, `email_inbox.draft.created`, `email_inbox.draft.saved`,
+`email_inbox.draft.discarded`,
+`email_inbox.draft.taken`, `email_inbox.draft.scheduled`, `email_inbox.draft.cancelled`.
+Llevan identificadores, nunca una dirección, un nombre, un asunto ni un texto de un correo o de un borrador.
 
 ### A qué reacciona y lo que necesita de otras apps
 
@@ -893,7 +1037,7 @@ Llevan identificadores, nunca una dirección, un nombre, un asunto ni un texto d
 - **Facturación**, a través del correo del negocio de la plataforma: lee las cuentas desde las que puede enviar cada
   persona y envía por ellas (F20). Facturación no necesita la bandeja: sin ella, o sin cuentas, envía como siempre.
 - El **asistente**: todas las operaciones con ruta salvo buscar la configuración, conectar y corregir una cuenta (la
-  contraseña nunca pasa por la conversación), leer en el acto y abrir un adjunto, con referencias humanas («contesta a Ana», «asigna a Luis el correo
+  contraseña nunca pasa por la conversación), leer en el acto, abrir un adjunto y los borradores, con referencias humanas («contesta a Ana», «asigna a Luis el correo
   de Reformas Lema», «escribe desde pedidos@ al proveedor»), con las cuentas y los permisos de quien habla. Antes de
   cambiar nada pide confirmar con su tarjeta (BASE-F97), que nombra cada registro como lo nombran las pantallas, nunca
   por su id, y en un envío enseña el correo entero. Para el asistente, un «correo» y una «cuenta de correo» son los de
@@ -944,6 +1088,13 @@ papel tiene.
   que decidieron su vista, y para los enviados desde el Hub: quién lo envió, la clave del envío (única), el estado
   (`queued`, `sending`, `sent`, `failed`), el código y el motivo del servidor y si ya tiene su copia en «Enviados».
 - `Note`: texto, autor y hora (`InternalNote` de `base/models/inbox.py`, la misma que la Bandeja de WhatsApp).
+- `Draft`: lo que se escribe en el Hub, de la cuenta y, en una respuesta, de la conversación y del correo al que
+  contesta (`answers`, el del pie del hilo al empezarla); autor, Para y Cc (listas de dirección y nombre, como se
+  escribieron: se comprueban al enviar), asunto, texto, estado (`draft`, `sending`), `send_at`, la clave de su envío
+  (`send_key`, única), una versión que sube con cada cambio, cuándo se guardó, el idioma de quien lo envió (el de la
+  cita) y por qué volvió sin salir (`error_message`). Una sola respuesta por conversación, a medias o saliendo. Sus
+  adjuntos son `OutgoingFile` con su `draft`, que pasan al correo
+  cuando sale; desconectar la cuenta o borrar la conversación los borra con él.
 
 ### Reglas que no se rompen
 
@@ -953,6 +1104,20 @@ papel tiene.
   COMMIT; `message.claim_delivery` lo toma con `SKIP LOCKED` y `message.record_delivery` apunta lo que contestó el
   servidor. Un envío que no se pudo confirmar se reintenta con la misma clave, que es su `Message-ID`: el servidor de
   destino no lo duplica.
+- **Un borrador enviado sale una vez.** «Enviar» solo lo deja `sending` con su `send_at` 10 segundos después: deshacer
+  es devolverlo a borrador. Al acabar el aviso la pantalla pide `draft.send_now`; si la pantalla se cerró, lo envía la
+  tarea del worker `send_drafts`, cada minuto y solo con algo saliendo (su `pending` es `draft.next_due`). Las dos
+  bloquean el borrador (`SELECT … FOR UPDATE`, la tarea con `SKIP LOCKED`), lo pasan a la cola de envío de siempre con
+  el id y la clave del borrador y lo borran en la misma transacción: quien llega después encuentra el correo y lo
+  devuelve, y deshacer entonces dice que ya salió. «Enviar» devuelve la versión con la que sale y la pantalla la nombra
+  al pedir `draft.send_now`: un envío que ya no es el vigente (deshecho, o enviado otra vez desde otra pestaña) se deja
+  como está, sin aviso. Lo que dice por qué no salió se escribe en el idioma de quien lo envió, también cuando lo envía
+  la tarea. Un borrador se guarda con la versión de la que parte; si ya no es la
+  suya, se rechaza en lugar de pisar lo que se guardó en otra pestaña o por otra persona.
+- **Una respuesta por conversación.** Hay como mucho un borrador por conversación, a medias o saliendo (restricción
+  única en `conversation`, sin mirar su estado): mientras una sale nadie empieza otra, y deshacer siempre la devuelve.
+  La tarea envía cada borrador en su propio punto de guardado: uno que falla vuelve a borrador con su motivo
+  (`error_message`) y los demás salen; uno cuya clave ya tiene correo se borra sin enviar otro.
 - **El buzón no se toca.** La lectura usa `BODY.PEEK` (no marca leído), nunca `STORE`, `MOVE`, `EXPUNGE` ni `COPY`;
   lo único que escribe es la copia de lo enviado en la carpeta de enviados (`APPEND`), salvo en Gmail, que la guarda
   solo. La carpeta de no deseado y las demás no se leen.

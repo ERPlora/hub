@@ -6,14 +6,10 @@
 // a phone the window fills the screen. Captured open at the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { api } from './hub-api';
 import { A } from './stack';
 import {
   atEachSize,
   BUSINESS,
-  CHAT_APPS,
-  chatSettings,
-  chatSpec,
   composerBox,
   conversationOf,
   conversationRow,
@@ -22,28 +18,13 @@ import {
   messagesBy,
   sendText,
   teamAt,
+  websiteChatSpec,
 } from './chat-helpers';
-import { forgetWebsiteAnswer, type Site, siteBackOffline } from './website-helpers';
+import { forgetWebsiteAnswer } from './website-helpers';
 
 test.describe.configure({ mode: 'serial' });
 
-let found: Site | undefined;
-
-chatSpec({
-  apps: [...CHAT_APPS, 'website'],
-  before: async (owner) => {
-    const site = await api<Site>(owner, A, 'GET', '/website/site');
-    expect(site.status).toBe(200);
-    found = site.data;
-    const published = await api(owner, A, 'POST', '/website/site/publish');
-    expect(published.status, JSON.stringify(published.data)).toBe(200);
-    await chatSettings(owner, { open: true, website_button: true });
-  },
-  after: async (owner) => {
-    await chatSettings(owner, { open: true, website_button: false });
-    if (found) await siteBackOffline(owner, found);
-  },
-});
+websiteChatSpec({ open: true, website_button: true });
 
 const PHONE = { width: 390, height: 844 };
 const button = (page: Page) => page.locator('button[data-ep-chat]');

@@ -5,7 +5,7 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.sales_order import queries, services
-from apps.sales_order.schemas.catalog import CatalogIn, UsualIn
+from apps.sales_order.schemas.catalog import CatalogIn, PricesIn, UsualIn
 from apps.sales_order.schemas.customers import CustomersIn
 from apps.sales_order.schemas.orders import DeliverIn, OrderIn, OrderListIn, OrderPatchIn, OrderRefIn
 
@@ -35,6 +35,11 @@ async def order_usual(request, params: Query[UsualIn]):
 @bind(router, "sales_order.order.catalog", "/sales_order/catalog")
 async def order_catalog(request, params: Query[CatalogIn]):
     return await run_operation(request, queries.catalog.catalog, params)
+
+
+@bind(router, "sales_order.order.prices", "/sales_order/prices")
+async def order_prices(request, params: Query[PricesIn]):
+    return await run_operation(request, queries.catalog.prices, params)
 
 
 @bind(router, "sales_order.order.create", "/sales_order/orders", status=201)

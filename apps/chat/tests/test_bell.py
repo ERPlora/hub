@@ -72,11 +72,11 @@ def test_the_count_goes_up_with_a_customer_s_message_and_down_once_somebody_of_t
     assert counted() == 1
 
 
-def test_the_bell_leads_to_the_conversations_and_follows_what_changes_the_count():
+def test_the_bell_opens_the_chat_window_over_the_screen_and_follows_what_changes_the_count():
     [counter] = chat().bell
     assert isinstance(counter, BellCounter)
     assert (counter.key, counter.operation, counter.route, counter.permission) == (
-        "unread", "chat.conversation.count_unread", "/chat/conversations", "chat.reply",
+        "unread", "chat.conversation.count_unread", "/chat/window", "chat.reply",
     )  # fmt: skip
     assert list(counter.refresh_on) == [events.MESSAGE_RECEIVED, events.CONVERSATION_READ, events.CONVERSATION_ERASED]
     with translation.override("es"):
@@ -136,11 +136,11 @@ def test_the_notice_hides_the_customer_s_email_from_whoever_does_not_see_it():
     assert notice.display_name == "c•••@correo.example"
 
 
-def test_the_installed_app_tells_who_wrote_and_what_and_opens_that_conversation():
+def test_the_installed_app_tells_who_wrote_and_what_and_opens_that_conversation_in_the_chat_window():
     [notice] = chat().notices
     assert isinstance(notice, DeviceNotice)
     assert (notice.key, notice.operation, notice.route, notice.permission) == (
-        "unread", "chat.conversation.notices", "/chat/conversations?conversation={id}", "chat.reply",
+        "unread", "chat.conversation.notices", "/chat/window?conversation={id}", "chat.reply",
     )  # fmt: skip
     assert list(notice.body) == ["{last_message_preview}"]
     assert list(notice.refresh_on) == [events.MESSAGE_RECEIVED]

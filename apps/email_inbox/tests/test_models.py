@@ -12,6 +12,7 @@ def test_every_model_of_the_app_is_registered_and_named_by_the_package():
         "Account",
         "AccountAccess",
         "Conversation",
+        "Draft",
         "Folder",
         "Message",
         "Note",

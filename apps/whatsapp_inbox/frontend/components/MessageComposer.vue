@@ -1,16 +1,16 @@
 <script setup lang="ts">
-// The box under the thread (WHATSAPP_INBOX-F32, F33, F36), as Square Messages, Shopify Inbox and Fresha
-// put it: «Reply» writes to the customer, «Internal note» writes for the team. A reply is free text only
-// within Meta's 24 hours from the customer's last message (the server is the judge; the box also closes
-// when the window runs out on screen) and «Template» opens the approved ones. With the number not
-// connected (or to reconnect: WHATSAPP_INBOX-F02), the month spent (or a plan that includes none:
-// WHATSAPP_INBOX-F13, with «Upgrade plan» for the owner) or no erplora.com, nothing is offered and
-// the reason is said. A refusal keeps the text with its reason, and sending it again carries the same key:
-// never sent twice. «Upgrade plan» sells, so only on the web (surface.ts), and goes with the pass (`PlanUpgradeLink`).
-import { formatDateTime, InboxNoteForm, InlineFeedback } from '@erplora/ui/components';
+// The inboxes' shared composer under the thread (WHATSAPP_INBOX-F32, F33, F36): «Reply» writes to the customer,
+// «Internal note» writes for the team. A reply is free text only within Meta's 24 hours from the customer's last
+// message (the server is the judge; Send also turns off when the window runs out on screen) and «Template» opens the
+// approved ones. WhatsApp sends only text or templates and the hub keeps no drafts of it: no «Attach», assistant,
+// clock or draft state. With the number not connected (or to reconnect: WHATSAPP_INBOX-F02), the month spent (or a
+// plan that includes none: WHATSAPP_INBOX-F13, with «Upgrade plan» for the owner) or no erplora.com, nothing is sent
+// and the reason is said. A refusal keeps the text with its reason, and sending it again carries the same key: never
+// sent twice. «Upgrade plan» sells, so only on the web (surface.ts), and goes with the pass (`PlanUpgradeLink`).
+import { formatDateTime, InboxComposer, type InboxComposerMode, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { IonButton, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { IonButton } from '@ionic/vue';
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
 import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
 import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
@@ -35,10 +35,16 @@ const props = withDefaults(
 const t = useT();
 const locale = useLocale();
 const zone = useBusinessZone();
-const mode = ref<'reply' | 'note'>('reply');
+const { confirm } = useConfirm();
+const open = ref(true);
+const mode = ref('reply');
 const text = ref('');
 const noteText = ref('');
 const choosing = ref(false);
+const modes = computed<InboxComposerMode[]>(() => [
+  { value: 'reply', label: t('whatsapp_inbox.composer.reply'), icon: 'ion:arrow-undo-outline' },
+  { value: 'note', label: t('whatsapp_inbox.composer.note'), icon: 'material-symbols:sticky-note-2-outline', note: true },
+]);
 /** «Send a template» (and its live list of templates) exists from the first «Template» on: opening a
  *  conversation never reopens the tab's stream a second time just for it. */
 const templatesUsed = ref(false);
@@ -48,7 +54,7 @@ function chooseTemplate(): void {
 }
 /** The key of the message being written: kept until the hub takes it (a failed send may still have
  *  reached it, so a retry — even with the text retouched — goes with the same key and is never sent
- *  twice); a new one once it was taken or for another conversation. */
+ *  twice); a new one once it was taken, discarded or for another conversation. */
 let key = crypto.randomUUID();
 
 const send = useCommand('whatsapp_inbox.message.send');
@@ -84,188 +90,180 @@ const windowOpen = computed(() => {
   const end = props.conversation.window_expires_at;
   return props.conversation.window_open && !!end && new Date(end).getTime() > clock.value;
 });
+const writable = computed(() => !blocked.value && windowOpen.value);
 const until = computed(() => formatDateTime(props.conversation.window_expires_at, locale.value, { timeZone: zone.value }));
 
+// What a reply or a note answers belongs to its own conversation: one that answers after the person moved to another
+// never empties, locks or refuses what is being written there.
+const replying = reactive(new Set<string>());
+const noting = reactive(new Set<string>());
+const sending = computed(() => replying.has(props.conversation.id));
+const sendError = ref('');
+const noteError = ref('');
+
 async function reply(): Promise<void> {
+  const id = props.conversation.id;
   const body = text.value.trim();
-  if (!body || blocked.value || !windowOpen.value || send.pending.value) return;
+  if (!body || !writable.value || replying.has(id)) return;
+  replying.add(id);
+  sendError.value = '';
   try {
-    await send.run({ id: props.conversation.id, text: body, client_message_id: key });
+    await send.run({ id, text: body, client_message_id: key });
+    if (id !== props.conversation.id) return;
+    text.value = '';
+    key = crypto.randomUUID();
   } catch {
-    return; // `send.error` holds it, the text stays.
+    // The text stays, with why.
+    if (id === props.conversation.id) sendError.value = send.error.value?.message ?? '';
+  } finally {
+    replying.delete(id);
   }
-  text.value = '';
-  key = crypto.randomUUID();
 }
 
 async function note(body: string): Promise<void> {
+  const id = props.conversation.id;
+  noting.add(id);
+  noteError.value = '';
   try {
-    await addNote.run({ id: props.conversation.id, text: body });
+    await addNote.run({ id, text: body });
+    if (id === props.conversation.id) noteText.value = '';
   } catch {
-    return;
-  }
-  noteText.value = '';
-}
-
-function onKey(event: KeyboardEvent): void {
-  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-    event.preventDefault();
-    void reply();
+    if (id === props.conversation.id) noteError.value = addNote.error.value?.message ?? '';
+  } finally {
+    noting.delete(id);
   }
 }
 
-// Another conversation, another draft.
+function startAgain(): void {
+  text.value = '';
+  key = crypto.randomUUID();
+  sendError.value = '';
+}
+
+// What was written is lost only once the person says so; with nothing written the composer just folds.
+async function discard(): Promise<void> {
+  if (text.value.trim()) {
+    const yes = await confirm({
+      title: t('whatsapp_inbox.composer.discardTitle'),
+      message: t('whatsapp_inbox.composer.discardMessage'),
+      tone: 'danger',
+      confirmLabel: t('whatsapp_inbox.composer.discard'),
+      cancelLabel: t('whatsapp_inbox.cancel'),
+    });
+    if (!yes) return;
+  }
+  startAgain();
+  open.value = false;
+}
+
+// Another conversation, another draft, with the box ready to write in.
 watch(
   () => props.conversation.id,
   () => {
-    text.value = '';
+    startAgain();
+    open.value = true;
     noteText.value = '';
-    key = crypto.randomUUID();
-    send.error.value = null;
-    addNote.error.value = null;
+    noteError.value = '';
   },
 );
 </script>
 
 <template>
-  <section
-    class="wa-composer"
-    data-testid="whatsapp-inbox-composer"
-  >
-    <ion-segment
-      :value="mode"
-      mode="md"
-      data-testid="whatsapp-inbox-composer-mode"
-      @ion-change="mode = $event.detail.value === 'note' ? 'note' : 'reply'"
+  <div class="wa-composer">
+    <InboxComposer
+      v-model="text"
+      v-model:open="open"
+      v-model:mode="mode"
+      v-model:note="noteText"
+      testid="whatsapp-inbox-composer"
+      :modes="modes"
+      :invite="t('whatsapp_inbox.composer.invite')"
+      :placeholder="writable ? t('whatsapp_inbox.composer.placeholder') : ''"
+      :maxlength="4096"
+      :disabled="!writable"
+      :sending="sending"
+      :error="sendError"
+      :note-pending="noting.has(conversation.id)"
+      :note-error="noteError"
+      @send="reply"
+      @discard="discard"
+      @add-note="note"
     >
-      <ion-segment-button
-        value="reply"
-        data-testid="whatsapp-inbox-composer-mode-reply"
+      <template
+        v-if="blocked || !windowOpen"
+        #banner
       >
-        {{ $t('whatsapp_inbox.composer.reply') }}
-      </ion-segment-button>
-      <ion-segment-button
-        value="note"
-        data-testid="whatsapp-inbox-composer-mode-note"
-      >
-        {{ $t('whatsapp_inbox.composer.note') }}
-      </ion-segment-button>
-    </ion-segment>
-
-    <template v-if="mode === 'reply'">
-      <InlineFeedback
-        v-if="blocked"
-        tone="warning"
-        data-testid="whatsapp-inbox-composer-blocked"
-        :data-code="blocked"
-      >
-        {{ blockedText }}
-        <template
-          v-if="upgradeUrl"
-          #actions
+        <InlineFeedback
+          v-if="blocked"
+          tone="warning"
+          data-testid="whatsapp-inbox-composer-blocked"
+          :data-code="blocked"
         >
-          <PlanUpgradeLink
-            class="wa-composer__link"
-            data-testid="whatsapp-inbox-composer-upgrade"
-            :url="upgradeUrl"
+          {{ blockedText }}
+          <template
+            v-if="upgradeUrl"
+            #actions
           >
-            {{ $t('whatsapp_inbox.upgradePlan') }}
-          </PlanUpgradeLink>
-        </template>
-      </InlineFeedback>
-      <InlineFeedback
-        v-else-if="!windowOpen"
-        tone="info"
-        data-testid="whatsapp-inbox-composer-closed"
+            <PlanUpgradeLink
+              class="wa-composer__link"
+              data-testid="whatsapp-inbox-composer-upgrade"
+              :url="upgradeUrl"
+            >
+              {{ $t('whatsapp_inbox.upgradePlan') }}
+            </PlanUpgradeLink>
+          </template>
+        </InlineFeedback>
+        <InlineFeedback
+          v-else
+          tone="info"
+          data-testid="whatsapp-inbox-composer-closed"
+        >
+          {{ $t('whatsapp_inbox.conversation.windowClosed') }}
+        </InlineFeedback>
+      </template>
+      <template
+        v-if="writable"
+        #files
       >
-        {{ $t('whatsapp_inbox.conversation.windowClosed') }}
-      </InlineFeedback>
-      <template v-if="windowOpen || blocked">
-        <ion-textarea
-          :value="text"
-          data-testid="whatsapp-inbox-composer-text"
-          :label="t('whatsapp_inbox.composer.label')"
-          :placeholder="t('whatsapp_inbox.composer.placeholder')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :auto-grow="true"
-          :rows="2"
-          :maxlength="4096"
-          :disabled="!!blocked"
-          @ion-input="text = String($event.detail.value ?? '')"
-          @keydown="onKey"
-        />
         <small
-          v-if="windowOpen && !blocked"
           class="wa-composer__hint"
           data-testid="whatsapp-inbox-composer-window"
         >{{ $t('whatsapp_inbox.conversation.windowOpenUntil', { time: until }) }}</small>
       </template>
-      <InlineFeedback
-        v-if="send.error.value"
-        tone="danger"
-        data-testid="whatsapp-inbox-composer-error"
-      >
-        {{ send.error.value.message }}
-      </InlineFeedback>
-      <div class="wa-composer__actions">
+      <template #tools>
         <ion-button
-          fill="outline"
+          fill="clear"
           data-testid="whatsapp-inbox-composer-template"
           :disabled="!!blocked"
           @click="chooseTemplate"
         >
           {{ $t('whatsapp_inbox.composer.template') }}
         </ion-button>
-        <ion-button
-          data-testid="whatsapp-inbox-composer-send"
-          :disabled="!!blocked || !windowOpen || !text.trim() || send.pending.value"
-          @click="reply"
-        >
-          {{ $t('whatsapp_inbox.composer.send') }}
-        </ion-button>
-      </div>
-    </template>
-
-    <InboxNoteForm
-      v-else
-      v-model="noteText"
-      testid="whatsapp-inbox-composer"
-      :pending="addNote.pending.value"
-      :error="addNote.error.value?.message"
-      @submit="note"
-    />
+      </template>
+    </InboxComposer>
 
     <TemplateSendModal
       v-if="templatesUsed"
       v-model:open="choosing"
       :conversation-id="conversation.id"
     />
-  </section>
+  </div>
 </template>
 
 <style scoped>
 .wa-composer {
-  display: grid;
-  gap: 0.5rem;
   margin-top: 0.75rem;
 }
 .wa-composer__hint {
-  color: var(--ion-color-medium-shade);
+  color: var(--ep-text-muted);
+  font-size: 0.75rem;
 }
 .wa-composer__link {
   color: var(--ion-color-primary);
   font-weight: 600;
 }
-.wa-composer__actions {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-/* 44px minimum touch target: this screen is used one-handed, at a counter. */
-ion-button {
-  --min-height: 44px;
+.wa-composer ion-button {
+  min-height: var(--ep-touch-min);
+  margin: 0;
 }
 </style>

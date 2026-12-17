@@ -94,9 +94,10 @@ test('a reply leaves through the account in the same thread, with one «Re:» an
   const before = sentEmails().length;
   await contact(page, 'Carmen').click();
   const opened = conversation(page);
-  await opened.locator('[data-testid=email-inbox-reply-text] textarea').fill('Te cambio al sábado a las 10.');
-  await capturedAtSizes(page, 'email-inbox-reply', FLOW_VIEWPORTS, () => expect(opened.locator('[data-testid=email-inbox-reply-send]')).toBeVisible());
-  await opened.locator('[data-testid=email-inbox-reply-send]').click();
+  await opened.locator('[data-testid=email-inbox-composer-invite]').click();
+  await opened.locator('[data-testid=email-inbox-composer-text] textarea').fill('Te cambio al sábado a las 10.');
+  await capturedAtSizes(page, 'email-inbox-reply', FLOW_VIEWPORTS, () => expect(opened.locator('[data-testid=email-inbox-composer-send]')).toBeVisible());
+  await opened.locator('[data-testid=email-inbox-composer-send]').click();
   await expect(opened.locator('[data-testid=email-inbox-message-state]').last()).toContainText('Enviado', { timeout: 30_000 });
   await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took the reply' }).toBeGreaterThan(before);
   const reply = sentEmails().at(-1)!;

@@ -3,7 +3,7 @@
 // and the footer, captured at 375, 820 and 1440 with no sideways scroll, and it opens the menus' page with the menu.
 // That it goes within a minute of taking the last menu off is in apps/website/tests/test_public_home.py. Hub `a`'s
 // site is put back as found and offline, and the menu and its dish deleted, also when a test fails.
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -12,6 +12,8 @@ import { horizontalOverflow, scrolledTo } from './page-on-view';
 import { A } from './stack';
 import {
   atRest,
+  barLinkShown,
+  customerOnThePage,
   forgetWebsiteAnswer,
   menuSpecDone,
   ownerOfTheSite,
@@ -38,20 +40,6 @@ async function created(context: BrowserContext, path: string, body: Record<strin
   return res.data.id;
 }
 
-async function customer(browser: Browser, size: { width: number; height: number }): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ viewport: size, locale: 'es-ES' });
-  const page = await context.newPage();
-  expect((await page.goto(`${A}/`))?.status()).toBe(200);
-  return { context, page };
-}
-
-/** The bar's link in sight: behind the toggler when the bar is folded. */
-async function barLinkShown(page: Page): Promise<void> {
-  const toggler = page.locator('.navbar-toggler');
-  if (await toggler.isVisible()) await toggler.click();
-  await expect(page.locator('#ws-nav [data-ep-menus]')).toBeVisible();
-}
-
 test.beforeAll(async ({ browser }) => {
   ({ owner, found } = await ownerOfTheSite(browser, WIDE));
   const { context } = owner;
@@ -76,12 +64,12 @@ test.afterAll(async () => {
 
 test(`${KEY}: «Nuestros menús» leads the bar and the footer, at 375, 820 and 1440`, async ({ browser }) => {
   for (const size of PUBLIC_SIZES) {
-    const { context, page } = await customer(browser, size);
+    const { context, page } = await customerOnThePage(browser, size);
     const links = page.locator('[data-ep-menus]');
     await expect(links).toHaveText(['Nuestros menús', 'Nuestros menús']);
     for (const link of await links.all()) await expect(link).toHaveAttribute('href', MENUS_PAGE);
     await expect(page.locator('#ws-nav .nav-link').first()).toHaveAttribute('data-ep-menus', '');
-    await barLinkShown(page);
+    await barLinkShown(page, 'menus');
     expect(await horizontalOverflow(page)).toBe(0);
     await atRest(page);
     await capture(page, `${KEY}-bar-${size.name}`);
@@ -94,8 +82,8 @@ test(`${KEY}: «Nuestros menús» leads the bar and the footer, at 375, 820 and 
 });
 
 test(`${KEY}: the link opens the menus' page with the menu of the day`, async ({ browser }) => {
-  const { context, page } = await customer(browser, { width: 375, height: 667 });
-  await barLinkShown(page);
+  const { context, page } = await customerOnThePage(browser, { width: 375, height: 667 });
+  await barLinkShown(page, 'menus');
   await page.locator('#ws-nav [data-ep-menus]').click();
   await expect(page).toHaveURL(`${A}${MENUS_PAGE}`);
   await expect(page.getByText(MENU)).toBeVisible();

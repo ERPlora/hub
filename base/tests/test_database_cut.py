@@ -404,7 +404,7 @@ APP_SAVES = [
     (
         "base",
         "/api/me/preferences",
-        {"language": "en", "theme_mode": "dark", "palette": "ocean", "ui_scale": 100},
+        {"language": "en", "theme_mode": "dark", "palette": "ocean"},
         "base.profile.updated",
     ),
 ]
@@ -548,6 +548,7 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "email_inbox.account.microsoft_sign_in",
         "email_inbox.account.update",
         "email_inbox.attachment.fetch",
+        "email_inbox.draft.send_now",
         "email_inbox.message.retry",
         "email_inbox.message.send",
         "expense.reading.retry",

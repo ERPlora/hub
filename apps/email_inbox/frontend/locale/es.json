@@ -84,7 +84,9 @@
         "clear": "Quitar filtros",
         "remove": "Quitar el filtro {filter}"
       },
-      "signedOut": "La cuenta {address} ha perdido el permiso de Microsoft: hasta que se vuelva a iniciar sesión con Microsoft no llega su correo ni sale nada desde ella."
+      "signedOut": "La cuenta {address} ha perdido el permiso de Microsoft: hasta que se vuelva a iniciar sesión con Microsoft no llega su correo ni sale nada desde ella.",
+      "draft": "Borrador",
+      "draftBy": "Borrador de {name}"
     },
     "conversation": {
       "loading": "Cargando…",
@@ -125,30 +127,20 @@
       "deleteNoteTitle": "¿Borrar esta nota?"
     },
     "composer": {
-      "label": "Escribir en la conversación",
       "reply": "Responder",
       "note": "Nota interna",
-      "from": "De: {name} · {address}",
-      "to": "Para: {address}",
       "cc": "Cc",
-      "ccHint": "Separa las direcciones con comas.",
-      "text": "Respuesta",
-      "attach": "Adjuntar",
-      "send": "Enviar",
       "removeFile": "Quitar {name}",
-      "sendError": "No se pudo enviar el correo",
-      "assist": "Redactar con el asistente",
-      "assistQuestion": "Redacta una respuesta a {contact} en la conversación de correo «{subject}» de {account}."
+      "assistQuestion": "Redacta una respuesta a {contact} en la conversación de correo «{subject}» de {account}.",
+      "removeRecipient": "Quitar a {name}",
+      "fromLabel": "De",
+      "toLabel": "Para"
     },
     "compose": {
       "title": "Correo nuevo",
-      "notSent": "No se pudo enviar. Lo escrito sigue aquí.",
-      "from": "Desde",
-      "to": "Para",
-      "cc": "Cc",
       "subject": "Asunto",
-      "text": "Texto",
-      "assistQuestion": "Redacta un correo nuevo desde {account}."
+      "assistQuestion": "Redacta un correo nuevo desde {account}.",
+      "placeholder": "Escribe tu correo"
     },
     "connect": {
       "title": "Conectar una cuenta",
@@ -215,7 +207,7 @@
       },
       "loadError": "No se pudieron cargar las cuentas",
       "disconnectTitle": "¿Desconectar la cuenta {address}?",
-      "disconnectMessage": "Se borran del Hub sus conversaciones y sus notas. Los correos siguen en el buzón.",
+      "disconnectMessage": "Se borran del Hub sus conversaciones, sus notas y sus borradores. Los correos siguen en el buzón.",
       "disconnected": "Cuenta desconectada.",
       "disconnectError": "No se pudo desconectar la cuenta"
     },
@@ -227,6 +219,33 @@
       "copyConsent": "Copiar enlace para el administrador",
       "linkCopied": "Enlace copiado.",
       "linkNotCopied": "No se pudo copiar el enlace."
+    },
+    "drafts": {
+      "sent": "Enviado",
+      "undo": "Deshacer",
+      "discardTitle": "¿Descartar el borrador?",
+      "discardMessage": "Lo escrito se borra.",
+      "discard": "Descartar",
+      "loadLatest": "Cargar el último",
+      "title": "Borradores",
+      "count": "{count} borrador | {count} borradores",
+      "columns": {
+        "to": "Para",
+        "subject": "Asunto",
+        "account": "Cuenta",
+        "saved": "Guardado"
+      },
+      "entity": {
+        "one": "borrador",
+        "many": "borradores"
+      },
+      "search": "Buscar en borradores…",
+      "empty": "No tienes borradores.",
+      "noResults": "Sin resultados",
+      "loadError": "No se pudieron cargar los borradores",
+      "keptInDrafts": "Guardado en Borradores",
+      "sending": "Enviando…",
+      "sendingBy": "{name} está enviando una respuesta"
     }
   }
 }

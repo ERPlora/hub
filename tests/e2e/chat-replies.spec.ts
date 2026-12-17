@@ -8,6 +8,7 @@
 // sizes, in Spanish.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { expectRowShows } from './opened-row';
 import { shown, THREE_SIZES } from './page-on-view';
@@ -135,8 +136,10 @@ test('CHAT-F19: three answers in a row and no fourth until the customer writes a
   await expect(repliesNote(page)).toHaveText('El equipo puede mandar 3 mensajes más hasta que el cliente conteste.');
   await sendText(window, 'Te paso los precios del corte.', 'agent');
   await expect(repliesNote(page)).toHaveText('El equipo puede mandar 2 mensajes más hasta que el cliente conteste.');
+  await afterADoubleTap(page);
   await sendText(window, 'Corte: 18 €. Corte y peinado: 25 €.', 'agent');
   await expect(repliesNote(page)).toHaveText('El equipo puede mandar 1 mensaje más hasta que el cliente conteste.');
+  await afterADoubleTap(page);
   await sendText(window, 'Si quieres, te reservo ya.', 'agent');
   await expect(repliesNote(page)).toHaveText(
     'El equipo ha mandado 3 mensajes seguidos. Podrás escribir de nuevo cuando el cliente conteste.',

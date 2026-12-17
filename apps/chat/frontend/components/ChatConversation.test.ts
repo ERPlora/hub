@@ -4,7 +4,7 @@
 // The key stays in the browser by the business, an email's link brings it in its fragment (with a mark when the link
 // is the one to stop the emails, which only asks), and one that opens nothing goes back to the start, saying so. A
 // conversation the business blocked lets nobody write in it, and says why above the box.
-import { SupportChat, type SupportChatMessage } from '@erplora/ui/components';
+import { PrivacyNotice, SupportChat, type SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -24,6 +24,7 @@ import {
 import ChatConversation from './ChatConversation.vue';
 
 const KEY = 'k'.repeat(43);
+const PRIVACY = 'https://erplora.com/legal/privacy/';
 const STORED = 'chat.key.salon-aurora';
 const PATH = '/p/salon-aurora/chat';
 const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
@@ -35,10 +36,11 @@ function message(id: string, fields: Partial<SupportChatMessage> = {}): SupportC
   return { id, author: 'customer', author_name: '', text: id, created_at: new Date().toISOString(), attachments: [], ...fields };
 }
 
-async function open(api: ApiClient) {
+async function open(api: ApiClient, locale: 'en' | 'es' = 'en') {
   const m = await mountChat(ChatConversation, {
-    props: { api, slug: 'salon-aurora', businessName: 'Salón Aurora', privacyPolicyUrl: 'https://erplora.com/legal/privacy/', recaptchaSiteKey: '' },
+    props: { api, slug: 'salon-aurora', businessName: 'Salón Aurora', privacyPolicyUrl: PRIVACY, recaptchaSiteKey: '' },
     session: VISITOR,
+    locale,
   });
   await settle();
   const texts = () => m.wrapper.findAll('[data-testid="support-chat-message"]').map((el) => el.text());
@@ -51,6 +53,7 @@ async function open(api: ApiClient) {
 }
 
 const opsOf = (calls: { op: string }[]) => calls.map(({ op }) => op);
+const said = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
@@ -74,6 +77,25 @@ describe('ChatConversation: a first visit', () => {
     expect(s.follows('support-chat-input', 'chat-privacy')).toBe(true);
     expect(s.find('chat-emails').exists()).toBe(false);
     expect(calls).toEqual([]);
+  });
+
+  it('says under the box who uses the details, ending in the privacy policy, in the shared privacy notice', async () => {
+    const s = await open(door({}).api);
+    const notice = s.wrapper.findComponent(PrivacyNotice);
+    expect(notice.props()).toMatchObject({ href: PRIVACY, linkLabel: 'privacy policy', testid: 'chat-privacy' });
+    expect(notice.classes()).toContain('ion-text-center');
+    expect(said(s.find('chat-privacy').text())).toBe(
+      'Your details will be used by Salón Aurora to answer you, and ERPlora will process them on behalf of Salón Aurora. ' +
+        'Read the privacy policy.',
+    );
+  });
+
+  it('says it in Spanish', async () => {
+    const s = await open(door({}).api, 'es');
+    expect(said(s.find('chat-privacy').text())).toBe(
+      'Tus datos los usará Salón Aurora para contestarte, y ERPlora los tratará por encargo de Salón Aurora. Lee la ' +
+        'política de privacidad.',
+    );
   });
 
   it('sends the email with the first message, keeps the key it gets, and then says the answers go by email', async () => {

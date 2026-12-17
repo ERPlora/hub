@@ -84,6 +84,66 @@ def test_without_it_the_inbox_names_them_without_the_address(staff, lacking, cli
     ]
 
 
+def test_without_it_a_draft_and_where_a_reply_goes_come_without_their_addresses(staff, lacking, client):
+    olga_draft = {"send_key": "018f0000-0000-7000-8000-0000000000d1", "version": 0, "text": "Sí"}
+    client.force_login(staff["olga"])
+    kept = post(client, "/email_inbox/drafts/save", {**olga_draft, "conversation_id": str(staff["ana"].id), "to": [{"address": ANA}]})
+    assert kept.json()["to"] == [{"address": ANA, "name": ""}]
+    client.force_login(staff["eva"])
+    seen = get(client, "/email_inbox/drafts/conversation", conversation_id=str(staff["ana"].id)).json()
+    assert (seen["reply_to"], seen["draft"]["to"], seen["draft"]["cc"]) == (None, None, None)
+    listed = post(client, "/email_inbox/drafts/save", {
+        "send_key": "018f0000-0000-7000-8000-0000000000d2",
+        "version": 0,
+        "conversation_id": str(staff["nameless"].id),
+        "to": [{"address": NAMELESS}],
+    })
+    assert listed.json()["to"] is None
+    assert get(client, "/email_inbox/drafts").json()["rows"][0]["to"] is None
+
+
+def test_without_it_a_save_that_does_not_say_its_addresses_keeps_them(staff, lacking, client):
+    client.force_login(staff["eva"])
+    first = post(client, "/email_inbox/drafts/save", {
+        "send_key": "018f0000-0000-7000-8000-0000000000d3",
+        "version": 0,
+        "conversation_id": str(staff["nameless"].id),
+        "to": [{"address": NAMELESS}],
+        "cc": [{"address": ANA}],
+    }).json()
+    post(client, "/email_inbox/drafts/save", {
+        "send_key": first["send_key"], "version": 1, "conversation_id": str(staff["nameless"].id), "to": None, "cc": None, "text": "Hola",
+    })
+    draft = staff["nameless"].drafts.get()
+    assert (draft.to, draft.cc, draft.text) == ([{"address": NAMELESS, "name": ""}], [{"address": ANA, "name": ""}], "Hola")
+
+
+def test_without_it_drafts_are_not_searched_by_their_addresses(staff, lacking, client):
+    client.force_login(staff["eva"])
+    post(client, "/email_inbox/drafts/save", {
+        "send_key": "018f0000-0000-7000-8000-0000000000d4",
+        "version": 0,
+        "conversation_id": str(staff["nameless"].id),
+        "to": [{"address": NAMELESS}],
+    })
+    assert get(client, "/email_inbox/drafts", search="@gmail.com").status_code == 403
+    assert get(client, "/email_inbox/drafts", search="zoe.ruiz").json()["rows"] == []
+    client.force_login(staff["olga"])
+    assert get(client, "/email_inbox/drafts", search="zoe.ruiz").json()["rows"] == []
+
+
+def test_with_it_a_draft_is_found_by_its_addresses(staff, client):
+    client.force_login(staff["eva"])
+    post(client, "/email_inbox/drafts/save", {
+        "send_key": "018f0000-0000-7000-8000-0000000000d5",
+        "version": 0,
+        "conversation_id": str(staff["nameless"].id),
+        "to": [{"address": NAMELESS}],
+    })
+    rows = get(client, "/email_inbox/drafts", search="zoe.ruiz").json()["rows"]
+    assert [row["to"] for row in rows] == [[{"address": NAMELESS, "name": ""}]]
+
+
 def test_without_it_the_inbox_is_still_read_and_worked(staff, lacking, client):
     client.force_login(staff["eva"])
     conversation = str(staff["nameless"].id)

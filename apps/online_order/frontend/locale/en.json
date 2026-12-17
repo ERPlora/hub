@@ -100,7 +100,14 @@
       "acceptedPickupMessage": "It is on its way to the kitchen. You pay when you pick it up.",
       "acceptedDeliveryMessage": "It is on its way to the kitchen. You pay when you receive it.",
       "rejected": "Rejected",
-      "rejectedMessage": "The restaurant did not accept it. Ask the staff for help."
+      "rejectedMessage": "The restaurant did not accept it. Ask the staff for help.",
+      "cancelled": "Cancelled",
+      "cancelledMessage": "You cancelled it.",
+      "cancel": "Cancel order",
+      "cancelTitle": "Cancel this order?",
+      "cancelMessage": "What you ordered goes back to your order, to change it or send it again.",
+      "keep": "Keep it",
+      "cancelOffline": "No connection. Check it and try again."
     },
     "orders": {
       "columns": {

@@ -711,3 +711,60 @@ msgstr "Quien escribió espera una respuesta del equipo."
 
 msgid "Whoever wrote is waiting for your answer."
 msgstr "Quien escribió espera tu respuesta."
+
+msgid "draft"
+msgstr "borrador"
+
+msgid "drafts"
+msgstr "borradores"
+
+msgctxt "email draft"
+msgid "Draft"
+msgstr "Borrador"
+
+msgctxt "email draft"
+msgid "On its way"
+msgstr "Saliendo"
+
+msgid "answers"
+msgstr "responde a"
+
+msgid "leaves at"
+msgstr "sale a las"
+
+msgid "saved at"
+msgstr "guardado el"
+
+msgid "version"
+msgstr "versión"
+
+msgid "This draft was changed in another tab or on another device."
+msgstr "Este borrador ha cambiado en otra pestaña o en otro dispositivo."
+
+msgid "This draft is %(name)s's: take it to write in it."
+msgstr "Este borrador es de %(name)s: tómalo para escribir en él."
+
+msgid "This draft is no longer here: it was sent or thrown away."
+msgstr "Este borrador ya no está: se ha enviado o se ha descartado."
+
+msgid "This email has already left."
+msgstr "Este correo ya ha salido."
+
+msgid "This email is on its way: undo it to change it."
+msgstr "Este correo está saliendo: deshazlo para cambiarlo."
+
+
+msgid "language"
+msgstr "idioma"
+
+msgid "why it did not leave"
+msgstr "por qué no salió"
+
+msgid "A reply to this conversation is on its way: wait until it leaves or until it is undone."
+msgstr "Se está enviando una respuesta en esta conversación: espera a que salga o a que se deshaga."
+
+msgid "This email could not leave: try sending it again."
+msgstr "Este correo no ha podido salir: vuelve a enviarlo."
+
+msgid "Whoever wrote it no longer has access to %(address)s."
+msgstr "Quien lo escribió ya no tiene acceso a %(address)s."

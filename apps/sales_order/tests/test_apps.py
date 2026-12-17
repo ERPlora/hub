@@ -56,6 +56,7 @@ def test_the_operations_of_the_app():
         "sales_order.order.customers": ("query", "sales_order.view"),
         "sales_order.order.usual": ("query", "sales_order.view"),
         "sales_order.order.catalog": ("query", "sales_order.view"),
+        "sales_order.order.prices": ("query", "sales_order.view"),
         "sales_order.order.create": ("command", "sales_order.manage"),
         "sales_order.order.update": ("command", "sales_order.manage"),
         "sales_order.order.cancel": ("command", "sales_order.manage"),

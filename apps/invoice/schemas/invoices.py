@@ -12,7 +12,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import BeforeValidator, ConfigDict, PrivateAttr, model_validator
 
-from apps.invoice.line_kinds import LineKind
+from apps.invoice.line_kinds import LINE_UNITS, LineKind
 from apps.invoice.models import NAME_MAX_LENGTH, SERIES_CODE_MAX_LENGTH, Invoice
 from apps.invoice.schemas.blocks import (
     CONTACT,
@@ -153,6 +153,10 @@ class LineDefaultsOut(Schema):
     )
 
 
+LINE_UNIT = "The unit its quantity is counted in and its price is for («kg»); empty for a count of units."
+LineUnit = Literal["", *(code for code, _label in LINE_UNITS)]
+
+
 class ManualLineIn(Schema):
     kind: Kind = Field(LineKind.ITEM, description=KIND)
     description: _text(255, min_length=1) = Field(description="What is invoiced.", json_schema_extra=IN_OWN_WORDS)
@@ -163,6 +167,7 @@ class ManualLineIn(Schema):
         decimal_places=3,
         description="Quantity, up to three decimals.",
     )
+    unit: LineUnit = Field("", description=LINE_UNIT)
     unit_price: int | None = Field(
         None,
         ge=0,
@@ -306,9 +311,7 @@ class BreakdownOut(Schema):
 
 class InvoiceLineOut(DocumentLineOut):
     id: UUID
-    unit: str = Field(
-        description="The unit its quantity is counted in and its price is for («kg»); empty for a count of units."
-    )
+    unit: LineUnit = Field(description=LINE_UNIT)
     unit_price: Decimal = Field(
         description="Unit price WITHOUT VAT and before any discount, in cents with two decimals."
     )

@@ -6,6 +6,7 @@
 // flow: TASK-F01 TASK-F02 TASK-F03 TASK-F04 TASK-F05 TASK-F06 TASK-F07 TASK-F08 TASK-F09 TASK-F10 TASK-F11 TASK-F12 TASK-F13 TASK-F14
 import { expect, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { settled } from './still';
@@ -141,6 +142,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await sheet.locator('[data-testid=task-sheet-add-comment]').click();
         await expect(box).toHaveValue('');
         await box.fill('E2E second');
+        await afterADoubleTap(page);
         await sheet.locator('[data-testid=task-sheet-add-comment]').click();
         await expect(sheet.locator('[data-testid=task-sheet-comments-heading]')).toHaveText('Comments (2)');
         await expect(sheet.locator('[data-testid^=task-sheet-comment-]').first()).toContainText('E2E second');

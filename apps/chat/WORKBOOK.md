@@ -26,8 +26,9 @@ Con cada respuesta, el cliente recibe un correo con el enlace para seguir la con
 - **Un solo chat por negocio.** Todo el que tiene el permiso del Chat ve todas las conversaciones y las contesta, sin
   bandejas por persona, sin asignar y sin notas internas. Cada conversación lleva el correo del cliente y está abierta o
   cerrada; un mensaje nuevo del cliente la reabre. Abrirla la da por leída para todo el equipo.
-- **Contestas desde cualquier pantalla.** El botón del chat de la barra superior abre las conversaciones en una ventana
-  encima de lo que estés haciendo (el cobro, la agenda), y al cerrarla sigues donde estabas.
+- **Contestas desde cualquier pantalla.** El botón del chat de la barra superior, la campana y el aviso de la app abren
+  las conversaciones en una ventana encima de lo que estés haciendo (la caja, la agenda), y al cerrarla sigues donde
+  estabas, con la cuenta a medias.
 - **Te enteras al momento.** La campana del Hub cuenta las conversaciones con algo sin leer, cada Hub abierto suena con
   el timbre de la pantalla de Cocina y la app de ERPlora instalada enseña un aviso mientras está abierta. Si un mensaje
   lleva 5 minutos sin que nadie lo lea, sale un correo a quienes contestan el chat.
@@ -98,7 +99,8 @@ un clic en la cabecera es para los envíos en masa (Google), no para la respuest
 Para todo el equipo con el permiso del Chat. Aquí están las conversaciones con tus clientes, abiertas y cerradas, la del
 mensaje más reciente arriba; busca por el correo o el nombre del cliente, o filtra por estado o por sin leer. Al abrir
 una, su hilo sale en una ventana: desde ahí contestas, también con fotos o archivos, y la cierras o la reabres. Desde
-cualquier otra pantalla, el botón del chat de la barra superior abre las mismas conversaciones en una ventana.
+cualquier otra pantalla, el botón del chat de la barra superior, la campana y el aviso de la app abren las mismas
+conversaciones en una ventana.
 
 #### Detalle
 Menú **Chat → Conversaciones** (título «Chat»). La lista es la tabla de los tres tamaños, 50 por página. Cada fila dice
@@ -128,14 +130,18 @@ Con el Chat encendido, la barra superior de cualquier pantalla lleva el botón d
 (el número está en la campana); en una pantalla estrecha está en el menú «⋮» de la barra, como **Chat**. Abre una
 ventana encima de la pantalla con las conversaciones, la del mensaje más reciente arriba con su marca de sin leer; al
 tocar una, su hilo, igual que en la ventana de la conversación, con **Atrás** a la lista. En el móvil ocupa la pantalla.
-Al cerrarla sigues en la pantalla en la que estabas, con lo que tenías a medias; la siguiente vez se abre en la lista.
+La campana y el aviso de la app abren esta misma ventana; el aviso, directamente en su conversación. Al cerrarla, o con
+el Atrás del navegador, sigues en la pantalla en la que estabas, con lo que tenías a medias (la cuenta de la caja
+incluida); la siguiente vez se abre en la lista.
 
 #### La campana, el sonido y el aviso de la app
-La campana de la barra superior cuenta las conversaciones con algo sin leer («2 conversaciones del chat sin leer») y
-lleva a **Chat → Conversaciones**. Cada Hub abierto por alguien con el permiso del Chat suena al llegar un mensaje de un
-cliente, con el timbre de la pantalla de Cocina, en cuanto alguien ha tocado la página desde que se abrió. La app de
-ERPlora instalada, en el ordenador y en Android, enseña un aviso del sistema mientras está abierta, con quién escribió y
-lo que escribió; al tocarlo se abre esa conversación.
+La campana de la barra superior cuenta las conversaciones con algo sin leer («2 conversaciones del chat sin leer»); su
+botón **Leer las conversaciones**, en la campana y en la tarjeta del aviso que llega, abre la ventana del chat de la
+barra superior encima de la pantalla en la que estás, sin salir de ella. Cada Hub abierto por alguien con el permiso del
+Chat suena al llegar un mensaje de un cliente, con el timbre de la pantalla de Cocina, en cuanto alguien ha tocado la
+página desde que se abrió. La app de ERPlora instalada, en el ordenador y en Android, enseña un aviso del sistema
+mientras está abierta, con quién escribió y lo que escribió; al tocarlo se abre esa conversación en la misma ventana,
+encima de la pantalla en la que estés.
 
 #### El correo al equipo
 Cuando un mensaje de un cliente lleva 5 minutos sin que nadie haya abierto su conversación, cada persona con el permiso
@@ -494,16 +500,19 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Conversaciones
 Pasos:
 1. Al llegar un mensaje de un cliente, la campana del Hub cuenta las conversaciones con algo sin leer («2 conversaciones
-   del chat sin leer») y lleva a **Chat → Conversaciones**.
+   del chat sin leer») y llega una tarjeta con el aviso; su botón **Leer las conversaciones**, en la tarjeta y en la
+   campana, abre la ventana del chat de la barra superior encima de la pantalla en la que estás (CHAT-F21).
 2. Cada Hub abierto suena con el timbre de la pantalla de Cocina. El navegador solo deja sonar a una página que alguien
    ha tocado desde que se abrió: hasta ese primer toque o tecla, el sonido espera.
 3. En la app de ERPlora instalada, en el ordenador y en Android, sale un aviso del sistema mientras está abierta, con
-   quién escribió y lo que escribió; al tocarlo se abre esa conversación.
-4. En cuanto alguien abre la conversación, la campana baja en todas las pantallas.
+   quién escribió y lo que escribió; al tocarlo se abre esa conversación en la misma ventana, encima de la pantalla en la
+   que estés.
+4. En cuanto alguien abre la conversación, la campana baja en todas las pantallas. Al cerrar la ventana sigues en la
+   pantalla en la que estabas, con lo que tenías a medias: en la caja, la cuenta y su total siguen ahí.
 Entra: los mensajes de los clientes.
 Sale: el contador de la campana y los avisos del dispositivo; nada cambia.
 Si falla: sin conexión, la campana y los avisos se ponen al día al volver; un sonido perdido mientras tanto no se repite.
-Implicados: CHAT-F03, CHAT-F06, CHAT-F07, la campana de la barra superior, los avisos de la app instalada
+Implicados: CHAT-F03, CHAT-F06, CHAT-F07, CHAT-F21, la campana de la barra superior, los avisos de la app instalada
 
 ### CHAT-F15 El correo al equipo si nadie lee en 5 minutos
 Estado: hecho
@@ -619,14 +628,16 @@ Implicados: CHAT-F05, CHAT-F06, WEBSITE-F10
 Estado: hecho
 Vertical: común
 Actor: propietario, administrador, responsable, empleado
-Pantalla: Conversaciones (desde el botón de la barra superior, en cualquier pantalla)
+Pantalla: Conversaciones (desde el botón de la barra superior, la campana o el aviso de la app, en cualquier pantalla)
 Pasos:
 1. Con el Chat encendido, en cualquier pantalla del Hub, toca el botón del chat de la barra superior, solo con su icono;
-   en una pantalla estrecha está en el menú «⋮» de la barra, como **Chat**.
+   en una pantalla estrecha está en el menú «⋮» de la barra, como **Chat**. La campana y el aviso de la app abren la
+   misma ventana (CHAT-F14).
 2. Se abre una ventana con las conversaciones, la del mensaje más reciente arriba con su marca de sin leer.
 3. Toca una: su hilo, con sus archivos y **Abierta / Cerrada**; contesta como en la pantalla del Chat, y **Atrás**
    vuelve a la lista.
-4. Al cerrar la ventana sigues en la pantalla en la que estabas, con lo que tenías a medias.
+4. Al cerrar la ventana, o con el Atrás del navegador, sigues en la pantalla en la que estabas, con lo que tenías a
+   medias (la cuenta de la caja incluida).
 Entra: el permiso del Chat.
 Sale: lo mismo que en la pantalla del Chat: abrir una conversación la da por leída y contestar manda la respuesta.
 Si falla: si las conversaciones no cargan, el motivo con **Reintentar** dentro de la ventana; un mensaje que no sale, el
@@ -876,9 +887,9 @@ Todas las claves son UUIDv7.
   `created`, `updated` y `restored` → `claim_for_customer`; `merged` → `move_customer`; `deleted` →
   `release_customer`; `erased` → `erase_for_customer`, que borra los ficheros del almacén tras el COMMIT.
 - **La campana, el sonido y el aviso**, calcados de la Bandeja de WhatsApp: un `BellCounter` `unread` hacia
-  `/chat/conversations`, con el permiso `chat.reply`, que se refresca con `chat.message.received`,
+  `/chat/window`, con el permiso `chat.reply`, que se refresca con `chat.message.received`,
   `chat.conversation.read` y `chat.conversation.erased`, y un `DeviceNotice` `unread` hacia
-  `/chat/conversations?conversation={id}`. El sonido, desde la pieza de fondo del Chat (`meta.background`, como el
+  `/chat/window?conversation={id}`: los dos abren la ventana de la barra superior encima de la pantalla a la vista. El sonido, desde la pieza de fondo del Chat (`meta.background`, como el
   anfitrión de impresión de Impresión), que sigue `chat.conversation.notices` con `limit: 1` y toca el timbre común
   (`Chime` de `@erplora/ui`, el de Cocina) cuando llega un `at` posterior; el primer resultado solo aprende. Nada nuevo
   en `ERPlora/live`.
@@ -926,12 +937,19 @@ Todas las claves son UUIDv7.
   quedaría partido; el botón es un enlace a ella.
 - **El botón de la barra superior.** Una ruta del Chat marcada `meta.topbar` (`/chat/bar`, `ChatBarButton`) es su
   pieza de la barra: un `TopbarButton` con `aria-haspopup="dialog"`, solo con el Chat encendido y `chat.reply`, que
-  pide abrir la ventana (`lib/bar-window.ts`). La ventana (`ChatBarWindow`) vive en la pieza de fondo del Chat
-  (`ChatEntry`, `meta.background`), porque en una pantalla estrecha el botón solo existe mientras el «⋮» está abierto.
-  Es la misma ventana de la pantalla (`ConversationWindow`, con la conversación de `TeamConversation`) con la tabla de
-  la pantalla (`ConversationsTable`) en su lugar mientras no hay ninguna elegida, sin buscador, filtros ni descarga y
-  sin tocar la dirección de la pantalla de debajo; la tabla va en una caja con `ion-content-scroll-host`, donde el
-  teléfono carga las filas siguientes al llegar al final. Al cambiar de pantalla (el enlace a la ficha) se cierra.
+  pide abrir la ventana. La ventana (`ChatBarWindow`) vive en la pieza de fondo del Chat (`ChatEntry`,
+  `meta.background`), porque en una pantalla estrecha el botón solo existe mientras el «⋮» está abierto, y está abierta
+  mientras la dirección de la pantalla a la vista lleva `?chat=` (la lista) o `?chat=<id>` (una conversación)
+  (`lib/bar-window.ts`). El botón, la campana y el aviso de la app van a `/chat/window` (`?conversation=<id>` el aviso):
+  una redirección de `routes.ts`, que vue-router resuelve antes de cualquier guarda, pone ese parámetro sobre la
+  dirección de la pantalla a la vista como un paso más del historial. Así la pantalla no se deja (no pregunta si salir
+  sin guardar), conserva lo que tenía (la cuenta de la caja) y sus propios parámetros, y el Atrás cierra la ventana.
+  Elegir una conversación y **Atrás** a la lista sustituyen su paso; cerrarla vuelve atrás o, si se abrió desde un
+  enlace, pone la pantalla sin la ventana en su lugar (`lib/address-dialog.ts`, lo mismo que la conversación sobre la
+  lista). Es la misma ventana de la pantalla (`ConversationWindow`, con la conversación de `TeamConversation`) con la
+  tabla de la pantalla (`ConversationsTable`) en su lugar mientras no hay ninguna elegida, sin buscador, filtros ni
+  descarga; la tabla va en una caja con `ion-content-scroll-host`, donde el teléfono carga las filas siguientes al
+  llegar al final. Al cambiar de pantalla (el enlace a la ficha) se cierra, y el Atrás la vuelve a abrir.
 - **Pruebas por flujo**: en el navegador, en 390, 834 y 1440, con las capturas `chat-<pantalla>-<ancho>`.
 
 ### Lo que queda fuera

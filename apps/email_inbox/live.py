@@ -34,13 +34,17 @@ INBOX = [
 live("email_inbox.account.list", on=[*ACCOUNT, *UNREAD])
 for count in ("email_inbox.account.count_rejected", "email_inbox.account.count_signed_out"):
     live(count, on=[E.ACCOUNT_CONNECTED, E.ACCOUNT_UPDATED, E.ACCOUNT_DISCONNECTED, E.ACCOUNT_SYNCED])
-live("email_inbox.conversation.list", on=[*INBOX, *REACH, *CARD])
+live("email_inbox.conversation.list", on=[*INBOX, *REACH, *CARD, *E.DRAFT_MARK_EVENTS])
 live("email_inbox.conversation.detail", on=[*INBOX, *REACH, *CARD])
 live(
     "email_inbox.message.list",
     on=[E.MESSAGE_RECEIVED, E.MESSAGE_SENT, E.MESSAGE_DELIVERED, E.MESSAGE_FAILED, E.ERASED, *REACH],
 )
 live("email_inbox.note.list", on=[E.NOTE_ADDED, E.NOTE_DELETED, E.ERASED, *REACH])
+# The drafts: the person's own, the reply being written in a conversation (and where it goes), and one by its id.
+for drafts in ("email_inbox.draft.list", "email_inbox.draft.get"):
+    live(drafts, on=[*E.DRAFT_EVENTS, E.ERASED, *REACH])
+live("email_inbox.draft.for_conversation", on=[*E.DRAFT_EVENTS, E.MESSAGE_RECEIVED, E.ERASED, *REACH])
 # What the bell and the device are told (F05, F15): the counts, and the notices, whose names are a card's.
 live("email_inbox.conversation.count_awaiting_reply", on=E.AWAITING_REPLY_EVENTS)
 live("email_inbox.conversation.count_assigned", on=E.ASSIGNED_AWAITING_EVENTS)

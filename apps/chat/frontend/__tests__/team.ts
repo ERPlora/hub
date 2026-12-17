@@ -1,5 +1,10 @@
-// The team's side of the chat in the tests: a conversation as the server lists it and a message of its thread.
+// The team's side of the chat in the tests: a conversation as the server lists it, a message of its thread and a list of
+// conversations mounted for the team.
+import { DataTable } from '@erplora/ui/components';
+import type { Component } from 'vue';
+
 import type { ConversationOut, MessageOut } from '../operations';
+import { type BusinessMountOptions, mountTeam } from './mount-chat';
 
 export const CONVERSATION = '01a16000-0000-7000-8000-0000000000c1';
 
@@ -36,4 +41,14 @@ export function message(id: string, over: Partial<MessageOut> = {}): MessageOut 
     attachments: [],
     ...over,
   };
+}
+
+/** `component`, a list of conversations, mounted for the team on the business's clock, with its table and its props. */
+export async function mountConversations(component: Component, options: BusinessMountOptions = {}) {
+  const s = await mountTeam(component, options);
+  await s.live();
+  await s.result('base.business.get', { timezone: 'Europe/Madrid' });
+  const table = () => s.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
+  return { ...s, table, prop };
 }

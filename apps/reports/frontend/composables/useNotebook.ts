@@ -13,6 +13,6 @@ export function useNotebook(id: string) {
     ...state,
     ...reader,
     ...commands,
-    changePeriod: (choice: PeriodChoice) => commands.changePeriod(choice, reader.recalculateAll),
+    changePeriod: (choice: PeriodChoice) => commands.changePeriod(choice, reader.periodChanged),
   };
 }

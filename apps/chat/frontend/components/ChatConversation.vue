@@ -3,7 +3,7 @@
 // words. Before the first message, the customer's email goes above the box, sent with it, and who uses it under the box;
 // once the conversation has its key, under it, whether its answers go by email. A key that opens nothing goes back to
 // the start, which says so. A conversation the business blocked takes no message, and says why above the box.
-import { InlineFeedback, SupportChat, type SupportChatDraft } from '@erplora/ui/components';
+import { InlineFeedback, PrivacyNotice, SupportChat, type SupportChatDraft } from '@erplora/ui/components';
 import { type ApiClient, ApiError, useRecaptcha } from '@erplora/ui/sdk';
 import { shallowRef, watch } from 'vue';
 
@@ -14,7 +14,6 @@ import { useConversationKey } from '../composables/useConversationKey';
 import { useEmails } from '../composables/useEmails';
 import { isEmailAddress } from '../lib/email';
 import ChatEmails from './ChatEmails.vue';
-import ChatPrivacy from './ChatPrivacy.vue';
 import ChatStart from './ChatStart.vue';
 
 const props = defineProps<{
@@ -120,10 +119,13 @@ async function sendMessage(draft: SupportChatDraft): Promise<boolean> {
         </InlineFeedback>
       </template>
     </SupportChat>
-    <ChatPrivacy
+    <PrivacyNotice
       v-if="!key"
-      :business-name="businessName"
-      :privacy-policy-url="privacyPolicyUrl"
+      class="ion-text-center ion-padding-horizontal"
+      testid="chat-privacy"
+      :text="$t('chat.start.privacy', { business: businessName })"
+      :link-label="$t('chat.start.privacyLink')"
+      :href="privacyPolicyUrl"
     />
     <ChatEmails
       v-else

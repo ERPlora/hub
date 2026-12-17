@@ -10,42 +10,33 @@
 import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import {
   addDishAndOpenTheOrder,
   atEachSize,
+  chooseTableOnTheTill,
   endPhoneRun,
   newTableCode,
   type PhoneRun,
   runTable,
   sendFromTable,
   startPhoneRun,
-  TILL_SIZES,
 } from './online-order-helpers';
-import { addToTill, stamp, tillReady } from './sale-helpers';
+import { stamp } from './sale-helpers';
 
 const RUN = stamp();
 const ZONE = `e2e Terrace ${RUN}`;
 /** The run's table number: unique, so the till's search finds only it. */
 const NUMBER = RUN;
-const CURRENT_CHECK_KEY = 'erplora.sale.pos.currentCheck';
 let started: PhoneRun;
-let tillCheck: string | null = null;
 
 test.beforeAll(async ({ browser }) => {
   started = await startPhoneRun(browser, ZONE, { name: `e2e Croquettes ${RUN}`, sku: `E2E-TAKEN-${RUN}`, price: 750 });
 });
 
-test.afterAll(async () => {
-  try {
-    if (tillCheck) await api(started.owner, A, 'POST', '/sale/orders/void_ordered', { order_id: tillCheck });
-  } finally {
-    await endPhoneRun(started);
-  }
-});
+test.afterAll(() => endPhoneRun(started));
 
 async function statusOf(tableId: string): Promise<string> {
   const table = await api<{ status: string }>(started.owner, A, 'GET', `/table/tables/detail?id=${tableId}`);
@@ -65,15 +56,7 @@ test('ONLINE_ORDER-F05: an order from the table’s QR takes the table on the ti
   const code = await newTableCode(owner, tableId);
 
   // The till with a check on screen and «Choose table» open on the run's free table.
-  await page.setViewportSize(TILL_SIZES[0]);
-  await login(page, A, '/sale/pos');
-  await tillReady(page);
-  await addToTill(page, { id: run.productId, sku: `E2E-TAKEN-${RUN}` });
-  tillCheck = await page.evaluate((key) => localStorage.getItem(key), CURRENT_CHECK_KEY);
-  await shown(page).locator('[data-testid=pos-table-trigger]').click();
-  const sheet = page.locator('ion-modal[data-testid=pos-table]');
-  await sheet.locator('ion-searchbar input').fill(NUMBER);
-  const tile = sheet.locator(`[data-testid=pos-table-tile-${tableId}]`);
+  const tile = await chooseTableOnTheTill(started, `E2E-TAKEN-${RUN}`, { id: tableId, number: NUMBER });
   await expect(tile).toContainText('Available');
 
   // The customer orders from the table's page.

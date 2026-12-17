@@ -31,9 +31,14 @@ CUSTOMER = [
     "customer.customer.merged",
     "customer.customer.restored",
 ]
-#: An order from a table's QR that arrives or is decided changes whether the table is Occupied (Online orders, read by
-#: name: Tables does not require it).
-ONLINE_ORDER = ["online_order.order.sent", "online_order.order.accepted", "online_order.order.rejected"]
+#: An order from a table's QR that arrives, is decided or is cancelled changes whether the table is Occupied (Online
+#: orders, read by name: Tables does not require it).
+ONLINE_ORDER = [
+    "online_order.order.sent",
+    "online_order.order.accepted",
+    "online_order.order.rejected",
+    "online_order.order.cancelled",
+]
 FLOOR = [
     *events.TABLE_EVENTS,
     *events.ZONE_EVENTS,

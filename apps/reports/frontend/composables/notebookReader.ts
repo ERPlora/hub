@@ -9,15 +9,19 @@ function reason(error: unknown): string {
 
 export function useNotebookReader(id: string, state: NotebookState) {
   const client = useLiveClient();
+  /** The Hub reads the report's period as each calculation starts: one asked before a change is of the period left behind. */
+  let periodChanges = 0;
 
   async function calculate(blockId: string): Promise<void> {
+    const asked = periodChanges;
     try {
-      state.apply(await client.api.call('reports.block.recalculate', { id: blockId }));
+      const answer = await client.api.call('reports.block.recalculate', { id: blockId });
+      if (asked === periodChanges) state.apply(answer);
     } catch (failure) {
-      state.errors.value = { ...state.errors.value, [blockId]: reason(failure) };
-    } finally {
-      state.end(blockId);
+      if (asked === periodChanges) state.errors.value = { ...state.errors.value, [blockId]: reason(failure) };
     }
+    if (asked === periodChanges) state.end(blockId);
+    else await calculate(blockId);
   }
 
   async function recalculate(blockId: string): Promise<void> {
@@ -31,6 +35,12 @@ export function useNotebookReader(id: string, state: NotebookState) {
     const ids = (state.report.value?.blocks ?? []).map((block) => block.id).filter((id) => !state.calculating(id));
     ids.forEach(state.begin);
     for (const id of ids) await calculate(id);
+  }
+
+  /** The blocks still waiting their turn already read the new period; the one being calculated is calculated again. */
+  function periodChanged(): Promise<void> {
+    periodChanges += 1;
+    return recalculateAll();
   }
 
   async function open(): Promise<void> {
@@ -47,5 +57,5 @@ export function useNotebookReader(id: string, state: NotebookState) {
   }
 
   onMounted(open);
-  return { open, recalculate, recalculateAll };
+  return { open, recalculate, recalculateAll, periodChanged };
 }

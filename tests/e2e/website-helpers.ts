@@ -26,14 +26,36 @@ export interface Site {
   reviews: { state: string };
 }
 
-/** `found`'s site saved with its catalog showing Inventory's `categoryIds` with their prices, and published. */
-export async function publishWithMenuOf(context: BrowserContext, found: Site, categoryIds: string[]): Promise<void> {
-  const catalog = { hidden: false, title: '', source: 'inventory', category_ids: categoryIds, show_prices: true };
-  const content = { ...found.content, catalog };
-  const saved = await api(context, A, 'POST', '/website/site', { template: 'classic', theme: found.theme, content });
+/** `site` (template, theme and content) saved as `a`'s site, and published. */
+export async function publishSite(context: BrowserContext, site: Record<string, unknown>): Promise<void> {
+  const saved = await api(context, A, 'POST', '/website/site', site);
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
   const published = await api(context, A, 'POST', '/website/site/publish');
   expect(published.status, JSON.stringify(published.data)).toBe(200);
+}
+
+/** `found`'s site saved with its catalog showing Inventory's `categoryIds` with their prices, and published. */
+export async function publishWithMenuOf(context: BrowserContext, found: Site, categoryIds: string[]): Promise<void> {
+  const catalog = { hidden: false, title: '', source: 'inventory', category_ids: categoryIds, show_prices: true };
+  await publishSite(context, { template: 'classic', theme: found.theme, content: { ...found.content, catalog } });
+}
+
+/** A customer without a session on `a`'s published page, in Spanish, at `size`. */
+export async function customerOnThePage(
+  browser: Browser,
+  size: { width: number; height: number },
+): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ viewport: size, locale: 'es-ES' });
+  const page = await context.newPage();
+  expect((await page.goto(`${A}/`))?.status()).toBe(200);
+  return { context, page };
+}
+
+/** The bar's link marked `data-ep-<mark>` in sight: behind the toggler when the bar is folded. */
+export async function barLinkShown(page: Page, mark: 'menus' | 'book'): Promise<void> {
+  const toggler = page.locator('.navbar-toggler');
+  if (await toggler.isVisible()) await toggler.click();
+  await expect(page.locator(`#ws-nav [data-ep-${mark}]`)).toBeVisible();
 }
 
 /** After a spec that published `a`'s site with its menu, also when a test failed: the site back as `found` and offline,
@@ -114,8 +136,8 @@ export async function photo(page: Page, label: string, hue: number): Promise<Buf
 }
 
 /** The minute the published page keeps another app's answer for its link to that app's `page` (`chat`, its button;
- *  `menu`, «Our menus»), over: the next visit of `a` asks that app again. */
-export function forgetWebsiteAnswer(page: 'chat' | 'menu'): void {
+ *  `menu`, «Our menus»; `book`, «Book»), over: the next visit of `a` asks that app again. */
+export function forgetWebsiteAnswer(page: 'chat' | 'menu' | 'book'): void {
   const code = `from django.core.cache import cache\ncache.delete("website:${page}:a")`;
   execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8' });
 }
