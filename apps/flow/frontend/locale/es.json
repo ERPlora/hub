@@ -1285,6 +1285,7 @@
       "invoice__catalog_item__search": "Buscar en el catálogo para un documento",
       "invoice__invoice__list": "Buscar facturas",
       "invoice__invoice__owed": "Leer lo que deben los clientes",
+      "invoice__invoice__totals": "Leer lo que suman las facturas de una búsqueda",
       "sales_order__order__catalog": "Leer el catálogo de un cliente con sus precios",
       "sales_order__order__create": "Guardar un pedido de venta",
       "sales_order__order__customers": "Buscar clientes a los que tomar un pedido",
@@ -3469,6 +3470,9 @@
       "invoice_base": "De facturas",
       "months": "Meses",
       "pending_amount": "Pendiente de cobro",
+      "invoiced_amount": "Facturado",
+      "invoiced_count": "Facturas sumadas",
+      "overdue_amount": "Importe vencido",
       "previous": "Periodo anterior",
       "rates": "Por tipo de impuesto",
       "ticket_base": "De tiques",
@@ -4094,6 +4098,7 @@
         "cancelled": "Cancelada",
         "issued": "Emitida",
         "overdue": "Vencida",
+        "pending": "Pendiente de cobro",
         "paid": "Pagada"
       },
       "invoice__quote": {
