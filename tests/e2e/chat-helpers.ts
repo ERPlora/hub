@@ -196,7 +196,8 @@ export async function inSightUncovered(box: Locator, where: string): Promise<voi
 /** The page's viewport says Chrome on Android to leave the page only what is above the keyboard
  *  (`interactive-widget=resizes-content`); `scope` is a page, or the body of the frame of the website's window. */
 function viewportOf(scope: Page | Locator): Locator {
-  return 'goto' in scope ? scope.locator('meta[name=viewport]') : scope.locator('xpath=/html/head/meta[@name="viewport"]');
+  // From the frame's body, by its document's head (a chained XPath is relative to the body).
+  return 'goto' in scope ? scope.locator('meta[name=viewport]') : scope.locator('xpath=../head/meta[@name="viewport"]');
 }
 
 /** The box to write in of `scope` tapped on the phone, and the keyboard out: Chrome on Android leaves the page what is
