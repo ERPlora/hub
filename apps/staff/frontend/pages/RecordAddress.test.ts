@@ -157,7 +157,9 @@ describe('Time off: a request opens in its window at its own address', () => {
   it('an employee’s link opens her own request, which the server gives her, and not someone else’s on the list', async () => {
     const own = await setup({ session: EMPLOYEE, path: '/staff/time-off?open=t9&modal=record', answers: { [DETAIL]: [200, BEAS] } });
     expect(shown(own)).toEqual(['t9', true, 't9']);
-    const theirs = await setup({ session: EMPLOYEE, path: '/staff/time-off?open=t1&modal=record', answers: { [DETAIL]: [404, GONE] } });
+    const theirs = await setup({ session: EMPLOYEE, answers: { [DETAIL]: [404, GONE] } });
+    await theirs.router.push('/staff/time-off?open=t1&modal=record');
+    await flush();
     expect([theirs.reads(), theirs.record(), theirs.said('open') ?? false]).toEqual([['t1'], null, false]);
     expect(vi.mocked(toastError)).toHaveBeenCalledWith('That time-off request does not exist in this business.');
   });
