@@ -179,9 +179,13 @@ describe('ConversationPanel: what it shows', () => {
     expect(s.wrapper.emitted('close')).toHaveLength(1);
   });
 
-  it('carries «Copy link» beside «Close»: the conversation is at its own address', async () => {
+  it('carries «Copy link» beside «Close», as plain as it: the conversation is at its own address', async () => {
     const s = await setup();
-    expect(s.wrapper.findComponent(CopyLinkButton).attributes('data-testid')).toBe('whatsapp-inbox-detail-copy-link');
+    type Button = { fill?: string; size?: string };
+    const look = (element: Element) => [(element as Button).fill, (element as Button).size];
+    const copy = s.wrapper.findComponent(CopyLinkButton);
+    expect(copy.attributes('data-testid')).toBe('whatsapp-inbox-detail-copy-link');
+    expect(look(copy.element)).toEqual(look(s.wrapper.get('[data-testid="whatsapp-inbox-detail-close"]').element));
   });
 });
 

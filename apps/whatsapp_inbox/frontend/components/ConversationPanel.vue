@@ -172,7 +172,11 @@ async function removeNote(note: NoteOut): Promise<void> {
         :label="t(`whatsapp_inbox.status.${conversation.status}`)"
       />
       <span class="wa-detail__spacer" />
-      <CopyLinkButton data-testid="whatsapp-inbox-detail-copy-link" />
+      <CopyLinkButton
+        size="small"
+        fill="clear"
+        data-testid="whatsapp-inbox-detail-copy-link"
+      />
       <ion-button
         size="small"
         fill="clear"
