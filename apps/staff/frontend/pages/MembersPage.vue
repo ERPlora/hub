@@ -3,10 +3,10 @@
 // `staff.member.list` in a server-side DataTable — Name, Role, Email (Phone starts hidden) for whoever sees the
 // team's contact details, Status and, for whoever may see the pay, Rate/h (`staff.member.compensation`, the same
 // rows page by page) —, «Search member…», sort by any column but the contact details and the pay, the old column
-// filters behind the table's funnel, 50 a page. «+» opens «New»; a row or «Edit»
-// opens «Edit · {name}»; «Deactivate» (confirmed) and «Terminate» (its dialog) for the owner and the
-// admin. «My record» opens one's own record. Above the list, the figures of the old Home panels
-// (STAFF-F20, F23). Nothing here refetches: changes come through the stream.
+// filters behind the table's funnel, 50 a page. «+» opens «New»; a row or «Edit» opens «Edit · {name}», at an address
+// of its own that the table keeps; «Deactivate» (confirmed) and «Terminate» (its dialog) for the owner and the admin.
+// «My record» opens one's own record. Above the list, the figures of the old Home panels (STAFF-F20, F23). Nothing here
+// refetches: changes come through the stream.
 import {
   ConfirmDialog,
   type DataTableAction,
@@ -16,6 +16,7 @@ import {
   DataTable,
   EmptyState,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, useSession } from '@erplora/ui/shell';
@@ -162,19 +163,19 @@ const actions = computed<DataTableAction<MemberOut>[]>(() => [
     : []),
 ]);
 
-const editing = ref<MemberOut | null>(null);
-const formOpen = ref(false);
+/** The record open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<MemberOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('staff.member.detail', { id }),
+  readError: () => t('staff.members.loadError'),
+  allowed: () => canChange.value,
+});
 const terminating = ref<MemberOut | null>(null);
 const terminateOpen = ref(false);
 const deactivating = ref<MemberOut | null>(null);
 const deactivateOpen = ref(false);
 const deactivation = useCommand('staff.member.deactivate');
 const recordOpen = ref(false);
-
-function openForm(member: MemberOut | null): void {
-  editing.value = member;
-  formOpen.value = true;
-}
 
 function onAction({ actionId, row }: { actionId: string; row: MemberOut }): void {
   if (actionId === 'edit' && canChange.value) openForm(row);
@@ -221,6 +222,7 @@ async function deactivate(): Promise<void> {
       v-if="!blocked"
       v-model:search="table.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       testid="staff-members"
       fill
       server-side
@@ -249,7 +251,7 @@ async function deactivate(): Promise<void> {
       @sort-change="table.setSort"
       @action="onAction"
       @row-click="onRowClick"
-      @add="openForm(null)"
+      @add="create()"
       @retry="refresh()"
     >
       <template #toolbar>
@@ -289,6 +291,7 @@ async function deactivate(): Promise<void> {
       v-if="canAdd || canChange"
       v-model:open="formOpen"
       :member="editing"
+      :copy-link="!!editing"
     />
     <template v-if="canDelete">
       <TerminateDialog
