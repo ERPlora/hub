@@ -13,7 +13,7 @@
 <section class="qr-sheet">
 {% for card in cards %}
 <article class="qr-card">
-  <p class="qr-card__scan">{{ scan }}</p>
+  <p class="qr-card__scan">{{ card.scan }}</p>
   <img class="qr-card__code" src="{{ card.image }}" alt="">
   <p class="qr-card__title">{{ card.title }}</p>
   {% if card.detail %}<p class="qr-card__detail">{{ card.detail }}</p>{% endif %}

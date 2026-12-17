@@ -46,7 +46,8 @@
       "window": {
         "table": "QR of table {number}",
         "download": "Download PDF",
-        "print": "Print on A4"
+        "print": "Print on A4",
+        "ticket": "Print on the receipt printer"
       }
     },
     "sheet": {

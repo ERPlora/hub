@@ -4,10 +4,11 @@
 // page, and shrunk to the width of a narrower screen. Until it arrives, and while the screen has no route to give it yet
 // (`src` null), the shape of a sheet; a new route frames it again. What arrives instead of the page (a refusal, a
 // failure: anything without the element only the page carries, `marker`) is said, with the server's words when it has
-// them, and loads again on «Retry».
+// them, and loads again on «Retry». Fitted (`fit`), the frame takes the width of that element instead of an A4's, and
+// stands centred: a lone card shows alone.
 import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton, IonSkeletonText } from '@ionic/vue';
-import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
 import { printFrame } from '../lib/print';
@@ -19,6 +20,8 @@ const props = defineProps<{
   testid: string;
   /** A selector only the expected page matches (`.sheet`): what tells it from a refusal. */
   marker: string;
+  /** As wide as that element of the page, not as an A4. */
+  fit?: boolean;
 }>();
 const emit = defineEmits<{ ready: [] }>();
 
@@ -32,12 +35,18 @@ const frame = useTemplateRef<HTMLIFrameElement>('frame');
 const state = shallowRef<'loading' | 'ready' | 'failed'>('loading');
 const refusal = shallowRef('');
 const height = shallowRef(0);
-const scale = shallowRef(1);
+/** The width of what the page holds, when fitted to it. */
+const contentWidth = shallowRef(0);
+const stageWidth = shallowRef(0);
 const loads = shallowRef(0);
+const paperWidth = computed(() => contentWidth.value || A4_WIDTH);
+const scale = computed(() => (stageWidth.value > 0 ? Math.min(1, stageWidth.value / paperWidth.value) : 1));
 
 function arrived(): void {
   const doc = frame.value?.contentDocument;
-  if (doc?.querySelector(props.marker)) {
+  const content = doc?.querySelector(props.marker);
+  if (doc && content) {
+    if (props.fit) contentWidth.value = Math.ceil(content.getBoundingClientRect().width);
     height.value = doc.documentElement.scrollHeight;
     state.value = 'ready';
     emit('ready');
@@ -63,6 +72,7 @@ function reload(): void {
   state.value = 'loading';
   // Measured from nothing: a page's height is never less than its frame's.
   height.value = 0;
+  contentWidth.value = 0;
   loads.value += 1;
 }
 
@@ -72,7 +82,7 @@ let observer: ResizeObserver | null = null;
 onMounted(() => {
   if (!stage.value || typeof ResizeObserver === 'undefined') return;
   observer = new ResizeObserver(([entry]) => {
-    if (entry.contentRect.width > 0) scale.value = Math.min(1, entry.contentRect.width / A4_WIDTH);
+    if (entry.contentRect.width > 0) stageWidth.value = entry.contentRect.width;
   });
   observer.observe(stage.value);
 });
@@ -87,7 +97,11 @@ defineExpose({ print });
 </script>
 
 <template>
-  <div class="page-frame">
+  <div
+    class="page-frame"
+    :class="{ 'page-frame--fit': props.fit }"
+    :style="contentWidth ? { '--page-frame-width': `${contentWidth + 2}px` } : undefined"
+  >
     <InlineFeedback
       v-if="state === 'failed'"
       tone="danger"
@@ -133,7 +147,7 @@ defineExpose({ print });
         :src="props.src"
         :title="props.title"
         sandbox="allow-same-origin allow-modals"
-        :style="{ height: `${height}px`, transform: `scale(${scale})` }"
+        :style="{ height: `${height}px`, transform: `scale(${scale})`, ...(contentWidth ? { width: `${contentWidth}px` } : {}) }"
         :data-testid="`${props.testid}-frame`"
         @load="arrived"
       />

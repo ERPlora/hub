@@ -22,6 +22,7 @@ ROUTES = {
     ("POST", "/online_order/qr_codes/regenerate", "online_order.qr_code.regenerate"),
     ("GET", "/online_order/qr_codes/pdf", "online_order.qr_code.pdf"),
     ("GET", "/online_order/qr_codes/page", "online_order.qr_code.page"),
+    ("POST", "/online_order/qr_codes/print", "online_order.qr_code.print"),
     ("GET", "/online_order/orders", "online_order.order.list"),
     ("GET", "/online_order/orders/count_pending", "online_order.order.count_pending"),
     ("POST", "/online_order/orders/accept", "online_order.order.accept"),
@@ -107,6 +108,16 @@ def test_the_cards_page_is_served_as_html_framed_only_by_the_hub_and_running_not
         "frame-ancestors 'self'",
     ]
     assert (response["X-Frame-Options"], response["Cache-Control"]) == ("SAMEORIGIN", "no-store")
+
+
+@HUB_DB
+def test_a_manager_prints_a_table_s_card_on_the_receipt_printer(manager_client):
+    four = make_table("4")
+    post(manager_client, "/online_order/qr_codes/regenerate", {"id": str(four.id)})
+    post(manager_client, "/printing/printers", {"name": "Till", "kind": "network", "address": "192.168.1.50", "usage": "receipt"})
+    response = post(manager_client, "/online_order/qr_codes/print", {"table": "4"})
+    assert response.status_code == 200
+    assert response.json()["printer"] == "Till"
 
 
 @HUB_DB

@@ -22,6 +22,7 @@ describe('online_order catalogues (en source + es)', () => {
     expect(ES.get('online_order.qrCodes.actions.view')).toBe('Ver QR');
     expect(ES.get('online_order.qrCodes.window.download')).toBe('Descargar PDF');
     expect(ES.get('online_order.qrCodes.window.print')).toBe('Imprimir en A4');
+    expect(ES.get('online_order.qrCodes.window.ticket')).toBe('Imprimir en la impresora de tiques');
     expect(ES.get('online_order.qrCodes.window.table')).toBe('QR de la mesa {number}');
     expect(ES.get('online_order.qrCodes.generateMissing')).toBe('Generar los QR que faltan');
     expect(ES.get('online_order.qrCodes.empty')).toBe('Aún no hay mesas');

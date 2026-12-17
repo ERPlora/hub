@@ -1647,6 +1647,10 @@
     "method": "get",
     "path": "/api/online_order/qr_codes/pdf"
   },
+  "online_order.qr_code.print": {
+    "method": "post",
+    "path": "/api/online_order/qr_codes/print"
+  },
   "online_order.qr_code.regenerate": {
     "method": "post",
     "path": "/api/online_order/qr_codes/regenerate"
