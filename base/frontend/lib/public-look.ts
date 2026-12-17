@@ -3,7 +3,8 @@
 // the theme and the page's own pieces read. They go on the page's element through Vue's style binding (the CSSOM),
 // which the CSP allows where it forbids a <style>. A site in «auto» follows the visitor's device; one in light or dark
 // stays so whatever the device says. The page and its cards are on the site's page colour, as the website's own cards;
-// its bands (the footer), on the site's surface.
+// its bands (the footer) and the fields Ionic paints in its «light» colour (the box to write a message in), on the
+// site's surface.
 import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue';
 
 import { type MatchMedia, useMediaQuery } from './media-query';
@@ -84,6 +85,12 @@ export function lookStyle(look: PublicLook, dark: boolean): Record<string, strin
     '--ion-color-primary-tint': `color-mix(in srgb, ${primary} 88%, #ffffff)`,
     '--ion-color-medium': muted,
     '--ion-color-medium-rgb': rgb(muted),
+    '--ion-color-light': surface,
+    '--ion-color-light-rgb': rgb(surface),
+    '--ion-color-light-contrast': text,
+    '--ion-color-light-contrast-rgb': rgb(text),
+    '--ion-color-light-shade': `color-mix(in srgb, ${surface} 88%, ${text})`,
+    '--ion-color-light-tint': `color-mix(in srgb, ${surface} 88%, ${bg})`,
     '--ion-card-background': bg,
     '--ion-item-background': bg,
     '--ion-border-color': border,

@@ -14,6 +14,7 @@ from django.test import Client
 from django.urls import resolve
 
 from apps.chat.keys import key_for
+from base import public_home
 from base.public_door import call, open_page, open_root_page
 from base.spa import spa
 from base.tenancy.tests.business import HOST, HUB_DB, A, B
@@ -41,6 +42,14 @@ def test_the_chat_page_is_the_shell_for_a_visitor_without_a_session(client, path
     _, door_block = json_block(response, "public-door")
     assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
     assert "no-store" in response["Cache-Control"]
+
+
+@pytest.mark.parametrize("path", ["/chat", f"/chat/{KEY}"])
+def test_the_page_wears_the_look_of_the_business_s_published_website(client, monkeypatch, path):
+    look = {"template": "bold", "mode": "dark"}
+    monkeypatch.setattr(public_home, "look", lambda request: look if request.hub.slug == A.key else None)
+    _, door_block = json_block(client.get(path, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
+    assert door_block["look"] == look
 
 
 def test_the_page_is_the_same_html_whatever_its_key(client):

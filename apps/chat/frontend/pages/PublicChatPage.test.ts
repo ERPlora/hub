@@ -3,6 +3,8 @@
 // call through base's public door for the business the page's HTML names (its addresses are `lib/door.test.ts`'s), never
 // the team's API nor its live stream. Closed, it says so and leads to the website if there is one; a message that finds
 // it closed turns the page to say so. In the website's own window the page is a frame, with no way back of its own.
+// While the business publishes its website, the page wears its look (base's `PublicSitePage`): its bar and footer, with
+// «Chat» marked, around the conversation; in the website's own window, only its colours and letters.
 import { ConfirmDialog } from '@erplora/ui/components';
 import { ApiError, resetRecaptcha } from '@erplora/ui/sdk';
 import { createMemoryHistory, createRouter } from 'vue-router';
@@ -20,6 +22,8 @@ import {
   VISITOR,
   writeMessage,
 } from '../__tests__/mount-chat';
+import { LOOK } from '../../../../base/frontend/__tests__/public-look';
+import type { PublicLook } from '../../../../base/frontend/lib/public-look';
 import { openDoor } from '../lib/door';
 import type { PublicPageOut } from '../operations';
 import PublicChatPage from './PublicChatPage.vue';
@@ -40,13 +44,25 @@ const SENT = {
   message: { id: 'm1', author: 'customer', author_name: '', text: 'Hola', created_at: new Date().toISOString(), attachments: [] },
 };
 
-/** The business's door answers by operation, its page with reCAPTCHA's site key when given; returns what the page
- *  called it with. */
-function door(answers: Record<string, DoorAnswer | DoorAnswer[]>, recaptchaSiteKey = '') {
+/** The look of the business's published website, with «Chat» in its bar and in its footer. */
+const SITE: PublicLook = {
+  ...LOOK,
+  name: 'Salón Aurora',
+  bar_links: [...LOOK.bar_links, { href: '/chat', label: 'Chat' }],
+  footer_links: [...LOOK.footer_links, { href: '/chat', label: 'Chat' }],
+};
+
+/** The business's door answers by operation, its page with reCAPTCHA's site key and the website's look when given;
+ *  returns what the page called it with. */
+function door(answers: Record<string, DoorAnswer | DoorAnswer[]>, { recaptchaSiteKey = '', look = null as PublicLook | null } = {}) {
   const fake = fakeDoor(answers);
-  vi.mocked(openDoor).mockReturnValue({ api: fake.api, recaptchaSiteKey, slug: 'salon-aurora' });
+  vi.mocked(openDoor).mockReturnValue({ api: fake.api, recaptchaSiteKey, slug: 'salon-aurora', look });
   return fake.calls;
 }
+
+/** The labels of the links `part` marks as the open page. */
+const marked = (part: Element | null) =>
+  [...(part?.querySelectorAll('a[aria-current="page"]') ?? [])].map((link) => link.textContent?.trim());
 
 async function open(locale: 'en' | 'es' = 'en', path = '/chat') {
   const page = { component: { template: '<div />' }, meta: { auth: false, chrome: false } };
@@ -87,6 +103,37 @@ describe('PublicChatPage', () => {
     expect(s.find('chat-start').exists()).toBe(true);
     expect(s.sent()).toEqual([]);
     expect(s.client.stream.subscriptions('base.business.get')).toEqual([]);
+    expect([s.inDoc('chat-door-site-bar'), s.inDoc('chat-door-site-footer')], 'without a website, no bar nor footer').toEqual([null, null]);
+  });
+
+  it('wears the published website’s bar and footer around the conversation, «Chat» marked, also on an email’s link', async () => {
+    for (const path of ['/chat', `/chat/${KEY}`]) {
+      door({ 'chat.public.page': PAGE, 'chat.public.messages': { messages: [], has_more: false, emails: true } }, { look: SITE });
+      const s = await open('en', path);
+      const page = s.inDoc('chat-door') as HTMLElement;
+      expect(page.style.getPropertyValue('--ion-background-color'), path).toBe('#fffaf5');
+      expect(page.classList.contains('public-site--fill'), path).toBe(true);
+      expect(marked(s.inDoc('chat-door-site-links')), path).toEqual(['Chat']);
+      expect(marked(s.inDoc('chat-door-site-footer')), path).toEqual(['Chat']);
+      expect(s.inDoc('chat-door-screen')?.contains(s.inDoc('chat-column')), path).toBe(true);
+      // The bar names the business: the conversation's own top says «Chat», after the way back to the website.
+      expect([s.find('chat-door-business-name').exists(), s.find('chat-door-business-logo').exists()], path).toEqual([false, false]);
+      expect(s.find('chat-door-title').text(), path).toBe('Chat');
+      expect(s.follows('chat-door-back', 'chat-door-title'), path).toBe(true);
+    }
+  });
+
+  it('in the website’s own window wears its colours and letters, without its bar and footer nor a way back', async () => {
+    vi.stubGlobal('frameElement', { checkVisibility: () => true });
+    door({ 'chat.public.page': PAGE }, { look: { ...SITE, template: 'minimal', name: 'Pepe’s Bakery' } });
+    const s = await open();
+    const page = s.inDoc('chat-door') as HTMLElement;
+    expect(page.style.getPropertyValue('--ion-font-family')).toBe('Avenir Next, Arial, sans-serif');
+    expect(page.classList.contains('public-site--minimal')).toBe(true);
+    expect([s.inDoc('chat-door-site-bar'), s.inDoc('chat-door-site-footer'), s.inDoc('chat-door-back')]).toEqual([null, null, null]);
+    // The window says whose chat it is as the website around it does: by the name and the logo of its bar.
+    expect(s.find('chat-door-business-name').text()).toBe('Pepe’s Bakery');
+    expect(s.find('chat-door-business-logo').attributes('src')).toBe(SITE.logo_url);
   });
 
   it('sends the first message through the door, with the email', async () => {
@@ -178,7 +225,7 @@ describe('PublicChatPage', () => {
     // Google's script, already on the page: its `ready` says the conversation asked for it.
     const ready = vi.fn((done: () => void) => done());
     vi.stubGlobal('grecaptcha', { enterprise: { ready, execute: async () => 'tok' } });
-    door({ 'chat.public.page': PAGE }, 'site-key');
+    door({ 'chat.public.page': PAGE }, { recaptchaSiteKey: 'site-key' });
     const s = await open('es');
     expect(ready).toHaveBeenCalledOnce();
     expect(s.wrapper.text()).not.toContain('reCAPTCHA');

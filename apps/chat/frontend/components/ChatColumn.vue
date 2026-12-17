@@ -21,7 +21,7 @@ defineProps<{
     data-testid="chat-column"
   >
     <div class="chat-column__frame">
-      <div class="chat-column__header">
+      <div :class="['chat-column__header', { 'chat-column__header--named': businessName }]">
         <ion-button
           v-if="websiteUrl"
           fill="clear"
@@ -82,7 +82,11 @@ defineProps<{
 .chat-column__header :deep(.public-header__name) {
   margin: 0;
 }
+/* Alone, «Chat» is the column's heading; under the business's name, a line of it. */
 .chat-column__header :deep(.public-header__title) {
+  font-size: 1.125rem;
+}
+.chat-column__header--named :deep(.public-header__title) {
   font-size: 0.8125rem;
   font-weight: 400;
   color: var(--ep-text-muted);

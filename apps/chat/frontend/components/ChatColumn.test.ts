@@ -31,4 +31,11 @@ describe('ChatColumn', () => {
     expect(s.find('chat-door-business-logo').exists()).toBe(false);
     expect(s.find('chat-door-title').text()).toBe('Chat');
   });
+
+  it('under a name «Chat» is a line of it; without one (the website’s bar names the business), the heading', async () => {
+    const named = await column();
+    expect(named.find('chat-column').find('.chat-column__header').classes()).toContain('chat-column__header--named');
+    const unnamed = await column({ businessName: '', logoUrl: '' });
+    expect(unnamed.find('chat-column').find('.chat-column__header').classes()).not.toContain('chat-column__header--named');
+  });
 });

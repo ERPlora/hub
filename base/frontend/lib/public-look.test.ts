@@ -66,6 +66,16 @@ describe('the look of the website on a public page', () => {
     });
   });
 
+  it('the fields Ionic paints on its light colour (the box to write a message in) take the site’s surface, in each mode', () => {
+    expect(lookStyle(LOOK, false)).toMatchObject({
+      '--ion-color-light': '#f6ece2',
+      '--ion-color-light-rgb': '246, 236, 226',
+      '--ion-color-light-contrast': '#2a1d15',
+      '--ion-color-light-contrast-rgb': '42, 29, 21',
+    });
+    expect(lookStyle(LOOK, true)).toMatchObject({ '--ion-color-light': '#241912', '--ion-color-light-contrast': '#f5ebe2' });
+  });
+
   it('Bold paints its bar and its footer with the site’s dark colours, whatever the page’s mode; the others, none', () => {
     const bold = { ...LOOK, template: 'bold' };
     expect(lookPartStyle(bold, 'bar')).toEqual(lookStyle(bold, true));

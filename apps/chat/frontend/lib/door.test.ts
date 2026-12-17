@@ -1,6 +1,6 @@
 // The chat page's way to base's public door: its own operations, posted under the slug of the business the page's HTML
-// names (its address, `/chat`, names none). How the door sends an input and reads a refusal is base's
-// (`base/frontend/lib/public-door.test.ts`).
+// names (its address, `/chat`, names none), and the look of the business's published website the HTML carries. How the
+// door sends an input and reads a refusal is base's (`base/frontend/lib/public-door.test.ts`).
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -9,6 +9,7 @@ import {
   doorDocument,
   jsonAnswer as json,
 } from '../../../../base/frontend/__tests__/public-door-deps';
+import { LOOK } from '../../../../base/frontend/__tests__/public-look';
 import { openDoor, PUBLIC_OPERATIONS } from './door';
 
 const PAGE = doorDocument(JSON.stringify({ slug: 'salon-aurora', currency: 'EUR', currency_decimals: 2 }));
@@ -35,5 +36,11 @@ describe('the public door of the chat page', () => {
     expect(url).toBe('/p/salon-aurora/api/chat.public.messages');
     expect(init.method).toBe('POST');
     expect(JSON.parse(String(init.body))).toEqual({ key: 'k'.repeat(43) });
+  });
+
+  it('hands the page the look of the business’s published website, none without one', () => {
+    const published = doorDocument(JSON.stringify({ slug: 'salon-aurora', currency: 'EUR', currency_decimals: 2, look: LOOK }));
+    expect(openDoor(CONFIG, deps(json(200, {}), published)).look).toEqual(LOOK);
+    expect(openDoor(CONFIG, deps(json(200, {}), PAGE)).look).toBeNull();
   });
 });

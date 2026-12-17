@@ -1,15 +1,18 @@
 <script setup lang="ts">
 // The chat page a customer opens without a session, at `/chat` or with an email's link at `/chat/<key>`, whose HTML
 // base's public door serves: the business's logo and name with «Chat» on top, then the conversation, every call through
-// that door. With the business's website published, a way back to it goes first, save in the website's own window (the
-// page as its frame), whose close button is there. Closed, it says so and leads to the website, and an email's link to
-// stop the emails still works; a message that finds it closed turns it to say so.
+// that door. With the business's website published, the page wears its look: its bar, which names the business, and its
+// footer around the conversation, whose top keeps «Chat» after a way back to the website; in the website's own window
+// (the page as its frame), whose close button is there, its colours and letters, with the name and the logo of its bar
+// on top. Closed, it says so and leads to the website, and an email's link to stop the emails still works; a message
+// that finds it closed turns it to say so.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
-import { IonButton, IonPage, IonSpinner } from '@ionic/vue';
-import { shallowRef } from 'vue';
+import { IonButton, IonSpinner } from '@ionic/vue';
+import { computed, shallowRef } from 'vue';
 import { useRoute } from 'vue-router';
 
+import PublicSitePage from '../../../../base/frontend/components/PublicSitePage.vue';
 import ChatClosedEmails from '../components/ChatClosedEmails.vue';
 import ChatColumn from '../components/ChatColumn.vue';
 import ChatConversation from '../components/ChatConversation.vue';
@@ -18,11 +21,18 @@ import { openDoor } from '../lib/door';
 import type { PublicPageOut } from '../operations';
 
 const link = linkOf(useRoute());
-const { api, recaptchaSiteKey, slug } = openDoor(useLiveClient().config);
+const { api, recaptchaSiteKey, slug, look } = openDoor(useLiveClient().config);
 /** The page is the frame of the website's chat window (its own host frames it). */
 const framed = !!window.frameElement;
 const page = shallowRef<PublicPageOut | null>(null);
 const loadError = shallowRef<ApiError | null>(null);
+/** Who the column says the chat is of: no one under the website's bar, which says it; in the website's window, the
+ *  name and the logo of its bar, as the website around it shows them; without a website, the business's own. */
+const named = computed(() => {
+  if (look && !framed) return { name: '', logo: '' };
+  if (look) return { name: look.name, logo: look.logo_url };
+  return { name: page.value?.business_name ?? '', logo: page.value?.logo_url ?? '' };
+});
 
 async function load(): Promise<void> {
   loadError.value = null;
@@ -41,10 +51,15 @@ void load();
 </script>
 
 <template>
-  <ion-page data-testid="chat-door">
+  <PublicSitePage
+    :look="look"
+    :bare="framed"
+    fill
+    testid="chat-door"
+  >
     <ChatColumn
-      :business-name="page?.business_name ?? ''"
-      :logo-url="page?.logo_url ?? ''"
+      :business-name="named.name"
+      :logo-url="named.logo"
       :website-url="framed ? '' : page?.website_url"
     >
       <InlineFeedback
@@ -115,5 +130,5 @@ void load();
         @closed="closed"
       />
     </ChatColumn>
-  </ion-page>
+  </PublicSitePage>
 </template>
