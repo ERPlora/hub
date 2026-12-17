@@ -381,9 +381,9 @@ Pasos:
 3. **Entrar** lleva al acceso de ERPlora y, al entrar, a la app; con la sesión abierta, la dirección abre la app como
    siempre.
 4. Si el negocio ha encendido el botón del chat en los ajustes del Chat (de entrada está apagado) y tiene el chat
-   abierto, el botón redondo del chat de abajo a la derecha abre la página del chat en una ventana encima de la web, y
-   «Chat», en la barra y en el pie, abre la misma ventana; al cerrarla, el visitante sigue en el mismo sitio de la
-   página. Una visita que no abre la ventana no carga el chat.
+   abierto, el botón redondo del chat de abajo a la derecha abre la página del chat en una ventana encima de la web,
+   con su paleta, su fondo y sus letras, y «Chat», en la barra y en el pie, abre la misma ventana; al cerrarla, el
+   visitante sigue en el mismo sitio de la página. Una visita que no abre la ventana no carga el chat.
 5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
    de los menús del negocio con el aspecto de la web: su diseño, su paleta, su fondo y sus letras, y su barra y su pie,
    con sus mismos enlaces y «Entrar».
@@ -406,7 +406,8 @@ como mucho un minuto después de encender o apagar la página de reservas (más 
 la página).
 Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva al acceso del equipo; quien hace más de
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
-misma página: **Entrar**, el botón del chat y «Chat» (allí sin ventana: llevan a la página del chat), «Nuestros menús»
+misma página: **Entrar**, el botón del chat y «Chat» (allí sin ventana: llevan a la página del chat, con el aspecto de
+la web), «Nuestros menús»
 y **Reservar** llevan a su dirección de erplora.com y, sin página que
 enseñar, el dominio dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón
 ni «Chat»,

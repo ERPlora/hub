@@ -375,7 +375,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:fb73683955c8 -->
+<!-- from WORKBOOK.md sha256:27527faee332 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -387,9 +387,9 @@ Steps:
 3. **Log in** leads to ERPlora's sign-in and, once signed in, to the app; with a session open, the address opens the
    app as always.
 4. If the business has turned on the chat's button in the Chat settings (it starts off) and has the chat open, the
-   round chat button at the bottom right opens the chat page in a window over the website, and «Chat», in the bar and
-   in the footer, opens the same window; on closing it, the visitor is at the same place on the page. A visit that
-   does not open the window does not load the chat.
+   round chat button at the bottom right opens the chat page in a window over the website, with its palette, its
+   background and its letters, and «Chat», in the bar and in the footer, opens the same window; on closing it, the
+   visitor is at the same place on the page. A visit that does not open the window does not load the chat.
 5. If Menus and combos has a menu published, the bar and the footer lead with «Our menus», which opens the
    business's menus' page in the website's look: its design, its palette, its background and its letters, and its bar
    and its footer, with the same links and "Log in".
@@ -411,7 +411,8 @@ the first menu is published or the last one taken off, and **Book**, at most a m
 on or off (plus the minute the browser may keep the page).
 If it fails: not published, taken offline or with the app off, the address leads to the team's sign-in; whoever
 makes more than 60 reads a minute from one connection waits a moment. On the business's own domain it is the
-same page: **Log in**, the chat button and «Chat» (there without a window: they lead to the chat page), «Our menus» and
+same page: **Log in**, the chat button and «Chat» (there without a window: they lead to the chat page, with the
+website's look), «Our menus» and
 **Book** lead to its address on erplora.com and, with no page to
 show, the domain says there is nothing there. With the Chat off, without it or if it does not answer, the page comes
 without the button or «Chat», and with Menus and combos off or no menu published, without «Our menus»; with Online booking off or

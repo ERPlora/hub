@@ -171,10 +171,15 @@ Abajo, **Guardar**, que se puede pulsar en cuanto se cambia algo. Al guardar: «
 #### Página del chat (el cliente, sin sesión)
 Página `/chat` en la dirección del negocio (`<negocio>.erplora.com/chat`), para cualquiera, sin iniciar sesión ni ver
 nada del equipo; el enlace de un correo la abre en `<negocio>.erplora.com/chat/<enlace>`, y el botón de la web, en una
-ventana encima de la web. Arriba, el logo y el nombre del negocio y «Chat» y, si el negocio tiene su web publicada,
-antes de ellos una flecha, solo con su icono («Volver a la web» en su etiqueta), que lleva a la web: a su dominio propio
-si la web lo usa. Dentro de la ventana de la web no sale: allí está su botón de cerrar. En el idioma del navegador
-(inglés o español).
+ventana encima de la web. Arriba, el logo y el nombre del negocio y «Chat». En el idioma del navegador (inglés o
+español).
+
+Si el negocio tiene su web publicada, la página lleva su aspecto, como la de sus menús: su diseño, su paleta (clara,
+oscura o la del dispositivo, como la web), su fondo y sus letras, con la barra de la web arriba, que dice de quién es, y
+su pie debajo, con sus mismos enlaces, «Chat» marcado y «Entrar». Encima de la conversación quedan una flecha, solo con
+su icono («Volver a la web» en su etiqueta), que lleva a la web (a su dominio propio si la web lo usa), y «Chat». Dentro
+de la ventana de la web la página lleva los colores y las letras de la web y, arriba, el nombre y el logo de su barra,
+sin la barra, el pie ni la flecha: allí está el botón de cerrar de la ventana.
 
 1. **La primera vez**, la conversación vacía, «¿En qué podemos ayudarte?», con **Correo electrónico** encima del cuadro
    para escribir. Debajo, quién usa sus datos: «Tus datos los usará <negocio> para contestarte, y ERPlora los tratará
@@ -192,7 +197,10 @@ si la web lo usa. Dentro de la ventana de la web no sale: allí está su botón 
    recibes correos de esta conversación.», con **Volver a recibirlos**.
 5. **Al volver** en el mismo navegador, se abre su conversación, con lo que el equipo contestó mientras tanto.
 
-En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada.
+En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada. Con la barra de la web, la
+conversación ocupa la pantalla debajo de ella y el pie queda más abajo, al bajar por la página; en el teléfono, al tocar
+el cuadro para escribir, el cuadro sube por encima del teclado y nada lo tapa, y al cerrarse el teclado la página vuelve
+arriba, con la barra y la conversación a la vista.
 
 Si el negocio bloqueó la conversación, encima del cuadro dice «No puedes escribir en este chat.» y **Enviar** no se
 puede pulsar; lo escrito se queda en el cuadro. Al desbloquearla, vuelve a dejar escribir en unos segundos.
@@ -644,13 +652,15 @@ Pantalla: Página del chat
 Pasos:
 1. En la página web publicada del negocio, en su dirección de erplora.com, con el botón del chat visible y el chat
    abierto, el visitante toca el botón redondo del chat de abajo a la derecha, o «Chat» en la barra o en el pie.
-2. El chat se abre en una ventana encima de la web, sin salir de ella: la misma página del chat, con el botón de cerrar
-   arriba y sin la flecha para volver a la web. En el teléfono, la ventana ocupa la pantalla.
+2. El chat se abre en una ventana encima de la web, sin salir de ella: la misma página del chat, con los colores y las
+   letras de la web y sin su barra ni su pie, con el botón de cerrar arriba y sin la flecha para volver a la web. En el
+   teléfono, la ventana ocupa la pantalla.
 3. Escribe y sigue la conversación como en la página del chat; al cerrar la ventana sigue en la web, en el mismo sitio
    de la página, y al abrirla otra vez, su conversación sigue ahí.
 4. Una visita que no abre la ventana no carga el chat.
 5. En el dominio propio del negocio no hay ventana: el botón y «Chat» llevan a la página del chat, en la dirección del
-   negocio en erplora.com (`<negocio>.erplora.com/chat`), cuya flecha vuelve a la web del dominio propio.
+   negocio en erplora.com (`<negocio>.erplora.com/chat`), con el aspecto de la web, cuya flecha vuelve a la web del
+   dominio propio.
 Entra: la web publicada, el botón visible y el chat abierto.
 Sale: lo mismo que en la página del chat.
 Si falla: dentro de la ventana, los mismos avisos que en la página del chat; con el botón oculto o el chat cerrado, la
@@ -1032,6 +1042,16 @@ Todas las claves son UUIDv7.
   a la web del dominio propio (`website_url` de `chat.public.page`: el dominio propio mientras la puerta abre la web
   en él, si no la raíz de la dirección del negocio; vacío sin web publicada). «Chat», en la barra y en el pie (`_chat_link.html`), abre la misma
   ventana con los mismos atributos, y en el dominio propio lleva a la misma página.
+- **El aspecto de la web.** La página va dentro de `PublicSitePage` de `base`, la misma pieza que la página de los
+  menús, con el aspecto que la puerta pone en su bloque `public-door` mientras la web está publicada
+  (`website.public.look`, que lee `base.public_home.look`): el Chat no pide nada a `website`. Con `fill`, la barra y la
+  conversación ocupan la pantalla, con el alto de la página (`cqh`) y no el de su contenido, y el pie queda debajo; la
+  barra no se queda fija arriba, para no tapar el hilo cuando la página se desplaza (hasta el pie, o cuando Ionic sube
+  el cuadro para escribir por encima del teclado); en una pantalla táctil, cuando ningún campo de la pantalla tiene ya
+  el teclado, la página vuelve arriba: si no, el pie se quedaría a la vista y el mensaje recién enviado fuera. Enmarcada en la ventana (`bare`), lleva los colores y las letras sin
+  la barra ni el pie, y su cabecera nombra al negocio con el nombre y el logo de la barra de la web. El cuadro para
+  escribir toma la superficie de la web (`--ion-color-light`). «Chat», en la barra y en el pie, lleva a `/chat` y sale
+  marcado también en `/chat/<enlace>`.
 - **El botón de la barra superior.** Una ruta del Chat marcada `meta.topbar` (`/chat/bar`, `ChatBarButton`) es su
   pieza de la barra: un `TopbarButton` con `aria-haspopup="dialog"`, solo con el Chat encendido y `chat.reply`, que
   pide abrir la ventana. La ventana (`ChatBarWindow`) vive en la pieza de fondo del Chat (`ChatEntry`,

@@ -173,13 +173,18 @@ Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two car
 At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:847899630078 -->
+<!-- from WORKBOOK.md sha256:7bcca28478c7 -->
 Page `/chat` on the business's address (`<business>.erplora.com/chat`), for anyone, without signing in or seeing
 anything of the team; the link of an email opens it at `<business>.erplora.com/chat/<link>`, and the website's button,
-in a window over the website. At the top, the business's logo and name and "Chat" and, if the business has its website
-published, before them an arrow, only with its icon ("Back to the website" in its label), which leads to the website:
-to its own domain if the website uses it. Inside the website's window it does not show: its close button is there. In
-the browser's language (English or Spanish).
+in a window over the website. At the top, the business's logo and name and "Chat". In the browser's language (English
+or Spanish).
+
+If the business has its website published, the page wears its look, like its menus' page: its design, its palette
+(light, dark or the device's, like the website), its background and its letters, with the website's bar at the top,
+which says whose it is, and its footer below, with the same links, "Chat" marked and "Log in". Above the conversation
+stay an arrow, only with its icon ("Back to the website" in its label), which leads to the website (to its own domain if
+the website uses it), and "Chat". Inside the website's window the page wears the website's colours and letters and, at
+the top, the name and the logo of its bar, without the bar, the footer or the arrow: the window's close button is there.
 
 1. **The first time**, the empty conversation, "How can we help you?", with **Email** above the box to write in. Below,
    who uses their data: "Your details will be used by <business> to answer you, and ERPlora will process them on behalf
@@ -197,7 +202,10 @@ the browser's language (English or Spanish).
    no emails from this conversation.", with **Get them again**.
 5. **On coming back** in the same browser, their conversation opens, with what the team answered meanwhile.
 
-On a mobile it fills the whole screen; on a computer, a centred reading column.
+On a mobile it fills the whole screen; on a computer, a centred reading column. With the website's bar, the
+conversation fills the screen under it and the footer is further down, on scrolling down the page; on a phone, on
+tapping the box to write in, the box moves up above the keyboard and nothing covers it, and when the keyboard closes
+the page goes back to the top, with the bar and the conversation in sight.
 
 If the business blocked the conversation, above the box it says "You cannot write in this chat." and **Send** cannot be
 pressed; what was written stays in the box. Once it is unblocked, it lets them write again within a few seconds.
@@ -670,7 +678,7 @@ box, the reason, with what was written and its files kept.
 Involved: CHAT-F07, CHAT-F08, CHAT-F10
 
 ### CHAT-F20 Open the chat in a window from the website
-<!-- from WORKBOOK.md sha256:84eb3e50285a -->
+<!-- from WORKBOOK.md sha256:10004a0ef994 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -678,13 +686,15 @@ Screen: Chat page
 Steps:
 1. On the business's published website, on its address at erplora.com, with the chat's button visible and the chat
    open, the visitor taps the round chat button at the bottom right, or "Chat" in the bar or in the footer.
-2. The chat opens in a window over the website, without leaving it: the same chat page, with the close button at the
-   top and without the arrow back to the website. On a phone, the window fills the screen.
+2. The chat opens in a window over the website, without leaving it: the same chat page, with the website's colours and
+   letters and without its bar or its footer, with the close button at the top and without the arrow back to the
+   website. On a phone, the window fills the screen.
 3. They write and follow the conversation as on the chat page; on closing the window they stay on the website, at the
    same place on the page, and on opening it again, their conversation is still there.
 4. A visit that does not open the window does not load the chat.
 5. On the business's own domain there is no window: the button and "Chat" lead to the chat page, on the business's
-   address at erplora.com (`<business>.erplora.com/chat`), whose arrow goes back to the website on its own domain.
+   address at erplora.com (`<business>.erplora.com/chat`), with the website's look, whose arrow goes back to the
+   website on its own domain.
 In: the published website, the button visible and the chat open.
 Out: the same as on the chat page.
 If it fails: inside the window, the same notices as on the chat page; with the button hidden or the chat closed, the
