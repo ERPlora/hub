@@ -97,7 +97,7 @@ a row to change it and say which professionals perform it, and **Archive** stops
 history.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:2b5a55daa4c6 -->
+<!-- from WORKBOOK.md sha256:4b7d6cbca38f -->
 Table with the search box "Search service…", columns **Name** (with the photo's thumbnail before it or, without a photo,
 Services' icon), **Category, Pricing** (Fixed price, Hourly,
 From, Variable, Free), **Price** (in the business's currency), **Duration (min)** and **Status**: **Active**, **Not configured** (with the
@@ -120,6 +120,10 @@ service" — "<name> — it will no longer be offered or bookable. Its history a
 booked are kept." and, if Appointments has upcoming appointments with it, "{count} upcoming
 appointments still use this service. They keep their booking, price and length; only new bookings
 stop.".
+A service opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was. In the archived view, a link does not open the window.
 
 The service photo (SERVICE-F34 and F35): for whoever may edit services, the form has "Photo", with the
 photo (or the initials and "No photo: its initials are shown"), "Choose from the library" and "Upload
@@ -154,11 +158,15 @@ its movements, and from there you spend a session outside the checkout, give ses
 mistake. At the top, **Vouchers with no customer** gathers the vouchers whose customer was deleted.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:729c34fb7c1d -->
+<!-- from WORKBOOK.md sha256:166fd7ab0cb5 -->
 At the top, **Vouchers with no customer** (manager, owner and administrator only). Table with the search
 box "Search package…", columns **Name, Discount, Closed price, Lines** and **Status** (Active, Archived or
 Deleted). In **Filters**, the Status filter on **Deleted** switches to the view of the vouchers deleted
 from the catalogue that someone bought: per row only **Movements** and **Sold vouchers**.
+A voucher opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was. In the deleted view, a link does not open the window.
 **New package** opens the form: **Name, Discount type** (Percentage or Fixed amount), **Discount (%)** or
 **Discount (<currency>)**, **Closed price (<currency>)** (in the business's currency: "Closed price (PLN)" in
 Poland; without the code, "Discount (amount)" and "Closed price", while the business has not answered; "Leave
@@ -315,12 +323,13 @@ Involved: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (the ERPlora staff get back fr
 each by this same creation)
 
 ### SERVICE-F02 Edit a service
-<!-- from WORKBOOK.md sha256:cdf21f6ef532 -->
+<!-- from WORKBOOK.md sha256:d947f945eee8 -->
 Status: done
 Actor: manager, assistant
 Screen: Services
 Steps:
-1. Tap the service's row or its **Edit**: "Editing service — Women's haircut" opens with its data.
+1. Tap the service's row or its **Edit**: "Editing service — Women's haircut" opens with its data. That window has its own address: with **Copy link** it goes to someone else, who opens it as it is, and Back
+   closes it.
 2. Change Name, Pricing, Price, Duration, Buffer after, Category or Tax category (this one cannot be emptied).
 3. Tap **Save changes**: the form closes and the table updates on its own.
 In: the whole service.
@@ -328,7 +337,8 @@ Out: the changed service (`service.service.updated`); only what was touched chan
 already booked keep the name, the price and the duration they had; the vouchers already sold do not
 change.
 If it fails: the same reasons as when adding it, each under its field; a service that no longer exists,
-"That service does not exist in this business.". A service whose category was deleted shows "No category" and saves without trouble.
+"That service does not exist in this business.", also from its link, which leaves the list; whoever cannot edit the
+services sees the list, without the window. A service whose category was deleted shows "No category" and saves without trouble.
 Changing the internal cost belongs to whoever sees the costs: it is refused to someone who does not see them as an
 operation they may not run.
 Involved: SERVICE-F31, BASE-F119, APPOINTMENT-F02
@@ -542,13 +552,14 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, the 
 Involved: SERVICE-F14, SERVICE-F22
 
 ### SERVICE-F13 Edit or delete a voucher
-<!-- from WORKBOOK.md sha256:f74fb2f26561 -->
+<!-- from WORKBOOK.md sha256:4d1554db8169 -->
 Status: done
 Actor: manager (edit), owner and administrator (delete)
 Screen: Packages
 Steps:
 1. Tap the row or its **Edit** ("Editing package — 5 haircuts voucher"): change Name, Discount, Closed price,
-   Validity or Uses; the lines are not changed. Tap **Save changes**.
+   Validity or Uses; the lines are not changed. Tap **Save changes**. That window has its own address: with **Copy link** it goes to someone else, who opens it as it is, and Back
+   closes it.
 2. To take it off the catalogue tap **Delete** and confirm.
 3. To see what was sold of a deleted voucher, in **Filters** choose **Deleted** in Status.
 In: the voucher of the catalogue.
@@ -559,7 +570,8 @@ the ones already sold are still spent, adjusted and voided the same. A deleted v
 in no view.
 If it fails: when saving, inside the form, the reason ("That package does not exist in this business." if
 it was deleted in the meantime) or the same ones as when creating it, below their field; when deleting, the reason in
-the confirmation.
+the confirmation. The link of a voucher that no longer exists says "That package does not exist in this business."
+and leaves the list; whoever cannot edit the vouchers sees the list, without the window.
 Involved: SERVICE-F12, SERVICE-F16
 
 ### SERVICE-F14 Sell a voucher to a customer
