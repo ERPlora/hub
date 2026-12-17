@@ -28,7 +28,7 @@ from base.internal_support import support_message
 from base.internal_whatsapp import whatsapp_channel, whatsapp_inbound, whatsapp_status
 from base.media import media
 from base.microsoft_return import microsoft_callback
-from base.public_door import call, open_page
+from base.public_door import call, open_page, root_routes
 from base.public_notices import notify
 from base.spa import spa, spa_route
 from config.api import api
@@ -104,6 +104,9 @@ urlpatterns = [
     # The pages the apps give the business's customers, without a session (base.public_door), and their calls.
     path("p/<str:slug>/api/<str:operation>", call, name="public-call"),
     path("p/<str:slug>/<str:name>", open_page, name="public-page"),
+    # The pages at the root of the business's address (the chat's /chat and /chat/<key>), before the SPA: their key
+    # takes only its exact form, so the team's screens under the same first segment stay the SPA's.
+    *root_routes(),
     # Last: every other path, save one that names a file (/robots.txt, /favicon.ico), which is a plain 404.
     re_path(spa_route(NON_SPA_PREFIXES), spa, name="spa"),
 ]

@@ -16,7 +16,7 @@ from live.operations import INTERNAL, get
 from pydantic import ValidationError
 
 from apps.chat import events
-from apps.chat.keys import key_for
+from apps.chat.keys import hash_key, provisional_key
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.schemas.conversations import SendIn
 from apps.chat.schemas.messages import MessageOut
@@ -24,7 +24,7 @@ from apps.chat.services.replies import REPLY_LIMIT
 from base.operations import hub_id
 from base.storage import hub_prefix
 
-from .conftest import HUB_DB, A, conversation, run, team, visitor, written
+from .conftest import HUB_DB, A, conversation, key_of, run, team, visitor, written
 from .conftest import events as recorded
 
 pytestmark = HUB_DB
@@ -189,7 +189,7 @@ def test_a_message_of_the_customer_starts_the_count_again():
     chat = conversation()
     for _ in range(3):
         answer(chat)
-    browser_key = key_for(chat.id)
+    browser_key = key_of(chat)
 
     run("chat.public.send", {"key": browser_key, "text": "Vale, ¿y a las 11?", "client_key": str(uuid.uuid4())}, visitor())
 
@@ -217,3 +217,14 @@ def test_the_count_is_kept_under_the_conversation_s_lock(monkeypatch):
     monkeypatch.setattr(replies, "find_conversation", lambda *args, **kwargs: locked.append(kwargs) or find(*args, **kwargs))
     answer(conversation())
     assert locked == [{"lock": True}]
+
+
+def test_a_conversation_the_code_of_before_signed_takes_its_email_s_key_with_an_answer_and_its_browser_keeps_its_own():
+    chat = conversation()
+    before = provisional_key(chat.id)
+    Conversation.objects.filter(pk=chat.pk).update(token_hash=hash_key(before))
+
+    answer(chat)
+
+    chat.refresh_from_db()
+    assert (chat.token_hash, chat.provisional_hash) == (hash_key(key_of(chat)), hash_key(before))

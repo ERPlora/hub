@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { loadChatOnOpen } from './chat';
 
-const CHAT = '/p/a/chat';
+const CHAT = '/chat';
 
 function page(withWindow = true): Document {
   const doc = document.implementation.createHTMLDocument('site');

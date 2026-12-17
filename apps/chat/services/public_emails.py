@@ -1,4 +1,5 @@
-"""The customer stops the emails of a conversation, or asks for them again, from the chat page with its key (CHAT-F18).
+"""The customer stops the emails of a conversation, or asks for them again, from the chat page with the key of its emails
+(CHAT-F18): never with a provisional key, or whoever starts with another's email could keep its link from its owner.
 Stopped, no answer of that conversation is emailed, not even one waiting for its next try; asked for again, the next
 answer is, and none of those written meanwhile, which never waited for an email."""
 
@@ -9,7 +10,7 @@ from live.outbox import record_event
 
 from apps.chat import events
 from apps.chat.models import Message
-from apps.chat.queries.public import PUBLIC, by_key
+from apps.chat.queries.public import PUBLIC, by_email_key
 from apps.chat.schemas.public import PublicEmailsIn, PublicEmailsOut
 
 #: The emails that have not left yet.
@@ -22,7 +23,7 @@ UNSENT = (Message.EmailStatus.QUEUED, Message.EmailStatus.SENDING)
 )
 def set_emails(ctx: OperationContext, data: PublicEmailsIn) -> dict:
     with translation.override(ctx.language):
-        conversation = by_key(data.key, lock=True)
+        conversation = by_email_key(data.key, lock=True)
     if data.emails == (conversation.unsubscribed_at is None):
         return {"emails": data.emails}
     conversation.unsubscribed_at = None if data.emails else timezone.now()

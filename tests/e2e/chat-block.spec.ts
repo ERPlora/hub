@@ -2,9 +2,9 @@
 // Blocking a visitor from their conversation, in a hidden Chrome (chat-helpers.ts), with the customer's page open in a
 // browser of its own: the team opens the conversation and blocks the visitor from its «⋮» once it says yes, and
 // «Bloqueado» shows beside the email and in its row; the customer's page stops letting them write, saying why above
-// the box, and another browser that starts a conversation with that email, in capitals, is told so under the email
-// field; the team unblocks them from the same conversation, and what was waiting in the box goes and the email starts
-// a conversation again. Each screen captured in the three sizes, in Spanish.
+// the box, and another browser that writes with that email, in capitals, is told so under the email field; the team
+// unblocks them from the same conversation, and what was waiting in the box goes, and the email writes in that
+// conversation again from another browser, whose link goes to it. Each screen captured in the three sizes, in Spanish.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { expectRowShows } from './opened-row';
@@ -24,6 +24,7 @@ import {
   sendButton,
   startChat,
   teamAt,
+  writeWithEmail,
 } from './chat-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -82,7 +83,7 @@ test('CHAT-F22: the team blocks the visitor from the conversation’s «⋮» on
   await atEachSize(page, 'conversations-blocked', () => expect(conversationRow(page, conversation.id)).toBeVisible());
 });
 
-test('CHAT-F22: the blocked visitor can write neither in the conversation nor in a new one with their email', async ({ browser }) => {
+test('CHAT-F22: the blocked visitor can write neither in the conversation nor with their email from another browser', async ({ browser }) => {
   const { page: customer } = run.customer;
   const why = shown(customer).getByTestId('chat-blocked');
   // The page reads the conversation again every 10 s.
@@ -97,9 +98,7 @@ test('CHAT-F22: the blocked visitor can write neither in the conversation nor in
   const other = await customerBrowser(browser);
   try {
     await openChat(other.page);
-    await emailField(other.page).locator('input').fill(VISITOR.toUpperCase());
-    await composerBox(other.page).fill('Soy yo otra vez.');
-    await sendButton(other.page).click();
+    await writeWithEmail(other.page, VISITOR.toUpperCase(), 'Soy yo otra vez.');
     await expect(emailField(other.page)).toContainText(CANNOT_WRITE);
     await expect(composerBox(other.page)).toHaveValue('Soy yo otra vez.');
     await expect(messagesBy(other.page, 'customer')).toHaveCount(0);
@@ -109,7 +108,7 @@ test('CHAT-F22: the blocked visitor can write neither in the conversation nor in
   }
 });
 
-test('CHAT-F22: unblocked from the same conversation, the visitor writes again and their email starts a conversation', async ({ browser }) => {
+test('CHAT-F22: unblocked from the same conversation, the visitor writes again, also with their email elsewhere', async ({ browser }) => {
   const { context, page } = await teamAt(browser, `/chat/conversations?conversation=${conversation.id}`);
   const window = conversationWindow(page);
   await expect(window.getByTestId('chat-team-blocked')).toHaveText('Bloqueado');
@@ -128,7 +127,9 @@ test('CHAT-F22: unblocked from the same conversation, the visitor writes again a
   const other = await customerBrowser(browser);
   try {
     await openChat(other.page);
-    await startChat(other.page, VISITOR.toUpperCase(), 'Ya puedo escribir.');
+    await writeWithEmail(other.page, VISITOR.toUpperCase(), 'Ya puedo escribir.');
+    await expect(shown(other.page).getByTestId('chat-start-emailed')).toBeVisible();
+    await expect(messagesBy(window, 'customer').last()).toContainText('Ya puedo escribir.', { timeout: 30_000 });
   } finally {
     await other.context.close();
   }

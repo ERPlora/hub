@@ -64,7 +64,7 @@ describe('ReportFigures', () => {
       'expense-balance-income': undefined,
       'expense-balance-expenses': { path: '/expense/expenses', query: { status: 'confirmed', period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31' } },
       'expense-balance-result': undefined,
-      'expense-balance-payable': { path: '/expense/expenses', query: { status: 'confirmed', paid: 'false', period: 'all' } },
+      'expense-balance-payable': { path: '/expense/expenses', query: { status: 'unpaid', period: 'all' } },
       'expense-stat-review': { path: '/expense/expenses', query: { status: 'to_review', period: 'all' } },
       'expense-stat-no-data': { path: '/expense/expenses', query: { no_data: 'true', period: 'all' } },
       'expense-balance-vat-output': undefined,

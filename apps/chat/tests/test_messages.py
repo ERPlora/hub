@@ -43,7 +43,7 @@ def test_the_earlier_messages_come_by_pages():
 
 
 def test_a_page_before_a_message_of_another_conversation_is_empty():
-    chat, other = conversation(), conversation()
+    chat, other = conversation(), conversation("lucia@correo.example")
     written(chat, "Hola")
     elsewhere = written(other, "Otra")
     assert messages_page(chat, elsewhere.id, 50) == {"messages": [], "has_more": False}

@@ -66,9 +66,10 @@ class ExpenseRefIn(Schema):
     id: UUID = Field(title=T_EXPENSE, json_schema_extra=AN_EXPENSE)
 
 
-class ExpenseListIn(PageIn):
+class ExpenseFiltersIn(Schema):
+    """The list's search and filters without its status: what its figures add up."""
+
     search: str | None = Field(None, max_length=120, description="A piece of the supplier's name, tax ID or number.")
-    status: Status | None = None
     kind: Kind | None = None
     category: CategoryName | None = None
     paid: bool | None = None
@@ -76,6 +77,14 @@ class ExpenseListIn(PageIn):
     date_from: dt.date | None = Field(None, description="Issued on or after this day.")
     date_to: dt.date | None = Field(None, description="Issued on or before this day.")
     no_data: bool | None = Field(None, description="True: only the documents read with no invoice datum found; false: the others.")
+
+
+class ExpenseListIn(ExpenseFiltersIn, PageIn):
+    status: Literal["reading", "to_review", "confirmed", "unpaid", "overdue"] | None = Field(
+        None,
+        description="`reading`, `to_review` or `confirmed`; or `unpaid`, the confirmed ones still to pay, of any date, "
+        "and `overdue`, those of them past their due date.",
+    )
     sort: Literal["created_at", "supplier_name", "number", "issue_date", "total", "status", "paid"] = Field(
         "created_at", description="Column to sort by; created_at is when it arrived."
     )

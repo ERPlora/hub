@@ -89,7 +89,7 @@ or a due date, its expense. The expenses by month, the latest to review and the 
 that opens the list with all of them.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:8bc2dbff7db2 -->
+<!-- from WORKBOOK.md sha256:040a03b3f190 -->
 The list of what was received, newest first: Supplier, Register, Number, Date ("Nov 30, 2026",
 or "11/30/26" when its column is narrow), Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
@@ -97,9 +97,11 @@ Number, Date, Total, Status and Payment sort the whole list when their header is
 document is being read, its base and VAT show "—". On a phone the supplier and the total stay in sight, and
 the rest shows when the row is opened; with more width the status, the date and the payment come in first.
 Above it, the period: Month, Quarter, Half-year, Year, "Dates" (a start date and an end date, without arrows)
-or "All dates", with arrows to the previous and the next period; it opens on the current month. Search
-by supplier, tax ID or number, and filters by status, kind (invoice or
-receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (pick one or several PDFs or
+or "All dates", with arrows to the previous and the next period; it opens on the current month. Below it, three
+figures with what the list adds up to: "Spent", "Pending payment" and "Overdue"; tapping one leaves those expenses in
+the list (EXPENSE-F10). Search by supplier, tax ID or number, and filters by status ("Reading", "To review",
+"Confirmed", "Pending payment" or "Overdue"), kind (invoice or receipt), category, payment, supplier and "No invoice
+data". Icon buttons to **upload** (pick one or several PDFs or
 images) and to **take a photo**. On a computer, files can also be dragged and dropped anywhere on the screen: while they are
 dragged, the whole screen darkens as behind a window and a card in the middle shows an icon, "Drop your invoices and
 receipts here" and the formats; on a phone or a tablet there is no dragging. With no expenses, the list invites to drop them or to use the upload button. An expense that may be a duplicate carries the mark "Possible
@@ -405,7 +407,7 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:58c01831d797 -->
+<!-- from WORKBOOK.md sha256:beba3b20c47b -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Expenses, Dashboard
@@ -416,13 +418,24 @@ Steps:
    also of past years; "Dates", with whatever start date and end date you want (on choosing it, those of
    the period you had come up), or "All dates". The dates are the document's issue dates, never when it was
    uploaded or confirmed; a document still being read has no date and only shows in "All dates".
-3. Search or filter, and tap an expense to open it.
-4. Or open the **Dashboard** tab: it gives "To review" and "No invoice data", the latest documents to review
+3. Above the list, three figures say what it adds up to with its search, its filters and its period, but its
+   status: "Spent", the total with VAT of the confirmed expenses; "Pending payment", what is still to pay of them;
+   and "Overdue", the part of that whose due date has passed, on the business's day. Each figure says how many
+   expenses it counts, the same ones its status leaves in the list. Tapping "Spent" leaves the confirmed ones;
+   "Pending payment", the ones still to pay, and "Overdue", the overdue ones; tapping the picked figure again shows
+   them all. The figure of what the list shows comes picked. On a phone each figure takes its own row, with the whole
+   amount. Whoever does not see the business's figures has no strip.
+4. Search or filter, and tap an expense to open it. The status "Pending payment" leaves the confirmed expenses not
+   paid yet, and "Overdue", those of them whose due date has passed: the same rule as their figures and as the
+   Dashboard's "Pending payment".
+5. Or open the **Dashboard** tab: it gives "To review" and "No invoice data", the latest documents to review
    and "Pending payment". Tap "To review", "No invoice data" or "Pending payment" to see only those in the
-   list, across all dates, or tap a document to review it.
+   list, across all dates (with "Pending payment", its figure comes picked), or tap a document to review it.
 In: the business's expenses.
-Out: nothing saved. A period without expenses says "No expenses in this period".
-If it fails: "The expenses could not be loaded" with the reason and "Retry".
+Out: nothing saved. The figures move by themselves when an expense is confirmed, corrected or paid. A period without
+expenses says "No expenses in this period".
+If it fails: "The expenses could not be loaded" with the reason and "Retry"; if the figures cannot be read, each one
+says so with "Retry", and the list stays.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F11 See and correct a supplier

@@ -7,7 +7,7 @@ import QrShare from '../../../../base/frontend/components/QrShare.vue';
 import { ionChecked, mountChat } from '../__tests__/mount-chat';
 import ChatPageCard from './ChatPageCard.vue';
 
-const PAGE_URL = 'http://salon-aurora.localhost/p/salon-aurora/chat';
+const PAGE_URL = 'http://salon-aurora.localhost/chat';
 const PROPS = { open: true, url: PAGE_URL, businessName: 'Salón Aurora', logoUrl: '/media/logo.png' };
 
 type Toggle = HTMLElement & { checked?: boolean };

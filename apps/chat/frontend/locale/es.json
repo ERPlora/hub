@@ -32,6 +32,7 @@
       "retry": "Reintentar",
       "closed": "El chat de {business} no está disponible",
       "toWebsite": "Ir a la web",
+      "backToWebsite": "Volver a la web",
       "conversation": "Chat con {business}",
       "emptyHeading": "¿En qué podemos ayudarte?",
       "businessFallback": "este negocio",
@@ -43,7 +44,9 @@
       "privacyLink": "política de privacidad",
       "website": "Sitio web",
       "emailRequired": "Escribe tu correo.",
-      "emailInvalid": "Escribe una dirección de correo válida."
+      "emailInvalid": "Escribe una dirección de correo válida.",
+      "emailed": "Mensaje enviado. Te hemos enviado a {email} el enlace para seguir esta conversación.",
+      "inYourEmail": "El enlace para seguir esta conversación está en tu correo."
     },
     "emails": {
       "on": "Te mandamos cada respuesta a tu correo.",

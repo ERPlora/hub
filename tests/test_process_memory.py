@@ -95,6 +95,18 @@ def kept_after_requests(environment: dict[str, str]) -> list[int]:
     return [int(line) for line in finished.stdout.split()]
 
 
+def leaves_freed_memory_behind(one_request: int, rounds: list[int]) -> bool:
+    """Whether the process held more than two requests' worth of freed memory after every round.
+
+    Once a large block is freed, glibc keeps up to twice its size at the top of an arena instead of handing it back, so
+    an arena may end a round still holding a few requests' worth, depending on how the threads interleaved, and the next
+    round reuses it. What arenas keep for good stays after every round: the least any round kept. With the image's two
+    arenas that stays under one request's worth; with five arenas for six threads it is five, and with one per thread,
+    ten.
+    """
+    return min(rounds) > 2 * one_request
+
+
 needs_glibc = pytest.mark.skipif(
     platform.system() != "Linux" or platform.libc_ver()[0] != "glibc", reason="the image runs on glibc's malloc"
 )
@@ -103,9 +115,25 @@ needs_glibc = pytest.mark.skipif(
 @needs_glibc
 def test_requests_at_once_do_not_each_leave_their_freed_memory_behind():
     one_request, *rounds = kept_after_requests(image_environment())
-    # Without the cap every thread that served at the same time keeps a copy of what it freed, round after round: more
-    # than one request's worth for each of the six.
-    assert max(rounds) < AT_ONCE * one_request, (one_request, rounds)
+    assert not leaves_freed_memory_behind(one_request, rounds), (one_request, rounds)
+
+
+def test_a_round_that_ends_holding_more_than_the_others_is_not_memory_left_behind():
+    # Measured with the image's cap on a CI runner: one round ended holding 67.5 MB, the ones before it 5 MB.
+    rounds = [4962000, 4961872, 18626512, 4962000, 4961872, 67540944]
+    assert not leaves_freed_memory_behind(10524064, rounds)
+
+
+def test_every_round_holding_a_copy_per_request_is_memory_left_behind():
+    # Measured without the cap: every thread's arena keeps what it freed, the same after every round.
+    rounds = [111479632, 111478624, 111478624, 111477680, 111477680, 111477680]
+    assert leaves_freed_memory_behind(10982752, rounds)
+
+
+def test_five_arenas_for_six_requests_at_once_is_memory_left_behind():
+    # Measured with MALLOC_ARENA_MAX=5: five of the six threads keep what they freed, round after round.
+    rounds = [72294368, 54727008, 72294624, 54726880, 54726880, 72294624]
+    assert leaves_freed_memory_behind(10848960, rounds)
 
 
 def test_the_image_environment_is_read_from_the_last_stage():

@@ -203,7 +203,7 @@ describe('ReservationsPage', () => {
 
   it('cancelling, a no-show and deleting ask first; Edit and a row open the reservation', async () => {
     const s = await setup();
-    await s.show([PENDING]);
+    await s.show([PENDING, SEATED]);
     await s.action('cancel', PENDING);
     const step = () => s.wrapper.findComponent(StepDialog);
     expect([step().props('kind'), step().props('open'), step().props('reservation')]).toEqual(['cancel', true, PENDING]);

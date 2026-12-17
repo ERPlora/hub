@@ -137,6 +137,11 @@ async def station_list(request, params: Query[StationListIn]):
     return await run_operation(request, queries.stations.list_stations, params)
 
 
+@bind(router, "kitchen.station.get", "/kitchen/stations/detail")
+async def station_detail(request, params: Query[StationRefIn]):
+    return await run_operation(request, queries.stations.get_station, params)
+
+
 @bind(router, "kitchen.station.printers", "/kitchen/stations/printers")
 async def station_printers(request, params: Query[StationPrintersIn]):
     return await run_operation(request, queries.station_printers.list_station_printers, params)

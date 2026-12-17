@@ -32,6 +32,7 @@ ROUTES = {
     ("GET", "/staff/commissions", "staff.commission.summary"),
     ("GET", "/staff/commissions/report", "staff.commission.report"),
     ("GET", "/staff/roles", "staff.role.list"),
+    ("GET", "/staff/roles/detail", "staff.role.detail"),
     ("POST", "/staff/roles", "staff.role.create"),
     ("POST", "/staff/roles/update", "staff.role.update"),
     ("GET", "/staff/schedules", "staff.schedule.list"),
@@ -149,6 +150,27 @@ def test_the_commission_report_over_http_today_by_default_and_a_bad_period_is_42
 @HUB_DB
 def test_a_role_on_a_is_no_role_on_b(boss, client, hub_b):
     assert get(client, "/staff/members", host=f"{B.key}.localhost").status_code == 403
+
+
+@HUB_DB
+def test_a_link_reads_a_role_by_its_id_as_its_list_shows_it(boss, client):
+    stylist = post(client, "/staff/roles", {"name": "Stylist", "color": "#ff0000"}).json()
+    read = get(client, "/staff/roles/detail", id=stylist["id"])
+    assert (read.status_code, read.json()) == (200, get(client, "/staff/roles").json()["rows"][0])
+    missing = get(client, "/staff/roles/detail", id=str(uuid.uuid7()))
+    assert (missing.status_code, missing.json()["error"]) == (
+        404,
+        {"code": "not_found", "message": "That role does not exist in this business."},
+    )
+
+
+@HUB_DB
+def test_another_business_does_not_read_a_role(client, make_user, hub_b):
+    client.force_login(make_user("boss", host=A.key, role="hub_admin"))
+    stylist = post(client, "/staff/roles", {"name": "Stylist"}).json()
+    client.force_login(make_user("eve", host=B.key, role="hub_admin"))
+    read = get(client, "/staff/roles/detail", host=f"{B.key}.localhost", id=stylist["id"])
+    assert (read.status_code, read.json()["error"]["code"]) == (404, "not_found")
 
 
 # Validation

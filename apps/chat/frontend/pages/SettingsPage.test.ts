@@ -18,7 +18,7 @@ import type { SettingsOut } from '../operations';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'chat.settings.get';
-const PAGE_URL = 'http://salon-aurora.localhost/p/salon-aurora/chat';
+const PAGE_URL = 'http://salon-aurora.localhost/chat';
 const OPEN: SettingsOut = { open: true, page_url: PAGE_URL, website_button: true };
 const CLOSED: SettingsOut = { ...OPEN, open: false };
 const REFUSED = { error: { code: 'permission_denied', message: 'You do not have permission.' } };

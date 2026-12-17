@@ -22,11 +22,12 @@ Para qué: incorporar al negocio las facturas y los tiques recibidos y comprobar
 5. EXPENSE-F05 — uno de los documentos coincide con otro ya recibido.
 6. EXPENSE-F07 — se retira el documento que no debe entrar en el registro.
 7. EXPENSE-F09 — uno de los gastos confirmados ya está cobrado por el proveedor.
-8. EXPENSE-F08 — otro gasto confirmado se corrige y conserva su número de registro.
-9. EXPENSE-F11 — la ficha del proveedor queda con sus datos fiscales correctos.
-10. EXPENSE-F17 — un documento sin lectura disponible vuelve a la cola.
-11. EXPENSE-F12 — en el Panel se contrastan el periodo, los meses, las categorías, los proveedores y los vencimientos; con «Fechas», un año fiscal de julio a junio, que sigue igual al recargar y al abrir la lista desde una categoría.
-12. EXPENSE-F13 — en el Inicio el balance pasa al trimestre, sigue en el trimestre al volver al Inicio y abre el Panel en ese trimestre.
-13. BASE-F136, EXPENSE-F14 — los documentos confirmados se localizan también desde Archivos.
-14. EXPENSE-F15 — la misma consulta y un cambio se resuelven hablando con el asistente.
-15. EXPENSE-F18, EXPENSE-F19 — Ajustes programa el envío del periodo a la gestoría y la campana avisa de lo que vence.
+8. EXPENSE-F10 — las cifras de encima de la lista dicen lo gastado, lo pendiente de pagar y lo vencido del periodo; tocar «Pendiente de pagar» deja en la lista los que faltan por pagar, sin el que se acaba de pagar, y tocar «Vencido», solo los vencidos.
+9. EXPENSE-F08 — otro gasto confirmado se corrige y conserva su número de registro.
+10. EXPENSE-F11 — la ficha del proveedor queda con sus datos fiscales correctos.
+11. EXPENSE-F17 — un documento sin lectura disponible vuelve a la cola.
+12. EXPENSE-F12 — en el Panel se contrastan el periodo, los meses, las categorías, los proveedores y los vencimientos; con «Fechas», un año fiscal de julio a junio, que sigue igual al recargar y al abrir la lista desde una categoría.
+13. EXPENSE-F13 — en el Inicio el balance pasa al trimestre, sigue en el trimestre al volver al Inicio y abre el Panel en ese trimestre.
+14. BASE-F136, EXPENSE-F14 — los documentos confirmados se localizan también desde Archivos.
+15. EXPENSE-F15 — la misma consulta y un cambio se resuelven hablando con el asistente.
+16. EXPENSE-F18, EXPENSE-F19 — Ajustes programa el envío del periodo a la gestoría y la campana avisa de lo que vence.

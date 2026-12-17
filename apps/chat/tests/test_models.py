@@ -1,5 +1,5 @@
 """Chat's models: one row of settings at most, open to customers and without the website button by default; its own
-conversations, each with its customer's email, the card it is joined to and its messages and files."""
+conversations, one per email, each with its customer's email, the card it is joined to and its messages and files."""
 
 import uuid
 
@@ -43,19 +43,27 @@ def test_there_is_one_row_of_settings_at_most():
         Settings.objects.create()
 
 
-def test_a_conversation_starts_open_unread_by_nobody_and_the_team_never_alerted():
+def test_a_conversation_starts_open_unread_by_nobody_and_nobody_emailed():
     chat = conversation()
     chat.refresh_from_db()
     assert chat.pk.version == 7
     assert (chat.status, chat.customer, chat.last_message_preview) == (Conversation.Status.OPEN, None, "")
     assert chat.started_at is not None and chat.last_message_at is not None and chat.updated_at is not None
     assert (chat.unread_since, chat.team_alerted_at, chat.alert_claimed_until) == (None, None, None)
+    assert chat.link_emailed_at is None
 
 
 def test_a_key_opens_one_conversation():
     chat = conversation()
     with pytest.raises(IntegrityError), atomic():
-        conversation(token_hash=chat.token_hash)
+        conversation("lucia@correo.example", token_hash=chat.token_hash)
+
+
+def test_an_email_has_one_conversation_whatever_its_capitals_and_the_spaces_around_it():
+    conversation("carmen@correo.example")
+    with pytest.raises(IntegrityError), atomic():
+        conversation(" Carmen@Correo.EXAMPLE ")
+    conversation("lucia@correo.example")
 
 
 def test_deleting_its_card_leaves_the_conversation_without_one():

@@ -67,17 +67,14 @@ export function fakeDoor(answers: Record<string, DoorAnswer | DoorAnswer[]>) {
   return { api: { call } as unknown as ApiClient, calls };
 }
 
-/** What a conversation's key reads of the browser on the chat page of Salón Aurora: `items` as its storage, and `hash`
- *  as the address's fragment. */
-export function keysIn(items: Map<string, string>, hash = ''): KeyDeps {
+/** What a conversation's key reads of the browser on the chat page of Salón Aurora: `items` as its storage. */
+export function keysIn(items: Map<string, string>): KeyDeps {
   return {
     storage: {
       getItem: (name) => items.get(name) ?? null,
       setItem: (name, value) => void items.set(name, value),
       removeItem: (name) => void items.delete(name),
     },
-    location: { hash, pathname: '/p/salon-aurora/chat', search: '' },
-    history: { state: null, replaceState: () => undefined },
   };
 }
 

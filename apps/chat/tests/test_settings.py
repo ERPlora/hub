@@ -2,6 +2,7 @@
 them, with the page's address for its link and its QR code."""
 
 import pytest
+from django.conf import settings as django_settings
 from live.errors import PermissionDenied
 from live.operations import INTERNAL, get
 
@@ -27,7 +28,7 @@ def test_declarations():
 def test_without_settings_the_chat_is_open_and_the_website_shows_no_button():
     settings = run("chat.settings.get")
     assert (settings.open, settings.website_button) == (True, False)
-    assert settings.page_url.endswith(f"/p/{A.key}/chat")
+    assert settings.page_url == f"https://{A.key}.{django_settings.HUB_BASE_DOMAIN}/chat"
 
 
 def test_closing_the_chat_is_kept_and_told_once():

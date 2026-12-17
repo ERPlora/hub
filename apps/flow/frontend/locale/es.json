@@ -1843,6 +1843,7 @@
       "chat__public__messages": "Leer los mensajes de una conversación del chat",
       "chat__public__send": "Enviar un mensaje desde la página del chat",
       "chat__public__attachment": "Traer un archivo de una conversación del chat",
+      "chat__public__confirm": "Confirmar el correo de una conversación del chat con su enlace",
       "chat__public__set_emails": "Dejar de recibir o volver a pedir los correos de una conversación del chat",
       "chat__conversation__list": "Leer las conversaciones del chat",
       "chat__conversation__get": "Leer una conversación del chat",
@@ -1870,6 +1871,7 @@
       "reports__report__list": "Buscar informes guardados",
       "expense__balance__breakdown": "Leer los gastos por categoría y los próximos vencimientos",
       "expense__balance__payable": "Leer lo pendiente de pagar a proveedores y los próximos vencimientos",
+      "expense__expense__totals": "Leer lo que suman los gastos de una búsqueda",
       "expense__balance__summary": "Leer el balance de ingresos y gastos",
       "expense__charge__candidates": "Buscar los gastos con los que vincular un cargo del banco",
       "expense__charge__link": "Vincular un cargo del banco con un gasto",
@@ -3486,6 +3488,10 @@
       "invoiced_amount": "Facturado",
       "invoiced_count": "Facturas sumadas",
       "overdue_amount": "Importe vencido",
+      "spent_amount": "Gastado",
+      "spent_count": "Gastos confirmados sumados",
+      "unpaid_amount": "Pendiente de pagar",
+      "unpaid_count": "Gastos por pagar",
       "previous": "Periodo anterior",
       "rates": "Por tipo de impuesto",
       "ticket_base": "De tiques",
@@ -3550,6 +3556,9 @@
       },
       "email_inbox__message": {
         "to": "Para"
+      },
+      "expense__expense": {
+        "overdue_count": "Gastos vencidos"
       },
       "inventory__category": {
         "order": "Orden"
@@ -4284,7 +4293,9 @@
       "expense__expense": {
         "confirmed": "Confirmado",
         "reading": "Leyendo",
-        "to_review": "Por revisar"
+        "to_review": "Por revisar",
+        "unpaid": "Pendiente de pagar",
+        "overdue": "Vencido"
       }
     },
     "choiceOrder": {

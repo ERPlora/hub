@@ -12,7 +12,6 @@ from live.errors import NotFound, OperationError
 from live.operations import INTERNAL, get
 
 from apps.chat import events
-from apps.chat.keys import key_for
 from apps.chat.models import Attachment, BlockedEmail, Conversation, Message
 from apps.chat.schemas import ConversationRef
 from apps.chat.schemas.conversations import ConversationOut
@@ -67,46 +66,41 @@ def test_blocking_keeps_the_email_with_who_and_when_and_the_conversation_says_so
     assert recorded(events.CONVERSATION_BLOCKED) == [{"id": str(chat.id)}]
 
 
-def test_every_conversation_of_that_email_whatever_its_capitals_shows_blocked_in_the_list():
-    chat = conversation(CARMEN)
-    conversation("Carmen@Correo.Example")
+def test_the_list_shows_blocked_the_conversation_of_a_blocked_email_whatever_its_capitals():
+    conversation(CARMEN)
     conversation("luis@correo.example")
 
-    block(chat)
+    BlockedEmail.objects.create(email="Carmen@Correo.Example")
 
     rows = run("chat.conversation.list", {}, team()).rows
     assert sorted((row.email, row.blocked) for row in rows) == [
-        ("Carmen@Correo.Example", True),
         ("carmen@correo.example", True),
         ("luis@correo.example", False),
     ]
 
 
-def test_blocking_again_or_from_another_conversation_of_the_email_keeps_one_and_tells_nobody():
+def test_blocking_again_keeps_one_and_tells_nobody():
     chat = conversation(CARMEN)
-    other = conversation(CARMEN.upper())
 
     block(chat)
-    block(chat)
-    again = block(other)
+    again = block(chat)
 
     assert again.blocked is True
     assert BlockedEmail.objects.count() == 1
     assert len(recorded(events.CONVERSATION_BLOCKED)) == 1
 
 
-def test_unblocking_lets_the_email_go_from_any_of_its_conversations_and_unblocking_again_tells_nobody():
+def test_unblocking_lets_the_email_go_and_unblocking_again_tells_nobody():
     chat = conversation(CARMEN)
-    other = conversation(CARMEN.upper())
     block(chat)
 
-    unblocked = unblock(other)
-    unblock(other)
+    unblocked = unblock(chat)
+    unblock(chat)
 
     assert unblocked.blocked is False
     assert not BlockedEmail.objects.exists()
     assert run("chat.conversation.get", {"conversation_id": str(chat.id)}, team()).blocked is False
-    assert recorded(events.CONVERSATION_UNBLOCKED) == [{"id": str(other.id)}]
+    assert recorded(events.CONVERSATION_UNBLOCKED) == [{"id": str(chat.id)}]
 
 
 def test_whoever_does_not_see_the_customers_contact_details_blocks_without_seeing_the_email():
@@ -188,7 +182,7 @@ def test_once_unblocked_the_conversation_and_the_email_write_again():
     again = browser.send("Ya puedo escribir", key=key)
     other = Browser(address="198.51.100.9").send("Y empezar otra", email=CARMEN)
 
-    assert again.key == key == key_for(chat.id)
+    assert again.key == key
     assert other.key != key
     assert Message.objects.count() == 3
 

@@ -63,7 +63,7 @@ const trend = computed(() => {
         {{ $t('expense.panel.review', { n: review.data.value?.total ?? '—' }) }}
       </RouterLink>
       <RouterLink
-        :to="`/expense/expenses?status=confirmed&paid=false&period=${ALL_DATES}`"
+        :to="`/expense/expenses?status=unpaid&period=${ALL_DATES}`"
         data-testid="expense-panel-payable"
       >
         {{ $t('expense.panel.payable', { amount: amount(owed.data.value?.payable) ?? '—' }) }}

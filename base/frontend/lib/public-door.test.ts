@@ -1,12 +1,12 @@
 // A public page's way to base's public door (`base/public_door.py`): each operation the page names posted to
 // `/p/<slug>/api/<operation>` with its input as the JSON body (never the query string: a personal link's token travels
-// in it), the page's CSRF token sent back, and the business's money read from the page's own HTML.
+// in it), the page's CSRF token sent back, and the business's slug and money read from the page's own HTML.
 import { ApiError, RECAPTCHA_SCRIPT_ORIGINS } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DOOR_CONFIG as CONFIG, doorDeps as deps, doorDocument as doc, jsonAnswer as json } from '../__tests__/public-door-deps';
 import { LOOK } from '../__tests__/public-look';
-import { doorRoutes, doorScriptOrigins, openPublicDoor } from './public-door';
+import { doorRoutes, doorScriptOrigins, doorSlug, openPublicDoor } from './public-door';
 
 const OPERATIONS = ['invoice.public.ticket', 'invoice.public.substitute'] as const;
 const PAGE = { slug: 'salon-lucia', operations: OPERATIONS };
@@ -50,6 +50,11 @@ describe('the public door of a page without a session', () => {
 
   it('without that block the money is unknown, never euros by default', () => {
     expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}))).money.value).toBeUndefined();
+  });
+
+  it('names the business whose page it is, for a page whose address does not (the chat’s `/chat`)', () => {
+    expect(doorSlug(doc(JSON.stringify({ slug: 'salon-lucia', currency: 'EUR', currency_decimals: 2 })))).toBe('salon-lucia');
+    expect(doorSlug(doc())).toBe('');
   });
 
   it('the page wears the look of the business’s published website its HTML carries', () => {

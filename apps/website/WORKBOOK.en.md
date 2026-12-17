@@ -556,7 +556,7 @@ header or the gallery. If the draft does not change, it says «No changes».
 | Image uploaded | Uploading an image | `id` | `website.image.uploaded` |
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:057b8b163d96 -->
+<!-- from WORKBOOK.md sha256:984f927ad5b6 -->
 - It reacts to no notice of other apps and requires none (`requires = []`).
 - **Inventory** and **Services**, only if they are on in the business: the catalog reads them by the name of their
   queries (`inventory.product.list_for_sale` with `show_on_website=true`, `inventory.category.list`,
@@ -573,10 +573,10 @@ header or the gallery. If the draft does not change, it says «No changes».
   chat open to customers in its settings, `is_open`, and the button's switch on, which starts off), and keeps the
   answer a minute
   (`chat_button`), so a visit served from the kept page opens no transaction. With the Chat off, without it or if it does not answer, there is no button, never an error. On
-  the business's address the button opens `/p/<slug>/chat` in a window over the website, an `iframe` of the same host
-  that Chat's door lets frame it (CHAT-F20), and «Chat», in the bar and in the footer (`_chat_link.html`), opens the
-  same window; on its own domain, where that page belongs to another site, the button and «Chat» are links to the same
-  page on its address on erplora.com.
+  the business's address the button opens `/chat` in a window over the website, an `iframe` of the same host that
+  Chat's door lets frame it (CHAT-F20), and «Chat», in the bar and in the footer (`_chat_link.html`), opens the same
+  window; on its own domain, where that page belongs to another site, the button and «Chat» are links to the same page
+  on its address on erplora.com, `https://<business>.erplora.com/chat`.
 - **Online booking**, only if it is on in the business: the public page asks it by the name of its query
   `online_booking.public.page` (ONLINE_BOOKING-F01), with a context that can only read it (`online_booking.public`), and
   keeps the answer a minute (`booking_link`); with the booking page off the query says it does not exist

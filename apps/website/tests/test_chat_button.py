@@ -15,7 +15,7 @@ from apps.website.render import render_site
 from apps.website.schemas import TEMPLATES
 from apps.website.tests.conftest import HUB_DB, A, full_content
 
-CHAT_URL = f"/p/{A.key}/chat"
+CHAT_URL = "/chat"
 #: Its address on erplora.com, where a page painted for its own domain sends the chat.
 OWN_ADDRESS = f"https://{A.key}.erplora.com/"
 LINK = re.compile(r"<a\b([^>]*\bdata-ep-chat(?![-\w])[^>]*)>(.*?)</a>", re.S)
@@ -201,14 +201,14 @@ def test_the_button_and_its_window_speak_the_visitor_s_language():
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_on_its_own_domain_the_button_leads_to_the_chat_page_on_its_address_without_a_window(template):
     # There the chat page is another site's: framed, it would lose the cookie its calls send back.
-    html = page(template, chat_url=f"{OWN_ADDRESS}p/{A.key}/chat", hub_address=OWN_ADDRESS)
+    html = page(template, chat_url=f"{OWN_ADDRESS}chat", hub_address=OWN_ADDRESS)
     [(attributes, inside)] = LINK.findall(html)
-    assert f'href="{OWN_ADDRESS}p/{A.key}/chat"' in attributes
+    assert f'href="{OWN_ADDRESS}chat"' in attributes
     assert 'aria-label="Write to Pepe&#x27;s Bistro"' in attributes
     assert {"btn", "rounded-circle", "position-fixed", "ws-chat"} <= classes(attributes)
     assert re.fullmatch(r'\s*<span class="ws-icon ws-icon-chat[^"]*" aria-hidden="true"></span>\s*', inside)
     assert (BUTTON.findall(html), WINDOW.findall(html), "<iframe" in html) == ([], [], False)
-    own = f"{OWN_ADDRESS}p/{A.key}/chat"
+    own = f"{OWN_ADDRESS}chat"
     assert nav(html) == [(own, "Chat", "bar"), (own, "Chat", "footer")]
     assert "data-bs-toggle=\"modal\"" not in html
 
