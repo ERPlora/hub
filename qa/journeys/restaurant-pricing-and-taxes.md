@@ -26,7 +26,7 @@ Para qué: que cada producto lleve su IVA y que la terraza y las horas tranquila
 11. TAX-F13, TAX-F14 — el alias «para llevar».
 12. TAX-F11 — en un negocio de prueba de Canarias, sus reglas.
 13. PRICING-F01, PRICING-F02 — la tarifa «Terraza».
-14. PRICING-F06, PRICING-F07 — el precio de las bebidas en la terraza.
+14. PRICING-F06, PRICING-F07 — el precio de las bebidas en la terraza, en la tarifa abierta desde el enlace que se copió de ella.
 15. PRICING-F08 — un precio se cambia y otro se quita.
 16. PRICING-F03 — la tarifa pasa a llamarse «Terraza cubierta».
 17. PRICING-F04 — cuál es la tarifa general.

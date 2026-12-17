@@ -3,7 +3,8 @@
 // server-side DataTable in natural order (2 before 10: the server sorts, so pages are cut right) —
 // Number, Name, Zone, Capacity and Status (right now) —, «Search table…» (number and name), column filters
 // (zone, capacity, status), 50 a page. «+» (whoever may add tables) opens «New table»;
-// Edit and a row (whoever may change them) open «Edit table»; Delete (owner and admin) asks first.
+// Edit and a row (whoever may change them) open «Edit table», at an address of its own that the table keeps; Delete
+// (owner and admin) asks first.
 import {
   ConfirmDialog,
   DataTable,
@@ -12,8 +13,9 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -107,12 +109,14 @@ const actions = computed<DataTableAction<TableOut>[]>(() => [
   ...(canDelete.value ? [{ id: 'delete', label: t('table.tables.actions.delete'), icon: 'trash-outline', color: 'danger' }] : []),
 ]);
 
-const editing = ref<TableOut | null>(null);
-const formOpen = ref(false);
-function openForm(row: TableOut | null): void {
-  editing.value = row;
-  formOpen.value = true;
-}
+const client = useLiveClient();
+/** The table open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<TableOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('table.table.get', { id }),
+  readError: () => t('table.tables.loadError'),
+  allowed: () => canChange.value,
+});
 
 const removal = useCommand('table.table.delete');
 const deleting = ref<TableOut | null>(null);
@@ -153,6 +157,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="table-tables"
       fill
       server-side
@@ -182,7 +187,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @row-click="(row: TableOut) => canChange && openForm(row)"
-      @add="openForm(null)"
+      @add="create()"
       @action="onAction"
       @retry="refresh()"
     >
@@ -206,6 +211,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       v-model:open="formOpen"
       :table="editing"
       :zones="zones"
+      :copy-link="!!editing"
       :can-delete="canDelete"
     />
     <ConfirmDialog

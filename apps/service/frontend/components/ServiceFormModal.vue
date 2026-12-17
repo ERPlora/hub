@@ -205,6 +205,8 @@ function retryPhoto(): void {
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="service-form"
+    :copy-link="!!service"
+    :phone-layout="service ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="photo.uploading.value ? $t('base.imageField.uploading') : service ? $t('service.services.form.save') : $t('service.services.form.create')"
     :pending="pending"
