@@ -6,12 +6,12 @@
 // does: the action goes out once and nothing says it failed. The till's «+» and «−» are the other way round: each tap
 // counts, also the second of a double tap that lands while the first figure is still being saved.
 // flow: PRINTING-F05 PRICING-F08 CUSTOMER-F01 REPORTS-F07 SALE-F01
-import { type Browser, expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { doubleTap } from './click-landing';
 import { cleanUp as cleanCustomers, customersReady, e2eName, inputOf } from './customer-helpers';
 import { api } from './hub-api';
-import { login, saveSessionForTheSweep } from './login';
+import { onTablet, TABLET } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { cleanPricing, CODE, createProduct, dialog, newList, post, ready, row, stamp, TAG as PRICING } from './pricing-helpers';
@@ -25,8 +25,6 @@ import { toastSaying } from './toast-helpers';
 
 const TAG = 'e2e Tap150';
 const RUN = stamp();
-/** The QA's Lenovo held sideways, as the native app's window. */
-const TABLET = { width: 1280, height: 761 };
 const ITEMS = 'pricing-items';
 
 const REPORT = `${TAG} Weekly sales`;
@@ -42,15 +40,6 @@ function cleanUp(): void {
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
 test.afterAll(cleanTill);
-
-/** The owner on `next`, on a touch screen the size of the tablet. */
-async function onTablet(browser: Browser, next: string): Promise<{ page: Page; close(): Promise<void> }> {
-  const context = await browser.newContext({ baseURL: A, viewport: TABLET, hasTouch: true, locale: 'en-US' });
-  const page = await context.newPage();
-  await login(page, A, next);
-  await saveSessionForTheSweep(context);
-  return { page, close: () => context.close() };
-}
 
 /** Nothing on the page says the action failed: neither the server's refusal nor an error notice. */
 async function noFailureShown(page: Page, refusal?: string): Promise<void> {

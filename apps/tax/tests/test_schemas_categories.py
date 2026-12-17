@@ -3,7 +3,15 @@
 import pytest
 
 from apps.tax.schemas.aliases import AliasOut
-from apps.tax.schemas.categories import CategoryIn, CategoryListIn, CategoryNamedOut, CategoryOut, CategoryRowOut
+from apps.tax.schemas.categories import (
+    CategoryIn,
+    CategoryListIn,
+    CategoryNamedOut,
+    CategoryOut,
+    CategoryRefIn,
+    CategoryRowOut,
+    CategoryRenameIn,
+)
 
 from .schema_checks import invalid_fields
 
@@ -19,6 +27,8 @@ def test_category_list_filters_and_sort():
         "display_name": None,
         "display_description": None,
         "is_system": None,
+        # The active ones to begin with: what another app offers to choose (TAX-F21).
+        "status": "active",
         "sort": "key",
         "dir": "asc",
         # No country: the rate column is read in the business's jurisdiction (TAX-F11).
@@ -39,6 +49,12 @@ def test_category_list_filters_and_sort():
     ):
         assert CategoryListIn(sort=sort).sort == sort
     assert invalid_fields(CategoryListIn, sort="rate_pct") == {"sort"}
+    assert [CategoryListIn(status=status).status for status in ("active", "inactive", "all")] == [
+        "active",
+        "inactive",
+        "all",
+    ]
+    assert invalid_fields(CategoryListIn, status="archived") == {"status"}
 
 
 def test_the_rows_carry_the_columns_of_the_screens():
@@ -70,3 +86,23 @@ def test_category_in():
 @pytest.mark.parametrize("key", ["Product", "1x", "product-books", "x" * 81, ""])
 def test_a_new_category_key_has_the_canonical_shape(key):
     assert invalid_fields(CategoryIn, key=key, name="Books") == {"key"}
+
+
+def test_a_category_is_named_to_change_it_and_its_key_is_never_a_new_one():
+    assert CategoryRefIn(tax_category_key=" Libros ").tax_category_key == "Libros"
+    assert invalid_fields(CategoryRefIn, tax_category_key=" ") == {"tax_category_key"}
+    change = CategoryRenameIn(tax_category_key="product.books", name="  Books ")
+    assert change.model_dump() == {"tax_category_key": "product.books", "name": "Books", "description": None}
+    assert list(CategoryRenameIn.model_fields) == ["tax_category_key", "name", "description"]
+    assert invalid_fields(CategoryRenameIn, tax_category_key="product.books", name=" ") == {"name"}
+    assert invalid_fields(CategoryRenameIn, tax_category_key="product.books", name="x" * 256) == {"name"}
+    assert invalid_fields(CategoryRenameIn, tax_category_key="product.books", description="x" * 1001) == {"description"}
+
+
+def test_correcting_says_what_is_kept_and_what_is_cleared():
+    # The assistant reads these: a text left out keeps it; an empty description clears it (a name cannot be empty).
+    fields = CategoryRenameIn.model_fields
+    assert fields["name"].description == "The new name; left out, it is kept."
+    assert fields["description"].description == "The new description; left out, it is kept, and empty, it is cleared."
+    assert CategoryRenameIn(tax_category_key="product.books", description="").description == ""
+    assert CategoryRenameIn(tax_category_key="product.books").description is None

@@ -180,10 +180,10 @@ Entra: los productos activos de Inventario con su categoría fiscal, su stock, s
 de cada uno para ese cliente, de Tarifas (la tarifa de su grupo o, sin ella, el del catálogo), sin IVA; el tipo de IVA
 de cada producto, de Impuestos.
 Sale: las líneas en pantalla, sin guardar todavía. Un producto sin stock se puede pedir, con su aviso.
-Si falla: «No se pudieron cargar los productos» con «Reintentar». Un producto sin categoría fiscal no sale: no se
-podría facturar. Si no se cargan los precios del cliente nuevo, el pedido dice «No se pudieron cargar los precios de
+Si falla: «No se pudieron cargar los productos» con «Reintentar». Un producto sin categoría fiscal, o con una que se
+desactivó en Impuestos, no sale: no se podría facturar. Si no se cargan los precios del cliente nuevo, el pedido dice «No se pudieron cargar los precios de
 este cliente» con «Reintentar», y hasta tenerlos no se guarda ni se entrega.
-Implicados: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18
+Implicados: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
 
 ### SALES_ORDER-F03 Repetir el último pedido con los precios de hoy
 Estado: hecho

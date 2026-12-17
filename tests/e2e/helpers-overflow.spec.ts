@@ -8,6 +8,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { capture } from './captures';
 import { login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
+import { capturedAtEachSize, capturedFitting, settledCapture } from './screen';
 import { A } from './stack';
 import { settled } from './still';
 import { listReady } from './demo-items';
@@ -115,5 +116,57 @@ test.describe('horizontalOverflow: the pixels of the page past the right edge', 
     expect(await horizontalOverflow(page), 'a page that fits').toBe(0);
     await page.setContent(`<!doctype html><body style="margin: 0"><main style="width: ${WIDE}px">A page too wide</main></body>`);
     expect(await horizontalOverflow(page), 'a page too wide for the window').toBe(WIDE - 390);
+  });
+});
+
+/** How late the shell of `shellPage` lets its side menu go: Ionic's split pane does it a frame or two after the window
+ *  narrows, so a measure taken at once sees the desk's layout only now and then (hub#3774); this late, always. */
+const RELAYOUT_MS = 300;
+
+/** A shell with a 240 px side menu pinned on a wide window, let go `RELAYOUT_MS` after the window narrows, and a page
+ *  holding a block `block` px wide: 152 fits a phone, but with the menu still pinned at 375 it runs 17 px past the edge. */
+const shellPage = (block: number) => `<!doctype html>
+<style>
+  body { margin: 0; }
+  .shell { display: flex; }
+  .shell.pinned nav { flex: 0 0 240px; }
+  .ion-page { flex: 1 0 auto; }
+</style>
+<div class="shell"><nav></nav><div class="ion-page"><div data-testid="block" style="width: ${block}px">A page</div></div></div>
+<script>
+  const wide = matchMedia('(min-width: 992px)');
+  const shell = document.querySelector('.shell');
+  shell.classList.toggle('pinned', wide.matches);
+  wide.addEventListener('change', () => setTimeout(() => shell.classList.toggle('pinned', wide.matches), ${RELAYOUT_MS}));
+</script>`;
+
+const DESK = { width: 1280, height: 860 };
+const PHONE = { width: 375, height: 667 };
+
+test.describe('the checks of screen.ts measure once the shell relaid out for the new size', () => {
+  test('e2e-overflow: capturedAtEachSize waits for the side menu to let go at 375', async ({ page }) => {
+    await page.setViewportSize(DESK);
+    await page.setContent(shellPage(152));
+    await capturedAtEachSize(page, 'e2e-overflow-late-shell', 'block');
+  });
+
+  test('e2e-overflow: capturedFitting and settledCapture wait for it too', async ({ page }) => {
+    await page.setContent(shellPage(152));
+    await page.setViewportSize(DESK);
+    await page.setViewportSize(PHONE);
+    await capturedFitting(page, 'e2e-overflow-late-shell-fitting', '375x667');
+    await page.setViewportSize(DESK);
+    await expect(page.locator('.shell.pinned')).toHaveCount(1);
+    await page.setViewportSize(PHONE);
+    await settledCapture(page, 'e2e-overflow-late-shell-settled');
+  });
+
+  test('e2e-overflow: a page that stays wider than the phone still fails each of them', async ({ page }) => {
+    await page.setViewportSize(DESK);
+    await page.setContent(shellPage(WIDE));
+    await expect(capturedAtEachSize(page, 'e2e-overflow-too-wide', 'block')).rejects.toThrow(/375x667/);
+    await page.setViewportSize(PHONE);
+    await expect(capturedFitting(page, 'e2e-overflow-too-wide-fitting', '375x667')).rejects.toThrow(/no sideways scroll at 375x667/);
+    await expect(settledCapture(page, 'e2e-overflow-too-wide-settled')).rejects.toThrow(/no sideways scroll/);
   });
 });

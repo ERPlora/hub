@@ -189,9 +189,14 @@ def test_product_patch_carries_only_what_was_sent():
     assert invalid_fields(ProductPatchIn) == {""}  # neither its id nor its SKU or name
 
 
-def test_a_box_weight_of_zero_removes_it_on_edit_and_a_negative_one_is_refused():
-    assert ProductPatchIn(id=ID, box_weight="0").box_weight == Decimal("0")
-    assert invalid_fields(ProductPatchIn, id=ID, box_weight="-1") == {"box_weight"}
+@pytest.mark.parametrize("weight", ["0", "0.000", "-1"])
+def test_an_edit_refuses_a_box_weight_creating_refuses(weight):
+    assert invalid_fields(ProductPatchIn, id=ID, box_weight=weight) == {"box_weight"}
+
+
+def test_an_edit_removes_the_box_weight_with_null_and_leaves_it_when_not_sent():
+    assert "box_weight" in ProductPatchIn(id=ID, box_weight=None).model_fields_set
+    assert "box_weight" not in ProductPatchIn(id=ID, name="Loin").model_fields_set
 
 
 def test_the_sku_and_the_type_are_not_editable():

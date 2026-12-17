@@ -1,7 +1,8 @@
 // Where a click lands: for a helper that presses whichever of two things a folding bar or row shows when the click goes
 // through (`rowAction` of service-helpers.ts, `pressAssistant` of topbar.ts), never the one it saw a moment before; and
 // a tablet's repeated tap, the second one on the same spot of the screen whatever is there by then (`tapTwice` once the
-// server answered the first, `doubleTap` as a busy tablet attends a touch 0.15 s after the first).
+// server answered the first, `doubleTap` as a busy tablet attends a touch 0.15 s after the first, `doubleTapSaving` on a
+// button that saves a file).
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
 
 import { settled } from './still';
@@ -91,6 +92,18 @@ async function attendLate(button: Locator): Promise<() => Promise<void>> {
     });
 }
 
+/** Two touches on the middle of `button`, the second `gapMs` after the first. */
+async function touchTwice(page: Page, button: Locator, gapMs: number): Promise<void> {
+  // Where the button rests: a dialog still sliding in would put it below the screen.
+  await button.click({ trial: true });
+  const box = (await button.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const first = Date.now();
+  await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(Math.max(0, gapMs - (Date.now() - first)));
+  await page.touchscreen.tap(x, y);
+}
+
 /** The double tap of a tablet that repeats a tap, as the QA's tablet on `pre` does it: two touches on the middle of
  *  `button`, the second `gapMs` after the first; each POST to `route` takes `latencyMs` to come back. A tablet busy with
  *  the action (`late`) takes a touch that lands while the button is off only once it is on again; one that is not takes
@@ -112,14 +125,7 @@ export async function doubleTap(
   const { answers, stop } = postsTo(page, route);
   const stopAttending = late ? await attendLate(button) : async () => undefined;
   try {
-    // Where the button rests: a dialog still sliding in would put it below the screen.
-    await button.click({ trial: true });
-    const box = (await button.boundingBox())!;
-    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-    const first = Date.now();
-    await page.touchscreen.tap(x, y);
-    await page.waitForTimeout(Math.max(0, gapMs - (Date.now() - first)));
-    await page.touchscreen.tap(x, y);
+    await touchTwice(page, button, gapMs);
     await expect.poll(() => answers.length, { message: `the double tap sent no POST to ${route}` }).toBeGreaterThan(0);
     // A second POST, if the page sends one, leaves right after the first answer: wait for it to come back too.
     await answers[0];
@@ -131,4 +137,15 @@ export async function doubleTap(
     await stopAttending();
     await page.unroute(matches, slow);
   }
+}
+
+/** The same double tap on a button that saves a file, which sends no command: waits until `saved` counts a file, then
+ *  as long as a second one would take to come out after it, and for the page to settle; gives what `saved` counts
+ *  then. Needs a context with `hasTouch`. */
+export async function doubleTapSaving(page: Page, button: Locator, saved: () => Promise<number>, { gapMs = 150 } = {}): Promise<number> {
+  await touchTwice(page, button, gapMs);
+  await expect.poll(saved, { message: 'the double tap saved no file' }).toBeGreaterThan(0);
+  await page.waitForTimeout(1000);
+  await settled(page);
+  return saved();
 }

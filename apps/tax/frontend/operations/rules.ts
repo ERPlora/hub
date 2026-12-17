@@ -1,8 +1,6 @@
 // Types of apps/tax/schemas/rules.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
-import type { OperationClass, PageIn, SortDir, TaxType } from './fields';
-
-export type RuleStatusFilter = 'active' | 'inactive' | 'all';
+import type { OperationClass, PageIn, SortDir, StatusFilter, TaxType } from './fields';
 
 export interface RuleListIn extends PageIn {
   search?: string;
@@ -16,7 +14,7 @@ export interface RuleListIn extends PageIn {
   parent_id?: string;
   rate_min?: string | number;
   rate_max?: string | number;
-  status?: RuleStatusFilter;
+  status?: StatusFilter;
   sort?:
     | 'tax_category_key'
     | 'country_code'
@@ -42,7 +40,7 @@ export interface RuleParentIn extends PageIn {
 }
 
 export interface RuleCountriesIn {
-  status?: RuleStatusFilter;
+  status?: StatusFilter;
 }
 
 export interface RuleCountriesOut {

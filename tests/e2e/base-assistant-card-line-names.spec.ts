@@ -75,8 +75,8 @@ for (const language of ['es', 'en'] as const) {
 }
 
 const ONE_PREFERENCE = {
-  es: { open: openPanelInSpanish, line: 'Cambiar en Mi perfil: Paleta: Océano' },
-  en: { open: openPanelAtTheDesk, line: 'Change in My profile: Palette: Ocean' },
+  es: { open: openPanelInSpanish, line: 'Cambiar en Mi perfil: Paleta de tema: Océano' },
+  en: { open: openPanelAtTheDesk, line: 'Change in My profile: Theme palette: Ocean' },
 };
 const SIZES = [...VIEWPORTS, { label: '1280x720', width: 1280, height: 720 }];
 for (const language of ['es', 'en'] as const) {
