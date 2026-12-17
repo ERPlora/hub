@@ -24,12 +24,12 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 6. INVOICE-F05 — un tique de ayer pasa a factura completa en el mostrador.
 7. INVOICE-F04 — otro cliente la pide él mismo desde su tique.
 8. INVOICE-F03, INVOICE-F38 — en su hoja, en la serie del primer paso, una factura a mano a una empresa por un evento privado, a la atención de su responsable, de ayer, con vencimiento a 30 días, retención del 15 %, los datos de cobro que trae puestos y unas veinte partidas en tres secciones: la hoja dice lo que se cobra mientras se escribe y, al emitirla, se abre su ficha, que es su A4 con el QR arriba, en papel blanco también con el tema oscuro; y otra de ayer que vencía ayer mismo, sin IBAN, que al salir de la hoja a medias pregunta antes de descartarla.
-9. INVOICE-F16, INVOICE-F17 — las dos, buscadas y abiertas; entre las vencidas sale solo la segunda.
+9. INVOICE-F16, INVOICE-F17 — las dos, buscadas y abiertas; las cifras de encima de la lista dicen lo pendiente de cobro de las dos y lo vencido de la segunda, y tocar «Vencido» deja en la lista solo la segunda.
 10. INVOICE-F18 — la primera, impresa: el A4 de su ficha con sus márgenes, ninguna fila partida ni ningún subtotal solo al principio de una página, lo retenido y lo que se cobra, además de su total, y cómo pagarla.
 11. INVOICE-F25 — la primera, descargada en PDF: es el mismo A4 que enseña su ficha, y su QR, leído con el móvil, abre el registro de esa factura.
 12. INVOICE-F26, INVOICE-F43 — la primera, enviada por correo a la dirección de la empresa: la ficha dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario; y otra vez, a otra dirección. Desde la línea de cada envío se descarga el PDF que llevaba, el mismo fichero que llegó al correo.
 13. EMAIL_INBOX-F20 — la misma, otra vez, desde la cuenta info@ de la Bandeja de correo; la empresa contesta a ese correo.
-14. INVOICE-F16, INVOICE-F17, INVOICE-F18 — una empleada solo ve, abre e imprime sus facturas: la de su compañero no le sale en la lista ni se abre por su número.
+14. INVOICE-F16, INVOICE-F17, INVOICE-F18 — una empleada solo ve, abre e imprime sus facturas: la de su compañero no le sale en la lista ni se abre por su número, y las cifras de encima de la lista suman solo las suyas.
 15. INVOICE-F19 — la vencida, pagada por transferencia: ya no sale entre las vencidas.
 16. INVOICE-F08 — rectificada a mano.
 17. INVOICE-F24 — la gestoría descarga el mes en Excel: la factura con su retención, la rectificativa y los tiques.

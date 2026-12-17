@@ -16,6 +16,7 @@ from . import (
     fields as fields,
     invoices as invoices,
     issuer as issuer,
+    list_totals as list_totals,
     numbering as numbering,
     pdf as pdf,
     platform as platform,

@@ -36,6 +36,7 @@
     },
     "status": {
       "issued": "Emitida",
+      "pending": "Pendiente de cobro",
       "overdue": "Vencida",
       "paid": "Pagada",
       "cancelled": "Cancelada"
@@ -93,7 +94,14 @@
         "markPaid": "Marcar pagada",
         "rectify": "Rectificar"
       },
-      "noResultsMessage": "Nada coincide con tu búsqueda o tus filtros."
+      "noResultsMessage": "Nada coincide con tu búsqueda o tus filtros.",
+      "figures": {
+        "label": "Totales de la lista",
+        "invoiced": "Facturado",
+        "pending": "Pendiente de cobro",
+        "overdue": "Vencido",
+        "count": "{n} factura | {n} facturas"
+      }
     },
     "filters": {
       "series": "Serie",

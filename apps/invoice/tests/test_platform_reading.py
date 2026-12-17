@@ -63,6 +63,16 @@ def test_what_erplora_com_issued_comes_from_there_and_the_rest_from_where_it_was
     assert source_of(Invoice(source_type=source)) == source
 
 
+@HUB_DB
+def test_what_erplora_com_collected_is_not_still_to_be_collected(platform_hub):
+    issue()
+    figures = run("invoice.invoice.totals").model_dump()
+    revenue = run("invoice.invoice.revenue", {"period": "2026-10"})
+    assert (figures["pending_count"], figures["pending_amount"], listed(status="pending")) == (0, 0, [])
+    assert (revenue.pending_count, revenue.pending_amount) == (0, 0)
+    assert figures["invoiced_count"] == 1
+
+
 # ── The page and the list ─────────────────────────────────────────────────────────────────────────────────────────
 
 
