@@ -2252,7 +2252,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:b0005e95fe2f -->
+<!-- from WORKBOOK.md sha256:245e20035419 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2276,7 +2276,7 @@ Steps:
      language was chosen there the last time. With "Use the business’s language", the device where they choose it
      switches to the business's, and the others, on reloading.
   5. If they ask the assistant for it ("switch me to English"), the card says only what they asked for, with the name
-     of its datum ("Language: English", "Palette: Ocean"; what goes back to the business's, by its name: "The
+     of its datum ("Language: English", "Theme palette: Ocean"; what goes back to the business's, by its name: "The
      business's language"). On confirming it only that changes, and
      the theme and the palette they did not name stay as they were. The new language applies just as from the
      selector: the open application switches to it without reloading, and stays in it on reloading or opening it again,
@@ -3290,7 +3290,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:9a1c4ff8706e -->
+<!-- from WORKBOOK.md sha256:38cd10ea530c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3311,7 +3311,7 @@ Steps:
      "¡Gracias por su visita!", which reads as if something called that were changed). Each datum after it, and a
      figure, an amount, a yes or a no or a value of a closed list in first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
-     as its price; "Change in My profile: Palette: Ocean" and "Change in Time clock: Allowed radius (m): 50 m",
+     as its price; "Change in My profile: Theme palette: Ocean" and "Change in Time clock: Allowed radius (m): 50 m",
      never a bare "Ocean" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
      Guests: 3". An amount, every datum its app declares as money, shows
      in the business's currency (never in cents), also inside a datum that groups others, and the assistant

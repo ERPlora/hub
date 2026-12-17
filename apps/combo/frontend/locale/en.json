@@ -167,6 +167,7 @@
     },
     "door": {
       "title": "Our menus",
+      "tabs": "Menus",
       "loading": "Loading the menus…",
       "loadError": "The menus could not be loaded.",
       "retry": "Retry",

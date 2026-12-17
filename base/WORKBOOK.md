@@ -2180,7 +2180,7 @@ Pasos:
      recargar, aunque allí se eligiera otro idioma la última vez. Con «Usar el idioma del negocio», el dispositivo donde
      lo elige pasa al del negocio, y los demás, al recargar.
   5. Si se lo pide al asistente («ponme el idioma en inglés»), la tarjeta dice solo lo que ha pedido, con el nombre de
-     su dato («Idioma: English», «Paleta: Océano»; lo que vuelve a ser del negocio, por su nombre: «El
+     su dato («Idioma: English», «Paleta de tema: Océano»; lo que vuelve a ser del negocio, por su nombre: «El
      idioma del negocio»). Al confirmarla cambia solo eso, y el tema y la
      paleta que no nombra siguen como estaban. El idioma nuevo se aplica igual que desde el selector: la
      aplicación abierta pasa a él sin recargar, y sigue en él al recargar o volver a abrirla, también en sus otros
@@ -3186,7 +3186,7 @@ Pasos:
      su visita!» suelto, que se lee como si se cambiara algo que se llama así). Cada dato detrás, y una cifra, un
      importe, un sí o un no o un valor de una lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
      dice qué es: «Cambiar en Servicios: Mechas · Precio mínimo: 65,00 €», nunca «Mechas · 65,00 €», que se lee igual
-     que su precio; «Cambiar en Mi perfil: Paleta: Océano» y «Cambiar en Control horario: Radio permitido
+     que su precio; «Cambiar en Mi perfil: Paleta de tema: Océano» y «Cambiar en Control horario: Radio permitido
      (m): 50 m», nunca «Océano» ni «50 m» sueltos, que no dicen qué cambia; «Crear en
      Ventas / TPV: Varios · Categoría fiscal: Producto — general · 21 % · Posición: 0»; «Abrir en Mesas: Mesa: 4 · Comensales:
      3». Un importe, todo dato que su app declara como
