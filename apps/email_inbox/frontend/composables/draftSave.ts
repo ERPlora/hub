@@ -12,6 +12,8 @@ const NOT_THE_ONE_KEPT = new Set(['email_inbox.draft_changed', 'email_inbox.draf
 
 interface Sent {
   form: DraftForm;
+  /** What it asked the Hub besides what is written. */
+  asked: boolean;
   picked: readonly File[];
   /** The ids of the files the save said stay. */
   kept: readonly string[];
@@ -27,15 +29,29 @@ export function refused(d: Draft, failure: ApiError): void {
  *  takes them off the Hub), and a file picked then taken off during the save as well. */
 function stillWanted(d: Draft, out: DraftOut, sent: Sent): DraftOut['attachments'] {
   const here = new Set(d.file.kept.value.map((one) => one.id));
-  const added = out.attachments.filter((one) => !sent.kept.includes(one.id));
+  const isNew = (one: DraftOut['attachments'][number]) => !sent.kept.includes(one.id);
+  const added = out.attachments.filter((one) => isNew(one) && !one.forwarded);
   return out.attachments.filter((one) => {
+    // The files of the email a forward forwards come with its first save: they stay until the person takes them off.
+    if (one.forwarded && isNew(one)) return true;
     const at = added.indexOf(one);
     return at < 0 ? here.has(one.id) : d.file.added.value.includes(sent.picked[at]);
   });
 }
 
+/** What a save that asked whom it goes to answered: shown, and kept as saved. */
+function readdressed(form: DraftForm, out: DraftOut): DraftForm {
+  const now = formOf(out);
+  return { ...form, to: now.to, cc: now.cc, bcc: now.bcc };
+}
+
 /** What a save answered: the draft as the Hub keeps it, and what the person changed meanwhile, still to keep. */
 function afterSave(d: Draft, out: DraftOut, sent: Sent): void {
+  if (sent.asked) {
+    d.ask.value = null;
+    d.form.value = readdressed(d.form.value, out);
+    sent.form = readdressed(sent.form, out);
+  }
   d.base.value = out;
   d.key.value = out.send_key;
   d.file.kept.value = stillWanted(d, out, sent);
@@ -69,7 +85,8 @@ async function dropBlank(d: Draft): Promise<boolean> {
 function savedFields(d: Draft) {
   const fields = saveFields(d.form.value);
   if (!d.hidden.value) return fields;
-  return { ...fields, to: fields.to.length ? fields.to : null, cc: fields.cc.length ? fields.cc : null };
+  const keptIfNone = (list: DraftForm['to']) => (list.length ? list : null);
+  return { ...fields, to: keptIfNone(fields.to), cc: keptIfNone(fields.cc), bcc: keptIfNone(fields.bcc) };
 }
 
 const whereOf = (target: DraftTarget) =>
@@ -78,14 +95,17 @@ const whereOf = (target: DraftTarget) =>
 /** Keep what is written; whether nothing is left unsaved. */
 export async function keep(d: Draft): Promise<boolean> {
   if (!d.dirty.value || d.locked.value) return !d.dirty.value;
-  if (blank(d.form.value, d.start.value, d.file.count.value)) return dropBlank(d);
-  const sent: Sent = { form: formOf(d.form.value), picked: d.file.added.value, kept: keptIds(d).split(',').filter(Boolean) };
+  const asked = d.ask.value;
+  if (!asked && blank(d.form.value, d.start.value, d.file.count.value)) return dropBlank(d);
+  const kept = keptIds(d).split(',').filter(Boolean);
+  const sent: Sent = { form: formOf(d.form.value), asked: asked !== null, picked: d.file.added.value, kept };
   d.state.value = 'saving';
   try {
     const out = await d.client.api.call('email_inbox.draft.save', {
       send_key: d.key.value,
       ...whereOf(d.target),
       ...savedFields(d),
+      ...asked,
       kept_files: [...sent.kept],
       attachments: await d.file.payload(sent.picked),
       version: d.base.value?.version ?? 0,

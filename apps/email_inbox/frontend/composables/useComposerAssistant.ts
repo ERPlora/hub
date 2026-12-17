@@ -37,8 +37,9 @@ interface Options {
   mode: Ref<string>;
   reply: boolean;
   conversationId: string | null;
-  /** A reply's conversation as the inbox names it, and the account it is written from. */
-  about: () => { subject: string; contact: string; account: string };
+  /** A reply's conversation as the inbox names it, the account it is written from, whether it answers all and the
+   *  email a forward forwards. */
+  about: () => Pick<ComposerState, 'subject' | 'contact' | 'account' | 'toAll' | 'forwards'>;
   /** The composer on the page, brought into view once written. */
   shown: () => HTMLElement | undefined;
 }

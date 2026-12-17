@@ -36,7 +36,7 @@ function composer(over: Partial<ComposerState> = {}) {
     subject: 'Cena de empresa',
     contact: 'Lucía Ferrer',
     account: 'reservas@casalumbre.example',
-    form: { to: [], cc: [], subject: '', text: '' },
+    form: { to: [], cc: [], bcc: [], subject: '', text: '' },
     hidden: false,
     holder: { kind: 'own' },
     assisted: false,
@@ -181,7 +181,7 @@ describe('useInboxAssistant', () => {
 
   it('leaves To as the person typed it when none of the model’s addresses may go in, and says so', async () => {
     thread.conversation = [{ role: 'user', content: 'escribe al proveedor pidiendo dos cajas' }];
-    const open = composer({ kind: 'new', conversationId: null, form: { to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], subject: '', text: '' } });
+    const open = composer({ kind: 'new', conversationId: null, form: { to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], bcc: [], subject: '', text: '' } });
     attach(open.handle);
     call.mockResolvedValue({ rows: [] });
     const answer = parts(await run('email_composer_write', { version: 'composer-1:0', text: 'Dos cajas', to: ['copia@fuera.example'] }));

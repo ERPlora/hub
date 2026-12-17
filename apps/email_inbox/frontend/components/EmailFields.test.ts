@@ -11,7 +11,7 @@ const LUCIA = { address: 'lucia@cliente.example', name: 'Lucía Ferrer' };
 
 async function mountFields(props: Record<string, unknown> = {}, customers: unknown[] = []) {
   return mountInbox(EmailFields, {
-    props: { to: [LUCIA], cc: [], subject: '', account: 'a1', testid: 'f', from: 'Lucía · citas@salon.example', ...props },
+    props: { to: [LUCIA], cc: [], bcc: [], subject: '', account: 'a1', testid: 'f', from: 'Lucía · citas@salon.example', ...props },
     api: () => Response.json({ rows: customers, total: customers.length, limit: 8, offset: 0 }),
   });
 }
@@ -30,6 +30,16 @@ describe('EmailFields', () => {
   it('shows «Cc» open when it already has someone', async () => {
     const m = await mountFields({ cc: [LUCIA] });
     expect(m.find('f-cc').exists()).toBe(true);
+  });
+
+  it('keeps «Bcc» behind its own button, and open when it already has someone', async () => {
+    const m = await mountFields();
+    expect(m.find('f-bcc').exists()).toBe(false);
+    await click(m.find('f-bcc-toggle').element);
+    expect(m.wrapper.findAllComponents(RecipientChips).map((chips) => chips.props('label'))).toEqual(['To', 'Bcc']);
+    expect(m.find('f-bcc-toggle').exists()).toBe(false);
+    expect(m.find('f-cc-toggle').exists()).toBe(true);
+    expect((await mountFields({ bcc: [LUCIA] })).find('f-bcc').exists()).toBe(true);
   });
 
   it('lets a new email choose its account and write its subject', async () => {
@@ -58,11 +68,13 @@ describe('EmailFields', () => {
     expect(words(m.find('f-to-hidden').element)).toBe('To c•••@correo.example');
     expect(m.wrapper.findAllComponents(RecipientChips)).toHaveLength(0);
     expect(m.find('f-cc-toggle').exists()).toBe(false);
+    expect(m.find('f-bcc-toggle').exists()).toBe(false);
   });
 
   it('is read only while locked', async () => {
     const m = await mountFields({ disabled: true });
     expect(m.wrapper.findComponent(RecipientChips).props('disabled')).toBe(true);
     expect(m.find('f-cc-toggle').exists()).toBe(false);
+    expect(m.find('f-bcc-toggle').exists()).toBe(false);
   });
 });

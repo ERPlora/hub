@@ -1,7 +1,7 @@
 # Workbook — Bandeja de correo (app)
 Prefijo: EMAIL_INBOX
 Alcance MVP: transversal
-Estado de la app: completa (2026-12-04) salvo EMAIL_INBOX-F31 a EMAIL_INBOX-F34, con su servidor hecho y sin su pantalla
+Estado de la app: completa (2026-12-17)
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `email_inbox`. Se escribe **antes** que el código: no se
@@ -338,10 +338,10 @@ se abre al lado y lo escrito sigue ahí.
 | EMAIL_INBOX-F28 | Programar un correo | hecho | común |
 | EMAIL_INBOX-F29 | Ver mis programados, enviarlos ya, cambiarles la hora o cancelarlos | hecho | común |
 | EMAIL_INBOX-F30 | Un correo programado que no sale | hecho | común |
-| EMAIL_INBOX-F31 | Responder a todos | no hecho | común |
-| EMAIL_INBOX-F32 | Reenviar un correo | no hecho | común |
-| EMAIL_INBOX-F33 | Mover un correo a una conversación nueva | no hecho | común |
-| EMAIL_INBOX-F34 | Enviar con copia oculta (Cco) | no hecho | común |
+| EMAIL_INBOX-F31 | Responder a todos | hecho | común |
+| EMAIL_INBOX-F32 | Reenviar un correo | hecho | común |
+| EMAIL_INBOX-F33 | Mover un correo a una conversación nueva | hecho | común |
+| EMAIL_INBOX-F34 | Enviar con copia oculta (Cco) | hecho | común |
 
 ### EMAIL_INBOX-F01 Conectar una cuenta de correo
 Estado: hecho
@@ -1072,8 +1072,7 @@ Si falla: si al reintentar sigue sin poder salir, lo dice con el motivo y sigue 
 Implicados: EMAIL_INBOX-F03, EMAIL_INBOX-F28, EMAIL_INBOX-F29
 
 ### EMAIL_INBOX-F31 Responder a todos
-Estado: no hecho — está el servidor; falta la pantalla: **Responder a todos** en la cabecera de cada correo y en el
-modo del redactor (hub#3646)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -1091,8 +1090,7 @@ respuesta va a las que puso el Hub.
 Implicados: EMAIL_INBOX-F12, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F32 Reenviar un correo
-Estado: no hecho — está el servidor; falta la pantalla: **Reenviar** en la cabecera de cada correo y en el modo del
-redactor, con el correo reenviado bajo **…** y sus adjuntos en fichas (hub#3646)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -1113,7 +1111,8 @@ se quedan.
 Sale: una conversación nueva con su correo, enviado como un correo nuevo (EMAIL_INBOX-F13).
 Si falla: un correo de una cuenta a la que no tienes acceso no se reenvía, como si no existiera. Si al salir el correo
 reenviado ya no está en la bandeja, o quien lo reenvía ya no tiene acceso a su cuenta, no sale: vuelve a borrador (o,
-programado, queda «No enviado») con el motivo («El correo que reenvía ya no está en la bandeja.»). Si un adjunto ya no
+programado, queda «No enviado») con el motivo («El correo que reenvía ya no está en la bandeja.»), y el redactor lo
+dice («El correo que reenvías ya no está en la bandeja: este reenvío no se puede enviar.»). Si un adjunto ya no
 está en el buzón, el correo queda «No enviado» con «El adjunto foto.png del correo reenviado ya no está en el buzón.»;
 si el buzón no contesta, se vuelve a intentar solo. Los adjuntos reenviados cuentan en los 25 MB: un correo que pesa
 más se reenvía igual, quitando adjuntos, y no se envía ni se programa mientras pase de 25 MB («Los adjuntos pueden pesar
@@ -1121,8 +1120,7 @@ como mucho 25 MB.»).
 Implicados: EMAIL_INBOX-F13, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F33 Mover un correo a una conversación nueva
-Estado: no hecho — está el servidor; falta la pantalla: **Mover a una conversación nueva** en los tres puntos de cada
-correo y el aviso con **Deshacer** (hub#3646)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -1144,8 +1142,7 @@ cuenta sin acceso, o volver a una conversación de otra cuenta, es como si no ex
 Implicados: EMAIL_INBOX-F05, EMAIL_INBOX-F09
 
 ### EMAIL_INBOX-F34 Enviar con copia oculta (Cco)
-Estado: no hecho — está el servidor; falta la pantalla: **Cco** junto a **Para** en el redactor y en el correo enviado
-del hilo (hub#3646)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada

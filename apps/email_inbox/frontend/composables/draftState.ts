@@ -13,6 +13,16 @@ import { type KeptDraft, useKeptDraft } from './useKeptDraft';
 /** A reply in a conversation, or a new email from an account (one already saved, by its id). */
 export type DraftTarget = { conversationId: string } | { accountId: () => string; draftId: string | null };
 
+/** What the next save asks the Hub besides what is written: the email a reply answers, a reply to all, whom it goes to
+ *  worked out by the Hub (`null`), or the email a forward forwards. */
+export interface SaveAsk {
+  answers_id?: string;
+  reply_all?: boolean;
+  to?: null;
+  cc?: null | [];
+  forward_of_id?: string;
+}
+
 interface Kept {
   form: DraftForm;
   /** The ids of the files the Hub keeps, joined. */
@@ -31,6 +41,8 @@ export interface Draft {
   /** The person's own draft as the Hub last kept it, to go on with; `null` while there is none. */
   base: Ref<DraftOut | null>;
   snapshot: Ref<Kept>;
+  /** Asked of the next save, which then shows whom the Hub says it goes to. */
+  ask: Ref<SaveAsk | null>;
   dirty: ComputedRef<boolean>;
   /** Somebody else's draft, read until it is taken. */
   other: ComputedRef<DraftOut | null>;
@@ -72,8 +84,10 @@ export function draftOf(target: DraftTarget, onSaved?: (saved: DraftOut) => void
     form,
     base: shallowRef<DraftOut | null>(null),
     snapshot,
+    ask: shallowRef<SaveAsk | null>(null),
     dirty: computed(
       () =>
+        d.ask.value !== null ||
         file.added.value.length > 0 ||
         !sameForm(form.value, snapshot.value.form) ||
         keptIds(d) !== snapshot.value.kept ||
@@ -109,6 +123,7 @@ export const keptNow = (d: Draft, form: DraftForm = formOf(d.form.value)): Kept 
 export function adopt(d: Draft, draft: DraftOut | null): void {
   const own = draft?.mine && draft.status === 'draft' ? draft : null;
   d.base.value = own;
+  d.ask.value = null;
   d.form.value = draft ? formOf(draft) : startingForm(d.read.replyTo.value);
   d.file.kept.value = draft?.attachments ?? [];
   d.file.added.value = [];

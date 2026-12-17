@@ -4,11 +4,13 @@
 // answer, the composer to reply or leave a note. The reply is kept as a draft by itself; a note half written, or a draft
 // that could not be kept, is told to the page, which asks before throwing it away. What is scheduled shows after the
 // thread, its author's buttons acting on it. The assistant opens beside it from the composer, without closing anything,
-// and writes the reply in it.
+// and writes the reply in it. Each email answers, answers all or forwards from its own buttons, and the conversation's
+// from its top: a forward opens in the composer's place, from the conversation's account, until a reply is picked
+// again. An email moved to a new conversation is told to the page, which opens it.
 import { InboxAssignee, InboxNote, type InboxPerson, InboxStatusChoice, InlineFeedback } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
+import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useConversation } from '../composables/useConversation';
 import { useNotes } from '../composables/useNotes';
@@ -18,7 +20,10 @@ import { useTeamSearch } from '../composables/useTeamSearch';
 import { threadTime } from '../lib/time';
 import ConversationFacts from './ConversationFacts.vue';
 import ConversationHead from './ConversationHead.vue';
+import type { Answering } from '../composables/useAnswering';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
+import type { AccountOut } from '../operations/accounts';
+import type { MessageOut, MovedOut } from '../operations/messages';
 import EmailComposer from './EmailComposer.vue';
 import PaneTop from './PaneTop.vue';
 import ScheduledMessage from './ScheduledMessage.vue';
@@ -26,13 +31,24 @@ import ThreadView from './ThreadView.vue';
 
 const TESTID = 'email-inbox-conversation';
 
-const props = defineProps<{ conversationId: string; zone: string | undefined; wide: boolean }>();
+const props = withDefaults(
+  defineProps<{
+    conversationId: string;
+    zone: string | undefined;
+    wide: boolean;
+    /** The accounts a forward may go from. */
+    accounts?: readonly AccountOut[];
+  }>(),
+  { accounts: () => [] },
+);
 const emit = defineEmits<{
   close: [];
   dirty: [holding: boolean];
   sending: [now: boolean];
   sent: [sent: DraftSentOut];
   scheduled: [draft: DraftOut];
+  /** An email of it moved to a new conversation. */
+  moved: [moved: MovedOut];
 }>();
 
 const t = useT();
@@ -63,6 +79,45 @@ const scheduled = computed(() => kept.data.value?.scheduled ?? []);
 const scheduling = useScheduledSend(() => props.zone);
 /** The reply it writes, in this conversation: the page opens another one in a new pane. */
 const target = { conversationId: props.conversationId };
+/** The email a forward opened in the composer's place forwards; none while it replies. */
+const forwarding = shallowRef<MessageOut | null>(null);
+/** The account a forward goes from: the conversation's, unless the person picks another of theirs. */
+const forwardAccount = ref('');
+const forwardTarget = { accountId: () => forwardAccount.value || conversation.value?.account_id || '', draftId: null };
+const client = useLiveClient();
+const moving = ref(false);
+
+/** Answer ``message`` (or the email a reply answers) as ``mode`` says: a reply in the composer, a forward in its place. */
+async function answer(mode: Answering | 'forward', message?: MessageOut): Promise<void> {
+  if (mode === 'forward') {
+    forwardAccount.value = conversation.value?.account_id ?? '';
+    forwarding.value = message ?? thread.value.find((one) => one.direction === 'inbound') ?? thread.value[0] ?? null;
+    return;
+  }
+  forwarding.value = null;
+  await nextTick();
+  await composer.value?.answer(mode, message?.id);
+}
+
+/** The forward was sent or scheduled: the composer replies again, and the page says it. */
+function forwardLeft(how: 'sent', out: DraftSentOut): void;
+function forwardLeft(how: 'scheduled', out: DraftOut): void;
+function forwardLeft(how: 'sent' | 'scheduled', out: DraftSentOut | DraftOut): void {
+  forwarding.value = null;
+  if (how === 'sent') emit('sent', out as DraftSentOut);
+  else emit('scheduled', out as DraftOut);
+}
+
+async function moveToNew(message: MessageOut): Promise<void> {
+  moving.value = true;
+  try {
+    emit('moved', await client.api.call('email_inbox.message.move_to_new', { id: message.id }));
+  } catch (failure) {
+    actionError.value = failure as ApiError;
+  } finally {
+    moving.value = false;
+  }
+}
 
 const title = computed(() => conversation.value?.subject || t('email_inbox.conversation.loading'));
 const threadError = computed(() => (messages.error.value && !detailError.value ? messages.error.value.message : undefined));
@@ -112,6 +167,7 @@ defineExpose({ flush });
         :conversation="conversation"
         :busy="view.busy.value"
         @move="(change) => view.act('email_inbox.conversation.move', change)"
+        @answer="(mode) => answer(mode)"
       />
       <ConversationFacts
         :conversation="conversation"
@@ -168,8 +224,11 @@ defineExpose({ flush });
         :loading="messages.status.value === 'loading'"
         :error="threadError"
         :has-more="view.hasMore.value"
+        :actions="canReply && !moving"
         @earlier="view.earlier"
         @retry="(failed) => view.retry(failed.id)"
+        @answer="(message, mode) => answer(mode, message)"
+        @move="moveToNew"
       >
         <template #note="{ note }">
           <InboxNote
@@ -197,7 +256,23 @@ defineExpose({ flush });
         @take="scheduling.take(one)"
       />
       <EmailComposer
-        v-if="canReply"
+        v-if="canReply && forwarding"
+        :key="forwarding.id"
+        ref="composer"
+        v-model:account="forwardAccount"
+        testid="email-inbox-forward"
+        :target="forwardTarget"
+        :forward-of="forwarding"
+        :accounts="accounts"
+        :zone="zone"
+        @holding="(now) => (replying = now)"
+        @sending="(now) => (sending = now)"
+        @sent="forwardLeft('sent', $event)"
+        @scheduled="forwardLeft('scheduled', $event)"
+        @reply="(mode) => answer(mode)"
+      />
+      <EmailComposer
+        v-else-if="canReply"
         ref="composer"
         v-model:note="noteText"
         testid="email-inbox-composer"
@@ -214,6 +289,7 @@ defineExpose({ flush });
         @sent="(out) => emit('sent', out)"
         @scheduled="(out) => emit('scheduled', out)"
         @add-note="noting.add"
+        @forward="(message) => answer('forward', message)"
       />
     </template>
   </section>

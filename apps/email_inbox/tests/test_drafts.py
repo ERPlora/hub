@@ -421,3 +421,33 @@ def test_an_email_of_another_conversation_is_not_answered(citas, lucia, luis):
         reply(luis, lucia, answers_id=str(other.id))
 
     assert not Draft.objects.exists()
+
+
+def again(user, lucia, draft, **fields):
+    return reply(user, lucia, send_key=draft.send_key, version=draft.version, **fields)
+
+
+def test_a_reply_switched_to_reply_all_copies_everyone_else_and_back_copies_nobody(citas, lucia, luis):
+    everyone(lucia)
+    draft = reply(luis, lucia, to=None, cc=None)
+
+    all_of_them = again(luis, lucia, draft, to=None, cc=None, reply_all=True)
+    back = again(luis, lucia, all_of_them, to=None, cc=[])
+
+    assert [entry.address for entry in all_of_them.cc] == ["eva@cliente.example", "luis@proveedor.example"]
+    assert [entry.address for entry in all_of_them.to] == ["reservas@cliente.example"]
+    assert back.cc == []
+
+
+def test_a_reply_moved_to_another_email_answers_it_and_goes_to_whom_it_asks(citas, lucia, luis):
+    later = make_message(lucia, "m3@cliente.example", from_address="eva@cliente.example", from_name="Eva",
+                         sent_at=timezone.now())
+    first = lucia.messages.get(message_id="m1@cliente.example")
+    draft = reply(luis, lucia, to=None, cc=None)
+    assert draft.answers_id == later.id
+
+    moved = again(luis, lucia, draft, to=None, cc=None, answers_id=str(first.id))
+
+    assert moved.answers_id == first.id
+    assert [entry.address for entry in moved.to] == ["reservas@cliente.example"]
+    assert moved.version == draft.version + 1

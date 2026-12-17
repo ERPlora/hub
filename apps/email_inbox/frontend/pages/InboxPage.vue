@@ -32,6 +32,7 @@ import { useInboxPane } from '../composables/useInboxPane';
 import { useOpenerFocus } from '../composables/useOpenerFocus';
 import { useScheduledSend } from '../composables/useScheduledSend';
 import { useUndoSend } from '../composables/useUndoSend';
+import { useMovedNotice } from '../composables/useMovedNotice';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ConversationOut } from '../operations/conversations';
 import type { DraftOut, DraftRowOut, DraftSentOut } from '../operations/drafts';
@@ -66,6 +67,7 @@ onMounted(() => void reading.run({}).catch(() => undefined));
 const panes = useInboxPane();
 const folder = useFolders();
 const { undoable } = useUndoSend();
+const moved = useMovedNotice((id) => openConversation({ id } as ConversationOut));
 const scheduling = useScheduledSend(() => zone.value);
 /** Each new email opened is a page of its own; once kept, its draft goes on in that same page. */
 let newOnes = 0;
@@ -237,8 +239,10 @@ function kept(draft: DraftOut): void {
           :conversation-id="pane.id"
           :zone="zone"
           :wide="wide"
+          :accounts="accounts ?? []"
           @sent="sent"
           @scheduled="scheduled"
+          @moved="moved"
           @close="leaveThen(panes.close)"
           @dirty="(now) => (holding = now)"
           @sending="(now) => (sending = now)"

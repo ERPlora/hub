@@ -71,13 +71,13 @@ class DraftSaveIn(Schema):
     )
     answers_id: UUID | None = Field(
         None,
-        description="The first save of a reply: the email of its conversation it answers. Left out, the other side's "
-        "last.",
+        description="A reply's email of its conversation it answers; left out at the first save, the other side's last. "
+        "Answering another one later, with to left out, goes to whom that one asks.",
     )
     reply_all: bool = Field(
         False,
-        description="The first save of a reply: with cc left out (none), it copies everyone else the email it answers "
-        "went to, without the account itself.",
+        description="A reply to all: with cc left out (none), it copies everyone else the email it answers went to, "
+        "without the account itself. Back to a plain reply, cc empty.",
     )
     forward_of_id: UUID | None = Field(
         None,

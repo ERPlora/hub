@@ -126,7 +126,15 @@
       "attachmentError": "The attachment could not be opened",
       "openAttachment": "Open {name}",
       "deleteNote": "Delete note",
-      "deleteNoteTitle": "Delete this note?"
+      "deleteNoteTitle": "Delete this note?",
+      "bcc": "Bcc: {addresses}",
+      "reply": "Reply",
+      "replyAll": "Reply all",
+      "forward": "Forward",
+      "more": "More actions for this email",
+      "moveToNew": "Move to a new conversation",
+      "moved": "Moved to a new conversation",
+      "moveError": "The email could not be moved"
     },
     "composer": {
       "reply": "Reply",
@@ -135,7 +143,18 @@
       "removeFile": "Remove {name}",
       "removeRecipient": "Remove {name}",
       "fromLabel": "From",
-      "toLabel": "To"
+      "toLabel": "To",
+      "bcc": "Bcc",
+      "replyAll": "Reply all",
+      "forward": "Forward",
+      "forwardNotice": "It will be sent in a new conversation with whoever receives it.",
+      "forwardGone": "The email you forward is no longer in the inbox: this forward cannot be sent.",
+      "forwarded": "---------- Forwarded message ----------",
+      "forwardedFrom": "From: {sender}",
+      "forwardedDate": "Date: {date}",
+      "forwardedSubject": "Subject: {subject}",
+      "forwardedTo": "To: {addresses}",
+      "forwardSubject": "Fwd: {subject}"
     },
     "compose": {
       "title": "New email",

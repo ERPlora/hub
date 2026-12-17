@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // One email of the thread: who sent it, to whom and when; its subject when it changes; its body and its files; the state
 // of what the Hub sent, with «Retry» when the server refused it; where it came from when that is not the mailbox's
-// usual way; which earlier email it answers, when the thread says so. An older email folds to one line until it is
-// opened, by a tap or by the reply that leads to it.
+// usual way; which earlier email it answers, when the thread says so; its Bcc, to whoever may see it. An older email
+// folds to one line until it is opened, by a tap or by the reply that leads to it. Whoever may answer has its actions:
+// Reply, Reply all, Forward and, in its «⋮», Move to a new conversation.
 import { formatDateTime, StatusPill, UserAvatar } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -13,6 +14,7 @@ import { threadTime } from '../lib/time';
 import type { MessageAddressOut, MessageOut } from '../operations/messages';
 import AttachmentList from './AttachmentList.vue';
 import EmailBody from './EmailBody.vue';
+import MessageActions from './MessageActions.vue';
 
 const props = defineProps<{
   message: MessageOut;
@@ -25,8 +27,12 @@ const props = defineProps<{
   retrying?: boolean;
   /** The earlier email it answers, when it is not the one before it: who sent it and when. */
   replyTo?: { id: string; name: string; at: string };
+  /** Whoever reads it may answer it, forward it and move it. */
+  actions?: boolean;
+  /** It is not the conversation's only email: it may move to a conversation of its own. */
+  canMove?: boolean;
 }>();
-const emit = defineEmits<{ retry: []; goto: [id: string] }>();
+const emit = defineEmits<{ retry: []; goto: [id: string]; answer: [mode: 'reply' | 'replyAll' | 'forward']; move: [] }>();
 
 const t = useT();
 const locale = useLocale();
@@ -63,6 +69,7 @@ function addresses(list: readonly MessageAddressOut[] | null): string {
 
 const to = computed(() => addresses(props.message.to));
 const cc = computed(() => addresses(props.message.cc));
+const bcc = computed(() => addresses(props.message.bcc));
 const showAddress = computed(() => !!props.message.from_address && props.message.from_address !== props.message.from_name);
 </script>
 
@@ -137,12 +144,26 @@ const showAddress = computed(() => !!props.message.from_address && props.message
           >
             {{ t('email_inbox.thread.cc', { addresses: cc }) }}
           </p>
+          <p
+            v-if="bcc"
+            class="ei-message__line"
+            data-testid="email-inbox-message-bcc"
+          >
+            {{ t('email_inbox.thread.bcc', { addresses: bcc }) }}
+          </p>
         </div>
         <small
           class="ei-message__when"
           data-testid="email-inbox-message-when"
           :title="whole"
         >{{ when }}</small>
+        <MessageActions
+          v-if="actions"
+          testid="email-inbox-message"
+          :can-move="!!canMove"
+          @answer="(mode) => emit('answer', mode)"
+          @move="emit('move')"
+        />
       </header>
       <p
         v-if="replyTo"

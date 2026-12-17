@@ -12,7 +12,7 @@ import { COMPOSER_SLOT, type ComposerHandle, useComposerAssistant } from './useC
 const LUCIA = { address: 'lucia@ferrer.example', name: 'Lucía' };
 
 function fakeDraft(text = '') {
-  const form = ref<DraftForm>({ to: [LUCIA], cc: [], subject: '', text });
+  const form = ref<DraftForm>({ to: [LUCIA], cc: [], bcc: [], subject: '', text });
   const other = shallowRef<{ author_name: string } | null>(null);
   const onItsWay = shallowRef<{ author_name: string; mine: boolean } | null>(null);
   return {
@@ -104,7 +104,7 @@ describe('useComposerAssistant', () => {
     const s = setup({ reply: false, draft: fakeDraft() });
     s.attached.value!.write({ text: 'Necesito dos cajas.', to: ['pedidos@proveedor.example'], subject: 'Pedido', kept: [] });
     await nextTick();
-    expect(s.draft.form.value).toEqual({ to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], subject: 'Pedido', text: 'Necesito dos cajas.' });
+    expect(s.draft.form.value).toEqual({ to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], bcc: [], subject: 'Pedido', text: 'Necesito dos cajas.' });
     expect(s.mode.value).toBe('new');
   });
 
@@ -132,13 +132,13 @@ describe('useComposerAssistant', () => {
 
   it('undoes a new email’s To and Subject with its text', async () => {
     const s = setup({ reply: false, draft: fakeDraft() });
-    s.draft.form.value = { to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], subject: 'Pedido', text: 'Lo mío' };
+    s.draft.form.value = { to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], bcc: [], subject: 'Pedido', text: 'Lo mío' };
     await nextTick();
     s.attached.value!.write({ text: 'Del asistente', to: ['otro@proveedor.example'], subject: 'Pedido urgente', kept: [] });
     await nextTick();
     s.it.undo();
     await nextTick();
-    expect(s.draft.form.value).toEqual({ to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], subject: 'Pedido', text: 'Lo mío' });
+    expect(s.draft.form.value).toEqual({ to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], bcc: [], subject: 'Pedido', text: 'Lo mío' });
   });
 
   it('forgets every version once the composer goes on with another draft: «Undo» never brings one back', async () => {

@@ -309,7 +309,7 @@ account", which is a window, asks the same. Opening the assistant asks nothing a
 and what was written stays.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:a8d37def5888 -->
+<!-- from WORKBOOK.md sha256:1bce1235d681 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -343,10 +343,10 @@ and what was written stays.
 | EMAIL_INBOX-F28 | Schedule an email | done | common |
 | EMAIL_INBOX-F29 | See my scheduled emails, send them now, change their time or cancel them | done | common |
 | EMAIL_INBOX-F30 | A scheduled email that does not leave | done | common |
-| EMAIL_INBOX-F31 | Reply all | not done | common |
-| EMAIL_INBOX-F32 | Forward an email | not done | common |
-| EMAIL_INBOX-F33 | Move an email to a new conversation | not done | common |
-| EMAIL_INBOX-F34 | Send with a blind copy (Bcc) | not done | common |
+| EMAIL_INBOX-F31 | Reply all | done | common |
+| EMAIL_INBOX-F32 | Forward an email | done | common |
+| EMAIL_INBOX-F33 | Move an email to a new conversation | done | common |
+| EMAIL_INBOX-F34 | Send with a blind copy (Bcc) | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
 <!-- from WORKBOOK.md sha256:83d1d11565ce -->
@@ -1110,9 +1110,8 @@ If it fails: if on retrying it still cannot leave, it says so with the reason an
 Involved: EMAIL_INBOX-F03, EMAIL_INBOX-F28, EMAIL_INBOX-F29
 
 ### EMAIL_INBOX-F31 Reply all
-<!-- from WORKBOOK.md sha256:0a6a1e2bb39e -->
-Status: not done — the server is in place; the screen is missing: **Reply all** in the header of each email and in the
-composer's mode (hub#3646)
+<!-- from WORKBOOK.md sha256:561104cc341c -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1130,9 +1129,8 @@ reply goes to those the Hub put.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F32 Forward an email
-<!-- from WORKBOOK.md sha256:b5d9ea9d88f5 -->
-Status: not done — the server is in place; the screen is missing: **Forward** in the header of each email and in the
-composer's mode, with the forwarded email under **…** and its attachments in chips (hub#3646)
+<!-- from WORKBOOK.md sha256:39790fab95e9 -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1154,16 +1152,16 @@ Out: a new conversation with its email, sent as a new email (EMAIL_INBOX-F13).
 If it fails: an email of an account you have no access to is not forwarded, as if it did not exist. If, when it leaves,
 the forwarded email is no longer in the inbox, or whoever forwards it no longer has access to its account, it does not
 leave: it goes back to draft (or, scheduled, stays "Not sent") with the reason ("The email it forwards is no longer in
-the inbox."). If an attachment is no longer in the mailbox, the email stays "Not sent" with "The file foto.png of the
+the inbox."), and the composer says so ("The email you forward is no longer in the inbox: this forward cannot be
+sent."). If an attachment is no longer in the mailbox, the email stays "Not sent" with "The file foto.png of the
 forwarded email is no longer in the mailbox."; if the mailbox does not answer, it is tried again by itself. The
 forwarded attachments count in the 25 MB: a heavier email is forwarded all the same, taking attachments off, and it is
 neither sent nor scheduled while it weighs over 25 MB ("The attachments may weigh 25 MB at most.").
 Involved: EMAIL_INBOX-F13, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F33 Move an email to a new conversation
-<!-- from WORKBOOK.md sha256:b56e6951ec2a -->
-Status: not done — the server is in place; the screen is missing: **Move to a new conversation** in the three dots of
-each email and the notice with **Undo** (hub#3646)
+<!-- from WORKBOOK.md sha256:8c01667e6289 -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1185,9 +1183,8 @@ changes in the mailbox.
 Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F09
 
 ### EMAIL_INBOX-F34 Send with a blind copy (Bcc)
-<!-- from WORKBOOK.md sha256:87e5d141bccc -->
-Status: not done — the server is in place; the screen is missing: **Bcc** beside **To** in the composer and in the sent
-email of the thread (hub#3646)
+<!-- from WORKBOOK.md sha256:167236d52bf4 -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox

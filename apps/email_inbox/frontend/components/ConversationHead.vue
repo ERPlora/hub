@@ -1,15 +1,19 @@
 <script setup lang="ts">
-// The top of a conversation: the contact (and their address, when the server gives it), the account, and its «⋮»
-// with the move between «Important» and «Other» for whoever may answer.
+// The top of a conversation: the contact (and their address, when the server gives it), the account and, for whoever
+// may answer, Reply, Reply all and Forward of its last email and its «⋮» with the move between «Important» and «Other».
 import { UserAvatar } from '@erplora/ui/components';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
 import type { ConversationOut, ViewName } from '../operations/conversations';
+import MessageActions from './MessageActions.vue';
 import MoveMenu from './MoveMenu.vue';
 
 const props = defineProps<{ conversation: ConversationOut; busy?: boolean }>();
-const emit = defineEmits<{ move: [change: { view: ViewName; always: boolean }] }>();
+const emit = defineEmits<{
+  move: [change: { view: ViewName; always: boolean }];
+  answer: [mode: 'reply' | 'replyAll' | 'forward'];
+}>();
 
 const session = useSession();
 const canReply = computed(() => session.can('email_inbox.reply'));
@@ -41,6 +45,13 @@ const showAddress = computed(() => !!props.conversation.contact_address && props
         </span>
       </p>
     </div>
+    <MessageActions
+      v-if="canReply"
+      testid="email-inbox-head"
+      :can-move="false"
+      :busy="busy"
+      @answer="(mode) => emit('answer', mode)"
+    />
     <MoveMenu
       v-if="canReply"
       :view="conversation.view"

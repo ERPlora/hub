@@ -10,7 +10,7 @@ const reply = (over: Partial<ComposerState> = {}): ComposerState => ({
   subject: 'Cena de empresa, 12 personas',
   contact: 'Lucía Ferrer',
   account: 'reservas@casalumbre.example',
-  form: { to: [{ address: 'lucia@ferrer.example', name: 'Lucía' }], cc: [], subject: '', text: 'Hola Lucía,' },
+  form: { to: [{ address: 'lucia@ferrer.example', name: 'Lucía' }], cc: [], bcc: [], subject: '', text: 'Hola Lucía,' },
   hidden: false,
   holder: { kind: 'own' },
   assisted: false,
@@ -18,7 +18,7 @@ const reply = (over: Partial<ComposerState> = {}): ComposerState => ({
 });
 
 const fresh = (over: Partial<ComposerState> = {}): ComposerState =>
-  reply({ kind: 'new', conversationId: null, subject: '', contact: '', form: { to: [], cc: [], subject: '', text: '' }, ...over });
+  reply({ kind: 'new', conversationId: null, subject: '', contact: '', form: { to: [], cc: [], bcc: [], subject: '', text: '' }, ...over });
 
 describe('the tools', () => {
   it('are a read and a write of the composer, and nothing that sends', () => {
@@ -48,9 +48,24 @@ describe('readOut', () => {
   });
 
   it('says a new email with its To and Subject, but not addresses the person does not see', () => {
-    const open = fresh({ form: { to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], subject: 'Pedido', text: '' } });
+    const open = fresh({ form: { to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], bcc: [], subject: 'Pedido', text: '' } });
     expect(readOut(open)).toEqual({ open: 'new', account: 'reservas@casalumbre.example', to: ['pedidos@proveedor.example'], subject: 'Pedido', text: '', version: 'c3:5' });
     expect(readOut({ ...open, hidden: true })).not.toHaveProperty('to');
+  });
+
+  it('says a new email forwards another, by whom it was written and its subject, and never its Bcc', () => {
+    const forward = fresh({
+      forwards: { from: 'Lucía Ferrer', subject: 'Datos para la factura' },
+      form: { to: [], cc: [], bcc: [{ address: 'jefa@casalumbre.example', name: '' }], subject: 'Fwd: Datos para la factura', text: '' },
+    });
+    expect(readOut(forward)).toMatchObject({ open: 'forward', forwards: { from: 'Lucía Ferrer', subject: 'Datos para la factura' } });
+    expect(JSON.stringify(readOut(forward))).not.toContain('jefa@');
+    expect(READ_TOOL.description).toMatch(/forward/);
+  });
+
+  it('says a reply answers all when it does', () => {
+    expect(readOut(reply({ toAll: true }))).toMatchObject({ open: 'reply', to_all: true });
+    expect(readOut(reply())).not.toHaveProperty('to_all');
   });
 
   it('says it cannot write while somebody else’s reply is half written or one is on its way', () => {

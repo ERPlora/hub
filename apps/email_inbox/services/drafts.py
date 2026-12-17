@@ -97,20 +97,39 @@ def keep_written(ctx: OperationContext, conversation) -> None:
         told(ctx, events.DRAFT_SAVED, draft)
 
 
-def _new_reply(ctx: OperationContext, data: DraftSaveIn) -> Draft:
-    """A reply's draft, answering the email it was started on, or the other side's last; to whom that email asks when
-    ``to`` is left out (whoever does not see the addresses starts one as everybody else does), and with everyone else it
-    went to in copy for a reply to all."""
-    conversation = access.conversation(ctx, data.conversation_id)
-    _refuse_a_second_reply(conversation)
-    answered = answered_in(conversation, data.answers_id)
-    draft = Draft(account=conversation.account, conversation=conversation, answers=answered)
-    draft.to = [reply_recipient(conversation, answered)] if data.to is None else []
+def _addressed(draft: Draft, data: DraftSaveIn, *, answering: bool) -> None:
+    """Whom a reply goes to: with ``to`` left out, whom the email it now answers asks (whoever does not see the addresses
+    starts one as everybody else does); for a reply to all with ``cc`` left out, everyone else that email went to."""
+    answered = draft.answers
+    if answering and data.to is None:
+        draft.to = [reply_recipient(draft.conversation, answered)]
     if data.reply_all and data.cc is None and answered is not None:
         to = draft.to if data.to is None else [entry.model_dump() for entry in data.to]
-        leaving = {conversation.account.address.lower(), *(entry["address"].lower() for entry in to)}
+        leaving = {draft.account.address.lower(), *(entry["address"].lower() for entry in to)}
         draft.cc = composing.reply_all_cc(answered.to, answered.cc, leaving=leaving)
+
+
+def _new_reply(ctx: OperationContext, data: DraftSaveIn) -> Draft:
+    """A reply's draft, answering the email it was started on, or the other side's last."""
+    conversation = access.conversation(ctx, data.conversation_id)
+    _refuse_a_second_reply(conversation)
+    draft = Draft(account=conversation.account, conversation=conversation)
+    draft.answers = answered_in(conversation, data.answers_id)
+    _addressed(draft, data, answering=True)
     return draft
+
+
+def _readdressed(draft: Draft, data: DraftSaveIn) -> bool:
+    """A reply's later save may answer another email of its conversation, or turn to a reply to all; whether that
+    changed whom it answers or whom it goes to."""
+    if draft.conversation_id is None:
+        return False
+    answering = data.answers_id is not None and data.answers_id != draft.answers_id
+    if answering:
+        draft.answers = answered_in(draft.conversation, data.answers_id)
+    before = (draft.to, draft.cc)
+    _addressed(draft, data, answering=answering)
+    return answering or (draft.to, draft.cc) != before
 
 
 def _new(ctx: OperationContext, data: DraftSaveIn, person) -> Draft:
@@ -207,7 +226,8 @@ def save_draft(ctx: OperationContext, data: DraftSaveIn) -> dict:
     created = draft is None
     if created:
         draft = _new(ctx, data, person)
-    changed = _moved(ctx, draft, data) | _apply(draft, data) | _files(draft, data, person, created=created)
+    readdressed = not created and _readdressed(draft, data)
+    changed = readdressed | _moved(ctx, draft, data) | _apply(draft, data) | _files(draft, data, person, created=created)
     if created or changed:
         if not created:
             draft.version += 1

@@ -25,6 +25,7 @@ import ConversationPane from './ConversationPane.vue';
 import CustomerLink from './CustomerLink.vue';
 import PaneTop from './PaneTop.vue';
 import EmailComposer from './EmailComposer.vue';
+import MessageActions from './MessageActions.vue';
 import ScheduledMessage from './ScheduledMessage.vue';
 import { draftOut } from '../__tests__/draft-out';
 
@@ -253,5 +254,53 @@ describe('ConversationPane', () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
     expect(prop(m.wrapper.findComponent(EmailComposer), 'subject')).toBe('Cambiar mi cita del viernes');
+  });
+});
+
+describe('ConversationPane: reply to all, forward and move', () => {
+  const ROWS = { rows: [message({ id: 'm2', text: 'Otra cena' }), message({ id: 'm1', sent_at: '2026-12-02T10:00:00Z' })], total: 2, limit: 50, offset: 0 };
+
+  async function opened() {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    await m.result('email_inbox.message.list', ROWS);
+    return m;
+  }
+
+  it('opens a forward of an email in the composer’s place, from the account of the conversation, and back to a reply', async () => {
+    const m = await opened();
+    m.wrapper.findComponent(ConversationHead).vm.$emit('answer', 'forward');
+    await flush();
+    const forward = m.wrapper.findComponent(EmailComposer);
+    expect([forward.props('forwardOf')?.id, forward.props('testid')]).toEqual(['m2', 'email-inbox-forward']);
+    forward.vm.$emit('reply', 'reply');
+    await flush();
+    expect(m.wrapper.findComponent(EmailComposer).props('forwardOf')).toBeUndefined();
+  });
+
+  it('answers the email whose button was pressed, from its composer', async () => {
+    const m = await opened();
+    await m.result('email_inbox.draft.for_conversation', { draft: null, scheduled: [], reply_to: [] });
+    const [first] = m.wrapper.findAll('[data-testid="email-inbox-message"]');
+    await first.find('[data-testid="email-inbox-message-summary"]').trigger('click');
+    await flush();
+    await first.find('[data-testid="email-inbox-message-reply-all"]').trigger('click');
+    await flush();
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/save'))[0]?.body).toMatchObject({ answers_id: 'm1', reply_all: true });
+  });
+
+  it('moves an email to a new conversation and tells the page where it went', async () => {
+    const moved = { id: 'm2', conversation_id: 'c9', from_conversation_id: 'c1' };
+    const m = await mountInbox(ConversationPane, {
+      props: { conversationId: 'c1', zone: 'Europe/Madrid', wide: true },
+      api: ({ url }) => Response.json(url.includes('move-to-new') ? moved : conversation()),
+    });
+    await m.live();
+    await m.result('email_inbox.conversation.detail', conversation());
+    await m.result('email_inbox.message.list', ROWS);
+    const [, last] = m.wrapper.findAll('[data-testid="email-inbox-message"]');
+    last.findComponent(MessageActions).vm.$emit('move');
+    await flush();
+    expect(m.wrapper.emitted('moved')?.at(-1)).toEqual([moved]);
   });
 });

@@ -66,6 +66,8 @@ describe('EmailComposer: a reply', () => {
     expect(prop(m.composer(), 'open')).toBe(false);
     expect(prop<{ value: string; note?: boolean }[]>(m.composer(), 'modes').map((mode) => [mode.value, mode.note ?? false])).toEqual([
       ['reply', false],
+      ['replyAll', false],
+      ['forward', false],
       ['note', true],
     ]);
   });
@@ -292,6 +294,22 @@ describe('EmailComposer: what the assistant writes', () => {
   it('reaches the page with its conversation as the inbox names it, once its draft is known', async () => {
     const m = await mountReached();
     expect(m.reached().state()).toMatchObject({ kind: 'reply', conversationId: 'c1', subject: 'Cambiar mi cita', contact: 'Carmen Ruiz', account: 'citas@salon.example' });
+    expect(m.reached().state()).toMatchObject({ toAll: false, forwards: null });
+    m.composer().vm.$emit('update:mode', 'replyAll');
+    await flush();
+    expect(m.reached().state().toAll).toBe(true);
+  });
+
+  it('tells the page a forward is open, with who wrote the email it forwards and its subject', async () => {
+    let reached: ComposerHandle | null = null;
+    const slot = { attach: (handle: ComposerHandle) => ((reached = handle), () => (reached = null)) };
+    await mountInbox(EmailComposer, {
+      props: { target: { accountId: () => 'a1', draftId: null }, forwardOf: message(), accounts: [account()], account: 'a1', zone: 'Europe/Madrid', testid: 'forward' },
+      api: () => Response.json(draft({ conversation_id: null, forward: true, forward_of: message() })),
+      provide: { [COMPOSER_SLOT as symbol]: slot },
+    });
+    await flush();
+    expect(reached!.state()).toMatchObject({ kind: 'new', forwards: { from: 'Carmen Ruiz', subject: 'Cambiar mi cita del viernes' } });
   });
 
   it('unfolds with the assistant’s text marked, its new part highlighted, and «Undo» brings back what was there', async () => {
@@ -335,5 +353,111 @@ describe('EmailComposer: what the assistant writes', () => {
     m.composer().vm.$emit('undo-assistant');
     await flush();
     expect([prop(m.composer(), 'modelValue'), prop(m.composer(), 'assistantDraft')]).toEqual(['', false]);
+  });
+});
+
+
+describe('EmailComposer: reply to all, forward and Bcc', () => {
+  const JORGE = { address: 'jorge@estudio.example', name: 'Jorge Vidal' };
+
+  it('asks the Hub whom a reply to all goes to when the person picks it, and shows them', async () => {
+    const m = await mountReply(null, { '/api/email_inbox/drafts/save': [200, draft({ cc: [JORGE], text: '' })] });
+    m.composer().vm.$emit('update:mode', 'replyAll');
+    await flush();
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/save'))[0].body).toMatchObject({ reply_all: true, cc: null });
+    expect(prop(m.wrapper.findComponent(EmailFields), 'cc')).toEqual([JORGE]);
+  });
+
+  it('hands the email it answers to the page when the person picks Forward, and stays a reply', async () => {
+    const m = await mountReply();
+    m.composer().vm.$emit('update:mode', 'forward');
+    await flush();
+    expect(m.wrapper.emitted('forward')?.[0]?.[0]).toMatchObject({ id: 'm1' });
+    expect(prop(m.composer(), 'mode')).toBe('reply');
+  });
+
+  it('answers another email of the thread when the page asks, opening the composer', async () => {
+    const m = await mountReply();
+    await (m.wrapper.vm as unknown as { answer: (mode: string, id: string) => Promise<void> }).answer('reply', 'm7');
+    await flush();
+    expect(prop(m.composer(), 'open')).toBe(true);
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/save'))[0].body).toMatchObject({ answers_id: 'm7', to: null, cc: [] });
+  });
+
+  it('throws away on leaving a draft a button started in which nothing was written, and keeps one written in', async () => {
+    const m = await mountReply(null, { '/api/email_inbox/drafts/save': [200, draft({ cc: [JORGE], text: '' })] });
+    m.composer().vm.$emit('update:mode', 'replyAll');
+    await flush();
+    m.wrapper.unmount();
+    await flush();
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/discard')).map((call) => call.body)).toEqual([{ id: 'd1' }]);
+    const written = await mountReply(null, { '/api/email_inbox/drafts/save': [200, draft({ cc: [JORGE], text: 'Hola' })] });
+    written.composer().vm.$emit('update:mode', 'replyAll');
+    await flush();
+    written.composer().vm.$emit('update:modelValue', 'Hola');
+    await flush();
+    written.wrapper.unmount();
+    await flush();
+    expect(written.sent().filter((call) => call.path.endsWith('/drafts/discard'))).toEqual([]);
+  });
+
+  it('keeps Bcc with the other fields', async () => {
+    const m = await mountReply(draft({ bcc: [JORGE] }));
+    expect(prop(m.wrapper.findComponent(EmailFields), 'bcc')).toEqual([JORGE]);
+  });
+
+  async function mountForward(answers: Record<string, [number, unknown]> = {}) {
+    const kept = draft({ conversation_id: null, to: [], subject: 'Fwd: Cambiar mi cita del viernes', text: '', forward: true, forward_of: message() });
+    const m = await mountInbox(EmailComposer, {
+      props: {
+        target: { accountId: () => 'a1', draftId: null },
+        forwardOf: message(),
+        accounts: [account()],
+        account: 'a1',
+        zone: 'Europe/Madrid',
+        testid: 'forward',
+      },
+      api: ({ url }) => {
+        const [status, body] = answers[new URL(url, 'http://a.localhost').pathname] ?? [200, kept];
+        return Response.json(body, { status });
+      },
+    });
+    await flush();
+    return { ...m, composer: () => m.wrapper.findComponent(InboxComposer) };
+  }
+
+  it('starts a forward at once, with «Fwd:», the email it forwards below and its notice', async () => {
+    const m = await mountForward();
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/save'))[0].body).toMatchObject({
+      account_id: 'a1',
+      forward_of_id: 'm1',
+      subject: 'Fwd: Cambiar mi cita del viernes',
+    });
+    expect(prop<{ value: string }[]>(m.composer(), 'modes').map((mode) => mode.value)).toEqual(['reply', 'replyAll', 'forward']);
+    expect(prop(m.composer(), 'mode')).toBe('forward');
+    expect(words(m.find('forward-forward-notice').element)).toBe('It will be sent in a new conversation with whoever receives it.');
+    await click(m.find('forward-quote-toggle').element);
+    expect(words(m.find('forward-forwarded').element)).toContain('---------- Forwarded message ----------');
+  });
+
+  it('goes back to a reply when the person picks one, telling the page how', async () => {
+    const m = await mountForward();
+    m.composer().vm.$emit('update:mode', 'replyAll');
+    await flush();
+    expect(m.wrapper.emitted('reply')).toEqual([['replyAll']]);
+  });
+
+  it('says a forward whose email left the inbox cannot be sent', async () => {
+    const gone = draft({ conversation_id: null, to: [LUCIA], subject: 'Fwd: Cita', forward: true, forward_of: null });
+    const m = await mountInbox(EmailComposer, {
+      props: { target: { accountId: () => 'a1', draftId: 'd1' }, accounts: [account()], account: 'a1', zone: 'Europe/Madrid', testid: 'compose' },
+      api: () => Response.json(gone),
+    });
+    await flush();
+    const composer = m.wrapper.findComponent(InboxComposer);
+    expect(words(m.find('compose-forward-gone').element)).toBe(
+      'The email you forward is no longer in the inbox: this forward cannot be sent.',
+    );
+    expect(prop(composer, 'canSend')).toBe(false);
   });
 });

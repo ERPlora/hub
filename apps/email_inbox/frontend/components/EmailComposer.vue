@@ -3,7 +3,9 @@
 // library's InboxComposer with the email's fields, its draft kept by itself and said, somebody else's draft read with
 // «Take the draft», a draft changed elsewhere said with «Load the latest», throwing it away asked first, «Send», whose
 // answer goes to the page for «Undo», and «Send later» beside it, whose scheduled email goes to the page for its notice.
-// The assistant opens beside it from its button and writes in it through the inbox's page, marked with «Undo».
+// The assistant opens beside it from its button and writes in it through the inbox's page, marked with «Undo». A reply
+// answers as its mode says (Reply or Reply all; Forward hands the email to the page, which opens a forward in its place),
+// and a forward starts at once with the email it forwards below its text, said with its notice.
 import {
   type InboxComposerMode,
   InboxComposer,
@@ -14,10 +16,11 @@ import {
 } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { assistantAllowed, useComposerAssistant } from '../composables/useComposerAssistant';
+import { type Answering, useAnswering } from '../composables/useAnswering';
 import { useUndoSend } from '../composables/useUndoSend';
 import type { DraftTarget } from '../composables/draftState';
 import { useDraft } from '../composables/useDraft';
@@ -26,6 +29,7 @@ import type { AccountOut } from '../operations/accounts';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import type { MessageOut } from '../operations/messages';
 import EmailFields from './EmailFields.vue';
+import ForwardedQuote from './ForwardedQuote.vue';
 import PickedFiles from './PickedFiles.vue';
 import SendingLine from './SendingLine.vue';
 
@@ -45,6 +49,8 @@ const props = withDefaults(
     thread?: readonly MessageOut[];
     /** The accounts a new email may go from. */
     accounts?: readonly AccountOut[];
+    /** The email a new forward forwards: it starts at once, with it below. */
+    forwardOf?: MessageOut;
     notePending?: boolean;
     noteError?: string;
   }>(),
@@ -54,6 +60,7 @@ const props = withDefaults(
     subject: undefined,
     thread: () => [],
     accounts: () => [],
+    forwardOf: undefined,
     notePending: false,
     noteError: undefined,
   },
@@ -67,6 +74,10 @@ const emit = defineEmits<{
   holding: [holding: boolean];
   /** The draft is being sent: what holds it stays open. */
   sending: [sending: boolean];
+  /** The person picked Forward in a reply: the page opens a forward of ``message`` in its place. */
+  forward: [message: MessageOut];
+  /** The person picked a reply in a forward: the page opens the reply in its place. */
+  reply: [mode: Answering];
 }>();
 const account = defineModel<string>('account', { default: '' });
 const note = defineModel<string>('note', { default: '' });
@@ -79,7 +90,17 @@ const draft = useDraft(props.target, (saved) => emit('saved', saved));
 const sendings = useUndoSend();
 const undoing = ref(false);
 const reply = 'conversationId' in props.target;
-const mode = ref(reply ? 'reply' : 'new');
+const mode = ref(props.forwardOf ? 'forward' : reply ? 'reply' : 'new');
+/** A draft a button started (Reply all, another email, Forward): one left with nothing written is not kept. */
+let started = false;
+const answering = useAnswering((ask) => {
+  started = true;
+  return draft.request(ask);
+});
+/** A forward, and the email it forwards while it is in the inbox and the person reaches it. */
+const forwarding = computed(() => !!props.forwardOf || !!draft.mine.value?.forward);
+const forwarded = computed(() => draft.mine.value?.forward_of ?? (draft.mine.value ? null : props.forwardOf) ?? null);
+const forwardGone = computed(() => !!draft.mine.value?.forward && !draft.mine.value.forward_of);
 const open = ref(!reply);
 const allowed = computed(() => assistantAllowed(session));
 const shown = useTemplateRef<{ $el: HTMLElement }>('shown');
@@ -93,17 +114,21 @@ const assistant = useComposerAssistant({
     subject: props.subject ?? '',
     contact: props.contact ?? '',
     account: props.address ?? props.accounts.find((one) => one.id === account.value)?.address ?? '',
+    toAll: answering.toAll.value,
+    forwards: forwarded.value ? { from: forwarded.value.from_name, subject: forwarded.value.subject } : null,
   }),
   shown: () => shown.value?.$el,
 });
-const modes = computed<InboxComposerMode[]>(() =>
-  reply
-    ? [
-        { value: 'reply', label: t('email_inbox.composer.reply'), icon: 'ion:arrow-undo-outline' },
-        { value: 'note', label: t('email_inbox.composer.note'), icon: 'ion:document-text-outline', note: true },
-      ]
-    : [{ value: 'new', label: t('email_inbox.compose.title'), icon: 'ion:create-outline' }],
-);
+const answers = (): InboxComposerMode[] => [
+  { value: 'reply', label: t('email_inbox.composer.reply'), icon: 'ion:arrow-undo-outline' },
+  { value: 'replyAll', label: t('email_inbox.composer.replyAll'), icon: 'mdi:reply-all-outline' },
+  { value: 'forward', label: t('email_inbox.composer.forward'), icon: 'ion:arrow-redo-outline' },
+];
+const modes = computed<InboxComposerMode[]>(() => {
+  if (reply) return [...answers(), { value: 'note', label: t('email_inbox.composer.note'), icon: 'ion:document-text-outline', note: true }];
+  if (props.forwardOf) return answers();
+  return [{ value: 'new', label: t('email_inbox.compose.title'), icon: 'ion:create-outline' }];
+});
 /** Somebody else's reply shown here goes out with their name, not with the reader's. */
 const writer = computed(() => {
   const theirs = draft.other.value ?? (draft.onItsWay.value?.mine ? null : draft.onItsWay.value);
@@ -112,9 +137,11 @@ const writer = computed(() => {
 const from = computed(() => (props.address ? [writer.value, props.address].filter(Boolean).join(' · ') : undefined));
 const when = (value: string | null) => (value ? threadTime(value, { locale: locale.value, timeZone: props.zone }) : '');
 const text = computed({ get: () => draft.form.value.text, set: (value: string) => (draft.form.value = { ...draft.form.value, text: value }) });
-const canSend = computed(() =>
-  reply ? draft.form.value.text.trim() !== '' || draft.files.value.length > 0 : draft.form.value.to.length > 0 || draft.hidden.value,
-);
+const canSend = computed(() => {
+  if (forwardGone.value) return false;
+  if (reply) return draft.form.value.text.trim() !== '' || draft.files.value.length > 0;
+  return draft.form.value.to.length > 0 || draft.hidden.value;
+});
 const answered = computed(() => {
   const own = draft.mine.value?.answers_id;
   return props.thread.find((one) => one.id === own) ?? props.thread.find((one) => one.direction === 'inbound') ?? props.thread[0];
@@ -126,6 +153,50 @@ watch([() => draft.mine.value?.id, () => draft.other.value?.id, () => draft.onIt
   else if (reply && was) open.value = false;
 });
 watch(draft.holding, (now) => emit('holding', now));
+watch(mode, (now, was) => {
+  if (props.forwardOf) {
+    if (now !== 'forward') emit('reply', now as Answering);
+    mode.value = 'forward';
+  } else if (now === 'forward') {
+    if (answered.value) emit('forward', answered.value);
+    mode.value = was;
+  } else if (now === 'reply' || now === 'replyAll') {
+    void answering.answer(now);
+  }
+});
+// A new forward is kept at once with the email it forwards: its files come with that first save.
+if (props.forwardOf) {
+  const source = props.forwardOf;
+  watch(
+    draft.ready,
+    (ready) => {
+      if (!ready || draft.mine.value) return;
+      const subject = /^fwd?:/i.test(source.subject) ? source.subject : t('email_inbox.composer.forwardSubject', { subject: source.subject });
+      draft.form.value = { ...draft.form.value, subject };
+      started = true;
+      void draft.request({ forward_of_id: source.id });
+    },
+    { immediate: true },
+  );
+}
+
+/** Nothing was written in it: no words and, in a reply, no file; in a forward, nobody to send it to either. */
+function untouched(): boolean {
+  const { text: words, to } = draft.form.value;
+  if (words.trim() !== '') return false;
+  return forwarding.value ? to.length === 0 : draft.files.value.length === 0;
+}
+onBeforeUnmount(() => {
+  if (started && draft.mine.value && untouched()) void draft.discard();
+});
+
+/** Answer as ``how`` says, from the page (a button of an email of the thread): opened, answering ``messageId``. */
+async function answer(how: Answering, messageId?: string): Promise<void> {
+  open.value = true;
+  const other = messageId && messageId !== answered.value?.id ? messageId : undefined;
+  await answering.answer(how, other);
+  mode.value = how;
+}
 watch(draft.sending, (now) => emit('sending', now));
 // A new email read back goes from its own account.
 watch(
@@ -169,7 +240,7 @@ async function takeBack(id: string): Promise<void> {
   undoing.value = false;
 }
 
-defineExpose({ flush: draft.flush, written: draft.written });
+defineExpose({ flush: draft.flush, written: draft.written, answer });
 </script>
 
 <template>
@@ -251,9 +322,22 @@ defineExpose({ flush: draft.flush, written: draft.written });
       />
     </template>
     <template #fields>
+      <InlineFeedback
+        v-if="forwardGone"
+        tone="warning"
+        :data-testid="`${testid}-forward-gone`"
+        :heading="t('email_inbox.composer.forwardGone')"
+      />
+      <InlineFeedback
+        v-else-if="forwarding"
+        tone="info"
+        :data-testid="`${testid}-forward-notice`"
+        :heading="t('email_inbox.composer.forwardNotice')"
+      />
       <EmailFields
         v-model:to="draft.form.value.to"
         v-model:cc="draft.form.value.cc"
+        v-model:bcc="draft.form.value.bcc"
         v-model:subject="draft.form.value.subject"
         v-model:account="account"
         :testid="testid"
@@ -274,7 +358,17 @@ defineExpose({ flush: draft.flush, written: draft.written });
       />
     </template>
     <template
-      v-if="reply && answered"
+      v-if="forwarded"
+      #quote
+    >
+      <ForwardedQuote
+        :message="forwarded"
+        :zone="zone"
+        :testid="testid"
+      />
+    </template>
+    <template
+      v-else-if="reply && answered"
       #quote
     >
       <blockquote

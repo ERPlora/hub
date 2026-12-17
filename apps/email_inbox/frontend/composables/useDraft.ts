@@ -10,7 +10,7 @@ import { computed, onBeforeUnmount, readonly, type Ref, ref, watch } from 'vue';
 import { blank, formOf } from '../lib/draftForm';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import { keep } from './draftSave';
-import { accountOf, adopt, type Draft, draftOf, type DraftTarget, startAgain } from './draftState';
+import { accountOf, adopt, type Draft, draftOf, type DraftTarget, type SaveAsk, startAgain } from './draftState';
 import { type DraftSaver, useDraftSaver } from './useDraftSaver';
 import { useMinuteClock } from './useKeptDraft';
 
@@ -150,6 +150,12 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     sending,
     taking,
     flush: () => saver.flush(),
+    /** Save now, asking the Hub ``ask`` besides what is written (a reply to all, the email a forward forwards); whether
+     *  nothing is left unsaved. */
+    request: (ask: SaveAsk): Promise<boolean> => {
+      d.ask.value = { ...d.ask.value, ...ask };
+      return saver.flush();
+    },
     send: (): Promise<DraftSentOut | null> =>
       going(sending, () => sendIt(d, saver, (base) => d.client.api.call('email_inbox.draft.send', { id: base.id, version: base.version }))),
     schedule: (at: string): Promise<DraftOut | null> =>

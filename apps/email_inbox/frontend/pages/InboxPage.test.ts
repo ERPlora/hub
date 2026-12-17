@@ -427,6 +427,15 @@ describe('InboxPage', () => {
     m.wrapper.unmount();
   });
 
+  it('opens the new conversation of an email moved, with the accounts a forward may go from', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    expect(m.wrapper.findComponent(ConversationPane).props('accounts')).toEqual([account()]);
+    m.wrapper.findComponent(ConversationPane).vm.$emit('moved', { id: 'm2', conversation_id: 'c9', from_conversation_id: 'c1' });
+    await flush();
+    expect(m.router.currentRoute.value.query.conversation).toBe('c9');
+  });
+
   it('opens the same conversation again without asking anything', async () => {
     const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });

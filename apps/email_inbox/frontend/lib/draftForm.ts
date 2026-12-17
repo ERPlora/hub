@@ -1,17 +1,18 @@
-// What a draft holds as the composer edits it: To, Cc, the subject and the text (its files go apart, as the server keeps
-// them or as the person picked them).
+// What a draft holds as the composer edits it: To, Cc, Bcc, the subject and the text (its files go apart, as the server
+// keeps them or as the person picked them).
 import type { DraftOut, Recipient } from '../operations/drafts';
 
 export interface DraftForm {
   to: Recipient[];
   cc: Recipient[];
+  bcc: Recipient[];
   subject: string;
   text: string;
 }
 
 /** A new draft: a reply already goes to whom its conversation says; a new email, to nobody yet. */
 export function startingForm(to: readonly Recipient[]): DraftForm {
-  return { to: to.map((one) => ({ ...one })), cc: [], subject: '', text: '' };
+  return { to: to.map((one) => ({ ...one })), cc: [], bcc: [], subject: '', text: '' };
 }
 
 /** The fields of a draft the server keeps (or of a form), as copies the composer may change; addresses it may not
@@ -20,6 +21,7 @@ export function formOf(draft: DraftForm | DraftOut): DraftForm {
   return {
     to: (draft.to ?? []).map((one) => ({ ...one })),
     cc: (draft.cc ?? []).map((one) => ({ ...one })),
+    bcc: (draft.bcc ?? []).map((one) => ({ ...one })),
     subject: draft.subject,
     text: draft.text,
   };
@@ -29,7 +31,7 @@ const sameList = (a: readonly Recipient[], b: readonly Recipient[]) =>
   a.length === b.length && a.every((one, at) => one.address === b[at].address && one.name === b[at].name);
 
 export function sameForm(a: DraftForm, b: DraftForm): boolean {
-  return a.subject === b.subject && a.text === b.text && sameList(a.to, b.to) && sameList(a.cc, b.cc);
+  return a.subject === b.subject && a.text === b.text && sameList(a.to, b.to) && sameList(a.cc, b.cc) && sameList(a.bcc, b.bcc);
 }
 
 /** Nothing written beyond what it started with, and no file: there is no draft to keep. */
@@ -42,5 +44,5 @@ const filled = (list: readonly Recipient[]) =>
 
 /** What a save sends of the form. */
 export function saveFields(form: DraftForm): DraftForm {
-  return { to: filled(form.to), cc: filled(form.cc), subject: form.subject.trim(), text: form.text };
+  return { to: filled(form.to), cc: filled(form.cc), bcc: filled(form.bcc), subject: form.subject.trim(), text: form.text };
 }

@@ -27,7 +27,7 @@ describe('useDraft: a reply', () => {
   it('follows its conversation’s draft and starts to whom a reply goes', async () => {
     const s = await reply();
     expect(s.params('email_inbox.draft.for_conversation')).toEqual([{ conversation_id: 'c1' }]);
-    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], subject: '', text: '' });
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: '' });
     expect(s.it.written.value).toBe(false);
   });
 
@@ -35,7 +35,7 @@ describe('useDraft: a reply', () => {
     const s = await setup({ conversationId: 'c1' });
     s.it.form.value.text = 'Hola';
     await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] });
-    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], subject: '', text: 'Hola' });
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: 'Hola' });
   });
 
   it('keeps the addresses it may not show: whoever does not see the customers’ addresses saves without them', async () => {
@@ -44,7 +44,7 @@ describe('useDraft: a reply', () => {
     expect([s.it.form.value.to, s.it.hidden.value]).toEqual([[], true]);
     s.it.form.value.text = 'Hola';
     await wait(2100);
-    expect(s.calls('save')[0].body).toMatchObject({ to: null, cc: null, text: 'Hola' });
+    expect(s.calls('save')[0].body).toMatchObject({ to: null, cc: null, bcc: null, text: 'Hola' });
   });
 
   it('saves 2 seconds after the person stops, from version 0, and says how it went', async () => {
@@ -121,7 +121,7 @@ describe('useDraft: a reply', () => {
     expect(s.calls('save')).toHaveLength(1);
     expect(s.calls('send').map((call) => call.body)).toEqual([{ id: 'd1', version: 2 }]);
     expect(sent).toEqual(SENT);
-    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], subject: '', text: '' });
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: '' });
   });
 
   it('keeps what is written with the reason when sending is refused', async () => {
@@ -142,7 +142,7 @@ describe('useDraft: a reply', () => {
     expect(s.calls('save')).toHaveLength(1);
     expect(s.calls('schedule').map((call) => call.body)).toEqual([{ id: 'd1', version: 2, send_at: '2026-12-04T07:00:00.000Z' }]);
     expect(scheduled).toEqual(later);
-    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], subject: '', text: '' });
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: '' });
   });
 
   it('keeps what is written with the reason when scheduling is refused', async () => {
@@ -281,5 +281,32 @@ describe('useDraft: a new email', () => {
     await flush();
     expect(s.sent().map((call) => [call.path, call.query])).toContainEqual(['/api/email_inbox/drafts/detail', { id: 'd1' }]);
     expect(s.it.form.value.subject).toBe('Pedido');
+  });
+});
+
+describe('useDraft: what a save asks the Hub besides what is written', () => {
+  const JORGE = { address: 'jorge@estudio.example', name: 'Jorge Vidal' };
+
+  it('asks whom a reply to all goes to, saves at once and shows them', async () => {
+    const s = await reply({ '/api/email_inbox/drafts/save': [200, draft({ cc: [JORGE], text: '' })] });
+    await s.it.request({ reply_all: true, to: null, cc: null, answers_id: 'm4' });
+    expect(s.calls('save')[0].body).toMatchObject({ reply_all: true, to: null, cc: null, answers_id: 'm4', version: 0 });
+    expect(s.it.form.value.cc).toEqual([JORGE]);
+    await wait(2100);
+    expect(s.calls('save')).toHaveLength(1);
+  });
+
+  it('starts a forward at once with the email it forwards, and keeps the files of it that came', async () => {
+    const photo = { id: 'f9', name: 'foto.png', content_type: 'image/png', size: 9, forwarded: true };
+    const kept = draft({ conversation_id: null, to: [], subject: 'Fwd: La foto', text: '', attachments: [photo], forward: true });
+    const s = await setup({ accountId: () => 'a1', draftId: null }, { '/api/email_inbox/drafts/save': [200, kept] });
+    s.it.form.value.subject = 'Fwd: La foto';
+    await s.it.request({ forward_of_id: 'm1' });
+    expect(s.calls('save')[0].body).toMatchObject({ account_id: 'a1', forward_of_id: 'm1', subject: 'Fwd: La foto' });
+    expect(s.it.files.value.map((one) => one.key)).toEqual(['f9']);
+    s.it.form.value.text = 'Te la reenvío.';
+    await wait(2100);
+    expect(s.calls('save')[1].body).toMatchObject({ kept_files: ['f9'], text: 'Te la reenvío.' });
+    expect(s.calls('save')[1].body).not.toHaveProperty('forward_of_id');
   });
 });
