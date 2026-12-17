@@ -49,6 +49,6 @@ def test_its_tools_come_first_in_the_path_of_the_steps_after_it(install):
 def test_the_client_has_the_major_of_the_dockerfile_and_of_every_postgres_of_the_ci(install):
     major = the_one(r"postgresql-client-(\d+)", "\n".join(install))
     assert the_one(r"postgresql-client-(\d+)", (REPO / "Dockerfile").read_text()) == major
-    assert the_one(r"image: pgvector/pgvector:pg(\d+)", E2E_STACK.read_text()) == major
+    assert the_one(r"image: mirror\.gcr\.io/pgvector/pgvector:pg(\d+)", E2E_STACK.read_text()) == major
     services = yaml.safe_load(TEST_WORKFLOW.read_text())["jobs"]["python"]["services"]
-    assert the_one(r"^postgres:(\d+)$", services["postgres"]["image"]) == major
+    assert the_one(r"^mirror\.gcr\.io/library/postgres:(\d+)$", services["postgres"]["image"]) == major

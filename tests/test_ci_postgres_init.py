@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 GITHUB = Path(__file__).resolve().parents[1] / ".github"
-POSTGRES_IMAGE = re.compile(r"^(postgres|pgvector/pgvector):")
+POSTGRES_IMAGE = re.compile(r"(^|/)(postgres|pgvector/pgvector):")
 HEREDOC = re.compile(r"<<-?\s*'?(\w+)'?\n(.*?)^\1$", re.MULTILINE | re.DOTALL)
 
 
@@ -44,7 +44,7 @@ def compose_containers(document):
 def postgres_containers():
     for path, document in documents():
         for where, image, has_init in [*service_containers(document), *compose_containers(document)]:
-            if POSTGRES_IMAGE.match(image):
+            if POSTGRES_IMAGE.search(image):
                 yield f"{path} › {where}", has_init
 
 

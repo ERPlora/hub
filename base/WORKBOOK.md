@@ -113,7 +113,8 @@ Arriba a la derecha, la última de la barra, después de «Mis apps», de los de
 instalada, de «Cambiar de negocio» (HUB_APP-F04 de ERPlora/app), también en el móvil. Reúne lo que pide una acción
 y sigue siendo verdad hasta que se resuelve: «Todavía no puedes facturar», una factura del plan sin pagar, los
 eventos caídos, los límites del plan, los roles por revisar, las citas por confirmar, los clientes de WhatsApp
-esperando respuesta, una impresora que no imprime… Ningún aviso se descarta: se va solo cuando se resuelve.
+esperando respuesta, una impresora que no imprime, una versión nueva de la app de Google Play… Ningún aviso se
+descarta: se va solo cuando se resuelve.
 
 - **La campana.** Sin nada pendiente, solo la campana. Con algo, pasa a una píldora con la campana y el número, en el
   color y con el icono del aviso más grave (urgente, atención o información). Si un aviso tiene plazo, como la hora de
@@ -259,8 +260,8 @@ aquí.», «¿Quién se pone?» con las caras, el teclado y «Cancelar».
 
 ### Mi perfil
 Desde «Perfil» del menú de usuario. Arriba, la persona (cara, nombre y rol); debajo, «Datos de la cuenta» (con la
-foto), «Preferencias» (idioma y apariencia: paleta, tema y tamaño de interfaz del 80 al 120%, por defecto 100%) y
-«PIN».
+foto), «Preferencias» (idioma y apariencia: paleta, tema y tamaño de interfaz del 60 al 120%, por defecto 100%, que
+guarda el dispositivo) y «PIN».
 
 ### Soporte
 Desde «Soporte» del menú de usuario o con «Leer la respuesta» de la campana. La conversación con el soporte de ERPlora
@@ -534,6 +535,7 @@ En la pantalla Archivos:
 | BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 | BASE-F137 | Retirar la placa de una persona | hecho |
 | BASE-F138 | Descargar una lista en Excel, PDF o CSV | hecho |
+| BASE-F139 | Ver en la campana que hay una versión nueva de la app de Google Play y actualizarla | parcial — falta comprobarlo en una tableta con la app instalada desde Google Play |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -2142,30 +2144,36 @@ Pasos:
   3. «Elegir imagen» sube una foto JPG, PNG o WebP de hasta 2 MB («Foto actualizada»); «Quitar» la borra («Foto
      quitada»).
   4. En «Preferencias», «Idioma» («Usar el idioma del negocio», «Español», «English») y «Apariencia» («Paleta de
-     tema», «Tema»: «Sistema (auto)», «Claro», «Oscuro», y «Tamaño de la interfaz»: 80, 90, 100, 110 o 120%, por
-     defecto 100%) se guardan al elegir y se aplican al momento en cualquier dispositivo; «Usar la apariencia del
-     negocio» deshace lo propio y devuelve el tamaño a 100%. El idioma pasa a toda la aplicación abierta, también a
+     tema», «Tema»: «Sistema (auto)», «Claro», «Oscuro») se guardan al elegir y se aplican al momento en cualquier
+     dispositivo; «Usar la apariencia del negocio» deshace lo propio. «Tamaño de la interfaz» (60, 70, 80, 90, 100,
+     110 o 120%, por defecto 100%; «Escala toda la interfaz del 60% al 120%. Se guarda en este dispositivo, para quien
+     lo use.») se aplica al momento y lo guarda este dispositivo, no la cuenta: cada dispositivo recuerda el suyo, sea
+     quien sea quien entre, y «Usar la apariencia del negocio» no lo toca. El idioma pasa a toda la aplicación abierta, también a
      los textos que manda el servidor (el menú lateral, «Mis apps», el checklist, los paneles de Inicio y la campana),
      sin recargar ni volver a Inicio, y lo mismo en sus otros dispositivos con la sesión abierta, al momento y al
      recargar, aunque allí se eligiera otro idioma la última vez. Con «Usar el idioma del negocio», el dispositivo donde
      lo elige pasa al del negocio, y los demás, al recargar.
   5. Si se lo pide al asistente («ponme el idioma en inglés»), la tarjeta dice solo lo que ha pedido, con el nombre de
-     su dato («Idioma: English», «Tamaño de la interfaz: 110%»; lo que vuelve a ser del negocio, por su nombre: «El
-     idioma del negocio»). Al confirmarla cambia solo eso, y el tema, la
-     paleta y el tamaño que no nombra siguen como estaban. El idioma nuevo se aplica igual que desde el selector: la
+     su dato («Idioma: English», «Paleta: Océano»; lo que vuelve a ser del negocio, por su nombre: «El
+     idioma del negocio»). Al confirmarla cambia solo eso, y el tema y la
+     paleta que no nombra siguen como estaban. El idioma nuevo se aplica igual que desde el selector: la
      aplicación abierta pasa a él sin recargar, y sigue en él al recargar o volver a abrirla, también en sus otros
-     dispositivos. Con la apariencia («ponme el modo oscuro»), igual: la aplicación abierta pasa al tema, la paleta o el
-     tamaño nuevos sin recargar.
+     dispositivos. Con la apariencia («ponme el modo oscuro»), igual: la aplicación abierta pasa al tema o la paleta
+     nuevos sin recargar. El tamaño de la interfaz no lo cambia el asistente: es de cada dispositivo y se elige aquí.
 Entra: el perfil de quien tiene la sesión.
 Sale: su nombre en este negocio (el que sale en el menú lateral, en las caras y en «Dispositivos»; sin él, el menú
 lateral y las caras dicen el de su ficha de Personal vinculada, STAFF-F03), su foto, su idioma
-y su apariencia, incluido el tamaño de interfaz, que le siguen en cualquier dispositivo en el que entre, con su PIN,
+y su apariencia, que le siguen en cualquier dispositivo en el que entre, con su PIN,
 su placa o su cuenta, o en el que ya tenga la sesión abierta. Con «Usar el idioma del negocio», el del negocio, entre
 como entre, también cuando el negocio lo cambia (BASE-F51). El correo es solo de contacto: no cambia la cuenta de erplora.com.
+El tamaño de la interfaz se queda en el navegador de este dispositivo, para quien entre después, también tras cerrar
+la sesión; «Cambiar de negocio» en la app lo borra con lo demás que el negocio guardaba en él.
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
 conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: «No se pudo guardar el perfil»; foto rechazada:
 «No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
-preferencias. Comprueba la conexión e inténtalo de nuevo.».
+preferencias. Comprueba la conexión e inténtalo de nuevo.»; un navegador que no deja guardar el tamaño: «Este
+dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que recargues la página.», y el tamaño
+elegido se ve igual.
 Implicados: BASE-F51
 
 ### BASE-F65 Cambiar mi PIN desde Mi perfil
@@ -3152,8 +3160,8 @@ Pasos:
      su visita!» suelto, que se lee como si se cambiara algo que se llama así). Cada dato detrás, y una cifra, un
      importe, un sí o un no o un valor de una lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
      dice qué es: «Cambiar en Servicios: Mechas · Precio mínimo: 65,00 €», nunca «Mechas · 65,00 €», que se lee igual
-     que su precio; «Cambiar en Mi perfil: Tamaño de la interfaz: 110%» y «Cambiar en Control horario: Radio permitido
-     (m): 50 m», nunca «110%» ni «50 m» sueltos, que no dicen qué cambia; «Crear en
+     que su precio; «Cambiar en Mi perfil: Paleta: Océano» y «Cambiar en Control horario: Radio permitido
+     (m): 50 m», nunca «Océano» ni «50 m» sueltos, que no dicen qué cambia; «Crear en
      Ventas / TPV: Varios · Categoría fiscal: Producto — general · 21 % · Posición: 0»; «Abrir en Mesas: Mesa: 4 · Comensales:
      3». Un importe, todo dato que su app declara como
      dinero, sale en la moneda del negocio (nunca en céntimos), también dentro de un dato que agrupa otros, y el
@@ -3901,6 +3909,32 @@ avisaría a esta persona. Quien no administra el negocio no tiene «Sistema»: l
 dispositivo.
 Implicados: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F24 (ERPlora/app), BASE-F39, BASE-F113,
 KITCHEN-F16, APPOINTMENT-F28
+
+### BASE-F139 Ver en la campana que hay una versión nueva de la app de Google Play y actualizarla
+Estado: parcial — falta comprobarlo en una tableta con la app instalada desde Google Play
+Actor: propietario, administrador
+Pantalla: la campana
+Operaciones: ninguna
+Pasos:
+  1. En la app de ERPlora instalada desde Google Play, el Hub pregunta a la app si hay una versión nueva al abrirse,
+     cada vez que vuelve a primer plano y cada 6 horas, y la app se lo pregunta a Google Play (HUB_APP-F31).
+  2. Si la hay, a quien administra el negocio la campana le enseña «Nueva versión de ERPlora: {versión}», con «Se
+     descarga mientras sigues trabajando y se instala cuando reinicies la aplicación.» y el botón «Actualizar». Llega
+     como un aviso nuevo, salvo mientras se cobra, y se queda en la campana.
+  3. «Actualizar» abre la ventana de Google Play. Si la persona acepta, la versión se descarga mientras se sigue
+     trabajando y el aviso pasa a «Descargando ERPlora {versión}», con «Puedes seguir trabajando. Cuando termine,
+     podrás reiniciar la aplicación para instalarla.», sin botón; el Hub vuelve a preguntar cada 30 segundos.
+  4. Con la descarga terminada llega un aviso nuevo, «ERPlora {versión} está lista para instalarse», con «Reinicia la
+     aplicación cuando no estés atendiendo a nadie.» y el botón «Reiniciar». Al pulsarlo, Google Play instala la
+     versión y abre la app otra vez en ella. La app nunca se reinicia sola.
+Entra: lo que dice Google Play de la app de este dispositivo.
+Sale: nada guardado en el Hub: la versión la instala Google Play.
+Si falla: si Google Play no abre su ventana o no instala la versión, «Google Play no ha podido actualizar ERPlora.
+Inténtalo más tarde.», y el aviso sigue ahí. Si la persona cierra la ventana de Google Play sin aceptar, el aviso
+sigue ofreciendo la versión. Sin Google Play, sin cuenta de Google en la tableta, si Google no contesta o con una app
+anterior a esta función, no sale nada. No sale en un navegador, en las apps del ordenador ni en la de Microsoft Store,
+ni a quien no administra el negocio.
+Implicados: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Devolver un negocio a un momento pasado desde el admin de Hubs
 Estado: hecho (la acción y la restauración, en su sitio o en una copia aparte, y recuperar desde la copia aparte los

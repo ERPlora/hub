@@ -3,15 +3,14 @@
 // what opens it, as at 100 %: the person's menu under its card (Ionic places it) and the list of a field under the
 // field (the shared Combo places it, here the country of a customer card). Its gap and its offset grow with the
 // interface, and nothing else moves it. Measured as boxes, at four window sizes, in English and Spanish.
-import { type Browser, type BrowserContext, type Page, expect, test } from '@playwright/test';
+import { type Browser, type Page, expect, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture, record } from './captures';
-import { api } from './hub-api';
 import { hostPage, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { WINDOW_SIZES } from './screen';
+import { rememberInterfaceSize, WINDOW_SIZES } from './screen';
 
 interface Size {
   label: string;
@@ -22,7 +21,7 @@ interface Size {
 /** The three window sizes and the desk the interface size was first measured at. */
 const SIZES: Size[] = [...WINDOW_SIZES, { label: '1440x900', width: 1440, height: 900 }];
 
-const SCALES = [80, 100, 110, 120] as const;
+const SCALES = [60, 80, 100, 110, 120] as const;
 
 /** Sub-pixel rounding of two boxes read in the same space; the zoom counted twice moves a window tens of pixels. */
 const TOLERANCE = 2;
@@ -43,21 +42,8 @@ const customerForm = (page: Page) => page.locator('ion-modal[data-testid=custome
 const countryField = (page: Page) => customerForm(page).locator('ion-input[data-testid=customer-form-country]');
 const countryList = (page: Page) => page.locator('ion-popover.combo__popover');
 
-interface Appearance {
-  theme_mode: string;
-  palette: string;
-  ui_scale: number;
-}
-
-async function appearance(context: BrowserContext): Promise<Appearance> {
-  const answer = await api<Appearance>(context, A, 'GET', '/me/profile');
-  expect(answer.status, JSON.stringify(answer.data)).toBe(200);
-  const { theme_mode, palette, ui_scale } = answer.data;
-  return { theme_mode, palette, ui_scale };
-}
-
-async function atScale(context: BrowserContext, page: Page, scale: number): Promise<void> {
-  expect((await api(context, A, 'POST', '/me/preferences', { ui_scale: scale })).status).toBe(200);
+async function atScale(page: Page, scale: number): Promise<void> {
+  await rememberInterfaceSize(page, scale);
   await page.reload();
   await expect(page.locator('html')).toHaveCSS('zoom', String(scale / 100));
 }
@@ -96,7 +82,7 @@ async function listAgainstItsField(page: Page): Promise<Placed> {
 }
 
 /** The owner on `next` at `size` opens the window (`open`) at every interface size, and once more at 120 % in
- *  Spanish; each 120 % is captured. The person's own appearance is put back after. */
+ *  Spanish; each 120 % is captured. The size lives in this browser, which closes after. */
 async function atEveryScale(
   browser: Browser,
   size: Size,
@@ -106,23 +92,21 @@ async function atEveryScale(
 ): Promise<{ at: Record<number, Placed>; spanish: Placed }> {
   const { context, page } = await hostPage(browser, A, { next, viewport: size });
   await saveSessionForTheSweep(context);
-  const before = await appearance(context);
   try {
     const at: Record<number, Placed> = {};
     for (const scale of SCALES) {
-      await atScale(context, page, scale);
+      await atScale(page, scale);
       at[scale] = await open(page);
       if (scale === 120) await capture(page, `${name}-120-EN`);
     }
     record(name, at);
     await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-    await atScale(context, page, 120);
+    await atScale(page, 120);
     await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
     const spanish = await open(page);
     await capture(page, `${name}-120-ES`);
     return { at, spanish };
   } finally {
-    expect((await api(context, A, 'POST', '/me/preferences', before)).status).toBe(200);
     await context.close();
   }
 }

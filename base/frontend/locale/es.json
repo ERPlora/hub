@@ -101,6 +101,23 @@
         "verifactu": "Configurar VeriFactu"
       }
     },
+    "playUpdate": {
+      "failed": "Google Play no ha podido actualizar ERPlora. Inténtalo más tarde.",
+      "available": {
+        "title": "Nueva versión de ERPlora: {version}",
+        "body": "Se descarga mientras sigues trabajando y se instala cuando reinicies la aplicación.",
+        "action": "Actualizar"
+      },
+      "downloading": {
+        "title": "Descargando ERPlora {version}",
+        "body": "Puedes seguir trabajando. Cuando termine, podrás reiniciar la aplicación para instalarla."
+      },
+      "ready": {
+        "title": "ERPlora {version} está lista para instalarse",
+        "body": "Reinicia la aplicación cuando no estés atendiendo a nadie.",
+        "action": "Reiniciar"
+      }
+    },
     "plan": {
       "upgrade": "Mejorar plan",
       "manage": "Gestionar en erplora.com",
@@ -784,7 +801,8 @@
         "appearance": "Apariencia",
         "appearanceHelp": "Elige el modo, la paleta y el tamaño de interfaz que prefieras.",
         "scale": "Tamaño de la interfaz",
-        "scaleHelp": "Escala toda la interfaz del 80% al 120%. Tu elección se guarda y se aplica en todos tus dispositivos.",
+        "scaleHelp": "Escala toda la interfaz del 60% al 120%. Se guarda en este dispositivo, para quien lo use.",
+        "scaleNotKept": "Este dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que recargues la página.",
         "palette": "Paleta de tema",
         "palettes": {
           "erplora": "ERPlora",

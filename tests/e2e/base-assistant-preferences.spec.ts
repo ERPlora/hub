@@ -15,10 +15,10 @@ import { panelSpec } from './provider-helpers';
 
 panelSpec();
 
-type Preferences = { language: '' | 'es' | 'en'; theme_mode: string; palette: string; ui_scale: number };
+type Preferences = { language: '' | 'es' | 'en'; theme_mode: string; palette: string };
 
 /** An appearance of the person's own, none of it the business's. */
-const APPEARANCE = { theme_mode: 'dark', palette: 'forest', ui_scale: 90 };
+const APPEARANCE = { theme_mode: 'dark', palette: 'forest' };
 
 const KEY = 'FIX-HUB-BASE-ASSISTANT-LANGUAGE-APPLIES';
 
@@ -54,8 +54,8 @@ async function askedFor(page: Page, from: 'en' | 'es', to: 'en' | 'es'): Promise
 async function kept(context: BrowserContext): Promise<Preferences> {
   const answer = await api<Preferences>(context, A, 'GET', '/me/profile');
   expect(answer.status, JSON.stringify(answer.data)).toBe(200);
-  const { language, theme_mode, palette, ui_scale } = answer.data;
-  return { language, theme_mode, palette, ui_scale };
+  const { language, theme_mode, palette } = answer.data;
+  return { language, theme_mode, palette };
 }
 
 test('BASE-F64 — the language asked of the assistant applies at once and after reloading, in both directions', async ({

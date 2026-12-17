@@ -261,7 +261,8 @@ SupplierPage = Page[SupplierOut]
 PERIOD = (
     "The period, on the business's calendar and by each document's issue date: this_month, last_month, this_quarter "
     "or this_year (this month by default), or a given month as YYYY-MM (2026-03), quarter as YYYY-Q1 to YYYY-Q4 "
-    "(2026-Q1), half-year as YYYY-H1 or YYYY-H2 (2026-H1, the first half) or year as YYYY (2025), also past ones."
+    "(2026-Q1), half-year as YYYY-H1 or YYYY-H2 (2026-H1, the first half) or year as YYYY (2025), also past ones, or any "
+    "range of dates as YYYY-MM-DD/YYYY-MM-DD (2025-07-01/2026-06-30, both days included)."
 )
 
 
