@@ -14,7 +14,7 @@ from live.operations import INTERNAL, operation
 
 from apps.expense.models import Expense, ExpenseTaxLine
 from apps.expense.queries.expenses import VIEW_BALANCE
-from apps.expense.queries.reminders import unpaid_due
+from apps.expense.queries.reminders import unpaid, unpaid_due
 from apps.expense.schemas import BalanceIn, BalanceOut, BreakdownOut, NothingIn, PayableOut
 from apps.invoice.revenue_periods import months_back
 from base.business import business_zone
@@ -152,7 +152,7 @@ def _confirmed() -> QuerySet[Expense]:
 
 def _owed() -> dict:
     """What the confirmed unpaid expenses of any date add up to, and how many they are."""
-    return _confirmed().filter(paid=False).aggregate(total=Coalesce(Sum("total"), 0), count=Count("id"))
+    return unpaid().aggregate(total=Coalesce(Sum("total"), 0), count=Count("id"))
 
 
 def _amounts(issued: QuerySet[Expense], on_line: F | Expression, on_expense: F | Expression) -> dict:
