@@ -87,10 +87,10 @@ def test_the_page_wears_the_look_of_the_business_s_published_website(client, mon
     look = {"template": "classic", "mode": "light"}
     monkeypatch.setattr(public_home, "look", lambda request: look if request.hub.slug == A.key else None)
     _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
-    assert door_block == {"currency": "EUR", "currency_decimals": 2, "look": look}
+    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2, "look": look}
     monkeypatch.setattr(public_home, "look", lambda request: None)
     _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
-    assert door_block == {"currency": "EUR", "currency_decimals": 2}
+    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
 
 
 def policy(response) -> dict[str, str]:
