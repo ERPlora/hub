@@ -1,8 +1,10 @@
 // QrCardsWindow (ONLINE_ORDER-F02): the window of the tables' QR cards before they are printed or downloaded, one
-// table's («View QR» of its row) or the sheet of the list («Print sheet»). It shows the A4 page the server makes, the
-// same the PDF is printed from, and under it two buttons that are only their icon: «Download PDF», the PDF of the same
-// tables, and «Print on A4», the page itself. Both wait for the page; a print that fails says so.
-import { toastError } from '@erplora/ui/shell';
+// table's («View QR» of its row) or the sheet of the list («Print sheet»). It shows the page the server makes, the
+// same the PDF is printed from: one table's card alone, in a window as narrow as a receipt's, or the A4 sheet. Under it,
+// buttons that are only their icon: «Download PDF», the PDF of the same tables, «Print on A4», the page itself, and for
+// one table «Print on the receipt printer», whose notice names the printer. A print that fails says so.
+import { PaperModal } from '@erplora/ui/components';
+import { toastError, toastSuccess, toastWarning } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { browserDownloads, outOfTheAppAfterEach } from '../../../../base/frontend/__tests__/app-download';
@@ -16,6 +18,7 @@ const printFrame = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('../../../../base/frontend/lib/print', () => ({ printFrame }));
 
 const PAGE = '/api/online_order/qr_codes/page';
+const TICKET = '/api/online_order/qr_codes/print';
 const PDF = '/api/online_order/qr_codes/pdf';
 const FILE = { filename: 'Table QR codes.pdf', content_type: 'application/pdf', content_base64: btoa('%PDF-1.7 cards') };
 
@@ -87,9 +90,45 @@ describe('QrCardsWindow', () => {
     expect(s.enabled('print')).toBe(true);
   });
 
+  it('one table\'s card is alone, in a window as narrow as a receipt\'s; the sheet fills an A4 one', async () => {
+    const one = await qrWindow(['t4']);
+    expect([one.wrapper.findComponent(PaperModal).props('sheet'), one.frame().props('fit')]).toEqual([false, true]);
+    const sheet = await qrWindow(null);
+    expect([sheet.wrapper.findComponent(PaperModal).props('sheet'), sheet.frame().props('fit')]).toEqual([true, false]);
+  });
+
+  it('one table\'s card goes to the receipt printer from a button that is only its icon; the sheet has none', async () => {
+    const one = await qrWindow(['t4']);
+    expect(iconOnly(one.part('ticket'))).toEqual(iconOnlyNamed('Print on the receipt printer'));
+    const two = await qrWindow(['t4', 't10']);
+    expect(two.part('ticket').exists()).toBe(false);
+  });
+
+  it('the receipt printer\'s card is sent at once and the notice names its printer, or says it waits there', async () => {
+    const s = await qrWindow(['t4']);
+    s.answerBy({ [TICKET]: [200, { job_id: 'j1', printer: 'Till', waits_for_device: false }] });
+    await s.part('ticket').trigger('click');
+    await flush();
+    expect(s.sent().find(({ path }) => path === TICKET)?.body).toEqual({ id: 't4' });
+    expect(toastSuccess).toHaveBeenCalledWith('Sent to Till.');
+    s.answerBy({ [TICKET]: [200, { job_id: 'j2', printer: 'Till', waits_for_device: true }] });
+    await s.part('ticket').trigger('click');
+    await flush();
+    expect(vi.mocked(toastWarning).mock.calls.at(-1)?.[0]).toContain('Till');
+  });
+
+  it('without Printing or a receipt printer it says why, with the server\'s words', async () => {
+    const s = await qrWindow(['t4']);
+    s.answer(409, { error: { code: 'online_order.no_receipt_printer', message: 'There is no receipt printer: add one in Printing to print the QR.' } });
+    await s.part('ticket').trigger('click');
+    await flush();
+    expect(toastError).toHaveBeenCalledWith('There is no receipt printer: add one in Printing to print the QR.');
+  });
+
   it('speaks Spanish', async () => {
     const s = await qrWindow(['t4'], 'es');
     expect(iconOnly(s.part('download'))).toEqual(iconOnlyNamed('Descargar PDF'));
     expect(iconOnly(s.part('print'))).toEqual(iconOnlyNamed('Imprimir en A4'));
+    expect(iconOnly(s.part('ticket'))).toEqual(iconOnlyNamed('Imprimir en la impresora de tiques'));
   });
 });

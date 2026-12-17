@@ -178,3 +178,12 @@ def test_on_screen_the_sheet_keeps_the_margins_of_its_paper():
     [look] = re.findall(r"<style>(.*?)</style>", run("online_order.qr_code.page").html, re.S)
     margin = re.search(r"@page \{ size: A4; margin: (\d+mm); \}", look).group(1)
     assert re.search(rf"@media screen \{{ \.qr-sheet \{{ padding: {margin}; \}} \}}", look)
+
+
+def test_on_screen_a_lone_card_is_the_whole_sheet_and_on_paper_it_keeps_its_place():
+    regenerate(make_table("1"))
+    [look] = re.findall(r"<style>(.*?)</style>", run("online_order.qr_code.page").html, re.S)
+    screen = re.findall(r"@media screen \{(.*?)\} \}", look, re.S)
+    lone = r"\.qr-sheet:has\(> \.qr-card:only-child\) \{ grid-template-columns: 1fr; width: 59mm; padding: 4mm;"
+    assert any(re.search(lone, rules) for rules in screen)
+    assert not re.search(lone, re.sub(r"@media screen \{.*?\} \}", "", look, flags=re.S))
