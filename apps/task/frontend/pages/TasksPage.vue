@@ -3,10 +3,11 @@
 // server-side DataTable — Title, No., Status, Priority (a coloured chip with its name), Due (red
 // «Overdue», amber «Due today»; a closed task is never late), Assignee and Project (under the row) —, the newest
 // first, «Search no. or title…», column filters behind the toolbar funnel, 50 a page. «My
-// tasks», only for whoever has a staff record: the live `task.task.mine`, dated first; a task completed
-// from its row stays in its slot, as done, until the person leaves the tab. A row offers
+// tasks», only for whoever has a staff record and kept in the address (`?view=mine`): the live `task.task.mine`, dated
+// first; a task completed from its row stays in its slot, as done, until the person leaves the tab. A row offers
 // Detail, Start and Complete where they apply; Start and Complete confirm with a short notice; the row and
-// Detail open the task's sheet; «+» opens «New task». A refused row action is said above the table.
+// Detail open the task's sheet, at an address of its own that the table keeps; «+» opens «New task». A refused row
+// action is said above the table.
 import {
   DataTable,
   type DataTableAction,
@@ -14,10 +15,12 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useRecordWindow,
+  useViewQuery,
+  ViewTabs,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
+import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
-import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -46,10 +49,13 @@ const zone = useBusinessZone();
 const dueTone = (due: string | null | undefined, status: TaskStatus) => dueToneOn(due, status, zone.value);
 const canAdd = computed(() => session.can('task.add'));
 
-// «All» and «My tasks»
-const view = ref<'all' | 'mine'>('all');
+// «All» and «My tasks», the second only for whoever has a staff record.
+type View = 'all' | 'mine';
 const me = useLive('staff.member.mine', {});
 const hasRecord = computed(() => !!me.data.value?.member);
+const views = computed<View[]>(() => (hasRecord.value ? ['all', 'mine'] : ['all']));
+const { view } = useViewQuery(views);
+const viewTabs = computed(() => views.value.map((id) => ({ id, label: t(`task.views.${id}`) })));
 
 const table = useServerTable({ sort: '-created_at' });
 const paging = tablePaging(table);
@@ -98,12 +104,11 @@ watch(
   { immediate: true },
 );
 
-function setView(next: 'all' | 'mine'): void {
-  view.value = next;
-  // Leaving the tab (or coming back to it) is when the completed ones are let go.
+// Leaving the tab (or coming back to it) is when the completed ones are let go.
+watch(view, () => {
   keptDone = new Map();
   mineRows.value = [...(mine.data.value?.rows ?? [])];
-}
+});
 
 const live = computed(() => (view.value === 'mine' ? mine : all));
 const blocked = computed(() => blockingError(live.value.error.value));
@@ -181,14 +186,15 @@ const actions = computed<DataTableAction<TaskOut>[]>(() => [
 ]);
 
 // The sheet and the form
-const sheetTaskId = ref<string | null>(null);
-const sheetOpen = ref(false);
+const client = useLiveClient();
+/** The task whose sheet is open, by its id: the table of the view keeps it in the address, so a reload or a link opens
+ *  it. */
+const { record, shown: sheetTask, open: sheetOpen, show: openSheet } = useRecordWindow<TaskOut>({
+  rows: () => (view.value === 'mine' ? mineRows.value : (all.data.value?.rows ?? [])),
+  read: (id) => client.api.call('task.task.detail', { id }),
+  readError: () => t('task.tasks.loadError'),
+});
 const formOpen = ref(false);
-
-function openSheet(row: TaskOut): void {
-  sheetTaskId.value = row.id;
-  sheetOpen.value = true;
-}
 
 // Row actions
 const setStatus = useCommand('task.task.set_status');
@@ -225,28 +231,12 @@ const dueLabel = (row: TaskOut): string | undefined => {
     :tabs="tabs"
     :tabs-label="$t('task.tabs.label')"
   >
-    <div class="task-tasks__views">
-      <ion-segment
-        data-testid="task-views"
-        :value="view"
-        :aria-label="t('task.views.label')"
-        @ion-change="setView($event.detail.value as 'all' | 'mine')"
-      >
-        <ion-segment-button
-          value="all"
-          data-testid="task-view-all"
-        >
-          <ion-label>{{ t('task.views.all') }}</ion-label>
-        </ion-segment-button>
-        <ion-segment-button
-          v-if="hasRecord"
-          value="mine"
-          data-testid="task-view-mine"
-        >
-          <ion-label>{{ t('task.views.mine') }}</ion-label>
-        </ion-segment-button>
-      </ion-segment>
-    </div>
+    <ViewTabs
+      v-model="view"
+      :views="viewTabs"
+      :label="t('task.views.label')"
+      testid="task-views"
+    />
     <PageNotices
       testid="task-tasks"
       :status="live.status.value"
@@ -255,6 +245,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
     <DataTable
       v-if="!blocked && view === 'all'"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="task-tasks"
       fill
       server-side
@@ -315,6 +306,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
     <DataTable
       v-if="!blocked && view === 'mine'"
       v-model:search="mineTable.search.value"
+      v-model:record="record"
       testid="task-mine"
       fill
       server-side
@@ -375,18 +367,14 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :task="null"
     />
     <TaskSheet
-      v-if="sheetTaskId"
+      v-if="sheetTask"
       v-model:open="sheetOpen"
-      :task-id="sheetTaskId"
+      :task-id="sheetTask.id"
     />
   </AppPage>
 </template>
 
 <style scoped>
-.task-tasks__views {
-  max-width: 22rem;
-  padding: 0 0 8px;
-}
 .task-due--overdue {
   color: var(--ion-color-danger, #c5000f);
   font-weight: 600;

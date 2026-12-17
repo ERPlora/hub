@@ -3,7 +3,7 @@
 // the saved name and colour; Delete, asked first; the project's tasks in a server-side table, the most recent first,
 // a page at a time, and «Add task», which creates it inside the project. A refusal stays inside the sheet. An employee
 // only reads it.
-import { ConfirmDialog, DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { ConfirmDialog, CopyLinkButton, DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
 import { toastError } from '@erplora/ui/shell';
 import { clearLayout, columnHeaders, layOutBox, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, onTestFinished } from 'vitest';
@@ -46,6 +46,11 @@ const SHEET_BOX_PX = 566;
 const FIRST = { project_id: 'p1', sort: '-created_at', limit: 50, offset: 0 };
 
 describe('ProjectSheet', () => {
+  it('carries «Copy link», beside «Close»: the sheet is open at the address of its project', async () => {
+    const s = await setup();
+    expect(s.wrapper.findComponent(CopyLinkButton).exists()).toBe(true);
+  });
+
   it('follows the project, and lists its tasks from the server, the most recent first, under «Tasks in this project»', async () => {
     const s = await setup();
     expect(s.params(DETAIL)).toEqual([{ id: 'p1' }]);
