@@ -142,10 +142,13 @@ valen. **+** abre el formulario: **Miembro** (solo para quien gestiona ausencias
 para sí), **Tipo** (Vacaciones, Baja por enfermedad, Asuntos propios, Formación u Otros), **Desde,
 Hasta, Día completo** (si se apaga, **Desde (hora)** y **Hasta (hora)**) y **Motivo**. El motivo y las
 notas solo los ven quien tiene permiso y la propia persona: el empleado entra en **Mis ausencias**, las suyas con su
-motivo, y una ausencia se abre con su motivo y sus notas en una ventana sobre la lista, con su propia dirección: al
-recargar o al abrir su enlace, también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla.
-Arriba, junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del
-navegador o del teléfono la cierra y deja la lista como estaba.
+motivo, y una ausencia se abre con su motivo y sus notas.
+
+#### Detalle
+Una ausencia se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace, también
+en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar enlace**
+(solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y deja la
+lista como estaba.
 
 ### Horarios
 Selector **Miembro** y la tabla de sus horarios: **Horario, Por defecto, Desde, Hasta, Activo,
