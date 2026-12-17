@@ -1,13 +1,14 @@
 // The topbar's chat window lives in the address of the screen in view (`?chat=`, or `?chat=<id>` on a conversation), so
 // the bar's button, the bell and the device's notice all open it over that screen through `/chat/window`, Back closes
 // it, a reload keeps it and the screen under it never changes. Picking a conversation or going back to the list stays the
-// same step of the history.
+// same step of the history, and so does opening it again over itself (another message's card, a device's notice).
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import type { Router } from 'vue-router';
 
-import { browserAt } from '../__tests__/browser-history';
+import { browserAt, browserOn } from '../../../../base/frontend/__tests__/browser-history';
+import routes from '../routes';
 import { BAR_WINDOW_PATH, openBarWindow, useBarWindow } from './bar-window';
 
 function barWindow(router: Router) {
@@ -50,6 +51,20 @@ describe('the topbar’s chat window', () => {
     await settle();
     expect(address(router)).toBe('/sale/pos?view=open&chat=#till');
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('opened again over itself, it keeps one step: closed, the browser’s Back does not open it again', async () => {
+    const { router, back } = await browserOn(routes, '/home', '/sale/pos');
+    back.mockRestore();
+    const window = barWindow(router);
+    await router.push(`${BAR_WINDOW_PATH}?conversation=y`);
+    await router.push(`${BAR_WINDOW_PATH}?conversation=z`);
+    expect(address(router)).toBe('/sale/pos?chat=z');
+    window.close();
+    await vi.waitFor(() => expect(address(router)).toBe('/sale/pos'));
+    router.back();
+    await vi.waitFor(() => expect(address(router)).toBe('/home'));
+    expect(window.open.value).toBe(false);
   });
 
   it('closing it goes back to the screen behind it', async () => {
