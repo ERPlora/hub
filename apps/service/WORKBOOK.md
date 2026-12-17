@@ -122,7 +122,9 @@ admitirse reservas nuevas.».
 Un servicio se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
 también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
 enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
-cierra y deja la lista como estaba. En la vista de archivados, un enlace no abre la ventana.
+cierra y deja la lista como estaba. En la vista de archivados, un enlace no abre la ventana, y
+el enlace de un servicio que se archivó después tampoco: dice «Este servicio está archivado. Restáuralo para
+editarlo.» y deja la lista.
 
 La foto del servicio (SERVICE-F34 y F35): para quien puede editar servicios, el formulario lleva «Foto»,
 con la foto (o las iniciales y «Sin foto: se ven sus iniciales»), «Elegir de la librería» y «Subir foto»
@@ -161,7 +163,8 @@ eliminados del catálogo que alguien compró: por fila solo **Movimientos** y **
 Un bono se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
 también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
 enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
-cierra y deja la lista como estaba. En la vista de eliminados, un enlace no abre la ventana.
+cierra y deja la lista como estaba. En la vista de eliminados, un enlace no abre la ventana, y
+el enlace de un bono que se eliminó después tampoco: dice «Este paquete se eliminó.» y deja la lista.
 **Nuevo paquete** abre el formulario: **Nombre, Tipo de descuento** (Porcentaje o Importe fijo),
 **Descuento (%)** o **Descuento (<moneda>)**, **Precio cerrado (<moneda>)** (en la moneda del negocio:
 «Precio cerrado (PLN)» en Polonia; sin el código, «Descuento (importe)» y «Precio cerrado», mientras el

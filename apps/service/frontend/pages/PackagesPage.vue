@@ -113,10 +113,15 @@ const actions = computed<DataTableAction<PackageOut>[]>(() => {
 
 // The form and the sheets
 const client = useLiveClient();
+/** A package deleted since its link was copied opens no form, as its row in the deleted view: the link says why. */
+function listed(found: PackageOut): PackageOut {
+  if (found.status === 'deleted') throw new Error(t('service.packages.deletedLink'));
+  return found;
+}
 /** The package open in its form, by its id: the table keeps it in the address, so a reload or a link opens it. */
 const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<PackageOut>({
   rows: () => result.value?.rows ?? [],
-  read: (id) => client.api.call('service.package.get', { id }),
+  read: async (id) => listed(await client.api.call('service.package.get', { id })),
   readError: () => t('service.packages.loadError'),
   allowed: () => canChange.value && !deletedView.value,
 });

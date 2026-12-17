@@ -97,7 +97,7 @@ a row to change it and say which professionals perform it, and **Archive** stops
 history.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:4b7d6cbca38f -->
+<!-- from WORKBOOK.md sha256:2fb4f48bae26 -->
 Table with the search box "Search service…", columns **Name** (with the photo's thumbnail before it or, without a photo,
 Services' icon), **Category, Pricing** (Fixed price, Hourly,
 From, Variable, Free), **Price** (in the business's currency), **Duration (min)** and **Status**: **Active**, **Not configured** (with the
@@ -123,7 +123,8 @@ stop.".
 A service opens in a window over the list, with its own address: on a reload or when its link is opened, also in
 another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
 (the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
-the list as it was. In the archived view, a link does not open the window.
+the list as it was. In the archived view, a link does not open the window, and neither does the link of a service
+archived since: it says "This service is archived. Restore it to edit it." and leaves the list.
 
 The service photo (SERVICE-F34 and F35): for whoever may edit services, the form has "Photo", with the
 photo (or the initials and "No photo: its initials are shown"), "Choose from the library" and "Upload
@@ -158,7 +159,7 @@ its movements, and from there you spend a session outside the checkout, give ses
 mistake. At the top, **Vouchers with no customer** gathers the vouchers whose customer was deleted.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:166fd7ab0cb5 -->
+<!-- from WORKBOOK.md sha256:510edac89602 -->
 At the top, **Vouchers with no customer** (manager, owner and administrator only). Table with the search
 box "Search package…", columns **Name, Discount, Closed price, Lines** and **Status** (Active, Archived or
 Deleted). In **Filters**, the Status filter on **Deleted** switches to the view of the vouchers deleted
@@ -166,7 +167,8 @@ from the catalogue that someone bought: per row only **Movements** and **Sold vo
 A voucher opens in a window over the list, with its own address: on a reload or when its link is opened, also in
 another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
 (the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
-the list as it was. In the deleted view, a link does not open the window.
+the list as it was. In the deleted view, a link does not open the window, and neither does the link of a voucher
+deleted since: it says "This package was deleted." and leaves the list.
 **New package** opens the form: **Name, Discount type** (Percentage or Fixed amount), **Discount (%)** or
 **Discount (<currency>)**, **Closed price (<currency>)** (in the business's currency: "Closed price (PLN)" in
 Poland; without the code, "Discount (amount)" and "Closed price", while the business has not answered; "Leave

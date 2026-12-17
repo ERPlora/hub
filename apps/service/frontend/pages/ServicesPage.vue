@@ -153,10 +153,15 @@ const actions = computed<DataTableAction<ServiceOut>[]>(() => {
 });
 
 // The form: a service opens in it by its id, which the table keeps in the address, so a reload or a link opens it.
+// A service archived since its link was copied opens no form, as its row in the archived view: the link says why.
+function offered(found: ServiceOut): ServiceOut {
+  if (!found.is_active) throw new Error(t('service.services.archivedLink'));
+  return found;
+}
 const client = useLiveClient();
 const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<ServiceOut>({
   rows: () => result.value?.rows ?? [],
-  read: (id) => client.api.call('service.service.get', { id }),
+  read: async (id) => offered(await client.api.call('service.service.get', { id })),
   readError: () => t('service.services.loadError'),
   allowed: () => canChange.value && !archivedView.value,
 });
