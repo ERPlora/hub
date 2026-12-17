@@ -2,7 +2,7 @@
 // operation. A browser opens what it shows by itself in a new tab, opened at the tap (a tab opened after the wait is
 // what a popup blocker stops) and pointed at the file once it came; anything else is saved. The installed app opens no
 // tab: the file goes to the device's Downloads (`saveFile`).
-import { nativeBridge } from '@erplora/ui/shell';
+import { nativeBridge, tapStartedAnAction } from '@erplora/ui/shell';
 
 import { base64ToBlob } from './data';
 import { saveFile } from './download';
@@ -31,6 +31,8 @@ export async function openAttachment(
   fetchIt: () => Promise<FetchedFile>,
   { t, win = window }: { t: Translate; win?: object },
 ): Promise<void> {
+  // Nothing turns off while the file comes: the repeat of this tap must not bring it again.
+  tapStartedAnAction();
   const inApp = nativeBridge(win) !== null;
   const tab = !inApp && viewable(file.content_type) ? (win as Opener).open('', '_blank') : null;
   let fetched: FetchedFile;

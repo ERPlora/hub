@@ -375,7 +375,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:93bd712471b4 -->
+<!-- from WORKBOOK.md sha256:fb73683955c8 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -391,7 +391,8 @@ Steps:
    in the footer, opens the same window; on closing it, the visitor is at the same place on the page. A visit that
    does not open the window does not load the chat.
 5. If Menus and combos has a menu published, the bar and the footer lead with «Our menus», which opens the
-   business's menus' page.
+   business's menus' page in the website's look: its design, its palette, its background and its letters, and its bar
+   and its footer, with the same links and "Log in".
 6. If Online booking takes bookings (its booking page is on), **Book** goes in the bar, after «Our menus», and is the
    header's first button, ahead of «Chat on WhatsApp» (or «Contact us») and «Find us»; both open the business's booking
    page.

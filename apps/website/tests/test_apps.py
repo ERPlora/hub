@@ -69,6 +69,7 @@ def test_the_operations_of_the_app():
         "website.public.reviews",
         *CARD_ONLY,
         *EXPORT_ONLY,
+        *DOOR_ONLY,
     }
     assert {name for name, op in operations.items() if op.kind == "command"} == {
         "website.site.save",
@@ -81,7 +82,7 @@ def test_the_operations_of_the_app():
 def test_the_public_operations_need_no_permission_and_the_rest_do():
     operations = website_operations()
     public = {name for name, op in operations.items() if op.permission is None}
-    assert public == {"website.public.site", "website.public.catalog", "website.public.reviews"}
+    assert public == {"website.public.site", "website.public.catalog", "website.public.reviews", *DOOR_ONLY}
     assert {op.permission for name, op in operations.items() if name not in public} == {
         "website.view",
         "website.manage",
@@ -104,6 +105,8 @@ def test_the_public_operations_need_no_permission_and_the_rest_do():
 CARD_ONLY = {"website.image.get", "website.category.get"}
 #: What only an export of the business reads, to carry each image of the page inside the file. No tool, no route.
 EXPORT_ONLY = {"website.image.download"}
+#: What only base's public door reads, for the business's other public pages to wear the site's look. No tool, no route.
+DOOR_ONLY = {"website.public.look"}
 SCREEN_ONLY = {
     "website.site.preview",
     "website.image.upload",
@@ -113,6 +116,7 @@ SCREEN_ONLY = {
     "website.public.reviews",
     *CARD_ONLY,
     *EXPORT_ONLY,
+    *DOOR_ONLY,
 }
 
 

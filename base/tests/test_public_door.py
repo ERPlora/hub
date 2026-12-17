@@ -28,7 +28,7 @@ from apps.online_booking.tests.conftest import (
     no_rule_of_hours,
     open_salon,
 )
-from base import activation
+from base import activation, public_home
 from base.image_catalog import catalog_image
 from base.media import media
 from base.models.activation import AppActivation
@@ -80,6 +80,17 @@ def test_the_booking_page_is_the_shell_for_a_visitor_without_a_session(client):
     _, door_block = json_block(response, "public-door")
     assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
     assert "no-store" in response["Cache-Control"]
+
+
+def test_the_page_wears_the_look_of_the_business_s_published_website(client, monkeypatch):
+    # The website's template, palette and letters reach the page with its HTML: it paints in them from the start.
+    look = {"template": "classic", "mode": "light"}
+    monkeypatch.setattr(public_home, "look", lambda request: look if request.hub.slug == A.key else None)
+    _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
+    assert door_block == {"currency": "EUR", "currency_decimals": 2, "look": look}
+    monkeypatch.setattr(public_home, "look", lambda request: None)
+    _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
+    assert door_block == {"currency": "EUR", "currency_decimals": 2}
 
 
 def policy(response) -> dict[str, str]:

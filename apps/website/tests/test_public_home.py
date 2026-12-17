@@ -23,6 +23,8 @@ from apps.website.models import Site
 from apps.website.queries.public import page_cache_key
 from apps.website.render import local_day
 from apps.website import reviews
+from apps.website.look import LETTERS
+from apps.website.palettes import resolve
 from apps.website.tests.conftest import (
     HOST,
     HUB_DB,
@@ -40,6 +42,7 @@ from apps.website.tests.conftest import (
 from base.models import Hub
 from base.tenancy.context import current_alias, use_hub
 from base.tests.test_middleware import jump_target
+from base.tests.test_spa import json_block
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("website_manifest")]
 
@@ -416,6 +419,47 @@ def test_the_kept_page_follows_the_menus_publishing_within_a_minute(client, monk
     run("combo.combo.publish", {"combo": "Menu of the day"})
     later(monkeypatch, 122)
     assert menus_links(visit(client).content.decode()) == [f"/p/{A.key}/menu"] * 2
+
+
+
+# The look the menus' page wears
+
+
+def menus_page(client, language="en"):
+    """The menus' page as a visitor's browser opens it: base's public door with the business's money and, while it
+    publishes its website, the website's look."""
+    response = client.get(f"/p/{A.key}/menu", HTTP_HOST=A_HOST, HTTP_ACCEPT=HTML, HTTP_ACCEPT_LANGUAGE=language)
+    assert response.status_code == 200
+    return json_block(response, "public-door")[1]
+
+
+def test_the_menus_page_wears_the_published_site_s_look_in_the_visitor_s_language(client):
+    # flow: COMBO-F17 — the template, palette, letters, name and links of the site, as the page paints them.
+    make_combo("Menu of the day", is_published=True)
+    publish(template="minimal")
+    look = menus_page(client, language="es")["look"]
+    assert (look["template"], look["letters"], look["name"]) == ("minimal", LETTERS["minimal"], "Pepe's Bistro")
+    assert look["light"]["primary"] == resolve("forest", None)["light"]["primary"]
+    assert look["bar_links"][0] == look["footer_links"][0] == {"href": f"/p/{A.key}/menu", "label": "Nuestros menús"}
+    assert look["login"] == {"href": "/auth/login", "label": "Entrar"}
+
+
+def test_without_a_published_site_the_menus_page_wears_no_look(client):
+    make_combo("Menu of the day", is_published=True)
+    assert "look" not in menus_page(client)
+    publish()
+    run("website.site.unpublish")
+    assert "look" not in menus_page(client)
+
+
+def test_a_site_gone_offline_after_the_check_gives_no_look(rf):
+    # Between «is it published?» and the look the owner may take it offline: the page then wears none.
+    publish()
+    request = rf.get(f"/p/{A.key}/menu", HTTP_HOST=A_HOST)
+    request.hub, request.LANGUAGE_CODE = Hub.objects.get(slug=A.key), "en"
+    assert public_home.look(request)["template"] == "classic"
+    run("website.site.unpublish")
+    assert public_home.look(request) is None
 
 
 # «Book», to the booking page

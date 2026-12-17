@@ -57,13 +57,14 @@ class JobCreateIn(Closed):
         description="Idempotency key of the caller (sale-<id>-receipt): two requests with the same key are one job. "
         "Without it, a new one.",
     )
-    document_type: DocumentType = Field(description="Which document it is: the eight the printer knows how to paint.")
+    document_type: DocumentType = Field(description="Which document it is: one of those the printer knows how to paint.")
     document: dict[str, JsonValue] = Field(
         default_factory=dict,
         description="The structured document (never HTML for a receipt printer), with the fields the printer reads: "
         "a receipt has business_name, receipt_id, items [{name, quantity, total}], subtotal, tax_amount, total, "
         "payment_method, qr_data…; a barcode_label has product_name, barcode, price and price_per (what the price is "
-        "for, «kg» or «100 g»; empty for one unit). Amounts in units (12.50).",
+        "for, «kg» or «100 g»; empty for one unit); a qr_card has title (the table), detail (its zone), scan (what "
+        "scanning does) and qr_data (the address its code opens). Amounts in units (12.50).",
     )
     format: JobFormat = Field("receipt", description="receipt (a thermal printer) or a4 (the computer's printer).")
     html: str | None = Field(None, description="The whole A4 page, for an a4 job only (no scripts, at most 2 MB).")

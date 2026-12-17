@@ -3,15 +3,15 @@
 // «Remove price» of a price list removed the price and then said «That price no longer exists.», and «Save» of a new
 // customer made two cards of the same person. And a list row's action that the page leaves on took it as soon as a
 // quick action was done: Reports «Duplicate» made two copies. Each case double taps as the QA's tablet held sideways
-// does: the action goes out once and nothing says it failed. The till's «+» is the other way round:
-// it turns off while each figure is saved, and tapping it twice quickly still asks for two more.
+// does: the action goes out once and nothing says it failed. The till's «+» and «−» are the other way round: each tap
+// counts, also the second of a double tap that lands while the first figure is still being saved.
 // flow: PRINTING-F05 PRICING-F08 CUSTOMER-F01 REPORTS-F07 SALE-F01
-import { type Browser, expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { doubleTap } from './click-landing';
 import { cleanUp as cleanCustomers, customersReady, e2eName, inputOf } from './customer-helpers';
 import { api } from './hub-api';
-import { login, saveSessionForTheSweep } from './login';
+import { onTablet, TABLET } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { cleanPricing, CODE, createProduct, dialog, newList, post, ready, row, stamp, TAG as PRICING } from './pricing-helpers';
@@ -25,8 +25,6 @@ import { toastSaying } from './toast-helpers';
 
 const TAG = 'e2e Tap150';
 const RUN = stamp();
-/** The QA's Lenovo held sideways, as the native app's window. */
-const TABLET = { width: 1280, height: 761 };
 const ITEMS = 'pricing-items';
 
 const REPORT = `${TAG} Weekly sales`;
@@ -42,15 +40,6 @@ function cleanUp(): void {
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
 test.afterAll(cleanTill);
-
-/** The owner on `next`, on a touch screen the size of the tablet. */
-async function onTablet(browser: Browser, next: string): Promise<{ page: Page; close(): Promise<void> }> {
-  const context = await browser.newContext({ baseURL: A, viewport: TABLET, hasTouch: true, locale: 'en-US' });
-  const page = await context.newPage();
-  await login(page, A, next);
-  await saveSessionForTheSweep(context);
-  return { page, close: () => context.close() };
-}
 
 /** Nothing on the page says the action failed: neither the server's refusal nor an error notice. */
 async function noFailureShown(page: Page, refusal?: string): Promise<void> {
@@ -133,27 +122,63 @@ test('CUSTOMER-F01: a double tap on «Save» of a new customer makes one card', 
   }
 });
 
-test('SALE-F01: two quick taps on «+» of a line of the check ask for two more', async ({ browser }) => {
-  const dish = await dishForTheTill(browser, 'Tap150', RUN);
-  const { page, close } = await onTablet(browser, '/sale/pos');
-  try {
-    await addToTill(page, dish);
-    const line = shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: dish.name }).first();
-    await expect(line).toBeAttached();
-    await openTillCart(page);
-    const figure = line.locator('[data-testid=pos-qty-field]');
-    await expect(figure).toHaveValue('1');
-    await settled(page);
+/** Two quick taps on «+» or «−» of a line of the check: the figure the line starts at, the button, how the tablet takes
+ *  the double tap (`doubleTap`) and the figure it ends at. */
+const TILL_STEPS = [
+  {
+    title: 'two quick taps on «+» of a line of the check ask for two more',
+    dish: 'Tap150',
+    from: '1',
+    button: 'plus',
+    tap: { latencyMs: 0 },
+    to: '3',
+  },
+  {
+    title: 'two quick taps on «+» of a line ask for two more while the first one is being saved',
+    dish: 'Tap150Plus',
+    from: '1',
+    button: 'plus',
+    tap: { late: false },
+    to: '3',
+  },
+  {
+    title: 'two quick taps on «−» of a line ask for two less while the first one is being saved',
+    dish: 'Tap150Minus',
+    from: '3',
+    button: 'minus',
+    tap: { late: false },
+    to: '1',
+  },
+];
 
-    const statuses = await doubleTap(page, line.locator('[data-testid=pos-qty-plus]'), '/sale/orders/update_line', { latencyMs: 0 });
+for (const step of TILL_STEPS) {
+  test(`SALE-F01: ${step.title}`, async ({ browser }) => {
+    const dish = await dishForTheTill(browser, step.dish, RUN);
+    const { page, close } = await onTablet(browser, '/sale/pos');
+    try {
+      await addToTill(page, dish);
+      const line = shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: dish.name }).first();
+      await expect(line).toBeAttached();
+      await openTillCart(page);
+      const figure = line.locator('[data-testid=pos-qty-field]');
+      await expect(figure).toHaveValue('1');
+      if (step.from !== '1') {
+        await figure.fill(step.from);
+        await figure.press('Enter');
+        await expect(figure).toHaveValue(step.from);
+      }
+      await settled(page);
 
-    expect(statuses, 'the figures the two taps asked for').toEqual([200, 200]);
-    await expect(figure).toHaveValue('3');
-    await noFailureShown(page);
-  } finally {
-    await close();
-  }
-});
+      const statuses = await doubleTap(page, line.locator(`[data-testid=pos-qty-${step.button}]`), '/sale/orders/update_line', step.tap);
+
+      expect(statuses, 'the figures the two taps asked for').toEqual([200, 200]);
+      await expect(figure).toHaveValue(step.to);
+      await noFailureShown(page);
+    } finally {
+      await close();
+    }
+  });
+}
 
 test('REPORTS-F07: a double tap on «Duplicate» of a report makes one copy', async ({ browser }) => {
   const { context, page } = await localOwner(browser, TABLET, { hasTouch: true });

@@ -36,6 +36,7 @@ from . import (
     revenue as revenue,
     revenue_breakdown as revenue_breakdown,
     owed as owed,
+    list_totals as list_totals,
     catalog as catalog,
     records as records,
     overdue as overdue,

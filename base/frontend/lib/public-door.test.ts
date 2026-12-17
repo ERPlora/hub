@@ -5,6 +5,7 @@ import { ApiError, RECAPTCHA_SCRIPT_ORIGINS } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DOOR_CONFIG as CONFIG, doorDeps as deps, doorDocument as doc, jsonAnswer as json } from '../__tests__/public-door-deps';
+import { LOOK } from '../__tests__/public-look';
 import { doorRoutes, doorScriptOrigins, doorSlug, openPublicDoor } from './public-door';
 
 const OPERATIONS = ['invoice.public.ticket', 'invoice.public.substitute'] as const;
@@ -54,6 +55,17 @@ describe('the public door of a page without a session', () => {
   it('names the business whose page it is, for a page whose address does not (the chat’s `/chat`)', () => {
     expect(doorSlug(doc(JSON.stringify({ slug: 'salon-lucia', currency: 'EUR', currency_decimals: 2 })))).toBe('salon-lucia');
     expect(doorSlug(doc())).toBe('');
+  });
+
+  it('the page wears the look of the business’s published website its HTML carries', () => {
+    const block = JSON.stringify({ currency: 'EUR', currency_decimals: 2, look: LOOK });
+    expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}), doc(block))).look).toEqual(LOOK);
+  });
+
+  it('without a published website, or without the block, the page wears no look', () => {
+    const block = JSON.stringify({ currency: 'EUR', currency_decimals: 2 });
+    expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}), doc(block))).look).toBeNull();
+    expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}))).look).toBeNull();
   });
 });
 

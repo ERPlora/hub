@@ -1049,9 +1049,11 @@ Todas las claves son UUIDv7.
   una redirección de `routes.ts`, que vue-router resuelve antes de cualquier guarda, pone ese parámetro sobre la
   dirección de la pantalla a la vista como un paso más del historial. Así la pantalla no se deja (no pregunta si salir
   sin guardar), conserva lo que tenía (la cuenta de la caja) y sus propios parámetros, y el Atrás cierra la ventana.
-  Elegir una conversación y **Atrás** a la lista sustituyen su paso; cerrarla vuelve atrás o, si se abrió desde un
-  enlace, pone la pantalla sin la ventana en su lugar (`lib/address-dialog.ts`, lo mismo que la conversación sobre la
-  lista). Es la misma ventana de la pantalla (`ConversationWindow`, con la conversación de `TeamConversation`) con la
+  Elegir una conversación y **Atrás** a la lista sustituyen su paso, y también otra apertura con la ventana ya abierta
+  (la tarjeta de otro mensaje, un aviso de la app): la redirección conserva el `push` con que se pidió, así que una
+  guarda de `lib/bar-window.ts` la convierte en `replace`. Cerrarla vuelve atrás o, si se abrió desde un enlace, pone la
+  pantalla sin la ventana en su lugar (`closeAddressWindow` de `base/frontend/lib/address-window.ts`, el mismo cierre
+  que la conversación sobre la lista y el panel de la Bandeja de correo), y el Atrás no la vuelve a abrir. Es la misma ventana de la pantalla (`ConversationWindow`, con la conversación de `TeamConversation`) con la
   tabla de la pantalla (`ConversationsTable`) en su lugar mientras no hay ninguna elegida, sin buscador, filtros ni
   descarga; la tabla va en una caja con `ion-content-scroll-host`, donde el teléfono carga las filas siguientes al
   llegar al final. Al cambiar de pantalla (el enlace a la ficha) se cierra, y el Atrás la vuelve a abrir.

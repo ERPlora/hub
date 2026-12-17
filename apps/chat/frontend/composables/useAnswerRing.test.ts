@@ -1,7 +1,7 @@
 // The customer's ring on the chat page: each new answer of the business rings the common chime once, also with the tab
 // out of sight. What was there when the conversation opened, the customer's own messages and the earlier ones brought
 // by «See earlier messages» ring nothing; what comes back after a cut rings once. Inside the website's window, closed,
-// the page stays silent and what arrives meanwhile does not ring later.
+// the page stays silent and what arrives meanwhile does not ring later, also in a browser without `checkVisibility`.
 import type { SupportChatMessage, SupportChatThread } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
@@ -35,6 +35,11 @@ function ringing() {
 /** The page as the frame of the website's chat window, open or closed. */
 function inWindow(open: boolean): void {
   vi.stubGlobal('frameElement', { checkVisibility: () => open });
+}
+
+/** The same frame in a browser without `checkVisibility` (Safari before 17.4): a closed window's frame has no box. */
+function inWindowOfAnOldSafari(open: boolean): void {
+  vi.stubGlobal('frameElement', { getClientRects: () => (open ? [{ width: 400, height: 600 }] : []) });
 }
 
 afterEach(() => {
@@ -95,6 +100,18 @@ describe('useAnswerRing', () => {
     await shows(ASKS, ANSWER, THANKS);
     expect(play).not.toHaveBeenCalled();
     await shows(ASKS, ANSWER, THANKS, message('a4', 4));
+    expect(play).toHaveBeenCalledTimes(1);
+    scope.stop();
+  });
+
+  it('in a browser without checkVisibility, the open window rings and the closed one does not', async () => {
+    const { play, shows, scope } = ringing();
+    await shows(ASKS);
+    inWindowOfAnOldSafari(false);
+    await shows(ASKS, ANSWER);
+    expect(play).not.toHaveBeenCalled();
+    inWindowOfAnOldSafari(true);
+    await shows(ASKS, ANSWER, NEXT);
     expect(play).toHaveBeenCalledTimes(1);
     scope.stop();
   });

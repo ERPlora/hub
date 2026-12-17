@@ -3,6 +3,7 @@
 // string, which servers log: a personal link's token travels in it), and the business's slug and money from the page's
 // own HTML (`public-door`), since a visitor has no session to read `base.business.get` with. With reCAPTCHA on, the block also
 // names the page's sends (`base/public_recaptcha.py`): each carries Google's token of its action, a read never asks.
+// While the business publishes its website, the block carries the website's look too (`base/public_home.py`).
 import type { Money } from '@erplora/ui/components';
 import {
   type ApiClient,
@@ -18,6 +19,7 @@ import {
 import { computed, type ComputedRef } from 'vue';
 
 import { readJsonBlock } from './embedded';
+import type { PublicLook } from './public-look';
 
 /** What a public page calls the business with, and the money it writes its amounts in (unknown without it). */
 export interface PublicDoorClient {
@@ -25,6 +27,8 @@ export interface PublicDoorClient {
   money: ComputedRef<Money | undefined>;
   /** reCAPTCHA's site key, for the page's form; empty while it is off or the page only reads. */
   recaptchaSiteKey: string;
+  /** The look of the business's published website, which the page may wear; `null` without one. */
+  look: PublicLook | null;
 }
 
 export interface DoorDeps extends HeaderDeps {
@@ -34,12 +38,14 @@ export interface DoorDeps extends HeaderDeps {
   recaptchaToken?: (siteKey: string, action: string) => Promise<string | undefined>;
 }
 
-/** What base embeds as `public-door`; `recaptcha` only while it is on, on a page that sends. */
+/** What base embeds as `public-door`; `recaptcha` only while it is on, on a page that sends; `look` only while the
+ *  business publishes its website. */
 interface DoorBlock {
   slug: string;
   currency: string;
   currency_decimals: number;
   recaptcha?: { site_key: string; actions: Record<string, string> };
+  look?: PublicLook;
 }
 
 export function doorRoutes(slug: string, operations: readonly string[]): OperationRoutes {
@@ -98,5 +104,6 @@ export function openPublicDoor(config: SpaConfig, page: PublicPage, deps: DoorDe
     api: recaptcha ? withTokens(api, recaptcha, deps.recaptchaToken ?? recaptchaToken) : api,
     money: computed(() => (block ? { currency: block.currency, decimals: block.currency_decimals } : undefined)),
     recaptchaSiteKey: recaptcha?.site_key ?? '',
+    look: block?.look ?? null,
   };
 }

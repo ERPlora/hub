@@ -17,7 +17,9 @@ function newestAnswer(messages: readonly SupportChatMessage[]): number | undefin
 /** False while the page is the frame of a closed window: the website's chat window keeps its frame when closed. */
 function inView(): boolean {
   const frame = window.frameElement;
-  return !frame || frame.checkVisibility();
+  if (!frame) return true;
+  // Safari before 17.4 has no checkVisibility; a closed window hides its frame, which then has no box.
+  return typeof frame.checkVisibility === 'function' ? frame.checkVisibility() : frame.getClientRects().length > 0;
 }
 
 export function useAnswerRing(

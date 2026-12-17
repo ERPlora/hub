@@ -4,7 +4,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { closeDialog } from '../lib/address-dialog';
+import { closeAddressWindow } from '../../../../base/frontend/lib/address-window';
 
 const PARAM = 'conversation';
 
@@ -22,7 +22,7 @@ export function useOpenConversation() {
   }
 
   function close(): void {
-    if (openId.value) closeDialog(router, PARAM);
+    if (openId.value) void closeAddressWindow(router, [PARAM]);
   }
 
   return { openId, open, close };

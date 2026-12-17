@@ -41,3 +41,13 @@ def resolve_category_text(text: str) -> tuple[str | None, str | None]:
     if alias is not None:
         return alias.category.key, "alias"
     return None, None
+
+
+def own_category_by_name(text: str) -> TaxCategory | None:
+    """A category of the business's own whose name is ``text``, compared normalised, also a deactivated one (to bring it
+    back by voice); never a similar one."""
+    text = normalize_text(text)
+    for category in TaxCategory.objects.filter(is_system=False).only("key", "name").order_by("key", "id"):
+        if normalize_text(category.name) == text:
+            return category
+    return None

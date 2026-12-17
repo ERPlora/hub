@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 import type { Router } from 'vue-router';
 
-import { browserAt } from '../__tests__/browser-history';
+import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
 import { useOpenConversation } from './useOpenConversation';
 
 function opened(router: Router) {
