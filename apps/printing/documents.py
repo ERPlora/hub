@@ -2,7 +2,7 @@
 the printer, made here at the door so a document that would come out wrong is refused when it is asked for
 (WORKBOOK «Contrato con la plataforma»).
 
-The bytes are the app's (``crates/peripherals/src/escpos.rs`` of ERPlora/app, ``erplora_print``): the
+The bytes are the app's (``crates/peripherals/src/escpos`` of ERPlora/app, ``erplora_print``): the
 document travels structured, never rendered on the server. This file holds no ORM.
 """
 
@@ -20,6 +20,7 @@ DOCUMENT_TYPES = (
     "barcode_label",
     "cash_session_report",
     "prebill",
+    "qr_card",
     "generic",
 )
 
@@ -43,6 +44,7 @@ TOO_LARGE = _("The document is larger than 512 KB.")
 BILL_WITHOUT_LINES = _("A bill has lines to charge for: this one has none.")
 INVOICE_NEEDS = _("A full invoice needs “%(field)s”.")
 INVOICE_NEEDS_BREAKDOWN = _("A full invoice needs “tax_breakdown”: one {rate, base, tax} per VAT rate.")
+CARD_NEEDS_ADDRESS = _("A QR card needs the address its code opens (“qr_data”).")
 
 #: What a full invoice cannot do without (``check_full_invoice`` of the renderer).
 _INVOICE_FIELDS = ("vat_number", "receipt_id", "customer_name", "customer_tax_id")
@@ -66,7 +68,31 @@ def _breakdown_ok(rows: Any) -> bool:
     )
 
 
-def problems(document_type: str, document: Any) -> str | None:  # noqa: PLR0911
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _bill_problem(document: dict) -> str | None:
+    items = document.get("items")
+    return None if isinstance(items, list) and items else str(BILL_WITHOUT_LINES)
+
+
+def _invoice_problem(document: dict) -> str | None:
+    missing = next((field for field in _INVOICE_FIELDS if not _text(document.get(field))), None)
+    if missing:
+        return str(INVOICE_NEEDS) % {"field": missing}
+    return None if _breakdown_ok(document.get("tax_breakdown")) else str(INVOICE_NEEDS_BREAKDOWN)
+
+
+def _card_problem(document: dict) -> str | None:
+    return None if _text(document.get("qr_data")) else str(CARD_NEEDS_ADDRESS)
+
+
+#: What each document cannot do without, as the renderer checks it before painting.
+_CHECKS = {"prebill": _bill_problem, "invoice": _invoice_problem, "qr_card": _card_problem}
+
+
+def problems(document_type: str, document: Any) -> str | None:
     """Why the printer would refuse ``document`` (a sentence for a person), or ``None``."""
     if not isinstance(document, dict):
         return str(NOT_AN_OBJECT)
@@ -76,18 +102,8 @@ def problems(document_type: str, document: Any) -> str | None:  # noqa: PLR0911
         return str(NOT_JSON)
     if size > MAX_DOCUMENT_BYTES:
         return str(TOO_LARGE)
-    if document_type == "prebill":
-        items = document.get("items")
-        if not (isinstance(items, list) and items):
-            return str(BILL_WITHOUT_LINES)
-    if document_type == "invoice":
-        for field in _INVOICE_FIELDS:
-            value = document.get(field)
-            if not (isinstance(value, str) and value.strip()):
-                return str(INVOICE_NEEDS) % {"field": field}
-        if not _breakdown_ok(document.get("tax_breakdown")):
-            return str(INVOICE_NEEDS_BREAKDOWN)
-    return None
+    check = _CHECKS.get(document_type)
+    return check(document) if check else None
 
 
 def reference(document: dict) -> str:

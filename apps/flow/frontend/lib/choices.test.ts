@@ -20,6 +20,7 @@ describe('a value of a closed list', () => {
   it('names a status with the words of the app that keeps it, for the thing it is the status of', () => {
     expect(choiceLabel({ action: 'task.task.list', field: 'status' }, 'done', es)).toBe('Hecha');
     expect(choiceLabel({ action: 'printing.job.list', field: 'status' }, 'done', es)).toBe('Impreso');
+    expect(choiceLabel({ action: 'printing.job.create', field: 'document_type' }, 'qr_card', es)).toBe('Tarjeta QR');
     expect(choiceLabel({ action: 'sale.sale.list', field: 'status' }, 'voided', es)).toBe('Anulada');
     expect(choiceLabel({ action: 'payment.payment.list', field: 'status' }, 'cancelled', es)).toBe('Cancelado');
   });
