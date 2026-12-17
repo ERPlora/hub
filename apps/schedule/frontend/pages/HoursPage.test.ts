@@ -22,21 +22,12 @@ import {
   settle,
 } from '../__tests__/mount-schedule';
 import DayHoursModal from '../components/DayHoursModal.vue';
+import { weekDay as day } from '../__tests__/rows';
 import HoursPage from './HoursPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'schedule.week.get';
-const NINE_TO_SIX = [{ open_time: '09:00:00', close_time: '18:00:00' }];
-const day = (weekday: number, over: Partial<WeekDayOut> = {}): WeekDayOut => ({
-  weekday,
-  name: '',
-  id: `d${weekday}`,
-  is_set: true,
-  is_closed: false,
-  intervals: NINE_TO_SIX,
-  ...over,
-});
 const WEEK: WeekOut = {
   week_starts_on: 1,
   confirmed: false,

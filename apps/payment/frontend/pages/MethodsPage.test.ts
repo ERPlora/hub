@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import type { MethodOut } from '../operations';
+import { method } from '../__tests__/method';
 import { EMPLOYEE, flush, type MountOptions, mountPayment, page } from '../__tests__/mount-payment';
 import MethodFormModal from '../components/MethodFormModal.vue';
 import MethodsPage from './MethodsPage.vue';
@@ -16,16 +17,6 @@ import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'payment.method.list';
-const method = (id: string, over: Partial<MethodOut> = {}): MethodOut => ({
-  id,
-  name: 'BBVA account',
-  method_type: 'transfer',
-  bank_account_ref: '*1332',
-  is_active: true,
-  created_at: '2026-10-01T10:00:00Z',
-  updated_at: '2026-10-01T10:00:00Z',
-  ...over,
-});
 const BANK = method('m1');
 const CASH = method('m2', { name: 'Cash drawer', method_type: 'cash', bank_account_ref: '', is_active: false });
 const ROWS = [BANK, CASH];
