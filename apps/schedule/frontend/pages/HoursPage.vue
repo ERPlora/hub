@@ -130,7 +130,7 @@ async function confirmWeek(): Promise<void> {
       :columns="columns"
       route-query
       @action="({ row }) => edit(row)"
-      @row-click="(row: DayRow) => canChange && edit(row)"
+      @row-click="edit"
       @retry="refresh()"
     />
     <DayHoursModal

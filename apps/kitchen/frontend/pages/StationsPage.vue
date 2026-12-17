@@ -137,7 +137,7 @@ async function confirmDelete(): Promise<void> {
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @action="onStationAction"
-      @row-click="(row: StationOut) => canManage && edit(row)"
+      @row-click="edit"
       @primary-action="create()"
       @retry="refresh()"
     >
