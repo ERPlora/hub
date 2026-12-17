@@ -8,17 +8,10 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { FOUR_SIZES, shown } from './page-on-view';
 import { A } from './stack';
 import { noHorizontalScroll, settled } from './service-helpers';
 import { cleanUp, metaGraph, pushChannel, restorePhoto, seedErplora } from './whatsapp-helpers';
-
-const SIZES = [
-  { label: '375', width: 375, height: 667 },
-  { label: '390', width: 390, height: 844 },
-  { label: '834', width: 834, height: 1112 },
-  { label: '1440', width: 1440, height: 900 },
-];
 
 test.beforeAll(async () => {
   // erplora.com's accounts (and `a` with this Hub's id), so the owner signs in on a fresh database too.
@@ -50,7 +43,7 @@ test('with no conversation the inbox says so in every size, and a search with no
   pushChannel({ status: 'reconnect_needed' });
   await login(page, A, '/whatsapp_inbox/inbox');
   await expect(shown(page).locator('[data-testid=whatsapp-inbox-reconnect]')).toBeVisible();
-  for (const size of SIZES) {
+  for (const size of FOUR_SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await settled(page);
     await noHorizontalScroll(page, size.label);
@@ -60,7 +53,7 @@ test('with no conversation the inbox says so in every size, and a search with no
   }
 
   await shown(page).locator('[data-testid=whatsapp-inbox-search] input').fill('zz-no-such-contact');
-  for (const size of SIZES) {
+  for (const size of FOUR_SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await expect(empty(page)).toContainText('No results');
     await expect.poll(() => inSight(empty(page)), { message: `no-results state in sight at ${size.label}` }).toBe(true);
