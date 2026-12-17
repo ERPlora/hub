@@ -136,14 +136,14 @@ Empty: "No invoices yet.". Loading: "Loading…". Error: the message with "Retry
 action shows in a notice that floats and leaves on its own, without moving the table.
 
 #### Invoice detail
-<!-- from WORKBOOK.md sha256:5efadb803ffb -->
+<!-- from WORKBOOK.md sha256:222ca2d72f42 -->
 Opens from a row of **Invoices** (`/invoice/invoices/<id>`) and is the invoice itself: its A4, the one the server
 makes, the same as its PDF: it says what the invoice says, with the logo and the colour of its template today (what
 the customer received in each email is downloaded from its line in "Email"). It is centred, on white paper with the light theme and with
 the dark one, with the VeriFactu QR on top ("QR tributario:" and "VERI*FACTU") if the invoice has its record; on a
 screen narrower than the sheet, the whole A4 shrinks to the width, never cut. On the bar, Back, "Invoice {number}" and
-the icon-only buttons, which say their name when hovered: "Print / PDF", "Download PDF" and, for whoever issues
-invoices, "Send by email" and "Mark as paid" (this one, only on those that are "Issued" or "Overdue" and are not
+the icon-only buttons, which say their name when hovered: "Copy link", which copies the address of the page and says
+"Link copied", "Print / PDF", "Download PDF" and, for whoever issues invoices, "Send by email" and "Mark as paid" (this one, only on those that are "Issued" or "Overdue" and are not
 rectifying); for whoever rectifies, "Rectify" (only on those that are not rectifying, cancelled nor replaced); and
 "Full invoice", with its text, on a ticket that has not been replaced. On a narrow screen those actions go to the bar's "⋮".
 
@@ -251,11 +251,11 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:4108e14b604c -->
+<!-- from WORKBOOK.md sha256:31374ae99430 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
-quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: "Download PDF" and, for whoever
-makes quotes, "Send by email" (both, once the quote is saved), "Mark as sent" (only on a draft), "Mark as accepted" and
+quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: once the quote is saved, "Copy
+link", which copies the address of its sheet and says "Link copied"; "Download PDF" and, for whoever makes quotes, "Send by email" (both, once the quote is saved), "Mark as sent" (only on a draft), "Mark as accepted" and
 "Mark as rejected" (on a draft or a pending one) and "Save", with its text, while it can be changed. Accepted or
 partially invoiced, for whoever also issues invoices, "Convert into invoice", with its text, which opens the sheet of
 its invoice. On a narrow screen (a phone, or a tablet with the assistant's panel open) those actions go to the bar's "⋮"
@@ -359,13 +359,17 @@ They are created by themselves with your first sale: create or change one only i
 another format, or to continue the numbering you brought from another system. Only whoever keeps the series sees it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8405e0341a3c -->
+<!-- from WORKBOOK.md sha256:00d777628883 -->
 Menu **Invoicing → Series** (only with permission to keep the series). A table with "Code" (with its year: "FACT · 2026"), "Name", "Type", "Prefix", "Format" (the first number
 it gives, as in the list when it is chosen: "FACT-2026-000001"), "Current no.", "Active" and "Default"; search box "Search code, name…". On a tablet, the prefix
 and the format show when the row is opened; on a phone, also what comes after the name. **+** opens
 "New numbering series"; "Edit" (or tapping the row) opens "Edit series {code}" (INVOICE-F12,
 INVOICE-F13). Without an issuer, the same bell's notice "You cannot issue invoices yet" as in **Invoices** says
 it, once, and none on the screen.
+"Edit series {code}" opens in a window over the list, with its own address: on a reload or when its link is opened,
+also in another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy
+link** (the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and
+leaves the list as it was. "New numbering series" has no address of its own.
 Empty: "No series yet. They are created on their own with your first sale; create one only to change the prefix or
 continue another system’s numbering.". Loading: "Loading series…".
 Error: "Could not load the series" with "Retry".
@@ -912,12 +916,14 @@ refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:1f3402c63c5c -->
+<!-- from WORKBOOK.md sha256:947f1b635781 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
 Steps:
-1. In **Series**, tap "Edit" on the row (or the whole row): "Edit series FACT" opens.
+1. In **Series**, tap "Edit" on the row (or the whole row): "Edit series FACT" opens. That window has its own
+   address: with **Copy link** it is sent to another person who keeps the series, who opens it as it is, and Back
+   closes it.
 2. Change "Name", "Active", "Default series" and, while the series has issued nothing, "Prefix" (left
    empty, it is the code again), "Number format" and "Next number". "Code", "Invoice type" and "Year" are locked. A format of the list comes
    chosen; any other comes in "Other format", written in its field. "Name" says the same as the list: a
@@ -934,7 +940,9 @@ If it fails: with the series already used, prefix, format and next number are lo
 already issued invoices, so its prefix, its format and its next number can no longer change: the number
 is part of the VeriFactu chain. Create a new series if you need others." says so. A prefix or a format with which
 the series would give another one's numbers is refused under its field, as when it is created. Two
-series that already shared numbers from before keep issuing and can change everything else.
+series that already shared numbers from before keep issuing and can change everything else. The link of a series that
+no longer exists says "This numbering series does not exist." and leaves the list; whoever does not keep the series
+sees the list, without the window.
 Involved: INVOICE-F23
 
 ### INVOICE-F14 Know whether the year's numbering is ready
@@ -1020,7 +1028,7 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F19, INVOICE-F24, INVOICE-F45
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:328d386d9603 -->
+<!-- from WORKBOOK.md sha256:b95607937d1f -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -1036,7 +1044,9 @@ Steps:
    AEAT has answered and "Check at the tax agency ↗", which opens the AEAT's page of that record (in the installed app,
    in the device's browser).
 4. "Quote", "Rectifies", "Replaces", "Replaced by" and the rectifying invoices open the linked document.
-5. Back goes back to the list.
+5. **Copy link**, in the bar, copies the address of the page to send it to another person, who opens it as it is if
+   they may see that invoice.
+6. Back goes back to the list.
 In: the invoice and its A4 and, with VeriFactu, its record.
 Out: nothing; it only reads. The detail updates by itself if meanwhile it is paid, rectified or the AEAT
 answers, and the A4 loads again by itself if its record arrives after it was opened.
@@ -1431,13 +1441,14 @@ marked and the sheet says why.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F35, INVOICE-F37
 
 ### INVOICE-F31 Find and view the quotes
-<!-- from WORKBOOK.md sha256:c3870b92c1c3 -->
+<!-- from WORKBOOK.md sha256:a9e0c99da743 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
 Steps:
 1. Open **Quotes** and tap one to see its sheet, or ask the assistant for the quotes ("which quotes has the customer not
-   answered yet?", "show me quote PRE-2026-000001") or ask for them through the API.
+   answered yet?", "show me quote PRE-2026-000001") or ask for them through the API. The sheet has its own address:
+   **Copy link**, in the bar, copies it to send it to another person, who opens it as it is.
 2. The list goes from the newest date to the oldest, searches by number or customer, filters by status, customer card
    and dates, sorts by any column and goes in pages (up to 100).
 3. The quote says its number, its customer and "Attention of", its date and its validity, its rows with their amounts,
