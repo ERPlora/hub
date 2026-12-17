@@ -21,7 +21,7 @@ from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
 from apps.chat import events
-from apps.chat.keys import key_of, seal
+from apps.chat.keys import hash_key, key_of, normalized, seal
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.attachments import FOLDER, stored
 from apps.chat.queries.blocking import BLOCKED_CODE, CANNOT_WRITE, is_blocked
@@ -109,9 +109,12 @@ def _refuse_blocked(conversation: Conversation | None, data: PublicSendIn) -> No
 
 
 def _again(ctx: OperationContext, message: Message, data: PublicSendIn) -> dict:
-    """A message already kept, given again to whoever sends it again as the first answer, lost on its way, gave it."""
-    if data.key or _started_its_conversation(message):
-        return {"key": key_of(ctx.scope, message.conversation), "message": message_out(message)}
+    """A message already kept, given again to whoever sends it again as the first answer, lost on its way, gave it: with
+    its conversation's key, to whoever holds that key or started the conversation with it; to anybody else, nothing."""
+    conversation = message.conversation
+    holds_it = bool(data.key) and hmac.compare_digest(hash_key(data.key), conversation.token_hash)
+    if holds_it or (not data.key and _started_its_conversation(message)):
+        return {"key": key_of(ctx.scope, conversation), "message": message_out(message)}
     return NOTHING_SHOWN
 
 
@@ -142,7 +145,7 @@ def _keep(ctx: OperationContext, conversation: Conversation | None, data: Public
 
 def _start(ctx: OperationContext, email: str) -> Conversation:
     language = ctx.language if ctx.language in LANGUAGES else LANGUAGES[0]
-    conversation = Conversation(email=email, language=language, customer_id=lock_card_with_email(email))
+    conversation = Conversation(email=normalized(email), language=language, customer_id=lock_card_with_email(email))
     seal(ctx.scope, conversation)
     conversation.save(force_insert=True)
     return conversation

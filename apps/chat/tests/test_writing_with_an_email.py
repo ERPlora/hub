@@ -16,7 +16,7 @@ from live.live_registry import live_registry
 from live.operations import get
 
 from apps.chat import events
-from apps.chat.keys import key_for
+from apps.chat.keys import hash_key, key_for
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries import reply_emails
 from base import business_mail
@@ -103,6 +103,32 @@ def test_a_retry_gets_the_same_answer_and_writes_nothing_twice(clock, after_comm
 
     assert (first.key, first.message, again.key, again.message) == ("", None, "", None)
     assert (chat.messages.count(), len(mail.outbox)) == (2, 1)
+
+
+def test_a_retry_with_a_key_that_is_not_its_conversation_s_gets_nothing_of_it():
+    chat = started()
+    own = Browser(address=OTHER_DEVICE).send("Soy Luis", email="luis@correo.example").key
+    payload = {"text": "¿Qué me dijisteis?", "email": CARMEN, "client_key": str(uuid.uuid4())}
+    impostor = Browser(address=OTHER_DEVICE)
+    impostor.call("chat.public.send", payload)
+
+    for key in ("anything", own, key_for(uuid.uuid7(), CARMEN)):
+        again = impostor.call("chat.public.send", {**payload, "key": key})
+        assert (again.key, again.message) == ("", None)
+    owner = Browser().call("chat.public.send", {**payload, "key": key_of(chat)})
+    assert (owner.key, owner.message.text) == (key_of(chat), "¿Qué me dijisteis?")
+
+
+def test_an_email_whose_capitals_the_database_lowers_otherwise_still_has_one_conversation(clock, after_commit, salon):
+    first = Browser().send("Hola", email="carmen@İSTANBUL.com.tr")
+
+    sent = after_commit(lambda: from_another_browser("Otra vez", email="CARMEN@İSTANBUL.COM.TR"))
+
+    chat = Conversation.objects.get()
+    assert (sent.key, chat.messages.count()) == ("", 2)
+    [email] = mail.outbox
+    assert email.body.splitlines()[1] == f"{BASE}/{first.key}"
+    assert chat.token_hash == hash_key(first.key)
 
 
 def test_a_blocked_email_is_refused_under_its_field_as_before():

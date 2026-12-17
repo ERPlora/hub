@@ -2,6 +2,7 @@
 key opens, with whether its customer gets the team's answers by email and whether the team blocked it. The website reads
 the page too, for its button. An email alone opens nothing."""
 
+from django.db.models import Value
 from django.db.models.functions import Lower, Trim
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -36,9 +37,10 @@ def by_key(key: str, *, lock: bool = False) -> Conversation:
 
 
 def of_email(email: str, *, lock: bool = False) -> Conversation | None:
-    """The one conversation of ``email`` in this business, compared as the chat compares emails; none yet."""
+    """The one conversation of ``email`` in this business, compared by the expression of its unique constraint, so that
+    it finds whatever that constraint would refuse to start again; none yet."""
     rows = Conversation.objects.select_for_update(of=("self",)) if lock else Conversation.objects
-    return rows.alias(address=Lower(Trim("email"))).filter(address=normalized(email)).first()
+    return rows.alias(address=Lower(Trim("email"))).filter(address=Lower(Trim(Value(normalized(email))))).first()
 
 
 # Not an assistant tool: the chat page's read, for its visitor, and the website's, for its button.
