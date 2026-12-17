@@ -146,9 +146,13 @@ máximas», la casilla «Se puede elegir la misma opción más de una vez» y «
 
 #### Página de los menús (el cliente, sin sesión)
 La que ve el cliente en su móvil, sin iniciar sesión, en `/p/<negocio>/menu` de la dirección del negocio
-(`https://bar-pepe.erplora.com/p/bar-pepe/menu`): el logo y el nombre del negocio con «Nuestros menús» y, debajo, cada
-menú publicado que el TPV ofrece ahora, con su foto, su nombre, su precio cerrado y sus platos con lo que se puede
-elegir hoy (COMBO-F17). No tiene menú lateral ni barra de la app: solo los menús.
+(`https://bar-pepe.erplora.com/p/bar-pepe/menu`): «Nuestros menús» y, debajo, cada menú publicado que el TPV ofrece
+ahora, con su foto, su nombre, su precio cerrado y sus platos con lo que se puede elegir hoy (COMBO-F17). Con más de un
+menú, una pestaña por menú, con su nombre, enseña uno cada vez; con uno solo, no hay pestañas. Si el negocio tiene
+publicada su página web, la página lleva su aspecto: su diseño, su paleta, su fondo y sus letras, y la barra y el pie
+de la web de borde a borde, con sus enlaces (también los de sus secciones, que llevan a la web), «Nuestros menús»
+marcado y «Entrar». Sin web publicada, el logo y el nombre del negocio encabezan la página. No tiene menú lateral ni
+barra de la app: solo los menús.
 
 ## Estados de cada pantalla
 
@@ -635,23 +639,35 @@ Actor: cliente (sin sesión)
 Pantalla: Página de los menús (`/p/<negocio>/menu`, en la dirección del negocio)
 Pasos:
 1. El cliente abre la dirección de los menús del negocio desde un enlace, sin iniciar sesión.
-2. Arriba, el logo y el nombre del negocio con «Nuestros menús». Debajo, cada menú publicado que el TPV ofrece ahora,
-   en el orden de la lista de menús: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y
-   cada plato («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si
-   lo tiene («+2,00 €») y sus alérgenos («Alérgenos: Gluten, Leche»).
-3. La página lee los menús al abrirse: un plato que se agota, un precio que cambia o un menú que se quita de la venta
-   se ve al volver a abrirla, sin publicar nada otra vez.
-4. Los textos de la página salen en el idioma del cliente (español o inglés); los nombres de los menús, de los platos y
+2. Arriba, «Nuestros menús». Si el negocio tiene publicada su página web, la página lleva el aspecto de la web: su
+   diseño, su paleta y su fondo (claro u oscuro como la web; en «Automático», como el móvil) y sus letras, con la barra
+   y el pie de la web de borde a borde y con el carácter de su diseño (en Llamativa, oscuros y en mayúsculas; en
+   Minimalista, el nombre en mayúsculas espaciadas y el pie sin banda). La barra lleva el logo y el nombre del negocio,
+   que llevan a la web, sus enlaces («Nuestros menús», marcado, «Reservar» si el negocio reserva por internet y las
+   secciones de la web, que llevan a cada una) y «Entrar»; en un móvil o en una tableta en vertical, los enlaces se
+   pliegan tras «Menú». El pie lleva el nombre, su línea, «Nuestros menús», las secciones, «Entrar» y el crédito. Sin
+   web publicada, encabezan la página el logo y el nombre del negocio.
+3. Con más de un menú publicado, debajo hay una pestaña por menú, con su nombre y en el orden de la lista de menús, y se
+   ve solo el elegido: al abrir, el primero. La dirección recuerda el menú abierto: al recargarla, al compartirla o
+   desde un QR hecho con ella se abre ese mismo menú, y una que nombra un menú que ya no está publicado
+   abre el primero. Con un solo menú publicado no hay pestañas.
+4. Del menú que se ve: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y cada plato
+   («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si lo tiene
+   («+2,00 €») y sus alérgenos («Alérgenos: Gluten, Leche»).
+5. La página lee los menús al abrirse: un plato que se agota, un precio que cambia o un menú que se quita de la venta
+   se ve al volver a abrirla, sin publicar nada otra vez; igual el aspecto de la web, que es el de su última
+   publicación.
+6. Los textos de la página salen en el idioma del cliente (español o inglés); los nombres de los menús, de los platos y
    de los productos, como los escribió el negocio.
 Entra: los menús publicados, tal como el TPV los ofrece (COMBO-F07): a la venta, que se pueden completar y con sus
-elecciones disponibles; el nombre y el logo del negocio.
+elecciones disponibles; el nombre y el logo del negocio; y, con la web publicada, su aspecto (WEBSITE-F02, WEBSITE-F07).
 Sale: nada; solo lee.
 Si falla: sin ningún menú publicado, o con Menús y combos apagada, la dirección responde como una página que no
 existe («Esta página no existe»). Con menús publicados pero ninguno a la venta ahora: «Ahora mismo no hay ningún menú
 a la venta.». Si no se pueden leer los menús: «No se han podido cargar los menús.», con el motivo y «Reintentar». Lo
 que es del equipo no sale nunca: el nombre de cocina, el tipo de IVA, cómo se factura, las elecciones agotadas o que
 ya no se venden y los menús sin publicar. La dirección de otro negocio no enseña nada de este.
-Implicados: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
+Implicados: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16, WEBSITE-F02, WEBSITE-F07, WEBSITE-F10
 
 ### COMBO-F18 Compartir la página de los menús: su enlace y su código QR
 Estado: hecho

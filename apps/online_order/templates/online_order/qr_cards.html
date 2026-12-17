@@ -1,0 +1,24 @@
+<!doctype html>
+{% comment %}
+  The tables' QR cards on A4, printed as a PDF by apps/online_order/queries/qr_cards.py with online_order/qr_cards.css:
+  the same cards as the sheet the Hub prints (base/frontend/components/QrSheet.vue). Every word comes written in the
+  reader's language; each QR goes inside the page.
+{% endcomment %}
+<html lang="{{ language }}">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+</head>
+<body>
+<section class="qr-sheet">
+{% for card in cards %}
+<article class="qr-card">
+  <p class="qr-card__scan">{{ scan }}</p>
+  <img class="qr-card__code" src="{{ card.image }}" alt="">
+  <p class="qr-card__title">{{ card.title }}</p>
+  {% if card.detail %}<p class="qr-card__detail">{{ card.detail }}</p>{% endif %}
+</article>
+{% endfor %}
+</section>
+</body>
+</html>

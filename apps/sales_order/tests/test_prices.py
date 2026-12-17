@@ -90,3 +90,20 @@ def test_a_product_whose_vat_cannot_be_resolved_is_left_out():
     priced = Pricer(ctx_for(), customer("Bar Los Arcos").id).priced([loose, beer])
 
     assert [each.product_id for each in priced] == [beer.id]
+
+
+def test_a_product_of_a_deactivated_own_category_is_left_out_until_it_is_brought_back():
+    # TAX-F21: a sales order does not sell what the till does not, so a deactivated category leaves its product out.
+    prices_with_tax(False)
+    run("tax.category.create", {"key": "shop.flowers", "name": "Flores"})
+    run("tax.rule.create", {"country_code": "ES", "tax_category_key": "shop.flowers", "rate_pct": "10"})
+    roses = product("Rosas", "ROS-01", 900, tax="shop.flowers")
+    bar = customer("Bar Los Arcos")
+    run("tax.category.deactivate", {"tax_category_key": "shop.flowers"})
+    today = run("inventory.product.get", {"id": str(roses.id)})
+    assert Pricer(ctx_for(), bar.id).priced([today]) == []
+    run("tax.category.activate", {"tax_category_key": "shop.flowers"})
+    again = run("inventory.product.get", {"id": str(roses.id)})
+    assert [(each.product_id, each.tax_category_key) for each in Pricer(ctx_for(), bar.id).priced([again])] == [
+        (roses.id, "shop.flowers")
+    ]

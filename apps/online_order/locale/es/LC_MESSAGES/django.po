@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next online_order\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 12:20+0100\n"
+"POT-Creation-Date: 2026-12-16 19:06+0100\n"
 "PO-Revision-Date: 2026-11-25 08:56+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -359,23 +359,23 @@ msgstr "Para recoger · %(time)s"
 msgid "Delivery · %(time)s"
 msgstr "A domicilio · %(time)s"
 
-#: queries/__init__.py:68
+#: queries/__init__.py:69
 msgid "This QR is no longer active; ask the staff for help."
 msgstr "Este QR ya no está activo; pide ayuda al personal."
 
-#: queries/__init__.py:70
+#: queries/__init__.py:71
 msgid "This dish is not on the menu."
 msgstr "Este plato no está en la carta."
 
-#: queries/__init__.py:71
+#: queries/__init__.py:72
 msgid "This order does not exist."
 msgstr "Este pedido no existe."
 
-#: queries/__init__.py:72
+#: queries/__init__.py:73
 msgid "Deleted table"
 msgstr "Mesa borrada"
 
-#: queries/__init__.py:73
+#: queries/__init__.py:74
 msgid "Deleted customer"
 msgstr "Cliente borrado"
 
@@ -390,6 +390,32 @@ msgstr "Este negocio no acepta encargos para recoger ahora."
 #: queries/ordering_ahead.py:16
 msgid "This business is not taking delivery orders right now."
 msgstr "Este negocio no acepta encargos a domicilio ahora."
+
+#: queries/qr_cards.py:24
+msgid "None of these tables has a QR yet: generate it first."
+msgstr "Ninguna de esas mesas tiene QR todavía: genéralo primero."
+
+#: queries/qr_cards.py:25
+msgid "The PDF cannot be made right now. Try again later."
+msgstr "El PDF no se puede hacer ahora mismo. Inténtalo más tarde."
+
+#: queries/qr_cards.py:47
+msgid "QR codes of the tables"
+msgstr "Códigos QR de las mesas"
+
+#: queries/qr_cards.py:48
+msgid "Scan to order"
+msgstr "Escanea para pedir"
+
+#: queries/qr_cards.py:51
+#, python-format
+msgid "Table %(number)s"
+msgstr "Mesa %(number)s"
+
+#: queries/qr_cards.py:74
+msgctxt "file name"
+msgid "Table QR codes"
+msgstr "QR de las mesas"
 
 #: queries/table_payment.py:25
 msgid "That payment does not exist."

@@ -54,10 +54,10 @@ def test_every_closed_list_of_a_normal_write_is_said_as_a_choice():
 @pytest.mark.parametrize(
     ("write", "name", "value", "language", "said"),
     [
-        ("base.profile.preferences_set", "theme_mode", "light", "es", ("Apariencia", "Claro")),
-        ("base.profile.preferences_set", "palette", "ocean", "es", ("Paleta", "Océano")),
+        ("base.profile.preferences_set", "theme_mode", "light", "es", ("Tema", "Claro")),
+        ("base.profile.preferences_set", "palette", "ocean", "es", ("Paleta de tema", "Océano")),
         ("base.profile.preferences_set", "language", "en", "es", ("Idioma", "English")),
-        ("base.profile.preferences_set", "theme_mode", "light", "en", ("Appearance", "Light")),
+        ("base.profile.preferences_set", "theme_mode", "light", "en", ("Theme", "Light")),
         ("attendance.settings.update", "geofence_radius_m", 50, "es", ("Radio permitido (m)", "50 m")),
         ("kitchen.settings.update", "sound_tone", "chime", "es", ("Tono del sonido", "Campanilla")),
         ("sale.settings.update", "default_document_type", "ticket", "es", ("Documento por defecto", "Tique")),

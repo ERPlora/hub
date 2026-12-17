@@ -43,8 +43,8 @@ class Profile(UUIDModel):
     contact_email = models.EmailField(_("contact email"), blank=True)
     avatar = models.CharField(_("photo"), max_length=255, blank=True)
     language = models.CharField(_("language"), max_length=8, choices=Language.choices, blank=True)
-    theme_mode = models.CharField(_("appearance"), max_length=8, choices=ThemeMode.choices, blank=True)
-    palette = models.CharField(_("palette"), max_length=16, choices=Palette.choices, blank=True)
+    theme_mode = models.CharField(_("theme"), max_length=8, choices=ThemeMode.choices, blank=True)
+    palette = models.CharField(_("theme palette"), max_length=16, choices=Palette.choices, blank=True)
     updated_at = models.DateTimeField(pgettext_lazy("profile", "updated at"), auto_now=True)
 
     class Meta:
