@@ -110,7 +110,7 @@ test('the assistant writes in a reply to all, which leaves with Jorge in copy', 
   await expect(cc).toContainText('Jorge Vidal', { timeout: 15_000 });
   await composer(page).locator('[data-testid=email-inbox-composer-assistant]').click();
   await expect(panel(page)).toHaveAttribute('data-open', 'true');
-  const words = `Os esperamos el viernes 8, Lucía y Jorge. ${RUN}`;
+  const words = `Os esperamos a los dos el viernes 8. ${RUN}`;
   turn.script.push(
     asks(call('r1', 'email_composer_read', {})),
     (body) => asks(call('w1', 'email_composer_write', { version: (lastHeard(body) as { version: string }).version, text: words })),
