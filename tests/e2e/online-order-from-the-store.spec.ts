@@ -17,7 +17,7 @@ import {
   sendPickup,
   sentAs,
 } from './online-order-helpers';
-import { restaurantOnSaas, type SaasOwner } from './saas-owner';
+import { restaurantOnSaas, type SaasOwner, templateProduct } from './saas-owner';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';
@@ -68,9 +68,7 @@ test.beforeAll(async ({ browser }) => {
   let slug: string;
   ({ owner, origin, slug, ok, stateOf } = await restaurantOnSaas(browser, 'online-order-store', 'Casa Lola'));
   order = `/p/${slug}/order`;
-  const listed = await ok<{ rows: { id: string; name: string }[] }>('GET', '/inventory/products?limit=100&offset=0');
-  drink = listed.rows.find((row) => row.name.startsWith(DRINK))?.id ?? '';
-  expect(drink, listed.rows.map((row) => row.name).join(', ')).not.toBe('');
+  drink = await templateProduct(ok, DRINK);
 });
 
 test.afterAll(async () => {

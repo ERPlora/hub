@@ -200,3 +200,4 @@ estilos apps/email_inbox/frontend/components/EmailFields.vue las líneas De, Par
 estilos apps/email_inbox/frontend/components/EmailComposer.vue el correo citado tras «…» en el redactor de una respuesta es solo de esta pieza; su hoja con alcance impide que sea global
 estilos apps/email_inbox/frontend/components/DraftsTable.vue las celdas de Para y de Asunto con su extracto de la tabla de Borradores son solo de esta pieza; su hoja con alcance impide que sean globales
 estilos apps/email_inbox/frontend/components/DraftMark.vue la marca «Borrador» o «Borrador de Marta» delante del asunto en la lista de conversaciones es solo de esta pieza; su hoja con alcance impide que sea global
+estilos apps/online_order/templates/online_order/qr_cards.html la hoja A4 de las tarjetas de QR, que se imprime en PDF y se enseña en el marco de su ventana, lleva su aspecto dentro: la política de contenido de la página enmarcada solo admite estilos en línea, como el A4 de la factura
