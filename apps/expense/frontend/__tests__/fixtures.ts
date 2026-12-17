@@ -1,4 +1,4 @@
-import type { Balance, ExpenseDetail, ExpensePage, ExpenseRow } from '../operations/expense';
+import type { Balance, ExpenseDetail, ExpensePage, ExpenseRow, Payable } from '../operations/expense';
 
 export function expenseRow(fields: Partial<ExpenseRow> = {}): ExpenseRow {
   return {
@@ -64,6 +64,16 @@ export function balance(fields: Partial<Balance> = {}): Balance {
     payable: 24200,
     payable_count: 2,
     expense_count: 3,
+    ...fields,
+  };
+}
+
+/** What is owed today, of any date: not the balance's own figure, so a test sees which one a screen reads. */
+export function payable(fields: Partial<Payable> = {}): Payable {
+  return {
+    payable: 36300,
+    payable_count: 3,
+    upcoming: [{ id: 'e9', supplier_name: 'Endesa', number: 'F-9', due_date: '2027-01-10', total: 12100, overdue: false }],
     ...fields,
   };
 }

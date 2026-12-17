@@ -16,12 +16,15 @@ import datetime as dt
 import hashlib
 import hmac
 import io
+import threading
+import time
 import uuid
+from contextlib import contextmanager
 
 import pytest
 from django.conf import settings
 from django.core.management import call_command
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connections, transaction
 from django.db.migrations.loader import MigrationLoader
 
 from apps.chat.keys import hash_key, key_for
@@ -374,6 +377,87 @@ def test_0008_keeps_the_emails_stopped_if_any_of_the_joined_conversations_stoppe
     assert (answer.email_status, answer.email_due_at) == ("", None)
 
 
+#: What the joining locks before it reads anything: whatever the code of before writes meanwhile waits for it.
+LOCK = "LOCK TABLE chat_conversation, chat_message IN SHARE ROW EXCLUSIVE MODE"
+
+
+def blocked(pid: int) -> bool:
+    with connections["default"].cursor() as cursor:
+        cursor.execute("SELECT cardinality(pg_blocking_pids(%s)) > 0", [pid])
+        return cursor.fetchone()[0]
+
+
+@contextmanager
+def the_code_of_before_meanwhile(database, write):
+    """Runs ``write`` in another session of the business's database, as the code of before does while a deploy migrates,
+    right after the joining locks its tables; the migration goes on once that session waits for it. Yields its
+    outcome (an error raised is the outcome)."""
+    outcome, pid = [None], []
+
+    def target():
+        session = connections[database.alias]
+        try:
+            with session.cursor() as cursor:
+                cursor.execute("SELECT pg_backend_pid()")
+                pid.append(cursor.fetchone()[0])
+            outcome[0] = write(session)
+        except Exception as error:  # reported to the test
+            outcome[0] = error
+        finally:
+            session.close()
+
+    thread = threading.Thread(target=target)
+
+    def after_the_lock(execute, sql, params, many, context):
+        result = execute(sql, params, many, context)
+        if sql == LOCK and thread.ident is None:
+            thread.start()
+            deadline = time.monotonic() + 10
+            while not (pid and blocked(pid[0])) and time.monotonic() < deadline:
+                time.sleep(0.02)
+            assert pid and blocked(pid[0]), "the code of before did not wait for the joining"
+        return result
+
+    with database.execute_wrapper(after_the_lock):
+        yield outcome
+    assert thread.ident is not None, "the joining never locked its tables"
+    thread.join(30)
+
+
+def test_0008_refuses_a_message_the_code_of_before_writes_in_a_conversation_it_joins_and_deletes_none(database):
+    identified(database)
+    before = Before0008(database)
+    planted = uuid.uuid4()
+
+    def writes_in_the_older_one(session):
+        return before.Message.objects.using(session.alias).create(
+            conversation_id=before.older.id, author="customer", text="¿Me llamáis?", client_key=planted
+        )
+
+    with the_code_of_before_meanwhile(database, writes_in_the_older_one) as outcome:
+        joined = migrate(database, JOINED)
+
+    assert isinstance(outcome[0], IntegrityError), outcome[0]
+    messages = joined.get_model(APP, "Message").objects.using(before.alias)
+    assert set(messages.values_list("text", flat=True)) == set(before.texts)
+
+
+def test_0008_keeps_a_stop_of_the_emails_the_code_of_before_writes_while_it_joins(database):
+    identified(database)
+    before = Before0008(database)
+
+    def stops_the_emails(session):
+        with session.cursor() as cursor:
+            cursor.execute("UPDATE chat_conversation SET unsubscribed_at = now() WHERE id = %s", [before.newer.id])
+
+    with the_code_of_before_meanwhile(database, stops_the_emails) as outcome:
+        joined = migrate(database, JOINED)
+
+    assert outcome[0] is None
+    kept = joined.get_model(APP, "Conversation").objects.using(before.alias).get(pk=before.newer.id)
+    assert kept.unsubscribed_at is not None
+
+
 def test_0008_goes_back_to_the_keys_of_before_and_keeps_what_it_joined(database):
     identified(database)
     before = Before0008(database)
@@ -416,7 +500,7 @@ def test_0009_joins_again_with_the_table_locked_what_the_code_of_before_started_
         "carmen@correo.example",
         hash_key(key_for(business, "carmen@correo.example")),
     )
-    locks = [n for n, sql in enumerate(statements) if sql == "LOCK TABLE chat_conversation IN SHARE ROW EXCLUSIVE MODE"]
+    locks = [n for n, sql in enumerate(statements) if sql == LOCK]
     joins = [n for n, sql in enumerate(statements) if sql.startswith('DELETE FROM "chat_conversation"')]
     assert locks and joins and locks[0] < joins[0]
 

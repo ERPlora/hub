@@ -853,12 +853,14 @@ Todas las claves son UUIDv7.
   mensaje del cliente), `unsubscribed_at` (cuándo se dio de baja de los correos; nulo, los recibe), `team_alerted_at`,
   `team_alert_keys` (los correos al equipo de su primer mensaje sin leer que ya salieron, para no repetirlos),
   `alert_claimed_until` (el arriendo del correo al equipo) y `updated_at`. La tabla `chat_conversation` se conserva.
-  La migración `0008` junta las conversaciones de un mismo correo en la de su mensaje más reciente, con los mensajes y
+  La migración `0008` bloquea antes las tablas de conversaciones y de mensajes contra escrituras (`SHARE ROW
+  EXCLUSIVE`: el código anterior sigue sirviendo durante el despliegue y espera) y junta las conversaciones de un mismo
+  correo en la de su mensaje más reciente, con los mensajes y
   los archivos de las demás, la ficha si la elegida no tenía, su primer mensaje sin leer y la baja de los correos si
   alguna la tenía (y entonces deja sin salir los correos que esperaban), borra las demás, guarda cada correo sin
   mayúsculas ni espacios y vuelve a firmar la llave de todas; hacia atrás no las separa y vuelve a firmar cada llave
-  por el id de su conversación. La `0009` bloquea la tabla contra escrituras (`SHARE ROW EXCLUSIVE`), junta y firma
-  otra vez lo que el código anterior haya empezado desde la `0008` y, en la misma transacción, pone la restricción;
+  por el id de su conversación. La `0009` vuelve a bloquear, junta y firma otra vez lo que el código anterior haya
+  empezado desde la `0008` y, en la misma transacción, pone la restricción;
   `SET CONSTRAINTS ALL IMMEDIATE` deja hechas antes las comprobaciones de los mensajes movidos.
 - `Message`: `conversation`, `author` (cliente o equipo), `author_name` (la firma de quien contesta, al escribir),
   `text`, `client_key` (única: un reintento no duplica), `created_at` y, en una respuesta del equipo, su correo al
@@ -922,8 +924,10 @@ Todas las claves son UUIDv7.
   mensajes de un mismo correo a la vez: el segundo choca con la restricción y entra en la conversación del primero. Con
   conversación, el mensaje entra en ella con todo lo de un mensaje del cliente (la reabre, queda sin leer, avisa y deja
   al equipo otra vez 3 mensajes), pero la respuesta no lleva ni la llave ni el mensaje (`key: ""`, `message: null`), y
-  un reintento con su clave contesta lo mismo; la llave solo la da el mensaje que empezó la conversación, o un mensaje o
-  su reintento que traen la llave de esa misma conversación. Ese mensaje deja pendiente el correo con el enlace por la misma cola que el de cada respuesta, salvo si salió
+  un reintento con su clave contesta lo mismo; la llave solo la da el mensaje que empezó la conversación (y su
+  reintento sin llave durante los 10 minutos siguientes, `RETRY_WINDOW`, lo que tarda en repetirse un envío cuya
+  respuesta se perdió), o un mensaje o su reintento que traen la llave de esa misma conversación. Si dos envíos de un
+  mismo correo chocan, el segundo vuelve a buscar la conversación por su llave, si la trae, y si no por su correo. Ese mensaje deja pendiente el correo con el enlace por la misma cola que el de cada respuesta, salvo si salió
   otro hace menos de una hora (`link_emailed_at`), con la baja puesta o en una demo, y la respuesta a la página es la
   misma en todos los casos. La página lo dice encima del campo del correo (`chat-start-emailed`) y no guarda nada. Sin
   la llave no se lee nada de la conversación: ni sus mensajes, ni sus archivos, ni las consultas vivas, que son del

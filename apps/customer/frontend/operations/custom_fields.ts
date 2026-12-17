@@ -42,6 +42,7 @@ export interface FieldPatchIn {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'customer.field.list': { input: FieldListIn; output: CustomerPageOf<FieldRow> };
+    'customer.field.detail': { input: { id: string }; output: FieldRow };
     'customer.field.create': { input: FieldIn; output: FieldRow };
     'customer.field.update': { input: FieldPatchIn; output: FieldRow };
     'customer.field.delete': { input: { id?: string; field?: string }; output: { id: string } };

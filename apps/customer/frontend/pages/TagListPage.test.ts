@@ -122,6 +122,8 @@ describe('TagListPage', () => {
     await s.show(PAGE);
     await s.wrapper.get('[data-testid="customer-tags-add"]').trigger('click');
     expect(s.wrapper.findComponent(TagFormModal).props()).toMatchObject({ open: true, tag: null });
+    s.wrapper.findComponent(TagFormModal).vm.$emit('update:open', false);
+    await flush();
     s.table().vm.$emit('action', { actionId: 'edit', row: PAGE.rows[0] });
     await flush();
     expect(s.wrapper.findComponent(TagFormModal).props('tag')).toEqual(PAGE.rows[0]);

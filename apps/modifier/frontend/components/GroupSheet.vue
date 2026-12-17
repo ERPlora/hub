@@ -5,10 +5,11 @@
 // applies to is chosen in its form. Whoever may manage adds, edits and deletes options (the option form, a
 // confirmation); an employee only reads. A group that asks for more options than it has, and cannot repeat them, says
 // the till could not complete it. It says `closed` once Ionic dismissed it: unmounting a presented modal leaves its
-// overlay on screen.
+// overlay on screen. The sheet is at its own address, which «Copy link» copies.
 import {
   AllergenRow,
   ConfirmDialog,
+  CopyLinkButton,
   DataTable,
   type DataTableAction,
   type DataTableColumn,
@@ -137,6 +138,7 @@ watch(
           <span>{{ t('modifier.sheet.title', { name: group.name }) }}</span>
         </ion-title>
         <ion-buttons slot="end">
+          <CopyLinkButton data-testid="modifier-sheet-copy-link" />
           <ion-button
             data-testid="modifier-sheet-close"
             @click="open = false"

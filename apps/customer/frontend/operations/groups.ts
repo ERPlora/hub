@@ -41,6 +41,7 @@ export interface GroupPatchIn {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'customer.group.list': { input: GroupListIn; output: CustomerPageOf<GroupRow> };
+    'customer.group.detail': { input: { id: string }; output: GroupRow };
     'customer.group.create': { input: GroupIn; output: GroupRow };
     'customer.group.update': { input: GroupPatchIn; output: GroupRow };
     'customer.group.delete': { input: { id?: string; group?: string }; output: { id: string } };

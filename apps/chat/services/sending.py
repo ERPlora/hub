@@ -49,6 +49,9 @@ BUSINESS_MESSAGES = 300
 HOUR = 60 * 60
 #: How often, at most, a conversation's link goes to its email for somebody who wrote with it and no key.
 LINK_EVERY = dt.timedelta(hours=1)
+#: How long a retry without a key of the message that started a conversation still gets its key: that of a send whose
+#: answer was lost on its way, not of a message sent long ago.
+RETRY_WINDOW = dt.timedelta(minutes=10)
 #: The answer to whoever wrote with an email that already has its conversation: nothing of it.
 NOTHING_SHOWN = {"key": "", "message": None}
 
@@ -96,7 +99,7 @@ def _after_a_clash(ctx: OperationContext, data: PublicSendIn, files: list) -> di
     if already is not None:
         return _again(ctx, already, data)
     with atomic():
-        return _keep(ctx, of_email(data.email, lock=True), data, files)
+        return _keep(ctx, _addressed(data), data, files)
 
 
 def _refuse_blocked(conversation: Conversation | None, data: PublicSendIn) -> None:
@@ -110,15 +113,18 @@ def _refuse_blocked(conversation: Conversation | None, data: PublicSendIn) -> No
 
 def _again(ctx: OperationContext, message: Message, data: PublicSendIn) -> dict:
     """A message already kept, given again to whoever sends it again as the first answer, lost on its way, gave it: with
-    its conversation's key, to whoever holds that key or started the conversation with it; to anybody else, nothing."""
+    its conversation's key, to whoever holds that key or, for a few minutes, started the conversation with it; to
+    anybody else, nothing."""
     conversation = message.conversation
     holds_it = bool(data.key) and hmac.compare_digest(hash_key(data.key), conversation.token_hash)
-    if holds_it or (not data.key and _started_its_conversation(message)):
+    if holds_it or (not data.key and _just_started_its_conversation(message)):
         return {"key": key_of(ctx.scope, conversation), "message": message_out(message)}
     return NOTHING_SHOWN
 
 
-def _started_its_conversation(message: Message) -> bool:
+def _just_started_its_conversation(message: Message) -> bool:
+    if timezone.now() - message.created_at > RETRY_WINDOW:
+        return False
     first = Message.objects.filter(conversation_id=message.conversation_id).order_by("created_at", "id").first()
     return first == message
 

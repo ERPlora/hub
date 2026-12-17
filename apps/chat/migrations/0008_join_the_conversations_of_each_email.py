@@ -12,6 +12,19 @@ from apps.chat.keys import hash_key, key_for, normalized
 BATCH = 500
 #: The emails of answers that have not left yet.
 UNSENT = ("queued", "sending")
+#: Taken before anything is read: the code of before, which serves while a deploy migrates, writes nothing meanwhile.
+LOCK = "LOCK TABLE chat_conversation, chat_message IN SHARE ROW EXCLUSIVE MODE"
+#: What joining changes of the conversation that stays.
+JOINED_FIELDS = [
+    "email",
+    "started_at",
+    "customer",
+    "unsubscribed_at",
+    "unread_since",
+    "team_alerted_at",
+    "team_alert_keys",
+    "status",
+]
 
 
 def join_the_conversations_of_each_email(apps, schema_editor):
@@ -19,6 +32,7 @@ def join_the_conversations_of_each_email(apps, schema_editor):
     # message, with every message and file of the others, its card if it had none, the first message the team has not
     # read yet and the stop of its emails if any of them stopped them; the others, left empty, go. The email stays as
     # the chat compares it, without capitals or spaces around it.
+    schema_editor.execute(LOCK)
     rows = apps.get_model("chat", "Conversation").objects.using(schema_editor.connection.alias)
     messages = apps.get_model("chat", "Message").objects.using(schema_editor.connection.alias)
     of_each = defaultdict(list)
@@ -33,7 +47,7 @@ def join_the_conversations_of_each_email(apps, schema_editor):
             messages.filter(conversation=kept, email_status__in=UNSENT).update(email_status="", email_due_at=None)
         if others or kept.email != address:
             kept.email = address
-            kept.save()
+            kept.save(update_fields=JOINED_FIELDS)
 
 
 def _take_from(kept, others) -> None:

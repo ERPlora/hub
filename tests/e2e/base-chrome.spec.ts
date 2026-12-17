@@ -1,6 +1,6 @@
 // The Hub's pieces of the shell's chrome, as a person sees them at 390, 834 and 1440:
-// - «Upgrade plan» at the foot of the side menu (BASE-F11): lined up with the QR above it and inside the menu, and on
-//   the rail (≥992 px, the menu folded to its icons) only its icon, still named, inside the 68 px;
+// - «Upgrade plan» at the foot of the side menu (BASE-F11): lined up with the QR above it and inside the menu once it is
+//   open, and on the rail (≥992 px, the menu folded to its icons, as it starts) only its icon, still named, inside the 68 px;
 // - «Manage on erplora.com» right below it (BASE-F11): this business on erplora.com's panel, in a new tab, for who runs
 //   it; on the rail only its icon, still named. The bar no longer has it, nor «⋮» on a phone; an employee's
 //   menu has none.
@@ -24,10 +24,8 @@ import { EMPLOYEE } from './saas-sign-in';
 import { untilStill } from './still';
 import { decodeSubs } from './live-subscriptions';
 import { A, STACK } from './stack';
-import { topbarMore, topbarMoreMenu } from './topbar';
+import { PINNED_MENU_MIN, topbarMore, topbarMoreMenu, unfoldPinnedMenu } from './topbar';
 
-/** The side menu is pinned from 992 px; below it is a drawer behind the bar's menu button. */
-const PINNED_MIN = 992;
 /** The rail's width (polish.css: `ion-split-pane.rail`). */
 const RAIL = 68;
 
@@ -71,7 +69,8 @@ test('BASE-F11 — «Upgrade plan» lines up with the QR at the foot of the menu
   for (const vp of VIEWPORTS) {
     // The Home behind it painted (its capture is evidence too); then the drawer slid in whole.
     await homeAt(page, vp);
-    if (vp.width < PINNED_MIN) await shown(page).locator('ion-menu-button').click();
+    if (vp.width < PINNED_MENU_MIN) await shown(page).locator('ion-menu-button').click();
+    else await unfoldPinnedMenu(page);
     await expect(link).toBeVisible();
     await expect(link).toContainText('Upgrade plan');
     await expect.poll(async () => (await boxOf(foot)).left, { message: `the menu open whole at ${vp.label}` }).toBeGreaterThanOrEqual(-0.5);
@@ -258,7 +257,8 @@ test('BASE-F11 — «Manage on erplora.com», right below «Upgrade plan», open
       await expect(shown(page).getByTestId('assistant-button')).toBeVisible();
       expect(await linksOutsideMenu(page, address), `the bar leads nowhere near erplora.com at ${vp.label}`).toBe(0);
     }
-    if (vp.width < PINNED_MIN) await shown(page).locator('ion-menu-button').click();
+    if (vp.width < PINNED_MENU_MIN) await shown(page).locator('ion-menu-button').click();
+    else await unfoldPinnedMenu(page);
     await expect(link).toBeVisible();
     await expect(link).toContainText('Manage on erplora.com');
     await expect(link).toHaveAttribute('title', 'Manage on erplora.com');
