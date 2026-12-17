@@ -5,13 +5,13 @@
 import { AppPage } from '@erplora/ui/shell';
 import { shallowRef } from 'vue';
 
+import { useAddressWindow } from '../../../../base/frontend/lib/address-window';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import ConversationsTable from '../components/ConversationsTable.vue';
 import ConversationWindow from '../components/ConversationWindow.vue';
-import { useOpenConversation } from '../composables/useOpenConversation';
 
 const tabs = useAppTabs('chat');
-const { openId, open, close } = useOpenConversation();
+const { openId, open, close } = useAddressWindow('conversation');
 /** The list is shut out (the app off, or no permission): no conversation opens either. */
 const blocked = shallowRef(false);
 </script>
