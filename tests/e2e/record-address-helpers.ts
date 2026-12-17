@@ -1,9 +1,11 @@
 // What the e2e of a record opened from a list at an address of its own share: «Copy link» and what it copies, a new
 // tab on a link, and the whole round of a record that opens in a window over its list (`open=<id>&modal=record`, with
 // the prefix of the second table of a screen): opened from its row, back after a reload, copied, closed with its own
-// button and with Back, and opened from its link in another tab, at 390, 834 and 1440.
+// button and with Back, and opened from its link in another tab, at 390, 834 and 1440; and the same round of a record
+// that is its own page, which its bar's back arrow and Back leave for the list.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
@@ -31,7 +33,7 @@ export async function copiesItsLink(page: Page, button: string): Promise<void> {
 export async function newTab(context: BrowserContext, url: string, size: { width: number; height: number }): Promise<Page> {
   const tab = await context.newPage();
   await tab.setViewportSize(size);
-  await tab.goto(url);
+  await openWhenFree(tab, url);
   return tab;
 }
 
@@ -98,6 +100,48 @@ export async function opensInItsWindow(page: Page, context: BrowserContext, reco
     await expect(record.window(page)).toBeHidden();
     await expect(page).not.toHaveURL(/open=|modal=/);
     await kept(page);
+    await expect(record.row(page)).toBeVisible();
+  }
+}
+
+/** A record that opens as its own page. */
+export interface InItsPage {
+  list: string;
+  /** The address of the list, which the record's own Back leaves. */
+  listPath: RegExp;
+  recordPath: RegExp;
+  row: (tab: Page) => Locator;
+  shows: (tab: Page) => Locator;
+  /** Back from a link lands on the whole list, where the record's row is on its first page. */
+  listedAfterBack: boolean;
+  copy: string;
+  shot: string;
+}
+
+export async function opensAsItsPage(page: Page, context: BrowserContext, record: InItsPage): Promise<void> {
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await openWhenFree(page, record.list);
+    await record.row(page).click();
+    await expect(page).toHaveURL(record.recordPath);
+    await expect(record.shows(page)).toBeVisible();
+
+    await openWhenFree({ goto: () => page.reload() }, page.url());
+    await expect(record.shows(page)).toBeVisible();
+    await capture(page, `RECORD-ADDRESS-${record.shot}-${size.label}`);
+    await copiesItsLink(page, record.copy);
+
+    const shared = await newTab(context, page.url(), size);
+    await expect(record.shows(shared)).toBeVisible();
+    const before = await entries(shared);
+    await shown(shared).locator('[data-testid=topbar-back]').click();
+    await expect(shared).toHaveURL(record.listPath);
+    if (record.listedAfterBack) await expect(record.row(shared)).toBeVisible();
+    expect(await entries(shared)).toBe(before);
+    await shared.close();
+
+    await page.goBack();
+    await expect(page).toHaveURL(record.listPath);
     await expect(record.row(page)).toBeVisible();
   }
 }

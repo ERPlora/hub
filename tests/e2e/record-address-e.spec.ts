@@ -1,6 +1,6 @@
 // A record of Reports, Automations, the platform and WhatsApp opens at an address of its own. A saved report, an
-// automation, a person's page and what a role allows are their own pages, which copy their link from the top bar and
-// open from it in a new tab. A WhatsApp template opens in a window over Settings (`open=<id>&modal=record`), which comes
+// automation, a person's page and what a role allows are their own pages, which come back after a reload, copy their
+// link from the top bar, open from it in a new tab and leave for their list with the bar's back arrow and with Back. A WhatsApp template opens in a window over Settings (`open=<id>&modal=record`), which comes
 // back after a reload, opens from its link, closes with its own button and with Back, and copies its link. A WhatsApp
 // conversation keeps its own parameter (`?conversation=<id>`): opening it adds an entry that Back closes, «Copy link»
 // in its panel copies it, and opened from its link with no list behind, closing it puts the list in its place. At 390,
@@ -9,14 +9,14 @@
 // flow: FLOW-F02
 // flow: BASE-F81, BASE-F82
 // flow: WHATSAPP_INBOX-F05, WHATSAPP_INBOX-F30
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
-import { allowsTheClipboard, copiesItsLink, entries, modal, newTab, opensInItsWindow, rowOf } from './record-address-helpers';
+import { allowsTheClipboard, copiesItsLink, entries, modal, newTab, opensAsItsPage, opensInItsWindow, rowOf } from './record-address-helpers';
 import { A } from './stack';
 import { cleanUp as cleanWhatsApp, e2ePhone, pushChannel, receive, template } from './whatsapp-helpers';
 
@@ -29,37 +29,7 @@ test.afterAll(() => {
   cleanWhatsApp();
 });
 
-/** A record that is its own page: opened from its row, it copies its link, which opens it in a new tab. */
-interface InItsPage {
-  list: string;
-  row: (tab: Page) => Locator;
-  path: RegExp;
-  /** Waits until the page shows the record. */
-  shows: (tab: Page) => Promise<void>;
-  copy: string;
-  shot: string;
-}
-
-async function copiesThePageLink(page: Page, context: BrowserContext, record: InItsPage): Promise<void> {
-  for (const size of THREE_SIZES) {
-    await page.setViewportSize(size);
-    await page.goto(record.list);
-    await record.row(page).click();
-    await expect(page).toHaveURL(record.path);
-    await record.shows(page);
-    await capture(page, `RECORD-ADDRESS-${record.shot}-${size.label}`);
-    await copiesItsLink(page, record.copy);
-
-    const shared = await newTab(context, page.url(), size);
-    await expect(shared).toHaveURL(record.path);
-    await record.shows(shared);
-    await shared.close();
-  }
-}
-
-const inputHolds = (testid: string, value: string) => (tab: Page) => expect(shown(tab).locator(`[data-testid=${testid}] input`)).toHaveValue(value);
-
-test('REPORTS-F08: a saved report copies its own link from its top bar, and the link opens it in a new tab', async ({ page, context }) => {
+test('REPORTS-F08: a saved report is its own page: it comes back on a reload and from its link, and Back leaves it for the list', async ({ page, context }) => {
   await login(page, A, '/reports/reports');
   const title = `${TAG} ${stamp()}`;
   const created = await api<{ id: string }>(context, A, 'POST', '/reports/reports', { sources: [{ key: 'sales', params: {} }] });
@@ -67,11 +37,13 @@ test('REPORTS-F08: a saved report copies its own link from its top bar, and the 
   const { id } = created.data;
   try {
     expect((await api(context, A, 'POST', '/reports/reports/save', { id, title })).status).toBe(200);
-    await copiesThePageLink(page, context, {
+    await opensAsItsPage(page, context, {
       list: `${A}/reports/reports?search=${encodeURIComponent(title)}`,
+      listPath: /\/reports\/reports(\?|$)/,
+      recordPath: new RegExp(`/reports/reports/${id}$`),
       row: rowOf('reports-list', id),
-      path: new RegExp(`/reports/reports/${id}$`),
-      shows: inputHolds('notebook-title', title),
+      shows: (tab) => shown(tab).locator('[data-testid=notebook-title]'),
+      listedAfterBack: true,
       copy: 'notebook-copy-link',
       shot: 'report',
     });
@@ -80,18 +52,20 @@ test('REPORTS-F08: a saved report copies its own link from its top bar, and the 
   }
 });
 
-test('FLOW-F02: an automation copies its own link from its top bar, and the link opens it in a new tab', async ({ page, context }) => {
+test('FLOW-F02: an automation is its own page: it comes back on a reload and from its link, and Back leaves it for the list', async ({ page, context }) => {
   await login(page, A, '/flow/automations');
   const name = `${TAG} ${stamp()}`;
   const created = await api<{ id: string }>(context, A, 'POST', '/flow/flows', { name, trigger: { kind: 'manual' }, steps: [] });
   expect(created.status, JSON.stringify(created.data)).toBe(201);
   const { id } = created.data;
   try {
-    await copiesThePageLink(page, context, {
+    await opensAsItsPage(page, context, {
       list: `${A}/flow/automations?search=${encodeURIComponent(name)}`,
+      listPath: /\/flow\/automations(\?|$)/,
+      recordPath: new RegExp(`/flow/automations/${id}$`),
       row: rowOf('flow-list', id),
-      path: new RegExp(`/flow/automations/${id}$`),
-      shows: inputHolds('flow-editor-name', name),
+      shows: (tab) => shown(tab).locator('[data-testid=flow-editor-name]'),
+      listedAfterBack: true,
       copy: 'flow-editor-copy-link',
       shot: 'automation',
     });
@@ -100,27 +74,31 @@ test('FLOW-F02: an automation copies its own link from its top bar, and the link
   }
 });
 
-test('BASE-F81: a person’s page copies its own link from its top bar, and the link opens it in a new tab', async ({ page, context }) => {
+test('BASE-F81: a person is their own page: it comes back on a reload and from its link, and Back leaves it for the list', async ({ page, context }) => {
   await login(page, A, '/employees');
   const staff = await api<{ people: { id: string; name: string; me: boolean }[] }>(context, A, 'GET', '/people');
   const person = staff.data.people.find((one) => !one.me) ?? staff.data.people[0];
-  await copiesThePageLink(page, context, {
+  await opensAsItsPage(page, context, {
     list: `${A}/employees`,
+    listPath: /\/employees$/,
+    recordPath: new RegExp(`/employees/${person.id.replace(':', '(:|%3A)')}$`),
     row: rowOf('people', person.id),
-    path: new RegExp(`/employees/${person.id.replace(':', '(:|%3A)')}$`),
-    shows: async (tab) => expect(shown(tab).locator('[data-testid=person-data]')).toBeVisible(),
+    shows: (tab) => shown(tab).locator('[data-testid=person-data]'),
+    listedAfterBack: true,
     copy: 'person-copy-link',
     shot: 'person',
   });
 });
 
-test('BASE-F82: what a role allows copies its own link from its top bar, and the link opens it in a new tab', async ({ page, context }) => {
+test('BASE-F82: what a role allows is its own page: it comes back on a reload and from its link, and Back leaves it for the list', async ({ page, context }) => {
   await login(page, A, '/employees#roles');
-  await copiesThePageLink(page, context, {
+  await opensAsItsPage(page, context, {
     list: `${A}/employees#roles`,
+    listPath: /\/employees#roles$/,
+    recordPath: /\/employees\/roles\/hub_employee$/,
     row: (tab) => shown(tab).locator('[data-testid=roles-row]').filter({ hasText: /Employee|Empleado/ }).first(),
-    path: /\/employees\/roles\/hub_employee$/,
-    shows: async (tab) => expect(shown(tab).locator('[data-testid=role-members]')).toBeVisible(),
+    shows: (tab) => shown(tab).locator('[data-testid=role-members]'),
+    listedAfterBack: true,
     copy: 'role-copy-link',
     shot: 'role',
   });
