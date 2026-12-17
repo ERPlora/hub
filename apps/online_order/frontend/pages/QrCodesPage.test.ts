@@ -1,28 +1,20 @@
 // Online orders → Table QR codes (ONLINE_ORDER-F01, F02): every table in the floor plan's order, live, with its zone,
-// the address its QR opens and when it was generated. «Print sheet» prints one QR per table to cut out; a row prints
-// its own. «Regenerate QR» asks first, because the printed QR stops working at once; a table without a code gets
-// its first one without asking, and «Generate the missing QR codes» gives one to every table still without.
+// the address its QR opens and when it was generated. «Print sheet» opens the window of the cards of the tables as the
+// list stands, and «View QR» of a row the window of its own. «Regenerate QR» asks first, because the printed QR stops
+// working at once; a table without a code gets its first one without asking, and «Generate the missing QR codes»
+// gives one to every table still without.
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { TableCodeOut } from '../operations';
 import { codeRow, flush, itFollowsTheListLive, type MountOptions, mountListPage, page, VIEWER } from '../__tests__/mount-online-order';
+import QrCardsWindow from '../components/QrCardsWindow.vue';
 import QrCodesPage from './QrCodesPage.vue';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn(), print: vi.fn() }));
+const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm')).componentsConfirmingWith(original, mocks.confirm));
-vi.mock('../../../../base/frontend/lib/print', () => ({ printPaper: mocks.print }));
-vi.mock('../../../../base/frontend/lib/qr-images', async () => {
-  const { computed, toValue } = await import('vue');
-  return {
-    useQrImages: (urls: () => string[]) => ({
-      images: computed(() => Object.fromEntries(toValue(urls).map((url) => [url, `data:image/png;base64,${url.slice(-6)}`]))),
-      ready: computed(() => true),
-    }),
-  };
-});
 
 const OP = 'online_order.qr_code.list';
 const REGENERATE = '/api/online_order/qr_codes/regenerate';
@@ -32,21 +24,18 @@ const BARE = codeRow({ number: '12', code: null });
 
 beforeEach(() => {
   mocks.confirm.mockReset();
-  mocks.print.mockReset();
 });
 
 async function setup(options: MountOptions = {}) {
   const m = await mountListPage<TableCodeOut>(QrCodesPage, { testid: 'online-order-qr', op: OP }, options);
   const printButton = () => m.find('online-order-qr-print');
   const printable = () => !(printButton().element as HTMLElement & { disabled: boolean }).disabled;
-  const printed = () => {
-    const [paper, options] = mocks.print.mock.calls.at(-1) as [HTMLElement, { title: string }];
-    const cards = [...paper.querySelectorAll('[data-testid="online-order-qr-sheet-card"]')];
-    // Each card's table, with its zone below it when it has one.
-    const words = (card: Element) => [...card.querySelectorAll('p')].slice(1).map((p) => p.textContent?.trim());
-    return { title: options.title, tables: cards.map((card) => words(card).join(' · ')) };
+  /** The window of the cards: whether it is open, which tables it asks for (null: every one) and its title. */
+  const shown = () => {
+    const window = m.wrapper.findComponent(QrCardsWindow);
+    return { open: window.props('open'), tableIds: window.props('tableIds'), title: window.props('title') };
   };
-  return { ...m, printButton, printable, printed };
+  return { ...m, printButton, printable, shown };
 }
 
 describe('QrCodesPage: the list', () => {
@@ -66,7 +55,7 @@ describe('QrCodesPage: the list', () => {
     expect(s.cells(0)[3]).toMatch(/2026/);
     expect(s.cells(1).slice(0, 2)).toEqual(['Table 10', 'No zone']);
     expect(s.cells(2).slice(0, 4)).toEqual(['Table 12', 'Terrace', 'No QR yet', 'No QR yet']);
-    expect(s.wrapper.find('[aria-label="Print QR: Table 4"]').exists()).toBe(true);
+    expect(s.wrapper.find('[aria-label="View QR: Table 4"]').exists()).toBe(true);
   });
 
   describe('a narrower list', () => {
@@ -107,27 +96,41 @@ describe('QrCodesPage: the list', () => {
   itFollowsTheListLive(setup, { op: OP, testid: 'online-order-qr', rows: [FOUR], firstCell: 'Table 4' });
 });
 
-describe('QrCodesPage: printing', () => {
-  it('«Print sheet» waits for the list and prints one card per table with a QR, in order', async () => {
+describe('QrCodesPage: the window of the cards', () => {
+  it('«Print sheet» is a button of the bar with only its icon, off until the list has a QR', async () => {
     const s = await setup();
+    expect([s.printButton().text(), s.printButton().attributes('aria-label'), s.printButton().attributes('title')]).toEqual([
+      '',
+      'Print sheet',
+      'Print sheet',
+    ]);
+    expect(s.printable()).toBe(false);
+    await s.show([BARE]);
     expect(s.printable()).toBe(false);
     await s.show([FOUR, BARE, TEN]);
     expect(s.printable()).toBe(true);
-    await s.printButton().trigger('click');
-    await flush();
-    expect(s.printed()).toEqual({ title: 'QR codes of the tables', tables: ['Table 4 · Terrace', 'Table 10'] });
-    const [paper] = mocks.print.mock.calls.at(-1) as [HTMLElement];
-    expect(paper.querySelector('img')?.getAttribute('alt')).toBe('QR code of table 4 (Terrace)');
   });
 
-  it('the printed card of a table speaks Spanish, the name of its QR too', async () => {
-    const s = await setup({ locale: 'es' });
-    await s.show([FOUR]);
+  it('«Print sheet» opens the sheet of every table, with the whole list', async () => {
+    const s = await setup();
+    await s.show([FOUR, BARE, TEN]);
+    expect(s.shown().open).toBe(false);
     await s.printButton().trigger('click');
     await flush();
-    expect(s.printed().tables).toEqual(['Mesa 4 · Terrace']);
-    const [paper] = mocks.print.mock.calls.at(-1) as [HTMLElement];
-    expect(paper.querySelector('img')?.getAttribute('alt')).toBe('Código QR de la mesa 4 (Terrace)');
+    expect(s.shown()).toEqual({ open: true, tableIds: null, title: 'QR codes of the tables' });
+  });
+
+  it('«Print sheet» opens the sheet of the tables as the list stands: selected, or of the zone filtered', async () => {
+    const s = await setup();
+    await s.show([FOUR, BARE, TEN]);
+    s.table().vm.$emit('update:filters', { zone_name: 'Terrace' });
+    await s.printButton().trigger('click');
+    await flush();
+    expect(s.shown().tableIds).toEqual(['t4']);
+    s.table().vm.$emit('update:selected', ['t10']);
+    await s.printButton().trigger('click');
+    await flush();
+    expect(s.shown().tableIds).toEqual(['t10']);
   });
 
   it('«Print sheet» stays off until every window of a long list has come', async () => {
@@ -145,32 +148,22 @@ describe('QrCodesPage: printing', () => {
     expect(s.printable()).toBe(true);
   });
 
-  it('«Print sheet» can print again once a print has finished', async () => {
-    const s = await setup();
-    await s.show([FOUR]);
-    await s.printButton().trigger('click');
-    await flush();
-    expect(s.printable()).toBe(true);
-    await s.printButton().trigger('click');
-    await flush();
-    expect(mocks.print).toHaveBeenCalledTimes(2);
-  });
-
-  it('«Print QR» of a row prints only that table', async () => {
+  it('«View QR» of a row opens the window of only that table, named after it', async () => {
     const s = await setup();
     await s.show([FOUR, TEN]);
-    await pressRowAction(s.wrapper, 't10', 'print');
+    await pressRowAction(s.wrapper, 't10', 'view');
     await flush();
-    expect(s.printed().tables).toEqual(['Table 10']);
+    expect(s.shown()).toEqual({ open: true, tableIds: ['t10'], title: 'QR of table 10' });
   });
 
-  it('a sheet that cannot be printed says so', async () => {
-    mocks.print.mockRejectedValue(new Error('blocked'));
+  it('the window closes', async () => {
     const s = await setup();
     await s.show([FOUR]);
-    await s.printButton().trigger('click');
+    await pressRowAction(s.wrapper, 't4', 'view');
     await flush();
-    expect(toastError).toHaveBeenCalledWith('The sheet could not be printed.');
+    s.wrapper.findComponent(QrCardsWindow).vm.$emit('update:open', false);
+    await flush();
+    expect(s.shown().open).toBe(false);
   });
 
   it('says which tables are not on the sheet', async () => {
@@ -183,10 +176,10 @@ describe('QrCodesPage: printing', () => {
 });
 
 describe('QrCodesPage: generating and regenerating', () => {
-  it('offers Print and Regenerate on a table with a QR, and Generate on one without', async () => {
+  it('offers View and Regenerate on a table with a QR, and Generate on one without', async () => {
     const s = await setup();
     await s.show([FOUR, BARE]);
-    expect(offeredRowActions(s.wrapper, 't4')).toEqual(['print', 'regenerate']);
+    expect(offeredRowActions(s.wrapper, 't4')).toEqual(['view', 'regenerate']);
     expect(offeredRowActions(s.wrapper, 't12')).toEqual(['generate']);
   });
 
@@ -257,10 +250,10 @@ describe('QrCodesPage: generating and regenerating', () => {
     expect(toastError).toHaveBeenCalledWith('That table does not exist in this business.');
   });
 
-  it('whoever may only see the codes prints them, and neither generates nor regenerates', async () => {
+  it('whoever may only see the codes views them, and neither generates nor regenerates', async () => {
     const s = await setup({ session: VIEWER });
     await s.show([FOUR, BARE]);
-    expect(offeredRowActions(s.wrapper, 't4')).toEqual(['print']);
+    expect(offeredRowActions(s.wrapper, 't4')).toEqual(['view']);
     expect(offeredRowActions(s.wrapper, 't12')).toEqual([]);
     expect(s.find('online-order-qr-generate-missing').exists()).toBe(false);
   });
@@ -270,7 +263,10 @@ describe('QrCodesPage in Spanish', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show([FOUR, BARE]);
-    expect(s.printButton().text()).toBe('Imprimir hoja');
+    expect(s.printButton().attributes('aria-label')).toBe('Imprimir hoja');
+    await pressRowAction(s.wrapper, 't4', 'view');
+    await flush();
+    expect(s.shown().title).toBe('QR de la mesa 4');
     expect(s.cells(1)[2]).toBe('Sin QR todavía');
     expect(s.find('online-order-qr-missing').text()).toContain('1 mesa aún no tiene QR, así que no sale en la hoja.');
   });

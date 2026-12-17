@@ -1,17 +1,12 @@
 // Online orders → Table QR codes (ONLINE_ORDER-F02): «Download the QR codes as PDF» saves one A4 PDF with the cards of
 // the tables as the list stands: the selected ones, or those its zone filter keeps, or every one; the server makes it.
 import { toastError } from '@erplora/ui/shell';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { TableCodeOut } from '../operations';
 import { browserDownloads, outOfTheAppAfterEach } from '../../../../base/frontend/__tests__/app-download';
 import { codeRow, flush, type MountOptions, mountListPage, VIEWER } from '../__tests__/mount-online-order';
 import QrCodesPage from './QrCodesPage.vue';
-
-vi.mock('../../../../base/frontend/lib/qr-images', async () => {
-  const { computed } = await import('vue');
-  return { useQrImages: () => ({ images: computed(() => ({})), ready: computed(() => true) }) };
-});
 
 const OP = 'online_order.qr_code.list';
 const PDF = '/api/online_order/qr_codes/pdf';
