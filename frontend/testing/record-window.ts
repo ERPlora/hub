@@ -107,14 +107,17 @@ export function itOpensItsRecordAtItsAddress<Row extends { id: string }>(screen:
     expect([s.form().props('copyLink'), s.form().props('phoneLayout')]).toEqual([true, 'fullscreen']);
   });
 
+  itOpensNewAsAnEmptySheet(screen);
+}
+
+function itOpensNewAsAnEmptySheet<Row extends { id: string }>(screen: RecordScreen<Row>): void {
   const create = screen.create === undefined ? 'add' : screen.create;
-  if (create) {
-    it('«New» is the same window as a sheet, empty, without «Copy link» and without an address, also after one was open', async () => {
-      const s = await opened(screen);
-      await s.act('table', 'rowClick', first);
-      await s.act('window', 'update:open', false);
-      await s.act('table', create);
-      expect([...s.shown(), s.form().props('copyLink'), s.form().props('phoneLayout')]).toEqual([null, true, null, false, 'sheet']);
-    });
-  }
+  if (!create) return;
+  it('«New» is the same window as a sheet, empty, without «Copy link» and without an address, also after one was open', async () => {
+    const s = await opened(screen);
+    await s.act('table', 'rowClick', screen.rows[0]);
+    await s.act('window', 'update:open', false);
+    await s.act('table', create);
+    expect([...s.shown(), s.form().props('copyLink'), s.form().props('phoneLayout')]).toEqual([null, true, null, false, 'sheet']);
+  });
 }
