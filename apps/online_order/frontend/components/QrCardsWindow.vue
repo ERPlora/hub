@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // The window of the tables' QR cards before they leave (ONLINE_ORDER-F02): one table's, from «View QR» of its row, or
-// the sheet of the list, from «Print sheet» (`tableIds` null: every table). It shows the A4 page the server makes, the
-// one the PDF is printed from, and under it two buttons that are only their icon: «Download PDF» saves the PDF of the
-// same tables and «Print on A4» prints the page itself. Both wait until the page has come; a print that fails says so.
+// the sheet of the list, from «Print sheet» (`tableIds` null: every table). It shows the page the server makes, the one
+// the PDF is printed from: one table's card alone, in a window as narrow as a receipt's, or the A4 sheet. Under it,
+// buttons that are only their icon: «Download PDF» saves the PDF of the same tables and «Print on A4» prints the page
+// itself, both once the page has come; one table's card also goes to the receipt printer, and the notice names the
+// printer as Sales' does. A print that fails says so.
 import { PaperModal } from '@erplora/ui/components';
-import { useLiveClient } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
@@ -13,6 +15,7 @@ import '../operations/qr-cards';
 import PageFrame from '../../../../base/frontend/components/PageFrame.vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
+import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 
 const PAGE = '/api/online_order/qr_codes/page';
@@ -30,6 +33,8 @@ const client = useLiveClient();
 const paper = useTemplateRef<InstanceType<typeof PageFrame>>('paper');
 
 const asked = computed(() => (props.tableIds ? { table_ids: [...props.tableIds] } : {}));
+/** The one table the window holds, if it holds one: its card shows alone and also goes to the receipt printer. */
+const lone = computed(() => (props.tableIds?.length === 1 ? props.tableIds[0] : null));
 const src = computed(() => {
   const query = new URLSearchParams((props.tableIds ?? []).map((id) => ['table_ids', id])).toString();
   return query ? `${PAGE}?${query}` : PAGE;
@@ -42,6 +47,16 @@ watch([open, src], () => (ready.value = false));
 const pdf = useFileDownload('online_order.qrCodes.downloadFailed');
 function download(): void {
   void pdf.download(() => client.api.call('online_order.qr_code.pdf', asked.value));
+}
+
+const ticket = useCommand('online_order.qr_code.print');
+async function printTicket(): Promise<void> {
+  if (!lone.value) return;
+  try {
+    sayQueued(await ticket.run({ id: lone.value }), t);
+  } catch (error) {
+    toastError(error instanceof Error && error.message ? error.message : t('online_order.qrCodes.printFailed'));
+  }
 }
 
 const printing = shallowRef(false);
@@ -60,7 +75,7 @@ async function print(): Promise<void> {
 <template>
   <PaperModal
     v-model:open="open"
-    sheet
+    :sheet="!lone"
     :label="props.title"
     testid="online-order-qr-window"
   >
@@ -69,6 +84,7 @@ async function print(): Promise<void> {
       :src="src"
       :title="props.title"
       marker=".qr-sheet"
+      :fit="Boolean(lone)"
       testid="online-order-qr-window-page"
       @ready="ready = true"
     />
@@ -97,6 +113,19 @@ async function print(): Promise<void> {
           <HubIcon
             slot="icon-only"
             name="lucide:printer"
+          />
+        </ion-button>
+        <ion-button
+          v-if="lone"
+          :disabled="ticket.pending.value"
+          :aria-label="$t('online_order.qrCodes.window.ticket')"
+          :title="$t('online_order.qrCodes.window.ticket')"
+          data-testid="online-order-qr-window-ticket"
+          @click="printTicket"
+        >
+          <HubIcon
+            slot="icon-only"
+            name="ion:receipt-outline"
           />
         </ion-button>
       </div>

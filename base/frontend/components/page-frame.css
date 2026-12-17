@@ -7,6 +7,11 @@
   /* The sheet and its two side rules. */
   width: min(calc(210mm + 2px), 100%);
 }
+/* Fitted to what the page holds (a lone card): as wide as that, in the middle of what holds it. */
+.page-frame--fit {
+  width: min(var(--page-frame-width, calc(210mm + 2px)), 100%);
+  margin-inline: auto;
+}
 .page-frame__loading {
   display: grid;
   align-content: start;

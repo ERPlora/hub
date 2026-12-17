@@ -1,9 +1,10 @@
 // The tables' QR codes of Online orders, end to end in a browser: the owner opens «QR codes», gives the tables without a
 // QR their first one at once, opens the sheet in the cards' window (the page the server makes, one card per table) and
 // prints it on A4, regenerates the QR of one table after confirming that the printed one stops working, and opens that
-// table alone with «View QR», to print and to download as a PDF; then downloads the QR codes as one PDF made by the
-// server, of the run's zone and of one ticked table. The print dialog of the window's page is stood in for by a counter;
-// the run's zone and tables are deleted after it.
+// table alone with «View QR»: its card alone in the middle of the window, printed on A4, sent to the run's receipt
+// printer and downloaded as a PDF; then downloads the QR codes as one PDF made by the server, of the run's zone and of
+// one ticked table. The print dialog of the window's page is stood in for by a counter; the run's zone, tables,
+// printer and its jobs are deleted after it.
 // flow: ONLINE_ORDER-F01
 // flow: ONLINE_ORDER-F02
 
@@ -25,6 +26,7 @@ import { dismissToasts, toasts } from './toast-helpers';
 
 const RUN = stamp();
 const ZONE = `e2e QR ${RUN}`;
+const TILL = `e2e QR Till ${RUN}`;
 const LIST = 'online-order-qr';
 const SIZES = [
   { label: 'desktop', width: 1440, height: 900 },
@@ -43,6 +45,7 @@ let context: BrowserContext;
 let page: Page;
 const turnedOn: string[] = [];
 let zoneId = '';
+let tillId = '';
 const tables: { id: string; number: string }[] = [];
 
 async function codes(): Promise<CodeRow[]> {
@@ -58,7 +61,15 @@ test.beforeAll(async ({ browser }) => {
   page = await context.newPage();
   await login(page, A, '/');
   await saveSessionForTheSweep(context);
-  await turnOnMissing(context, A, ['online_order'], turnedOn);
+  await turnOnMissing(context, A, ['online_order', 'printing'], turnedOn);
+  const till = await api<{ id: string }>(context, A, 'POST', '/printing/printers', {
+    name: TILL,
+    kind: 'network',
+    address: '192.168.1.50',
+    usage: 'receipt',
+  });
+  expect(till.status, JSON.stringify(till.data)).toBe(201);
+  tillId = till.data.id;
   const zone = await api<{ id: string }>(context, A, 'POST', '/table/zones', { name: ZONE });
   expect(zone.status, JSON.stringify(zone.data)).toBe(201);
   zoneId = zone.data.id;
@@ -75,6 +86,11 @@ test.afterAll(async () => {
     if (ids) psql(`delete from online_order_tablecode where table_id in (${ids})`);
     for (const table of tables) await api(context, A, 'POST', '/table/tables/delete', { id: table.id });
     if (zoneId) await api(context, A, 'POST', '/table/zones/delete', { id: zoneId });
+    if (tillId) {
+      psql(`delete from printing_printjob where printer_id = '${tillId}'`);
+      psql(`update printing_settings set receipt_printer_id = null where receipt_printer_id = '${tillId}'`);
+      psql(`delete from printing_printer where id = '${tillId}'`);
+    }
   } finally {
     await turnOffTurnedOn(context, A, turnedOn);
     await context.close();
@@ -133,12 +149,17 @@ test('ONLINE_ORDER-F01, F02: the missing QR codes at once, the sheet printed, on
   await expect(row(first.id)).not.toContainText(old.url!);
   expect((await codes()).find((one) => one.table_id === second.id)!.code).toBe(before.find((one) => one.table_id === second.id)!.code);
 
-  // ONLINE_ORDER-F02: that table's new QR, alone in its window, printed on A4 and downloaded as a PDF.
+  // ONLINE_ORDER-F02: that table's new QR, alone in the middle of its window, printed on A4, sent to the receipt printer
+  // and downloaded as a PDF.
   await dismissToasts(page);
   await rowAction(page, LIST, first.id, 'view');
   await expect(qr.sheet).toBeVisible();
   await expect(qr.modal).toHaveAttribute('aria-label', `QR of table ${first.number}`);
   expect(await qr.cards()).toEqual([{ words: `Scan to order Table ${first.number} ${ZONE}`, drawn: true }]);
+  await expect.poll(async () => (await qr.boxes()).frame?.width ?? 0).toBeGreaterThan(0);
+  const { frame, paper } = await qr.boxes();
+  expect(frame!.width, 'the card alone, not an A4').toBeLessThan(320);
+  expect(Math.abs(frame!.x + frame!.width / 2 - (paper!.x + paper!.width / 2)), 'in the middle').toBeLessThan(4);
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await expect(qr.sheet).toBeVisible();
@@ -149,6 +170,8 @@ test('ONLINE_ORDER-F01, F02: the missing QR codes at once, the sheet printed, on
   const printsOfOne = await qr.countPrints();
   await qr.print.click();
   await expect.poll(printsOfOne).toBe(1);
+  await qr.ticket.click();
+  await expect(toasts(page).last()).toContainText(TILL);
   const [request, file] = await Promise.all([
     page.waitForRequest((sent) => sent.url().includes('/api/online_order/qr_codes/pdf')),
     page.waitForEvent('download'),
