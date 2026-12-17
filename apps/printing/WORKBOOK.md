@@ -129,8 +129,8 @@ Menú **Impresión → Impresoras**. Título «Impresión». Dos zonas, en este 
   (tiene trabajos que no salen desde hace más de un minuto), «Con errores» (el último intento falló: debajo, «Último error: …», dicho como en PRINTING-F19) o
   «Inactiva». Por fila:
   «Editar», «Probar», «Probar el cajón» (no en la impresora del sistema, que no tiene cajón) y
-  «Desactivar»/«Activar»; «Probar» y «Probar el cajón», solo en una activa. Arriba, «Buscar impresoras» (PRINTING-F02) y «Añadir
-  impresora». Vacía: «Todavía no hay
+  «Desactivar»/«Activar»; «Probar» y «Probar el cajón», solo en una activa. En la barra de la tabla, «Añadir impresora»
+  (el «+») y, a su lado, la lupa «Buscar impresoras» (PRINTING-F02), cada uno solo con su icono. Vacía: «Todavía no hay
   impresoras. Añade la de tu caja con su dirección.». Una nota recuerda que el papel lo saca la app de
   ERPlora del dispositivo que está junto a la impresora; en un navegador añade «un navegador no llega a
   las impresoras», y dentro de la app no habla de navegadores.
@@ -285,7 +285,7 @@ cierra sin preguntar (BASE-F05).
 | PRINTING-F24 | El logo del negocio sale en el tique, la cuenta y la factura | común | hecho |
 | PRINTING-F25 | Poner en automático una impresora de red recién sacada de la caja | común | hecho |
 | PRINTING-F26 | Dejar la cuenta y el tique a la caja principal | común | hecho |
-| PRINTING-F27 | Poner en marcha una impresora WiFi recién sacada de la caja | común | no hecho — falta en la app de ERPlora para Android y en la ventana «Configurar mi impresora de red» |
+| PRINTING-F27 | Poner en marcha una impresora WiFi recién sacada de la caja | común | parcial — falta probarlo con una impresora tal como es desde la versión 1.1.42 de la app, también el camino a mano |
 | PRINTING-F28 | Poner en marcha una impresora Epson WiFi recién sacada de la caja | común | no hecho — hecho según la documentación de Epson, falta probarlo con una impresora |
 
 ### PRINTING-F01 Ver cómo va la impresión
@@ -350,7 +350,7 @@ en una red así
 Actor: administrador, responsable
 Pantalla: Impresoras
 Pasos:
-1. En **Impresión → Impresoras**, pulsa «Buscar impresoras».
+1. En **Impresión → Impresoras**, pulsa la lupa «Buscar impresoras», al lado del «+» en la barra de la tabla.
 2. La app del dispositivo busca en la red (en el móvil, también las Bluetooth emparejadas; en el
    ordenador, sus colas USB) y lista lo que encuentra: nombre, conexión y dirección. La que no da un nombre
    propio sale con uno en el idioma de quien mira, como «Impresora de red (192.168.1.50)». Las que el negocio
@@ -374,7 +374,8 @@ Estado: hecho
 Actor: administrador, responsable
 Pantalla: Impresoras
 Pasos:
-1. Pulsa «Añadir impresora».
+1. Pulsa «Añadir impresora», el «+» de la barra de la tabla. A su lado, la lupa «Buscar impresoras» encuentra en la red
+   una impresora sin escribir su dirección.
 2. Escribe el «Nombre» («Caja», «Cocina»), elige la «Conexión» y escribe su dirección: la IP (o el
    nombre en la red) y el puerto para una de red (la IP sale en la hoja de configuración que imprime
    la impresora al encenderla con el botón de avance pulsado); la MAC para una Bluetooth emparejada; el
@@ -409,7 +410,7 @@ espacios, barras ni #).», «La impresora del sistema imprime páginas A4: dale 
 caracteres va de 0 a 255.». Sin
 nombre, «Ponle un nombre a la impresora.». Cada aviso sale debajo de su campo y se quita en cuanto se cambia ese
 campo, sin volver a pulsar «Guardar»; el de otro campo se queda hasta que se cambia el suyo.
-Implicados: PRINTING-F04, PRINTING-F05
+Implicados: PRINTING-F02, PRINTING-F04, PRINTING-F05
 
 ### PRINTING-F04 Asignar qué sale por cada impresora
 Estado: hecho
@@ -1000,11 +1001,12 @@ Implicados: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Poner en marcha una impresora WiFi recién sacada de la caja
-Estado: no hecho — falta, en la app de ERPlora para Android, unirse un momento a la red que emite la impresora,
-pasarle la WiFi del negocio, reiniciarla y encontrarla después en ella; y, en la ventana «Configurar mi impresora de
-red», la marca «Iggual WiFi» con su formulario y la ayuda del botón de la impresora (ERPlora/app#123). Falta también
-el camino a mano, con «Poner los datos de mi impresora» y «Rellenar con una foto», y que la app acepte esos datos
-(hub#3590)
+Estado: parcial — la app de ERPlora para Android, desde la versión 1.1.42, y la ventana «Configurar mi impresora de
+red» hacen todos los pasos, también el camino a mano con «Poner los datos de mi impresora» y «Rellenar con una foto».
+Con una impresora delante falta probar el camino automático tal como es desde esa versión (la prueba que se hizo con
+una impresora es de una versión anterior), el camino a mano con una unidad que traiga otra red, otra clave u otra
+dirección, la foto de su hoja, una impresora de otra familia y una clave de WiFi equivocada o con símbolos (hub#3590,
+ERPlora/app#123)
 Actor: administrador, responsable
 Pantalla: Impresoras (ventanas «Buscar impresoras» y «Configurar mi impresora de red»; solo dentro de la app de ERPlora
 para Android 10 o superior)
@@ -1014,7 +1016,8 @@ Pasos:
 2. En **Impresión → Impresoras**, pulsa «Buscar impresoras» y, en la ventana, «Configurar mi impresora de red».
 3. Elige «Iggual WiFi» en «Marca». La opción solo sale si la app instalada sabe configurarla.
 4. «Red WiFi» sale ya rellena con la red a la que está conectada la tableta. Escribe su clave en «Clave de la WiFi» y
-   pulsa «Configurar». La clave solo viaja a la impresora: no se guarda en el Hub ni en ningún registro.
+   pulsa «Configurar». La clave solo viaja a la impresora: no se guarda en el Hub ni en ningún registro. Debajo sale
+   desde el principio «Poner los datos de mi impresora», para quien ya tiene la hoja de configuración (paso 9).
 5. Android pregunta si la tableta se conecta a la red de la impresora, «Printer»: acéptalo. La ventana dice
    «Conectando con la impresora…», que puede durar hasta un minuto: la app espera ese tiempo a que aparezca la red de
    la impresora antes de decir que no ha podido conectarse.
@@ -1026,17 +1029,17 @@ Pasos:
    función y guárdala.». Elige su «Función» y pulsa «Guardar», como al añadir una impresora por su dirección.
 8. Mientras la app trabaja, la ventana no se cierra hasta que acaba, como al configurar una impresora de cable:
    «Cancelar» solo la cierra antes de empezar o cuando ya hay un resultado.
-9. Si la app no consigue conectar sola («La tableta no se ha podido conectar a la impresora.», abajo), junto a ese
-   aviso y a los pasos del botón sale «Poner los datos de mi impresora». Abre tres campos ya rellenos con los valores
-   de fábrica: «Red de la impresora» (Printer), «Clave de esa red» (vacía: no tiene) y «Dirección de la impresora»
-   (10.10.100.254), con «Corrígelos con lo que dice la hoja de configuración de tu impresora. Para imprimirla, enciende
+9. «Poner los datos de mi impresora» sale desde que eliges la marca, y si la app no consigue conectar sola («La tableta
+   no se ha podido conectar a la impresora.», abajo) sigue debajo de ese aviso y de los pasos del botón. Abre tres
+   campos ya rellenos con los valores de fábrica: «Red de la impresora» (Printer), «Clave de esa red» (vacía: no
+   tiene) y «Dirección de la impresora» (10.10.100.254), con «Corrígelos con lo que dice la hoja de configuración de tu impresora. Para imprimirla, enciende
    la impresora con FEED pulsado y suéltalo en cuanto empiece a imprimir: sale solo la hoja larga.».
 10. En vez de escribirlos, «Rellenar con una foto»: haz una foto de la hoja de configuración o elige una ya hecha. El
     asistente lee de ella el modo, la red, su clave y la dirección, con la misma lectura de fotos que Gastos y el menú
     del día, y deja los campos rellenos para que los revises; no se manda nada a la impresora hasta que pulsas
     «Configurar». Con un plan sin asistente o con los mensajes del mes gastados (BASE-F104), «Rellenar con una foto»
     no sale y los campos se escriben a mano.
-11. Revisa los campos y vuelve a pulsar «Configurar»: la app se une a esa red y habla con esa dirección en vez de con
+11. Revisa los campos y pulsa «Configurar»: la app se une a esa red y habla con esa dirección en vez de con
     las de fábrica, y sigue como en los pasos 5 a 7. La app toma la dirección de la impresora de la propia red de la
     impresora cuando puede, así que el campo de la dirección solo hace falta cuando no puede. La clave de la WiFi del
     negocio sigue siendo la que escribes en «Clave de la WiFi»: los datos de la impresora solo dicen dónde está.
@@ -1089,7 +1092,8 @@ Pasos:
 3. Elige «Epson WiFi» en «Marca». La opción solo sale si la app instalada sabe configurarla.
 4. «Red WiFi» sale ya rellena con la red a la que está conectada la tableta. Escribe su clave en «Clave de la WiFi» y,
    en «Contraseña de la impresora», la que trae la hoja que ha impreso o la etiqueta de la impresora. «Configurar» no
-   se enciende sin las dos. Las claves solo viajan a la impresora: no se guardan en el Hub ni en ningún registro.
+   se enciende sin las dos. Las claves solo viajan a la impresora: no se guardan en el Hub ni en ningún registro. Debajo
+   sale desde el principio «Poner los datos de mi impresora», como en PRINTING-F27.
 5. Pulsa «Configurar». Android pregunta si la tableta se conecta a la red de la impresora: acéptalo. La ventana dice
    «Conectando con la impresora…».
 6. La app le pasa la WiFi del negocio y espera a que la impresora se reinicie sola, alrededor de un minuto: «Esperando
@@ -1548,15 +1552,18 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   app del dispositivo barre también la red de cada dirección privada suya (su wifi o su cable), no solo la de su
   ruta hacia internet (`discovery.rs` de `ERPlora/app`, app#19); falta probarlo en la tablet con una impresora de
   verdad en una red así. Lo del Hub está («Buscar impresoras», sus avisos y el alta por la dirección, PRINTING-F03).
-- **Poner en marcha una impresora WiFi (PRINTING-F27)**: falta la variante de la app de ERPlora para Android
-  (HUB_APP-F36 de `ERPlora/app`: unirse a la red que emite la impresora, pasarle la WiFi del negocio, reiniciarla y
-  encontrarla en la WiFi del negocio con su dirección y su MAC) y, en la ventana «Configurar mi impresora de red», la
-  marca «Iggual WiFi» con «Red WiFi», «Clave de la WiFi», los mensajes de espera y los pasos del botón de la impresora.
-  La clave va de la ventana a la app y de la app a la impresora: no la recibe ninguna operación del Hub ni se escribe
-  en un registro (ERPlora/app#123). Falta también el camino a mano: en la ventana, «Poner los datos de mi impresora»
-  con sus tres campos y «Rellenar con una foto», que lee la hoja de configuración con la misma pieza que Gastos y el
-  menú del día; en la app, que la orden acepte la red, la clave y la dirección de la impresora y avise de una
-  impresora de otra familia (hub#3590).
+- **Probar con una impresora la puesta en marcha de la impresora WiFi (PRINTING-F27)**: la app de ERPlora para Android,
+  desde la 1.1.42 (HUB_APP-F36 de `ERPlora/app`), y la ventana «Configurar mi impresora de red» ya ponen en marcha la
+  Iggual WiFi: la tableta se une a la red que emite la impresora, le pasa la WiFi del negocio, la reinicia y la
+  encuentra en la WiFi del negocio con su dirección y su MAC. La clave va de la ventana a la app y de la app a la
+  impresora: no la recibe ninguna operación del Hub ni se escribe en un registro. También está el camino a mano:
+  «Poner los datos de mi impresora» con sus tres campos y «Rellenar con una foto», que lee la hoja de configuración con
+  la misma pieza que Gastos y el menú del día (`printing.printer.read_sheet`); la orden de la app acepta la red, la
+  clave y la dirección de la impresora y avisa de una impresora de otra familia. Falta probar con una impresora de
+  verdad el camino automático tal como es desde la 1.1.42, que busca la red de la impresora por el principio de su
+  nombre y le pide la dirección a quien la reparte en esa red (la prueba que se hizo es de una versión anterior), el
+  camino a mano con una unidad que traiga otra red, otra clave u otra dirección, la foto de su hoja, una impresora de
+  otra familia y una clave de WiFi equivocada o con símbolos (hub#3590, ERPlora/app#123).
 - **Probar con una impresora la Xprinter (PRINTING-F25) y la Epson WiFi (PRINTING-F28)**: la app de ERPlora las
   configura según la documentación de cada fabricante (ERPlora/app#154 y #153), sin haberlas probado con una impresora
   de verdad. La ventana lee de la marca que manda la app si es WiFi (`wifi`) y si pide la contraseña de la impresora

@@ -1,6 +1,7 @@
-// What the new order's screen sends (SALES_ORDER-F05, F06, F10, F12): it saves the order on screen (a new one, or the
-// pending one being changed), delivers and invoices it in one step, and takes a pending order to change it or an order
-// to repeat it. A refusal keeps the order on screen and says why.
+// What the new order's screen sends (SALES_ORDER-F02, F05, F06, F10, F12): it saves the order on screen (a new one, or
+// the pending one being changed), delivers and invoices it in one step, takes a pending order to change it or an order
+// to repeat it, and prices the lines on screen again when another customer is chosen. A refusal keeps the order on
+// screen and says why.
 import type { FormModalError } from '@erplora/ui/components';
 import { ApiError, type LiveClient, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { ref, shallowRef } from 'vue';
@@ -15,17 +16,19 @@ function refusalOf(error: unknown): FormModalError {
 }
 
 /** What takes an existing order to the screen: a pending one to change it, any one to repeat it. */
-function orderLoaders(client: LiveClient, draft: OrderDraft) {
+function orderLoaders(client: LiveClient, draft: OrderDraft, reprice: () => Promise<void>) {
   async function customerOf(id: string): Promise<CustomerRow | null> {
     const found = await client.api.call('sales_order.order.customers', { customer_id: id });
     return found.rows[0] ?? null;
   }
 
-  /** Takes a pending order to change it. */
+  /** Takes a pending order to change it, its lines at today's prices: the ones it is saved with. */
   async function change(id: string): Promise<void> {
     const order = await client.api.call('sales_order.order.get', { id });
     const customer = await customerOf(order.customer_id);
-    if (customer) draft.load(order, customer);
+    if (!customer) return;
+    draft.load(order, customer);
+    await reprice();
   }
 
   /** Takes an order's boxes for its customer at today's prices; its number. */
@@ -43,7 +46,41 @@ function orderLoaders(client: LiveClient, draft: OrderDraft) {
   return { change, repeat };
 }
 
+/** The lines on screen priced again for the customer chosen instead, or a pending order's for today, as the order will be
+ *  saved; only the answer for the last customer chosen counts. */
+function linePrices(client: LiveClient, draft: OrderDraft) {
+  const pricing = ref<'ready' | 'loading' | 'error'>('ready');
+  const pricingFailure = ref<string | null>(null);
+  let asked = 0;
+
+  async function reprice(): Promise<void> {
+    const mine = ++asked;
+    const customer = draft.customer.value;
+    const productIds = draft.items.value.map((item) => item.productId);
+    pricingFailure.value = null;
+    if (!customer || productIds.length === 0) {
+      pricing.value = 'ready';
+      return;
+    }
+    pricing.value = 'loading';
+    try {
+      const found = await client.api.call('sales_order.order.prices', { customer_id: customer.id, product_ids: productIds });
+      if (mine !== asked) return;
+      draft.reprice(found.rows);
+      pricing.value = 'ready';
+    } catch (error) {
+      if (mine !== asked) return;
+      pricingFailure.value = said(error);
+      pricing.value = 'error';
+    }
+  }
+
+  return { pricing, pricingFailure, reprice };
+}
+
 export function useTakeOrder(draft: OrderDraft) {
+  const client = useLiveClient();
+  const prices = linePrices(client, draft);
   const create = useCommand('sales_order.order.create');
   const update = useCommand('sales_order.order.update');
   const delivery = useCommand('sales_order.order.deliver');
@@ -88,7 +125,7 @@ export function useTakeOrder(draft: OrderDraft) {
     }
   }
 
-  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(useLiveClient(), draft) };
+  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft, prices.reprice), ...prices };
 }
 
 export type TakeOrder = ReturnType<typeof useTakeOrder>;

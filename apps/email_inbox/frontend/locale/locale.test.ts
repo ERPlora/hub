@@ -15,7 +15,6 @@ describe('email_inbox catalogues (en source + es)', () => {
     placeholders: 'and plural forms',
     sameInBoth: {
       'email_inbox.composer.cc': '«Cc» is the same word in Spanish',
-      'email_inbox.compose.cc': '«Cc» is the same word in Spanish',
       'email_inbox.thread.cc': '«Cc» is the same word in Spanish',
       'email_inbox.inbox.filters.no': '«No» is the same word in Spanish',
     },

@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -215,6 +216,11 @@ test('CASH_REGISTER-F07: a blind count hides the expected cash from the employee
   await closeLeftOpen(context);
   const id = await openByApi(context, 10000);
   await charge(context);
+  // A tip in cash, as Tips records it, and cash taken out by hand: the employee sees only the cash taken out.
+  for (const line of [{ type: 'in', amount: 1200, app: 'tip' }, { type: 'out', amount: 500, description: `${LABEL} ice` }]) {
+    const added = await api(context, A, 'POST', '/cash_register/movements', line);
+    expect(added.status, JSON.stringify(added.data)).toBe(201);
+  }
   await settings(context, { require_blind_count: true });
   try {
     const cashier = await browser.newContext({ baseURL: A });
@@ -223,21 +229,23 @@ test('CASH_REGISTER-F07: a blind count hides the expected cash from the employee
     await sessionsReady(employee);
     const row = rowOf(employee, id);
     await expect(row).toContainText(/100[.,]00/);
-    await expect(row).not.toContainText(/112[.,]10/);
+    await expect(row).not.toContainText(/119[.,]10/);
     await row.click();
     await detailReady(employee);
     await expect(shown(employee).locator('[data-testid=cash-register-summary-expected]')).toContainText('—');
-    await expect(shown(employee).locator('[data-testid=cash-register-session-movements-row]')).toHaveCount(0);
+    const movements = shown(employee).locator('[data-testid=cash-register-session-movements-row]');
+    await expect(movements).toHaveCount(1);
+    await expect(movements).toContainText(`${LABEL} ice`);
     await expect(shown(employee).locator('[data-testid=cash-register-detail-print]')).toHaveCount(0);
     await flowShots(employee, 'CASH_REGISTER-F07', detailReady);
     await cashier.close();
     // The owner sees it all.
     await page.goto(`${A}/cash_register/sessions/${id}`);
     await detailReady(page);
-    await expect(shown(page).locator('[data-testid=cash-register-summary-expected]')).toContainText(/112[.,]10/);
+    await expect(shown(page).locator('[data-testid=cash-register-summary-expected]')).toContainText(/119[.,]10/);
   } finally {
     await settings(context, { require_blind_count: false });
-    await closeByApi(context, id, 11210);
+    await closeByApi(context, id, 11910);
   }
 });
 
@@ -415,6 +423,7 @@ test('CASH_REGISTER-F16: «Print» sends the Z report to the receipt printer; wi
   await expect(toastSaying(page, waitsIn(name))).toBeVisible();
   await fleetShots(page, 'CASH_REGISTER-F16-waits', async (p) => {
     await dismissToasts(p);
+    await afterADoubleTap(p);
     await print.click();
     await expect(toastSaying(p, waitsIn(name))).toBeVisible();
   });

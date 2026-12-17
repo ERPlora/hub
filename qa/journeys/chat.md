@@ -21,7 +21,7 @@ Para qué: abrir el chat del negocio a los clientes, que una clienta escriba des
 3. CHAT-F05, WEBSITE-F10, CHAT-F20 — enciende el botón y lo comprueba en la web publicada, desde el móvil: el chat se abre en una ventana encima de la web.
 4. CHAT-F06, CHAT-F16 — la clienta escanea el QR del mostrador y escribe con el correo de su ficha.
 5. CHAT-F14 — la empleada está cobrando en Vender y se entera sin dejar la venta.
-6. CHAT-F02, CHAT-F03 — desde el aviso abre la conversación, que sale con el nombre de la ficha.
+6. CHAT-F02, CHAT-F03 — desde el aviso abre la conversación encima de la caja, sin dejar la venta, y sale con el nombre de la ficha; al cerrar la ventana la cuenta sigue a medias.
 7. CHAT-F08, CHAT-F10 — le contesta; la clienta lo ve en el móvil y le llega también al correo.
 8. CHAT-F21 — otro cliente escribe desde la ventana de la web mientras la empleada cobra en Vender: le contesta desde el botón del chat de la barra superior y, al cerrar la ventana, sigue con la venta a medias.
 9. CHAT-F07 — la clienta manda la foto del color que quiere y un PDF con un presupuesto de otra peluquería.

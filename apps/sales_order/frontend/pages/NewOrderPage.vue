@@ -44,8 +44,10 @@ const panelTitle = computed(() =>
 );
 const customerName = computed(() => draft.customer.value?.name ?? '');
 
+/** The customer of the order; what was already put down is priced again for them. */
 function choose(customer: CustomerRow): void {
   draft.customer.value = customer;
+  void take.reprice();
 }
 
 /** Back while an order is being taken goes back to choosing the customer, with what was put down. */
@@ -109,8 +111,11 @@ watch(
         :today="today"
         :saving="take.saving.value"
         :failure="take.failure.value"
+        :pricing="take.pricing.value"
+        :pricing-failure="take.pricingFailure.value"
         @save="save"
         @deliver="deliverOpen = true"
+        @reprice="take.reprice()"
       />
     </FormModal>
     <DeliverModal
@@ -131,6 +136,7 @@ watch(
       <CustomerHeader
         :customer="draft.customer.value"
         :price-list="products.priceList.value"
+        :can-change="!draft.editing.value"
         @change="draft.customer.value = null"
       />
       <ProductTabs
@@ -144,9 +150,12 @@ watch(
           :today="today"
           :saving="take.saving.value"
           :failure="take.failure.value"
+          :pricing="take.pricing.value"
+          :pricing-failure="take.pricingFailure.value"
           heading
           @save="save"
           @deliver="deliverOpen = true"
+          @reprice="take.reprice()"
         />
       </template>
       <template #bar>

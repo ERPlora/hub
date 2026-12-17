@@ -2,13 +2,12 @@
 // server-side DataTable, the newest message first, 50 a page — the customer with the start of their last message and
 // the mark of what is unread, when it came on the business's clock, open or closed —, the search and the filters by
 // status and unread going to the server; a row opens its conversation in a window over the list, kept in the address,
-// which is also where the bell and the device's notice open it; every state of the screen.
-import { DataTable, EmptyState } from '@erplora/ui/components';
+// which is also where the team's email opens it; every state of the screen.
+import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { untitledIconButtons } from '@erplora/ui/testing';
 import { describe, expect, it, vi } from 'vitest';
-import type { Component } from 'vue';
 
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
@@ -17,11 +16,10 @@ import {
   errorFrame,
   flush,
   itPaintsTheTabsItsSessionOpens,
-  mountTeam,
   OWNER,
   TEAM,
 } from '../__tests__/mount-chat';
-import { conversationRow } from '../__tests__/team';
+import { conversationRow, mountConversations } from '../__tests__/team';
 import ConversationWindow from '../components/ConversationWindow.vue';
 import type { ConversationOut } from '../operations';
 import ConversationsPage from './ConversationsPage.vue';
@@ -45,18 +43,15 @@ const EMPTY = { rows: [], total: 0, limit: 50, offset: 0 };
 type Column = { key: string; label: string; format?: (value: unknown, row: ConversationOut) => string };
 
 async function setup(options: BusinessMountOptions = {}) {
-  const s = await mountTeam(ConversationsPage, options);
-  await s.live();
-  await s.result('base.business.get', { timezone: 'Europe/Madrid' });
-  const table = () => s.wrapper.findComponent(DataTable as unknown as Component);
-  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
+  const s = await mountConversations(ConversationsPage, options);
+  const { prop } = s;
   const cell = (key: string, row: ConversationOut) => {
     const column = prop<Column[]>('columns').find((found) => found.key === key)!;
     const value = (row as unknown as Record<string, unknown>)[key];
     return column.format ? column.format(value, row) : String(value);
   };
   const query = () => ({ ...s.router.currentRoute.value.query });
-  return { ...s, table, prop, cell, query };
+  return { ...s, cell, query };
 }
 
 describe('ConversationsPage: the list', () => {
@@ -171,7 +166,7 @@ describe('ConversationsPage: the conversation in its window', () => {
     expect(s.wrapper.findComponent(ConversationWindow).props('conversationId')).toBe('');
   });
 
-  it('the address of the bell’s and the device’s notice opens that conversation (`?conversation=`)', async () => {
+  it('the address of the team’s email opens that conversation (`?conversation=`)', async () => {
     const s = await setup({ path: `/chat/conversations?conversation=${LUIS.id}` });
     expect(s.wrapper.findComponent(ConversationWindow).props('conversationId')).toBe(LUIS.id);
   });

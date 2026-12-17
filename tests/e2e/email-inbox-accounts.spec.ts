@@ -9,6 +9,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A } from './stack';
@@ -70,6 +71,7 @@ test('the inbox with no account says so, and Settings connects one with its serv
   await capture(page, 'email-inbox-connect-refused-1440');
 
   await field(page, 'email-inbox-connect-password').fill(FAKE_MAIL.password);
+  await afterADoubleTap(page);
   await connect.locator('[data-testid=email-inbox-connect-submit]').click();
   await expect(connect.locator('[data-testid=email-inbox-access]')).toBeVisible({ timeout: 30_000 });
   await capturedAtSizes(page, 'email-inbox-connect-access', FLOW_VIEWPORTS, () =>

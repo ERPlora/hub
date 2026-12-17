@@ -32,6 +32,7 @@ class EmailInboxConfig(LiveAppConfig):
         "Message": "history",
         "OutgoingFile": "history",
         "Note": "history",
+        "Draft": "history",
     }
     kind = "app"
     verbose_name = _("Email inbox")
@@ -54,7 +55,7 @@ class EmailInboxConfig(LiveAppConfig):
     # The accounts are read every 5 minutes (their ``sync_due_at``) in a business used this week, and at the worker's
     # hourly check in one that was not: the minute of the cron only says how soon an account due is read. The
     # deliveries are handed again to the accounts' servers only when something waits (``pending``), so they never wake
-    # a business that has nothing to send.
+    # a business that has nothing to send; a sent draft whose screen was closed leaves at the next minute.
     scheduled_tasks = [
         {
             "name": "read_accounts",
@@ -70,6 +71,13 @@ class EmailInboxConfig(LiveAppConfig):
             "cron": "*/5 * * * *",
             "catch_up": "collapse",
             "pending": "email_inbox.delivery.next_resume",
+        },
+        {
+            "name": "send_drafts",
+            "operation": "email_inbox.draft.send_due",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "email_inbox.draft.next_due",
         },
     ]
     # Not declared on purpose: ``email_inbox.receive``, which only the system context holds (reading the mailboxes,

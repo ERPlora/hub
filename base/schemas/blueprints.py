@@ -66,7 +66,10 @@ class TemplateOut(Schema):
 
 class BlueprintListOut(Schema):
     templates: list[TemplateOut] = Field(
-        description="The hub's country first, then the person's language, then the hub's vertical."
+        description=(
+            "One per kind of business, in the business's language (the person's when it has none; English when a "
+            "kind of business has none in it): the hub's country first, then the hub's vertical."
+        )
     )
     empty: bool = Field(description="Nothing a template brings is in the business yet (the Home offers one).")
 

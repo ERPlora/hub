@@ -1,18 +1,12 @@
 <script setup lang="ts">
 // A conversation in the inbox's page, beside the list or on the whole page: its subject at the top with its own way
 // out, the contact and the account, its facts, the thread from the oldest email to the most recent and, for whoever may
-// answer, the box to reply or leave a note. What is being written is told to the page, which asks before throwing it
-// away; the assistant opens beside it and takes the reply's question, without closing anything.
-import {
-  InboxAssignee,
-  InboxNote,
-  InboxNoteForm,
-  type InboxPerson,
-  InboxStatusChoice,
-  InlineFeedback,
-} from '@erplora/ui/components';
+// answer, the composer to reply or leave a note. The reply is kept as a draft by itself; a note half written, or a draft
+// that could not be kept, is told to the page, which asks before throwing it away. The assistant opens beside it and
+// takes the reply's question, without closing anything.
+import { InboxAssignee, InboxNote, type InboxPerson, InboxStatusChoice, InlineFeedback } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useConversation } from '../composables/useConversation';
@@ -22,14 +16,15 @@ import { useTeamSearch } from '../composables/useTeamSearch';
 import { threadTime } from '../lib/time';
 import ConversationFacts from './ConversationFacts.vue';
 import ConversationHead from './ConversationHead.vue';
+import type { DraftSentOut } from '../operations/drafts';
+import EmailComposer from './EmailComposer.vue';
 import PaneTop from './PaneTop.vue';
-import ReplyComposer from './ReplyComposer.vue';
 import ThreadView from './ThreadView.vue';
 
 const TESTID = 'email-inbox-conversation';
 
 const props = defineProps<{ conversationId: string; zone: string | undefined; wide: boolean }>();
-const emit = defineEmits<{ close: []; dirty: [holding: boolean]; sending: [now: boolean] }>();
+const emit = defineEmits<{ close: []; dirty: [holding: boolean]; sending: [now: boolean]; sent: [sent: DraftSentOut] }>();
 
 const t = useT();
 const locale = useLocale();
@@ -49,10 +44,14 @@ const assistant = useAssistantDraft();
 /** The reply is on its way: the conversation stays until it is taken or refused. */
 const sending = ref(false);
 watch(sending, (now) => emit('sending', now));
-/** A reply or an internal note is being written: leaving it asks first. */
+/** A draft that could not be kept, or an internal note half written: leaving it asks first. */
 const replying = ref(false);
 const writing = computed(() => replying.value || noteText.value.trim() !== '');
 watch(writing, (now) => emit('dirty', now));
+const composer = useTemplateRef<InstanceType<typeof EmailComposer>>('composer');
+const thread = computed(() => messages.data.value?.rows ?? []);
+/** The reply it writes, in this conversation: the page opens another one in a new pane. */
+const target = { conversationId: props.conversationId };
 
 /** The assistant opens beside the conversation with the reply's question, the conversation named. */
 function assist(): void {
@@ -63,6 +62,10 @@ function assist(): void {
 
 const title = computed(() => conversation.value?.subject || t('email_inbox.conversation.loading'));
 const threadError = computed(() => (messages.error.value && !detailError.value ? messages.error.value.message : undefined));
+
+/** Before the page leaves it: the reply is kept now; whether nothing written is lost. */
+const flush = async (): Promise<boolean> => (composer.value ? composer.value.flush() : true);
+defineExpose({ flush });
 </script>
 
 <template>
@@ -99,7 +102,8 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
     >
       {{ detailError.message }}
     </InlineFeedback>
-    <template v-if="conversation && !detailError">
+    <!-- A failed read of a conversation already shown says so above and keeps it, with what is being written. -->
+    <template v-if="conversation && !noAccess">
       <ConversationHead
         :conversation="conversation"
         :busy="view.busy.value"
@@ -175,23 +179,24 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
           />
         </template>
       </ThreadView>
-      <ReplyComposer
+      <EmailComposer
         v-if="canReply"
-        :conversation="conversation"
-        @dirty="(now) => (replying = now)"
-        @assist="assist"
+        ref="composer"
+        v-model:note="noteText"
+        testid="email-inbox-composer"
+        :target="target"
+        :zone="zone"
+        :address="conversation.account_address"
+        :contact="conversation.display_name"
+        :thread="thread"
+        :note-pending="noting.adding.value"
+        :note-error="noting.error.value"
+        @holding="(now) => (replying = now)"
         @sending="(now) => (sending = now)"
-      >
-        <template #note>
-          <InboxNoteForm
-            v-model="noteText"
-            testid="email-inbox-composer"
-            :pending="noting.adding.value"
-            :error="noting.error.value"
-            @submit="noting.add"
-          />
-        </template>
-      </ReplyComposer>
+        @sent="(out) => emit('sent', out)"
+        @assist="assist"
+        @add-note="noting.add"
+      />
     </template>
   </section>
 </template>

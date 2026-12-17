@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Chat → Conversations: the conversations' table, searched, filtered, downloaded and kept in the address. A row opens
-// its conversation in a window over the list, kept in the address (`?conversation=`), which is where the bell, the
-// device's notice and the team's email open it too.
+// its conversation in a window over the list, kept in the address (`?conversation=`), which is where the team's email
+// opens it too.
 import { AppPage } from '@erplora/ui/shell';
 import { shallowRef } from 'vue';
 

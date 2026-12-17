@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The inbox's accounts: «All» and each account the person has access to, as the server orders them, each with its
-// unread conversations; on a phone, the same choice in a selector above the list.
+// unread conversations, and under them «Drafts», the person's own, for whoever may answer; on a phone, the same choice
+// in a selector above the list.
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
@@ -12,11 +13,18 @@ const props = defineProps<{
   loading: boolean;
   /** The chosen account's id; `''` is «All». */
   selected: string;
+  /** «Drafts» is shown instead of the conversations. */
+  drafts: boolean;
+  draftCount: number;
 }>();
-const emit = defineEmits<{ 'update:selected': [id: string]; connect: [] }>();
+const emit = defineEmits<{ 'update:selected': [id: string]; 'update:drafts': [open: boolean]; connect: [] }>();
+
+/** The selector's value for «Drafts»: no account has it. */
+const DRAFTS = '__drafts';
 
 const session = useSession();
 const canConfigure = computed(() => session.can('email_inbox.configure'));
+const canWrite = computed(() => session.can('email_inbox.reply'));
 const rows = computed(() => props.accounts ?? []);
 const totalUnread = computed(() => rows.value.reduce((sum, row) => sum + row.unread, 0));
 
@@ -27,8 +35,15 @@ function parts(address: string): { local: string; domain: string } {
 
 function choose(id: unknown): void {
   const value = typeof id === 'string' ? id : '';
+  if (value === DRAFTS) {
+    if (!props.drafts) emit('update:drafts', true);
+    return;
+  }
+  if (props.drafts) emit('update:drafts', false);
   if (value !== props.selected) emit('update:selected', value);
 }
+
+const current = (id: string) => (!props.drafts && props.selected === id ? 'true' : undefined);
 </script>
 
 <template>
@@ -72,7 +87,7 @@ function choose(id: unknown): void {
           type="button"
           class="ei-accounts__item"
           data-testid="email-inbox-account-all"
-          :aria-current="selected === '' ? 'true' : undefined"
+          :aria-current="current('')"
           @click="choose('')"
         >
           <HubIcon
@@ -97,7 +112,7 @@ function choose(id: unknown): void {
           type="button"
           class="ei-accounts__item"
           :data-testid="`email-inbox-account-${row.id}`"
-          :aria-current="selected === row.id ? 'true' : undefined"
+          :aria-current="current(row.id)"
           @click="choose(row.id)"
         >
           <HubIcon
@@ -121,6 +136,33 @@ function choose(id: unknown): void {
         </button>
       </li>
     </ul>
+    <ul
+      v-if="canWrite && !(loading && !accounts)"
+      class="ei-accounts__list ei-accounts__folders"
+    >
+      <li>
+        <button
+          type="button"
+          class="ei-accounts__item"
+          data-testid="email-inbox-drafts-folder"
+          :aria-current="drafts ? 'true' : undefined"
+          @click="choose(DRAFTS)"
+        >
+          <HubIcon
+            class="ei-accounts__icon"
+            name="ion:document-text-outline"
+          />
+          <span class="ei-accounts__name">
+            <strong>{{ $t('email_inbox.drafts.title') }}</strong>
+          </span>
+          <span
+            v-if="draftCount > 0"
+            class="ei-accounts__badge ei-accounts__badge--muted"
+            :aria-label="$t('email_inbox.drafts.count', { count: draftCount })"
+          >{{ draftCount }}</span>
+        </button>
+      </li>
+    </ul>
   </nav>
   <ion-select
     class="ei-accounts-select"
@@ -130,7 +172,7 @@ function choose(id: unknown): void {
     interface="popover"
     data-testid="email-inbox-account-select"
     :label="$t('email_inbox.accounts.label')"
-    :value="selected"
+    :value="drafts ? DRAFTS : selected"
     @ion-change="choose($event.detail.value)"
   >
     <ion-select-option value="">
@@ -142,6 +184,12 @@ function choose(id: unknown): void {
       :value="row.id"
     >
       {{ row.address }} ({{ row.unread }})
+    </ion-select-option>
+    <ion-select-option
+      v-if="canWrite"
+      :value="DRAFTS"
+    >
+      {{ $t('email_inbox.drafts.title') }} ({{ draftCount }})
     </ion-select-option>
   </ion-select>
 </template>
@@ -233,6 +281,19 @@ function choose(id: unknown): void {
   font-weight: 700;
   line-height: 1.5rem;
   text-align: center;
+}
+.ei-accounts__folders {
+  margin: 0 12px;
+  padding: 4px 0;
+  border-top: 1px solid var(--ep-border);
+}
+.ei-accounts__folders .ei-accounts__item {
+  margin: 0 -12px;
+  width: calc(100% + 24px);
+}
+.ei-accounts__badge--muted {
+  background: var(--ep-surface-muted);
+  color: var(--ep-text-muted);
 }
 .ei-accounts-select {
   display: none;

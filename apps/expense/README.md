@@ -5,8 +5,9 @@ balance de ingresos y gastos.
 
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta «Para quien lo
   mantiene»). Lo que se cambie de la app se cambia antes allí.
-- **Pantallas**: las pestañas de su menú, Panel (el informe de la app, con el balance), Gastos, Proveedores y Ajustes
-  (el envío a la gestoría y los avisos de pago), y la revisión de un gasto, que se abre desde la lista.
+- **Pantallas**: las pestañas de su menú, Gastos (la lista, donde se abre la app), Proveedores, Extractos, Panel (el
+  informe de la app, con el balance) y Ajustes (el envío a la gestoría y los avisos de pago), y la revisión de un
+  gasto, que se abre desde la lista.
 
 ## Ficha
 

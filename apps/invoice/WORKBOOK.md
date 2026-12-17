@@ -1832,11 +1832,15 @@ Pasos:
    anterior: octubre frente a septiembre, el primer trimestre frente al último del año anterior, el segundo semestre
    frente al primero, el año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre,
    preguntado en diciembre, es el de este año); el periodo en curso cuenta hasta hoy.
+4. Para unas fechas cualesquiera («¿cuánto facturamos del 1 de julio de 2025 al 30 de junio de 2026?») contesta lo
+   mismo de esos días, los dos incluidos, comparado con los mismos días justo antes. Es la misma cuenta que usa el
+   Panel de Gastos con «Fechas» (EXPENSE-F12).
 Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
 Sale: la respuesta; nada guardado.
-Si falla: si no entiende el periodo, pregunta cuál; si el periodo aún no ha empezado, lo dice. A quien no ve las
-facturas de todos y los totales del negocio (un empleado) le dice que no tiene permiso para ver los ingresos del negocio.
-Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
+Si falla: si no entiende el periodo, pregunta cuál; si el periodo aún no ha empezado, lo dice; unas fechas que acaban
+antes de empezar no son un periodo, y lo dice. A quien no ve las facturas de todos y los totales del negocio (un
+empleado) le dice que no tiene permiso para ver los ingresos del negocio.
+Implicados: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Añadir a un presupuesto o a una factura un producto o un servicio del catálogo
 Estado: hecho
@@ -2479,6 +2483,11 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   la línea valía a su precio, que da Ventas (`sale.sale.invoice_source`), sin IVA en la misma proporción en
   que se cobró; sin descuento, el precio es la base entre la cantidad. Una rectificativa por diferencias
   lleva una línea por clave con su base como precio.
+- **Unidad de la línea**: `InvoiceLine.unit` dice en qué se cuenta la cantidad y por qué va el precio («kg»), vacía en
+  lo que se cuenta por unidades, y el A4 la escribe con `quantity_with_unit` y `per_unit_price` de
+  `base/business.py`. La copian la factura de una venta, la que sustituye un tique y la rectificativa entera; en
+  `invoice.invoice.create`, la línea que la dice (`unit`), como la de un producto al peso de Pedidos de venta. Se
+  guarda al emitir: una factura emitida sin ella no la gana después.
 - **Devoluciones con artículos**: el importe se reparte solo entre las claves de las líneas que vuelven
   (`sale_line` → su clave congelada, pesada por lo que se cobró de esa parte), sin pasar de lo que queda
   de cada clave; lo que sobre va a las demás. Sin artículos, a prorrata de lo que queda.

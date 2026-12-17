@@ -10,17 +10,14 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 import {
   atEachSize,
   BUSINESS,
-  CHAT_APPS,
   CHAT_PAGE,
   chatSettings,
-  chatSpec,
   composerBox,
   conversationOf,
   conversationWindow,
@@ -34,28 +31,14 @@ import {
   sendText,
   startChat,
   teamAt,
+  websiteChatSpec,
 } from './chat-helpers';
-import { forgetWebsiteAnswer, type Site, siteBackOffline } from './website-helpers';
+import { forgetWebsiteAnswer } from './website-helpers';
 
 test.describe.configure({ mode: 'serial' });
 
 const ROSA = `rosa.${Date.now()}@cliente.example`;
-let found: Site | undefined;
-
-const run = chatSpec({
-  apps: [...CHAT_APPS, 'website'],
-  before: async (owner) => {
-    const site = await api<Site>(owner, A, 'GET', '/website/site');
-    expect(site.status).toBe(200);
-    found = site.data;
-    const published = await api(owner, A, 'POST', '/website/site/publish');
-    expect(published.status, JSON.stringify(published.data)).toBe(200);
-  },
-  after: async (owner) => {
-    await chatSettings(owner, { open: true, website_button: false });
-    if (found) await siteBackOffline(owner, found);
-  },
-});
+const run = websiteChatSpec();
 
 const pageSwitch = (page: Page) => shown(page).getByTestId('chat-page-toggle');
 const pageState = (page: Page) => shown(page).getByTestId('chat-page-status');

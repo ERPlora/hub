@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // Email inbox › Inbox: opening it asks the Hub to read the person's accounts now; their accounts beside the
-// conversations of the chosen one (or all) and view; a conversation, or «Write an email», opens in the page beside the
-// list (or on the whole page), kept in the address so a link opens it; leaving what is being written asks first; with no
-// account, why and what to do.
+// conversations of the chosen one (or all) and view, or the person's drafts; a conversation, or «Write an email», opens
+// in the page beside the list (or on the whole page), kept in the address so a link opens it; what is sent says «Sent»
+// with «Undo» for a few seconds; what is written is kept as a draft first, and only a note half written (or a draft
+// that could not be kept) asks before leaving; with no account, why and what to do.
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
@@ -15,18 +16,22 @@ import ComposePane from '../components/ComposePane.vue';
 import ConnectAccountModal from '../components/ConnectAccountModal.vue';
 import ConversationPane from '../components/ConversationPane.vue';
 import ConversationTable from '../components/ConversationTable.vue';
+import DraftsTable from '../components/DraftsTable.vue';
 import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
 import InboxLayout from '../components/InboxLayout.vue';
 import InboxNotices, { blockingError } from '../components/InboxNotices.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
 import { useConnectedCount } from '../composables/useConnectedCount';
+import { useDraftsFolder } from '../composables/useDraftsFolder';
 import { useInboxFilters } from '../composables/useInboxFilters';
 import { useInboxList } from '../composables/useInboxList';
 import { useInboxPane } from '../composables/useInboxPane';
 import { useOpenerFocus } from '../composables/useOpenerFocus';
+import { useUndoSend } from '../composables/useUndoSend';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ConversationOut } from '../operations/conversations';
+import type { DraftOut, DraftRowOut, DraftSentOut } from '../operations/drafts';
 
 const tabs = useAppTabs('email_inbox');
 const t = useT();
@@ -55,6 +60,17 @@ const reading = useCommand('email_inbox.account.refresh');
 onMounted(() => void reading.run({}).catch(() => undefined));
 
 const panes = useInboxPane();
+const folder = useDraftsFolder();
+const { undoable } = useUndoSend();
+/** Each new email opened is a page of its own; once kept, its draft goes on in that same page. */
+let newOnes = 0;
+const keptAs = new Map<string, string>();
+const composeKey = computed(() => {
+  const open = panes.pane.value;
+  if (open?.kind !== 'compose') return '';
+  return open.id ? (keptAs.get(open.id) ?? open.id) : `new-${newOnes}`;
+});
+const opened = useTemplateRef<{ flush: () => Promise<boolean> }>('opened');
 /** What is open: the new email only for whoever may answer. */
 const pane = computed(() => (panes.pane.value?.kind === 'compose' && !session.can('email_inbox.reply') ? null : panes.pane.value));
 const connecting = ref(false);
@@ -75,7 +91,9 @@ watch(
 );
 
 async function leaveThen(step: () => Promise<void>): Promise<void> {
-  if (sending.value || !(await mayLeave())) return;
+  if (sending.value) return;
+  if (!(await (opened.value?.flush() ?? true))) holding.value = true;
+  if (!(await mayLeave())) return;
   holding.value = false;
   await step();
 }
@@ -89,18 +107,38 @@ function openConversation(row: ConversationOut): void {
   });
 }
 
-function compose(): void {
-  if (pane.value?.kind === 'compose') return;
+function compose(draftId: string | null = null): void {
+  if (pane.value?.kind === 'compose' && pane.value.id === draftId) return;
   const by = focus.focused();
   void leaveThen(async () => {
     focus.remember(by);
-    await panes.compose();
+    if (!draftId) newOnes += 1;
+    await panes.compose(draftId);
   });
 }
 
-function opened(conversationId: string): void {
+function openDraft(row: DraftRowOut): void {
+  if (row.conversation_id) openConversation({ id: row.conversation_id } as ConversationOut);
+  else compose(row.id);
+}
+
+/** Taken back: a reply shows again in its conversation, a new email on its page. */
+function undone(draft: DraftOut): void {
+  if (draft.conversation_id) openConversation({ id: draft.conversation_id } as ConversationOut);
+  else compose(draft.id);
+}
+
+function sent(out: DraftSentOut): void {
   holding.value = false;
-  void panes.openConversation(conversationId);
+  if (pane.value?.kind === 'compose') void panes.close();
+  undoable(out, undone);
+}
+
+/** A new email once kept: its address names its draft, so a reload or a link goes on with it. */
+function kept(draft: DraftOut): void {
+  if (pane.value?.kind !== 'compose' || pane.value.id === draft.id) return;
+  keptAs.set(draft.id, composeKey.value);
+  void panes.compose(draft.id);
 }
 </script>
 
@@ -128,63 +166,80 @@ function opened(conversationId: string): void {
       <template #accounts>
         <AccountColumn
           v-model:selected="accountId"
+          :drafts="folder.open.value"
+          :draft-count="folder.count.value"
           :accounts="accounts"
           :loading="accountsStatus === 'loading'"
+          @update:drafts="folder.show"
           @connect="connecting = true"
         />
       </template>
-      <ViewSwitch
-        v-model:view="view"
-        :important="unread.important"
-        :other="unread.other"
-      />
-      <FilterChips
-        :chips="chips"
-        @remove="filtering.remove"
-        @clear="filtering.clear"
-      />
-      <ConversationTable
-        v-model:search="search"
-        v-model:order="order"
-        :query="query"
-        :rows="data?.rows ?? []"
-        :total="data?.total ?? 0"
-        :loading="status === 'loading'"
-        :error="listError"
-        :page="windows.page.value"
-        :page-size="windows.pageSize.value"
-        :show-account="accountId === ''"
-        :filtered="filtered"
+      <DraftsTable
+        v-if="folder.open.value"
         :zone="zone"
-        :filters="filtering.filters.value"
-        :filter-fields="filterFields"
-        :current="pane?.kind === 'conversation' ? pane.id : null"
-        @open="openConversation"
-        @compose="compose"
-        @filters-change="(applied) => (filtering.filters.value = applied)"
-        @page-change="windows.goToPage"
-        @page-size-change="windows.setPageSize"
-        @load-more="windows.loadMore"
-        @retry="retry"
+        @open="openDraft"
       />
+      <template v-else>
+        <ViewSwitch
+          v-model:view="view"
+          :important="unread.important"
+          :other="unread.other"
+        />
+        <FilterChips
+          :chips="chips"
+          @remove="filtering.remove"
+          @clear="filtering.clear"
+        />
+        <ConversationTable
+          v-model:search="search"
+          v-model:order="order"
+          :query="query"
+          :rows="data?.rows ?? []"
+          :total="data?.total ?? 0"
+          :loading="status === 'loading'"
+          :error="listError"
+          :page="windows.page.value"
+          :page-size="windows.pageSize.value"
+          :show-account="accountId === ''"
+          :filtered="filtered"
+          :zone="zone"
+          :filters="filtering.filters.value"
+          :filter-fields="filterFields"
+          :current="pane?.kind === 'conversation' ? pane.id : null"
+          @open="openConversation"
+          @compose="compose()"
+          @filters-change="(applied) => (filtering.filters.value = applied)"
+          @page-change="windows.goToPage"
+          @page-size-change="windows.setPageSize"
+          @load-more="windows.loadMore"
+          @retry="retry"
+        />
+      </template>
       <template #pane="{ wide }">
         <ConversationPane
           v-if="pane?.kind === 'conversation'"
           :key="pane.id"
+          ref="opened"
           :conversation-id="pane.id"
           :zone="zone"
           :wide="wide"
+          @sent="sent"
           @close="leaveThen(panes.close)"
           @dirty="(now) => (holding = now)"
           @sending="(now) => (sending = now)"
         />
         <ComposePane
           v-else-if="pane?.kind === 'compose'"
+          :key="composeKey"
+          ref="opened"
           :accounts="accounts ?? []"
           :account-id="accountId"
+          :draft-id="pane.id"
+          :zone="zone"
           :wide="wide"
           @close="leaveThen(panes.close)"
-          @sent="opened"
+          @sent="sent"
+          @saved="kept"
           @dirty="(now) => (holding = now)"
           @sending="(now) => (sending = now)"
         />

@@ -12,7 +12,7 @@ from live.operations import INTERNAL, operation
 
 from apps.sales_order.models import SalesOrder, SalesOrderLine
 from apps.sales_order.prices import Pricer, Priced, weighed
-from apps.sales_order.schemas.catalog import CatalogIn, CatalogOut, UsualIn, UsualOut
+from apps.sales_order.schemas.catalog import CatalogIn, CatalogOut, PricesIn, PricesOut, UsualIn, UsualOut
 from apps.sales_order.totals import KILO_IN
 from base.operations import call
 
@@ -137,3 +137,18 @@ def usual(ctx: OperationContext, params: UsualIn) -> dict:
     products.sort(key=lambda product: (-times[product.id], product.name.casefold()))
     rows, price_list = _priced_rows(ctx, params.customer_id, products)
     return {"price_list": price_list, "last_order": _last_order(params.customer_id), "rows": rows}
+
+
+@operation(
+    "sales_order.order.prices",
+    kind="query",
+    permission="sales_order.view",
+    input=PricesIn,
+    output=PricesOut,
+    ai=INTERNAL,
+)
+def prices(ctx: OperationContext, params: PricesIn) -> dict:
+    """The products of an order taken for another customer, priced again for this one as the catalog prices them."""
+    products = [product for product_id in params.product_ids if (product := _on_sale(ctx, product_id))]
+    rows, _price_list = _priced_rows(ctx, params.customer_id, products)
+    return {"rows": rows}

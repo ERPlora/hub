@@ -1,3 +1,4 @@
+import { PrivacyNotice } from '@erplora/ui/components';
 import { resetRecaptcha } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -26,6 +27,15 @@ describe('PublicBookingSubmit', () => {
     expect(s.inDoc('ob-preview-privacy')?.querySelector('a')?.getAttribute('href')).toBe('https://erplora.com/legal/privacy/');
     await click(s.inDoc('ob-preview-book'));
     expect(s.wrapper.emitted('submit')).toEqual([[]]);
+  });
+
+  it('says it with the shared privacy notice', async () => {
+    const s = await setup();
+    expect(s.wrapper.findComponent(PrivacyNotice).props()).toMatchObject({
+      href: 'https://erplora.com/legal/privacy/',
+      linkLabel: 'privacy policy',
+      testid: 'ob-preview-privacy',
+    });
   });
 
   it('loads Google’s script while reCAPTCHA checks the booking and says nothing of it; off, it loads nothing', async () => {

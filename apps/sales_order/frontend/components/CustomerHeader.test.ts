@@ -40,4 +40,9 @@ describe('CustomerHeader (SALES_ORDER-F01)', () => {
     await change.trigger('click');
     expect(s.wrapper.emitted('change')).toHaveLength(1);
   });
+
+  it('keeps the customer of a pending order being changed', async () => {
+    const s = await setup({ canChange: false });
+    expect([s.said('sales-order-customer-name'), s.find('sales-order-change-customer').exists()]).toEqual(['Bar La Plaza', false]);
+  });
 });
