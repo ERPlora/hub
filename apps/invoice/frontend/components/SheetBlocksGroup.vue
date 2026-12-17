@@ -93,6 +93,7 @@ const update = (block: FreeSheetBlock) => props.sheet.update(block);
         :first="child.index === 0"
         :last="child.index === sheet.count.value - 1"
         :lifted="sheet.keyboard.lifted.value === child.block.uid"
+        :held="sheet.keyboard.held.value === child.block.uid"
         :place="child.index"
         :readonly="readonly"
         @act="sheet.act(child.block.uid, $event)"
