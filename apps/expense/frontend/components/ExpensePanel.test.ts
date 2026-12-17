@@ -20,6 +20,17 @@ async function setup(locale: 'en' | 'es' = 'es') {
   return mounted;
 }
 
+/** The panel loaded on the month in course and moved with the arrow to the next one; returns the id of its balance. */
+async function onNextMonth() {
+  const mounted = await setup();
+  await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
+  await mounted.result('expense.balance.summary', balance({ period: month.period }));
+  await mounted.result('expense.balance.payable', payable());
+  await mounted.wrapper.get('[data-testid="expense-period-next"]').trigger('click');
+  await flush();
+  return { mounted, balanceId: mounted.subId('expense.balance.summary', { period: moveExpensePeriod(month, 1).period }) };
+}
+
 describe('ExpensePanel', () => {
   beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));
   afterEach(() => vi.unstubAllGlobals());
@@ -90,14 +101,8 @@ describe('ExpensePanel', () => {
   });
 
   it('says the balance of the period chosen could not load, instead of loading for ever', async () => {
-    const mounted = await setup();
-    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
-    await mounted.result('expense.balance.summary', balance({ period: month.period }));
-    await mounted.result('expense.balance.payable', payable());
-    await mounted.wrapper.get('[data-testid="expense-period-next"]').trigger('click');
-    await flush();
-    const next = moveExpensePeriod(month, 1);
-    mounted.net.lastStream().push(errorFrame(mounted.subId('expense.balance.summary', { period: next.period }), 'expense.boom'));
+    const { mounted, balanceId } = await onNextMonth();
+    mounted.net.lastStream().push(errorFrame(balanceId, 'expense.boom'));
     await flush();
     const card = mounted.wrapper.getComponent(StatCard);
     expect(card.props('loading')).toBe(false);
@@ -106,15 +111,8 @@ describe('ExpensePanel', () => {
   });
 
   it('says under the picker that the month after this one has not started, as no data rather than a failed load', async () => {
-    const mounted = await setup();
-    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
-    await mounted.result('expense.balance.summary', balance({ period: month.period }));
-    await mounted.result('expense.balance.payable', payable());
-    await mounted.wrapper.get('[data-testid="expense-period-next"]').trigger('click');
-    await flush();
-    const next = moveExpensePeriod(month, 1);
+    const { mounted, balanceId: id } = await onNextMonth();
     const reason = 'Ese periodo aún no ha empezado.';
-    const id = mounted.subId('expense.balance.summary', { period: next.period });
     mounted.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id, error: { code: 'invoice.revenue_not_started', message: reason, fields: { period: reason } } })}\n\n`);
     await flush();
     expect(mounted.wrapper.get('[data-testid="expense-period-error"]').text()).toBe(reason);
