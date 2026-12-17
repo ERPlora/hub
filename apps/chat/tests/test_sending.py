@@ -3,10 +3,12 @@ keeps; the next ones carry it and go in that conversation. Each is kept once by 
 its files in the business's file store."""
 
 import base64
+import datetime as dt
 import uuid
 
 import pytest
 from django.core.files.storage import storages
+from django.db import IntegrityError
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError
 from live.operations import INTERNAL, get
 
@@ -19,7 +21,7 @@ from apps.customer.models import Customer
 from base.operations import hub_id
 from base.storage import hub_prefix
 
-from .conftest import HUB_DB, A, Browser, named, run
+from .conftest import HUB_DB, NOON, A, Browser, named, run
 from .conftest import events as recorded
 
 pytestmark = HUB_DB
@@ -170,11 +172,34 @@ def test_a_retry_keeps_the_message_once_and_tells_nobody_again():
     assert len(recorded(events.MESSAGE_RECEIVED)) == 1
 
 
-def test_a_retry_whose_first_answer_was_lost_gets_the_conversation_s_key():
+def test_a_retry_whose_first_answer_was_lost_gets_the_conversation_s_key_for_a_few_minutes(clock):
     payload = {"text": "Hola", "email": CARMEN, "client_key": str(uuid.uuid4())}
     run("chat.public.send", payload, Browser().ctx())
-    again = Browser().call("chat.public.send", payload)
-    assert again.key == key_for(hub_id(A), CARMEN)
+
+    clock(NOON + sending.RETRY_WINDOW)
+    assert Browser().call("chat.public.send", payload).key == key_for(hub_id(A), CARMEN)
+    clock(NOON + sending.RETRY_WINDOW + dt.timedelta(seconds=1))
+    late = Browser().call("chat.public.send", payload)
+    assert (late.key, late.message) == ("", None)
+    assert Message.objects.count() == 1
+
+
+def test_a_retry_with_a_key_after_a_clash_goes_in_that_key_s_conversation_not_the_email_s(monkeypatch):
+    Browser().send(email=CARMEN)
+    own = Browser(address=OTHER_DEVICE).send("Soy Luis", email=LUCIA)
+    received, clashed = sending._received, []
+
+    def clashes_once(conversation, message, names):
+        if not clashed:
+            clashed.append(True)
+            raise IntegrityError("the same message at the same moment")
+        return received(conversation, message, names)
+
+    monkeypatch.setattr(sending, "_received", clashes_once)
+    sent = Browser(address=OTHER_DEVICE).send("Otra", key=own.key, email=CARMEN)
+
+    assert (sent.key, sent.message.text) == (own.key, "Otra")
+    assert Message.objects.get(text="Otra").conversation.email == LUCIA
 
 
 # Files
