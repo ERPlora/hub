@@ -10,7 +10,7 @@ import { appRow, flipApp } from './apps-switch-helpers';
 import { APP_SET_UP_MS } from './app-commands';
 import { shown, testid } from './page-on-view';
 import { paidNotice, sentToRedsys, standInForRedsys, TEST_KEY, TEST_MERCHANT } from './redsys-payments';
-import { restaurantOnSaas, type SaasOwner } from './saas-owner';
+import { restaurantOnSaas, type SaasOwner, templateProduct } from './saas-owner';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 import { dismissToasts, toastSaying } from './toast-helpers';
 import { menuApps } from './topbar';
@@ -45,9 +45,7 @@ async function tableWithACheck(): Promise<string> {
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(240_000);
   ({ owner, origin, slug, ok, stateOf } = await restaurantOnSaas(browser, 'redsys-store', 'Bar Lola'));
-  const listed = await ok<{ rows: { id: string; name: string }[] }>('GET', '/inventory/products?limit=100&offset=0');
-  drink = listed.rows.find((row) => row.name.startsWith(DRINK))?.id ?? '';
-  expect(drink, listed.rows.map((row) => row.name).join(', ')).not.toBe('');
+  drink = await templateProduct(ok, DRINK);
 });
 
 test.afterAll(async () => {

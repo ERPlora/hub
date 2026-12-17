@@ -1,4 +1,5 @@
-"""Ninja routes of Online orders: each route calls exactly one operation and holds no logic."""
+"""Ninja routes of Online orders: each route calls exactly one operation and holds no logic. The tables' QR cards page
+answers as HTML, for the frame of its screen."""
 
 from live.ninja import bind, run_operation
 from ninja import Query, Router
@@ -16,6 +17,7 @@ from apps.online_order.schemas import (
 )
 from apps.online_order.schemas.qr_cards import QrCardsIn
 from apps.online_order.schemas.said import QrTableRefIn
+from base.framed_page import PAGE_RESPONSE, framed_page
 
 router = Router(tags=["online_order"])
 
@@ -33,6 +35,11 @@ async def qr_code_regenerate(request, data: QrTableRefIn):
 @bind(router, "online_order.qr_code.pdf", "/online_order/qr_codes/pdf")
 async def qr_code_pdf(request, params: Query[QrCardsIn]):
     return await run_operation(request, queries.qr_cards.tables_qr_pdf, params)
+
+
+@bind(router, "online_order.qr_code.page", "/online_order/qr_codes/page", openapi_extra=PAGE_RESPONSE)
+async def qr_code_page(request, params: Query[QrCardsIn]):
+    return framed_page(await run_operation(request, queries.qr_cards.tables_qr_page, params))
 
 
 @bind(router, "online_order.order.list", "/online_order/orders")

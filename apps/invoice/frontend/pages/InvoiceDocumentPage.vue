@@ -18,7 +18,7 @@ import { useRouter } from 'vue-router';
 import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import FiscalRecordFollower, { type FiscalRecordState } from '../components/FiscalRecordFollower.vue';
 import DocumentFacts from '../components/DocumentFacts.vue';
-import DocumentFrame from '../components/DocumentFrame.vue';
+import PageFrame from '../../../../base/frontend/components/PageFrame.vue';
 import PageNotices from '../components/PageNotices.vue';
 import RectifyModal from '../components/RectifyModal.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
@@ -83,7 +83,7 @@ const pageSrc = computed(() => {
 /** The A4 is framed again when its record arrives, so that it carries the QR. */
 const frameKey = computed(() => record.value?.id ?? 'none');
 const readyKey = shallowRef<string | null>(null);
-const paper = useTemplateRef<InstanceType<typeof DocumentFrame>>('paper');
+const paper = useTemplateRef<InstanceType<typeof PageFrame>>('paper');
 
 const facts = computed(() => (invoice.value ? linkedFacts(invoice.value, t, locale.value) : []));
 const { proposed, senders, fact: emailed, unsent } = useDocumentEmails('invoice', () => props.id);
@@ -231,13 +231,14 @@ function onSubstituted(full: InvoiceOut): void {
           :fields="emailed ? [...facts, emailed] : facts"
         />
       </div>
-      <DocumentFrame
+      <PageFrame
         v-if="(invoice || !error) && !recordError"
         ref="paper"
         :key="frameKey"
         :src="pageSrc"
         :title="title"
         testid="invoice-document"
+        marker=".sheet"
         @ready="readyKey = frameKey"
       />
     </div>

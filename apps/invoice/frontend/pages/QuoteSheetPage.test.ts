@@ -13,7 +13,7 @@ import { SENT } from '../__tests__/emails';
 import { business, click, errorFrame, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import { NO_TEMPLATES } from '../__tests__/template';
-import DocumentFrame from '../components/DocumentFrame.vue';
+import PageFrame from '../../../../base/frontend/components/PageFrame.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import { plain } from '../lib/format';
 import type { QuoteOut } from '../operations/quotes';
@@ -149,7 +149,7 @@ describe('QuoteSheetPage: a saved quote', () => {
     const s = await setup('q1');
     await s.result('invoice.quote.get', ACCEPTED);
     expect(s.find('quote-sheet-paper').exists()).toBe(false);
-    expect(s.wrapper.findComponent(DocumentFrame).props()).toMatchObject({ src: '/api/invoice/quotes/page?quote_id=q1', title: 'Quote PRE-2026-000001' });
+    expect(s.wrapper.findComponent(PageFrame).props()).toMatchObject({ src: '/api/invoice/quotes/page?quote_id=q1', title: 'Quote PRE-2026-000001' });
     expect(s.find('quote-sheet-save').exists()).toBe(false);
     expect(s.text('quote-sheet-answered')).toContain('Accepted on');
     expect(s.find('quote-sheet-accept').exists()).toBe(false);
@@ -187,7 +187,7 @@ describe('QuoteSheetPage: a saved quote', () => {
     const s = await setup('q1', { session: LOOKER });
     await s.result('invoice.quote.get', DRAFT);
     expect(s.find('quote-sheet-paper').exists()).toBe(false);
-    expect(s.wrapper.findComponent(DocumentFrame).props('src')).toBe('/api/invoice/quotes/page?quote_id=q1');
+    expect(s.wrapper.findComponent(PageFrame).props('src')).toBe('/api/invoice/quotes/page?quote_id=q1');
     expect(s.find('quote-sheet-pdf').exists()).toBe(true);
     expect(s.find('quote-sheet-email').exists()).toBe(false);
     expect(s.find('quote-sheet-mark-sent').exists()).toBe(false);
