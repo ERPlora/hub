@@ -24,8 +24,8 @@ interface Card {
   note?: string;
   trend?: StatCardTrend;
   to?: RouteLocationRaw;
-  /** Where its value comes from: the period's balance, or a queue of its own that loads and fails on its own. */
-  source: 'balance' | 'review' | 'noData';
+  /** Where its value comes from: the period's balance, or a read of its own, of any date, that loads and fails on its own. */
+  source: 'balance' | 'review' | 'noData' | 'owed';
 }
 
 const LIST = '/expense/expenses';
@@ -35,7 +35,8 @@ const session = useSession();
 const seesBank = computed(() => session.can('expense.view_bank'));
 const review = useLive('expense.expense.list', REVIEW_QUEUE);
 const noData = useLive('expense.expense.list', NO_DATA);
-const queues = { review, noData };
+const owed = useLive('expense.balance.payable', {});
+const queues = { review, noData, owed };
 const amount = (value: number | null | undefined) => (value === null || value === undefined ? null : formatMoney(value, locale.value, money.value));
 
 function resultTrend(result: number | null | undefined): StatCardTrend | undefined {
@@ -55,8 +56,9 @@ const main = computed<Card[]>(() => {
     },
     { testid: 'expense-balance-result', label: t('expense.balance.result'), icon: 'ion:wallet-outline', tone: 3, value: amount(data?.result), trend: resultTrend(data?.result), source: 'balance' },
     {
-      testid: 'expense-balance-payable', label: t('expense.balance.payable'), icon: 'ion:time-outline', tone: 5, value: amount(data?.payable),
-      note: data ? t('expense.balance.payableCount', { n: data.payable_count }) : undefined, to: { path: LIST, query: { status: 'confirmed', paid: 'false', period: ALL_DATES } }, source: 'balance',
+      testid: 'expense-balance-payable', label: t('expense.balance.payable'), icon: 'ion:time-outline', tone: 5, value: amount(owed.data.value?.payable),
+      note: owed.data.value ? t('expense.balance.payableCount', { n: owed.data.value.payable_count }) : undefined,
+      to: { path: LIST, query: { status: 'confirmed', paid: 'false', period: ALL_DATES } }, source: 'owed',
     },
   ];
 });

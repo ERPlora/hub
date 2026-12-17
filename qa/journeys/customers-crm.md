@@ -18,7 +18,7 @@ Para qué: conocer a los clientes habituales: sus datos, sus alergias, de qué s
 3. CUSTOMER-F28 — la etiqueta «VIP».
 4. CUSTOMER-F01 — la ficha de Lucía.
 5. CUSTOMER-F11 — su móvil, escrito sin prefijo.
-6. CUSTOMER-F02, CUSTOMER-F03 — Lucía, buscada por su móvil y abierta por el empleado, que ve su email y su teléfono.
+6. CUSTOMER-F02, CUSTOMER-F03 — Lucía, buscada por su móvil y abierta por el empleado, que ve su email y su teléfono y pasa el enlace de su ficha al responsable.
 7. CUSTOMER-F04 — cómo nos conoció, en su campo propio.
 8. CUSTOMER-F05 — una nota en su ficha.
 9. CUSTOMER-F06 — el grupo «Habituales» y la etiqueta «VIP».

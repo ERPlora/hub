@@ -135,6 +135,13 @@ export interface BalanceBreakdown {
   suppliers: { id: string; name: string; amount: number | null; count: number }[];
 }
 
+/** What is owed to suppliers today, of any date: it does not depend on the balance's period. */
+export interface Payable {
+  payable: number | null;
+  payable_count: number;
+  upcoming: BalanceBreakdown['upcoming'];
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'expense.expense.list': { input: ExpenseListInput; output: ExpensePage };
@@ -160,5 +167,6 @@ declare module '@erplora/ui/sdk' {
     'expense.supplier.update': { input: { id: string; name?: string; tax_id?: string }; output: Supplier };
     'expense.balance.summary': { input: { period?: BalancePeriod }; output: Balance };
     'expense.balance.breakdown': { input: { period?: BalancePeriod }; output: BalanceBreakdown };
+    'expense.balance.payable': { input: Record<string, never>; output: Payable };
   }
 }

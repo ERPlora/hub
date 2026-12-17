@@ -113,7 +113,7 @@ CSV or an Excel) for whoever may manage cards, and **Download** (Excel, PDF or C
 row opens the card.
 
 #### Customer card
-<!-- from WORKBOOK.md sha256:a71520d82c35 -->
+<!-- from WORKBOOK.md sha256:b89bea801ecc -->
 The name and, under it, three tabs: **Details**, **Purchases** and **Orders**. It opens on **Details**. The tab stays
 in the address, so reloading or opening a link shows the same one; switching tabs adds no steps to **← Back**, which
 leaves the card.
@@ -132,16 +132,23 @@ leaves the card.
 Whoever does not see the customers' contact details gets the card without "Email" or "Phone" and the consent
 without the address it was given for.
 
+The card has its own address: on a reload or when its link is opened, also in another tab, the same card shows. In the
+bar, **Copy link** (the icon alone; on a phone, inside the "⋮") copies that address and says "Link copied".
+
 ### Groups
 <!-- from WORKBOOK.md sha256:f7d9b7be1427 -->
 Groups sort your customers, for example "Members" or "Companies". Here you create them, change their name or
 color, deactivate them and delete them; then, on each customer's card, you tick which groups they belong to.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b126d64bd602 -->
+<!-- from WORKBOOK.md sha256:2b15ab403de1 -->
 Table "Name", "Description", "Customers" (how many live cards it has), "Order" and "Active"; search
 "Search group…" and an active filter; **Add** and **Edit** for whoever may configure and for the
 employee (with a manager's PIN), **Delete** for the owner and the administrator.
+A group opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
 
 ### Tags
 <!-- from WORKBOOK.md sha256:41648cb6ffd1 -->
@@ -149,9 +156,9 @@ Tags are colored marks you put on a card to recognise the customer at a glance, 
 mornings". Here you create, change and delete them; on each customer's card you tick the ones they carry.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a09b73c71a2d -->
+<!-- from WORKBOOK.md sha256:2bcac4d1c683 -->
 Table "Name", "Color", "Customers" and "Active"; search "Search tag…" and color and active filters; same actions as
-Groups.
+Groups. A tag opens, as a group does, in its window with its own address and **Copy link**.
 
 ### Fields
 <!-- from WORKBOOK.md sha256:796220c857b0 -->
@@ -160,10 +167,11 @@ as their size or their hair type. Here you create them with their type (text, nu
 options or a long text) and decide whether they are required; they show on the card of all your customers.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:91809b0453c2 -->
+<!-- from WORKBOOK.md sha256:e826c25810ea -->
 Table "Name", "Type", "Required" (Yes/No), "Order" and "Active"; search "Search field…"; filters by
 type, required and active; **Add**, **Edit** and **Delete** for whoever may configure and for the
-employee (with a manager's PIN).
+employee (with a manager's PIN). A field opens, as a group does, in its window with its own address and **Copy
+link**.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:15512b6ed01c -->
@@ -288,7 +296,7 @@ not exist.
 Involved: BASE-F119
 
 ### CUSTOMER-F03 Open a customer's card
-<!-- from WORKBOOK.md sha256:e236f613880c -->
+<!-- from WORKBOOK.md sha256:5e0a96afba24 -->
 Status: done
 Actor: everyone
 Screen: Customer card
@@ -305,6 +313,7 @@ Steps:
 3. The **Purchases** and **Orders** tabs show its purchases and its linked orders, each with its
    table filling the screen. Reloading shows the same tab.
 4. **← Back** returns to the list, whichever tab is open.
+5. The card has its own address: with **Copy link**, in the bar, it goes to someone else, who opens it as it is.
 In: the card and, apart, its activity, its purchases and its consent history.
 Out: nothing; read only. If another person changes it while it is open, the change is seen without
 reloading.
@@ -842,7 +851,7 @@ none.
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
-<!-- from WORKBOOK.md sha256:92797115233f -->
+<!-- from WORKBOOK.md sha256:cc3eba975cd2 -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Groups: by its address, "No access" (BASE-F118)
@@ -852,7 +861,8 @@ Steps:
    **Save** → "Group created".
 2. To change it, tap the row ("Edit · Members"), which adds the "Active" checkbox. **Save** → "Group
    updated". A deactivated group stops being offered on the cards (those that have it keep it) and stays
-   in the list with the inactive filter, from where it is activated again.
+   in the list with the inactive filter, from where it is activated again. That window has its own address: with
+   **Copy link** it goes to someone else, who opens it as it is, and Back closes it.
 3. To remove it, **Delete**: "Delete Members? The customers who have it lose it." → "Group Members
    deleted".
 4. An employee does not open Groups: by its address, "No access", and asks whoever runs the business.
@@ -865,17 +875,20 @@ If it fails: a name already used by another active group (ignoring case and the 
 name, and reactivating it with a name another one already has is rejected all the same. If "Cancel" is
 tapped in "An approval is needed", the form stays open with what was typed and says "This needs a
 manager's approval.". A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
+The link of a group that no longer exists says "That group no longer exists." and leaves the list; whoever cannot
+change groups sees the list, without the window.
 Involved: BASE-F84
 
 ### CUSTOMER-F28 Create, change and delete customer tags
-<!-- from WORKBOOK.md sha256:57794493091a -->
+<!-- from WORKBOOK.md sha256:d796876efb37 -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Tags: by its address, "No access" (BASE-F118)
 Screen: Tags
 Steps:
 1. In **Tags** tap **Add** ("New tag"): "Name" and "Color". **Save** → "Tag created".
-2. When editing ("Edit · Regular") "Active" appears, as in the groups. **Save** → "Tag updated".
+2. When editing ("Edit · Regular") "Active" appears, as in the groups. **Save** → "Tag updated". As a group's, that
+   window has its own address and **Copy link**.
 3. **Delete**: "Delete Regular? The customers who have it lose it." → "Tag Regular deleted".
 4. As with the groups, an employee does not open Tags: by its address, "No access".
 In: name and color.
@@ -884,10 +897,11 @@ Out: the tag, which is assigned from each card (CUSTOMER-F06), and its notice (`
 If it fails: "There is already a tag with that name. Choose another name." under "Name"; "Cancel" in
 "An approval is needed": "This needs a manager's approval." and nothing is saved.
 A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
+The link of a tag that no longer exists says "That tag no longer exists." and leaves the list.
 Involved: BASE-F84
 
 ### CUSTOMER-F29 Define the card's custom fields
-<!-- from WORKBOOK.md sha256:98a79176a815 -->
+<!-- from WORKBOOK.md sha256:73b12db5ff31 -->
 Status: done
 Actor: owner, administrator, manager; an employee does not open Fields: by its address, "No access" (BASE-F118)
 Screen: Fields
@@ -898,7 +912,7 @@ Steps:
    editing it, with its shape.
 3. When editing ("Edit · Size") "Active" appears: an inactive field does not show on the cards and is
    not demanded, and its values stay. Everything can be changed except the type, if there are already
-   cards with a value. **Delete** → "Delete Size? The values saved on the cards are deleted too." →
+   cards with a value. As a group's, that window has its own address and **Copy link**. **Delete** → "Delete Size? The values saved on the cards are deleted too." →
    "Field Size deleted".
 4. As with the groups, an employee does not open Fields: by its address, "No access".
 In: the field's definition.
@@ -910,6 +924,7 @@ field without options: "Add at least one option."; changing the type of a field 
 already has values on some cards: its type cannot change."; "Cancel" in "An approval is needed": "This
 needs a manager's approval." and nothing changes.
 A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
+The link of a field that no longer exists says "That field no longer exists." and leaves the list.
 Involved: BASE-F84
 
 ### CUSTOMER-F30 Give a customer's card to other apps

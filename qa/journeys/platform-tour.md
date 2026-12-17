@@ -25,3 +25,4 @@ Para qué: la pasada por todas las pantallas de la plataforma, en el móvil, la 
 10. BASE-F64 — Mi perfil.
 11. BASE-F92 — el asistente se abre y contesta.
 12. BASE-F132 — el código del menú lateral, en una tableta en horizontal y en el ordenador; en el Chrome de un móvil Android, «Instalar app», y el Hub se abre desde su icono a pantalla completa, sin la barra del navegador.
+13. BASE-F140 — en el ordenador y en una tableta en horizontal, el menú lateral nace recogido a sus iconos; el botón de la barra lo despliega y lo recoge, y al recargar sigue como se dejó.

@@ -6,7 +6,7 @@ import dataclasses
 import datetime as dt
 
 import pytest
-from live.errors import PermissionDenied
+from live.errors import InvalidPayload, PermissionDenied
 from live.sensitive import hidden
 from pydantic import ValidationError
 
@@ -211,3 +211,33 @@ def test_whoever_cannot_see_the_business_totals_gets_no_amount_by_month_or_suppl
     shown = hidden(viewer, answer)
     assert {row.amount for row in shown.months} == {None}
     assert [(row.name, row.amount, row.count) for row in shown.suppliers] == [("Iberdrola", None, 1)]
+
+
+def test_what_is_owed_today_answers_whatever_period_the_balance_refuses(at):
+    at(DEC_18)
+    rent = confirmed(number="F-1", issue_date=dt.date(2026, 11, 1), due_date=dt.date(2026, 12, 10))
+    power = confirmed(number="F-2", issue_date=dt.date(2026, 12, 2), due_date=dt.date(2027, 1, 5))
+    confirmed(number="F-3", issue_date=dt.date(2026, 12, 3), due_date=dt.date(2026, 12, 20), paid=True)
+    make_expense(status="confirmed", kind="receipt", supplier_name="Kiosk", issue_date=dt.date(2025, 6, 6), total=350)
+    ready_to_confirm(number="F-4", issue_date=dt.date(2026, 12, 7), due_date=dt.date(2026, 12, 30))
+    with pytest.raises(InvalidPayload) as refused:
+        summary("2027-01")
+    assert refused.value.code == "invoice.revenue_not_started"
+    answer = run("expense.balance.payable", {})
+    assert (answer.payable, answer.payable_count) == (12100 + 12100 + 350, 3)
+    assert [(row.id, row.due_date, row.total, row.overdue) for row in answer.upcoming] == [
+        (rent.id, dt.date(2026, 12, 10), 12100, True),
+        (power.id, dt.date(2027, 1, 5), 12100, False),
+    ]
+
+
+def test_what_is_owed_is_seen_with_the_balance_and_its_amounts_with_the_business_totals(at):
+    at(DEC_18)
+    confirmed(number="F-1", issue_date=dt.date(2026, 12, 2), due_date=dt.date(2026, 12, 20))
+    assert run("expense.balance.payable", {}, ctx_for("hub_accountant")).payable == 12100
+    sees_the_expenses_only = dataclasses.replace(ctx_for(), permissions=frozenset({"expense.view"}))
+    with pytest.raises(PermissionDenied):
+        run("expense.balance.payable", {}, sees_the_expenses_only)
+    viewer = dataclasses.replace(ctx_for(), permissions=frozenset({"expense.view", "expense.view_balance"}))
+    shown = hidden(viewer, run("expense.balance.payable", {}))
+    assert (shown.payable, shown.payable_count, [row.total for row in shown.upcoming]) == (None, 1, [None])

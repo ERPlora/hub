@@ -29,6 +29,8 @@ const router = useRouter();
 const period = computed(() => readExpensePeriod(typeof route.query.period === 'string' ? route.query.period : undefined));
 const summary = useLive('expense.balance.summary', () => ({ period: period.value.period }));
 const breakdown = useLive('expense.balance.breakdown', () => ({ period: period.value.period }));
+// What is owed and when it falls due are of any date: a period the server refuses keeps them.
+const owed = useLive('expense.balance.payable', {});
 // A period the server refuses (one that has not started yet) has nothing to count: its reason goes under the picker and
 // the report stays empty, never a failed load with a Retry that cannot help.
 const periodError = computed(() => fieldErrors(summary.error.value).period);
@@ -41,9 +43,12 @@ const failed = computed(() => summary.status.value === 'error' && !periodError.v
 const breakdownFailed = computed(() => breakdown.status.value === 'error' && !fieldErrors(breakdown.error.value).period);
 const loading = computed(() => !shown.value && summary.status.value !== 'error');
 const breakdownLoading = computed(() => !shownBreakdown.value && breakdown.status.value !== 'error');
+const owedLoading = computed(() => !owed.data.value && owed.status.value === 'loading');
+const owedFailed = computed(() => owed.status.value === 'error');
 const restricted = computed(() => {
   const data = shown.value;
-  return !!data && [data.income, data.expenses, data.result, data.vat_output, data.vat_input, data.vat_due, data.vat_to_offset, data.payable].some((value) => value === null);
+  const figures = data ? [data.income, data.expenses, data.result, data.vat_output, data.vat_input, data.vat_due, data.vat_to_offset] : [];
+  return [...figures, owed.data.value?.payable].some((value) => value === null);
 });
 const range = computed(() => (shown.value ? `${formatDate(shown.value.date_from, locale.value)} – ${formatDate(shown.value.date_to, locale.value)}` : ''));
 const inPeriod = computed(() => ({ period: period.value.period, date_from: period.value.date_from, date_to: period.value.date_to }));
@@ -186,10 +191,10 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
           testid="expense-report-upcoming"
         >
           <UpcomingList
-            :rows="shownBreakdown?.upcoming ?? []"
-            :loading="breakdownLoading"
-            :error="breakdownFailed"
-            @retry="breakdown.refresh()"
+            :rows="owed.data.value?.upcoming ?? []"
+            :loading="owedLoading"
+            :error="owedFailed"
+            @retry="owed.refresh()"
           />
         </ReportSection>
       </div>
