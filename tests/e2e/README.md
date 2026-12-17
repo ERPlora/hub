@@ -33,7 +33,7 @@ Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de ot
 | `stack.ts` | dónde está la pila (puertos y bases de datos), sus hubs `A` y `B` y su SaaS (`SAAS`) |
 | `paths.ts` | la carpeta del Hub (`HUB_DIR`), la de encima, con el SaaS al lado (`REPO_DIR`), y `.artifacts/` (`ARTIFACTS`) |
 | `hub-api.ts` | `api`: la API del hub con la sesión del contexto, que repite la petición mientras el hub contesta que está ocupado |
-| `login.ts` | `login`, las sesiones que guarda para el siguiente y las páginas que abre ya dentro (`hostPage`, `signedInSpanish`, `saveSessionForTheSweep`) |
+| `login.ts` | `login`, las sesiones que guarda para el siguiente y las páginas que abre ya dentro (`hostPage`, `signedInSpanish`, `saveSessionForTheSweep`, y `onTablet`: la pantalla táctil de la tableta de la QA en horizontal, `TABLET`) |
 | `login-trip.ts` | el viaje del login por el SaaS, vigilado paso a paso (`watchTrip`, `shellOrSaas`, `alongTheTrip`), y cuánto espera cada paso (`runningTimeout`) |
 | `saas-sign-in.ts` | el lado del SaaS: las cuentas `OWNER` y `EMPLOYEE` (`Credentials`), su formulario de entrada y el código que manda por correo (`SAAS_SIGN_IN`, `SAAS_CODE`, `MAIL_DIR`, `signInWithCode`) |
 | `page-on-view.ts` | la página a la vista (`shown`, `testid`), los tres tamaños de siempre (`THREE_SIZES`), `scrolledTo` y `horizontalOverflow` |
