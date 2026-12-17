@@ -53,14 +53,14 @@ describe('rateHeader', () => {
 describe('the closed lists the server knows', () => {
   it('names every type, status and source', () => {
     expect(TYPE_CODES).toEqual(['F1', 'F2', 'F3', 'R1', 'R2', 'R3', 'R4', 'R5']);
-    expect(STATUS_FILTERS).toEqual(['issued', 'overdue', 'paid', 'cancelled']);
+    expect(STATUS_FILTERS).toEqual(['issued', 'pending', 'overdue', 'paid', 'cancelled']);
     expect(SOURCE_CODES).toEqual(['sale', 'manual', 'substitution', 'rectification', 'refund', 'void']);
   });
 });
 
 describe('statusTone', () => {
   it('issued in progress, overdue needs attention, paid done, cancelled blocked', () => {
-    expect(STATUS_FILTERS.map(statusTone)).toEqual(['info', 'warning', 'success', 'danger']);
+    expect(STATUS_FILTERS.map(statusTone)).toEqual(['info', 'info', 'warning', 'success', 'danger']);
   });
 });
 
