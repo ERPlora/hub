@@ -2,7 +2,8 @@
 // Tables → Zones (WORKBOOK «Pantallas · Zonas»; TABLE-F01, F06): the live `table.zone.list` in a
 // server-side DataTable by Order — Name (with its colour), Tables, Free («free / total», right now), Order
 // and Status (Active, Inactive) —, «Search zone…», column filters (name, colour, status),
-// 50 a page. «+» (whoever may add zones) and Edit (whoever may change them) open the zone's dialog; Delete
+// 50 a page. «+» (whoever may add zones) and Edit (whoever may change them) open the zone's dialog, which has an
+// address of its own while it shows a zone; Delete
 // (owner and admin) asks first, and is off for a zone with tables. Changes come back through the stream.
 import {
   DataTable,
@@ -11,7 +12,9 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -96,15 +99,16 @@ const actions = computed<DataTableAction<ZoneOut>[]>(() => [
   ...(canDelete.value ? [{ id: 'delete', label: t('table.zones.actions.delete'), icon: 'trash-outline', color: 'danger' }] : []),
 ]);
 
-const editing = ref<ZoneOut | null>(null);
-const formOpen = ref(false);
+const client = useLiveClient();
+/** The zone open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<ZoneOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('table.zone.get', { id }),
+  readError: () => t('table.zones.loadError'),
+  allowed: () => canChange.value,
+});
 const deleting = ref<ZoneOut | null>(null);
 const deleteOpen = ref(false);
-
-function openForm(zone: ZoneOut | null): void {
-  editing.value = zone;
-  formOpen.value = true;
-}
 
 function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
   if (actionId === 'edit') openForm(row);
@@ -130,6 +134,7 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="table-zones"
       fill
       server-side
@@ -158,7 +163,7 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @row-click="(row: ZoneOut) => canChange && openForm(row)"
-      @add="openForm(null)"
+      @add="create()"
       @action="onAction"
       @retry="refresh()"
     >
@@ -191,6 +196,7 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
       v-model:open="formOpen"
       :zone="editing"
       variant="full"
+      :copy-link="!!editing"
       :can-delete="false"
     />
     <ZoneDeleteDialog
