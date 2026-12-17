@@ -12,7 +12,6 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { SpecialDayOut } from '../operations';
 import { errorFrame, flush, type MountOptions, mountSchedule, page, settle } from '../__tests__/mount-schedule';
 import { itNamesTheListThatDoesNotLoad, itOnlyReadsForAnEmployee } from '../__tests__/list-checks';
 import { specialDay as day } from '../__tests__/rows';

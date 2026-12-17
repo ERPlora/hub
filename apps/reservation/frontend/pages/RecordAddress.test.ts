@@ -7,6 +7,7 @@ import { afterEach, describe } from 'vitest';
 import { EMPLOYEE, type MountOptions, mountReservation, page } from '../__tests__/mount-reservation';
 import { dayOut, reservationRow, settingsOut } from '../__tests__/rows';
 import ReservationFormModal from '../components/ReservationFormModal.vue';
+import type { ReservationDetailOut, ReservationOut } from '../operations/reservations';
 import ReservationsPage from './ReservationsPage.vue';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';
 
@@ -17,7 +18,8 @@ afterEach(() => {
 const ROWS = [reservationRow(), reservationRow({ id: 'r2', guest_name: 'Marta Ruiz', time: '21:00:00' })];
 
 describe('ReservationsPage: the reservation open in its window has its own address', () => {
-  itOpensItsRecordAtItsAddress({
+  // A read by id answers the reservation with the words the book names it by.
+  itOpensItsRecordAtItsAddress<ReservationOut | ReservationDetailOut>({
     mount: async (options: MountOptions) => {
       const m = await mountReservation(ReservationsPage, { path: '/reservation/reservations', ...options });
       await m.live();

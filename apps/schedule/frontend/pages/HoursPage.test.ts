@@ -113,13 +113,16 @@ describe('HoursPage', () => {
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['edit']);
     expect(s.prop('rowClickable')).toBe(true);
     const modal = () => s.wrapper.findComponent(DayHoursModal);
-    s.table().vm.$emit('rowClick', WEEK.days[1]);
+    // The table's rows: each day named by its weekday, which is what its address keeps.
+    const rows = s.prop<WeekDayOut[]>('rows');
+    expect(rows.map((row) => row.id)).toEqual(['0', '1', '2', '3', '4', '5', '6']);
+    s.table().vm.$emit('rowClick', rows[1]);
     await flush();
-    expect([modal().props('open'), modal().props('day')]).toEqual([true, WEEK.days[1]]);
+    expect([modal().props('open'), modal().props('day')]).toEqual([true, { ...WEEK.days[1], id: '1' }]);
     modal().vm.$emit('update:open', false);
-    s.table().vm.$emit('action', { actionId: 'edit', row: WEEK.days[5] });
+    s.table().vm.$emit('action', { actionId: 'edit', row: rows[5] });
     await flush();
-    expect(modal().props('day')).toEqual(WEEK.days[5]);
+    expect(modal().props('day')).toEqual({ ...WEEK.days[5], id: '5' });
   });
 
   it('the default week says so, and «Yes, these are my hours» confirms it', async () => {
