@@ -99,6 +99,29 @@ describe('useLiveList', () => {
     expect(s.list.data.value).toEqual({ rows: [row('a')], total: 1, limit: 50, offset: 0 });
   });
 
+  it('a window dropped when the rows shrink follows nothing once the page is left', async () => {
+    const s = await withTwoWindows();
+    s.windows.value = [{ limit: 50, offset: 0 }];
+    await flush();
+    s.wrapper.unmount();
+    await flush();
+    await s.clock.advance(2500);
+    expect(s.params(OP)).toEqual([]);
+  });
+
+  it('joins the rows only up to the first window that has not arrived, never over a gap', async () => {
+    const s = await setup([
+      { limit: 100, offset: 0 },
+      { limit: 100, offset: 100 },
+      { limit: 50, offset: 200 },
+    ]);
+    await s.result(OP, page([row('a')], 250, 100, 0), { offset: 0 });
+    await s.result(OP, page([row('z')], 250, 50, 200), { offset: 200 });
+    expect(s.list.data.value?.rows).toEqual([row('a')]);
+    await s.result(OP, page([row('m')], 250, 100, 100), { offset: 100 });
+    expect(s.list.data.value?.rows).toEqual([row('a'), row('m'), row('z')]);
+  });
+
   it('leaving the page drops every window, also one a phone opened later', async () => {
     const s = await withTwoWindows();
     expect(s.params(OP)).toHaveLength(2);
