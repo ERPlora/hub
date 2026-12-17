@@ -58,7 +58,7 @@ ACCEPTED = {
     ("inventory", "0009_box_weight", "AddConstraint", "product.inventory_product_box_weight_positive"),
     # It takes the place of a stricter one (one draft per conversation, whatever its state): the code of before writes
     # only drafts being written or on their way, one per conversation, and the new rule refuses none of its rows.
-    ("email_inbox", "0009_draft_scheduled", "AddConstraint", "draft.email_inbox_draft_one_per_conversation"),
+    ("email_inbox", "0010_draft_scheduled", "AddConstraint", "draft.email_inbox_draft_one_per_conversation"),
     ("payment", "0002_payment_trail", "AddField", "payment.approved_by"),
     ("payment", "0002_payment_trail", "AddField", "payment.cancelled_by"),
     ("sale", "0004_voucher_lines", "AddField", "orderline.voucher_name"),

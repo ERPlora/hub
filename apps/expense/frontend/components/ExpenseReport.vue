@@ -87,7 +87,10 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
           :error="periodError"
           @update="selectPeriod"
         />
-        <p class="expense-report__range">
+        <p
+          v-if="period.kind !== 'range'"
+          class="expense-report__range"
+        >
           {{ range }}
         </p>
       </div>

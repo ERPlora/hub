@@ -3,7 +3,8 @@ export type ExpenseKind = 'invoice' | 'receipt';
 export type ExpenseCategory = 'goods' | 'supplies' | 'rent' | 'services' | 'repairs' | 'insurance' | 'marketing' | 'transport' | 'bank_fees' | 'other';
 export type ReadingFailure = 'quota' | 'unsupported' | 'too_large' | 'unreadable' | 'unavailable' | '';
 export type BalancePeriod = 'this_month' | 'last_month' | 'this_quarter' | 'this_year'
-  | `${number}-${number}` | `${number}-Q${number}` | `${number}-H${number}` | `${number}`;
+  | `${number}-${number}` | `${number}-Q${number}` | `${number}-H${number}` | `${number}`
+  | `${number}-${number}-${number}/${number}-${number}-${number}`;
 export type PreviewKind = 'image' | 'pdf' | 'text' | 'table' | 'json' | 'audio' | 'video' | '';
 
 export interface TaxLine {

@@ -4,6 +4,7 @@ import {
   changeExpensePeriodKind,
   currentExpensePeriod,
   expensePeriod,
+  expenseRange,
   moveExpensePeriod,
   readExpensePeriod,
 } from './expensePeriod';
@@ -41,5 +42,31 @@ describe('expensePeriod', () => {
     expect(readExpensePeriod('2025-Q3')).toMatchObject({ kind: 'quarter', year: 2025, index: 3 });
     expect(readExpensePeriod(undefined, '2026-07-01', '2026-09-30')).toMatchObject({ period: '2026-Q3' });
     expect(readExpensePeriod(undefined, '2026-01-01', '2026-12-31')).toMatchObject({ period: '2026' });
+  });
+
+  it('reads a range of dates from the URL, as its period or as dates no calendar period matches', () => {
+    expect(readExpensePeriod('2025-07-01/2026-06-30')).toEqual({
+      kind: 'range', year: 2025, index: 1, period: '2025-07-01/2026-06-30', date_from: '2025-07-01', date_to: '2026-06-30',
+    });
+    expect(readExpensePeriod(undefined, '2026-03-10', '2026-04-20')).toMatchObject({ kind: 'range', period: '2026-03-10/2026-04-20' });
+    expect(readExpensePeriod('2026-06-30/2026-01-01')).toEqual(currentExpensePeriod());
+    expect(readExpensePeriod(undefined, '2026-06-30', '2026-01-01')).toEqual(currentExpensePeriod());
+  });
+
+  it('turns a period into its dates and dates back into the period where they start', () => {
+    const range = changeExpensePeriodKind(expensePeriod('quarter', 2026, 3), 'range');
+    expect(range).toEqual(expenseRange('2026-07-01', '2026-09-30'));
+    expect(range.period).toBe('2026-07-01/2026-09-30');
+    const dates = expenseRange('2025-08-15', '2026-02-10');
+    expect(changeExpensePeriodKind(dates, 'month').period).toBe('2025-08');
+    expect(changeExpensePeriodKind(dates, 'quarter').period).toBe('2025-Q3');
+    expect(changeExpensePeriodKind(dates, 'half').period).toBe('2025-H2');
+    expect(changeExpensePeriodKind(dates, 'year').period).toBe('2025');
+  });
+
+  it('never moves a range of dates: it has no period before or after', () => {
+    const dates = expenseRange('2025-08-15', '2026-02-10');
+    expect(moveExpensePeriod(dates, 1)).toEqual(dates);
+    expect(moveExpensePeriod(dates, -1)).toEqual(dates);
   });
 });

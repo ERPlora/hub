@@ -261,7 +261,7 @@ describe('startWayIn — what the shell does with the session’s way in, once m
   }
 
   const ACCOUNT = { credential: 'account', switch_user: false, idle_minutes: null };
-  const NONE = { theme_mode: '', palette: '', ui_scale: 100 };
+  const NONE = { theme_mode: '', palette: '' };
 
   it('a till that always asks signs out after its idle minutes', () => {
     const d = deps();
@@ -348,15 +348,15 @@ describe('startWayIn — what the shell does with the session’s way in, once m
 
   it('paints the person’s own appearance', () => {
     const d = deps();
-    startWayIn(withHome({ access: ACCOUNT, preferences: { theme_mode: 'dark', palette: 'forest', ui_scale: 120 } }), d)();
-    expect(d.paint).toHaveBeenCalledWith('dark', 'forest', 120);
+    startWayIn(withHome({ access: ACCOUNT, preferences: { theme_mode: 'dark', palette: 'forest' } }), d)();
+    expect(d.paint).toHaveBeenCalledWith('dark', 'forest');
     expect(d.reset).not.toHaveBeenCalled();
   });
 
-  it('paints a personal interface scale even without a mode or palette override', () => {
+  it('the business’s appearance paints nothing: the device already painted its own size', () => {
     const d = deps();
-    startWayIn(withHome({ access: ACCOUNT, preferences: { ...NONE, ui_scale: 120 } }), d)();
-    expect(d.paint).toHaveBeenCalledWith(null, null, 120);
+    startWayIn(withHome({ access: ACCOUNT, preferences: NONE }), d)();
+    expect(d.paint).not.toHaveBeenCalled();
     expect(d.reset).not.toHaveBeenCalled();
   });
 

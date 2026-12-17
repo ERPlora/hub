@@ -1,12 +1,12 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:2b332e4cb1e5 -->
+<!-- from WORKBOOK.md sha256:cc93a19a650e -->
 
 Expenses keeps what the business **receives** from its suppliers: the **invoices** (electricity, goods,
 the accountant) and the **receipts** (fuel, the hardware shop). Drop the PDF or take a photo; the
 program reads the document and proposes its data; the person checks them beside the document and
 confirms. With what is confirmed and what is invoiced comes the **balance**: what comes in, what goes
 out, the VAT that will be due and what is owed to suppliers, by month, quarter, half-year or year, also
-for past periods, and always by each document's issue date.
+for past periods, or between any two dates, and always by each document's issue date.
 
 - Each document makes an expense **"Reading"** at once; the program reads it apart, without the person
   waiting, and leaves it **"To review"** with the data proposed.
@@ -68,33 +68,35 @@ only for whoever may change the settings); the review of an expense opens from t
 report, with the balance in it, and it also opens from the balance panel on the Home.
 
 ### Dashboard
-<!-- from WORKBOOK.md sha256:e3d776974aa8 -->
+<!-- from WORKBOOK.md sha256:de02effaa26d -->
 The app's report, with a single period for the whole page: Month, Quarter, Half-year or Year, with arrows to the
-previous and the next period, also of past years; it opens on the current month and everything counts by the
-issue date. From top to bottom:
+previous and the next period, also of past years, or "Dates", with a start date and an end date instead of the
+arrows; it opens on the current month and everything counts by the issue date. The period goes in the address.
+From top to bottom:
 - the period's figures: Income, Expenses, Result (with "Positive result" or "Negative result") and Pending
   payment to suppliers, with how many expenses they are;
 - below, "To review" and "No invoice data", of all dates; for whoever sees the bank, "Charges without invoice" of the
   period (EXPENSE-F29); and Output VAT, Input VAT and VAT to pay (or, if it comes out in your favour, VAT to
   offset), as an estimate;
-- the expenses by month in bars, for the twelve months up to the period's, which is highlighted;
+- the expenses by month in bars, for the twelve months up to the period's last one, which is highlighted;
 - the expenses by category and the suppliers you spent most on (the first five);
 - the latest documents to review and the next due dates.
 
 "Expenses", "Pending payment", "To review" and "No invoice data" open the list with those expenses (the last
-three, on "All dates"); a category or a supplier, the list of that period filtered by it; a document to review
+three, on "All dates"); a category or a supplier, the list of that period filtered by it; with "Dates", the list
+opens on those same dates; a document to review
 or a due date, its expense. The expenses by month, the latest to review and the next due dates carry a button
 that opens the list with all of them.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:ace8f64d16e1 -->
+<!-- from WORKBOOK.md sha256:8bc2dbff7db2 -->
 The list of what was received, newest first: Supplier, Register, Number, Date ("Nov 30, 2026",
 or "11/30/26" when its column is narrow), Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
 Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
 document is being read, its base and VAT show "—". On a phone the supplier and the total stay in sight, and
 the rest shows when the row is opened; with more width the status, the date and the payment come in first.
-Above it, the period: Month, Quarter, Half-year, Year
+Above it, the period: Month, Quarter, Half-year, Year, "Dates" (a start date and an end date, without arrows)
 or "All dates", with arrows to the previous and the next period; it opens on the current month. Search
 by supplier, tax ID or number, and filters by status, kind (invoice or
 receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (pick one or several PDFs or
@@ -403,7 +405,7 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:af0fa552c914 -->
+<!-- from WORKBOOK.md sha256:58c01831d797 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Expenses, Dashboard
@@ -411,7 +413,8 @@ Steps:
 1. Open **Expenses**: the list of the current month shows, newest first, 50 per page (up to 100), with the
    base, the VAT and the total of each expense.
 2. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,
-   also of past years, or "All dates". The dates are the document's issue dates, never when it was
+   also of past years; "Dates", with whatever start date and end date you want (on choosing it, those of
+   the period you had come up), or "All dates". The dates are the document's issue dates, never when it was
    uploaded or confirmed; a document still being read has no date and only shows in "All dates".
 3. Search or filter, and tap an expense to open it.
 4. Or open the **Dashboard** tab: it gives "To review" and "No invoice data", the latest documents to review
@@ -439,15 +442,19 @@ corrected.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:733386f8e1cb -->
+<!-- from WORKBOOK.md sha256:7675b7f45e53 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Dashboard
 Steps:
 1. Open **Expenses** and tap the **Dashboard** tab: it shows the current month. Pick the period type (Month,
-   Quarter, Half-year or Year) and move to the previous or the next one with the arrows, also to past years.
+   Quarter, Half-year or Year) and move to the previous or the next one with the arrows, also to past years; or
+   pick "Dates" and set the start date and the end date, for example from 1 July to 30 June for a fiscal year
+   that is not the calendar one (on choosing it, those of the period you had come up). The period stays in the
+   address: reloading or sharing the link shows the same one.
 2. Look at the figures, the expenses by month, the expenses by category, the suppliers you spent most on and
-   the next due dates. Tap a category or a supplier to see its expenses of the period in the list.
+   the next due dates. Tap a category or a supplier to see its expenses of the period in the list, on the
+   same dates.
 In: Invoicing's income for the same period (INVOICE-F45, INVOICE-F46) and the confirmed expenses by their
 issue date, never by when they were uploaded or confirmed: a March invoice confirmed in December counts
 in March, in the first quarter, in the first half-year and in its year.
@@ -460,11 +467,12 @@ Out: nothing saved. The figures:
   difference, as an estimate: "VAT to pay" if the output VAT is larger, or "VAT to offset", as a
   positive amount, if the input VAT is larger.
 - Pending payment: the total of the confirmed unpaid expenses, of any date, and how many they are.
-- Expenses by month: those of each of the twelve months up to the period's, counted as Expenses.
+- Expenses by month: those of each of the twelve months up to the period's last one, counted as Expenses.
 - Expenses by category and suppliers you spent most on: the period's expenses, counted as Expenses; of the
   suppliers, the five you spent most on.
-If it fails: "The balance could not be loaded" with the reason and "Retry".
-Involved: INVOICE-F45, EXPENSE-F04, EXPENSE-F13
+If it fails: "The balance could not be loaded" with the reason and "Retry". A period that has not started yet,
+also dates that start after today, gives that same notice with the reason "That period has not started yet.".
+Involved: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 See the month's balance on the Home
 <!-- from WORKBOOK.md sha256:b0a389c1fca5 -->
@@ -496,13 +504,14 @@ If it fails: the same as BASE-F72.
 Involved: BASE-F136, BASE-F72, EXPENSE-F08
 
 ### EXPENSE-F15 Ask the assistant about the expenses and the balance
-<!-- from WORKBOOK.md sha256:74d83f88a22a -->
+<!-- from WORKBOOK.md sha256:226f397eedd6 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: the assistant
 Steps:
 1. Ask the assistant, for example "how much have I spent this quarter?", "how much did I spend in the
-   first half of 2026?", "which invoices do I have to review?" or "what do I owe my suppliers?".
+   first half of 2026?", "how much did I spend from 1 July 2025 to 30 June 2026?", "which invoices do I have
+   to review?" or "what do I owe my suppliers?".
 2. Ask for a change, for example "mark Iberdrola's March invoice as paid": the assistant shows the card
    and does it when you say yes.
 In: the expenses, the suppliers and the balance the person can see.

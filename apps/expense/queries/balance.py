@@ -1,7 +1,7 @@
-"""The balance of income and expenses (``READ ONLY``): Invoicing's income and output VAT for a period, by name or a given
-month, quarter, half-year or year, asked with the caller's permissions; the confirmed expenses issued in it, where an
-invoice costs its bases (its VAT is deducted) and a receipt its whole total; the VAT to pay or to offset; what the
-business owes its suppliers today; and how the expenses split by category, by month and by supplier.
+"""The balance of income and expenses (``READ ONLY``): Invoicing's income and output VAT for a period, by name, a given
+month, quarter, half-year or year, or a range of dates, asked with the caller's permissions; the confirmed expenses
+issued in it, where an invoice costs its bases (its VAT is deducted) and a receipt its whole total; the VAT to pay or to
+offset; what the business owes its suppliers today; and how the expenses split by category, by month and by supplier.
 """
 
 import datetime as dt
@@ -55,8 +55,8 @@ _ASKS_BREAKDOWN = {
 }
 #: The periods both operations take, as their descriptions say them.
 _PERIODS = (
-    "this month, last month, this quarter, this year, or a given month, quarter, half-year or year, also past ones, "
-    "counted by each document's issue date"
+    "this month, last month, this quarter, this year, a given month, quarter, half-year or year, also past ones, or "
+    "any range of dates, counted by each document's issue date"
 )
 
 

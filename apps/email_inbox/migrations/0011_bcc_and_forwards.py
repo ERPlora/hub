@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('email_inbox', '0009_draft_scheduled'),
+        ('email_inbox', '0010_draft_scheduled'),
     ]
 
     operations = [
