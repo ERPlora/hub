@@ -104,7 +104,7 @@ describe('ChatConversation: a first visit', () => {
     );
   });
 
-  it('sends the email with the first message, keeps the key it gets, and then says the answers go by email', async () => {
+  it('sends the email with the first message and keeps the key it gets, saying nothing of the emails it cannot change', async () => {
     const { api, calls } = door({ 'chat.public.send': { key: KEY, message: message('m1', { text: 'Hola' }) } });
     const s = await open(api);
     await ionValue(s.email(), ' carmen@example.com ', 'ionInput');
@@ -115,7 +115,7 @@ describe('ChatConversation: a first visit', () => {
     expect(s.texts()).toEqual([expect.stringContaining('Hola')]);
     expect(s.find('support-chat').find('[role="log"]').attributes('aria-label')).toBe('Chat with Salón Aurora');
     expect([s.email(), s.inDoc('chat-privacy')]).toEqual([null, null]);
-    expect(s.find('chat-emails').text()).toBe('We send each answer to your email.');
+    expect(s.find('chat-emails').exists()).toBe(false);
   });
 
   it('with an email that already has its conversation, shows nothing of it and says where its link went', async () => {

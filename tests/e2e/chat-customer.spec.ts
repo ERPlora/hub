@@ -73,7 +73,7 @@ test('CHAT-F06: a customer writes with their email, unconfirmed, and the message
   await startChat(page, LUCIA, FIRST);
   expect(await keptKey(page), 'the browser keeps the conversation’s key').not.toBe('');
   await expect(shown(page).getByTestId('chat-privacy')).toHaveCount(0);
-  await expect(shown(page).getByTestId('chat-emails')).toHaveText('Te mandamos cada respuesta a tu correo.');
+  await expect(shown(page).getByTestId('chat-emails'), 'the provisional key says nothing of the emails').toHaveCount(0);
   await atEachSize(page, 'first-message', () => expect(messagesBy(page, 'customer')).toHaveCount(1));
 
   const { context } = await teamAt(browser, '/');
@@ -159,6 +159,7 @@ test('CHAT-F11: the same browser keeps the conversation until the email’s link
   await openChat(page, `/${key}`);
   await expect(messagesBy(page, 'customer')).toHaveCount(3);
   expect(await keptKey(page), 'opening the link, it keeps the link’s key').toBe(key);
+  await expect(shown(page).getByTestId('chat-emails'), 'the email’s link says where the answers go').toHaveText('Te mandamos cada respuesta a tu correo.');
 
   const lost = await customerBrowser(browser);
   try {

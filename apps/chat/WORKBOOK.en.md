@@ -175,7 +175,7 @@ Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two car
 At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:38abdb6bbdb5 -->
+<!-- from WORKBOOK.md sha256:518f3809ea62 -->
 Page `/chat` on the business's address (`<business>.erplora.com/chat`), for anyone, without signing in or seeing
 anything of the team; the link of an email opens it at `<business>.erplora.com/chat/<link>`, and the website's button,
 in a window over the website. At the top, the business's logo and name and "Chat" and, if the business has its website
@@ -195,8 +195,10 @@ the browser's language (English or Spanish).
    ours.
 3. With the page open, what the team answers appears on its own, within a few seconds, and rings once, also with the
    tab in the background.
-4. **The emails**: under the conversation, "We send each answer to your email." or, if they have unsubscribed, "You get
-   no emails from this conversation.", with **Get them again**.
+4. **The emails**: opened with the link of an email, under the conversation, "We send each answer to your email." or,
+   if they have unsubscribed, "You get no emails from this conversation.", with **Get them again**. The browser that
+   started it without the link does not see it: unsubscribing or asking for them again only works with the email's
+   link.
 5. **On coming back** in the same browser, their conversation opens, with what the team answered meanwhile.
 
 On a mobile it fills the whole screen; on a computer, a centred reading column.
@@ -641,7 +643,7 @@ If it fails: the notice is tried again; repeating it changes nothing.
 Involved: CUSTOMER-F16
 
 ### CHAT-F18 Unsubscribe from the emails and ask for them again
-<!-- from WORKBOOK.md sha256:101b5f611b35 -->
+<!-- from WORKBOOK.md sha256:280ccfbe2ff4 -->
 Status: done
 Vertical: common
 Actor: customer
@@ -654,12 +656,15 @@ Steps:
    page.
 3. Opening the link does not unsubscribe on its own: if they press **Cancel** or close the page, everything stays as it
    was.
-4. In the Hub, the conversation says "Gets no emails from this conversation" under their email.
-5. To ask for them again, they press **Get them again**: the email of the next answer reaches them, not those of the
+4. Unsubscribing, or asking for them again, only works with the link of an email: the browser that started the
+   conversation without the link neither sees nor can change whether they go out, so nobody who writes with somebody
+   else's email keeps the link and the answers from reaching that email.
+5. In the Hub, the conversation says "Gets no emails from this conversation" under their email.
+6. To ask for them again, they press **Get them again**: the email of the next answer reaches them, not those of the
    meantime.
-6. With the chat closed the link works the same: the page says the chat is not available, does not show the
+7. With the chat closed the link works the same: the page says the chat is not available, does not show the
    conversation and, below, asks and unsubscribes (CHAT-F13).
-In: the conversation's key and what the customer chooses.
+In: the key of the link of the conversation's emails and what the customer chooses.
 Out: the conversation with its emails or without them; with the unsubscribe on, the email with its link does not go out
 either (CHAT-F11).
 If it fails: if it cannot be saved, the reason above the question or the status, without changing anything, and it can
@@ -812,7 +817,7 @@ names.
 | `chat.public.attachment` | A file of a key's conversation | F07, F08 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:ea8de81dda43 -->
+<!-- from WORKBOOK.md sha256:b5da496d1f44 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -823,7 +828,8 @@ names.
 | `chat.conversation.block` | Blocks the conversation's email, with who and when: neither its conversations nor anyone who gives it writes again; repeating changes nothing | F22 |
 | `chat.conversation.unblock` | Unblocks the conversation's email; repeating changes nothing | F22 |
 | `chat.public.send` | Stores a customer's message with its files; the first one of an email starts its conversation, links it to that email's record and gives the key the page keeps; one without a key with an email that already has a conversation goes in it without giving anything of it and sends that email its link, at most one an hour; a new one reopens the closed conversation and gives the team 3 messages again; asks for one key per message, and repeating does not duplicate it; refuses the one of a blocked conversation and the one that gives a blocked email | F06, F07, F11, F12, F16, F19, F20, F22 |
-| `chat.public.set_emails` | With the conversation's key, stores whether the customer wants its answers' emails or not, also with the chat closed | F13, F18 |
+| `chat.public.confirm` | With the key of an email's link, confirms that email: the provisional key of the browser that started the conversation no longer opens it; with the provisional key it changes nothing | F11 |
+| `chat.public.set_emails` | With the key of the emails' link, never with the provisional key, stores whether the customer wants its answers' emails or not, also with the chat closed | F13, F18 |
 
 From the system (no public route):
 

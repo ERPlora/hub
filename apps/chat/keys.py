@@ -39,6 +39,13 @@ def provisional_key(conversation_id: UUID) -> str:
     return base64.urlsafe_b64encode(signed.digest()).decode().rstrip("=")
 
 
+def is_email_key(key: str, conversation) -> bool:
+    """Whether ``key`` is the key of ``conversation``'s emails, not the provisional key of the browser that started it
+    (which the code of before kept in the same place)."""
+    is_its_link = hmac.compare_digest(hash_key(key), conversation.token_hash)
+    return is_its_link and not hmac.compare_digest(key, provisional_key(conversation.id))
+
+
 def key_of(scope: Scope, conversation) -> str:
     """The key of ``conversation`` in the business of ``scope``."""
     return key_for(hub_id(scope), conversation.email)

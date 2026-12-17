@@ -43,8 +43,8 @@ export interface MessagesOut {
 }
 
 export interface PublicMessagesOut extends MessagesOut {
-  /** Whether the customer gets each answer of the team by email. */
-  emails: boolean;
+  /** Whether the customer gets each answer of the team by email; null with a provisional key, which cannot change it. */
+  emails: boolean | null;
   /** Whether the business blocked this conversation: it can no longer write. */
   blocked: boolean;
 }

@@ -224,11 +224,11 @@ describe('useConversation', () => {
     scope.stop();
   });
 
-  it('a conversation the first message starts gets the emails', async () => {
+  it('says nothing of the emails of a conversation the first message starts: only the email’s link changes them', async () => {
     const { api } = door({ 'chat.public.send': [{ key: KEY, message: message('m1') }] });
     const { chat, scope } = start(api);
     await chat.send({ text: 'Hola', attachments: [] });
-    expect(chat.emails.value).toBe(true);
+    expect(chat.emails.value).toBeNull();
     scope.stop();
   });
 

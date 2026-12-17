@@ -1,7 +1,8 @@
 """The chat page's reads, for its visitor, nobody signed in: whose page it is, and the messages of the conversation its
 key opens, with whether its customer gets the team's answers by email and whether the team blocked it. The website reads
 the page too, for its button. An email alone opens nothing; a key opens a conversation if it is its email's or, until it
-is cut, the provisional key of the browser that started it. A cut key gets what a key that never opened anything gets."""
+is cut, the provisional key of the browser that started it. A cut key gets what a key that never opened anything gets.
+Only the email's key says whether its customer gets the emails."""
 
 from django.db.models import Q, Value
 from django.db.models.functions import Lower, Trim
@@ -11,7 +12,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.chat.keys import hash_key, normalized
+from apps.chat.keys import hash_key, is_email_key, normalized
 from apps.chat.models import Conversation
 from apps.chat.queries.blocking import is_blocked
 from apps.chat.queries.conversations import NOT_FOUND_CODE
@@ -39,6 +40,14 @@ def by_key(key: str, *, lock: bool = False) -> Conversation:
     rows = Conversation.objects.select_for_update(of=("self",)) if lock else Conversation.objects
     found = rows.filter(opened_by(key)).first()
     if found is None:
+        raise NotFound(str(LINK_GONE), code=NOT_FOUND_CODE)
+    return found
+
+
+def by_email_key(key: str, *, lock: bool = False) -> Conversation:
+    """The conversation whose emails carry ``key``; a provisional key opens nothing here, as a key that never did."""
+    found = by_key(key, lock=lock)
+    if not is_email_key(key, found):
         raise NotFound(str(LINK_GONE), code=NOT_FOUND_CODE)
     return found
 
@@ -90,6 +99,6 @@ def public_messages(ctx: OperationContext, data: PublicMessagesIn) -> dict:
     # shows none of what was written with it.
     return {
         **messages_page(conversation, data.before, data.limit, opened_by(data.key, "conversation__")),
-        "emails": conversation.unsubscribed_at is None,
+        "emails": conversation.unsubscribed_at is None if is_email_key(data.key, conversation) else None,
         "blocked": is_blocked(conversation.email),
     }

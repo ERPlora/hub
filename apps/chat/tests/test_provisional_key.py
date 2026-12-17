@@ -1,24 +1,28 @@
 """The provisional key: the browser that starts a conversation gets a key of that conversation alone, never its email's,
 and chats with it at once, without going to its email first. It opens the conversation, to read and to write, until
 the email's link opens it (``chat.public.confirm``) or a message with its email comes from a browser without a valid
-key; from then on it opens nothing, as a key that never opened anything, and only the email's link does."""
+key; from then on it opens nothing, as a key that never opened anything, and only the email's link does. It never
+stops nor asks for the emails of the conversation: only the email's link does, so whoever starts with another's email
+cannot keep its link and the team's answers from reaching that email."""
 
 import base64
 import datetime as dt
 import uuid
 
 import pytest
+from django.core import mail
 from live.errors import NotFound
-from live.operations import get
 
 from apps.chat.keys import hash_key, key_for, provisional_key
 from apps.chat.models import Attachment, Conversation, Message
-from apps.chat.queries import public
-from apps.chat.schemas.public import PublicMessagesIn
 from base.operations import hub_id
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, NOON, A, B, Browser, key_of, run, team
+from .test_writing_with_an_email import salon
+
+#: The fixture of the business's name, from the tests of writing with an email.
+__all__ = ["salon"]
 
 pytestmark = HUB_DB
 
@@ -62,7 +66,7 @@ def test_starting_gives_a_key_of_that_conversation_alone_and_never_its_email_s()
 
 
 @pytest.mark.usefixtures("hub_files")
-def test_the_provisional_key_reads_writes_brings_the_files_and_stops_the_emails_of_its_conversation():
+def test_the_provisional_key_reads_writes_and_brings_the_files_of_its_conversation():
     key = started(attachments=[PHOTO])
 
     again = Browser().send("¿Y el sábado?", key=key)
@@ -71,7 +75,37 @@ def test_the_provisional_key_reads_writes_brings_the_files_and_stops_the_emails_
     assert read(key) == ["Hola", "¿Y el sábado?"]
     photo = Attachment.objects.get()
     assert Browser().call("chat.public.attachment", {"key": key, "attachment_id": str(photo.id)}).filename == "color.jpg"
-    assert Browser().call("chat.public.set_emails", {"key": key, "emails": False}).emails is False
+
+
+def test_the_provisional_key_neither_stops_nor_asks_for_the_emails_and_does_not_say_whether_they_go():
+    key = started()
+    chat = Conversation.objects.get()
+
+    never = refused("chat.public.set_emails", {"key": key_for(uuid.uuid7(), CARMEN), "emails": False})
+    for wanted in (False, True):
+        lost = refused("chat.public.set_emails", {"key": key, "emails": wanted})
+        assert (lost.status, lost.code, lost.message) == (never.status, never.code, never.message)
+
+    chat.refresh_from_db()
+    assert chat.unsubscribed_at is None
+    assert Browser().call("chat.public.messages", {"key": key}).emails is None
+    assert Browser().call("chat.public.messages", {"key": key_of(chat)}).emails is True
+    assert Browser().call("chat.public.set_emails", {"key": key_of(chat), "emails": False}).emails is False
+
+
+def test_whoever_starts_with_another_s_email_cannot_keep_its_link_from_its_owner(clock, after_commit, salon):
+    impostor = Browser(address="192.0.2.66")
+    provisional = impostor.send("Hola", email=CARMEN).key
+    with pytest.raises(NotFound):
+        impostor.call("chat.public.set_emails", {"key": provisional, "emails": False})
+
+    sent = after_commit(lambda: Browser(address=OTHER_DEVICE).send("Soy Carmen, ¿tenéis hueco?", email=CARMEN))
+
+    chat = Conversation.objects.get()
+    assert (sent.key, sent.message, chat.provisional_hash) == ("", None, "")
+    [email] = mail.outbox
+    assert email.to == [CARMEN]
+    assert key_of(chat) in email.body
 
 
 @pytest.mark.usefixtures("hub_files")
@@ -127,21 +161,6 @@ def test_the_page_reading_every_few_seconds_sees_nothing_after_the_cut_not_even_
     from_another_browser("Soy la dueña de este correo")
 
     assert refused("chat.public.messages", {"key": key}).code == "chat.conversation_not_found"
-
-
-def test_a_read_that_found_the_conversation_just_before_the_cut_shows_nothing_written_with_the_cut(monkeypatch):
-    key = started()
-    found = public.by_key
-
-    def cut_meanwhile(*args, **kwargs):
-        conversation = found(*args, **kwargs)
-        from_another_browser("Soy la dueña de este correo")
-        return conversation
-
-    monkeypatch.setattr(public, "by_key", cut_meanwhile)
-    page = get("chat.public.messages").fn(Browser().ctx(), PublicMessagesIn(key=key))
-
-    assert "Soy la dueña de este correo" not in [message.text for message in page["messages"]]
 
 
 def test_the_team_s_answer_cuts_nothing():

@@ -110,7 +110,7 @@ describe('useEmails', () => {
     await flush();
     expect([keys.key.value, emails.asking.value]).toEqual(['', false]);
     await chat.send({ text: 'Hola', attachments: [] });
-    expect([chat.emails.value, emails.asking.value]).toEqual([true, false]);
+    expect([chat.emails.value, emails.asking.value]).toEqual([null, false]);
     scope.stop();
   });
 

@@ -190,8 +190,9 @@ si la web lo usa. Dentro de la ventana de la web no sale: allí está su botón 
    sin ningún texto nuestro.
 3. Con la página abierta, lo que contesta el equipo aparece solo, en unos segundos, y suena una vez, también con la
    pestaña en segundo plano.
-4. **Los correos**: bajo la conversación, «Te mandamos cada respuesta a tu correo.» o, si se ha dado de baja, «No
-   recibes correos de esta conversación.», con **Volver a recibirlos**.
+4. **Los correos**: abierta con el enlace de un correo, bajo la conversación, «Te mandamos cada respuesta a tu correo.»
+   o, si se ha dado de baja, «No recibes correos de esta conversación.», con **Volver a recibirlos**. El navegador que
+   la empezó sin el enlace no lo ve: darse de baja o volver a pedirlos solo se puede con el enlace del correo.
 5. **Al volver** en el mismo navegador, se abre su conversación, con lo que el equipo contestó mientras tanto.
 
 En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada.
@@ -620,12 +621,15 @@ Pasos:
 2. Pulsa **Dejar de recibirlos**: bajo la conversación, «No recibes correos de esta conversación.», con **Volver a
    recibirlos**. Desde entonces no le llega ningún correo de esa conversación, que sigue funcionando en la página.
 3. Abrir el enlace no da de baja por sí solo: si pulsa **Cancelar** o cierra la página, todo sigue igual.
-4. En el Hub, la conversación dice «No recibe correos de esta conversación» bajo su correo.
-5. Para volver a pedirlos, pulsa **Volver a recibirlos**: le llega el correo de la siguiente respuesta, no los de
+4. Solo se da de baja, o se vuelven a pedir, con el enlace de un correo: el navegador que empezó la conversación sin
+   el enlace no ve ni puede cambiar si salen, así que nadie que escriba con un correo ajeno impide que a ese correo le
+   lleguen el enlace y las respuestas.
+5. En el Hub, la conversación dice «No recibe correos de esta conversación» bajo su correo.
+6. Para volver a pedirlos, pulsa **Volver a recibirlos**: le llega el correo de la siguiente respuesta, no los de
    mientras tanto.
-6. Con el chat cerrado el enlace funciona igual: la página dice que el chat no está disponible, no enseña la
+7. Con el chat cerrado el enlace funciona igual: la página dice que el chat no está disponible, no enseña la
    conversación y, debajo, pregunta y da de baja (CHAT-F13).
-Entra: la llave de la conversación y lo que elige el cliente.
+Entra: la llave del enlace de los correos de la conversación y lo que elige el cliente.
 Sale: la conversación con sus correos o sin ellos; con la baja puesta tampoco sale el correo con su enlace (CHAT-F11).
 Si falla: si no se puede guardar, el motivo encima de la pregunta o del estado, sin cambiar nada, y se puede repetir.
 Un enlace que ya no abre nada, como al volver a la conversación.
@@ -780,7 +784,8 @@ nombres de las fichas.
 | `chat.conversation.block` | Bloquea el correo de la conversación, con quién y cuándo: ni sus conversaciones ni nadie que lo dé vuelve a escribir; repetir no cambia nada | F22 |
 | `chat.conversation.unblock` | Desbloquea el correo de la conversación; repetir no cambia nada | F22 |
 | `chat.public.send` | Guarda un mensaje del cliente con sus archivos; el primero de un correo empieza su conversación, la une a la ficha de ese correo y da la llave que guarda la página; uno sin llave con un correo que ya tiene conversación entra en ella sin dar nada de ella y manda a ese correo su enlace, como mucho uno por hora; uno nuevo reabre la conversación cerrada y deja al equipo otra vez 3 mensajes; pide una clave por mensaje, y repetir no lo duplica; rechaza el de una conversación bloqueada y el que da un correo bloqueado | F06, F07, F11, F12, F16, F19, F20, F22 |
-| `chat.public.set_emails` | Con la llave de la conversación, guarda si el cliente quiere o no los correos de sus respuestas, también con el chat cerrado | F13, F18 |
+| `chat.public.confirm` | Con la llave del enlace de un correo, confirma ese correo: la llave provisional del navegador que empezó la conversación deja de abrirla; con la provisional no cambia nada | F11 |
+| `chat.public.set_emails` | Con la llave del enlace de los correos, nunca con la provisional, guarda si el cliente quiere o no los correos de sus respuestas, también con el chat cerrado | F13, F18 |
 
 Del sistema (sin ruta pública):
 
@@ -913,13 +918,15 @@ Todas las claves son UUIDv7.
   conversación, la que daba el código anterior y que guardan sus navegadores; de una sola conversación (otra
   conversación del mismo correo, también tras borrarse, tiene otra) y de un solo negocio. `chat.public.send` la da al
   navegador que empieza la conversación, y la conversación guarda su SHA-256 en `provisional_hash`; mientras está,
-  `chat.public.messages`, `chat.public.send`, `chat.public.attachment`, `chat.public.set_emails` y
-  `chat.public.confirm` la aceptan como al enlace (`opened_by` y `by_key` de `queries/public.py`). Se vacía al abrirse la
+  `chat.public.messages`, `chat.public.send`, `chat.public.attachment` y `chat.public.confirm` la aceptan como al
+  enlace (`opened_by` y `by_key` de `queries/public.py`); `chat.public.set_emails` no (`by_email_key`), y con ella
+  `chat.public.messages` contesta `emails: null`, así que quien empieza con un correo ajeno no puede dar de baja los
+  correos que le llevarían al dueño el enlace y las respuestas. Se vacía al abrirse la
   conversación con el enlace del correo, con `chat.public.confirm`, que la página llama antes de usar la llave de su
   dirección (servir el HTML de `/chat/<llave>` no confirma nada, porque `chat.public.messages` es una lectura y no
   escribe), y al entrar un mensaje con su correo sin llave, en la misma transacción que lo guarda. La lectura de los
-  mensajes lleva la condición de la llave en su propia consulta, así que una lectura que encontró la conversación justo
-  antes del corte no ve lo que se escribió con él; la página, que lee cada pocos segundos (no hay consulta viva
+  mensajes, y la de un archivo, llevan la condición de la llave en su propia consulta, así que una lectura que encontró
+  la conversación justo antes del corte no ve lo que se escribió con él ni baja un archivo; la página, que lee cada pocos segundos (no hay consulta viva
   pública), falla en su siguiente vuelta. Una llave cortada contesta lo mismo que una que no abre nada, 404
   `chat.conversation_not_found`; la página que la tenía guardada lo dice con «El enlace para seguir esta conversación
   está en tu correo.», y la de un enlace, con el texto del Hub. La página guarda, por negocio, en el almacenamiento del
@@ -998,10 +1005,11 @@ Todas las claves son UUIDv7.
   - Al equipo: uno por conversación y persona, a la gente del negocio con usuario, correo y el permiso `chat.reply`; al
     apuntarlo se pone `team_alerted_at`. Si a alguien no le salió, `team_alert_keys` guarda los que sí salieron y el
     reintento solo manda los que faltan. Sin la dirección del cliente para quien no ve el contacto de los clientes.
-- **La baja.** `chat.public.set_emails`, con la llave y sin reCAPTCHA, pone o vacía `unsubscribed_at` y avisa con
+- **La baja.** `chat.public.set_emails`, con la llave del enlace de los correos y sin reCAPTCHA, pone o vacía `unsubscribed_at` y avisa con
   `chat.conversation.emails_changed`; repetir lo mismo no cambia nada ni avisa. Darse de baja deja sin salir los correos
   de respuestas que aún esperaban, y una respuesta escrita con la baja puesta no deja correo: al volver a pedirlos no
-  salen las de mientras tanto. `chat.public.messages` dice si el cliente recibe los correos (`emails`). Abrir el
+  salen las de mientras tanto. `chat.public.messages` dice si el cliente recibe los correos (`emails`) con la llave del
+  enlace, y nada (`null`) con la provisional. Abrir el
   enlace de baja no cambia nada: solo hace que la página pregunte, así que un programa que revisa el correo y abre sus
   enlaces no da de baja a nadie. Sin cabecera `List-Unsubscribe`: su baja de un clic (RFC 8058) recibe una petición en
   una dirección que tendría que llevar la llave en la ruta o en la consulta, que los servidores guardan en sus

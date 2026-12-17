@@ -40,7 +40,10 @@ class PublicMessagesIn(Schema):
 
 
 class PublicMessagesOut(MessagesOut):
-    emails: bool = Field(description="Whether the customer gets each answer of the team by email.")
+    emails: bool | None = Field(
+        description="Whether the customer gets each answer of the team by email; none with a provisional key, which "
+        "cannot change it."
+    )
     blocked: bool = Field(description="Whether the business blocked this conversation: it can no longer write.")
 
 
