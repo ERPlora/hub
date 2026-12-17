@@ -4,7 +4,8 @@
 // changes whom it goes to, and that is asked of the Hub. A button that asks for the way the person's own draft already
 // answers that email only opens it. Leaving the note, folding and reopening, or taking up a draft never touches To, Cc
 // nor Bcc. A draft a button created is thrown away when the composer goes if it was left as the button left it; one
-// that was there before, taken from somebody else or brought back with «Undo» never goes by itself.
+// that was there before, taken from somebody else or brought back with «Undo» never goes by itself. What is picked or
+// pressed before the draft kept is read (a composer just back from a forward, a slow network) is decided once it is.
 import type { InboxComposerMode } from '@erplora/ui/components';
 import { computed, onBeforeUnmount, ref, type Ref, watch } from 'vue';
 
@@ -13,7 +14,7 @@ import { type Answering, askFor } from '../lib/answering';
 import { formOf } from '../lib/draftForm';
 import type { MessageOut } from '../operations/messages';
 import type { SaveAsk } from './draftState';
-import type { UseDraft } from './useDraft';
+import { once, type UseDraft } from './useDraft';
 
 export interface ReplyModesOptions {
   draft: Pick<UseDraft, 'mine' | 'other' | 'onItsWay' | 'dirty' | 'written' | 'form' | 'files' | 'request' | 'discard' | 'ready'>;
@@ -44,7 +45,7 @@ function waysOf(t: Translate, kind: 'reply' | 'forward' | 'new', toAll: boolean)
 /** A draft a button creates and the person leaves as the button left it goes when the composer does. The mark is set
  *  only on a draft the request creates, moves with another request while nobody touched it, and is forgotten once that
  *  draft is sent, scheduled or thrown away; one that was there before, taken from somebody else or brought back with
- *  «Undo» never goes by itself. What it returns asks the Hub. */
+ *  «Undo» never goes by itself. What it returns asks the Hub, once the draft kept is read. */
 function untouchedGoes(draft: ReplyModesOptions['draft']) {
   let started: string | null = null;
   const now = () => JSON.stringify({ form: formOf(draft.form.value), files: draft.files.value.map((one) => one.key) });
@@ -58,10 +59,18 @@ function untouchedGoes(draft: ReplyModesOptions['draft']) {
   onBeforeUnmount(() => {
     if (untouched()) void draft.discard();
   });
-  return async (ask: SaveAsk, created = !draft.mine.value && !draft.written.value): Promise<void> => {
-    const marked = created || untouched();
+  return async (ask: SaveAsk, created?: boolean): Promise<void> => {
+    await once(draft.ready);
+    const marked = (created ?? (!draft.mine.value && !draft.written.value)) || untouched();
     if (await draft.request(ask)) started = marked ? now() : null;
   };
+}
+
+/** The email a reply answers handed to the page for a forward, once the draft kept is read. */
+async function forwardAnswered(options: ReplyModesOptions): Promise<void> {
+  await once(options.draft.ready);
+  const message = options.answered();
+  if (message) options.onForward(message);
 }
 
 export function useReplyModes(options: ReplyModesOptions) {
@@ -72,16 +81,21 @@ export function useReplyModes(options: ReplyModesOptions) {
   const toAll = computed(() => !!(draft.mine.value ?? draft.other.value ?? draft.onItsWay.value)?.reply_all);
   const answering = computed<Answering>(() => (toAll.value ? 'replyAll' : 'reply'));
   const request = untouchedGoes(draft);
-  const ask = (how: Answering, messageId?: string) => request(askFor(how, messageId));
 
-  /** Answer as ``how`` says, from the page: opened, answering ``messageId`` when it is another email of the thread. The
-   *  person's own draft already answering that email that way is only opened. */
+  /** Once the draft kept is read, asks the Hub for ``how``, answering ``messageId`` when it is another email of the
+   *  thread: the menu only for another way, a button unless the person's own draft already answers that way. */
+  async function settle(how: Answering, button: boolean, messageId?: string): Promise<void> {
+    await once(draft.ready);
+    const another = messageId && messageId !== options.answered()?.id ? messageId : undefined;
+    if (how === answering.value && !another && (!button || draft.mine.value)) return;
+    await request(askFor(how, another));
+  }
+
+  /** Answer as ``how`` says, from the page: opened, the Hub asked once the draft kept is read. */
   async function answer(how: Answering, messageId?: string): Promise<void> {
     options.open.value = true;
     noting.value = false;
-    const another = messageId && messageId !== options.answered()?.id ? messageId : undefined;
-    if (draft.mine.value && how === answering.value && !another) return;
-    await ask(how, another);
+    await settle(how, true, messageId);
   }
 
   function pick(value: string): void {
@@ -90,11 +104,10 @@ export function useReplyModes(options: ReplyModesOptions) {
     } else if (options.forwardOf()) {
       if (value !== 'forward') options.onReply(value as Answering);
     } else if (value === 'forward') {
-      const message = options.answered();
-      if (message) options.onForward(message);
+      void forwardAnswered(options);
     } else {
       noting.value = false;
-      if (value !== answering.value) void ask(value as Answering);
+      void settle(value as Answering, false);
     }
   }
 

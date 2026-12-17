@@ -100,7 +100,7 @@ async function loadLatest(d: Draft): Promise<void> {
 }
 
 /** Whether ``ready`` is true, once it is. */
-function once(ready: Readonly<Ref<boolean>>): Promise<void> {
+export function once(ready: Readonly<Ref<boolean>>): Promise<void> {
   if (ready.value) return Promise.resolve();
   return new Promise((resolve) => {
     const stop = watch(ready, (now) => {

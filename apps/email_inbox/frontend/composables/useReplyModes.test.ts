@@ -3,7 +3,7 @@
 // goes to, and that is asked of the Hub; leaving the note, reopening the folded line or taking up a draft never does.
 // An email's button only opens the person's own draft when it already answers that email that way. Forward hands the
 // email to the page. A draft a button created and left as it was goes when the composer does; one that was there
-// before never goes by itself.
+// before never goes by itself. Whatever is picked before the draft kept is read is decided once it is.
 import { describe, expect, it, vi } from 'vitest';
 import { computed, defineComponent, h, ref, shallowRef } from 'vue';
 
@@ -63,8 +63,10 @@ describe('useReplyModes', () => {
   it('asks the Hub each time the person picks the other way, also once the draft before has gone', async () => {
     const s = await setup({ mine: draftOut({ reply_all: true }) });
     s.it.mode.value = 'reply';
+    await flush();
     s.draft.mine.value = null;
     s.it.mode.value = 'replyAll';
+    await flush();
     expect(s.draft.request.mock.calls).toEqual([[{ reply_all: false, cc: [] }], [{ reply_all: true, cc: null }]]);
   });
 
@@ -73,12 +75,14 @@ describe('useReplyModes', () => {
     s.it.mode.value = 'note';
     expect(s.it.mode.value).toBe('note');
     s.it.mode.value = 'replyAll';
+    await flush();
     expect([s.it.mode.value, s.draft.request.mock.calls.length]).toEqual(['replyAll', 0]);
   });
 
   it('hands the email it answers to the page for Forward, and a forward goes back to a reply through the page', async () => {
     const s = await setup();
     s.it.mode.value = 'forward';
+    await flush();
     expect([s.onForward.mock.calls[0][0].id, s.it.mode.value]).toEqual(['m1', 'reply']);
     const f = await setup({ forward: true });
     f.it.mode.value = 'replyAll';
@@ -135,6 +139,7 @@ describe('useReplyModes', () => {
     await picked.it.answer('replyAll');
     picked.draft.mine.value = draftOut({ reply_all: true });
     picked.it.mode.value = 'reply';
+    await flush();
     picked.wrapper.unmount();
     expect(picked.draft.discard).toHaveBeenCalledTimes(1);
     const back = await setup();
@@ -147,5 +152,17 @@ describe('useReplyModes', () => {
     await flush();
     back.wrapper.unmount();
     expect(back.draft.discard, 'a reply that comes back with «Undo» stays').not.toHaveBeenCalled();
+  });
+
+  it('decides what the person picked or pressed once the draft kept is read', async () => {
+    const s = await setup();
+    s.draft.ready.value = false;
+    s.it.mode.value = 'replyAll';
+    const pressing = s.it.answer('replyAll');
+    s.draft.mine.value = draftOut({ reply_all: true, text: 'Escrito ayer' });
+    s.draft.ready.value = true;
+    await pressing;
+    await flush();
+    expect(s.draft.request).not.toHaveBeenCalled();
   });
 });
