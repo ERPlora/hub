@@ -29,12 +29,12 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 15. MODIFIER-F05 — «Punto de la carne» a la categoría de las carnes y «Extras» a la tarta.
 16. MODIFIER-F03 — un grupo de la plantilla que sobra se renombra y luego se borra.
 17. COMBO-F01, COMBO-F02 — «Menú del día» a 13,90 €.
-18. COMBO-F05 — primero, segundo y postre.
+18. COMBO-F05 — primero, segundo y postre, en el menú abierto desde el enlace que se copió de él.
 19. COMBO-F06 — los productos de cada plato; el entrecot, con suplemento.
 20. COMBO-F14 — la foto del menú.
 21. COMBO-F03 — el menú, a la venta.
-22. SALE-F36 — las notas rápidas «sin sal» y «para compartir».
-23. SALE-F35 — la sección «Varios», de precio libre.
+22. SALE-F36 — las notas rápidas «sin sal» y «para compartir»; «sin sal», corregida en la ventana abierta desde su enlace.
+23. SALE-F35 — la sección «Varios», de precio libre, que se vuelve a abrir desde el enlace copiado de su ventana.
 24. SALE-F34 — los ajustes del TPV; el descuento máximo sin un responsable, al 5 %, para el descuento de `restaurant-service-incidents.md`.
 25. INVENTORY-F32 — la foto de la tarta, en la ficha del TPV.
 26. COMBO-F16, COMBO-F17 — el «Menú del día», publicado; su dirección, abierta en un móvil sin sesión: con un solo menú, sin pestañas.

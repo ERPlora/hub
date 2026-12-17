@@ -114,7 +114,9 @@ siempre a la vista y la elegida resaltada), «Tipo de IVA» (solo si es «en el 
 lista de menús» y la casilla «A la venta» (marcada de partida), con «Guardar» y «Cancelar».
 
 #### Constructor del menú
-Se abre al tocar un menú (`/combo/menus/<id>`). La flecha atrás de la barra de arriba vuelve a Menús.
+Se abre al tocar un menú (`/combo/menus/<id>`). La flecha atrás de la barra de arriba vuelve a Menús. Es la dirección
+propia del menú: en la barra, **Copiar enlace** (solo el icono; en el teléfono, dentro del «⋮»), también para quien
+solo ve los menús, la copia y avisa «Enlace copiado». Un menú retirado no la ofrece.
 Arriba de la página, el nombre y el precio del menú (en la moneda del negocio), y un aviso con lo que hará ese menú en el tique: «Este menú se factura como un
 único servicio: una sola línea a su tipo de IVA, tributen como tributen sus componentes.» o «Este menú
 se factura como entrega de bienes: su precio se repartirá entre los componentes que añadas, una línea
@@ -294,7 +296,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, asistente
 Pantalla: Constructor del menú
 Pasos:
-1. Abre el menú (toca su fila) y baja a «Añadir un plato».
+1. Abre el menú (toca su fila) y baja a «Añadir un plato». El menú tiene su propia dirección: con **Copiar enlace**, en
+   la barra, se manda a otra persona, que lo abre tal cual.
 2. Escribe el «Nombre del plato» (Primeros, Segundos, Postre, Bebida), las «Elecciones mínimas» (1 o
    más hace el plato obligatorio; 0, opcional) y las «Elecciones máximas» (0 es sin límite). De partida
    salen 1 y 1.
