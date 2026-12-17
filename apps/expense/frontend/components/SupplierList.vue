@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { DataTable, type DataTableColumn, EmptyState, InlineFeedback } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
+import { DataTable, type DataTableColumn, EmptyState, InlineFeedback, useRecordWindow } from '@erplora/ui/components';
+import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -23,20 +23,20 @@ const listParams = computed(() => ({
 }));
 const { data, status, error, refresh } = useLive('expense.supplier.list', () => ({ ...listParams.value, ...table.window.value }));
 stepBackWhenEmptied(data, table.pageSize, table.goToPage);
-const open = ref(false);
-const editing = ref<Supplier | null>(null);
+const client = useLiveClient();
+/** The supplier open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open, show } = useRecordWindow<Supplier>({
+  rows: () => data.value?.rows ?? [],
+  read: (id) => client.api.call('expense.supplier.get', { id }),
+  readError: () => t('expense.suppliers.loadError'),
+  allowed: () => canManage.value,
+});
 const columns = computed<DataTableColumn<Supplier>[]>(() => [
   { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' }, sortable: true },
   { key: 'tax_id', label: t('expense.suppliers.taxId'), sortable: true },
   { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right', sortable: true },
 ]);
 const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expense.suppliers.edit'), icon: 'ion:create-outline' }] : []);
-
-function edit(row: Supplier): void {
-  if (!canManage.value) return;
-  editing.value = row;
-  open.value = true;
-}
 </script>
 
 <template>
@@ -51,6 +51,7 @@ function edit(row: Supplier): void {
     <DataTable
       v-else
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="expense-suppliers-table"
       server-side
       :list-query="{ operation: 'expense.supplier.list', params: listParams }"
@@ -66,8 +67,8 @@ function edit(row: Supplier): void {
       :search-placeholder="$t('expense.suppliers.search')"
       :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"
       route-query
-      @row-click="edit"
-      @action="edit($event.row)"
+      @row-click="show"
+      @action="show($event.row)"
       @retry="refresh()"
     >
       <template #empty>
@@ -81,6 +82,7 @@ function edit(row: Supplier): void {
     <SupplierFormModal
       v-model:open="open"
       :supplier="editing"
+      copy-link
     />
   </section>
 </template>

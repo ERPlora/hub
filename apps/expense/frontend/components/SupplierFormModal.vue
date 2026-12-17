@@ -11,6 +11,8 @@ import type { Supplier } from '../operations/expense';
 
 const props = defineProps<{
   supplier: Supplier | null;
+  /** The supplier is open at its own address: «Copy link», and the whole screen on a phone. */
+  copyLink?: boolean;
 }>();
 const open = defineModel<boolean>('open', { default: false });
 
@@ -49,6 +51,8 @@ async function submit(): Promise<void> {
   <FormModal
     v-model:open="open"
     testid="expense-supplier-form"
+    :copy-link="copyLink"
+    :phone-layout="copyLink ? 'fullscreen' : 'sheet'"
     :can-dismiss="mayClose"
     :title="$t('expense.suppliers.edit')"
     :submit-label="$t('expense.suppliers.save')"
