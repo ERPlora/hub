@@ -25,14 +25,15 @@ import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { cleanUp, named, post } from './service-helpers';
+import { allowsTheClipboard, copiesItsLink, entries, holds, modal, newTab, opensInItsWindow, rowOf } from './record-address-helpers';
 import { A } from './stack';
-import { toastSaying } from './toast-helpers';
 
-const COPIED = /^(Link copied|Enlace copiado)$/;
 const MODIFIER_GROUP = 'E2E Rec';
 /** The zones of this spec, and the tables in them. */
 const ZONES = "select id from table_zone where name like 'E2E Rec %'";
 const opened = new Set<string>();
+
+allowsTheClipboard();
 
 test.afterAll(() => {
   cleanUp();
@@ -43,91 +44,6 @@ test.afterAll(() => {
   cleanPricing();
   psql([`delete from table_table where zone_id in (${ZONES})`, `delete from table_zone where id in (${ZONES})`].join('; '));
 });
-
-test.beforeEach(async ({ context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
-});
-
-/** «Copy link» copies the address on view and says so. On a narrow page the bar's actions are in its «⋮». */
-async function copiesItsLink(page: Page, button: string): Promise<void> {
-  const copy = page.locator(`[data-testid=${button}]:visible`);
-  if (!(await copy.isVisible())) await shown(page).getByTestId('topbar-more').click();
-  await copy.click();
-  await expect(toastSaying(page, COPIED)).toBeVisible();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
-}
-
-/** A new tab of the same browser on `url`, at `size`. */
-async function newTab(context: BrowserContext, url: string, size: { width: number; height: number }): Promise<Page> {
-  const tab = await context.newPage();
-  await tab.setViewportSize(size);
-  await tab.goto(url);
-  return tab;
-}
-
-const entries = (page: Page): Promise<number> => page.evaluate(() => window.history.length);
-
-/** A record that opens in a window over its list. */
-interface InAWindow {
-  /** The prefix its table writes its parameters with (`rules.` for the second table of a screen). */
-  prefix?: string;
-  /** Its list, searched down to it. */
-  list: string;
-  id: string;
-  row: (tab: Page) => Locator;
-  window: (tab: Page) => Locator;
-  /** Waits until the window shows the record. */
-  shows: (tab: Page) => Promise<void>;
-  copy: string;
-  close: string;
-  shot: string;
-}
-
-async function opensInItsWindow(page: Page, context: BrowserContext, record: InAWindow): Promise<void> {
-  const close = (tab: Page) => record.window(tab).locator(`[data-testid=${record.close}]`).click();
-  const prefix = (record.prefix ?? '').replaceAll('.', '\\.');
-  const searched = new RegExp(`[?&]${prefix}search=`);
-  for (const size of THREE_SIZES) {
-    await page.setViewportSize(size);
-    await page.goto(record.list);
-    await record.row(page).click();
-    await record.shows(page);
-    await expect(page).toHaveURL(new RegExp(`[?&]${prefix}open=${record.id}&${prefix}modal=record$`));
-    await expect(page).toHaveURL(searched);
-
-    await page.reload();
-    await record.shows(page);
-    await capture(page, `RECORD-ADDRESS-${record.shot}-${size.label}`);
-    await copiesItsLink(page, record.copy);
-    const link = page.url();
-
-    // Reloaded over its list, its own button goes back to the list: Forward opens the record again, which a second
-    // entry of the list put in its place would not.
-    await close(page);
-    await expect(record.window(page)).toBeHidden();
-    await expect(page).not.toHaveURL(/open=|modal=/);
-    await expect(page).toHaveURL(searched);
-    await page.goForward();
-    await expect(page).toHaveURL(link);
-    await record.shows(page);
-
-    const shared = await newTab(context, link, size);
-    await record.shows(shared);
-    const before = await entries(shared);
-    await close(shared);
-    await expect(record.window(shared)).toBeHidden();
-    await expect(shared).not.toHaveURL(/open=|modal=/);
-    await expect(record.row(shared)).toBeVisible();
-    expect(await entries(shared)).toBe(before);
-    await shared.close();
-
-    await page.goBack();
-    await expect(record.window(page)).toBeHidden();
-    await expect(page).not.toHaveURL(/open=|modal=/);
-    await expect(page).toHaveURL(searched);
-    await expect(record.row(page)).toBeVisible();
-  }
-}
 
 /** A record that opens as its own page. */
 interface InItsPage {
@@ -170,11 +86,6 @@ async function opensAsItsPage(page: Page, context: BrowserContext, record: InIts
     await expect(record.row(page)).toBeVisible();
   }
 }
-
-/** A name input of a form window, holding `name`. */
-const holds = (window: Locator, testid: string, name: string) => expect(window.locator(`[data-testid=${testid}] input`)).toHaveValue(name);
-const rowOf = (testid: string, id: string) => (tab: Page) => shown(tab).locator(`[data-testid=${testid}-row][data-id="${id}"]`);
-const modal = (testid: string) => (tab: Page) => tab.locator(`ion-modal[data-testid=${testid}]`);
 
 test('SERVICE-F07: a category opens in a window at its own address, comes back on a reload and from its link, and Back closes it', async ({ page, context }) => {
   await login(page, A, '/service/categories');

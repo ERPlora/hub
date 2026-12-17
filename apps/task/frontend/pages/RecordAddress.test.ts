@@ -95,6 +95,11 @@ describe('Tasks: a task’s sheet has its own address, in «All» and in «My ta
       ...options,
     });
   const shown = (s: Awaited<ReturnType<typeof setup>>) => [s.record(), s.said('open'), s.said('taskId')];
+  /** «My tasks» on view with the sheet of t2 open, in the address under its table's prefix. */
+  const inMyTasksWithT2 = (s: Awaited<ReturnType<typeof setup>>) => {
+    expect([(s.tables()[0].props() as Record<string, unknown>).testid, ...shown(s)]).toEqual(['task-mine', 't2', true, 't2']);
+    expect(s.query()).toEqual({ view: 'mine', 'mine.open': 't2', 'mine.modal': 'record' });
+  };
 
   it('a tap on a row, or its «Detail», opens its sheet and names it to the table, without asking for it again', async () => {
     const s = await setup();
@@ -127,15 +132,12 @@ describe('Tasks: a task’s sheet has its own address, in «All» and in «My ta
     expect(s.query()).toEqual({ view: 'mine' });
     await s.result('task.task.mine', page(ROWS));
     await s.act('table', 'rowClick', ROWS[1]);
-    expect([(s.tables()[0].props() as Record<string, unknown>).testid, ...shown(s)]).toEqual(['task-mine', 't2', true, 't2']);
-    expect(s.query()).toEqual({ view: 'mine', 'mine.open': 't2', 'mine.modal': 'record' });
+    inMyTasksWithT2(s);
   });
 
   it('a link to one of my tasks opens «My tasks» with its sheet', async () => {
     const path = '/task/tasks?view=mine&mine.open=t2&mine.modal=record';
-    const s = await setup({ mine: true, path, answers: { [DETAIL]: [200, ROWS[1]] } });
-    expect([(s.tables()[0].props() as Record<string, unknown>).testid, ...shown(s)]).toEqual(['task-mine', 't2', true, 't2']);
-    expect(s.query()).toEqual({ view: 'mine', 'mine.open': 't2', 'mine.modal': 'record' });
+    inMyTasksWithT2(await setup({ mine: true, path, answers: { [DETAIL]: [200, ROWS[1]] } }));
   });
 
   it('«+» opens «New task», without an address', async () => {
