@@ -101,6 +101,8 @@ def _addressed(draft: Draft, data: DraftSaveIn, *, answering: bool) -> None:
     """Whom a reply goes to: with ``to`` left out, whom the email it now answers asks (whoever does not see the addresses
     starts one as everybody else does); for a reply to all with ``cc`` left out, everyone else that email went to."""
     answered = draft.answers
+    if data.reply_all is not None:
+        draft.reply_all = data.reply_all
     if answering and data.to is None:
         draft.to = [reply_recipient(draft.conversation, answered)]
     if data.reply_all and data.cc is None and answered is not None:
@@ -127,9 +129,9 @@ def _readdressed(draft: Draft, data: DraftSaveIn) -> bool:
     answering = data.answers_id is not None and data.answers_id != draft.answers_id
     if answering:
         draft.answers = answered_in(draft.conversation, data.answers_id)
-    before = (draft.to, draft.cc)
+    before = (draft.to, draft.cc, draft.reply_all)
     _addressed(draft, data, answering=answering)
-    return answering or (draft.to, draft.cc) != before
+    return answering or (draft.to, draft.cc, draft.reply_all) != before
 
 
 def _new(ctx: OperationContext, data: DraftSaveIn, person) -> Draft:

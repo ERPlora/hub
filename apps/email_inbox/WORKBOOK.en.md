@@ -1110,7 +1110,7 @@ If it fails: if on retrying it still cannot leave, it says so with the reason an
 Involved: EMAIL_INBOX-F03, EMAIL_INBOX-F28, EMAIL_INBOX-F29
 
 ### EMAIL_INBOX-F31 Reply all
-<!-- from WORKBOOK.md sha256:561104cc341c -->
+<!-- from WORKBOOK.md sha256:08c2d81906c8 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1120,7 +1120,9 @@ Steps:
    its mode).
 2. **To** brings that email's reply address, as when replying (EMAIL_INBOX-F12), and **Cc** everyone else it went to,
    in its **To** and its **Cc**: without the account's own address and without repeating anybody. They can be taken off
-   or added.
+   or added. The composer keeps saying **Reply all**, also when the draft is taken up again; who it goes to only changes
+   when you choose **Reply** or **Reply all**: the assistant writing, turning to a note or folding the composer do not
+   touch **To**, **Cc** or **Bcc**.
 3. Write and send as when replying: it goes out in the same thread, quoting the email you answer.
 In: the conversation, the email being answered and the text.
 Out: the reply, as in EMAIL_INBOX-F12, with the others in copy.

@@ -99,6 +99,29 @@ async function loadLatest(d: Draft): Promise<void> {
   else startAgain(d);
 }
 
+/** Whether ``ready`` is true, once it is. */
+function once(ready: Readonly<Ref<boolean>>): Promise<void> {
+  if (ready.value) return Promise.resolve();
+  return new Promise((resolve) => {
+    const stop = watch(ready, (now) => {
+      if (!now) return;
+      stop();
+      resolve();
+    });
+  });
+}
+
+/** Save now, asking the Hub ``ask`` besides what is written (a reply to all, the email a forward forwards), once the
+ *  draft kept is known; a reply with nobody in To asks whom it goes to too. Nothing is asked while somebody else's
+ *  reply or one on its way is shown: its line says why. Whether it was saved. */
+async function requestIt(d: Draft, saver: DraftSaver, ask: SaveAsk): Promise<boolean> {
+  await once(d.read.ready);
+  if (d.locked.value) return false;
+  const nobody = 'conversationId' in d.target && !('to' in ask) && d.form.value.to.length === 0;
+  d.ask.value = { ...d.ask.value, ...(nobody ? { to: null } : {}), ...ask };
+  return (await saver.flush()) && d.ask.value === null;
+}
+
 /** Leaving the browser (a reload, the tab closed) with something not kept yet asks first, as the browser asks. */
 function askBeforeTheBrowserLeaves(d: Draft): void {
   const ask = (event: BeforeUnloadEvent) => {
@@ -143,6 +166,8 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     locked: d.locked,
     typing: computed(() => !!d.other.value && now.value - Date.parse(d.other.value.saved_at) < TYPING_MS),
     mine: d.base,
+    /** Something is not kept yet. */
+    dirty: d.dirty,
     generation: readonly(d.generation),
     hidden: d.hidden,
     written: computed(() => !blank(d.form.value, d.start.value, d.file.count.value)),
@@ -150,12 +175,7 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     sending,
     taking,
     flush: () => saver.flush(),
-    /** Save now, asking the Hub ``ask`` besides what is written (a reply to all, the email a forward forwards); whether
-     *  nothing is left unsaved. */
-    request: (ask: SaveAsk): Promise<boolean> => {
-      d.ask.value = { ...d.ask.value, ...ask };
-      return saver.flush();
-    },
+    request: (ask: SaveAsk): Promise<boolean> => requestIt(d, saver, ask),
     send: (): Promise<DraftSentOut | null> =>
       going(sending, () => sendIt(d, saver, (base) => d.client.api.call('email_inbox.draft.send', { id: base.id, version: base.version }))),
     schedule: (at: string): Promise<DraftOut | null> =>

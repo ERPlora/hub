@@ -325,12 +325,12 @@ def test_0011_gives_bcc_and_forwards_that_the_code_of_before_writes_around_and_g
             [uuid.uuid4(), account.pk, uuid.uuid4()],
         )
         cursor.execute(
-            "SELECT bcc::text, forward, forward_files::text FROM email_inbox_draft WHERE forward_of_id IS NULL"
+            "SELECT bcc::text, forward, forward_files::text, reply_all FROM email_inbox_draft WHERE forward_of_id IS NULL"
         )
-        assert cursor.fetchall() == [("[]", False, "[]")]
+        assert cursor.fetchall() == [("[]", False, "[]", False)]
 
     migrate(database, SCHEDULED)
 
     assert not {"bcc"} & columns(database, "email_inbox_message")
-    assert not {"bcc", "forward", "forward_of_id", "forward_files"} & columns(database, "email_inbox_draft")
+    assert not {"bcc", "forward", "forward_of_id", "forward_files", "reply_all"} & columns(database, "email_inbox_draft")
     assert migrate(database, FORWARDS).get_model(APP, "Draft").objects.using(using).count() == 2

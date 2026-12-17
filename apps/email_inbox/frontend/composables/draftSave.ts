@@ -5,7 +5,7 @@ import type { ApiError } from '@erplora/ui/sdk';
 
 import { blank, type DraftForm, formOf, saveFields } from '../lib/draftForm';
 import type { DraftOut } from '../operations/drafts';
-import { accountOf, type Draft, type DraftTarget, keptIds, keptNow } from './draftState';
+import { accountOf, type Draft, type DraftTarget, keptIds, keptNow, type SaveAsk } from './draftState';
 
 /** Refusals of a save that mean the draft here is not the one kept: said, with «Load the latest». */
 const NOT_THE_ONE_KEPT = new Set(['email_inbox.draft_changed', 'email_inbox.draft_not_yours', 'email_inbox.draft_gone']);
@@ -13,13 +13,15 @@ const NOT_THE_ONE_KEPT = new Set(['email_inbox.draft_changed', 'email_inbox.draf
 interface Sent {
   form: DraftForm;
   /** What it asked the Hub besides what is written. */
-  asked: boolean;
+  asked: SaveAsk | null;
   picked: readonly File[];
   /** The ids of the files the save said stay. */
   kept: readonly string[];
 }
 
-export function refused(d: Draft, failure: ApiError): void {
+export function refused(d: Draft, failure: ApiError, asked: SaveAsk | null = null): void {
+  // What the save asked of the Hub is forgotten: it never applies later, unseen.
+  if (asked && d.ask.value === asked) d.ask.value = null;
   d.state.value = 'failed';
   d.saveError.value = failure.message;
   if (NOT_THE_ONE_KEPT.has(failure.code)) d.conflict.value = failure.message;
@@ -48,7 +50,8 @@ function readdressed(form: DraftForm, out: DraftOut): DraftForm {
 /** What a save answered: the draft as the Hub keeps it, and what the person changed meanwhile, still to keep. */
 function afterSave(d: Draft, out: DraftOut, sent: Sent): void {
   if (sent.asked) {
-    d.ask.value = null;
+    // Only what it asked is done: one asked while it was on its way goes with the next save.
+    if (d.ask.value === sent.asked) d.ask.value = null;
     d.form.value = readdressed(d.form.value, out);
     sent.form = readdressed(sent.form, out);
   }
@@ -98,7 +101,7 @@ export async function keep(d: Draft): Promise<boolean> {
   const asked = d.ask.value;
   if (!asked && blank(d.form.value, d.start.value, d.file.count.value)) return dropBlank(d);
   const kept = keptIds(d).split(',').filter(Boolean);
-  const sent: Sent = { form: formOf(d.form.value), asked: asked !== null, picked: d.file.added.value, kept };
+  const sent: Sent = { form: formOf(d.form.value), asked, picked: d.file.added.value, kept };
   d.state.value = 'saving';
   try {
     const out = await d.client.api.call('email_inbox.draft.save', {
@@ -113,7 +116,7 @@ export async function keep(d: Draft): Promise<boolean> {
     afterSave(d, out, sent);
     return !d.dirty.value;
   } catch (failure) {
-    refused(d, failure as ApiError);
+    refused(d, failure as ApiError, asked);
     return false;
   }
 }

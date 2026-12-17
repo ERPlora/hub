@@ -310,3 +310,41 @@ describe('useDraft: what a save asks the Hub besides what is written', () => {
     expect(s.calls('save')[1].body).not.toHaveProperty('forward_of_id');
   });
 });
+
+describe('useDraft: a request of the person', () => {
+  it('waits until the conversation’s draft is known, and goes on with the one kept there', async () => {
+    const s = await setup({ conversationId: 'c1' }, { '/api/email_inbox/drafts/save': [200, draft({ version: 4 })] });
+    const asked = s.it.request({ reply_all: true, cc: null });
+    await wait(10);
+    expect(s.calls('save')).toHaveLength(0);
+    await s.result('email_inbox.draft.for_conversation', { draft: draft({ version: 3 }), reply_to: [LUCIA] });
+    await asked;
+    expect(s.calls('save')[0].body).toMatchObject({ version: 3, reply_all: true, cc: null });
+  });
+
+  it('asks whom a reply goes to of the Hub when it has nobody in To', async () => {
+    const s = await setup({ conversationId: 'c1' });
+    await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: null });
+    await s.it.request({ reply_all: true, cc: null });
+    expect(s.calls('save')[0].body).toMatchObject({ to: null, reply_all: true });
+  });
+
+  it('asks nothing while somebody else’s reply or one on its way is shown, and leaves nothing pending', async () => {
+    const s = await reply({}, draft({ mine: false, author_name: 'Marta', text: 'Lo de Marta' }));
+    expect(await s.it.request({ reply_all: true, cc: null })).toBe(false);
+    await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] }, {}, 2);
+    await wait(2100);
+    expect(s.calls('save')).toHaveLength(0);
+    expect(s.it.form.value.text).toBe('');
+  });
+
+  it('forgets a request the Hub refused: nothing of it is asked later', async () => {
+    const changed = { error: { code: 'email_inbox.draft_changed', message: 'This draft was changed in another tab or on another device.' } };
+    const s = await reply({ '/api/email_inbox/drafts/save': [409, changed] }, draft());
+    await s.it.request({ reply_all: true, cc: null });
+    s.it.form.value.text = 'Hola de nuevo';
+    await wait(2100);
+    const [, later] = s.calls('save');
+    expect(later.body).not.toHaveProperty('reply_all');
+  });
+});

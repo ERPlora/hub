@@ -1081,7 +1081,9 @@ Pasos:
    elígelo en su modo).
 2. **Para** trae la dirección de respuesta de ese correo, como al contestar (EMAIL_INBOX-F12), y **Cc**, a todos los
    demás a los que iba, en su **Para** y en su **Cc**: sin la dirección de la propia cuenta y sin repetir a nadie. Se
-   pueden quitar o añadir.
+   pueden quitar o añadir. El redactor sigue diciendo **Responder a todos**, también al retomar el borrador; solo
+   cambia a quién va cuando eliges **Responder** o **Responder a todos**: escribir el asistente, pasar a una nota o
+   plegar el redactor no tocan **Para**, **Cc** ni **Cco**.
 3. Escribe y envía como al contestar: sale en el mismo hilo, citando el correo al que respondes.
 Entra: la conversación, el correo al que se responde y el texto.
 Sale: la respuesta, como en EMAIL_INBOX-F12, con los demás en copia.
@@ -1329,7 +1331,7 @@ papel tiene.
 - `Note`: texto, autor y hora (`InternalNote` de `base/models/inbox.py`, la misma que la Bandeja de WhatsApp).
 - `Draft`: lo que se escribe en el Hub, de la cuenta y, en una respuesta, de la conversación y del correo al que
   contesta (`answers`, el que se eligió al empezarla, o el del pie del hilo); autor, Para, Cc y Cco (listas de
-  dirección y nombre, como se escribieron: se comprueban al enviar), en un reenvío la marca de que lo es (`forward`),
+  dirección y nombre, como se escribieron: se comprueban al enviar), si responde a todos (`reply_all`), en un reenvío la marca de que lo es (`forward`),
   el correo que reenvía (`forward_of`, que queda vacío si sale de la bandeja: entonces no sale nunca, tenga adjuntos o
   no) y los ids de sus adjuntos que van (`forward_files`), asunto, texto, estado (`draft`, `sending`), `send_at`, la clave de su envío
   (`send_key`, única), una versión que sube con cada cambio, cuándo se guardó, el idioma de quien lo envió (el de la

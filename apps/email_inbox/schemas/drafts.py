@@ -74,10 +74,10 @@ class DraftSaveIn(Schema):
         description="A reply's email of its conversation it answers; left out at the first save, the other side's last. "
         "Answering another one later, with to left out, goes to whom that one asks.",
     )
-    reply_all: bool = Field(
-        False,
-        description="A reply to all: with cc left out (none), it copies everyone else the email it answers went to, "
-        "without the account itself. Back to a plain reply, cc empty.",
+    reply_all: bool | None = Field(
+        None,
+        description="A reply to all (true): with cc left out (none), it copies everyone else the email it answers went "
+        "to, without the account itself; a plain reply again (false), with cc empty. Left out, it stays as it is.",
     )
     forward_of_id: UUID | None = Field(
         None,
@@ -133,6 +133,7 @@ class DraftOut(Schema):
         description="The files it carries: its own, then those of the email it forwards that go."
     )
     forward: bool = Field(description="Whether it forwards an email: it never leaves without it.")
+    reply_all: bool = Field(description="Whether a reply answers all: what its composer says it is.")
     forward_of: MessageOut | None = Field(
         description="The email it forwards, as the thread shows it; none when it is no forward, and also for a forward "
         "whose email left the inbox or is out of reach of whoever asks."

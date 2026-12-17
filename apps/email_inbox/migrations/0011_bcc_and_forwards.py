@@ -32,6 +32,11 @@ class Migration(migrations.Migration):
             field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to='email_inbox.message', verbose_name='forwarded email'),
         ),
         migrations.AddField(
+            model_name='draft',
+            name='reply_all',
+            field=models.BooleanField(db_default=False, default=False, verbose_name='reply to all'),
+        ),
+        migrations.AddField(
             model_name='message',
             name='bcc',
             field=models.JSONField(blank=True, db_default=[], default=list, verbose_name='bcc'),

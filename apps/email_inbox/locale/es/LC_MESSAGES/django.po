@@ -847,3 +847,6 @@ msgstr "Para: %(to)s"
 
 msgid "Cc: %(cc)s"
 msgstr "Cc: %(cc)s"
+
+msgid "reply to all"
+msgstr "responder a todos"

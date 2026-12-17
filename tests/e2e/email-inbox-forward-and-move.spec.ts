@@ -3,9 +3,13 @@
 // mail servers (email-inbox-helpers.ts): a customer writes with someone else in copy; «Reply all» copies them, without
 // the account itself, and a Bcc leaves in nobody's headers while the thread shows it; her email with a PDF is
 // forwarded to the accountancy firm in a new conversation, its PDF brought from the mailbox; her second email, about
-// another matter, moves to a conversation of its own, «Undo» puts it back, and it moves again. Each screen captured at
+// another matter, moves to a conversation of its own, «Undo» puts it back, and it moves again. The assistant writing
+// in a reply to all, and two replies to all one after the other, leave with Jorge in copy. Each screen captured at
 // 1280, 820 and 390, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
+
+import { panel } from './assistant-panel';
+import { asks, call, lastHeard, playedTurn, says } from './played-turn';
 
 import { capturedAtSizes } from './service-helpers';
 import {
@@ -88,6 +92,51 @@ test('«Reply all» copies everyone else, and a Bcc leaves in nobody’s headers
   const out = lastMessage(page);
   await expect(out.locator('[data-testid=email-inbox-message-bcc]')).toContainText(`jefa.${RUN}@salon.example`, { timeout: 30_000 });
   await capturedAtSizes(page, 'email-inbox-sent-bcc', SIZES, () => expect(out.locator('[data-testid=email-inbox-message-bcc]')).toBeVisible());
+});
+
+/** Sends the reply in the composer and waits until the fake SMTP server took it; what it took. */
+async function sentReply(page: Page, words: string): Promise<string> {
+  await composer(page).locator('[data-testid=email-inbox-composer-send]').click();
+  await expect.poll(() => sentWith(words).length, { timeout: 60_000 }).toBe(1);
+  return sentWith(words)[0];
+}
+
+test('the assistant writes in a reply to all, which leaves with Jorge in copy', async ({ browser }) => {
+  const { page } = await ownerAt(browser);
+  const turn = playedTurn(page);
+  await openContact(page, 'Lucía');
+  await (await otherMatter(page)).locator('[data-testid=email-inbox-message-reply-all]').click();
+  const cc = composer(page).locator('[data-testid=email-inbox-composer-cc-chips]');
+  await expect(cc).toContainText('Jorge Vidal', { timeout: 15_000 });
+  await composer(page).locator('[data-testid=email-inbox-composer-assistant]').click();
+  await expect(panel(page)).toHaveAttribute('data-open', 'true');
+  const words = `Os esperamos el viernes 8, Lucía y Jorge. ${RUN}`;
+  turn.script.push(
+    asks(call('r1', 'email_composer_read', {})),
+    (body) => asks(call('w1', 'email_composer_write', { version: (lastHeard(body) as { version: string }).version, text: words })),
+    says('Te lo he dejado en el redactor.'),
+  );
+  const box = panel(page).locator('[data-testid="assistant-input"] textarea');
+  await box.fill('contesta que el viernes 8 los esperamos');
+  await box.press('Enter');
+  await expect(text(page)).toHaveValue(words, { timeout: 30_000 });
+  await expect(composer(page).locator('[data-testid=email-inbox-composer-mode]')).toContainText('Responder a todos');
+  await expect(cc, 'the assistant never touches the copies').toContainText('Jorge Vidal');
+  const sent = await sentReply(page, words);
+  expect(headerOf(sent, 'Cc')).toContain(JORGE);
+});
+
+test('two replies to all one after the other each leave with Jorge in copy', async ({ browser }) => {
+  const { page } = await ownerAt(browser);
+  await openContact(page, 'Lucía');
+  for (const round of ['primera', 'segunda']) {
+    await (await otherMatter(page)).locator('[data-testid=email-inbox-message-reply-all]').click();
+    await expect(composer(page).locator('[data-testid=email-inbox-composer-cc-chips]')).toContainText('Jorge Vidal', { timeout: 15_000 });
+    const words = `Respuesta ${round} a todos ${RUN}`;
+    await text(page).fill(words);
+    const sent = await sentReply(page, words);
+    expect(headerOf(sent, 'Cc'), round).toContain(JORGE);
+  }
 });
 
 test('a forward goes to a new conversation with the email below and its PDF brought from the mailbox', async ({ browser }) => {

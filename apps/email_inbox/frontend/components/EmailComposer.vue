@@ -7,7 +7,6 @@
 // answers as its mode says (Reply or Reply all; Forward hands the email to the page, which opens a forward in its place),
 // and a forward starts at once with the email it forwards below its text, said with its notice.
 import {
-  type InboxComposerMode,
   InboxComposer,
   InboxDraftLine,
   InlineFeedback,
@@ -16,14 +15,15 @@ import {
 } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { assistantAllowed, useComposerAssistant } from '../composables/useComposerAssistant';
-import { type Answering, useAnswering } from '../composables/useAnswering';
+import { useReplyModes } from '../composables/useReplyModes';
 import { useUndoSend } from '../composables/useUndoSend';
 import type { DraftTarget } from '../composables/draftState';
 import { useDraft } from '../composables/useDraft';
+import type { Answering } from '../lib/answering';
 import { threadTime } from '../lib/time';
 import type { AccountOut } from '../operations/accounts';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
@@ -78,6 +78,8 @@ const emit = defineEmits<{
   forward: [message: MessageOut];
   /** The person picked a reply in a forward: the page opens the reply in its place. */
   reply: [mode: Answering];
+  /** The person threw the forward away: the page opens the reply again. */
+  discarded: [];
 }>();
 const account = defineModel<string>('account', { default: '' });
 const note = defineModel<string>('note', { default: '' });
@@ -90,44 +92,37 @@ const draft = useDraft(props.target, (saved) => emit('saved', saved));
 const sendings = useUndoSend();
 const undoing = ref(false);
 const reply = 'conversationId' in props.target;
-const mode = ref(props.forwardOf ? 'forward' : reply ? 'reply' : 'new');
-/** A draft a button started (Reply all, another email, Forward): one left with nothing written is not kept. */
-let started = false;
-const answering = useAnswering((ask) => {
-  started = true;
-  return draft.request(ask);
-});
 /** A forward, and the email it forwards while it is in the inbox and the person reaches it. */
 const forwarding = computed(() => !!props.forwardOf || !!draft.mine.value?.forward);
 const forwarded = computed(() => draft.mine.value?.forward_of ?? (draft.mine.value ? null : props.forwardOf) ?? null);
 const forwardGone = computed(() => !!draft.mine.value?.forward && !draft.mine.value.forward_of);
 const open = ref(!reply);
+const ways = useReplyModes({
+  draft,
+  reply,
+  forwardOf: () => props.forwardOf,
+  answered: () => answered.value,
+  open,
+  onForward: (message) => emit('forward', message),
+  onReply: (how) => emit('reply', how),
+});
+const { mode, modes } = ways;
 const allowed = computed(() => assistantAllowed(session));
 const shown = useTemplateRef<{ $el: HTMLElement }>('shown');
 const assistant = useComposerAssistant({
   draft,
   open,
-  mode,
+  noting: ways.noting,
   reply,
   conversationId: 'conversationId' in props.target ? props.target.conversationId : null,
   about: () => ({
     subject: props.subject ?? '',
     contact: props.contact ?? '',
     account: props.address ?? props.accounts.find((one) => one.id === account.value)?.address ?? '',
-    toAll: answering.toAll.value,
+    toAll: ways.toAll.value,
     forwards: forwarded.value ? { from: forwarded.value.from_name, subject: forwarded.value.subject } : null,
   }),
   shown: () => shown.value?.$el,
-});
-const answers = (): InboxComposerMode[] => [
-  { value: 'reply', label: t('email_inbox.composer.reply'), icon: 'ion:arrow-undo-outline' },
-  { value: 'replyAll', label: t('email_inbox.composer.replyAll'), icon: 'mdi:reply-all-outline' },
-  { value: 'forward', label: t('email_inbox.composer.forward'), icon: 'ion:arrow-redo-outline' },
-];
-const modes = computed<InboxComposerMode[]>(() => {
-  if (reply) return [...answers(), { value: 'note', label: t('email_inbox.composer.note'), icon: 'ion:document-text-outline', note: true }];
-  if (props.forwardOf) return answers();
-  return [{ value: 'new', label: t('email_inbox.compose.title'), icon: 'ion:create-outline' }];
 });
 /** Somebody else's reply shown here goes out with their name, not with the reader's. */
 const writer = computed(() => {
@@ -153,49 +148,10 @@ watch([() => draft.mine.value?.id, () => draft.other.value?.id, () => draft.onIt
   else if (reply && was) open.value = false;
 });
 watch(draft.holding, (now) => emit('holding', now));
-watch(mode, (now, was) => {
-  if (props.forwardOf) {
-    if (now !== 'forward') emit('reply', now as Answering);
-    mode.value = 'forward';
-  } else if (now === 'forward') {
-    if (answered.value) emit('forward', answered.value);
-    mode.value = was;
-  } else if (now === 'reply' || now === 'replyAll') {
-    void answering.answer(now);
-  }
-});
 // A new forward is kept at once with the email it forwards: its files come with that first save.
-if (props.forwardOf) {
-  const source = props.forwardOf;
-  watch(
-    draft.ready,
-    (ready) => {
-      if (!ready || draft.mine.value) return;
-      const subject = /^fwd?:/i.test(source.subject) ? source.subject : t('email_inbox.composer.forwardSubject', { subject: source.subject });
-      draft.form.value = { ...draft.form.value, subject };
-      started = true;
-      void draft.request({ forward_of_id: source.id });
-    },
-    { immediate: true },
-  );
-}
-
-/** Nothing was written in it: no words and, in a reply, no file; in a forward, nobody to send it to either. */
-function untouched(): boolean {
-  const { text: words, to } = draft.form.value;
-  if (words.trim() !== '') return false;
-  return forwarding.value ? to.length === 0 : draft.files.value.length === 0;
-}
-onBeforeUnmount(() => {
-  if (started && draft.mine.value && untouched()) void draft.discard();
-});
-
-/** Answer as ``how`` says, from the page (a button of an email of the thread): opened, answering ``messageId``. */
-async function answer(how: Answering, messageId?: string): Promise<void> {
-  open.value = true;
-  const other = messageId && messageId !== answered.value?.id ? messageId : undefined;
-  await answering.answer(how, other);
-  mode.value = how;
+const source = props.forwardOf;
+if (source) {
+  watch(draft.ready, (ready) => ready && !draft.mine.value && void ways.startForward(source), { immediate: true });
 }
 watch(draft.sending, (now) => emit('sending', now));
 // A new email read back goes from its own account.
@@ -231,6 +187,7 @@ async function discard(): Promise<void> {
   if (!yes) return;
   await draft.discard();
   if (reply) open.value = false;
+  if (props.forwardOf) emit('discarded');
 }
 
 /** «Undo» of the reply on its way, from its conversation: it comes back here as a draft. */
@@ -240,7 +197,7 @@ async function takeBack(id: string): Promise<void> {
   undoing.value = false;
 }
 
-defineExpose({ flush: draft.flush, written: draft.written, answer });
+defineExpose({ flush: draft.flush, written: draft.written, answer: ways.answer });
 </script>
 
 <template>

@@ -137,6 +137,7 @@ def draft_out(ctx: OperationContext, draft: Draft) -> dict:
         "text": draft.text,
         "attachments": [*files, *forwarded_files(draft, source)],
         "forward": draft.forward,
+        "reply_all": draft.reply_all,
         "forward_of": message_out(ctx, source, answered_ids(source.conversation_id, [source])) if source else None,
         "author_id": draft.author_id,
         "author_name": team_name_at(draft, "author"),

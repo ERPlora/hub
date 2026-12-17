@@ -30,10 +30,10 @@ type Draft = ReturnType<typeof fakeDraft>;
 const mounted: { unmount: () => void }[] = [];
 afterEach(() => mounted.splice(0).forEach((one) => one.unmount()));
 
-function setup(options: { reply?: boolean; draft?: Draft; mode?: string; open?: boolean } = {}) {
+function setup(options: { reply?: boolean; draft?: Draft; noting?: boolean; open?: boolean } = {}) {
   const draft = options.draft ?? fakeDraft();
   const open = ref(options.open ?? false);
-  const mode = ref(options.mode ?? (options.reply === false ? 'new' : 'reply'));
+  const noting = ref(options.noting ?? false);
   const attached = shallowRef<ComposerHandle | null>(null);
   let it!: ReturnType<typeof useComposerAssistant>;
   const Host = defineComponent({
@@ -41,7 +41,7 @@ function setup(options: { reply?: boolean; draft?: Draft; mode?: string; open?: 
       it = useComposerAssistant({
         draft: draft as never,
         open,
-        mode,
+        noting,
         reply: options.reply ?? true,
         conversationId: options.reply === false ? null : 'conv-1',
         about: () => ({ subject: 'Cena de empresa', contact: 'Lucía Ferrer', account: 'reservas@casalumbre.example' }),
@@ -65,7 +65,7 @@ function setup(options: { reply?: boolean; draft?: Draft; mode?: string; open?: 
     },
   });
   mounted.push(wrapper);
-  return { it, draft, open, mode, attached, wrapper };
+  return { it, draft, open, noting, attached, wrapper };
 }
 
 /** The assistant writes each of `texts` in turn. */
@@ -90,11 +90,11 @@ describe('useComposerAssistant', () => {
   });
 
   it('writes in place of the text, unfolds onto the reply, marks it and highlights what is new', async () => {
-    const s = setup({ draft: fakeDraft('Hola Lucía,'), mode: 'note' });
+    const s = setup({ draft: fakeDraft('Hola Lucía,'), noting: true });
     const before = s.attached.value!.state().version;
     s.attached.value!.write({ text: 'Hola Lucía,\nel jueves a las 10 nos va bien.', kept: [] });
     await nextTick();
-    expect([s.open.value, s.mode.value, s.draft.form.value.text]).toEqual([true, 'reply', 'Hola Lucía,\nel jueves a las 10 nos va bien.']);
+    expect([s.open.value, s.noting.value, s.draft.form.value.text]).toEqual([true, false, 'Hola Lucía,\nel jueves a las 10 nos va bien.']);
     expect([s.it.marked.value, s.it.changed.value]).toEqual([true, { start: 12, end: 43 }]);
     expect(s.draft.form.value.to).toEqual([LUCIA]);
     expect(s.attached.value!.state().version).toBe(before + 1);
@@ -105,7 +105,7 @@ describe('useComposerAssistant', () => {
     s.attached.value!.write({ text: 'Necesito dos cajas.', to: ['pedidos@proveedor.example'], subject: 'Pedido', kept: [] });
     await nextTick();
     expect(s.draft.form.value).toEqual({ to: [{ address: 'pedidos@proveedor.example', name: '' }], cc: [], bcc: [], subject: 'Pedido', text: 'Necesito dos cajas.' });
-    expect(s.mode.value).toBe('new');
+    expect(s.noting.value).toBe(false);
   });
 
   it('says the assistant has written in it until every version is undone', async () => {

@@ -34,7 +34,8 @@ interface DraftPart {
 interface Options {
   draft: DraftPart;
   open: Ref<boolean>;
-  mode: Ref<string>;
+  /** The composer is on its internal note: a write takes it back to the reply, as it was. */
+  noting: Ref<boolean>;
   reply: boolean;
   conversationId: string | null;
   /** A reply's conversation as the inbox names it, the account it is written from, whether it answers all and the
@@ -116,7 +117,7 @@ function reachThePage(handle: ComposerHandle, ready: Ref<boolean>): void {
 }
 
 export function useComposerAssistant(options: Options) {
-  const { draft, open, mode, reply } = options;
+  const { draft, open, noting, reply } = options;
   const id = `composer-${(composers += 1)}`;
   const { version, marked, changed, history, put } = useVersions(draft);
 
@@ -127,7 +128,7 @@ export function useComposerAssistant(options: Options) {
     put({ ...now, text: change.text, ...(to ? { to } : {}), ...(change.subject !== undefined ? { subject: change.subject } : {}) });
     marked.value = true;
     changed.value = changedRange(now.text, change.text);
-    if (reply) mode.value = 'reply';
+    if (reply) noting.value = false;
     open.value = true;
     void nextTick(() => options.shown()?.scrollIntoView({ block: 'nearest' }));
   }

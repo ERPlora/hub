@@ -19,7 +19,8 @@ export interface DraftSaveIn {
   /** A reply's email it answers; left out at its first save, the other side's last. Another one later, with `to` null,
    *  goes to whom that one asks. */
   answers_id?: string;
-  /** A reply to all: with `cc` null, everyone else the answered email went to, without the account. */
+  /** A reply to all (true): with `cc` null, everyone else the answered email went to, without the account; a plain
+   *  reply again (false), with `cc` empty. Left out, it stays as it is. */
   reply_all?: boolean;
   /** First save of a new email: the email it forwards, with all its files (then kept or not by `kept_files`). */
   forward_of_id?: string;
@@ -60,6 +61,8 @@ export interface DraftOut {
   attachments: DraftFileOut[];
   /** Whether it forwards an email: it never leaves without it. */
   forward: boolean;
+  /** Whether a reply answers all: what its composer shows. */
+  reply_all: boolean;
   /** The email it forwards; `null` when it is no forward, and for a forward whose email left the inbox or is out of
    *  reach of whoever asks. */
   forward_of: MessageOut | null;

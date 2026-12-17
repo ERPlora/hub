@@ -295,9 +295,8 @@ describe('EmailComposer: what the assistant writes', () => {
     const m = await mountReached();
     expect(m.reached().state()).toMatchObject({ kind: 'reply', conversationId: 'c1', subject: 'Cambiar mi cita', contact: 'Carmen Ruiz', account: 'citas@salon.example' });
     expect(m.reached().state()).toMatchObject({ toAll: false, forwards: null });
-    m.composer().vm.$emit('update:mode', 'replyAll');
-    await flush();
-    expect(m.reached().state().toAll).toBe(true);
+    const all = await mountReached(draft({ reply_all: true }));
+    expect(all.reached().state().toAll).toBe(true);
   });
 
   it('tells the page a forward is open, with who wrote the email it forwards and its subject', async () => {
@@ -310,6 +309,16 @@ describe('EmailComposer: what the assistant writes', () => {
     });
     await flush();
     expect(reached!.state()).toMatchObject({ kind: 'new', forwards: { from: 'Carmen Ruiz', subject: 'Cambiar mi cita del viernes' } });
+  });
+
+  it('writes in a reply to all from its note without touching its copies', async () => {
+    const m = await mountReached(draft({ reply_all: true, cc: [LUCIA], text: '' }));
+    m.composer().vm.$emit('update:mode', 'note');
+    await flush();
+    m.reached().write({ text: 'Os esperamos a los dos.', kept: [] });
+    await flush();
+    expect([prop(m.composer(), 'mode'), prop(m.wrapper.findComponent(EmailFields), 'cc')]).toEqual(['replyAll', [LUCIA]]);
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/save'))).toEqual([]);
   });
 
   it('unfolds with the assistant’s text marked, its new part highlighted, and «Undo» brings back what was there', async () => {
@@ -368,6 +377,44 @@ describe('EmailComposer: reply to all, forward and Bcc', () => {
     expect(prop(m.wrapper.findComponent(EmailFields), 'cc')).toEqual([JORGE]);
   });
 
+  it('shows a reply to all taken up as such, and «Reply» takes its copies off', async () => {
+    const m = await mountReply(draft({ reply_all: true, cc: [JORGE] }), { '/api/email_inbox/drafts/save': [200, draft({ cc: [] })] });
+    expect(prop(m.composer(), 'mode')).toBe('replyAll');
+    m.composer().vm.$emit('update:mode', 'reply');
+    await flush();
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/save'))[0].body).toMatchObject({ reply_all: false, cc: [] });
+  });
+
+  it('asks the Hub again for a reply to all after the one before was sent', async () => {
+    const sent = { ...SENT, seconds_left: 10, version: 3 };
+    const m = await mountReply(draft({ reply_all: true, cc: [JORGE] }), {
+      '/api/email_inbox/drafts/send': [200, sent],
+      '/api/email_inbox/drafts/save': [200, draft({ reply_all: true, cc: [JORGE], text: '' })],
+    });
+    m.composer().vm.$emit('send');
+    await flush();
+    expect(prop(m.composer(), 'mode')).toBe('reply');
+    m.composer().vm.$emit('update:mode', 'replyAll');
+    await flush();
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/save')).at(-1)?.body).toMatchObject({ reply_all: true, cc: null });
+  });
+
+  it('keeps the way it was when the Hub refuses the change', async () => {
+    const changed = { error: { code: 'email_inbox.draft_changed', message: 'This draft was changed in another tab or on another device.' } };
+    const m = await mountReply(draft(), { '/api/email_inbox/drafts/save': [409, changed] });
+    m.composer().vm.$emit('update:mode', 'replyAll');
+    await flush();
+    expect([prop(m.composer(), 'mode'), prop(m.wrapper.findComponent(EmailFields), 'cc')]).toEqual(['reply', []]);
+  });
+
+  it('asks nothing while somebody else’s reply is shown: its line says why', async () => {
+    const m = await mountReply(draft({ mine: false, author_name: 'Marta', text: 'Lo de Marta' }));
+    await (m.wrapper.vm as unknown as { answer: (mode: string) => Promise<void> }).answer('replyAll');
+    await flush();
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/save'))).toEqual([]);
+    expect(m.wrapper.findComponent(InboxDraftLine).exists()).toBe(true);
+  });
+
   it('hands the email it answers to the page when the person picks Forward, and stays a reply', async () => {
     const m = await mountReply();
     m.composer().vm.$emit('update:mode', 'forward');
@@ -382,23 +429,6 @@ describe('EmailComposer: reply to all, forward and Bcc', () => {
     await flush();
     expect(prop(m.composer(), 'open')).toBe(true);
     expect(m.sent().filter((call) => call.path.endsWith('/drafts/save'))[0].body).toMatchObject({ answers_id: 'm7', to: null, cc: [] });
-  });
-
-  it('throws away on leaving a draft a button started in which nothing was written, and keeps one written in', async () => {
-    const m = await mountReply(null, { '/api/email_inbox/drafts/save': [200, draft({ cc: [JORGE], text: '' })] });
-    m.composer().vm.$emit('update:mode', 'replyAll');
-    await flush();
-    m.wrapper.unmount();
-    await flush();
-    expect(m.sent().filter((call) => call.path.endsWith('/drafts/discard')).map((call) => call.body)).toEqual([{ id: 'd1' }]);
-    const written = await mountReply(null, { '/api/email_inbox/drafts/save': [200, draft({ cc: [JORGE], text: 'Hola' })] });
-    written.composer().vm.$emit('update:mode', 'replyAll');
-    await flush();
-    written.composer().vm.$emit('update:modelValue', 'Hola');
-    await flush();
-    written.wrapper.unmount();
-    await flush();
-    expect(written.sent().filter((call) => call.path.endsWith('/drafts/discard'))).toEqual([]);
   });
 
   it('keeps Bcc with the other fields', async () => {
@@ -445,6 +475,13 @@ describe('EmailComposer: reply to all, forward and Bcc', () => {
     m.composer().vm.$emit('update:mode', 'replyAll');
     await flush();
     expect(m.wrapper.emitted('reply')).toEqual([['replyAll']]);
+  });
+
+  it('goes back to the reply once the person throws the forward away', async () => {
+    const m = await mountForward({ '/api/email_inbox/drafts/discard': [200, { id: 'd1' }] });
+    m.composer().vm.$emit('discard');
+    await flush();
+    expect(m.wrapper.emitted('discarded')).toEqual([[]]);
   });
 
   it('says a forward whose email left the inbox cannot be sent', async () => {

@@ -19,6 +19,7 @@ export const draftOut = (over: Partial<DraftOut> = {}): DraftOut => ({
   text: 'Hola',
   attachments: [],
   forward: false,
+  reply_all: false,
   forward_of: null,
   author_id: 'u1',
   author_name: 'Luis Gil',

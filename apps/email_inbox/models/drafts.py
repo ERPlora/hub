@@ -55,6 +55,8 @@ class Draft(UUIDModel):
     bcc = models.JSONField(_("bcc"), default=list, blank=True, db_default=[])
     # A forward never leaves without the email it forwards, also once that email has left the inbox.
     forward = models.BooleanField(_("forward"), default=False, db_default=False)
+    # A reply to all: what the composer says it is, as its Cc says.
+    reply_all = models.BooleanField(_("reply to all"), default=False, db_default=False)
     # The email a forward forwards, quoted below its text when it leaves.
     forward_of = models.ForeignKey(
         Message,

@@ -451,3 +451,15 @@ def test_a_reply_moved_to_another_email_answers_it_and_goes_to_whom_it_asks(cita
     assert moved.answers_id == first.id
     assert [entry.address for entry in moved.to] == ["reservas@cliente.example"]
     assert moved.version == draft.version + 1
+
+
+def test_a_reply_says_whether_it_answers_all_until_it_is_turned_back(citas, lucia, luis):
+    everyone(lucia)
+    draft = reply(luis, lucia, to=None, cc=None, reply_all=True)
+    assert (draft.reply_all, Draft.objects.get(pk=draft.id).reply_all) == (True, True)
+
+    kept = again(luis, lucia, draft, text="Hola a todos", to=None, cc=None)
+    back = again(luis, lucia, kept, to=None, cc=[], reply_all=False)
+
+    assert (kept.reply_all, [entry.address for entry in kept.cc]) == (True, ["eva@cliente.example", "luis@proveedor.example"])
+    assert (back.reply_all, back.cc) == (False, [])

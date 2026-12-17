@@ -20,7 +20,7 @@ import { useTeamSearch } from '../composables/useTeamSearch';
 import { threadTime } from '../lib/time';
 import ConversationFacts from './ConversationFacts.vue';
 import ConversationHead from './ConversationHead.vue';
-import type { Answering } from '../composables/useAnswering';
+import type { Answering } from '../lib/answering';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import type { AccountOut } from '../operations/accounts';
 import type { MessageOut, MovedOut } from '../operations/messages';
@@ -270,6 +270,7 @@ defineExpose({ flush });
         @sent="forwardLeft('sent', $event)"
         @scheduled="forwardLeft('scheduled', $event)"
         @reply="(mode) => answer(mode)"
+        @discarded="forwarding = null"
       />
       <EmailComposer
         v-else-if="canReply"

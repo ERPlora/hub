@@ -276,6 +276,11 @@ describe('ConversationPane: reply to all, forward and move', () => {
     forward.vm.$emit('reply', 'reply');
     await flush();
     expect(m.wrapper.findComponent(EmailComposer).props('forwardOf')).toBeUndefined();
+    m.wrapper.findComponent(ConversationHead).vm.$emit('answer', 'forward');
+    await flush();
+    m.wrapper.findComponent(EmailComposer).vm.$emit('discarded');
+    await flush();
+    expect(m.wrapper.findComponent(EmailComposer).props('forwardOf'), 'thrown away, the reply is back').toBeUndefined();
   });
 
   it('answers the email whose button was pressed, from its composer', async () => {
