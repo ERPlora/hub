@@ -7,6 +7,8 @@ refused as an action they may not do.
 No basic role lacks the permission today: these tests take the employee's role without it, as a role the business
 makes may be. Every caller is a person signed in to business A."""
 
+import base64
+import datetime as dt
 import json
 
 import pytest
@@ -79,19 +81,21 @@ def test_without_it_the_inbox_names_them_without_the_address(staff, lacking, cli
     detail = get(client, DETAIL, id=str(staff["nameless"].id)).json()
     assert (detail["display_name"], detail["contact_address"]) == (MASKED, None)
     thread = get(client, "/email_inbox/messages", id=str(staff["nameless"].id)).json()["rows"]
-    assert [(row["from_name"], row["from_address"], row["to"], row["cc"], row["reply_to"]) for row in thread] == [
-        (MASKED, None, None, None, None)
+    assert [(row["from_name"], row["from_address"], row["to"], row["cc"], row["bcc"], row["reply_to"]) for row in thread] == [
+        (MASKED, None, None, None, None, None)
     ]
 
 
 def test_without_it_a_draft_and_where_a_reply_goes_come_without_their_addresses(staff, lacking, client):
     olga_draft = {"send_key": "018f0000-0000-7000-8000-0000000000d1", "version": 0, "text": "Sí"}
     client.force_login(staff["olga"])
-    kept = post(client, "/email_inbox/drafts/save", {**olga_draft, "conversation_id": str(staff["ana"].id), "to": [{"address": ANA}]})
-    assert kept.json()["to"] == [{"address": ANA, "name": ""}]
+    kept = post(client, "/email_inbox/drafts/save", {
+        **olga_draft, "conversation_id": str(staff["ana"].id), "to": [{"address": ANA}], "bcc": [{"address": NAMELESS}],
+    })
+    assert (kept.json()["to"], kept.json()["bcc"]) == ([{"address": ANA, "name": ""}], [{"address": NAMELESS, "name": ""}])
     client.force_login(staff["eva"])
     seen = get(client, "/email_inbox/drafts/conversation", conversation_id=str(staff["ana"].id)).json()
-    assert (seen["reply_to"], seen["draft"]["to"], seen["draft"]["cc"]) == (None, None, None)
+    assert (seen["reply_to"], seen["draft"]["to"], seen["draft"]["cc"], seen["draft"]["bcc"]) == (None, None, None, None)
     listed = post(client, "/email_inbox/drafts/save", {
         "send_key": "018f0000-0000-7000-8000-0000000000d2",
         "version": 0,
@@ -110,12 +114,15 @@ def test_without_it_a_save_that_does_not_say_its_addresses_keeps_them(staff, lac
         "conversation_id": str(staff["nameless"].id),
         "to": [{"address": NAMELESS}],
         "cc": [{"address": ANA}],
+        "bcc": [{"address": ANA}],
     }).json()
     post(client, "/email_inbox/drafts/save", {
-        "send_key": first["send_key"], "version": 1, "conversation_id": str(staff["nameless"].id), "to": None, "cc": None, "text": "Hola",
+        "send_key": first["send_key"], "version": 1, "conversation_id": str(staff["nameless"].id), "to": None, "cc": None,
+        "bcc": None, "text": "Hola",
     })
     draft = staff["nameless"].drafts.get()
     assert (draft.to, draft.cc, draft.text) == ([{"address": NAMELESS, "name": ""}], [{"address": ANA, "name": ""}], "Hola")
+    assert draft.bcc == [{"address": ANA, "name": ""}]
 
 
 def test_without_it_drafts_are_not_searched_by_their_addresses(staff, lacking, client):
@@ -216,3 +223,32 @@ def test_a_card_made_from_a_nameless_conversation_takes_the_address_as_its_name_
     client.force_login(staff["eva"])
     made = post(client, "/email_inbox/conversations/customer", {"id": str(staff["nameless"].id), "create": True}).json()
     assert (made["display_name"], made["customer_name"], made["contact_address"]) == (MASKED, MASKED, None)
+
+
+def test_without_it_scheduled_emails_and_their_download_come_without_their_addresses(staff, lacking, client):
+    client.force_login(staff["eva"])
+    draft = post(client, "/email_inbox/drafts/save", {
+        "send_key": "018f0000-0000-7000-8000-0000000000d5",
+        "version": 0,
+        "conversation_id": str(staff["nameless"].id),
+        "to": [{"address": NAMELESS}],
+        "text": "Sí",
+    }).json()
+    at = (NOW + dt.timedelta(days=400)).isoformat()
+    scheduled = post(client, "/email_inbox/drafts/schedule", {"id": draft["id"], "version": draft["version"], "send_at": at})
+    assert (scheduled.status_code, scheduled.json()["to"]) == (200, None)
+    [row] = get(client, "/email_inbox/drafts", scheduled="true").json()["rows"]
+    assert (row["to"], row["recipients"]) == (None, MASKED)
+    seen = get(client, "/email_inbox/drafts/conversation", conversation_id=str(staff["nameless"].id)).json()
+    assert seen["scheduled"][0]["to"] is None
+    columns = [{"key": "recipients", "label": "To"}, {"key": "subject", "label": "Subject"}]
+    asked = {
+        "operation": "email_inbox.draft.list",
+        "params": json.dumps({"scheduled": True}),
+        "format": "csv",
+        "title": "Scheduled",
+        "columns": json.dumps(columns),
+    }
+    file = get(client, "/lists/export", **asked).json()
+    written = base64.b64decode(file["content_base64"]).decode("utf-8-sig")
+    assert MASKED in written and NAMELESS not in written

@@ -2,16 +2,20 @@
 // «Write an email» in the inbox's page, beside the list or on the whole page: the composer of a new email, from one of
 // the person's accounts (with one, already set), kept as a draft by itself, so leaving keeps it in «Drafts». Opened from
 // «Drafts», it goes on with that draft. Once kept the page is told its id, so a link or a reload opens the same one;
-// once sent the page takes it for «Undo». While it is being sent it stays; the assistant opens beside it.
+// once sent the page takes it for «Undo». While it is being sent it stays; the assistant opens beside it and writes in
+// it. Opened on one scheduled (from «Scheduled»), it shows it as the thread does, with its buttons, until it is a draft
+// again.
+import { useLive } from '@erplora/ui/sdk';
 import { toastInfo } from '@erplora/ui/shell';
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
-import { useAssistantDraft } from '../composables/useAssistantDraft';
+import { useScheduledSend } from '../composables/useScheduledSend';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { AccountOut } from '../operations/accounts';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import EmailComposer from './EmailComposer.vue';
 import PaneTop from './PaneTop.vue';
+import ScheduledMessage from './ScheduledMessage.vue';
 
 const TESTID = 'email-inbox-compose';
 
@@ -26,13 +30,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: [];
   sent: [sent: DraftSentOut];
+  scheduled: [draft: DraftOut];
   saved: [draft: DraftOut];
   dirty: [holding: boolean];
   sending: [now: boolean];
 }>();
 
 const t = useT();
-const assistant = useAssistantDraft();
 /** The account it is written from at first: the one chosen in the inbox, else the first of the person's, in sight. */
 const account = ref(props.accountId || props.accounts[0]?.id || '');
 const from = computed(() => account.value);
@@ -50,6 +54,19 @@ const sending = ref(false);
 const holding = ref(false);
 const composer = useTemplateRef<InstanceType<typeof EmailComposer>>('composer');
 
+/** The draft it opened on, followed: one scheduled shows as it is; before it is known, nothing is written in it. */
+const kept = props.draftId ? useLive('email_inbox.draft.get', { id: props.draftId }) : null;
+const known = computed(() => !kept || kept.data.value !== undefined || kept.status.value === 'error');
+const later = computed(() => {
+  const draft = kept?.status.value === 'error' ? null : kept?.data.value;
+  return draft && (draft.status === 'scheduled' || draft.status === 'failed') ? draft : null;
+});
+const scheduling = useScheduledSend(() => props.zone);
+
+async function sendNow(draft: DraftOut): Promise<void> {
+  if (await scheduling.sendNow(draft)) emit('close');
+}
+
 // Leaving with something written keeps it in «Drafts», and says so (the composer keeps it as it goes).
 onBeforeUnmount(() => {
   if (composer.value?.written && !holding.value) toastInfo(t('email_inbox.drafts.keptInDrafts'));
@@ -58,12 +75,6 @@ onBeforeUnmount(() => {
 /** While the email is on its way it stays: closing it then could send it twice. */
 function leave(): void {
   if (!sending.value) emit('close');
-}
-
-/** The assistant opens beside it with the question, from the account chosen. */
-function assist(): void {
-  const address = props.accounts.find((row) => row.id === from.value)?.address ?? props.accounts[0]?.address ?? '';
-  assistant.draft(t('email_inbox.compose.assistQuestion', { account: address }));
 }
 
 function onHolding(now: boolean): void {
@@ -96,7 +107,25 @@ defineExpose({
       :held="sending"
       @close="leave"
     />
+    <p
+      v-if="!known"
+      class="ei-compose__loading"
+      data-testid="email-inbox-compose-loading"
+    >
+      {{ t('email_inbox.conversation.loading') }}
+    </p>
+    <ScheduledMessage
+      v-else-if="later"
+      :draft="later"
+      :zone="zone"
+      :busy="scheduling.busy(later.id)"
+      @send-now="sendNow(later)"
+      @reschedule="(at) => scheduling.reschedule(later!, at)"
+      @cancel="scheduling.cancel(later, () => undefined, { quiet: true })"
+      @take="scheduling.take(later)"
+    />
     <EmailComposer
+      v-else
       ref="composer"
       v-model:account="account"
       testid="email-inbox-composer"
@@ -104,10 +133,10 @@ defineExpose({
       :zone="zone"
       :accounts="accounts"
       @sent="(out) => emit('sent', out)"
+      @scheduled="(out) => emit('scheduled', out)"
       @saved="(draft) => emit('saved', draft)"
       @holding="onHolding"
       @sending="onSending"
-      @assist="assist"
     />
   </section>
 </template>
@@ -118,5 +147,9 @@ defineExpose({
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+}
+.ei-compose__loading {
+  margin: 0;
+  color: var(--ep-text-muted);
 }
 </style>

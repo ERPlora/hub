@@ -51,6 +51,9 @@ class MessageOut(Schema):
     from_address: str | None = Field(description="The sender's address.", json_schema_extra=CUSTOMER_CONTACT)
     to: list[MessageAddressOut] | None = Field(description="Whom it was sent to.", json_schema_extra=CUSTOMER_CONTACT)
     cc: list[MessageAddressOut] | None = Field(description="Who had a copy.", json_schema_extra=CUSTOMER_CONTACT)
+    bcc: list[MessageAddressOut] | None = Field(
+        description="Who had a copy unseen by the others: only in what the Hub sent.", json_schema_extra=CUSTOMER_CONTACT
+    )
     reply_to: list[MessageAddressOut] | None = Field(
         description="Where its sender asks for the reply, if not to themself.", json_schema_extra=CUSTOMER_CONTACT
     )
@@ -72,3 +75,16 @@ class MessageOut(Schema):
 
 class MessagePage(Page[MessageOut]):
     pass
+
+
+class MoveBackIn(Schema):
+    id: UUID = Field(description="The email moved to a conversation of its own.")
+    conversation_id: UUID = Field(description="The conversation it came from, of its same account.")
+
+
+class MovedOut(Schema):
+    id: UUID = Field(description="The email moved.")
+    conversation_id: UUID = Field(description="The conversation it is in now.")
+    from_conversation_id: UUID = Field(
+        description="The one it left: what «Undo» puts it back in. It leaves the inbox when it is left without emails."
+    )

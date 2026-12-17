@@ -392,16 +392,13 @@ def test_every_list_a_write_sends_is_said_item_by_item():
 
 
 #: The lists the check above draws no card of: the write refuses the two items it makes up, because the data of a line
-#: go together (a day with its hours, a step with its settings, a course with its dishes), or because a text is no email address (who an email
-#: goes to, its copies, the accountant's emails of Expenses) and no file (an email's attachments, whose card says them by their names), or because
+#: go together (a day with its hours, a step with its settings, a course with its dishes), or because a text is no email
+#: address (the accountant's emails of Expenses), or because
 #: a product goes on one line of an order (a sales order's lines and the kilos of its lines sold by weight). A new one falls
 #: here, never out of the check unseen.
 NOT_DRAWN = {
     "combo.combo.renew:courses",
     "customer.customer.update:field_values",
-    "email_inbox.message.send:attachments",
-    "email_inbox.message.send:cc",
-    "email_inbox.message.send:to",
     "expense.settings.update:send_to",
     "flow.flow.create:steps",
     "flow.flow.update:steps",

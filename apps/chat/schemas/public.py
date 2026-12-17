@@ -41,6 +41,7 @@ class PublicMessagesIn(Schema):
 
 class PublicMessagesOut(MessagesOut):
     emails: bool = Field(description="Whether the customer gets each answer of the team by email.")
+    blocked: bool = Field(description="Whether the business blocked this conversation: it can no longer write.")
 
 
 class PublicEmailsIn(Schema):

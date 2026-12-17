@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next chat\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 20:08+0100\n"
+"POT-Creation-Date: 2026-12-16 10:07+0100\n"
 "PO-Revision-Date: 2026-12-04 02:30+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -50,36 +50,36 @@ msgstr ""
 "correo, con el enlace para seguir en el chat y para dejar de recibir esos "
 "correos."
 
-#: apps.py:39
+#: apps.py:42
 msgid "See the chat's conversations and answer them"
 msgstr "Ver las conversaciones del chat y contestarlas"
 
 # | msgid ""
 # | "Choose the chat's account, share its page and show its website button"
-#: apps.py:40
+#: apps.py:43
 msgid "Open or close the chat, share its page and show its website button"
 msgstr ""
 "Abrir o cerrar el chat, compartir su página y enseñar su botón en la web"
 
-#: apps.py:41
+#: apps.py:44
 msgid "Write on the chat page"
 msgstr "Escribir en la página del chat"
 
-#: apps.py:78
+#: apps.py:83
 msgctxt "chat menu"
 msgid "Conversations"
 msgstr "Conversaciones"
 
-#: apps.py:85
+#: apps.py:90
 msgctxt "chat menu"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: apps.py:90
+#: apps.py:102
 msgid "Unread chat conversations"
 msgstr "Conversaciones del chat sin leer"
 
-#: apps.py:96
+#: apps.py:108
 #, python-format
 msgid "%(count)d unread chat conversation"
 msgid_plural "%(count)d unread chat conversations"
@@ -87,7 +87,7 @@ msgstr[0] "%(count)d conversación del chat sin leer"
 msgstr[1] "%(count)d conversaciones del chat sin leer"
 msgstr[2] "%(count)d conversaciones del chat sin leer"
 
-#: apps.py:98
+#: apps.py:110
 msgid ""
 "If nobody reads a message in 5 minutes, an email goes to whoever answers the "
 "chat."
@@ -95,16 +95,16 @@ msgstr ""
 "Si nadie lee un mensaje en 5 minutos, sale un correo a quienes contestan el "
 "chat."
 
-#: apps.py:99
+#: apps.py:111
 msgid "Read the conversations"
 msgstr "Leer las conversaciones"
 
-#: apps.py:108
+#: apps.py:120
 #, python-brace-format
 msgid "Chat · {display_name}"
 msgstr "Chat · {display_name}"
 
-#: apps.py:108
+#: apps.py:120
 msgid "New chat message"
 msgstr "Mensaje nuevo en el chat"
 
@@ -293,32 +293,52 @@ msgstr "mensaje del chat"
 msgid "chat messages"
 msgstr "mensajes del chat"
 
-#: models.py:132
+#: models.py:133
+msgid "email"
+msgstr "email"
+
+#: models.py:134
+msgid "blocked at"
+msgstr "bloqueado el"
+
+#: models.py:135
+msgid "blocked by"
+msgstr "bloqueado por"
+
+#: models.py:138
+msgid "blocked email"
+msgstr "correo bloqueado"
+
+#: models.py:139
+msgid "blocked emails"
+msgstr "correos bloqueados"
+
+#: models.py:149
 msgid "message"
 msgstr "mensaje"
 
-#: models.py:133
+#: models.py:150
 msgid "name"
 msgstr "nombre"
 
-#: models.py:134
+#: models.py:151
 msgid "type"
 msgstr "tipo"
 
-#: models.py:135
+#: models.py:152
 msgid "size"
 msgstr "tamaño"
 
-#: models.py:136
+#: models.py:153
 msgid "file"
 msgstr "archivo"
 
-#: models.py:139
+#: models.py:156
 msgid "chat file"
 msgstr "archivo del chat"
 
 # | msgid "chat settings"
-#: models.py:140
+#: models.py:157
 msgid "chat files"
 msgstr "archivos del chat"
 
@@ -330,11 +350,15 @@ msgstr "No se ha podido traer el archivo. Inténtalo de nuevo."
 msgid "That file is no longer in this conversation."
 msgstr "Ese archivo ya no está en esta conversación."
 
-#: queries/conversations.py:26
+#: queries/blocking.py:9
+msgid "You cannot write in this chat."
+msgstr "No puedes escribir en este chat."
+
+#: queries/conversations.py:27
 msgid "This conversation no longer exists."
 msgstr "Esta conversación ya no existe."
 
-#: queries/public.py:23
+#: queries/public.py:24
 msgid "This link no longer opens any conversation. You can start another."
 msgstr "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
 
@@ -365,7 +389,7 @@ msgid "We could not take this message. Try again in a few minutes."
 msgstr ""
 "No hemos podido recibir este mensaje. Inténtalo de nuevo en unos minutos."
 
-#: services/replies.py:31
+#: services/replies.py:32
 #, python-format
 msgid ""
 "The team has sent %(count)d message in a row. You can write again when the "
@@ -383,33 +407,33 @@ msgstr[2] ""
 "El equipo ha mandado %(count)d mensajes seguidos. Podrás escribir de nuevo "
 "cuando el cliente conteste."
 
-#: services/sending.py:45
+#: services/sending.py:46
 msgid "This chat is not available."
 msgstr "Este chat no está disponible."
 
-#: services/sending.py:46
+#: services/sending.py:47
 msgid "Enter your email."
 msgstr "Escribe tu correo."
 
-#: services/sending.py:47
+#: services/sending.py:48
 msgid "This chat cannot take files right now. Send the message without them."
 msgstr ""
 "No se pueden recibir archivos en este chat ahora mismo. Manda el mensaje sin "
 "ellos."
 
-#: services/sending.py:48
+#: services/sending.py:49
 msgid "The message could not be sent. What you wrote is still here: try again."
 msgstr ""
 "No se ha podido enviar el mensaje. Lo que has escrito sigue aquí: inténtalo "
 "de nuevo."
 
-#: services/sending.py:49
+#: services/sending.py:50
 msgid "You have sent many messages in a row. Wait a few minutes and try again."
 msgstr ""
 "Has enviado muchos mensajes seguidos. Espera unos minutos y vuelve a "
 "intentarlo."
 
-#: services/sending.py:50
+#: services/sending.py:51
 #, python-format
 msgid ""
 "%(business)s is receiving many messages right now. Try again in a few "
@@ -418,7 +442,7 @@ msgstr ""
 "%(business)s está recibiendo muchos mensajes ahora mismo. Inténtalo de nuevo "
 "en unos minutos."
 
-#: services/sending.py:51
+#: services/sending.py:52
 msgid "This business"
 msgstr "Este negocio"
 

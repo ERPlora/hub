@@ -7,7 +7,8 @@ import { ref } from 'vue';
 
 import { flush } from '../__tests__/mount-inbox';
 import { draftOut, LUCIA } from '../__tests__/draft-out';
-import { onDraftClock, replyDraft as reply, setupDraft as setup, wait } from '../__tests__/draft-host';
+import { type Answer, onDraftClock, replyDraft as reply, setupDraft as setup, wait } from '../__tests__/draft-host';
+import type { DraftOut } from '../operations/drafts';
 
 const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z', seconds_left: 10, version: 2 };
 
@@ -26,7 +27,7 @@ describe('useDraft: a reply', () => {
   it('follows its conversation’s draft and starts to whom a reply goes', async () => {
     const s = await reply();
     expect(s.params('email_inbox.draft.for_conversation')).toEqual([{ conversation_id: 'c1' }]);
-    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], subject: '', text: '' });
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: '' });
     expect(s.it.written.value).toBe(false);
   });
 
@@ -34,7 +35,7 @@ describe('useDraft: a reply', () => {
     const s = await setup({ conversationId: 'c1' });
     s.it.form.value.text = 'Hola';
     await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] });
-    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], subject: '', text: 'Hola' });
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: 'Hola' });
   });
 
   it('keeps the addresses it may not show: whoever does not see the customers’ addresses saves without them', async () => {
@@ -43,7 +44,7 @@ describe('useDraft: a reply', () => {
     expect([s.it.form.value.to, s.it.hidden.value]).toEqual([[], true]);
     s.it.form.value.text = 'Hola';
     await wait(2100);
-    expect(s.calls('save')[0].body).toMatchObject({ to: null, cc: null, text: 'Hola' });
+    expect(s.calls('save')[0].body).toMatchObject({ to: null, cc: null, bcc: null, text: 'Hola' });
   });
 
   it('saves 2 seconds after the person stops, from version 0, and says how it went', async () => {
@@ -120,13 +121,34 @@ describe('useDraft: a reply', () => {
     expect(s.calls('save')).toHaveLength(1);
     expect(s.calls('send').map((call) => call.body)).toEqual([{ id: 'd1', version: 2 }]);
     expect(sent).toEqual(SENT);
-    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], subject: '', text: '' });
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: '' });
   });
 
   it('keeps what is written with the reason when sending is refused', async () => {
     const refused = { error: { code: 'email_inbox.password_rejected', message: 'The account no longer accepts its password.' } };
     const s = await reply({ '/api/email_inbox/drafts/send': [409, refused] }, draft());
     expect(await s.it.send()).toBeNull();
+    expect([s.it.form.value.text, s.it.error.value]).toEqual(['Hola', 'The account no longer accepts its password.']);
+  });
+
+  it('schedules what is unsaved first, from the version the person sees, and starts again', async () => {
+    const later = draft({ text: 'Hola, Lucía', version: 3, status: 'scheduled', send_at: '2026-12-04T07:00:00Z' });
+    const s = await reply({
+      '/api/email_inbox/drafts/save': [200, draft({ text: 'Hola, Lucía', version: 2 })],
+      '/api/email_inbox/drafts/schedule': [200, later],
+    }, draft());
+    s.it.form.value.text = 'Hola, Lucía';
+    const scheduled = await s.it.schedule('2026-12-04T07:00:00.000Z');
+    expect(s.calls('save')).toHaveLength(1);
+    expect(s.calls('schedule').map((call) => call.body)).toEqual([{ id: 'd1', version: 2, send_at: '2026-12-04T07:00:00.000Z' }]);
+    expect(scheduled).toEqual(later);
+    expect(s.it.form.value).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: '' });
+  });
+
+  it('keeps what is written with the reason when scheduling is refused', async () => {
+    const refused = { error: { code: 'email_inbox.password_rejected', message: 'The account no longer accepts its password.' } };
+    const s = await reply({ '/api/email_inbox/drafts/schedule': [409, refused] }, draft());
+    expect(await s.it.schedule('2026-12-04T07:00:00.000Z')).toBeNull();
     expect([s.it.form.value.text, s.it.error.value]).toEqual(['Hola', 'The account no longer accepts its password.']);
   });
 
@@ -138,7 +160,7 @@ describe('useDraft: a reply', () => {
   });
 
   it('sends a picked file once and keeps it after by its id', async () => {
-    const s = await reply({ '/api/email_inbox/drafts/save': [200, draft({ attachments: [{ id: 'f1', name: 'menu.txt', content_type: 'text/plain', size: 4 }] })] });
+    const s = await reply({ '/api/email_inbox/drafts/save': [200, draft({ attachments: [{ id: 'f1', name: 'menu.txt', content_type: 'text/plain', size: 4, forwarded: false }] })] });
     s.it.addFiles([new File(['menu'], 'menu.txt', { type: 'text/plain' })]);
     await wait(2100);
     expect((s.calls('save')[0].body as { attachments: unknown[] }).attachments).toEqual([{ name: 'menu.txt', content_type: 'text/plain', data: 'bWVudQ==' }]);
@@ -146,6 +168,40 @@ describe('useDraft: a reply', () => {
     s.it.form.value.text = 'Con el menú';
     await wait(2100);
     expect(s.calls('save')[1].body).toMatchObject({ kept_files: ['f1'], attachments: [] });
+  });
+});
+
+describe('useDraft: going on with another draft', () => {
+  const refused = { error: { code: 'email_inbox.draft_changed', message: 'This draft was changed in another tab.' } };
+  const cases: [string, Record<string, Answer>, DraftOut, (s: Awaited<ReturnType<typeof reply>>) => Promise<unknown>][] = [
+    ['sending it', { '/api/email_inbox/drafts/send': [200, SENT] }, draft(), (s) => s.it.send()],
+    ['scheduling it', { '/api/email_inbox/drafts/schedule': [200, draft({ status: 'scheduled', version: 2 })] }, draft(), (s) => s.it.schedule('2026-12-04T07:00:00.000Z')],
+    ['throwing it away', {}, draft(), (s) => s.it.discard()],
+    ['taking somebody else’s', { '/api/email_inbox/drafts/take': [200, draft({ version: 2 })] }, draft({ mine: false, author_name: 'Marta' }), (s) => s.it.take()],
+    ['loading the latest', { '/api/email_inbox/drafts/save': [409, refused] }, draft(), async (s) => {
+      s.it.form.value.text = 'Lo mío';
+      await wait(2100);
+      await s.result('email_inbox.draft.for_conversation', { draft: draft({ text: 'De la otra pestaña', version: 2 }), reply_to: [LUCIA] });
+      await s.it.loadLatest();
+    }],
+    ['its sending undone', {}, draft({ status: 'sending' }), (s) =>
+      s.result('email_inbox.draft.for_conversation', { draft: draft({ text: 'Vuelve', version: 4 }), reply_to: [LUCIA] })],
+  ];
+
+  it.each(cases)('says it goes on with another draft after %s', async (_, answers, start, act) => {
+    const s = await reply(answers, start);
+    const before = s.it.generation.value;
+    await act(s);
+    await flush();
+    expect(s.it.generation.value).toBeGreaterThan(before);
+  });
+
+  it('goes on with the same draft while the person writes and it is kept', async () => {
+    const s = await reply({ '/api/email_inbox/drafts/save': [200, draft({ text: 'Hola, Lucía', version: 2 })] }, draft());
+    const before = s.it.generation.value;
+    s.it.form.value.text = 'Hola, Lucía';
+    await wait(2100);
+    expect([s.calls('save').length, s.it.generation.value]).toEqual([1, before]);
   });
 });
 
@@ -225,5 +281,70 @@ describe('useDraft: a new email', () => {
     await flush();
     expect(s.sent().map((call) => [call.path, call.query])).toContainEqual(['/api/email_inbox/drafts/detail', { id: 'd1' }]);
     expect(s.it.form.value.subject).toBe('Pedido');
+  });
+});
+
+describe('useDraft: what a save asks the Hub besides what is written', () => {
+  const JORGE = { address: 'jorge@estudio.example', name: 'Jorge Vidal' };
+
+  it('asks whom a reply to all goes to, saves at once and shows them', async () => {
+    const s = await reply({ '/api/email_inbox/drafts/save': [200, draft({ cc: [JORGE], text: '' })] });
+    await s.it.request({ reply_all: true, to: null, cc: null, answers_id: 'm4' });
+    expect(s.calls('save')[0].body).toMatchObject({ reply_all: true, to: null, cc: null, answers_id: 'm4', version: 0 });
+    expect(s.it.form.value.cc).toEqual([JORGE]);
+    await wait(2100);
+    expect(s.calls('save')).toHaveLength(1);
+  });
+
+  it('starts a forward at once with the email it forwards, and keeps the files of it that came', async () => {
+    const photo = { id: 'f9', name: 'foto.png', content_type: 'image/png', size: 9, forwarded: true };
+    const kept = draft({ conversation_id: null, to: [], subject: 'Fwd: La foto', text: '', attachments: [photo], forward: true });
+    const s = await setup({ accountId: () => 'a1', draftId: null }, { '/api/email_inbox/drafts/save': [200, kept] });
+    s.it.form.value.subject = 'Fwd: La foto';
+    await s.it.request({ forward_of_id: 'm1' });
+    expect(s.calls('save')[0].body).toMatchObject({ account_id: 'a1', forward_of_id: 'm1', subject: 'Fwd: La foto' });
+    expect(s.it.files.value.map((one) => one.key)).toEqual(['f9']);
+    s.it.form.value.text = 'Te la reenvío.';
+    await wait(2100);
+    expect(s.calls('save')[1].body).toMatchObject({ kept_files: ['f9'], text: 'Te la reenvío.' });
+    expect(s.calls('save')[1].body).not.toHaveProperty('forward_of_id');
+  });
+});
+
+describe('useDraft: a request of the person', () => {
+  it('waits until the conversation’s draft is known, and goes on with the one kept there', async () => {
+    const s = await setup({ conversationId: 'c1' }, { '/api/email_inbox/drafts/save': [200, draft({ version: 4 })] });
+    const asked = s.it.request({ reply_all: true, cc: null });
+    await wait(10);
+    expect(s.calls('save')).toHaveLength(0);
+    await s.result('email_inbox.draft.for_conversation', { draft: draft({ version: 3 }), reply_to: [LUCIA] });
+    await asked;
+    expect(s.calls('save')[0].body).toMatchObject({ version: 3, reply_all: true, cc: null });
+  });
+
+  it('asks whom a reply goes to of the Hub when it has nobody in To', async () => {
+    const s = await setup({ conversationId: 'c1' });
+    await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: null });
+    await s.it.request({ reply_all: true, cc: null });
+    expect(s.calls('save')[0].body).toMatchObject({ to: null, reply_all: true });
+  });
+
+  it('asks nothing while somebody else’s reply or one on its way is shown, and leaves nothing pending', async () => {
+    const s = await reply({}, draft({ mine: false, author_name: 'Marta', text: 'Lo de Marta' }));
+    expect(await s.it.request({ reply_all: true, cc: null })).toBe(false);
+    await s.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] }, {}, 2);
+    await wait(2100);
+    expect(s.calls('save')).toHaveLength(0);
+    expect(s.it.form.value.text).toBe('');
+  });
+
+  it('forgets a request the Hub refused: nothing of it is asked later', async () => {
+    const changed = { error: { code: 'email_inbox.draft_changed', message: 'This draft was changed in another tab or on another device.' } };
+    const s = await reply({ '/api/email_inbox/drafts/save': [409, changed] }, draft());
+    await s.it.request({ reply_all: true, cc: null });
+    s.it.form.value.text = 'Hola de nuevo';
+    await wait(2100);
+    const [, later] = s.calls('save');
+    expect(later.body).not.toHaveProperty('reply_all');
   });
 });

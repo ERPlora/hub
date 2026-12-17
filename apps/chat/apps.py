@@ -27,12 +27,14 @@ class ChatConfig(LiveAppConfig):
     )
     verticals = []
     requires = ["customer"]
-    # Out of an export of the business: its settings are each business's own, and its conversations are history.
+    # Out of an export of the business: its settings are each business's own, and its conversations and the visitors
+    # it blocked are history.
     blueprint_stays = {
         "Settings": "settings",
         "Conversation": "history",
         "Message": "history",
         "Attachment": "history",
+        "BlockedEmail": "history",
     }
     default_auto_field = "django.db.models.BigAutoField"
     # ``chat.receive``, which the system's operations ask, is declared by no app: no role holds it.
