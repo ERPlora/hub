@@ -1,7 +1,7 @@
 """The chat's reactions to Customers (CHAT-F16, CHAT-F17): a card made, corrected or brought back claims the
 conversations of its email that have no card; a deleted card lets them go to another live card of the email; a merged
-card hands them to the one that stays; an erased card erases them, with their messages and their files. Each changes
-nothing when repeated."""
+card hands them to the one that stays; an erased card erases them, with their messages and their files, and the block of
+an email none of whose conversations is left. Each changes nothing when repeated."""
 
 import pytest
 from django.core.files.base import ContentFile
@@ -11,14 +11,14 @@ from live.operations import INTERNAL, get
 
 from apps.chat import events as names
 from apps.chat.events import REACTIONS, react
-from apps.chat.models import Attachment, Conversation, Message
+from apps.chat.models import Attachment, BlockedEmail, Conversation, Message
 from apps.chat.queries.attachments import stored
 from apps.chat.schemas.conversations import ReactionOut
 from apps.customer.models import Customer
 from base.schemas.customer_events import CardIn, ErasedIn, MergedIn
 from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, A, conversation, ctx_for, events, run, system, written
+from .conftest import HUB_DB, A, blocked, conversation, ctx_for, events, run, system, written
 
 pytestmark = HUB_DB
 
@@ -176,6 +176,33 @@ def test_a_file_the_store_cannot_delete_does_not_stop_the_erasure(monkeypatch, d
         assert system("chat.conversation.erase_for_customer", {"id": str(ana.id)}).count == 1
     assert not Conversation.objects.exists()
     assert "the file chat/photo could not be deleted" in caplog.text
+
+
+def erased(ana: Customer) -> dict:
+    """The card's data erased in Customers, and the notice it leaves for the chat."""
+    run("customer.customer.erase", {"id": str(ana.id), "reason": "GDPR request"})
+    [notice] = events("customer.customer.erased")
+    return notice
+
+
+def test_an_erased_card_takes_the_block_of_its_email_with_its_conversations():
+    ana = card("Ana López", ANA)
+    blocked(conversation("Ana@Cliente.example", customer=ana))
+
+    assert react(A, "customer.customer.erased", erased(ana)).count == 1
+
+    assert not BlockedEmail.objects.exists()
+
+
+def test_the_block_of_an_email_with_another_conversation_left_stays():
+    ana = card("Ana López", ANA)
+    blocked(conversation(ANA, customer=ana))
+    kept = conversation("Ana@Cliente.example")
+
+    assert react(A, "customer.customer.erased", erased(ana)).count == 1
+
+    assert list(Conversation.objects.values_list("id", flat=True)) == [kept.id]
+    assert list(BlockedEmail.objects.values_list("email", flat=True)) == [ANA]
 
 
 def test_another_apps_event_has_no_reaction():

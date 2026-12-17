@@ -1,13 +1,15 @@
-// TeamConversation (CHAT-F03, F07, F08, F09, F18, F19): a conversation as the team answers it, the piece the
+// TeamConversation (CHAT-F03, F07, F08, F09, F18, F19, F22): a conversation as the team answers it, the piece the
 // conversations' screen shows in its window and any other window can show. Above, the customer's email, the link to
-// their card for whoever opens the customers, whether they get the answers by email, and Open / Closed; below, the
-// thread and the box of `SupportChat` from the team's side, with, above the box, how many answers the team may still
-// send, and none sent without one.
+// their card for whoever opens the customers, whether they get the answers by email, whether they are blocked, Open /
+// Closed and its «⋮» to block or unblock them; below, the thread and the box of `SupportChat` from the team's side,
+// with, above the box, how many answers the team may still send, and none sent without one.
 import { SupportChat } from '@erplora/ui/components';
 import { untitledIconButtons } from '@erplora/ui/testing';
-import { describe, expect, it } from 'vitest';
+import { PopoverStub } from '@erplora/ui/testing/ionic';
+import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
+import { confirmSpy } from '../__tests__/confirm-spy';
 import {
   type BusinessMountOptions,
   click,
@@ -18,10 +20,12 @@ import {
   TEAM,
   writeMessage,
 } from '../__tests__/mount-chat';
-import { CONVERSATION, conversationRow, message } from '../__tests__/team';
+import { BLOCK, CONVERSATION, conversationRow, message, UNBLOCK } from '../__tests__/team';
 import type { ConversationOut } from '../operations';
 import TeamConversation from './TeamConversation.vue';
 import source from './TeamConversation.vue?raw';
+
+vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/confirm-spy')).componentsWithConfirmSpy(importOriginal));
 
 const GET = 'chat.conversation.get';
 const MESSAGES = 'chat.message.list';
@@ -30,8 +34,12 @@ const STATUS = '/api/chat/conversations/set_status';
 const ANSWER = message('m9', { author: 'agent', author_name: 'Marta', text: 'Sí, a las 10' });
 
 async function setup(row: ConversationOut = conversationRow(), options: BusinessMountOptions = {}) {
-  const s = await mountTeam(TeamConversation, { props: { conversationId: CONVERSATION }, ...options });
-  s.answerBy({ [SEND]: [200, ANSWER], [STATUS]: [200, row] });
+  const s = await mountTeam(TeamConversation, {
+    props: { conversationId: CONVERSATION },
+    stubs: { IonPopover: PopoverStub },
+    ...options,
+  });
+  s.answerBy({ [SEND]: [200, ANSWER], [STATUS]: [200, row], [BLOCK]: [200, row], [UNBLOCK]: [200, row] });
   await s.live();
   await s.result(GET, row);
   await s.result(MESSAGES, { messages: [message('m1', { text: '¿Tenéis hueco el sábado?' })], has_more: false });
@@ -40,6 +48,15 @@ async function setup(row: ConversationOut = conversationRow(), options: Business
 }
 
 const posted = (s: Awaited<ReturnType<typeof setup>>, path: string) => s.sent().filter((call) => call.path === path);
+
+/** Picks `option` of the conversation's «⋮», which acts once the menu has gone. */
+async function pick(s: Awaited<ReturnType<typeof setup>>, option: string): Promise<void> {
+  await click(s.inDoc('chat-team-menu'));
+  await settle();
+  await click(s.inDoc(option));
+  s.wrapper.findComponent(PopoverStub).vm.$emit('didDismiss');
+  await settle();
+}
 
 describe('TeamConversation', () => {
   it('says the customer’s email above the thread and links their card for whoever opens the customers', async () => {
@@ -131,6 +148,32 @@ describe('TeamConversation', () => {
     expect(s.text('chat-team-status-error')).toBe('The chat is not reachable.');
   });
 
+  it('says «Blocked» beside the email of a blocked visitor (CHAT-F22)', async () => {
+    expect((await setup(conversationRow({ blocked: true }))).text('chat-team-blocked')).toBe('Blocked');
+    expect((await setup()).find('chat-team-blocked').exists()).toBe(false);
+  });
+
+  it('blocks the visitor from its «⋮» once the person says yes, and unblocks a blocked one at once', async () => {
+    confirmSpy.mockReset().mockResolvedValue(true);
+    const s = await setup();
+    await pick(s, 'chat-team-block');
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(posted(s, BLOCK).map((call) => call.body)).toEqual([{ conversation_id: CONVERSATION }]);
+    await s.result(GET, conversationRow({ blocked: true }), {}, 2);
+    expect(s.text('chat-team-blocked')).toBe('Blocked');
+    await pick(s, 'chat-team-unblock');
+    expect(posted(s, UNBLOCK).map((call) => call.body)).toEqual([{ conversation_id: CONVERSATION }]);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('a block that cannot be done says why inside it', async () => {
+    confirmSpy.mockReset().mockResolvedValue(true);
+    const s = await setup();
+    s.answerBy({ [BLOCK]: [503, { error: { code: 'internal_error', message: 'The chat is not reachable.' } }] });
+    await pick(s, 'chat-team-block');
+    expect(s.text('chat-team-block-error')).toBe('The chat is not reachable.');
+  });
+
   it('a conversation that no longer exists says so instead of its thread', async () => {
     const s = await setup();
     s.net.lastStream().push(errorFrame(s.subId(GET), 'chat.conversation_not_found'));
@@ -158,6 +201,7 @@ describe('TeamConversation', () => {
   it('speaks Spanish', async () => {
     const s = await setup(conversationRow({ emails: false, replies_left: 2 }), { locale: 'es' });
     expect(s.text('chat-team-no-emails')).toBe('No recibe correos de esta conversación');
+    expect((await setup(conversationRow({ blocked: true }), { locale: 'es' })).text('chat-team-blocked')).toBe('Bloqueado');
     expect(s.text('chat-team-replies-left')).toBe('El equipo puede mandar 2 mensajes más hasta que el cliente conteste.');
     // Ionic's segment hosts answer no textContent in happy-dom: their words are read from their markup.
     expect(s.find('chat-team-status').element.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).toBe('Abierta Cerrada');

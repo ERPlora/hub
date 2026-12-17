@@ -8,6 +8,10 @@ import { type BusinessMountOptions, mountTeam } from './mount-chat';
 
 export const CONVERSATION = '01a16000-0000-7000-8000-0000000000c1';
 
+/** Where the team blocks and unblocks the visitor of a conversation. */
+export const BLOCK = '/api/chat/conversations/block';
+export const UNBLOCK = '/api/chat/conversations/unblock';
+
 export function conversationRow(over: Partial<ConversationOut> = {}): ConversationOut {
   return {
     id: CONVERSATION,
@@ -19,6 +23,7 @@ export function conversationRow(over: Partial<ConversationOut> = {}): Conversati
     unread: false,
     replies_left: 3,
     emails: true,
+    blocked: false,
     started_at: '2030-03-12T08:00:00Z',
     last_message_at: '2030-03-12T09:00:00Z',
     last_message_preview: '¿Tenéis hueco el sábado?',
