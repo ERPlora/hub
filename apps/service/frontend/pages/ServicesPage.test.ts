@@ -24,6 +24,7 @@ import {
   page,
   POLISH,
 } from '../__tests__/mount-service';
+import { service } from '../__tests__/service';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import ServicesPage from './ServicesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
@@ -31,40 +32,6 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'service.service.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const service = (id: string, over: Partial<ServiceOut> = {}): ServiceOut => ({
-  id,
-  name: 'Haircut',
-  description: '',
-  short_description: '',
-  category_id: 'c1',
-  category_name: 'Hair',
-  pricing_type: 'fixed',
-  price: 2250,
-  min_price: null,
-  max_price: null,
-  cost: 0,
-  duration_minutes: 30,
-  buffer_after: 0,
-  max_capacity: 1,
-  is_bookable: true,
-  requires_confirmation: false,
-  allow_online_booking: true,
-  sort_order: 0,
-  is_featured: false,
-  sku: '',
-  barcode: '',
-  notes: '',
-  tax_category_id: 't1',
-  tax_category_key: 'service.generic',
-  tax_category_name: 'Service — generic',
-  needs_tax_setup: false,
-  status: 'active',
-  is_active: true,
-  archived_at: null,
-  created_at: '2026-10-01T10:00:00Z',
-  updated_at: '2026-10-01T10:00:00Z',
-  ...over,
-});
 const ROWS = [
   service('s1'),
   service('s2', { name: 'Beard', category_id: null, category_name: null, pricing_type: 'from', tax_category_key: null, needs_tax_setup: true, status: 'unconfigured' }),

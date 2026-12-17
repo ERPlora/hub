@@ -106,6 +106,14 @@ export async function restaurantOnSaas(browser: Browser, prefix: string, name: s
   return { owner, origin, slug: business.slug, ok, stateOf };
 }
 
+/** The id of the product of the restaurant's template whose name starts with `name`, through its business's `ok`. */
+export async function templateProduct(ok: Awaited<ReturnType<typeof restaurantOnSaas>>['ok'], name: string): Promise<string> {
+  const listed = await ok<{ rows: { id: string; name: string }[] }>('GET', '/inventory/products?limit=100&offset=0');
+  const id = listed.rows.find((row) => row.name.startsWith(name))?.id ?? '';
+  expect(id, listed.rows.map((row) => row.name).join(', ')).not.toBe('');
+  return id;
+}
+
 /** `person` joins `business` as an employee: the owner invites them and they accept, through the SaaS's API. Gives the
  *  invitation's id. */
 export async function joinsAsEmployee(owner: SaasOwner, person: SaasOwner, business: SaasBusiness): Promise<string> {

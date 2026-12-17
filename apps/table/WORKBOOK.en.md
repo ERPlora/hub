@@ -206,7 +206,7 @@ tables each one has and how many are free right now. With the "+" you add a zone
 change its name, its colour or its order.
 
 #### Details
-<!-- from WORKBOOK.md sha256:32a6a2b54bd0 -->
+<!-- from WORKBOOK.md sha256:dd4a8616b43e -->
 Menu **Tables → Zones**. Table: Name (with its colour), Tables, Free ("free / total"), Order, Status
 (Active, Inactive); search box "Search zone…", column filters behind the funnel; on a narrow screen, the same
 table, with Free and Status before Tables and Order, and what does not fit when the row is opened with its arrow.
@@ -214,6 +214,10 @@ The "+" (only for whoever can create zones) opens the panel with Name, Descripti
 Purple, Green, Amber, Red, Grey), Order and "Add zone"; per row "Edit" (the same panel with the
 "Active" switch and "Save changes") and "Delete" (the administrator only), which asks for confirmation
 in "Delete zone?" and leaves "Delete zone" off if the zone has tables.
+A zone opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was. On the **Floor plan** the same window has no address of its own.
 
 ### Tables
 <!-- from WORKBOOK.md sha256:b5ef031709da -->
@@ -223,13 +227,17 @@ going through the plan. A new table appears in the first free spot of its zone; 
 use **Edit plan** on the **Floor plan**.
 
 #### Details
-<!-- from WORKBOOK.md sha256:89797373fc76 -->
+<!-- from WORKBOOK.md sha256:20ce78c98bf4 -->
 Menu **Tables → Tables**. Table in natural order (2 before 10): Number ("Table 2"), Name, Zone, Capacity, Status;
 search box "Search table…" (number and name), column filters behind the funnel (zone, status, shape,
 capacity); on a narrow screen, the same table, with Status and Capacity before Zone and Name, and what does not
 fit when the row is opened with its arrow. The "+" opens the panel with Number, Capacity, Width, Height, Zone and
 "Add table". Per row, "Edit" (Number, Name, Capacity, Width, Height, Shape, Zone, Status and Active) and
 "Delete" (the administrator only, with confirmation).
+A table opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was. On the **Floor plan** the same window has no address of its own.
 
 ### Sessions
 <!-- from WORKBOOK.md sha256:e4c2086d4faa -->
@@ -400,12 +408,14 @@ If it fails: "Could not save the position" above the plan; the table goes back t
 Involved: TABLE-F02, TABLE-F09
 
 ### TABLE-F04 Edit or delete a table
-<!-- from WORKBOOK.md sha256:652560c1992e -->
+<!-- from WORKBOOK.md sha256:e79bb4c5b62e -->
 Status: done
 Actor: manager, administrator
 Screen: Floor plan (Edit plan), Tables
 Steps:
-1. In **Edit plan**, tap the table (or in **Tables**, "Edit" in its row): "Edit table" opens.
+1. In **Edit plan**, tap the table (or in **Tables**, "Edit" in its row): "Edit table" opens. Opened from
+   **Tables**, that window has its own address: with **Copy link** it goes to someone else, who opens it as it is,
+   and Back closes it.
 2. Change Number, Capacity, Width and Height (the size of its box on the plan, from 24 to 10000; the
    usual table is 72 × 72: a long one for eight, 160 × 72), Name (optional), Shape (Square, Round,
    Rectangular), Status (Available or Blocked), Zone or Active.
@@ -421,7 +431,9 @@ number in this zone.", "That table does not exist in this business.", a width or
 to 10000 ("Ensure this value is greater than or equal to 24.", "Ensure this value is less than or equal
 to 10000.") or with decimals ("Enter a whole number."), and then nothing is saved; each reason under its
 field until that field is corrected; deleting a table with an open check: "That table has an open
-check. Close it or move it before deleting the table.".
+check. Close it or move it before deleting the table.". The link of a table that no longer exists says "That table
+does not exist in this business." and leaves the list; whoever cannot change the tables sees the list, without the
+window.
 Involved: TABLE-F02, TABLE-F05, TABLE-F21
 
 ### TABLE-F05 Take a table out of service (block it) and bring it back
@@ -443,13 +455,14 @@ assistant or the API, is refused with the same out-of-service notice.
 Involved: TABLE-F04, TABLE-F10, TABLE-F25
 
 ### TABLE-F06 Rename or delete a zone
-<!-- from WORKBOOK.md sha256:9ac36242631b -->
+<!-- from WORKBOOK.md sha256:9ea42d83f4e8 -->
 Status: done
 Actor: manager, administrator
 Screen: Zones, Floor plan (Edit plan)
 Steps:
 1. In **Tables → Zones**, "Edit": change Name, Description, Colour, Order or "Active" and tap "Save
-   changes". On the plan, the pencil ("Edit zone") changes Name and Description.
+   changes". On the plan, the pencil ("Edit zone") changes Name and Description. Opened from **Zones**, that window
+   has its own address: with **Copy link** it goes to someone else, who opens it as it is, and Back closes it.
 2. To delete it (the administrator only): "Delete" opens "Delete zone?". Without tables it says "The
    zone leaves the plan and the lists."; with tables, "N tables in this zone. A zone with tables cannot
    be deleted: move or delete its tables first." (with just one, "1 table in this zone. … move or delete
@@ -459,7 +472,9 @@ In: the chosen zone.
 Out: the changed zone (announces: `table.zone.updated`) or the deleted one (announces:
 `table.zone.deleted`).
 If it fails: "That zone still has tables. Move them to another zone or delete them first." or "That zone
-does not exist in this business.". The reason of a field shows under it until that field is corrected.
+does not exist in this business.", also from the link of a zone that no longer exists, which leaves the list;
+whoever cannot change the zones sees the list, without the window. The reason of a field shows under it until that
+field is corrected.
 Involved: TABLE-F01, TABLE-F04
 
 ### TABLE-F07 Create many tables at once

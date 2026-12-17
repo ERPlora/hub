@@ -2,12 +2,15 @@
 // with the hub's config, and reads how each test ended. Each one ends in the state its name says, and the hub
 // setup (vitest.setup.ts) must fail exactly those that leave a real timer armed, paint the shell's icons as the
 // app does, attach Ionic's elements and present an open modal as a browser would, turn the shell's toasts into spies
-// that each test starts with unused, and still end, by their budgets, those that never end.
-import { toastSuccess } from '@erplora/ui/shell';
+// that each test starts with unused, also those a piece of the library says itself, and still end, by their budgets,
+// those that never end.
+import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonIcon, IonModal, IonToggle } from '@ionic/vue';
 import { mount } from '@vue/test-utils';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+
+import { toastError as toastOfTheLibrary } from './packages/ui/src/shell/toast';
 
 const MINUTE = 60_000;
 
@@ -163,6 +166,11 @@ it('says a success in a toast, which the test reads from the shell', () => {
 
 it('starts with no toast said by the test before it', () => {
   expect(toastSuccess).not.toHaveBeenCalled();
+});
+
+it('says in a toast what a piece of the library says, which the test reads from the shell', () => {
+  toastOfTheLibrary('Gone');
+  expect(toastError).toHaveBeenCalledWith('Gone');
 });
 
 // The time budgets (vite.config.ts and the setup, hub#765) stretch with the machine's load, and still end what never

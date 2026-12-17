@@ -1,0 +1,55 @@
+/* The page at its own width (210 mm) and as tall as it is: the screen scrolls it, never the frame. On a narrower screen
+   the frame shrinks to the width (its `transform`) and its stage keeps the shrunk height. The page inside is the
+   paper, white whatever the theme, as in the PDF. */
+.page-frame {
+  display: grid;
+  gap: 10px;
+  /* The sheet and its two side rules. */
+  width: min(calc(210mm + 2px), 100%);
+}
+/* Fitted to what the page holds (a lone card): as wide as that, in the middle of what holds it. */
+.page-frame--fit {
+  width: min(var(--page-frame-width, calc(210mm + 2px)), 100%);
+  margin-inline: auto;
+}
+.page-frame__loading {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  box-sizing: border-box;
+  min-height: 24rem;
+  padding: 48px 56px;
+  border: 1px solid var(--ion-border-color);
+  border-radius: 4px;
+  background: var(--ion-card-background);
+  box-shadow: var(--ep-shadow-md);
+}
+.page-frame__stage {
+  overflow: hidden;
+  border: 1px solid var(--ion-border-color);
+  border-radius: 4px;
+  box-shadow: var(--ep-shadow-md);
+}
+.page-frame__stage--waiting {
+  visibility: hidden;
+  border: 0;
+  box-shadow: none;
+}
+.page-frame__paper {
+  display: block;
+  width: 210mm;
+  border: 0;
+  transform-origin: top left;
+}
+@media (max-width: 767px) {
+  /* On a phone the paper runs from edge to edge of its card, edged above and below only. */
+  .page-frame__loading {
+    padding: 24px 16px;
+  }
+  .page-frame__loading,
+  .page-frame__stage {
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

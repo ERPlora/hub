@@ -1308,7 +1308,8 @@ Campos del documento que lee la impresora (los demás se ignoran):
   (422 si falta). La app del dispositivo la pinta de arriba abajo, con el QR a unos 35 mm (HUB_PERIPHERALS-F17 de
   ERPlora/app). Una app del dispositivo anterior a este papel rechaza el trabajo (`unknown_document_type`): vuelve a
   la cola hasta 5 entregas y queda fallido con «Este dispositivo no ha podido preparar el documento. Actualiza la app
-  de ERPlora.». Hoy no la pide ninguna app; la pedirá Pedidos online desde la fila de cada mesa (hub#3643).
+  de ERPlora.». La pide Pedidos online desde la ventana del QR de una mesa (`online_order.qr_code.print`,
+  ONLINE_ORDER-F02), con la función Recibo.
 - `generic`: `title` y cualquier par clave–valor.
 
 **Lo que hace `base` con `/ws/print`.** El protocolo: `hello` con la sesión en el primer mensaje y el `deviceId`, `ready`, `claim`, `job`,

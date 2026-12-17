@@ -165,12 +165,18 @@ lo último en salir son el valor y a qué se aplica.
 - Acciones de fila: **Editar** (también pulsando la fila), **Desactivar** (pide confirmación) o
   **Activar** (en las inactivas), y **Borrar** (en el menú «⋮»; pide confirmación). El empleado no tiene acciones.
 
+Una regla se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
+
 #### Tarifa (detalle)
 Se abre desde la fila y la flecha atrás de la barra vuelve a **Tarifas**; su título es el nombre de la tarifa. Arriba, la tarifa:
 **Código** con la etiqueta **General**, **Grupo de clientes** («Todos» en la general), **Divisa**,
 **Impuesto**, **Vigencia** y **Estado**, y en la barra **Editar**, **Hacer general**, **Desactivar /
 Activar** y **Borrar**, la papelera (lo que corresponda; con las mismas confirmaciones que en la tabla). Al borrarla se
-vuelve a **Tarifas**.
+vuelve a **Tarifas**. La tarifa tiene su propia dirección: en la barra, **Copiar enlace** (solo el icono; en el
+teléfono, dentro del «⋮»), también para quien solo ve las tarifas, la copia y avisa «Enlace copiado».
 
 Debajo, **Precios**: buscador «Buscar producto o servicio…», columnas **Artículo** (nombre),
 **Tipo** (Producto o Servicio), **SKU**, **Desde** (la cantidad mínima, con su unidad), **Precio** y
@@ -185,6 +191,11 @@ precio y desde cuántos.
   **Precio**.
 - Acciones de fila: **Editar** (precio y cantidad mínima; también pulsando la fila) y **Quitar** (pide
   confirmación).
+
+Un precio se abre en una ventana sobre la tabla, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la tabla como estaba.
 
 ## Estados de cada pantalla
 
@@ -313,6 +324,8 @@ Pantalla: Tarifa (detalle)
 Pasos:
 1. Pulsa una tarifa en la tabla: se abre su detalle.
 2. Busca por nombre o SKU, filtra por Tipo u ordena.
+3. La tarifa tiene su propia dirección: con **Copiar enlace**, en la barra, se manda a otra persona, que la abre tal
+   cual.
 Entra: los precios de la tarifa; de un producto, su nombre, SKU, unidad, precio de ficha y la cantidad a la que se
 refieren sus precios, de Inventario, al día; de un servicio, su nombre.
 Sale: nada. Por la API y el asistente, también los precios de un producto o un servicio en todas las
@@ -350,7 +363,8 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifa (detalle)
 Pasos:
-1. **Editar** en la fila: cambia **Precio** o **Desde la cantidad** y **Guardar**.
+1. **Editar** en la fila: cambia **Precio** o **Desde la cantidad** y **Guardar**. Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el
+   atrás la cierra.
 2. **Quitar** en la fila y confirma «Se quitará el precio de Café molido desde 1 kg. Se cobrará el de
    otra tarifa o el de la ficha.».
 Entra: el precio, por su fila; el asistente, por la tarifa, el artículo y la cantidad mínima (1 si no la
@@ -361,7 +375,8 @@ para menos cantidad, en la tarifa de un grupo de clientes el de la general, o si
 que acaba de quitar.
 Si falla: «Ese artículo ya tiene precio en esta tarifa desde esa cantidad.», «Ese precio ya no
 existe.». Los precios de una tarifa **desactivada** no se cambian (como no se añaden: «Esa tarifa no
-está disponible…»): el detalle no ofrece **+** ni **Editar**, solo **Quitar**.
+está disponible…»): el detalle no ofrece **+** ni **Editar**, solo **Quitar**, y el enlace de uno de sus precios no
+abre la ventana. El enlace de un precio que ya no existe dice «Ese precio ya no existe.» y deja la tabla.
 Implicados: ninguno
 
 ### PRICING-F09 Ver las reglas de descuento
@@ -417,13 +432,15 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifas (pestaña Descuentos)
 Pasos:
-1. **Editar** en la fila: **Editar regla — Happy hour**.
+1. **Editar** en la fila: **Editar regla — Happy hour**. Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el
+   atrás la cierra.
 2. Cambia lo que quieras y **Guardar**.
 Entra: solo lo cambiado; el asistente nombra la regla por su código o su nombre, o la busca por lo que descuenta
 («el descuento de los cafés») y propone cambiarla, sin crear otra ni descontar una línea de una cuenta; si cambia los
 tramos, su tarjeta dice cada tramo nuevo como al crearla (PRICING-F10).
 Sale: la regla y `pricing.rule.updated` (sin cambios, nada).
-Si falla: los mismos rechazos que al crear.
+Si falla: los mismos rechazos que al crear. El enlace de una regla que ya no existe dice «Esta regla de descuento no
+existe.» y deja la lista; quien no gestiona las tarifas ve la lista, sin la ventana.
 Implicados: Inventario, Servicios, Clientes, Ventas
 
 ### PRICING-F12 Desactivar o reactivar una regla
