@@ -4,6 +4,7 @@ from . import attachments as attachments
 from . import bell as bell
 from . import blocking as blocking
 from . import conversations as conversations
+from . import erasure as erasure
 from . import messages as messages
 from . import public as public
 from . import reply_emails as reply_emails
