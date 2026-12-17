@@ -23,6 +23,7 @@ import {
   chatPage,
   chatSpec,
   composerBox,
+  contrastOnScreen,
   conversationOf,
   customerBrowser,
   customerMessageEmail,
@@ -65,6 +66,10 @@ test('CHAT-F06: a customer writes with their email, unconfirmed, and the message
   await expect(chatPage(page).getByTestId('chat-privacy')).toContainText(`Tus datos los usará ${BUSINESS} para contestarte`);
   await expect(chatPage(page).getByTestId('chat-privacy').getByRole('link', { name: 'política de privacidad' })).toBeVisible();
   await atEachSize(page, 'start', () => expect(emailField(page)).toBeVisible());
+  // Without a website, Bootstrap's own colours: the send button's icon reads on its blue.
+  await composerBox(page).fill('¿Abrís mañana?');
+  expect(await contrastOnScreen(sendButton(page)), 'the send button’s icon on its colour').toBeGreaterThanOrEqual(4.5);
+  await composerBox(page).fill('');
 
   await composerBox(page).fill(FIRST);
   await sendButton(page).click();

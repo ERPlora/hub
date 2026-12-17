@@ -102,8 +102,8 @@ async function windowWearsTheWebsite(website: Page, template: (typeof TEMPLATES)
   const close = (await chat.getByTestId('chat-door-close').boundingBox())!;
   expect.soft(close.y < name.y + name.height && close.y + close.height > name.y, `the name and the close button in a row, ${where}`).toBe(true);
   const frame = (await chatWindow(website).locator('iframe').boundingBox())!;
-  const box = (await content.boundingBox())!;
-  expect.soft(Math.abs(frame.height - box.height) + Math.abs(frame.width - box.width), `the page fills the window, ${where}`).toBeLessThanOrEqual(4);
+  const inside = await content.evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
+  expect.soft(Math.abs(frame.height - inside.height) + Math.abs(frame.width - inside.width), `the page fills the window’s box, ${where}`).toBeLessThanOrEqual(1);
   if (at.width >= 576) expect.soft(await radiusOf(content), `the window’s corners round, ${where}`).toBeGreaterThan(0);
   await expect(chat.locator('[data-testid=support-chat-input] textarea')).toBeInViewport({ ratio: 1 });
 }

@@ -76,6 +76,18 @@ describe('readyChatWindow', () => {
     expect(hide).toHaveBeenCalledWith(dialog(doc));
   });
 
+  it('closes it once it is open when the page asks while it still opens (Bootstrap ignores a close then)', () => {
+    const doc = page();
+    const hide = ready(doc);
+    opening(doc);
+    window.dispatchEvent(new MessageEvent('message', { data: CLOSE_WINDOW, origin: window.location.origin, source: frame(doc).contentWindow }));
+    expect(hide).not.toHaveBeenCalled();
+    dialog(doc).dispatchEvent(new Event('shown.bs.modal'));
+    expect(hide).toHaveBeenCalledTimes(1);
+    dialog(doc).dispatchEvent(new Event('shown.bs.modal'));
+    expect(hide).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ['another site', { origin: 'https://evil.example' }],
     ['another window of this site', { source: window }],
