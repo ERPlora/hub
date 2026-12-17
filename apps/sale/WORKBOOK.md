@@ -587,8 +587,10 @@ su moneda (lo tecleado se queda y se lee en cuanto llega). Si la moneda no se pu
 («No se ha podido leer la moneda del negocio», con el motivo) y ofrece «Reintentar»; en cuanto llega,
 «Añadir» se enciende. Sin secciones ni categorías, «No hay categorías de IVA que elegir. Configura antes
 tus tipos de IVA, en Impuestos.». Si en «Hace falta una aprobación» se pulsa «Cancelar», la línea no
-entra y la hoja dice «Esto necesita la aprobación de un encargado.».
-Implicados: TAX-F18, BASE-F84
+entra y la hoja dice «Esto necesita la aprobación de un encargado.». Una sección cuya categoría fiscal se
+desactivó en Impuestos no añade la línea, como un artículo: ««Sección» no se puede vender: no tiene categoría
+fiscal. Falta configurar su IVA.», hasta que se reactive o se le elija otra.
+Implicados: TAX-F18, TAX-F21, BASE-F84
 
 ### SALE-F10 Vender por peso, tecleando la cantidad
 Estado: hecho

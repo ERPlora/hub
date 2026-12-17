@@ -21,6 +21,14 @@ describe('readQuantity', () => {
   it('what is not a quantity says so: negative, four decimals, letters, two commas', () => {
     for (const text of ['-1', '0,0001', 'x', '1,2,3']) expect(readQuantity(text), text).toEqual({ ok: false });
   });
+
+  it('a field that takes only a quantity above zero refuses a zero however it is written, and nothing else', () => {
+    for (const text of ['0', '0,000', '0.0', ' 0 ']) expect(readQuantity(text, { positive: true }), text).toEqual({ ok: false, zero: true });
+    expect(readQuantity('0,001', { positive: true })).toEqual({ ok: true, value: '0.001' });
+    expect(readQuantity('', { positive: true })).toEqual({ ok: true, value: null });
+    expect(readQuantity('x', { positive: true })).toEqual({ ok: false });
+    expect(readQuantity('0')).toEqual({ ok: true, value: '0' });
+  });
 });
 
 describe('quantityDifference', () => {

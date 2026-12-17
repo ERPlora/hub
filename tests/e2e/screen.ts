@@ -46,12 +46,20 @@ export function underAddressBar(page: Page): Promise<ElementHandle> {
 /** The largest interface size of «My profile», a zoom on the page (`setThemeScale` of the shell). */
 export const LARGEST_INTERFACE = 120;
 
-/** The interface size of «My profile» as the shell paints it, for this page only: a zoom on <html>; the owner's saved
- *  size stays as it is. */
+/** The interface size of «My profile» as the shell paints it, for this page only: a zoom on <html>; the size the
+ *  device remembers stays as it is. */
 export async function interfaceSize(page: Page, percent: number): Promise<void> {
   await page.evaluate((zoom) => {
     document.documentElement.style.zoom = `${zoom}%`;
   }, percent);
+}
+
+/** Where the browser keeps the interface size «My profile» chose on this device (`setThemeScale` of the shell). */
+export const INTERFACE_SIZE_KEY = 'erplora.device.interface-size';
+
+/** The interface size this browser remembers, as «My profile» leaves it: painted from the next load of the page on. */
+export async function rememberInterfaceSize(page: Page, percent: number): Promise<void> {
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [INTERFACE_SIZE_KEY, String(percent)] as const);
 }
 
 export interface Box {
@@ -172,18 +180,25 @@ export async function roomAboveRowLine(row: Locator): Promise<number> {
   });
 }
 
+/** Nothing past the right edge once the screen relaid out for its size. Right after `setViewportSize` the shell keeps
+ *  the previous size's layout a frame or two: Ionic's split pane lets the side menu go on its next render, so a
+ *  builder at 375 is 135 px wide for that moment and ran 17 px past the edge (hub#3774). A page that stays too wide
+ *  still fails. */
+async function fitsItsWidth(page: Page, message: string): Promise<void> {
+  await expect.poll(() => horizontalOverflow(page), { message }).toBe(0);
+}
+
 /** The capture once the screen settled and nothing scrolls sideways. */
 export async function settledCapture(page: Page, name: string): Promise<void> {
   await expect(shown(page).locator('ion-skeleton-text:visible')).toHaveCount(0);
-  expect(await horizontalOverflow(page), `${name}: no sideways scroll`).toBeLessThanOrEqual(0);
+  await fitsItsWidth(page, `${name}: no sideways scroll`);
   await capture(page, name);
 }
 
 /** The page still, with nothing past its right edge at the size `label`, then captured as `name`. */
 export async function capturedFitting(page: Page, name: string, label: string): Promise<void> {
   await untilStill(page);
-  const overflow = await horizontalOverflow(page);
-  expect(overflow, `no sideways scroll at ${label}`).toBeLessThanOrEqual(0);
+  await fitsItsWidth(page, `no sideways scroll at ${label}`);
   await capture(page, name);
 }
 
@@ -200,7 +215,7 @@ export async function capturedAtEachSize(page: Page, name: string, what: string)
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
     await expect(shown(page).locator(`[data-testid=${what}]`).first()).toBeVisible();
-    expect(await horizontalOverflow(page), `${name} ${size.width}x${size.height}`).toBe(0);
+    await fitsItsWidth(page, `${name} ${size.width}x${size.height}`);
     await capture(page, `${name}-${size.width}x${size.height}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });

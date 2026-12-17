@@ -25,6 +25,7 @@ export type DocumentType =
   | 'barcode_label'
   | 'cash_session_report'
   | 'prebill'
+  | 'qr_card'
   | 'generic';
 
 export interface PageIn {

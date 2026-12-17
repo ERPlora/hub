@@ -5,17 +5,23 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useHomePeriod } from '../composables/useHomePeriod';
 import { ALL_DATES } from '../lib/expensePeriod';
+import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const review = useLive('expense.expense.list', { status: 'to_review', limit: 1, offset: 0 });
-const summary = useLive('expense.balance.summary', { period: 'this_month' });
+const { selection, choose } = useHomePeriod();
+const summary = useLive('expense.balance.summary', () => ({ period: selection.value.period }));
+// A live query keeps its last answer while the next one loads: figures of another period are never shown.
+const shown = computed(() => (summary.data.value?.period === selection.value.period ? summary.data.value : undefined));
+const dashboard = computed(() => ({ path: '/expense/dashboard', query: { period: selection.value.period } }));
 const amount = (value: number | null | undefined) => value === null || value === undefined ? null : formatMoney(value, locale.value, money.value);
-const loading = computed(() => (!review.data.value && review.status.value === 'loading') || (!summary.data.value && summary.status.value === 'loading'));
+const loading = computed(() => (!review.data.value && review.status.value === 'loading') || (!shown.value && summary.status.value !== 'error'));
 const failed = computed(() => review.status.value === 'error' || summary.status.value === 'error');
 const trend = computed(() => {
-  const result = summary.data.value?.result;
+  const result = shown.value?.result;
   if (result === null || result === undefined) return undefined;
   return { direction: result >= 0 ? 'up' as const : 'down' as const, label: t(result >= 0 ? 'expense.balance.positiveResult' : 'expense.balance.negativeResult') };
 });
@@ -26,14 +32,18 @@ const trend = computed(() => {
     class="expense-panel"
     data-testid="expense-panel"
   >
+    <ExpensePeriodPicker
+      :period="selection.period"
+      @update="choose"
+    />
     <StatCard
-      :label="$t('expense.panel.result')"
+      :label="$t(`expense.panel.result.${selection.kind}`)"
       icon="ion:wallet-outline"
       :tone="3"
-      :value="amount(summary.data.value?.result)"
-      :note="summary.data.value ? $t('expense.panel.monthSummary', { income: amount(summary.data.value.income), expenses: amount(summary.data.value.expenses) }) : undefined"
+      :value="amount(shown?.result)"
+      :note="shown ? $t('expense.panel.monthSummary', { income: amount(shown.income), expenses: amount(shown.expenses) }) : undefined"
       :trend="trend"
-      to="/expense/dashboard"
+      :to="dashboard"
       :loading="loading"
       :error="failed"
       :empty-label="$t('expense.balance.noPermission')"

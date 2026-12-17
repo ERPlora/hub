@@ -151,7 +151,8 @@ el título va centrado y al inicio si va a la izquierda (una ficha sola ocupa to
 **Entrar**, y al final la firma «© <año> ERPlora» (se abre aparte). Si el negocio ha encendido el botón del chat en
 los ajustes del **Chat** (de entrada está apagado) y tiene el chat abierto (CHAT-F05), abajo a la derecha flota un botón
 redondo con el icono del chat, sin texto («Escribir a <negocio>» como etiqueta y título; sin nombre, «Escríbenos»), que
-abre la página del chat del negocio; el pie deja sitio debajo para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
+abre el chat del negocio en una ventana encima de la página, a pantalla completa en el teléfono, con el botón de cerrar
+arriba; la barra y el pie llevan además «Chat», que abre la misma ventana; el pie deja sitio debajo para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
 si el sistema pide menos movimiento). La pestaña del navegador lleva el logotipo o, sin él, la inicial del nombre en
 el color principal. Se adapta a móvil, tableta y ordenador (Bootstrap 5.3) sin desplazamiento lateral, con la paleta
 elegida en claro o en oscuro; en automático, sigue el dispositivo del visitante y cambia si este cambia con la página
@@ -380,9 +381,12 @@ Pasos:
 3. **Entrar** lleva al acceso de ERPlora y, al entrar, a la app; con la sesión abierta, la dirección abre la app como
    siempre.
 4. Si el negocio ha encendido el botón del chat en los ajustes del Chat (de entrada está apagado) y tiene el chat
-   abierto, el botón redondo del chat de abajo a la derecha abre la página del chat.
+   abierto, el botón redondo del chat de abajo a la derecha abre la página del chat en una ventana encima de la web, y
+   «Chat», en la barra y en el pie, abre la misma ventana; al cerrarla, el visitante sigue en el mismo sitio de la
+   página. Una visita que no abre la ventana no carga el chat.
 5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
-   de los menús del negocio.
+   de los menús del negocio con el aspecto de la web: su diseño, su paleta, su fondo y sus letras, y su barra y su pie,
+   con sus mismos enlaces y «Entrar».
 6. Si Reservas online acepta reservas (su página de reservas está encendida), **Reservar** va en la barra, después de
    «Nuestros menús», y es el primer botón de la portada, delante de «Escríbenos por WhatsApp» (o «Contáctanos») y
    «Cómo llegar»; los dos abren la página de reservas del negocio.
@@ -402,12 +406,14 @@ como mucho un minuto después de encender o apagar la página de reservas (más 
 la página).
 Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva al acceso del equipo; quien hace más de
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
-misma página: **Entrar**, el botón del chat, «Nuestros menús» y **Reservar** llevan a su dirección de erplora.com y, sin página que
-enseñar, el dominio dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón,
+misma página: **Entrar**, el botón del chat y «Chat» (allí sin ventana: llevan a la página del chat), «Nuestros menús»
+y **Reservar** llevan a su dirección de erplora.com y, sin página que
+enseñar, el dominio dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón
+ni «Chat»,
 y con Menús y combos apagada o sin ningún menú publicado, sin «Nuestros menús»; con Reservas online apagada o su
 página de reservas apagada, sin **Reservar**: nunca con un error.
 Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05,
-COMBO-F16, COMBO-F17, ONLINE_BOOKING-F01, ONLINE_BOOKING-F07
+COMBO-F16, COMBO-F17, ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, CHAT-F20
 
 ### WEBSITE-F11 Mostrar una galería de fotos
 Estado: hecho (servidor, pantalla y e2e)
@@ -554,9 +560,11 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   `chat.public.page` (CHAT-F05), con un contexto que solo puede leerla (`chat.public`), si quiere su botón
   (`website_button`: el chat abierto a los clientes en sus ajustes, `is_open`, y el interruptor del botón encendido,
   que empieza apagado), y guarda la respuesta un minuto (`chat_button`), así que una visita servida de la página
-  guardada no abre transacción. Con el Chat apagado, sin él o si no contesta, no hay botón, nunca un error. El botón
-  lleva a `/p/<slug>/chat` en la dirección del negocio y, por su dominio propio, a la misma página en su dirección de
-  erplora.com.
+  guardada no abre transacción. Con el Chat apagado, sin él o si no contesta, no hay botón, nunca un error. En la
+  dirección del negocio el botón abre `/p/<slug>/chat` en una ventana encima de la web, un `iframe` del mismo host que
+  la puerta del Chat deja enmarcar (CHAT-F20), y «Chat», en la barra y en el pie (`_chat_link.html`), abre la misma
+  ventana; por su dominio propio, donde esa página es de otro sitio, el botón y «Chat» son enlaces a la misma página
+  en su dirección de erplora.com.
 - **Reservas online**, solo si está activa en el negocio: la página pública le pregunta por el nombre de su consulta
   `online_booking.public.page` (ONLINE_BOOKING-F01), con un contexto que solo puede leerla (`online_booking.public`), y
   guarda la respuesta un minuto (`booking_link`); con la página de reservas apagada la consulta dice que no existe
@@ -607,7 +615,12 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   lleva.
 - **El botón del chat** (`chat_button`, `templates/website/_chat_button.html`): la página `chat` de `chat.public.page`,
   mientras su respuesta dice `website_button`. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no
-  pinta el trazo de `chatbubbles-outline`.
+  pinta el trazo de `chatbubbles-outline`. En la dirección del negocio (`render_site` sin `hub_address`) es un botón que
+  abre una ventana de Bootstrap (`modal`, `modal-fullscreen-sm-down`) por sus atributos `data-bs-*`, sin script en la
+  página, con su `btn-close` y un `iframe` con la dirección de la página en `data-src`; el paquete de la web
+  (`frontend/website.ts`) importa el `modal` de Bootstrap y `frontend/public/chat.ts`, que se la pone la primera vez
+  que se abre la ventana (`show.bs.modal`). La CSP de la página no cambia: su `default-src 'self'` ya deja enmarcar el
+  mismo host. En el dominio propio es el enlace de siempre.
 - **El enlace a los menús** (`menu_link`): la página `menu` de Menús y combos mientras `combo.public.menu` contesta, es
   decir, mientras hay algún menú publicado (sin ninguno, contesta que no existe). Va el primero de la barra y del pie
   (`_topbar.html` y `_footer_columns.html`, `data-ep-menus`), y con él la barra se despliega aunque no haya secciones.
@@ -820,9 +833,6 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
 
 - **La fuente del catálogo apagada no se ve en la e2e**: ese caso de WEBSITE-F05 lo cubren pytest (servidor) y
   Vitest (editor), no Playwright.
-- **La ventana del chat**: en la dirección del negocio en erplora.com, el botón del chat abrirá el chat en una ventana
-  encima de la web, a pantalla completa en el teléfono, en vez de llevar a su página; en el dominio propio del negocio
-  seguirá llevando a la página del chat. Lo describe el Chat (CHAT-F20), todavía sin hacer.
 
 ## Lo que NO hace, a propósito
 

@@ -73,8 +73,8 @@ export interface ProductPatchIn extends ProductRefIn {
   unit?: UnitCode;
   price_quantity?: DecimalIn;
   pricing_unit?: UnitCode;
-  /** `'0'` removes it. */
-  box_weight?: DecimalIn;
+  /** `null` removes it. */
+  box_weight?: DecimalIn | null;
   track_stock?: boolean;
   /** All of its categories: replaces the ones it had. */
   category_ids?: string[];

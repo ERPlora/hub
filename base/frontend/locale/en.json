@@ -801,7 +801,8 @@
         "appearance": "Appearance",
         "appearanceHelp": "Choose the mode, palette and interface size you prefer.",
         "scale": "Interface size",
-        "scaleHelp": "Scale the whole interface from 80% to 120%. Your choice is saved and applies on every device.",
+        "scaleHelp": "Scale the whole interface from 60% to 120%. It is saved on this device, for whoever uses it.",
+        "scaleNotKept": "This device could not keep the interface size: it applies until the page is reloaded.",
         "palette": "Theme palette",
         "palettes": {
           "erplora": "ERPlora",
@@ -1784,6 +1785,9 @@
     "publicHeader": {
       "logoAlt": "{business} logo",
       "businessFallback": "the business"
+    },
+    "publicSite": {
+      "menu": "Menu"
     },
     "filter": {
       "notWhole": "Enter a whole number."

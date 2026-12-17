@@ -23,6 +23,8 @@ from apps.website.models import Site
 from apps.website.queries.public import page_cache_key
 from apps.website.render import local_day
 from apps.website import reviews
+from apps.website.look import LETTERS
+from apps.website.palettes import resolve
 from apps.website.tests.conftest import (
     HOST,
     HUB_DB,
@@ -40,6 +42,7 @@ from apps.website.tests.conftest import (
 from base.models import Hub
 from base.tenancy.context import current_alias, use_hub
 from base.tests.test_middleware import jump_target
+from base.tests.test_spa import json_block
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("website_manifest")]
 
@@ -315,14 +318,30 @@ def open_chat() -> None:
 
 
 def chat_buttons(page: str) -> list[str]:
-    return re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*\bdata-ep-chat\b', page)
+    """Where the page's chat button opens the chat page: in its window's frame, or by its link."""
+    return chat_windows(page) + chat_links(page)
+
+
+def chat_windows(page: str) -> list[str]:
+    return re.findall(r'<iframe\b[^>]*\bdata-src="([^"]*)"', page)
+
+
+def chat_links(page: str) -> list[str]:
+    return re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*\bdata-ep-chat(?![-\w])', page)
+
+
+def chat_nav(page: str) -> list[str]:
+    """Where «Chat» in the bar and in the footer leads."""
+    return re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*\bdata-ep-chat-link\b', page)
 
 
 def test_an_open_chat_that_wants_it_puts_its_button_on_the_page(client):
-    # flow: WEBSITE-F10 — at the bottom right, to the chat page on the business's address.
+    # flow: WEBSITE-F10 — at the bottom right, opening the chat page on the business's address in a window.
     open_chat()
     publish()
-    assert chat_buttons(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    assert chat_windows(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    assert chat_links(visit(client).content.decode()) == []
+    assert chat_nav(visit(client).content.decode()) == [f"/p/{A.key}/chat"] * 2
     assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in visit(client, language="es").content.decode()
 
 
@@ -336,10 +355,11 @@ def test_until_the_business_switches_it_on_the_page_has_no_button(client, monkey
     assert chat_buttons(visit(client).content.decode()) == []
 
 
-def test_with_the_chat_closed_the_page_has_no_button(client):
+def test_with_the_chat_closed_the_page_has_no_button_nor_link(client):
     run("chat.settings.update", {"open": False, "website_button": True})
     publish()
     assert chat_buttons(visit(client).content.decode()) == []
+    assert chat_nav(visit(client).content.decode()) == []
 
 
 def test_the_kept_page_follows_the_chat_s_switch_within_a_minute(client, monkeypatch):
@@ -353,7 +373,7 @@ def test_the_kept_page_follows_the_chat_s_switch_within_a_minute(client, monkeyp
     later(monkeypatch, 122)
     assert chat_buttons(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
     # One page kept for the publication, painted again each time.
-    assert cache.get(page_cache_key(A.key, 1, "en", local_day(""), "EUR"))["html"].count("data-ep-chat") == 1
+    assert len(chat_buttons(cache.get(page_cache_key(A.key, 1, "en", local_day(""), "EUR"))["html"])) == 1
 
 
 def test_with_the_chat_off_in_the_business_the_page_has_no_button(client, monkeypatch):
@@ -399,6 +419,47 @@ def test_the_kept_page_follows_the_menus_publishing_within_a_minute(client, monk
     run("combo.combo.publish", {"combo": "Menu of the day"})
     later(monkeypatch, 122)
     assert menus_links(visit(client).content.decode()) == [f"/p/{A.key}/menu"] * 2
+
+
+
+# The look the menus' page wears
+
+
+def menus_page(client, language="en"):
+    """The menus' page as a visitor's browser opens it: base's public door with the business's money and, while it
+    publishes its website, the website's look."""
+    response = client.get(f"/p/{A.key}/menu", HTTP_HOST=A_HOST, HTTP_ACCEPT=HTML, HTTP_ACCEPT_LANGUAGE=language)
+    assert response.status_code == 200
+    return json_block(response, "public-door")[1]
+
+
+def test_the_menus_page_wears_the_published_site_s_look_in_the_visitor_s_language(client):
+    # flow: COMBO-F17 — the template, palette, letters, name and links of the site, as the page paints them.
+    make_combo("Menu of the day", is_published=True)
+    publish(template="minimal")
+    look = menus_page(client, language="es")["look"]
+    assert (look["template"], look["letters"], look["name"]) == ("minimal", LETTERS["minimal"], "Pepe's Bistro")
+    assert look["light"]["primary"] == resolve("forest", None)["light"]["primary"]
+    assert look["bar_links"][0] == look["footer_links"][0] == {"href": f"/p/{A.key}/menu", "label": "Nuestros menús"}
+    assert look["login"] == {"href": "/auth/login", "label": "Entrar"}
+
+
+def test_without_a_published_site_the_menus_page_wears_no_look(client):
+    make_combo("Menu of the day", is_published=True)
+    assert "look" not in menus_page(client)
+    publish()
+    run("website.site.unpublish")
+    assert "look" not in menus_page(client)
+
+
+def test_a_site_gone_offline_after_the_check_gives_no_look(rf):
+    # Between «is it published?» and the look the owner may take it offline: the page then wears none.
+    publish()
+    request = rf.get(f"/p/{A.key}/menu", HTTP_HOST=A_HOST)
+    request.hub, request.LANGUAGE_CODE = Hub.objects.get(slug=A.key), "en"
+    assert public_home.look(request)["template"] == "classic"
+    run("website.site.unpublish")
+    assert public_home.look(request) is None
 
 
 # «Book», to the booking page

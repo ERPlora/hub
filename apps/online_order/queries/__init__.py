@@ -54,6 +54,7 @@ from base.catalog_groups import every_row, product_groups
 from base.operations import business_name, call
 from base.qr import public_url
 from . import delivery_zones as delivery_zones
+from . import qr_cards as qr_cards
 from . import said as said
 from . import table_check as table_check
 from . import table_payment as table_payment

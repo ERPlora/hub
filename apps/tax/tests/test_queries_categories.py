@@ -10,7 +10,7 @@ import pytest
 from django.utils import timezone, translation
 from live.errors import NotFound
 
-from apps.tax.models import TaxCategory
+from apps.tax.models import TaxCategory, TaxRule
 from apps.tax.queries.categories import tax_category_name
 from apps.tax.schemas.categories import CategoryGetIn
 from base.models import Hub
@@ -109,12 +109,15 @@ def test_categories_sort_by_any_column_of_the_screen(no_seed):
     assert keys(sort="is_system", dir="desc")[0] == "product.c"
 
 
-def test_only_active_categories_are_listed_and_the_row_says_it(no_seed):
+def test_the_active_categories_to_begin_with_and_the_deactivated_ones_on_asking(no_seed):
     category("product.a")
     TaxCategory.objects.create(key="product.old", name="Old", is_active=False)
     page = categories()
     assert [(r.key, r.is_active) for r in page.rows] == [("product.a", True)]
     assert page.total == 1
+    inactive = categories(status="inactive")
+    assert ([(r.key, r.is_active) for r in inactive.rows], inactive.total) == ([("product.old", False)], 1)
+    assert [(r.key, r.is_active) for r in categories(status="all").rows] == [("product.a", True), ("product.old", False)]
 
 
 def test_an_own_category_is_found_by_its_own_text(no_seed):
@@ -223,3 +226,17 @@ def test_a_category_says_the_rate_of_the_businesss_country_never_another_one():
     with use_hub(Hub.objects.get(slug=A.key)):
         assert label("product.generic") == "Producto — general · 23\xa0%"
         assert label("restaurant.food") == "Restauración — comida"
+
+
+def test_a_line_is_charged_only_at_a_category_that_exists_and_is_active(no_seed):
+    # TAX-F21: the one rule every app that sells with a category reads (a product, a service, a section, an option,
+    # a menu): a deactivated category is as none, also in a list's filter.
+    from apps.tax.queries.categories import chargeable, not_chargeable
+
+    live = category("product.a")
+    gone = TaxCategory.objects.create(key="product.gone", name="Gone", is_active=False)
+    assert [chargeable(live), chargeable(gone), chargeable(None)] == [True, False, False]
+    rule(live)
+    rule(gone)
+    refused = TaxRule.objects.filter(not_chargeable("category"))
+    assert [found.category.key for found in refused] == ["product.gone"]

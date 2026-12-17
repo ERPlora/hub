@@ -143,11 +143,15 @@ same option may be picked more than once" and "Save"), which becomes "Course · 
 one.
 
 #### Menus page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:d07398d3805e -->
+<!-- from WORKBOOK.md sha256:55ba43b4b351 -->
 The one the customer sees on their phone, without signing in, at `/p/<business>/menu` of the business's address
-(`https://bar-pepe.erplora.com/p/bar-pepe/menu`): the business's logo and name with "Our menus" and, below, each
-published menu the till offers now, with its photo, its name, its closed price and its courses with what can be picked
-today (COMBO-F17). It has no side menu nor app bar: only the menus.
+(`https://bar-pepe.erplora.com/p/bar-pepe/menu`): "Our menus" and, below, each published menu the till offers now, with
+its photo, its name, its closed price and its courses with what can be picked today (COMBO-F17). With more than one
+menu, a tab per menu, with its name, shows one at a time; with only one, there are no tabs. If the business has its
+website published, the page wears its look: its design, its palette, its background and its letters, and the
+website's bar and footer from edge to edge, with its links (also those of its sections, which lead to the website),
+"Our menus" marked and "Log in". Without a published website, the business's logo and name head the page. It has no
+side menu nor app bar: only the menus.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:572bdb5a50b9 -->
@@ -652,29 +656,42 @@ the assistant does not offer it. Through the assistant, a name that fits several
 Involved: COMBO-F03, COMBO-F04, COMBO-F17, COMBO-F18
 
 ### COMBO-F17 See the published menus from a phone, without a session
-<!-- from WORKBOOK.md sha256:13187848cf94 -->
+<!-- from WORKBOOK.md sha256:be8caa6aedf4 -->
 Status: done
 Actor: customer (without a session)
 Screen: Menus page (`/p/<business>/menu`, on the business's address)
 Steps:
 1. The customer opens the business's menus address from a link, without signing in.
-2. At the top, the business's logo and name with "Our menus". Below, each published menu the till offers now, in the
-   order of the list of menus: its photo, its name and its closed price in the business's currency ("€13.90"); and
-   each course ("Starters", "Mains"…) with what can be picked today, each choice with its supplement with its sign if
-   it has one ("+€2.00") and its allergens ("Allergens: Gluten, Milk").
-3. The page reads the menus when it opens: a dish that sells out, a price that changes or a menu taken off sale shows
-   when it is opened again, without publishing anything again.
-4. The page's texts come in the customer's language (Spanish or English); the names of the menus, the courses and the
+2. At the top, "Our menus". If the business has its website published, the page wears the website's look: its
+   design, its palette and its background (light or dark as the website; in "Automatic", as the phone) and its letters,
+   with the website's bar and footer from edge to edge and with its design's character (in Bold, dark and in capitals;
+   in Minimal, the name in spaced capitals and the footer without a band). The bar carries the business's logo and
+   name, which lead to the website, its links ("Our menus", marked, "Book" if the business takes bookings online,
+   "Chat" if the website carries it, which opens the chat's page, and the website's sections, which lead to each one)
+   and "Log in"; on a phone or a tablet upright, the links fold behind "Menu". The footer carries the name, its line,
+   "Our menus", "Chat" if the website carries it, the sections, "Log in" and the credit. Without a
+   published website, the business's logo and name head the page.
+3. With more than one menu published, below there is a tab per menu, with its name and in the order of the list of
+   menus, and only the chosen one shows: on opening, the first. The address remembers the open menu: on reloading it,
+   sharing it or from a QR made with it the same menu opens, and one that names a menu no longer
+   published opens the first. With a single menu published there are no tabs.
+4. Of the menu shown: its photo, its name and its closed price in the business's currency ("€13.90"); and each course
+   ("Starters", "Mains"…) with what can be picked today, each choice with its supplement with its sign if it has one
+   ("+€2.00") and its allergens ("Allergens: Gluten, Milk").
+5. The page reads the menus when it opens: a dish that sells out, a price that changes or a menu taken off sale shows
+   when it is opened again, without publishing anything again; the same goes for the website's look, which is that of
+   its last publication.
+6. The page's texts come in the customer's language (Spanish or English); the names of the menus, the courses and the
    products, as the business wrote them.
 In: the published menus, as the till offers them (COMBO-F07): on sale, that can be completed and with their choices
-available; the business's name and logo.
+available; the business's name and logo; and, with the website published, its look (WEBSITE-F02, WEBSITE-F07).
 Out: nothing; it only reads.
 If it fails: with no menu published, or with Menus and combos off, the address answers as a page that does not exist
 ("This page does not exist"). With menus published but none on sale now: "No menu is on sale right now.". If the
 menus cannot be read: "The menus could not be loaded.", with the reason and "Retry". What belongs to the team never
 shows: the kitchen name, the VAT category, how it is billed, the choices sold out or no longer sold, and the menus not
 published. Another business's address shows nothing of this one.
-Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
+Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16, WEBSITE-F02, WEBSITE-F07, WEBSITE-F10
 
 ### COMBO-F18 Share the menus page: its link and its QR code
 <!-- from WORKBOOK.md sha256:f71b568660b3 -->

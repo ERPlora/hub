@@ -24,9 +24,9 @@ __all__ = ["in_business_a"]
 pytestmark = HUB_DB
 
 SET = "base.profile.preferences_set"
-MINE = {"language": "es", "theme_mode": "dark", "palette": "forest", "ui_scale": 120}
+MINE = {"language": "es", "theme_mode": "dark", "palette": "forest"}
 #: The key under ``base.profile.prefs`` of base's catalogue that «My profile» names each of these preferences by.
-SCREEN_KEYS = {"language": "language", "ui_scale": "scale"}
+SCREEN_KEYS = {"language": "language", "theme_mode": "mode", "palette": "palette"}
 
 
 def line(arguments: dict, language: str) -> list[tuple]:
@@ -55,7 +55,6 @@ def owner(make_user) -> OperationContext:
         ({"language": "en"}, "English"),
         ({"theme_mode": "light"}, "Claro"),
         ({"palette": "ocean"}, "Océano"),
-        ({"ui_scale": 90}, "90%"),
     ],
 )
 def test_the_card_says_the_one_preference_asked_and_the_yes_changes_only_that(owner, arguments, value):
@@ -68,7 +67,7 @@ def test_the_card_says_the_one_preference_asked_and_the_yes_changes_only_that(ow
 
 
 def test_what_the_model_leaves_as_null_is_neither_said_nor_changed(owner):
-    plan = turn_as(owner, call(SET, {"language": "en", "theme_mode": None, "palette": None, "ui_scale": None}))
+    plan = turn_as(owner, call(SET, {"language": "en", "theme_mode": None, "palette": None}))
     assert [field["name"] for field in plan["confirm"]["fields"]] == ["language"]
     yes_to(plan, turn_of=partial(turn_as, owner))
     assert kept(owner) == {**MINE, "language": "en"}
@@ -87,16 +86,16 @@ def test_preferences_that_name_none_show_no_card(owner, arguments):
             "en",
             [
                 ("language", "text", "Language", "The business's language"),
-                ("theme_mode", "text", "Appearance", "The business's appearance"),
-                ("palette", "text", "Palette", "The business's palette"),
+                ("theme_mode", "text", "Theme", "The business's appearance"),
+                ("palette", "text", "Theme palette", "The business's palette"),
             ],
         ),
         (
             "es",
             [
                 ("language", "text", "Idioma", "El idioma del negocio"),
-                ("theme_mode", "text", "Apariencia", "La apariencia del negocio"),
-                ("palette", "text", "Paleta", "La paleta del negocio"),
+                ("theme_mode", "text", "Tema", "La apariencia del negocio"),
+                ("palette", "text", "Paleta de tema", "La paleta del negocio"),
             ],
         ),
     ],
@@ -109,7 +108,7 @@ def test_back_to_the_business_s_is_said_and_never_left_blank(language, expected)
 @pytest.mark.parametrize("language", ["en", "es"])
 @pytest.mark.parametrize(("name", "key"), SCREEN_KEYS.items())
 def test_the_card_names_a_preference_as_my_profile_does(name, key, language):
-    """A setting has one name: the card says the one «My profile» shows («Interface size», never «Interface scale»)."""
+    """A setting has one name: the card says the one «My profile» shows."""
     catalogue = json.loads((Path(settings.BASE_DIR) / f"base/frontend/locale/{language}.json").read_text())
     [(_, _, label, _)] = line({name: MINE[name]}, language)
     assert label == catalogue["base"]["profile"]["prefs"][key]

@@ -73,6 +73,7 @@ DocumentType = Literal[
     "barcode_label",
     "cash_session_report",
     "prebill",
+    "qr_card",
     "generic",
 ]
 SortDir = Literal["asc", "desc"]

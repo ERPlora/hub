@@ -285,7 +285,7 @@ cierra sin preguntar (BASE-F05).
 | PRINTING-F24 | El logo del negocio sale en el tique, la cuenta y la factura | común | hecho |
 | PRINTING-F25 | Poner en automático una impresora de red recién sacada de la caja | común | hecho |
 | PRINTING-F26 | Dejar la cuenta y el tique a la caja principal | común | hecho |
-| PRINTING-F27 | Poner en marcha una impresora WiFi recién sacada de la caja | común | no hecho — falta en la app de ERPlora para Android y en la ventana «Configurar mi impresora de red» |
+| PRINTING-F27 | Poner en marcha una impresora WiFi recién sacada de la caja | común | parcial — falta probarlo con una impresora tal como es desde la versión 1.1.42 de la app, también el camino a mano |
 | PRINTING-F28 | Poner en marcha una impresora Epson WiFi recién sacada de la caja | común | no hecho — hecho según la documentación de Epson, falta probarlo con una impresora |
 
 ### PRINTING-F01 Ver cómo va la impresión
@@ -1001,11 +1001,12 @@ Implicados: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Poner en marcha una impresora WiFi recién sacada de la caja
-Estado: no hecho — falta, en la app de ERPlora para Android, unirse un momento a la red que emite la impresora,
-pasarle la WiFi del negocio, reiniciarla y encontrarla después en ella; y, en la ventana «Configurar mi impresora de
-red», la marca «Iggual WiFi» con su formulario y la ayuda del botón de la impresora (ERPlora/app#123). Falta también
-el camino a mano, con «Poner los datos de mi impresora» y «Rellenar con una foto», y que la app acepte esos datos
-(hub#3590)
+Estado: parcial — la app de ERPlora para Android, desde la versión 1.1.42, y la ventana «Configurar mi impresora de
+red» hacen todos los pasos, también el camino a mano con «Poner los datos de mi impresora» y «Rellenar con una foto».
+Con una impresora delante falta probar el camino automático tal como es desde esa versión (la prueba que se hizo con
+una impresora es de una versión anterior), el camino a mano con una unidad que traiga otra red, otra clave u otra
+dirección, la foto de su hoja, una impresora de otra familia y una clave de WiFi equivocada o con símbolos (hub#3590,
+ERPlora/app#123)
 Actor: administrador, responsable
 Pantalla: Impresoras (ventanas «Buscar impresoras» y «Configurar mi impresora de red»; solo dentro de la app de ERPlora
 para Android 10 o superior)
@@ -1232,8 +1233,8 @@ unidades de la moneda (12.50), con `decimals` si no son 2, y las fechas, ya escr
 | Campo | Qué es |
 |---|---|
 | `job_key` | Clave de idempotencia de quien pide (≤ 128): dos peticiones con la misma clave son **un** trabajo; la segunda contesta `duplicate: true` con el que ya estaba. Sin clave, Impresión pone una. |
-| `document_type` | Uno de los ocho que la impresora sabe pintar: `receipt`, `kitchen_order`, `invoice`, `delivery_note`, `barcode_label`, `cash_session_report`, `prebill`, `generic`. Otro es 422. |
-| `document` | El documento **estructurado** (objeto JSON, ≤ 512 KB): nunca HTML para una térmica. Los campos son los que lee `crates/peripherals/src/escpos.rs` de la app (abajo). |
+| `document_type` | Uno de los que la impresora sabe pintar: `receipt`, `kitchen_order`, `invoice`, `delivery_note`, `barcode_label`, `cash_session_report`, `prebill`, `qr_card`, `generic`. Otro es 422. |
+| `document` | El documento **estructurado** (objeto JSON, ≤ 512 KB): nunca HTML para una térmica. Los campos son los que lee `crates/peripherals/src/escpos` de la app (abajo). |
 | `format` | `receipt` (térmica, de fábrica) o `a4` (impresora del sistema). |
 | `html` | La página A4 completa (≤ 2 MB, sin scripts) cuando `format` es `a4`; obligatoria entonces y prohibida si no. |
 | `usage` | La función: `receipt`, `kitchen`, `bar` o `label`. Sin ella sale del documento: `kitchen_order` → cocina, `barcode_label` → etiquetas, el resto → tiques. |
@@ -1302,6 +1303,12 @@ Campos del documento que lee la impresora (los demás se ignoran):
 - `cash_session_report`: `receipt_id` (la sesión), `date`, `cashier`, `opening_balance`, `closing_balance`,
   `transactions` (`label`, `amount`).
 - `delivery_note`: `receipt_id`, `customer_name`, `delivery_address`, `items` (`name`, `quantity`).
+- `qr_card`, la tarjeta del QR de una mesa: `title` (la mesa, «Mesa 4»), `detail` (su zona), `scan` (lo que hace
+  escanear, «Escanea para pedir») y `qr_data` (la dirección de la página de la mesa, que abre su QR). Exige `qr_data`
+  (422 si falta). La app del dispositivo la pinta de arriba abajo, con el QR a unos 35 mm (HUB_PERIPHERALS-F17 de
+  ERPlora/app). Una app del dispositivo anterior a este papel rechaza el trabajo (`unknown_document_type`): vuelve a
+  la cola hasta 5 entregas y queda fallido con «Este dispositivo no ha podido preparar el documento. Actualiza la app
+  de ERPlora.». Hoy no la pide ninguna app; la pedirá Pedidos online desde la fila de cada mesa (hub#3643).
 - `generic`: `title` y cualquier par clave–valor.
 
 **Lo que hace `base` con `/ws/print`.** El protocolo: `hello` con la sesión en el primer mensaje y el `deviceId`, `ready`, `claim`, `job`,
@@ -1551,15 +1558,18 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   app del dispositivo barre también la red de cada dirección privada suya (su wifi o su cable), no solo la de su
   ruta hacia internet (`discovery.rs` de `ERPlora/app`, app#19); falta probarlo en la tablet con una impresora de
   verdad en una red así. Lo del Hub está («Buscar impresoras», sus avisos y el alta por la dirección, PRINTING-F03).
-- **Poner en marcha una impresora WiFi (PRINTING-F27)**: falta la variante de la app de ERPlora para Android
-  (HUB_APP-F36 de `ERPlora/app`: unirse a la red que emite la impresora, pasarle la WiFi del negocio, reiniciarla y
-  encontrarla en la WiFi del negocio con su dirección y su MAC) y, en la ventana «Configurar mi impresora de red», la
-  marca «Iggual WiFi» con «Red WiFi», «Clave de la WiFi», los mensajes de espera y los pasos del botón de la impresora.
-  La clave va de la ventana a la app y de la app a la impresora: no la recibe ninguna operación del Hub ni se escribe
-  en un registro (ERPlora/app#123). Falta también el camino a mano: en la ventana, «Poner los datos de mi impresora»
-  con sus tres campos y «Rellenar con una foto», que lee la hoja de configuración con la misma pieza que Gastos y el
-  menú del día; en la app, que la orden acepte la red, la clave y la dirección de la impresora y avise de una
-  impresora de otra familia (hub#3590).
+- **Probar con una impresora la puesta en marcha de la impresora WiFi (PRINTING-F27)**: la app de ERPlora para Android,
+  desde la 1.1.42 (HUB_APP-F36 de `ERPlora/app`), y la ventana «Configurar mi impresora de red» ya ponen en marcha la
+  Iggual WiFi: la tableta se une a la red que emite la impresora, le pasa la WiFi del negocio, la reinicia y la
+  encuentra en la WiFi del negocio con su dirección y su MAC. La clave va de la ventana a la app y de la app a la
+  impresora: no la recibe ninguna operación del Hub ni se escribe en un registro. También está el camino a mano:
+  «Poner los datos de mi impresora» con sus tres campos y «Rellenar con una foto», que lee la hoja de configuración con
+  la misma pieza que Gastos y el menú del día (`printing.printer.read_sheet`); la orden de la app acepta la red, la
+  clave y la dirección de la impresora y avisa de una impresora de otra familia. Falta probar con una impresora de
+  verdad el camino automático tal como es desde la 1.1.42, que busca la red de la impresora por el principio de su
+  nombre y le pide la dirección a quien la reparte en esa red (la prueba que se hizo es de una versión anterior), el
+  camino a mano con una unidad que traiga otra red, otra clave u otra dirección, la foto de su hoja, una impresora de
+  otra familia y una clave de WiFi equivocada o con símbolos (hub#3590, ERPlora/app#123).
 - **Probar con una impresora la Xprinter (PRINTING-F25) y la Epson WiFi (PRINTING-F28)**: la app de ERPlora las
   configura según la documentación de cada fabricante (ERPlora/app#154 y #153), sin haberlas probado con una impresora
   de verdad. La ventana lee de la marca que manda la app si es WiFi (`wifi`) y si pide la contraseña de la impresora

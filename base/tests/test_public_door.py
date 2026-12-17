@@ -28,7 +28,7 @@ from apps.online_booking.tests.conftest import (
     no_rule_of_hours,
     open_salon,
 )
-from base import activation
+from base import activation, public_home
 from base.image_catalog import catalog_image
 from base.media import media
 from base.models.activation import AppActivation
@@ -82,16 +82,39 @@ def test_the_booking_page_is_the_shell_for_a_visitor_without_a_session(client):
     assert "no-store" in response["Cache-Control"]
 
 
+def test_the_page_wears_the_look_of_the_business_s_published_website(client, monkeypatch):
+    # The website's template, palette and letters reach the page with its HTML: it paints in them from the start.
+    look = {"template": "classic", "mode": "light"}
+    monkeypatch.setattr(public_home, "look", lambda request: look if request.hub.slug == A.key else None)
+    _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
+    assert door_block == {"currency": "EUR", "currency_decimals": 2, "look": look}
+    monkeypatch.setattr(public_home, "look", lambda request: None)
+    _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
+    assert door_block == {"currency": "EUR", "currency_decimals": 2}
+
+
+def policy(response) -> dict[str, str]:
+    """``response``'s Content Security Policy by directive, its nonce masked."""
+    nonce = csp_nonce(response)
+    return {name: value.replace(nonce, "<nonce>") for name, value in csp_directives(response).items()}
+
+
 def test_its_content_security_policy_is_the_shell_s_strict_one(client):
     page = client.get(PAGE, HTTP_HOST=HOST)
     shell = client.get("/demo/items", HTTP_HOST=HOST)
-
-    def policy(response) -> dict[str, str]:
-        nonce = csp_nonce(response)
-        return {name: value.replace(nonce, "<nonce>") for name, value in csp_directives(response).items()}
-
     assert policy(page) == policy(shell)
     assert "'unsafe-inline'" not in policy(page)["script-src"]
+
+
+def test_a_page_is_framed_by_nobody_unless_its_app_lets_its_own_host_frame_it(client, monkeypatch):
+    shut = client.get(PAGE, HTTP_HOST=HOST)
+    assert (policy(shut)["frame-ancestors"], shut["X-Frame-Options"]) == ("'none'", "DENY")
+    # The website's window frames the chat page on the business's own host: the app names the page in `public_framed`.
+    monkeypatch.setattr(apps.get_app_config("online_booking"), "public_framed", {"book"}, raising=False)
+    for path in (PAGE, link(TOKEN)):
+        framed = client.get(path, HTTP_HOST=HOST)
+        assert policy(framed) == {**policy(shut), "frame-ancestors": "'self'"}
+        assert framed["X-Frame-Options"] == "SAMEORIGIN"
 
 
 @pytest.mark.parametrize(

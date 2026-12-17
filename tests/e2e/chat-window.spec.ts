@@ -1,0 +1,188 @@
+// flow: CHAT-F20 CHAT-F24
+// The chat in a window over the business's published website, in a hidden Chrome (chat-helpers.ts): with the chat's
+// button on, the visitor's page asks nothing of the chat until its round button is tapped; then a window opens over the
+// website with the chat page in its frame, the visitor starts a conversation with their email and the team sees it at
+// once in the Hub; closed, the visitor is still on the website, and opened again their conversation is still there. On
+// a phone the window fills the screen. «Chat» in the bar and in the footer opens the same window, and closing it leaves
+// the visitor where they were. In the window each answer of the team rings, the tap on the website being enough for the
+// browser to let it sound; closed, it rings nothing, then or when it opens again. Captured open at the three sizes, in
+// Spanish.
+import { expect, type Frame, type Locator, type Page, test } from '@playwright/test';
+
+import { A } from './stack';
+import {
+  atEachSize,
+  BUSINESS,
+  composerBox,
+  conversationOf,
+  conversationRow,
+  countNotes,
+  customerBrowser,
+  forgetChatLimits,
+  messagesBy,
+  notes,
+  sendText,
+  teamAnswers,
+  teamAt,
+  websiteChatSpec,
+} from './chat-helpers';
+import { forgetWebsiteAnswer } from './website-helpers';
+
+test.describe.configure({ mode: 'serial' });
+
+websiteChatSpec({ open: true, website_button: true });
+
+const PHONE = { width: 390, height: 844 };
+/** A desk with a short window: the website of the run's business fits one screen at a desk's usual height. */
+const SHORT_DESK = { width: 1440, height: 400 };
+const button = (page: Page) => page.locator('button[data-ep-chat]');
+const chatWindow = (page: Page) => page.locator('#ws-chat-window');
+const frame = (page: Page) => chatWindow(page).locator('iframe');
+/** The chat page inside the window's frame. */
+const chat = (page: Page) => page.frameLocator('#ws-chat-window iframe').locator('body');
+/** The window's frame, to count what its chime rang. */
+const chatFrame = (page: Page): Frame => page.frames().find((one) => new URL(one.url()).pathname === '/p/a/chat')!;
+/** «Chat» in the bar or in the footer. */
+const chatLink = (page: Page, part: 'topbar' | 'footer') => page.locator(`[data-ep-section="${part}"] [data-ep-chat-link]`);
+/** Long enough for the chat page's next read, every 10 s. */
+const NEXT_READ = { timeout: 20_000 };
+
+async function openWindow(page: Page): Promise<void> {
+  await button(page).click();
+  await expect(chatWindow(page)).toBeVisible();
+  await expect(chatWindow(page)).toHaveClass(/\bshow\b/);
+}
+
+async function closeWindow(page: Page): Promise<void> {
+  await chatWindow(page).locator('.btn-close').click();
+  await expect(chatWindow(page)).toBeHidden();
+}
+
+/** `link` opens the chat page in the window over the website, and closing it leaves the visitor on the website. */
+async function opensTheWindow(page: Page, link: Locator): Promise<void> {
+  await link.click();
+  await expect(chatWindow(page)).toHaveClass(/\bshow\b/);
+  await expect(chat(page).getByTestId('chat-door-title')).toHaveText('Chat');
+  await closeWindow(page);
+  await expect(page).toHaveURL(`${A}/`);
+}
+
+test('CHAT-F20: the website’s button opens the chat in a window over it, loaded only then; what the visitor writes reaches the Hub', async ({ browser }) => {
+  const email = `ventana.${Date.now()}@cliente.example`;
+  const text = 'Hola, ¿tenéis mesa para cuatro el viernes?';
+  forgetWebsiteAnswer('chat');
+  forgetChatLimits();
+  const visitor = await customerBrowser(browser);
+  const asked: string[] = [];
+  visitor.page.on('request', (request) => asked.push(new URL(request.url()).pathname));
+  try {
+    const { page } = visitor;
+    await page.goto(`${A}/`);
+    await expect(button(page)).toHaveAttribute('aria-label', `Escribir a ${BUSINESS}`);
+    await expect(button(page)).toHaveText('');
+    await expect(frame(page)).not.toHaveAttribute('src', /./);
+    expect(asked.filter((path) => path.startsWith('/p/a/')), 'nothing of the chat before the button').toEqual([]);
+
+    await openWindow(page);
+    await expect(frame(page)).toHaveAttribute('src', '/p/a/chat');
+    await expect(frame(page)).toHaveAttribute('title', `Escribir a ${BUSINESS}`);
+    await expect(chatWindow(page).locator('.btn-close')).toHaveAttribute('aria-label', 'Cerrar');
+    await expect(chat(page).getByTestId('chat-door-title')).toHaveText('Chat');
+    await chat(page).getByTestId('chat-start-email').locator('input').fill(email);
+    await sendText(chat(page), text);
+    await expect(chat(page).getByTestId('chat-start-email')).toHaveCount(0);
+
+    const team = await teamAt(browser, '/chat/conversations');
+    const conversation = (await conversationOf(team.context, email))!;
+    expect(conversation, 'the visitor’s conversation reached the Hub').toBeTruthy();
+    expect(conversation.unread).toBe(true);
+    await expect(conversationRow(team.page, conversation.id).getByTestId('chat-conversations-unread-name')).toHaveText(email);
+
+    await closeWindow(page);
+    await expect(page).toHaveURL(`${A}/`);
+    await openWindow(page);
+    await expect(messagesBy(chat(page), 'customer')).toHaveCount(1);
+    await expect(messagesBy(chat(page), 'customer')).toContainText(text);
+    await expect(composerBox(chat(page))).toBeVisible();
+    await atEachSize(page, 'website-window', () => expect(messagesBy(chat(page), 'customer')).toContainText(text));
+  } finally {
+    await visitor.context.close();
+  }
+});
+
+test('CHAT-F20: on a phone the window fills the screen, with its close button at the top', async ({ browser }) => {
+  forgetWebsiteAnswer('chat');
+  const visitor = await customerBrowser(browser, PHONE);
+  try {
+    const { page } = visitor;
+    await page.goto(`${A}/`);
+    await openWindow(page);
+    await expect(chat(page).getByTestId('chat-door-title')).toHaveText('Chat');
+    await expect
+      .poll(async () => chatWindow(page).locator('.modal-content').boundingBox(), { message: 'the window fills the phone' })
+      .toEqual({ x: 0, y: 0, width: PHONE.width, height: PHONE.height });
+    const close = await chatWindow(page).locator('.btn-close').boundingBox();
+    expect(close!.y, 'the close button at the top').toBeLessThan(64);
+    await closeWindow(page);
+    await expect(button(page)).toBeVisible();
+  } finally {
+    await visitor.context.close();
+  }
+});
+
+test('CHAT-F20: «Chat» in the bar and in the footer opens the same window over the page, and closing it leaves the visitor where they were', async ({ browser }) => {
+  forgetWebsiteAnswer('chat');
+  const visitor = await customerBrowser(browser, SHORT_DESK);
+  try {
+    const { page } = visitor;
+    await page.goto(`${A}/`);
+    await expect(chatLink(page, 'topbar')).toHaveText('Chat');
+    await expect(chatLink(page, 'footer')).toHaveText('Chat');
+    await expect(chatWindow(page)).toHaveCount(1);
+
+    await opensTheWindow(page, chatLink(page, 'topbar'));
+    await chatLink(page, 'footer').scrollIntoViewIfNeeded();
+    const scrolled = await page.evaluate(() => window.scrollY);
+    expect(scrolled, 'the footer is down the page').toBeGreaterThan(0);
+    await opensTheWindow(page, chatLink(page, 'footer'));
+    expect(await page.evaluate(() => window.scrollY), 'still where the visitor was').toBe(scrolled);
+  } finally {
+    await visitor.context.close();
+  }
+});
+
+test('CHAT-F24: in the window each answer rings, a tap on the website being enough; closed, it rings nothing, then or once open again', async ({ browser }) => {
+  const email = `ventana.timbre.${Date.now()}@cliente.example`;
+  forgetWebsiteAnswer('chat');
+  forgetChatLimits();
+  const visitor = await customerBrowser(browser);
+  try {
+    const { context, page } = visitor;
+    await countNotes(context);
+    await page.goto(`${A}/`);
+    await openWindow(page);
+    await chat(page).getByTestId('chat-start-email').locator('input').fill(email);
+    await sendText(chat(page), '¿Hacéis tartas por encargo?');
+    const team = await teamAt(browser, '/');
+    const { id } = (await conversationOf(team.context, email))!;
+
+    await teamAnswers(team.context, id, 'Sí, con dos días de antelación.');
+    await expect(messagesBy(chat(page), 'agent')).toHaveCount(1, NEXT_READ);
+    await expect.poll(() => notes(chatFrame(page)), { message: 'the window rang its two notes' }).toBe(2);
+
+    await closeWindow(page);
+    await teamAnswers(team.context, id, '¿Para cuántas personas?');
+    await expect(messagesBy(chat(page), 'agent')).toHaveCount(2, NEXT_READ);
+    await openWindow(page);
+    expect(await notes(chatFrame(page)), 'closed, the window rang nothing, then or once open').toBe(2);
+
+    await page.reload();
+    await openWindow(page);
+    await expect(messagesBy(chat(page), 'agent')).toHaveCount(2);
+    await teamAnswers(team.context, id, 'Te mando los sabores por aquí.');
+    await expect(messagesBy(chat(page), 'agent')).toHaveCount(3, NEXT_READ);
+    await expect.poll(() => notes(chatFrame(page)), { message: 'the tap on the website let the window ring' }).toBe(2);
+  } finally {
+    await visitor.context.close();
+  }
+});

@@ -75,8 +75,8 @@ for (const language of ['es', 'en'] as const) {
 }
 
 const ONE_PREFERENCE = {
-  es: { open: openPanelInSpanish, line: 'Cambiar en Mi perfil: Tamaño de la interfaz: 110%' },
-  en: { open: openPanelAtTheDesk, line: 'Change in My profile: Interface size: 110%' },
+  es: { open: openPanelInSpanish, line: 'Cambiar en Mi perfil: Paleta de tema: Océano' },
+  en: { open: openPanelAtTheDesk, line: 'Change in My profile: Theme palette: Ocean' },
 };
 const SIZES = [...VIEWPORTS, { label: '1280x720', width: 1280, height: 720 }];
 for (const language of ['es', 'en'] as const) {
@@ -84,7 +84,7 @@ for (const language of ['es', 'en'] as const) {
     const KEY = `FIX-HUB-2336-CARD-ONE-CHOICE-${language}`;
     const { context, page, turnedOn } = await signedInWith(browser, []);
     await ONE_PREFERENCE[language].open(page);
-    await askForACard(page, `E2E-ASK base__profile__preferences_set ${JSON.stringify({ ui_scale: 110 })}`);
+    await askForACard(page, `E2E-ASK base__profile__preferences_set ${JSON.stringify({ palette: 'ocean' })}`);
     for (const vp of SIZES) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await expect(card(page).getByText(ONE_PREFERENCE[language].line, { exact: true })).toBeVisible();
