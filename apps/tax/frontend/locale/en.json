@@ -14,8 +14,15 @@
     "yes": "Yes",
     "no": "No",
     "add": "Add",
+    "save": "Save",
     "noResults": "No results",
     "noResultsMessage": "Nothing matches your search or filters.",
+    "status": {
+      "label": "Filter by status",
+      "active": "Active",
+      "inactive": "Deactivated",
+      "all": "All"
+    },
     "types": {
       "vat": "VAT",
       "igic": "IGIC (Canary Islands)",
@@ -64,7 +71,18 @@
         "title": "New tax category",
         "keyPlaceholder": "restaurant.food",
         "namePlaceholder": "general VAT",
-        "descriptionPlaceholder": "optional"
+        "descriptionPlaceholder": "optional",
+        "titleEdit": "Edit tax category"
+      },
+      "actions": {
+        "edit": "Edit",
+        "deactivate": "Deactivate",
+        "restore": "Restore"
+      },
+      "deactivate": {
+        "title": "Deactivate tax category",
+        "message": "It will no longer be offered when choosing the tax category of a product, a service or a menu, and whatever still has it cannot be sold until it gets another one or you restore this one. What was already sold does not change.",
+        "confirm": "Deactivate category"
       }
     },
     "rules": {
@@ -86,12 +104,6 @@
         "validFrom": "Valid from",
         "validTo": "Valid to",
         "active": "Active"
-      },
-      "status": {
-        "label": "Filter by status",
-        "active": "Active",
-        "inactive": "Deactivated",
-        "all": "All"
       },
       "rateRange": "%",
       "actions": {

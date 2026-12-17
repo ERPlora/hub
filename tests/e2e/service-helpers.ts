@@ -97,11 +97,11 @@ export async function pick(page: Page, testid: string, query: string, text: stri
  */
 export async function rowAction(page: Page, table: string, id: string, action: string, within: Locator = shown(page)): Promise<void> {
   const { hook, menuHook } = rowHooks(table, id, action);
-  const landed = await clickLanding(page, within.locator(`[data-testid=${hook}]`).or(within.locator(`[data-testid=${menuHook}]`)).first());
+  const landed = await clickLanding(page, within.locator(`[data-testid="${hook}"]`).or(within.locator(`[data-testid="${menuHook}"]`)).first());
   if (landed === hook) return;
   if (landed !== menuHook) throw new Error(`rowAction ${hook}: the click landed on ${landed ?? 'nothing'}, neither the button nor «⋮»`);
-  const entry = page.locator(`ion-popover [data-testid=${hook}]`);
-  const inRow = within.locator(`[data-testid=${hook}]`);
+  const entry = page.locator(`ion-popover [data-testid="${hook}"]`);
+  const inRow = within.locator(`[data-testid="${hook}"]`);
   // «⋮» was pressed as the row unfolded its actions after a resize: the entry left the menu for a button of the row.
   await expect(entry.or(inRow).first()).toBeVisible();
   if (await entry.isVisible()) return entry.click();
@@ -116,19 +116,20 @@ export async function rowAction(page: Page, table: string, id: string, action: s
  *  opened to look and closed again. A table inside a sheet passes the sheet as `within`. */
 export async function offersRowAction(page: Page, table: string, id: string, action: string, within: Locator = shown(page)): Promise<boolean> {
   const { hook, menuHook } = rowHooks(table, id, action);
-  if (await within.locator(`[data-testid=${hook}]:visible`).count()) return true;
-  const menu = within.locator(`[data-testid=${menuHook}]:visible`).first();
+  if (await within.locator(`[data-testid="${hook}"]:visible`).count()) return true;
+  const menu = within.locator(`[data-testid="${menuHook}"]:visible`).first();
   if (!(await menu.count())) return false;
   await menu.click();
   const popover = page.locator('ion-popover.data-table__row-menu').last();
   await popover.waitFor({ state: 'visible' });
-  const offered = (await popover.locator(`[data-testid=${hook}]`).count()) > 0;
+  const offered = (await popover.locator(`[data-testid="${hook}"]`).count()) > 0;
   await page.keyboard.press('Escape');
   await popover.waitFor({ state: 'hidden' });
   return offered;
 }
 
-/** The hooks `DataTable` gives a row action of `table`: its button (and its entry inside «⋮»), and the row's «⋮». */
+/** The hooks `DataTable` gives a row action of `table`: its button (and its entry inside «⋮»), and the row's «⋮»; quoted
+ *  where they are used, as a row's id may hold a dot (a tax category's key). */
 function rowHooks(table: string, id: string, action: string): { hook: string; menuHook: string } {
   return { hook: `${table}-row-${id}-${action}`, menuHook: `${table}-row-${id}-menu` };
 }
@@ -179,8 +180,8 @@ export function iconPaint(icon: Locator, name: string): Promise<IconShown> {
  */
 export async function rowActionIcon(page: Page, table: string, id: string, action: string, name: string): Promise<IconShown> {
   const { hook, menuHook } = rowHooks(table, id, action);
-  const menu = shown(page).locator(`[data-testid=${menuHook}]`);
-  const where = shown(page).locator(`[data-testid=${hook}]`).or(page.locator(`ion-popover [data-testid=${hook}]`)).or(menu);
+  const menu = shown(page).locator(`[data-testid="${menuHook}"]`);
+  const where = shown(page).locator(`[data-testid="${hook}"]`).or(page.locator(`ion-popover [data-testid="${hook}"]`)).or(menu);
   const seen = await where.evaluateAll(paintIn, { name, menu: menuHook });
   if (seen === 'in «⋮»') await menu.click();
   return seen;
