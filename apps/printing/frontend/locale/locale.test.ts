@@ -23,13 +23,14 @@ describe('printing catalogues (en source + es)', () => {
     }
     for (const state of ['ready', 'waiting', 'failing', 'inactive']) expect(EN.has(`printing.state.${state}`), state).toBe(true);
     for (const status of ['pending', 'sent', 'done', 'failed', 'cancelled']) expect(EN.has(`printing.status.${status}`), status).toBe(true);
-    const documents = ['receipt', 'kitchen_order', 'invoice', 'delivery_note', 'barcode_label', 'cash_session_report', 'prebill', 'generic'];
+    const documents = ['receipt', 'kitchen_order', 'invoice', 'delivery_note', 'barcode_label', 'cash_session_report', 'prebill', 'qr_card', 'generic'];
     for (const document of [...documents, 'test_page', 'drawer']) expect(EN.has(`printing.documents.${document}`), document).toBe(true);
   });
 
   it('keep the old screen’s words (the WORKBOOK’s screens)', () => {
     expect(ES.get('printing.printers.heading')).toBe('Impresoras');
     expect(ES.get('printing.summary.heading')).toBe('Cola de impresión');
+    expect(ES.get('printing.documents.qr_card')).toBe('Tarjeta QR');
     expect(ES.get('printing.summary.loadError')).toBe('No se pudo leer la cola de impresión.');
     expect(ES.get('printing.summary.stalled')).toBe('En cola, sin impresora');
     expect(ES.get('printing.settings.heading')).toBe('Ajustes del tique');

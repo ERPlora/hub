@@ -8,8 +8,8 @@ from apps.printing import documents
 ITEM = {"name": "Haircut", "quantity": 1, "total": 18.0}
 
 
-def test_the_vocabulary_is_the_eight_the_apps_renderer_knows():
-    # crates/peripherals/src/escpos.rs (`DocumentType::parse`) of ERPlora/app: the same eight, no more.
+def test_the_vocabulary_is_the_one_the_apps_renderer_knows():
+    # `DocumentType::parse` of crates/peripherals/src/escpos of ERPlora/app: the same names, no more.
     assert documents.DOCUMENT_TYPES == (
         "receipt",
         "kitchen_order",
@@ -18,6 +18,7 @@ def test_the_vocabulary_is_the_eight_the_apps_renderer_knows():
         "barcode_label",
         "cash_session_report",
         "prebill",
+        "qr_card",
         "generic",
     )
 
@@ -31,6 +32,7 @@ def test_the_vocabulary_is_the_eight_the_apps_renderer_knows():
         ("cash_session_report", "receipt"),
         ("delivery_note", "receipt"),
         ("generic", "receipt"),
+        ("qr_card", "receipt"),
         ("kitchen_order", "kitchen"),
         ("barcode_label", "label"),
     ],
@@ -71,6 +73,16 @@ def test_a_full_invoice_needs_both_parties_its_number_and_its_tax_breakdown():
         assert documents.problems("invoice", {**invoice, "tax_breakdown": breakdown}) == (
             "A full invoice needs “tax_breakdown”: one {rate, base, tax} per VAT rate."
         )
+
+
+def test_a_qr_card_without_the_address_its_code_opens_is_refused():
+    # The renderer refuses it rather than cutting a table with no code.
+    card = {"title": "Table 4", "detail": "Terrace", "scan": "Scan to order", "qr_data": "https://bar.erplora.com/p/bar/order/9f3K"}
+    assert documents.problems("qr_card", card) is None
+    message = "A QR card needs the address its code opens (“qr_data”)."
+    for address in (None, "", " ", 42):
+        assert documents.problems("qr_card", {**card, "qr_data": address}) == message
+    assert documents.problems("qr_card", {"title": "Table 4"}) == message
 
 
 def test_a_document_has_a_size_limit():

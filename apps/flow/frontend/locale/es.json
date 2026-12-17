@@ -3678,6 +3678,7 @@
         "invoice": "Factura",
         "kitchen_order": "Comanda de cocina",
         "prebill": "Cuenta preliminar",
+        "qr_card": "Tarjeta QR",
         "receipt": "Recibo",
         "ticket": "Tique"
       },
