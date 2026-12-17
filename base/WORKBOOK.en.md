@@ -323,11 +323,12 @@ allows". Whoever manages the roles has "New role" at the top and, in each row, "
 "Edit" and "Delete" in "⋮".
 
 ### Employees · Roles · What it allows
-<!-- from WORKBOOK.md sha256:b6e877da5f77 -->
+<!-- from WORKBOOK.md sha256:d2296bfa48b3 -->
 A role: how many people have it and, in a panel per app that is on, each permission with its phrase
 and whether the role gives it ("Allowed"), lets a person do it with a manager's approval ("With approval") or not ("No").
 It is read only, save one of the business's own for whoever manages the roles, who changes its name, its description
-and what it allows right there, and presses "Save".
+and what it allows right there, and presses "Save". It has its own address: in the bar, "Copy link" (just the icon; on
+the phone, inside the "⋮") copies it and says "Link copied".
 
 ### Employees · API keys
 <!-- from WORKBOOK.md sha256:c4e8c06601f5 -->
@@ -340,9 +341,10 @@ The read-only record of the actions that can need a manager's approval: who did 
 somebody whose role allows it did it by themselves.
 
 ### A person's page
-<!-- from WORKBOOK.md sha256:8e28c650c128 -->
+<!-- from WORKBOOK.md sha256:25b97e7f92de -->
 From a row of **Employees › Staff**, for whoever runs the business, with the back button: "Their details" (with
-"Open on erplora.com"), "Role in this business", "PIN" and "Badge".
+"Open on erplora.com"), "Role in this business", "PIN" and "Badge". It has its own address: in the bar, "Copy link"
+(just the icon; on the phone, inside the "⋮") copies it and says "Link copied".
 
 ### An approval is needed
 <!-- from WORKBOOK.md sha256:df4d17e11e2b -->
@@ -2701,7 +2703,7 @@ If it fails: until they accept, they show as "Not in yet".
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:b6602e0579f5 -->
+<!-- from WORKBOOK.md sha256:891272909f6f -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
@@ -2714,7 +2716,8 @@ Steps:
   2. **Access** says how they get in: "Account" always, and "PIN" and "Badge" if they have them (for example,
      "Account + PIN + Badge").
   3. **Status** says "Active" or, if erplora.com already invited them and they have not come in yet, "Not in yet".
-  4. They search with "Search person…". Whoever runs the business taps a row to open the person's page.
+  4. They search with "Search person…". Whoever runs the business taps a row to open the person's page, which has its
+     own address: with "Copy link", in the bar, it is sent to another person who runs the business, who opens it as it is.
 In: the people of the business.
 Out: nothing saved. It updates by itself when somebody chooses or loses their PIN or their badge, or is given another
 role of the business.
@@ -2722,7 +2725,7 @@ If it fails: "The people of this business could not be loaded." with "Retry".
 Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F130, BASE-F137
 
 ### BASE-F82 See the business's roles and what each one allows
-<!-- from WORKBOOK.md sha256:3357e1cc9a59 -->
+<!-- from WORKBOOK.md sha256:557adc052305 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Roles; Employees · Roles · What it allows
@@ -2741,7 +2744,8 @@ Steps:
      change any setting, and it takes no place of the plan. That is why it is given no role of your own: with one, a
      free place could do more than read.
   4. Tapping a role opens "What it allows": what this role lets a person do in this business, app by app. At the top,
-     the role's name and "People with this role: 2"; a role of erplora.com is given there and is not changed here.
+     the role's name, "Copy link" in the bar (it sends it to another person, who opens it as it is) and "People with
+     this role: 2"; a role of erplora.com is given there and is not changed here.
      Below, a panel per app: "The business" first, then each app that is on by its name and "Sensitive data" last.
      In each panel, the phrase of each permission and its state: "Allowed", "With approval" (the person does it if a
      manager approves it with their PIN there and then) or "No". For example, the employee sees in "Sales

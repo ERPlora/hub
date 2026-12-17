@@ -131,9 +131,11 @@ Menu **Automations**, a single entry. From top to bottom:
   Tasks.") (FLOW-F04).
 
 #### Automation editor
-<!-- from WORKBOOK.md sha256:bbc3319ea4ab -->
+<!-- from WORKBOOK.md sha256:5ed90cd48c1e -->
 It opens when you tap a row, press **New automation**, use a card or review a draft. The bar's back arrow goes
-back to the list; if there are unsaved changes, it asks first. Header: the name (empty: "Untitled automation"), the
+back to the list; if there are unsaved changes, it asks first. A saved automation has its own address: in the bar,
+**Copy link** (just the icon; on the phone, inside the "⋮") copies it and says "Link copied"; a new one has none until it
+is saved. Header: the name (empty: "Untitled automation"), the
 "Active"/"Paused" label, the switch, **Try it**, **Run now** and **Save** ("Saving…"). Four tabs:
 
 - **Steps**: the trigger's card ("When this happens…"), the steps in a column, each with its handle to
@@ -231,7 +233,7 @@ your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
 
 ### FLOW-F02 See, search and sort the automations
-<!-- from WORKBOOK.md sha256:3e15393258f4 -->
+<!-- from WORKBOOK.md sha256:f5239b66b0a7 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -245,7 +247,8 @@ Steps:
    search box, the order and the filters button fit on one line; on a phone the search box takes its own
    line and the rest goes below.
 3. With no results: "Nothing here matches that." and **Show them all again**.
-4. Tap a row to open it in the editor.
+4. Tap a row to open it in the editor. The automation has its own address: with **Copy link**, in the bar, it is sent
+   to another person, who opens it as it is.
 5. With **Download** on the table's toolbar the list comes down as it is searched, filtered and sorted, in Excel, PDF
    or CSV: the name, when it last ran and its state in the words of its row, "Active", "Paused" or "Unfinished".
 In: the business's automations, in pages of up to 100.

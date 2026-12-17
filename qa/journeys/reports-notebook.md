@@ -21,6 +21,6 @@ Para qué: pasar de una lista filtrada a un cuaderno calculado, dejarlo guardado
 6. REPORTS-F14 — el periodo cambia a los últimos 30 días.
 7. REPORTS-F06 — se guarda como «Ventas del mes».
 8. REPORTS-F07 — se busca, se renombra, se duplica y se elimina la copia.
-9. REPORTS-F08 — se abre de nuevo «Ventas del mes» y se recalcula entero.
+9. REPORTS-F08 — se abre de nuevo «Ventas del mes», también desde el enlace que se copió de él, y se recalcula entero.
 10. REPORTS-F10 — desde el «⋮» de la cabecera se descarga el informe en PDF y en Excel.
 11. REPORTS-F13 — el primer bloque de «Ventas del mes» va a Inicio, abre su informe y se quita.

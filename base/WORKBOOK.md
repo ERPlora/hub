@@ -311,7 +311,8 @@ en «⋮».
 Un rol: cuántas personas lo tienen y, en un panel por app encendida, cada permiso con su frase
 y si lo da («Permitido»), lo deja hacer con la aprobación de un responsable («Con aprobación») o no («No»). Es de solo
 lectura, salvo uno propio para quien gestiona los roles, que ahí mismo le cambia el nombre, la descripción y lo que
-permite, y pulsa «Guardar».
+permite, y pulsa «Guardar». Tiene su propia dirección: en la barra, «Copiar enlace» (solo el icono; en el teléfono,
+dentro del «⋮») la copia y avisa «Enlace copiado».
 
 ### Empleados · API keys
 Las llaves con las que otro sistema llama a la API del negocio: «Nueva API key», la tabla de llaves y, al pie, el
@@ -323,7 +324,8 @@ quién se la aprobó, o que la hizo por su cuenta alguien a quien su rol se lo p
 
 ### Ficha de una persona
 Desde una fila de **Empleados › Personal**, para quien administra, con el botón de volver: «Sus datos» (con «Abrir
-en erplora.com»), «Rol en este negocio», «PIN» y «Placa».
+en erplora.com»), «Rol en este negocio», «PIN» y «Placa». Tiene su propia dirección: en la barra, «Copiar enlace» (solo
+el icono; en el teléfono, dentro del «⋮») la copia y avisa «Enlace copiado».
 
 ### Hace falta una aprobación
 Sobre la pantalla en la que se intentó la acción: qué se aprueba, «¿Quién lo aprueba?» con las caras y el teclado
@@ -2606,7 +2608,8 @@ Pasos:
   2. **Acceso** dice cómo entra: «Cuenta» siempre, y «PIN» y «Placa» si los tiene (por ejemplo, «Cuenta + PIN +
      Placa»).
   3. **Estado** dice «Activo» o, si erplora.com ya la invitó y aún no ha entrado, «Aún no ha entrado».
-  4. Busca con «Buscar persona…». Quien administra toca una fila para abrir su ficha.
+  4. Busca con «Buscar persona…». Quien administra toca una fila para abrir su ficha, que tiene su propia dirección: con
+     «Copiar enlace», en la barra, se manda a otra persona que administra, que la abre tal cual.
 Entra: las personas del negocio.
 Sale: nada guardado. Se pone al día sola cuando alguien elige o pierde su PIN o su placa, o recibe otro rol del negocio.
 Si falla: «No se pudo cargar el personal de este negocio.» con «Reintentar».
@@ -2631,7 +2634,8 @@ Pasos:
      facturas y no cambia ningún ajuste, y no ocupa plaza del plan. Por eso no se le da un rol propio: con él, una
      plaza gratis podría hacer más que leer.
   4. Al tocar un rol se abre «Qué permite»: lo que este rol deja hacer en este negocio, app por app. Arriba, el nombre
-     del rol y «Personas con este rol: 2»; un rol de erplora.com se da allí y aquí no se cambia. Debajo, un panel por app: «El
+     del rol, «Copiar enlace» en la barra (lo manda a otra persona, que lo abre tal cual) y «Personas con este rol: 2»;
+     un rol de erplora.com se da allí y aquí no se cambia. Debajo, un panel por app: «El
      negocio» primero, después cada app encendida por su nombre y «Datos sensibles» al final. En cada panel, la frase de
      cada permiso y su estado: «Permitido», «Con aprobación» (lo hace si un responsable lo aprueba con su PIN en ese
      momento) o «No». Por ejemplo, el empleado ve en «Ventas / TPV» «Anular una venta» con «Con aprobación». Una app

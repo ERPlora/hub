@@ -134,7 +134,9 @@ Menú **Automatizaciones**, una sola entrada. De arriba abajo:
 
 #### Editor de automatización
 Se abre al tocar una fila, al pulsar **Nueva automatización**, al usar una tarjeta o al revisar un
-borrador. La flecha atrás de la barra vuelve a la lista; si hay cambios sin guardar, pregunta antes. Cabecera: el
+borrador. La flecha atrás de la barra vuelve a la lista; si hay cambios sin guardar, pregunta antes. Una
+automatización guardada tiene su propia dirección: en la barra, **Copiar enlace** (solo el icono; en el teléfono, dentro
+del «⋮») la copia y avisa «Enlace copiado»; una nueva no la tiene hasta que se guarda. Cabecera: el
 nombre (vacío: «Automatización sin nombre»), la etiqueta «Activa»/«En pausa», el interruptor, **Probar**,
 **Ejecutar ahora** y **Guardar** («Guardando…»). Cuatro pestañas:
 
@@ -243,7 +245,8 @@ Pasos:
    el escritorio el buscador, el orden y el botón de filtros caben en una línea; en el teléfono el buscador
    va en su propia línea y lo demás debajo.
 3. Sin resultados: «Aquí no hay nada que encaje con eso.» y **Volver a verlas todas**.
-4. Toca una fila para abrirla en el editor.
+4. Toca una fila para abrirla en el editor. La automatización tiene su propia dirección: con **Copiar enlace**, en la
+   barra, se manda a otra persona, que la abre tal cual.
 5. Con **Descargar** de la barra de la tabla baja la lista tal como está buscada, filtrada y ordenada, en Excel, PDF o
    CSV: el nombre, cuándo se ejecutó por última vez y su estado con las palabras de su fila, «Activa», «En pausa» o
    «Sin terminar».
