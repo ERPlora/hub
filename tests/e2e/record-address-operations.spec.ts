@@ -19,7 +19,7 @@ import { A } from './stack';
 
 const TAG = 'E2E Rec4';
 /** The slot that opens the book for this spec's reservations, known again by its maximum to clean it. */
-const SENTINEL = 3634;
+const SENTINEL = 363;
 const stamp = (): string => Date.now().toString(36);
 /** A date far ahead that no other spec books: a special day or a temporary change of this spec takes it alone. */
 const farDay = (): string => new Date(Date.UTC(2033, 0, 1) + (Math.floor(Date.now() / 1000) % 360) * 86_400_000).toISOString().slice(0, 10);
