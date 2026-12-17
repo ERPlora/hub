@@ -123,10 +123,12 @@ declare module '@erplora/ui/sdk' {
     'sale.settings.update': { input: SettingsPatchIn; output: SettingsOut };
     'sale.pos_settings.get': { input: Record<string, never>; output: SettingsOut };
     'sale.department.list': { input: DepartmentListIn; output: Page<DepartmentOut> };
+    'sale.department.get': { input: DepartmentRefIn; output: DepartmentOut };
     'sale.department.create': { input: DepartmentIn; output: DepartmentOut };
     'sale.department.update': { input: DepartmentUpdateIn; output: DepartmentOut };
     'sale.department.delete': { input: DepartmentRefIn; output: DepartmentOut };
     'sale.quick_note.list': { input: QuickNoteListIn; output: Page<QuickNoteOut> };
+    'sale.quick_note.get': { input: QuickNoteRefIn; output: QuickNoteOut };
     'sale.quick_note.create': { input: QuickNoteIn; output: QuickNoteOut };
     'sale.quick_note.update': { input: QuickNoteUpdateIn; output: QuickNoteOut };
     'sale.quick_note.delete': { input: QuickNoteRefIn; output: QuickNoteOut };

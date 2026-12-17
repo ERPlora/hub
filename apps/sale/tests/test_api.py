@@ -13,7 +13,7 @@ from live.operations import UnknownOperation
 from live.operations import get as get_operation
 
 from apps.sale.api import router
-from apps.sale.tests.conftest import DECLARED_STEP, HOST, HUB_DB, A, run
+from apps.sale.tests.conftest import DECLARED_STEP, HOST, HUB_DB, A, B, run
 from base.tests.routes import bound_routes, spa_route_map
 from config.api import api
 
@@ -79,10 +79,12 @@ ROUTES = {
     ("GET", "/sale/pos_settings", "sale.pos_settings.get"),
     ("GET", "/sale/letterhead", "sale.letterhead.get"),
     ("GET", "/sale/departments", "sale.department.list"),
+    ("GET", "/sale/departments/detail", "sale.department.get"),
     ("POST", "/sale/departments", "sale.department.create"),
     ("POST", "/sale/departments/update", "sale.department.update"),
     ("POST", "/sale/departments/delete", "sale.department.delete"),
     ("GET", "/sale/quick_notes", "sale.quick_note.list"),
+    ("GET", "/sale/quick_notes/detail", "sale.quick_note.get"),
     ("POST", "/sale/quick_notes", "sale.quick_note.create"),
     ("POST", "/sale/quick_notes/update", "sale.quick_note.update"),
     ("POST", "/sale/quick_notes/delete", "sale.quick_note.delete"),
@@ -279,6 +281,35 @@ def test_a_refusal_is_the_error_envelope(admin_client, product):
 @HUB_DB
 def test_without_a_session_nothing_is_read(client):
     assert get(client, "/sale/sales").status_code == 401
+
+
+# A link to a section or a quick note opens its window over the list: the screen reads it by its id when the page of
+# the list does not show it. One deleted is not offered any more, as the list does not show it.
+READS_BY_ID = [
+    ("/sale/departments", {"name": "Fruit", "tax_category_key": "product.super_reduced"}, "sale.department_not_found"),
+    ("/sale/quick_notes", {"text": "No salt"}, "sale.quick_note_not_found"),
+]
+
+
+@HUB_DB
+@pytest.mark.parametrize(("path", "data", "missing"), READS_BY_ID)
+def test_a_link_reads_a_section_or_a_quick_note_by_its_id_as_its_list_shows_it(admin_client, path, data, missing):
+    created = post(admin_client, path, data).json()
+    read = get(admin_client, f"{path}/detail", id=created["id"])
+    assert (read.status_code, read.json()) == (200, get(admin_client, path).json()["rows"][0])
+    post(admin_client, f"{path}/delete", {"id": created["id"]})
+    gone = get(admin_client, f"{path}/detail", id=created["id"])
+    assert (gone.status_code, gone.json()["error"]["code"]) == (404, missing)
+
+
+@HUB_DB
+@pytest.mark.parametrize(("path", "data", "missing"), READS_BY_ID)
+def test_another_business_does_not_read_a_section_or_a_quick_note(client, make_user, hub_b, path, data, missing):
+    client.force_login(make_user("boss", role="hub_admin"))
+    created = post(client, path, data).json()
+    client.force_login(make_user("eve", host=B.key, role="hub_admin"))
+    read = get(client, f"{path}/detail", host=f"{B.key}.localhost", id=created["id"])
+    assert (read.status_code, read.json()["error"]["code"]) == (404, missing)
 
 
 @HUB_DB
