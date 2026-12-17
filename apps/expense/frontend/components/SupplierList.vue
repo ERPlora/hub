@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { DataTable, type DataTableColumn, EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
-import { toastSuccess, useSession } from '@erplora/ui/shell';
-import { IonInput } from '@ionic/vue';
+import { DataTable, type DataTableColumn, EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { useLive } from '@erplora/ui/sdk';
+import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
 import type { Supplier, SupplierSort } from '../operations/expense';
+import SupplierFormModal from './SupplierFormModal.vue';
 
 const { t } = useBaseI18n();
 const session = useSession();
@@ -24,12 +23,8 @@ const listParams = computed(() => ({
 }));
 const { data, status, error, refresh } = useLive('expense.supplier.list', () => ({ ...listParams.value, ...table.window.value }));
 stepBackWhenEmptied(data, table.pageSize, table.goToPage);
-const save = useCommand('expense.supplier.update');
 const open = ref(false);
-const editing = ref<Supplier>();
-const name = ref('');
-const taxId = ref('');
-const mayClose = useUnsavedFormOnOpen('expense-supplier-form', () => [name.value, taxId.value], open);
+const editing = ref<Supplier | null>(null);
 const columns = computed<DataTableColumn<Supplier>[]>(() => [
   { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' }, sortable: true },
   { key: 'tax_id', label: t('expense.suppliers.taxId'), sortable: true },
@@ -40,21 +35,7 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
 function edit(row: Supplier): void {
   if (!canManage.value) return;
   editing.value = row;
-  name.value = row.name;
-  taxId.value = row.tax_id;
-  save.error.value = null;
   open.value = true;
-}
-
-async function submit(): Promise<void> {
-  if (!editing.value) return;
-  try {
-    await save.run({ id: editing.value.id, name: name.value, tax_id: taxId.value });
-    open.value = false;
-    toastSuccess(t('expense.suppliers.saved'));
-  } catch {
-    // FormModal keeps the refusal beside its fields.
-  }
 }
 </script>
 
@@ -97,47 +78,9 @@ async function submit(): Promise<void> {
         />
       </template>
     </DataTable>
-    <FormModal
+    <SupplierFormModal
       v-model:open="open"
-      testid="expense-supplier-form"
-      :can-dismiss="mayClose"
-      :title="$t('expense.suppliers.edit')"
-      :submit-label="$t('expense.suppliers.save')"
-      :pending="save.pending.value"
-      :error="save.error.value"
-      @submit="submit"
-    >
-      <template #default="{ fieldErrors }">
-        <ion-input
-          data-testid="expense-supplier-name"
-          data-autofocus
-          name="name"
-          mode="md"
-          fill="outline"
-          label-placement="stacked"
-          :label="$t('expense.suppliers.name')"
-          :value="name"
-          :error-text="fieldErrors.name"
-          :aria-invalid="fieldErrors.name ? 'true' : 'false'"
-          :class="{ 'ion-invalid ion-touched': fieldErrors.name }"
-          @ion-input="name = String($event.detail.value ?? '')"
-        />
-        <ion-input
-          data-testid="expense-supplier-tax-id"
-          name="tax_id"
-          mode="md"
-          fill="outline"
-          label-placement="stacked"
-          autocapitalize="characters"
-          :spellcheck="false"
-          :label="$t('expense.suppliers.taxId')"
-          :value="taxId"
-          :error-text="fieldErrors.tax_id"
-          :aria-invalid="fieldErrors.tax_id ? 'true' : 'false'"
-          :class="{ 'ion-invalid ion-touched': fieldErrors.tax_id }"
-          @ion-input="taxId = String($event.detail.value ?? '')"
-        />
-      </template>
-    </FormModal>
+      :supplier="editing"
+    />
   </section>
 </template>
