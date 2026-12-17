@@ -1,6 +1,6 @@
 """The chat page's reads, for its visitor, nobody signed in: whose page it is, and the messages of the conversation its
-key opens, with whether its customer gets the team's answers by email. The website reads the page too, for its
-button."""
+key opens, with whether its customer gets the team's answers by email and whether the team blocked it. The website reads
+the page too, for its button."""
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -10,6 +10,7 @@ from live.operations import INTERNAL, operation
 
 from apps.chat.keys import hash_key
 from apps.chat.models import Conversation
+from apps.chat.queries.blocking import is_blocked
 from apps.chat.queries.conversations import NOT_FOUND_CODE
 from apps.chat.queries.messages import messages_page
 from apps.chat.queries.settings import is_open, settings_row
@@ -60,4 +61,8 @@ def public_page(ctx: OperationContext, data: NoIn) -> dict:
 def public_messages(ctx: OperationContext, data: PublicMessagesIn) -> dict:
     with translation.override(ctx.language):
         conversation = by_key(data.key)
-    return {**messages_page(conversation, data.before, data.limit), "emails": conversation.unsubscribed_at is None}
+    return {
+        **messages_page(conversation, data.before, data.limit),
+        "emails": conversation.unsubscribed_at is None,
+        "blocked": is_blocked(conversation.email),
+    }

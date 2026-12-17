@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The conversations' table: the live `chat.conversation.list` in a server-side DataTable, the newest message first, 50 a
 // page — the customer (in bold while something is unread), the start of the last message, when it came on the
-// business's clock, open or closed and unread —; a row asks to open its conversation. On the conversations' screen it is
+// business's clock, open or closed (and «Blocked» for a blocked visitor) and unread —; a row asks to open its conversation. On the conversations' screen it is
 // searched and filtered on the server, downloaded and kept in the address; in the topbar's window, over any screen, it is
 // the plain list, which leaves that screen's address alone.
 import {
@@ -148,6 +148,13 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
         size="sm"
         :tone="STATUS_TONES[row.status as ConversationStatus]"
         :label="statusWord(row.status)"
+      />
+      <StatusPill
+        v-if="row.blocked"
+        size="sm"
+        tone="danger"
+        :data-testid="`${hook}-blocked`"
+        :label="$t('chat.conversations.blocked')"
       />
     </template>
     <template #empty>

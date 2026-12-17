@@ -1,5 +1,6 @@
 """Chat's writes: importing each module registers its operations."""
 
+from . import blocking as blocking
 from . import conversations as conversations
 from . import customer_reactions as customer_reactions
 from . import public_emails as public_emails

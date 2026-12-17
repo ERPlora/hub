@@ -2,7 +2,7 @@
 
 from django.db import models
 from django.db.models import Q
-from django.db.models.functions import Now
+from django.db.models.functions import Now, Upper
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -121,6 +121,23 @@ class Message(UUIDModel):
             models.Index(fields=["conversation", "-created_at"], name="chat_message_newest"),
             models.Index(fields=["email_due_at"], condition=Q(email_due_at__isnull=False), name="chat_message_email_due"),
         ]
+
+    def __str__(self) -> str:
+        return str(self.pk)
+
+
+class BlockedEmail(UUIDModel):
+    """An email the team blocked from one of its conversations: none of its conversations, and nobody who gives it,
+    whatever its capitals, writes on the chat page any more."""
+
+    email = models.CharField(_("email"), max_length=254)
+    blocked_at = models.DateTimeField(_("blocked at"), auto_now_add=True)
+    blocked_by = models.CharField(_("blocked by"), max_length=ACTOR_MAX_LENGTH, blank=True)
+
+    class Meta:
+        verbose_name = _("blocked email")
+        verbose_name_plural = _("blocked emails")
+        constraints = [models.UniqueConstraint(Upper("email"), name="chat_blocked_email_once")]
 
     def __str__(self) -> str:
         return str(self.pk)
