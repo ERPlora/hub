@@ -17,16 +17,16 @@ def join_the_conversations_of_each_email(apps, schema_editor):
     # Before, each browser that gave an email started a conversation of its own. Each email keeps the one of its newest
     # message, with every message and file of the others, its card if it had none and the first message the team has
     # not read yet; the others, left empty, go.
-    alias = schema_editor.connection.alias
     Conversation = apps.get_model("chat", "Conversation")
-    rows = Conversation.objects.using(alias).annotate(address=Lower(Trim("email")))
+    rows = Conversation.objects.using(schema_editor.connection.alias).annotate(address=Lower(Trim("email")))
+    messages = apps.get_model("chat", "Message").objects.using(schema_editor.connection.alias)
     repeated = rows.values("address").annotate(count=Count("id")).filter(count__gt=1).values_list("address", flat=True)
     for address in list(repeated):
         kept, *others = rows.filter(address=address).order_by("-last_message_at", "-id")
-        apps.get_model("chat", "Message").objects.using(alias).filter(conversation__in=others).update(conversation=kept)
+        messages.filter(conversation__in=others).update(conversation=kept)
         _take_from(kept, others)
         kept.save()
-        Conversation.objects.using(alias).filter(pk__in=[row.pk for row in others]).delete()
+        rows.filter(pk__in=[row.pk for row in others]).delete()
 
 
 def _take_from(kept, others) -> None:
@@ -62,16 +62,16 @@ def _key_of_before(conversation_id) -> str:
 
 
 def _sign(apps, schema_editor, key) -> None:
-    alias = schema_editor.connection.alias
-    Conversation = apps.get_model("chat", "Conversation")
-    rows = list(Conversation.objects.using(alias).only("id", "email"))
+    conversations = apps.get_model("chat", "Conversation").objects.using(schema_editor.connection.alias)
+    rows = list(conversations.only("id", "email"))
     if not rows:
         # A business without conversations, the templates among them, needs no identity.
         return
-    business = apps.get_model("base", "HubIdentity").objects.using(alias).values_list("hub_id", flat=True).get()
+    identity = apps.get_model("base", "HubIdentity").objects.using(schema_editor.connection.alias)
+    business = identity.values_list("hub_id", flat=True).get()
     for row in rows:
         row.token_hash = hash_key(key(business, row))
-    Conversation.objects.using(alias).bulk_update(rows, ["token_hash"], batch_size=BATCH)
+    conversations.bulk_update(rows, ["token_hash"], batch_size=BATCH)
 
 
 class Migration(migrations.Migration):
