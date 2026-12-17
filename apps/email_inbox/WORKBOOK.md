@@ -1083,7 +1083,10 @@ Pasos:
    demás a los que iba, en su **Para** y en su **Cc**: sin la dirección de la propia cuenta y sin repetir a nadie. Se
    pueden quitar o añadir. El redactor sigue diciendo **Responder a todos**, también al retomar el borrador; solo
    cambia a quién va cuando eliges **Responder** o **Responder a todos**: escribir el asistente, pasar a una nota o
-   plegar el redactor no tocan **Para**, **Cc** ni **Cco**.
+   plegar el redactor no tocan **Para**, **Cc** ni **Cco**. Si ya tienes un borrador que contesta a ese correo de esa
+   forma, el botón solo abre el redactor, tal como lo dejaste; se vuelve a calcular a quién va cuando no hay borrador,
+   cuando cambias entre **Responder** y **Responder a todos** o cuando contestas a otro correo del hilo. Un borrador que
+   abre un botón y dejas sin tocar se descarta al salir; uno que ya tenías no se descarta nunca solo.
 3. Escribe y envía como al contestar: sale en el mismo hilo, citando el correo al que respondes.
 Entra: la conversación, el correo al que se responde y el texto.
 Sale: la respuesta, como en EMAIL_INBOX-F12, con los demás en copia.

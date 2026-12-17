@@ -6,6 +6,7 @@ import { InboxComposer, InboxDraftLine, SendLaterButton } from '@erplora/ui/comp
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { account, click, flush, message, mountInbox, prop, words } from '../__tests__/mount-inbox';
+import { mountReply } from '../__tests__/mount-reply';
 import type { DraftOut } from '../operations/drafts';
 import { COMPOSER_SLOT, type ComposerHandle } from '../composables/useComposerAssistant';
 import EmailComposer from './EmailComposer.vue';
@@ -21,26 +22,6 @@ vi.mock('@erplora/ui/components', async (original) =>
 const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z' };
 
 const draft = draftOut;
-
-async function mountReply(start: DraftOut | null = null, answers: Record<string, [number, unknown]> = {}) {
-  const m = await mountInbox(EmailComposer, {
-    props: {
-      target: { conversationId: 'c1' },
-      address: 'citas@salon.example',
-      thread: [message()],
-      zone: 'Europe/Madrid',
-      testid: 'reply',
-    },
-    api: ({ url }) => {
-      const [status, body] = answers[new URL(url, 'http://a.localhost').pathname] ?? [200, draft()];
-      return Response.json(body, { status });
-    },
-  });
-  await m.live();
-  await m.result('email_inbox.draft.for_conversation', { draft: start, reply_to: [LUCIA] });
-  const composer = () => m.wrapper.findComponent(InboxComposer);
-  return { ...m, composer };
-}
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });

@@ -1,12 +1,13 @@
 // The ways a composer writes (EMAIL_INBOX-F12, F17, F31, F32): it shows what its draft is (a reply to all as its draft
 // says, the folded line opening that same way); only the person, picking Reply or Reply all on purpose, changes whom it
-// goes to, and that is asked of the Hub every time; leaving the note, reopening the folded line or taking up a draft
-// never does. Forward hands the email to the page. A draft a button started and left as it was goes when the composer
-// does.
+// goes to, and that is asked of the Hub; leaving the note, reopening the folded line or taking up a draft never does.
+// An email's button only opens the person's own draft when it already answers that email that way. Forward hands the
+// email to the page. A draft a button created and left as it was goes when the composer does; one that was there
+// before never goes by itself.
 import { describe, expect, it, vi } from 'vitest';
 import { computed, defineComponent, h, ref, shallowRef } from 'vue';
 
-import { mountInbox, message } from '../__tests__/mount-inbox';
+import { flush, mountInbox, message } from '../__tests__/mount-inbox';
 import { draftOut } from '../__tests__/draft-out';
 import { startingForm } from '../lib/draftForm';
 import type { DraftOut } from '../operations/drafts';
@@ -20,6 +21,7 @@ function fakeDraft(mine: DraftOut | null = null) {
     onItsWay: shallowRef<DraftOut | null>(null),
     ready: ref(true),
     dirty: computed(() => false),
+    written: ref(false),
     form,
     files: computed(() => [] as { key: string }[]),
     request: vi.fn(async () => true),
@@ -83,7 +85,7 @@ describe('useReplyModes', () => {
     expect([f.onReply.mock.calls, f.it.mode.value]).toEqual([[['replyAll']], 'forward']);
   });
 
-  it('answers from the page every time, opening the composer, and another email of the thread too', async () => {
+  it('answers from the page with no draft of its own, opening the composer, and another email of the thread too', async () => {
     const s = await setup();
     await s.it.answer('reply');
     await s.it.answer('reply', 'm7');
@@ -103,5 +105,47 @@ describe('useReplyModes', () => {
     changed.draft.form.value = { ...changed.draft.form.value, bcc: [{ address: 'jefa@salon.example', name: '' }] };
     changed.wrapper.unmount();
     expect(changed.draft.discard).not.toHaveBeenCalled();
+  });
+
+  it('only opens its own draft when a button asks the way it already answers the same email', async () => {
+    const s = await setup({ mine: draftOut({ reply_all: true }) });
+    await s.it.answer('replyAll');
+    await s.it.answer('replyAll', 'm1');
+    expect([s.draft.request.mock.calls.length, s.open.value]).toEqual([0, true]);
+    await s.it.answer('reply');
+    await s.it.answer('replyAll', 'm7');
+    expect(s.draft.request.mock.calls).toEqual([[{ reply_all: false, cc: [] }], [{ answers_id: 'm7', to: null, reply_all: true, cc: null }]]);
+  });
+
+  it('never throws away a draft that was there before the button, nor one written', async () => {
+    const before = await setup({ mine: draftOut({ text: 'Escrito ayer' }) });
+    await before.it.answer('replyAll');
+    before.wrapper.unmount();
+    expect(before.draft.discard).not.toHaveBeenCalled();
+    const written = await setup();
+    written.draft.written.value = true;
+    await written.it.answer('replyAll');
+    written.draft.mine.value = draftOut({ reply_all: true });
+    written.wrapper.unmount();
+    expect(written.draft.discard).not.toHaveBeenCalled();
+  });
+
+  it('keeps the mark of a draft a button created when another way is picked untouched, and forgets it once it goes', async () => {
+    const picked = await setup();
+    await picked.it.answer('replyAll');
+    picked.draft.mine.value = draftOut({ reply_all: true });
+    picked.it.mode.value = 'reply';
+    picked.wrapper.unmount();
+    expect(picked.draft.discard).toHaveBeenCalledTimes(1);
+    const back = await setup();
+    await back.it.answer('replyAll');
+    back.draft.mine.value = draftOut({ reply_all: true });
+    await flush();
+    back.draft.mine.value = null;
+    await flush();
+    back.draft.mine.value = draftOut({ reply_all: true });
+    await flush();
+    back.wrapper.unmount();
+    expect(back.draft.discard, 'a reply that comes back with «Undo» stays').not.toHaveBeenCalled();
   });
 });

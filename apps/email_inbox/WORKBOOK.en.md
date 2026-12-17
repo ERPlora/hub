@@ -1110,7 +1110,7 @@ If it fails: if on retrying it still cannot leave, it says so with the reason an
 Involved: EMAIL_INBOX-F03, EMAIL_INBOX-F28, EMAIL_INBOX-F29
 
 ### EMAIL_INBOX-F31 Reply all
-<!-- from WORKBOOK.md sha256:08c2d81906c8 -->
+<!-- from WORKBOOK.md sha256:96514b8a1bed -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1122,7 +1122,10 @@ Steps:
    in its **To** and its **Cc**: without the account's own address and without repeating anybody. They can be taken off
    or added. The composer keeps saying **Reply all**, also when the draft is taken up again; who it goes to only changes
    when you choose **Reply** or **Reply all**: the assistant writing, turning to a note or folding the composer do not
-   touch **To**, **Cc** or **Bcc**.
+   touch **To**, **Cc** or **Bcc**. If you already have a draft answering that email that way, the button only opens
+   the composer, as you left it; who it goes to is worked out again when there is no draft, when you switch between
+   **Reply** and **Reply all** or when you answer another email of the thread. A draft a button opens and you leave
+   untouched is thrown away when you leave; one you already had is never thrown away by itself.
 3. Write and send as when replying: it goes out in the same thread, quoting the email you answer.
 In: the conversation, the email being answered and the text.
 Out: the reply, as in EMAIL_INBOX-F12, with the others in copy.

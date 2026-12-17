@@ -4,8 +4,9 @@
 // the account itself, and a Bcc leaves in nobody's headers while the thread shows it; her email with a PDF is
 // forwarded to the accountancy firm in a new conversation, its PDF brought from the mailbox; her second email, about
 // another matter, moves to a conversation of its own, «Undo» puts it back, and it moves again. The assistant writing
-// in a reply to all, and two replies to all one after the other, leave with Jorge in copy. Each screen captured at
-// 1280, 820 and 390, in Spanish.
+// in a reply to all, and two replies to all one after the other, leave with Jorge in copy; a reply already written
+// stays when «Reply all» opens it again and the person goes to another conversation. Each screen captured at 1280, 820
+// and 390, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
 import { panel } from './assistant-panel';
@@ -26,6 +27,7 @@ import {
   replyComposer as composer,
   replyText as text,
   sentEmails,
+  writeReply,
 } from './email-inbox-helpers';
 
 const ACCOUNT = 'citas@salon.example';
@@ -137,6 +139,33 @@ test('two replies to all one after the other each leave with Jorge in copy', asy
     const sent = await sentReply(page, words);
     expect(headerOf(sent, 'Cc'), round).toContain(JORGE);
   }
+});
+
+test('a reply already written stays when «Reply all» opens it again and the person goes to another conversation', async ({ browser }) => {
+  const nerea = `nerea.${RUN}@cliente.example`;
+  deliver(ACCOUNT, rawEmail({ from: `Nerea Gil <${nerea}>`, to: ACCOUNT, subject: `Presupuesto ${RUN}`, text: '¿Me pasáis el presupuesto?', messageId: `presupuesto-${RUN}@cliente.example` }));
+  await expect.poll(() => allDelivered(), { message: 'the fake mailbox took the email' }).toBe(true);
+  readMailboxes();
+  const { page } = await ownerAt(browser);
+  await openContact(page, 'Lucía');
+  await (await otherMatter(page)).locator('[data-testid=email-inbox-message-reply-all]').click();
+  const cc = composer(page).locator('[data-testid=email-inbox-composer-cc-chips]');
+  await expect(cc).toContainText('Jorge Vidal', { timeout: 15_000 });
+  const words = `Lo miro y os digo algo. ${RUN}`;
+  await writeReply(page, words);
+  const awayAndBack = async () => {
+    await openContact(page, 'Nerea Gil');
+    await openContact(page, 'Lucía');
+    await expect(text(page)).toHaveValue(words, { timeout: 15_000 });
+  };
+  await awayAndBack();
+  await (await otherMatter(page)).locator('[data-testid=email-inbox-message-reply-all]').click();
+  await expect(text(page)).toHaveValue(words);
+  await awayAndBack();
+  await expect(cc, 'opening it again asks the Hub nothing').toContainText('Jorge Vidal');
+  await composer(page).locator('[data-testid=email-inbox-composer-discard]').click();
+  await page.getByRole('button', { name: 'Descartar', exact: true }).click();
+  await expect(composer(page).locator('[data-testid=email-inbox-composer-invite]')).toBeVisible();
 });
 
 test('a forward goes to a new conversation with the email below and its PDF brought from the mailbox', async ({ browser }) => {
