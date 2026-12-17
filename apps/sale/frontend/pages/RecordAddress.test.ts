@@ -17,13 +17,13 @@ import DocumentModal from '../components/document/DocumentModal.vue';
 import type { DepartmentOut, QuickNoteOut } from '../operations/settings';
 import DepartmentsPage from './DepartmentsPage.vue';
 import QuickNotesPage from './QuickNotesPage.vue';
+import { onItsList } from '../../../../frontend/testing/list-screen';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const page = <T>(rows: T[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
 const section = (id: string, name: string): DepartmentOut => ({
   id,
   name,
@@ -62,13 +62,7 @@ const SCREENS = [
 describe.each(SCREENS)('$name: the record open in its window has its own address', (screen) => {
   itOpensItsRecordAtItsAddress<{ id: string }>({
     ...screen,
-    mount: async (options: MountOptions) => {
-      const m = await mountSale(screen.page, { path: screen.path, ...options });
-      await m.live();
-      await m.result(screen.list as never, page([...screen.rows]));
-      return m;
-    },
-    link: (id) => `${screen.path}?open=${id}&modal=record`,
+    ...onItsList(mountSale, screen),
     reader: EMPLOYEE,
   });
 });
