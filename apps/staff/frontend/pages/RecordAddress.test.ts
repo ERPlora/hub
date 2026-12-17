@@ -88,7 +88,7 @@ describe.each(SCREENS)('$name: the record open in its window has its own address
 function looking(m: Awaited<ReturnType<ReturnType<typeof mounting>>>, window: Component) {
   return {
     record: () => (m.wrapper.findComponent(DataTable as unknown as Component).props() as Record<string, unknown>).record,
-    open: () => (m.wrapper.findComponent(window).exists() ? m.wrapper.findComponent(window).props('open') : false),
+    open: () => (m.wrapper.findComponent(window).exists() ? (m.wrapper.findComponent(window).props() as Record<string, unknown>).open : false),
     reads: (path: string) => m.sent().filter((call) => call.path === path).map((call) => call.query.id),
   };
 }
