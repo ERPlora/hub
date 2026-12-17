@@ -832,8 +832,9 @@ Todas las claves son UUIDv7.
   estaba abierto a los clientes si sus ajustes tenían una cuenta de correo: los ajustes guardados sin cuenta pasan a
   `is_open` cerrado y los que la tenían, abierto. Un negocio con el Chat encendido que nunca guardó sus ajustes queda
   abierto, pero su web no enseña el botón hasta que lo encienda.
-- `Conversation`: `email` (el que dio el cliente; una conversación por correo, sin distinguir mayúsculas ni los espacios
-  de los lados, con la restricción única `chat_conversation_one_per_email` sobre `LOWER(TRIM(email))`), `customer` (FK
+- `Conversation`: `email` (el que dio el cliente, guardado sin mayúsculas ni espacios a los lados, el mismo texto del
+  que sale su llave; una conversación por correo, con la restricción única `chat_conversation_one_per_email` sobre
+  `LOWER(TRIM(email))`), `customer` (FK
   nula a la ficha, `SET_NULL`), `status` (abierta o cerrada), `language` (`en` o `es`, el de la página al empezar),
   `token_hash` (SHA-256 de la llave del enlace, única), `link_emailed_at` (cuándo salió por última vez su enlace a su
   correo para alguien que escribió sin él),
@@ -843,9 +844,12 @@ Todas las claves son UUIDv7.
   `team_alert_keys` (los correos al equipo de su primer mensaje sin leer que ya salieron, para no repetirlos),
   `alert_claimed_until` (el arriendo del correo al equipo) y `updated_at`. La tabla `chat_conversation` se conserva.
   La migración `0008` junta las conversaciones de un mismo correo en la de su mensaje más reciente, con los mensajes y
-  los archivos de las demás, la ficha si la elegida no tenía y su primer mensaje sin leer, borra las demás y vuelve a
-  firmar la llave de todas; hacia atrás no las separa y vuelve a firmar cada llave por el id de su conversación. La
-  `0009` pone la restricción.
+  los archivos de las demás, la ficha si la elegida no tenía, su primer mensaje sin leer y la baja de los correos si
+  alguna la tenía (y entonces deja sin salir los correos que esperaban), borra las demás, guarda cada correo sin
+  mayúsculas ni espacios y vuelve a firmar la llave de todas; hacia atrás no las separa y vuelve a firmar cada llave
+  por el id de su conversación. La `0009` bloquea la tabla contra escrituras (`SHARE ROW EXCLUSIVE`), junta y firma
+  otra vez lo que el código anterior haya empezado desde la `0008` y, en la misma transacción, pone la restricción;
+  `SET CONSTRAINTS ALL IMMEDIATE` deja hechas antes las comprobaciones de los mensajes movidos.
 - `Message`: `conversation`, `author` (cliente o equipo), `author_name` (la firma de quien contesta, al escribir),
   `text`, `client_key` (única: un reintento no duplica), `created_at` y, en una respuesta del equipo, su correo al
   cliente: `email_status` (ninguno, pendiente, enviándose, enviado o no enviado; ninguno en los del cliente, salvo el que
@@ -854,7 +858,7 @@ Todas las claves son UUIDv7.
   quien lo envía; nulo, terminado, con su índice parcial) y `email_tries`.
 - `Attachment`: `message`, `name`, `content_type`, `size` y `file_key` (`chat/<id>` en `storages["hub_files"]`, bajo el
   prefijo del negocio); sin deduplicar.
-- `BlockedEmail`: `email` (el de la conversación desde la que se bloqueó, como lo dio el cliente; uno por correo sin
+- `BlockedEmail`: `email` (el de la conversación desde la que se bloqueó; uno por correo sin
   distinguir mayúsculas, con la restricción única `chat_blocked_email_once` sobre `UPPER(email)`), `blocked_at` y
   `blocked_by` (quién lo bloqueó). Solo el correo: nada de la llave ni del dispositivo del visitante.
 - La copia del negocio (`blueprint_stays`) deja fuera las conversaciones, sus mensajes, sus archivos y los correos
@@ -872,7 +876,8 @@ Todas las claves son UUIDv7.
   lleva. La ruta de la llave solo acepta su forma exacta (43 caracteres de base64url), así que `/chat/conversations`,
   `/chat/settings`, `/chat/window`, `/chat/entry` y `/chat/bar` siguen siendo del equipo, en Django y en el router
   (`frontend/routes.ts`); `/chat` a secas es la página del cliente para todo el que la abra, también con sesión. Ya no
-  existe `/p/<slug>/chat`. Las dos direcciones dan el mismo HTML con o sin llave, responden `Referrer-Policy:
+  existe `/p/<slug>/chat`. Las dos direcciones, con barra final o sin ella y solo en minúsculas (el router las toma
+  igual: `sensitive`), dan el mismo HTML con o sin llave, responden `Referrer-Policy:
   no-referrer` (la web siguiente no sabe de dónde viene el visitante) y no se indexan (`X-Robots-Tag: noindex` y la
   etiqueta `robots`). Los archivos viajan en base64 dentro del JSON, como en el chat de soporte: la puerta acepta
   en esas llamadas un cuerpo de hasta 28 MB (20 MB de archivos en base64). El primer mensaje lleva el campo trampa
@@ -907,8 +912,8 @@ Todas las claves son UUIDv7.
   mensajes de un mismo correo a la vez: el segundo choca con la restricción y entra en la conversación del primero. Con
   conversación, el mensaje entra en ella con todo lo de un mensaje del cliente (la reabre, queda sin leer, avisa y deja
   al equipo otra vez 3 mensajes), pero la respuesta no lleva ni la llave ni el mensaje (`key: ""`, `message: null`), y
-  un reintento con su clave contesta lo mismo; la llave solo la da el mensaje que empezó la conversación o el que la
-  trajo. Ese mensaje deja pendiente el correo con el enlace por la misma cola que el de cada respuesta, salvo si salió
+  un reintento con su clave contesta lo mismo; la llave solo la da el mensaje que empezó la conversación, o un mensaje o
+  su reintento que traen la llave de esa misma conversación. Ese mensaje deja pendiente el correo con el enlace por la misma cola que el de cada respuesta, salvo si salió
   otro hace menos de una hora (`link_emailed_at`), con la baja puesta o en una demo, y la respuesta a la página es la
   misma en todos los casos. La página lo dice encima del campo del correo (`chat-start-emailed`) y no guarda nada. Sin
   la llave no se lee nada de la conversación: ni sus mensajes, ni sus archivos, ni las consultas vivas, que son del

@@ -1,37 +1,47 @@
 import base64
 import hashlib
 import hmac
+from collections import defaultdict
 
 from django.conf import settings
 from django.db import migrations
-from django.db.models import Count
-from django.db.models.functions import Lower, Trim
 
-from apps.chat.keys import hash_key, key_for
+from apps.chat.keys import hash_key, key_for, normalized
 
 #: The conversations whose key one statement signs again.
 BATCH = 500
+#: The emails of answers that have not left yet.
+UNSENT = ("queued", "sending")
 
 
 def join_the_conversations_of_each_email(apps, schema_editor):
     # Before, each browser that gave an email started a conversation of its own. Each email keeps the one of its newest
-    # message, with every message and file of the others, its card if it had none and the first message the team has
-    # not read yet; the others, left empty, go.
-    Conversation = apps.get_model("chat", "Conversation")
-    rows = Conversation.objects.using(schema_editor.connection.alias).annotate(address=Lower(Trim("email")))
+    # message, with every message and file of the others, its card if it had none, the first message the team has not
+    # read yet and the stop of its emails if any of them stopped them; the others, left empty, go. The email stays as
+    # the chat compares it, without capitals or spaces around it.
+    rows = apps.get_model("chat", "Conversation").objects.using(schema_editor.connection.alias)
     messages = apps.get_model("chat", "Message").objects.using(schema_editor.connection.alias)
-    repeated = rows.values("address").annotate(count=Count("id")).filter(count__gt=1).values_list("address", flat=True)
-    for address in list(repeated):
-        kept, *others = rows.filter(address=address).order_by("-last_message_at", "-id")
-        messages.filter(conversation__in=others).update(conversation=kept)
-        _take_from(kept, others)
-        kept.save()
-        rows.filter(pk__in=[row.pk for row in others]).delete()
+    of_each = defaultdict(list)
+    for row in rows.order_by("-last_message_at", "-id"):
+        of_each[normalized(row.email)].append(row)
+    for address, (kept, *others) in of_each.items():
+        if others:
+            messages.filter(conversation__in=others).update(conversation=kept)
+            _take_from(kept, others)
+            rows.filter(pk__in=[row.pk for row in others]).delete()
+        if kept.unsubscribed_at is not None:
+            messages.filter(conversation=kept, email_status__in=UNSENT).update(email_status="", email_due_at=None)
+        if others or kept.email != address:
+            kept.email = address
+            kept.save()
 
 
 def _take_from(kept, others) -> None:
     kept.started_at = min(row.started_at for row in [kept, *others])
     kept.customer_id = kept.customer_id or next((row.customer_id for row in others if row.customer_id), None)
+    kept.unsubscribed_at = kept.unsubscribed_at or min(
+        (row.unsubscribed_at for row in others if row.unsubscribed_at), default=None
+    )
     unread = [row for row in [kept, *others] if row.unread_since is not None]
     first = min(unread, key=lambda row: row.unread_since, default=kept)
     if first is not kept:
