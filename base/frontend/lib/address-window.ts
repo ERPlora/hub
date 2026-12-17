@@ -2,7 +2,8 @@
 // it is a step of the history that Back undoes, and its own close button goes back when the entry behind is that screen
 // without it (also after a reload) or otherwise puts that screen in its place (a link, a reload, the screen changed
 // since).
-import type { LocationQuery, Router } from 'vue-router';
+import { computed } from 'vue';
+import { type LocationQuery, type Router, useRoute, useRouter } from 'vue-router';
 
 function without(query: LocationQuery, params: readonly string[]): LocationQuery {
   const rest = { ...query };
@@ -35,4 +36,25 @@ export async function closeAddressWindow(router: Router, params: readonly string
     return;
   }
   await router.replace({ query: screen.query, hash });
+}
+
+/** The record a screen keeps open in the address under its own parameter (`?conversation=<id>`): opening it is a step
+ *  of the history, another one over it takes that step, and closing it with its own button goes back. */
+export function useAddressWindow(param: string) {
+  const route = useRoute();
+  const router = useRouter();
+  // Ionic keeps a screen mounted under the next one: only its own address opens its record.
+  const ownPath = route.path;
+  const openId = computed(() => (route.path === ownPath && typeof route.query[param] === 'string' ? route.query[param] : ''));
+
+  function open(id: string): void {
+    const to = { query: { ...route.query, [param]: id }, hash: route.hash };
+    void (openId.value ? router.replace(to) : router.push(to));
+  }
+
+  function close(): void {
+    if (openId.value) void closeAddressWindow(router, [param]);
+  }
+
+  return { openId, open, close };
 }
