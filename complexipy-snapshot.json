@@ -188,16 +188,6 @@
     ]
   },
   {
-    "path": "apps/printing/documents.py",
-    "file_name": "documents.py",
-    "functions": [
-      {
-        "name": "problems",
-        "complexity": 16
-      }
-    ]
-  },
-  {
     "path": "apps/printing/services/printers.py",
     "file_name": "printers.py",
     "functions": [

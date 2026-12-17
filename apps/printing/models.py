@@ -273,6 +273,7 @@ class PrintJob(UUIDModel):
         BARCODE_LABEL = "barcode_label", _("Barcode label")
         CASH_SESSION_REPORT = "cash_session_report", _("Cash session report")
         PREBILL = "prebill", _("Pre-bill")
+        QR_CARD = "qr_card", _("QR card")
         GENERIC = "generic", _("Document")
 
     class Format(models.TextChoices):

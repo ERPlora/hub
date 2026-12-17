@@ -55,6 +55,7 @@
       "barcode_label": "Barcode label",
       "cash_session_report": "Cash session report",
       "prebill": "Pre-bill",
+      "qr_card": "QR card",
       "generic": "Document",
       "test_page": "Test page",
       "drawer": "Open the drawer"
