@@ -18,7 +18,7 @@ from apps.customer.models import Customer
 from base.schemas.customer_events import CardIn, ErasedIn, MergedIn
 from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, A, conversation, ctx_for, events, run, system, team, written
+from .conftest import HUB_DB, A, blocked, conversation, ctx_for, events, run, system, written
 
 pytestmark = HUB_DB
 
@@ -176,10 +176,6 @@ def test_a_file_the_store_cannot_delete_does_not_stop_the_erasure(monkeypatch, d
         assert system("chat.conversation.erase_for_customer", {"id": str(ana.id)}).count == 1
     assert not Conversation.objects.exists()
     assert "the file chat/photo could not be deleted" in caplog.text
-
-
-def blocked(chat: Conversation) -> None:
-    run("chat.conversation.block", {"conversation_id": str(chat.id)}, team())
 
 
 def erased(ana: Customer) -> dict:
