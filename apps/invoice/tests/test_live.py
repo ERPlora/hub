@@ -85,6 +85,7 @@ def test_each_query_and_its_events():
         "invoice.invoice.by_source": INVOICE,
         "invoice.invoice.revenue": INVOICE,
         "invoice.invoice.revenue_breakdown": INVOICE,
+        "invoice.invoice.totals": INVOICE,
         "invoice.invoice.document": [*INVOICE, *TEMPLATES],
         "invoice.email.list": EMAILS,
         "invoice.invoice.rectification_preview": PREVIEW,
@@ -170,6 +171,7 @@ def test_paying_re_runs_only_what_shows_a_document():
         # What is still to be collected.
         "invoice.invoice.revenue",
         "invoice.invoice.revenue_breakdown",
+        "invoice.invoice.totals",
     }
 
 

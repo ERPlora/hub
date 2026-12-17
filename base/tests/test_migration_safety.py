@@ -176,6 +176,9 @@ ACCEPTED = {
     # is refused with an error: the page keeps what was written and its next try reaches the new code, which writes
     # in that conversation. The code of before never writes a conversation without an email.
     ("chat", "0009_one_conversation_per_email", "AddConstraint", "conversation.chat_conversation_one_per_email"),
+    # The documents a print job may be are widened, dropped and added again in one migration with ``qr_card``; every
+    # document the code of before queues still passes it.
+    ("printing", "0013_document_type_qr_card", "AddConstraint", "printjob.printing_job_document_type"),
     # The contract of the move to base.HubUser, a later deploy's, once no code from before the move runs (written here,
     # not applied): the old columns to control's users, which the move took out of the state and nobody writes any
     # more, leave the database through

@@ -55,6 +55,7 @@
       "barcode_label": "Etiqueta de código de barras",
       "cash_session_report": "Cierre de caja",
       "prebill": "Cuenta preliminar",
+      "qr_card": "Tarjeta QR",
       "generic": "Documento",
       "test_page": "Hoja de prueba",
       "drawer": "Abrir el cajón"

@@ -97,4 +97,5 @@ def release_customer(ctx: OperationContext, data: CardIn) -> dict:
     ai=INTERNAL,
 )
 def erase_for_customer(ctx: OperationContext, data: ErasedIn) -> dict:
+    # A file the store cannot delete fails the reaction, and the relay tries it again.
     return {"count": erase(ctx, list(Conversation.objects.select_for_update().filter(customer_id=data.id)))}

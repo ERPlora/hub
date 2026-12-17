@@ -351,8 +351,27 @@ def test_0008_joins_an_email_s_conversations_in_the_one_of_the_newest_message_wi
     assert carmen.customer_id == before.card.id
     assert (carmen.unread_since, carmen.team_alerted_at, carmen.status) == (before.at(0), before.at(5), "open")
     assert (carmen.replies_in_a_row, carmen.last_message_at) == (2, before.at(3))
+    # Each email is kept as the chat compares it, and its key is that email's.
+    assert carmen.email == "carmen@correo.example"
     for row in rows:
         assert row.token_hash == hash_key(key_for(business, row.email))
+
+
+def test_0008_keeps_the_emails_stopped_if_any_of_the_joined_conversations_stopped_them(database):
+    identified(database)
+    before = Before0008(database)
+    stopped = before.at(6)
+    before.Conversation.objects.using(before.alias).filter(pk=before.older.pk).update(unsubscribed_at=stopped)
+    waiting = before.Message.objects.using(before.alias).create(
+        conversation=before.newer, author="team", text="Sí", client_key=uuid.uuid4(), email_status="queued",
+        email_due_at=before.at(7),
+    )
+
+    joined = migrate(database, JOINED)
+    carmen = joined.get_model(APP, "Conversation").objects.using(before.alias).get(pk=before.newer.id)
+    assert carmen.unsubscribed_at == stopped
+    answer = joined.get_model(APP, "Message").objects.using(before.alias).get(pk=waiting.pk)
+    assert (answer.email_status, answer.email_due_at) == ("", None)
 
 
 def test_0008_goes_back_to_the_keys_of_before_and_keeps_what_it_joined(database):
@@ -365,6 +384,41 @@ def test_0008_goes_back_to_the_keys_of_before_and_keeps_what_it_joined(database)
     assert set(rows.values_list("id", flat=True)) == {before.newer.id, before.lucia.id}
     for row in rows:
         assert row.token_hash == hash_key(key_of_before(row.id))
+
+
+def test_0009_joins_again_with_the_table_locked_what_the_code_of_before_started_after_0008(database):
+    business = identified(database)
+    before = Before0008(database)
+    state = migrate(database, JOINED)
+    Conversation = state.get_model(APP, "Conversation")
+    pk = uuid.uuid7()
+    late = Conversation.objects.using(before.alias).create(
+        id=pk, email="Carmen@Correo.example", language="es", token_hash=hash_key(key_of_before(pk))
+    )
+    state.get_model(APP, "Message").objects.using(before.alias).create(
+        conversation=late, author="customer", text="Otra vez", client_key=uuid.uuid4()
+    )
+    statements = []
+
+    def seen(execute, sql, params, many, context):
+        statements.append(sql)
+        return execute(sql, params, many, context)
+
+    with database.execute_wrapper(seen):
+        new = migrate(database, ONE_PER_EMAIL)
+
+    # The late one has the newest message: it keeps all of Carmen's.
+    rows = new.get_model(APP, "Conversation").objects.using(before.alias)
+    assert set(rows.values_list("id", flat=True)) == {late.id, before.lucia.id}
+    carmen = rows.get(pk=late.id)
+    assert set(carmen.messages.values_list("text", flat=True)) == {*before.texts, "Otra vez"}
+    assert (carmen.email, carmen.token_hash) == (
+        "carmen@correo.example",
+        hash_key(key_for(business, "carmen@correo.example")),
+    )
+    locks = [n for n, sql in enumerate(statements) if sql == "LOCK TABLE chat_conversation IN SHARE ROW EXCLUSIVE MODE"]
+    joins = [n for n, sql in enumerate(statements) if sql.startswith('DELETE FROM "chat_conversation"')]
+    assert locks and joins and locks[0] < joins[0]
 
 
 def test_0009_keeps_one_conversation_per_email_and_goes_back_without_that_rule(database):

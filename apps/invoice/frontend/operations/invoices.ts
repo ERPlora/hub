@@ -34,6 +34,19 @@ export interface InvoiceListIn extends PageIn {
   dir?: SortDir;
 }
 
+/** The list's search and filters, without its sort or its page. */
+export type InvoiceFiltersIn = Omit<InvoiceListIn, 'limit' | 'offset' | 'sort' | 'dir'>;
+
+/** What the documents of the list add up to (`apps/invoice/schemas/list_totals.py`); amounts in cents. */
+export interface InvoiceTotalsOut {
+  invoiced_amount: number;
+  invoiced_count: number;
+  pending_amount: number;
+  pending_count: number;
+  overdue_amount: number;
+  overdue_count: number;
+}
+
 export interface BreakdownOut {
   tax: string;
   regime: string;
@@ -239,6 +252,7 @@ export interface IssueOut {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'invoice.invoice.list': { input: InvoiceListIn; output: Page<InvoiceRowOut> };
+    'invoice.invoice.totals': { input: InvoiceFiltersIn; output: InvoiceTotalsOut };
     'invoice.invoice.get': { input: InvoiceGetIn; output: InvoiceOut };
     'invoice.invoice.by_source': { input: BySourceIn; output: BySourceOut };
     'invoice.invoice.document': { input: DocumentIn; output: DocumentOut };

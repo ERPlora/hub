@@ -51,6 +51,11 @@ def test_the_first_message_starts_an_open_unread_conversation_in_the_visitor_s_l
     assert (sent.message.id, sent.message.author, sent.message.attachments) == (message.id, "customer", [])
 
 
+def test_the_conversation_keeps_the_email_as_the_chat_compares_it():
+    Browser().send(email="  Carmen@Correo.EXAMPLE ")
+    assert Conversation.objects.get().email == CARMEN
+
+
 def test_a_language_the_page_does_not_speak_starts_it_in_english():
     Browser(language="fr").send(email=CARMEN)
     assert Conversation.objects.get().language == "en"

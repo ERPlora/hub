@@ -32,7 +32,7 @@ def same_for_everyone(response) -> str:
     return response.content.decode().replace(csp_nonce(response), "<nonce>")
 
 
-@pytest.mark.parametrize("path", ["/chat", "/chat/", f"/chat/{KEY}", f"/chat/{KEY}?emails=off"])
+@pytest.mark.parametrize("path", ["/chat", "/chat/", f"/chat/{KEY}", f"/chat/{KEY}/", f"/chat/{KEY}?emails=off"])
 def test_the_chat_page_is_the_shell_for_a_visitor_without_a_session(client, path):
     response = client.get(path, HTTP_HOST=HOST, HTTP_ACCEPT="text/html")
     assert response.status_code == 200
@@ -58,7 +58,7 @@ def test_the_page_is_the_same_html_whatever_its_key(client):
     assert KEY not in same_for_everyone(pages[1])
 
 
-@pytest.mark.parametrize("path", ["/chat", f"/chat/{KEY}"])
+@pytest.mark.parametrize("path", ["/chat", "/chat/", f"/chat/{KEY}", f"/chat/{KEY}/"])
 def test_it_tells_the_next_site_nothing_and_is_not_indexed(client, path):
     response = client.get(path, HTTP_HOST=HOST)
     assert response["Referrer-Policy"] == "no-referrer"
@@ -116,13 +116,15 @@ def test_its_old_address_under_the_door_s_prefix_is_gone(client, path):
         f"/chat/{KEY}x",
         f"/chat/{KEY}/more",
         f"/chat/{KEY[:-1]}!",
+        "/CHAT",
+        f"/Chat/{KEY}",
     ],
 )
 def test_no_other_path_under_chat_is_the_page_the_team_s_screens_stay_theirs(path):
     assert resolve(path).func is spa
 
 
-@pytest.mark.parametrize("path", ["/chat", "/chat/", f"/chat/{KEY}"])
+@pytest.mark.parametrize("path", ["/chat", "/chat/", f"/chat/{KEY}", f"/chat/{KEY}/"])
 def test_both_addresses_are_the_door_s(path):
     assert resolve(path).func is open_root_page
 
