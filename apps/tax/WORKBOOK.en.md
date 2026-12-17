@@ -7,7 +7,7 @@ ready with Spain's rates: you check it when setting up the business and touch it
 the invoices charge with what it says here.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:b1c92af97a02 -->
+<!-- from WORKBOOK.md sha256:8425749a6e69 -->
 
 Taxes keeps what says how much VAT each thing that is sold carries:
 
@@ -26,8 +26,8 @@ changes is which categories each one sells, not how it works.
 
 Who uses it:
 
-- The **owner**, the **administrator** and the **manager** create categories, rules and aliases, set an end
-  date on a rule and deactivate or restore it.
+- The **owner**, the **administrator** and the **manager** create categories, rules and aliases, correct,
+  deactivate or restore a custom category, set an end date on a rule and deactivate or restore it.
 - The **employee** does not open its screens (by its address, "No access" (BASE-F118)); the till and the assistant calculate with its rules.
 - The **assistant** (by voice or by text, with the session of whoever speaks) does the same: "deactivate the beer
   rule in Germany", "end the reduced rate on 31 December". Before an action it asks for confirmation with its card
@@ -90,32 +90,36 @@ Initial setup, step by step:
 4. Make a test sale and check the ticket's breakdown.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:a706ab738bfb -->
+<!-- from WORKBOOK.md sha256:11d4e24a6b72 -->
 
 Taxes opens from the **Taxes** menu and has four tabs in the bottom bar: **Categories**, **Rules**,
 **Aliases** and **Settings**. While no rate of the business's country is in force, the first three carry the "Your taxes" notice at the
 top for whoever can manage them, the same step the Home brings in "Finish setting up your business" (TAX-F17).
 All of them follow the permission of whoever looks: with view
 only, the notice "You can view the tax rules but not change them." shows, the **+** button disappears and,
-in Rules, so do the row actions. The app requires the permission on every action even if the screen shows
+in Categories and Rules, so do the row actions. The app requires the permission on every action even if the screen shows
 the button.
 
 ### Categories
-<!-- from WORKBOOK.md sha256:952cd4e1f880 -->
+<!-- from WORKBOOK.md sha256:85a669fffb28 -->
 Here are the tax categories your products, your services and your menus point to: their key, which never changes,
 their name and the rate charged today in your country ("21.00%", "Exempt"…). The ones of origin "System" come from
-the factory; the "Custom" ones you create with **+**. Search by key or by name, or filter by column. While your
-country has no rate in force, the "Your taxes" notice shows at the top for whoever can manage them.
+the factory; the "Custom" ones you create with **+**, and in their row you correct their name with "Edit" or withdraw
+them with "Deactivate". The active ones show at first, and the Status filter shows the deactivated ones. Search by key
+or by name, or filter by column. While your country has no rate in force, the "Your taxes" notice shows at the top for
+whoever can manage them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a8cfaa850eb6 -->
+<!-- from WORKBOOK.md sha256:a7f9445f8843 -->
 Table with Name, Key, Description, Origin ("System" or "Custom"), Active and the rate in force in the
 business's country ("21.00%", "Exempt"…); when it does not fit, the rate in force and whether it is active are the last
 to leave, and what leaves waits under the opened row. Search "Search key or name…" (key, name and description, stored
 or translated), column filters (Key, Name, Description and Origin) and sorting by any column; 50 per page,
-sorted by key at first. The factory ones show with their name in the person's language; the custom ones,
+sorted by key at first. Status filter ("Active", "Deactivated", "All"; at first, "Active"), outside the funnel. The
+factory ones show with their name in the person's language; the custom ones,
 with the text that was typed. A **+** button that opens the creation panel (Key, Name, Description, "Add").
-No row actions.
+Row actions, only on a custom one: "Edit", which opens "Edit tax category" (the Key is shown but not changed; Name,
+Description and "Save"), and "Deactivate"; on a deactivated one, "Edit" and "Restore". A factory one has no actions.
 
 ### Rules
 <!-- from WORKBOOK.md sha256:39abc67eec94 -->
@@ -181,14 +185,15 @@ it."). It is the screen of TAX-F11.
 | No permission | What they cannot do does not appear; if they arrive by another door, "You do not have permission". |
 
 ## Unsaved changes on Android
-<!-- from WORKBOOK.md sha256:3583ed9f46a1 -->
+<!-- from WORKBOOK.md sha256:72fb67dc3ea9 -->
 
-In "New tax category", "New category alias", "New tax rule" and "End this tax rule", the phone's Back button asks
+In "New tax category", "Edit tax category", "New category alias", "New tax rule" and "End this tax rule", the phone's
+Back button asks
 "Discard changes?" when something typed or chosen has not been saved: "Keep editing" keeps it and "Discard changes"
 closes the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:4e5d15746cf2 -->
+<!-- from WORKBOOK.md sha256:c2495dc056f5 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -209,15 +214,18 @@ closes the window without saving. With the window as it opened, Back closes it w
 | TAX-F17 | Warn that rates are missing for the business's country | done |
 | TAX-F18 | Calculate the tax of an amount | done |
 | TAX-F19 | Hand the rules and the categories to Sales, Invoicing, Inventory and Services | done |
+| TAX-F20 | Correct a custom tax category | done |
+| TAX-F21 | Deactivate and restore a custom tax category | done |
 
 ### TAX-F01 View the tax categories
-<!-- from WORKBOOK.md sha256:8259854b242a -->
+<!-- from WORKBOOK.md sha256:3c30dc9f413b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Categories
 Steps:
 1. Open **Taxes**, on the **Categories** tab.
-2. Search by key or name, or filter by Origin ("System" or "Custom").
+2. Search by key or name, or filter by Origin ("System" or "Custom"); with Status "Deactivated" (or "All") the custom
+   ones that were withdrawn show.
 3. Read the Key: it is what products and services keep and it never changes; the Name is only a label. The
    rate column says what is charged today in the business's country.
 In: nothing; it reads the categories and the rules in force today.
@@ -573,6 +581,49 @@ If it fails: the cashier does not charge with a guessed rate.
 Involved: COMBO-F09, INVENTORY-F01, INVENTORY-F02, INVOICE-F01, INVOICE-F03, MODIFIER-F07, SALE-F01,
 SALE-F07, SERVICE-F01
 
+### TAX-F20 Correct a custom tax category
+<!-- from WORKBOOK.md sha256:b458023710ec -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Categories
+Steps:
+1. In the row of a "Custom" category tap "Edit": "Edit tax category" opens.
+2. The Key is shown but not changed; correct the Name or the Description.
+3. Tap "Save". The window closes and the row shows the new text.
+In: the category and its new name or description.
+Out: the same category, with the same key, with the new text (`tax.category.renamed`); Rules and Aliases name it with
+it. Saving the same text changes nothing. What was already sold and already sent to VeriFactu does not change: each
+line keeps the key, the rate and the rule it was charged with.
+If it fails: an empty name shows under its field; a factory category is not changed ("A factory tax category cannot be
+changed."); one that no longer exists, "This tax category does not exist.". Nothing is saved.
+Involved: none
+
+### TAX-F21 Deactivate and restore a custom tax category
+<!-- from WORKBOOK.md sha256:9ef5689c62b1 -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Categories
+Steps:
+1. In the row of a "Custom" category tap "Deactivate" and confirm in "Deactivate tax category" with "Deactivate
+   category" ("It will no longer be offered when choosing the tax category of a product, a service or a menu, and
+   whatever still has it cannot be sold until it gets another one or you restore this one. What was already sold does
+   not change.").
+2. The category disappears from the table; to see it, choose Status "Deactivated".
+3. To get it back, in that view tap "Restore" (without confirmation).
+In: the chosen category.
+Out: the category inactive or active (`tax.category.deactivated` / `tax.category.activated`); its key, its name and its
+rules do not change. A deactivated one is no longer offered when choosing the tax category of a product, a service, an
+open-price section, a menu or an option, and whatever still has it is not sold until another one is chosen or it is
+restored: Products and Services mark it "Not configured", the till does not add that product, that service, a line of
+that section or that option, nor a menu charged at that rate on the premises (to take away, a menu is always charged per
+dish), and a sales order does not take that product. Restoring it lets it be sold again with its rules. What was already sold and already sent to VeriFactu does not
+change.
+If it fails: a factory one is not deactivated ("A factory tax category cannot be changed."); deactivating one already
+deactivated or restoring one already active: "That tax category is already deactivated." / "That tax category is
+already active."; restoring shows in a notice.
+Involved: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F09, SALE-F35, SALES_ORDER-F02,
+SERVICE-F01
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:dc2186d804b5 -->
 
@@ -586,11 +637,11 @@ food in Spain": when deactivating it or setting its end date, the one in force t
 the last deactivated one).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:febc7db86239 -->
+<!-- from WORKBOOK.md sha256:b72f83a87725 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The categories, with search, origin filter, pages (up to 100) and their rate in force today in a country and region | view | F01, F19 | `tax.category.list` |
+| The categories (the active ones or, on asking, the deactivated ones), with search, origin filter, pages (up to 100) and their rate in force today in a country and region | view | F01, F19, F21 | `tax.category.list` |
 | A category by its key, its name or an alias, with its translated name and with the label that says its rate today in the business's country and region ("Product — generic · 21%"; without a rule in force, its name alone): the one the assistant's card reads (BASE-F97) | view | F02, F19 | `tax.category.get` |
 | The rules, with search, filters (country, region, category, type, qualification, status) and pages | view | F03 | `tax.rule.list` |
 | How many root rules apply today in the business's country and whether taxes are set up (the notice and the step "Your taxes" of the Home) | view | F17 | `tax.rule.status` |
@@ -606,11 +657,14 @@ Categories, rules, aliases, the setup status, the roots of a component, the coun
 be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:976eb837225b -->
+<!-- from WORKBOOK.md sha256:16246d4ec98e -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Creates a custom tax category | manage | F02, F15 | `tax.category.create` |
+| Corrects the name or the description of a custom category | manage | F20 | `tax.category.rename` |
+| Deactivates a custom category | manage | F21 | `tax.category.deactivate` |
+| Restores a custom category | manage | F21 | `tax.category.activate` |
 | Creates a rule (root or component) | manage | F04, F05, F06, F11 | `tax.rule.create` |
 | Creates up to 100 root rules, all or none | manage | F12 | `tax.rule.bulk_create` |
 | Sets the end date of a rule | manage | F07 | `tax.rule.end` |
@@ -620,11 +674,14 @@ be followed live.
 | Saves the business's tax region (or the whole country) | manage | F11 | `tax.settings.update` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:0e812477c9ea -->
+<!-- from WORKBOOK.md sha256:78d15dc0fa83 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
 | New category | Creating a category | Which one (`id`, `key`) | `tax.category.created` |
+| Category corrected | Correcting its name or its description | Which one (`id`, `key`) | `tax.category.renamed` |
+| Category deactivated | Deactivating it | Which one (`id`, `key`) | `tax.category.deactivated` |
+| Category restored | Restoring it | Which one (`id`, `key`) | `tax.category.activated` |
 | New rule | Creating a rule (also by batch, one per rule) | Which one, its country, region, category and % | `tax.rule.created` |
 | Rule with an end date | Setting the end date | Which one and its end date | `tax.rule.ended` |
 | Rule deactivated | Deactivating | Which one | `tax.rule.deactivated` |
@@ -632,9 +689,10 @@ be followed live.
 | New alias | Creating an alias | Which one, its text and its category | `tax.alias.created` |
 | Tax region changed | Saving another region | The country and the region (empty = the whole country) | `tax.settings.updated` |
 
-What each notice refreshes: the categories, with "new category", with the four of rules and with "tax region
-changed" (the rate in force shows in the table); the rules and the setup status, with the four of rules and
-the region's; the settings, with "tax region changed"; the aliases, with "new alias". In Sales, the open
+What each notice refreshes: the categories, with the four of categories, with the four of rules and with "tax region
+changed" (the rate in force shows in the table); the rules, with the four of rules, the region's and "category
+corrected" (they name their category); the setup status, with the four of rules and the region's; the settings, with
+"tax region changed"; the aliases, with "new alias" and "category corrected". In Sales, the open
 checkout and the rate of the sections are recalculated with the four of rules and with the region's; in
 Invoicing, the general rate a line of the manual invoice starts with, too.
 
@@ -654,12 +712,12 @@ Nothing: Taxes depends on no app and reacts to no notice of others.
 | Menus and combos, Modifiers | Choosing the own tax category of a menu or of an option, with its rate | `tax.category.list` |
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:695a864a8c99 -->
+<!-- from WORKBOOK.md sha256:6362bf7b3865 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
 | View categories, rules, aliases and the tax region, and calculate | yes | yes | yes | yes | `tax.view` |
-| Create categories, rules and aliases; set an end date, deactivate and restore rules; change the tax region | yes | yes | yes | no | `tax.manage` |
+| Create categories, rules and aliases; correct, deactivate and restore custom categories; set an end date, deactivate and restore rules; change the tax region | yes | yes | yes | no | `tax.manage` |
 
 The roles come from the SaaS with a prefix (`hub_owner`, `hub_admin`, `hub_manager`, `hub_employee`).
 The accountancy firm (`hub_accountant`) only has "View categories, rules, aliases and the tax region, and calculate",

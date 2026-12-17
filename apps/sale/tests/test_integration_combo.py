@@ -379,3 +379,22 @@ def test_with_menus_off_at_the_charge_a_menu_ordered_is_charged_as_it_was_ordere
     sale = charge("combo-off-0001", order_id=order_id)
     assert sale.total == 1350
     assert [(row.name, row.tax_category_key, row.line_total) for row in sale.lines] == [("Menu of the day", FOOD, 1350)]
+
+
+def test_a_menu_charged_at_a_deactivated_own_category_is_not_sold_until_it_is_brought_back(product):
+    # TAX-F21: eaten in, a menu charges at its own tax category, so a deactivated one stops it.
+    run("tax.category.create", {"key": "own.menus", "name": "Menus"})
+    run("tax.rule.create", {"country_code": "ES", "tax_category_key": "own.menus", "rate_pct": "10"})
+    product("Soup", "SOU", 500, FOOD, initial_stock="10")
+    setup("combo.combo.create", {"name": "Soup menu", "price": 900, "tax_category_key": "own.menus"})
+    setup("combo.group.create", {"combo": "Soup menu", "name": "Soup"})
+    soup = str(setup("combo.option.create", {"combo": "Soup menu", "group": "Soup", "product": "SOU"}).id)
+    order_id = open_check()
+    run("tax.category.deactivate", {"tax_category_key": "own.menus"})
+    with pytest.raises(Conflict) as refusal:
+        add_menu(order_id, choices(soup), combo="Soup menu")
+    assert refusal.value.code == "combo.tax_category_missing"
+    run("tax.category.activate", {"tax_category_key": "own.menus"})
+    add_menu(order_id, choices(soup), combo="Soup menu")
+    [sold] = charge("menu-3641", order_id=order_id).lines
+    assert (sold.name, sold.tax_category_key, sold.line_total) == ("Soup menu", "own.menus", 900)
