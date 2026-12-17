@@ -235,8 +235,9 @@ def test_what_is_owed_is_seen_with_the_balance_and_its_amounts_with_the_business
     at(DEC_18)
     confirmed(number="F-1", issue_date=dt.date(2026, 12, 2), due_date=dt.date(2026, 12, 20))
     assert run("expense.balance.payable", {}, ctx_for("hub_accountant")).payable == 12100
+    sees_the_expenses_only = dataclasses.replace(ctx_for(), permissions=frozenset({"expense.view"}))
     with pytest.raises(PermissionDenied):
-        run("expense.balance.payable", {}, ctx_for("hub_employee"))
+        run("expense.balance.payable", {}, sees_the_expenses_only)
     viewer = dataclasses.replace(ctx_for(), permissions=frozenset({"expense.view", "expense.view_balance"}))
     shown = hidden(viewer, run("expense.balance.payable", {}))
     assert (shown.payable, shown.payable_count, [row.total for row in shown.upcoming]) == (None, 1, [None])

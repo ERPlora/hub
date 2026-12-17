@@ -28,8 +28,10 @@ describe('ExpensePanel', () => {
     const mounted = await setup();
     await mounted.result('expense.expense.list', expensePage({ rows: [], total: 3 }), { status: 'to_review' });
     await mounted.result('expense.balance.summary', balance({ period: month.period }));
+    expect(mounted.wrapper.getComponent(StatCard).props('loading')).toBe(true);
     await mounted.result('expense.balance.payable', payable());
     const card = mounted.wrapper.getComponent(StatCard);
+    expect(card.props('loading')).toBe(false);
     expect(mounted.params('expense.balance.summary')).toEqual([{ period: month.period }]);
     expect(card.props('to')).toEqual({ path: '/expense/dashboard', query: { period: month.period } });
     expect(card.props('label')).toBe('Resultado del mes');
@@ -121,7 +123,7 @@ describe('ExpensePanel', () => {
     expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').text()).toContain('363,00 €');
   });
 
-  it('says it could not load when what is owed fails, and retries it', async () => {
+  it('says it could not load when what is owed fails', async () => {
     const mounted = await setup();
     await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
     await mounted.result('expense.balance.summary', balance({ period: month.period }));

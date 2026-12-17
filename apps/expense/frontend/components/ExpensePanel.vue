@@ -53,7 +53,7 @@ const trend = computed(() => {
       :error="failed"
       :empty-label="periodError ? undefined : $t('expense.balance.noPermission')"
       testid="expense-panel-balance"
-      @retry="review.refresh(); owed.refresh(); summary.refresh()"
+      @retry="review.refresh(); summary.refresh()"
     />
     <div class="expense-panel__links">
       <RouterLink

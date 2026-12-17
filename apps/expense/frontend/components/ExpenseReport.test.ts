@@ -187,6 +187,7 @@ describe('ExpenseReport', () => {
     const s = await setup();
     await s.result('expense.balance.summary', balance({ period: '2026-12' }));
     await s.result('expense.balance.breakdown', BREAKDOWN);
+    expect(s.wrapper.getComponent(UpcomingList).props('loading')).toBe(true);
     s.net.lastStream().push(errorFrame(subId(s.client, 'expense.balance.payable'), 'expense.boom'));
     await flush();
     const upcoming = s.wrapper.getComponent(UpcomingList);
