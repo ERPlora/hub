@@ -506,7 +506,7 @@ close: "Session S-… was due to close by itself at 04:00: open a new session (t
 Involved: CASH_REGISTER-F17
 
 ### CASH_REGISTER-F11 Look up a session and review a discrepancy
-<!-- from WORKBOOK.md sha256:25fabae2af33 -->
+<!-- from WORKBOOK.md sha256:23817e162b66 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, employee
@@ -522,7 +522,8 @@ Steps:
    name or, if they have none, by what goes before the @ of their email, never the whole email, also in
    earlier sessions.
 3. Go over Movements: each sale is named by its document ("Ticket …", "Invoice …"), a refund "Refund of …"
-   and a void "Void of …"; a movement recorded by hand shows its concept. And go over Counts.
+   and a void "Void of …"; a movement recorded by hand shows its concept. The payment method of each line reads as
+   in Sales, in the language of whoever looks at it ("Cash", "Online payment"). And go over Counts.
 4. To send it to someone else, tap **Copy link**: whoever opens that link sees the same session.
 5. Tap "Back": it goes back to the list as it was or, when it was opened from a link, to the list.
 In: the chosen session; the number and the document of each sale, from Sales.
