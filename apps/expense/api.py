@@ -125,6 +125,11 @@ async def balance_breakdown(request, params: Query[BalanceIn]):
     return await run_operation(request, queries.balance.breakdown, params)
 
 
+@bind(router, "expense.balance.payable", "/expense/balance/payable")
+async def balance_payable(request):
+    return await run_operation(request, queries.balance.payable)
+
+
 @bind(router, "expense.folder.list", "/expense/folder")
 async def folder_list(request, params: Query[FolderIn]):
     return await run_operation(request, queries.folder.folder_list, params)

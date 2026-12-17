@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { StatCard } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
+import { fieldErrors, useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -14,12 +14,16 @@ const money = useBusinessMoney();
 const review = useLive('expense.expense.list', { status: 'to_review', limit: 1, offset: 0 });
 const { selection, choose } = useHomePeriod();
 const summary = useLive('expense.balance.summary', () => ({ period: selection.value.period }));
+const owed = useLive('expense.balance.payable', {});
+// A period the server refuses (one that has not started yet) has nothing to count: its reason goes under the picker.
+const periodError = computed(() => fieldErrors(summary.error.value).period);
 // A live query keeps its last answer while the next one loads: figures of another period are never shown.
 const shown = computed(() => (summary.data.value?.period === selection.value.period ? summary.data.value : undefined));
 const dashboard = computed(() => ({ path: '/expense/dashboard', query: { period: selection.value.period } }));
 const amount = (value: number | null | undefined) => value === null || value === undefined ? null : formatMoney(value, locale.value, money.value);
-const loading = computed(() => (!review.data.value && review.status.value === 'loading') || (!shown.value && summary.status.value !== 'error'));
-const failed = computed(() => review.status.value === 'error' || summary.status.value === 'error');
+const reading = computed(() => [review, owed].some((read) => !read.data.value && read.status.value === 'loading'));
+const loading = computed(() => reading.value || (!shown.value && summary.status.value !== 'error'));
+const failed = computed(() => [review, owed].some((read) => read.status.value === 'error') || (summary.status.value === 'error' && !periodError.value));
 const trend = computed(() => {
   const result = shown.value?.result;
   if (result === null || result === undefined) return undefined;
@@ -34,6 +38,7 @@ const trend = computed(() => {
   >
     <ExpensePeriodPicker
       :period="selection.period"
+      :error="periodError"
       @update="choose"
     />
     <StatCard
@@ -46,9 +51,9 @@ const trend = computed(() => {
       :to="dashboard"
       :loading="loading"
       :error="failed"
-      :empty-label="$t('expense.balance.noPermission')"
+      :empty-label="periodError ? undefined : $t('expense.balance.noPermission')"
       testid="expense-panel-balance"
-      @retry="review.refresh(); summary.refresh()"
+      @retry="review.refresh(); owed.refresh(); summary.refresh()"
     />
     <div class="expense-panel__links">
       <RouterLink
@@ -61,7 +66,7 @@ const trend = computed(() => {
         :to="`/expense/expenses?status=confirmed&paid=false&period=${ALL_DATES}`"
         data-testid="expense-panel-payable"
       >
-        {{ $t('expense.panel.payable', { amount: amount(summary.data.value?.payable) ?? '—' }) }}
+        {{ $t('expense.panel.payable', { amount: amount(owed.data.value?.payable) ?? '—' }) }}
       </RouterLink>
     </div>
   </section>

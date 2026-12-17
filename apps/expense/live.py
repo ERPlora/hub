@@ -32,6 +32,7 @@ live("expense.supplier.get", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, *SUPPLIER_E
 # Only a confirmed expense counts: a discarded one never was.
 live("expense.balance.summary", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])
 live("expense.balance.breakdown", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])
+live("expense.balance.payable", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID])
 live("expense.folder.list", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED])
 # A charge shows the supplier and the number of its expense, read or corrected later.
 live("expense.charge.list", on=[*BANK_EVENTS, EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED])

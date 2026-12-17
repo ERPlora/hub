@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 
-import { balance, expensePage } from '../__tests__/fixtures';
+import { balance, expensePage, payable } from '../__tests__/fixtures';
 import { errorFrame, flush, mountExpense } from '../__tests__/mount-expense';
 import { HOME_PERIOD_KEY } from '../composables/useHomePeriod';
 import { changeExpensePeriodKind, currentExpensePeriod, moveExpensePeriod } from '../lib/expensePeriod';
@@ -28,6 +28,7 @@ describe('ExpensePanel', () => {
     const mounted = await setup();
     await mounted.result('expense.expense.list', expensePage({ rows: [], total: 3 }), { status: 'to_review' });
     await mounted.result('expense.balance.summary', balance({ period: month.period }));
+    await mounted.result('expense.balance.payable', payable());
     const card = mounted.wrapper.getComponent(StatCard);
     expect(mounted.params('expense.balance.summary')).toEqual([{ period: month.period }]);
     expect(card.props('to')).toEqual({ path: '/expense/dashboard', query: { period: month.period } });
@@ -37,7 +38,7 @@ describe('ExpensePanel', () => {
     expect(mounted.wrapper.get('[data-testid="expense-panel-review"]').text()).toContain('3');
     expect(mounted.wrapper.get('[data-testid="expense-panel-review"]').attributes('href')).toBe('/expense/expenses?status=to_review&period=all');
     expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').attributes('href')).toBe('/expense/expenses?status=confirmed&paid=false&period=all');
-    expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').text()).toContain('242,00 €');
+    expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').text()).toContain('363,00 €');
   });
 
   it('opens on the kind of period this device chose last, in course, and its card leads to the Panel on it', async () => {
@@ -56,6 +57,7 @@ describe('ExpensePanel', () => {
     const mounted = await setup('en');
     await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
     await mounted.result('expense.balance.summary', balance({ period: month.period }));
+    await mounted.result('expense.balance.payable', payable());
     expect(mounted.wrapper.getComponent(StatCard).props('loading')).toBe(false);
     await mounted.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'year' } });
     await flush();
@@ -89,15 +91,45 @@ describe('ExpensePanel', () => {
     const mounted = await setup();
     await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
     await mounted.result('expense.balance.summary', balance({ period: month.period }));
+    await mounted.result('expense.balance.payable', payable());
     await mounted.wrapper.get('[data-testid="expense-period-next"]').trigger('click');
     await flush();
     const next = moveExpensePeriod(month, 1);
-    mounted.net.lastStream().push(errorFrame(mounted.subId('expense.balance.summary', { period: next.period }), 'invoice.revenue_not_started'));
+    mounted.net.lastStream().push(errorFrame(mounted.subId('expense.balance.summary', { period: next.period }), 'expense.boom'));
     await flush();
     const card = mounted.wrapper.getComponent(StatCard);
     expect(card.props('loading')).toBe(false);
     expect(card.props('error')).toBe(true);
     expect(card.props('value')).toBeNull();
+  });
+
+  it('says under the picker that the month after this one has not started, as no data rather than a failed load', async () => {
+    const mounted = await setup();
+    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
+    await mounted.result('expense.balance.summary', balance({ period: month.period }));
+    await mounted.result('expense.balance.payable', payable());
+    await mounted.wrapper.get('[data-testid="expense-period-next"]').trigger('click');
+    await flush();
+    const next = moveExpensePeriod(month, 1);
+    const reason = 'Ese periodo aún no ha empezado.';
+    const id = mounted.subId('expense.balance.summary', { period: next.period });
+    mounted.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id, error: { code: 'invoice.revenue_not_started', message: reason, fields: { period: reason } } })}\n\n`);
+    await flush();
+    expect(mounted.wrapper.get('[data-testid="expense-period-error"]').text()).toBe(reason);
+    const card = mounted.wrapper.getComponent(StatCard);
+    expect([card.props('loading'), card.props('error'), card.props('value'), card.props('emptyLabel')]).toEqual([false, false, null, undefined]);
+    expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').text()).toContain('363,00 €');
+  });
+
+  it('says it could not load when what is owed fails, and retries it', async () => {
+    const mounted = await setup();
+    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
+    await mounted.result('expense.balance.summary', balance({ period: month.period }));
+    mounted.net.lastStream().push(errorFrame(mounted.subId('expense.balance.payable'), 'expense.boom'));
+    await flush();
+    const card = mounted.wrapper.getComponent(StatCard);
+    expect([card.props('loading'), card.props('error')]).toEqual([false, true]);
+    expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').text()).toContain('—');
   });
 
   it('keeps its own error and retry without affecting the rest of Home', async () => {
