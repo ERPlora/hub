@@ -187,7 +187,8 @@ test('CHAT-F04: the link copied, the QR’s sheet printed and its PNG downloaded
     await expect(emailField(scanned.page)).toBeVisible();
     // The business has its website published: the page leads back to it by its arrow alone.
     const back = shown(scanned.page).getByTestId('chat-door-back');
-    await expect(back).toHaveAttribute('aria-label', 'Volver a la web');
+    // Ionic hands the host's aria-label to the link inside it: the name is read by its role.
+    await expect(shown(scanned.page).getByRole('link', { name: 'Volver a la web' })).toBeVisible();
     await expect(back).toHaveAttribute('title', 'Volver a la web');
     await expect(back).toHaveText('');
     await atEachSize(scanned.page, 'page-back', () => expect(back).toBeVisible());
