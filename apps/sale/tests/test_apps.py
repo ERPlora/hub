@@ -143,7 +143,8 @@ def test_every_operation_is_described_for_the_assistant():
     # filter (the assistant reads the ones of the charge sheet), the lines of the sales (what sells most is asked in a
     # Reports notebook, over every line), the names of many checks at once (another app's page of checks; the model
     # names a check from its own reads), what a write takes by the words a person said, found as the write finds it
-    # for its card and its check (hub#3364), and a write says how risky it is (high: money moves or a sale is
+    # for its card and its check (hub#3364), the section and the quick note a link to their window reads by their id
+    # (the model finds them in their list), and a write says how risky it is (high: money moves or a sale is
     # corrected); a read never asks to confirm.
     from live.operations import AI, INTERNAL, registry
 
@@ -154,6 +155,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.checkout.steps",
         "sale.customer.reassign",
         "sale.department.find",
+        "sale.department.get",
         "sale.order.check_void",
         "sale.order.names",
         "sale.order.note_bill",
@@ -165,6 +167,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.payment_method.ensure_online",
         "sale.payment_method.find",
         "sale.quick_note.find",
+        "sale.quick_note.get",
         "sale.receipt_code.resolve",
         "sale.record.get",
         "sale.refund.get",
