@@ -1,7 +1,10 @@
-// The key of a customer's conversation, which opens it to whoever holds it. The browser keeps it by the business's slug;
-// an email's link brings it in the page's address (`/chat/<key>`), where it stays: the server's logs never write it
-// (`base/link_keys.py`). A link's key takes the place of the kept one only once it opens its conversation, so an old link
-// does not lose the conversation the browser had. The link to stop the emails is the same with `?emails=off`.
+// The key of a customer's conversation, which opens it to whoever holds it. The browser keeps it by the business's slug:
+// the provisional key the first message gives, or an email's. An email's link brings its key in the page's address
+// (`/chat/<key>`), where it stays: the server's logs never write it (`base/link_keys.py`). Before its first use the page
+// confirms that email with it, so the provisional key opens the conversation no more, and it takes the place of the kept
+// one only once it opens its conversation, so an old link does not lose the conversation the browser had. The link to
+// stop the emails is the same with `?emails=off`.
+import type { ApiClient } from '@erplora/ui/sdk';
 import { readonly, type Ref, ref } from 'vue';
 import type { RouteLocationNormalizedLoaded } from 'vue-router';
 
@@ -35,6 +38,10 @@ export interface ConversationKey {
   keep(value: string): void;
   /** The key opened its conversation: a link's key takes the place of the kept one. */
   opened(): void;
+  /** The key is a link's that has yet to open its conversation. */
+  unproven(): boolean;
+  /** Confirms the email of a link's key that has yet to open its conversation; nothing for any other key. */
+  confirm(api: ApiClient): Promise<void>;
   forget(): void;
 }
 
@@ -61,5 +68,9 @@ export function useConversationKey(slug: string, link: ConversationLink = NO_LIN
     key.value = '';
   }
 
-  return { key: readonly(key), stopEmails: link.stopEmails, keep, opened, forget };
+  async function confirm(api: ApiClient): Promise<void> {
+    if (unproven) await api.call('chat.public.confirm', { key: unproven });
+  }
+
+  return { key: readonly(key), stopEmails: link.stopEmails, keep, opened, unproven: () => !!unproven, confirm, forget };
 }

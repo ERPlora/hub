@@ -4,7 +4,7 @@ import hmac
 from collections import defaultdict
 
 from django.conf import settings
-from django.db import migrations
+from django.db import migrations, models
 
 from apps.chat.keys import hash_key, key_for, normalized
 
@@ -38,16 +38,19 @@ def join_the_conversations_of_each_email(apps, schema_editor):
     of_each = defaultdict(list)
     for row in rows.order_by("-last_message_at", "-id"):
         of_each[normalized(row.email)].append(row)
+    joined = set()
     for address, (kept, *others) in of_each.items():
         if others:
             messages.filter(conversation__in=others).update(conversation=kept)
             _take_from(kept, others)
             rows.filter(pk__in=[row.pk for row in others]).delete()
+            joined.add(kept.pk)
         if kept.unsubscribed_at is not None:
             messages.filter(conversation=kept, email_status__in=UNSENT).update(email_status="", email_due_at=None)
         if others or kept.email != address:
             kept.email = address
             kept.save(update_fields=JOINED_FIELDS)
+    return joined
 
 
 def _take_from(kept, others) -> None:
@@ -72,12 +75,29 @@ def keep_them_joined(apps, schema_editor):
     pass
 
 
-def sign_each_key_with_its_email(apps, schema_editor):
-    _sign(apps, schema_editor, lambda business, row: key_for(business, row.email))
+def join_and_sign(apps, schema_editor):
+    # Each conversation is signed with its business and its email, the key only its emails carry. The key of before,
+    # which its browser keeps, stays as that browser's provisional key; not in a conversation that took others, which
+    # holds what other browsers wrote: there only the email's link opens it.
+    joined = join_the_conversations_of_each_email(apps, schema_editor)
+
+    def sign(business, row) -> None:
+        if row.pk in joined:
+            row.provisional_hash = ""
+        elif row.token_hash == hash_key(_key_of_before(row.id)):
+            row.provisional_hash = row.token_hash
+        row.token_hash = hash_key(key_for(business, row.email))
+
+    _sign(apps, schema_editor, sign)
+    # The checks the moved messages left for the commit run now: the table's schema changes next, in this transaction.
+    schema_editor.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
 
 def sign_each_key_as_before(apps, schema_editor):
-    _sign(apps, schema_editor, lambda business, row: _key_of_before(row.id))
+    def sign(business, row) -> None:
+        row.token_hash = hash_key(_key_of_before(row.id))
+
+    _sign(apps, schema_editor, sign)
 
 
 def _key_of_before(conversation_id) -> str:
@@ -85,17 +105,17 @@ def _key_of_before(conversation_id) -> str:
     return base64.urlsafe_b64encode(signed.digest()).decode().rstrip("=")
 
 
-def _sign(apps, schema_editor, key) -> None:
+def _sign(apps, schema_editor, sign) -> None:
     conversations = apps.get_model("chat", "Conversation").objects.using(schema_editor.connection.alias)
-    rows = list(conversations.only("id", "email"))
+    rows = list(conversations.only("id", "email", "token_hash", "provisional_hash"))
     if not rows:
         # A business without conversations, the templates among them, needs no identity.
         return
     identity = apps.get_model("base", "HubIdentity").objects.using(schema_editor.connection.alias)
     business = identity.values_list("hub_id", flat=True).get()
     for row in rows:
-        row.token_hash = hash_key(key(business, row))
-    conversations.bulk_update(rows, ["token_hash"], batch_size=BATCH)
+        sign(business, row)
+    conversations.bulk_update(rows, ["token_hash", "provisional_hash"], batch_size=BATCH)
 
 
 class Migration(migrations.Migration):
@@ -105,6 +125,12 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(join_the_conversations_of_each_email, keep_them_joined),
-        migrations.RunPython(sign_each_key_with_its_email, sign_each_key_as_before),
+        migrations.AddField(
+            model_name="conversation",
+            name="provisional_hash",
+            field=models.CharField(
+                blank=True, db_default="", db_index=True, default="", max_length=64, verbose_name="provisional key hash"
+            ),
+        ),
+        migrations.RunPython(join_and_sign, sign_each_key_as_before),
     ]

@@ -19,6 +19,7 @@ export const PUBLIC_OPERATIONS = [
   'chat.public.messages',
   'chat.public.send',
   'chat.public.attachment',
+  'chat.public.confirm',
   'chat.public.set_emails',
 ] as const;
 

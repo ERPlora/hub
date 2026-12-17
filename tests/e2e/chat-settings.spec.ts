@@ -25,6 +25,7 @@ import {
   conversationWindow,
   customerBrowser,
   emailField,
+  emailLink,
   keptKey,
   messagesBy,
   newestAnswerEmail,
@@ -123,8 +124,8 @@ test('CHAT-F01, F13: closed, the customer’s message turns the page to say so a
 });
 
 test('CHAT-F13, F18: closed, an email’s link still stops the emails, without showing the conversation', async ({ browser }) => {
-  const key = await keptKey(run.customer.page);
-  expect(key, 'the customer’s browser keeps the conversation').not.toBe('');
+  expect(await keptKey(run.customer.page), 'the customer’s browser keeps the conversation').not.toBe('');
+  const key = emailLink(ROSA);
   const { context } = await teamAt(browser, '/');
   await chatSettings(context, { open: false });
   const fromEmail = await customerBrowser(browser);

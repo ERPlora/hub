@@ -32,22 +32,25 @@ afterEach(() => {
 
 describe('ChatClosedEmails', () => {
   it('asks before stopping the emails, having read only whether the link’s conversation gets them', async () => {
-    const { api, calls } = door({ 'chat.public.messages': READ(true) });
+    const { api, calls } = door({ 'chat.public.confirm': {}, 'chat.public.messages': READ(true) });
     const s = await open(api);
-    expect(calls).toEqual([{ op: 'chat.public.messages', input: { key: KEY, limit: 1 } }]);
+    expect(calls).toEqual([
+      { op: 'chat.public.confirm', input: { key: KEY } },
+      { op: 'chat.public.messages', input: { key: KEY, limit: 1 } },
+    ]);
     expect(s.asking()).toBe(true);
     expect(s.wrapper.text()).not.toContain('Hola');
   });
 
   it('stops them once the customer confirms, says so and keeps the link’s key', async () => {
-    const { api, calls } = door({ 'chat.public.messages': READ(true), 'chat.public.set_emails': { emails: false } });
+    const { api, calls } = door({ 'chat.public.confirm': {}, 'chat.public.messages': READ(true), 'chat.public.set_emails': { emails: false } });
     const s = await open(api);
     await confirmStopping(s, calls, KEY);
     expect(localStorage.getItem(STORED)).toBe(KEY);
   });
 
   it('says the emails already stopped, with «Get them again», without asking', async () => {
-    const { api } = door({ 'chat.public.messages': READ(false) });
+    const { api } = door({ 'chat.public.confirm': {}, 'chat.public.messages': READ(false) });
     const s = await open(api);
     expect(s.asking()).toBe(false);
     expect(s.find('chat-emails').text()).toContain('You get no emails from this conversation.');
@@ -56,7 +59,7 @@ describe('ChatClosedEmails', () => {
 
   it('a link that opens nothing says so, asks nothing and leaves the key this browser kept', async () => {
     localStorage.setItem(STORED, 'older');
-    const { api } = door({ 'chat.public.messages': NOT_FOUND });
+    const { api } = door({ 'chat.public.confirm': NOT_FOUND });
     const s = await open(api);
     expect(s.find('chat-closed-lost').text()).toContain(NOT_FOUND.message);
     expect([s.asking(), s.find('chat-emails').exists(), localStorage.getItem(STORED)]).toEqual([false, false, 'older']);
@@ -64,7 +67,7 @@ describe('ChatClosedEmails', () => {
 
   it('says why the link’s conversation could not be read, and reads it again on «Try again»', async () => {
     const busy = new ApiError(503, 'base.hub_busy', 'The business is busy.');
-    const { api } = door({ 'chat.public.messages': [busy, READ(true)] });
+    const { api } = door({ 'chat.public.confirm': {}, 'chat.public.messages': [busy, READ(true)] });
     const s = await open(api);
     expect(s.find('chat-closed-error').text()).toContain('The business is busy.');
     expect(s.asking()).toBe(false);

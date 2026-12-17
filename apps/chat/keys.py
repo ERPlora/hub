@@ -1,6 +1,7 @@
-"""The chat's key: the link of an email's one conversation with a business, which the chat page keeps and its emails
-carry in the page's address, ``/chat/<key>`` (43 characters of base64url, the form ``public_root_pages`` of ``apps.py``
-takes). The Hub keeps only its SHA-256."""
+"""The chat's keys. An email's key is the link of its one conversation with a business, which only its emails carry, in
+the page's address, ``/chat/<key>`` (43 characters of base64url, the form ``public_root_pages`` of ``apps.py`` takes).
+A provisional key is that of the browser that started the conversation, which it keeps until the email's link opens
+the conversation or the email writes without a key. The Hub keeps only their SHA-256."""
 
 import base64
 import hashlib
@@ -31,14 +32,21 @@ def key_for(hub: UUID, email: str) -> str:
     return base64.urlsafe_b64encode(signed.digest()).decode().rstrip("=")
 
 
+def provisional_key(conversation_id: UUID) -> str:
+    """The key of the browser that starts the conversation ``conversation_id``: of that conversation alone, and the one
+    the browsers that started a conversation before each email had one already keep."""
+    signed = hmac.new(settings.SECRET_KEY.encode(), f"chat:conversation:{conversation_id}".encode(), hashlib.sha256)
+    return base64.urlsafe_b64encode(signed.digest()).decode().rstrip("=")
+
+
 def key_of(scope: Scope, conversation) -> str:
     """The key of ``conversation`` in the business of ``scope``."""
     return key_for(hub_id(scope), conversation.email)
 
 
-def seal(scope: Scope, conversation) -> str:
-    """Keeps on ``conversation`` the hash of its key, which it gives; a conversation the code of before signed by its
-    id takes its email's from its next message on."""
-    key = key_of(scope, conversation)
-    conversation.token_hash = hash_key(key)
-    return key
+def seal(scope: Scope, conversation) -> None:
+    """Keeps on ``conversation`` the hash of its email's key. One the code of before signed by its id, while a deploy
+    replaced it, takes it from its next message on, and its browser's key stays as its provisional key."""
+    if conversation.token_hash == hash_key(provisional_key(conversation.id)):
+        conversation.provisional_hash = conversation.token_hash
+    conversation.token_hash = hash_key(key_of(scope, conversation))

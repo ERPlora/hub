@@ -3,11 +3,12 @@
 // with the email above the box and who uses the data under it, an email missing or not an address said under its
 // field, and the first message, which reaches the team's list as a new open conversation with something unread; past
 // five files the box says so; a text with a photo, shown in place, and a PDF, a link with its size, each opened in its
-// own tab; coming back in the same browser, the email's link (`/chat/<key>`) in another, a link that opens nothing, and
-// the same email
-// in a third, whose message goes in the conversation without showing anything of it while its link goes to that email,
-// which then opens it all; and the device's limit reached with real calls, said above the box with the draft kept. Each
-// screen captured in the three sizes, in Spanish.
+// own tab; coming back in the same browser, which keeps a key of its own, never the email's; the email's link
+// (`/chat/<key>`) opened in another, which writes, while the first browser, open all along, loses the conversation
+// within seconds without seeing that message and says the link is in the email, until it opens the link too; a link
+// that opens nothing, and the same email in a third, whose message goes in the conversation without showing anything
+// of it while its link goes to that email, which then opens it all; and the device's limit reached with real calls,
+// said above the box with the draft kept. Each screen captured in the three sizes, in Spanish.
 import { expect, test } from '@playwright/test';
 
 import { shown } from './page-on-view';
@@ -22,6 +23,7 @@ import {
   customerMessageEmail,
   draftFiles,
   emailField,
+  emailLink,
   expectRoomInFrame,
   forgetChatLimits,
   keptKey,
@@ -30,6 +32,7 @@ import {
   photo,
   sendButton,
   sendFailed,
+  sendText,
   sendThroughTheDoor,
   startChat,
   teamAt,
@@ -121,26 +124,41 @@ test('CHAT-F07: a text with a photo and a PDF shows the photo in place and the P
   expect(conversation?.unread, 'the conversation has something unread for the team').toBe(true);
 });
 
-test('CHAT-F11: the same browser keeps the conversation, the email’s link opens it in another, and a dead link says so', async ({ browser }) => {
+test('CHAT-F11: the same browser keeps the conversation until the email’s link opens it in another, and a dead link says so', async ({ browser }) => {
   const ELSEWHERE = 'Escribo desde el ordenador del trabajo.';
+  const FROM_THE_LINK = 'Os escribo desde el enlace del correo.';
   const { page } = run.customer;
   await openChat(page);
   await expect(messagesBy(page, 'customer')).toHaveCount(2);
   await expect(messagesBy(page, 'customer').last()).toBeInViewport();
   await atEachSize(page, 'back', () => expect(messagesBy(page, 'customer').last()).toBeVisible());
 
-  const key = await keptKey(page);
+  const key = emailLink(LUCIA);
+  expect(await keptKey(page), 'the browser that started it keeps a key of its own, never the email’s').not.toBe(key);
   const other = await customerBrowser(browser);
   try {
     await openChat(other.page, `/${key}`);
     await expect(messagesBy(other.page, 'customer')).toHaveCount(2);
     await expect(other.page, 'the link’s address stays as it is').toHaveURL(`${CHAT_PAGE}/${key}`);
     expect(await keptKey(other.page), 'the link’s browser keeps it from then on').toBe(key);
+    await sendText(other.page, FROM_THE_LINK);
     await other.page.reload();
-    await expect(messagesBy(other.page, 'customer')).toHaveCount(2);
+    await expect(messagesBy(other.page, 'customer')).toHaveCount(3);
   } finally {
     await other.context.close();
   }
+
+  // The first browser, open all along, reads again within seconds: its key no longer opens the conversation.
+  const inYourEmail = shown(page).getByTestId('chat-start-lost');
+  await expect(inYourEmail).toHaveText('El enlace para seguir esta conversación está en tu correo.', { timeout: 20_000 });
+  await expect(messagesBy(page, 'customer')).toHaveCount(0);
+  await expect(shown(page).getByText(FROM_THE_LINK)).toHaveCount(0);
+  await expect(emailField(page)).toBeVisible();
+  expect(await keptKey(page), 'the browser forgets its key').toBe('');
+  await atEachSize(page, 'in-your-email', () => expect(inYourEmail).toBeVisible());
+  await openChat(page, `/${key}`);
+  await expect(messagesBy(page, 'customer')).toHaveCount(3);
+  expect(await keptKey(page), 'opening the link, it keeps the link’s key').toBe(key);
 
   const lost = await customerBrowser(browser);
   try {
@@ -172,7 +190,7 @@ test('CHAT-F11: the same browser keeps the conversation, the email’s link open
   const owner = await customerBrowser(browser);
   try {
     await openChat(owner.page, `/${key}`);
-    await expect(messagesBy(owner.page, 'customer')).toHaveCount(3);
+    await expect(messagesBy(owner.page, 'customer')).toHaveCount(4);
     await expect(messagesBy(owner.page, 'customer').last()).toContainText(ELSEWHERE);
   } finally {
     await owner.context.close();
@@ -183,7 +201,7 @@ test('CHAT-F12: past the device’s limit the next message is refused above the 
   const { page } = run.customer;
   forgetChatLimits();
   await openChat(page);
-  await expect(messagesBy(page, 'customer')).toHaveCount(3);
+  await expect(messagesBy(page, 'customer')).toHaveCount(4);
   const statuses = await sendThroughTheDoor(page, 'Mensaje seguido', 20);
   expect(statuses, 'the device’s 20 messages in ten minutes, taken').toEqual(Array(20).fill(200));
 

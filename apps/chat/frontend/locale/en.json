@@ -45,7 +45,8 @@
       "website": "Website",
       "emailRequired": "Enter your email.",
       "emailInvalid": "Enter a valid email address.",
-      "emailed": "Message sent. We have emailed {email} the link to continue this conversation."
+      "emailed": "Message sent. We have emailed {email} the link to continue this conversation.",
+      "inYourEmail": "The link to continue this conversation is in your email."
     },
     "emails": {
       "on": "We send each answer to your email.",

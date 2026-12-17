@@ -199,26 +199,29 @@ describe('ChatConversation: coming back', () => {
     expect(play).toHaveBeenCalledTimes(1);
   });
 
-  it('opens a personal link’s conversation and keeps its key', async () => {
-    const { api, calls } = door({ 'chat.public.messages': READ(true, [message('m1')]) });
+  it('opens a personal link’s conversation having confirmed its email, and keeps its key', async () => {
+    const { api, calls } = door({ 'chat.public.confirm': {}, 'chat.public.messages': READ(true, [message('m1')]) });
     const s = await open(api, 'en', LINK);
-    expect(calls[0]).toEqual({ op: 'chat.public.messages', input: { key: KEY } });
+    expect(calls.slice(0, 2)).toEqual([
+      { op: 'chat.public.confirm', input: { key: KEY } },
+      { op: 'chat.public.messages', input: { key: KEY } },
+    ]);
     expect(localStorage.getItem(STORED)).toBe(KEY);
     expect(s.asking()).toBe(false);
   });
 
-  it('sends a key that opens nothing back to the start, saying so above the email', async () => {
+  it('sends a kept key that opens nothing any more back to the start, saying above the email that the link is in it', async () => {
     localStorage.setItem(STORED, KEY);
     const { api } = door({ 'chat.public.messages': NOT_FOUND });
-    const s = await open(api);
-    expect(s.find('chat-start-lost').text()).toContain(NOT_FOUND.message);
+    const s = await open(api, 'es');
+    expect(s.find('chat-start-lost').text()).toBe('El enlace para seguir esta conversación está en tu correo.');
     expect(s.follows('chat-start-lost', 'chat-start-email')).toBe(true);
     expect(localStorage.getItem(STORED)).toBeNull();
   });
 
   it('a personal link that opens nothing says so and leaves the conversation this browser kept', async () => {
     localStorage.setItem(STORED, 'older');
-    const { api } = door({ 'chat.public.messages': NOT_FOUND });
+    const { api } = door({ 'chat.public.confirm': NOT_FOUND });
     const s = await open(api, 'en', LINK);
     expect(s.find('chat-start-lost').text()).toContain(NOT_FOUND.message);
     expect(localStorage.getItem(STORED)).toBe('older');

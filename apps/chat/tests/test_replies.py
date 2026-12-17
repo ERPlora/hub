@@ -16,7 +16,7 @@ from live.operations import INTERNAL, get
 from pydantic import ValidationError
 
 from apps.chat import events
-from apps.chat.keys import hash_key
+from apps.chat.keys import hash_key, provisional_key
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.schemas.conversations import SendIn
 from apps.chat.schemas.messages import MessageOut
@@ -219,10 +219,12 @@ def test_the_count_is_kept_under_the_conversation_s_lock(monkeypatch):
     assert locked == [{"lock": True}]
 
 
-def test_a_conversation_the_code_of_before_signed_takes_its_email_s_key_with_an_answer():
+def test_a_conversation_the_code_of_before_signed_takes_its_email_s_key_with_an_answer_and_its_browser_keeps_its_own():
     chat = conversation()
-    Conversation.objects.filter(pk=chat.pk).update(token_hash=hash_key("a key signed by the code of before"))
+    before = provisional_key(chat.id)
+    Conversation.objects.filter(pk=chat.pk).update(token_hash=hash_key(before))
 
     answer(chat)
 
-    assert Conversation.objects.get().token_hash == hash_key(key_of(chat))
+    chat.refresh_from_db()
+    assert (chat.token_hash, chat.provisional_hash) == (hash_key(key_of(chat)), hash_key(before))

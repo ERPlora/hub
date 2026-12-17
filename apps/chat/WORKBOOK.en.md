@@ -6,7 +6,7 @@ email and their message reaches you at once. Your team answers from Chat's scree
 sound and the app's notice; if nobody reads it within 5 minutes, an email reaches them. With each answer, the customer gets an email with the link to continue the conversation.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:759f07de1b70 -->
+<!-- from WORKBOOK.md sha256:2896556a8a1f -->
 
 - **A single chat page**, on your business's address, which the QR code you download in the settings and put wherever
   you like (the counter, the table or the shop window) and the link of each email lead to; if you turn its button on,
@@ -18,8 +18,10 @@ sound and the app's notice; if nobody reads it within 5 minutes, an email reache
   anything else. On another device, or if their browser has forgotten it, they open it with the link of any email with
   an answer.
 - **One email, one conversation.** Each email has a single conversation with your business, with a link that does not
-  change. Writing with an email that already has one, without its link, leaves the message in it without showing it,
-  and the link to continue it reaches that email.
+  change and only reaches that email. Whoever starts it chats at once from their browser, without going to the email
+  first; as soon as somebody opens that email's link, or writes with it without the link, that browser stops seeing it
+  and is told that the link to continue it is in their email. Writing with an email that already has one, without its
+  link, leaves the message in it without showing it, and the link to continue it reaches that email.
 - **A single chat per business.** Everyone with Chat's permission sees all the conversations and answers them, with no
   inbox per person, no assigning and no internal notes. Each conversation carries the customer's email and is open or
   closed; a new message from the customer reopens it. Opening it marks it as read for the whole team.
@@ -173,7 +175,7 @@ Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two car
 At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:847899630078 -->
+<!-- from WORKBOOK.md sha256:38abdb6bbdb5 -->
 Page `/chat` on the business's address (`<business>.erplora.com/chat`), for anyone, without signing in or seeing
 anything of the team; the link of an email opens it at `<business>.erplora.com/chat/<link>`, and the website's button,
 in a window over the website. At the top, the business's logo and name and "Chat" and, if the business has its website
@@ -209,6 +211,12 @@ opens the conversation with the question "Stop getting emails from this conversa
 If the email already has a conversation with the business and the browser does not have its link, the message goes in
 it, but the page neither shows it nor keeps its link: above the email it says "Message sent. We have emailed <email>
 the link to continue this conversation.", and the box is left empty to write another.
+
+The browser that started the conversation follows it without the link until somebody opens it with the email's link
+or writes with that email from a browser without it. From then on, within a few seconds, the page goes back to the
+start, with nothing of the conversation, and above the email it says "The link to continue this conversation is in
+your email.". If it is the same browser that opens the link, it stays in the conversation without noticing anything.
+Whoever follows it on the phone and on the computer opens the link on both.
 
 With the chat closed, under the logo and the name: "<business>'s chat is not available", with **Go to the website** if
 the business has its website published, without conversations. Opened with the unsubscribe link of an email, the same
@@ -365,7 +373,7 @@ published.
 Involved: CHAT-F20, WEBSITE-F10
 
 ### CHAT-F06 Start chatting with the email, without confirming it
-<!-- from WORKBOOK.md sha256:10bc5594d257 -->
+<!-- from WORKBOOK.md sha256:ed4e06d4340c -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -378,15 +386,17 @@ Steps:
    message appears on the right and reaches the business at once, without confirming the email.
 4. In **Chat → Conversations** a new conversation appears, open and unread, with their email, or with the name of their
    Customers record if that email is a single record's.
-5. The browser remembers the conversation: on coming back to the page they see it.
+5. The browser remembers the conversation: on coming back to the page they see it, until somebody opens it with the
+   email's link or writes with that email without the link (CHAT-F11).
 6. If that email already has a conversation with the business, the message goes in it and reaches the business all the
    same, but the page neither shows it nor keeps its link: above the email it says "Message sent. We have emailed
    <email> the link to continue this conversation.", and the link reaches that email (CHAT-F11).
 In: the customer's email, text and files; their browser's language.
-Out: the conversation with its first message and its key, which the browser keeps; notices `chat.conversation.started`
-and `chat.message.received`. The bell, the sound and the app's notice (CHAT-F14). With an email that already had a
-conversation, the message in it, the notice `chat.message.received` and the email with its link, with no key for the
-browser.
+Out: the conversation with its first message and its provisional key, which the browser keeps (the email's link only
+goes out in the emails); notices `chat.conversation.started` and `chat.message.received`. The bell, the sound and the
+app's notice (CHAT-F14). With an email that already had a conversation, the message in it, the notice
+`chat.message.received` and the email with its link, with no key for the browser, and the provisional key of the
+browser that started it no longer opens it.
 If it fails: an empty email says "Enter your email." and one that is not an address, "Enter a valid email address.",
 under its field, with what was written kept. If the message does not go out, above the box "The message could not be
 sent. What you wrote is still here: try again.", with the text and the files kept; repeating does not duplicate it. If
@@ -481,7 +491,7 @@ is not tried again.
 Involved: CHAT-F06, CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Come back to the conversation in the same browser or with the email's link
-<!-- from WORKBOOK.md sha256:533ab4cd0a52 -->
+<!-- from WORKBOOK.md sha256:6dab79771ac9 -->
 Status: done
 Vertical: common
 Actor: customer
@@ -496,11 +506,16 @@ Steps:
    and that email gets "Your conversation with <business>", with the link, at most one an hour (CHAT-F10). That link
    opens the whole conversation, with that message. Whoever writes with an email that is not theirs sees nothing of the
    conversation.
-4. The link is always the same for that email, also if its conversation was erased and they write again: then it opens
+4. Opening the email's link, or writing with the email without the link (step 3), confirms that email: the browser that
+   started the conversation without the link stops seeing it within a few seconds, with what was written afterwards,
+   and its page goes back to the start with "The link to continue this conversation is in your email.". If it is the
+   same browser that opens the link, it stays in the conversation without noticing anything.
+5. The link is always the same for that email, also if its conversation was erased and they write again: then it opens
    the new one.
 In: the key the browser keeps or the link's; or their email without the link.
 Out: the conversation, to read and keep writing; with their email without the link, the message in it and the email
-with the link.
+with the link. With the link or with the email without it, the provisional key of the browser that started it no longer
+opens it.
 If it fails: a link that no longer opens anything (the customer's data was erased) says "This link no longer opens any
 conversation. You can start another.", with what is needed to start another, and the browser still remembers the
 conversation it had. If the conversation cannot be loaded, the reason with **Retry**, and writing can go on.

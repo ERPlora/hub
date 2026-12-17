@@ -1,7 +1,8 @@
 // The key of a customer's conversation: kept in the browser by the business's slug, and brought by an email's link in
 // the page's address (`/chat/<key>`), where it stays. A link's key takes the place of the kept one only once it opens its
 // conversation. The link to stop the emails is the same with `?emails=off`, which only says the page has to ask.
-import { describe, expect, it } from 'vitest';
+import type { ApiClient } from '@erplora/ui/sdk';
+import { describe, expect, it, vi } from 'vitest';
 
 import { type ConversationLink, type KeyDeps, linkOf, NO_LINK, useConversationKey } from './useConversationKey';
 
@@ -53,6 +54,32 @@ describe('useConversationKey', () => {
     expect([chat.key.value, d.items.get(NAME)]).toEqual([KEY, KEY]);
     chat.forget();
     expect(d.items.has(NAME)).toBe(false);
+  });
+
+  it('says a personal link’s key has yet to open its conversation, which confirms its email, until it does', () => {
+    const chat = useConversationKey('salon-aurora', LINK, deps({ [NAME]: 'older' }));
+    expect(chat.unproven()).toBe(true);
+    chat.opened();
+    expect(chat.unproven()).toBe(false);
+  });
+
+  it('the key this browser kept, also when a link brings it again, has nothing to confirm', async () => {
+    const api = { call: vi.fn(async () => ({})) } as unknown as ApiClient;
+    for (const chat of [useConversationKey('salon-aurora', NO_LINK, deps({ [NAME]: KEY })), useConversationKey('salon-aurora', LINK, deps({ [NAME]: KEY }))]) {
+      expect(chat.unproven()).toBe(false);
+      await chat.confirm(api);
+    }
+    expect(api.call).not.toHaveBeenCalled();
+  });
+
+  it('confirms the email of a personal link’s key with the Hub until the key opens its conversation', async () => {
+    const api = { call: vi.fn(async () => ({})) } as unknown as ApiClient;
+    const chat = useConversationKey('salon-aurora', LINK, deps({ [NAME]: 'older' }));
+    await chat.confirm(api);
+    expect(api.call).toHaveBeenCalledWith('chat.public.confirm', { key: KEY });
+    chat.opened();
+    await chat.confirm(api);
+    expect(api.call).toHaveBeenCalledTimes(1);
   });
 
   it('a personal link’s key that opens nothing leaves the key this browser kept', () => {

@@ -1,8 +1,9 @@
 """A customer's message from the chat page. Each email has one conversation with the business: the first message of an
-email starts it, joined to the only card of Clients with that email, and gives its key, which the page keeps; the next
-ones carry it, go in that conversation and reopen it. One with an email that already has its conversation, and no key,
-goes in it too, but its writer gets nothing of it: the link goes to that email. Its files go to the business's file
-store, within the plan's space. A blocked email writes nothing."""
+email starts it, joined to the only card of Clients with that email, and gives the provisional key of that conversation,
+never the email's, which the page keeps; the next ones carry a key, go in that conversation and reopen it. One with an
+email that already has its conversation, and no key, goes in it too, but its writer gets nothing of it, the provisional
+key opens it no more and the link goes to that email. Its files go to the business's file store, within the plan's
+space. A blocked email writes nothing."""
 
 import base64
 import datetime as dt
@@ -21,7 +22,7 @@ from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
 from apps.chat import events
-from apps.chat.keys import hash_key, key_of, normalized, seal
+from apps.chat.keys import hash_key, normalized, provisional_key, seal
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.attachments import FOLDER, stored
 from apps.chat.queries.blocking import BLOCKED_CODE, CANNOT_WRITE, is_blocked
@@ -70,7 +71,7 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     with translation.override(ctx.language):
         already = Message.objects.filter(client_key=data.client_key).first()
         if already is not None:
-            return _again(ctx, already, data)
+            return _again(already, data)
         if not is_open(settings_row()):
             raise Conflict(str(CLOSED), code="chat.closed")
         conversation = _addressed(data)
@@ -97,7 +98,7 @@ def _after_a_clash(ctx: OperationContext, data: PublicSendIn, files: list) -> di
     """Another call kept this same message, or started this email's conversation, at the same moment."""
     already = Message.objects.filter(client_key=data.client_key).first()
     if already is not None:
-        return _again(ctx, already, data)
+        return _again(already, data)
     with atomic():
         return _keep(ctx, _addressed(data), data, files)
 
@@ -111,15 +112,22 @@ def _refuse_blocked(conversation: Conversation | None, data: PublicSendIn) -> No
     raise OperationError(message, code=BLOCKED_CODE, status=403, fields=fields)
 
 
-def _again(ctx: OperationContext, message: Message, data: PublicSendIn) -> dict:
-    """A message already kept, given again to whoever sends it again as the first answer, lost on its way, gave it: with
-    its conversation's key, to whoever holds that key or, for a few minutes, started the conversation with it; to
-    anybody else, nothing."""
+def _again(message: Message, data: PublicSendIn) -> dict:
+    """A message already kept, given again to whoever sends it again as the first answer, lost on its way, gave it: to
+    whoever holds a key that opens its conversation, with that key; for a few minutes, to whoever started the
+    conversation with it, with its provisional key while it holds; to anybody else, nothing."""
     conversation = message.conversation
-    holds_it = bool(data.key) and hmac.compare_digest(hash_key(data.key), conversation.token_hash)
-    if holds_it or (not data.key and _just_started_its_conversation(message)):
-        return {"key": key_of(ctx.scope, conversation), "message": message_out(message)}
+    if data.key and _opens(data.key, conversation):
+        return {"key": data.key, "message": message_out(message)}
+    if not data.key and conversation.provisional_hash and _just_started_its_conversation(message):
+        return {"key": provisional_key(conversation.id), "message": message_out(message)}
     return NOTHING_SHOWN
+
+
+def _opens(key: str, conversation: Conversation) -> bool:
+    hashed = hash_key(key)
+    kept = (conversation.token_hash, conversation.provisional_hash)
+    return any(hmac.compare_digest(hashed, value) for value in kept if value)
 
 
 def _just_started_its_conversation(message: Message) -> bool:
@@ -138,12 +146,16 @@ def _keep(ctx: OperationContext, conversation: Conversation | None, data: Public
     )
     for file, content in files:
         keep_file(ctx, message, file, content)
-    key = seal(ctx.scope, conversation)
+    seal(ctx.scope, conversation)
+    if not (started or data.key):
+        # Its email wrote from a browser without a valid key: the provisional key opens nothing from this commit on.
+        conversation.provisional_hash = ""
     _received(conversation, message, [file.name for file, _content in files])
     if started:
         record_event(ctx, events.CONVERSATION_STARTED, {"id": str(conversation.id)})
     record_event(ctx, events.MESSAGE_RECEIVED, {"id": str(message.id), "conversation_id": str(conversation.id)})
-    if started or data.key:
+    key = provisional_key(conversation.id) if started else data.key
+    if key:
         return {"key": key, "message": message_out(message)}
     _email_the_link(ctx, conversation, message)
     return NOTHING_SHOWN
@@ -153,6 +165,7 @@ def _start(ctx: OperationContext, email: str) -> Conversation:
     language = ctx.language if ctx.language in LANGUAGES else LANGUAGES[0]
     conversation = Conversation(email=normalized(email), language=language, customer_id=lock_card_with_email(email))
     seal(ctx.scope, conversation)
+    conversation.provisional_hash = hash_key(provisional_key(conversation.id))
     conversation.save(force_insert=True)
     return conversation
 

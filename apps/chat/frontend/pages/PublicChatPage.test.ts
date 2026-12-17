@@ -122,20 +122,28 @@ describe('PublicChatPage', () => {
   it('closed, still asks before stopping the emails from an email’s link, `/chat/<key>?emails=off`', async () => {
     const calls = door({
       'chat.public.page': { ...PAGE, open: false },
+      'chat.public.confirm': {},
       'chat.public.messages': { messages: [], has_more: false, emails: true },
     });
     const s = await open('en', `/chat/${KEY}?emails=off`);
     expect(s.find('chat-door-closed').exists()).toBe(true);
     expect(s.wrapper.findComponent(ConfirmDialog).props('open')).toBe(true);
-    expect(calls.map(({ op }) => op)).toEqual(['chat.public.page', 'chat.public.messages']);
-    expect(calls[1]).toEqual({ op: 'chat.public.messages', input: { key: KEY, limit: 1 } });
+    expect(calls.map(({ op }) => op)).toEqual(['chat.public.page', 'chat.public.confirm', 'chat.public.messages']);
+    expect(calls[2]).toEqual({ op: 'chat.public.messages', input: { key: KEY, limit: 1 } });
     expect(s.find('support-chat').exists()).toBe(false);
   });
 
   it('opens the conversation of an email’s link, `/chat/<key>`, and keeps its key for the business', async () => {
-    const calls = door({ 'chat.public.page': PAGE, 'chat.public.messages': { messages: [], has_more: false, emails: true } });
+    const calls = door({
+      'chat.public.page': PAGE,
+      'chat.public.confirm': {},
+      'chat.public.messages': { messages: [], has_more: false, emails: true },
+    });
     await open('en', `/chat/${KEY}`);
-    expect(calls[1]).toEqual({ op: 'chat.public.messages', input: { key: KEY } });
+    expect(calls.slice(1, 3)).toEqual([
+      { op: 'chat.public.confirm', input: { key: KEY } },
+      { op: 'chat.public.messages', input: { key: KEY } },
+    ]);
     expect(localStorage.getItem('chat.key.salon-aurora')).toBe(KEY);
   });
 

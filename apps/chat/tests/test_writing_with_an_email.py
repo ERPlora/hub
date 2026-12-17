@@ -16,7 +16,7 @@ from live.live_registry import live_registry
 from live.operations import get
 
 from apps.chat import events
-from apps.chat.keys import hash_key, key_for
+from apps.chat.keys import key_for, provisional_key
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries import reply_emails
 from base import business_mail
@@ -127,8 +127,8 @@ def test_an_email_whose_capitals_the_database_lowers_otherwise_still_has_one_con
     chat = Conversation.objects.get()
     assert (sent.key, chat.messages.count()) == ("", 2)
     [email] = mail.outbox
-    assert email.body.splitlines()[1] == f"{BASE}/{first.key}"
-    assert chat.token_hash == hash_key(first.key)
+    assert email.body.splitlines()[1] == link(chat)
+    assert first.key == provisional_key(chat.id)
 
 
 def test_a_blocked_email_is_refused_under_its_field_as_before():

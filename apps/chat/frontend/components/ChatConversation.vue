@@ -2,7 +2,7 @@
 // The open chat page's own part: the conversation, in the same window as ERPlora's support chat with the business's
 // words. Before the first message, the customer's email goes above the box, sent with it, and who uses it under the box;
 // once the conversation has its key, under it, whether its answers go by email. A key that opens nothing goes back to
-// the start, which says so. A message with an email that already has its conversation shows nothing of it, and says
+// the start, which says so: for the key this browser kept, that the link to continue is in the email. A message with an email that already has its conversation shows nothing of it, and says
 // where its link went. A conversation the business blocked takes no message, and says why above the box. Each new
 // answer of the business rings.
 import { InlineFeedback, PrivacyNotice, SupportChat, type SupportChatDraft } from '@erplora/ui/components';
@@ -40,7 +40,10 @@ const email = shallowRef('');
 const website = shallowRef('');
 /** What the email lacks, in the page's or the server's words. */
 const emailError = shallowRef('');
-const conversation = useConversation(props.api, keys, { contact: () => ({ email: email.value.trim(), website: website.value }) });
+const conversation = useConversation(props.api, keys, {
+  contact: () => ({ email: email.value.trim(), website: website.value }),
+  keptKeyLost: () => t('chat.start.inYourEmail'),
+});
 const { thread, loading, failed, lost, emails, blocked, emailed, send, loadEarlier, retry } = conversation;
 const choice = useEmails(props.api, keys, conversation);
 useAnswerRing(thread);

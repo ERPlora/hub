@@ -1,9 +1,13 @@
-"""The chat's key: the link of an email's one conversation with a business, signed with the Hub's secret; only its hash is
-kept."""
+"""The chat's keys: the link of an email's one conversation with a business, and the provisional key of the browser that
+started it, both signed with the Hub's secret; only their hashes are kept."""
 
+import base64
 import hashlib
+import hmac
 import re
 import uuid
+
+from django.conf import settings
 
 from apps.chat import keys
 
@@ -35,3 +39,12 @@ def test_without_the_hub_s_secret_nobody_works_the_key_out(settings):
 
 def test_an_email_is_compared_without_its_capitals_nor_the_spaces_around_it():
     assert keys.normalized("  Carmen@Correo.EXAMPLE\t") == "carmen@correo.example"
+
+
+def test_a_conversation_s_provisional_key_is_the_one_its_browser_kept_before_and_never_its_email_s():
+    conversation = uuid.uuid7()
+    signed = hmac.new(settings.SECRET_KEY.encode(), f"chat:conversation:{conversation}".encode(), hashlib.sha256)
+    key = keys.provisional_key(conversation)
+    assert key == base64.urlsafe_b64encode(signed.digest()).decode().rstrip("=")
+    assert URLSAFE.match(key)
+    assert keys.provisional_key(uuid.uuid7()) != key

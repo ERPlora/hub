@@ -23,8 +23,8 @@ import {
   conversationWindow,
   customerBrowser,
   DESK,
+  emailLink,
   expectWindowFillsThePhone,
-  keptKey,
   messagesBy,
   newestAnswerEmail,
   openChat,
@@ -160,7 +160,7 @@ test('CHAT-F19: three answers in a row and no fourth until the customer writes a
 });
 
 test('CHAT-F18: the email’s link asks before stopping the emails, the team sees it, and asking for them again brings the next one', async ({ browser }) => {
-  const key = await keptKey(run.customer.page);
+  const key = emailLink(CARMEN.email);
   const fromEmail = await customerBrowser(browser);
   try {
     const ask = fromEmail.page.locator('ion-modal').filter({ hasText: '¿Dejar de recibir correos de esta conversación?' });

@@ -244,8 +244,22 @@ export async function photo(page: Page, name: string): Promise<{ name: string; m
   return { name, mimeType: 'image/png', buffer: Buffer.from(dataUrl.split(',')[1], 'base64') };
 }
 
-/** The key of the conversation this browser keeps for `a`, or `''`: the one each email of its answers carries. */
+/** The key of the conversation this browser keeps for `a`, or `''`: the provisional key of the conversation it
+ *  started, or the key of the email's link it opened. */
 export const keptKey = (page: Page): Promise<string> => page.evaluate(() => localStorage.getItem('chat.key.a') ?? '');
+
+/** The key the link of `email`'s emails carries for `a` (`/chat/<key>`), as the Hub signs it: only its emails carry
+ *  it, so a spec reads it as the Hub writes it. */
+export function emailLink(email: string): string {
+  const code = `
+from apps.chat.keys import key_for
+from base.operations import hub_id
+from live.context import Scope
+print(key_for(hub_id(Scope("host", "a")), ${JSON.stringify(email)}))
+`;
+  const printed = execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8' });
+  return printed.trim().split('\n').at(-1) ?? '';
+}
 
 /** `text` sent `times` times through the chat page's door, as its script sends a message: the device's real calls. */
 export async function sendThroughTheDoor(page: Page, text: string, times: number): Promise<number[]> {

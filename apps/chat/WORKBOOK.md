@@ -23,8 +23,10 @@ Con cada respuesta, el cliente recibe un correo con el enlace para seguir la con
 - **El navegador recuerda su conversación.** Al volver desde el mismo navegador la ve sin dar nada más. En otro
   dispositivo, o si su navegador la ha olvidado, la abre con el enlace de cualquier correo con una respuesta.
 - **Un correo, una conversación.** Cada correo tiene una sola conversación con tu negocio, con un enlace que no
-  cambia. Escribir con un correo que ya la tiene, sin su enlace, deja el mensaje en ella sin enseñarla, y el enlace
-  para seguirla le llega a ese correo.
+  cambia y que solo llega a ese correo. Quien la empieza chatea al momento desde su navegador, sin ir antes al correo;
+  en cuanto alguien abre el enlace de ese correo, o escribe con él sin el enlace, ese navegador deja de verla y se le
+  dice que el enlace para seguirla está en su correo. Escribir con un correo que ya la tiene, sin su enlace, deja el
+  mensaje en ella sin enseñarla, y el enlace para seguirla le llega a ese correo.
 - **Un solo chat por negocio.** Todo el que tiene el permiso del Chat ve todas las conversaciones y las contesta, sin
   bandejas por persona, sin asignar y sin notas internas. Cada conversación lleva el correo del cliente y está abierta o
   cerrada; un mensaje nuevo del cliente la reabre. Abrirla la da por leída para todo el equipo.
@@ -205,6 +207,12 @@ Si el correo ya tiene una conversación con el negocio y el navegador no tiene s
 la página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a <correo> el
 enlace para seguir esta conversación.», y el cuadro queda vacío para escribir otro.
 
+El navegador que empezó la conversación la sigue sin el enlace hasta que alguien la abre con el enlace del correo o
+escribe con ese correo desde un navegador sin ella. Desde entonces, a los pocos segundos, la página vuelve al principio,
+sin nada de la conversación, y encima del correo dice «El enlace para seguir esta conversación está en tu correo.». Si
+es el mismo navegador el que abre el enlace, sigue en la conversación sin notar nada. Quien la sigue en el móvil y en
+el ordenador abre el enlace en los dos.
+
 Con el chat cerrado, debajo del logo y el nombre: «El chat de <negocio> no está disponible», con **Ir a la web** si el
 negocio tiene su página web publicada, sin conversaciones. Abierta con el enlace de darse de baja de un correo, debajo
 sale la misma pregunta y, tras contestarla, si recibe o no los correos de esa conversación.
@@ -365,15 +373,16 @@ Pasos:
    derecha y llega al negocio al momento, sin confirmar el correo.
 4. En **Chat → Conversaciones** aparece una conversación nueva, abierta y sin leer, con su correo, o con el nombre de
    su ficha de Clientes si ese correo es el de una sola ficha.
-5. El navegador recuerda la conversación: al volver a la página la ve.
+5. El navegador recuerda la conversación: al volver a la página la ve, hasta que alguien la abre con el enlace del
+   correo o escribe con ese correo sin el enlace (CHAT-F11).
 6. Si ese correo ya tiene una conversación con el negocio, el mensaje entra en ella y le llega al negocio igual, pero la
    página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a <correo> el
    enlace para seguir esta conversación.», y el enlace le llega a ese correo (CHAT-F11).
 Entra: el correo, el texto y los archivos del cliente; el idioma de su navegador.
-Sale: la conversación con su primer mensaje y su llave, que guarda el navegador; avisos `chat.conversation.started` y
-`chat.message.received`. La campana, el sonido y el aviso de la app (CHAT-F14). Con un correo que ya tenía
-conversación, el mensaje en ella, el aviso `chat.message.received` y el correo con su enlace, sin llave para el
-navegador.
+Sale: la conversación con su primer mensaje y su llave provisional, que guarda el navegador (el enlace del correo solo
+sale en los correos); avisos `chat.conversation.started` y `chat.message.received`. La campana, el sonido y el aviso de
+la app (CHAT-F14). Con un correo que ya tenía conversación, el mensaje en ella, el aviso `chat.message.received` y el
+correo con su enlace, sin llave para el navegador, y la llave provisional del navegador que la empezó ya no la abre.
 Si falla: un correo vacío dice «Escribe tu correo.» y uno que no es una dirección, «Escribe una dirección de correo
 válida.», debajo de su campo, con lo escrito conservado. Si el mensaje no sale, encima del cuadro «No se ha podido
 enviar el mensaje. Lo que has escrito sigue aquí: inténtalo de nuevo.», con el texto y los archivos conservados;
@@ -477,11 +486,15 @@ Pasos:
    enseña: dice «Mensaje enviado. Te hemos enviado a <correo> el enlace para seguir esta conversación.», y a ese correo
    le llega «Tu conversación con <negocio>», con el enlace, como mucho uno por hora (CHAT-F10). Con ese enlace se abre la
    conversación entera, con ese mensaje. Quien escribe con un correo que no es el suyo no ve nada de la conversación.
-4. El enlace es siempre el mismo para ese correo, también si su conversación se borró y vuelve a escribir: entonces
+4. Abrir el enlace del correo, o escribir con el correo sin el enlace (paso 3), confirma ese correo: el navegador que
+   empezó la conversación sin el enlace deja de verla en unos segundos, con lo que se escribió después, y su página
+   vuelve al principio con «El enlace para seguir esta conversación está en tu correo.». Si es el mismo navegador el
+   que abre el enlace, sigue en la conversación sin notar nada.
+5. El enlace es siempre el mismo para ese correo, también si su conversación se borró y vuelve a escribir: entonces
    abre la nueva.
 Entra: la llave que guarda el navegador o la del enlace; o su correo sin el enlace.
 Sale: la conversación, para leer y seguir escribiendo; con su correo sin el enlace, el mensaje en ella y el correo con
-el enlace.
+el enlace. Con el enlace o con el correo sin él, la llave provisional del navegador que la empezó ya no la abre.
 Si falla: un enlace que ya no abre nada (se borraron los datos del cliente) dice «Este enlace ya no abre ninguna
 conversación. Puedes empezar otra.», con lo necesario para empezar otra, y el navegador sigue recordando la
 conversación que tenía. Si la conversación no se puede cargar, el motivo con **Reintentar**, y se puede seguir
@@ -836,8 +849,9 @@ Todas las claves son UUIDv7.
   que sale su llave; una conversación por correo, con la restricción única `chat_conversation_one_per_email` sobre
   `LOWER(TRIM(email))`), `customer` (FK
   nula a la ficha, `SET_NULL`), `status` (abierta o cerrada), `language` (`en` o `es`, el de la página al empezar),
-  `token_hash` (SHA-256 de la llave del enlace, única), `link_emailed_at` (cuándo salió por última vez su enlace a su
-  correo para alguien que escribió sin él),
+  `token_hash` (SHA-256 de la llave del enlace, única), `provisional_hash` (SHA-256 de la llave provisional del
+  navegador que la empezó, con índice; vacío desde que se abre con el enlace o se escribe con su correo sin llave),
+  `link_emailed_at` (cuándo salió por última vez su enlace a su correo para alguien que escribió sin él),
   `started_at`, `last_message_at` y `last_message_preview` (para la lista), `unread_since` (el
   primer mensaje del cliente sin leer; nulo, leída), `replies_in_a_row` (las respuestas del equipo desde el último
   mensaje del cliente), `unsubscribed_at` (cuándo se dio de baja de los correos; nulo, los recibe), `team_alerted_at`,
@@ -848,10 +862,14 @@ Todas las claves son UUIDv7.
   correo en la de su mensaje más reciente, con los mensajes y
   los archivos de las demás, la ficha si la elegida no tenía, su primer mensaje sin leer y la baja de los correos si
   alguna la tenía (y entonces deja sin salir los correos que esperaban), borra las demás, guarda cada correo sin
-  mayúsculas ni espacios y vuelve a firmar la llave de todas; hacia atrás no las separa y vuelve a firmar cada llave
-  por el id de su conversación. La `0009` vuelve a bloquear, junta y firma otra vez lo que el código anterior haya
-  empezado desde la `0008` y, en la misma transacción, pone la restricción;
-  `SET CONSTRAINTS ALL IMMEDIATE` deja hechas antes las comprobaciones de los mensajes movidos.
+  mayúsculas ni espacios y vuelve a firmar la llave de todas. La llave de antes, firmada por el id de la conversación y
+  que guardan los navegadores, queda como su llave provisional (`provisional_hash`), salvo en las que juntó, que tienen
+  mensajes de otros navegadores: allí ninguna llave de antes abre nada y solo vale el enlace del correo. Hacia atrás no
+  las separa, vuelve a firmar cada llave por el id de su conversación y quita `provisional_hash`. La `0008` añade esa
+  columna antes de juntar (con `db_default` vacío, que el código anterior no escribe), y con
+  `SET CONSTRAINTS ALL IMMEDIATE` deja hechas las comprobaciones de los mensajes movidos antes de crear su índice. La
+  `0009` vuelve a bloquear, junta y firma otra vez, de la misma forma, lo que el código anterior haya empezado desde la
+  `0008` y, en la misma transacción, pone la restricción.
 - `Message`: `conversation`, `author` (cliente o equipo), `author_name` (la firma de quien contesta, al escribir),
   `text`, `client_key` (única: un reintento no duplica), `created_at` y, en una respuesta del equipo, su correo al
   cliente: `email_status` (ninguno, pendiente, enviándose, enviado o no enviado; ninguno en los del cliente, salvo el que
@@ -887,17 +905,32 @@ Todas las claves son UUIDv7.
 - **La llave de la conversación.** `key_for` (`keys.py`): HMAC-SHA256 de la clave del Hub sobre el negocio (su id,
   `base.operations.hub_id`, el mismo que guarda su base en `base_hub_identity`) y el correo sin mayúsculas ni espacios
   a los lados, en base64url sin relleno, de la que se guarda el SHA-256. Es siempre la misma para ese negocio y ese
-  correo, también si su conversación se borró y se empieza otra. Cada mensaje del cliente y cada respuesta vuelven a
-  guardar su hash (`seal`): una conversación que firmó el código anterior por su id, durante un despliegue, toma la de
-  su correo con su siguiente mensaje. `chat.public.send` la da con el primer mensaje de un correo y con cada mensaje que
-  la trae, y la página guarda la que le da cada respuesta, por negocio, en el almacenamiento del navegador
-  (`useConversationKey`). Los correos la llevan en la ruta (`/chat/<llave>`), que sobrevive a los programas de correo,
+  correo, también si su conversación se borró y se empieza otra. Solo sale en los correos: ninguna respuesta de la
+  puerta pública la da a quien no la ha mandado. Cada mensaje del cliente y cada respuesta vuelven a guardar su hash
+  (`seal`): una conversación que firmó el código anterior por su id, durante un despliegue, toma la de su correo con su
+  siguiente mensaje, y la de su id queda como su llave provisional.
+- **La llave provisional.** `provisional_key` (`keys.py`): HMAC-SHA256 de la clave del Hub sobre el id de la
+  conversación, la que daba el código anterior y que guardan sus navegadores; de una sola conversación (otra
+  conversación del mismo correo, también tras borrarse, tiene otra) y de un solo negocio. `chat.public.send` la da al
+  navegador que empieza la conversación, y la conversación guarda su SHA-256 en `provisional_hash`; mientras está,
+  `chat.public.messages`, `chat.public.send`, `chat.public.attachment`, `chat.public.set_emails` y
+  `chat.public.confirm` la aceptan como al enlace (`opened_by` y `by_key` de `queries/public.py`). Se vacía al abrirse la
+  conversación con el enlace del correo, con `chat.public.confirm`, que la página llama antes de usar la llave de su
+  dirección (servir el HTML de `/chat/<llave>` no confirma nada, porque `chat.public.messages` es una lectura y no
+  escribe), y al entrar un mensaje con su correo sin llave, en la misma transacción que lo guarda. La lectura de los
+  mensajes lleva la condición de la llave en su propia consulta, así que una lectura que encontró la conversación justo
+  antes del corte no ve lo que se escribió con él; la página, que lee cada pocos segundos (no hay consulta viva
+  pública), falla en su siguiente vuelta. Una llave cortada contesta lo mismo que una que no abre nada, 404
+  `chat.conversation_not_found`; la página que la tenía guardada lo dice con «El enlace para seguir esta conversación
+  está en tu correo.», y la de un enlace, con el texto del Hub. La página guarda, por negocio, en el almacenamiento del
+  navegador (`useConversationKey`), la llave que le da el primer mensaje o la de su dirección una vez abre su
+  conversación. Los correos llevan la del enlace en la ruta (`/chat/<llave>`), que sobrevive a los programas de correo,
   y la dirección se queda como está. Los registros del Hub escriben `/chat/…` en su lugar (`base.link_keys`): el filtro
   del registro de Django (los avisos «Not Found», el informe de errores de la pantalla, las tareas) y el registro de
   acceso del servidor (`config.web_server`, Daphne con su propia línea de órdenes, que es lo que arranca la imagen). El
   registro de acceso del balanceador, fuera del Hub, sí guarda la dirección entera. La página la lee de su ruta, con el chat abierto o cerrado, y la guarda en lugar de la que tenía solo cuando abre su
   conversación: un enlace viejo no le hace olvidar la que ya tenía. Con el
-  chat cerrado solo la usa el enlace de baja, que pide a `chat.public.messages` un mensaje para saber si el cliente
+  chat cerrado solo la usa el enlace de baja, que confirma su correo y pide a `chat.public.messages` un mensaje para saber si el cliente
   recibe los correos, sin enseñarlo; un enlace sin la marca no lee nada y su llave no se guarda. Una llave que no casa contesta 404
   `chat.conversation_not_found`, sin nada del negocio ni de nadie. Sin cookie ni código: si el navegador olvida la llave
   (Safari borra a los 7 días sin uso lo que guarda la página), la vuelve a traer el enlace de cualquier correo, o el
@@ -914,9 +947,11 @@ Todas las claves son UUIDv7.
   mensajes de un mismo correo a la vez: el segundo choca con la restricción y entra en la conversación del primero. Con
   conversación, el mensaje entra en ella con todo lo de un mensaje del cliente (la reabre, queda sin leer, avisa y deja
   al equipo otra vez 3 mensajes), pero la respuesta no lleva ni la llave ni el mensaje (`key: ""`, `message: null`), y
-  un reintento con su clave contesta lo mismo; la llave solo la da el mensaje que empezó la conversación (y su
-  reintento sin llave durante los 10 minutos siguientes, `RETRY_WINDOW`, lo que tarda en repetirse un envío cuya
-  respuesta se perdió), o un mensaje o su reintento que traen la llave de esa misma conversación. Si dos envíos de un
+  un reintento con su clave contesta lo mismo; además, la llave provisional de la conversación deja de abrirla. La
+  llave solo la da el mensaje que empezó la conversación, la provisional (y su reintento sin llave durante los 10
+  minutos siguientes, `RETRY_WINDOW`, lo que tarda en repetirse un envío cuya respuesta se perdió, mientras la
+  provisional vale), o un mensaje o su reintento que traen una llave que abre esa misma conversación, la misma que
+  traen. Si dos envíos de un
   mismo correo chocan, el segundo vuelve a buscar la conversación por su llave, si la trae, y si no por su correo. Ese mensaje deja pendiente el correo con el enlace por la misma cola que el de cada respuesta, salvo si salió
   otro hace menos de una hora (`link_emailed_at`), con la baja puesta o en una demo, y la respuesta a la página es la
   misma en todos los casos. La página lo dice encima del campo del correo (`chat-start-emailed`) y no guarda nada. Sin

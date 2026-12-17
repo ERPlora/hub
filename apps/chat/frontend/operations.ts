@@ -49,6 +49,14 @@ export interface PublicMessagesOut extends MessagesOut {
   blocked: boolean;
 }
 
+/** The key of the email's link the page was opened with, which confirms that email. */
+export interface PublicConfirmIn {
+  key: string;
+}
+
+/** Nothing: the conversation opens as it did. */
+export type PublicConfirmOut = Record<string, never>;
+
 export interface PublicEmailsIn {
   key: string;
   /** True: send me each answer by email; false: stop these emails. */
@@ -80,8 +88,8 @@ export interface PublicSendIn {
 }
 
 export interface PublicSentOut {
-  /** The conversation's key, which the page keeps for the next messages; '' when the email already had its
-   *  conversation, whose link goes to that email. */
+  /** The key the page keeps for the next messages: the one it sent, or the provisional key of the conversation the
+   *  message starts; '' when the email already had its conversation, whose link goes to that email. */
   key: string;
   /** None when the email already had its conversation: nothing of it is shown. */
   message: MessageOut | null;
@@ -184,6 +192,7 @@ declare module '@erplora/ui/sdk' {
     'chat.settings.update': { input: SettingsIn; output: SettingsOut };
     'chat.public.page': { input: NoIn; output: PublicPageOut };
     'chat.public.messages': { input: PublicMessagesIn; output: PublicMessagesOut };
+    'chat.public.confirm': { input: PublicConfirmIn; output: PublicConfirmOut };
     'chat.public.set_emails': { input: PublicEmailsIn; output: PublicEmailsOut };
     'chat.public.send': { input: PublicSendIn; output: PublicSentOut };
     'chat.public.attachment': { input: PublicAttachmentIn; output: AttachmentOut };

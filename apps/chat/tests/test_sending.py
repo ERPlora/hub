@@ -13,7 +13,7 @@ from live.errors import Conflict, InvalidPayload, NotFound, OperationError
 from live.operations import INTERNAL, get
 
 from apps.chat import events
-from apps.chat.keys import hash_key, key_for
+from apps.chat.keys import hash_key, key_for, provisional_key
 from apps.chat.models import Attachment, Conversation, Message, Settings
 from apps.chat.schemas.public import PublicSendIn, PublicSentOut
 from apps.chat.services import sending
@@ -63,30 +63,35 @@ def test_a_language_the_page_does_not_speak_starts_it_in_english():
     assert Conversation.objects.get().language == "en"
 
 
-def test_the_first_message_gives_the_email_s_key_of_which_only_its_hash_is_kept():
+def test_the_first_message_gives_a_provisional_key_and_only_the_hashes_of_the_keys_are_kept():
     sent = Browser().send(email=CARMEN)
     chat = Conversation.objects.get()
-    assert sent.key == key_for(hub_id(A), CARMEN)
-    assert chat.token_hash == hash_key(sent.key)
+    assert sent.key == provisional_key(chat.id) != key_for(hub_id(A), CARMEN)
+    assert (chat.token_hash, chat.provisional_hash) == (hash_key(key_for(hub_id(A), CARMEN)), hash_key(sent.key))
     again = Browser(address=OTHER_DEVICE).send("Otra", key=sent.key)
     assert again.key == sent.key
     assert (Conversation.objects.count(), chat.messages.count()) == (1, 2)
 
 
-def test_an_email_whose_conversation_was_erased_starts_another_with_the_same_key():
-    first = Browser().send(email=CARMEN)
+def test_an_email_whose_conversation_was_erased_starts_another_whose_emails_carry_the_same_link():
+    Browser().send(email=CARMEN)
+    link = Conversation.objects.get().token_hash
     Conversation.objects.all().delete()
     again = Browser(address=OTHER_DEVICE).send("Otra vez", email=" Carmen@Correo.example")
-    assert again.key == first.key
+    assert Conversation.objects.get().token_hash == link
     assert again.message.text == "Otra vez"
 
 
-def test_a_conversation_the_code_of_before_signed_takes_its_email_s_key_when_the_customer_writes():
-    sent = Browser().send(email=CARMEN)
-    Conversation.objects.update(token_hash=hash_key("a key signed by the code of before"))
-    again = Browser().send("Sigo aquí", key="a key signed by the code of before")
-    assert again.key == sent.key
-    assert Conversation.objects.get().token_hash == hash_key(sent.key)
+def test_a_conversation_the_code_of_before_signed_takes_its_email_s_key_and_its_browser_keeps_its_own():
+    Browser().send(email=CARMEN)
+    chat = Conversation.objects.get()
+    before = provisional_key(chat.id)
+    Conversation.objects.update(token_hash=hash_key(before), provisional_hash="")
+    again = Browser().send("Sigo aquí", key=before)
+    assert again.key == before
+    chat.refresh_from_db()
+    assert (chat.token_hash, chat.provisional_hash) == (hash_key(key_for(hub_id(A), CARMEN)), hash_key(before))
+    assert len(Browser().call("chat.public.messages", {"key": before}).messages) == 2
 
 
 def test_the_events_carry_ids_and_nothing_of_the_customer():
@@ -177,7 +182,7 @@ def test_a_retry_whose_first_answer_was_lost_gets_the_conversation_s_key_for_a_f
     run("chat.public.send", payload, Browser().ctx())
 
     clock(NOON + sending.RETRY_WINDOW)
-    assert Browser().call("chat.public.send", payload).key == key_for(hub_id(A), CARMEN)
+    assert Browser().call("chat.public.send", payload).key == provisional_key(Conversation.objects.get().id)
     clock(NOON + sending.RETRY_WINDOW + dt.timedelta(seconds=1))
     late = Browser().call("chat.public.send", payload)
     assert (late.key, late.message) == ("", None)
