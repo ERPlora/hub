@@ -214,15 +214,22 @@ test('CHAT-F06: a notice reads in the colours of the website’s mode, also when
 });
 
 /** The chat page as served with reCAPTCHA on (the stack runs with it off): its door's block names a site key, and
- *  Google's script is a stand-in that answers at once. */
+ *  Google's script is a stand-in that answers at once. The block is rewritten once the HTML is parsed, before the
+ *  page's module runs; a page handed over by `route.fulfill` would lose its right to reach Vite on the loopback. A
+ *  script's text is a Trusted Types sink: the block becomes an element of its own with the same id, which the page
+ *  reads alike. */
 async function withRecaptcha(context: BrowserContext): Promise<void> {
-  await context.route(/\/chat(\?|$)/, async (route) => {
-    const served = await route.fetch();
-    const html = (await served.text()).replace(/(<script id="public-door" type="application\/json">)(.*?)(<\/script>)/s, (_, open, json, close) => {
-      const door = { ...JSON.parse(json), recaptcha: { site_key: 'e2e-site-key', actions: { 'chat.public.send': 'chat_public_send' } } };
-      return `${open}${JSON.stringify(door)}${close}`;
+  await context.addInitScript(() => {
+    document.addEventListener('readystatechange', () => {
+      const served = document.getElementById('public-door');
+      if (document.readyState !== 'interactive' || !served) return;
+      const recaptcha = { site_key: 'e2e-site-key', actions: { 'chat.public.send': 'chat_public_send' } };
+      const block = document.createElement('div');
+      block.id = 'public-door';
+      block.hidden = true;
+      block.textContent = JSON.stringify({ ...JSON.parse(served.textContent ?? '{}'), recaptcha });
+      served.replaceWith(block);
     });
-    await route.fulfill({ response: served, body: html });
   });
   await context.route('https://www.google.com/recaptcha/**', (route) =>
     route.fulfill({
