@@ -18,6 +18,10 @@ installed, and only on the first request that asks):
   ``Cache-Control``, ``Vary`` and CSP. On a business's own domain (``base.middleware.CustomDomainMiddleware``, HUBS-F17)
   ``request.custom_domain`` names it, and only ``/``, its public images and nothing else of the Hub is there: the page
   sends what it needs of the rest to the business's own address, and raises ``Http404`` if it has nothing to show.
+- ``look(request: HttpRequest) -> dict | None``: the published site's look (its template, palette, letters, name and
+  the links of its bar), which the business's other public pages wear: ``base.public_door`` hands it to the page with
+  its HTML. Called only after ``is_published`` said ``True`` on the same request; ``None`` if the site went offline
+  in between.
 
 :func:`website_enabled` asks once per request: the gate and the view share the answer.
 """
@@ -53,3 +57,8 @@ def website_enabled(request: HttpRequest) -> bool:
 def respond(request: HttpRequest) -> HttpResponse:
     """The published website's page for ``request.hub`` (after :func:`website_enabled` said ``True``)."""
     return _provider().respond(request)
+
+
+def look(request: HttpRequest) -> dict | None:
+    """The published website's look for ``request.hub``'s other public pages, or ``None`` without one."""
+    return _provider().look(request) if website_enabled(request) else None

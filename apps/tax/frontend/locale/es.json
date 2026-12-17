@@ -14,8 +14,15 @@
     "yes": "Sí",
     "no": "No",
     "add": "Añadir",
+    "save": "Guardar",
     "noResults": "Sin resultados",
     "noResultsMessage": "Nada coincide con tu búsqueda o tus filtros.",
+    "status": {
+      "label": "Filtrar por estado",
+      "active": "Activas",
+      "inactive": "Desactivadas",
+      "all": "Todas"
+    },
     "types": {
       "vat": "IVA",
       "igic": "IGIC (Canarias)",
@@ -64,7 +71,18 @@
         "title": "Nueva categoría fiscal",
         "keyPlaceholder": "restaurant.food",
         "namePlaceholder": "IVA general",
-        "descriptionPlaceholder": "opcional"
+        "descriptionPlaceholder": "opcional",
+        "titleEdit": "Editar categoría fiscal"
+      },
+      "actions": {
+        "edit": "Editar",
+        "deactivate": "Desactivar",
+        "restore": "Reactivar"
+      },
+      "deactivate": {
+        "title": "Desactivar categoría fiscal",
+        "message": "Dejará de ofrecerse al elegir la categoría fiscal de un producto, un servicio o un menú, y lo que aún la tenga no se podrá vender hasta que le elijas otra o la reactives. Lo ya vendido no cambia.",
+        "confirm": "Desactivar categoría"
       }
     },
     "rules": {
@@ -86,12 +104,6 @@
         "validFrom": "Vigente desde",
         "validTo": "Vigente hasta",
         "active": "Activa"
-      },
-      "status": {
-        "label": "Filtrar por estado",
-        "active": "Activas",
-        "inactive": "Desactivadas",
-        "all": "Todas"
       },
       "rateRange": "%",
       "actions": {

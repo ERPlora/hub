@@ -166,7 +166,7 @@ def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
     sent = data.model_dump(exclude_unset=True, exclude_none=True, exclude={"id", "product", "category_ids"})
     if "tax_category_key" in sent:
         sent["tax_category"] = _tax_category(sent.pop("tax_category_key"))
-    sent.update(_emptied(sent))
+    sent.update(_emptied(data, sent))
     unit = sent.get("unit", product.unit)
     if unit != product.unit and product.stock != 0:
         raise Conflict(str(UNIT_HAS_STOCK), code="inventory.unit_has_stock", fields={"unit": str(UNIT_HAS_STOCK)})
@@ -343,9 +343,12 @@ def _live_categories(category_ids: list[UUID]) -> list[Category]:
     return [categories[category_id] for category_id in wanted]
 
 
-def _emptied(sent: dict) -> dict:
-    """What an edit empties: an empty EAN-13 and a weight per box of zero are none."""
-    return {field: sent[field] or None for field in ("ean13", "box_weight") if field in sent}
+def _emptied(data: ProductPatchIn, sent: dict) -> dict:
+    """What an edit empties: an empty EAN-13, and a weight per box sent as null."""
+    emptied = {"ean13": sent["ean13"] or None} if "ean13" in sent else {}
+    if "box_weight" in data.model_fields_set and data.box_weight is None:
+        emptied["box_weight"] = None
+    return emptied
 
 
 def _check_pricing_unit(unit: str, pricing_unit: str) -> None:

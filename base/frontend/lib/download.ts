@@ -8,7 +8,7 @@
 //   HUB_APP-F30), which writes them to the person's Downloads and answers where. That place is said on screen
 //   («Saved to Download/anexo-i.pdf»): inside the app there is no download shelf, and nothing else would tell.
 //   A refusal is said too, by its reason; an answer without a place is a failure, never «saved» without where.
-import { isOlderAppRefusal, nativeBridge, toastError, toastSuccess } from '@erplora/ui/shell';
+import { isOlderAppRefusal, nativeBridge, tapStartedAnAction, toastError, toastSuccess } from '@erplora/ui/shell';
 
 import { bytesToBase64 } from './data';
 
@@ -44,6 +44,8 @@ function inTheBrowser(filename: string, blob: Blob): void {
  * `false` when the installed app could not save it (a toast says why); it never rejects.
  */
 export async function saveFile(filename: string, blob: Blob, t: Translate, win: object = window): Promise<boolean> {
+  // The button stays on while the file is saved: the repeat of this tap must not save it again.
+  tapStartedAnAction();
   const bridge = nativeBridge(win);
   if (!bridge) {
     inTheBrowser(filename, blob);

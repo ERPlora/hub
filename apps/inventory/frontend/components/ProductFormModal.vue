@@ -210,7 +210,7 @@ function read(money: Money) {
   const cost = parseMoney(form.value.cost, { money });
   const initial = readQuantity(form.value.initialStock);
   const threshold = readQuantity(form.value.threshold);
-  const box = readQuantity(form.value.boxWeight);
+  const box = readQuantity(form.value.boxWeight, { positive: true });
   if (!price.ok || !cost.ok || !initial.ok || !threshold.ok || !box.ok) return null;
   return { price: price.cents ?? 0, cost: cost.cents ?? 0, initial: initial.value ?? '0', threshold: threshold.value ?? DEFAULT_THRESHOLD, box: box.value ?? null };
 }
@@ -224,7 +224,7 @@ function figuresChanged(product: Product, values: Read): Partial<InputOf<'invent
     ...(values.price !== product.price ? { price: values.price } : {}),
     ...(values.cost !== product.cost ? { cost: values.cost } : {}),
     ...(values.threshold !== quantityText(product.low_stock_threshold) ? { low_stock_threshold: values.threshold } : {}),
-    ...(now.boxWeight !== original.value.boxWeight ? { box_weight: values.box ?? '0' } : {}),
+    ...(now.boxWeight !== original.value.boxWeight ? { box_weight: values.box } : {}),
   };
 }
 

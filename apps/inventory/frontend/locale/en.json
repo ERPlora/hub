@@ -25,6 +25,7 @@
       "saving": "Saving…",
       "loading": "Loading…",
       "noQuantity": "This is not a quantity. Type a figure with up to three decimals, for example 2.5.",
+      "notPositive": "Type a quantity greater than 0.",
       "stepHint": "In {unit}, in steps of {step}"
     },
     "tax": {

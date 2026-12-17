@@ -15,6 +15,7 @@ import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import FiscalRecordFollower, { type FiscalRecordState } from '../components/FiscalRecordFollower.vue';
 import DocumentFacts from '../components/DocumentFacts.vue';
 import DocumentFrame from '../components/DocumentFrame.vue';
@@ -27,7 +28,6 @@ import '../components/quote-sheet.css';
 import { useDocumentEmails } from '../composables/useDocumentEmails';
 import { useInvoicePrint } from '../composables/useInvoicePrint';
 import { useMarkPaid } from '../composables/useMarkPaid';
-import { usePdfDownload } from '../composables/usePdfDownload';
 import { useLocale, useT } from '../composables/useT';
 import { linkedFacts, missingTaxId, shownStatus, statusTone } from '../lib/invoice';
 import type { InvoiceOut } from '../operations/invoices';
@@ -99,7 +99,7 @@ const printing = useInvoicePrint({
   device: async () => paper.value?.print(),
 });
 const printable = computed(() => !!pageSrc.value && readyKey.value === frameKey.value && !printing.sending.value);
-const pdf = usePdfDownload();
+const pdf = useFileDownload('invoice.detail.pdf.failed');
 
 function download(): void {
   void pdf.download(() => client.api.call('invoice.invoice.pdf', { invoice_id: props.id, duplicate: duplicate.value }));

@@ -5,6 +5,7 @@ import { ApiError, RECAPTCHA_SCRIPT_ORIGINS } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DOOR_CONFIG as CONFIG, doorDeps as deps, doorDocument as doc, jsonAnswer as json } from '../__tests__/public-door-deps';
+import { LOOK } from '../__tests__/public-look';
 import { doorRoutes, doorScriptOrigins, openPublicDoor } from './public-door';
 
 const OPERATIONS = ['invoice.public.ticket', 'invoice.public.substitute'] as const;
@@ -49,6 +50,17 @@ describe('the public door of a page without a session', () => {
 
   it('without that block the money is unknown, never euros by default', () => {
     expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}))).money.value).toBeUndefined();
+  });
+
+  it('the page wears the look of the business’s published website its HTML carries', () => {
+    const block = JSON.stringify({ currency: 'EUR', currency_decimals: 2, look: LOOK });
+    expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}), doc(block))).look).toEqual(LOOK);
+  });
+
+  it('without a published website, or without the block, the page wears no look', () => {
+    const block = JSON.stringify({ currency: 'EUR', currency_decimals: 2 });
+    expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}), doc(block))).look).toBeNull();
+    expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}))).look).toBeNull();
   });
 });
 

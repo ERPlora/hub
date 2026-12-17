@@ -43,8 +43,10 @@
   gap: 0.25rem 0.75rem;
 }
 /* Under the card's body, so that they win over Ionic's headings inside a card's content. */
+/* The website's headings' family when the page wears its look (PublicSitePage); the page's own otherwise. */
 .combo-door-menu__body .combo-door-menu__name {
   margin: 0;
+  font-family: var(--site-display-font, inherit);
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--ion-text-color);
