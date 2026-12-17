@@ -3,7 +3,7 @@
 // check's bar (searched on the server), sees the table chip and the check retitled «Table N», and then
 // takes the table off the check: the table frees and the check stays on the till. The sheet in three
 // viewports, also with an occupied table, drawn in the floor plan's blue. And «Merge» from Tables (TABLE-F16, SALE-F24) with the till still behind it (hub#459): the
-// till's check is the one absorbed, and the till says it was joined and shows the one that stays, never
+// till's check is the one absorbed, and back on the till it says it was joined and shows the one that stays, never
 // «closed on another device». Last, with a second zone of the run, «Choose table» shows one zone at a time from
 // its tabs, and its search looks in every zone. What a run creates — its zone «E2E Tbl <stamp> Till», its tables, the table
 // checks and their moves, its checks and lines, its product — is deleted after it.
@@ -193,18 +193,18 @@ test('TABLE-F16, SALE-F24: merging the table of the till check from Tables says 
   await floor.locator(`[data-testid=table-floor-tile-${table.data.id}]`).click();
   await expect(floor.locator(`[data-testid=table-floor-tile-${tableId}]`)).toContainText('Available');
 
-  // The till behind says the check was joined (neutral), never that it was closed on another device.
-  await expect(toastSaying(page, 'That check was joined with another one')).toBeVisible();
-  await expect(toasts(page).filter({ hasText: 'closed on another device' })).toHaveCount(0);
   expect((await api<{ status: string; merged_into_id: string | null }>(context, A, 'GET', `/sale/orders/detail?order_id=${absorbed}`)).data).toMatchObject({
     status: 'voided',
     merged_into_id: stays,
   });
 
-  // Back on the till: the check that stays, with both coffees, and nothing lost.
+  // A screen left under another follows nothing: back on the till, it says the check was joined (neutral), never that
+  // it was closed on another device, and shows the check that stays, with both coffees, and nothing lost.
   await page.goBack();
   const till = shown(page);
   await till.locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
+  await expect(toastSaying(page, 'That check was joined with another one')).toBeVisible();
+  await expect(toasts(page).filter({ hasText: 'closed on another device' })).toHaveCount(0);
   await expect(till.locator('[data-testid=pos-check-title]')).toHaveValue(`Table ${other}`);
   expect(await page.evaluate((key) => localStorage.getItem(key), CURRENT_CHECK_KEY)).toBe(stays);
   await expect(till.locator('[data-testid^=pos-line-]').filter({ hasText: coffee.name })).not.toHaveCount(0);
