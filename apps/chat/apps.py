@@ -58,7 +58,8 @@ class ChatConfig(LiveAppConfig):
         "hub_employee": ["chat.reply"],
     }
     # Every minute while an answer's email waits to be tried again (CHAT-F10) or a message waits for its email to the
-    # team (CHAT-F15); the scheduler leaves the business alone otherwise.
+    # team (CHAT-F15), and once a day while a conversation's last message is 365 days old (CHAT-F23); the scheduler
+    # leaves the business alone otherwise.
     scheduled_tasks = [
         {
             "name": "reply_emails",
@@ -73,6 +74,13 @@ class ChatConfig(LiveAppConfig):
             "cron": "* * * * *",
             "catch_up": "collapse",
             "pending": "chat.team_alert.next_due",
+        },
+        {
+            "name": "expiry",
+            "operation": "chat.conversation.expire",
+            "cron": "41 3 * * *",
+            "catch_up": "collapse",
+            "pending": "chat.conversation.next_expiry",
         },
     ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with `icon =` as the

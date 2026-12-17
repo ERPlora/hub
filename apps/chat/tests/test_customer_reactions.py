@@ -1,24 +1,40 @@
 """The chat's reactions to Customers (CHAT-F16, CHAT-F17): a card made, corrected or brought back claims the
 conversations of its email that have no card; a deleted card lets them go to another live card of the email; a merged
 card hands them to the one that stays; an erased card erases them, with their messages and their files, and the block of
-an email none of whose conversations is left. Each changes nothing when repeated."""
+an email none of whose conversations is left; a file the store cannot delete fails the reaction, which the relay tries
+again. Each changes nothing when repeated."""
 
 import pytest
-from django.core.files.base import ContentFile
 from django.core.files.storage import storages
-from live.context import system_context
+from django.utils import timezone
+from live.models import OutboxEvent
 from live.operations import INTERNAL, get
 
 from apps.chat import events as names
 from apps.chat.events import REACTIONS, react
 from apps.chat.models import Attachment, BlockedEmail, Conversation, Message
-from apps.chat.queries.attachments import stored
 from apps.chat.schemas.conversations import ReactionOut
 from apps.customer.models import Customer
+from base.models.relay import EventDelivery
 from base.schemas.customer_events import CardIn, ErasedIn, MergedIn
-from base.tenancy.context import current_alias
+from base.tests.relay_pass import worker
 
-from .conftest import HUB_DB, A, blocked, conversation, ctx_for, events, run, system, written
+from .conftest import (
+    HUB_DB,
+    A,
+    blocked,
+    conversation,
+    ctx_for,
+    events,
+    photo_in_store,
+    run,
+    store_cannot_delete,
+    system,
+    written,
+)
+
+#: One pass of the outbox relay, as the worker runs it.
+__all__ = ["worker"]
 
 pytestmark = HUB_DB
 
@@ -137,19 +153,14 @@ def test_a_merged_card_hands_its_conversations_to_the_one_that_stays():
 
 
 @pytest.mark.usefixtures("hub_files")
-def test_an_erased_card_erases_its_conversations_with_their_messages_and_files(django_capture_on_commit_callbacks):
+def test_an_erased_card_erases_its_conversations_with_their_messages_and_files():
     ana = card("Ana López", ANA)
     gone = conversation(ANA, customer=ana)
-    photo = Attachment.objects.create(
-        message=written(gone, "Este color"), name="color.jpg", content_type="image/jpeg", size=3, file_key="chat/photo"
-    )
-    path = stored(system_context(A), photo.file_key)
-    storages["hub_files"].save(path, ContentFile(b"JPG"))
+    path = photo_in_store(gone)
     kept = conversation("luis@cliente.example")
     written(kept, "Hola")
 
-    with django_capture_on_commit_callbacks(using=current_alias(), execute=True):
-        assert system("chat.conversation.erase_for_customer", {"id": str(ana.id)}).count == 1
+    assert system("chat.conversation.erase_for_customer", {"id": str(ana.id)}).count == 1
     assert storages["hub_files"].exists(path) is False
     assert system("chat.conversation.erase_for_customer", {"id": str(ana.id)}).count == 0
 
@@ -157,25 +168,6 @@ def test_an_erased_card_erases_its_conversations_with_their_messages_and_files(d
     assert list(Message.objects.values_list("conversation_id", flat=True)) == [kept.id]
     assert not Attachment.objects.exists()
     assert events(names.CONVERSATION_ERASED) == [{"id": str(gone.id)}]
-
-
-@pytest.mark.usefixtures("hub_files")
-def test_a_file_the_store_cannot_delete_does_not_stop_the_erasure(monkeypatch, django_capture_on_commit_callbacks, caplog):
-    ana = card("Ana López", ANA)
-    gone = conversation(ANA, customer=ana)
-    Attachment.objects.create(
-        message=written(gone, "Foto"), name="color.jpg", content_type="image/jpeg", size=3, file_key="chat/photo"
-    )
-
-    def refuse(*args, **kwargs):
-        raise OSError("the store is down")
-
-    monkeypatch.setattr(storages["hub_files"], "delete", refuse)
-
-    with django_capture_on_commit_callbacks(using=current_alias(), execute=True):
-        assert system("chat.conversation.erase_for_customer", {"id": str(ana.id)}).count == 1
-    assert not Conversation.objects.exists()
-    assert "the file chat/photo could not be deleted" in caplog.text
 
 
 def erased(ana: Customer) -> dict:
@@ -207,3 +199,41 @@ def test_the_block_of_an_email_with_another_conversation_left_stays():
 
 def test_another_apps_event_has_no_reaction():
     assert react(A, "customer.customer.tagged", {"id": "x"}) is None
+
+
+def delivery_of_erased() -> tuple[str, int]:
+    """``(status, attempts)`` of the delivery to the chat of the notice that a card's data were erased."""
+    [event] = OutboxEvent.objects.filter(name="customer.customer.erased")
+    delivery = EventDelivery.objects.get(event_id=event.id, app_label="chat")
+    return delivery.status, delivery.attempts
+
+
+@pytest.mark.usefixtures("hub_files")
+def test_a_file_the_store_cannot_delete_fails_the_reaction_and_the_relay_erases_everything_when_it_tries_again(
+    worker, monkeypatch
+):
+    ana = card("Ana López", ANA)
+    gone = conversation(ANA, customer=ana)
+    path = photo_in_store(gone)
+    store = storages["hub_files"]
+    delete = store.delete
+    store_cannot_delete(monkeypatch, path)
+    erased(ana)
+
+    worker()
+
+    assert delivery_of_erased() == ("pending", 1)
+    assert list(Conversation.objects.values_list("id", flat=True)) == [gone.id]
+    assert Attachment.objects.filter(message__conversation=gone).exists()
+    assert store.exists(path)
+    assert events(names.CONVERSATION_ERASED) == []
+
+    monkeypatch.setattr(store, "delete", delete)
+    EventDelivery.objects.update(next_attempt_at=timezone.now())
+    worker()
+
+    assert delivery_of_erased() == ("delivered", 2)
+    assert not Conversation.objects.exists()
+    assert not Attachment.objects.exists()
+    assert store.exists(path) is False
+    assert events(names.CONVERSATION_ERASED) == [{"id": str(gone.id)}]
