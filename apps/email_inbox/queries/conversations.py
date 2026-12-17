@@ -14,6 +14,7 @@ from live.operations import operation
 from apps.customer.queries.contact import holds, masked_address, sees_contact
 from apps.customer.search import name_key, normalize
 from apps.email_inbox.models import Conversation, Draft, Message
+from apps.email_inbox.models.drafts import ACTIVE, LATER
 from apps.email_inbox.queries import access
 from apps.email_inbox.schemas.conversations import (
     ConversationListIn,
@@ -144,14 +145,18 @@ def conversation_out(ctx: OperationContext, row: Conversation) -> dict:
     }
 
 
-def _authors_of_drafts(conversation_ids: list[UUID]) -> dict[UUID, dict]:
-    """Whose reply is being written in each of ``conversation_ids`` that has one: the list marks it."""
-    rows = Draft.objects.filter(conversation_id__in=conversation_ids)
-    rows = with_own_names(rows.select_related("author"), "author")
-    return {
-        row.conversation_id: {"draft_author_id": row.author_id, "draft_author_name": team_name_at(row, "author")}
-        for row in rows
-    }
+def _marks_of_drafts(conversation_ids: list[UUID]) -> dict[UUID, dict]:
+    """What the list marks of each of ``conversation_ids``: whose reply is being written in it, and whether an email is
+    scheduled in it (``failed`` when one of them could not leave)."""
+    marks: dict[UUID, dict] = {}
+    rows = Draft.objects.filter(conversation_id__in=conversation_ids, status__in=ACTIVE)
+    for row in with_own_names(rows.select_related("author"), "author"):
+        marks[row.conversation_id] = {"draft_author_id": row.author_id, "draft_author_name": team_name_at(row, "author")}
+    later = Draft.objects.filter(conversation_id__in=conversation_ids, status__in=LATER)
+    # «failed» sorts before «scheduled»: one that could not leave is what the row says.
+    for conversation_id, status in later.order_by("status").values_list("conversation_id", "status"):
+        marks.setdefault(conversation_id, {}).setdefault("scheduled_state", status)
+    return marks
 
 
 def page(rows: QuerySet, params: PageIn, convert: Callable) -> dict:
@@ -242,7 +247,9 @@ def unread_figures(ctx: OperationContext) -> list[dict]:
         },
         "description": "Lists the email conversations of the accounts one has access to, latest activity first: by "
         "account and view (important or other), searched by contact, subject or text, filtered by status, "
-        "assignment, unread, customer card, awaiting a reply or received since a day.",
+        "assignment, unread, customer card, awaiting a reply or received since a day. To answer one, the person opens "
+        "/email_inbox/inbox?conversation=<its id> and you write the reply in its composer there; a new email opens at "
+        "/email_inbox/inbox?compose=new.",
     },
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
@@ -253,7 +260,7 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
     rows = with_own_names(rows, "assigned_to")
     ordered = rows.order_by(*list_order("last_message_at", descending=params.order == "newest", nulls_last=True))
     found = page(ordered, params, lambda row: conversation_out(ctx, row))
-    marks = _authors_of_drafts([row["id"] for row in found["rows"]])
+    marks = _marks_of_drafts([row["id"] for row in found["rows"]])
     found["rows"] = [{**row, **marks.get(row["id"], {})} for row in found["rows"]]
     return {**found, "unread": unread_figures(ctx)}
 
@@ -279,7 +286,8 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
             ),
         },
         "description": "One email conversation, named by its id, its contact, its customer card or its subject: its "
-        "account, its customer card, who has it, its status and its view.",
+        "account, its customer card, who has it, its status and its view. No tool of yours sends an email: the person "
+        "sends it.",
     },
 )
 def conversation_detail(ctx: OperationContext, data: ConversationRefIn) -> dict:

@@ -2,7 +2,8 @@
 // The thread of a conversation: its emails (the server gives them newest first) and its internal notes, from the
 // oldest to the most recent, flat. The older emails fold to one line, as a mail program shows a long thread; the last
 // one, and one still on its way or refused, stay open. An email that answers an earlier one than the email before it
-// says which, and takes the person there.
+// says which, and takes the person there. Whoever may answer has each email's actions: answer it, answer all, forward
+// it and, while the conversation has more than one email, move it to a conversation of its own.
 import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed, nextTick, reactive, ref } from 'vue';
@@ -22,8 +23,15 @@ const props = defineProps<{
   error?: string;
   hasMore: boolean;
   retrying?: string;
+  /** Whoever reads it may answer, forward and move its emails. */
+  actions?: boolean;
 }>();
-const emit = defineEmits<{ earlier: []; retry: [message: MessageOut] }>();
+const emit = defineEmits<{
+  earlier: [];
+  retry: [message: MessageOut];
+  answer: [message: MessageOut, mode: 'reply' | 'replyAll' | 'forward'];
+  move: [message: MessageOut];
+}>();
 defineSlots<{ note?: (props: { note: NoteOut }) => unknown }>();
 
 type Entry = { kind: 'message'; at: string; message: MessageOut } | { kind: 'note'; at: string; note: NoteOut };
@@ -116,8 +124,12 @@ async function reach(id: string): Promise<void> {
         :collapsed="folded(entry.message)"
         :retrying="retrying === entry.message.id"
         :reply-to="replyTo.get(entry.message.id)"
+        :actions="actions"
+        :can-move="messages.length > 1 || hasMore"
         @retry="emit('retry', entry.message)"
         @goto="reach"
+        @answer="(mode) => emit('answer', entry.message, mode)"
+        @move="emit('move', entry.message)"
       />
       <slot
         v-else

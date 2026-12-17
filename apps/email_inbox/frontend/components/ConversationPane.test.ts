@@ -3,11 +3,14 @@
 // the thread from the oldest email to the most recent, and the composer for whoever may answer; «Loading…», «The
 // conversation could not be loaded» or «You have no access to this email account.»; a change refused says why; a note
 // half written or a reply that could not be kept is told to the page, which asks before throwing it away; what is sent
-// goes to the page for «Undo»; the assistant opens beside it and closes nothing.
+// goes to the page for «Undo»; what is scheduled shows at the end of the thread, for everyone who reads it, and its
+// author sends it now, changes its time or cancels it from there (EMAIL_INBOX-F28, F29); the assistant opens beside it
+// and closes nothing.
 import {
   configureAssistant,
   createAssistant,
   InboxAssignee,
+  InboxComposer,
   InboxNote,
   InboxStatusChoice,
   installAssistant,
@@ -22,6 +25,9 @@ import ConversationPane from './ConversationPane.vue';
 import CustomerLink from './CustomerLink.vue';
 import PaneTop from './PaneTop.vue';
 import EmailComposer from './EmailComposer.vue';
+import MessageActions from './MessageActions.vue';
+import ScheduledMessage from './ScheduledMessage.vue';
+import { draftOut } from '../__tests__/draft-out';
 
 // Thursday 3 December 2026 in Madrid: what came that day says its time alone.
 beforeEach(() => {
@@ -196,18 +202,110 @@ describe('ConversationPane', () => {
     expect(m.wrapper.emitted('sent')).toEqual([[sent]]);
   });
 
-  it('hands the reply to the assistant with the conversation named, and closes nothing', async () => {
+  it('shows its scheduled emails after the thread, and its author acts on them through the server', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    const later = draftOut({ id: 's1', status: 'scheduled', send_at: '2026-12-04T07:00:00Z', version: 3 });
+    const theirs = draftOut({ id: 's2', status: 'failed', mine: false, author_name: 'Marta', error: 'No salió.' });
+    await m.result('email_inbox.draft.for_conversation', { draft: null, scheduled: [later, theirs], reply_to: [] });
+    const shown = m.wrapper.findAllComponents(ScheduledMessage);
+    expect(shown.map((one) => prop<{ id: string }>(one, 'draft').id)).toEqual(['s1', 's2']);
+    expect(prop(shown[0], 'contact')).toBe('Carmen Ruiz');
+    const thread = m.find('email-inbox-thread').element;
+    expect(thread.compareDocumentPosition(shown[0].element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    shown[0].vm.$emit('send-now');
+    shown[0].vm.$emit('reschedule', '2026-12-04T08:00:00.000Z');
+    shown[0].vm.$emit('cancel');
+    shown[1].vm.$emit('take');
+    await flush();
+    const asked = m.sent().filter((call) => call.path.startsWith('/api/email_inbox/drafts/')).map((call) => call.path);
+    expect(asked).toEqual([
+      '/api/email_inbox/drafts/send-now',
+      '/api/email_inbox/drafts/schedule',
+      '/api/email_inbox/drafts/cancel',
+      '/api/email_inbox/drafts/take',
+    ]);
+    expect(prop(shown[1], 'canTake')).toBe(true);
+  });
+
+  it('hands what is scheduled from its composer to the page', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    expect(m.wrapper.findComponent(EmailComposer).props()).not.toHaveProperty('schedulable');
+    const later = draftOut({ status: 'scheduled', send_at: '2026-12-04T07:00:00Z' });
+    m.wrapper.findComponent(EmailComposer).vm.$emit('scheduled', later);
+    expect(m.wrapper.emitted('scheduled')).toEqual([[later]]);
+  });
+
+  it('opens the assistant beside it from its composer, with its question box left as it was, and closes nothing', async () => {
     configureAssistant({ canUse: () => true } as unknown as Parameters<typeof configureAssistant>[0]);
     installAssistant(createAssistant({ post: async () => new Response() } as unknown as Parameters<typeof createAssistant>[0]));
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
-    m.wrapper.findComponent(EmailComposer).vm.$emit('assist');
+    await m.result('email_inbox.draft.for_conversation', { draft: null, scheduled: [], reply_to: [] });
+    m.wrapper.findComponent(InboxComposer).vm.$emit('assist');
     await flush();
     expect(m.wrapper.emitted('close')).toBeUndefined();
     expect(document.body.textContent).not.toContain('Discard changes?');
-    expect(useAssistant().state.draft).toBe(
-      'Draft a reply to Carmen Ruiz in the email conversation “Cambiar mi cita del viernes” of citas@salon.example.',
-    );
-    expect(useAssistant().state.open).toBe(true);
+    expect([useAssistant().state.draft, useAssistant().state.open]).toEqual(['', true]);
+  });
+
+  it('names its conversation to the composer the assistant writes in', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    expect(prop(m.wrapper.findComponent(EmailComposer), 'subject')).toBe('Cambiar mi cita del viernes');
+  });
+});
+
+describe('ConversationPane: reply to all, forward and move', () => {
+  const ROWS = { rows: [message({ id: 'm2', text: 'Otra cena' }), message({ id: 'm1', sent_at: '2026-12-02T10:00:00Z' })], total: 2, limit: 50, offset: 0 };
+
+  async function opened() {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    await m.result('email_inbox.message.list', ROWS);
+    return m;
+  }
+
+  it('opens a forward of an email in the composer’s place, from the account of the conversation, and back to a reply', async () => {
+    const m = await opened();
+    m.wrapper.findComponent(ConversationHead).vm.$emit('answer', 'forward');
+    await flush();
+    const forward = m.wrapper.findComponent(EmailComposer);
+    expect([forward.props('forwardOf')?.id, forward.props('testid')]).toEqual(['m2', 'email-inbox-forward']);
+    forward.vm.$emit('reply', 'reply');
+    await flush();
+    expect(m.wrapper.findComponent(EmailComposer).props('forwardOf')).toBeUndefined();
+    m.wrapper.findComponent(ConversationHead).vm.$emit('answer', 'forward');
+    await flush();
+    m.wrapper.findComponent(EmailComposer).vm.$emit('discarded');
+    await flush();
+    expect(m.wrapper.findComponent(EmailComposer).props('forwardOf'), 'thrown away, the reply is back').toBeUndefined();
+  });
+
+  it('answers the email whose button was pressed, from its composer', async () => {
+    const m = await opened();
+    await m.result('email_inbox.draft.for_conversation', { draft: null, scheduled: [], reply_to: [] });
+    const [first] = m.wrapper.findAll('[data-testid="email-inbox-message"]');
+    await first.find('[data-testid="email-inbox-message-summary"]').trigger('click');
+    await flush();
+    await first.find('[data-testid="email-inbox-message-reply-all"]').trigger('click');
+    await flush();
+    expect(m.sent().filter((call) => call.path.endsWith('/drafts/save'))[0]?.body).toMatchObject({ answers_id: 'm1', reply_all: true });
+  });
+
+  it('moves an email to a new conversation and tells the page where it went', async () => {
+    const moved = { id: 'm2', conversation_id: 'c9', from_conversation_id: 'c1' };
+    const m = await mountInbox(ConversationPane, {
+      props: { conversationId: 'c1', zone: 'Europe/Madrid', wide: true },
+      api: ({ url }) => Response.json(url.includes('move-to-new') ? moved : conversation()),
+    });
+    await m.live();
+    await m.result('email_inbox.conversation.detail', conversation());
+    await m.result('email_inbox.message.list', ROWS);
+    const [, last] = m.wrapper.findAll('[data-testid="email-inbox-message"]');
+    last.findComponent(MessageActions).vm.$emit('move');
+    await flush();
+    expect(m.wrapper.emitted('moved')?.at(-1)).toEqual([moved]);
   });
 });

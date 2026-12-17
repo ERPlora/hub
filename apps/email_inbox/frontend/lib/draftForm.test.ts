@@ -9,14 +9,20 @@ const draft = draftOut;
 
 describe('draftForm', () => {
   it('starts a reply to whom it goes and a new email empty', () => {
-    expect(startingForm([LUCIA])).toEqual({ to: [LUCIA], cc: [], subject: '', text: '' });
-    expect(startingForm([])).toEqual({ to: [], cc: [], subject: '', text: '' });
+    expect(startingForm([LUCIA])).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: '' });
+    expect(startingForm([])).toEqual({ to: [], cc: [], bcc: [], subject: '', text: '' });
   });
 
   it('takes the fields of what the server keeps, as copies', () => {
-    const kept = draft({ cc: [{ address: 'jorge@x.example', name: '' }], subject: 'Pedido' });
+    const kept = draft({ cc: [{ address: 'jorge@x.example', name: '' }], bcc: [{ address: 'jefa@x.example', name: '' }], subject: 'Pedido' });
     const form = formOf(kept);
-    expect(form).toEqual({ to: [LUCIA], cc: [{ address: 'jorge@x.example', name: '' }], subject: 'Pedido', text: 'Hola' });
+    expect(form).toEqual({
+      to: [LUCIA],
+      cc: [{ address: 'jorge@x.example', name: '' }],
+      bcc: [{ address: 'jefa@x.example', name: '' }],
+      subject: 'Pedido',
+      text: 'Hola',
+    });
     form.to.push({ address: 'otro@x.example', name: '' });
     expect(kept.to).toHaveLength(1);
   });
@@ -27,6 +33,7 @@ describe('draftForm', () => {
     expect(sameForm(a, { ...a, text: 'Hola.' })).toBe(false);
     expect(sameForm(a, { ...a, to: [LUCIA, LUCIA] })).toBe(false);
     expect(sameForm(a, { ...a, to: [{ ...LUCIA, name: '' }] })).toBe(false);
+    expect(sameForm(a, { ...a, bcc: [LUCIA] })).toBe(false);
   });
 
   it('is blank while nothing was written beyond what it starts with and it carries no file', () => {
@@ -39,7 +46,7 @@ describe('draftForm', () => {
   });
 
   it('sends the fields of a save, trimmed of empty addresses', () => {
-    const form = { to: [LUCIA, { address: '  ', name: '' }], cc: [], subject: ' Pedido ', text: 'Hola' };
-    expect(saveFields(form)).toEqual({ to: [LUCIA], cc: [], subject: 'Pedido', text: 'Hola' });
+    const form = { to: [LUCIA, { address: '  ', name: '' }], cc: [], bcc: [{ address: ' ', name: '' }], subject: ' Pedido ', text: 'Hola' };
+    expect(saveFields(form)).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: 'Pedido', text: 'Hola' });
   });
 });

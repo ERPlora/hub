@@ -23,6 +23,8 @@ NO_ANSWER = "no_answer"
 PASSWORD_REJECTED = "password_rejected"
 #: The mailbox has no sent folder to keep the copy in.
 NOWHERE = "nowhere"
+#: Something the email carries is no longer where it was (a file of a forwarded email): it cannot leave.
+GONE = "gone"
 
 #: ``keep`` into the mailbox's sent folder, whatever its name (its special use, else the usual names).
 SENT_FOLDER = ""
@@ -41,7 +43,7 @@ class Outcome:
     said: str = ""
 
 
-def _failed(failure: MailServerError) -> Outcome:
+def failed(failure: MailServerError) -> Outcome:
     kind = next((kind for error, kind in _KINDS.items() if isinstance(failure, error)), NO_ANSWER)
     return Outcome(kind, failure.message[:500])
 
@@ -51,7 +53,7 @@ def carried(hand: Callable[[], None]) -> Outcome:
     try:
         hand()
     except MailServerError as failure:
-        return _failed(failure)
+        return failed(failure)
     return Outcome(DONE)
 
 
@@ -62,7 +64,7 @@ def send(endpoint: Endpoint, password: str, message: EmailMessage) -> Outcome:
         with mailserver.smtp_errors():
             taken = backend.send_messages([message])
     except MailServerError as failure:
-        return _failed(failure)
+        return failed(failure)
     return Outcome(DONE) if taken else Outcome(REFUSED)
 
 
@@ -75,5 +77,5 @@ def keep(endpoint: Endpoint, password: str, raw: bytes, folder: str) -> Outcome:
                 return Outcome(NOWHERE)
             client.append(name, raw, flags=(SEEN,))
     except MailServerError as failure:
-        return _failed(failure)
+        return failed(failure)
     return Outcome(DONE)

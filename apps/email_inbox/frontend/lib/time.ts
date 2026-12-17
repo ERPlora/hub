@@ -1,7 +1,7 @@
 // When an email came, on the BUSINESS clock: as the inbox's list says it, the list of conversations' own time
 // (`listTime`); as a thread says it, the time if it is today, the day of the week and the time for the six days before,
 // or the date.
-import { type ListTimeOptions, shortDate, timeOfDay } from '../../../../base/frontend/lib/list-time';
+import { type DayOptions, type ListTimeOptions, shortDate, timeOfDay } from '../../../../base/frontend/lib/list-time';
 import { todayIn } from '../../../../base/frontend/lib/zone';
 
 export { listTime } from '../../../../base/frontend/lib/list-time';
@@ -28,4 +28,11 @@ export function threadTime(value: string, options: ThreadTimeOptions): string {
   if (days === 0) return time;
   const weekday = new Intl.DateTimeFormat(options.locale || 'en', { weekday: 'short', timeZone: options.timeZone }).format(instant);
   return `${weekday.replace(/\.$/, '')} ${time}`;
+}
+
+/** The day (`16/12`, `12/16`) and the time (`8:00`, `8:00 AM`) a scheduled email leaves, on the business clock. */
+export function scheduledFor(value: string, options: DayOptions): { day: string; time: string } {
+  const instant = new Date(value);
+  const day = new Intl.DateTimeFormat(options.locale || 'en', { day: '2-digit', month: '2-digit', timeZone: options.timeZone }).format(instant);
+  return { day, time: timeOfDay(instant, options) };
 }

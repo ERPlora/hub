@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { useDraftFiles } from './useDraftFiles';
 
-const KEPT = { id: 'f1', name: 'menu.pdf', content_type: 'application/pdf', size: 2048 };
+const KEPT = { id: 'f1', name: 'menu.pdf', content_type: 'application/pdf', size: 2048, forwarded: false };
 
 describe('useDraftFiles', () => {
   it('shows the kept files and the picked ones, and counts them', () => {

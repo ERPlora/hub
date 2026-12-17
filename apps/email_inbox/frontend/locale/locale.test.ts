@@ -17,6 +17,7 @@ describe('email_inbox catalogues (en source + es)', () => {
       'email_inbox.composer.cc': '«Cc» is the same word in Spanish',
       'email_inbox.thread.cc': '«Cc» is the same word in Spanish',
       'email_inbox.inbox.filters.no': '«No» is the same word in Spanish',
+      'email_inbox.composer.forwardSubject': '«Fwd:» is what Gmail writes before a forwarded subject in Spanish too',
     },
   });
 
