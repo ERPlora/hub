@@ -21,6 +21,7 @@ ROUTES = {
     ("GET", "/online_order/qr_codes", "online_order.qr_code.list"),
     ("POST", "/online_order/qr_codes/regenerate", "online_order.qr_code.regenerate"),
     ("GET", "/online_order/qr_codes/pdf", "online_order.qr_code.pdf"),
+    ("GET", "/online_order/qr_codes/page", "online_order.qr_code.page"),
     ("GET", "/online_order/orders", "online_order.order.list"),
     ("GET", "/online_order/orders/count_pending", "online_order.order.count_pending"),
     ("POST", "/online_order/orders/accept", "online_order.order.accept"),
@@ -88,6 +89,24 @@ def test_a_manager_downloads_the_cards_of_the_tables_asked_for(manager_client):
     assert response.status_code == 200
     assert response.json()["filename"] == "Table QR codes.pdf"
     assert base64.b64decode(response.json()["content_base64"]).startswith(b"%PDF-")
+
+
+@HUB_DB
+def test_the_cards_page_is_served_as_html_framed_only_by_the_hub_and_running_nothing(manager_client):
+    four = make_table("4")
+    post(manager_client, "/online_order/qr_codes/regenerate", {"id": str(four.id)})
+    response = get(manager_client, "/online_order/qr_codes/page", table_ids=[str(four.id)])
+    assert (response.status_code, response["Content-Type"]) == (200, "text/html; charset=utf-8")
+    assert '<p class="qr-card__title">Table 4</p>' in response.content.decode()
+    assert response["Content-Security-Policy"].split("; ") == [
+        "default-src 'none'",
+        "style-src 'unsafe-inline'",
+        "img-src data:",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'self'",
+    ]
+    assert (response["X-Frame-Options"], response["Cache-Control"]) == ("SAMEORIGIN", "no-store")
 
 
 @HUB_DB

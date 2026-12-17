@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { INVOICE, OP, setup } from '../__tests__/invoice-document';
 import { click, EMPLOYEE, errorFrame, flush, type MountOptions, OWNER } from '../__tests__/mount-invoice';
-import DocumentFrame from '../components/DocumentFrame.vue';
+import PageFrame from '../../../../base/frontend/components/PageFrame.vue';
 import InvoiceLinesTable from '../components/InvoiceLinesTable.vue';
 import InvoicePaper from '../components/InvoicePaper.vue';
 import RectifyModal from '../components/RectifyModal.vue';
@@ -45,7 +45,7 @@ describe('InvoiceDocumentPage: what it shows', () => {
     await s.show(INVOICE);
     expect(s.wrapper.findComponent(AppPage).props()).toMatchObject({ title: 'Invoice FACT-2026-000001', backHref: '/invoice/invoices' });
     expect(s.field('status')).toBe('Issued');
-    expect(s.wrapper.findComponent(DocumentFrame).props('title')).toBe('Invoice FACT-2026-000001');
+    expect(s.wrapper.findComponent(PageFrame).props('title')).toBe('Invoice FACT-2026-000001');
     await s.show({ ...INVOICE, source_type: 'sale' });
     expect(s.src()).toBe(`${PAGE}&duplicate=true`);
   });
@@ -188,7 +188,7 @@ describe('InvoiceDocumentPage: the states of the screen', () => {
     s.call.push(errorFrame(s.subId(OP), 'invoice.not_found'));
     await flush();
     expect(s.find('invoice-document-load-error').text()).toContain('Invoice not found');
-    expect(s.wrapper.findComponent(DocumentFrame).exists()).toBe(false);
+    expect(s.wrapper.findComponent(PageFrame).exists()).toBe(false);
   });
 
   it('another failure says it could not be loaded', async () => {
@@ -203,7 +203,7 @@ describe('InvoiceDocumentPage: the states of the screen', () => {
       const s = await setup();
       s.call.push(errorFrame(s.subId(OP), code));
       await flush();
-      expect(s.wrapper.findComponent(DocumentFrame).exists(), code).toBe(false);
+      expect(s.wrapper.findComponent(PageFrame).exists(), code).toBe(false);
       s.wrapper.unmount();
     }
   });
@@ -320,7 +320,7 @@ describe('InvoiceDocumentPage: its VeriFactu record (INVOICE-F17, F18; VERIFACTU
     const s = await withRecord();
     s.call.push(errorFrame(s.subId(RECORD_OP), 'verifactu.boom'));
     await flush();
-    expect(s.wrapper.findComponent(DocumentFrame).exists()).toBe(false);
+    expect(s.wrapper.findComponent(PageFrame).exists()).toBe(false);
     expect(s.find('invoice-document-record-error').text()).toContain('Its VeriFactu record could not be read');
     expect(s.disabled('print')).toBe(true);
   });

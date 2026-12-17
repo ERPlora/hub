@@ -1,12 +1,12 @@
-// DocumentFrame: the A4 the server prints, shown as it is on the screen of an issued invoice and of a quote that is no
-// longer written: framed from its own route, isolated, as tall as its page and shrunk to the width of a narrow screen.
+// PageFrame: a page the server makes (an invoice's A4, the tables' QR cards), shown as it is: framed from its own route,
+// isolated, as tall as its page and shrunk to the width of a narrow screen; it prints the page as the server sent it.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { mountInvoice, settle } from '../__tests__/mount-invoice';
-import DocumentFrame from './DocumentFrame.vue';
+import { flush, mountBase } from '../__tests__/mount-base';
+import PageFrame from './PageFrame.vue';
 
 const printFrame = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock('../../../../base/frontend/lib/print', () => ({ printFrame }));
+vi.mock('../lib/print', () => ({ printFrame }));
 
 const SRC = '/api/invoice/invoices/page?invoice_id=i1';
 const PAGE = '<body><div class="sheet">FACT-2026-000001</div></body>';
@@ -30,7 +30,8 @@ afterEach(() => {
 
 async function frame(locale: 'en' | 'es' = 'en', src: string | null = SRC) {
   vi.stubGlobal('ResizeObserver', StageObserver);
-  const m = await mountInvoice(DocumentFrame, { props: { src, title: 'Invoice FACT-2026-000001', testid: 'invoice-page' }, locale });
+  const props = { src, title: 'Invoice FACT-2026-000001', testid: 'invoice-page', marker: '.sheet' };
+  const m = await mountBase(PageFrame, { props, locale });
   const iframe = () => m.wrapper.get('iframe');
   /** The frame finishes loading `body`, a page `height` pixels tall. */
   async function loads(body: string, height = 1500): Promise<void> {
@@ -38,13 +39,13 @@ async function frame(locale: 'en' | 'es' = 'en', src: string | null = SRC) {
     Object.defineProperty(doc.documentElement, 'scrollHeight', { value: height, configurable: true });
     Object.defineProperty(iframe().element, 'contentDocument', { value: doc, configurable: true });
     await iframe().trigger('load');
-    await settle();
+    await flush();
   }
   const loading = () => m.wrapper.find('[data-testid="invoice-page-loading"]').exists();
   return { ...m, iframe, loads, loading };
 }
 
-describe('DocumentFrame', () => {
+describe('PageFrame', () => {
   it('frames the page by its route, named for assistive tech and running nothing, with a sheet’s shape until it arrives', async () => {
     const { iframe, loading } = await frame();
 
@@ -88,7 +89,7 @@ describe('DocumentFrame', () => {
     await loads(PAGE, 1500);
 
     observed?.([{ contentRect: { width: (210 / 25.4) * 96 * 0.5 } }]);
-    await settle();
+    await flush();
 
     expect(iframe().attributes('style')).toContain('scale(0.5)');
     expect(wrapper.get('[data-testid="invoice-page"]').attributes('style')).toContain('height: 750px');
@@ -99,7 +100,7 @@ describe('DocumentFrame', () => {
     await loads(PAGE, 1500);
 
     observed?.([{ contentRect: { width: 2000 } }]);
-    await settle();
+    await flush();
 
     expect(iframe().attributes('style')).toContain('scale(1)');
   });
@@ -116,6 +117,15 @@ describe('DocumentFrame', () => {
     await wrapper.get('[data-testid="invoice-page-retry"]').trigger('click');
     expect(loading()).toBe(true);
     expect(wrapper.find('[data-testid="invoice-page-error"]').exists()).toBe(false);
+  });
+
+  it('a page without the element only the expected page carries is not taken for it', async () => {
+    const { wrapper, loads } = await frame();
+
+    await loads('<body><div class="other">FACT-2026-000001</div></body>');
+
+    expect(wrapper.get('[data-testid="invoice-page-error"]').text()).toContain('The document could not be loaded');
+    expect(wrapper.emitted('ready')).toBeUndefined();
   });
 
   it('a failure without words says only that it could not be loaded', async () => {

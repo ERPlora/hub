@@ -1,6 +1,6 @@
-"""The tables' QR cards on A4 as one PDF, the file of the sheet the Hub prints: three cards to a row, each with what
-scanning does, the QR of the table's page, the table and its zone, and its dashed edge to cut it out. The tables come
-as the QR list gives them, in the floor plan's order; one without a QR yet has no card."""
+"""The tables' QR cards on A4, as one PDF and as the page the screen frames and prints, the same page: three cards to a
+row, each with what scanning does, the QR of the table's page, the table and its zone, and its dashed edge to cut it
+out. The tables come as the QR list gives them, in the floor plan's order; one without a QR yet has no card."""
 
 import base64
 
@@ -11,14 +11,13 @@ from django.utils.translation import gettext_lazy as _
 from live import pdf
 from live.context import OperationContext
 from live.errors import OperationError
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
-from apps.online_order.schemas.qr_cards import MAX_CARDS, QrCardsIn, QrCardsPdfOut
+from apps.online_order.schemas.qr_cards import MAX_CARDS, QrCardsIn, QrCardsPageOut, QrCardsPdfOut
 from base.catalog_groups import every_row
 from base.qr import qr_image
 
 CONTENT_TYPE = "application/pdf"
-STYLESHEET = "online_order/qr_cards.css"
 #: The most tables a page of the QR list gives.
 LIST_PAGE = 100
 NO_QR_CODES = _("None of these tables has a QR yet: generate it first.")
@@ -26,10 +25,14 @@ PDF_UNAVAILABLE = _("The PDF cannot be made right now. Try again later.")
 
 
 def coded_tables(ctx: OperationContext, table_ids=None) -> list:
-    """The rows of the QR list with a QR, those of ``table_ids`` alone when given."""
+    """The rows of the QR list with a QR, those of ``table_ids`` alone when given; none is refused."""
     wanted = set(table_ids) if table_ids else None
     rows = every_row(ctx, "online_order.qr_code.list", limit=MAX_CARDS, page_size=LIST_PAGE)
-    return [row for row in rows if row.url and (wanted is None or row.table_id in wanted)]
+    coded = [row for row in rows if row.url and (wanted is None or row.table_id in wanted)]
+    if not coded:
+        with translation.override(ctx.language):
+            raise OperationError(str(NO_QR_CODES), code="online_order.no_qr_codes", status=409)
+    return coded
 
 
 def drawn(url: str) -> str:
@@ -38,7 +41,7 @@ def drawn(url: str) -> str:
 
 
 def cards_page(ctx: OperationContext, rows) -> str:
-    """The whole A4 page of the cards of ``rows``, in the language of ``ctx``."""
+    """The whole A4 page of the cards of ``rows``, with its look in itself, in the language of ``ctx``."""
     with translation.override(ctx.language):
         return render_to_string(
             "online_order/qr_cards.html",
@@ -62,7 +65,7 @@ def cards_pdf(ctx: OperationContext, rows) -> bytes:
     """The cards of ``rows`` printed as a PDF; a server that cannot print says so in the language of ``ctx``."""
     page = cards_page(ctx, rows)
     try:
-        return pdf.render_pdf(page, stylesheets=[render_to_string(STYLESHEET)])
+        return pdf.render_pdf(page)
     except OSError as missing:
         # WeasyPrint's libraries are missing on this server (the image installs them).
         with translation.override(ctx.language):
@@ -99,11 +102,22 @@ def file_name(ctx: OperationContext) -> str:
 )
 def tables_qr_pdf(ctx: OperationContext, params: QrCardsIn) -> dict:
     rows = coded_tables(ctx, params.table_ids)
-    if not rows:
-        with translation.override(ctx.language):
-            raise OperationError(str(NO_QR_CODES), code="online_order.no_qr_codes", status=409)
     return {
         "filename": file_name(ctx),
         "content_type": CONTENT_TYPE,
         "content_base64": base64.b64encode(cards_pdf(ctx, rows)).decode("ascii"),
     }
+
+
+@operation(
+    "online_order.qr_code.page",
+    kind="query",
+    permission="online_order.view_qr_code",
+    input=QrCardsIn,
+    output=QrCardsPageOut,
+    expose_api=True,
+    ai=INTERNAL,
+)
+def tables_qr_page(ctx: OperationContext, params: QrCardsIn) -> dict:
+    """The page of the PDF, for the screen to show and print; the assistant hands the PDF instead."""
+    return {"html": cards_page(ctx, coded_tables(ctx, params.table_ids))}
