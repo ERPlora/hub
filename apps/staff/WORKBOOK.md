@@ -160,6 +160,13 @@ cabe al lado del anterior pasa debajo, nunca se corta con «…»). Acciones de 
 desde, Vigente hasta, Por defecto** y una fila por día de la semana con **Inicio, Fin, Inicio
 descanso, Fin descanso** (o «No trabaja»), con la jornada por defecto de **Ajustes** ya puesta.
 
+#### Detalle
+La persona elegida va en la dirección: al recargar o al abrir el enlace sale la misma, y sin elegir a nadie sale la
+primera por nombre. Un horario se abre en una ventana sobre la tabla, con su propia dirección, que nombra también a su
+persona: al recargar o al abrir su enlace, también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la
+pantalla. Arriba, junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El
+atrás del navegador o del teléfono la cierra y deja la tabla como estaba. **Nuevo** no tiene dirección propia.
+
 ### Comisiones
 Aquí ves lo que ha vendido cada profesional en un periodo y lo que le corresponde de comisión: «Hoy» al entrar, o
 «Ayer», «Esta semana», «Este mes» o «Personalizado», con sus fechas «Desde» y «Hasta». Arriba, el total de
@@ -462,7 +469,8 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
 Pantalla: Horarios
 Pasos:
-1. Pulsa la fila del horario: se abre **Editar · Horario habitual** con su semana.
+1. Pulsa la fila del horario: se abre **Editar · Horario habitual** con su semana. Esa ventana tiene su propia
+   dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Cambia el nombre, la vigencia, «Por defecto» o los días; un día que desmarcas queda «No
    trabaja». Guarda: **se sustituye la semana entera**; lo demás que no envíes se queda como estaba y
    una fecha vacía quita esa vigencia.
@@ -471,7 +479,9 @@ crearlo, y la tarjeta del asistente dice la semana igual.
 Sale: el horario cambiado (`staff.schedule.updated`), con la misma regla de «Por defecto» y de qué
 horario manda que al crearlo.
 Si falla: los mismos rechazos que al crear, que se quitan igual al cambiar lo rechazado, o «Ese horario no
-existe en este negocio.».
+existe en este negocio.», también desde el enlace de un horario que ya no existe, que deja la tabla. El enlace de una
+persona que ya no está dice «Ese miembro del personal no existe en este negocio.» y enseña a la primera por nombre;
+quien no gestiona los horarios ve la tabla, sin la ventana.
 Implicados: ninguno
 
 ### STAFF-F15 Activar, desactivar o eliminar un horario
