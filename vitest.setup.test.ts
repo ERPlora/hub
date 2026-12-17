@@ -198,6 +198,7 @@ describe('the hub setup', { timeout: BUDGET }, () => {
     'presents an inline modal that is open, as a browser does',
     'says a success in a toast, which the test reads from the shell',
     'starts with no toast said by the test before it',
+    'says in a toast what a piece of the library says, which the test reads from the shell',
   ])(
     'passes the test that %s',
     (title) => {

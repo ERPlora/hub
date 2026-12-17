@@ -213,6 +213,10 @@ la misma tabla, con Libres y Estado antes que Mesas y Orden, y lo que no cabe al
 Cian, Morado, Verde, Ámbar, Rojo, Gris), Orden y «Añadir zona»; por fila «Editar» (el mismo panel con
 el interruptor «Activa» y «Guardar cambios») y «Borrar» (solo el administrador), que pide confirmación
 en «¿Borrar la zona?» y deja «Borrar zona» apagado si la zona tiene mesas.
+Una zona se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba. En el **Plano de sala** la misma ventana no tiene dirección propia.
 
 ### Mesas
 Aquí tienes todas las mesas del local en una lista, con su número, su zona, su aforo y su estado. Sirve
@@ -227,6 +231,10 @@ forma, aforo); en una pantalla estrecha, la misma tabla, con Estado y Aforo ante
 cabe al abrir la fila con su flecha. El «+» abre el panel con Número, Aforo, Ancho, Alto, Zona y
 «Añadir mesa». Por fila, «Editar» (Número, Nombre, Aforo, Ancho, Alto, Forma, Zona, Estado y Activa) y
 «Borrar» (solo el administrador, con confirmación).
+Una mesa se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba. En el **Plano de sala** la misma ventana no tiene dirección propia.
 
 ### Sesiones
 Aquí ves las cuentas de la sala, las abiertas y las ya cerradas, con su mesa, quién atiende, los
@@ -387,7 +395,9 @@ Estado: hecho
 Actor: responsable, administrador
 Pantalla: Plano de sala (Editar plano), Mesas
 Pasos:
-1. En **Editar plano**, toca la mesa (o en **Mesas**, «Editar» en su fila): se abre «Editar mesa».
+1. En **Editar plano**, toca la mesa (o en **Mesas**, «Editar» en su fila): se abre «Editar mesa». Abierta desde
+   **Mesas**, esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal
+   cual, y el atrás la cierra.
 2. Cambia Número, Aforo, Ancho y Alto (el tamaño de su caja en el plano, de 24 a 10000; la mesa de
    siempre mide 72 × 72: una larga para ocho, 160 × 72), Nombre (opcional), Forma (Cuadrada, Redonda,
    Rectangular), Estado (Disponible o Bloqueada), Zona o Activa.
@@ -402,7 +412,8 @@ en esta zona.», «Esa mesa no existe en este negocio.», un ancho o un alto fue
 ser mayor o igual que 24.», «Debe ser menor o igual que 10000.») o con decimales («Introduce un número
 entero.»), y entonces no se guarda nada; cada motivo bajo su campo hasta que se corrige ese campo;
 borrar una mesa con cuenta abierta: «Esa mesa tiene una cuenta abierta. Ciérrala o trasládala antes de
-borrar la mesa.».
+borrar la mesa.». El enlace de una mesa que ya no existe dice «Esa mesa no existe en este negocio.» y deja la lista;
+quien no puede cambiar las mesas ve la lista, sin la ventana.
 Implicados: TABLE-F02, TABLE-F05, TABLE-F21
 
 ### TABLE-F05 Sacar una mesa del servicio (bloquearla) y devolverla
@@ -428,7 +439,9 @@ Actor: responsable, administrador
 Pantalla: Zonas, Plano de sala (Editar plano)
 Pasos:
 1. En **Mesas → Zonas**, «Editar»: cambia Nombre, Descripción, Color, Orden o «Activa» y pulsa
-   «Guardar cambios». En el plano, el lápiz («Editar zona») cambia Nombre y Descripción.
+   «Guardar cambios». En el plano, el lápiz («Editar zona») cambia Nombre y Descripción. Abierta desde **Zonas**, esa
+   ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás
+   la cierra.
 2. Para borrarla (solo el administrador): «Borrar» abre «¿Borrar la zona?». Sin mesas dice «La zona sale
    del plano y de las listas.»; con mesas, «N mesas en esta zona. Una zona con mesas no se puede borrar:
    mueve o borra antes sus mesas.» (con una sola, «1 mesa en esta zona. … muévela o bórrala antes.») y
@@ -437,7 +450,8 @@ Pasos:
 Entra: la zona elegida.
 Sale: la zona cambiada (avisa: `table.zone.updated`) o borrada (avisa: `table.zone.deleted`).
 Si falla: «Esta zona todavía tiene mesas. Muévelas a otra zona o bórralas antes.» o «Esa zona no
-existe en este negocio.». El motivo de un campo sale debajo de él hasta que se corrige ese campo.
+existe en este negocio.», también desde el enlace de una zona que ya no existe, que deja la lista; quien no puede
+cambiar las zonas ve la lista, sin la ventana. El motivo de un campo sale debajo de él hasta que se corrige ese campo.
 Implicados: TABLE-F01, TABLE-F04
 
 ### TABLE-F07 Crear muchas mesas de golpe
