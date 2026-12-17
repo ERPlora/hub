@@ -105,10 +105,16 @@ async function touchTwice(page: Page, button: Locator, gapMs: number): Promise<v
 }
 
 /** The double tap of a tablet that repeats a tap, as the QA's tablet on `pre` does it: two touches on the middle of
- *  `button`, the second `gapMs` after the first; each POST to `route` takes `latencyMs` to come back, and the page takes
- *  a touch that lands while the button is off only once it is on again. Waits for every answer to those POSTs and for
- *  the page to settle; gives their statuses, in order. Needs a context with `hasTouch`. */
-export async function doubleTap(page: Page, button: Locator, route: string, { gapMs = 150, latencyMs = 300 } = {}): Promise<number[]> {
+ *  `button`, the second `gapMs` after the first; each POST to `route` takes `latencyMs` to come back. A tablet busy with
+ *  the action (`late`) takes a touch that lands while the button is off only once it is on again; one that is not takes
+ *  it when it lands, and a button that is off by then lets it fall through to whatever is under it. Waits for every
+ *  answer to those POSTs and for the page to settle; gives their statuses, in order. Needs a context with `hasTouch`. */
+export async function doubleTap(
+  page: Page,
+  button: Locator,
+  route: string,
+  { gapMs = 150, latencyMs = 300, late = true } = {},
+): Promise<number[]> {
   const path = `/api${route}`;
   const slow = async (sent: Route) => {
     await new Promise((resolve) => setTimeout(resolve, latencyMs));
@@ -117,7 +123,7 @@ export async function doubleTap(page: Page, button: Locator, route: string, { ga
   const matches = (url: URL) => url.pathname === path;
   await page.route(matches, slow);
   const { answers, stop } = postsTo(page, route);
-  const stopAttending = await attendLate(button);
+  const stopAttending = late ? await attendLate(button) : async () => undefined;
   try {
     await touchTwice(page, button, gapMs);
     await expect.poll(() => answers.length, { message: `the double tap sent no POST to ${route}` }).toBeGreaterThan(0);
