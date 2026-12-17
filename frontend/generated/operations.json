@@ -655,6 +655,10 @@
     "method": "get",
     "path": "/api/staff/roles"
   },
+  "staff.role.detail": {
+    "method": "get",
+    "path": "/api/staff/roles/detail"
+  },
   "staff.role.create": {
     "method": "post",
     "path": "/api/staff/roles"
