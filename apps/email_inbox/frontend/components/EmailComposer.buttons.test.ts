@@ -1,9 +1,10 @@
 // An email's Reply and Reply all buttons, and the conversation's, on a reply's composer (EMAIL_INBOX-F12, F31): with the
 // person's own draft already answering that email that way they only open it, keeping the copies the person changed;
 // another way asks the Hub, and a draft that was there before the button is never thrown away when the composer goes.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { draftOut as draft } from '../__tests__/draft-out';
+import { onDraftClock } from '../__tests__/draft-host';
 import { flush, prop } from '../__tests__/mount-inbox';
 import { mountReply } from '../__tests__/mount-reply';
 import EmailFields from './EmailFields.vue';
@@ -16,12 +17,7 @@ const pressed = (m: Awaited<ReturnType<typeof mountReply>>, how: string, message
   (m.wrapper.vm as unknown as { answer: Answer }).answer(how, messageId);
 const saves = (m: Awaited<ReturnType<typeof mountReply>>) => m.sent().filter((call) => call.path.endsWith('/drafts/save'));
 
-beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
-  vi.setSystemTime(new Date('2026-12-03T12:00:00Z'));
-});
-
-afterEach(() => vi.useRealTimers());
+onDraftClock();
 
 describe('EmailComposer: an email’s buttons', () => {
   it('only open the person’s draft that already answers that email that way, keeping the copies they changed', async () => {

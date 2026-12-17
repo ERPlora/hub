@@ -69,6 +69,15 @@ async function otherMatter(page: Page) {
 }
 const sentWith = (needle: string) => sentEmails().filter((raw) => raw.includes(needle));
 
+/** Lucía's conversation open with «Reply all» pressed on her email about another matter, Jorge in Cc; its Cc. */
+async function replyingAllToLucia(page: Page) {
+  await openContact(page, 'Lucía');
+  await (await otherMatter(page)).locator('[data-testid=email-inbox-message-reply-all]').click();
+  const cc = composer(page).locator('[data-testid=email-inbox-composer-cc-chips]');
+  await expect(cc).toContainText('Jorge Vidal', { timeout: 15_000 });
+  return cc;
+}
+
 test('«Reply all» copies everyone else, and a Bcc leaves in nobody’s headers while the thread shows it', async ({ browser }) => {
   const { page } = await ownerAt(browser);
   await openContact(page, 'Lucía');
@@ -106,10 +115,7 @@ async function sentReply(page: Page, words: string): Promise<string> {
 test('the assistant writes in a reply to all, which leaves with Jorge in copy', async ({ browser }) => {
   const { page } = await ownerAt(browser);
   const turn = playedTurn(page);
-  await openContact(page, 'Lucía');
-  await (await otherMatter(page)).locator('[data-testid=email-inbox-message-reply-all]').click();
-  const cc = composer(page).locator('[data-testid=email-inbox-composer-cc-chips]');
-  await expect(cc).toContainText('Jorge Vidal', { timeout: 15_000 });
+  const cc = await replyingAllToLucia(page);
   await composer(page).locator('[data-testid=email-inbox-composer-assistant]').click();
   await expect(panel(page)).toHaveAttribute('data-open', 'true');
   const words = `Os esperamos a los dos el viernes 8. ${RUN}`;
@@ -147,10 +153,7 @@ test('a reply already written stays when «Reply all» opens it again and the pe
   await expect.poll(() => allDelivered(), { message: 'the fake mailbox took the email' }).toBe(true);
   readMailboxes();
   const { page } = await ownerAt(browser);
-  await openContact(page, 'Lucía');
-  await (await otherMatter(page)).locator('[data-testid=email-inbox-message-reply-all]').click();
-  const cc = composer(page).locator('[data-testid=email-inbox-composer-cc-chips]');
-  await expect(cc).toContainText('Jorge Vidal', { timeout: 15_000 });
+  const cc = await replyingAllToLucia(page);
   const words = `Lo miro y os digo algo. ${RUN}`;
   await writeReply(page, words);
   const awayAndBack = async () => {
