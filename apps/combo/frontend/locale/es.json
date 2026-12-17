@@ -167,6 +167,7 @@
     },
     "door": {
       "title": "Nuestros menús",
+      "tabs": "Menús",
       "loading": "Cargando los menús…",
       "loadError": "No se han podido cargar los menús.",
       "retry": "Reintentar",
