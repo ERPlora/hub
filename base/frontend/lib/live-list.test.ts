@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { OWNER } from '../__tests__/mount-base';
-import { errorFrame, flush, mountInShell, page } from '../__tests__/mount-in-shell';
+import { BYE, errorFrame, flush, mountInShell, page } from '../__tests__/mount-in-shell';
 import { useLiveList } from './live-list';
 import type { ListWindow } from './server-table';
 
@@ -46,6 +46,12 @@ describe('useLiveList', () => {
     expect(s.list.status.value).toBe('live');
   });
 
+  it('keeps where the page starts, which the table needs to step back from an emptied page', async () => {
+    const s = await setup([{ limit: 50, offset: 50 }]);
+    await s.result(OP, page([row('c')], 51, 50, 50));
+    expect(s.list.data.value).toEqual({ rows: [row('c')], total: 51, limit: 50, offset: 50 });
+  });
+
   it('past 100 rows follows one subscription per window and joins their rows in order', async () => {
     const s = await withTwoWindows();
     expect(s.params(OP)).toEqual([
@@ -70,6 +76,15 @@ describe('useLiveList', () => {
     expect(s.list.error.value).toMatchObject({ code: 'internal' });
   });
 
+  it('says it is reconnecting while the stream comes back, and keeps its rows', async () => {
+    const s = await setup([{ limit: 50, offset: 0 }]);
+    await s.result(OP, page([row('a')], 1));
+    s.net.lastStream().push(BYE);
+    await flush();
+    expect(s.list.status.value).toBe('reconnecting');
+    expect(s.list.data.value?.rows).toEqual([row('a')]);
+  });
+
   it('going back to one window drops the extra subscriptions', async () => {
     const s = await setup([
       { limit: 100, offset: 0 },
@@ -80,5 +95,16 @@ describe('useLiveList', () => {
     await flush();
     await s.clock.advance(2500);
     expect(s.params(OP)).toEqual([{ sort: 'name', limit: 50, offset: 0 }]);
+    await s.result(OP, page([row('a')], 1));
+    expect(s.list.data.value).toEqual({ rows: [row('a')], total: 1, limit: 50, offset: 0 });
+  });
+
+  it('leaving the page drops every window, also one a phone opened later', async () => {
+    const s = await withTwoWindows();
+    expect(s.params(OP)).toHaveLength(2);
+    s.wrapper.unmount();
+    await flush();
+    await s.clock.advance(2500);
+    expect(s.params(OP)).toEqual([]);
   });
 });
