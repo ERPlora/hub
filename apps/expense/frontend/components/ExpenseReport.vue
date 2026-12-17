@@ -43,6 +43,8 @@ const failed = computed(() => summary.status.value === 'error' && !periodError.v
 const breakdownFailed = computed(() => breakdown.status.value === 'error' && !fieldErrors(breakdown.error.value).period);
 const loading = computed(() => !shown.value && summary.status.value !== 'error');
 const breakdownLoading = computed(() => !shownBreakdown.value && breakdown.status.value !== 'error');
+const owedLoading = computed(() => !owed.data.value && owed.status.value === 'loading');
+const owedFailed = computed(() => owed.status.value === 'error');
 const restricted = computed(() => {
   const data = shown.value;
   const figures = data ? [data.income, data.expenses, data.result, data.vat_output, data.vat_input, data.vat_due, data.vat_to_offset] : [];
@@ -190,8 +192,8 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
         >
           <UpcomingList
             :rows="owed.data.value?.upcoming ?? []"
-            :loading="!owed.data.value && owed.status.value === 'loading'"
-            :error="owed.status.value === 'error'"
+            :loading="owedLoading"
+            :error="owedFailed"
             @retry="owed.refresh()"
           />
         </ReportSection>
