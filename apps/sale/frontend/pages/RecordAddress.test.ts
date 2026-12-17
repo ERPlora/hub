@@ -49,7 +49,7 @@ const SCREENS = [
   {
     name: 'Quick notes',
     page: QuickNotesPage,
-    path: '/sale/quick_notes',
+    path: '/sale/quick-notes',
     list: 'sale.quick_note.list',
     rows: [note('n1', 'No salt'), note('n2', 'Well done')],
     elsewhere: note('n9', 'No ice'),

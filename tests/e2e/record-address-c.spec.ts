@@ -59,12 +59,12 @@ test('SALE-F35: a section opens in a window at its own address, comes back on a 
 });
 
 test('SALE-F36: a quick note opens in a window at its own address, comes back on a reload and from its link, and Back closes it', async ({ page, context }) => {
-  await login(page, A, '/sale/quick_notes');
+  await login(page, A, '/sale/quick-notes');
   const text = `${TAG} ${stamp()}`;
   const note = await post<{ id: string }>(context, '/sale/quick_notes', { text });
   const window = modal('sale-quick-note-form');
   await opensInItsWindow(page, context, {
-    list: `${A}/sale/quick_notes?search=${encodeURIComponent(text)}`,
+    list: `${A}/sale/quick-notes?search=${encodeURIComponent(text)}`,
     id: note.id,
     row: rowOf('sale-quick-notes', note.id),
     window,
