@@ -1615,6 +1615,10 @@
     "method": "get",
     "path": "/api/online_order/qr_codes"
   },
+  "online_order.qr_code.page": {
+    "method": "get",
+    "path": "/api/online_order/qr_codes/page"
+  },
   "online_order.qr_code.pdf": {
     "method": "get",
     "path": "/api/online_order/qr_codes/pdf"

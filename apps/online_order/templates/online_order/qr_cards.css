@@ -1,5 +1,5 @@
-/* The look of the tables' QR cards printed as a PDF (online_order/qr_cards.html), the same as the sheet the Hub prints:
-   black on white, three to a row, each with its dashed edge to cut it out. */
+/* The look of the tables' QR cards on A4 (online_order/qr_cards.html), carried inside the page: black on white, three
+   to a row, each with its dashed edge to cut it out. */
 @page { size: A4; margin: 12mm; }
 body { margin: 0; color: #000; background: #fff; font-family: sans-serif; }
 .qr-sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }

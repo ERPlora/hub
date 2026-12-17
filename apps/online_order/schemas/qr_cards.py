@@ -1,4 +1,4 @@
-"""The tables' QR cards as one PDF: which tables, and the file."""
+"""The tables' QR cards on A4: which tables, and the PDF file or the page the screen frames."""
 
 from uuid import UUID
 
@@ -25,3 +25,7 @@ class QrCardsPdfOut(Schema):
     filename: str = Field(description="The file's name, in the language of whoever asks for it.")
     content_type: str = Field(description="The file's type, a PDF.")
     content_base64: str = Field(description="The PDF, in base64.", json_schema_extra=A_HANDED_FILE)
+
+
+class QrCardsPageOut(Schema):
+    html: str = Field(description="The A4 of the cards, a whole HTML page: the page the PDF is printed from.")

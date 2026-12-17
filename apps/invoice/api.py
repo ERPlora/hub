@@ -6,8 +6,6 @@ takes one parameter, the operation's input (none when the input has no fields). 
 the frame of their screen: only the hub frames it, it runs nothing and it is never cached.
 """
 
-from django.http import HttpResponse
-from django.utils.csp import CSP
 from live.ninja import bind, run_operation
 from ninja import Query, Router
 from ninja.decorators import decorate_view
@@ -50,6 +48,7 @@ from apps.invoice.schemas.quotes import (
 from apps.invoice.schemas.rectifying import FromRefundIn, FromVoidIn, RectificationPreviewIn, RectifyIn
 from apps.invoice.schemas.refunds import RefundGetIn
 from apps.invoice.schemas.series import SeriesCreateIn, SeriesListIn, SeriesPeekIn, SeriesUpdateIn
+from base.framed_page import PAGE_RESPONSE, framed_page
 from base.public_images import MAX_UPLOAD_BODY
 from base.request_body import accept_body_up_to
 
@@ -97,33 +96,6 @@ async def invoice_document(request, params: Query[DocumentIn]):
 @bind(router, "invoice.invoice.pdf", "/invoice/invoices/pdf")
 async def invoice_pdf(request, params: Query[DocumentIn]):
     return await run_operation(request, queries.pdf.invoice_pdf, params)
-
-
-#: The A4 carries its styles in itself and its QR (and any image) as ``data:``; nothing else loads and nothing runs.
-PAGE_POLICY = {
-    "default-src": [CSP.NONE],
-    "style-src": [CSP.UNSAFE_INLINE],
-    "img-src": ["data:"],
-    "base-uri": [CSP.NONE],
-    "form-action": [CSP.NONE],
-    "frame-ancestors": [CSP.SELF],
-}
-PAGE_RESPONSE = {
-    "responses": {
-        200: {
-            "description": "The A4 as a whole HTML page (text/html), for the frame of its screen.",
-            "content": {"text/html": {"schema": {"type": "string"}}},
-        }
-    }
-}
-
-
-def framed_page(page) -> HttpResponse:
-    response = HttpResponse(page.html, content_type="text/html; charset=utf-8")
-    response["Cache-Control"] = "no-store"
-    response["X-Frame-Options"] = "SAMEORIGIN"
-    response._csp_config = PAGE_POLICY
-    return response
 
 
 @bind(router, "invoice.invoice.page", "/invoice/invoices/page", openapi_extra=PAGE_RESPONSE)
