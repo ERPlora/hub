@@ -5,7 +5,7 @@
 // leaves the Hub by `openExternalLink` (the installed app opens nothing on a `_blank` link) and is never offered in the
 // Google Play copy (`managementOffered`). Whoever the server refuses it gets «No access», as on any screen their role
 // does not open, never a failure to retry.
-import { ConfirmDialog, formatDateTime, InlineFeedback } from '@erplora/ui/components';
+import { ConfirmDialog, CopyLinkButton, formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, openExternalLink, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
@@ -134,6 +134,12 @@ onBeforeUnmount(() => stopReader?.());
     back-href="/employees"
     content-layout="detail"
   >
+    <template
+      v-if="person"
+      #actions
+    >
+      <CopyLinkButton data-testid="person-copy-link" />
+    </template>
     <div class="person">
       <p
         v-if="person === undefined && !failed"
