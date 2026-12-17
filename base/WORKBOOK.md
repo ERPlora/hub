@@ -74,8 +74,10 @@ llenarse.
 - Un doble toque en un botón o en una acción de una fila (en una tableta un toque se repite a menudo) hace la acción
   una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez.
 - Si el primer toque cambia lo que hay debajo del dedo (una ventana que se encoge, una lista que sube la fila
-  siguiente), el segundo toque de un doble toque no llega a lo que queda debajo. Dos toques seguidos sobre lo mismo
-  (un artículo del TPV, el «+» de una cantidad) cuentan dos.
+  siguiente, un botón que pasa a pedir que se pulse otra vez, como «Cerrar de todos modos» o «Toca otra vez para
+  eliminar»), el segundo toque de un doble toque no llega a lo que queda debajo: esa confirmación se hace con un toque
+  aparte. Dos toques seguidos sobre lo mismo, que sigue diciendo lo mismo (un artículo del TPV, el «+» de una
+  cantidad), cuentan dos.
 
 ## Pantallas
 
