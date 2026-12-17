@@ -32,26 +32,28 @@ def _refusal(ctx: OperationContext, message, code: str) -> Conflict:
 @operation(
     "online_order.qr_code.print",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="online_order.view_qr_code",
     input=QrTableRefIn,
     output=QrPrintOut,
     expose_api=True,
     ai={
-        "description": "Prints a table's QR card on the business's receipt printer, by the table's id or its number "
-        "(with its zone if the number repeats): what scanning does, the QR of the table's ordering page, the table and "
-        "its zone. A table without a QR yet has nothing to print. With Printing off or no receipt printer it fails and "
-        "says why: nothing was printed. When the answer says no device prints that printer now, say the card stays in "
-        "its queue until a device set up in Printing › Devices prints it, never that it was printed.",
+        # Without a word of printing: what names it is the QR it sends, never «print», which would push the other
+        # apps' printing tools out of the requests that do not name a QR.
+        "description": "Sends a table's QR card to the business's receipt machine, as a ticket: what scanning does, "
+        "the QR of the table's ordering page, the table and its zone. The table by its id or as said, with its zone if "
+        "it repeats. Without a QR yet, or with nowhere to send it (its app off, no receipt machine), it fails and says "
+        "why: nothing came out. When the answer says the card waits in the queue, say so, never that it came out.",
         "risk": "normal",
         "check": "online_order.qr_code.table",
         "asks": {
             "en": (
-                "print table 4's QR code on the receipt printer",
-                "print the QR of table 2 on the terrace on the ticket printer",
+                "give me table 4's QR code on a receipt",
+                "I want the QR code of table 2 on a ticket",
             ),
             "es": (
-                "imprime el QR de la mesa 4 en la impresora de tiques",
-                "saca por la impresora de tiques el código QR de la mesa 2 de la terraza",
+                "sácame el QR de la mesa 4 en un tique",
+                "quiero el código QR de la mesa 2 en tique",
             ),
         },
     },
