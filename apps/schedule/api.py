@@ -9,6 +9,7 @@ from ninja import Query, Router
 
 from apps.schedule import queries, services
 from apps.schedule.schemas.hours import HoursRangeIn
+from apps.schedule.schemas.fields import ByIdIn
 from apps.schedule.schemas.is_open import IsOpenIn
 from apps.schedule.schemas.overrides import OverrideIn, OverrideListIn, OverridePatchIn, OverrideRefIn
 from apps.schedule.schemas.settings import SettingsIn
@@ -55,6 +56,11 @@ async def special_day_list(request, params: Query[SpecialDayListIn]):
     return await run_operation(request, queries.lists.list_special_days, params)
 
 
+@bind(router, "schedule.special_day.get", "/schedule/special_days/detail")
+async def special_day_detail(request, params: Query[ByIdIn]):
+    return await run_operation(request, queries.references.get_special_day, params)
+
+
 @bind(router, "schedule.special_day.create", "/schedule/special_days", status=201)
 async def special_day_create(request, data: SpecialDayIn):
     return await run_operation(request, services.special_days.create_special_day, data)
@@ -86,6 +92,11 @@ async def special_day_delete(request, data: SpecialDayRefIn):
 @bind(router, "schedule.override.list", "/schedule/overrides")
 async def override_list(request, params: Query[OverrideListIn]):
     return await run_operation(request, queries.lists.list_overrides, params)
+
+
+@bind(router, "schedule.override.get", "/schedule/overrides/detail")
+async def override_detail(request, params: Query[ByIdIn]):
+    return await run_operation(request, queries.references.get_override, params)
 
 
 @bind(router, "schedule.override.create", "/schedule/overrides", status=201)
