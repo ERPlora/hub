@@ -1,6 +1,6 @@
 // Types of apps/staff/schemas/roles.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
-import type { PageIn } from './fields';
+import type { ByIdIn, PageIn } from './fields';
 
 export interface RoleListIn extends PageIn {
   search?: string;
@@ -40,6 +40,7 @@ export interface RoleOut {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'staff.role.list': { input: RoleListIn; output: Page<RoleOut> };
+    'staff.role.detail': { input: ByIdIn; output: RoleOut };
     'staff.role.create': { input: RoleIn; output: RoleOut };
     'staff.role.update': { input: RolePatchIn; output: RoleOut };
   }
