@@ -1222,7 +1222,7 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.conversation.move` | A «Importantes» o a «Otros», una vez o siempre para su remitente | F07 |
 | `email_inbox.conversation.link_customer` | Une a una ficha, crea la ficha o desune | F18 |
 | `email_inbox.note.add` / `email_inbox.note.delete` | Notas internas | F17 |
-| `email_inbox.draft.save` | Guarda una respuesta o un correo nuevo tal como va (Para, Cc, Cco, asunto, texto y adjuntos), con su clave y la versión de la que parte; al empezar una respuesta, el correo al que contesta y, para responder a todos, a los demás en Cc; al empezar un reenvío, el correo que reenvía con todos sus adjuntos; rechaza la que parte de una versión anterior o no es de quien la guarda; no es herramienta del asistente | F24, F31, F32, F34 |
+| `email_inbox.draft.save` | Guarda una respuesta o un correo nuevo tal como va (Para, Cc, Cco, asunto, texto y adjuntos), con su clave y la versión de la que parte; en una respuesta, el correo al que contesta y, para responder a todos, a los demás en Cc, también al cambiarlo; al empezar un reenvío, el correo que reenvía con todos sus adjuntos; rechaza la que parte de una versión anterior o no es de quien la guarda; no es herramienta del asistente | F24, F31, F32, F34 |
 | `email_inbox.draft.discard` | Borra un borrador propio con sus adjuntos | F24 |
 | `email_inbox.draft.take` | Pasa a quien lo pide el borrador de otra persona en una conversación, o un programado o no enviado de quien ya no tiene acceso a su cuenta o ya no está, con su estado y su hora | F25, F29 |
 | `email_inbox.draft.send` | Comprueba el borrador como cualquier correo y lo deja saliendo 10 segundos después; no es herramienta del asistente | F12, F13, F27, F31, F32, F34 |

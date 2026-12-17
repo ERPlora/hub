@@ -1245,7 +1245,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.draft.get` | A draft by its id (a new email's, only to whoever writes it); it is no tool of the assistant | F24, F26 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:8d937f9750de -->
+<!-- from WORKBOOK.md sha256:8665cf073b71 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1268,7 +1268,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.conversation.move` | To "Important" or to "Other", once or always for its sender | F07 |
 | `email_inbox.conversation.link_customer` | Links to a record, creates the record or unlinks | F18 |
 | `email_inbox.note.add` / `email_inbox.note.delete` | Internal notes | F17 |
-| `email_inbox.draft.save` | Keeps a reply or a new email as it is (To, Cc, Bcc, subject, text and attachments), with its key and the version it starts from; when a reply starts, the email it answers and, to reply all, the others in Cc; when a forward starts, the email it forwards with all its attachments; refuses one that starts from an older version or is not whoever saves it's; it is no tool of the assistant | F24, F31, F32, F34 |
+| `email_inbox.draft.save` | Keeps a reply or a new email as it is (To, Cc, Bcc, subject, text and attachments), with its key and the version it starts from; in a reply, the email it answers and, to reply all, the others in Cc, also when they change; when a forward starts, the email it forwards with all its attachments; refuses one that starts from an older version or is not whoever saves it's; it is no tool of the assistant | F24, F31, F32, F34 |
 | `email_inbox.draft.discard` | Deletes one's own draft with its attachments | F24 |
 | `email_inbox.draft.take` | Gives whoever asks somebody else's draft in a conversation, or a scheduled or not sent email of whoever no longer has access to its account or is no longer there, with its state and its time | F25, F29 |
 | `email_inbox.draft.send` | Checks the draft as any email and leaves it going out 10 seconds later; it is no tool of the assistant | F12, F13, F27, F31, F32, F34 |

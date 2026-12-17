@@ -16,9 +16,10 @@ export interface DraftSaveIn {
   to: Recipient[] | null;
   cc: Recipient[] | null;
   bcc?: Recipient[] | null;
-  /** First save of a reply: the email it answers; left out, the other side's last. */
+  /** A reply's email it answers; left out at its first save, the other side's last. Another one later, with `to` null,
+   *  goes to whom that one asks. */
   answers_id?: string;
-  /** First save of a reply: with `cc` null, everyone else the answered email went to, without the account. */
+  /** A reply to all: with `cc` null, everyone else the answered email went to, without the account. */
   reply_all?: boolean;
   /** First save of a new email: the email it forwards, with all its files (then kept or not by `kept_files`). */
   forward_of_id?: string;
