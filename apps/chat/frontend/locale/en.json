@@ -43,7 +43,8 @@
       "privacyLink": "privacy policy",
       "website": "Website",
       "emailRequired": "Enter your email.",
-      "emailInvalid": "Enter a valid email address."
+      "emailInvalid": "Enter a valid email address.",
+      "emailed": "Message sent. We have emailed {email} the link to continue this conversation."
     },
     "emails": {
       "on": "We send each answer to your email.",

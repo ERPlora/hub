@@ -325,6 +325,11 @@ export async function expectWindowFillsThePhone(window: Locator, size: { width: 
     .toMatchObject({ x: 0, y: 0, width: size.width, height: size.height });
 }
 
+/** Where the email of the customer's message `text` is, the link of its conversation when it was written with the email
+ *  and no key: `sent`, `queued`… or `''` for none. */
+export const customerMessageEmail = (text: string): string =>
+  psql(`select email_status from chat_message where author = 'customer' and text = '${text}'`);
+
 /** Where the email of the newest answer of the team in the conversation `id` is: `sent`, `queued`… or `''` for none. */
 export const newestAnswerEmail = (id: string): string =>
   psql(`select email_status from chat_message where conversation_id = '${id}' and author = 'team' order by created_at desc limit 1`);

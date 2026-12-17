@@ -2,7 +2,7 @@
 // key, the earlier ones on demand, each message sent once (its own key, the same on a retry), the first with the
 // customer's email, and the newest read again every 10 s while the page is open, also out of sight, so an answer rings
 // in a tab in the background. Each read also says whether the customer gets the team's answers by email, and whether
-// the business blocked the conversation.
+// the business blocked the conversation. A message with an email that already has its conversation keeps nothing of it.
 import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -257,6 +257,46 @@ describe('useConversation', () => {
       input: { key: KEY, text: '¿Y el domingo?', attachments: [], client_key: 'uuid-2' },
     });
     expect(chat.thread.value.messages.map(({ id }) => id)).toEqual(['m1', 'm2']);
+    scope.stop();
+  });
+
+  it('a message with an email that already has its conversation keeps no key, shows nothing and says where the link went', async () => {
+    const { api, calls } = door({
+      'chat.public.send': [
+        { key: '', message: null },
+        { key: KEY, message: message('m1') },
+      ],
+    });
+    const { chat, keys, scope, items } = start(api);
+    await chat.send({ text: 'Hola', attachments: [] });
+    expect([keys.key.value, items.get(STORED), chat.thread.value.messages]).toEqual(['', undefined, []]);
+    expect(chat.emailed.value).toBe('carmen@example.com');
+    expect(calls.map(({ op }) => op)).toEqual(['chat.public.send']);
+    await chat.send({ text: 'Soy otra', attachments: [] });
+    expect([keys.key.value, chat.emailed.value]).toEqual([KEY, '']);
+    scope.stop();
+  });
+
+  it('a link that opened nothing is no longer said once a message goes with the email', async () => {
+    const { api } = door({ 'chat.public.messages': [NOT_FOUND], 'chat.public.send': [{ key: '', message: null }] });
+    const { chat, scope } = start(api, {}, `#${KEY}`);
+    await flush();
+    expect(chat.lost.value).toBe(NOT_FOUND.message);
+    await chat.send({ text: 'Hola', attachments: [] });
+    expect(chat.lost.value).toBe('');
+    scope.stop();
+  });
+
+  it('keeps the key each message gets, in place of one the Hub signed before', async () => {
+    const before = 'b'.repeat(43);
+    const { api } = door({
+      'chat.public.messages': [{ messages: [message('m1')], has_more: false }],
+      'chat.public.send': [{ key: KEY, message: message('m2') }],
+    });
+    const { chat, keys, scope, items } = start(api, { [STORED]: before });
+    await flush();
+    await chat.send({ text: '¿Seguís ahí?', attachments: [] });
+    expect([keys.key.value, items.get(STORED)]).toEqual([KEY, KEY]);
     scope.stop();
   });
 

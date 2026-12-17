@@ -77,6 +77,6 @@ def test_the_key_of_a_conversation_reads_its_messages():
 def test_a_key_that_opens_nothing_reads_nothing_and_says_so_in_the_visitor_s_language():
     Browser().send(email=CARMEN)
     with pytest.raises(NotFound) as refused:
-        Browser(language="es").call("chat.public.messages", {"key": key_for(uuid.uuid7())})
+        Browser(language="es").call("chat.public.messages", {"key": key_for(uuid.uuid7(), CARMEN)})
     assert refused.value.code == "chat.conversation_not_found"
     assert refused.value.message == "Este enlace ya no abre ninguna conversación. Puedes empezar otra."

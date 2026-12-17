@@ -2,8 +2,9 @@
 // support chat with the business's words. A first visit is the empty conversation with the email above the box, sent
 // with the first message, and who uses it under the box; then, under the conversation, whether the answers go by email.
 // The key stays in the browser by the business, an email's link brings it in its fragment (with a mark when the link
-// is the one to stop the emails, which only asks), and one that opens nothing goes back to the start, saying so. A
-// conversation the business blocked lets nobody write in it, and says why above the box.
+// is the one to stop the emails, which only asks), and one that opens nothing goes back to the start, saying so. An email
+// that already has its conversation shows nothing of it, and says where its link went. A conversation the business
+// blocked lets nobody write in it, and says why above the box.
 import { PrivacyNotice, SupportChat, type SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { Chime } from '@erplora/ui/shell';
@@ -112,6 +113,20 @@ describe('ChatConversation: a first visit', () => {
     expect(s.find('support-chat').find('[role="log"]').attributes('aria-label')).toBe('Chat with Salón Aurora');
     expect([s.email(), s.inDoc('chat-privacy')]).toEqual([null, null]);
     expect(s.find('chat-emails').text()).toBe('We send each answer to your email.');
+  });
+
+  it('with an email that already has its conversation, shows nothing of it and says where its link went', async () => {
+    const { api, calls } = door({ 'chat.public.send': { key: '', message: null } });
+    const s = await open(api);
+    await startAs(s);
+    await write(s, 'Hola');
+    expect(said(s.find('chat-start-emailed').text())).toBe(
+      'Message sent. We have emailed carmen@example.com the link to continue this conversation.',
+    );
+    expect([s.texts(), s.box(), localStorage.getItem(STORED)]).toEqual([[], '', null]);
+    expect(s.email()?.value).toBe('carmen@example.com');
+    expect(s.find('support-chat-send-failed').exists()).toBe(false);
+    expect(opsOf(calls)).toEqual(['chat.public.send']);
   });
 
   it('says under the field what the email lacks, keeping what was written, and sends nothing', async () => {

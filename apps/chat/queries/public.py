@@ -1,14 +1,15 @@
 """The chat page's reads, for its visitor, nobody signed in: whose page it is, and the messages of the conversation its
 key opens, with whether its customer gets the team's answers by email and whether the team blocked it. The website reads
-the page too, for its button."""
+the page too, for its button. An email alone opens nothing."""
 
+from django.db.models.functions import Lower, Trim
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.chat.keys import hash_key
+from apps.chat.keys import hash_key, normalized
 from apps.chat.models import Conversation
 from apps.chat.queries.blocking import is_blocked
 from apps.chat.queries.conversations import NOT_FOUND_CODE
@@ -31,6 +32,12 @@ def by_key(key: str, *, lock: bool = False) -> Conversation:
     if found is None:
         raise NotFound(str(LINK_GONE), code=NOT_FOUND_CODE)
     return found
+
+
+def of_email(email: str, *, lock: bool = False) -> Conversation | None:
+    """The one conversation of ``email`` in this business, compared as the chat compares emails; none yet."""
+    rows = Conversation.objects.select_for_update(of=("self",)) if lock else Conversation.objects
+    return rows.alias(address=Lower(Trim("email"))).filter(address=normalized(email)).first()
 
 
 # Not an assistant tool: the chat page's read, for its visitor, and the website's, for its button.

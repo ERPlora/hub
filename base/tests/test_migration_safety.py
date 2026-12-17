@@ -171,6 +171,11 @@ ACCEPTED = {
     # The ways an action of the record of approvals may say are widened, dropped and added again in one migration with
     # ``role``; ``pin`` and ``badge``, all the code of before writes, still pass it.
     ("base", "0032_approval_by_role", "AddConstraint", "approval.base_approval_way"),
+    # One conversation of the chat per email: 0008 joins each email's conversations first. While the deploy itself
+    # replaces the code of before, a visitor who writes without a key with an email that already has a conversation
+    # is refused with an error: the page keeps what was written and its next try reaches the new code, which writes
+    # in that conversation. The code of before never writes a conversation without an email.
+    ("chat", "0009_one_conversation_per_email", "AddConstraint", "conversation.chat_conversation_one_per_email"),
     # The contract of the move to base.HubUser, a later deploy's, once no code from before the move runs (written here,
     # not applied): the old columns to control's users, which the move took out of the state and nobody writes any
     # more, leave the database through

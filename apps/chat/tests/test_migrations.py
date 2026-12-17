@@ -6,18 +6,25 @@ had the chat before still has towards the inbox, takes the inbox's columns out o
 database, nullable, for the code of before, adds the chat's own messages and files, and leaves the website button off
 for the settings saved from then on. 0005 keeps closed the chat whose settings named no account, as it was. 0006
 drops those columns, with whatever still hangs on them, and going back brings them again as 0004 left them. 0007 adds
-the blocked emails, once each whatever their capitals. They run on a business's own database, cloned from the template
-for each test, through the migrator's alias.
+the blocked emails, once each whatever their capitals. 0008 joins each email's conversations in its newest one and
+signs every conversation's key with its business and its email; 0009 keeps one conversation per email from then on.
+They run on a business's own database, cloned from the template for each test, through the migrator's alias.
 """
 
+import base64
+import datetime as dt
+import hashlib
+import hmac
 import io
 import uuid
 
 import pytest
+from django.conf import settings
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.db.migrations.loader import MigrationLoader
 
+from apps.chat.keys import hash_key, key_for
 from apps.whatsapp_inbox.tests.test_migrations import columns, database, migrate
 
 from .conftest import HUB_DB
@@ -32,6 +39,8 @@ OWN = [(APP, "0004_own_conversations")]
 CLOSED = [(APP, "0005_close_chats_without_an_account")]
 BLOCKS = [(APP, "0007_blocked_emails")]
 DROPPED = [(APP, "0006_drop_inbox_columns")]
+JOINED = [(APP, "0008_join_the_conversations_of_each_email")]
+ONE_PER_EMAIL = [(APP, "0009_one_conversation_per_email")]
 INBOX_COLUMNS = {"chat_settings": "account_id", "chat_conversation": "inbox_conversation_id"}
 
 
@@ -268,3 +277,107 @@ def test_0007_keeps_each_blocked_email_once_whatever_its_capitals_and_goes_back_
 
     migrate(database, DROPPED)
     assert "chat_blockedemail" not in database.introspection.table_names()
+
+
+def identified(database) -> uuid.UUID:
+    """The database says which business it is, as every business's own database does."""
+    business = uuid.uuid7()
+    with database.cursor() as cursor:
+        cursor.execute("INSERT INTO base_hub_identity (hub_id) VALUES (%s)", [business])
+    return business
+
+
+def key_of_before(conversation_id: uuid.UUID) -> str:
+    """A conversation's key as the code before 0008 signs it: by the conversation, not by its email."""
+    signed = hmac.new(settings.SECRET_KEY.encode(), f"chat:conversation:{conversation_id}".encode(), hashlib.sha256)
+    return base64.urlsafe_b64encode(signed.digest()).decode().rstrip("=")
+
+
+class Before0008:
+    """Conversations as the code before 0008 writes them: two of Carmen, from two browsers, and one of Lucía."""
+
+    T0 = dt.datetime(2026, 12, 1, 10, tzinfo=dt.UTC)
+
+    def __init__(self, database):
+        self.alias = database.alias
+        state = migrate(database, BLOCKS)
+        self.Conversation = state.get_model(APP, "Conversation")
+        self.Message = state.get_model(APP, "Message")
+        self.card = state.get_model("customer", "Customer").objects.using(self.alias).create(name="Carmen Ruiz")
+        self.older = self.conversation(
+            "carmen@correo.example", customer_id=self.card.id, unread_since=self.at(0), team_alerted_at=self.at(5)
+        )
+        self.newer = self.conversation(" CARMEN@Correo.example", status="closed", replies_in_a_row=2)
+        self.lucia = self.conversation("lucia@correo.example")
+        self.texts = ["Hola", "¿Hay hueco?", "Este color", "Gracias"]
+        for minute, (chat, text) in enumerate(zip([self.older, self.newer, self.older, self.newer], self.texts, strict=True)):
+            self.write(chat, text, minute)
+        photo = self.Message.objects.using(self.alias).get(text="Este color")
+        state.get_model(APP, "Attachment").objects.using(self.alias).create(
+            message=photo, name="color.jpg", content_type="image/jpeg", size=3, file_key="chat/color"
+        )
+
+    def at(self, minute: int) -> dt.datetime:
+        return self.T0 + dt.timedelta(minutes=minute)
+
+    def conversation(self, email: str, **fields):
+        pk = uuid.uuid7()
+        return self.Conversation.objects.using(self.alias).create(
+            id=pk, email=email, language="es", token_hash=hash_key(key_of_before(pk)), **fields
+        )
+
+    def write(self, chat, text: str, minute: int) -> None:
+        message = self.Message.objects.using(self.alias).create(
+            conversation=chat, author="customer", text=text, client_key=uuid.uuid4()
+        )
+        self.Message.objects.using(self.alias).filter(pk=message.pk).update(created_at=self.at(minute))
+        self.Conversation.objects.using(self.alias).filter(pk=chat.pk).update(last_message_at=self.at(minute))
+
+
+def test_0008_joins_an_email_s_conversations_in_the_one_of_the_newest_message_with_every_message_and_file(database):
+    business = identified(database)
+    before = Before0008(database)
+
+    joined = migrate(database, JOINED)
+    Conversation = joined.get_model(APP, "Conversation")
+    rows = Conversation.objects.using(before.alias)
+    assert set(rows.values_list("id", flat=True)) == {before.newer.id, before.lucia.id}
+    carmen = rows.get(pk=before.newer.id)
+    messages = joined.get_model(APP, "Message").objects.using(before.alias).filter(conversation=carmen)
+    assert list(messages.order_by("created_at").values_list("text", flat=True)) == before.texts
+    photo = joined.get_model(APP, "Attachment").objects.using(before.alias).get()
+    assert photo.message.conversation_id == carmen.id
+    # Its card, and the first message nobody of the team read, come with the older one.
+    assert carmen.customer_id == before.card.id
+    assert (carmen.unread_since, carmen.team_alerted_at, carmen.status) == (before.at(0), before.at(5), "open")
+    assert (carmen.replies_in_a_row, carmen.last_message_at) == (2, before.at(3))
+    for row in rows:
+        assert row.token_hash == hash_key(key_for(business, row.email))
+
+
+def test_0008_goes_back_to_the_keys_of_before_and_keeps_what_it_joined(database):
+    identified(database)
+    before = Before0008(database)
+    migrate(database, JOINED)
+
+    back = migrate(database, BLOCKS)
+    rows = back.get_model(APP, "Conversation").objects.using(before.alias)
+    assert set(rows.values_list("id", flat=True)) == {before.newer.id, before.lucia.id}
+    for row in rows:
+        assert row.token_hash == hash_key(key_of_before(row.id))
+
+
+def test_0009_keeps_one_conversation_per_email_and_goes_back_without_that_rule(database):
+    alias = database.alias
+    new = migrate(database, ONE_PER_EMAIL)
+    assert "link_emailed_at" in columns(database, "chat_conversation")
+    Conversation = new.get_model(APP, "Conversation")
+    Conversation.objects.using(alias).create(email="carmen@correo.example", language="es", token_hash="f" * 64)
+    with pytest.raises(IntegrityError), transaction.atomic(using=alias):
+        Conversation.objects.using(alias).create(email=" Carmen@Correo.example ", language="es", token_hash="0" * 64)
+
+    old = migrate(database, JOINED)
+    assert "link_emailed_at" not in columns(database, "chat_conversation")
+    old.get_model(APP, "Conversation").objects.using(alias).create(
+        email="CARMEN@correo.example", language="es", token_hash="1" * 64
+    )

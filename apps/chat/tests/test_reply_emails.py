@@ -17,7 +17,6 @@ from django.core import mail
 from live.context import system_context
 from live.operations import get
 
-from apps.chat.keys import key_for
 from apps.chat.mail import LEASE
 from apps.chat.models import Conversation, Message
 from apps.chat.queries import reply_emails
@@ -25,26 +24,27 @@ from apps.chat.schemas import NoIn
 from apps.chat.schemas.reply_emails import MessageRef, ReplyClaimOut, ReplyRecordIn, ReplyRecordOut, ReplyRunOut
 from base import business_mail, scheduler
 from base.models import Hub
-from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, NOON, A, assert_task_operations, conversation, minutes, named, run, team, written
+from .conftest import (
+    HUB_DB,
+    NOON,
+    A,
+    assert_task_operations,
+    conversation,
+    key_of,
+    mail_server,
+    minutes,
+    named,
+    run,
+    team,
+    written,
+)
 
 pytestmark = HUB_DB
 
 NEXT = "chat.reply_email.next_due"
 CARMEN = "carmen@correo.example"
 BASE = f"https://{A.key}.{settings.HUB_BASE_DOMAIN}/p/{A.key}/chat"
-
-
-@pytest.fixture
-def after_commit(django_capture_on_commit_callbacks):
-    """``after_commit(call)``: runs ``call`` and then what it left for after its COMMIT, as the worker does."""
-
-    def committed(call):
-        with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
-            return call()
-
-    return committed
 
 
 @pytest.fixture
@@ -81,21 +81,7 @@ def kept(message) -> Message:
 
 
 def link(chat: Conversation) -> str:
-    return f"{BASE}#{key_for(chat.id)}"
-
-
-def mail_server(monkeypatch, *codes: str) -> list:
-    """The mail server refuses the next letters with ``codes`` (one each), then takes them; what it was handed."""
-    handed, send, left = [], business_mail.send, list(codes)
-
-    def server(letter):
-        handed.append(letter)
-        if left:
-            raise business_mail.NotSent(left.pop(0))
-        send(letter)
-
-    monkeypatch.setattr(business_mail, "send", server)
-    return handed
+    return f"{BASE}#{key_of(chat)}"
 
 
 # ── The operations and the task ───────────────────────────────────────────────────────────────────────────────────

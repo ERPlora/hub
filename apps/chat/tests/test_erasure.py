@@ -132,19 +132,9 @@ def test_each_run_erases_a_batch_the_oldest_first_and_the_next_run_the_rest(cloc
 # ── The block of its email ─────────────────────────────────────────────────────────────────────────────────────────
 
 
-def test_the_block_of_an_email_with_no_conversation_left_goes_with_it(clock):
+def test_the_block_of_its_email_goes_with_it(clock):
     blocked(last_written(366, "Ana@Cliente.example"))
 
     assert expire() == 1
 
     assert not BlockedEmail.objects.exists()
-
-
-def test_the_block_of_an_email_with_another_conversation_left_stays(clock):
-    blocked(last_written(366))
-    kept = last_written(20, "Ana@Cliente.example")
-
-    assert expire() == 1
-
-    assert left() == [kept.id]
-    assert list(BlockedEmail.objects.values_list("email", flat=True)) == [ANA]

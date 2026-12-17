@@ -3,9 +3,10 @@
 // with the email above the box and who uses the data under it, an email missing or not an address said under its
 // field, and the first message, which reaches the team's list as a new open conversation with something unread; past
 // five files the box says so; a text with a photo, shown in place, and a PDF, a link with its size, each opened in its
-// own tab; coming back in the same browser, the email's link in another, the same email in a third and a link that
-// opens nothing; and the device's limit reached with real calls, said above the box with the draft kept. Each screen
-// captured in the three sizes, in Spanish.
+// own tab; coming back in the same browser, the email's link in another, a link that opens nothing, and the same email
+// in a third, whose message goes in the conversation without showing anything of it while its link goes to that email,
+// which then opens it all; and the device's limit reached with real calls, said above the box with the draft kept. Each
+// screen captured in the three sizes, in Spanish.
 import { expect, test } from '@playwright/test';
 
 import { shown } from './page-on-view';
@@ -16,6 +17,7 @@ import {
   composerBox,
   conversationOf,
   customerBrowser,
+  customerMessageEmail,
   draftFiles,
   emailField,
   expectRoomInFrame,
@@ -117,6 +119,7 @@ test('CHAT-F07: a text with a photo and a PDF shows the photo in place and the P
 });
 
 test('CHAT-F11: the same browser keeps the conversation, the email’s link opens it in another, and a dead link says so', async ({ browser }) => {
+  const ELSEWHERE = 'Escribo desde el ordenador del trabajo.';
   const { page } = run.customer;
   await openChat(page);
   await expect(messagesBy(page, 'customer')).toHaveCount(2);
@@ -136,17 +139,6 @@ test('CHAT-F11: the same browser keeps the conversation, the email’s link open
     await other.context.close();
   }
 
-  forgetChatLimits();
-  const third = await customerBrowser(browser);
-  try {
-    await openChat(third.page);
-    await startChat(third.page, LUCIA, 'Escribo desde el ordenador del trabajo.');
-    await expect(messagesBy(third.page, 'customer')).toHaveCount(1);
-    expect(await keptKey(third.page), 'the same email starts a conversation of its own').not.toBe(key);
-  } finally {
-    await third.context.close();
-  }
-
   const lost = await customerBrowser(browser);
   try {
     await openChat(lost.page, '#esta-llave-no-abre-nada');
@@ -157,13 +149,40 @@ test('CHAT-F11: the same browser keeps the conversation, the email’s link open
   } finally {
     await lost.context.close();
   }
+
+  forgetChatLimits();
+  const third = await customerBrowser(browser);
+  try {
+    await openChat(third.page);
+    await emailField(third.page).locator('input').fill(LUCIA.toUpperCase());
+    await composerBox(third.page).fill(ELSEWHERE);
+    await sendButton(third.page).click();
+    const emailed = shown(third.page).getByTestId('chat-start-emailed');
+    await expect(emailed).toHaveText(`Mensaje enviado. Te hemos enviado a ${LUCIA.toUpperCase()} el enlace para seguir esta conversación.`);
+    await expect(composerBox(third.page)).toHaveValue('');
+    await expect(messagesBy(third.page, 'customer')).toHaveCount(0);
+    expect(await keptKey(third.page), 'the same email gets no key').toBe('');
+    await atEachSize(third.page, 'emailed', () => expect(emailed).toBeVisible());
+    await expect.poll(() => customerMessageEmail(ELSEWHERE), { message: 'the link goes to the email' }).toBe('sent');
+  } finally {
+    await third.context.close();
+  }
+
+  const owner = await customerBrowser(browser);
+  try {
+    await openChat(owner.page, `#${key}`);
+    await expect(messagesBy(owner.page, 'customer')).toHaveCount(3);
+    await expect(messagesBy(owner.page, 'customer').last()).toContainText(ELSEWHERE);
+  } finally {
+    await owner.context.close();
+  }
 });
 
 test('CHAT-F12: past the device’s limit the next message is refused above the box with what was written, and goes later', async () => {
   const { page } = run.customer;
   forgetChatLimits();
   await openChat(page);
-  await expect(messagesBy(page, 'customer')).toHaveCount(2);
+  await expect(messagesBy(page, 'customer')).toHaveCount(3);
   const statuses = await sendThroughTheDoor(page, 'Mensaje seguido', 20);
   expect(statuses, 'the device’s 20 messages in ten minutes, taken').toEqual(Array(20).fill(200));
 

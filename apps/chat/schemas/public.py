@@ -1,5 +1,5 @@
 """Schemas of the chat page: what it sends and reads through the Hub's public door, as nobody signed in. A conversation
-is named by its key, which the first message gets and only whoever holds it knows."""
+is named by its key, which its email's first message gets and only whoever holds it knows."""
 
 from typing import Annotated
 from uuid import UUID
@@ -81,5 +81,10 @@ class PublicSendIn(RecaptchaIn):
 
 
 class PublicSentOut(Schema):
-    key: str = Field(description="The conversation's key, which the page keeps for the next messages.")
-    message: MessageOut = Field(description="The message as the chat shows it.")
+    key: str = Field(
+        description="The conversation's key, which the page keeps for the next messages; empty when the email already "
+        "had its conversation, whose link goes to that email."
+    )
+    message: MessageOut | None = Field(
+        description="The message as the chat shows it; none when the email already had its conversation."
+    )

@@ -25,6 +25,7 @@ from .conftest import events as recorded
 pytestmark = HUB_DB
 
 CARMEN = "carmen@correo.example"
+LUCIA = "lucia@correo.example"
 JPEG = b"\xff\xd8JPG"
 PHOTO = {"name": "color.jpg", "content_type": "image/jpeg", "data": base64.b64encode(JPEG).decode()}
 OTHER_DEVICE = "198.51.100.9"
@@ -55,14 +56,30 @@ def test_a_language_the_page_does_not_speak_starts_it_in_english():
     assert Conversation.objects.get().language == "en"
 
 
-def test_the_first_message_gives_the_conversation_s_key_of_which_only_its_hash_is_kept():
+def test_the_first_message_gives_the_email_s_key_of_which_only_its_hash_is_kept():
     sent = Browser().send(email=CARMEN)
     chat = Conversation.objects.get()
-    assert sent.key == key_for(chat.id)
+    assert sent.key == key_for(hub_id(A), CARMEN)
     assert chat.token_hash == hash_key(sent.key)
     again = Browser(address=OTHER_DEVICE).send("Otra", key=sent.key)
     assert again.key == sent.key
     assert (Conversation.objects.count(), chat.messages.count()) == (1, 2)
+
+
+def test_an_email_whose_conversation_was_erased_starts_another_with_the_same_key():
+    first = Browser().send(email=CARMEN)
+    Conversation.objects.all().delete()
+    again = Browser(address=OTHER_DEVICE).send("Otra vez", email=" Carmen@Correo.example")
+    assert again.key == first.key
+    assert again.message.text == "Otra vez"
+
+
+def test_a_conversation_the_code_of_before_signed_takes_its_email_s_key_when_the_customer_writes():
+    sent = Browser().send(email=CARMEN)
+    Conversation.objects.update(token_hash=hash_key("a key signed by the code of before"))
+    again = Browser().send("Sigo aquí", key="a key signed by the code of before")
+    assert again.key == sent.key
+    assert Conversation.objects.get().token_hash == hash_key(sent.key)
 
 
 def test_the_events_carry_ids_and_nothing_of_the_customer():
@@ -121,7 +138,7 @@ def test_an_unread_conversation_keeps_its_first_unread_message():
 def test_a_key_that_opens_nothing_takes_no_message_and_says_so_in_the_visitor_s_language():
     Browser().send(email=CARMEN)
     with pytest.raises(NotFound) as refused:
-        Browser(language="es").send(key=key_for(uuid.uuid7()), email=CARMEN)
+        Browser(language="es").send(key=key_for(uuid.uuid7(), CARMEN), email=CARMEN)
     assert refused.value.code == "chat.conversation_not_found"
     assert refused.value.message == "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
     assert (Conversation.objects.count(), Message.objects.count()) == (1, 1)
@@ -152,7 +169,7 @@ def test_a_retry_whose_first_answer_was_lost_gets_the_conversation_s_key():
     payload = {"text": "Hola", "email": CARMEN, "client_key": str(uuid.uuid4())}
     run("chat.public.send", payload, Browser().ctx())
     again = Browser().call("chat.public.send", payload)
-    assert again.key == key_for(Conversation.objects.get().id)
+    assert again.key == key_for(hub_id(A), CARMEN)
 
 
 # Files
@@ -209,13 +226,15 @@ def test_a_device_that_writes_too_much_waits(monkeypatch):
     Browser(address=OTHER_DEVICE).send("Otro dispositivo", email=CARMEN)
 
 
-def test_a_device_starts_few_conversations_an_hour(monkeypatch):
-    monkeypatch.setattr(sending, "VISITOR_CONVERSATIONS", 1)
+def test_a_device_writes_few_messages_without_a_key_an_hour(monkeypatch):
+    monkeypatch.setattr(sending, "VISITOR_CONVERSATIONS", 2)
     browser = Browser()
     browser.send(email=CARMEN)
+    browser.send(email=CARMEN)
     with pytest.raises(OperationError) as refused:
-        browser.send(email=CARMEN)
+        browser.send(email=LUCIA)
     assert refused.value.code == "chat.too_many_messages"
+    assert Conversation.objects.count() == 1
 
 
 def test_a_business_flooded_with_messages_waits(monkeypatch):

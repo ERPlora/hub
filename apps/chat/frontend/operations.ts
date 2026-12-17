@@ -80,9 +80,11 @@ export interface PublicSendIn {
 }
 
 export interface PublicSentOut {
-  /** The conversation's key, which the page keeps for the next messages. */
+  /** The conversation's key, which the page keeps for the next messages; '' when the email already had its
+   *  conversation, whose link goes to that email. */
   key: string;
-  message: MessageOut;
+  /** None when the email already had its conversation: nothing of it is shown. */
+  message: MessageOut | null;
 }
 
 export interface PublicAttachmentIn {

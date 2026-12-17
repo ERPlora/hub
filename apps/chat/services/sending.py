@@ -1,8 +1,11 @@
-"""A customer's message from the chat page. The first, with their email, starts a conversation joined to the only card of
-Clients with that email and gives its key, which the page keeps; the next ones carry it, go in that conversation and
-reopen it. Its files go to the business's file store, within the plan's space. A blocked email writes nothing."""
+"""A customer's message from the chat page. Each email has one conversation with the business: the first message of an
+email starts it, joined to the only card of Clients with that email, and gives its key, which the page keeps; the next
+ones carry it, go in that conversation and reopen it. One with an email that already has its conversation, and no key,
+goes in it too, but its writer gets nothing of it: the link goes to that email. Its files go to the business's file
+store, within the plan's space. A blocked email writes nothing."""
 
 import base64
+import datetime as dt
 import hashlib
 import hmac
 
@@ -10,7 +13,7 @@ from django.conf import settings as django_settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from django.db import IntegrityError
-from django.utils import translation
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, OperationError
@@ -18,16 +21,18 @@ from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
 from apps.chat import events
-from apps.chat.keys import hash_key, key_for
+from apps.chat.keys import key_of, seal
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.attachments import FOLDER, stored
 from apps.chat.queries.blocking import BLOCKED_CODE, CANNOT_WRITE, is_blocked
 from apps.chat.queries.messages import message_out, preview
-from apps.chat.queries.public import PUBLIC, by_key
+from apps.chat.queries.public import PUBLIC, by_key, of_email
 from apps.chat.queries.settings import is_open, settings_row
 from apps.chat.schemas.messages import FileIn
 from apps.chat.schemas.public import PublicSendIn, PublicSentOut
 from apps.customer.services.writes import lock_card_with_email
+
+from .reply_emails import queue
 from base import throttle
 from base.files.store import STORE_ERRORS
 from base.operations import business_name
@@ -42,6 +47,10 @@ VISITOR_WINDOW = 10 * 60
 VISITOR_CONVERSATIONS = 3
 BUSINESS_MESSAGES = 300
 HOUR = 60 * 60
+#: How often, at most, a conversation's link goes to its email for somebody who wrote with it and no key.
+LINK_EVERY = dt.timedelta(hours=1)
+#: The answer to whoever wrote with an email that already has its conversation: nothing of it.
+NOTHING_SHOWN = {"key": "", "message": None}
 
 CLOSED = _("This chat is not available.")
 EMAIL_REQUIRED = _("Enter your email.")
@@ -58,37 +67,57 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     with translation.override(ctx.language):
         already = Message.objects.filter(client_key=data.client_key).first()
         if already is not None:
-            return _again(already)
+            return _again(ctx, already, data)
         if not is_open(settings_row()):
             raise Conflict(str(CLOSED), code="chat.closed")
-        conversation = by_key(data.key, lock=True) if data.key else None
-        if conversation is None and not data.email:
-            raise InvalidPayload(str(EMAIL_REQUIRED), fields={"email": str(EMAIL_REQUIRED)})
-        _refuse_blocked(conversation, data.email)
-        _count(ctx, starts=conversation is None)
+        conversation = _addressed(data)
+        _refuse_blocked(conversation, data)
+        _count(ctx, starts=not data.key)
         files = _within_the_space(ctx, data.attachments)
         try:
             with atomic():
                 return _keep(ctx, conversation, data, files)
         except IntegrityError:
-            # The same key at the same moment: the other call kept it.
-            return _again(Message.objects.get(client_key=data.client_key))
+            return _after_a_clash(ctx, data, files)
 
 
-def _refuse_blocked(conversation: Conversation | None, email: str) -> None:
-    """Refuses a message of a blocked conversation, and the first one of a new conversation with a blocked email, said
-    under its field."""
-    if not is_blocked(conversation.email if conversation else email):
+def _addressed(data: PublicSendIn) -> Conversation | None:
+    """The conversation the message goes in: its key's, else its email's; none for an email without one yet."""
+    if data.key:
+        return by_key(data.key, lock=True)
+    if not data.email:
+        raise InvalidPayload(str(EMAIL_REQUIRED), fields={"email": str(EMAIL_REQUIRED)})
+    return of_email(data.email, lock=True)
+
+
+def _after_a_clash(ctx: OperationContext, data: PublicSendIn, files: list) -> dict:
+    """Another call kept this same message, or started this email's conversation, at the same moment."""
+    already = Message.objects.filter(client_key=data.client_key).first()
+    if already is not None:
+        return _again(ctx, already, data)
+    with atomic():
+        return _keep(ctx, of_email(data.email, lock=True), data, files)
+
+
+def _refuse_blocked(conversation: Conversation | None, data: PublicSendIn) -> None:
+    """Refuses a message of a blocked conversation, said under the email's field when it came without the key."""
+    if not is_blocked(conversation.email if conversation else data.email):
         return
     message = str(CANNOT_WRITE)
-    fields = None if conversation else {"email": message}
+    fields = None if data.key else {"email": message}
     raise OperationError(message, code=BLOCKED_CODE, status=403, fields=fields)
 
 
-def _again(message: Message) -> dict:
-    """A message already kept, given again to whoever sends it again, with its conversation's key, as the first
-    answer, lost on its way, would have given it."""
-    return {"key": key_for(message.conversation_id), "message": message_out(message)}
+def _again(ctx: OperationContext, message: Message, data: PublicSendIn) -> dict:
+    """A message already kept, given again to whoever sends it again as the first answer, lost on its way, gave it."""
+    if data.key or _started_its_conversation(message):
+        return {"key": key_of(ctx.scope, message.conversation), "message": message_out(message)}
+    return NOTHING_SHOWN
+
+
+def _started_its_conversation(message: Message) -> bool:
+    first = Message.objects.filter(conversation_id=message.conversation_id).order_by("created_at", "id").first()
+    return first == message
 
 
 def _keep(ctx: OperationContext, conversation: Conversation | None, data: PublicSendIn, files: list) -> dict:
@@ -100,19 +129,33 @@ def _keep(ctx: OperationContext, conversation: Conversation | None, data: Public
     )
     for file, content in files:
         keep_file(ctx, message, file, content)
+    key = seal(ctx.scope, conversation)
     _received(conversation, message, [file.name for file, _content in files])
     if started:
         record_event(ctx, events.CONVERSATION_STARTED, {"id": str(conversation.id)})
     record_event(ctx, events.MESSAGE_RECEIVED, {"id": str(message.id), "conversation_id": str(conversation.id)})
-    return {"key": key_for(conversation.id), "message": message_out(message)}
+    if started or data.key:
+        return {"key": key, "message": message_out(message)}
+    _email_the_link(ctx, conversation, message)
+    return NOTHING_SHOWN
 
 
 def _start(ctx: OperationContext, email: str) -> Conversation:
     language = ctx.language if ctx.language in LANGUAGES else LANGUAGES[0]
     conversation = Conversation(email=email, language=language, customer_id=lock_card_with_email(email))
-    conversation.token_hash = hash_key(key_for(conversation.id))
+    seal(ctx.scope, conversation)
     conversation.save(force_insert=True)
     return conversation
+
+
+def _email_the_link(ctx: OperationContext, conversation: Conversation, message: Message) -> None:
+    """The conversation's link to its email, with ``message``, unless it went less than an hour ago."""
+    now = timezone.now()
+    if conversation.link_emailed_at is not None and conversation.link_emailed_at > now - LINK_EVERY:
+        return
+    if queue(ctx, conversation, message):
+        conversation.link_emailed_at = now
+        conversation.save(update_fields=["link_emailed_at"])
 
 
 def _received(conversation: Conversation, message: Message, names: list[str]) -> None:

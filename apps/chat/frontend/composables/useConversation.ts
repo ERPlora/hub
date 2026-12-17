@@ -2,8 +2,10 @@
 // live queries, so the newest messages are read again every few seconds while the page is open, also out of sight, where
 // an answer rings (`useAnswerRing`). Each message carries
 // a key of its own, the same on a retry, so the server keeps it once; the first one carries the customer's email and
-// gives the conversation its key. Each read also says whether the customer gets the team's answers by email, and
-// whether the business blocked the conversation, which a refused message says too.
+// gives the conversation its key, which the page keeps from each answer. Each read also says whether the customer gets the
+// team's answers by email, and whether the business blocked the conversation, which a refused message says too. A
+// message with an email that already has its conversation goes in it, but the page gets nothing of it: its link goes
+// to that email.
 import {
   type SupportChatDraft,
   type SupportChatMessage,
@@ -124,6 +126,22 @@ function useThread(api: ApiClient, keys: ConversationKey) {
   return { thread, loading, failed, lost, emails, chose, blocked, forget, newest, earlier, reading };
 }
 
+/** Where the link of the conversation a message without its key went: the email it gave; '' when none did. */
+function useEmailedLink(thread: ReturnType<typeof useThread>) {
+  const emailed = shallowRef('');
+
+  function sent(email: string): void {
+    emailed.value = email;
+    thread.lost.value = '';
+  }
+
+  function kept(): void {
+    emailed.value = '';
+  }
+
+  return { emailed, sent, kept };
+}
+
 /** Runs `read` every `REREAD_MS` while `on` holds, also out of sight, and at once when the page comes back in sight,
  *  as a browser slows down the timers of a tab in the background. */
 function rereadWhileOpen(on: () => boolean, read: () => void, watched: ConversationKey['key']): void {
@@ -148,7 +166,9 @@ function rereadWhileOpen(on: () => boolean, read: () => void, watched: Conversat
 
 export function useConversation(api: ApiClient, keys: ConversationKey, options: ConversationOptions) {
   const newKey = options.newKey ?? (() => globalThis.crypto.randomUUID());
-  const { thread, loading, failed, lost, emails, chose, blocked, forget, newest, earlier, reading } = useThread(api, keys);
+  const read = useThread(api, keys);
+  const { thread, loading, failed, lost, emails, chose, blocked, forget, newest, earlier, reading } = read;
+  const link = useEmailedLink(read);
   let clientKey = newKey();
   /** What «Try again» does again: the last that was asked for. */
   let again = loadNewest;
@@ -165,7 +185,7 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
 
   async function send(draft: SupportChatDraft): Promise<void> {
     const key = keys.key.value;
-    const contact = key ? {} : options.contact();
+    const contact: Partial<Contact> = key ? {} : options.contact();
     let sent;
     try {
       sent = await api.call('chat.public.send', { key, ...contact, ...draft, client_key: clientKey });
@@ -176,13 +196,14 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
       throw error;
     }
     clientKey = newKey();
-    if (key) {
-      keys.opened();
-    } else {
-      keys.keep(sent.key);
-      // A conversation starts getting the emails: only the customer stops them.
-      emails.value = true;
+    if (!sent.message) {
+      link.sent(contact.email ?? '');
+      return;
     }
+    keys.keep(sent.key);
+    link.kept();
+    // A conversation starts getting the emails: only the customer stops them.
+    if (!key) emails.value = true;
     thread.value = withSent(thread.value, sent.message);
     // A page asked for before the message was kept may not carry it.
     if (reading()) void newest(true);
@@ -197,5 +218,6 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
   );
   if (keys.key.value) void loadNewest();
 
-  return { thread, loading, failed, lost, emails, chose, blocked, forget, send, loadEarlier, retry: () => again() };
+  const { emailed } = link;
+  return { thread, loading, failed, lost, emails, chose, blocked, emailed, forget, send, loadEarlier, retry: () => again() };
 }

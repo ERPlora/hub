@@ -1,6 +1,5 @@
-"""Erasing conversations: with their messages, their files and the block of each email none of whose conversations is
-left, saying so of each. Erasing a customer's data erases theirs (CHAT-F17), and a conversation goes a year after its
-last message (CHAT-F23)."""
+"""Erasing conversations: with their messages, their files and the block of their emails, saying so of each. Erasing a
+customer's data erases theirs (CHAT-F17), and a conversation goes a year after its last message (CHAT-F23)."""
 
 import logging
 
@@ -41,17 +40,12 @@ def erase(ctx: OperationContext, rows: list[Conversation]) -> int:
     for conversation_id in ids:
         record_event(ctx, events.CONVERSATION_ERASED, {"id": str(conversation_id)})
     Conversation.objects.filter(pk__in=ids).delete()
-    _unblock_gone({row.email for row in rows})
+    # The block was personal data of whoever wrote, and their email has no other conversation.
+    for email in {row.email for row in rows}:
+        blocks_of(email).delete()
     if keys:
         on_commit(lambda: _forget(ctx, keys))
     return len(ids)
-
-
-def _unblock_gone(emails: set[str]) -> None:
-    """Drops the block of each of ``emails`` with no conversation left: it was personal data of whoever wrote."""
-    for email in emails:
-        if not Conversation.objects.filter(email__iexact=email).exists():
-            blocks_of(email).delete()
 
 
 def _forget(ctx: OperationContext, keys: list[str]) -> None:

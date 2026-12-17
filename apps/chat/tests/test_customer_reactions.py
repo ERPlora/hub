@@ -52,16 +52,15 @@ def test_the_reactions_are_the_system_s_alone():
     assert "chat.receive" not in ctx_for("hub_owner").permissions
 
 
-def test_a_card_made_claims_the_conversations_of_its_email_without_a_card():
+def test_a_card_made_claims_the_conversation_of_its_email_whatever_its_capitals():
     first = conversation("Ana@Cliente.example")
-    conversation(ANA)
     conversation("luis@cliente.example")
     ana = card("Ana López", ANA)
     [made] = events("customer.customer.created")
 
-    assert react(A, "customer.customer.created", made).count == 2
+    assert react(A, "customer.customer.created", made).count == 1
 
-    assert linked() == {"Ana@Cliente.example": ana.id, ANA: ana.id, "luis@cliente.example": None}
+    assert linked() == {"Ana@Cliente.example": ana.id, "luis@cliente.example": None}
     assert {"id": str(first.id), "customer_id": str(ana.id)} in events(names.CUSTOMER_LINKED)
 
 
@@ -189,17 +188,6 @@ def test_an_erased_card_takes_the_block_of_its_email_with_its_conversations():
     assert react(A, "customer.customer.erased", erased(ana)).count == 1
 
     assert not BlockedEmail.objects.exists()
-
-
-def test_the_block_of_an_email_with_another_conversation_left_stays():
-    ana = card("Ana López", ANA)
-    blocked(conversation(ANA, customer=ana))
-    kept = conversation("Ana@Cliente.example")
-
-    assert react(A, "customer.customer.erased", erased(ana)).count == 1
-
-    assert list(Conversation.objects.values_list("id", flat=True)) == [kept.id]
-    assert list(BlockedEmail.objects.values_list("email", flat=True)) == [ANA]
 
 
 def test_another_apps_event_has_no_reaction():

@@ -2,7 +2,7 @@
 
 from django.db import models
 from django.db.models import Q
-from django.db.models.functions import Now, Upper
+from django.db.models.functions import Lower, Now, Trim, Upper
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -36,7 +36,7 @@ class Settings(UUIDModel):
 
 
 class Conversation(UUIDModel):
-    """A customer's conversation with the business, started on the chat page with their email."""
+    """An email's one conversation with the business, started on the chat page with that email."""
 
     class Status(models.TextChoices):
         OPEN = "open", pgettext_lazy("chat conversation", "Open")
@@ -71,12 +71,15 @@ class Conversation(UUIDModel):
     # The emails to the team about its first unread message that already left, by key: a try again skips them.
     team_alert_keys = models.JSONField(_("emails to the team sent"), blank=True, default=list, db_default=[])
     alert_claimed_until = models.DateTimeField(_("email to the team claimed until"), null=True, blank=True)
+    # When the link of the conversation last went to its email, for somebody who wrote with that email and no key.
+    link_emailed_at = models.DateTimeField(_("link emailed at"), null=True, blank=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True, db_default=Now())
 
     class Meta:
         verbose_name = _("chat conversation")
         verbose_name_plural = _("chat conversations")
         indexes = [models.Index(fields=["-last_message_at"], name="chat_conversation_newest")]
+        constraints = [models.UniqueConstraint(Lower(Trim("email")), name="chat_conversation_one_per_email")]
 
     def __str__(self) -> str:
         return str(self.pk)

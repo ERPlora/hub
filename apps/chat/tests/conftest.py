@@ -23,8 +23,11 @@ from apps.chat.keys import hash_key, key_for
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.attachments import stored
 from apps.chat.schemas import NoIn
+from base import business_mail
+from base.operations import hub_id
 from base.schemas.scheduler import PendingOut
 from base.sensitive import VIEW_CUSTOMER_CONTACT
+from base.tenancy.context import current_alias
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from control.models.hubs import Hub
 
@@ -84,11 +87,16 @@ def system(name: str, payload: dict | None = None):
 
 
 def conversation(email: str = "carmen@correo.example", **fields) -> Conversation:
-    """A conversation started on the chat page with ``email``."""
+    """The conversation of ``email``, started on the chat page."""
     row = Conversation(email=email, language=fields.pop("language", "es"), **fields)
-    row.token_hash = hash_key(key_for(row.id))
+    row.token_hash = hash_key(key_of(row))
     row.save(force_insert=True)
     return row
+
+
+def key_of(chat: Conversation) -> str:
+    """The key of ``chat``, as its emails carry it and its customer's browser keeps it."""
+    return key_for(hub_id(A), chat.email)
 
 
 def written(chat: Conversation, text: str, author: str = Message.Author.CUSTOMER, name: str = "") -> Message:
@@ -146,6 +154,31 @@ def assert_task_operations(next_due: str, commands: list[tuple[str, type[BaseMod
         op = get(name)
         assert (op.permission, op.ai_spec(), op.expose_api) == ("chat.receive", INTERNAL, False)
         assert not ctx_for("hub_owner").has(op.permission)
+
+
+@pytest.fixture
+def after_commit(django_capture_on_commit_callbacks):
+    """``after_commit(call)``: runs ``call`` and then what it left for after its COMMIT, as the worker does."""
+
+    def committed(call):
+        with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
+            return call()
+
+    return committed
+
+
+def mail_server(monkeypatch, *codes: str) -> list:
+    """The mail server refuses the next letters with ``codes`` (one each), then takes them; what it was handed."""
+    handed, send, left = [], business_mail.send, list(codes)
+
+    def server(letter):
+        handed.append(letter)
+        if left:
+            raise business_mail.NotSent(left.pop(0))
+        send(letter)
+
+    monkeypatch.setattr(business_mail, "send", server)
+    return handed
 
 
 @pytest.fixture
