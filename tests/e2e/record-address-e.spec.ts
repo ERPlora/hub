@@ -18,15 +18,21 @@ import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { allowsTheClipboard, copiesItsLink, entries, modal, newTab, opensAsItsPage, opensInItsWindow, rowOf } from './record-address-helpers';
 import { A } from './stack';
-import { cleanUp as cleanWhatsApp, e2ePhone, pushChannel, receive, template } from './whatsapp-helpers';
+import { cleanUp as cleanWhatsApp, e2ePhone, keepPhoto, pushChannel, receive, restorePhoto, template } from './whatsapp-helpers';
 
 const TAG = 'E2E RecE';
 const stamp = (): string => Date.now().toString(36).toUpperCase();
 
 allowsTheClipboard();
 
+// What WhatsApp's tests make the Hub ask erplora.com may bring its photo of `a` back: kept first, put back last.
+test.beforeAll(() => {
+  keepPhoto();
+});
+
 test.afterAll(() => {
   cleanWhatsApp();
+  restorePhoto();
 });
 
 test('REPORTS-F08: a saved report is its own page: it comes back on a reload and from its link, and Back leaves it for the list', async ({ page, context }) => {
