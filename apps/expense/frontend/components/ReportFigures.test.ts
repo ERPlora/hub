@@ -2,8 +2,8 @@ import { StatCard } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 import { h } from 'vue';
 
-import { balance, expensePage } from '../__tests__/fixtures';
-import { BANK_OWNER, mountExpense, OWNER } from '../__tests__/mount-expense';
+import { balance, expensePage, payable } from '../__tests__/fixtures';
+import { BANK_OWNER, errorFrame, flush, mountExpense, OWNER } from '../__tests__/mount-expense';
 import type { Balance } from '../operations/expense';
 import { readExpensePeriod } from '../lib/expensePeriod';
 import ReportFigures from './ReportFigures.vue';
@@ -17,13 +17,14 @@ async function mount(props: Props = {}, locale: 'en' | 'es' = 'en', session = OW
   await mounted.live();
   await mounted.result('expense.expense.list', expensePage({ rows: [], total: 4 }), { status: 'to_review' });
   await mounted.result('expense.expense.list', expensePage({ rows: [], total: 1 }), { no_data: true });
+  if (!props.restricted) await mounted.result('expense.balance.payable', payable());
   return mounted;
 }
 
 const cards = (mounted: Awaited<ReturnType<typeof mount>>) => mounted.wrapper.findAllComponents(StatCard);
 
 describe('ReportFigures', () => {
-  it('leads with income, expenses, result and what is owed in one live row, each in its own colour', async () => {
+  it('leads with income, expenses, result and what is owed today in one live row, each in its own colour', async () => {
     const mounted = await mount({ balance: balance() });
     const main = cards(mounted).slice(0, 4);
     expect(mounted.wrapper.get('.ep-stat-grid').findAll('.ep-stat-card')).toHaveLength(4);
@@ -31,10 +32,10 @@ describe('ReportFigures', () => {
       ['Income', '€5,000.00', 'live', 1],
       ['Expenses', '€1,000.00', 'live', 2],
       ['Result', '€4,000.00', 'live', 3],
-      ['Pending payment', '€242.00', 'live', 5],
+      ['Pending payment', '€363.00', 'live', 5],
     ]);
     expect(main[2].props('trend')).toMatchObject({ direction: 'up', label: 'Positive result' });
-    expect(main[3].props('note')).toBe('2 unpaid expenses');
+    expect(main[3].props('note')).toBe('3 unpaid expenses');
   });
 
   it('follows with what is left to review, of any date, and the VAT of the period, quieter', async () => {
@@ -72,13 +73,26 @@ describe('ReportFigures', () => {
     });
   });
 
-  it('paints the period figures as loading, or as failed with a retry, without touching the review queue', async () => {
+  it('paints the period figures as loading, or as failed with a retry, without touching what is owed or the review queue', async () => {
     const loading = await mount({ loading: true });
-    expect(cards(loading).map((card) => card.props('loading'))).toEqual([true, true, true, true, false, false, true, true, true]);
+    expect(cards(loading).map((card) => card.props('loading'))).toEqual([true, true, true, false, false, false, true, true, true]);
     const failed = await mount({ failed: true });
-    expect(cards(failed).map((card) => card.props('error'))).toEqual([true, true, true, true, false, false, true, true, true]);
+    expect(cards(failed).map((card) => card.props('error'))).toEqual([true, true, true, false, false, false, true, true, true]);
+    expect(cards(failed)[3].props('value')).toBe('€363.00');
     cards(failed)[0].vm.$emit('retry');
     expect(failed.wrapper.findComponent(ReportFigures).emitted('retry')).toHaveLength(1);
+  });
+
+  it('says what is owed could not load, on its own, and retries only it', async () => {
+    const mounted = await mountExpense({ render: () => h(ReportFigures, { period: DECEMBER, balance: balance(), loading: false, failed: false }) });
+    await mounted.live();
+    mounted.net.lastStream().push(errorFrame(mounted.subId('expense.balance.payable'), 'expense.boom'));
+    await flush();
+    const owed = cards(mounted)[3];
+    expect([owed.props('loading'), owed.props('error'), owed.props('value')]).toEqual([false, true, null]);
+    expect(cards(mounted).slice(0, 3).map((card) => card.props('error'))).toEqual([false, false, false]);
+    owed.vm.$emit('retry');
+    expect(mounted.wrapper.findComponent(ReportFigures).emitted('retry')).toBeUndefined();
   });
 
   it('adds the charges without invoice of the period for whoever sees the bank, and nothing for the rest', async () => {

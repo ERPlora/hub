@@ -14,9 +14,14 @@ from apps.expense.schemas import DueCountOut, NothingIn
 from base.business import business_zone
 
 
+def unpaid() -> QuerySet[Expense]:
+    """The confirmed expenses still to pay, of any date: what the Panel's «Pending payment» adds up."""
+    return Expense.objects.filter(status=Expense.Status.CONFIRMED, paid=False)
+
+
 def unpaid_due() -> QuerySet[Expense]:
     """The confirmed expenses still to pay that have a due date."""
-    return Expense.objects.filter(status=Expense.Status.CONFIRMED, paid=False, due_date__isnull=False)
+    return unpaid().filter(due_date__isnull=False)
 
 
 def due_counts(settings: Settings) -> dict | None:

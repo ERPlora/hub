@@ -206,6 +206,11 @@ código de barras del SKU en una placa blanca con el SKU debajo; «Imprimir cód
 permiso de stock y en un producto físico, «Recibir stock» y «Contar stock», y «Dar de baja stock» si
 el artículo controla su stock; con permiso para cambiar productos, «Marcar agotado» o «Volver a poner
 a la venta». Un fallo al imprimir o al marcar sale dentro de la ventana.
+La ficha se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
+Un enlace a un producto que ya no existe dice «Este producto no existe en este hub.» y deja la lista.
 
 #### Recepción
 Ventana «Recepción — <producto>»: «Stock actual», «Cantidad recibida», «Coste unitario (<moneda>)» y
@@ -268,6 +273,10 @@ la tira entera (F37): sale a quien puede cambiar categorías y cuando hay dos o 
 (opcional)», «Tipo de IVA / Impuesto» («— (por defecto)» o una categoría fiscal), «Cancelar
 edición» y «Guardar» / «Guardar cambios». «Eliminar» abre «Eliminar categoría» con lo que va a
 pasar y «Eliminar y desvincular» / «Cancelar». Vacía: «Sin categorías.». Cargando: «Cargando…».
+Una categoría se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
 
 ### Ajustes
 Cómo lleva el stock tu negocio: «Controlar stock», si los artículos llevan su stock salvo los que decidan
@@ -508,6 +517,8 @@ Pasos:
    API, un slug vacío se rehace con el nombre (nunca queda una categoría sin slug). Elige, si
    quieres, «Tipo de IVA / Impuesto» («— (por defecto)» lo deja vacío).
 3. Pulsa «Guardar» o «Guardar cambios». La categoría sale en la tabla con su número de productos.
+4. La ventana de una categoría que ya existe tiene su propia dirección: con **Copiar enlace** se manda a otra
+   persona, que la abre tal cual, y el atrás la cierra.
 Entra: las categorías fiscales y su tipo, de Impuestos.
 Sale: la categoría guardada. Una nueva sale la última en el TPV, detrás de las que ya había; la que
 se crea con su posición (por el asistente o la API) la conserva. Editarla desde la pantalla no toca lo
@@ -517,6 +528,8 @@ Ventas la lee para la tira de categorías del TPV, y Cocina para elegir qué env
 Una categoría no se desactiva: se crea, se edita o se elimina.
 Si falla: «Guardar» está apagado sin Nombre. Un rechazo sale dentro del panel, con su
 motivo. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
+El enlace de una categoría que ya no existe dice «Esta categoría ya no existe.» y deja la lista; quien no puede cambiar
+categorías ve la lista, sin la ventana.
 Implicados: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Eliminar una categoría
@@ -983,7 +996,8 @@ Actor: administrador, responsable, empleado, cajero
 Pantalla: Ficha del producto
 Pasos:
 1. Abre la ficha del producto (toca la fila o, en su «⋮», «Detalles»): se ve el código de barras de su SKU
-   en una placa blanca, con el SKU debajo, que se lee también con el tema oscuro.
+   en una placa blanca, con el SKU debajo, que se lee también con el tema oscuro. La ficha tiene su propia
+   dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Pulsa «Imprimir código de barras».
 3. La etiqueta (nombre, código de barras y precio) va a la cola de Impresión, a la impresora con la
    función «Etiqueta», y la ficha dice a cuál ha ido («Enviado a Mostrador.»). La saca el equipo que recoge los

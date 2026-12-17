@@ -323,6 +323,12 @@ class BreakdownOut(Schema):
     suppliers: list[SupplierAmountOut] = Field(description="The suppliers the period spent most on, most first.")
 
 
+class PayableOut(Schema):
+    payable: int | None = total("What the confirmed unpaid expenses add up to, of any date, in cents.")
+    payable_count: int
+    upcoming: list[DueOut] = Field(description="The next due dates of the unpaid expenses, overdue first.")
+
+
 # ── Files ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 

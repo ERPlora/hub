@@ -259,6 +259,10 @@
     "method": "get",
     "path": "/api/customer/groups"
   },
+  "customer.group.detail": {
+    "method": "get",
+    "path": "/api/customer/groups/detail"
+  },
   "customer.group.create": {
     "method": "post",
     "path": "/api/customer/groups"
@@ -275,6 +279,10 @@
     "method": "get",
     "path": "/api/customer/tags"
   },
+  "customer.tag.detail": {
+    "method": "get",
+    "path": "/api/customer/tags/detail"
+  },
   "customer.tag.create": {
     "method": "post",
     "path": "/api/customer/tags"
@@ -290,6 +298,10 @@
   "customer.field.list": {
     "method": "get",
     "path": "/api/customer/fields"
+  },
+  "customer.field.detail": {
+    "method": "get",
+    "path": "/api/customer/fields/detail"
   },
   "customer.field.create": {
     "method": "post",
@@ -438,6 +450,10 @@
   "inventory.category.list": {
     "method": "get",
     "path": "/api/inventory/categories"
+  },
+  "inventory.category.get": {
+    "method": "get",
+    "path": "/api/inventory/categories/detail"
   },
   "inventory.category.export": {
     "method": "get",
@@ -3870,6 +3886,10 @@
   "expense.balance.breakdown": {
     "method": "get",
     "path": "/api/expense/balance/breakdown"
+  },
+  "expense.balance.payable": {
+    "method": "get",
+    "path": "/api/expense/balance/payable"
   },
   "expense.folder.list": {
     "method": "get",

@@ -89,6 +89,8 @@ const canDismiss = useUnsavedFormOnOpen('customer-field-form', () => ({ name: na
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="customer-field-form"
+    :copy-link="!!field"
+    :phone-layout="field ? 'fullscreen' : 'sheet'"
     :title="title"
     :pending="pending"
     :error="error"

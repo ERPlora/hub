@@ -5,7 +5,7 @@ import { type Component, defineComponent, h, ref } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import type { ApiCall } from '../../../../packages/ui/src/sdk/__tests__/live-harness';
-import { flush, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { type Answers, flush, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -49,6 +49,8 @@ export interface MountOptions {
   attachTo?: HTMLElement;
   /** More of what the shell provides (its list tools: `provideListTools`). */
   provide?: Record<symbol, unknown>;
+  /** API answers by path, in place before the page mounts (what a link makes it read). */
+  answers?: Answers;
 }
 
 /** A JSON answer of the fake API. */

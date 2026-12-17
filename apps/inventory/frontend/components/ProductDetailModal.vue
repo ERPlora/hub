@@ -105,6 +105,8 @@ async function setSoldOut(value: boolean): Promise<void> {
     v-model:open="open"
     :title="product?.name ?? ''"
     testid="inventory-product-detail"
+    copy-link
+    phone-layout="fullscreen"
   >
     <ItemImage
       v-if="product"
