@@ -779,7 +779,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:57658be34b58 -->
+<!-- from WORKBOOK.md sha256:1b05998d522d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -795,7 +795,7 @@ and, if it repeats, its zone.
 | How many pickup and delivery orders are waiting, without the tables' orders (the notice of the notification centre) | see the tables' orders | F10, F15 | `online_order.order.count_pending` |
 | The tables with an order from their QR that waits, each one once: Tables paints them «Occupied» | see the tables' orders (Tables reads it as the business) | F05 | `online_order.order.waiting_tables` |
 | One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
-| The table said when regenerating its QR, as the regeneration finds it: what the assistant's card reads to name it and what it checks before showing it; words that fit several tables or none bring no card | regenerate the tables' QR codes (+ see tables) | F01 | `online_order.qr_code.table` |
+| The table said when regenerating its QR or when sending its card to the receipt printer, as both find it: what the assistant's card reads to name it and what it checks before showing it; words that fit several tables or none bring no card | regenerate the tables' QR codes (+ see tables); for the card of whoever sends it to the receipt printer, see the tables' QR codes | F01, F02 | `online_order.qr_code.table` |
 | The settings: whether orders go in on their own, whether ordering is only within opening hours, whether orders ahead for pickup are taken, the order-ahead address, whether delivery orders are taken and whether the Schedules week is confirmed | change the settings | F07, F12, F13 | `online_order.settings.get` |
 | The delivery zones, by name, each with its postal codes, its minimum order and its delivery charge, in pages (up to 100) | change the settings | F13 | `online_order.delivery_zone.list` |
 | One delivery zone by its id, with the same as the list | change the settings | F13 | `online_order.delivery_zone.get` |

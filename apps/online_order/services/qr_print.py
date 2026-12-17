@@ -9,7 +9,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import atomic, operation
+from live.operations import operation
 
 from apps.online_order.models import TableCode
 from apps.online_order.queries import code_row
@@ -22,10 +22,6 @@ PRINT_JOB = "printing.job.create"
 NO_QR_CODE = _("This table has no QR yet: generate it first.")
 PRINTING_OFF = _("Printing is off: turn it on in Apps to print on the receipt printer.")
 NO_RECEIPT_PRINTER = _("There is no receipt printer: add one in Printing to print the QR.")
-
-
-class _NoPrinter(Exception):
-    """No printer takes the card: it would wait in the queue for ever."""
 
 
 def _refusal(ctx: OperationContext, message, code: str) -> Conflict:
@@ -75,11 +71,8 @@ def print_qr_code(ctx: OperationContext, data: QrTableRefIn) -> dict:
         "source_app": "online_order",
         "source_ref": card["title"][:64],
     }
-    try:
-        with atomic():
-            answer = call(ctx, PRINT_JOB, request, unavailable=_refusal(ctx, PRINTING_OFF, "online_order.printing_off"))
-            if answer.job is None or answer.job.printer_id is None:
-                raise _NoPrinter
-    except _NoPrinter:
-        raise _refusal(ctx, NO_RECEIPT_PRINTER, "online_order.no_receipt_printer") from None
+    answer = call(ctx, PRINT_JOB, request, unavailable=_refusal(ctx, PRINTING_OFF, "online_order.printing_off"))
+    # No printer would ever take it: the refusal undoes the job with the rest of the command.
+    if answer.job is None or answer.job.printer_id is None:
+        raise _refusal(ctx, NO_RECEIPT_PRINTER, "online_order.no_receipt_printer")
     return {"job_id": answer.job.id, "printer": answer.job.printer_name, "waits_for_device": answer.waits_for_device}
