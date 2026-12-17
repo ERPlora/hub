@@ -232,7 +232,7 @@ class TestThePage:
         }
 
     def test_switched_on_the_chat_page_gets_the_action_of_its_message_alone(self, client, recaptcha_on):
-        _, block = json_block(client.get(f"/p/{A.key}/chat", HTTP_HOST=HOST), "public-door")
+        _, block = json_block(client.get("/chat", HTTP_HOST=HOST), "public-door")
         assert block["recaptcha"]["actions"] == {"chat.public.send": "chat_public_send"}
 
     def test_switched_on_only_the_pages_that_send_admit_google(self, client, recaptcha_on):

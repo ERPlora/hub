@@ -112,14 +112,14 @@ def page_path(name: str, slug: str) -> str:
 
 def root_routes() -> list[URLPattern]:
     """The routes of the pages at the root of the business's address: ``/<page>`` and ``/<page>/<key>``, with a key of
-    its exact pattern alone."""
+    its exact pattern alone, each with a final slash or without it, as the router of the page takes them."""
     return [
         route
         for name, entry in pages().items()
         if entry.root_key
         for route in (
             re_path(rf"^{re.escape(name)}/?$", open_root_page, {"name": name}),
-            re_path(rf"^{re.escape(name)}/(?P<key>{entry.root_key})$", open_root_page, {"name": name}),
+            re_path(rf"^{re.escape(name)}/(?P<key>{entry.root_key})/?$", open_root_page, {"name": name}),
         )
     ]
 

@@ -116,6 +116,13 @@ describe('chat routes.ts', () => {
     for (const path of [`/chat/${A_KEY.slice(1)}`, `/chat/${A_KEY}x`, `/chat/${A_KEY}/more`]) expect(opens(path)).toBe('/:any(.*)*');
   });
 
+  it('opens the public page with a final slash too, as base serves it, and not in other capitals, which base does not', async () => {
+    const { router } = await hubAt('/');
+    const opens = (path: string) => router.resolve(path).matched.at(-1)?.path;
+    expect([opens('/chat/'), opens(`/chat/${A_KEY}/`)]).toEqual(['/chat', LINK]);
+    for (const path of ['/CHAT', '/Chat/', `/CHAT/${A_KEY}`]) expect(opens(path)).toBe('/:any(.*)*');
+  });
+
   it('every menu entry of apps.py has its page', () => {
     const [, entries] = /navigation = \[([\s\S]*?)\n {4}\]/.exec(APPS_PY) ?? [];
     const menu = [...(entries ?? '').matchAll(/"(\/chat\/[^"]+)"/g)].map((m) => m[1]);
