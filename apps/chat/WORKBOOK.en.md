@@ -159,11 +159,12 @@ Only for the owner and the administrator. Here you open or close the chat to you
 code of its page and decide whether your website shows the chat's button.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a9ca4206896d -->
+<!-- from WORKBOOK.md sha256:21bc698e91f0 -->
 Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two cards, one under the other:
 
 - **Chat page**: the switch **Open to customers**, with its status written under it, "Open" or "Closed"; open to begin
-  with. Its address, with **Copy link** beside it, and its QR code, with **Print** and **Download** under it. What is
+  with. Its address, `<business>.erplora.com/chat`, with **Copy link** beside it, and its QR code, with **Print** and
+  **Download** under it. What is
   printed is a sheet with the logo, the business's name, the QR code and "Scan to write to us".
 - **Chat button on the website**: a switch, with its status written under it, "Visible" or "Hidden"; hidden to begin
   with. The website only shows it if it is published and the chat open, and it opens the chat page in a window over
@@ -172,10 +173,13 @@ Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two car
 At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:4565c9509dca -->
-Page `/p/<business>/chat` on the business's address, for anyone, without signing in or seeing anything of the team; the
-website's button opens it in a window over the website. At the top, the business's logo and name and "Chat". In the
-browser's language (English or Spanish).
+<!-- from WORKBOOK.md sha256:847899630078 -->
+Page `/chat` on the business's address (`<business>.erplora.com/chat`), for anyone, without signing in or seeing
+anything of the team; the link of an email opens it at `<business>.erplora.com/chat/<link>`, and the website's button,
+in a window over the website. At the top, the business's logo and name and "Chat" and, if the business has its website
+published, before them an arrow, only with its icon ("Back to the website" in its label), which leads to the website:
+to its own domain if the website uses it. Inside the website's window it does not show: its close button is there. In
+the browser's language (English or Spanish).
 
 1. **The first time**, the empty conversation, "How can we help you?", with **Email** above the box to write in. Below,
    who uses their data: "Your details will be used by <business> to answer you, and ERPlora will process them on behalf
@@ -211,10 +215,10 @@ the business has its website published, without conversations. Opened with the u
 question shows below and, once answered, whether they get the emails of that conversation or not.
 
 #### The email the customer gets
-<!-- from WORKBOOK.md sha256:5c93f9a69bc5 -->
+<!-- from WORKBOOK.md sha256:450ec76ed356 -->
 With each answer of the team, at once, an email from ERPlora's email (noreply@erplora.com), with the business's name,
 the answer (who wrote it, when and its text; its files open in the chat) and **Continue in the chat**, which opens that
-conversation on any device. At the bottom it says that the answer is given in the chat (replying to the email reaches
+conversation on any device (`<business>.erplora.com/chat/<link>`). At the bottom it says that the answer is given in the chat (replying to the email reaches
 nobody) and carries "Stop receiving these emails". It goes in the language of their conversation.
 
 If someone writes without the link with an email that already has a conversation, that email gets, at most one an
@@ -666,7 +670,7 @@ box, the reason, with what was written and its files kept.
 Involved: CHAT-F07, CHAT-F08, CHAT-F10
 
 ### CHAT-F20 Open the chat in a window from the website
-<!-- from WORKBOOK.md sha256:5c45acd891d0 -->
+<!-- from WORKBOOK.md sha256:84eb3e50285a -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -675,12 +679,12 @@ Steps:
 1. On the business's published website, on its address at erplora.com, with the chat's button visible and the chat
    open, the visitor taps the round chat button at the bottom right, or "Chat" in the bar or in the footer.
 2. The chat opens in a window over the website, without leaving it: the same chat page, with the close button at the
-   top. On a phone, the window fills the screen.
+   top and without the arrow back to the website. On a phone, the window fills the screen.
 3. They write and follow the conversation as on the chat page; on closing the window they stay on the website, at the
    same place on the page, and on opening it again, their conversation is still there.
 4. A visit that does not open the window does not load the chat.
 5. On the business's own domain there is no window: the button and "Chat" lead to the chat page, on the business's
-   address at erplora.com.
+   address at erplora.com (`<business>.erplora.com/chat`), whose arrow goes back to the website on its own domain.
 In: the published website, the button visible and the chat open.
 Out: the same as on the chat page.
 If it fails: inside the window, the same notices as on the chat page; with the button hidden or the chat closed, the

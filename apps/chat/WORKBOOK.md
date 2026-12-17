@@ -160,8 +160,8 @@ su página y decides si tu web enseña el botón del chat.
 Menú **Chat → Ajustes** (título «Chat»), solo propietario y administrador. Dos tarjetas, una debajo de otra:
 
 - **Página del chat**: el interruptor **Abierta a los clientes**, con su estado escrito debajo, «Abierta» o «Cerrada»;
-  de entrada, abierta. Su dirección, con **Copiar enlace** junto a ella, y su QR, con **Imprimir** y **Descargar**
-  debajo. Lo impreso es una hoja con el logo, el nombre del negocio, el QR y «Escanea para escribirnos».
+  de entrada, abierta. Su dirección, `<negocio>.erplora.com/chat`, con **Copiar enlace** junto a ella, y su QR, con
+  **Imprimir** y **Descargar** debajo. Lo impreso es una hoja con el logo, el nombre del negocio, el QR y «Escanea para escribirnos».
 - **Botón del chat en la web**: un interruptor, con su estado escrito debajo, «Visible» u «Oculto»; de entrada,
   oculto. La web solo lo enseña si está publicada y el chat abierto, y abre la página del chat en una ventana encima de
   la web; con él, la barra y el pie de la web llevan «Chat», que abre la misma ventana.
@@ -169,9 +169,12 @@ Menú **Chat → Ajustes** (título «Chat»), solo propietario y administrador.
 Abajo, **Guardar**, que se puede pulsar en cuanto se cambia algo. Al guardar: «Ajustes guardados.».
 
 #### Página del chat (el cliente, sin sesión)
-Página `/p/<negocio>/chat` en la dirección del negocio, para cualquiera, sin iniciar sesión ni ver nada del equipo; el
-botón de la web la abre en una ventana encima de la web. Arriba, el logo y el nombre del negocio y «Chat». En el idioma
-del navegador (inglés o español).
+Página `/chat` en la dirección del negocio (`<negocio>.erplora.com/chat`), para cualquiera, sin iniciar sesión ni ver
+nada del equipo; el enlace de un correo la abre en `<negocio>.erplora.com/chat/<enlace>`, y el botón de la web, en una
+ventana encima de la web. Arriba, el logo y el nombre del negocio y «Chat» y, si el negocio tiene su web publicada,
+antes de ellos una flecha, solo con su icono («Volver a la web» en su etiqueta), que lleva a la web: a su dominio propio
+si la web lo usa. Dentro de la ventana de la web no sale: allí está su botón de cerrar. En el idioma del navegador
+(inglés o español).
 
 1. **La primera vez**, la conversación vacía, «¿En qué podemos ayudarte?», con **Correo electrónico** encima del cuadro
    para escribir. Debajo, quién usa sus datos: «Tus datos los usará <negocio> para contestarte, y ERPlora los tratará
@@ -209,7 +212,7 @@ sale la misma pregunta y, tras contestarla, si recibe o no los correos de esa co
 #### El correo que recibe el cliente
 Con cada respuesta del equipo, al momento, un correo desde el correo de ERPlora (noreply@erplora.com), con el nombre
 del negocio, la respuesta (quién la escribió, cuándo y su texto; sus archivos se abren en el chat) y **Seguir en el
-chat**, que abre esa conversación en cualquier dispositivo. Al pie dice que se contesta en el chat (responder al correo
+chat**, que abre esa conversación en cualquier dispositivo (`<negocio>.erplora.com/chat/<enlace>`). Al pie dice que se contesta en el chat (responder al correo
 no llega a nadie) y lleva «Dejar de recibir estos correos». Va en el idioma de su conversación.
 
 Si alguien escribe sin el enlace con un correo que ya tiene conversación, a ese correo le llega, como mucho uno por
@@ -642,12 +645,12 @@ Pasos:
 1. En la página web publicada del negocio, en su dirección de erplora.com, con el botón del chat visible y el chat
    abierto, el visitante toca el botón redondo del chat de abajo a la derecha, o «Chat» en la barra o en el pie.
 2. El chat se abre en una ventana encima de la web, sin salir de ella: la misma página del chat, con el botón de cerrar
-   arriba. En el teléfono, la ventana ocupa la pantalla.
+   arriba y sin la flecha para volver a la web. En el teléfono, la ventana ocupa la pantalla.
 3. Escribe y sigue la conversación como en la página del chat; al cerrar la ventana sigue en la web, en el mismo sitio
    de la página, y al abrirla otra vez, su conversación sigue ahí.
 4. Una visita que no abre la ventana no carga el chat.
 5. En el dominio propio del negocio no hay ventana: el botón y «Chat» llevan a la página del chat, en la dirección del
-   negocio en erplora.com.
+   negocio en erplora.com (`<negocio>.erplora.com/chat`), cuya flecha vuelve a la web del dominio propio.
 Entra: la web publicada, el botón visible y el chat abierto.
 Sale: lo mismo que en la página del chat.
 Si falla: dentro de la ventana, los mismos avisos que en la página del chat; con el botón oculto o el chat cerrado, la
@@ -862,9 +865,16 @@ Todas las claves son UUIDv7.
 
 ### Reglas que no se rompen
 
-- **La puerta pública.** `public_pages = {"chat": "chat.public"}`: `GET /p/<slug>/chat` sirve la página, y sus
+- **La puerta pública.** `public_pages = {"chat": "chat.public"}` y `public_root_pages = {"chat": "[A-Za-z0-9_-]{43}"}`:
+  la página está en la raíz de la dirección del negocio, `GET /chat` y `GET /chat/<llave>` (`base.public_door`), y sus
   operaciones (`chat.public.*`, permiso `chat.public`) entran por `POST /p/<slug>/api/<op>`, con la llave de la
-  conversación en el cuerpo. Los archivos viajan en base64 dentro del JSON, como en el chat de soporte: la puerta acepta
+  conversación en el cuerpo; el HTML de la página dice el `slug` del negocio (`public-door`), que su dirección no
+  lleva. La ruta de la llave solo acepta su forma exacta (43 caracteres de base64url), así que `/chat/conversations`,
+  `/chat/settings`, `/chat/window`, `/chat/entry` y `/chat/bar` siguen siendo del equipo, en Django y en el router
+  (`frontend/routes.ts`); `/chat` a secas es la página del cliente para todo el que la abra, también con sesión. Ya no
+  existe `/p/<slug>/chat`. Las dos direcciones dan el mismo HTML con o sin llave, responden `Referrer-Policy:
+  no-referrer` (la web siguiente no sabe de dónde viene el visitante) y no se indexan (`X-Robots-Tag: noindex` y la
+  etiqueta `robots`). Los archivos viajan en base64 dentro del JSON, como en el chat de soporte: la puerta acepta
   en esas llamadas un cuerpo de hasta 28 MB (20 MB de archivos en base64). El primer mensaje lleva el campo trampa
   (`website`) de Reservas online.
 - **La llave de la conversación.** `key_for` (`keys.py`): HMAC-SHA256 de la clave del Hub sobre el negocio (su id,
@@ -874,10 +884,12 @@ Todas las claves son UUIDv7.
   guardar su hash (`seal`): una conversación que firmó el código anterior por su id, durante un despliegue, toma la de
   su correo con su siguiente mensaje. `chat.public.send` la da con el primer mensaje de un correo y con cada mensaje que
   la trae, y la página guarda la que le da cada respuesta, por negocio, en el almacenamiento del navegador
-  (`useConversationKey`). Los correos la llevan en el fragmento
-  (`/p/<slug>/chat#<llave>`), que el navegador nunca manda al servidor: no queda en los registros de acceso ni del
-  balanceador. La página la lee y la quita de la barra de direcciones, con el chat abierto o cerrado, y la guarda en
-  lugar de la que tenía solo cuando abre su conversación: un enlace viejo no le hace olvidar la que ya tenía. Con el
+  (`useConversationKey`). Los correos la llevan en la ruta (`/chat/<llave>`), que sobrevive a los programas de correo,
+  y la dirección se queda como está. Los registros del Hub escriben `/chat/…` en su lugar (`base.link_keys`): el filtro
+  del registro de Django (los avisos «Not Found», el informe de errores de la pantalla, las tareas) y el registro de
+  acceso del servidor (`config.web_server`, Daphne con su propia línea de órdenes, que es lo que arranca la imagen). El
+  registro de acceso del balanceador, fuera del Hub, sí guarda la dirección entera. La página la lee de su ruta, con el chat abierto o cerrado, y la guarda en lugar de la que tenía solo cuando abre su
+  conversación: un enlace viejo no le hace olvidar la que ya tenía. Con el
   chat cerrado solo la usa el enlace de baja, que pide a `chat.public.messages` un mensaje para saber si el cliente
   recibe los correos, sin enseñarlo; un enlace sin la marca no lee nada y su llave no se guarda. Una llave que no casa contesta 404
   `chat.conversation_not_found`, sin nada del negocio ni de nadie. Sin cookie ni código: si el navegador olvida la llave
@@ -931,10 +943,9 @@ Todas las claves son UUIDv7.
     toma con su arriendo, se suelta la transacción, se envía y `chat.reply_email.record` apunta cómo acabó. El correo
     lleva como `Message-ID` el id de la respuesta: un reintento es el mismo correo. En su `language`, con el nombre del
     negocio, quién contestó y cuándo (en la hora del negocio), el texto, cuántos archivos lleva (no van adjuntos), el
-    enlace de la conversación (la dirección pública del negocio, `p/<slug>/chat#<llave>`) y el de baja, que es el mismo
-    con la marca `&emails=off` al final del fragmento (`p/<slug>/chat#<llave>&emails=off`): la página separa la llave
-    de la marca, pregunta si se confirma y quita las dos de la barra de direcciones; como el fragmento, la marca no
-    llega al servidor. Con `unsubscribed_at` puesto no sale ninguno. Una dirección que el servidor de correo rechaza no
+    enlace de la conversación (la dirección pública del negocio, `https://<slug>.erplora.com/chat/<llave>`) y el de baja,
+    que es el mismo con `?emails=off` (`/chat/<llave>?emails=off`): la página lee la llave de la ruta y la marca de la
+    consulta, y pregunta si se confirma. Con `unsubscribed_at` puesto no sale ninguno. Una dirección que el servidor de correo rechaza no
     se vuelve a intentar.
   - Al cliente, el enlace de su conversación, cuando alguien escribe sin la llave con su correo: lo lleva el mensaje
     del cliente que lo pidió, por la misma cola (`email_status`, `claim`, `record`, el reintento y el `Message-ID`), con
@@ -1008,15 +1019,18 @@ Todas las claves son UUIDv7.
   409 `base.file_no_space` sin espacio en el plan.
 - **La ventana en la web.** En la dirección del negocio en erplora.com, el botón de la web
   (`apps/website/templates/website/_chat_button.html`) es una ventana de Bootstrap (`modal`, a pantalla completa en el
-  teléfono) que se abre por sus atributos `data-bs-*`, sin script en la página, con un `iframe` de `/p/<slug>/chat`;
+  teléfono) que se abre por sus atributos `data-bs-*`, sin script en la página, con un `iframe` de `/chat`;
   el paquete de la web (`apps/website/frontend/public/chat.ts`) le pone la dirección la primera vez que se abre
   (`show.bs.modal`), así que una visita que no abre el chat no carga su página ni reCAPTCHA. Es un `iframe` y no un
   script porque la web es HTML guardado en la caché y compartido, sin cookie ni nonce, y las llamadas de la puerta
   piden la cookie de CSRF que deja la página del chat. El Chat declara su página en `public_framed`: la puerta deja que
   la enmarque solo su propio host (`frame-ancestors 'self'` y `X-Frame-Options: SAMEORIGIN`); las demás páginas de la
-  puerta no se dejan enmarcar. En el dominio propio del negocio no hay ventana: la página del chat vive en su dirección
-  de erplora.com, otro sitio, donde enmarcada no recibiría su cookie de CSRF (`SameSite=Lax`) y su almacenamiento
-  quedaría partido; el botón es un enlace a ella. «Chat», en la barra y en el pie (`_chat_link.html`), abre la misma
+  puerta no se dejan enmarcar. Dentro de la ventana la página no lleva la flecha para volver a la web: se sabe
+  enmarcada por su `frameElement`. En el dominio propio del negocio no hay ventana: la página del chat vive en su
+  dirección de erplora.com, otro sitio, donde enmarcada no recibiría su cookie de CSRF (`SameSite=Lax`) y su
+  almacenamiento quedaría partido; el botón es un enlace a ella, `https://<slug>.erplora.com/chat`, y su flecha vuelve
+  a la web del dominio propio (`website_url` de `chat.public.page`: el dominio propio mientras la puerta abre la web
+  en él, si no la raíz de la dirección del negocio; vacío sin web publicada). «Chat», en la barra y en el pie (`_chat_link.html`), abre la misma
   ventana con los mismos atributos, y en el dominio propio lleva a la misma página.
 - **El botón de la barra superior.** Una ruta del Chat marcada `meta.topbar` (`/chat/bar`, `ChatBarButton`) es su
   pieza de la barra: un `TopbarButton` con `aria-haspopup="dialog"`, solo con el Chat encendido y `chat.reply`, que

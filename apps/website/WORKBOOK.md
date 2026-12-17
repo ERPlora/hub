@@ -560,10 +560,10 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   (`website_button`: el chat abierto a los clientes en sus ajustes, `is_open`, y el interruptor del botón encendido,
   que empieza apagado), y guarda la respuesta un minuto (`chat_button`), así que una visita servida de la página
   guardada no abre transacción. Con el Chat apagado, sin él o si no contesta, no hay botón, nunca un error. En la
-  dirección del negocio el botón abre `/p/<slug>/chat` en una ventana encima de la web, un `iframe` del mismo host que
-  la puerta del Chat deja enmarcar (CHAT-F20), y «Chat», en la barra y en el pie (`_chat_link.html`), abre la misma
-  ventana; por su dominio propio, donde esa página es de otro sitio, el botón y «Chat» son enlaces a la misma página
-  en su dirección de erplora.com.
+  dirección del negocio el botón abre `/chat` en una ventana encima de la web, un `iframe` del mismo host que la puerta
+  del Chat deja enmarcar (CHAT-F20), y «Chat», en la barra y en el pie (`_chat_link.html`), abre la misma ventana; por
+  su dominio propio, donde esa página es de otro sitio, el botón y «Chat» son enlaces a la misma página en su
+  dirección de erplora.com, `https://<negocio>.erplora.com/chat`.
 - **Reservas online**, solo si está activa en el negocio: la página pública le pregunta por el nombre de su consulta
   `online_booking.public.page` (ONLINE_BOOKING-F01), con un contexto que solo puede leerla (`online_booking.public`), y
   guarda la respuesta un minuto (`booking_link`); con la página de reservas apagada la consulta dice que no existe
