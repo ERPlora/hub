@@ -222,11 +222,13 @@ declare module '@erplora/ui/sdk' {
     'schedule.week.set_days': { input: SetDaysIn; output: WeekOut };
     'schedule.week.confirm': { input: NoParamsIn; output: WeekOut };
     'schedule.special_day.list': { input: SpecialDayListIn; output: Page<SpecialDayOut> };
+    'schedule.special_day.get': { input: { id: string }; output: SpecialDayOut };
     'schedule.special_day.create': { input: SpecialDayIn; output: SpecialDayOut };
     'schedule.special_day.bulk_create': { input: BulkSpecialDayIn; output: BulkCreatedOut };
     'schedule.special_day.update': { input: SpecialDayPatchIn; output: SpecialDayOut };
     'schedule.special_day.delete': { input: SpecialDayRefIn; output: DeletedOut };
     'schedule.override.list': { input: OverrideListIn; output: Page<OverrideOut> };
+    'schedule.override.get': { input: { id: string }; output: OverrideOut };
     'schedule.override.create': { input: OverrideIn; output: OverrideOut };
     'schedule.override.update': { input: OverridePatchIn; output: OverrideOut };
     'schedule.override.delete': { input: OverrideRefIn; output: DeletedOut };

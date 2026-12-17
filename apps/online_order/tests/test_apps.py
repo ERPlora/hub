@@ -67,6 +67,8 @@ def test_the_operations_of_the_app():
         "online_order.qr_code.regenerate": ("command", "online_order.change_qr_code"),
         "online_order.qr_code.table": ("query", "online_order.change_qr_code"),
         "online_order.qr_code.pdf": ("query", "online_order.view_qr_code"),
+        "online_order.qr_code.page": ("query", "online_order.view_qr_code"),
+        "online_order.qr_code.print": ("command", "online_order.view_qr_code"),
         "online_order.public.menu": ("query", "online_order.public"),
         "online_order.public.options": ("query", "online_order.public"),
         "online_order.public.send": ("command", "online_order.public"),

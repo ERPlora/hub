@@ -3,13 +3,14 @@
 // draft live: the person's own is taken from another device while nothing is unsaved here, somebody else's is read
 // (with whether they are typing) until it is taken, and one on its way is read in the composer's place until it leaves
 // or is undone. A new email is read back once by its id. Leaving the browser with something not kept yet asks first.
+// Sending it and scheduling it for later both save what is unsaved first and start a new draft once the Hub takes it.
 import type { ApiError } from '@erplora/ui/sdk';
-import { computed, onBeforeUnmount, type Ref, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, readonly, type Ref, ref, watch } from 'vue';
 
 import { blank, formOf } from '../lib/draftForm';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import { keep } from './draftSave';
-import { accountOf, adopt, type Draft, draftOf, type DraftTarget, startAgain } from './draftState';
+import { accountOf, adopt, type Draft, draftOf, type DraftTarget, type SaveAsk, startAgain } from './draftState';
 import { type DraftSaver, useDraftSaver } from './useDraftSaver';
 import { useMinuteClock } from './useKeptDraft';
 
@@ -35,8 +36,9 @@ function follow(d: Draft): void {
   });
 }
 
-/** Send the draft as the person sees it, saved first; `null` with the reason when it does not go. */
-async function sendIt(d: Draft, saver: DraftSaver): Promise<DraftSentOut | null> {
+/** Hand the draft as the person sees it, saved first, to ``ask`` (send it, or schedule it); `null` with the reason when
+ *  it does not go. */
+async function sendIt<T>(d: Draft, saver: DraftSaver, ask: (base: DraftOut) => Promise<T>): Promise<T | null> {
   d.error.value = '';
   try {
     const base = (await saver.flush()) ? d.base.value : null;
@@ -44,12 +46,22 @@ async function sendIt(d: Draft, saver: DraftSaver): Promise<DraftSentOut | null>
       d.error.value = d.conflict.value || d.saveError.value;
       return null;
     }
-    const out = await d.client.api.call('email_inbox.draft.send', { id: base.id, version: base.version });
+    const out = await ask(base);
     startAgain(d);
     return out;
   } catch (failure) {
     d.error.value = (failure as ApiError).message;
     return null;
+  }
+}
+
+/** Run ``job`` with ``flag`` up. */
+async function going<T>(flag: Ref<boolean>, job: () => Promise<T>): Promise<T> {
+  flag.value = true;
+  try {
+    return await job();
+  } finally {
+    flag.value = false;
   }
 }
 
@@ -85,6 +97,29 @@ async function loadLatest(d: Draft): Promise<void> {
   await d.read.reload();
   if (d.read.server.value) adopt(d, d.read.server.value);
   else startAgain(d);
+}
+
+/** Whether ``ready`` is true, once it is. */
+export function once(ready: Readonly<Ref<boolean>>): Promise<void> {
+  if (ready.value) return Promise.resolve();
+  return new Promise((resolve) => {
+    const stop = watch(ready, (now) => {
+      if (!now) return;
+      stop();
+      resolve();
+    });
+  });
+}
+
+/** Save now, asking the Hub ``ask`` besides what is written (a reply to all, the email a forward forwards), once the
+ *  draft kept is known; a reply with nobody in To asks whom it goes to too. Nothing is asked while somebody else's
+ *  reply or one on its way is shown: its line says why. Whether it was saved. */
+async function requestIt(d: Draft, saver: DraftSaver, ask: SaveAsk): Promise<boolean> {
+  await once(d.read.ready);
+  if (d.locked.value) return false;
+  const nobody = 'conversationId' in d.target && !('to' in ask) && d.form.value.to.length === 0;
+  d.ask.value = { ...d.ask.value, ...(nobody ? { to: null } : {}), ...ask };
+  return (await saver.flush()) && d.ask.value === null;
 }
 
 /** Leaving the browser (a reload, the tab closed) with something not kept yet asks first, as the browser asks. */
@@ -131,18 +166,22 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     locked: d.locked,
     typing: computed(() => !!d.other.value && now.value - Date.parse(d.other.value.saved_at) < TYPING_MS),
     mine: d.base,
+    /** Something is not kept yet. */
+    dirty: d.dirty,
+    generation: readonly(d.generation),
     hidden: d.hidden,
     written: computed(() => !blank(d.form.value, d.start.value, d.file.count.value)),
     holding: computed(() => d.dirty.value && d.state.value === 'failed'),
     sending,
     taking,
     flush: () => saver.flush(),
-    send: async () => {
-      sending.value = true;
-      const out = await sendIt(d, saver);
-      sending.value = false;
-      return out;
-    },
+    request: (ask: SaveAsk): Promise<boolean> => requestIt(d, saver, ask),
+    send: (): Promise<DraftSentOut | null> =>
+      going(sending, () => sendIt(d, saver, (base) => d.client.api.call('email_inbox.draft.send', { id: base.id, version: base.version }))),
+    schedule: (at: string): Promise<DraftOut | null> =>
+      going(sending, () =>
+        sendIt(d, saver, (base) => d.client.api.call('email_inbox.draft.schedule', { id: base.id, version: base.version, send_at: at })),
+      ),
     discard: () => busy(d, ref(false), () => discardIt(d, saver)),
     take: () => busy(d, taking, () => takeIt(d)),
     loadLatest: () => loadLatest(d),

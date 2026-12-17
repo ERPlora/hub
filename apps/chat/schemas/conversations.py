@@ -96,3 +96,7 @@ class SendIn(ConversationRef):
 
 class ReactionOut(Schema):
     count: int = Field(description="How many conversations changed.")
+
+
+class ExpireOut(Schema):
+    count: int = Field(description="How many conversations this run erased.")

@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
 
-from apps.email_inbox.models import Account, AccountAccess, Conversation
+from apps.email_inbox.models import Account, AccountAccess, Conversation, Message
 from base.api_keys import KeyCaller
 from base.models import HubUser
 from base.permissions import is_a_person
@@ -68,6 +68,17 @@ def conversation(ctx: OperationContext, conversation_id: UUID | str, *, lock: bo
     if lock:
         rows = rows.select_for_update(of=("self",))
     found = rows.filter(pk=conversation_id).first()
+    if found is None:
+        raise NotFound(str(NO_ACCESS), code=NO_ACCESS_CODE)
+    return found
+
+
+def message(ctx: OperationContext, message_id: UUID | str, *, lock: bool = False) -> Message:
+    """The email ``message_id`` if ``ctx`` reaches its account (locked with ``lock``); else ``NotFound``."""
+    rows = Message.objects.filter(conversation__in=conversations_of(ctx)).select_related("account", "conversation")
+    if lock:
+        rows = rows.select_for_update(of=("self",))
+    found = rows.filter(pk=message_id).first()
     if found is None:
         raise NotFound(str(NO_ACCESS), code=NO_ACCESS_CODE)
     return found

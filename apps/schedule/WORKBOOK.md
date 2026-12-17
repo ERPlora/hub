@@ -123,6 +123,10 @@ encima de la tabla sale el aviso amarillo «Este es un horario por defecto que h
 Comprueba que coincide con el de tu negocio: las citas fuera de él se rechazan.» con el botón **Sí,
 este es mi horario** (el botón, solo para quien puede cambiar el horario). En
 el móvil es la misma tabla, con el día y su estado; **Horario** se ve al abrir la fila con su flecha.
+Un día se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono lo
+cierra y deja la lista como estaba.
 
 ### Días especiales
 Aquí van las excepciones a tu semana, en dos pestañas. En **Días especiales** apuntas un día suelto, cerrado o con
@@ -151,6 +155,11 @@ que se deja olvida su búsqueda, sus filtros y su página.
   **Eliminar**.
 - Eliminar pide confirmar: «Eliminar» · «Se eliminará «{nombre}». No se puede deshacer.» con
   **Cancelar** y **Eliminar**.
+
+Un día especial y un cambio temporal se abren en una ventana sobre su tabla, con su propia dirección, que guarda
+también la pestaña: al recargar o al abrir su enlace, también en otra pestaña del navegador, vuelven abiertos, y en el
+teléfono ocupan toda la pantalla. Arriba, junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y
+avisa «Enlace copiado». El atrás del navegador o del teléfono cierra la ventana y deja la tabla como estaba.
 
 ### Ajustes
 Aquí eliges si la semana empieza en lunes o en domingo, que solo cambia el orden de los días en Horario. Arriba ves la
@@ -221,7 +230,8 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Horario
 Pasos:
 1. En **Horario**, pulsa **Editar** en el día (o toca la fila): se abre «Editar horario — Lunes» (con el día que
-   tocaste). El selector **Día** cambia de día sin cerrar.
+   tocaste). El selector **Día** cambia de día sin cerrar. Esa ventana tiene su propia dirección: con **Copiar enlace**
+   se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Elige una de tres cosas: **Cerrado**; **Abierto 24 horas**; o una línea por tramo con su apertura y
    su cierre (10:00–14:00 y 17:00–20:00 para un turno partido; 22:00–02:00 pasa de medianoche).
 3. Pulsa **Guardar día**: el formulario se cierra y la fila enseña el resumen nuevo.
@@ -236,6 +246,7 @@ solapan (o uno cruza la medianoche sobre otro); ajusta las horas para que no se 
 tramos por día.». El motivo se quita en cuanto se cambia una hora de los tramos o se añade o se quita una
 línea, sin volver a pulsar «Guardar día», y vuelve si el siguiente intento también se rechaza. Una línea a
 medias no se envía: «Indica la hora de apertura y cierre, o márcalo como cerrado».
+Quien no puede cambiar el horario ve la tabla, sin la ventana, también desde un enlace.
 Implicados: Citas y Reservas (leen el horario en la reserva siguiente)
 
 ### SCHEDULE-F03 Confirmar la semana por defecto
@@ -441,7 +452,8 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Días especiales
 Pasos:
 1. Pulsa la fila (o **Editar**): se abre «Editar · Navidad» (con su nombre, o el motivo de un cambio temporal)
-   con lo guardado.
+   con lo guardado. Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona,
+   que la abre tal cual, y el atrás la cierra.
 2. Cambia la fecha, el nombre o el motivo, el estado, los tramos, «Se repite cada año» o las notas.
 3. Pulsa **Guardar**.
 Entra: el día especial o el cambio temporal (por id o por nombre) y lo enviado; lo que no se envía se
@@ -450,7 +462,9 @@ Sale: el día o el cambio corregido (`schedule.special_day.updated`, `schedule.o
 Guardar sin cambiar nada no avisa.
 Si falla: los mismos rechazos que al crearlo (la fecha de otro día especial, el rango de otro cambio) y, si
 otra persona lo borró mientras tanto, «Ese día especial no existe en este negocio.» o «Ese cambio temporal no
-existe en este negocio.». Por el asistente, un nombre o una fecha que valen para varios o para ninguno no sacan la
+existe en este negocio.», que dice también el enlace de uno que ya no existe, y deja la lista; quien no puede
+cambiar el horario ve la lista, sin la ventana.
+Por el asistente, un nombre o una fecha que valen para varios o para ninguno no sacan la
 tarjeta: te dice cuáles encajan, o que no existe, y te pregunta cuál.
 Implicados: Citas, Reservas
 

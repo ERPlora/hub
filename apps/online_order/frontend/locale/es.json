@@ -30,7 +30,7 @@
       "actions": {
         "generate": "Generar QR",
         "regenerate": "Regenerar QR",
-        "print": "Imprimir QR"
+        "view": "Ver QR"
       },
       "regenerate": {
         "title": "¿Regenerar el QR de la mesa {table}?",
@@ -42,13 +42,18 @@
       "failed": "No se ha podido generar el QR.",
       "printFailed": "No se ha podido imprimir la hoja.",
       "download": "Descargar los QR en PDF",
-      "downloadFailed": "No se han podido descargar los QR: {reason}"
+      "downloadFailed": "No se han podido descargar los QR: {reason}",
+      "window": {
+        "table": "QR de la mesa {number}",
+        "download": "Descargar PDF",
+        "print": "Imprimir en A4",
+        "ticket": "Imprimir en la impresora de tiques"
+      }
     },
     "sheet": {
       "title": "Códigos QR de las mesas",
       "scan": "Escanea para pedir",
-      "table": "Mesa {number}",
-      "alt": "Código QR de la mesa {table}"
+      "table": "Mesa {number}"
     },
     "menu": {
       "title": "Carta",

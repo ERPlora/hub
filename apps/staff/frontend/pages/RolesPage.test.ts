@@ -9,24 +9,14 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { RoleOut } from '../operations/roles';
 import { EMPLOYEE, flush, type MountOptions, mountStaff, page } from '../__tests__/mount-staff';
+import { role } from '../__tests__/rows';
 import RoleFormModal from '../components/RoleFormModal.vue';
 import RolesPage from './RolesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.role.list';
-const role = (id: string, over: Partial<RoleOut> = {}): RoleOut => ({
-  id,
-  name: 'Stylist',
-  description: 'Cuts and colour',
-  color: '#AA3300',
-  order: 0,
-  is_active: true,
-  member_count: 3,
-  ...over,
-});
 const ROWS = [role('r1'), role('r2', { name: 'Barber', description: '', color: '', is_active: false, member_count: 0 })];
 
 async function setup(options: MountOptions = {}) {

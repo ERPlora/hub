@@ -2,7 +2,7 @@
 // Payments → Methods (WORKBOOK «Pantallas · Métodos»; PAYMENT-F01, F08): the accounts the business pays
 // from, live (`payment.method.list`) in a server-side DataTable — Name, Type, Account and Status —,
 // «Search method…», filters by type and state, by name, 50 a page. «New method» and a row (or its Edit)
-// open the form for whoever records payments; Deactivate takes a method out of «New payment» and
+// open the form for whoever records payments, a method at an address of its own that the table keeps; Deactivate takes a method out of «New payment» and
 // Activate brings it back. A method is never deleted. Changes come back through the stream.
 import {
   DataTable,
@@ -11,8 +11,9 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -111,13 +112,14 @@ const actions = computed<DataTableAction<MethodOut>[]>(() =>
     : [],
 );
 
-// The form
-const editing = ref<MethodOut | null>(null);
-const formOpen = ref(false);
-function openForm(method: MethodOut | null): void {
-  editing.value = method;
-  formOpen.value = true;
-}
+// The form, at the method's own address: a reload or a link opens it again.
+const client = useLiveClient();
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<MethodOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('payment.method.get', { id }),
+  readError: () => t('payment.methods.loadError'),
+  allowed: () => canManage.value,
+});
 
 // Row actions
 const deactivate = useCommand('payment.method.deactivate');
@@ -162,6 +164,7 @@ function onRowClick(row: MethodOut): void {
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="payment-methods"
       fill
       server-side
@@ -190,7 +193,7 @@ function onRowClick(row: MethodOut): void {
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @row-click="onRowClick"
-      @add="openForm(null)"
+      @add="create()"
       @action="onAction"
       @retry="refresh()"
     >

@@ -42,6 +42,7 @@ LENT_BEYOND_SEEING = {
     ("invoice.invoice.create", "invoice.template.get"): "names the template the invoice is laid out with",
     ("invoice.template.delete", "invoice.template.get"): "names the template it deletes",
     ("invoice.template.update", "invoice.template.get"): "names the template it changes",
+    ("online_order.qr_code.print", "online_order.qr_code.table"): "names the table whose card it prints",
     ("sale.sale.complete", "sale.order_line.check"): "finds each product line the charge takes, which no permission of "
     "adding to a check guards: charging asks only to charge",
     ("sale.sale.complete_over_limit", "sale.order_line.check"): "the same, over the discount limit",

@@ -16,6 +16,8 @@ import type { RoleIn, RoleOut, RolePatchIn } from '../operations/roles';
 const props = defineProps<{
   /** The role being edited; `null` = «New». */
   role: RoleOut | null;
+  /** The role is open at its own address: «Copy link», and the whole screen on a phone. */
+  copyLink?: boolean;
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
@@ -89,6 +91,8 @@ async function save(): Promise<void> {
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="staff-role-form"
+    :copy-link="copyLink"
+    :phone-layout="copyLink ? 'fullscreen' : 'sheet'"
     :title="title"
     :pending="pending"
     :error="error"

@@ -112,6 +112,11 @@ async def role_list(request, params: Query[RoleListIn]):
     return await run_operation(request, queries.roles.list_roles, params)
 
 
+@bind(router, "staff.role.detail", "/staff/roles/detail")
+async def role_detail(request, params: Query[ByIdIn]):
+    return await run_operation(request, queries.roles.role_detail, params)
+
+
 @bind(router, "staff.role.create", "/staff/roles", status=201)
 async def role_create(request, data: RoleIn):
     return await run_operation(request, services.roles.create_role, data)

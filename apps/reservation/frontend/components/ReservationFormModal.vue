@@ -229,6 +229,8 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="reservation-form"
+    :copy-link="!!reservation"
+    :phone-layout="reservation ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="editing ? $t('reservation.form.submitEdit') : $t('reservation.form.submitNew')"
     :pending="pending"

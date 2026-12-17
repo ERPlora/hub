@@ -102,3 +102,24 @@ describe('ThreadView', () => {
     expect(failed.find('email-inbox-thread-error').text()).toContain('Boom');
   });
 });
+
+describe('ThreadView: answering and moving each email', () => {
+  it('offers its actions to whoever may answer, moving only while the conversation has more than one email', async () => {
+    const answers: unknown[][] = [];
+    const { wrapper } = await mountInbox({
+      render: () =>
+        h(ThreadView, {
+          conversationId: 'c1', subject: 'Cambiar mi cita del viernes', zone: 'Europe/Madrid', messages: NEWEST_FIRST, notes: [],
+          loading: false, hasMore: false, actions: true,
+          onAnswer: (...args: unknown[]) => answers.push(['answer', ...args]),
+          onMove: (...args: unknown[]) => answers.push(['move', ...args]),
+        }),
+    });
+    const last = wrapper.findAll('[data-testid="email-inbox-message"]').at(-1)!;
+    await click(last.find('[data-testid="email-inbox-message-forward"]').element);
+    expect(answers).toEqual([['answer', NEWEST_FIRST[0], 'forward']]);
+    const alone = await mountThread({ messages: [NEWEST_FIRST[0]], actions: true });
+    expect(alone.find('email-inbox-message-reply').exists()).toBe(true);
+    expect(alone.find('email-inbox-message-more').exists()).toBe(false);
+  });
+});

@@ -2,7 +2,8 @@
 // Staff → Time Off (STAFF-F08, F17–F20, F24): «All» is the live `staff.time_off.list`, never the reason; «My time
 // off» (`staff.time_off.mine`) is one's own with it, and where whoever sees only their own reasons lands. A row opens
 // the request with its reason and notes for whoever may read them: their own, or everyone's with
-// `staff.view_time_off_detail`. Every change comes back through the stream: nothing here refetches.
+// `staff.view_time_off_detail`, at an address of its own that the table keeps. Every change comes back through the
+// stream: nothing here refetches.
 import {
   ConfirmDialog,
   type DataTableAction,
@@ -13,6 +14,7 @@ import {
   DataTable,
   EmptyState,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -233,9 +235,15 @@ const cancelMessage = computed(() =>
 // ── A request opened, with its reason and notes ───────────────────────────────────────────────────
 /** «My time off» holds only one's own; «All» opens only for whoever reads everyone's reasons. */
 const rowsOpen = computed(() => view.value === 'mine' || readsEveryReason.value);
-const opened = ref<string | null>(null);
+/** The request open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. A link
+ *  to one whose row does not open is asked of the server, which gives a person only their own. */
+const { record, shown: opened, open: detailOpen, show } = useRecordWindow<TimeOffOut>({
+  rows: () => (rowsOpen.value ? (result.value?.rows ?? []) : []),
+  read: (id) => client.api.call('staff.time_off.detail', { id }),
+  readError: () => t('staff.timeOff.loadError'),
+});
 function openRequest(row: TimeOffOut): void {
-  if (rowsOpen.value) opened.value = row.id;
+  if (rowsOpen.value) show(row);
 }
 
 // ── «+» ────────────────────────────────────────────────────────────────────────────────────────
@@ -262,6 +270,7 @@ function add(): void {
       v-if="!blocked"
       v-model:search="table.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       testid="staff-time-off"
       fill
       server-side
@@ -328,9 +337,8 @@ function add(): void {
     </DataTable>
     <TimeOffDetailModal
       v-if="opened"
-      :time-off-id="opened"
-      :open="true"
-      @update:open="opened = null"
+      v-model:open="detailOpen"
+      :time-off-id="opened.id"
     />
     <TimeOffFormModal
       v-if="canManage || canRequest"

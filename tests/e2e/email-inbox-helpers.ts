@@ -17,7 +17,10 @@ import { type Browser, type BrowserContext, expect, type Page, request, test } f
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { api } from './hub-api';
 import { signedInSpanish } from './login';
+import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
+import { hubUserIdOf } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
 
@@ -141,6 +144,57 @@ export function deliver(address: string, eml: string, folder = 'INBOX'): void {
   writeFileSync(join(box, `${Date.now()}-${Math.random().toString(16).slice(2)}.eml`), eml);
 }
 
+/** The sizes the inbox's screens are captured at: a desk, a tablet and a phone. */
+export const INBOX_SIZES = [
+  { label: '1280', width: 1280, height: 860 },
+  { label: '820', width: 820, height: 1180 },
+  { label: '390', width: 390, height: 844 },
+] as const;
+
+/** The conversation open in the page, its composer, the composer's text and how its draft is doing. */
+export const openedConversation = (page: Page) => shown(page).locator('[data-testid=email-inbox-conversation]');
+export const replyComposer = (page: Page) => openedConversation(page).locator('[data-testid=email-inbox-composer]');
+export const replyText = (page: Page) => replyComposer(page).locator('[data-testid=email-inbox-composer-text] textarea');
+export const draftStatus = (page: Page) => replyComposer(page).locator('[data-testid=email-inbox-composer-status]');
+
+/** A customer writes to `address` a new email, which the fake mailbox takes and the inbox reads. */
+export async function customerWrites(address: string, mail: { from: string; subject: string; messageId: string; text: string }): Promise<void> {
+  deliver(address, rawEmail({ ...mail, to: address }));
+  await expect.poll(() => allDelivered(), { message: 'the fake mailbox took the email' }).toBe(true);
+  readMailboxes();
+}
+
+/** Each spec of the file owns the inbox with `address` connected and read, where a customer's email waits. */
+export function inboxWithCustomerEmail(address: string, mail: { from: string; subject: string; messageId: string; text: string }): void {
+  eachSpecOwnsTheInbox({ connect: address, read: true });
+  test.beforeAll(() => customerWrites(address, mail));
+}
+
+/** Who sees the first account: the owner, and the employee too with `employee` (their person exists once they have
+ *  entered), so a draft of theirs is the owner's to read, or not, so whatever they scheduled is left without them. */
+export async function employeeSees(owner: BrowserContext, employee = true): Promise<void> {
+  const [account] = await emailAccounts(owner);
+  const people = [hubUserIdOf('owner@example.com'), ...(employee ? [hubUserIdOf(EMPLOYEE.email)] : [])];
+  expect(people.every(Boolean), 'whoever sees it has entered the business').toBe(true);
+  const set = await api(owner, A, 'POST', '/email_inbox/accounts/access', { account_id: account.id, people });
+  expect(set.status, JSON.stringify(set.data)).toBe(200);
+}
+
+/** Opens the conversation of the contact called `name` from the list. */
+export async function openContact(page: Page, name: string): Promise<void> {
+  await shown(page).locator('[data-testid=email-inbox-contact]', { hasText: name }).first().click();
+  await expect(openedConversation(page)).toBeVisible();
+}
+
+/** Writes `words` in the reply's composer, unfolding it first, and waits until its draft is kept. */
+export async function writeReply(page: Page, words: string): Promise<void> {
+  await expect(replyComposer(page)).toBeVisible();
+  const invite = replyComposer(page).locator('[data-testid=email-inbox-composer-invite]');
+  if (await invite.isVisible()) await invite.click();
+  await replyText(page).fill(words);
+  await expect(draftStatus(page)).toContainText('Borrador guardado', { timeout: 15_000 });
+}
+
 /** Whether the fake IMAP server has taken every email dropped for it (it takes them within a second). */
 export function allDelivered(): boolean {
   const seeds = join(DIR, 'seed');
@@ -191,6 +245,30 @@ op = get("email_inbox.draft.send_due")
 print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
 `;
   return inA(code);
+}
+
+/** The worker's task of every minute once the scheduled emails' time has come: each is due now and leaves, or stays
+ *  «Not sent» (`email_inbox.draft.send_due`), each handed to its server after its COMMIT, in that process. */
+export function sendScheduledDue(): string {
+  const code = `${OUTBOUND_AT_ONCE}
+from django.utils import timezone
+from apps.email_inbox.models import Draft
+from live.context import Scope, system_context
+from live.operations import get
+Draft.objects.filter(status="scheduled").update(send_at=timezone.now())
+op = get("email_inbox.draft.send_due")
+print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
+`;
+  return inA(code);
+}
+
+/** What a reading of `address` leaves when its server refuses the password (`password_rejected`), or takes it again
+ *  (`connected`): written as the reading writes it, without waiting for one. */
+export function accountState(address: string, status: 'password_rejected' | 'connected'): void {
+  inA(`from apps.email_inbox.models import Account
+Account.objects.filter(address=${JSON.stringify(address)}).update(status=${JSON.stringify(status)})
+print("ok")
+`);
 }
 
 /** Runs `code` in a shell on `a`'s database, as the worker would: what is handed over after its COMMIT is done in that

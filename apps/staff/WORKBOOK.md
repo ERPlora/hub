@@ -109,6 +109,10 @@ Email, Teléfono, Nº de empleado, Rol** («Sin rol»), **Usuario del Hub** («S
 «Mi ficha») va en la moneda del negocio, la de su país en Ajustes → Negocio (euros en España, złoty en
 Polonia), con sus decimales (el yen no tiene) y su símbolo al final del campo; mientras el negocio no
 contesta, un importe es «—», nunca euros ni decimales supuestos.
+La ficha de una persona se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su
+enlace, también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar,
+**Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono
+la cierra y deja la lista como estaba.
 
 #### Paneles del Inicio
 El **Inicio** del Hub enseña los cinco paneles de Personal, agrupados como «Personal» en **Personalizar
@@ -125,7 +129,10 @@ solos, sin recargar. Las mismas cifras siguen dentro de Personal: las tres encim
 ### Roles
 Tabla con buscador «Buscar rol…» y columnas **Rol, Descripción, Miembros** (cuántas personas
 **Activas** lo llevan). **+** abre **Nuevo** (**Nombre del rol, Descripción, Color**); una fila abre
-**Editar**, donde además se **retira** el rol (deja de ofrecerse) o se vuelve a activar.
+**Editar**, donde además se **retira** el rol (deja de ofrecerse) o se vuelve a activar. Un rol se abre en una ventana
+sobre la lista, con su propia dirección: al recargar o al abrir su enlace, también en otra pestaña, vuelve abierta, y
+en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y
+avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y deja la lista como estaba.
 
 ### Ausencias
 Encima de la tabla, **Ausencias de hoy**: quién falta hoy, con el tipo y, si es solo una parte del día,
@@ -136,6 +143,12 @@ para sí), **Tipo** (Vacaciones, Baja por enfermedad, Asuntos propios, Formació
 Hasta, Día completo** (si se apaga, **Desde (hora)** y **Hasta (hora)**) y **Motivo**. El motivo y las
 notas solo los ven quien tiene permiso y la propia persona: el empleado entra en **Mis ausencias**, las suyas con su
 motivo, y una ausencia se abre con su motivo y sus notas.
+
+#### Detalle
+Una ausencia se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace, también
+en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar enlace**
+(solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y deja la
+lista como estaba.
 
 ### Horarios
 Selector **Miembro** y la tabla de sus horarios: **Horario, Por defecto, Desde, Hasta, Activo,
@@ -254,7 +267,8 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Personal
 Pasos:
 1. Pulsa la fila: se abre **Editar · Ana García** (el asistente la nombra por su nombre) con lo que ya
-   dice la fila, y «Cargando…» mientras llega la ficha completa; Guardar espera en gris hasta entonces.
+   dice la fila, y «Cargando…» mientras llega la ficha completa; Guardar espera en gris hasta entonces. Esa ventana
+   tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Cambia lo que haga falta, también antes de que llegue la ficha: lo escrito o elegido se queda, y la
    ficha, al llegar, solo rellena lo que no se ha tocado. **Estado** ofrece Activo, Inactivo y
    De baja (la baja definitiva se da con **Dar de baja**, en la fila). «Sin rol» quita el rol, «Sin acceso al Hub» desvincula la
@@ -267,7 +281,8 @@ aquí no apaga Reservable; volver a Activo tampoco lo enciende.
 Si falla: los mismos rechazos que al dar de alta; «Ese miembro del personal no existe en este
 negocio.» si ya no está (también si se dio de baja); poner **Inactivo** con ausencias pendientes o
 aprobadas sin terminar: «Ese miembro tiene ausencias pendientes o aprobadas que aún no han terminado.
-Resuélvelas primero.».
+Resuélvelas primero.». El enlace de una ficha que ya no está (también una dada de baja) dice «Ese miembro del personal
+no existe en este negocio.» y deja la lista; quien no puede editar fichas ve la lista, sin la ventana.
 Implicados: BASE-F119
 
 ### STAFF-F03 Vincular la ficha con una cuenta del negocio
@@ -303,13 +318,16 @@ Pasos:
 1. En **Roles**, pulsa **+**, escribe el Nombre (obligatorio, hasta 100) y, si quieres, Descripción y
    Color, y guarda: el rol sale con 0 miembros y ya se puede elegir en una ficha.
 2. Para cambiarlo, pulsa su fila, cambia el nombre, la descripción, el color o el orden, o apaga
-   **Activo** para retirarlo, y guarda.
+   **Activo** para retirarlo, y guarda. Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra
+   persona, que la abre tal cual, y el atrás la cierra.
 Entra: lo tecleado.
 Sale: el rol (`staff.role.created` o `staff.role.updated`). Un rol retirado deja de ofrecerse en las
 fichas; las que ya lo llevan lo conservan. «Miembros» cuenta solo personas **Activas**. Un rol no
 concede permisos.
 Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas), debajo del nombre, que se quita en
-cuanto se corrige el nombre y vuelve si el siguiente intento también se rechaza; «Ese rol no existe en este negocio.».
+cuanto se corrige el nombre y vuelve si el siguiente intento también se rechaza; «Ese rol no existe en este negocio.»,
+también desde el enlace de un rol que ya no existe, que deja la lista; quien no puede gestionar los roles ve la lista,
+sin la ventana.
 Implicados: TIP-F08
 
 ### STAFF-F05 Desactivar a un profesional
@@ -379,12 +397,14 @@ Pasos:
    abre en **Mis ausencias** si no puede ver el motivo de las del resto del equipo.
 2. En **Mi ficha** ve su ficha con **su propia** tarifa y comisión (sin las notas de RRHH) y su propio email y
    teléfono, aunque no vea el contacto del resto del equipo; en **Mis ausencias**, sus ausencias con su motivo, y al
-   tocar una, la ausencia con su motivo, sus notas y quién la aprobó.
+   tocar una, la ausencia con su motivo, sus notas y quién la aprobó, en una ventana con su propia dirección: con
+   **Copiar enlace** se guarda o se manda, y quien la abre la ve tal cual si puede verla.
 3. La ficha y la ausencia son solo de lectura: un único botón, **Cerrar**.
 Entra: la cuenta con la que entra (no se puede falsear).
 Sale: nada cambia. Sin ficha vinculada, la respuesta viene vacía.
-Si falla: sin ficha o sin ausencias, vacío. La ausencia de otra persona, para quien solo ve las suyas (por la API o
-el asistente): «Esa solicitud de ausencia no existe en este negocio.», como una que no existe.
+Si falla: sin ficha o sin ausencias, vacío. La ausencia de otra persona, para quien solo ve las suyas (por la API, el
+asistente o un enlace, que deja la lista): «Esa solicitud de ausencia no existe en este negocio.», como una que no
+existe.
 Implicados: ninguno
 
 ### STAFF-F09 Dar el equipo a otras apps
@@ -511,7 +531,8 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
 Pantalla: Ausencias
 Pasos:
-1. Localiza la ausencia **Pendiente** (el filtro de Estado ayuda); al tocarla, se abre con su motivo y sus notas.
+1. Localiza la ausencia **Pendiente** (el filtro de Estado ayuda); al tocarla, se abre con su motivo y sus notas, en
+   una ventana con su propia dirección: con **Copiar enlace** se manda a otra persona, y el atrás la cierra.
 2. Pulsa **Aprobar** o **Rechazar**: la fila pasa a **Aprobada** o **Rechazada**.
 Entra: la ausencia y las otras aprobadas de la misma persona.
 Sale: el estado nuevo y, al aprobar, quién aprobó (por su nombre de Mi perfil o, sin él, el de su cuenta, o, si
@@ -687,7 +708,7 @@ nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
 | Lo que ha ganado cada profesional en un periodo (hoy, ayer, esta semana, este mes o dos días): vendido con lo devuelto restado, comisión y totales; dice si el negocio no tiene Ventas | ver: la fila propia; con ver la compensación y los totales del negocio, las de todo el equipo | F21 | `staff.commission.report` |
 | Las cifras: fichas, activos, de baja, inactivos, ausentes hoy y solicitudes pendientes | ver | F23 | `staff.member.stats` |
 | Los roles con sus miembros activos, con filtros y orden | ver | F04, F23 | `staff.role.list` |
-| Un rol por su id, también retirado: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97) | ver | F01, F02, F04, F07 | `staff.role.detail` |
+| Un rol por su id, también retirado: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97) y el rol que abre un enlace a su ventana | ver | F01, F02, F04, F07 | `staff.role.detail` |
 | Los horarios de una persona con su semana | ver | F13–F15 | `staff.schedule.list` |
 | Un horario con su semana y la `label` con la que lo nombra la tarjeta del asistente (BASE-F97) | ver | F14, F15 | `staff.schedule.detail` |
 | La disponibilidad de una persona por días | ver | F16 | `staff.availability.for_member` |
@@ -859,9 +880,10 @@ ofrece la plantilla «La lista de bienvenida de alguien nuevo en el equipo» sob
   it» que llevaba hacía que preguntara en el chat (hub#1175; lo guarda `tests/test_guardrails_assistant.py`).
 - La tarjeta de confirmación del asistente (BASE-F97) nombra cada registro que una escritura señala por su id con las
   marcas `refers` de `schemas/` (`A_MEMBER`, `A_ROLE`, `A_SCHEDULE`, `A_TIME_OFF`), leídas como quien pregunta.
-  `staff.role.detail` y `staff.time_off.get` son lecturas internas (`ai=INTERNAL`, sin API), porque el modelo encuentra
-  esos registros en sus listas. La segunda existe porque la tarjeta nombra la ausencia sin su motivo ni sus notas, y
-  `staff.time_off.detail` solo da la de otra persona a quien ve el detalle de todas, mientras que un empleado también
+  `staff.role.detail` y `staff.time_off.get` son lecturas internas (`ai=INTERNAL`), porque el modelo encuentra
+  esos registros en sus listas. `staff.role.detail` tiene además su ruta, con la que **Roles** lee el rol que abre un
+  enlace a su ventana; `staff.time_off.get` no tiene API, y existe porque la tarjeta nombra la ausencia sin su motivo
+  ni sus notas, y `staff.time_off.detail` solo da la de otra persona a quien ve el detalle de todas, mientras que un empleado también
   anula su propia solicitud (STAFF-F19). Lo que no se puede leer se deja fuera:
   `tests/test_assistant_card_records.py`, y el trinquete `UNNAMED_REFERENCES` de `base/tests/test_assistant_card_values_references.py`
   impide que entre un dato sin marca.

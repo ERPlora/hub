@@ -5,7 +5,7 @@
 // group), Validity, Priority and Status —, «Search code or name…», column filters behind the funnel (Status
 // opens on the active ones), 50 a page by name. Whoever manages gets «+» (New discount rule), Edit,
 // Deactivate (asking first), Activate and Delete (asking first). An amount per unit is in the business's currency
-// (its country's).
+// (its country's). A rule opens in its window with an address of its own, which the table keeps.
 import {
   ConfirmDialog,
   DataTable,
@@ -14,8 +14,9 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -120,16 +121,17 @@ const CONFIRMS = [
   { id: 'deactivate', texts: 'deactivateConfirm' },
   { id: 'delete', texts: 'deleteConfirm' },
 ] as const;
-const editing = ref<RuleOut | null>(null);
-const formOpen = ref(false);
+const client = useLiveClient();
+/** The rule open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<RuleOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('pricing.rule.get', { id }),
+  readError: () => t('pricing.rules.loadError'),
+  allowed: () => canManage.value,
+});
 const confirming = ref<RuleOut | null>(null);
 const confirmAction = ref<Confirmed | null>(null);
 const commands = { deactivate: useCommand('pricing.rule.deactivate'), delete: useCommand('pricing.rule.delete') };
-
-function openForm(row: RuleOut | null): void {
-  editing.value = row;
-  formOpen.value = true;
-}
 
 function ask(action: Confirmed, row: RuleOut): void {
   commands[action].error.value = null;
@@ -165,6 +167,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="pricing-rules"
       :title="$t('pricing.rules.heading')"
       fill
@@ -194,7 +197,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @row-click="openForm"
-      @add="openForm(null)"
+      @add="create()"
       @action="onAction"
       @retry="refresh()"
     >

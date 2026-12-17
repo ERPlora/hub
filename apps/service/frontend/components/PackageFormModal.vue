@@ -216,6 +216,8 @@ async function save(): Promise<void> {
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="service-package-form"
+    :copy-link="!!pkg"
+    :phone-layout="pkg ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="pkg ? $t('service.packages.form.save') : $t('service.packages.form.create')"
     :pending="pending"

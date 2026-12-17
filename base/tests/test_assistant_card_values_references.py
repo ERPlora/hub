@@ -572,7 +572,6 @@ TITLED_IN_SPANISH = {
     **{f"email_inbox.conversation.{action}:id": "Conversación" for action in (
         "assign", "link_customer", "mark_read", "move", "set_status",
     )},
-    "email_inbox.message.retry:id": "Correo electrónico",
     "email_inbox.note.add:id": "Conversación",
     "email_inbox.note.delete:id": "Nota",
     **{f"expense.expense.{action}:id": "Gasto" for action in ("confirm", "discard", "mark_paid", "update")},
@@ -593,6 +592,7 @@ TITLED_IN_SPANISH = {
         f"online_booking.booking.{action}:id": "Reserva"
         for action in ("cancel", "complete", "confirm", "delete", "no_show")
     },
+    "online_order.qr_code.print:id": "Mesa",
     "online_order.qr_code.regenerate:id": "Mesa",
     **{f"payment.method.{action}:id": "Método" for action in ("activate", "deactivate", "update")},
     **{f"payment.payment.{action}:id": "Pago" for action in ("approve", "cancel", "mark_completed", "mark_sent")},

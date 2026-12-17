@@ -13,12 +13,11 @@ import {
   deliverTo,
   fillDelivery,
   openTodayForPickup,
-  printedQr,
+  qrWindow,
   sendPickup,
   sentAs,
-  standInForThePrintDialog,
 } from './online-order-helpers';
-import { restaurantOnSaas, type SaasOwner } from './saas-owner';
+import { restaurantOnSaas, type SaasOwner, templateProduct } from './saas-owner';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';
@@ -69,10 +68,7 @@ test.beforeAll(async ({ browser }) => {
   let slug: string;
   ({ owner, origin, slug, ok, stateOf } = await restaurantOnSaas(browser, 'online-order-store', 'Casa Lola'));
   order = `/p/${slug}/order`;
-  const listed = await ok<{ rows: { id: string; name: string }[] }>('GET', '/inventory/products?limit=100&offset=0');
-  drink = listed.rows.find((row) => row.name.startsWith(DRINK))?.id ?? '';
-  expect(drink, listed.rows.map((row) => row.name).join(', ')).not.toBe('');
-  await standInForThePrintDialog(owner.context);
+  drink = await templateProduct(ok, DRINK);
 });
 
 test.afterAll(async () => {
@@ -98,11 +94,15 @@ test('BASE-F18, ONLINE_ORDER-F01, F02: a restaurant finds it in «Añadir apps»
   await testid(page, 'online-order-qr-generate-missing').click();
   await expect(testid(page, 'online-order-qr-missing')).toHaveCount(0);
   await testid(page, 'online-order-qr-print').click();
-  await expect.poll(async () => (await printedQr(page)).count).toBe(1);
-  const { cards } = await printedQr(page);
+  const qr = qrWindow(page);
+  await expect(qr.sheet).toBeVisible();
+  const cards = await qr.cards();
   expect(cards.length).toBeGreaterThan(0);
   expect(cards.every((card) => card.drawn && card.words.startsWith('Escanea para pedir Mesa'))).toBe(true);
-  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  const prints = await qr.countPrints();
+  await qr.print.click();
+  await expect.poll(prints).toBe(1);
+  await qr.close.click();
 
   await dismissToasts(page);
   await page.getByTestId('help-button').click();

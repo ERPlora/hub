@@ -6,7 +6,7 @@
 // whoever sees them), the whole book in calendar order (the old module's rule). Columns Guest, Date, Time, Phone
 // (lib/guestContact), Party, Table and Status (a cancelled one says why next to it, F09 and F13), filters by time,
 // guest, phone, party and status, 50 a page. «New reservation» and a
-// row open the booking panel; per row Confirm, Seat (it seats the table and opens its check), Complete,
+// row open the booking panel, a reservation at an address of its own that the table keeps; per row Confirm, Seat (it seats the table and opens its check), Complete,
 // Cancel and No-show (asking first), Edit and Delete (the owner and the admin), as its status allows.
 import {
   DataTable,
@@ -15,8 +15,9 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonNote } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -171,17 +172,17 @@ const actions = computed<DataTableAction<ReservationOut>[]>(() =>
   })),
 );
 
-// The booking panel and the steps that ask first
-const formOpen = ref(false);
-const editing = shallowRef<ReservationOut | null>(null);
+// The booking panel, at the reservation's own address, and the steps that ask first
+const client = useLiveClient();
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<ReservationOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('reservation.reservation.get', { id }),
+  readError: () => t('reservation.list.loadError'),
+  allowed: () => canChange.value,
+});
 const stepOpen = ref(false);
 const stepKind = ref<StepKind>('cancel');
 const stepRow = shallowRef<ReservationOut | null>(null);
-
-function openForm(row: ReservationOut | null): void {
-  editing.value = row;
-  formOpen.value = true;
-}
 
 const confirmCommand = useCommand('reservation.reservation.confirm');
 const seatCommand = useCommand('reservation.reservation.seat');
@@ -240,6 +241,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="reservation-list"
       server-side
       :list-query="{ operation: 'reservation.reservation.list', params: { ...query, ...table.query.value } }"
@@ -269,7 +271,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @row-click="(row: ReservationOut) => canChange && openForm(row)"
-      @add="openForm(null)"
+      @add="create()"
       @action="onAction"
       @retry="refresh()"
     >
@@ -330,7 +332,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
             <ion-button
               size="small"
               data-testid="reservation-list-empty-new"
-              @click="openForm(null)"
+              @click="create()"
             >
               {{ $t('reservation.list.new') }}
             </ion-button>

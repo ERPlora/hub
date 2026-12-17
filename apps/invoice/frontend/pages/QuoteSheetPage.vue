@@ -14,7 +14,7 @@ import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import DocumentFacts from '../components/DocumentFacts.vue';
-import DocumentFrame from '../components/DocumentFrame.vue';
+import PageFrame from '../../../../base/frontend/components/PageFrame.vue';
 import QuoteHeadDates from '../components/QuoteHeadDates.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import SheetBody from '../components/SheetBody.vue';
@@ -231,11 +231,12 @@ function invoiceIt(): void {
         </InlineFeedback>
       </div>
 
-      <DocumentFrame
+      <PageFrame
         v-if="ready && readonly && quote"
         :src="`/api/invoice/quotes/page?quote_id=${quote.id}`"
         :title="title"
         testid="quote-sheet-document"
+        marker=".sheet"
       />
       <SheetPaper
         v-else-if="ready"

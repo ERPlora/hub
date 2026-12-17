@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // Online orders → Table QR codes (ONLINE_ORDER-F01, F02): every table in the floor plan's order (the server's), live,
-// read whole because the sheet prints them all, with its zone, the address its QR opens and when it was generated.
-// «Print sheet» prints one card per table with a QR; «Print QR» prints a row's own. The PDF button downloads the cards
-// of the tables as the list stands (selected, filtered by zone, or all), made by the server. «Regenerate QR» asks first,
-// because the printed QR stops working at once; a table without a code gets its first one without asking, and
-// «Generate the missing QR codes» gives one to each table still without, one after another.
+// read whole because the sheet carries them all, with its zone, the address its QR opens and when it was generated.
+// The cards of the tables as the list stands (selected, filtered by zone, or all) download as one PDF from the bar, and
+// «Print sheet» opens them in the window of the cards, where they print on A4 or download; «View QR» opens a row's own.
+// The server makes the page and the PDF. «Regenerate QR» asks first, because the printed QR stops working at once; a
+// table without a code gets its first one without asking, and «Generate the missing QR codes» gives one to each table
+// still without, one after another.
 import {
   DataTable,
   type DataTableAction,
@@ -21,16 +22,13 @@ import { AppPage, toastError, toastSuccess, TopbarButton, useSession } from '@er
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import QrCardsWindow from '../components/QrCardsWindow.vue';
 import { cardsAsListed, ZONE_FILTER, zoneOptions } from '../lib/qr-cards';
 import type { TableCodeOut } from '../operations';
 import '../operations/qr-cards';
-import QrSheet from '../../../../base/frontend/components/QrSheet.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
-import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
-import { useQrImages } from '../../../../base/frontend/lib/qr-images';
-import { type QrCard, useQrPrint } from '../../../../base/frontend/lib/qr-print';
 import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
@@ -48,11 +46,9 @@ const canAddTables = computed(() => session.can('table.add_table'));
 
 const list = useLiveAllRows('online_order.qr_code.list');
 const rows = list.rows;
-const coded = computed(() => rows.value.filter((row) => row.url));
 const missing = computed(() => rows.value.filter((row) => !row.code));
-const { images, ready } = useQrImages(() => coded.value.map((row) => row.url!));
 
-/** «Table 4»: how the list and the printed sheet name a table. */
+/** «Table 4»: how the list names a table. */
 const tableName = (row: TableCodeOut): string => t('online_order.sheet.table', { number: row.number });
 
 const columns = computed<DataTableColumn<TableCodeOut>[]>(() => [
@@ -76,7 +72,7 @@ const columns = computed<DataTableColumn<TableCodeOut>[]>(() => [
 
 const withCode = (row: TableCodeOut) => Boolean(row.code);
 const actions = computed<DataTableAction<TableCodeOut>[]>(() => [
-  { id: 'print', label: t('online_order.qrCodes.actions.print'), icon: 'ion:qr-code-outline', pinned: true, hidden: (row) => !withCode(row) },
+  { id: 'view', label: t('online_order.qrCodes.actions.view'), icon: 'ion:qr-code-outline', pinned: true, hidden: (row) => !withCode(row) },
   ...(canChange.value
     ? [
         { id: 'regenerate', label: t('online_order.qrCodes.actions.regenerate'), icon: 'ion:refresh-outline', hidden: (row: TableCodeOut) => !withCode(row) },
@@ -121,37 +117,36 @@ async function generateMissing(): Promise<void> {
   }
 }
 
-// The sheet waits out of sight for what is printed: every table with a QR, or the one row asked for.
-const { holder, cards: sheetCards, printing, print: printCards } = useQrPrint(ready);
-const canPrint = computed(() => list.complete.value && coded.value.length > 0 && !printing.value);
-
-function tableCard(row: TableCodeOut): QrCard {
-  return { key: row.table_id, url: row.url!, title: tableName(row), detail: row.zone_name, alt: t('online_order.sheet.alt', { table: row.table }) };
-}
-
-async function print(only?: TableCodeOut): Promise<void> {
-  try {
-    await printCards((only ? [only] : coded.value).map(tableCard), t('online_order.sheet.title'));
-  } catch (error) {
-    toastError(withReason(t('online_order.qrCodes.printFailed'), printRefusal(error, t)));
-  }
-}
-
-// The PDF of the cards: the tables as the list stands, by id once a selection or a filter narrows it.
+// The cards of the tables as the list stands, by id once a selection or a filter narrows it: the PDF and the sheet.
 const selected = ref<string[]>([]);
 const filters = ref<DataTableFilters>({});
 const listed = computed(() => cardsAsListed(rows.value, selected.value, filters.value));
+const listedIds = (): string[] | null => (listed.value.narrowed ? listed.value.tables.map((row) => row.table_id) : null);
 const client = useLiveClient();
 const pdf = useFileDownload('online_order.qrCodes.downloadFailed');
-const canDownload = computed(() => list.complete.value && listed.value.tables.length > 0 && !pdf.preparing.value);
+const hasCards = computed(() => list.complete.value && listed.value.tables.length > 0);
+const canDownload = computed(() => hasCards.value && !pdf.preparing.value);
 
 function downloadPdf(): void {
-  const { tables, narrowed } = listed.value;
-  void pdf.download(() => client.api.call('online_order.qr_code.pdf', narrowed ? { table_ids: tables.map((row) => row.table_id) } : {}));
+  const tableIds = listedIds();
+  void pdf.download(() => client.api.call('online_order.qr_code.pdf', tableIds ? { table_ids: tableIds } : {}));
+}
+
+/** The window of the cards: which tables it shows (null: every one) and its name; none while it is closed. */
+const cardsWindow = ref<{ tableIds: string[] | null; title: string } | null>(null);
+const windowOpen = computed({
+  get: () => cardsWindow.value !== null,
+  set: (open: boolean) => {
+    if (!open) cardsWindow.value = null;
+  },
+});
+
+function printSheet(): void {
+  cardsWindow.value = { tableIds: listedIds(), title: t('online_order.sheet.title') };
 }
 
 function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
-  if (actionId === 'print') void print(row);
+  if (actionId === 'view') cardsWindow.value = { tableIds: [row.table_id], title: t('online_order.qrCodes.window.table', { number: row.number }) };
   else void regenerate(row);
 }
 </script>
@@ -171,13 +166,13 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
         data-testid="online-order-qr-pdf"
         @press="downloadPdf"
       />
-      <ion-button
+      <TopbarButton
+        icon="lucide:printer"
+        :label="$t('online_order.qrCodes.print')"
+        :disabled="!hasCards"
         data-testid="online-order-qr-print"
-        :disabled="!canPrint"
-        @click="print()"
-      >
-        {{ $t('online_order.qrCodes.print') }}
-      </ion-button>
+        @press="printSheet"
+      />
     </template>
     <InlineFeedback
       v-if="list.status.value === 'reconnecting'"
@@ -245,16 +240,10 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
         </EmptyState>
       </template>
     </DataTable>
-    <div
-      ref="holder"
-      hidden
-    >
-      <QrSheet
-        :cards="sheetCards"
-        :images="images"
-        :scan="$t('online_order.sheet.scan')"
-        testid="online-order-qr-sheet"
-      />
-    </div>
+    <QrCardsWindow
+      v-model:open="windowOpen"
+      :table-ids="cardsWindow?.tableIds ?? null"
+      :title="cardsWindow?.title ?? ''"
+    />
   </AppPage>
 </template>

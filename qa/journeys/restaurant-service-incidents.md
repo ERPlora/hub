@@ -28,7 +28,7 @@ Para qué: lo que se tuerce en un servicio con la sala llena: mesas que cambian,
 13. KITCHEN-F12 — en la cocina, un plato marcado listo por error vuelve atrás.
 14. KITCHEN-F14 — la cocina marca urgente la ronda de la mesa 9.
 15. KITCHEN-F20 — el camarero marca urgente otra ronda desde el TPV.
-16. KITCHEN-F21 — una comanda se mueve desde la lista de Comandas.
+16. KITCHEN-F21 — una comanda se mueve desde la lista de Comandas; su detalle se abre desde el enlace que se copió de él.
 17. KITCHEN-F23 — un pedido de barra, hecho a mano.
 18. KITCHEN-F09, PRINTING-F11 — se reimprime una comanda que se ha manchado.
 19. KITCHEN-F22 — se cancela la comanda de una mesa que se marcha sin comer.

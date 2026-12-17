@@ -151,7 +151,7 @@ customer group and the validity last.
   sees **Open**.
 
 #### Discount rules
-<!-- from WORKBOOK.md sha256:af49d0e7e782 -->
+<!-- from WORKBOOK.md sha256:d4cb91248f20 -->
 
 **Discount rules**: search box "Search code or name…", columns **Name**, **Code**, **Type**
 (Percentage, Amount per unit, Buy X, get Y, Tiered), **Value** ("10%", "€0.50 per
@@ -167,13 +167,19 @@ fit, the value and what it applies to are the last to leave.
   **Activate** (on the inactive ones), and **Delete** (in the "⋮" menu; asks for confirmation). The employee has no
   actions.
 
+A rule opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
+
 #### Price list (detail)
-<!-- from WORKBOOK.md sha256:d10dcf639537 -->
+<!-- from WORKBOOK.md sha256:081e3b44118a -->
 It opens from the row and the bar's back arrow goes back to **Price Lists**; its title is the price list's name. At the top, the price list:
 **Code** with the tag **General**, **Customer group** ("Everybody" on the general one), **Currency**,
 **Tax**, **Validity** and **Status**, and in the bar **Edit**, **Make general**, **Deactivate /
 Activate** and **Delete**, the bin (whichever applies; with the same confirmations as in the table). Deleting it goes
-back to **Price Lists**.
+back to **Price Lists**. The price list has its own address: in the bar, **Copy link** (the icon alone; on a phone,
+inside the "⋮"), also for whoever only sees the price lists, copies it and says "Link copied".
 
 Below, **Prices**: search box "Search product or service…", columns **Item** (name),
 **Type** (Product or Service), **SKU**, **From** (the minimum quantity, with its unit), **Price** and
@@ -188,6 +194,11 @@ quantity are the last to leave.
   **Price**.
 - Row actions: **Edit** (price and minimum quantity; also by tapping the row) and **Remove** (asks for
   confirmation).
+
+A price opens in a window over the table, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the table as it was.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:587bcd5a75e3 -->
@@ -319,13 +330,15 @@ deactivating it.", "That price list is already deactivated.", "That price list i
 Involved: none
 
 ### PRICING-F06 See the prices of a price list
-<!-- from WORKBOOK.md sha256:4f238615bb58 -->
+<!-- from WORKBOOK.md sha256:052ed7abf0d8 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee, assistant
 Screen: Price list (detail)
 Steps:
 1. Tap a price list in the table: its detail opens.
 2. Search by name or SKU, filter by Type or sort.
+3. The price list has its own address: with **Copy link**, in the bar, it goes to someone else, who opens it as it
+   is.
 In: the price list's prices; of a product, its name, SKU, unit, catalog price and the quantity its prices are
 for, from Inventory, up to date; of a service, its name.
 Out: nothing. Through the API and the assistant, also the prices of a product or a service in every price
@@ -360,12 +373,13 @@ business.".
 Involved: Inventory, Services
 
 ### PRICING-F08 Change or remove a price
-<!-- from WORKBOOK.md sha256:d7e2c31486e6 -->
+<!-- from WORKBOOK.md sha256:3d66d87c937a -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price list (detail)
 Steps:
-1. **Edit** on the row: change **Price** or **From quantity** and **Save**.
+1. **Edit** on the row: change **Price** or **From quantity** and **Save**. That window has its own address: with **Copy link** it goes to someone else, who opens it as it is, and Back
+   closes it.
 2. **Remove** on the row and confirm "The price of Ground coffee from 1 kg will be removed. It will be charged at
    another list's price or the catalog's.".
 In: the price, by its row; the assistant, by the price list, the item and the minimum quantity (1 if it does not
@@ -375,7 +389,9 @@ the article costs on that list now from that quantity, read after removing it: t
 quantity, on a customer group's list the general list's, or else the catalog's; never the one it has just removed.
 If it fails: "That article already has a price in this list from that quantity.", "That price no longer
 exists.". The prices of a **deactivated** price list are not changed (as they are not added: "That price list is not
-available…"): the detail offers neither **+** nor **Edit**, only **Remove**.
+available…"): the detail offers neither **+** nor **Edit**, only **Remove**, and the link of one of its prices does
+not open the window. The link of a price that no longer exists says "That price no longer exists." and leaves the
+table.
 Involved: none
 
 ### PRICING-F09 See the discount rules
@@ -428,18 +444,20 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, **Cr
 Involved: Inventory, Services, Customers
 
 ### PRICING-F11 Edit a rule
-<!-- from WORKBOOK.md sha256:b67b12703367 -->
+<!-- from WORKBOOK.md sha256:5d9c4ff313b2 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists (Discounts tab)
 Steps:
-1. **Edit** on the row: **Editing rule — Happy hour**.
+1. **Edit** on the row: **Editing rule — Happy hour**. That window has its own address: with **Copy link** it goes to someone else, who opens it as it is, and Back
+   closes it.
 2. Change whatever you want and **Save**.
 In: only what changed; the assistant names the rule by its code or its name, or looks it up by what it takes
 off ("the coffee discount") and offers to change it, without creating another one or discounting a line of a check;
 if it changes the tiers, its card says each new tier as when creating it (PRICING-F10).
 Out: the rule and `pricing.rule.updated` (without changes, nothing).
-If it fails: the same refusals as when creating.
+If it fails: the same refusals as when creating. The link of a rule that no longer exists says "This discount rule
+does not exist." and leaves the list; whoever does not manage the price lists sees the list, without the window.
 Involved: Inventory, Services, Customers, Sales
 
 ### PRICING-F12 Deactivate or reactivate a rule

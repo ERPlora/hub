@@ -29,8 +29,10 @@ const props = withDefaults(
     /** The zone a new table goes to by default. */
     defaultZoneId?: string | null;
     canDelete?: boolean;
+    /** The table is open at its own address (Tables, not the floor plan): «Copy link», and the whole screen on a phone. */
+    copyLink?: boolean;
   }>(),
-  { defaultZoneId: null, canDelete: false },
+  { defaultZoneId: null, canDelete: false, copyLink: false },
 );
 
 const open = defineModel<boolean>('open', { default: false });
@@ -179,6 +181,8 @@ async function remove(): Promise<void> {
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="table-form"
+    :copy-link="copyLink"
+    :phone-layout="copyLink ? 'fullscreen' : 'sheet'"
     :title="editing ? $t('table.form.titleEdit') : $t('table.form.titleNew')"
     :pending="pending"
     :error="error"
