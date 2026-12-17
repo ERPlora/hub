@@ -295,7 +295,7 @@ msgstr "mensajes del chat"
 
 #: models.py:133
 msgid "email"
-msgstr "correo"
+msgstr "email"
 
 #: models.py:134
 msgid "blocked at"
