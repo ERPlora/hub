@@ -40,7 +40,9 @@
       "generated": "La mesa {table} ya tiene su QR.",
       "regenerated": "La mesa {table} tiene un QR nuevo. Imprímelo y cambia el anterior.",
       "failed": "No se ha podido generar el QR.",
-      "printFailed": "No se ha podido imprimir la hoja."
+      "printFailed": "No se ha podido imprimir la hoja.",
+      "download": "Descargar los QR en PDF",
+      "downloadFailed": "No se han podido descargar los QR: {reason}"
     },
     "sheet": {
       "title": "Códigos QR de las mesas",
@@ -100,7 +102,14 @@
       "acceptedPickupMessage": "Ya va a cocina. Se paga al recogerlo.",
       "acceptedDeliveryMessage": "Ya va a cocina. Se paga al recibirlo.",
       "rejected": "Rechazado",
-      "rejectedMessage": "El local no lo ha aceptado. Pide ayuda al personal."
+      "rejectedMessage": "El local no lo ha aceptado. Pide ayuda al personal.",
+      "cancelled": "Cancelado",
+      "cancelledMessage": "Lo has cancelado.",
+      "cancel": "Cancelar pedido",
+      "cancelTitle": "¿Cancelar este pedido?",
+      "cancelMessage": "Lo que pediste vuelve a tu pedido, para cambiarlo o enviarlo otra vez.",
+      "keep": "Mantenerlo",
+      "cancelOffline": "Sin conexión. Compruébala y vuelve a intentarlo."
     },
     "orders": {
       "columns": {

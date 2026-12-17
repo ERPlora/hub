@@ -133,7 +133,15 @@ def test_a_microsoft_account_that_lost_its_permission_asks_to_sign_in_with_micro
 )
 def test_a_letter_handed_to_an_account_that_already_stopped_says_what_that_account_needs(luis, stopped, why):
     stopped(people=(luis.person,), status="password_rejected")
-    letter = business_mail.Letter(ANA, "", "Factura", "Hola", uuid.uuid7(), "factura.pdf", b"%PDF-1.7", "application/pdf")
+    letter = business_mail.Letter(
+        to=ANA,
+        subject="Factura",
+        body="Hola",
+        key=uuid.uuid7(),
+        filename="factura.pdf",
+        content=b"%PDF-1.7",
+        content_type="application/pdf",
+    )
 
     with pytest.raises(business_mail.NotSent) as refused:
         sending.send_letter(as_person(luis, "hub_admin"), ADDRESS, letter)

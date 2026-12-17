@@ -1,9 +1,9 @@
 """What the Hub still has to hand to the accounts' servers, and when the task that resumes it has something to do: the
 ``pending`` it declares in ``apps.py``.
 
-An email has something to hand over while its ``next_attempt_at`` is set: a reply or a new email to send, the copy of
-one sent to keep in the sent folder, a chat's message to keep in the inbox. A delivery on its way holds the email until
-its ``claimed_until``; an account whose password was rejected waits until it is corrected.
+An email the Hub wrote has something to hand over while its ``next_attempt_at`` is set: a reply or a new email to send,
+or the copy of one sent to keep in the sent folder. A delivery on its way holds the email until its ``claimed_until``;
+an account whose password was rejected waits until it is corrected.
 """
 
 import datetime as dt
@@ -27,7 +27,7 @@ RETRY_MOST = dt.timedelta(hours=1)
 #: A reply or a new email that has not left yet.
 ON_ITS_WAY = (Message.Status.QUEUED, Message.Status.SENDING)
 
-SEND, COPY, INBOX = "send", "copy", "inbox"
+SEND, COPY = "send", "copy"
 
 
 def retry_after(attempts: int) -> dt.timedelta:
@@ -54,10 +54,8 @@ def keeps_its_sent(account: Account) -> bool:
 
 
 def step_of(message: Message) -> str | None:
-    """What ``message`` has to hand over: a chat's message, its copy in the inbox; one written here, itself until it
-    left and then its copy in the sent folder."""
-    if message.origin == Message.Origin.CHAT:
-        return INBOX
+    """What ``message`` has to hand over: one written here, itself until it left and then its copy in the sent
+    folder."""
     if message.origin != Message.Origin.HUB:
         return None
     if message.status in ON_ITS_WAY:

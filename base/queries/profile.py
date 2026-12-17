@@ -54,7 +54,6 @@ def profile_get(ctx: OperationContext, data: ProfileIn) -> dict[str, Any]:
         "language": profile.language if profile else "",
         "theme_mode": profile.theme_mode if profile else "",
         "palette": profile.palette if profile else "",
-        "ui_scale": profile.ui_scale if profile else 100,
         "role": role,
         "has_pin": has_pin(user),
         "pin_length": access_settings().pin_length,
@@ -72,10 +71,8 @@ def avatar_url(ctx: OperationContext, name: str) -> str:
     return media_url(hub_id(ctx.scope), name)
 
 
-def appearance_of(user) -> dict[str, str | int]:
+def appearance_of(user) -> dict[str, str]:
     """The appearance a person chose in «My profile», for the shell to paint on any device they enter;
     empty mode and palette, the business's."""
-    chosen = Profile.objects.filter(username=user.get_username()).values("theme_mode", "palette", "ui_scale").first()
-    if chosen:
-        return {"theme_mode": chosen["theme_mode"], "palette": chosen["palette"], "ui_scale": chosen["ui_scale"]}
-    return {"theme_mode": "", "palette": "", "ui_scale": 100}
+    chosen = Profile.objects.filter(username=user.get_username()).values("theme_mode", "palette").first()
+    return chosen or {"theme_mode": "", "palette": ""}

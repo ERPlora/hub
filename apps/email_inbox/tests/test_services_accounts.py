@@ -1,6 +1,6 @@
-"""Connecting, correcting and disconnecting an account, who sees it and which one the chat uses (EMAIL_INBOX-F01–F04):
-each tried against the fake mail servers before anything is kept, the password always sealed and never shown, and
-what the server said shown as it said it."""
+"""Connecting, correcting and disconnecting an account, and who sees it (EMAIL_INBOX-F01–F04): each tried against the
+fake mail servers before anything is kept, the password always sealed and never shown, and what the server said shown
+as it said it."""
 
 import logging
 import socket
@@ -543,27 +543,3 @@ def test_disconnecting_an_account_that_is_gone(owner):
             {"account_id": "01890000-0000-7000-8000-000000000000"},
             as_person(owner, "hub_owner"),
         )
-
-
-# The chat's account
-
-
-def test_the_chat_uses_one_account_at_a_time():
-    first, second = make_account(ADDRESS), make_account("info@salon.example")
-    run("email_inbox.account.set_chat", {"account_id": str(first.pk)})
-    out = run("email_inbox.account.set_chat", {"account_id": str(second.pk)})
-    assert out.account_id == second.pk
-    assert list(Account.objects.filter(is_chat=True)) == [second]
-    run("email_inbox.account.set_chat", {"account_id": None})
-    assert not Account.objects.filter(is_chat=True).exists()
-    assert recorded(events.ACCOUNT_UPDATED) == [
-        {"id": str(first.pk)},
-        {"id": str(first.pk)},
-        {"id": str(second.pk)},
-        {"id": str(second.pk)},
-    ]
-
-
-def test_the_chat_marks_no_account_that_is_gone():
-    with pytest.raises(NotFound):
-        run("email_inbox.account.set_chat", {"account_id": "01890000-0000-7000-8000-000000000000"})

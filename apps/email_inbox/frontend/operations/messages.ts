@@ -24,8 +24,8 @@ export interface MessageOut {
   id: string;
   conversation_id: string;
   direction: 'inbound' | 'outbound';
-  /** hub: sent from the Hub; mailbox: read from the mailbox; chat: written by the business's chat. */
-  origin: 'mailbox' | 'hub' | 'chat';
+  /** hub: sent from the Hub; mailbox: read from the mailbox. */
+  origin: 'mailbox' | 'hub';
   status: MessageStatus;
   from_name: string;
   from_address: string | null;

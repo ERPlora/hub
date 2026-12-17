@@ -40,6 +40,11 @@ class Line:
         return -self.amount if self.type in Movement.OUTFLOWS else self.amount
 
     @property
+    def by_hand(self) -> bool:
+        """Cash a person brought in or took out: not a sale's line, nor one another app recorded (a tip)."""
+        return self.type in Movement.MANUAL and not self.app
+
+    @property
     def cash(self) -> int:
         """What the line puts in (or takes out of) the drawer."""
         return self.signed_amount if self.method_type == CASH else 0

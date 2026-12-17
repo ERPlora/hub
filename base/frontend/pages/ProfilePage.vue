@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // The contact email shown here is never the email the person signs in with. Preferences are saved for the person, so
-// they follow them to any device, and are applied at once. The profile comes live (`base.profile.get`): a change saved
-// elsewhere repaints what the person has not touched. A profile that cannot be read offers nothing to save, only
-// «Retry».
+// they follow them to any device, and are applied at once; the interface size is this device's, for whoever uses it.
+// The profile comes live (`base.profile.get`): a change saved elsewhere repaints what the person has not touched. A
+// profile that cannot be read offers nothing to save, only «Retry».
 import { ImageUpload, type ImageUploadValue, InlineFeedback, UserAvatar } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, THEME_PALETTES, type ThemePalette, type ThemeScale, useUnsavedScreen } from '@erplora/ui/shell';
+import { AppPage, setThemeScale, THEME_PALETTES, THEME_SCALES, type ThemePalette, themeScale, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonRange, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
 import { computed, getCurrentInstance, ref, watch } from 'vue';
 
@@ -106,7 +106,7 @@ async function onPhoto(value: ImageUploadValue | null): Promise<void> {
 }
 
 // ── Preferences ──
-const prefs = ref<Preferences>({ language: '', theme_mode: '', palette: '', ui_scale: 100 });
+const prefs = ref<Preferences>({ language: '', theme_mode: '', palette: '' });
 const prefsError = ref('');
 watch(
   profile,
@@ -116,7 +116,6 @@ watch(
         language: value.language,
         theme_mode: value.theme_mode,
         palette: value.palette,
-        ui_scale: value.ui_scale ?? 100,
       };
     }
   },
@@ -126,6 +125,7 @@ watch(
 const LANGUAGES: ProfileLanguage[] = ['', 'es', 'en'];
 const MODES: Exclude<ProfileThemeMode, ''>[] = ['system', 'light', 'dark'];
 const PALETTES = THEME_PALETTES as readonly ThemePalette[];
+const SCALES = { min: THEME_SCALES[0], max: THEME_SCALES[THEME_SCALES.length - 1] };
 
 async function savePrefs(change: Partial<Preferences>): Promise<void> {
   const wanted = { ...prefs.value, ...change };
@@ -135,10 +135,14 @@ async function savePrefs(change: Partial<Preferences>): Promise<void> {
     const answer = await prefsCommand.run(wanted);
     if (answer.language === 'es' || answer.language === 'en') i18n.$i18n.locale = answer.language;
     if ('language' in change) sessionChanged();
-    if ('theme_mode' in change || 'palette' in change || 'ui_scale' in change) paintAppearance(wanted);
+    if ('theme_mode' in change || 'palette' in change) paintAppearance(wanted);
   } catch (reason) {
     prefsError.value = reason instanceof ApiError && reason.message ? reason.message : t('base.profile.prefs.failed');
   }
+}
+
+function chooseScale(scale: number): void {
+  prefsError.value = setThemeScale(scale) ? '' : t('base.profile.prefs.scaleNotKept');
 }
 
 // ── PIN ──
@@ -414,27 +418,27 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <ion-range
             data-testid="profile-scale"
             :aria-label="t('base.profile.prefs.scale')"
-            :min="80"
-            :max="120"
+            :min="SCALES.min"
+            :max="SCALES.max"
             :step="10"
             :ticks="true"
             :snaps="true"
             :pin="true"
-            :value="prefs.ui_scale"
-            @ion-change="savePrefs({ ui_scale: Number($event.detail.value) as ThemeScale })"
+            :value="themeScale"
+            @ion-change="chooseScale(Number($event.detail.value))"
           />
           <p
             class="profile__note"
             data-testid="profile-scale-value"
           >
-            {{ prefs.ui_scale }}%
+            {{ themeScale }}%
           </p>
           <ion-button
             fill="clear"
             size="small"
             data-testid="profile-appearance-business"
-            :disabled="!prefs.theme_mode && !prefs.palette && prefs.ui_scale === 100"
-            @click="savePrefs({ theme_mode: '', palette: '', ui_scale: 100 })"
+            :disabled="!prefs.theme_mode && !prefs.palette"
+            @click="savePrefs({ theme_mode: '', palette: '' })"
           >
             {{ t('base.profile.prefs.business') }}
           </ion-button>

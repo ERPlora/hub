@@ -22,8 +22,8 @@ from base.tests.test_assistant_asks import english_coverage_test, english_words_
 from .conftest import HUB_DB, in_hubs
 
 #: Taxes' assistant tools: its reads (the calculator, categories, rules, aliases and the business's tax region) and
-#: its writes (categories, aliases, rules one by one or in a batch, their end, deactivation and reactivation, and the
-#: region). ``tax.rule.get`` is ``INTERNAL``: it only names a rule on a confirmation card.
+#: its writes (categories, their correction, deactivation and reactivation, aliases, rules one by one or in a batch,
+#: their end, deactivation and reactivation, and the region). ``tax.rule.get`` is ``INTERNAL``: it only names a rule on a confirmation card.
 TOOLS = {
     "tax.rate.calculate",
     "tax.category.list",
@@ -36,6 +36,9 @@ TOOLS = {
     "tax.alias.resolve",
     "tax.settings.get",
     "tax.category.create",
+    "tax.category.rename",
+    "tax.category.deactivate",
+    "tax.category.activate",
     "tax.alias.create",
     "tax.rule.create",
     "tax.rule.bulk_create",
@@ -88,6 +91,9 @@ OWN_WORDS = [
     ("tax.alias.resolve", "el texto «IGIC 7», ¿a qué categoría corresponde?"),
     ("tax.settings.get", "¿llevamos IGIC en la tienda?"),
     ("tax.category.create", "haz una categoría para el calzado con su IVA"),
+    ("tax.category.rename", "la categoría «Calzdo» la escribí mal: que se llame Calzado"),
+    ("tax.category.deactivate", "la categoría fiscal del calzado sobra, que no salga más"),
+    ("tax.category.activate", "vuelvo a vender calzado: recupera su categoría fiscal"),
     ("tax.alias.create", "guarda el alias «menú diario» para la comida"),
     ("tax.rule.create", "el pan va al 4 %: dale su regla de IVA"),
     ("tax.rule.bulk_create", "mete de golpe los tipos de IVA de Francia de 2026"),
@@ -98,7 +104,7 @@ OWN_WORDS = [
 ]
 
 
-def test_tax_offers_its_eighteen_tools():
+def test_tax_offers_its_twenty_one_tools():
     """Taxes' assistant tools (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "tax" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
@@ -168,6 +174,9 @@ OWN_WORDS_EN = [
     ("tax.alias.list", "what words does it know from a spreadsheet?"),
     ("tax.alias.resolve", "what would «reduced 10» mean?"),
     ("tax.category.create", "make one for footwear, called Footwear, with its VAT"),
+    ("tax.category.rename", "I misspelt the footwear tax category: call it Footwear"),
+    ("tax.category.deactivate", "the footwear tax category is not needed, hide it"),
+    ("tax.category.activate", "footwear is back in the shop: let its VAT be chosen again"),
     ("tax.category.get", "what's the Spanish name of the food one?"),
     ("tax.category.list", "which VAT can a product have today?"),
     ("tax.rate.calculate", "a 60 € book: work out its VAT at the reduced rate"),

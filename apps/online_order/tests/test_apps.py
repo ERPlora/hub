@@ -66,9 +66,11 @@ def test_the_operations_of_the_app():
         "online_order.qr_code.list": ("query", "online_order.view_qr_code"),
         "online_order.qr_code.regenerate": ("command", "online_order.change_qr_code"),
         "online_order.qr_code.table": ("query", "online_order.change_qr_code"),
+        "online_order.qr_code.pdf": ("query", "online_order.view_qr_code"),
         "online_order.public.menu": ("query", "online_order.public"),
         "online_order.public.options": ("query", "online_order.public"),
         "online_order.public.send": ("command", "online_order.public"),
+        "online_order.public.cancel": ("command", "online_order.public"),
         "online_order.public.orders": ("query", "online_order.public"),
         "online_order.public.check": ("query", "online_order.public"),
         "online_order.public.pay": ("command", "online_order.public"),
@@ -92,6 +94,7 @@ def test_the_operations_of_the_app():
     }
     # Both are assistant tools; regenerating cannot be undone, so its card asks to type the confirmation.
     assert operations["online_order.qr_code.list"].ai_spec().risk == "normal"
+    assert operations["online_order.qr_code.pdf"].ai_spec().risk == "normal"
     assert operations["online_order.qr_code.regenerate"].ai_spec().risk == "high"
     # The read of the table said, as regenerating finds it, only names it on the card and checks it before the card.
     assert operations["online_order.qr_code.table"].ai is INTERNAL

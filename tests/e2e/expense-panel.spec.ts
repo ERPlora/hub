@@ -1,14 +1,15 @@
 // flow: EXPENSE-F10, EXPENSE-F12
 // The Panel of Expenses, the app's report with the balance in it: a year of expenses across categories and suppliers at
-// the three sizes and in both themes, a period with nothing in it, and whoever cannot see the business figures; next to
-// them, Invoicing's revenue report, whose layout it follows. The year it fills is its own and is wiped after it.
+// the three sizes and in both themes, any dates chosen, a period with nothing in it, and whoever cannot see the business
+// figures; next to them, Invoicing's revenue report, whose layout it follows. The year it fills is its own and is wiped
+// after it.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { uniqueName } from './business';
 import { snapAtSizes } from './expense-helpers';
 import { api } from './hub-api';
-import { hostPage, signedInSpanish } from './login';
+import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
@@ -40,6 +41,8 @@ const SUPPLIERS: [string, string, 'invoice' | 'receipt', number, (month: number)
 ];
 /** December's expenses as the balance counts them: the invoices' bases and the receipts' totals. */
 const DECEMBER = '6.679,00';
+/** July to December's, counted the same way: dates the selector has no calendar period for. */
+const JULY_TO_DECEMBER = '37.844,00';
 /** The December documents still to pay and when they fall due, in days from today. */
 const UNPAID: Record<string, number> = { 'Iberdrola Clientes': -10, 'Makro Cash & Carry': 4, 'Distribuciones Mahou': 7, 'Inmobiliaria Sol Levante': 12 };
 
@@ -140,6 +143,37 @@ test('EXPENSE-F10/F12: the Panel of a year of expenses, from the figures to the 
     await expect(page).toHaveURL(/supplier_id=/);
     await expect(page).toHaveURL(new RegExp(`period=${YEAR}-12`));
     await expect(shown(page).locator('.data-table')).toContainText('Makro Cash & Carry');
+  } finally {
+    await context.close();
+  }
+});
+
+test('EXPENSE-F12: «Fechas» counts the days chosen, keeps them on reloading and opens the list on them, at three sizes', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[2], FILLED);
+  context.setDefaultTimeout(30_000);
+  try {
+    await reportReady(page);
+    await shown(page).getByTestId('expense-period-type').click();
+    await page.locator('ion-select-popover ion-radio').filter({ hasText: /^Fechas$/ }).click();
+    await expect(page).toHaveURL(new RegExp(`period=${YEAR}-12-01(/|%2F)${YEAR}-12-31`));
+    await expect(shown(page).getByTestId('expense-period-previous')).toHaveCount(0);
+    await expect(shown(page).getByTestId('expense-period-start')).toBeVisible();
+    await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toContainText(DECEMBER);
+
+    await page.goto(`/expense/dashboard?period=${YEAR}-07-01/${YEAR}-12-31`);
+    await page.reload();
+    await reportReady(page);
+    await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toContainText(JULY_TO_DECEMBER);
+    await saveSessionForTheSweep(context);
+    await snapAtSizes(page, 'expense-panel-dates', 'light', SIZES);
+
+    await page.setViewportSize(SIZES[2]);
+    await shown(page).locator('[data-testid^="expense-category-"]').first().click();
+    await expect(page).toHaveURL(/\/expense\/expenses\?/);
+    await expect(page).toHaveURL(new RegExp(`date_from=${YEAR}-07-01&date_to=${YEAR}-12-31`));
+    await expect(shown(page).getByTestId('expense-period-end')).toBeVisible();
+    await expect(shown(page).getByTestId('expense-period-previous')).toHaveCount(0);
   } finally {
     await context.close();
   }

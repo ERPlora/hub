@@ -21,7 +21,7 @@ fixed sections, no dragging blocks around, no HTML or code of the user's. Changi
 content and the design are kept apart.
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:653bb3c0596e -->
+<!-- from WORKBOOK.md sha256:e0fa8a54c7ae -->
 
 - **Square Online, Wix and Squarespace**: templates that swap without losing the content, sections shown or hidden, a
   real preview beside the editor on a computer and in its own tab on a phone, a draft apart from what is published,
@@ -31,6 +31,8 @@ content and the design are kept apart.
   and with their price, never typed twice; no category chosen = all.
 - **Fresha and Booksy** (salons): the business's page with the gallery of its work, the opening hours with **today**
   highlighted, WhatsApp as the main button and how to get there.
+- **Fresha, Booksy, Square Online and Toast's restaurant websites**: **Book** in the top menu and as the header's first
+  button, to the business's own booking page, only while it takes bookings online.
 - **Google Business Profile**: the rating, the number of reviews, **Write a review** and the reviews as Google gives
   them, with their author and date, as its attribution rules ask
   (https://developers.google.com/maps/documentation/places/web-service/policies).
@@ -120,7 +122,7 @@ opens the page right at the catalog, with its **Copy link**, its QR and its **Do
 the note «Opens your website right at the catalog: print its QR for your tables or your counter.».
 
 #### The public page
-<!-- from WORKBOOK.md sha256:674812a51adc -->
+<!-- from WORKBOOK.md sha256:e4fdb0c7baa9 -->
 The chosen template with what is published, at the business's address: a sticky see-through top bar with the
 logo, the name, the sections' menu (folded on a phone) and **Log in** (an outline pill); a header with the cover photo
 (or, without one, a soft gradient of the palette, never empty), the title in large type, the tagline and two pills:
@@ -143,9 +145,9 @@ business's day, in the hub's time zone; the deployment's without one), the two s
 there is only one of them, under the heading: centred if the heading is centred and at the start if it is on the left
 (a lone chip takes its whole width); the address in a card with **Open the map**. A footer in columns:
 the name and the footer's line, links to the sections and **Log in**, and last the credit «© <year> ERPlora» (opened
-apart). With the business's **Chat** open and its button visible (CHAT-F05), a round button with the chat's icon
-floats at the bottom right, without text («Write to <business>» as its label and title; without a name, «Write to
-us»), and opens the business's chat page; the footer leaves room below so the end of the page is not covered. Motion is
+apart). If the business has turned on the chat's button in the **Chat** settings (it starts off) and has the chat
+open (CHAT-F05), a round button with the chat's icon floats at the bottom right, without text («Write to <business>»
+as its label and title; without a name, «Write to us»), and opens the business's chat page; the footer leaves room below so the end of the page is not covered. Motion is
 only a hover's transition (and none
 when the system asks for less). The browser's tab shows the logo or, without one, the name's initial in the main
 colour. It adapts to phone, tablet and computer (Bootstrap 5.3) with no sideways scrolling, in the
@@ -371,7 +373,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:1122b7ef787e -->
+<!-- from WORKBOOK.md sha256:5e7c515dad1d -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -382,10 +384,13 @@ Steps:
    the catalog, each product with its photo, its description and its allergens in that language.
 3. **Log in** leads to ERPlora's sign-in and, once signed in, to the app; with a session open, the address opens the
    app as always.
-4. If the business's Chat is open with its button visible, the round chat button at the bottom right opens the chat
-   page.
+4. If the business has turned on the chat's button in the Chat settings (it starts off) and has the chat open, the
+   round chat button at the bottom right opens the chat page.
 5. If Menus and combos has a menu published, the bar and the footer lead with «Our menus», which opens the
    business's menus' page.
+6. If Online booking takes bookings (its booking page is on), **Book** goes in the bar, after «Our menus», and is the
+   header's first button, ahead of «Chat on WhatsApp» (or «Contact us») and «Find us»; both open the business's booking
+   page.
 In: the business's address.
 Out: the published page, with its own security policy (no user scripts: only the page's bundle), without cookies and
 kept a minute by the browser; the tab shows the logo or the name's initial. The top bar spreads its links out on a
@@ -396,15 +401,17 @@ business's in **Settings › Business**, and a change of that name on erplora.co
 tells search engines which is its
 main address: the business's own domain if it opens there (BASE-F110), also from this address, which does not redirect
 because it is still the team's way in; without an own domain, this one. The chat button shows or goes at most a
-minute after its switch is turned on or off, or the Chat is opened or closed, and «Our menus», at most a minute after
-the first menu is published or the last one taken off (plus the minute the browser may keep the page).
+minute after its switch is turned on or off, or the Chat is opened or closed; «Our menus», at most a minute after
+the first menu is published or the last one taken off, and **Book**, at most a minute after the booking page is turned
+on or off (plus the minute the browser may keep the page).
 If it fails: not published, taken offline or with the app off, the address leads to the team's sign-in; whoever
 makes more than 60 reads a minute from one connection waits a moment. On the business's own domain it is the
-same page: **Log in**, the chat button and «Our menus» lead to its address on erplora.com and, with no page to
+same page: **Log in**, the chat button, «Our menus» and **Book** lead to its address on erplora.com and, with no page to
 show, the domain says there is nothing there. With the Chat off, without it or if it does not answer, the page comes
-without the button, and with Menus and combos off or no menu published, without «Our menus»: never with an error.
+without the button, and with Menus and combos off or no menu published, without «Our menus»; with Online booking off or
+its booking page off, without **Book**: never with an error.
 Involved: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05,
-COMBO-F16, COMBO-F17
+COMBO-F16, COMBO-F17, ONLINE_BOOKING-F01, ONLINE_BOOKING-F07
 
 ### WEBSITE-F11 Show a photo gallery
 <!-- from WORKBOOK.md sha256:a2cf25adf8c6 -->
@@ -543,7 +550,7 @@ header or the gallery. If the draft does not change, it says «No changes».
 | Image uploaded | Uploading an image | `id` | `website.image.uploaded` |
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:a8fd146d731a -->
+<!-- from WORKBOOK.md sha256:bc6ed85e43ce -->
 - It reacts to no notice of other apps and requires none (`requires = []`).
 - **Inventory** and **Services**, only if they are on in the business: the catalog reads them by the name of their
   queries (`inventory.product.list_for_sale` with `show_on_website=true`, `inventory.category.list`,
@@ -556,11 +563,18 @@ header or the gallery. If the draft does not change, it says «No changes».
   language). A copy published before the photos is painted without them until the next live read. A product's own photo
   is served to anyone by `/p/media/` (Inventory's `public_media`).
 - **Chat**, only if it is on in the business: the public page asks it by the name of its query `chat.public.page`
-  (CHAT-F05), with a context that can only read it (`chat.public`), whether it wants its button (`website_button`: open
-  and with the switch on), and keeps the answer a minute (`chat_button`), so a visit served from the kept page opens no
-  transaction. With the Chat off, without it or if it does not answer, there is no button, never an error. The button
+  (CHAT-F05), with a context that can only read it (`chat.public`), whether it wants its button (`website_button`: the
+  chat open to customers in its settings, `is_open`, and the button's switch on, which starts off), and keeps the
+  answer a minute
+  (`chat_button`), so a visit served from the kept page opens no transaction. With the Chat off, without it or if it does not answer, there is no button, never an error. The button
   leads to `/p/<slug>/chat` on the business's address and, on its own domain, to the same page on its address on
   erplora.com.
+- **Online booking**, only if it is on in the business: the public page asks it by the name of its query
+  `online_booking.public.page` (ONLINE_BOOKING-F01), with a context that can only read it (`online_booking.public`), and
+  keeps the answer a minute (`booking_link`); with the booking page off the query says it does not exist
+  (`online_booking.page_disabled`). With Online booking off, without it or with its page off, there is no **Book**,
+  never an error. It leads to `/p/<slug>/book` on the business's address and, on its own domain, to the same page on
+  its address on erplora.com.
 - From the platform: the hub's registry (its id, for the file store; `base.operations.hub_id`), the store
   `storages["hub_files"]` and the `/p/media/…` view (`base.storage`, `base.media`), the per-visitor limit
   (`base.throttle`) and the `/` entry (`base.public_home`, which calls the app's provider).

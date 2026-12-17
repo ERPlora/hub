@@ -1,7 +1,5 @@
 """The emails of a conversation (EMAIL_INBOX-F09, F10, F12, F14): newest first by pages, each with who sent it, to
-whom, its text with what it quotes apart, its files and, for what the Hub sent, its state and who sent it. And the
-conversation as the business's chat shows it to its visitor (``conversation.transcript``): oldest first, without
-notes nor anything of the mailbox."""
+whom, its text with what it quotes apart, its files and, for what the Hub sent, its state and who sent it."""
 
 import datetime as dt
 import uuid
@@ -9,12 +7,11 @@ import uuid
 import pytest
 from django.db import connections
 from django.test.utils import CaptureQueriesContext
-from live.context import system_context
-from live.errors import NotFound, PermissionDenied
+from live.errors import NotFound
 
 from base.tenancy.context import current_alias
 
-from .conftest import A, HUB_DB, NOW, as_person, make_account, make_conversation, make_message, run
+from .conftest import HUB_DB, NOW, as_person, make_account, make_conversation, make_message, run
 
 pytestmark = HUB_DB
 
@@ -201,62 +198,3 @@ def test_an_email_of_an_account_out_of_reach_or_gone_is_not_found(thread, make_u
         with pytest.raises(NotFound) as excinfo:
             run("email_inbox.message.get", {"id": str(wanted)}, as_person(diego, role="hub_owner"))
         assert excinfo.value.code == "email_inbox.no_access"
-
-
-# ── The chat's transcript ─────────────────────────────────────────────────────────────────────────────────────────────
-
-
-def transcript(conversation, **params):
-    return run("email_inbox.conversation.transcript", {"conversation_id": str(conversation.id), **params}, system_context(A))
-
-
-def test_the_chat_reads_the_conversation_oldest_first_without_the_mailbox_s_data(thread):
-    out = transcript(thread["ana"])
-    assert out.has_more is False
-    assert [(row.direction, row.author_name, row.text) for row in out.messages] == [
-        ("inbound", "Ana", "¿Tenéis hueco el jueves?"),
-        ("outbound", "Luis", "Sí, a las 10."),
-        ("outbound", "Recepción Salón", "Te esperamos."),
-        ("inbound", "Ana", "¡Gracias! Os mando el plano."),
-    ]
-    last = out.messages[-1]
-    assert (last.id, last.created_at) == (thread["again"].id, NOW)
-    assert [file.model_dump() for file in last.attachments] == [
-        {"id": "f1", "name": "plano.pdf", "content_type": "application/pdf", "size": 2048}
-    ]
-    assert set(type(last).model_fields) == {"id", "direction", "author_name", "text", "created_at", "attachments"}
-
-
-def test_what_the_hub_sends_is_there_from_when_it_is_saved(thread):
-    thread["answered"].status = "queued"
-    thread["answered"].save(update_fields=["status"])
-    assert "Sí, a las 10." in [row.text for row in transcript(thread["ana"]).messages]
-
-
-def test_the_chat_reads_back_from_the_oldest_it_has(thread):
-    newest = transcript(thread["ana"], limit=2)
-    assert ([row.id for row in newest.messages], newest.has_more) == ([thread["elsewhere"].id, thread["again"].id], True)
-    older = transcript(thread["ana"], before=str(thread["elsewhere"].id), limit=2)
-    assert ([row.id for row in older.messages], older.has_more) == ([thread["asked"].id, thread["answered"].id], False)
-
-
-def test_two_emails_of_the_same_instant_keep_their_order_by_id(thread):
-    thread["elsewhere"].sent_at = thread["again"].sent_at
-    thread["elsewhere"].save(update_fields=["sent_at"])
-    ordered = sorted([thread["elsewhere"].id, thread["again"].id])
-    assert [row.id for row in transcript(thread["ana"], limit=2).messages] == ordered
-    assert [row.id for row in transcript(thread["ana"], before=str(ordered[1]), limit=1).messages] == ordered[:1]
-
-
-def test_an_email_of_another_conversation_is_not_where_one_reads_back_from(thread):
-    with pytest.raises(NotFound):
-        transcript(thread["ana"], before=str(uuid.uuid4()))
-
-
-def test_nobody_but_the_system_reads_the_transcript(thread):
-    with pytest.raises(PermissionDenied):
-        run(
-            "email_inbox.conversation.transcript",
-            {"conversation_id": str(thread["ana"].id)},
-            as_person(thread["luis"], role="hub_owner"),
-        )

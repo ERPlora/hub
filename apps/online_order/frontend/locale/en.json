@@ -40,7 +40,9 @@
       "generated": "Table {table} has its QR.",
       "regenerated": "Table {table} has a new QR. Print it and swap the old one.",
       "failed": "The QR could not be generated.",
-      "printFailed": "The sheet could not be printed."
+      "printFailed": "The sheet could not be printed.",
+      "download": "Download the QR codes as PDF",
+      "downloadFailed": "The QR codes could not be downloaded: {reason}"
     },
     "sheet": {
       "title": "QR codes of the tables",
@@ -100,7 +102,14 @@
       "acceptedPickupMessage": "It is on its way to the kitchen. You pay when you pick it up.",
       "acceptedDeliveryMessage": "It is on its way to the kitchen. You pay when you receive it.",
       "rejected": "Rejected",
-      "rejectedMessage": "The restaurant did not accept it. Ask the staff for help."
+      "rejectedMessage": "The restaurant did not accept it. Ask the staff for help.",
+      "cancelled": "Cancelled",
+      "cancelledMessage": "You cancelled it.",
+      "cancel": "Cancel order",
+      "cancelTitle": "Cancel this order?",
+      "cancelMessage": "What you ordered goes back to your order, to change it or send it again.",
+      "keep": "Keep it",
+      "cancelOffline": "No connection. Check it and try again."
     },
     "orders": {
       "columns": {

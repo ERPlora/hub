@@ -17,14 +17,15 @@ import {
   EmptyState,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, toastError, useSession } from '@erplora/ui/shell';
-import { IonSelect, IonSelectOption } from '@ionic/vue';
+import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
 import RuleCreateModal from '../components/RuleCreateModal.vue';
 import RuleEndModal from '../components/RuleEndModal.vue';
+import StatusSelect from '../components/StatusSelect.vue';
+import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
@@ -33,12 +34,11 @@ import { countryChoices } from '../lib/countries';
 import { formatPercent } from '../lib/format';
 import { categoryFilter } from '../lib/pickers';
 import { OPERATION_CLASSES, ruleName, TAX_TYPES } from '../lib/rules';
-import type { RuleListIn, RuleOut, RuleStatusFilter } from '../operations/rules';
+import type { StatusFilter } from '../operations/fields';
+import type { RuleListIn, RuleOut } from '../operations/rules';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('tax');
-
-const STATUSES: readonly RuleStatusFilter[] = ['active', 'inactive', 'all'];
 
 const session = useSession();
 const canManage = computed(() => session.can('tax.manage'));
@@ -48,15 +48,10 @@ const client = useLiveClient();
 
 // ── The list ───────────────────────────────────────────────────────────────────────────────────
 const table = useServerTable({ sort: 'tax_category_key' });
-const ruleStatus = ref<RuleStatusFilter>('active');
+const ruleStatus = ref<StatusFilter>('active');
 /** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 watch([filters, ruleStatus], ([now, state]) => table.restart({ narrowed: Object.keys(now).length > 0 || state !== 'active' }));
-
-function setStatus(event: CustomEvent<{ value?: unknown }>): void {
-  const value = event.detail.value;
-  ruleStatus.value = STATUSES.includes(value as RuleStatusFilter) ? (value as RuleStatusFilter) : 'active';
-}
 
 const listParams = () => ({ ...filters.value, status: ruleStatus.value, ...table.query.value }) as RuleListIn;
 const { data: result, status, error, refresh } = useLiveList('tax.rule.list', listParams, () => table.windows.value);
@@ -147,8 +142,13 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
 ]);
 
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
-/** A row action that has no dialog to show its refusal (Restore) says it on the page. */
-const restoring = ref<string | null>(null);
+const deactivation = useCommand('tax.rule.deactivate');
+const { restoring, confirmOpen, askToDeactivate, deactivate, restore } = useActiveSwitch({
+  deactivation,
+  activation: useCommand('tax.rule.activate'),
+  refOf: (row: RuleOut) => ({ id: row.id }),
+  idOf: (row: RuleOut) => row.id,
+});
 
 const actions = computed<DataTableAction<RuleOut>[]>(() =>
   canManage.value
@@ -170,23 +170,6 @@ const actions = computed<DataTableAction<RuleOut>[]>(() =>
 const ending = ref<RuleOut | null>(null);
 const endOpen = ref(false);
 
-const deactivation = useCommand('tax.rule.deactivate');
-const deactivating = ref<RuleOut | null>(null);
-const confirmOpen = ref(false);
-
-const activation = useCommand('tax.rule.activate');
-
-async function restore(row: RuleOut): Promise<void> {
-  restoring.value = row.id;
-  try {
-    await activation.run({ id: row.id });
-  } catch (err) {
-    toastError(err instanceof Error ? err.message : String(err));
-  } finally {
-    restoring.value = null;
-  }
-}
-
 function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
   // The server checks the permission on every command; the page does not offer what it would refuse.
   if (!canManage.value) return;
@@ -194,23 +177,10 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
     ending.value = row;
     endOpen.value = true;
   } else if (actionId === 'deactivate' && row.is_active) {
-    deactivating.value = row;
-    deactivation.error.value = null;
-    confirmOpen.value = true;
+    askToDeactivate(row);
   } else if (actionId === 'restore' && !row.is_active) {
     void restore(row);
   }
-}
-
-async function deactivate(): Promise<void> {
-  const row = deactivating.value;
-  if (!row) return;
-  try {
-    await deactivation.run({ id: row.id });
-  } catch {
-    return; // The dialog shows `error`.
-  }
-  confirmOpen.value = false;
 }
 
 const creating = ref(false);
@@ -268,21 +238,10 @@ function create(): void {
       @retry="refresh()"
     >
       <template #filters>
-        <ion-select
-          data-testid="tax-rules-status"
-          interface="popover"
-          :aria-label="$t('tax.rules.status.label')"
-          :value="ruleStatus"
-          @ion-change="setStatus"
-        >
-          <ion-select-option
-            v-for="value in STATUSES"
-            :key="value"
-            :value="value"
-          >
-            {{ $t(`tax.rules.status.${value}`) }}
-          </ion-select-option>
-        </ion-select>
+        <StatusSelect
+          v-model="ruleStatus"
+          testid="tax-rules-status"
+        />
       </template>
       <template #empty>
         <EmptyState

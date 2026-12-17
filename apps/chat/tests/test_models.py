@@ -1,23 +1,40 @@
-"""Chat's models: one row of settings at most, pointing at an inbox account; one row per chat conversation, keyed by
-the hash of its key and gone with the inbox's conversation."""
+"""Chat's models: one row of settings at most, open to customers and without the website button by default; its own
+conversations, each with its customer's email, the card it is joined to and its messages and files."""
+
+import uuid
 
 import pytest
 from django.db import IntegrityError
 from live.operations import atomic
 
-from apps.chat.models import Conversation, Settings
-from apps.email_inbox.tests.conftest import make_account, make_conversation
+from apps.chat.models import Attachment, Conversation, Message, Settings
+from apps.customer.models import Customer
 
 from .conftest import HUB_DB
 
 pytestmark = HUB_DB
 
 
-def test_settings_default_to_no_account_and_the_website_button_shown():
+def conversation(email: str = "carmen@correo.example", **fields) -> Conversation:
+    fields.setdefault("token_hash", uuid.uuid4().hex * 2)
+    return Conversation.objects.create(email=email, language="es", **fields)
+
+
+def message(chat: Conversation, author: str = Message.Author.CUSTOMER, **fields) -> Message:
+    fields.setdefault("client_key", uuid.uuid4())
+    return Message.objects.create(conversation=chat, author=author, text="Hola", **fields)
+
+
+def test_settings_default_to_open_without_the_website_button():
     settings = Settings.objects.create()
     settings.refresh_from_db()
-    assert (settings.account, settings.website_button, settings.updated_by) == (None, True, "")
+    assert (settings.is_open, settings.website_button, settings.updated_by) == (True, False, "")
     assert settings.pk.version == 7
+
+
+def test_open_is_the_database_s_default_too():
+    # The code of before inserts settings without the column while a deploy migrates.
+    assert Settings._meta.get_field("is_open").db_default is True
 
 
 def test_there_is_one_row_of_settings_at_most():
@@ -26,28 +43,40 @@ def test_there_is_one_row_of_settings_at_most():
         Settings.objects.create()
 
 
-def test_disconnecting_the_account_leaves_the_settings_without_one():
-    account = make_account()
-    settings = Settings.objects.create(account=account)
-    account.delete()
-    settings.refresh_from_db()
-    assert settings.account is None
-
-
-def test_a_conversation_goes_with_its_inbox_conversation():
-    inbox = make_conversation(make_account())
-    chat = Conversation.objects.create(inbox_conversation=inbox, token_hash="a" * 64, language="es")
+def test_a_conversation_starts_open_unread_by_nobody_and_the_team_never_alerted():
+    chat = conversation()
+    chat.refresh_from_db()
     assert chat.pk.version == 7
-    assert chat.started_at is not None
-    inbox.delete()
-    assert not Conversation.objects.exists()
+    assert (chat.status, chat.customer, chat.last_message_preview) == (Conversation.Status.OPEN, None, "")
+    assert chat.started_at is not None and chat.last_message_at is not None and chat.updated_at is not None
+    assert (chat.unread_since, chat.team_alerted_at, chat.alert_claimed_until) == (None, None, None)
 
 
-def test_an_inbox_conversation_has_one_chat_conversation_and_a_key_opens_one():
-    account = make_account()
-    first, second = make_conversation(account), make_conversation(account, "luis@cliente.example")
-    Conversation.objects.create(inbox_conversation=first, token_hash="a" * 64, language="en")
+def test_a_key_opens_one_conversation():
+    chat = conversation()
     with pytest.raises(IntegrityError), atomic():
-        Conversation.objects.create(inbox_conversation=first, token_hash="b" * 64, language="en")
+        conversation(token_hash=chat.token_hash)
+
+
+def test_deleting_its_card_leaves_the_conversation_without_one():
+    card = Customer.objects.create(name="Carmen Ruiz", email="carmen@correo.example")
+    chat = conversation(customer=card)
+    card.delete()
+    chat.refresh_from_db()
+    assert chat.customer is None
+
+
+def test_a_message_is_kept_once_by_its_key():
+    chat = conversation()
+    kept = message(chat)
+    assert (kept.author, kept.author_name, kept.created_at is not None) == ("customer", "", True)
     with pytest.raises(IntegrityError), atomic():
-        Conversation.objects.create(inbox_conversation=second, token_hash="a" * 64, language="en")
+        message(chat, client_key=kept.client_key)
+
+
+def test_a_conversation_goes_with_its_messages_and_their_files():
+    chat = conversation()
+    sent = message(chat, author=Message.Author.TEAM, author_name="Marta")
+    Attachment.objects.create(message=sent, name="foto.jpg", content_type="image/jpeg", size=3, file_key="chat/x")
+    chat.delete()
+    assert not Message.objects.exists() and not Attachment.objects.exists()

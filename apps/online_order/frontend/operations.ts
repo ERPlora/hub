@@ -170,7 +170,7 @@ export interface PublicOrdersIn extends PublicCodeIn {
 /** An order the phone sent, as its customer sees it: never who decided it. */
 export interface PublicOrderOut {
   id: string;
-  status: 'pending' | 'accepted' | 'rejected';
+  status: 'pending' | 'accepted' | 'rejected' | 'cancelled';
   channel: 'dine_in' | 'takeaway' | 'delivery';
   /** When it is picked up or delivered, the business's `HH:MM`; none for a table's. */
   time: string | null;

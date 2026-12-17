@@ -35,7 +35,6 @@ export interface AccountOut {
   status: AccountStatus;
   status_message: string;
   transport: Transport;
-  is_chat: boolean;
   /** Its conversations with unread emails, in «Important». */
   unread: number;
   connected_at: string;

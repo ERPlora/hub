@@ -1,0 +1,10 @@
+/* The look of the tables' QR cards printed as a PDF (online_order/qr_cards.html), the same as the sheet the Hub prints:
+   black on white, three to a row, each with its dashed edge to cut it out. */
+@page { size: A4; margin: 12mm; }
+body { margin: 0; color: #000; background: #fff; font-family: sans-serif; }
+.qr-sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.qr-card { break-inside: avoid; padding: 5mm 3mm; border: 0.3mm dashed #000; text-align: center; }
+.qr-card p { margin: 0; }
+.qr-card__scan, .qr-card__detail { font-size: 11pt; }
+.qr-card__code { display: block; width: 45mm; height: 45mm; margin: 2mm auto; }
+.qr-card__title { font-size: 18pt; font-weight: 700; }
