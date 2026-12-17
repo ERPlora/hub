@@ -30,6 +30,8 @@ def test_the_events_of_the_settings_of_the_page_of_the_team_and_of_the_customers
         "CUSTOMER_LINKED": "chat.conversation.customer_linked",
         "CONVERSATION_ERASED": "chat.conversation.erased",
         "EMAILS_CHANGED": "chat.conversation.emails_changed",
+        "CONVERSATION_BLOCKED": "chat.conversation.blocked",
+        "CONVERSATION_UNBLOCKED": "chat.conversation.unblocked",
     }
     assert events.ALL == list(own().values())
 

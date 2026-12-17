@@ -41,6 +41,7 @@ class ConversationOut(Schema):
     unread: bool = Field(description="Whether a message of the customer is still unread by the team.")
     replies_left: int = Field(description="How many answers the team may still send until the customer writes again.")
     emails: bool = Field(description="Whether the customer gets each answer by email; no once they stopped them.")
+    blocked: bool = Field(description="Whether the team blocked the customer's email: they can no longer write.")
     started_at: dt.datetime = Field(description="When it started.")
     last_message_at: dt.datetime = Field(description="When its last message was written.")
     last_message_preview: str = Field(description="The start of its last message.")

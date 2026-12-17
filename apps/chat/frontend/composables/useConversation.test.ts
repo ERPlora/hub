@@ -1,7 +1,8 @@
 // A customer's conversation on the chat page, through base's public door: the newest messages when the page opens with a
 // key, the earlier ones on demand, each message sent once (its own key, the same on a retry), the first with the
 // customer's email, and the newest read again every 10 s while the page is open, also out of sight, so an answer rings
-// in a tab in the background. Each read also says whether the customer gets the team's answers by email.
+// in a tab in the background. Each read also says whether the customer gets the team's answers by email, and whether
+// the business blocked the conversation.
 import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -147,6 +148,56 @@ describe('useConversation', () => {
     answerSecond({ messages: [], has_more: false, emails: true });
     await flush();
     expect(chat.emails.value).toBe(false);
+    scope.stop();
+  });
+
+  it('says whether the business blocked the conversation as each read says, and not before the first', async () => {
+    const { api } = door({
+      'chat.public.messages': [
+        { messages: [message('m1')], has_more: false, emails: true, blocked: true },
+        { messages: [message('m1')], has_more: false, emails: true, blocked: false },
+      ],
+    });
+    const { chat, scope } = start(api, { [STORED]: KEY });
+    expect(chat.blocked.value).toBe(false);
+    await flush();
+    expect(chat.blocked.value).toBe(true);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(chat.blocked.value).toBe(false);
+    scope.stop();
+  });
+
+  it('a message refused because the business blocked the conversation says it is blocked', async () => {
+    const blocked = new ApiError(403, 'chat.blocked', 'You cannot write in this chat.');
+    const { api } = door({
+      'chat.public.messages': [{ messages: [message('m1')], has_more: false, emails: true, blocked: false }],
+      'chat.public.send': [blocked],
+    });
+    const { chat, keys, scope } = start(api, { [STORED]: KEY });
+    await flush();
+    await expect(chat.send({ text: 'Hola', attachments: [] })).rejects.toBe(blocked);
+    expect([chat.blocked.value, keys.key.value]).toEqual([true, KEY]);
+    scope.stop();
+  });
+
+  it('a first message refused for a blocked email leaves the page free to send with another one', async () => {
+    const blocked = new ApiError(403, 'chat.blocked', 'You cannot write in this chat.', { email: 'You cannot write in this chat.' });
+    const { api } = door({ 'chat.public.send': [blocked] });
+    const { chat, scope } = start(api);
+    await expect(chat.send({ text: 'Hola', attachments: [] })).rejects.toBe(blocked);
+    expect(chat.blocked.value).toBe(false);
+    scope.stop();
+  });
+
+  it('a key that opens nothing forgets that its conversation was blocked', async () => {
+    const { api } = door({
+      'chat.public.messages': [{ messages: [message('m1')], has_more: false, emails: true, blocked: true }, NOT_FOUND],
+    });
+    const { chat, scope } = start(api, { [STORED]: KEY });
+    await flush();
+    expect(chat.blocked.value).toBe(true);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect([chat.lost.value, chat.blocked.value]).toEqual([NOT_FOUND.message, false]);
     scope.stop();
   });
 
