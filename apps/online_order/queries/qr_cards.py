@@ -40,6 +40,13 @@ def drawn(url: str) -> str:
     return "data:image/png;base64," + base64.b64encode(qr_image(url, "png")).decode("ascii")
 
 
+def card_words(number: str, zone_name: str | None) -> dict:
+    """What a card says, in the language active: what scanning does, the table and, when it has one, its zone. The
+    sheet and the receipt printer's card say the same."""
+    words = {"scan": gettext("Scan to order"), "title": gettext("Table %(number)s") % {"number": number}}
+    return {**words, "detail": zone_name} if zone_name else words
+
+
 def cards_page(ctx: OperationContext, rows) -> str:
     """The whole A4 page of the cards of ``rows``, with its look in itself, in the language of ``ctx``."""
     with translation.override(ctx.language):
@@ -48,15 +55,7 @@ def cards_page(ctx: OperationContext, rows) -> str:
             {
                 "language": ctx.language,
                 "title": gettext("QR codes of the tables"),
-                "scan": gettext("Scan to order"),
-                "cards": [
-                    {
-                        "title": gettext("Table %(number)s") % {"number": row.number},
-                        "detail": row.zone_name,
-                        "image": drawn(row.url),
-                    }
-                    for row in rows
-                ],
+                "cards": [{**card_words(row.number, row.zone_name), "image": drawn(row.url)} for row in rows],
             },
         )
 
