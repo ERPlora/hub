@@ -8,9 +8,11 @@
 // or service…», a Type filter, 50 a page by item. «+» adds a price; a row is edited or removed (asking
 // first). A list that does not exist says so; the bar's Back returns to the lists. Its prices are in its own currency; the catalog's,
 // in the business's (its country's; a dash until it answers), and only a list in the business's
-// currency can be made general.
+// currency can be made general. The list is at its own address, which «Copy link» in the bar copies, and a price opens
+// in its window with an address of its own, which the table keeps.
 import {
   ConfirmDialog,
+  CopyLinkButton,
   DataTable,
   type DataTableAction,
   type DataTableColumn,
@@ -18,8 +20,9 @@ import {
   EmptyState,
   InlineFeedback,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref } from 'vue';
@@ -120,8 +123,15 @@ const listFormOpen = ref(false);
 const confirmAction = ref<ListAction | null>(null);
 const activate = useCommand('pricing.price_list.activate');
 
-const editingItem = ref<PriceItemOut | null>(null);
-const itemFormOpen = ref(false);
+const client = useLiveClient();
+/** The price open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. Its
+ *  list may still be loading then: only a list known to be deactivated keeps it closed. */
+const { record, shown: editingItem, open: itemFormOpen, show: openItemForm, create: newItem } = useRecordWindow<PriceItemOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('pricing.price_item.get', { id }),
+  readError: () => t('pricing.items.loadError'),
+  allowed: () => canManage.value && list.value?.is_active !== false,
+});
 const removing = ref<PriceItemOut | null>(null);
 const removeOpen = ref(false);
 const remove = useCommand('pricing.price_item.remove');
@@ -141,11 +151,6 @@ async function activateList(): Promise<void> {
   } catch {
     toastError(activate.error.value?.message || t('pricing.lists.rowError'));
   }
-}
-
-function openItemForm(row: PriceItemOut | null): void {
-  editingItem.value = row;
-  itemFormOpen.value = true;
 }
 
 async function confirmRemove(): Promise<void> {
@@ -174,46 +179,49 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
     back-href="/pricing/lists"
   >
     <template
-      v-if="canManage && list"
+      v-if="list"
       #actions
     >
-      <ion-button
-        data-testid="pricing-detail-edit"
-        @click="listFormOpen = true"
-      >
-        {{ $t('pricing.lists.actions.edit') }}
-      </ion-button>
-      <ion-button
-        v-if="canMakeDefault"
-        data-testid="pricing-detail-default"
-        @click="confirmAction = 'default'"
-      >
-        {{ $t('pricing.lists.actions.makeDefault') }}
-      </ion-button>
-      <ion-button
-        v-if="list.is_active && !list.is_default"
-        data-testid="pricing-detail-deactivate"
-        color="danger"
-        @click="confirmAction = 'deactivate'"
-      >
-        {{ $t('pricing.lists.actions.deactivate') }}
-      </ion-button>
-      <ion-button
-        v-if="!list.is_active"
-        data-testid="pricing-detail-activate"
-        :disabled="activate.pending.value"
-        @click="activateList"
-      >
-        {{ $t('pricing.lists.actions.activate') }}
-      </ion-button>
-      <TopbarButton
-        v-if="!list.is_default"
-        data-testid="pricing-detail-delete"
-        icon="ion:trash-outline"
-        color="danger"
-        :label="$t('pricing.lists.actions.delete')"
-        @press="confirmAction = 'delete'"
-      />
+      <CopyLinkButton data-testid="pricing-detail-copy-link" />
+      <template v-if="canManage">
+        <ion-button
+          data-testid="pricing-detail-edit"
+          @click="listFormOpen = true"
+        >
+          {{ $t('pricing.lists.actions.edit') }}
+        </ion-button>
+        <ion-button
+          v-if="canMakeDefault"
+          data-testid="pricing-detail-default"
+          @click="confirmAction = 'default'"
+        >
+          {{ $t('pricing.lists.actions.makeDefault') }}
+        </ion-button>
+        <ion-button
+          v-if="list.is_active && !list.is_default"
+          data-testid="pricing-detail-deactivate"
+          color="danger"
+          @click="confirmAction = 'deactivate'"
+        >
+          {{ $t('pricing.lists.actions.deactivate') }}
+        </ion-button>
+        <ion-button
+          v-if="!list.is_active"
+          data-testid="pricing-detail-activate"
+          :disabled="activate.pending.value"
+          @click="activateList"
+        >
+          {{ $t('pricing.lists.actions.activate') }}
+        </ion-button>
+        <TopbarButton
+          v-if="!list.is_default"
+          data-testid="pricing-detail-delete"
+          icon="ion:trash-outline"
+          color="danger"
+          :label="$t('pricing.lists.actions.delete')"
+          @press="confirmAction = 'delete'"
+        />
+      </template>
     </template>
 
     <div class="pricing-detail">
@@ -291,6 +299,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
         <DataTable
           v-if="!blocked"
           v-model:search="table.search.value"
+          v-model:record="record"
           testid="pricing-items"
           server-side
           searchable
@@ -317,7 +326,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           @page-size-change="table.setPageSize"
           @sort-change="table.setSort"
           @row-click="openItemForm"
-          @add="openItemForm(null)"
+          @add="newItem()"
           @action="onAction"
           @retry="refresh()"
         >

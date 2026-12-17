@@ -1,7 +1,8 @@
 // A record opened from a list has an address of its own, as in Odoo, Shopify or Linear. In a window over the list
-// (`open=<id>&modal=record`, kept by the list's DataTable): a category of Services, a group of Customers, a product's
-// card and a category of Inventory and a group of Modifiers. As its own page: a session of Cash register and a
-// customer's card. At 390, 834 and 1440 each one comes back after a reload, opens from its link in a new tab, closes
+// (`open=<id>&modal=record`, kept by the list's DataTable; the discount rules' table writes it with its prefix,
+// `rules.open`): a category, a service and a voucher of Services, a group of Customers, a product's card and a
+// category of Inventory, a group of Modifiers, a table and a zone of Tables, and a discount rule and a price of a price
+// list. As its own page: a session of Cash register, a customer's card and a price list. At 390, 834 and 1440 each one comes back after a reload, opens from its link in a new tab, closes
 // with Back and copies its link with «Copy link», which says so in a toast. Opened from a link with no list behind it,
 // closing it puts the list in its place instead of adding an entry.
 // flow: SERVICE-F07
@@ -9,6 +10,9 @@
 // flow: CUSTOMER-F03, CUSTOMER-F27
 // flow: INVENTORY-F06, INVENTORY-F25
 // flow: MODIFIER-F04
+// flow: SERVICE-F02, SERVICE-F13
+// flow: TABLE-F04, TABLE-F06
+// flow: PRICING-F06, PRICING-F08, PRICING-F11
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -16,6 +20,7 @@ import { forgetSessions, freshSession } from './cash-session-helpers';
 import { createCard, e2eName, cleanUp as cleanCustomers } from './customer-helpers';
 import { api } from './hub-api';
 import { cleanInventory, createCategory, createProduct, stamp } from './inventory-helpers';
+import { cleanPricing, CODE, createProduct as createPricedProduct, newList, newRule } from './pricing-helpers';
 import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
@@ -25,6 +30,8 @@ import { toastSaying } from './toast-helpers';
 
 const COPIED = /^(Link copied|Enlace copiado)$/;
 const MODIFIER_GROUP = 'E2E Rec';
+/** The zones of this spec, and the tables in them. */
+const ZONES = "select id from table_zone where name like 'E2E Rec %'";
 const opened = new Set<string>();
 
 test.afterAll(() => {
@@ -33,6 +40,8 @@ test.afterAll(() => {
   cleanCustomers();
   cleanInventory();
   psql(`delete from modifier_modifiergroup where name like '${MODIFIER_GROUP} %'`);
+  cleanPricing();
+  psql([`delete from table_table where zone_id in (${ZONES})`, `delete from table_zone where id in (${ZONES})`].join('; '));
 });
 
 test.beforeEach(async ({ context }) => {
@@ -60,6 +69,8 @@ const entries = (page: Page): Promise<number> => page.evaluate(() => window.hist
 
 /** A record that opens in a window over its list. */
 interface InAWindow {
+  /** The prefix its table writes its parameters with (`rules.` for the second table of a screen). */
+  prefix?: string;
   /** Its list, searched down to it. */
   list: string;
   id: string;
@@ -74,13 +85,15 @@ interface InAWindow {
 
 async function opensInItsWindow(page: Page, context: BrowserContext, record: InAWindow): Promise<void> {
   const close = (tab: Page) => record.window(tab).locator(`[data-testid=${record.close}]`).click();
+  const prefix = (record.prefix ?? '').replaceAll('.', '\\.');
+  const searched = new RegExp(`[?&]${prefix}search=`);
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
     await page.goto(record.list);
     await record.row(page).click();
     await record.shows(page);
-    await expect(page).toHaveURL(new RegExp(`[?&]open=${record.id}&modal=record$`));
-    await expect(page).toHaveURL(/[?&]search=/);
+    await expect(page).toHaveURL(new RegExp(`[?&]${prefix}open=${record.id}&${prefix}modal=record$`));
+    await expect(page).toHaveURL(searched);
 
     await page.reload();
     await record.shows(page);
@@ -93,7 +106,7 @@ async function opensInItsWindow(page: Page, context: BrowserContext, record: InA
     await close(page);
     await expect(record.window(page)).toBeHidden();
     await expect(page).not.toHaveURL(/open=|modal=/);
-    await expect(page).toHaveURL(/[?&]search=/);
+    await expect(page).toHaveURL(searched);
     await page.goForward();
     await expect(page).toHaveURL(link);
     await record.shows(page);
@@ -111,7 +124,7 @@ async function opensInItsWindow(page: Page, context: BrowserContext, record: InA
     await page.goBack();
     await expect(record.window(page)).toBeHidden();
     await expect(page).not.toHaveURL(/open=|modal=/);
-    await expect(page).toHaveURL(/[?&]search=/);
+    await expect(page).toHaveURL(searched);
     await expect(record.row(page)).toBeVisible();
   }
 }
@@ -276,5 +289,127 @@ test('CUSTOMER-F03: a customer card opens as its own page, comes back on a reloa
     listedAfterBack: false,
     copy: 'customer-detail-copy-link',
     shot: 'customer-card',
+  });
+});
+
+test('SERVICE-F02: a service opens in a window at its own address, comes back on a reload and from its link, and Back closes it', async ({ page, context }) => {
+  await login(page, A, '/service/services');
+  const name = named('Record service');
+  const service = await post<{ id: string }>(context, '/service/services', { name, price: 2000, duration_minutes: 30, tax_category_key: 'service.generic' });
+  const window = modal('service-form');
+  await opensInItsWindow(page, context, {
+    list: `${A}/service/services?search=${encodeURIComponent(name)}`,
+    id: service.id,
+    row: rowOf('service-services', service.id),
+    window,
+    shows: (tab) => holds(window(tab), 'service-form-name', name),
+    copy: 'service-form-copy-link',
+    close: 'service-form-close',
+    shot: 'service',
+  });
+});
+
+test('SERVICE-F13: a voucher opens in a window at its own address, comes back on a reload and from its link, and Back closes it', async ({ page, context }) => {
+  await login(page, A, '/service/packages');
+  const service = await post<{ id: string }>(context, '/service/services', { name: named('Record cut'), price: 2000, duration_minutes: 30, tax_category_key: 'service.generic' });
+  const name = named('Record voucher');
+  const voucher = await post<{ id: string }>(context, '/service/packages', { name, max_uses: 5, items: [{ service_id: service.id }] });
+  const window = modal('service-package-form');
+  await opensInItsWindow(page, context, {
+    list: `${A}/service/packages?search=${encodeURIComponent(name)}`,
+    id: voucher.id,
+    row: rowOf('service-packages', voucher.id),
+    window,
+    shows: (tab) => holds(window(tab), 'service-package-form-name', name),
+    copy: 'service-package-form-copy-link',
+    close: 'service-package-form-close',
+    shot: 'voucher',
+  });
+});
+
+test('TABLE-F06: a zone opens in a window at its own address, comes back on a reload and from its link, and Back closes it', async ({ page, context }) => {
+  await login(page, A, '/table/zones');
+  const name = `E2E Rec ${stamp()}`;
+  const zone = await post<{ id: string }>(context, '/table/zones', { name });
+  const window = modal('table-zone-form');
+  await opensInItsWindow(page, context, {
+    list: `${A}/table/zones?search=${encodeURIComponent(name)}`,
+    id: zone.id,
+    row: rowOf('table-zones', zone.id),
+    window,
+    shows: (tab) => holds(window(tab), 'table-zone-form-name', name),
+    copy: 'table-zone-form-copy-link',
+    close: 'table-zone-form-close',
+    shot: 'zone',
+  });
+});
+
+test('TABLE-F04: a table opens in a window at its own address, comes back on a reload and from its link, and Back closes it', async ({ page, context }) => {
+  await login(page, A, '/table/tables');
+  const zone = await post<{ id: string }>(context, '/table/zones', { name: `E2E Rec ${stamp()}` });
+  const number = String(Date.now() % 1_000_000);
+  const table = await post<{ id: string }>(context, '/table/tables', { zone_id: zone.id, number, capacity: 4 });
+  const window = modal('table-form');
+  await opensInItsWindow(page, context, {
+    list: `${A}/table/tables?search=${number}`,
+    id: table.id,
+    row: rowOf('table-tables', table.id),
+    window,
+    shows: (tab) => holds(window(tab), 'table-form-number', number),
+    copy: 'table-form-copy-link',
+    close: 'table-form-close',
+    shot: 'table',
+  });
+});
+
+test('PRICING-F11: a discount rule opens in a window at its own address, comes back on a reload and from its link, and Back closes it', async ({ page, context }) => {
+  await login(page, A, '/pricing/lists');
+  const rule = await newRule(page, stamp(), 'R', { rule_type: 'fixed', amount: 50, applies_to: 'all' });
+  const window = modal('pricing-rule-form');
+  await opensInItsWindow(page, context, {
+    prefix: 'rules.',
+    list: `${A}/pricing/lists?view=rules&rules.search=${encodeURIComponent(rule.code)}`,
+    id: rule.id,
+    row: rowOf('pricing-rules', rule.id),
+    window,
+    shows: (tab) => holds(window(tab), 'pricing-rule-form-name', rule.name),
+    copy: 'pricing-rule-form-copy-link',
+    close: 'pricing-rule-form-close',
+    shot: 'discount-rule',
+  });
+});
+
+test('PRICING-F08: a price of a list opens in a window at its own address, comes back on a reload and from its link, and Back closes it', async ({ page, context }) => {
+  await login(page, A, '/pricing/lists');
+  const s = stamp();
+  const list = await newList(page, s, 'P');
+  const name = `E2E Pricing record ${s}`;
+  const product = await createPricedProduct(context, name, `${CODE}-${s}`, 1500);
+  const item = await post<{ id: string }>(context, '/pricing/price_items', { price_list_id: list.id, product_id: product.id, price: 1200 });
+  const window = modal('pricing-item-form');
+  await opensInItsWindow(page, context, {
+    list: `${A}/pricing/lists/${list.id}?search=${encodeURIComponent(name)}`,
+    id: item.id,
+    row: rowOf('pricing-items', item.id),
+    window,
+    shows: (tab) => expect(window(tab).locator('ion-title')).toContainText(name),
+    copy: 'pricing-item-form-copy-link',
+    close: 'pricing-item-form-close',
+    shot: 'price',
+  });
+});
+
+test('PRICING-F06: a price list opens as its own page, comes back on a reload and from its link, and Back leaves it for the lists', async ({ page, context }) => {
+  await login(page, A, '/pricing/lists');
+  const list = await newList(page, stamp(), 'L');
+  await opensAsItsPage(page, context, {
+    list: `${A}/pricing/lists?search=${encodeURIComponent(list.code)}`,
+    listPath: /\/pricing\/lists(\?.*)?$/,
+    recordPath: new RegExp(`/pricing/lists/${list.id}$`),
+    row: rowOf('pricing-lists', list.id),
+    shows: (tab) => shown(tab).locator('[data-testid=pricing-detail-summary]'),
+    listedAfterBack: false,
+    copy: 'pricing-detail-copy-link',
+    shot: 'price-list',
   });
 });

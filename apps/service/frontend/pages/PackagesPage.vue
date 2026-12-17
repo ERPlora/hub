@@ -5,7 +5,8 @@
 // Status (Active, Archived, Deleted) —, «Search package…», by order then name, 50 a page; the Status
 // filter on Deleted is the view of the deleted vouchers somebody bought. Above, «Vouchers with no
 // customer» for whoever may see them. A row offers Edit, Movements, Sold vouchers and Delete (with its
-// confirmation); in the deleted view only Movements and Sold vouchers, and the row opens the sales.
+// confirmation); in the deleted view only Movements and Sold vouchers, and the row opens the sales. Edit and the row
+// open the form, which has an address of its own while it shows a package.
 import {
   ConfirmDialog,
   DataTable,
@@ -14,8 +15,9 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
@@ -110,18 +112,20 @@ const actions = computed<DataTableAction<PackageOut>[]>(() => {
 });
 
 // The form and the sheets
-const editing = ref<PackageOut | null>(null);
-const formOpen = ref(false);
+const client = useLiveClient();
+/** The package open in its form, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<PackageOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('service.package.get', { id }),
+  readError: () => t('service.packages.loadError'),
+  allowed: () => canChange.value && !deletedView.value,
+});
 const salesOf = ref<PackageOut | null>(null);
 const salesOpen = ref(false);
 const movementsOf = ref<PackageOut | null>(null);
 const movementsOpen = ref(false);
 const orphansOpen = ref(false);
 
-function openForm(current: PackageOut | null): void {
-  editing.value = current;
-  formOpen.value = true;
-}
 function openSales(current: PackageOut): void {
   salesOf.value = current;
   salesOpen.value = true;
@@ -191,6 +195,7 @@ function onRowClick(row: PackageOut): void {
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="service-packages"
       :list-query="{ operation: 'service.package.list', params: listParams() }"
       fill
@@ -219,7 +224,7 @@ function onRowClick(row: PackageOut): void {
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @row-click="onRowClick"
-      @add="openForm(null)"
+      @add="create()"
       @action="onAction"
       @retry="refresh()"
     >

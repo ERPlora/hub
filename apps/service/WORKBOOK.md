@@ -119,6 +119,10 @@ botón **Guardar cambios** y, debajo, **Profesionales que lo hacen** (SERVICE-F3
 histórico y las citas ya reservadas.» y, si Citas tiene citas próximas con él, «{count} citas
 próximas siguen usando este servicio. Conservan su reserva, precio y duración; solo dejan de
 admitirse reservas nuevas.».
+Un servicio se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba. En la vista de archivados, un enlace no abre la ventana.
 
 La foto del servicio (SERVICE-F34 y F35): para quien puede editar servicios, el formulario lleva «Foto»,
 con la foto (o las iniciales y «Sin foto: se ven sus iniciales»), «Elegir de la librería» y «Subir foto»
@@ -154,6 +158,10 @@ Arriba, **Bonos sin cliente** (solo responsable, propietario y administrador). T
 «Buscar paquete…», columnas **Nombre, Descuento, Precio cerrado, Líneas** y **Estado** (Activo,
 Archivado o Eliminado). En **Filtros**, el filtro de Estado en **Eliminado** cambia a la vista de los bonos
 eliminados del catálogo que alguien compró: por fila solo **Movimientos** y **Bonos vendidos**.
+Un bono se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba. En la vista de eliminados, un enlace no abre la ventana.
 **Nuevo paquete** abre el formulario: **Nombre, Tipo de descuento** (Porcentaje o Importe fijo),
 **Descuento (%)** o **Descuento (<moneda>)**, **Precio cerrado (<moneda>)** (en la moneda del negocio:
 «Precio cerrado (PLN)» en Polonia; sin el código, «Descuento (importe)» y «Precio cerrado», mientras el
@@ -308,14 +316,16 @@ Estado: hecho
 Actor: responsable, asistente
 Pantalla: Servicios
 Pasos:
-1. Toca la fila del servicio o su **Editar**: se abre «Editando servicio — Corte de mujer» con sus datos.
+1. Toca la fila del servicio o su **Editar**: se abre «Editando servicio — Corte de mujer» con sus datos. Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el
+   atrás la cierra.
 2. Cambia Nombre, Tarifa, Precio, Duración, Margen después, Categoría o Categoría fiscal (esta no se puede vaciar).
 3. Pulsa **Guardar cambios**: el formulario se cierra y la tabla se pone al día sola.
 Entra: el servicio completo.
 Sale: el servicio cambiado (`service.service.updated`); se cambia solo lo que se tocó. Las citas ya
 reservadas conservan el nombre, el precio y la duración que tenían; los bonos ya vendidos no cambian.
 Si falla: los mismos motivos que al darlo de alta, cada uno debajo de su campo; un servicio que ya no existe,
-«Ese servicio no existe en este negocio.». Un servicio cuya categoría se eliminó sale «Sin categoría» y se guarda sin problema.
+«Ese servicio no existe en este negocio.», también desde su enlace, que deja la lista; quien no puede editar los
+servicios ve la lista, sin la ventana. Un servicio cuya categoría se eliminó sale «Sin categoría» y se guarda sin problema.
 Cambiar el coste interno es de quien ve los costes: a quien no los ve se le rechaza como una operación sin permiso.
 Implicados: SERVICE-F31, BASE-F119, APPOINTMENT-F02
 
@@ -521,7 +531,8 @@ Actor: responsable (editar), propietario y administrador (eliminar)
 Pantalla: Bonos y paquetes
 Pasos:
 1. Toca la fila o su **Editar** («Editando paquete — Bono 5 cortes»): cambia Nombre, Descuento, Precio
-   cerrado, Vigencia o Usos; las líneas no se cambian. Pulsa **Guardar cambios**.
+   cerrado, Vigencia o Usos; las líneas no se cambian. Pulsa **Guardar cambios**. Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el
+   atrás la cierra.
 2. Para quitarlo del catálogo pulsa **Eliminar** y confirma.
 3. Para ver lo vendido de un bono eliminado, en **Filtros** elige **Eliminado** en Estado.
 Entra: el bono del catálogo.
@@ -531,7 +542,9 @@ Al eliminar (`service.package.deleted`), el bono sale del catálogo y ya no se p
 vendidos se siguen gastando, ajustando y anulando igual. Un bono eliminado que nadie compró no sale
 en ninguna vista.
 Si falla: al guardar, dentro del formulario, el motivo («Ese paquete no existe en este negocio.» si se
-eliminó entretanto) o los mismos que al crearlo, debajo de su campo; al eliminar, el motivo en la confirmación.
+eliminó entretanto) o los mismos que al crearlo, debajo de su campo; al eliminar, el motivo en la confirmación. El
+enlace de un bono que ya no existe dice «Ese paquete no existe en este negocio.» y deja la lista; quien no puede editar
+los bonos ve la lista, sin la ventana.
 Implicados: SERVICE-F12, SERVICE-F16
 
 ### SERVICE-F14 Vender un bono a una clienta
