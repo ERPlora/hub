@@ -10,7 +10,7 @@ import { capture } from './captures';
 import { expenseToReview, forgetExpenses, insertExpense } from './expense-helpers';
 import { api } from './hub-api';
 import { appsOnForTheFile } from './local-owner-apps';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -59,6 +59,7 @@ test('EXPENSE-F10: the figures over the list add up what it shows, whole in ever
   test.setTimeout(180_000);
   await page.setViewportSize(SIZES[2]);
   await login(page, A, `/expense/expenses?period=all&search=${encodeURIComponent(SUPPLIER)}`);
+  await saveSessionForTheSweep(page.context());
   await expect(shown(page).locator(ROW)).toHaveCount(4);
   // 121.00 + 50.00 + 1,234,567.89 spent; the one to review is not confirmed yet; only yesterday's is overdue.
   await expect(value(page, 'spent')).toHaveText('€1,234,738.89');
