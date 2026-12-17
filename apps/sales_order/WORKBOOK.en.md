@@ -174,7 +174,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:4e899a7b528b -->
+<!-- from WORKBOOK.md sha256:74af777dad74 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -193,10 +193,10 @@ In: the active products of Inventory with their tax category, their stock, their
 one's price for that customer, from Price lists (their group's price list or, without one, the catalog's), without VAT;
 each product's VAT rate, from Taxes.
 Out: the lines on screen, not saved yet. A product out of stock can be ordered, with its notice.
-If it fails: "The products could not be loaded" with "Retry". A product without a tax category does not come out: it
-could not be invoiced. If the new customer's prices do not load, the order says "The prices for this customer could not
+If it fails: "The products could not be loaded" with "Retry". A product without a tax category, or with one that was
+deactivated in Taxes, does not come out: it could not be invoiced. If the new customer's prices do not load, the order says "The prices for this customer could not
 be loaded" with "Retry", and until they are it is neither saved nor delivered.
-Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18
+Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
 
 ### SALES_ORDER-F03 Repeat the last order with today's prices
 <!-- from WORKBOOK.md sha256:33398017fe58 -->

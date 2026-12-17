@@ -5,15 +5,15 @@
 // `.ws-icon-<name>` sets `--ws-icon` to that icon's own data URL, and only filled shapes qualify: an outline icon draws
 // its strokes through ion-icon's CSS classes (`ionicon-stroke-width`), which a mask never sees (X's mark carries
 // `ionicon-fill-none` but no stroke: in a mask it is its filled letter, as the brand draws it).
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { SITE_CSS } from '../__tests__/site-css';
+
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SITE_CSS = readFileSync(join(HERE, 'site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const UI_PACKAGE = join(HERE, '..', '..', '..', '..', 'packages', 'ui', 'package.json');
 
 /** Each hook and the Ionicons icon it is. */

@@ -353,6 +353,10 @@ msgctxt "website"
 msgid "Book"
 msgstr "Reservar"
 
+msgctxt "website"
+msgid "Chat"
+msgstr "Chat"
+
 msgctxt "website cta"
 msgid "Find us"
 msgstr "Cómo llegar"

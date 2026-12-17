@@ -131,6 +131,11 @@ const label = computed(() => {
 </template>
 
 <style scoped>
+.expense-period {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .expense-period__controls {
   display: flex;
   align-items: center;

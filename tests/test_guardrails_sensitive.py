@@ -237,6 +237,7 @@ UNMARKED_FIGURES: dict[str, str] = {
     "cash_register.session.closing_summary": ONE_SESSION,
     "invoice.invoice.revenue": COUNTED,
     "invoice.invoice.revenue_breakdown": COUNTED,
+    "invoice.invoice.totals": COUNTED,
     "sale.sale.by_staff": COUNTED,
     "sale.sale.last_7_days": COUNTED,
     "sale.sale.stats": COUNTED,

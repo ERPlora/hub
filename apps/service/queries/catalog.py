@@ -3,7 +3,7 @@
 from functools import partial
 from uuid import UUID
 
-from django.db.models import Case, CharField, Q, Value, When
+from django.db.models import Case, CharField, Value, When
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
 from live.operations import operation
@@ -20,6 +20,7 @@ from apps.service.schemas.catalog import (
 )
 from apps.service.schemas.fields import NoIn, ServiceRefIn
 from apps.service.schemas.service_images import ServiceImageSuggestIn, ServiceImageSuggestOut
+from apps.tax.queries.categories import chargeable, not_chargeable
 from base import images
 from base.queries.catalog_images import image_suggestion, titled_search
 from base.ordering import list_order_for
@@ -29,7 +30,7 @@ SERVICE_NOT_FOUND = _("That service does not exist in this business.")
 SERVICE_AMBIGUOUS = _("“%(said)s” matches several services: %(names)s. Say which one.")
 
 #: Offered services that cannot be charged: no tax category, or one that Taxes deactivated.
-UNTAXED = Q(tax_category__isnull=True) | Q(tax_category__is_active=False)
+UNTAXED = not_chargeable()
 
 SERVICE_ORDER = {
     "name": ("name",),
@@ -84,7 +85,7 @@ def _services():
 
 
 def needs_tax_setup(service: Service) -> bool:
-    return service.tax_category is None or not service.tax_category.is_active
+    return not chargeable(service.tax_category)
 
 
 SERVICE_FIELDS = (
@@ -187,9 +188,7 @@ def list_services(ctx: OperationContext, params: ServiceListIn) -> dict:
         if params.status == "unconfigured":
             services = services.filter(UNTAXED)
         elif params.status == "active":
-            services = services.filter(
-                tax_category__isnull=False, tax_category__is_active=True
-            )
+            services = services.exclude(UNTAXED)
     if params.search:
         services = services.filter(contains_text(params.search, "name", "category__name", "sku"))
     if params.name:
@@ -309,9 +308,7 @@ def list_for_sale(ctx: OperationContext, params: ServiceForSaleIn) -> dict:
 def catalog_status(ctx: OperationContext, data: NoIn) -> dict:
     offered = Service.objects.filter(is_active=True)
     services = offered.count()
-    sellable = offered.filter(
-        tax_category__isnull=False, tax_category__is_active=True
-    ).count()
+    sellable = offered.exclude(UNTAXED).count()
     return {
         "services": services,
         "sellable_services": sellable,

@@ -8,7 +8,7 @@
 // on a phone, each card captured, in Spanish. At the till with a dish on the check, the team answers from that window,
 // closes it and the check and its total are still there; in the installed app, the device's notice of the message opens
 // the window straight on its conversation, over the till.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { arrivalCard, bellSays, bellTotal, holdArrival } from './action-center';
 import { capture } from './captures';
@@ -21,7 +21,9 @@ import {
   barWindow,
   chatSpec,
   conversationOf,
+  countNotes,
   messagesBy,
+  notes,
   readEveryConversation,
   sendText,
   teamAt,
@@ -49,24 +51,6 @@ const SCREENS = [
   { name: 'home', path: '/', size: PHONE },
 ] as const;
 
-/** Counts the notes the page's Web Audio is asked to play, and still plays them: what the chime rings. */
-async function countNotes(context: BrowserContext, page: Page): Promise<void> {
-  await context.addInitScript(() => {
-    const scope = window as unknown as { __chatNotes: number; AudioContext: typeof AudioContext };
-    scope.__chatNotes = 0;
-    const Real = scope.AudioContext;
-    scope.AudioContext = class extends Real {
-      createOscillator(): OscillatorNode {
-        scope.__chatNotes += 1;
-        return super.createOscillator();
-      }
-    };
-  });
-  await page.reload();
-}
-
-const notes = (page: Page): Promise<number> => page.evaluate(() => (window as unknown as { __chatNotes: number }).__chatNotes);
-
 /** The topbar's chat window is open over `path`, which the page never left. */
 async function windowOver(page: Page, path: string): Promise<void> {
   await expect(barWindow(page)).toBeVisible();
@@ -85,7 +69,8 @@ for (const [n, screen] of SCREENS.entries()) {
     const text = `Hola, ¿hacéis encargos para el domingo? (${n})`;
     const { context, page } = await teamAt(browser, screen.path, screen.size);
     await readEveryConversation(context);
-    await countNotes(context, page);
+    await countNotes(context);
+    await page.reload();
     const before = await bellTotal(context);
     await bellSays(page, before);
     // The browser lets a page sound only after a touch or a key on it.

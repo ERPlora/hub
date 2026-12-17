@@ -7,7 +7,7 @@
 const PLACES = 3;
 const SCALE = 10n ** BigInt(PLACES);
 
-export type QuantityRead = { ok: true; value: string | null } | { ok: false };
+export type QuantityRead = { ok: true; value: string | null } | { ok: false; zero?: true };
 
 /** The decimal mark of a typed figure normalised to a point, or `null` when it cannot be one. */
 function withDecimalPoint(raw: string): string | null {
@@ -20,12 +20,14 @@ function withDecimalPoint(raw: string): string | null {
   return raw;
 }
 
-/** What a quantity field holds: `{ ok, value }` with the API decimal (`null` when empty), or `{ ok: false }`. */
-export function readQuantity(text: string): QuantityRead {
+/** What a quantity field holds: `{ ok, value }` with the API decimal (`null` when empty), or `{ ok: false }`; with
+ *  `positive`, a zero is refused too (`zero: true`). */
+export function readQuantity(text: string, { positive = false } = {}): QuantityRead {
   const raw = text.trim().replaceAll(' ', '');
   if (raw === '') return { ok: true, value: null };
   const normalized = withDecimalPoint(raw);
   if (normalized === null || !/^\d+(\.\d{1,3})?$/.test(normalized)) return { ok: false };
+  if (positive && toThousandths(normalized) === 0n) return { ok: false, zero: true };
   return { ok: true, value: normalized };
 }
 

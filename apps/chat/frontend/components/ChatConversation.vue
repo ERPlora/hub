@@ -2,12 +2,14 @@
 // The open chat page's own part: the conversation, in the same window as ERPlora's support chat with the business's
 // words. Before the first message, the customer's email goes above the box, sent with it, and who uses it under the box;
 // once the conversation has its key, under it, whether its answers go by email. A key that opens nothing goes back to
-// the start, which says so. A conversation the business blocked takes no message, and says why above the box.
+// the start, which says so. A conversation the business blocked takes no message, and says why above the box. Each new
+// answer of the business rings.
 import { InlineFeedback, PrivacyNotice, SupportChat, type SupportChatDraft } from '@erplora/ui/components';
 import { type ApiClient, ApiError, useRecaptcha } from '@erplora/ui/sdk';
 import { shallowRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useAnswerRing } from '../composables/useAnswerRing';
 import { useAttachments } from '../composables/useAttachments';
 import { useConversation } from '../composables/useConversation';
 import { useConversationKey } from '../composables/useConversationKey';
@@ -38,6 +40,7 @@ const emailError = shallowRef('');
 const conversation = useConversation(props.api, keys, { contact: () => ({ email: email.value.trim(), website: website.value }) });
 const { thread, loading, failed, lost, emails, blocked, send, loadEarlier, retry } = conversation;
 const choice = useEmails(props.api, keys, conversation);
+useAnswerRing(thread);
 const { shown, attachmentUrl, open } = useAttachments(
   {
     fetch: (attachment) => props.api.call('chat.public.attachment', { key: key.value, attachment_id: attachment.id }),

@@ -330,8 +330,10 @@ por debajo de su mínimo, «Elige al menos N en «Grupo».»; por encima de su m
 «Grupo».»; una opción repetida donde no se puede, ««Opción» no se puede repetir.»; unos descuentos que
 dejarían el plato por debajo de cero, «Estas opciones dejan el precio de «Plato» por debajo de cero.»; una
 opción con suplemento en un artículo que se vende a peso o por medida, ««Artículo» se vende a peso o por
-medida: no admite una opción con suplemento.». La línea no entra.
-Implicados: SALE-F11
+medida: no admite una opción con suplemento.»; una opción con categoría fiscal propia que se desactivó en
+Impuestos, ««Opción» no se puede vender: su categoría fiscal no está activa en Impuestos.», hasta que se
+reactive o se le elija otra. La línea no entra.
+Implicados: SALE-F11, TAX-F21
 
 ### MODIFIER-F08 Que el suplemento salga en la comanda de cocina
 Estado: hecho

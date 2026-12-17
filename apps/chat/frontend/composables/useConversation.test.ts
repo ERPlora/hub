@@ -1,7 +1,8 @@
 // A customer's conversation on the chat page, through base's public door: the newest messages when the page opens with a
 // key, the earlier ones on demand, each message sent once (its own key, the same on a retry), the first with the
-// customer's email, and the newest read again every 10 s while the page is in sight. Each read also says whether the
-// customer gets the team's answers by email, and whether the business blocked the conversation.
+// customer's email, and the newest read again every 10 s while the page is open, also out of sight, so an answer rings
+// in a tab in the background. Each read also says whether the customer gets the team's answers by email, and whether
+// the business blocked the conversation.
 import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -284,7 +285,7 @@ describe('useConversation', () => {
     scope.stop();
   });
 
-  it('reads the newest messages again every 10 s while the page is in sight, and stops when it goes', async () => {
+  it('reads the newest messages again every 10 s, also out of sight, and at once when the page comes back', async () => {
     const { api, calls } = door({
       'chat.public.messages': [
         { messages: [message('m1')], has_more: false },
@@ -299,16 +300,16 @@ describe('useConversation', () => {
     expect(chat.loading.value).toBe(false);
     await becomes('hidden');
     await vi.advanceTimersByTimeAsync(30_000);
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(5);
     await becomes('visible');
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(6);
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(calls).toHaveLength(4);
+    expect(calls).toHaveLength(7);
     scope.stop();
     await vi.advanceTimersByTimeAsync(30_000);
     await becomes('hidden');
     await becomes('visible');
-    expect(calls).toHaveLength(4);
+    expect(calls).toHaveLength(7);
   });
 
   it('starts reading again once the first message gives the conversation its key', async () => {
