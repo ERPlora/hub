@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // A quote written on its sheet (INVOICE-F36), a whole page that is the document itself: what is seen is what its PDF
-// prints. The bar holds Back, its title and what can be done with it (download its PDF, email it, mark it as sent,
-// accepted or rejected, «Save»); an accepted or partially invoiced one opens the sheet of its next invoice (INVOICE-F35).
-// While a draft or pending, whoever makes quotes writes it; answered or invoiced, or for whoever only looks, the page is
-// the A4 the server prints of it, with a button for each of its invoices. On a phone the total and «Save» stay below. Its
-// template is chosen in the bar or in «⋮», and the sheet shows its logo and its colour (INVOICE-F39). While it is
-// written, the page offers the assistant its tool, and what the assistant proposes waits on the sheet for the person to
-// accept or undo it (INVOICE-F40).
-import { InlineFeedback, StatusPill, useAssistantPageTools } from '@erplora/ui/components';
+// prints. The bar holds Back, its title, «Copy link» once saved and what can be done with it (download its PDF, email
+// it, mark it as sent, accepted or rejected, «Save»); an accepted or partially invoiced one opens the sheet of its next
+// invoice (INVOICE-F35). While a draft or pending, whoever makes quotes writes it; answered or invoiced, or for whoever
+// only looks, the page is the A4 the server prints of it, with a button for each of its invoices. On a phone the total
+// and «Save» stay below. Its template is chosen in the bar or in «⋮», and the sheet shows its logo and its colour
+// (INVOICE-F39). While it is written, the page offers the assistant its tool, and what the assistant proposes waits on
+// the sheet for the person to accept or undo it (INVOICE-F40).
+import { CopyLinkButton, InlineFeedback, StatusPill, useAssistantPageTools } from '@erplora/ui/components';
 import { AppPage, TopbarButton, useNarrowPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
@@ -102,6 +102,10 @@ function invoiceIt(): void {
     back-href="/invoice/quotes"
   >
     <template #actions>
+      <CopyLinkButton
+        v-if="quote"
+        data-testid="quote-sheet-copy-link"
+      />
       <SheetTemplatePicker
         v-if="editable && ready"
         :templates="templates"

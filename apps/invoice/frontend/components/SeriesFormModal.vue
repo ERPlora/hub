@@ -29,6 +29,8 @@ const props = defineProps<{
   series: SeriesOut | null;
   /** The year a new series starts on (the business's). */
   year: number;
+  /** The series is open at its own address: «Copy link», and the whole screen on a phone. */
+  copyLink?: boolean;
 }>();
 
 const open = defineModel<boolean>('open', { required: true });
@@ -158,6 +160,8 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="invoice-series-form"
+    :copy-link="copyLink"
+    :phone-layout="copyLink ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="editing ? $t('invoice.series.form.save') : $t('invoice.series.form.create')"
     :cancel-label="$t('invoice.cancel')"
