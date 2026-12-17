@@ -15,4 +15,4 @@ export interface InvoiceDueOut {
 }
 
 /** What the list's status filter takes: the statuses an invoice keeps, and the overdue ones. */
-export type InvoiceStatusFilter = InvoiceStatus | 'overdue';
+export type InvoiceStatusFilter = InvoiceStatus | 'pending' | 'overdue';

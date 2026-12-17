@@ -455,7 +455,8 @@ Sale: nada guardado. Las cifras:
 - Gastos por categoría y proveedores con más gasto: los gastos del periodo, con el mismo criterio que Gastos;
   de los proveedores, los cinco con más gasto.
 Si falla: «No se pudo cargar el balance» con el motivo y «Reintentar». Un periodo que aún no ha empezado,
-también unas fechas que empiezan después de hoy, da ese mismo aviso con el motivo «Ese periodo aún no ha empezado.».
+también unas fechas que empiezan después de hoy, no es un fallo: debajo del selector sale «Ese periodo aún no ha
+empezado.» y cada bloque dice que no hay datos, sin «Reintentar».
 Implicados: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 Ver en el Inicio el balance del periodo

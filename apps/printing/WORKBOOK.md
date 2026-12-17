@@ -1233,8 +1233,8 @@ unidades de la moneda (12.50), con `decimals` si no son 2, y las fechas, ya escr
 | Campo | Qué es |
 |---|---|
 | `job_key` | Clave de idempotencia de quien pide (≤ 128): dos peticiones con la misma clave son **un** trabajo; la segunda contesta `duplicate: true` con el que ya estaba. Sin clave, Impresión pone una. |
-| `document_type` | Uno de los ocho que la impresora sabe pintar: `receipt`, `kitchen_order`, `invoice`, `delivery_note`, `barcode_label`, `cash_session_report`, `prebill`, `generic`. Otro es 422. |
-| `document` | El documento **estructurado** (objeto JSON, ≤ 512 KB): nunca HTML para una térmica. Los campos son los que lee `crates/peripherals/src/escpos.rs` de la app (abajo). |
+| `document_type` | Uno de los que la impresora sabe pintar: `receipt`, `kitchen_order`, `invoice`, `delivery_note`, `barcode_label`, `cash_session_report`, `prebill`, `qr_card`, `generic`. Otro es 422. |
+| `document` | El documento **estructurado** (objeto JSON, ≤ 512 KB): nunca HTML para una térmica. Los campos son los que lee `crates/peripherals/src/escpos` de la app (abajo). |
 | `format` | `receipt` (térmica, de fábrica) o `a4` (impresora del sistema). |
 | `html` | La página A4 completa (≤ 2 MB, sin scripts) cuando `format` es `a4`; obligatoria entonces y prohibida si no. |
 | `usage` | La función: `receipt`, `kitchen`, `bar` o `label`. Sin ella sale del documento: `kitchen_order` → cocina, `barcode_label` → etiquetas, el resto → tiques. |
@@ -1303,6 +1303,12 @@ Campos del documento que lee la impresora (los demás se ignoran):
 - `cash_session_report`: `receipt_id` (la sesión), `date`, `cashier`, `opening_balance`, `closing_balance`,
   `transactions` (`label`, `amount`).
 - `delivery_note`: `receipt_id`, `customer_name`, `delivery_address`, `items` (`name`, `quantity`).
+- `qr_card`, la tarjeta del QR de una mesa: `title` (la mesa, «Mesa 4»), `detail` (su zona), `scan` (lo que hace
+  escanear, «Escanea para pedir») y `qr_data` (la dirección de la página de la mesa, que abre su QR). Exige `qr_data`
+  (422 si falta). La app del dispositivo la pinta de arriba abajo, con el QR a unos 35 mm (HUB_PERIPHERALS-F17 de
+  ERPlora/app). Una app del dispositivo anterior a este papel rechaza el trabajo (`unknown_document_type`): vuelve a
+  la cola hasta 5 entregas y queda fallido con «Este dispositivo no ha podido preparar el documento. Actualiza la app
+  de ERPlora.». Hoy no la pide ninguna app; la pedirá Pedidos online desde la fila de cada mesa (hub#3643).
 - `generic`: `title` y cualquier par clave–valor.
 
 **Lo que hace `base` con `/ws/print`.** El protocolo: `hello` con la sesión en el primer mensaje y el `deviceId`, `ready`, `claim`, `job`,

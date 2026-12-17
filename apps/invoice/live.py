@@ -24,6 +24,8 @@ live("invoice.invoice.by_source", on=E.INVOICE_EVENTS)
 # What came in and what is still to be collected (INVOICE-F44, INVOICE-F45).
 live("invoice.invoice.revenue", on=E.INVOICE_EVENTS)
 live("invoice.invoice.revenue_breakdown", on=E.INVOICE_EVENTS)
+# What the documents of the list add up to, what is still to be collected and what is overdue (INVOICE-F16).
+live("invoice.invoice.totals", on=E.INVOICE_EVENTS)
 live("invoice.invoice.document", on=[*E.INVOICE_EVENTS, *E.TEMPLATE_EVENTS, BUSINESS_LOGO_CHANGED])
 # The address proposed is the one on the customer's card.
 live(

@@ -69,6 +69,9 @@ msgstr "Una factura completa necesita «%(field)s»."
 msgid "A full invoice needs “tax_breakdown”: one {rate, base, tax} per VAT rate."
 msgstr "Una factura completa necesita «tax_breakdown»: un {rate, base, tax} por cada tipo de IVA."
 
+msgid "A QR card needs the address its code opens (“qr_data”)."
+msgstr "Una tarjeta QR necesita la dirección que abre su código («qr_data»)."
+
 #, python-format
 msgid "A job that is printing or has printed is not cancelled; this one is %(status)s."
 msgstr "Un trabajo que se está imprimiendo o ya se imprimió no se cancela; este está %(status)s."
@@ -179,6 +182,9 @@ msgstr "Cierre de caja"
 
 msgid "Pre-bill"
 msgstr "Cuenta preliminar"
+
+msgid "QR card"
+msgstr "Tarjeta QR"
 
 msgid "That printer cannot print this paper: A4 pages go to the system printer and receipts to a receipt printer."
 msgstr "Esa impresora no imprime este papel: las páginas A4 van a la impresora del sistema y los tiques a una impresora de tiques."

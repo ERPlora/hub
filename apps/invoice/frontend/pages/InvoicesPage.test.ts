@@ -126,6 +126,7 @@ describe('InvoicesPage: the live list', () => {
     ]);
     expect(columns.find((c) => c.key === 'status')?.filter?.options).toEqual([
       { value: 'issued', label: 'Issued' },
+      { value: 'pending', label: 'Still to collect' },
       { value: 'overdue', label: 'Overdue' },
       { value: 'paid', label: 'Paid' },
       { value: 'cancelled', label: 'Cancelled' },
