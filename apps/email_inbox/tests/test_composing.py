@@ -6,7 +6,7 @@ import email
 from email import policy
 from uuid import UUID
 
-from django.utils import translation
+from django.utils import formats, translation
 
 from apps.email_inbox import composing
 from apps.email_inbox.composing import File, Outgoing
@@ -151,3 +151,87 @@ def test_the_files_go_attached():
     assert attached.get_filename() == "presupuesto.pdf"
     assert attached.get_content_type() == "application/pdf"
     assert attached.get_content() == b"%PDF-1.7 fake"
+
+
+# ── Bcc, reply to all and forwards ──────────────────────────────────────────────────────────────────────────────────
+
+BOSS = ("Marta", "marta@salon.example")
+
+
+def test_bcc_goes_in_the_envelope_and_never_in_the_headers_the_others_get():
+    message = composing.compose(outgoing(cc=(("", "eva@cliente.example"),), bcc=(BOSS,)))
+
+    assert [address for _, address in email.utils.getaddresses(message.recipients())] == [
+        "ana@cliente.example",
+        "eva@cliente.example",
+        "marta@salon.example",
+    ]
+    assert parsed(message)["Bcc"] is None
+    assert "marta@" not in message.message().as_string()
+
+
+def test_the_copy_its_sender_keeps_says_its_bcc():
+    kept = email.message_from_bytes(composing.raw(outgoing(bcc=(BOSS,))), policy=policy.default)
+
+    assert kept["Bcc"] == "Marta <marta@salon.example>"
+    assert kept["To"] == "Ana López <ana@cliente.example>"
+
+
+def test_an_email_without_bcc_is_kept_without_the_header():
+    kept = email.message_from_bytes(composing.raw(outgoing()), policy=policy.default)
+
+    assert kept["Bcc"] is None
+
+
+def entry(address: str, name: str = "") -> dict:
+    return {"address": address, "name": name}
+
+
+def test_a_reply_to_all_copies_everyone_else_once_and_never_the_account_itself():
+    to = [entry("Citas@Salon.example", "Citas"), entry("eva@cliente.example", "Eva")]
+    cc = [entry("ANA@cliente.example"), entry("eva@cliente.example"), entry("luis@proveedor.example", "Luis")]
+
+    copied = composing.reply_all_cc(to, cc, leaving={"citas@salon.example", "ana@cliente.example"})
+
+    assert copied == [entry("eva@cliente.example", "Eva"), entry("luis@proveedor.example", "Luis")]
+
+
+def test_a_forward_quotes_the_email_with_who_wrote_it_when_to_whom_and_its_subject():
+    block = composing.forwarded(
+        composing.Forwarded(
+            sender=("Lucía Ferrer", "lucia@cliente.example"),
+            when=WHEN,
+            subject="Cena",
+            to=(("", "citas@salon.example"),),
+            cc=(("Eva", "eva@cliente.example"),),
+            text="¿Tenéis sitio el viernes?",
+        )
+    )
+
+    assert block.splitlines() == [
+        "---------- Forwarded message ----------",
+        "From: Lucía Ferrer <lucia@cliente.example>",
+        f"Date: {formats.date_format(WHEN, 'DATETIME_FORMAT')}",
+        "Subject: Cena",
+        "To: citas@salon.example",
+        "Cc: Eva <eva@cliente.example>",
+        "",
+        "¿Tenéis sitio el viernes?",
+    ]
+
+
+def test_a_forward_is_written_in_the_language_of_whoever_sends_it():
+    with translation.override("es"):
+        block = composing.forwarded(
+            composing.Forwarded(sender=("", "lucia@cliente.example"), when=WHEN, subject="", to=(), cc=(), text="Hola")
+        )
+
+    first, sender, date, subject, blank, text = block.splitlines()
+    assert (first, sender, subject, blank, text) == (
+        "---------- Mensaje reenviado ----------",
+        "De: lucia@cliente.example",
+        "Asunto:",
+        "",
+        "Hola",
+    )
+    assert date.startswith("Fecha: ")

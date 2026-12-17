@@ -21,7 +21,7 @@ class ClaimOut(Schema):
 class RecordIn(Schema):
     id: UUID = Field(description="The email handed over.")
     step: Step = Field(description="What was handed over.")
-    kind: Literal["done", "refused", "no_answer", "password_rejected", "nowhere"] = Field(
+    kind: Literal["done", "refused", "no_answer", "password_rejected", "nowhere", "gone"] = Field(
         description="How the server answered (apps.email_inbox.transmit)."
     )
     said: str = Field("", max_length=500, description="What the server said, or why it could not be reached.")

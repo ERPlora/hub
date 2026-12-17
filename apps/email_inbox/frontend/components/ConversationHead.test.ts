@@ -3,7 +3,7 @@
 // «Move to Important» for whoever may answer.
 import { describe, expect, it } from 'vitest';
 
-import { conversation, mountInbox, READER, words } from '../__tests__/mount-inbox';
+import { click, conversation, mountInbox, READER, words } from '../__tests__/mount-inbox';
 import ConversationHead from './ConversationHead.vue';
 import MoveMenu from './MoveMenu.vue';
 
@@ -27,5 +27,15 @@ describe('ConversationHead', () => {
     expect(wrapper.emitted('move')).toEqual([[{ view: 'other', always: false }]]);
     const reader = await mountInbox(ConversationHead, { props: { conversation: conversation() }, session: READER });
     expect(reader.wrapper.findComponent(MoveMenu).exists()).toBe(false);
+  });
+
+  it('answers, answers all and forwards its last email from its top, for whoever may answer', async () => {
+    const { wrapper, find } = await mountInbox(ConversationHead, { props: { conversation: conversation() } });
+    await click(find('email-inbox-head-reply-all').element);
+    await click(find('email-inbox-head-forward').element);
+    expect(wrapper.emitted('answer')).toEqual([['replyAll'], ['forward']]);
+    expect(find('email-inbox-head-more').exists()).toBe(false);
+    const reader = await mountInbox(ConversationHead, { props: { conversation: conversation() }, session: READER });
+    expect(reader.find('email-inbox-head-reply').exists()).toBe(false);
   });
 });

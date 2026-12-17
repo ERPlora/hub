@@ -2555,6 +2555,14 @@
     "method": "post",
     "path": "/api/email_inbox/messages/retry"
   },
+  "email_inbox.message.move_to_new": {
+    "method": "post",
+    "path": "/api/email_inbox/messages/move-to-new"
+  },
+  "email_inbox.message.move_back": {
+    "method": "post",
+    "path": "/api/email_inbox/messages/move-back"
+  },
   "email_inbox.attachment.fetch": {
     "method": "post",
     "path": "/api/email_inbox/attachments/fetch"
@@ -2606,6 +2614,10 @@
   "email_inbox.draft.send_now": {
     "method": "post",
     "path": "/api/email_inbox/drafts/send-now"
+  },
+  "email_inbox.draft.schedule": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/schedule"
   },
   "flow.flow.list": {
     "method": "get",

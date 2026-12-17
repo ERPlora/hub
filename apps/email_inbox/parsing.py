@@ -108,6 +108,11 @@ def _without_nul(value):
     return value
 
 
+def is_inline(file: dict, html: str) -> bool:
+    """Whether ``file`` is a picture shown inside the email's formatted text (``cid:``), not a file under it."""
+    return bool(file.get("content_id")) and f"cid:{file['content_id']}" in html
+
+
 def attachment_content(raw: bytes, part: str) -> tuple[str, str, bytes] | None:
     """The name, the type and the content of the file at ``part`` of ``raw``; ``None`` when there is none there."""
     message = message_from_bytes(raw, policy=policy.default)

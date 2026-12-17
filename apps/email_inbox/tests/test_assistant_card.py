@@ -1,24 +1,20 @@
 """The card the assistant shows before a write of the email inbox runs (EMAIL_INBOX-F19): every datum by its name in the
-person's language, every record as the inbox names it and never by its id, and a new email shown whole: the account it
-leaves from, who it goes to, the copies, its subject, its text and the names of its files."""
+person's language, every record as the inbox names it and never by its id. No card sends an email: the assistant writes
+in the composer and the person sends it (``test_assistant_never_sends.py``)."""
 
-import base64
 import json
 import re
-import uuid
 
 import pytest
 from live.operations import get
 
-from apps.email_inbox.models import Message
-from apps.email_inbox.tests.conftest import HUB_DB, as_person, make_account, make_conversation, make_message
+from apps.email_inbox.tests.conftest import HUB_DB, as_person, make_account, make_conversation
 from base import assistant
 from base.models import Membership
 
 pytestmark = HUB_DB
 
 AN_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-PDF = base64.b64encode(b"%PDF-1.4 a quote for the kitchen").decode()
 
 
 @pytest.fixture
@@ -37,83 +33,9 @@ def card_of(name: str, arguments: dict, user, language: str) -> dict:
 
 
 def said(card: dict) -> dict:
-    """The card's data as the person reads them: by their label, never by an id nor a file's bytes."""
-    drawn = json.dumps(card, default=str)
-    assert not AN_ID.search(drawn)
-    assert PDF not in drawn
+    """The card's data as the person reads them: by their label, never by an id."""
+    assert not AN_ID.search(json.dumps(card, default=str))
     return {field["label"]: field["value"] for field in card["fields"]}
-
-
-@pytest.mark.parametrize(
-    ("language", "expected"),
-    [
-        (
-            "es",
-            {
-                "Enviar desde": "pedidos@salon.example",
-                "Enviar a": ["ana@cliente.example", "luis@cliente.example"],
-                "Cc": ["jefe@salon.example"],
-                "Asunto": "Presupuesto de la reforma",
-                "Texto": "Te paso el presupuesto.",
-                "Adjuntos": ["presupuesto.pdf"],
-            },
-        ),
-        (
-            "en",
-            {
-                "Send from": "pedidos@salon.example",
-                "Send to": ["ana@cliente.example", "luis@cliente.example"],
-                "Cc": ["jefe@salon.example"],
-                "Email subject": "Presupuesto de la reforma",
-                "Text": "Te paso el presupuesto.",
-                "Attachments": ["presupuesto.pdf"],
-            },
-        ),
-    ],
-)
-def test_a_new_email_is_shown_whole_on_its_card(owner, language, expected):
-    account = make_account("pedidos@salon.example", people=(owner.person,))
-    arguments = {
-        "account_id": str(account.id),
-        "to": ["ana@cliente.example", "luis@cliente.example"],
-        "cc": ["jefe@salon.example"],
-        "subject": "Presupuesto de la reforma",
-        "text": "Te paso el presupuesto.",
-        "attachments": [{"name": "presupuesto.pdf", "content_type": "application/pdf", "data": PDF}],
-        "send_key": str(uuid.uuid4()),
-    }
-
-    assert said(card_of("email_inbox.message.send", arguments, owner, language)) == expected
-
-
-def test_a_reply_names_its_conversation(owner):
-    conversation = make_conversation(make_account(people=(owner.person,)), contact_name="Ana Pérez")
-    arguments = {
-        "conversation_id": str(conversation.id),
-        "text": "El jueves a las 10 me va bien.",
-        "send_key": str(uuid.uuid4()),
-    }
-
-    assert said(card_of("email_inbox.message.send", arguments, owner, "es")) == {
-        "Conversación": "Ana Pérez",
-        "Texto": "El jueves a las 10 me va bien.",
-    }
-
-
-@pytest.mark.parametrize(("language", "label"), [("es", "Correo electrónico"), ("en", "Email")])
-def test_sending_again_names_the_email_by_its_subject(owner, language, label):
-    conversation = make_conversation(make_account(people=(owner.person,)))
-    failed = make_message(
-        conversation,
-        subject="Presupuesto de la reforma",
-        direction=Message.Direction.OUTBOUND,
-        origin=Message.Origin.HUB,
-        status=Message.Status.FAILED,
-    )
-
-    assert said(card_of("email_inbox.message.retry", {"id": str(failed.id)}, owner, language)) == {
-        label: "Presupuesto de la reforma"
-    }
 
 
 def test_choosing_who_sees_an_account_names_the_account_and_each_person(owner, luis):

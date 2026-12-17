@@ -4,6 +4,7 @@ away, and anybody who may answer takes it. One draft is written in a conversatio
 takes its drafts and their files with it."""
 
 import base64
+import dataclasses
 import uuid
 
 import pydantic
@@ -13,7 +14,9 @@ from live.errors import Conflict, InvalidPayload, NotFound
 
 from apps.email_inbox.models import Draft, OutgoingFile
 
-from .conftest import HUB_DB, as_person, events, make_account, make_message, run, violates
+from base.sensitive import VIEW_CUSTOMER_CONTACT
+
+from .conftest import HUB_DB, as_person, events, make_account, make_conversation, make_message, run, violates
 
 pytestmark = HUB_DB
 
@@ -343,3 +346,120 @@ def test_a_new_email_moves_to_another_account_of_the_person(citas, luis, make_us
     other = make_account("info@salon.example", people=(make_user("pablo").person,))
     with pytest.raises(NotFound):
         save(luis, account_id=str(other.id), send_key=str(first.send_key), version=2)
+
+
+# ── Bcc and reply to all ────────────────────────────────────────────────────────────────────────────────────────────
+
+JEFA = {"address": "jefa@salon.example", "name": "Marta"}
+
+
+def test_bcc_is_kept_and_left_out_it_stays_as_it_was(citas, lucia, luis):
+    draft = reply(luis, lucia, to=[{"address": "lucia@cliente.example"}], bcc=[JEFA])
+
+    again = reply(luis, lucia, text="Cambio", to=[{"address": "lucia@cliente.example"}], bcc=None,
+                  send_key=draft.send_key, version=draft.version)
+
+    assert [entry.model_dump() for entry in again.bcc] == [JEFA]
+    assert Draft.objects.get(pk=draft.id).bcc == [JEFA]
+
+
+def test_whoever_does_not_see_the_customers_addresses_reads_no_bcc(citas, lucia, luis, ana):
+    draft = reply(luis, lucia, to=[{"address": "lucia@cliente.example"}], bcc=[JEFA])
+    hidden = dataclasses.replace(as_person(ana), permissions=as_person(ana).permissions - {VIEW_CUSTOMER_CONTACT})
+
+    read = run("email_inbox.draft.for_conversation", {"conversation_id": str(lucia.id)}, hidden)
+
+    assert read.draft.id == draft.id and read.draft.bcc is None
+
+
+def everyone(lucia):
+    """Lucía's last email went to the account, to Eva and to Lucía herself, with Luis in copy."""
+    return make_message(
+        lucia,
+        "m2@cliente.example",
+        from_address="lucia@cliente.example",
+        from_name="Lucía Ferrer",
+        to=[{"address": "CITAS@salon.example", "name": ""}, {"address": "eva@cliente.example", "name": "Eva"}],
+        cc=[{"address": "luis@proveedor.example", "name": "Luis"}, {"address": "reservas@cliente.example", "name": ""}],
+        reply_to=[{"address": "reservas@cliente.example", "name": "Lucía"}],
+        sent_at=timezone.now(),
+    )
+
+
+def test_a_reply_to_all_goes_to_whom_the_email_asks_with_everyone_else_in_copy(citas, lucia, luis):
+    everyone(lucia)
+
+    draft = reply(luis, lucia, to=None, cc=None, reply_all=True)
+
+    assert [entry.address for entry in draft.to] == ["reservas@cliente.example"]
+    assert [(entry.address, entry.name) for entry in draft.cc] == [
+        ("eva@cliente.example", "Eva"),
+        ("luis@proveedor.example", "Luis"),
+    ]
+
+
+def test_a_plain_reply_copies_nobody(citas, lucia, luis):
+    everyone(lucia)
+
+    assert reply(luis, lucia, to=None, cc=None).cc == []
+
+
+def test_a_reply_answers_the_email_it_was_started_on(citas, lucia, luis):
+    later = everyone(lucia)
+    first = lucia.messages.get(message_id="m1@cliente.example")
+
+    draft = reply(luis, lucia, to=None, cc=None, reply_all=True, answers_id=str(first.id))
+
+    assert draft.answers_id == first.id
+    assert (draft.cc, later.id != first.id) == ([], True)
+
+
+def test_an_email_of_another_conversation_is_not_answered(citas, lucia, luis):
+    other = make_message(make_conversation(citas, "eva@cliente.example"), "m9@cliente.example")
+
+    with pytest.raises(NotFound):
+        reply(luis, lucia, answers_id=str(other.id))
+
+    assert not Draft.objects.exists()
+
+
+def again(user, lucia, draft, **fields):
+    return reply(user, lucia, send_key=draft.send_key, version=draft.version, **fields)
+
+
+def test_a_reply_switched_to_reply_all_copies_everyone_else_and_back_copies_nobody(citas, lucia, luis):
+    everyone(lucia)
+    draft = reply(luis, lucia, to=None, cc=None)
+
+    all_of_them = again(luis, lucia, draft, to=None, cc=None, reply_all=True)
+    back = again(luis, lucia, all_of_them, to=None, cc=[])
+
+    assert [entry.address for entry in all_of_them.cc] == ["eva@cliente.example", "luis@proveedor.example"]
+    assert [entry.address for entry in all_of_them.to] == ["reservas@cliente.example"]
+    assert back.cc == []
+
+
+def test_a_reply_moved_to_another_email_answers_it_and_goes_to_whom_it_asks(citas, lucia, luis):
+    later = make_message(lucia, "m3@cliente.example", from_address="eva@cliente.example", from_name="Eva",
+                         sent_at=timezone.now())
+    first = lucia.messages.get(message_id="m1@cliente.example")
+    draft = reply(luis, lucia, to=None, cc=None)
+    assert draft.answers_id == later.id
+
+    moved = again(luis, lucia, draft, to=None, cc=None, answers_id=str(first.id))
+
+    assert moved.answers_id == first.id
+    assert [entry.address for entry in moved.to] == ["reservas@cliente.example"]
+    assert moved.version == draft.version + 1
+
+
+def test_a_reply_says_whether_it_answers_all_until_it_is_turned_back(citas, lucia, luis):
+    everyone(lucia)
+    draft = reply(luis, lucia, to=None, cc=None, reply_all=True)
+    assert (draft.reply_all, Draft.objects.get(pk=draft.id).reply_all) == (True, True)
+
+    kept = again(luis, lucia, draft, text="Hola a todos", to=None, cc=None)
+    back = again(luis, lucia, kept, to=None, cc=[], reply_all=False)
+
+    assert (kept.reply_all, [entry.address for entry in kept.cc]) == (True, ["eva@cliente.example", "luis@proveedor.example"])
+    assert (back.reply_all, back.cc) == (False, [])

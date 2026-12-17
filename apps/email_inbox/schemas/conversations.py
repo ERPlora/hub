@@ -159,6 +159,9 @@ class ConversationOut(Schema):
     created_at: datetime = Field(description="When the thread came into the inbox.")
     draft_author_id: UUID | None = Field(None, description="Who is writing a reply in it, in the inbox's list.")
     draft_author_name: str = Field("", description="Their name.")
+    scheduled_state: Literal["", "scheduled", "failed"] = Field(
+        "", description="Whether an email is scheduled in it: scheduled, failed when one could not leave, or empty."
+    )
 
 
 class UnreadFiguresOut(Schema):
