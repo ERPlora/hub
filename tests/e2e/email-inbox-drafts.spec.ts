@@ -11,71 +11,37 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { api } from './hub-api';
 import { hostPage } from './login';
 import { shown } from './page-on-view';
-import { hubUserIdOf } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { capturedAtSizes } from './service-helpers';
 import { A } from './stack';
 import { openAssistant, pressAssistant } from './topbar';
 import {
-  allDelivered,
-  deliver,
-  eachSpecOwnsTheInbox,
+  draftStatus as status,
   emailAccounts,
+  employeeSees,
+  INBOX_SIZES as SIZES,
+  inboxWithCustomerEmail,
+  openContact,
+  openedConversation as opened,
   ownerAt,
-  rawEmail,
-  readMailboxes,
+  replyComposer as composer,
+  replyText as text,
   sendDueDrafts,
   sentEmails,
+  writeReply,
 } from './email-inbox-helpers';
 
 const ACCOUNT = 'citas@salon.example';
-const SIZES = [
-  { label: '1280', width: 1280, height: 860 },
-  { label: '820', width: 820, height: 1180 },
-  { label: '390', width: 390, height: 844 },
-] as const;
 const RUN = Date.now();
 const LUCIA = `Lucía Ferrer <lucia.${RUN}@cliente.example>`;
 const SUBJECT = `Cena de empresa ${RUN}`;
 
-const contact = (page: Page, name: string) => shown(page).locator('[data-testid=email-inbox-contact]', { hasText: name }).first();
-const opened = (page: Page) => shown(page).locator('[data-testid=email-inbox-conversation]');
-const composer = (page: Page) => opened(page).locator('[data-testid=email-inbox-composer]');
-const text = (page: Page) => composer(page).locator('[data-testid=email-inbox-composer-text] textarea');
-const status = (page: Page) => composer(page).locator('[data-testid=email-inbox-composer-status]');
 const sending = (page: Page) => composer(page).locator('[data-testid=email-inbox-composer-sending]');
 const sentNotice = (page: Page) => page.getByTestId('toast').filter({ hasText: 'Enviado' }).first();
 
-eachSpecOwnsTheInbox({ connect: ACCOUNT, read: true });
+inboxWithCustomerEmail(ACCOUNT, { from: LUCIA, subject: SUBJECT, messageId: `lucia-${RUN}@cliente.example`, text: '¿Tenéis sitio para 12 el sábado?' });
 
-test.beforeAll(async () => {
-  deliver(ACCOUNT, rawEmail({ from: LUCIA, to: ACCOUNT, subject: SUBJECT, messageId: `lucia-${RUN}@cliente.example`, text: '¿Tenéis sitio para 12 el sábado?' }));
-  await expect.poll(() => allDelivered(), { message: 'the fake mailbox took the email' }).toBe(true);
-  readMailboxes();
-});
-
-/** The employee sees the account too (their person exists once they have entered), so a draft of theirs is the
- *  owner's to read. */
-async function employeeSees(owner: BrowserContext): Promise<void> {
-  const [account] = await emailAccounts(owner);
-  const people = [hubUserIdOf('owner@example.com'), hubUserIdOf(EMPLOYEE.email)];
-  expect(people.every(Boolean), 'both have entered the business').toBe(true);
-  const set = await api(owner, A, 'POST', '/email_inbox/accounts/access', { account_id: account.id, people });
-  expect(set.status, JSON.stringify(set.data)).toBe(200);
-}
-
-async function openLucia(page: Page): Promise<void> {
-  await contact(page, 'Lucía').click();
-  await expect(opened(page)).toBeVisible();
-}
-
-async function writeReply(page: Page, words: string): Promise<void> {
-  await expect(composer(page)).toBeVisible();
-  const invite = composer(page).locator('[data-testid=email-inbox-composer-invite]');
-  if (await invite.isVisible()) await invite.click();
-  await text(page).fill(words);
-  await expect(status(page)).toContainText('Borrador guardado', { timeout: 15_000 });
-}
+const openLucia = (page: Page) => openContact(page, 'Lucía');
 
 async function conversationId(context: BrowserContext): Promise<string> {
   const listed = await api<{ rows: { id: string; subject: string }[] }>(context, A, 'GET', `/email_inbox/conversations?search=${RUN}`);

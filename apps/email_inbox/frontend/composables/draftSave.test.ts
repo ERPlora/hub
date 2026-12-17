@@ -15,7 +15,7 @@ function heldSave(answer: unknown) {
   return { held, release: () => release() };
 }
 
-const MENU = { id: 'f1', name: 'menu.pdf', content_type: 'application/pdf', size: 4 };
+const MENU = { id: 'f1', name: 'menu.pdf', content_type: 'application/pdf', size: 4, forwarded: false };
 
 describe('draftSave', () => {
   it('keeps a file off that was taken off while a save was on its way, and takes it off the Hub after', async () => {

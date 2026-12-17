@@ -1,19 +1,24 @@
 """Schemas of the drafts: an email written in the Hub kept as its author leaves it, read back, thrown away, taken by
-somebody else of the team, and sent with a few seconds to take it back."""
+somebody else of the team, sent with a few seconds to take it back, and scheduled to leave later."""
 
 from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import StringConstraints, model_validator
+from pydantic import AwareDatetime, StringConstraints, model_validator
 
+from apps.customer.schemas.fields import Email
 from apps.email_inbox.models import Draft
 from apps.email_inbox.schemas.accounts import AN_ACCOUNT
 from apps.email_inbox.schemas.conversations import A_CONVERSATION, CONVERSATION, Page, PageIn
+from apps.email_inbox.schemas.messages import MessageOut
 from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, REPLY_OR_NEW, AttachmentIn, weighing_at_most
 from base.sensitive import CUSTOMER_CONTACT
+
+FORWARD_IS_NEW = _("A forward is a new email: give the account it leaves from, not a conversation.")
 
 #: The most addresses one line of a draft (To, Cc) keeps.
 MAX_RECIPIENTS = 100
@@ -59,6 +64,26 @@ class DraftSaveIn(Schema):
     cc: list[RecipientIn] | None = Field(
         default_factory=list, max_length=MAX_RECIPIENTS, description="Copied, if anyone; none keeps those it has."
     )
+    bcc: list[RecipientIn] | None = Field(
+        default_factory=list,
+        max_length=MAX_RECIPIENTS,
+        description="Copied unseen by the others, if anyone; none keeps those it has.",
+    )
+    answers_id: UUID | None = Field(
+        None,
+        description="A reply's email of its conversation it answers; left out at the first save, the other side's last. "
+        "Answering another one later, with to left out, goes to whom that one asks.",
+    )
+    reply_all: bool | None = Field(
+        None,
+        description="A reply to all (true): with cc left out (none), it copies everyone else the email it answers went "
+        "to, without the account itself; a plain reply again (false), with cc empty. Left out, it stays as it is.",
+    )
+    forward_of_id: UUID | None = Field(
+        None,
+        description="The first save of a new email: the email it forwards, quoted below its text, and with all its "
+        "files; kept_files keeps those that stay at each save after.",
+    )
     subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
         "", description="The subject of a new email; a reply keeps its conversation's."
     )
@@ -77,14 +102,19 @@ class DraftSaveIn(Schema):
     def _reply_or_new(self) -> "DraftSaveIn":
         if (self.conversation_id is None) == (self.account_id is None):
             raise ValueError(str(REPLY_OR_NEW))
+        if self.forward_of_id is not None and self.conversation_id is not None:
+            raise ValueError(str(FORWARD_IS_NEW))
         return self
 
 
 class DraftFileOut(Schema):
-    id: UUID = Field(description="The file kept with the draft.")
+    id: UUID = Field(description="The file kept with the draft, or the forwarded email's file that goes with it.")
     name: str = Field(description="Its name.")
     content_type: str = Field(description="Its type.")
     size: int = Field(description="Its size, in bytes.")
+    forwarded: bool = Field(
+        False, description="A file of the forwarded email: brought from its mailbox when it leaves, not kept here."
+    )
 
 
 class DraftOut(Schema):
@@ -96,17 +126,33 @@ class DraftOut(Schema):
     answers_id: UUID | None = Field(description="The email a reply answers.")
     to: list[RecipientOut] | None = Field(description="Who it goes to.", json_schema_extra=CUSTOMER_CONTACT)
     cc: list[RecipientOut] | None = Field(description="Copied.", json_schema_extra=CUSTOMER_CONTACT)
+    bcc: list[RecipientOut] | None = Field(description="Copied unseen.", json_schema_extra=CUSTOMER_CONTACT)
     subject: str = Field(description="Its subject.")
     text: str = Field(description="What it says.")
-    attachments: list[DraftFileOut] = Field(description="The files it carries.")
+    attachments: list[DraftFileOut] = Field(
+        description="The files it carries: its own, then those of the email it forwards that go."
+    )
+    forward: bool = Field(description="Whether it forwards an email: it never leaves without it.")
+    reply_all: bool = Field(description="Whether a reply answers all: what its composer says it is.")
+    forward_of: MessageOut | None = Field(
+        description="The email it forwards, as the thread shows it; none when it is no forward, and also for a forward "
+        "whose email left the inbox or is out of reach of whoever asks."
+    )
     author_id: UUID | None = Field(description="Who writes it.")
     author_name: str = Field(description="Their name.")
     mine: bool = Field(description="Whether whoever asks writes it: only they change it, send it or throw it away.")
-    status: Literal[*Draft.Status.values] = Field(description="draft, or sending: on its way, still to be taken back.")
-    send_at: datetime | None = Field(description="When one on its way leaves.")
+    orphan: bool = Field(
+        description="A scheduled one, or one not sent, whose author is gone or no longer reaches its account: whoever "
+        "reaches it may take it."
+    )
+    status: Literal[*Draft.Status.values] = Field(
+        description="draft; sending: on its way, still to be taken back; scheduled: leaving at send_at; failed: "
+        "scheduled, and it could not leave."
+    )
+    send_at: datetime | None = Field(description="When one on its way or scheduled leaves.")
     saved_at: datetime = Field(description="When it was last saved.")
     version: int = Field(description="Its version, the one the next save starts from.")
-    error: str = Field(description="Why it came back from its way without leaving, until it changes.")
+    error: str = Field(description="Why it came back from its way without leaving, or why a scheduled one was not sent.")
 
 
 class DraftRefIn(Schema):
@@ -117,9 +163,22 @@ class DraftSendIn(DraftRefIn):
     version: int = Field(ge=1, description="The version the person sees: one changed since is not sent.")
 
 
+class BccIn(Schema):
+    """A draft's Bcc as it is checked before it is sent."""
+
+    bcc: list[Email] = Field(default_factory=list, description="Copied unseen by the others.")
+
+
+class DraftScheduleIn(DraftSendIn):
+    send_at: AwareDatetime = Field(description="When it leaves: an instant to come, with its time zone.")
+
+
 class DraftListIn(PageIn):
     search: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = Field(
         "", description="Text its addresses, subject or text hold."
+    )
+    scheduled: bool = Field(
+        False, description="The person's scheduled emails, the soonest first, instead of their drafts."
     )
 
 
@@ -130,12 +189,21 @@ class DraftRowOut(Schema):
     account_address: str = Field(description="That account's address.")
     to: list[RecipientOut] | None = Field(description="Who it goes to.", json_schema_extra=CUSTOMER_CONTACT)
     subject: str = Field(description="Its subject (a reply's: its conversation's, with «Re:»).")
+    recipients: str = Field(
+        description="Who it goes to as the inbox names them: their names, else their addresses, masked to whoever "
+        "does not see the customers' contact details."
+    )
     preview: str = Field(description="The start of its text.")
     saved_at: datetime = Field(description="When it was last saved.")
+    status: Literal[*Draft.Status.values] = Field(description="draft, sending, scheduled or failed (not sent).")
+    send_at: datetime | None = Field(description="When a scheduled one leaves.")
+    error: str = Field(description="Why a scheduled one was not sent.")
+    version: int = Field(description="Its version: sending it now or changing its time names this one.")
+    mine: bool = Field(description="Whether whoever asks scheduled it; else it is one not sent without its author.")
 
 
 class DraftPage(Page[DraftRowOut]):
-    """One page of the person's drafts."""
+    """One page of the person's drafts, or of their scheduled emails."""
 
 
 class ForConversationIn(Schema):
@@ -144,6 +212,9 @@ class ForConversationIn(Schema):
 
 class ForConversationOut(Schema):
     draft: DraftOut | None = Field(description="The reply being written in it, by whoever writes it; none if none.")
+    scheduled: list[DraftOut] = Field(
+        description="Its emails scheduled for later, whoever scheduled them, the soonest first; also those not sent."
+    )
     reply_to: list[RecipientOut] | None = Field(
         description="Who a reply goes to unless it says otherwise.", json_schema_extra=CUSTOMER_CONTACT
     )
@@ -162,11 +233,15 @@ class LeftOut(Schema):
     left: bool = Field(description="Whether it is in the sending queue now (or already was).")
     message_id: UUID | None = Field(description="Its email, once it left.")
     conversation_id: UUID | None = Field(description="Its conversation, once it left.")
-    reason: str = Field("", description="Why it did not leave: it is a draft again. Empty when that send is no longer the one on its way.")
+    reason: str = Field(
+        "",
+        description="Why it did not leave: one on its way is a draft again, a scheduled one stays as it was. Empty when "
+        "that send (its version) is no longer the current one.",
+    )
 
 
 class DueIn(Schema):
-    """No input: the drafts on their way whose time came."""
+    """No input: the drafts on their way and the scheduled ones whose time came."""
 
 
 class DueOut(Schema):

@@ -1,8 +1,8 @@
 // The inbox's accounts (EMAIL_INBOX-F09): «All» first and then each account the person has access to, each with its
 // unread conversations and «Check the password» when its server refused it («Sign in with Microsoft again» for a
 // Microsoft account whose permission stopped working); the «+» to connect one only for whoever configures; under the
-// accounts, «Drafts» with how many the person has, for whoever may answer (EMAIL_INBOX-F26); on a phone the same choice
-// in a selector.
+// accounts, «Drafts» and «Scheduled» with how many the person has, for whoever may answer (EMAIL_INBOX-F26, F29); on a
+// phone the same choice in a selector.
 import { describe, expect, it } from 'vitest';
 
 import { account, click, EMPLOYEE, ionValue, mountInbox, READER, words } from '../__tests__/mount-inbox';
@@ -14,7 +14,7 @@ const ACCOUNTS = [
 ];
 
 async function mountColumn(props: Record<string, unknown> = {}, session = undefined as typeof EMPLOYEE | undefined) {
-  const m = await mountInbox(AccountColumn, { props: { accounts: ACCOUNTS, loading: false, selected: '', drafts: false, draftCount: 3, ...props }, session });
+  const m = await mountInbox(AccountColumn, { props: { accounts: ACCOUNTS, loading: false, selected: '', folder: null, counts: { drafts: 3, scheduled: 2 }, ...props }, session });
   const item = (id: string) => m.wrapper.find(`[data-testid="email-inbox-account-${id}"]`);
   return { ...m, item };
 }
@@ -57,32 +57,40 @@ describe('AccountColumn', () => {
       'citas@salon.example (2)',
       'info@salon.example (3)',
       'Drafts (3)',
+      'Scheduled (2)',
     ]);
     await ionValue(select.element, 'info');
     expect(wrapper.emitted('update:selected')).toEqual([['info']]);
     await ionValue(select.element, '__drafts');
-    expect(wrapper.emitted('update:drafts')).toEqual([[true]]);
+    await ionValue(select.element, '__scheduled');
+    expect(wrapper.emitted('update:folder')).toEqual([['drafts'], ['scheduled']]);
   });
 
-  it('offers «Drafts» under the accounts with how many there are, marked while they are shown', async () => {
-    const { item, wrapper, find } = await mountColumn({ drafts: true });
-    const drafts = find('email-inbox-drafts-folder');
-    expect(words(drafts.element)).toBe('Drafts 3');
-    expect(drafts.attributes('aria-current')).toBe('true');
+  it('offers «Drafts» and «Scheduled» under the accounts with how many there are, marked while shown', async () => {
+    const { item, wrapper, find } = await mountColumn({ folder: 'scheduled' });
+    expect(words(find('email-inbox-drafts-folder').element)).toBe('Drafts 3');
+    const scheduled = find('email-inbox-scheduled-folder');
+    expect(words(scheduled.element)).toBe('Scheduled 2');
+    expect(scheduled.attributes('aria-current')).toBe('true');
+    expect(find('email-inbox-drafts-folder').attributes('aria-current')).toBeUndefined();
     expect(item('all').attributes('aria-current')).toBeUndefined();
-    expect((find('email-inbox-account-select').element as HTMLElement & { value?: string }).value).toBe('__drafts');
+    expect((find('email-inbox-account-select').element as HTMLElement & { value?: string }).value).toBe('__scheduled');
+    await click(find('email-inbox-drafts-folder').element);
     await click(item('info').element);
-    expect(wrapper.emitted('update:drafts')).toEqual([[false]]);
+    expect(wrapper.emitted('update:folder')).toEqual([['drafts'], [null]]);
     expect(wrapper.emitted('update:selected')).toEqual([['info']]);
     const closed = await mountColumn();
-    await click(closed.find('email-inbox-drafts-folder').element);
-    expect(closed.wrapper.emitted('update:drafts')).toEqual([[true]]);
+    await click(closed.find('email-inbox-scheduled-folder').element);
+    expect(closed.wrapper.emitted('update:folder')).toEqual([['scheduled']]);
   });
 
-  it('offers no «Drafts» to whoever may not answer', async () => {
+  it('offers no folders to whoever may not answer', async () => {
     const { find } = await mountColumn({}, READER);
     expect(find('email-inbox-drafts-folder').exists()).toBe(false);
-    expect(find('email-inbox-account-select').findAll('ion-select-option').map((o) => o.text())).not.toContain('Drafts (3)');
+    expect(find('email-inbox-scheduled-folder').exists()).toBe(false);
+    const options = find('email-inbox-account-select').findAll('ion-select-option').map((o) => o.text());
+    expect(options).not.toContain('Drafts (3)');
+    expect(options).not.toContain('Scheduled (2)');
   });
 
   it('offers to connect an account only to whoever configures', async () => {

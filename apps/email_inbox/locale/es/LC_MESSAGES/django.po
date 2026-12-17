@@ -768,3 +768,85 @@ msgstr "Este correo no ha podido salir: vuelve a enviarlo."
 
 msgid "Whoever wrote it no longer has access to %(address)s."
 msgstr "Quien lo escribió ya no tiene acceso a %(address)s."
+
+msgctxt "email draft"
+msgid "Scheduled"
+msgstr "Programado"
+
+msgctxt "email draft"
+msgid "Not sent"
+msgstr "No enviado"
+
+msgid "This email is scheduled: cancel its sending to change it."
+msgstr "Este correo está programado: cancela su envío para cambiarlo."
+
+msgid "Pick a time from now on."
+msgstr "Elige una hora a partir de ahora."
+
+msgid "There is another reply being written in this conversation: send it or throw it away first."
+msgstr "Ya hay otra respuesta a medias en esta conversación: envíala o descártala antes."
+
+msgid "Scheduled emails that were not sent"
+msgstr "Correos programados que no se han enviado"
+
+#, python-format
+msgid "%(count)d scheduled email was not sent"
+msgid_plural "%(count)d scheduled emails were not sent"
+msgstr[0] "%(count)d correo programado no se ha enviado"
+msgstr[1] "%(count)d correos programados no se han enviado"
+msgstr[2] "%(count)d correos programados no se han enviado"
+
+msgid "It stays in \"Scheduled\" until you send it again or change its time."
+msgstr "Se queda en «Programados» hasta que lo vuelvas a enviar o le cambies la hora."
+
+msgid "See the email"
+msgstr "Ver el correo"
+
+msgid "A scheduled email was not sent"
+msgstr "Un correo programado no se ha enviado"
+
+
+msgid "bcc"
+msgstr "cco"
+
+msgid "forward"
+msgstr "reenvío"
+
+msgid "forwarded email"
+msgstr "correo reenviado"
+
+msgid "forwarded files"
+msgstr "adjuntos reenviados"
+
+msgid "A forward is a new email: give the account it leaves from, not a conversation."
+msgstr "Reenviar es escribir un correo nuevo: indica la cuenta desde la que sale, no una conversación."
+
+msgid "The email it forwards is no longer in the inbox."
+msgstr "El correo que reenvía ya no está en la bandeja."
+
+msgid "The file %(name)s of the forwarded email is no longer in the mailbox."
+msgstr "El adjunto %(name)s del correo reenviado ya no está en el buzón."
+
+msgid "This is the only email of its conversation."
+msgstr "Es el único correo de su conversación."
+
+msgid "---------- Forwarded message ----------"
+msgstr "---------- Mensaje reenviado ----------"
+
+msgid "From: %(sender)s"
+msgstr "De: %(sender)s"
+
+msgid "Date: %(date)s"
+msgstr "Fecha: %(date)s"
+
+msgid "Subject: %(subject)s"
+msgstr "Asunto: %(subject)s"
+
+msgid "To: %(to)s"
+msgstr "Para: %(to)s"
+
+msgid "Cc: %(cc)s"
+msgstr "Cc: %(cc)s"
+
+msgid "reply to all"
+msgstr "responder a todos"
