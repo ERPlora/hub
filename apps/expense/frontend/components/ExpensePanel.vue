@@ -73,6 +73,11 @@ const trend = computed(() => {
 </template>
 
 <style scoped>
+.expense-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .expense-panel__links {
   display: flex;
   flex-wrap: wrap;

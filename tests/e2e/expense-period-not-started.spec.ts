@@ -73,6 +73,9 @@ test('EXPENSE-F13: on the Home, the month after the one in course says under the
 
     await expect(panel.getByTestId('expense-period-error')).toHaveText('Ese periodo aún no ha empezado.');
     await expect(panel.getByTestId('expense-panel-balance')).toHaveAttribute('data-state', 'empty');
+    const notice = await panel.getByTestId('expense-period-error').boundingBox();
+    const card = await panel.getByTestId('expense-panel-balance').boundingBox();
+    expect(card!.y - (notice!.y + notice!.height), 'the reason stands apart from the card').toBeGreaterThanOrEqual(8);
     await expect(panel.getByText('No se pudo cargar')).toHaveCount(0);
     await expect(panel.getByText('No tienes permiso')).toHaveCount(0);
     await expect(payable).toHaveText(pending);

@@ -132,6 +132,26 @@ describe('ExpensePanel', () => {
     expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').text()).toContain('—');
   });
 
+  it('waits for the expenses to review, and says it could not load when they fail', async () => {
+    const mounted = await setup();
+    await mounted.result('expense.balance.summary', balance({ period: month.period }));
+    await mounted.result('expense.balance.payable', payable());
+    const card = mounted.wrapper.getComponent(StatCard);
+    expect([card.props('loading'), card.props('error')]).toEqual([true, false]);
+    mounted.net.lastStream().push(errorFrame(mounted.subId('expense.expense.list', { status: 'to_review', limit: 1, offset: 0 }), 'expense.boom'));
+    await flush();
+    expect([card.props('loading'), card.props('error')]).toEqual([false, true]);
+  });
+
+  it('says there is no permission, not that there is no data, to whoever cannot see the business totals', async () => {
+    const mounted = await setup();
+    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
+    await mounted.result('expense.balance.summary', balance({ period: month.period, result: null }));
+    await mounted.result('expense.balance.payable', payable({ payable: null }));
+    const card = mounted.wrapper.getComponent(StatCard);
+    expect([card.props('value'), card.props('emptyLabel')]).toEqual([null, 'No tienes permiso para ver las cifras del negocio']);
+  });
+
   it('keeps its own error and retry without affecting the rest of Home', async () => {
     const mounted = await setup();
     const card = mounted.wrapper.getComponent(StatCard);
