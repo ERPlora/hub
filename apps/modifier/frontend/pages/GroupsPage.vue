@@ -5,7 +5,7 @@
 // Order — plus Options and «Applies to»; «Search…» (name and kitchen name), by order then name, 50 a page.
 // «New group» and Edit (whoever may manage) open the form; Delete asks first, saying how many options go
 // and where it stops applying. A row opens the group's sheet (its options and what it applies to), to
-// everyone. Changes come back through the stream.
+// everyone, over the list with an address of its own, which the table keeps. Changes come back through the stream.
 import {
   ConfirmDialog,
   DataTable,
@@ -13,8 +13,9 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  useRecordWindow,
 } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -106,12 +107,13 @@ function openForm(group: GroupOut | null): void {
   editing.value = group;
   formOpen.value = true;
 }
-const viewing = ref<GroupOut | null>(null);
-const sheetOpen = ref(false);
-function openSheet(group: GroupOut): void {
-  viewing.value = group;
-  sheetOpen.value = true;
-}
+const client = useLiveClient();
+/** The group whose sheet is open, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: viewing, open: sheetOpen, show: openSheet } = useRecordWindow<GroupOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('modifier.group.get', { id }),
+  readError: () => t('modifier.groups.loadError'),
+});
 
 // Deleting, after its confirmation.
 const remove = useCommand('modifier.group.delete');
@@ -159,6 +161,7 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="modifier-groups"
       :list-query="{ operation: 'modifier.group.list', params: listParams() }"
       fill

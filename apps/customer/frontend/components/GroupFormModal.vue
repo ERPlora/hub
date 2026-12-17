@@ -78,6 +78,8 @@ const canDismiss = useUnsavedFormOnOpen('customer-group-form', () => ({ name: na
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="customer-group-form"
+    :copy-link="!!group"
+    :phone-layout="group ? 'fullscreen' : 'sheet'"
     :title="title"
     :pending="pending"
     :error="error"

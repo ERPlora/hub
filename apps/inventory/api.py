@@ -126,6 +126,11 @@ async def category_list(request, params: Query[CategoryListIn]):
     return await run_operation(request, queries.categories.list_categories, params)
 
 
+@bind(router, "inventory.category.get", "/inventory/categories/detail")
+async def category_detail(request, params: Query[CategoryRefIn]):
+    return await run_operation(request, queries.categories.get_category, params)
+
+
 @bind(router, "inventory.category.export", "/inventory/categories/export")
 async def category_export(request, params: Query[CategoryFiltersIn]):
     return await run_operation(request, queries.exports.export_categories, params)

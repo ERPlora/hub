@@ -33,6 +33,7 @@ export interface TagPatchIn {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'customer.tag.list': { input: TagListIn; output: CustomerPageOf<TagRow> };
+    'customer.tag.detail': { input: { id: string }; output: TagRow };
     'customer.tag.create': { input: TagIn; output: TagRow };
     'customer.tag.update': { input: TagPatchIn; output: TagRow };
     'customer.tag.delete': { input: { id?: string; tag?: string }; output: { id: string } };
