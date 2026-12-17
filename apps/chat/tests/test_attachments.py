@@ -43,9 +43,9 @@ def test_the_key_of_the_conversation_gets_its_file_on_any_device():
 
 def test_another_key_or_another_conversation_s_file_is_not_found():
     _key, photo = sent_photo()
-    other = Browser().send("Otra", email=CARMEN).key
+    other = Browser().send("Otra", email="lucia@correo.example").key
     with pytest.raises(NotFound) as refused:
-        Browser().call("chat.public.attachment", {"key": key_for(uuid.uuid7()), "attachment_id": str(photo.id)})
+        Browser().call("chat.public.attachment", {"key": key_for(uuid.uuid7(), CARMEN), "attachment_id": str(photo.id)})
     assert refused.value.code == "chat.conversation_not_found"
     with pytest.raises(NotFound) as refused:
         Browser().call("chat.public.attachment", {"key": other, "attachment_id": str(photo.id)})
@@ -79,7 +79,7 @@ def test_the_team_gets_the_file_of_any_conversation():
 
 def test_the_team_does_not_get_a_file_of_another_conversation_or_one_gone():
     _key, photo = sent_photo()
-    Browser().send("Otra", email=CARMEN)
+    Browser().send("Otra", email="lucia@correo.example")
     other = Conversation.objects.exclude(pk=photo.message.conversation_id).get()
     with pytest.raises(NotFound) as refused:
         run("chat.attachment.get", {"conversation_id": str(other.id), "attachment_id": str(photo.id)}, team())

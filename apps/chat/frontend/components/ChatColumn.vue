@@ -1,11 +1,17 @@
 <script setup lang="ts">
 // The frame of the chat page: the business's logo and name with «Chat» on top and the page's content under it, taking
-// the rest of the height. On a phone it is the whole screen; on a computer, a reading column in the middle.
+// the rest of the height, with the way back to the business's website before them when it has one. On a phone it is the
+// whole screen; on a computer, a reading column in the middle.
+import { HubIcon } from '@erplora/ui/shell';
+import { IonButton } from '@ionic/vue';
+
 import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue';
 
 defineProps<{
   businessName: string;
   logoUrl: string;
+  /** Where the business's published website is; '' without a way back to it. */
+  websiteUrl?: string;
 }>();
 </script>
 
@@ -15,13 +21,27 @@ defineProps<{
     data-testid="chat-column"
   >
     <div class="chat-column__frame">
-      <PublicHeader
-        class="chat-column__header"
-        :business-name="businessName"
-        :logo-url="logoUrl"
-        :title="$t('chat.door.title')"
-        testid="chat-door"
-      />
+      <div class="chat-column__header">
+        <ion-button
+          v-if="websiteUrl"
+          fill="clear"
+          :href="websiteUrl"
+          :aria-label="$t('chat.door.backToWebsite')"
+          :title="$t('chat.door.backToWebsite')"
+          data-testid="chat-door-back"
+        >
+          <HubIcon
+            slot="icon-only"
+            name="ion:arrow-back-outline"
+          />
+        </ion-button>
+        <PublicHeader
+          :business-name="businessName"
+          :logo-url="logoUrl"
+          :title="$t('chat.door.title')"
+          testid="chat-door"
+        />
+      </div>
       <main class="chat-column__body">
         <slot />
       </main>
@@ -47,7 +67,10 @@ defineProps<{
   border-top: 4px solid var(--ion-color-primary);
 }
 .chat-column__header {
+  display: flex;
   flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--ep-border);
 }

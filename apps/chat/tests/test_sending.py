@@ -3,15 +3,17 @@ keeps; the next ones carry it and go in that conversation. Each is kept once by 
 its files in the business's file store."""
 
 import base64
+import datetime as dt
 import uuid
 
 import pytest
 from django.core.files.storage import storages
+from django.db import IntegrityError
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError
 from live.operations import INTERNAL, get
 
 from apps.chat import events
-from apps.chat.keys import hash_key, key_for
+from apps.chat.keys import hash_key, key_for, provisional_key
 from apps.chat.models import Attachment, Conversation, Message, Settings
 from apps.chat.schemas.public import PublicSendIn, PublicSentOut
 from apps.chat.services import sending
@@ -19,12 +21,13 @@ from apps.customer.models import Customer
 from base.operations import hub_id
 from base.storage import hub_prefix
 
-from .conftest import HUB_DB, A, Browser, named, run
+from .conftest import HUB_DB, NOON, A, Browser, named, run
 from .conftest import events as recorded
 
 pytestmark = HUB_DB
 
 CARMEN = "carmen@correo.example"
+LUCIA = "lucia@correo.example"
 JPEG = b"\xff\xd8JPG"
 PHOTO = {"name": "color.jpg", "content_type": "image/jpeg", "data": base64.b64encode(JPEG).decode()}
 OTHER_DEVICE = "198.51.100.9"
@@ -50,19 +53,45 @@ def test_the_first_message_starts_an_open_unread_conversation_in_the_visitor_s_l
     assert (sent.message.id, sent.message.author, sent.message.attachments) == (message.id, "customer", [])
 
 
+def test_the_conversation_keeps_the_email_as_the_chat_compares_it():
+    Browser().send(email="  Carmen@Correo.EXAMPLE ")
+    assert Conversation.objects.get().email == CARMEN
+
+
 def test_a_language_the_page_does_not_speak_starts_it_in_english():
     Browser(language="fr").send(email=CARMEN)
     assert Conversation.objects.get().language == "en"
 
 
-def test_the_first_message_gives_the_conversation_s_key_of_which_only_its_hash_is_kept():
+def test_the_first_message_gives_a_provisional_key_and_only_the_hashes_of_the_keys_are_kept():
     sent = Browser().send(email=CARMEN)
     chat = Conversation.objects.get()
-    assert sent.key == key_for(chat.id)
-    assert chat.token_hash == hash_key(sent.key)
+    assert sent.key == provisional_key(chat.id) != key_for(hub_id(A), CARMEN)
+    assert (chat.token_hash, chat.provisional_hash) == (hash_key(key_for(hub_id(A), CARMEN)), hash_key(sent.key))
     again = Browser(address=OTHER_DEVICE).send("Otra", key=sent.key)
     assert again.key == sent.key
     assert (Conversation.objects.count(), chat.messages.count()) == (1, 2)
+
+
+def test_an_email_whose_conversation_was_erased_starts_another_whose_emails_carry_the_same_link():
+    Browser().send(email=CARMEN)
+    link = Conversation.objects.get().token_hash
+    Conversation.objects.all().delete()
+    again = Browser(address=OTHER_DEVICE).send("Otra vez", email=" Carmen@Correo.example")
+    assert Conversation.objects.get().token_hash == link
+    assert again.message.text == "Otra vez"
+
+
+def test_a_conversation_the_code_of_before_signed_takes_its_email_s_key_and_its_browser_keeps_its_own():
+    Browser().send(email=CARMEN)
+    chat = Conversation.objects.get()
+    before = provisional_key(chat.id)
+    Conversation.objects.update(token_hash=hash_key(before), provisional_hash="")
+    again = Browser().send("Sigo aquí", key=before)
+    assert again.key == before
+    chat.refresh_from_db()
+    assert (chat.token_hash, chat.provisional_hash) == (hash_key(key_for(hub_id(A), CARMEN)), hash_key(before))
+    assert len(Browser().call("chat.public.messages", {"key": before}).messages) == 2
 
 
 def test_the_events_carry_ids_and_nothing_of_the_customer():
@@ -121,7 +150,7 @@ def test_an_unread_conversation_keeps_its_first_unread_message():
 def test_a_key_that_opens_nothing_takes_no_message_and_says_so_in_the_visitor_s_language():
     Browser().send(email=CARMEN)
     with pytest.raises(NotFound) as refused:
-        Browser(language="es").send(key=key_for(uuid.uuid7()), email=CARMEN)
+        Browser(language="es").send(key=key_for(uuid.uuid7(), CARMEN), email=CARMEN)
     assert refused.value.code == "chat.conversation_not_found"
     assert refused.value.message == "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
     assert (Conversation.objects.count(), Message.objects.count()) == (1, 1)
@@ -148,11 +177,34 @@ def test_a_retry_keeps_the_message_once_and_tells_nobody_again():
     assert len(recorded(events.MESSAGE_RECEIVED)) == 1
 
 
-def test_a_retry_whose_first_answer_was_lost_gets_the_conversation_s_key():
+def test_a_retry_whose_first_answer_was_lost_gets_the_conversation_s_key_for_a_few_minutes(clock):
     payload = {"text": "Hola", "email": CARMEN, "client_key": str(uuid.uuid4())}
     run("chat.public.send", payload, Browser().ctx())
-    again = Browser().call("chat.public.send", payload)
-    assert again.key == key_for(Conversation.objects.get().id)
+
+    clock(NOON + sending.RETRY_WINDOW)
+    assert Browser().call("chat.public.send", payload).key == provisional_key(Conversation.objects.get().id)
+    clock(NOON + sending.RETRY_WINDOW + dt.timedelta(seconds=1))
+    late = Browser().call("chat.public.send", payload)
+    assert (late.key, late.message) == ("", None)
+    assert Message.objects.count() == 1
+
+
+def test_a_retry_with_a_key_after_a_clash_goes_in_that_key_s_conversation_not_the_email_s(monkeypatch):
+    Browser().send(email=CARMEN)
+    own = Browser(address=OTHER_DEVICE).send("Soy Luis", email=LUCIA)
+    received, clashed = sending._received, []
+
+    def clashes_once(conversation, message, names):
+        if not clashed:
+            clashed.append(True)
+            raise IntegrityError("the same message at the same moment")
+        return received(conversation, message, names)
+
+    monkeypatch.setattr(sending, "_received", clashes_once)
+    sent = Browser(address=OTHER_DEVICE).send("Otra", key=own.key, email=CARMEN)
+
+    assert (sent.key, sent.message.text) == (own.key, "Otra")
+    assert Message.objects.get(text="Otra").conversation.email == LUCIA
 
 
 # Files
@@ -209,13 +261,15 @@ def test_a_device_that_writes_too_much_waits(monkeypatch):
     Browser(address=OTHER_DEVICE).send("Otro dispositivo", email=CARMEN)
 
 
-def test_a_device_starts_few_conversations_an_hour(monkeypatch):
-    monkeypatch.setattr(sending, "VISITOR_CONVERSATIONS", 1)
+def test_a_device_writes_few_messages_without_a_key_an_hour(monkeypatch):
+    monkeypatch.setattr(sending, "VISITOR_CONVERSATIONS", 2)
     browser = Browser()
     browser.send(email=CARMEN)
+    browser.send(email=CARMEN)
     with pytest.raises(OperationError) as refused:
-        browser.send(email=CARMEN)
+        browser.send(email=LUCIA)
     assert refused.value.code == "chat.too_many_messages"
+    assert Conversation.objects.count() == 1
 
 
 def test_a_business_flooded_with_messages_waits(monkeypatch):

@@ -1,5 +1,5 @@
 """Schemas of the chat page: what it sends and reads through the Hub's public door, as nobody signed in. A conversation
-is named by its key, which the first message gets and only whoever holds it knows."""
+is named by a key: the provisional key its email's first message gets, or the key its emails carry."""
 
 from typing import Annotated
 from uuid import UUID
@@ -18,7 +18,7 @@ KEY_LENGTH = 64
 
 Key = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=KEY_LENGTH)]
 #: The description of a key the page sends.
-KEY = "The conversation's key, as its first message gave it."
+KEY = "The conversation's key: the provisional key its first message gave, or its emails' key."
 
 # Says nothing of why: a robot learns nothing, and a person still has a way to write.
 NOT_TAKEN = _("We could not take this message. Try again in a few minutes.")
@@ -40,8 +40,19 @@ class PublicMessagesIn(Schema):
 
 
 class PublicMessagesOut(MessagesOut):
-    emails: bool = Field(description="Whether the customer gets each answer of the team by email.")
+    emails: bool | None = Field(
+        description="Whether the customer gets each answer of the team by email; none with a provisional key, which "
+        "cannot change it."
+    )
     blocked: bool = Field(description="Whether the business blocked this conversation: it can no longer write.")
+
+
+class PublicConfirmIn(Schema):
+    key: Key = Field(description="The key of the email's link the page was opened with.")
+
+
+class PublicConfirmOut(Schema):
+    """Nothing: the conversation opens as it did."""
 
 
 class PublicEmailsIn(Schema):
@@ -81,5 +92,11 @@ class PublicSendIn(RecaptchaIn):
 
 
 class PublicSentOut(Schema):
-    key: str = Field(description="The conversation's key, which the page keeps for the next messages.")
-    message: MessageOut = Field(description="The message as the chat shows it.")
+    key: str = Field(
+        description="The key the page keeps for the next messages: the one it sent, or the provisional key of the "
+        "conversation the message starts; empty when the email already had its conversation, whose link goes to that "
+        "email."
+    )
+    message: MessageOut | None = Field(
+        description="The message as the chat shows it; none when the email already had its conversation."
+    )

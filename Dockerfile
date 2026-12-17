@@ -105,5 +105,6 @@ ENV PATH="/app/.venv/bin:${PATH}" \
 USER 10001
 EXPOSE 8000
 # The ALB idle timeout is 120 s; Twisted keeps idle connections far longer, so the ALB always
-# closes first (no 502s). --proxy-headers trusts X-Forwarded-For from the ALB.
-CMD ["daphne", "--bind", "0.0.0.0", "--port", "8000", "--proxy-headers", "config.asgi:application"]
+# closes first (no 502s). --proxy-headers trusts X-Forwarded-For from the ALB. Daphne's own command line, with an
+# access log that never writes the key of a customer's link (config/web_server.py).
+CMD ["python", "-m", "config.web_server", "--bind", "0.0.0.0", "--port", "8000", "--proxy-headers", "config.asgi:application"]

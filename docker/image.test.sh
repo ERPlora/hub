@@ -38,9 +38,9 @@ PROD_ENV=(-e DEBUG=0 -e SECRET_KEY=x -e ALLOWED_HOSTS=erplora.com -e SAAS_URL=ht
 
 check "built for linux/arm64" '[[ $(docker image inspect -f "{{.Os}}/{{.Architecture}}" "$image") == linux/arm64 ]]'
 check "runs as uid 10001" '[[ $(in_image id -u) == 10001 ]]'
-check "default command: daphne on 0.0.0.0:8000 behind the proxy headers" '
+check "default command: daphne (config.web_server) on 0.0.0.0:8000 behind the proxy headers" '
   cmd="$(docker image inspect -f "{{json .Config.Cmd}}" "$image")"
-  [[ $cmd == *daphne* && $cmd == *--proxy-headers* && $cmd == *0.0.0.0* && $cmd == *8000* &&
+  [[ $cmd == *config.web_server* && $cmd == *--proxy-headers* && $cmd == *0.0.0.0* && $cmd == *8000* &&
      $cmd == *config.asgi:application* ]]'
 check "python and the live package" 'in_image python -c "import live, django, daphne"'
 check "WeasyPrint loads its libraries and prints a PDF" \

@@ -1843,6 +1843,7 @@
       "chat__public__messages": "Read the messages of a chat conversation",
       "chat__public__send": "Send a message from the chat page",
       "chat__public__attachment": "Bring a file of a chat conversation",
+      "chat__public__confirm": "Confirm the email of a chat conversation with its link",
       "chat__public__set_emails": "Stop or ask again for the emails of a chat conversation",
       "chat__conversation__list": "Read the chat's conversations",
       "chat__conversation__get": "Read a chat conversation",

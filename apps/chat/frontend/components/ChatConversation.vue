@@ -2,7 +2,8 @@
 // The open chat page's own part: the conversation, in the same window as ERPlora's support chat with the business's
 // words. Before the first message, the customer's email goes above the box, sent with it, and who uses it under the box;
 // once the conversation has its key, under it, whether its answers go by email. A key that opens nothing goes back to
-// the start, which says so. A conversation the business blocked takes no message, and says why above the box. Each new
+// the start, which says so: for the key this browser kept, that the link to continue is in the email. A message with an email that already has its conversation shows nothing of it, and says
+// where its link went. A conversation the business blocked takes no message, and says why above the box. Each new
 // answer of the business rings.
 import { InlineFeedback, PrivacyNotice, SupportChat, type SupportChatDraft } from '@erplora/ui/components';
 import { type ApiClient, ApiError, useRecaptcha } from '@erplora/ui/sdk';
@@ -12,7 +13,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useAnswerRing } from '../composables/useAnswerRing';
 import { useAttachments } from '../composables/useAttachments';
 import { useConversation } from '../composables/useConversation';
-import { useConversationKey } from '../composables/useConversationKey';
+import { type ConversationLink, useConversationKey } from '../composables/useConversationKey';
 import { useEmails } from '../composables/useEmails';
 import { isEmailAddress } from '../lib/email';
 import ChatEmails from './ChatEmails.vue';
@@ -21,6 +22,8 @@ import ChatStart from './ChatStart.vue';
 const props = defineProps<{
   api: ApiClient;
   slug: string;
+  /** What the page's address brings: an email's key, and whether it is the link to stop the emails. */
+  link: ConversationLink;
   /** The business's name, or the words for it when it has none. */
   businessName: string;
   privacyPolicyUrl: string;
@@ -31,14 +34,17 @@ const props = defineProps<{
 const emit = defineEmits<{ closed: [] }>();
 
 const { t } = useBaseI18n();
-const keys = useConversationKey(props.slug);
+const keys = useConversationKey(props.slug, props.link);
 const { key } = keys;
 const email = shallowRef('');
 const website = shallowRef('');
 /** What the email lacks, in the page's or the server's words. */
 const emailError = shallowRef('');
-const conversation = useConversation(props.api, keys, { contact: () => ({ email: email.value.trim(), website: website.value }) });
-const { thread, loading, failed, lost, emails, blocked, send, loadEarlier, retry } = conversation;
+const conversation = useConversation(props.api, keys, {
+  contact: () => ({ email: email.value.trim(), website: website.value }),
+  keptKeyLost: () => t('chat.start.inYourEmail'),
+});
+const { thread, loading, failed, lost, emails, blocked, emailed, send, loadEarlier, retry } = conversation;
 const choice = useEmails(props.api, keys, conversation);
 useAnswerRing(thread);
 const { shown, attachmentUrl, open } = useAttachments(
@@ -111,6 +117,7 @@ async function sendMessage(draft: SupportChatDraft): Promise<boolean> {
           v-model:website="website"
           :error="emailError"
           :lost="lost"
+          :emailed="emailed"
         />
         <InlineFeedback
           v-else

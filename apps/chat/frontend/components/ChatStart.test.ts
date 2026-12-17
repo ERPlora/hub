@@ -1,6 +1,6 @@
 // ChatStart (CHAT-F06, CHAT-F11): what the first message of a conversation carries above the box, the customer's email,
 // with the hidden field a person leaves empty and a robot fills. What the email lacks is said under it; a personal link
-// that opens nothing is said above.
+// that opens nothing, and where the link of an email's conversation went, are said above.
 import { describe, expect, it } from 'vitest';
 
 import { ionValue, mountChat, VISITOR } from '../__tests__/mount-chat';
@@ -12,7 +12,7 @@ type Field = HTMLElement & { value?: unknown; label?: string; type?: string; err
 
 async function start(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const m = await mountChat(ChatStart, {
-    props: { email: '', website: '', error: '', lost: '', ...props },
+    props: { email: '', website: '', error: '', lost: '', emailed: '', ...props },
     session: VISITOR,
     locale,
   });
@@ -28,6 +28,7 @@ describe('ChatStart', () => {
     expect([s.field('email')?.fill, s.field('email')?.getAttribute('mode')]).toEqual(['outline', 'md']);
     expect(s.find('chat-start').findAll('h2, button, ion-button, form')).toHaveLength(0);
     expect(s.field('lost')).toBeNull();
+    expect(s.field('emailed')).toBeNull();
   });
 
   it('gives the email as it is written', async () => {
@@ -62,8 +63,19 @@ describe('ChatStart', () => {
     expect(lost.compareDocumentPosition(s.field('email')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('says above that the message went and where the link of its email’s conversation went', async () => {
+    const s = await start({ email: 'carmen@example.com', emailed: 'carmen@example.com' });
+    const emailed = s.field('emailed')!;
+    expect(emailed.textContent?.trim()).toBe('Message sent. We have emailed carmen@example.com the link to continue this conversation.');
+    expect(emailed.querySelector('[role]')?.getAttribute('role')).toBe('status');
+    expect(emailed.compareDocumentPosition(s.field('email')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('speaks Spanish', async () => {
-    const s = await start({}, 'es');
+    const s = await start({ emailed: 'carmen@example.com' }, 'es');
     expect(s.field('email')?.label).toBe('Correo electrónico');
+    expect(s.field('emailed')?.textContent?.trim()).toBe(
+      'Mensaje enviado. Te hemos enviado a carmen@example.com el enlace para seguir esta conversación.',
+    );
   });
 });

@@ -1,0 +1,33 @@
+import importlib
+
+import django.db.models.functions.text
+from django.db import migrations, models
+
+joining = importlib.import_module("apps.chat.migrations.0008_join_the_conversations_of_each_email")
+
+
+def join_them_again(apps, schema_editor):
+    # The code of before may have started another conversation of an email since 0008: joined again, and signed, with
+    # the tables locked against writes (the joining locks them) until the constraint below is in.
+    joining.join_and_sign(apps, schema_editor)
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('chat', '0008_join_the_conversations_of_each_email'),
+        ('customer', '0008_custom_data'),
+    ]
+
+    operations = [
+        migrations.RunPython(join_them_again, joining.keep_them_joined),
+        migrations.AddField(
+            model_name='conversation',
+            name='link_emailed_at',
+            field=models.DateTimeField(blank=True, null=True, verbose_name='link emailed at'),
+        ),
+        migrations.AddConstraint(
+            model_name='conversation',
+            constraint=models.UniqueConstraint(django.db.models.functions.text.Lower(django.db.models.functions.text.Trim('email')), name='chat_conversation_one_per_email'),
+        ),
+    ]

@@ -45,6 +45,14 @@ def test_on_the_business_s_own_domain_the_link_goes_to_its_erplora_address(monke
     assert app_pages.address(PAGE, A, "https://tenant-a.erplora.com/") == "https://tenant-a.erplora.com/p/tenant-a/talk"
 
 
+def test_a_page_the_door_serves_at_the_root_of_the_address_is_linked_there(monkeypatch):
+    # The chat's page is /chat of the business's address, no longer under /p/<slug>/.
+    monkeypatch.setitem(registry, READ, Answering())
+    root = AppPage(app="chat", read=READ, permission="chat.public", path="chat", wanted=lambda answer: answer.wanted)
+    assert app_pages.address(root, A) == "/chat"
+    assert app_pages.address(root, A, "https://tenant-a.erplora.com/") == "https://tenant-a.erplora.com/chat"
+
+
 def test_no_link_while_the_app_s_answer_does_not_want_one(monkeypatch):
     monkeypatch.setitem(registry, READ, Answering(wanted=False))
     assert app_pages.address(PAGE, A) == ""
