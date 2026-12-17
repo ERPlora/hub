@@ -6,10 +6,11 @@
 // the funnel's State and Date filters.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
+import { narrowPage } from '../../../../base/frontend/__tests__/narrow-page';
 import { click, EMPLOYEE, flush, ionValue, MANAGER, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
 import { plain } from '../lib/format';
 import type { ChainStatusOut } from '../operations/chains';
@@ -23,6 +24,10 @@ vi.mock('@erplora/ui/components', async (importOriginal) => ({
   useConfirm: () => ({ confirm: mocks.confirm }),
 }));
 beforeEach(() => mocks.confirm.mockReset());
+vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
+afterEach(() => {
+  narrowPage.value = false;
+});
 
 const CONFIG = { environment: 'testing', issuer_nif: 'B12345674', issuer_name: 'Peluquería Ana SL' } as unknown as ConfigOut;
 const CHAIN = (valid: boolean | null, first: number | null = null): ChainStatusOut => ({
@@ -177,6 +182,62 @@ describe('RecoveryPage', () => {
     expect(s.find('verifactu-recovery-result').text()).toBe('It cannot be sent now.');
   });
 
+  /** The migration's fields filled with `fingerprint`, invoice OLD-1 and 1 October 2026, ready to press. */
+  async function migration(fingerprint: string) {
+    const s = await setup();
+    const hash = () => s.find('verifactu-recovery-hash').element as unknown as { errorText?: string } & Element;
+    /** A person types the fingerprint: the native `input` bubbles out of the field, then Ionic's `ionInput`. */
+    async function typeHash(text: string): Promise<void> {
+      hash().dispatchEvent(new Event('input', { bubbles: true }));
+      await ionValue(hash(), text, 'ionInput');
+    }
+    await typeHash(fingerprint);
+    await ionValue(s.find('verifactu-recovery-invoice').element, 'OLD-1', 'ionInput');
+    await pick(s.find('verifactu-recovery-date').element as HTMLElement, '2026-10-01');
+    const press = () => click(s.find('verifactu-recovery-manual').element);
+    const anchors = () => s.sent().filter((call) => call.path === '/api/verifactu/chain/recover_manual');
+    return { ...s, hash, typeHash, press, anchors };
+  }
+
+  it('says a fingerprint that is not 64 hex under its own field, not above the page, and neither asks nor sends', async () => {
+    const s = await migration('abc123');
+    await s.press();
+    expect(s.hash().errorText).toBe('The fingerprint must be 64 hexadecimal characters');
+    expect(s.hash().classList.contains('ion-invalid')).toBe(true);
+    expect(s.find('verifactu-recovery-result').exists()).toBe(false);
+    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(s.anchors()).toEqual([]);
+  });
+
+  it('takes the fingerprint’s reason away as soon as it is corrected, and says it again when the same mistake is pressed', async () => {
+    const s = await migration('abc123');
+    await s.press();
+    await s.typeHash('ab'.repeat(32));
+    expect(s.hash().errorText ?? '').toBe('');
+    expect(s.hash().classList.contains('ion-invalid')).toBe(false);
+    await s.typeHash('abc123');
+    await s.press();
+    expect([s.hash().errorText, s.anchors()]).toEqual(['The fingerprint must be 64 hexadecimal characters', []]);
+  });
+
+  it('says the fingerprint’s reason in Spanish under the field', async () => {
+    const s = await setup(CHAIN(null), { locale: 'es' });
+    const hash = s.find('verifactu-recovery-hash').element as unknown as { errorText?: string };
+    await ionValue(s.find('verifactu-recovery-hash').element, 'abc123', 'ionInput');
+    await ionValue(s.find('verifactu-recovery-invoice').element, 'OLD-1', 'ionInput');
+    await pick(s.find('verifactu-recovery-date').element as HTMLElement, '2026-10-01');
+    await click(s.find('verifactu-recovery-manual').element);
+    expect(hash.errorText).toBe('La huella debe tener 64 caracteres hexadecimales');
+  });
+
+  it('lays the three migration fields in a row on a wide page and one under another on a narrow one', async () => {
+    const stacked = async () => (await setup()).wrapper.find('.verifactu-recovery__manual').classes().includes('verifactu-recovery__manual--narrow');
+    expect(await stacked()).toBe(false);
+    // A phone, or a tablet beside the docked assistant: the page's width decides, not the window's.
+    narrowPage.value = true;
+    expect(await stacked()).toBe(true);
+  });
+
   it('a manual anchor needs a 64-hex fingerprint, then asks and continues the chain', async () => {
     const s = await setup();
     await ionValue(s.find('verifactu-recovery-hash').element, 'xyz', 'ionInput');
@@ -187,7 +248,9 @@ describe('RecoveryPage', () => {
     await pick(day, '2026-10-01');
     expect(day.value).toBe('10/01/2026');
     await click(s.find('verifactu-recovery-manual').element);
-    expect(s.find('verifactu-recovery-result').text()).toBe('The fingerprint must be 64 hexadecimal characters');
+    expect((s.find('verifactu-recovery-hash').element as unknown as { errorText?: string }).errorText).toBe(
+      'The fingerprint must be 64 hexadecimal characters',
+    );
     expect(mocks.confirm).not.toHaveBeenCalled();
     await ionValue(s.find('verifactu-recovery-hash').element, 'ab'.repeat(32), 'ionInput');
     mocks.confirm.mockResolvedValue(true);
