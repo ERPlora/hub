@@ -52,7 +52,7 @@ function addMember(): void {
     <p
       v-if="status === 'loading' && !first"
       class="staff-schedules__loading"
-      data-testid="staff-schedules-loading-members"
+      data-testid="staff-schedules-members-loading"
     >
       {{ $t('staff.loading') }}
     </p>

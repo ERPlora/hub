@@ -26,6 +26,7 @@ def test_each_query_and_its_events():
     sums = {events.EXPENSE_CONFIRMED, events.EXPENSE_UPDATED, events.EXPENSE_PAID, *INVOICE_EVENTS}
     assert expense_queries() == {
         "expense.expense.list": set(events.EXPENSE_EVENTS),
+        "expense.expense.totals": set(events.EXPENSE_EVENTS),
         "expense.expense.get": read_or_changed | {events.SUPPLIER_UPDATED},
         "expense.supplier.list": counted,
         "expense.supplier.get": counted,

@@ -6,6 +6,7 @@ import logging
 from uuid import UUID
 
 from django.core.files.storage import storages
+from django.db.models import Q
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -14,7 +15,7 @@ from live.operations import INTERNAL, operation
 
 from apps.chat.models import Attachment, Conversation
 from apps.chat.queries.conversations import REPLY, find_conversation
-from apps.chat.queries.public import PUBLIC, by_key
+from apps.chat.queries.public import PUBLIC, by_key, opened_by
 from apps.chat.schemas.messages import AttachmentIn, AttachmentOut
 from apps.chat.schemas.public import PublicAttachmentIn
 from base.files.store import STORE_ERRORS
@@ -60,7 +61,9 @@ def handed(ctx: OperationContext, attachment: Attachment) -> dict:
 )
 def public_attachment(ctx: OperationContext, data: PublicAttachmentIn) -> dict:
     with translation.override(ctx.language):
-        return handed(ctx, _of(by_key(data.key), data.attachment_id))
+        # The file is looked up with the key's condition, in a statement of its own: a cut committed since the
+        # conversation was found brings nothing.
+        return handed(ctx, _of(by_key(data.key), data.attachment_id, opened_by(data.key, "message__conversation__")))
 
 
 # Not an assistant tool (see chat.settings.get).
@@ -69,8 +72,8 @@ def attachment_get(ctx: OperationContext, data: AttachmentIn) -> dict:
     return handed(ctx, _of(find_conversation(data.conversation_id), data.attachment_id))
 
 
-def _of(conversation: Conversation, attachment_id: UUID) -> Attachment:
-    attachment = Attachment.objects.filter(pk=attachment_id, message__conversation=conversation).first()
+def _of(conversation: Conversation, attachment_id: UUID, only: Q | None = None) -> Attachment:
+    attachment = Attachment.objects.filter(only or Q(), pk=attachment_id, message__conversation=conversation).first()
     if attachment is None:
         raise NotFound(str(FILE_GONE), code="chat.file_not_found")
     return attachment

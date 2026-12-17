@@ -58,7 +58,7 @@ const main = computed<Card[]>(() => {
     {
       testid: 'expense-balance-payable', label: t('expense.balance.payable'), icon: 'ion:time-outline', tone: 5, value: amount(owed.data.value?.payable),
       note: owed.data.value ? t('expense.balance.payableCount', { n: owed.data.value.payable_count }) : undefined,
-      to: { path: LIST, query: { status: 'confirmed', paid: 'false', period: ALL_DATES } }, source: 'owed',
+      to: { path: LIST, query: { status: 'unpaid', period: ALL_DATES } }, source: 'owed',
     },
   ];
 });

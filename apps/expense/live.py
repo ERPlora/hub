@@ -22,6 +22,7 @@ from apps.expense.events import (
 from apps.invoice.events import INVOICE_EVENTS
 
 live("expense.expense.list", on=EXPENSE_EVENTS)
+live("expense.expense.totals", on=EXPENSE_EVENTS)
 # An expense's possible duplicates change with the others read, changed, confirmed or discarded; its supplier, by name.
 live(
     "expense.expense.get",

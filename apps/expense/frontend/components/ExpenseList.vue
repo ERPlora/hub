@@ -22,7 +22,8 @@ import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import { paymentLabel, paymentOptions } from '../lib/payment';
-import type { ExpenseCategory, ExpenseKind, ExpenseRow, ExpenseSort, ExpenseStatus } from '../operations/expense';
+import type { ExpenseCategory, ExpenseKind, ExpenseListStatus, ExpenseRow, ExpenseSort } from '../operations/expense';
+import ExpenseListFigures from './ExpenseListFigures.vue';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
@@ -30,6 +31,8 @@ const PAGE_MAX = 100;
 const LIST_PATH = '/expense/expenses';
 const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'no_data'];
 const PERIOD_KEYS = ['period', 'date_from', 'date_to'];
+/** What an expense keeps, and what the list reads of the confirmed ones: still to pay, and overdue. */
+const STATUSES: ExpenseListStatus[] = ['reading', 'to_review', 'confirmed', 'unpaid', 'overdue'];
 const CATEGORIES: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -58,13 +61,13 @@ function query(name: string): string {
   return typeof value === 'string' ? value : '';
 }
 
-const status = computed(() => (['reading', 'to_review', 'confirmed'].includes(query('status')) ? query('status') as ExpenseStatus : undefined));
+const status = computed(() => (STATUSES.includes(query('status') as ExpenseListStatus) ? query('status') as ExpenseListStatus : undefined));
 const kind = computed(() => (['invoice', 'receipt'].includes(query('kind')) ? query('kind') as ExpenseKind : undefined));
 const category = computed(() => (CATEGORIES.includes(query('category') as ExpenseCategory) ? query('category') as ExpenseCategory : undefined));
 const period = computed(() => readExpensePeriod(query('period') || undefined, query('date_from') || undefined, query('date_to') || undefined));
 const everyDate = computed(() => query('period') === ALL_DATES);
-/** What narrows and orders the list, without its page: also the table's list query. */
-const listParams = computed(() => ({
+/** What narrows the list: its search, filters and period; its figures add it up without the status. */
+const filterParams = computed(() => ({
   search: query('search').trim() || undefined,
   status: status.value,
   kind: kind.value,
@@ -74,9 +77,9 @@ const listParams = computed(() => ({
   supplier_id: query('supplier_id') || undefined,
   date_from: everyDate.value ? undefined : query('date_from') || period.value.date_from,
   date_to: everyDate.value ? undefined : query('date_to') || period.value.date_to,
-  sort: sort.value,
-  dir: dir.value,
 }));
+/** What narrows and orders the list, without its page: also the table's list query. */
+const listParams = computed(() => ({ ...filterParams.value, sort: sort.value, dir: dir.value }));
 const input = computed(() => ({
   ...listParams.value,
   limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
@@ -118,7 +121,7 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', priority: 1, minWidth: '5.5rem', sortable: true },
   {
     key: 'status', label: t('expense.list.status'), cell: 'status', priority: 2, minWidth: '6.5rem', sortable: true,
-    filter: { type: 'select', options: ['reading', 'to_review', 'confirmed'].map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },
+    filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },
   },
   { key: 'paid', label: t('expense.list.payment'), cell: 'paid', filter: { type: 'select', options: paymentOptions(t) }, priority: 4, minWidth: '6rem', sortable: true },
 ]);
@@ -157,6 +160,11 @@ async function changeQuery(values: Record<string, string>, replaced = ['search',
   const queryNext = { ...route.query };
   for (const key of replaced) delete queryNext[key];
   await router.replace({ path: LIST_PATH, query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
+}
+
+/** A figure of the strip pressed: the list shows its status, or every status. */
+function pickStatus(picked: ExpenseListStatus | undefined): void {
+  void changeQuery(picked ? { status: picked } : {}, ['status']);
 }
 
 function selectPeriod(selection: ExpensePeriodSelection | null): void {
@@ -203,6 +211,10 @@ async function send(files: File[]): Promise<void> {
         :period="everyDate ? ALL_DATES : period.period"
         allow-all
         @update="selectPeriod"
+      />
+      <ExpenseListFigures
+        :params="filterParams"
+        @pick="pickStatus"
       />
       <InlineFeedback
         v-if="liveStatus === 'reconnecting'"

@@ -1,6 +1,5 @@
-"""Erasing conversations: their files first, then their messages and the block of each email none of whose
-conversations is left, saying so of each. Erasing a customer's data erases theirs (CHAT-F17), and a conversation goes a
-year after its last message (CHAT-F23)."""
+"""Erasing conversations: their files first, then their messages and the block of their emails, saying so of each.
+Erasing a customer's data erases theirs (CHAT-F17), and a conversation goes a year after its last message (CHAT-F23)."""
 
 import logging
 from collections import defaultdict
@@ -76,15 +75,7 @@ def _erase_rows(ctx: OperationContext, rows: list[Conversation]) -> int:
     for conversation_id in ids:
         record_event(ctx, events.CONVERSATION_ERASED, {"id": str(conversation_id)})
     Conversation.objects.filter(pk__in=ids).delete()
-    _unblock_gone({row.email for row in rows})
+    # The block was personal data of whoever wrote, and their email has no other conversation.
+    for email in {row.email for row in rows}:
+        blocks_of(email).delete()
     return len(ids)
-
-
-def _unblock_gone(emails: set[str]) -> None:
-    """Drops the block of each of ``emails`` with no conversation left: it was personal data of whoever wrote."""
-    # The block locked before looking: an erasure of the email's other conversation at the same time waits here for
-    # this one's COMMIT, and then no longer finds this one's conversation. The same order in each, against a deadlock.
-    for email in sorted(emails, key=str.upper):
-        blocks = blocks_of(email)
-        if list(blocks.select_for_update()) and not Conversation.objects.filter(email__iexact=email).exists():
-            blocks.delete()

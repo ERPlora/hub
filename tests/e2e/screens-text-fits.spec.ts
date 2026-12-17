@@ -101,40 +101,7 @@ const LANGUAGES: ReadonlyArray<{ code: Language; name: string }> = [
 ];
 
 /** The cuts of the walk already seen that wait on their issue, in each language: its fix removes the line. */
-const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
-  en: [
-    {
-      screen: '/verifactu/recovery',
-      size: '820-assistant',
-      kind: 'ellipsis',
-      text: 'Invoice number',
-      issue: 'https://github.com/ERPlora/hub/issues/3107',
-    },
-    {
-      screen: '/verifactu/recovery',
-      size: '820-assistant',
-      kind: 'ellipsis',
-      text: 'Invoice date',
-      issue: 'https://github.com/ERPlora/hub/issues/3107',
-    },
-  ],
-  es: [
-    {
-      screen: '/verifactu/recovery',
-      size: '820-assistant',
-      kind: 'ellipsis',
-      text: 'Nº de factura',
-      issue: 'https://github.com/ERPlora/hub/issues/3107',
-    },
-    {
-      screen: '/verifactu/recovery',
-      size: '820-assistant',
-      kind: 'ellipsis',
-      text: 'Fecha de la factura',
-      issue: 'https://github.com/ERPlora/hub/issues/3107',
-    },
-  ],
-};
+const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = { en: [], es: [] };
 
 /** What the person asks the assistant for, and its answer: a table as wide as a real one, four columns and a long note
  *  in the last. */

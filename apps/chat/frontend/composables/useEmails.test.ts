@@ -7,22 +7,28 @@ import { effectScope, nextTick } from 'vue';
 
 import { type DoorAnswer, fakeDoor as door, keysIn } from '../__tests__/mount-chat';
 import { useConversation } from './useConversation';
-import { useConversationKey } from './useConversationKey';
+import { type ConversationLink, NO_LINK, useConversationKey } from './useConversationKey';
 import { useEmails } from './useEmails';
 
 const KEY = 'k'.repeat(43);
+/** The link of an email to stop the emails: its key, with `?emails=off`. */
+const STOP: ConversationLink = { key: KEY, stopEmails: true };
 const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
+const IN_YOUR_EMAIL = 'The link to continue this conversation is in your email.';
 const BUSY = new ApiError(503, 'base.hub_busy', 'The business is busy. Try again in a moment.');
 const READ = (emails: boolean) => ({ messages: [], has_more: false, emails });
 const SENT = { id: 'm1', author: 'customer', author_name: '', text: 'Hola', created_at: '2030-03-05T10:00:00Z', attachments: [] };
 
-function start(answers: Record<string, DoorAnswer | DoorAnswer[]>, hash = '') {
+function start(answers: Record<string, DoorAnswer | DoorAnswer[]>, link: ConversationLink = NO_LINK) {
   const { api, calls } = door(answers);
   const items = new Map([['chat.key.salon-aurora', KEY]]);
   const scope = effectScope();
-  const keys = useConversationKey('salon-aurora', keysIn(items, hash));
+  const keys = useConversationKey('salon-aurora', link, keysIn(items));
   const { chat, emails } = scope.run(() => {
-    const conversation = useConversation(api as ApiClient, keys, { contact: () => ({ email: 'carmen@example.com', website: '' }) });
+    const conversation = useConversation(api as ApiClient, keys, {
+      contact: () => ({ email: 'carmen@example.com', website: '' }),
+      keptKeyLost: () => IN_YOUR_EMAIL,
+    });
     return { chat: conversation, emails: useEmails(api as ApiClient, keys, conversation) };
   })!;
   return { chat, emails, keys, calls, scope };
@@ -53,7 +59,7 @@ describe('useEmails', () => {
   });
 
   it('asks once the conversation of the link to stop them is read, and «Cancel» stops nothing', async () => {
-    const { chat, emails, calls, scope } = start({ 'chat.public.messages': READ(true) }, `#${KEY}&emails=off`);
+    const { chat, emails, calls, scope } = start({ 'chat.public.messages': READ(true) }, STOP);
     expect(emails.asking.value).toBe(false);
     await flush();
     expect(emails.asking.value).toBe(true);
@@ -67,7 +73,7 @@ describe('useEmails', () => {
   it('stops the emails once the customer confirms', async () => {
     const { chat, emails, calls, scope } = start(
       { 'chat.public.messages': READ(true), 'chat.public.set_emails': { emails: false } },
-      `#${KEY}&emails=off`,
+      STOP,
     );
     await flush();
     await emails.stop();
@@ -79,7 +85,7 @@ describe('useEmails', () => {
   it('keeps asking with the reason when the choice could not be kept, and keeps it on a second try', async () => {
     const { chat, emails, scope } = start(
       { 'chat.public.messages': READ(true), 'chat.public.set_emails': [BUSY, { emails: false }] },
-      `#${KEY}&emails=off`,
+      STOP,
     );
     await flush();
     await emails.stop();
@@ -90,7 +96,7 @@ describe('useEmails', () => {
   });
 
   it('asks nothing of a customer who already stopped them', async () => {
-    const { emails, scope } = start({ 'chat.public.messages': READ(false) }, `#${KEY}&emails=off`);
+    const { emails, scope } = start({ 'chat.public.messages': READ(false) }, STOP);
     await flush();
     expect(emails.asking.value).toBe(false);
     scope.stop();
@@ -99,12 +105,12 @@ describe('useEmails', () => {
   it('asks nothing when the link opens no conversation, nor of the one the customer starts after', async () => {
     const { chat, emails, keys, scope } = start(
       { 'chat.public.messages': [NOT_FOUND, READ(true)], 'chat.public.send': { key: 'n'.repeat(43), message: SENT } },
-      `#${KEY}&emails=off`,
+      STOP,
     );
     await flush();
     expect([keys.key.value, emails.asking.value]).toEqual(['', false]);
     await chat.send({ text: 'Hola', attachments: [] });
-    expect([chat.emails.value, emails.asking.value]).toEqual([true, false]);
+    expect([chat.emails.value, emails.asking.value]).toEqual([null, false]);
     scope.stop();
   });
 
@@ -122,11 +128,11 @@ describe('useEmails', () => {
     scope.stop();
   });
 
-  it('forgets a conversation that no longer exists, saying so', async () => {
+  it('forgets a conversation its kept key opens no more, saying the link is in the email', async () => {
     const { chat, emails, keys, scope } = start({ 'chat.public.messages': READ(false), 'chat.public.set_emails': NOT_FOUND });
     await flush();
     await emails.resume();
-    expect([keys.key.value, chat.lost.value, chat.emails.value, emails.error.value]).toEqual(['', NOT_FOUND.message, null, null]);
+    expect([keys.key.value, chat.lost.value, chat.emails.value, emails.error.value]).toEqual(['', IN_YOUR_EMAIL, null, null]);
     scope.stop();
   });
 

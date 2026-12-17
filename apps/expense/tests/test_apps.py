@@ -133,7 +133,7 @@ def test_the_bell_counts_the_unpaid_expenses_falling_due_for_whoever_manages_the
         "expense.manage",
         "earliest",
     )
-    assert counter.route == "/expense/expenses?status=confirmed&paid=false&period=all"
+    assert counter.route == "/expense/expenses?status=unpaid&period=all"
     assert list(counter.refresh_on) == [*EXPENSE_EVENTS, SETTINGS_UPDATED]
     assert (counter.severity, str(counter.label)) == ("warning", "Expenses to pay")
     # A day that starts brings expenses into the reminder's days with no event: the bell reads it again every hour.
@@ -164,6 +164,7 @@ def test_the_operations_of_the_app():
     operations = expense_operations()
     assert {name for name, op in operations.items() if op.kind == "query"} == {
         "expense.expense.list",
+        "expense.expense.totals",
         "expense.expense.get",
         "expense.expense.file",
         "expense.supplier.list",
@@ -239,6 +240,7 @@ NOT_TOOLS = {
     "expense.expense.count_due",
     "expense.settings.get",
     "expense.balance.payable",
+    "expense.expense.totals",
     "expense.period_email.next_due",
     "expense.period_email.send_due",
     "expense.period_email.claim",

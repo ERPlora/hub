@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // What the first message of a conversation carries above the box: the customer's email, without an account nor a code,
 // sent with the message. What it lacks is said under it. The hidden field is the one a person leaves empty and a robot
-// fills. A personal link that opens nothing is said above, with what it takes to start another conversation.
+// fills. A personal link that opens nothing is said above, with what it takes to start another conversation; so is where
+// the link of an email's conversation went, after a message with an email that already has its conversation.
 import { InlineFeedback } from '@erplora/ui/components';
 import { IonInput } from '@ionic/vue';
 import { useId } from 'vue';
@@ -11,6 +12,8 @@ defineProps<{
   error: string;
   /** Why the conversation this browser had opens nothing; '' when it does. */
   lost: string;
+  /** The email the link of its conversation went to, after a message with it; '' when none did. */
+  emailed: string;
 }>();
 const email = defineModel<string>('email', { required: true });
 const website = defineModel<string>('website', { required: true });
@@ -33,6 +36,14 @@ function typed(value: unknown): void {
       data-testid="chat-start-lost"
     >
       {{ lost }}
+    </InlineFeedback>
+    <InlineFeedback
+      v-if="emailed"
+      tone="success"
+      role="status"
+      data-testid="chat-start-emailed"
+    >
+      {{ $t('chat.start.emailed', { email: emailed }) }}
     </InlineFeedback>
     <ion-input
       data-testid="chat-start-email"

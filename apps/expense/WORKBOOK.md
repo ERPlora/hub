@@ -98,8 +98,10 @@ vencimiento); Proveedor, Número, Fecha, Total, Estado y Pago la ordenan entera 
 el proveedor y el total, y lo demás sale al abrir la fila; con más ancho entran antes el estado, la fecha y el
 pago. Encima, el periodo: Mes,
 Trimestre, Semestre, Año, «Fechas» (una fecha de inicio y una de fin, sin flechas) o «Todas las fechas», con
-flechas al periodo anterior y al siguiente; se abre en el mes en curso. Buscador por proveedor, NIF o número y filtros de
-estado, tipo (factura o tique), categoría, pago, proveedor y «Sin datos de factura». Botones de icono para **subir** (elegir
+flechas al periodo anterior y al siguiente; se abre en el mes en curso. Debajo, tres cifras con lo que suma la lista:
+«Gastado», «Pendiente de pagar» y «Vencido»; tocar una deja en la lista esos gastos (EXPENSE-F10). Buscador por
+proveedor, NIF o número y filtros de estado («Leyendo», «Por revisar», «Confirmado», «Pendiente de pagar» o «Vencido»),
+tipo (factura o tique), categoría, pago, proveedor y «Sin datos de factura». Botones de icono para **subir** (elegir
 uno o varios PDF o imágenes) y para **hacer una foto**. En el ordenador, los ficheros también se arrastran
 y se sueltan en cualquier punto de la pantalla: mientras se arrastran, toda ella se oscurece como detrás de una
 ventana y en el centro sale una tarjeta con un icono, «Suelta aquí tus facturas y tiques» y los formatos; en el
@@ -402,13 +404,25 @@ Pasos:
    que tenía), o «Todas las fechas». Las fechas son las de emisión del documento, nunca la de subida ni
    la de confirmación; un documento que aún se está leyendo no tiene fecha y solo sale en «Todas las
    fechas».
-3. Busca o filtra, y toca un gasto para abrirlo.
-4. O abre la pestaña **Panel**: da «Por revisar» y «Sin datos de factura», los últimos documentos por revisar
+3. Encima de la lista, tres cifras dicen lo que suma con su búsqueda, sus filtros y su periodo, menos el estado:
+   «Gastado», el total con IVA de los gastos confirmados; «Pendiente de pagar», lo que queda por pagar de ellos; y
+   «Vencido», la parte de eso cuyo vencimiento ya pasó, en el día del negocio. Cada cifra dice cuántos gastos son, los
+   mismos que deja en la lista su estado. Tocar «Gastado» deja los confirmados; «Pendiente de pagar», los que quedan
+   por pagar, y «Vencido», los vencidos; tocar otra vez la cifra marcada los enseña todos. Sale marcada la cifra de lo
+   que enseña la lista. En el teléfono cada cifra va en su propia fila, con el importe entero. Quien no ve las cifras
+   del negocio no tiene la franja.
+4. Busca o filtra, y toca un gasto para abrirlo. El estado «Pendiente de pagar» deja los gastos confirmados sin
+   pagar, y «Vencido», los de ellos cuyo vencimiento ya pasó: la misma regla que sus cifras y que «Pendiente de
+   pagar» del Panel.
+5. O abre la pestaña **Panel**: da «Por revisar» y «Sin datos de factura», los últimos documentos por revisar
    y «Pendiente de pagar». Pulsa «Por revisar», «Sin datos de factura» o «Pendiente de pagar» para ver solo
-   esos en la lista, en todas las fechas, o toca un documento para revisarlo.
+   esos en la lista, en todas las fechas (con «Pendiente de pagar», su cifra sale marcada), o toca un documento
+   para revisarlo.
 Entra: los gastos del negocio.
-Sale: nada guardado. Un periodo sin gastos dice «No hay gastos en este periodo».
-Si falla: «No se pudieron cargar los gastos» con el motivo y «Reintentar».
+Sale: nada guardado. Las cifras se mueven solas al confirmar, corregir o pagar un gasto. Un periodo sin gastos dice
+«No hay gastos en este periodo».
+Si falla: «No se pudieron cargar los gastos» con el motivo y «Reintentar»; si las cifras no se pueden leer, cada una
+lo dice con «Reintentar», y la lista sigue.
 Implicados: EXPENSE-F04
 
 ### EXPENSE-F11 Ver y corregir un proveedor

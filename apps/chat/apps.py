@@ -43,9 +43,11 @@ class ChatConfig(LiveAppConfig):
         "chat.manage": _("Open or close the chat, share its page and show its website button"),
         "chat.public": _("Write on the chat page"),
     }
-    # The page base's public door serves without a session at /p/<slug>/chat: whoever opens it holds ``chat.public``
-    # and nothing else.
+    # The page base's public door serves without a session: whoever opens it holds ``chat.public`` and nothing else. It
+    # is at the root of the business's address, /chat, and /chat/<key> for the link of an email, whose key (keys.py: an
+    # HMAC-SHA256 in base64url without padding) takes only that exact form, so no screen of the team under /chat/ is its.
     public_pages = {"chat": "chat.public"}
+    public_root_pages = {"chat": "[A-Za-z0-9_-]{43}"}
     # The business's website opens that page in a window, a frame of its own host.
     public_framed = {"chat"}
     # A message carries up to 20 MB of photos and files, a third bigger in base64.

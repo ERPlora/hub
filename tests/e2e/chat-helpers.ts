@@ -18,7 +18,7 @@ import { A } from './stack';
 import { type Site, siteBackOffline } from './website-helpers';
 
 export const CHAT_APPS = ['customer', 'chat'] as const;
-export const CHAT_PAGE = `${A}/p/a/chat`;
+export const CHAT_PAGE = `${A}/chat`;
 export const DESK = { width: 1440, height: 900 };
 
 /** The name `a` goes by while a chat spec runs: the chat page and the words of the website carry it. */
@@ -133,9 +133,10 @@ export async function customerBrowser(browser: Browser, size = DESK): Promise<{ 
   return { context, page: await context.newPage() };
 }
 
-/** The chat page opened in `page` (with `hash`, an email's link's), once it has its business. */
-export async function openChat(page: Page, hash = ''): Promise<void> {
-  await page.goto(`${CHAT_PAGE}${hash}`);
+/** The chat page opened in `page` (with `link`, the rest of an email's link: `/<key>`, `/<key>?emails=off`), once it has
+ *  its business. */
+export async function openChat(page: Page, link = ''): Promise<void> {
+  await page.goto(`${CHAT_PAGE}${link}`);
   await expect(page.getByTestId('chat-door-loading')).toHaveCount(0);
   await expect(page.getByTestId('chat-door-title')).toHaveText('Chat');
 }
@@ -179,6 +180,13 @@ export async function startChat(page: Page, email: string, text: string): Promis
   await emailField(page).locator('input').fill(email);
   await sendText(page, text);
   await expect(emailField(page)).toHaveCount(0);
+}
+
+/** `text` sent with `email` above the box, from a browser without the conversation's key. */
+export async function writeWithEmail(page: Page, email: string, text: string): Promise<void> {
+  await emailField(page).locator('input').fill(email);
+  await composerBox(page).fill(text);
+  await sendButton(page).click();
 }
 
 /** A visitor of the chat page, in a browser of their own, starts a conversation with `text`. */
@@ -236,8 +244,22 @@ export async function photo(page: Page, name: string): Promise<{ name: string; m
   return { name, mimeType: 'image/png', buffer: Buffer.from(dataUrl.split(',')[1], 'base64') };
 }
 
-/** The key of the conversation this browser keeps for `a`, or `''`: the one each email of its answers carries. */
+/** The key of the conversation this browser keeps for `a`, or `''`: the provisional key of the conversation it
+ *  started, or the key of the email's link it opened. */
 export const keptKey = (page: Page): Promise<string> => page.evaluate(() => localStorage.getItem('chat.key.a') ?? '');
+
+/** The key the link of `email`'s emails carries for `a` (`/chat/<key>`), as the Hub signs it: only its emails carry
+ *  it, so a spec reads it as the Hub writes it. */
+export function emailLink(email: string): string {
+  const code = `
+from apps.chat.keys import key_for
+from base.operations import hub_id
+from live.context import Scope
+print(key_for(hub_id(Scope("host", "a")), ${JSON.stringify(email)}))
+`;
+  const printed = execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8' });
+  return printed.trim().split('\n').at(-1) ?? '';
+}
 
 /** `text` sent `times` times through the chat page's door, as its script sends a message: the device's real calls. */
 export async function sendThroughTheDoor(page: Page, text: string, times: number): Promise<number[]> {
@@ -324,6 +346,11 @@ export async function expectWindowFillsThePhone(window: Locator, size: { width: 
     .poll(async () => window.locator('.ep-form-modal__content').boundingBox(), { message: 'the window fills the phone' })
     .toMatchObject({ x: 0, y: 0, width: size.width, height: size.height });
 }
+
+/** Where the email of the customer's message `text` is, the link of its conversation when it was written with the email
+ *  and no key: `sent`, `queued`… or `''` for none. */
+export const customerMessageEmail = (text: string): string =>
+  psql(`select email_status from chat_message where author = 'customer' and text = '${text}'`);
 
 /** Where the email of the newest answer of the team in the conversation `id` is: `sent`, `queued`… or `''` for none. */
 export const newestAnswerEmail = (id: string): string =>

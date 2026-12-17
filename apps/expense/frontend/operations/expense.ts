@@ -63,11 +63,13 @@ export interface ExpensePage {
   offset: number;
 }
 
-export interface ExpenseListInput {
-  limit?: number;
-  offset?: number;
+/** What the list's status filter takes: a status an expense keeps, or the confirmed ones still to pay (`unpaid`) and
+ *  those of them past their due date (`overdue`). */
+export type ExpenseListStatus = ExpenseStatus | 'unpaid' | 'overdue';
+
+/** The list's search and filters without its status: what its figures add up. */
+export interface ExpenseFiltersInput {
   search?: string;
-  status?: ExpenseStatus;
   kind?: ExpenseKind;
   category?: ExpenseCategory;
   paid?: boolean;
@@ -75,8 +77,24 @@ export interface ExpenseListInput {
   date_from?: string;
   date_to?: string;
   no_data?: boolean;
+}
+
+export interface ExpenseListInput extends ExpenseFiltersInput {
+  limit?: number;
+  offset?: number;
+  status?: ExpenseListStatus;
   sort?: ExpenseSort;
   dir?: 'asc' | 'desc';
+}
+
+/** What the list's expenses add up to; an amount is null to whoever does not see the business's totals. */
+export interface ExpenseTotals {
+  spent_amount: number | null;
+  spent_count: number;
+  unpaid_amount: number | null;
+  unpaid_count: number;
+  overdue_amount: number | null;
+  overdue_count: number;
 }
 
 /** The columns `expense.expense.list` sorts by; `created_at` is when the document arrived. */
@@ -145,6 +163,7 @@ export interface Payable {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'expense.expense.list': { input: ExpenseListInput; output: ExpensePage };
+    'expense.expense.totals': { input: ExpenseFiltersInput; output: ExpenseTotals };
     'expense.expense.get': { input: { id: string }; output: ExpenseDetail };
     'expense.expense.file': {
       input: { id: string; inline?: boolean };

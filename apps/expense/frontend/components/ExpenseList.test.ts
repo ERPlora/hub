@@ -24,7 +24,7 @@ async function showRows(mounted: Awaited<ReturnType<typeof setup>>, rows = [expe
 }
 
 describe('ExpenseList', () => {
-  it('follows a server-side paginated table, with no figures above it', async () => {
+  it('follows a server-side paginated table, without the balance above it', async () => {
     const s = await setup();
     expect(s.params('expense.expense.list')).toEqual([{ date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('December 2026');

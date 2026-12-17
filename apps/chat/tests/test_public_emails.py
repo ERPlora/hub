@@ -22,9 +22,8 @@ from apps.chat.models import Conversation, Message
 from apps.chat.schemas.messages import MessagesOut
 from apps.chat.schemas.public import PublicEmailsIn, PublicEmailsOut, PublicMessagesOut
 from base.public_recaptcha import RecaptchaIn
-from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, A, Browser, conversation, run, team, written
+from .conftest import HUB_DB, A, Browser, conversation, key_of, run, team, written
 from .conftest import events as recorded
 
 pytestmark = HUB_DB
@@ -38,15 +37,6 @@ def clock(monkeypatch):
     monkeypatch.setattr(timezone, "now", lambda: NOON)
 
 
-@pytest.fixture
-def after_commit(django_capture_on_commit_callbacks):
-    def committed(call):
-        with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
-            return call()
-
-    return committed
-
-
 def asked(email: str = CARMEN) -> Conversation:
     chat = conversation(email)
     written(chat, "¿Tenéis hueco el sábado?")
@@ -54,7 +44,7 @@ def asked(email: str = CARMEN) -> Conversation:
 
 
 def emails(chat: Conversation, wanted: bool, browser: Browser | None = None):
-    return (browser or Browser()).call("chat.public.set_emails", {"key": key_for(chat.id), "emails": wanted})
+    return (browser or Browser()).call("chat.public.set_emails", {"key": key_of(chat), "emails": wanted})
 
 
 def answer(chat: Conversation, text: str = "Sí, a las 10."):
@@ -69,7 +59,7 @@ def team_sees(chat: Conversation) -> tuple[bool, bool]:
 
 
 def page_says(chat: Conversation) -> bool:
-    return Browser().call("chat.public.messages", {"key": key_for(chat.id)}).emails
+    return Browser().call("chat.public.messages", {"key": key_of(chat)}).emails
 
 
 def test_declaration():
@@ -134,14 +124,14 @@ def test_stopped_an_email_waiting_for_its_next_try_or_being_sent_does_not_leave(
 
 
 def test_only_the_conversation_of_the_key_changes(clock):
-    chat, other = asked(), asked()
+    chat, other = asked(), asked("lucia@correo.example")
     emails(chat, False)
     assert Conversation.objects.get(pk=other.pk).unsubscribed_at is None
 
 
 def test_a_key_that_opens_nothing_changes_nothing_and_says_so_in_the_visitor_s_language(clock):
     with pytest.raises(NotFound) as refused:
-        Browser(language="es").call("chat.public.set_emails", {"key": key_for(uuid.uuid7()), "emails": False})
+        Browser(language="es").call("chat.public.set_emails", {"key": key_for(uuid.uuid7(), CARMEN), "emails": False})
     assert refused.value.code == "chat.conversation_not_found"
     assert str(refused.value) == "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
     assert recorded(events.EMAILS_CHANGED) == []

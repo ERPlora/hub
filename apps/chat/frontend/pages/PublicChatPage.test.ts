@@ -1,7 +1,8 @@
-// Chat → the chat page a customer opens without a session (`/p/<slug>/chat`, CHAT-F06, F13): the business's logo and
-// name with «Chat» on top, and every call through base's public door for the business's slug (its addresses are
-// `lib/door.test.ts`'s), never the team's API nor its live stream. Closed, it says so and leads to the website if there
-// is one; a message that finds it closed turns the page to say so.
+// Chat → the chat page a customer opens without a session (`/chat` and `/chat/<key>`, CHAT-F06, F11, F13): the
+// business's logo and name with «Chat» on top, with the way back to its website when it has one published, and every
+// call through base's public door for the business the page's HTML names (its addresses are `lib/door.test.ts`'s), never
+// the team's API nor its live stream. Closed, it says so and leads to the website if there is one; a message that finds
+// it closed turns the page to say so. In the website's own window the page is a frame, with no way back of its own.
 import { ConfirmDialog } from '@erplora/ui/components';
 import { ApiError, resetRecaptcha } from '@erplora/ui/sdk';
 import { createMemoryHistory, createRouter } from 'vue-router';
@@ -43,28 +44,30 @@ const SENT = {
  *  called it with. */
 function door(answers: Record<string, DoorAnswer | DoorAnswer[]>, recaptchaSiteKey = '') {
   const fake = fakeDoor(answers);
-  vi.mocked(openDoor).mockReturnValue({ api: fake.api, recaptchaSiteKey });
+  vi.mocked(openDoor).mockReturnValue({ api: fake.api, recaptchaSiteKey, slug: 'salon-aurora' });
   return fake.calls;
 }
 
-async function open(locale: 'en' | 'es' = 'en') {
+async function open(locale: 'en' | 'es' = 'en', path = '/chat') {
+  const page = { component: { template: '<div />' }, meta: { auth: false, chrome: false } };
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/p/:slug/chat', component: { template: '<div />' }, meta: { auth: false, chrome: false } }],
+    routes: [{ path: '/chat', ...page }, { path: '/chat/:key([A-Za-z0-9_-]{43})', ...page }],
   });
   const m = await mountInShell(
     PublicChatPage,
     { locale, session: VISITOR },
-    { path: '/p/salon-aurora/chat', session: VISITOR, router, messages: CHAT_MESSAGES, inDocFrom: 'component' },
+    { path, session: VISITOR, router, messages: CHAT_MESSAGES, inDocFrom: 'component' },
   );
   await settle();
   await settle();
-  return m;
+  const follows = (first: string, then: string) =>
+    !!(m.inDoc(first)!.compareDocumentPosition(m.inDoc(then)!) & Node.DOCUMENT_POSITION_FOLLOWING);
+  return { ...m, follows };
 }
 
 beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
-  window.history.replaceState(null, '', '/p/salon-aurora/chat');
 });
 
 afterEach(() => {
@@ -76,7 +79,7 @@ describe('PublicChatPage', () => {
   it('opens the business’s chat through its public door, never the team’s API nor its live stream', async () => {
     const calls = door({ 'chat.public.page': PAGE });
     const s = await open();
-    expect(vi.mocked(openDoor).mock.calls.map(([, slug]) => slug)).toEqual(['salon-aurora']);
+    expect(vi.mocked(openDoor)).toHaveBeenCalledOnce();
     expect(calls).toEqual([{ op: 'chat.public.page', input: {} }]);
     expect(s.find('chat-door-business-name').text()).toBe('Salón Aurora');
     expect(s.find('chat-door-business-logo').attributes('src')).toBe('/media/salon-aurora.png');
@@ -116,17 +119,56 @@ describe('PublicChatPage', () => {
     expect(calls.map(({ op }) => op)).toEqual(['chat.public.page']);
   });
 
-  it('closed, still asks before stopping the emails from an email’s link, and wipes its key from the address bar', async () => {
-    window.history.replaceState(null, '', `/p/salon-aurora/chat#${KEY}&emails=off`);
+  it('closed, still asks before stopping the emails from an email’s link, `/chat/<key>?emails=off`', async () => {
     const calls = door({
       'chat.public.page': { ...PAGE, open: false },
+      'chat.public.confirm': {},
       'chat.public.messages': { messages: [], has_more: false, emails: true },
     });
-    const s = await open();
+    const s = await open('en', `/chat/${KEY}?emails=off`);
     expect(s.find('chat-door-closed').exists()).toBe(true);
     expect(s.wrapper.findComponent(ConfirmDialog).props('open')).toBe(true);
-    expect(calls.map(({ op }) => op)).toEqual(['chat.public.page', 'chat.public.messages']);
-    expect([s.find('support-chat').exists(), window.location.hash]).toEqual([false, '']);
+    expect(calls.map(({ op }) => op)).toEqual(['chat.public.page', 'chat.public.confirm', 'chat.public.messages']);
+    expect(calls[2]).toEqual({ op: 'chat.public.messages', input: { key: KEY, limit: 1 } });
+    expect(s.find('support-chat').exists()).toBe(false);
+  });
+
+  it('opens the conversation of an email’s link, `/chat/<key>`, and keeps its key for the business', async () => {
+    const calls = door({
+      'chat.public.page': PAGE,
+      'chat.public.confirm': {},
+      'chat.public.messages': { messages: [], has_more: false, emails: true },
+    });
+    await open('en', `/chat/${KEY}`);
+    expect(calls.slice(1, 3)).toEqual([
+      { op: 'chat.public.confirm', input: { key: KEY } },
+      { op: 'chat.public.messages', input: { key: KEY } },
+    ]);
+    expect(localStorage.getItem('chat.key.salon-aurora')).toBe(KEY);
+  });
+
+  it('leads back to the published website from the top, by its icon alone', async () => {
+    door({ 'chat.public.page': { ...PAGE, website_url: 'https://salon-aurora.example/' } });
+    const s = await open();
+    const back = s.inDoc('chat-door-back') as HTMLElement & { href?: string };
+    expect(back.href).toBe('https://salon-aurora.example/');
+    expect([back.getAttribute('aria-label'), back.getAttribute('title')]).toEqual(['Back to the website', 'Back to the website']);
+    expect(back.textContent?.trim()).toBe('');
+    expect(s.follows('chat-door-back', 'chat-door-business-name')).toBe(true);
+  });
+
+  it('has no way back without a published website', async () => {
+    door({ 'chat.public.page': { ...PAGE, website_url: '' } });
+    const s = await open();
+    expect(s.inDoc('chat-door-back')).toBeNull();
+  });
+
+  it('has no way back of its own in the website’s window, whose close button is there', async () => {
+    vi.stubGlobal('frameElement', { checkVisibility: () => true });
+    door({ 'chat.public.page': PAGE });
+    const s = await open();
+    expect(s.find('chat-door-business-name').exists()).toBe(true);
+    expect(s.inDoc('chat-door-back')).toBeNull();
   });
 
   it('says why the chat did not load, and loads it again on «Try again»', async () => {
@@ -176,5 +218,6 @@ describe('PublicChatPage', () => {
     const s = await open('es');
     expect(s.find('chat-door-closed').text()).toContain('El chat de este negocio no está disponible');
     expect(s.find('chat-door-to-website').text()).toBe('Ir a la web');
+    expect(s.inDoc('chat-door-back')?.getAttribute('aria-label')).toBe('Volver a la web');
   });
 });

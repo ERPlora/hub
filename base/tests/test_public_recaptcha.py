@@ -13,8 +13,10 @@ from live.database_cut import DatabaseCut
 from live.operations import registry
 
 from apps.appointment.models.appointments import Appointment
+from apps.chat.keys import key_for
 from apps.chat.models import Conversation as ChatConversation
 from apps.online_booking.tests.conftest import TUESDAY, anytime, booking_data, clock, open_salon, public
+from base.operations import hub_id
 from base.public_recaptcha import RecaptchaIn, action
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
 from base.tests.test_spa import csp_directives, json_block
@@ -207,7 +209,10 @@ class TestTheDoorAsksGoogle:
         assert sent.status_code == 200, sent.content
         assert door(client, "chat.public.messages", {"key": sent.json()["key"]}).status_code == 200
         assert door(client, "chat.public.page").status_code == 200
-        stopped = door(client, "chat.public.set_emails", {"key": sent.json()["key"], "emails": False})
+        # The emails are stopped from the link of an email, with its key: the page's own key cannot.
+        email_key = key_for(hub_id(A), first_message()["email"])
+        assert door(client, "chat.public.confirm", {"key": email_key}).status_code == 200
+        stopped = door(client, "chat.public.set_emails", {"key": email_key, "emails": False})
         assert (stopped.status_code, stopped.json()) == (200, {"emails": False})
         assert google.asked == [("tok", "chat_public_send")]
 
@@ -232,7 +237,7 @@ class TestThePage:
         }
 
     def test_switched_on_the_chat_page_gets_the_action_of_its_message_alone(self, client, recaptcha_on):
-        _, block = json_block(client.get(f"/p/{A.key}/chat", HTTP_HOST=HOST), "public-door")
+        _, block = json_block(client.get("/chat", HTTP_HOST=HOST), "public-door")
         assert block["recaptcha"]["actions"] == {"chat.public.send": "chat_public_send"}
 
     def test_switched_on_only_the_pages_that_send_admit_google(self, client, recaptcha_on):

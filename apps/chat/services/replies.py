@@ -14,6 +14,7 @@ from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.chat import events
+from apps.chat.keys import seal
 from apps.chat.models import Message
 from apps.chat.queries.conversations import REPLIES_IN_A_ROW, REPLY, find_conversation
 from apps.chat.queries.messages import message_out, preview
@@ -72,7 +73,16 @@ def send(ctx: OperationContext, data: SendIn) -> dict:
             conversation.last_message_at = message.created_at
             conversation.last_message_preview = preview(message.text, [file.name for file, _content in files])
             conversation.replies_in_a_row += 1
-            conversation.save(update_fields=["last_message_at", "last_message_preview", "replies_in_a_row", "updated_at"])
+            seal(ctx.scope, conversation)
+            changed = [
+                "last_message_at",
+                "last_message_preview",
+                "replies_in_a_row",
+                "token_hash",
+                "provisional_hash",
+                "updated_at",
+            ]
+            conversation.save(update_fields=changed)
             queue(ctx, conversation, message)
             record_event(ctx, events.MESSAGE_SENT, {"id": str(message.id), "conversation_id": str(conversation.id)})
             return message_out(message)

@@ -1,0 +1,5 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}You wrote in {{ business }}'s chat with this email. Continue the conversation here:{% endblocktranslate %}
+{{ link }}
+
+{% translate "If it was not you, there is nothing you need to do." %}
+{% translate "Stop receiving these emails:" %} {{ unsubscribe }}{% endautoescape %}

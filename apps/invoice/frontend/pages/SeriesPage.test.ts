@@ -11,31 +11,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { liveTable } from '../__tests__/live-table';
 import { answerIssuer, EMPLOYEE, errorFrame, flush, type MountOptions, mountInvoice } from '../__tests__/mount-invoice';
 import { expectAnAdministratorToSetUpTheIssuer, expectIssuerSaidNoMore, expectIssuerToSetUp } from '../__tests__/issuer-notice';
+import { series } from '../__tests__/series';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
 import { NUMBER_FORMATS } from '../lib/numberFormats';
-import type { SeriesOut } from '../operations/series';
 import SeriesPage from './SeriesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'invoice.series.list';
-
-const series = (code: string, over: Partial<SeriesOut> = {}): SeriesOut => ({
-  id: code,
-  code,
-  name: code,
-  display_name: code,
-  invoice_type: 'F1',
-  year: 2026,
-  prefix: code,
-  format: '',
-  current_number: 0,
-  next_number: `${code}-2026-000001`,
-  format_locked: false,
-  is_active: true,
-  is_default: false,
-  ...over,
-});
 
 const PAGE = {
   rows: [series('FACT', { display_name: 'Invoices', current_number: 12, is_default: true }), series('TICKET', { invoice_type: 'F2', display_name: 'POS tickets', format: 'T{year}-{seq:05d}', is_active: false })],

@@ -3,12 +3,12 @@
 // `invoice.series.list` in a server-side DataTable — Code («FACT · 2026», with its year), Name, Type, Prefix, Format
 // (as the first number it gives), Current no., Active and Default —, this year's first, search «Search code, name…».
 // «+» opens «New numbering series» and «Edit»
-// (or the row) «Edit series <code>», for whoever keeps the series; anyone else only looks. A new series
-// starts on the business's year (`invoice.numbering.status`). Changes come back through the stream.
-import { type DataTableAction, type DataTableColumn, DataTable, EmptyState } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
+// (or the row) «Edit series <code>», for whoever keeps the series, at an address of its own; anyone else only looks.
+// A new series starts on the business's year (`invoice.numbering.status`). Changes come back through the stream.
+import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useRecordWindow } from '@erplora/ui/components';
+import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
-import { computed, shallowRef } from 'vue';
+import { computed } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
@@ -62,20 +62,15 @@ const actions = computed<DataTableAction<SeriesOut>[]>(() =>
   canManage.value ? [{ id: 'edit', label: t('invoice.series.actions.edit'), icon: 'ion:create-outline', pinned: true }] : [],
 );
 
-const formOpen = shallowRef(false);
-const editing = shallowRef<SeriesOut | null>(null);
+const client = useLiveClient();
+/** The series open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: edit, create: add } = useRecordWindow<SeriesOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('invoice.series.get', { series_id: id }),
+  readError: () => t('invoice.series.loadError'),
+  allowed: () => canManage.value,
+});
 const year = computed(() => numbering.data.value?.fiscal_year ?? new Date().getFullYear());
-
-function add(): void {
-  editing.value = null;
-  formOpen.value = true;
-}
-
-function edit(row: SeriesOut): void {
-  if (!canManage.value) return;
-  editing.value = row;
-  formOpen.value = true;
-}
 
 function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void {
   if (actionId === 'edit') edit(row);
@@ -97,6 +92,7 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="invoice-series"
       fill
       server-side
@@ -139,6 +135,7 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
       v-model:open="formOpen"
       :series="editing"
       :year="year"
+      :copy-link="!!editing"
     />
   </AppPage>
 </template>

@@ -1,5 +1,6 @@
-"""Chat's routes and its public page's door: the settings over HTTP for the team, and the page's calls as its script
-makes them, through ``/p/<slug>/api/<operation>``, for business A's host, with the conversation's key in the body."""
+"""Chat's routes and its public page's door: the settings over HTTP for the team, the page at ``/chat`` of the business's
+host, and the page's calls as its script makes them, through ``/p/<slug>/api/<operation>``, for business A's host, with
+the conversation's key in the body."""
 
 import base64
 import json
@@ -15,7 +16,7 @@ from base.tests.routes import bound_routes, published_routes, spa_routes
 from base.tests.test_spa import csp_directives
 from config.api import api
 
-from .conftest import HOST, HUB_DB, A
+from .conftest import HOST, HUB_DB, A, key_of
 
 #: The fixtures this module takes from the inbox's tests.
 __all__ = ["make_user"]
@@ -78,7 +79,7 @@ def test_the_owner_closes_the_chat_over_http(owner_client):
     assert saved.status_code == 200, saved.content
     read = owner_client.get("/api/chat/settings", HTTP_HOST=HOST).json()
     assert (read["open"], read["website_button"]) == (False, False)
-    assert read["page_url"].endswith(f"/p/{A.key}/chat")
+    assert read["page_url"] == f"http://{HOST}/chat"
 
 
 def test_an_employee_has_no_chat_settings(client, make_user):
@@ -141,14 +142,14 @@ def test_an_answer_takes_the_photos_of_a_phone(client, make_user):
 
 @pytest.mark.usefixtures("spa_manifest")
 def test_the_page_is_served_without_a_session(client):
-    response = client.get(f"/p/{A.key}/chat", HTTP_HOST=HOST)
+    response = client.get("/chat", HTTP_HOST=HOST)
     assert response.status_code == 200
     assert response["Content-Type"].startswith("text/html")
 
 
 @pytest.mark.usefixtures("spa_manifest")
 def test_only_its_own_host_frames_the_page_the_website_s_window(client):
-    response = client.get(f"/p/{A.key}/chat", HTTP_HOST=HOST)
+    response = client.get("/chat", HTTP_HOST=HOST)
     assert csp_directives(response)["frame-ancestors"] == "'self'"
     assert response["X-Frame-Options"] == "SAMEORIGIN"
 
@@ -167,6 +168,19 @@ def test_a_customer_starts_a_conversation_and_follows_it_with_its_key_and_no_coo
     door(client, "chat.public.send", {"text": "¿Seguís ahí?", "key": key, "client_key": str(uuid.uuid4())})
     read = door(client, "chat.public.messages", {"key": key}).json()
     assert [message["text"] for message in read["messages"]] == ["Hola", "¿Seguís ahí?"]
+
+
+@pytest.mark.usefixtures("spa_manifest")
+def test_serving_the_page_of_the_email_s_link_confirms_nothing_and_the_page_s_call_does(client):
+    started = door(client, "chat.public.send", first_message()).json()["key"]
+    email_link = key_of(Conversation.objects.get())
+
+    assert client.get(f"/chat/{email_link}", HTTP_HOST=HOST).status_code == 200
+    assert door(client, "chat.public.messages", {"key": started}).status_code == 200
+
+    assert door(client, "chat.public.confirm", {"key": email_link}).status_code == 200
+    assert door(client, "chat.public.messages", {"key": started}).status_code == 404
+    assert door(client, "chat.public.messages", {"key": email_link}).status_code == 200
 
 
 def test_a_key_that_opens_nothing_answers_404_in_the_visitor_s_language(client):

@@ -1,8 +1,9 @@
-"""The email of each answer of the team to the customer (CHAT-F10). An answer leaves its email waiting in its own
-transaction; after the COMMIT, in a thread of the process's own (``base.outbound``), its delivery takes it for a while,
-gives its connection back, hands it to the mail server and keeps how it ended. One the mail server could not take is
-tried again by the task of every minute, as the same email, until it leaves or it has been tried ``TRIES`` times; an
-address that takes no mail is not tried again."""
+"""The email of each answer of the team to the customer (CHAT-F10), and the one with the conversation's link for whoever
+wrote in it with its email and no key (CHAT-F11), which goes with that message of the customer's. A message leaves its
+email waiting in its own transaction; after the COMMIT, in a thread of the process's own (``base.outbound``), its
+delivery takes it for a while, gives its connection back, hands it to the mail server and keeps how it ended. One the
+mail server could not take is tried again by the task of every minute, as the same email, until it leaves or it has
+been tried ``TRIES`` times; an address that takes no mail is not tried again."""
 
 from uuid import UUID
 
@@ -13,7 +14,7 @@ from live.operations import INTERNAL, get, operation
 from apps.chat.mail import LEASE, hand_over
 from apps.chat.models import Conversation, Message
 from apps.chat.queries.conversations import RECEIVE
-from apps.chat.queries.reply_emails import RETRY, TRIES, claimable, due, next_try, reply_letter
+from apps.chat.queries.reply_emails import RETRY, TRIES, claimable, due, letter_of, next_try
 from apps.chat.schemas import NoIn
 from apps.chat.schemas.reply_emails import MessageRef, ReplyClaimOut, ReplyRecordIn, ReplyRecordOut, ReplyRunOut
 from base import business_mail, outbound
@@ -25,14 +26,15 @@ RUN_BATCH = 50
 Status = Message.EmailStatus
 
 
-def queue(ctx: OperationContext, conversation: Conversation, message: Message) -> None:
-    """Leave the email of the answer ``message`` waiting, to leave after the COMMIT; none when its customer stopped the
-    emails, or in a demo, where anybody may write any address on its page."""
+def queue(ctx: OperationContext, conversation: Conversation, message: Message) -> bool:
+    """Leave the email of ``message`` waiting, to leave after the COMMIT; none when its customer stopped the emails, or in
+    a demo, where anybody may write any address on its page. Whether it waits."""
     if conversation.unsubscribed_at is not None or is_demo_hub(ctx.scope):
-        return
+        return False
     message.email_status, message.email_due_at = Status.QUEUED, timezone.now() + RETRY
     message.save(update_fields=["email_status", "email_due_at"])
     outbound.after_commit(deliver, ctx.scope, message.id)
+    return True
 
 
 # Not an assistant tool: the scheduled task of every minute.
@@ -70,7 +72,7 @@ def claim(ctx: OperationContext, data: MessageRef) -> dict:
         return {"claimed": False}
     row.email_status, row.email_due_at, row.email_tries = Status.SENDING, now + LEASE, row.email_tries + 1
     row.save(update_fields=["email_status", "email_due_at", "email_tries"])
-    return {"claimed": True, "letter": reply_letter(ctx, row)}
+    return {"claimed": True, "letter": letter_of(ctx, row)}
 
 
 # Not an assistant tool: each delivery of an answer's email.
