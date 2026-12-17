@@ -15,7 +15,9 @@ from apps.email_inbox.events import (
     ACCOUNT_UPDATED,
     ASSIGNED,
     ASSIGNED_AWAITING_EVENTS,
+    DRAFT_FAILED,
     AWAITING_REPLY_EVENTS,
+    FAILED_EVENTS,
     NOTICE_EVENTS,
 )
 
@@ -33,6 +35,13 @@ class EmailInboxConfig(LiveAppConfig):
         "OutgoingFile": "history",
         "Note": "history",
         "Draft": "history",
+    }
+    # What a conversation's row says of the emails scheduled in it, with the words of its mark.
+    choices = {
+        "scheduled_state": (
+            ("scheduled", pgettext_lazy("email draft", "Scheduled")),
+            ("failed", pgettext_lazy("email draft", "Not sent")),
+        )
     }
     kind = "app"
     verbose_name = _("Email inbox")
@@ -113,7 +122,8 @@ class EmailInboxConfig(LiveAppConfig):
     # The bell counts the accounts whose server no longer takes their password, and apart the Microsoft accounts whose
     # permission stopped working: nothing arrives nor leaves from them until they are corrected in Settings. For whoever
     # reads the inbox, the customer emails waiting for an answer (EMAIL_INBOX-F05) and, apart, what somebody else
-    # assigned to them (F15): only «Important» and only the accounts they see.
+    # assigned to them (F15): only «Important» and only the accounts they see. For whoever may answer, their own scheduled
+    # emails that could not leave at their time (F30).
     bell = [
         BellCounter(
             key="password_rejected",
@@ -183,9 +193,27 @@ class EmailInboxConfig(LiveAppConfig):
             body=_("Whoever wrote is waiting for your answer."),
             action_label=_("See my conversations"),
         ),
+        BellCounter(
+            key="scheduled_failed",
+            operation="email_inbox.draft.count_failed",
+            route="/email_inbox/inbox?folder=scheduled",
+            label=_("Scheduled emails that were not sent"),
+            icon="ion:time-outline",
+            permission="email_inbox.reply",
+            refresh_on=FAILED_EVENTS,
+            severity="danger",
+            title=ngettext_lazy(
+                "%(count)d scheduled email was not sent",
+                "%(count)d scheduled emails were not sent",
+                "count",
+            ),
+            body=_('It stays in "Scheduled" until you send it again or change its time.'),
+            action_label=_("See the email"),
+        ),
     ]
-    # The installed app tells the device of each customer email left waiting, with who and the subject, and of each
-    # conversation somebody else assigned to the person; a tap opens that conversation in the inbox.
+    # The installed app tells the device of each customer email left waiting, with who and the subject, of each
+    # conversation somebody else assigned to the person, and of each of their scheduled emails that was not sent, with
+    # whom it was for and why; a tap opens that conversation in the inbox (a new email, its page).
     notices = [
         DeviceNotice(
             key="awaiting_reply",
@@ -204,6 +232,15 @@ class EmailInboxConfig(LiveAppConfig):
             route="/email_inbox/inbox?conversation={id}",
             permission="email_inbox.view",
             refresh_on=[ASSIGNED],
+        ),
+        DeviceNotice(
+            key="scheduled_failed",
+            operation="email_inbox.draft.failed_notices",
+            title=[_("A scheduled email was not sent")],
+            body=["{display_name}", "{reason}"],
+            route="/email_inbox/inbox?{opens}",
+            permission="email_inbox.reply",
+            refresh_on=[DRAFT_FAILED],
         ),
     ]
 

@@ -23,6 +23,8 @@ STATUS_CHANGED = "chat.conversation.status_changed"
 CUSTOMER_LINKED = "chat.conversation.customer_linked"
 CONVERSATION_ERASED = "chat.conversation.erased"
 EMAILS_CHANGED = "chat.conversation.emails_changed"
+CONVERSATION_BLOCKED = "chat.conversation.blocked"
+CONVERSATION_UNBLOCKED = "chat.conversation.unblocked"
 
 ALL = [
     SETTINGS_UPDATED,
@@ -34,6 +36,8 @@ ALL = [
     CUSTOMER_LINKED,
     CONVERSATION_ERASED,
     EMAILS_CHANGED,
+    CONVERSATION_BLOCKED,
+    CONVERSATION_UNBLOCKED,
 ]
 
 # The Customers app's events (its WORKBOOK fixes their payload: ``{"id"}``, merged adds ``absorbed_id``).

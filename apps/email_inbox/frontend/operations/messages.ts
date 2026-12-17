@@ -31,6 +31,8 @@ export interface MessageOut {
   from_address: string | null;
   to: MessageAddressOut[] | null;
   cc: MessageAddressOut[] | null;
+  /** Copied unseen by the others: only in what the Hub sent; `null` to whoever does not see the addresses. */
+  bcc: MessageAddressOut[] | null;
   reply_to: MessageAddressOut[] | null;
   subject: string;
   sent_at: string;
@@ -86,11 +88,26 @@ export interface AttachmentOut {
   content_base64: string;
 }
 
+export interface MoveBackIn {
+  id: string;
+  /** The conversation it came from: what moving it answered as `from_conversation_id`. */
+  conversation_id: string;
+}
+
+export interface MovedOut {
+  id: string;
+  conversation_id: string;
+  /** The one it left, which leaves the inbox when it is left without emails. */
+  from_conversation_id: string;
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'email_inbox.message.list': { input: MessageListIn; output: Page<MessageOut> };
     'email_inbox.message.send': { input: SendIn; output: SentOut };
     'email_inbox.message.retry': { input: { id: string }; output: SentOut };
+    'email_inbox.message.move_to_new': { input: { id: string }; output: MovedOut };
+    'email_inbox.message.move_back': { input: MoveBackIn; output: MovedOut };
     'email_inbox.attachment.fetch': { input: AttachmentFetchIn; output: AttachmentOut };
   }
 }

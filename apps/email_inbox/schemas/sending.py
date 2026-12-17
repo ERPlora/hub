@@ -12,9 +12,7 @@ from pydantic_core import InitErrorDetails, PydanticCustomError, ValidationError
 
 from apps.customer.schemas.fields import Email
 from apps.email_inbox.models import Message
-from apps.email_inbox.schemas.accounts import AN_ACCOUNT
-from apps.email_inbox.schemas.conversations import A_CONVERSATION, CONVERSATION
-from base.schemas.assistant import AN_ATTACHED_FILE, IN_OWN_WORDS, names
+from apps.email_inbox.schemas.conversations import CONVERSATION
 from base.schemas.base64_files import Base64Data, size_of
 
 #: The most the files of one email may weigh together: what the large mail services take (Gmail, Outlook and Yahoo,
@@ -27,8 +25,6 @@ TOO_HEAVY = _("The attachments may weigh %(mb)s MB at most.")
 TO_MISSING = _("Enter who it goes to.")
 SUBJECT_MISSING = _("Write the subject.")
 REPLY_OR_NEW = _("Give the conversation to reply in, or the account to write a new email from.")
-# The assistant's card names an email sent from the Hub by its subject, as its thread shows it.
-AN_EMAIL = names("email_inbox.message.get", name=("subject",))
 
 
 def weighing_at_most(limit: int) -> AfterValidator:
@@ -47,10 +43,7 @@ class AttachmentIn(Schema):
         description="The file's name, as the other side sees it (presupuesto.pdf)."
     )
     content_type: str = Field("application/octet-stream", max_length=255, description="Its type (application/pdf).")
-    data: Base64Data = Field(
-        description="The file, in base64; from the chat, the name of the one the person attached.",
-        json_schema_extra=AN_ATTACHED_FILE,
-    )
+    data: Base64Data = Field(description="The file, in base64.")
 
 
 def refused(model: str, field: str, message: str, value: object) -> ValidationError:
@@ -65,24 +58,19 @@ class SendIn(Schema):
         None,
         title=CONVERSATION,
         description="The conversation to reply in. Leave it out to write a new email from account_id.",
-        json_schema_extra=A_CONVERSATION,
     )
     account_id: UUID | None = Field(
         None,
         title=gettext_noop("Send from"),
         description="The account to write a new email from, which starts a conversation of its own.",
-        json_schema_extra=AN_ACCOUNT,
     )
     to: list[Email] = Field(
         default_factory=list,
         title=gettext_noop("Send to"),
         description="Who it goes to. A reply without it goes to the address the email it answers asks for (its "
         "Reply-To, else whoever sent it).",
-        json_schema_extra=IN_OWN_WORDS,
     )
-    cc: list[Email] = Field(
-        default_factory=list, title=gettext_noop("Cc"), description="Copied, if anyone.", json_schema_extra=IN_OWN_WORDS
-    )
+    cc: list[Email] = Field(default_factory=list, title=gettext_noop("Cc"), description="Copied, if anyone.")
     subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
         "",
         title=gettext_noop("Email subject"),
@@ -118,7 +106,6 @@ class RetryIn(Schema):
     id: UUID = Field(
         title=gettext_noop("Email"),
         description="The email that did not leave, sent from the Hub.",
-        json_schema_extra=AN_EMAIL,
     )
 
 

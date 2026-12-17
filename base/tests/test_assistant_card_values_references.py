@@ -572,7 +572,6 @@ TITLED_IN_SPANISH = {
     **{f"email_inbox.conversation.{action}:id": "Conversación" for action in (
         "assign", "link_customer", "mark_read", "move", "set_status",
     )},
-    "email_inbox.message.retry:id": "Correo electrónico",
     "email_inbox.note.add:id": "Conversación",
     "email_inbox.note.delete:id": "Nota",
     **{f"expense.expense.{action}:id": "Gasto" for action in ("confirm", "discard", "mark_paid", "update")},

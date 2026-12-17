@@ -4,7 +4,7 @@
 // the six days before, and the date before that.
 import { describe, expect, it } from 'vitest';
 
-import { listTime, threadTime } from './time';
+import { listTime, scheduledFor, threadTime } from './time';
 
 const MADRID = 'Europe/Madrid';
 const NOW = new Date('2026-12-03T10:00:00Z'); // 11:00 in Madrid, Thursday 3 December
@@ -48,5 +48,17 @@ describe('threadTime', () => {
   it('says the date of an older one, with the year when it is another', () => {
     expect(threadTime('2026-11-26T12:00:00Z', es)).toBe('26 nov');
     expect(threadTime('2025-11-30T12:00:00Z', es)).toBe('30 nov 2025');
+  });
+});
+
+describe('scheduledFor', () => {
+  it('says the day and the time a scheduled email leaves, on the business clock and in the reader’s language', () => {
+    expect(scheduledFor('2026-12-16T07:00:00Z', { locale: 'es', timeZone: MADRID })).toEqual({ day: '16/12', time: '8:00' });
+    expect(scheduledFor('2026-12-16T07:00:00Z', { locale: 'en', timeZone: MADRID })).toEqual({ day: '12/16', time: '8:00 AM' });
+  });
+
+  it('keeps 8:00 on the business clock on either side of the change to summer time', () => {
+    expect(scheduledFor('2026-03-28T07:00:00Z', { locale: 'es', timeZone: MADRID })).toEqual({ day: '28/3', time: '8:00' });
+    expect(scheduledFor('2026-03-29T06:00:00Z', { locale: 'es', timeZone: MADRID })).toEqual({ day: '29/3', time: '8:00' });
   });
 });

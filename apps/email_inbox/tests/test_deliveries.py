@@ -283,3 +283,24 @@ def test_without_the_key_that_opens_the_password_it_is_tried_later(reply, fake_m
     assert message.error_message == "Email accounts cannot be connected right now."
     assert message.next_attempt_at > timezone.now()
     assert fake_mail.received == []
+
+
+def test_bcc_goes_by_the_envelope_never_in_what_leaves_and_its_sent_copy_says_it(
+    fake_mail, mailbox, citas, luis, thread, django_capture_on_commit_callbacks
+):
+    bcc = [{"address": "jefa@salon.example", "name": "Marta"}]
+    draft = run(
+        "email_inbox.draft.save",
+        {"send_key": str(uuid.uuid4()), "version": 0, "conversation_id": str(thread.id), "to": None, "bcc": bcc,
+         "text": "El jueves a las 10."},
+        as_person(luis),
+    )
+    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
+    with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
+        run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(luis))
+
+    [taken] = fake_mail.received
+    assert taken.recipients == ["ana@cliente.example", "jefa@salon.example"]
+    assert taken.message["Bcc"] is None and b"jefa@" not in taken.data
+    [copy] = mailbox.messages("Sent")
+    assert b"Bcc: Marta <jefa@salon.example>" in copy.raw

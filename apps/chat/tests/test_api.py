@@ -31,6 +31,8 @@ ROUTES = {
     ("GET", "/chat/conversations/notices", "chat.conversation.notices"),
     ("POST", "/chat/conversations/read", "chat.conversation.read"),
     ("POST", "/chat/conversations/set_status", "chat.conversation.set_status"),
+    ("POST", "/chat/conversations/block", "chat.conversation.block"),
+    ("POST", "/chat/conversations/unblock", "chat.conversation.unblock"),
     ("GET", "/chat/messages", "chat.message.list"),
     ("POST", "/chat/messages/send", "chat.message.send"),
     ("GET", "/chat/attachments", "chat.attachment.get"),
@@ -100,6 +102,22 @@ def test_an_employee_reads_answers_and_closes_a_conversation_over_http(client, m
     assert read.json()["unread"] is False
     thread = client.get("/api/chat/messages", {"conversation_id": conversation}, HTTP_HOST=HOST).json()
     assert [(m["author"], m["text"]) for m in thread["messages"]] == [("customer", "Hola"), ("agent", "Sí, a las 10")]
+
+
+def test_an_employee_blocks_a_visitor_whom_the_door_refuses_until_unblocked(client, make_user):
+    client.force_login(make_user("luis", role="hub_employee"))
+    key = door(client, "chat.public.send", first_message()).json()["key"]
+    conversation = json.dumps({"conversation_id": str(Conversation.objects.get().id)})
+
+    blocked = client.post("/api/chat/conversations/block", conversation, content_type="application/json", HTTP_HOST=HOST)
+    assert (blocked.status_code, blocked.json()["blocked"]) == (200, True)
+    again = {"text": "¿Seguís ahí?", "key": key, "client_key": str(uuid.uuid4())}
+    refused = door(client, "chat.public.send", again, HTTP_ACCEPT_LANGUAGE="es")
+    assert refused.status_code == 403
+    assert refused.json()["error"] == {"code": "chat.blocked", "message": "No puedes escribir en este chat."}
+
+    client.post("/api/chat/conversations/unblock", conversation, content_type="application/json", HTTP_HOST=HOST)
+    assert door(client, "chat.public.send", again).status_code == 200
 
 
 @pytest.mark.usefixtures("hub_files")

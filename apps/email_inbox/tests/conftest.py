@@ -19,7 +19,7 @@ import pytest
 import respx
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
-from django.utils import translation
+from django.utils import timezone, translation
 from live.context import OperationContext, Scope, system_context
 from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
@@ -176,6 +176,18 @@ def lucia(citas):
         sent_at=NOW - dt.timedelta(hours=1),
     )
     return conversation
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """A clock the test moves: it starts at ``NOW``."""
+    moment = {"now": NOW}
+    monkeypatch.setattr(timezone, "now", lambda: moment["now"])
+
+    def move(seconds: float) -> None:
+        moment["now"] += dt.timedelta(seconds=seconds)
+
+    return move
 
 
 @pytest.fixture
