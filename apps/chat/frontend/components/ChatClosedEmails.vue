@@ -36,6 +36,7 @@ const choice = useEmails(props.api, keys, {
 async function read(): Promise<void> {
   failed.value = null;
   try {
+    await keys.confirm(props.api);
     const page = await props.api.call('chat.public.messages', { key: keys.key.value, limit: 1 });
     keys.opened();
     emails.value = page.emails;

@@ -94,7 +94,7 @@ describe('AccountSettings', () => {
     m.table().vm.$emit('action', { actionId: 'disconnect', row: ROWS[1] });
     await flush();
     expect(prop(m.wrapper.findComponent(ConfirmDialog as unknown as Component), 'title')).toBe('Disconnect the account info@salon.example?');
-    expect(m.find('email-inbox-disconnect').text()).toContain('its notes and its drafts are deleted from the Hub. The emails stay in the mailbox.');
+    expect(m.find('email-inbox-disconnect').text()).toContain('its notes, its drafts and its scheduled emails are deleted from the Hub. The emails stay in the mailbox.');
     await click(m.find('email-inbox-disconnect-submit').element);
     await flush();
     expect(m.sent().map((call) => [call.path, call.body])).toEqual([['/api/email_inbox/accounts/disconnect', { account_id: 'a2' }]]);

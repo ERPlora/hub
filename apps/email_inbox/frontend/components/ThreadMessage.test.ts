@@ -106,3 +106,21 @@ describe('ThreadMessage', () => {
     expect(find('email-inbox-body').exists()).toBe(true);
   });
 });
+
+describe('ThreadMessage: its Bcc and its actions', () => {
+  it('says its Bcc to whoever may see it, and nothing to whoever may not', async () => {
+    const seen = await mountMessage({ direction: 'outbound', origin: 'hub', status: 'sent', bcc: [{ address: 'jefa@salon.example', name: 'Marta' }] });
+    expect(seen.said('email-inbox-message-bcc')).toBe('Bcc: Marta <jefa@salon.example>');
+    const hidden = await mountMessage({ bcc: null });
+    expect(hidden.find('email-inbox-message-bcc').exists()).toBe(false);
+  });
+
+  it('offers to answer it, answer all, forward it and move it, and tells the thread', async () => {
+    const m = await mountMessage({}, { actions: true, canMove: true });
+    await click(m.find('email-inbox-message-reply-all').element);
+    expect(m.wrapper.emitted('answer')).toEqual([['replyAll']]);
+    expect(m.find('email-inbox-message-more').exists()).toBe(true);
+    const reader = await mountMessage();
+    expect(reader.find('email-inbox-message-reply').exists()).toBe(false);
+  });
+});

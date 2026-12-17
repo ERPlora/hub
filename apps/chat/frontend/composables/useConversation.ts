@@ -2,10 +2,11 @@
 // live queries, so the newest messages are read again every few seconds while the page is open, also out of sight, where
 // an answer rings (`useAnswerRing`). Each message carries
 // a key of its own, the same on a retry, so the server keeps it once; the first one carries the customer's email and
-// gives the conversation its key, which the page keeps from each answer. Each read also says whether the customer gets the
-// team's answers by email, and whether the business blocked the conversation, which a refused message says too. A
-// message with an email that already has its conversation goes in it, but the page gets nothing of it: its link goes
-// to that email.
+// gives the conversation its provisional key, which the page keeps. An email's link confirms its email before its first
+// use. Each read also says whether the business blocked the conversation, which a refused message says too, and, with
+// the email's key only, whether the customer gets the team's answers by email. A message with an email that already has its conversation goes in
+// it, but the page gets nothing of it: its link goes to that email. A key the browser kept that opens nothing any more
+// (its email confirmed, or written without a key) says the link to continue is in the email.
 import {
   type SupportChatDraft,
   type SupportChatMessage,
@@ -36,6 +37,8 @@ export interface Contact {
 export interface ConversationOptions {
   contact: () => Contact;
   newKey?: () => string;
+  /** What the page says when the key this browser kept opens nothing any more. */
+  keptKeyLost: () => string;
 }
 
 const isLost = (error: unknown): error is ApiError => error instanceof ApiError && error.code === NOT_FOUND;
@@ -69,7 +72,7 @@ function useReadsSay() {
   return { emails, blocked, chose, asked, forget };
 }
 
-function useThread(api: ApiClient, keys: ConversationKey) {
+function useThread(api: ApiClient, keys: ConversationKey, keptKeyLost: () => string) {
   const thread = shallowRef<Thread>(EMPTY);
   const loading = shallowRef(false);
   const failed = shallowRef(false);
@@ -80,10 +83,10 @@ function useThread(api: ApiClient, keys: ConversationKey) {
   let inFlight = 0;
 
   function forget(error: ApiError): void {
+    lost.value = keys.unproven() ? error.message : keptKeyLost();
     keys.forget();
     thread.value = EMPTY;
     said.forget();
-    lost.value = error.message;
   }
 
   /** Asks for a page and shows what `take` makes of it, unless another was asked for meanwhile. A quiet read (the
@@ -99,6 +102,7 @@ function useThread(api: ApiClient, keys: ConversationKey) {
       failed.value = false;
     }
     try {
+      await keys.confirm(api);
       const page = await api.call('chat.public.messages', before ? { key, before } : { key });
       if (asked !== lastAsked) return;
       keys.opened();
@@ -166,7 +170,7 @@ function rereadWhileOpen(on: () => boolean, read: () => void, watched: Conversat
 
 export function useConversation(api: ApiClient, keys: ConversationKey, options: ConversationOptions) {
   const newKey = options.newKey ?? (() => globalThis.crypto.randomUUID());
-  const read = useThread(api, keys);
+  const read = useThread(api, keys, options.keptKeyLost);
   const { thread, loading, failed, lost, emails, chose, blocked, forget, newest, earlier, reading } = read;
   const link = useEmailedLink(read);
   let clientKey = newKey();
@@ -188,6 +192,7 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
     const contact: Partial<Contact> = key ? {} : options.contact();
     let sent;
     try {
+      await keys.confirm(api);
       sent = await api.call('chat.public.send', { key, ...contact, ...draft, client_key: clientKey });
     } catch (error) {
       if (isLost(error)) forget(error);
@@ -202,8 +207,6 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
     }
     keys.keep(sent.key);
     link.kept();
-    // A conversation starts getting the emails: only the customer stops them.
-    if (!key) emails.value = true;
     thread.value = withSent(thread.value, sent.message);
     // A page asked for before the message was kept may not carry it.
     if (reading()) void newest(true);

@@ -167,6 +167,9 @@ msgstr "idioma"
 msgid "key hash"
 msgstr "hash de la llave"
 
+msgid "provisional key hash"
+msgstr "hash de la llave provisional"
+
 #: models.py:59
 msgid "started on"
 msgstr "empezada el"

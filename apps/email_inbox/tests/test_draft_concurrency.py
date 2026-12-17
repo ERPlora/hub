@@ -114,3 +114,68 @@ def test_undo_while_somebody_starts_another_reply_always_brings_it_back(luis, an
     assert Draft.objects.get(pk=on_its_way.id).status == Draft.Status.DRAFT
     assert Draft.objects.filter(conversation=conversation).count() == 1
     assert not Message.objects.filter(direction="outbound").exists()
+
+
+# ── A scheduled email whose time came ───────────────────────────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def scheduled_due(luis, on_its_way):
+    """A reply of Luis's, scheduled for later, whose time came: the worker may take it at any moment."""
+    back = run("email_inbox.draft.cancel_send", {"id": str(on_its_way.id)}, as_person(luis))
+    later = timezone.now() + dt.timedelta(hours=1)
+    payload = {"id": str(back.id), "version": back.version, "send_at": later.isoformat()}
+    scheduled = run("email_inbox.draft.schedule", payload, as_person(luis))
+    Draft.objects.filter(pk=back.id).update(send_at=timezone.now() - dt.timedelta(seconds=1))
+    return scheduled
+
+
+def worker():
+    return system("email_inbox.draft.send_due", {})
+
+
+def test_send_now_and_the_worker_at_once_send_a_scheduled_one_once(luis, scheduled_due, handed):
+    screen, task = at_once(now(luis, scheduled_due), worker)
+
+    assert outcome(screen) == "ok" and outcome(task) == "ok"
+    assert (screen.left, screen.message_id) == (True, scheduled_due.id)
+    assert handed == [scheduled_due.id]
+
+
+def test_a_time_changed_while_the_worker_takes_it_either_left_or_moves_never_both(luis, scheduled_due, handed):
+    later = (timezone.now() + dt.timedelta(days=1)).isoformat()
+    payload = {"id": str(scheduled_due.id), "version": scheduled_due.version, "send_at": later}
+    moved, task = at_once(lambda: run("email_inbox.draft.schedule", payload, as_person(luis)), worker)
+
+    left = Message.objects.filter(pk=scheduled_due.id).exists()
+    assert left != Draft.objects.filter(pk=scheduled_due.id, status=Draft.Status.SCHEDULED).exists()
+    if left:
+        assert (outcome(moved), handed) == ("email_inbox.already_sent", [scheduled_due.id])
+    else:
+        assert (outcome(moved), task.emails, handed) == ("ok", 0, [])
+
+
+def test_cancel_while_the_worker_takes_it_either_left_or_is_a_draft_never_both(luis, scheduled_due, handed):
+    cancelled, task = at_once(undo(luis, scheduled_due), worker)
+
+    left = Message.objects.filter(pk=scheduled_due.id).exists()
+    assert left != Draft.objects.filter(pk=scheduled_due.id, status=Draft.Status.DRAFT).exists()
+    assert outcome(cancelled) == ("email_inbox.already_sent" if left else "ok")
+    assert outcome(task) == "ok"
+
+
+def test_cancel_while_somebody_starts_another_reply_leaves_one_reply_and_steps_on_none(luis, ana, scheduled_due):
+    conversation = Draft.objects.get(pk=scheduled_due.id).conversation
+    Draft.objects.filter(pk=scheduled_due.id).update(send_at=timezone.now() + dt.timedelta(hours=1))
+    AccountAccess.objects.create(account=conversation.account, person=ana.person)
+    start = {"send_key": str(uuid.uuid4()), "version": 0, "conversation_id": str(conversation.id), "text": "Yo"}
+
+    cancelled, started = at_once(undo(luis, scheduled_due), saving(ana, start))
+
+    active = Draft.objects.filter(conversation=conversation, status__in=[Draft.Status.DRAFT, Draft.Status.SENDING])
+    assert active.count() == 1
+    if outcome(cancelled) == "ok":
+        assert outcome(started) in ("email_inbox.draft_changed", "email_inbox.reply_in_progress")
+    else:
+        assert (outcome(cancelled), outcome(started)) == ("email_inbox.reply_in_progress", "ok")
+        assert Draft.objects.get(pk=scheduled_due.id).status == Draft.Status.SCHEDULED

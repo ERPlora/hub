@@ -34,9 +34,10 @@ def message_out(message: Message) -> dict:
     }
 
 
-def messages_page(conversation: Conversation, before: UUID | None, limit: int) -> dict:
-    """The ``limit`` newest messages of ``conversation`` older than ``before`` (all, without it), oldest first."""
-    rows = Message.objects.filter(conversation=conversation)
+def messages_page(conversation: Conversation, before: UUID | None, limit: int, only: Q | None = None) -> dict:
+    """The ``limit`` newest messages of ``conversation`` older than ``before`` (all, without it), oldest first, of those
+    ``only`` takes."""
+    rows = Message.objects.filter(only or Q(), conversation=conversation)
     if before is not None:
         oldest = rows.filter(pk=before).values("created_at", "id").first()
         if oldest is None:

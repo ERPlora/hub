@@ -74,6 +74,8 @@ class Item:
     #: The change of the mailbox it entered its folder at.
     change: int
     attachments: list[tuple[str, str, bytes]] = field(default_factory=list)
+    #: A draft's Bcc, as a PATCH of its ``bccRecipients`` left it.
+    bcc: list[str] = field(default_factory=list)
 
 
 class FakeMailbox:
@@ -122,6 +124,8 @@ class FakeMicrosoft:
         self.requests: list[httpx.Request] = []
         #: What sendMail and a sent draft handed over: ``(mailbox, raw)``.
         self.sent: list[tuple[str, bytes]] = []
+        #: The Bcc of each draft sent, by address.
+        self.blind: list[list[str]] = []
         self.refreshes = 0
         #: How many times Microsoft's sign-in addresses were asked for.
         self.discoveries = 0
@@ -384,8 +388,15 @@ class FakeMicrosoft:
         self._uploads[session] = {"mailbox": call.mailbox, "draft": call.match["id"], "item": item, "data": b""}
         return httpx.Response(201, json={"uploadUrl": f"{self.uploads}/{session}", "nextExpectedRanges": ["0-"]})
 
+    def _update(self, call: _Call) -> httpx.Response:
+        draft = call.mailbox.folders["drafts"][call.match["id"]]
+        recipients = json.loads(call.request.content).get("bccRecipients", [])
+        draft.bcc = [recipient["emailAddress"]["address"] for recipient in recipients]
+        return httpx.Response(200, json={"id": draft.id})
+
     def _send_draft(self, call: _Call) -> httpx.Response:
         draft = call.mailbox.folders["drafts"].pop(call.match["id"])
+        self.blind.append(draft.bcc)
         whole = message_from_bytes(draft.raw, policy=policy.default)
         for name, content_type, content in draft.attachments:
             maintype, subtype = content_type.split("/", 1)
@@ -422,6 +433,7 @@ class FakeMicrosoft:
         ("POST", r"messages/(?P<id>[^/]+)/attachments", _attach),
         ("POST", r"messages/(?P<id>[^/]+)/attachments/createUploadSession", _upload_session),
         ("POST", r"messages/(?P<id>[^/]+)/send", _send_draft),
+        ("PATCH", r"messages/(?P<id>[^/]+)", _update),
         ("DELETE", r"messages/(?P<id>[^/]+)", _delete),
     )
 

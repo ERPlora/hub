@@ -14,6 +14,7 @@ const KEY = 'k'.repeat(43);
 /** The link of an email to stop the emails: its key, with `?emails=off`. */
 const STOP: ConversationLink = { key: KEY, stopEmails: true };
 const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
+const IN_YOUR_EMAIL = 'The link to continue this conversation is in your email.';
 const BUSY = new ApiError(503, 'base.hub_busy', 'The business is busy. Try again in a moment.');
 const READ = (emails: boolean) => ({ messages: [], has_more: false, emails });
 const SENT = { id: 'm1', author: 'customer', author_name: '', text: 'Hola', created_at: '2030-03-05T10:00:00Z', attachments: [] };
@@ -24,7 +25,10 @@ function start(answers: Record<string, DoorAnswer | DoorAnswer[]>, link: Convers
   const scope = effectScope();
   const keys = useConversationKey('salon-aurora', link, keysIn(items));
   const { chat, emails } = scope.run(() => {
-    const conversation = useConversation(api as ApiClient, keys, { contact: () => ({ email: 'carmen@example.com', website: '' }) });
+    const conversation = useConversation(api as ApiClient, keys, {
+      contact: () => ({ email: 'carmen@example.com', website: '' }),
+      keptKeyLost: () => IN_YOUR_EMAIL,
+    });
     return { chat: conversation, emails: useEmails(api as ApiClient, keys, conversation) };
   })!;
   return { chat, emails, keys, calls, scope };
@@ -106,7 +110,7 @@ describe('useEmails', () => {
     await flush();
     expect([keys.key.value, emails.asking.value]).toEqual(['', false]);
     await chat.send({ text: 'Hola', attachments: [] });
-    expect([chat.emails.value, emails.asking.value]).toEqual([true, false]);
+    expect([chat.emails.value, emails.asking.value]).toEqual([null, false]);
     scope.stop();
   });
 
@@ -124,11 +128,11 @@ describe('useEmails', () => {
     scope.stop();
   });
 
-  it('forgets a conversation that no longer exists, saying so', async () => {
+  it('forgets a conversation its kept key opens no more, saying the link is in the email', async () => {
     const { chat, emails, keys, scope } = start({ 'chat.public.messages': READ(false), 'chat.public.set_emails': NOT_FOUND });
     await flush();
     await emails.resume();
-    expect([keys.key.value, chat.lost.value, chat.emails.value, emails.error.value]).toEqual(['', NOT_FOUND.message, null, null]);
+    expect([keys.key.value, chat.lost.value, chat.emails.value, emails.error.value]).toEqual(['', IN_YOUR_EMAIL, null, null]);
     scope.stop();
   });
 

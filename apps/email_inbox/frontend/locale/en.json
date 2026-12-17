@@ -86,7 +86,9 @@
       },
       "signedOut": "The account {address} lost its permission at Microsoft: until someone signs in with Microsoft again, its email does not arrive and nothing is sent from it.",
       "draft": "Draft",
-      "draftBy": "Draft by {name}"
+      "draftBy": "Draft by {name}",
+      "scheduledMark": "Scheduled",
+      "notSentMark": "Not sent"
     },
     "conversation": {
       "loading": "Loading…",
@@ -124,22 +126,39 @@
       "attachmentError": "The attachment could not be opened",
       "openAttachment": "Open {name}",
       "deleteNote": "Delete note",
-      "deleteNoteTitle": "Delete this note?"
+      "deleteNoteTitle": "Delete this note?",
+      "bcc": "Bcc: {addresses}",
+      "reply": "Reply",
+      "replyAll": "Reply all",
+      "forward": "Forward",
+      "more": "More actions for this email",
+      "moveToNew": "Move to a new conversation",
+      "moved": "Moved to a new conversation",
+      "moveError": "The email could not be moved"
     },
     "composer": {
       "reply": "Reply",
       "note": "Internal note",
       "cc": "Cc",
       "removeFile": "Remove {name}",
-      "assistQuestion": "Draft a reply to {contact} in the email conversation “{subject}” of {account}.",
       "removeRecipient": "Remove {name}",
       "fromLabel": "From",
-      "toLabel": "To"
+      "toLabel": "To",
+      "bcc": "Bcc",
+      "replyAll": "Reply all",
+      "forward": "Forward",
+      "forwardNotice": "It will be sent in a new conversation with whoever receives it.",
+      "forwardGone": "The email you forward is no longer in the inbox: this forward cannot be sent.",
+      "forwarded": "---------- Forwarded message ----------",
+      "forwardedFrom": "From: {sender}",
+      "forwardedDate": "Date: {date}",
+      "forwardedSubject": "Subject: {subject}",
+      "forwardedTo": "To: {addresses}",
+      "forwardSubject": "Fwd: {subject}"
     },
     "compose": {
       "title": "New email",
       "subject": "Subject",
-      "assistQuestion": "Draft a new email from {account}.",
       "placeholder": "Write your email"
     },
     "connect": {
@@ -207,7 +226,7 @@
       },
       "loadError": "The accounts could not be loaded",
       "disconnectTitle": "Disconnect the account {address}?",
-      "disconnectMessage": "Its conversations, its notes and its drafts are deleted from the Hub. The emails stay in the mailbox.",
+      "disconnectMessage": "Its conversations, its notes, its drafts and its scheduled emails are deleted from the Hub. The emails stay in the mailbox.",
       "disconnected": "Account disconnected.",
       "disconnectError": "The account could not be disconnected"
     },
@@ -246,6 +265,51 @@
       "keptInDrafts": "Saved in Drafts",
       "sending": "Sending…",
       "sendingBy": "{name} is sending a reply"
+    },
+    "scheduled": {
+      "title": "Scheduled",
+      "count": "{count} scheduled | {count} scheduled",
+      "columns": {
+        "to": "To",
+        "subject": "Subject",
+        "account": "Account",
+        "sends": "Sends",
+        "status": "Status"
+      },
+      "entity": {
+        "one": "scheduled email",
+        "many": "scheduled emails"
+      },
+      "search": "Search scheduled…",
+      "empty": "Nothing is scheduled.",
+      "noResults": "No results",
+      "loadError": "The scheduled emails could not be loaded",
+      "at": "Scheduled for {day} at {time}",
+      "scheduled": "Scheduled",
+      "notSent": "Not sent",
+      "sendNow": "Send now",
+      "reschedule": "Change the time",
+      "cancel": "Cancel the send",
+      "retry": "Retry",
+      "cancelled": "Send cancelled: it is a draft again.",
+      "label": "Scheduled email",
+      "take": "Take the draft",
+      "changed": "This draft was changed in another tab or on another device."
+    },
+    "assistant": {
+      "reviewed": "I reviewed {count} earlier conversation | I reviewed {count} earlier conversations",
+      "reviewedWith": "I reviewed {count} earlier conversation with {contact} | I reviewed {count} earlier conversations with {contact}",
+      "seeDraft": "See the draft",
+      "reply": {
+        "prompt": "What do you want to answer?",
+        "suggestion": "Answer that we will look into it and get back to them today",
+        "placeholder": "Tell me what to answer"
+      },
+      "new": {
+        "prompt": "Tell me whom you want to write to and what.",
+        "placeholder": "Whom to write, and what?"
+      },
+      "adjust": "Ask for a change"
     }
   }
 }

@@ -17,7 +17,7 @@ from apps.chat.schemas import ConversationRef
 from apps.chat.schemas.conversations import ConversationOut
 from apps.chat.services import sending
 
-from .conftest import HUB_DB, Browser, conversation, key_of, run, team
+from .conftest import HUB_DB, Browser, conversation, run, team
 from .conftest import events as recorded
 
 pytestmark = HUB_DB
@@ -182,7 +182,7 @@ def test_once_unblocked_the_conversation_and_the_email_write_again():
     again = browser.send("Ya puedo escribir", key=key)
     other = Browser(address="198.51.100.9").send("Y empezar otra", email=CARMEN)
 
-    assert again.key == key == key_of(chat)
+    assert again.key == key
     assert other.key != key
     assert Message.objects.count() == 3
 

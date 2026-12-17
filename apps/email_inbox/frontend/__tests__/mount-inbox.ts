@@ -130,6 +130,7 @@ export const message = (over: Partial<MessageOut> = {}): MessageOut => ({
   from_address: 'carmen@correo.example',
   to: [{ address: 'citas@salon.example', name: '' }],
   cc: [],
+  bcc: [],
   reply_to: [],
   subject: 'Cambiar mi cita del viernes',
   sent_at: '2026-12-03T09:42:00Z',

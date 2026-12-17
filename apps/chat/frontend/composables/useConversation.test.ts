@@ -3,6 +3,8 @@
 // customer's email, and the newest read again every 10 s while the page is open, also out of sight, so an answer rings
 // in a tab in the background. Each read also says whether the customer gets the team's answers by email, and whether
 // the business blocked the conversation. A message with an email that already has its conversation keeps nothing of it.
+// A personal link confirms its email before its first use; a kept key that opens nothing any more says the link to
+// continue is in the email.
 import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,6 +16,8 @@ import { type ConversationLink, NO_LINK, useConversationKey } from './useConvers
 
 const KEY = 'k'.repeat(43);
 const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
+/** What the page says when the key this browser kept opens nothing any more. */
+const IN_YOUR_EMAIL = 'The link to continue this conversation is in your email.';
 
 function message(id: string, author: 'customer' | 'agent' = 'customer'): SupportChatMessage {
   return { id, author, author_name: author === 'agent' ? 'Marta' : '', text: id, created_at: '2030-03-05T10:00:00Z', attachments: [] };
@@ -33,6 +37,7 @@ function start(api: ApiClient, stored: Record<string, string> = {}, link: Conver
     useConversation(api, keys, {
       contact: () => ({ email: 'carmen@example.com', website: '' }),
       newKey: () => `uuid-${++uuids}`,
+      keptKeyLost: () => IN_YOUR_EMAIL,
     }),
   )!;
   return { chat, keys, scope, items };
@@ -83,40 +88,58 @@ describe('useConversation', () => {
     scope.stop();
   });
 
-  it('forgets a key that opens nothing, and says why', async () => {
+  it('forgets the key it kept once it opens nothing, and says the link to continue is in the email', async () => {
     const { api } = door({ 'chat.public.messages': [NOT_FOUND] });
-    const { chat, keys, scope } = start(api, { [STORED]: KEY });
+    const { chat, keys, items, scope } = start(api, { [STORED]: KEY });
     await flush();
-    expect(keys.key.value).toBe('');
-    expect(chat.lost.value).toBe(NOT_FOUND.message);
+    expect([keys.key.value, items.has(STORED)]).toEqual(['', false]);
+    expect(chat.lost.value).toBe(IN_YOUR_EMAIL);
     expect(chat.failed.value).toBe(false);
     scope.stop();
   });
 
-  it('keeps a personal link’s key in place of the one this browser had once it opens its conversation', async () => {
-    const { api, calls } = door({ 'chat.public.messages': [{ messages: [message('m1')], has_more: false }] });
-    const { items, scope } = start(api, { [STORED]: 'older' }, { key: KEY, stopEmails: false });
+  it('stops reading at once when the next read finds its key cut, and shows nothing it had', async () => {
+    const { api, calls } = door({ 'chat.public.messages': [{ messages: [message('m1')], has_more: false }, NOT_FOUND] });
+    const { chat, scope } = start(api, { [STORED]: KEY });
     await flush();
-    expect(calls[0]).toEqual({ op: 'chat.public.messages', input: { key: KEY } });
-    expect(items.get(STORED)).toBe(KEY);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect([chat.thread.value.messages, chat.lost.value]).toEqual([[], IN_YOUR_EMAIL]);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(calls).toHaveLength(2);
     scope.stop();
   });
 
-  it('a personal link that opens nothing leaves the key this browser had, and says why', async () => {
-    const { api } = door({ 'chat.public.messages': [NOT_FOUND] });
+  it('confirms a personal link’s email before its first read, and keeps its key in place of the one this browser had', async () => {
+    const { api, calls } = door({ 'chat.public.confirm': {}, 'chat.public.messages': [{ messages: [message('m1')], has_more: false }] });
+    const { items, scope } = start(api, { [STORED]: 'older' }, { key: KEY, stopEmails: false });
+    await flush();
+    expect(calls).toEqual([
+      { op: 'chat.public.confirm', input: { key: KEY } },
+      { op: 'chat.public.messages', input: { key: KEY } },
+    ]);
+    expect(items.get(STORED)).toBe(KEY);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(calls.map(({ op }) => op)).toEqual(['chat.public.confirm', 'chat.public.messages', 'chat.public.messages']);
+    scope.stop();
+  });
+
+  it('a personal link that opens nothing leaves the key this browser had, and says what the Hub says', async () => {
+    const { api, calls } = door({ 'chat.public.confirm': [NOT_FOUND] });
     const { chat, keys, items, scope } = start(api, { [STORED]: 'older' }, { key: KEY, stopEmails: false });
     await flush();
     expect([keys.key.value, chat.lost.value, items.get(STORED)]).toEqual(['', NOT_FOUND.message, 'older']);
+    expect(calls.map(({ op }) => op)).toEqual(['chat.public.confirm']);
     scope.stop();
   });
 
-  it('keeps a personal link’s key once a message goes with it, though its first read failed', async () => {
+  it('confirms a personal link’s email before a message goes with it, though its first read failed, and keeps its key', async () => {
     const busy = new ApiError(503, 'base.hub_busy', 'The business is busy.');
-    const { api } = door({ 'chat.public.messages': [busy], 'chat.public.send': { key: KEY, message: message('m1') } });
+    const { api, calls } = door({ 'chat.public.confirm': [busy, {}], 'chat.public.send': { key: KEY, message: message('m1') } });
     const { chat, items, scope } = start(api, { [STORED]: 'older' }, { key: KEY, stopEmails: false });
     await flush();
     expect([chat.failed.value, items.get(STORED)]).toEqual([true, 'older']);
     await chat.send({ text: 'Hola', attachments: [] });
+    expect(calls.map(({ op }) => op)).toEqual(['chat.public.confirm', 'chat.public.confirm', 'chat.public.send']);
     expect(items.get(STORED)).toBe(KEY);
     scope.stop();
   });
@@ -197,15 +220,15 @@ describe('useConversation', () => {
     await flush();
     expect(chat.blocked.value).toBe(true);
     await vi.advanceTimersByTimeAsync(10_000);
-    expect([chat.lost.value, chat.blocked.value]).toEqual([NOT_FOUND.message, false]);
+    expect([chat.lost.value, chat.blocked.value]).toEqual([IN_YOUR_EMAIL, false]);
     scope.stop();
   });
 
-  it('a conversation the first message starts gets the emails', async () => {
+  it('says nothing of the emails of a conversation the first message starts: only the email’s link changes them', async () => {
     const { api } = door({ 'chat.public.send': [{ key: KEY, message: message('m1') }] });
     const { chat, scope } = start(api);
     await chat.send({ text: 'Hola', attachments: [] });
-    expect(chat.emails.value).toBe(true);
+    expect(chat.emails.value).toBeNull();
     scope.stop();
   });
 
@@ -278,25 +301,12 @@ describe('useConversation', () => {
   });
 
   it('a link that opened nothing is no longer said once a message goes with the email', async () => {
-    const { api } = door({ 'chat.public.messages': [NOT_FOUND], 'chat.public.send': [{ key: '', message: null }] });
+    const { api } = door({ 'chat.public.confirm': [NOT_FOUND], 'chat.public.send': [{ key: '', message: null }] });
     const { chat, scope } = start(api, {}, { key: KEY, stopEmails: false });
     await flush();
     expect(chat.lost.value).toBe(NOT_FOUND.message);
     await chat.send({ text: 'Hola', attachments: [] });
     expect(chat.lost.value).toBe('');
-    scope.stop();
-  });
-
-  it('keeps the key each message gets, in place of one the Hub signed before', async () => {
-    const before = 'b'.repeat(43);
-    const { api } = door({
-      'chat.public.messages': [{ messages: [message('m1')], has_more: false }],
-      'chat.public.send': [{ key: KEY, message: message('m2') }],
-    });
-    const { chat, keys, scope, items } = start(api, { [STORED]: before });
-    await flush();
-    await chat.send({ text: '¿Seguís ahí?', attachments: [] });
-    expect([keys.key.value, items.get(STORED)]).toEqual([KEY, KEY]);
     scope.stop();
   });
 
@@ -320,7 +330,7 @@ describe('useConversation', () => {
     await flush();
     await expect(chat.send({ text: 'Hola', attachments: [] })).rejects.toBe(NOT_FOUND);
     expect(keys.key.value).toBe('');
-    expect(chat.lost.value).toBe(NOT_FOUND.message);
+    expect(chat.lost.value).toBe(IN_YOUR_EMAIL);
     expect(chat.thread.value.messages).toEqual([]);
     scope.stop();
   });

@@ -6,8 +6,9 @@ had the chat before still has towards the inbox, takes the inbox's columns out o
 database, nullable, for the code of before, adds the chat's own messages and files, and leaves the website button off
 for the settings saved from then on. 0005 keeps closed the chat whose settings named no account, as it was. 0006
 drops those columns, with whatever still hangs on them, and going back brings them again as 0004 left them. 0007 adds
-the blocked emails, once each whatever their capitals. 0008 joins each email's conversations in its newest one and
-signs every conversation's key with its business and its email; 0009 keeps one conversation per email from then on.
+the blocked emails, once each whatever their capitals. 0008 joins each email's conversations in its newest one,
+signs every conversation's key with its business and its email, and keeps the key of before, which its browser has, as
+the provisional key of each conversation it does not join; 0009 keeps one conversation per email from then on.
 They run on a business's own database, cloned from the template for each test, through the migrator's alias.
 """
 
@@ -458,12 +459,32 @@ def test_0008_keeps_a_stop_of_the_emails_the_code_of_before_writes_while_it_join
     assert kept.unsubscribed_at is not None
 
 
+def test_0008_keeps_a_browser_s_key_of_before_as_its_provisional_key_but_in_a_conversation_it_joins(database):
+    business = identified(database)
+    before = Before0008(database)
+
+    joined = migrate(database, JOINED)
+
+    rows = joined.get_model(APP, "Conversation").objects.using(before.alias)
+    lucia = rows.get(pk=before.lucia.id)
+    assert (lucia.token_hash, lucia.provisional_hash) == (
+        hash_key(key_for(business, "lucia@correo.example")),
+        hash_key(key_of_before(lucia.id)),
+    )
+    # Carmen's holds what two browsers wrote: neither key of before opens it, only her email's link.
+    assert rows.get(pk=before.newer.id).provisional_hash == ""
+    for chat in (before.older, before.newer):
+        kept = hash_key(key_of_before(chat.id))
+        assert not rows.filter(token_hash=kept).exists() and not rows.filter(provisional_hash=kept).exists()
+
+
 def test_0008_goes_back_to_the_keys_of_before_and_keeps_what_it_joined(database):
     identified(database)
     before = Before0008(database)
     migrate(database, JOINED)
 
     back = migrate(database, BLOCKS)
+    assert "provisional_hash" not in columns(database, "chat_conversation")
     rows = back.get_model(APP, "Conversation").objects.using(before.alias)
     assert set(rows.values_list("id", flat=True)) == {before.newer.id, before.lucia.id}
     for row in rows:
@@ -482,6 +503,10 @@ def test_0009_joins_again_with_the_table_locked_what_the_code_of_before_started_
     state.get_model(APP, "Message").objects.using(before.alias).create(
         conversation=late, author="customer", text="Otra vez", client_key=uuid.uuid4()
     )
+    pk = uuid.uuid7()
+    pedro = Conversation.objects.using(before.alias).create(
+        id=pk, email="pedro@correo.example", language="es", token_hash=hash_key(key_of_before(pk))
+    )
     statements = []
 
     def seen(execute, sql, params, many, context):
@@ -493,13 +518,18 @@ def test_0009_joins_again_with_the_table_locked_what_the_code_of_before_started_
 
     # The late one has the newest message: it keeps all of Carmen's.
     rows = new.get_model(APP, "Conversation").objects.using(before.alias)
-    assert set(rows.values_list("id", flat=True)) == {late.id, before.lucia.id}
+    assert set(rows.values_list("id", flat=True)) == {late.id, before.lucia.id, pedro.id}
     carmen = rows.get(pk=late.id)
     assert set(carmen.messages.values_list("text", flat=True)) == {*before.texts, "Otra vez"}
-    assert (carmen.email, carmen.token_hash) == (
+    assert (carmen.email, carmen.token_hash, carmen.provisional_hash) == (
         "carmen@correo.example",
         hash_key(key_for(business, "carmen@correo.example")),
+        "",
     )
+    # What 0008 signed stays as it left it, and the one of an email of its own keeps its browser's key.
+    lucia = rows.get(pk=before.lucia.id)
+    assert lucia.provisional_hash == hash_key(key_of_before(lucia.id))
+    assert rows.get(pk=pedro.id).provisional_hash == hash_key(key_of_before(pedro.id))
     locks = [n for n, sql in enumerate(statements) if sql == LOCK]
     joins = [n for n, sql in enumerate(statements) if sql.startswith('DELETE FROM "chat_conversation"')]
     assert locks and joins and locks[0] < joins[0]

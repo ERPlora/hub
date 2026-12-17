@@ -56,6 +56,11 @@ class Conversation(UUIDModel):
     )
     language = models.CharField(_("language"), max_length=8)
     token_hash = models.CharField(_("key hash"), max_length=HASH_LENGTH, unique=True)
+    # The browser that started the conversation reads and writes with its provisional key until the email's link opens
+    # it or the email writes without a key; empty from then on.
+    provisional_hash = models.CharField(
+        _("provisional key hash"), max_length=HASH_LENGTH, blank=True, default="", db_default="", db_index=True
+    )
     started_at = models.DateTimeField(_("started on"), auto_now_add=True)
     last_message_at = models.DateTimeField(_("last message"), default=timezone.now, db_default=Now())
     last_message_preview = models.CharField(

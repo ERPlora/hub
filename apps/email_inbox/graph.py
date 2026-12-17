@@ -123,13 +123,20 @@ class Mailbox:
         """Send the email ``raw`` (one that ``fits_one_request``) as it was written."""
         self._call("POST", f"{self.path}/sendMail", **_mime(raw))
 
-    def send_draft(self, raw: bytes, files: Sequence[composing.File], *, message_id: str) -> None:
-        """Send the email ``raw``, whose Message-ID is ``message_id``, with ``files`` attached: a draft, its files and
-        its sending. Nothing more when an earlier try already sent it; the drafts an earlier try left, taken out."""
+    def send_draft(
+        self, raw: bytes, files: Sequence[composing.File], *, message_id: str, bcc: Sequence[composing.Address] = ()
+    ) -> None:
+        """Send the email ``raw``, whose Message-ID is ``message_id``, with ``files`` attached and ``bcc`` as its
+        Bcc: a draft, its ``bccRecipients`` (the documented field of a draft), its files and its sending. Nothing more
+        when an earlier try already sent it; the drafts an earlier try left, taken out. A draft that cannot be completed
+        is taken out and nothing leaves."""
         if self._went_out_before(message_id):
             return
         draft = _field(_json(self._call("POST", f"{self.path}/messages", **_mime(raw))), "id")
         try:
+            if bcc:
+                blind = [{"emailAddress": {"address": address, "name": name}} for name, address in bcc]
+                self._call("PATCH", f"{self.path}/messages/{draft}", json={"bccRecipients": blind})
             for file in files:
                 self._attach(draft, file)
         except Exception:

@@ -16,7 +16,7 @@ from base.tests.routes import bound_routes, published_routes, spa_routes
 from base.tests.test_spa import csp_directives
 from config.api import api
 
-from .conftest import HOST, HUB_DB, A
+from .conftest import HOST, HUB_DB, A, key_of
 
 #: The fixtures this module takes from the inbox's tests.
 __all__ = ["make_user"]
@@ -168,6 +168,19 @@ def test_a_customer_starts_a_conversation_and_follows_it_with_its_key_and_no_coo
     door(client, "chat.public.send", {"text": "¿Seguís ahí?", "key": key, "client_key": str(uuid.uuid4())})
     read = door(client, "chat.public.messages", {"key": key}).json()
     assert [message["text"] for message in read["messages"]] == ["Hola", "¿Seguís ahí?"]
+
+
+@pytest.mark.usefixtures("spa_manifest")
+def test_serving_the_page_of_the_email_s_link_confirms_nothing_and_the_page_s_call_does(client):
+    started = door(client, "chat.public.send", first_message()).json()["key"]
+    email_link = key_of(Conversation.objects.get())
+
+    assert client.get(f"/chat/{email_link}", HTTP_HOST=HOST).status_code == 200
+    assert door(client, "chat.public.messages", {"key": started}).status_code == 200
+
+    assert door(client, "chat.public.confirm", {"key": email_link}).status_code == 200
+    assert door(client, "chat.public.messages", {"key": started}).status_code == 404
+    assert door(client, "chat.public.messages", {"key": email_link}).status_code == 200
 
 
 def test_a_key_that_opens_nothing_answers_404_in_the_visitor_s_language(client):
