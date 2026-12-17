@@ -21,7 +21,18 @@ from apps.chat.services import erasure
 from base import scheduler
 from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, NOON, A, assert_task_operations, conversation, events, photo_in_store, run, team, written
+from .conftest import (
+    HUB_DB,
+    NOON,
+    A,
+    assert_task_operations,
+    blocked,
+    conversation,
+    events,
+    photo_in_store,
+    run,
+    written,
+)
 
 pytestmark = HUB_DB
 
@@ -50,10 +61,6 @@ def expire() -> int:
 
 def left() -> list:
     return list(Conversation.objects.order_by("last_message_at").values_list("id", flat=True))
-
-
-def blocked(chat: Conversation) -> None:
-    run("chat.conversation.block", {"conversation_id": str(chat.id)}, team())
 
 
 def test_declarations():

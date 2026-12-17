@@ -49,9 +49,12 @@ def erase(ctx: OperationContext, rows: list[Conversation]) -> int:
 
 def _unblock_gone(emails: set[str]) -> None:
     """Drops the block of each of ``emails`` with no conversation left: it was personal data of whoever wrote."""
-    for email in emails:
-        if not Conversation.objects.filter(email__iexact=email).exists():
-            blocks_of(email).delete()
+    # The block locked before looking: an erasure of the email's other conversation at the same time waits here for
+    # this one's COMMIT, and then no longer finds this one's conversation. The same order in each, against a deadlock.
+    for email in sorted(emails, key=str.upper):
+        blocks = blocks_of(email)
+        if list(blocks.select_for_update()) and not Conversation.objects.filter(email__iexact=email).exists():
+            blocks.delete()
 
 
 def _forget(ctx: OperationContext, keys: list[str]) -> None:
