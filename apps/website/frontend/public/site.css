@@ -10,8 +10,8 @@
  *      map panel, the photo frame, the gallery's zoom, the chat's button, and each template's type and spacing;
  *   3. the icons: Ionicons (`ion:`, MIT) as @erplora/ui ships them, as CSS masks (icons.test.ts checks each one), and
  *      the half star of the Google reviews.
- * Fonts are system stacks (CSP: nothing from a CDN), chosen to look right on macOS, iOS, Windows and Android. Motion is
- * only a hover's transition, and none for who asks the system for less. */
+ * The letters are the template's system stacks, which the page names (apps/website/look.py). Motion is only a hover's
+ * transition, and none for who asks the system for less. */
 
 /* 1. The palette on Bootstrap's components */
 
@@ -98,18 +98,13 @@ body[data-ep-preview] a {
 
 /* 2. The shared pieces */
 
+/* The letters are the template's, which the page's <style> names (apps/website/look.py): the business's other public
+ * pages take the same families from there. */
 .ws-classic,
 .ws-modern,
 .ws-minimal,
 .ws-bold {
-  --ws-serif-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', 'Noto Serif',
-    Georgia, serif;
-  --ws-serif-text: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', Georgia, serif;
-  --ws-sans: 'Avenir Next', Avenir, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, system-ui,
-    sans-serif;
-  --ws-condensed: 'Avenir Next Condensed', 'Bahnschrift SemiCondensed', 'Roboto Condensed', sans-serif-condensed,
-    'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
-  --bs-body-font-family: var(--ws-sans);
+  --bs-body-font-family: var(--ws-text-font);
   --bs-body-line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
@@ -130,6 +125,7 @@ body[data-ep-preview] a {
 }
 
 .ws-display {
+  font-family: var(--ws-display-font);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -343,7 +339,6 @@ body:has(> .ws-chat) > footer > .container {
 
 /* Classic: centred and warm, serif display over a sans text, the cover across the whole header. */
 .ws-classic .ws-display {
-  font-family: var(--ws-serif-display);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -374,13 +369,11 @@ body:has(> .ws-chat) > footer > .container {
 
 /* Minimal: a reading serif, light headings, a lot of air and thin rules. */
 .ws-minimal {
-  --bs-body-font-family: var(--ws-serif-text);
   --bs-body-font-size: 1.0625rem;
   --bs-body-line-height: 1.75;
 }
 
 .ws-minimal .ws-display {
-  font-family: var(--ws-sans);
   letter-spacing: -0.025em;
 }
 
@@ -400,7 +393,6 @@ body:has(> .ws-chat) > footer > .container {
 
 /* Bold: a header of colour across the whole width, oversized condensed capitals. */
 .ws-bold .ws-display {
-  font-family: var(--ws-condensed);
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.02;
