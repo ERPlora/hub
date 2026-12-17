@@ -1,7 +1,7 @@
 """Chat's live queries and the events that re-run them after the COMMIT.
 
 The team's screen is live (CHAT-F02, F03): a message coming or going, a conversation read, closed or reopened, joined to
-a card or erased re-runs what shows it, and a card renamed, merged, deleted, brought back or erased re-runs what paints
+a card, blocked, unblocked or erased re-runs what shows it, and a card renamed, merged, deleted, brought back or erased re-runs what paints
 its name. An open conversation also says at once whether its customer gets the emails (CHAT-F18). The bell and the device's notices follow what changes the unread conversations (CHAT-F14).
 """
 
@@ -18,6 +18,8 @@ CONVERSATIONS = [
     E.STATUS_CHANGED,
     E.CUSTOMER_LINKED,
     E.CONVERSATION_ERASED,
+    E.CONVERSATION_BLOCKED,
+    E.CONVERSATION_UNBLOCKED,
 ]
 #: A card's name is painted on the team's screen.
 CARD = [

@@ -67,6 +67,8 @@ const canDismiss = useUnsavedFormOnOpen('customer-tag-form', () => ({ name: name
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="customer-tag-form"
+    :copy-link="!!tag"
+    :phone-layout="tag ? 'fullscreen' : 'sheet'"
     :title="title"
     :pending="pending"
     :error="error"

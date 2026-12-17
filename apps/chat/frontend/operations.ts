@@ -45,6 +45,8 @@ export interface MessagesOut {
 export interface PublicMessagesOut extends MessagesOut {
   /** Whether the customer gets each answer of the team by email. */
   emails: boolean;
+  /** Whether the business blocked this conversation: it can no longer write. */
+  blocked: boolean;
 }
 
 export interface PublicEmailsIn {
@@ -128,6 +130,8 @@ export interface ConversationOut {
   replies_left: number;
   /** Whether the customer gets each answer by email. */
   emails: boolean;
+  /** Whether the team blocked the customer's email: they can no longer write. */
+  blocked: boolean;
   started_at: string;
   last_message_at: string;
   last_message_preview: string;
@@ -187,6 +191,8 @@ declare module '@erplora/ui/sdk' {
     'chat.conversation.notices': { input: NoticesIn; output: NoticesOut };
     'chat.conversation.read': { input: ConversationRef; output: ConversationOut };
     'chat.conversation.set_status': { input: SetStatusIn; output: ConversationOut };
+    'chat.conversation.block': { input: ConversationRef; output: ConversationOut };
+    'chat.conversation.unblock': { input: ConversationRef; output: ConversationOut };
     'chat.message.list': { input: MessagesIn; output: MessagesOut };
     'chat.message.send': { input: SendIn; output: MessageOut };
     'chat.attachment.get': { input: AttachmentIn; output: AttachmentOut };

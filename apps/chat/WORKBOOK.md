@@ -1,7 +1,7 @@
 # Workbook — Chat (app)
 Prefijo: CHAT
 Alcance MVP: transversal
-Estado de la app: en construcción; hechos CHAT-F01 a CHAT-F21 y CHAT-F24; faltan bloquear a un visitante y el borrado al año (CHAT-F22 y CHAT-F23)
+Estado de la app: en construcción; hechos CHAT-F01 a CHAT-F22 y CHAT-F24; falta el borrado al año (CHAT-F23)
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `chat`. Se escribe **antes** que el código: no se programa nada que no
@@ -41,7 +41,8 @@ Con cada respuesta, el cliente recibe un correo con el enlace para seguir la con
 - **La conversación se une a la ficha del cliente** cuyo correo coincide, en Clientes. Borrar los datos de un cliente
   borra también sus conversaciones.
 - **Contra el abuso**, la comprobación de que escribe una persona, límites de mensajes seguidos y un campo oculto para
-  robots, como en Reservas online. La página no manda correos a nadie: el único correo que recibe el cliente es la respuesta de una persona de tu equipo. Los archivos del chat
+  robots, como en Reservas online. Si alguien molesta, lo bloqueas desde su conversación: ni ella ni nadie que dé su
+  correo puede volver a escribir, hasta que lo desbloqueas desde la misma conversación. La página no manda correos a nadie: el único correo que recibe el cliente es la respuesta de una persona de tu equipo. Los archivos del chat
   cuentan en el espacio de ficheros de tu plan.
 
 Sirve igual a la peluquería (la clienta pregunta si hay hueco el sábado y manda una foto del color que quiere) y al
@@ -104,8 +105,8 @@ conversaciones en una ventana.
 #### Detalle
 Menú **Chat → Conversaciones** (título «Chat»). La lista es la tabla de los tres tamaños, 50 por página. Cada fila dice
 el **cliente** (el nombre de su ficha de Clientes o, sin ficha, su correo), el principio del **último mensaje**, su
-**hora** (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio), el **estado** (Abierta o Cerrada) y si hay
-algo **sin leer**. Buscador por correo o nombre; **Filtros**, junto al buscador (en el móvil, en una hoja sobre la
+**hora** (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio), el **estado** (Abierta o Cerrada, y
+«Bloqueado» si bloqueaste al cliente) y si hay algo **sin leer**. Buscador por correo o nombre; **Filtros**, junto al buscador (en el móvil, en una hoja sobre la
 lista), con **Estado** y **Sin leer**, y **Aplicar**. Tocar la fila abre la conversación. En el móvil la tabla deja a la
 vista el cliente y la hora; lo demás sale al abrir la fila con su flecha.
 
@@ -113,8 +114,10 @@ Al llegar un mensaje, su conversación sube arriba sola, con la marca de sin lee
 
 #### Conversación (ventana)
 Se abre encima de la lista, que se queda debajo; la dirección de la pantalla lleva la conversación abierta. Arriba, el
-cliente (el nombre de su ficha, con el enlace a ella, o su correo) y su correo, y los botones de estado **Abierta /
-Cerrada**. Si el cliente se ha dado de baja de los correos, bajo su correo: «No recibe correos de esta conversación». Debajo, el hilo: los mensajes del
+cliente (el nombre de su ficha, con el enlace a ella, o su correo) y su correo, los botones de estado **Abierta /
+Cerrada** y el menú «⋮», con **Bloquear** o, si está bloqueado, **Desbloquear**. Si el cliente se ha dado de baja de
+los correos, bajo su correo: «No recibe correos de esta conversación»; si lo bloqueaste, junto a su correo:
+«Bloqueado». Debajo, el hilo: los mensajes del
 cliente a la izquierda y los del equipo a la derecha, con el nombre de quien contestó en el primero de cada tanda, la
 hora en cada uno y un separador por día («Hoy», «Ayer» o la fecha). Las fotos se ven en su sitio; los demás archivos
 son un enlace con su nombre y su tamaño. **Ver anteriores** si hay más. Abajo, «Escribe un mensaje…» con **Adjuntar** y
@@ -184,6 +187,9 @@ del navegador (inglés o español).
 
 En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada.
 
+Si el negocio bloqueó la conversación, encima del cuadro dice «No puedes escribir en este chat.» y **Enviar** no se
+puede pulsar; lo escrito se queda en el cuadro. Al desbloquearla, vuelve a dejar escribir en unos segundos.
+
 El enlace de un correo con una respuesta abre la misma página con esa conversación, en cualquier dispositivo; el de
 darse de baja abre la conversación con la pregunta «¿Dejar de recibir correos de esta conversación?», **Dejar de
 recibirlos** y **Cancelar**.
@@ -204,7 +210,7 @@ no llega a nadie) y lleva «Dejar de recibir estos correos». Va en el idioma de
 |---|---|---|---|---|
 | Conversaciones | indicador | «Todavía no hay ninguna conversación.»; con búsqueda o filtros, «Ninguna conversación coincide.» | el motivo + **Reintentar**; en la ventana, el motivo dentro de ella; un mensaje que no sale, el motivo encima del cuadro con lo escrito y sus archivos conservados | «No tienes permiso» / «Esta app no está activa en este negocio» |
 | Ajustes | indicador | — | el motivo + **Reintentar**; al guardar, el motivo encima de **Guardar** | «No tienes permiso» / «Esta app no está activa en este negocio» |
-| Página del chat | un indicador mientras llega la conversación | «¿En qué podemos ayudarte?» | un mensaje que no sale: encima del cuadro, el motivo, con lo escrito y sus archivos conservados; la conversación que no carga: el motivo + **Reintentar** | chat cerrado: «El chat de <negocio> no está disponible»; con la app apagada, la página no existe |
+| Página del chat | un indicador mientras llega la conversación | «¿En qué podemos ayudarte?» | un mensaje que no sale: encima del cuadro, el motivo, con lo escrito y sus archivos conservados; la conversación que no carga: el motivo + **Reintentar**; una conversación bloqueada: «No puedes escribir en este chat.» encima del cuadro, sin poder enviar | chat cerrado: «El chat de <negocio> no está disponible»; con la app apagada, la página no existe |
 
 ## Flujos
 
@@ -231,7 +237,7 @@ no llega a nadie) y lleva «Dejar de recibir estos correos». Va en el idioma de
 | CHAT-F19 | Como mucho 3 mensajes seguidos del negocio | hecho | común |
 | CHAT-F20 | Abrir el chat en una ventana desde la web | hecho | común |
 | CHAT-F21 | Abrir el chat desde la barra superior del Hub | hecho | común |
-| CHAT-F22 | Bloquear y desbloquear a un visitante | no hecho | común |
+| CHAT-F22 | Bloquear y desbloquear a un visitante | hecho | común |
 | CHAT-F23 | Las conversaciones se borran a los 365 días de su último mensaje | no hecho | común |
 | CHAT-F24 | El cliente oye cada respuesta con el chat abierto | hecho | común |
 
@@ -552,6 +558,7 @@ Pantalla: ninguna (se borra desde la ficha, en Clientes)
 Pasos:
 1. En Clientes se borran los datos personales de una ficha.
 2. Todas las conversaciones del chat unidas a esa ficha se borran, con sus mensajes y sus archivos, y salen de la lista.
+   Si su correo estaba bloqueado y no le queda otra conversación, el bloqueo también se quita.
 3. Si el cliente vuelve a escribir, empieza una conversación nueva.
 Entra: el aviso `customer.customer.erased`.
 Sale: las conversaciones, sus mensajes y sus archivos, borrados; aviso `chat.conversation.erased` por cada una.
@@ -640,20 +647,24 @@ motivo encima del cuadro, con lo escrito conservado. Sin el permiso del Chat o c
 Implicados: CHAT-F02, CHAT-F03, CHAT-F08, CHAT-F09
 
 ### CHAT-F22 Bloquear y desbloquear a un visitante
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Conversaciones
 Pasos:
-1. En la ventana de la conversación, pulsa **Bloquear** y confírmalo: «Bloqueado» sale junto a su correo.
-2. Desde entonces, ni esa conversación ni nadie que dé ese correo puede escribir: en la página del chat, el mensaje no
-   sale y encima del cuadro dice «No puedes escribir en este chat.», con lo escrito conservado.
-3. La conversación sigue en la lista, con lo que se escribió.
-4. Para desbloquearlo, pulsa **Desbloquear** en la misma conversación: vuelve a poder escribir.
+1. En la ventana de la conversación, abre el menú «⋮», pulsa **Bloquear** y confírmalo en «¿Bloquear a este
+   visitante?»: «Bloqueado» sale junto a su correo y en su fila de la lista.
+2. Desde entonces, ni esa conversación ni nadie que dé ese correo, con mayúsculas o sin ellas, puede escribir: en la
+   página del chat, **Enviar** no se puede pulsar y encima del cuadro dice «No puedes escribir en este chat.», con lo
+   escrito conservado; quien empieza una conversación con ese correo lo ve debajo del campo del correo.
+3. La conversación sigue en la lista, con lo que se escribió, y el equipo puede seguir contestándola.
+4. Para desbloquearlo, abre el menú «⋮» de la misma conversación y pulsa **Desbloquear**: vuelve a poder escribir.
+5. Borrar los datos del cliente en Clientes quita también su bloqueo, si no le queda otra conversación (CHAT-F17).
 Entra: la conversación y su correo.
-Sale: el correo bloqueado o desbloqueado; aviso `chat.conversation.blocked` o `chat.conversation.unblocked`.
+Sale: el correo bloqueado, con quién lo bloqueó y cuándo, o desbloqueado; aviso `chat.conversation.blocked` o
+`chat.conversation.unblocked`. Bloquearlo otra vez, o desde otra conversación del mismo correo, no cambia nada.
 Si falla: el motivo dentro de la ventana; nada cambia.
-Implicados: CHAT-F06, CHAT-F07
+Implicados: CHAT-F06, CHAT-F07, CHAT-F17
 
 ### CHAT-F23 Las conversaciones se borran a los 365 días de su último mensaje
 Estado: no hecho
@@ -704,14 +715,14 @@ nombres de las fichas.
 | Operación | Qué devuelve | Flujos |
 |---|---|---|
 | `chat.settings.get` | Si el chat está abierto a los clientes, la dirección de su página y si la web enseña el botón | F01, F04, F05 |
-| `chat.conversation.list` | Las conversaciones, la del mensaje más reciente arriba, con búsqueda por correo o nombre de la ficha y filtros de estado y sin leer | F02, F21 |
-| `chat.conversation.get` | Una conversación: el cliente, su correo, la ficha unida, el estado, si tiene algo sin leer, si el cliente recibe los correos, y cuántos mensajes le quedan al equipo hasta que el cliente conteste | F03, F09, F18, F19, F21 |
+| `chat.conversation.list` | Las conversaciones, la del mensaje más reciente arriba, con búsqueda por correo o nombre de la ficha y filtros de estado y sin leer, y si el cliente de cada una está bloqueado | F02, F21, F22 |
+| `chat.conversation.get` | Una conversación: el cliente, su correo, la ficha unida, el estado, si tiene algo sin leer, si el cliente recibe los correos, si está bloqueado, y cuántos mensajes le quedan al equipo hasta que el cliente conteste | F03, F09, F18, F19, F21, F22 |
 | `chat.message.list` | Los mensajes de una conversación por páginas, del más nuevo hacia atrás, con quién los escribió y sus archivos | F03, F08, F21 |
 | `chat.attachment.get` | Un archivo de un mensaje, para abrirlo o descargarlo | F03 |
 | `chat.conversation.count_unread` | Cuántas conversaciones tienen algo sin leer: lo cuenta la campana | F14 |
 | `chat.conversation.notices` | Las conversaciones con algo sin leer, de la más reciente a la más antigua, con quién escribió, lo último que escribió y cuándo: el aviso del dispositivo y el sonido | F14 |
 | `chat.public.page` | Para la página y para la web: el nombre y el logo del negocio, si está abierta, si la web enseña el botón, el enlace de la política de privacidad y la dirección de la web publicada | F05, F06, F13, F20 |
-| `chat.public.messages` | Los mensajes de la conversación de una llave, por páginas, con sus archivos, y si el cliente recibe sus correos | F07, F08, F11, F13, F18, F20, F24 |
+| `chat.public.messages` | Los mensajes de la conversación de una llave, por páginas, con sus archivos, si el cliente recibe sus correos y si el negocio la bloqueó | F07, F08, F11, F13, F18, F20, F22, F24 |
 | `chat.public.attachment` | Un archivo de la conversación de una llave | F07, F08 |
 
 ### Lo que ofrece: acciones (cambian datos)
@@ -722,7 +733,9 @@ nombres de las fichas.
 | `chat.message.send` | Guarda una respuesta del equipo con su texto y sus archivos, firmada con el nombre de quien contesta, y tras guardarla manda su correo al cliente si lo quiere; rechaza la cuarta seguida sin que el cliente haya contestado; pide una clave por mensaje, y repetir no la duplica | F08, F10, F19, F21 |
 | `chat.conversation.read` | Da la conversación por leída para todo el equipo y deja sin salir el correo al equipo que esperaba | F03, F21 |
 | `chat.conversation.set_status` | Abierta o cerrada | F09, F21 |
-| `chat.public.send` | Guarda un mensaje del cliente con sus archivos; el primero, con su correo, empieza la conversación, la une a la ficha de ese correo y da la llave que guarda la página; uno nuevo reabre la conversación cerrada y deja al equipo otra vez 3 mensajes; pide una clave por mensaje, y repetir no lo duplica | F06, F07, F12, F16, F19, F20 |
+| `chat.conversation.block` | Bloquea el correo de la conversación, con quién y cuándo: ni sus conversaciones ni nadie que lo dé vuelve a escribir; repetir no cambia nada | F22 |
+| `chat.conversation.unblock` | Desbloquea el correo de la conversación; repetir no cambia nada | F22 |
+| `chat.public.send` | Guarda un mensaje del cliente con sus archivos; el primero, con su correo, empieza la conversación, la une a la ficha de ese correo y da la llave que guarda la página; uno nuevo reabre la conversación cerrada y deja al equipo otra vez 3 mensajes; pide una clave por mensaje, y repetir no lo duplica; rechaza el de una conversación bloqueada y el que da un correo bloqueado | F06, F07, F12, F16, F19, F20, F22 |
 | `chat.public.set_emails` | Con la llave de la conversación, guarda si el cliente quiere o no los correos de sus respuestas, también con el chat cerrado | F13, F18 |
 
 Del sistema (sin ruta pública):
@@ -743,7 +756,8 @@ Del sistema (sin ruta pública):
 
 `chat.settings.updated`, `chat.conversation.started`, `chat.message.received`, `chat.message.sent`,
 `chat.conversation.read`, `chat.conversation.status_changed`, `chat.conversation.customer_linked`,
-`chat.conversation.emails_changed` (con `emails`, si el cliente quiere los correos) y `chat.conversation.erased`. Llevan identificadores, nunca un correo, un nombre ni un
+`chat.conversation.emails_changed` (con `emails`, si el cliente quiere los correos), `chat.conversation.erased`,
+`chat.conversation.blocked` y `chat.conversation.unblocked`. Llevan identificadores, nunca un correo, un nombre ni un
 texto del cliente.
 
 ### A qué reacciona y lo que necesita de otras apps
@@ -758,14 +772,15 @@ texto del cliente.
 
 ### Quién la usa
 
-- **Automatizaciones**: sus avisos pueden poner en marcha una automatización (FLOW-F21). Contestar a un cliente y cerrar
-  o reabrir una conversación no son pasos de una automatización: los hace una persona.
+- **Automatizaciones**: sus avisos pueden poner en marcha una automatización (FLOW-F21). Contestar a un cliente, cerrar
+  o reabrir una conversación y bloquear o desbloquear a un visitante no son pasos de una automatización: los hace una
+  persona.
 
 ### Quién puede qué
 
 | Permiso | Propietario | Administrador | Responsable | Empleado |
 |---|---|---|---|---|
-| `chat.reply` (ver las conversaciones, abrir sus archivos, contestarlas, cerrarlas y reabrirlas) | sí | sí | sí | sí |
+| `chat.reply` (ver las conversaciones, abrir sus archivos, contestarlas, cerrarlas y reabrirlas, y bloquear y desbloquear a un visitante) | sí | sí | sí | sí |
 | `chat.manage` (Ajustes: abrir o cerrar el chat, el enlace y el QR, el botón de la web) | sí | sí | no | no |
 | `chat.public` (la página del chat, sin sesión) | sí | sí | no | no |
 
@@ -798,8 +813,11 @@ Todas las claves son UUIDv7.
   quien lo envía; nulo, terminado, con su índice parcial) y `email_tries`.
 - `Attachment`: `message`, `name`, `content_type`, `size` y `file_key` (`chat/<id>` en `storages["hub_files"]`, bajo el
   prefijo del negocio); sin deduplicar.
-- La copia del negocio (`blueprint_stays`) deja fuera las conversaciones, sus mensajes y sus archivos, que son
-  historia.
+- `BlockedEmail`: `email` (el de la conversación desde la que se bloqueó, como lo dio el cliente; uno por correo sin
+  distinguir mayúsculas, con la restricción única `chat_blocked_email_once` sobre `UPPER(email)`), `blocked_at` y
+  `blocked_by` (quién lo bloqueó). Solo el correo: nada de la llave ni del dispositivo del visitante.
+- La copia del negocio (`blueprint_stays`) deja fuera las conversaciones, sus mensajes, sus archivos y los correos
+  bloqueados, que son historia.
 - Las columnas que el Chat dejó de usar (`account` de `chat_settings` e `inbox_conversation` de `chat_conversation`)
   siguen en la base, sin uso, hasta que salgan en un despliegue posterior, como exige
   `base/tests/test_migration_safety.py`.
@@ -903,10 +921,23 @@ Todas las claves son UUIDv7.
 - **Los archivos** pasan por `base.queries.files.refuse_past_the_plans_space` al guardarse, los del cliente y los del
   equipo, y los sirven solo las operaciones del Chat. A la página del cliente el rechazo le llega con su propio texto,
   no con el del plan del negocio.
-- **Fuera del asistente.** Todas las operaciones llevan `ai=INTERNAL`; `chat.message.send` y
-  `chat.conversation.set_status`, además, `risk: high` con una descripción «Not an assistant tool…», para que tampoco las haga sola una automatización.
-- **Errores**: el sobre único en el idioma del visitante; 400 `recaptcha_failed` (reCAPTCHA no ve a una persona), 404
-  `chat.conversation_not_found` (una llave que no abre ninguna conversación) y
+- **El bloqueo.** `chat.conversation.block` bloquea la fila de la conversación y guarda su correo en `BlockedEmail` con
+  `get_or_create` sobre `email__iexact`, así que bloquear dos conversaciones del mismo correo a la vez lo guarda una
+  vez; `chat.conversation.unblock` borra la fila de ese correo. Solo avisan (`chat.conversation.blocked` y
+  `chat.conversation.unblocked`) si algo cambió. `chat.public.send` rechaza con 403 `chat.blocked` el mensaje de una
+  conversación cuyo correo está bloqueado y el primero que da un correo bloqueado (con el motivo también en el campo
+  `email`), antes de contar los límites y sin guardar nada, ni el mensaje ni sus archivos. `chat.public.messages`
+  dice `blocked`, y la página no deja enviar y lo dice encima del cuadro; la conversación del equipo y cada fila de la
+  lista dicen `blocked` (un `Exists` sobre el correo). En la ventana, el «⋮» de la conversación (`ConversationMenu`)
+  ofrece una sola opción, con icono y texto, y la pide cuando el menú ya se ha ido; bloquear pregunta antes
+  (`useConfirm`) y desbloquear no. El equipo sigue contestando, y sus correos salen salvo baja.
+  Borrar los datos del cliente borra sus conversaciones como siempre; la fila del correo bloqueado no cambia.
+- **Fuera del asistente.** Todas las operaciones llevan `ai=INTERNAL`; `chat.message.send`,
+  `chat.conversation.set_status`, `chat.conversation.block` y `chat.conversation.unblock`, además, `risk: high` con
+  una descripción «Not an assistant tool…», para que tampoco las haga sola una automatización.
+- **Errores**: el sobre único en el idioma del visitante; 400 `recaptcha_failed` (reCAPTCHA no ve a una persona), 403
+  `chat.blocked` (una conversación o un correo bloqueados), 404 `chat.conversation_not_found` (una llave que no abre
+  ninguna conversación) y
   `chat.file_not_found`, 409 `chat.closed` (la página cerrada) y `chat.reply_limit` (el cuarto mensaje seguido del
   equipo), 422 por campo (`email`, `text`, `attachments`), 429 `chat.too_many_messages` y `chat.busy`, y 503
   `chat.file_not_kept` y `chat.file_unavailable` cuando el almacén de ficheros no guarda o no da un archivo; en el Hub,

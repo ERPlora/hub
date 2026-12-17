@@ -1,6 +1,6 @@
 """A customer's message from the chat page. The first, with their email, starts a conversation joined to the only card of
 Clients with that email and gives its key, which the page keeps; the next ones carry it, go in that conversation and
-reopen it. Its files go to the business's file store, within the plan's space."""
+reopen it. Its files go to the business's file store, within the plan's space. A blocked email writes nothing."""
 
 import base64
 import hashlib
@@ -21,6 +21,7 @@ from apps.chat import events
 from apps.chat.keys import hash_key, key_for
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.attachments import FOLDER, stored
+from apps.chat.queries.blocking import BLOCKED_CODE, CANNOT_WRITE, is_blocked
 from apps.chat.queries.messages import message_out, preview
 from apps.chat.queries.public import PUBLIC, by_key
 from apps.chat.queries.settings import is_open, settings_row
@@ -63,6 +64,7 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
         conversation = by_key(data.key, lock=True) if data.key else None
         if conversation is None and not data.email:
             raise InvalidPayload(str(EMAIL_REQUIRED), fields={"email": str(EMAIL_REQUIRED)})
+        _refuse_blocked(conversation, data.email)
         _count(ctx, starts=conversation is None)
         files = _within_the_space(ctx, data.attachments)
         try:
@@ -71,6 +73,16 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
         except IntegrityError:
             # The same key at the same moment: the other call kept it.
             return _again(Message.objects.get(client_key=data.client_key))
+
+
+def _refuse_blocked(conversation: Conversation | None, email: str) -> None:
+    """Refuses a message of a blocked conversation, and the first one of a new conversation with a blocked email, said
+    under its field."""
+    if not is_blocked(conversation.email if conversation else email):
+        return
+    message = str(CANNOT_WRITE)
+    fields = None if conversation else {"email": message}
+    raise OperationError(message, code=BLOCKED_CODE, status=403, fields=fields)
 
 
 def _again(message: Message) -> dict:

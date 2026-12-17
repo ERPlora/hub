@@ -5,8 +5,9 @@ own conversations, both ways.
 had the chat before still has towards the inbox, takes the inbox's columns out of the state and keeps them in the
 database, nullable, for the code of before, adds the chat's own messages and files, and leaves the website button off
 for the settings saved from then on. 0005 keeps closed the chat whose settings named no account, as it was. 0006
-drops those columns, with whatever still hangs on them, and going back brings them again as 0004 left them. They run on
-a business's own database, cloned from the template for each test, through the migrator's alias.
+drops those columns, with whatever still hangs on them, and going back brings them again as 0004 left them. 0007 adds
+the blocked emails, once each whatever their capitals. They run on a business's own database, cloned from the template
+for each test, through the migrator's alias.
 """
 
 import io
@@ -14,6 +15,7 @@ import uuid
 
 import pytest
 from django.core.management import call_command
+from django.db import IntegrityError, transaction
 from django.db.migrations.loader import MigrationLoader
 
 from apps.whatsapp_inbox.tests.test_migrations import columns, database, migrate
@@ -28,6 +30,7 @@ BEFORE = [(APP, "0002_custom_data")]
 FORGOTTEN = [(APP, "0003_forget_inbox_conversations")]
 OWN = [(APP, "0004_own_conversations")]
 CLOSED = [(APP, "0005_close_chats_without_an_account")]
+BLOCKS = [(APP, "0007_blocked_emails")]
 DROPPED = [(APP, "0006_drop_inbox_columns")]
 INBOX_COLUMNS = {"chat_settings": "account_id", "chat_conversation": "inbox_conversation_id"}
 
@@ -253,3 +256,15 @@ def test_a_new_business_never_has_the_inbox_columns_and_0006_goes_back_to_them_a
     migrate(database, DROPPED)
     for table, column in INBOX_COLUMNS.items():
         assert column not in columns(database, table)
+
+
+def test_0007_keeps_each_blocked_email_once_whatever_its_capitals_and_goes_back_without_them(database):
+    alias = database.alias
+    new = migrate(database, BLOCKS)
+    BlockedEmail = new.get_model(APP, "BlockedEmail")
+    BlockedEmail.objects.using(alias).create(email="carmen@correo.example")
+    with pytest.raises(IntegrityError), transaction.atomic(using=alias):
+        BlockedEmail.objects.using(alias).create(email="CARMEN@correo.example")
+
+    migrate(database, DROPPED)
+    assert "chat_blockedemail" not in database.introspection.table_names()

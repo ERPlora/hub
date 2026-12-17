@@ -4,8 +4,9 @@
 // or, editing, the card's form with the custom fields and «Active», saved in one call —, Health and allergies (F32),
 // Groups and Tags, Marketing consent, Add note and Activity and, last, the other apps' blocks. «Purchases» and
 // «Orders»: one table each, filling the page. Everything is live: what someone else changes shows without reloading; a
-// card deleted, merged or erased meanwhile says «This customer is no longer available.».
-import { InlineFeedback, serverDecimal, useFormRefusal, useViewQuery, ViewTabs } from '@erplora/ui/components';
+// card deleted, merged or erased meanwhile says «This customer is no longer available.». The card is at its own address,
+// which «Copy link» in the bar copies.
+import { CopyLinkButton, InlineFeedback, serverDecimal, useFormRefusal, useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -132,6 +133,12 @@ async function save(): Promise<void> {
     :tabs="tabs"
     :tabs-label="$t('customer.tabs.label')"
   >
+    <template
+      v-if="card"
+      #actions
+    >
+      <CopyLinkButton data-testid="customer-detail-copy-link" />
+    </template>
     <InlineFeedback
       v-if="status === 'reconnecting'"
       tone="warning"

@@ -65,6 +65,7 @@ export interface CategoryReorderOut {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'inventory.category.list': { input: CategoryListIn; output: Page<CategoryOut> };
+    'inventory.category.get': { input: CategoryRefIn; output: CategoryOut };
     'inventory.category.create': { input: CategoryIn; output: CategoryOut };
     'inventory.category.update': { input: CategoryPatchIn; output: CategoryOut };
     'inventory.category.delete': { input: CategoryRefIn; output: DeletedOut };

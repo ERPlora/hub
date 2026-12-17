@@ -6,7 +6,8 @@
 // the table's «Import» (a CSV or an Excel) and «Download» of the list; per row the sheet, the stock dialogs (physical
 // products), edit, «Mark sold out» / «Put back on sale», «Hide from website» / «Show on website» and delete; each only
 // for whoever may. Writes come back through the stream; nothing here refetches. A refused row action (the switch,
-// delete) is said above the table: no dialog is open then.
+// delete) is said above the table: no dialog is open then. A product's sheet opens over the list with an address of its
+// own, which the table keeps.
 import {
   type DataTableAction,
   type DataTableActionEvent,
@@ -16,6 +17,7 @@ import {
   EmptyState,
   InlineFeedback,
   useConfirm,
+  useRecordWindow,
 } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -157,32 +159,28 @@ const actions = computed<DataTableAction<Product>[]>(() => [
 const flags = useFlagActions();
 const formOpen = ref(false);
 const editing = ref<Product | null>(null);
-const detailOpen = ref(false);
 const stockOpen = ref(false);
 const stockKind = ref<StockAction>('receive');
-/** The product a dialog is about, by id: the live row once it changes (a sale, a count elsewhere). */
-const focusedId = ref<string | null>(null);
-const focusedSnapshot = ref<Product | null>(null);
-const focused = computed(() => rows.value.find((row) => row.id === focusedId.value) ?? focusedSnapshot.value);
-
-function focus(row: Product): void {
-  focusedId.value = row.id;
-  focusedSnapshot.value = row;
-}
+/** A product as the list shows it now, once it changes (a sale, a count elsewhere), else as it was opened. */
+const live = (product: Product | null): Product | null => (product && rows.value.find((row) => row.id === product.id)) ?? product;
+/** The product whose sheet is open, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown, open: detailOpen, show: openDetail } = useRecordWindow<Product>({
+  rows: () => rows.value,
+  read: (id) => client.api.call('inventory.product.get', { id }),
+  readError: () => t('inventory.products.loadError'),
+});
+const detailed = computed(() => live(shown.value));
+const stocked = ref<Product | null>(null);
+const stockFor = computed(() => live(stocked.value));
 
 function openForm(row: Product | null): void {
   editing.value = row;
   formOpen.value = true;
 }
 
-function openDetail(row: Product): void {
-  focus(row);
-  detailOpen.value = true;
-}
-
-function openStock(kind: StockAction, row: Product | null = focused.value): void {
+function openStock(kind: StockAction, row: Product | null = detailed.value): void {
   if (!row) return;
-  focus(row);
+  stocked.value = row;
   detailOpen.value = false;
   stockKind.value = kind;
   stockOpen.value = true;
@@ -299,6 +297,7 @@ async function importFile(file: File): Promise<void> {
       v-else
       v-model:search="table.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       testid="inventory-products"
       fill
       server-side
@@ -404,14 +403,14 @@ async function importFile(file: File): Promise<void> {
     />
     <ProductDetailModal
       v-model:open="detailOpen"
-      :product="focused"
+      :product="detailed"
       @stock="openStock"
     />
     <StockModal
       v-if="canMove"
       v-model:open="stockOpen"
       :kind="stockKind"
-      :product="focused"
+      :product="stockFor"
       :units="units"
     />
     <ImportPreviewModal

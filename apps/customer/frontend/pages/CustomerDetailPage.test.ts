@@ -3,8 +3,8 @@
 // data (or, editing, the form with the custom fields and «Active»); Groups and Tags; Marketing
 // consent; Add note and Activity; and the other apps' blocks. Its purchases and orders are views of their
 // own (CustomerDetailPage.views.test.ts). Live: what another person changes shows without reloading; a card
-// gone says «no longer available».
-import { InlineFeedback } from '@erplora/ui/components';
+// gone says «no longer available». The card is at its own address, which «Copy link» in the bar copies.
+import { CopyLinkButton, InlineFeedback } from '@erplora/ui/components';
 import { AppPage, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -349,6 +349,24 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     await flush();
     await s.show({ ...DETAIL, city: 'Theirs' }, 2);
     expect(s.wrapper.findComponent(CustomerForm).props('modelValue')).toMatchObject({ city: 'Mine' });
+  });
+});
+
+describe('CustomerDetailPage: the card at its own address', () => {
+  const copy = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findComponent(AppPage).findComponent(CopyLinkButton);
+
+  it('«Copy link» is in the bar once the card is on screen, also for whoever only sees customers', async () => {
+    const s = await setup({ session: VIEWER });
+    expect(copy(s).exists()).toBe(false);
+    await s.show(DETAIL);
+    expect(copy(s).attributes('data-testid')).toBe('customer-detail-copy-link');
+  });
+
+  it('a link to a card that is no longer there has nothing to copy', async () => {
+    const s = await setup();
+    s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
+    await flush();
+    expect(copy(s).exists()).toBe(false);
   });
 });
 
