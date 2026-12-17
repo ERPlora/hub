@@ -6,6 +6,9 @@ import { toast, toastError } from '@erplora/ui/shell';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { MovedOut } from '../operations/messages';
 
+/** How long «Undo» is offered: as long as a sent email's. */
+const UNDO_MS = 10_000;
+
 export function useMovedNotice(open: (conversationId: string) => void) {
   const client = useLiveClient();
   const t = useT();
@@ -24,6 +27,7 @@ export function useMovedNotice(open: (conversationId: string) => void) {
     toast({
       message: t('email_inbox.thread.moved'),
       tone: 'success',
+      duration: UNDO_MS,
       action: { label: t('email_inbox.drafts.undo'), run: () => void putBack(moved) },
     });
   };

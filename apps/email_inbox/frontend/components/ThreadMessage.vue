@@ -152,18 +152,20 @@ const showAddress = computed(() => !!props.message.from_address && props.message
             {{ t('email_inbox.thread.bcc', { addresses: bcc }) }}
           </p>
         </div>
-        <small
-          class="ei-message__when"
-          data-testid="email-inbox-message-when"
-          :title="whole"
-        >{{ when }}</small>
-        <MessageActions
-          v-if="actions"
-          testid="email-inbox-message"
-          :can-move="!!canMove"
-          @answer="(mode) => emit('answer', mode)"
-          @move="emit('move')"
-        />
+        <span class="ei-message__side">
+          <small
+            class="ei-message__when"
+            data-testid="email-inbox-message-when"
+            :title="whole"
+          >{{ when }}</small>
+          <MessageActions
+            v-if="actions"
+            testid="email-inbox-message"
+            :can-move="!!canMove"
+            @answer="(mode) => emit('answer', mode)"
+            @move="emit('move')"
+          />
+        </span>
       </header>
       <p
         v-if="replyTo"
@@ -299,12 +301,21 @@ const showAddress = computed(() => !!props.message.from_address && props.message
 }
 .ei-message__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 12px;
+  gap: 4px 12px;
 }
 .ei-message__people {
-  flex: 1;
+  flex: 1 1 12rem;
   min-width: 0;
+}
+/* When and the email's actions stay together, and go under who wrote it when the pane is narrow. */
+.ei-message__side {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
 }
 .ei-message__people p {
   margin: 0;
@@ -319,9 +330,6 @@ const showAddress = computed(() => !!props.message.from_address && props.message
 .ei-message__when {
   color: var(--ep-text-muted);
   font-size: 0.8125rem;
-}
-.ei-message__when {
-  flex: none;
 }
 .ei-message__origin {
   flex: none;

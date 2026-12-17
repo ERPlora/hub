@@ -28,7 +28,7 @@ describe('useMovedNotice', () => {
   it('opens the new conversation and says it moved, with «Undo»', async () => {
     const s = await setup();
     expect(s.open.mock.calls).toEqual([['c9']]);
-    expect(vi.mocked(toast).mock.calls[0][0]).toMatchObject({ message: 'Movido a una conversación nueva', tone: 'success' });
+    expect(vi.mocked(toast).mock.calls[0][0]).toMatchObject({ message: 'Movido a una conversación nueva', tone: 'success', duration: 10_000 });
     expect(s.action().label).toBe('Deshacer');
   });
 

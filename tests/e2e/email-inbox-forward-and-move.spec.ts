@@ -139,11 +139,11 @@ test('an email about another matter moves to a conversation of its own, «Undo»
   await expect(notice).toBeVisible();
   await expect.poll(() => new URL(page.url()).searchParams.get('conversation')).not.toBe(from);
   await expect(opened(page).locator('[data-testid=email-inbox-message]')).toHaveCount(1);
-  await capturedAtSizes(page, 'email-inbox-moved-to-new', SIZES, () => expect(opened(page).locator('[data-testid=email-inbox-message]')).toHaveCount(1));
   await notice.getByRole('button', { name: 'Deshacer' }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get('conversation'), { timeout: 15_000 }).toBe(from);
   await expect(opened(page).locator('[data-testid=email-inbox-message]', { hasText: 'Otra cosa' })).toHaveCount(1);
   await (await otherMatter(page)).locator('[data-testid=email-inbox-message-more]').click();
   await page.locator('[data-testid=email-inbox-message-move-to-new]').click();
   await expect.poll(() => new URL(page.url()).searchParams.get('conversation')).not.toBe(from);
+  await capturedAtSizes(page, 'email-inbox-moved-to-new', SIZES, () => expect(opened(page).locator('[data-testid=email-inbox-message]')).toHaveCount(1));
 });
