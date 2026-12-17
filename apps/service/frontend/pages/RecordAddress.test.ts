@@ -3,7 +3,9 @@
 // it is not on the page of the list, read by its id. Closing it takes it out of the address. Only who may change
 // services or packages opens one, as a tap on its row. The window carries «Copy link» and fills a phone's screen;
 // «New service» and «New package» are the usual sheet, empty and without an address.
-import { afterEach, describe, expect, it } from 'vitest';
+import { DataTable } from '@erplora/ui/components';
+import { toastError } from '@erplora/ui/shell';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { EMPLOYEE, flush, type MountOptions, mountService, page } from '../__tests__/mount-service';
@@ -74,5 +76,22 @@ describe.each([
     await flush();
     expect((m.wrapper.findComponent(screen.window as Component).props() as Record<string, unknown>).open).toBe(false);
     expect(m.sent().filter((call) => call.path.endsWith('/detail'))).toEqual([]);
+  });
+});
+
+// A link copied while the service was offered, or the package was on the list, and opened after it was archived or
+// deleted: the list no longer shows it and its row would open no form, so the link opens none either and says why.
+describe.each([
+  { name: 'a service archived since', page: ServicesPage, path: '/service/services', list: 'service.service.list', rows: SERVICES, gone: service('s9', { status: 'archived', is_active: false }), detail: '/api/service/services/detail', window: ServiceFormModal, said: 'This service is archived. Restore it to edit it.' },
+  { name: 'a package deleted since', page: PackagesPage, path: '/service/packages', list: 'service.package.list', rows: PACKAGES, gone: pkg({ id: 'p9', status: 'deleted' }), detail: '/api/service/packages/detail', window: PackageFormModal, said: 'This package was deleted.' },
+] as const)('a link to $name, outside its view, opens no form', (screen) => {
+  it('reads it, says why and leaves the list', async () => {
+    const m = await mountService(screen.page, { path: `${screen.path}?open=${screen.gone.id}&modal=record`, answers: { [screen.detail]: [200, screen.gone] } });
+    await m.live();
+    await m.result(screen.list as never, page([...screen.rows]));
+    await flush();
+    expect((m.wrapper.findComponent(screen.window as Component).props() as Record<string, unknown>).open).toBe(false);
+    expect((m.wrapper.findComponent(DataTable as unknown as Component).props() as Record<string, unknown>).record).toBeNull();
+    expect(vi.mocked(toastError)).toHaveBeenCalledWith(screen.said);
   });
 });
