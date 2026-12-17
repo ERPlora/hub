@@ -56,12 +56,40 @@ describe('SheetTools', () => {
 
   it('takes the focus back on its handle once a lifted one has moved', async () => {
     const place = ref(2);
-    const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', lifted: true, place: place.value }));
+    const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', lifted: true, held: true, place: place.value }));
     const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
     (document.activeElement as HTMLElement | null)?.blur();
     place.value = 1;
     await flush();
     expect(document.activeElement?.getAttribute('data-testid')).toBe('row-4-handle');
+    m.wrapper.unmount();
+  });
+
+  it('takes the focus when it is painted while held, as a block lands on the other side of the table', async () => {
+    const m = await mountInvoice(defineComponent(() => () => h(SheetTools, { name: 'Payment', testid: 'block-3', lifted: true, held: true })), { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
+    await flush();
+    expect(document.activeElement?.getAttribute('data-testid')).toBe('block-3-handle');
+    m.wrapper.unmount();
+  });
+
+  it('takes the focus back once Escape has put it back, no longer lifted', async () => {
+    const place = ref(2);
+    const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', lifted: false, held: true, place: place.value }));
+    const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
+    (document.activeElement as HTMLElement | null)?.blur();
+    place.value = 1;
+    await flush();
+    expect(document.activeElement?.getAttribute('data-testid')).toBe('row-4-handle');
+    m.wrapper.unmount();
+  });
+
+  it('leaves the focus alone when it is not held', async () => {
+    const place = ref(2);
+    const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', place: place.value }));
+    const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
+    place.value = 1;
+    await flush();
+    expect(document.activeElement).toBe(document.body);
     m.wrapper.unmount();
   });
 

@@ -89,6 +89,7 @@ const notes = defineModel<string>('notes', { required: true });
   <p
     class="sheet-live"
     aria-live="polite"
+    data-testid="sheet-blocks-live"
   >
     {{ sheet.keyboard.announcement.value }}
   </p>
