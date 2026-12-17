@@ -1,0 +1,108 @@
+// What the e2e of a record opened from a list at an address of its own share: «Copy link» and what it copies, a new
+// tab on a link, and the whole round of a record that opens in a window over its list (`open=<id>&modal=record`, with
+// the prefix of the second table of a screen): opened from its row, back after a reload, copied, closed with its own
+// button and with Back, and opened from its link in another tab, at 390, 834 and 1440.
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+
+import { capture } from './captures';
+import { shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
+import { toastSaying } from './toast-helpers';
+
+const COPIED = /^(Link copied|Enlace copiado)$/;
+
+/** Lets each test of the spec read and write the clipboard, where «Copy link» leaves the address. */
+export function allowsTheClipboard(): void {
+  test.beforeEach(async ({ context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
+  });
+}
+
+/** «Copy link» copies the address on view and says so. On a narrow page the bar's actions are in its «⋮». */
+export async function copiesItsLink(page: Page, button: string): Promise<void> {
+  const copy = page.locator(`[data-testid=${button}]:visible`);
+  if (!(await copy.isVisible())) await shown(page).getByTestId('topbar-more').click();
+  await copy.click();
+  await expect(toastSaying(page, COPIED)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+}
+
+/** A new tab of the same browser on `url`, at `size`. */
+export async function newTab(context: BrowserContext, url: string, size: { width: number; height: number }): Promise<Page> {
+  const tab = await context.newPage();
+  await tab.setViewportSize(size);
+  await tab.goto(url);
+  return tab;
+}
+
+export const entries = (page: Page): Promise<number> => page.evaluate(() => window.history.length);
+
+/** A record that opens in a window over its list. */
+export interface InAWindow {
+  /** The prefix its table writes its parameters with (`rules.` for the second table of a screen). */
+  prefix?: string;
+  /** Its list, searched down to it when it has a search. */
+  list: string;
+  id: string;
+  row: (tab: Page) => Locator;
+  window: (tab: Page) => Locator;
+  /** Waits until the window shows the record. */
+  shows: (tab: Page) => Promise<void>;
+  copy: string;
+  close: string;
+  shot: string;
+}
+
+export async function opensInItsWindow(page: Page, context: BrowserContext, record: InAWindow): Promise<void> {
+  const close = (tab: Page) => record.window(tab).locator(`[data-testid=${record.close}]`).click();
+  const prefix = (record.prefix ?? '').replaceAll('.', '\\.');
+  // The list's own state, which the record's address keeps beside it: its search, when it has one.
+  const kept = async (tab: Page) => {
+    if (record.list.includes('search=')) await expect(tab).toHaveURL(new RegExp(`[?&]${prefix}search=`));
+  };
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await page.goto(record.list);
+    await record.row(page).click();
+    await record.shows(page);
+    await expect(page).toHaveURL(new RegExp(`[?&]${prefix}open=${record.id}&${prefix}modal=record$`));
+    await kept(page);
+
+    await page.reload();
+    await record.shows(page);
+    await capture(page, `RECORD-ADDRESS-${record.shot}-${size.label}`);
+    await copiesItsLink(page, record.copy);
+    const link = page.url();
+
+    // Reloaded over its list, its own button goes back to the list: Forward opens the record again, which a second
+    // entry of the list put in its place would not.
+    await close(page);
+    await expect(record.window(page)).toBeHidden();
+    await expect(page).not.toHaveURL(/open=|modal=/);
+    await kept(page);
+    await page.goForward();
+    await expect(page).toHaveURL(link);
+    await record.shows(page);
+
+    const shared = await newTab(context, link, size);
+    await record.shows(shared);
+    const before = await entries(shared);
+    await close(shared);
+    await expect(record.window(shared)).toBeHidden();
+    await expect(shared).not.toHaveURL(/open=|modal=/);
+    await expect(record.row(shared)).toBeVisible();
+    expect(await entries(shared)).toBe(before);
+    await shared.close();
+
+    await page.goBack();
+    await expect(record.window(page)).toBeHidden();
+    await expect(page).not.toHaveURL(/open=|modal=/);
+    await kept(page);
+    await expect(record.row(page)).toBeVisible();
+  }
+}
+
+/** A name input of a form window, holding `name`. */
+export const holds = (window: Locator, testid: string, name: string) => expect(window.locator(`[data-testid=${testid}] input`)).toHaveValue(name);
+export const rowOf = (testid: string, id: string) => (tab: Page) => shown(tab).locator(`[data-testid=${testid}-row][data-id="${id}"]`);
+export const modal = (testid: string) => (tab: Page) => tab.locator(`ion-modal[data-testid=${testid}]`);
