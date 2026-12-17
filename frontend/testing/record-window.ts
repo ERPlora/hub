@@ -24,8 +24,8 @@ export interface RecordScreen<Row extends { id: string }> {
   window: Component;
   /** The window's prop that holds the record. */
   prop: string;
-  /** Who sees the list but may not open its records. */
-  reader: SessionMe;
+  /** Who sees the list but may not open its records; none where whoever sees the list opens them. */
+  reader?: SessionMe;
 }
 
 async function opened<Row extends { id: string }>(screen: RecordScreen<Row>, options: Parameters<RecordScreen<Row>['mount']>[0] = {}) {
@@ -71,11 +71,13 @@ export function itOpensItsRecordAtItsAddress<Row extends { id: string }>(screen:
     expect(s.shown()).toEqual([screen.elsewhere.id, true, screen.elsewhere]);
   });
 
-  it('who may not open it from its row gets no window from a link, and nothing is read', async () => {
-    const s = await opened(screen, { session: screen.reader, path: screen.link(first.id) });
-    await flush();
-    expect([s.record(), s.said('open') ?? false, s.reads()]).toEqual([null, false, []]);
-  });
+  const reader = screen.reader;
+  if (reader)
+    it('who may not open it from its row gets no window from a link, and nothing is read', async () => {
+      const s = await opened(screen, { session: reader, path: screen.link(first.id) });
+      await flush();
+      expect([s.record(), s.said('open') ?? false, s.reads()]).toEqual([null, false, []]);
+    });
 
   it('the window carries «Copy link» and fills a phone; «New» is the sheet without it and without an address', async () => {
     const s = await opened(screen);

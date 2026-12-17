@@ -1792,6 +1792,7 @@
       "whatsapp_inbox__note__get": "Leer una nota de una conversación de WhatsApp",
       "whatsapp_inbox__template__list": "Buscar plantillas de WhatsApp",
       "whatsapp_inbox__template__get": "Leer una plantilla de WhatsApp",
+      "whatsapp_inbox__template__detail": "Leer una plantilla de WhatsApp y lo que dice Meta de ella",
       "whatsapp_inbox__template__retry": "Volver a enviar a Meta una plantilla de WhatsApp",
       "whatsapp_inbox__message__notify": "Enviar un WhatsApp a un cliente",
       "whatsapp_inbox__message__get": "Leer un mensaje de WhatsApp",
