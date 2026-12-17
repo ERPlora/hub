@@ -137,7 +137,7 @@ def test_a_cook_moves_tickets_but_does_not_run_the_kitchen(employee_client):
 
 
 @HUB_DB
-def test_a_link_reads_a_station_by_its_id_as_its_list_shows_it(employee_client, admin_client):
+def test_a_link_reads_a_station_by_its_id_as_its_list_shows_it(admin_client):
     grill = post(admin_client, "/kitchen/stations", {"name": "Grill"}).json()
     read = get(admin_client, "/kitchen/stations/detail", station_id=grill["id"])
     assert (read.status_code, read.json()) == (200, get(admin_client, "/kitchen/stations").json()["rows"][0])

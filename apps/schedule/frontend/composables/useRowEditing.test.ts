@@ -80,7 +80,9 @@ describe('useRowEditing', () => {
   it('leaves an employee only reading: no actions, no form, no question', async () => {
     const { rows } = await setup({ session: EMPLOYEE });
     expect(rows.actions.value).toEqual([]);
+    // «New» on its own: a refused «Edit» after it would close the form and hide that it had opened.
     rows.openForm(null);
+    expect(rows.formOpen.value).toBe(false);
     rows.onAction({ actionId: 'edit', row: EASTER });
     rows.onAction({ actionId: 'delete', row: EASTER });
     await flush();
