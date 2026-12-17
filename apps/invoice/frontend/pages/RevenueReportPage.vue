@@ -12,7 +12,7 @@ import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { usePdfDownload } from '../composables/usePdfDownload';
+import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import { useRevenue, useRevenueBreakdown } from '../composables/useRevenue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
@@ -25,7 +25,7 @@ const locale = useLocale();
 const money = useBusinessMoney();
 const tabs = useAppTabs('invoice');
 const client = useLiveClient();
-const excel = usePdfDownload('invoice.revenue.report.exportFailed');
+const excel = useFileDownload('invoice.revenue.report.exportFailed');
 
 const period = shallowRef<RevenuePeriod>('this_month');
 const summary = useRevenue(() => period.value);

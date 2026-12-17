@@ -20,6 +20,23 @@ export async function embeddable(request: OEmbedRequest, video: string): Promise
   return (await request.get(`https://www.youtube.com/oembed?format=json&url=${watch}`)).status() === 200;
 }
 
+/** What `firstRefusal` listens to: a Playwright `Page` has it. */
+export interface Answers {
+  on(event: 'response', listener: (answer: PlayerAnswer) => void): unknown;
+}
+
+/** Settles on the first answer of `page` that refuses to play to this network (`refusedToPlay`, with `playsElsewhere`
+ *  from `embeddable`; a failed oEmbed counts as no). Listen from the page's start: YouTube asks for a video's player
+ *  once and plays it again in the page without asking, so the refusal may come long before the player that shows it. */
+export function firstRefusal(page: Answers, playsElsewhere: Promise<boolean>): Promise<true> {
+  const elsewhere = playsElsewhere.catch(() => false);
+  return new Promise((resolve) => {
+    page.on('response', (answer) => {
+      void elsewhere.then((plays) => refusedToPlay(answer, plays)).then((refused) => refused && resolve(true));
+    });
+  });
+}
+
 /** Whether `answer` is YouTube's player refusing to play to this network; «UNPLAYABLE» only of a video that
  *  `playsElsewhere` (`embeddable`). */
 export async function refusedToPlay(answer: PlayerAnswer, playsElsewhere = false): Promise<boolean> {

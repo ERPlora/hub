@@ -8,6 +8,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { scrolledTo, shown } from './page-on-view';
@@ -116,6 +117,7 @@ test('ONLINE_ORDER-F13: the owner turns delivery on and adds, changes and delete
   await saveZone({ name: NORTH, codes: '28002' });
   const codes = page.locator('[data-testid=online-order-zone-form-postal_codes]').last();
   await expect(codes).toContainText(`Postal code 28002 is already in the ${CENTRE} zone.`);
+  await afterADoubleTap(page);
   await saveZone({ codes: '28034' });
   await expect(row(NORTH)).toContainText('No minimum');
   await expect(row(NORTH)).toContainText('Free');

@@ -15,7 +15,8 @@ business is never read from the address, so another's slug is not found.
 
 - ``GET /p/<slug>/<page>``: the SPA's HTML (``base.spa.shell``), whose route of the same path paints the page, with the
   business's slug, where its calls go, and its money (``public-door``) for its prices: a visitor has no session to ask
-  for it. ``GET /p/<slug>/<page>/<key>`` is the same HTML, for a route of the page that reads the key (a customer's
+  for it; and, while the business publishes its website, the website's look (``base.public_home.look``), which the page
+  may wear. ``GET /p/<slug>/<page>/<key>`` is the same HTML, for a route of the page that reads the key (a customer's
   personal link): the door never reads it, so the HTML is the same whether the key opens anything or not.
 - ``GET /<page>`` and ``GET /<page>/<key>`` of a page at the root: the same HTML, which tells the next site nothing of
   where the visitor comes from (``Referrer-Policy: no-referrer``) and which search engines do not index (``noindex`` in
@@ -52,7 +53,7 @@ from live.operations import Operation, registry
 from ninja import NinjaAPI, Schema
 from ninja.errors import ValidationError
 
-from base import business, public_recaptcha, spa
+from base import business, public_home, public_recaptcha, spa
 from base.activation import off_apps
 from base.link_keys import PUBLIC_ROOT_PAGES, root_pages
 from base.request_body import take_body
@@ -201,6 +202,9 @@ def _served(request: HttpRequest, entry: Entry) -> HttpResponse:
     """The page of ``entry``, for this host's business."""
     currency = business.currency_of(request.hub.country)
     door = {"slug": request.hub.slug, "currency": currency, "currency_decimals": business.currency_decimals(currency)}
+    look = public_home.look(request)
+    if look is not None:
+        door["look"] = look
     sends = public_recaptcha.page_block(entry.permission)
     if not sends:
         page = spa.shell(request, blocks={DOOR_BLOCK_ID: door})

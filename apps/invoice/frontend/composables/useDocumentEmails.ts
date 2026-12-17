@@ -5,12 +5,11 @@ import { formatDateTime } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
+import { type ServerFile, useFileDownload } from '../../../../base/frontend/lib/server-file';
 import type { DocumentFact, FactAction } from '../components/DocumentFacts.vue';
 import { type DocumentKind, emailLine, emailWords, lastFailure } from '../lib/emails';
-import type { ServerFile } from '../lib/files';
 import type { EmailListOut, InvoiceEmailOut } from '../operations/emails';
 import '../operations/emails';
-import { usePdfDownload } from './usePdfDownload';
 import { useLocale, useT } from './useT';
 
 export interface DocumentEmails {
@@ -32,7 +31,7 @@ function follow(kind: DocumentKind, id: () => string) {
 function useCopies(kind: DocumentKind, id: () => string): (email: InvoiceEmailOut) => FactAction {
   const t = useT();
   const client = useLiveClient();
-  const file = usePdfDownload('invoice.email.copyFailed');
+  const file = useFileDownload('invoice.email.copyFailed');
   const copy = (email: InvoiceEmailOut): Promise<ServerFile> =>
     kind === 'quote'
       ? client.api.call('invoice.quote_email.copy', { quote_id: id(), email_id: email.id })

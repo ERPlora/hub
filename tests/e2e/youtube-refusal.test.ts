@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { embeddable, refusedToPlay, type PlayerAnswer } from './youtube-refusal';
+import { embeddable, firstRefusal, refusedToPlay, type PlayerAnswer } from './youtube-refusal';
 
 const PLAYER = 'https://www.youtube-nocookie.com/youtubei/v1/player?prettyPrint=false';
 
@@ -50,6 +50,53 @@ describe('refusedToPlay', () => {
     const next = 'https://www.youtube-nocookie.com/youtubei/v1/next?prettyPrint=false';
     expect(await refusedToPlay(answer(next, 403, null))).toBe(false);
     expect(await refusedToPlay(answer(next, 200, { playabilityStatus: { status: 'LOGIN_REQUIRED' } }))).toBe(false);
+  });
+});
+
+describe('firstRefusal', () => {
+  /** A page that hands each answer it gets to whoever listens, as a Playwright `Page` does. */
+  function pageOfAnswers() {
+    const listeners: Array<(answer: PlayerAnswer) => void> = [];
+    return {
+      on: (_event: 'response', listener: (answer: PlayerAnswer) => void) => listeners.push(listener),
+      gets: (answer: PlayerAnswer) => listeners.forEach((listener) => listener(answer)),
+    };
+  }
+  const botCheck = { playabilityStatus: { status: 'LOGIN_REQUIRED', reason: "Sign in to confirm you're not a bot" } };
+  /** Whether `promise` settled once what the answers set going has run. */
+  async function settledYet(promise: Promise<unknown>): Promise<boolean> {
+    let settled = false;
+    void promise.then(() => (settled = true));
+    await new Promise((done) => setTimeout(done, 0));
+    return settled;
+  }
+
+  it('settles on a refusal the page got long before it is asked: YouTube does not ask for a player it already gave', async () => {
+    const page = pageOfAnswers();
+    const refused = firstRefusal(page, Promise.resolve(true));
+    page.gets(answer(PLAYER, 200, botCheck));
+    page.gets(answer(PLAYER.replace('player', 'next'), 200, {}));
+    expect(await settledYet(refused)).toBe(true);
+    await expect(refused).resolves.toBe(true);
+  });
+
+  it('stays unsettled while every answer of the player plays: the link of the player decides then', async () => {
+    const page = pageOfAnswers();
+    const refused = firstRefusal(page, Promise.resolve(true));
+    page.gets(answer(PLAYER, 200, { playabilityStatus: { status: 'OK' } }));
+    expect(await settledYet(refused)).toBe(false);
+  });
+
+  it('reads «unplayable» as a refusal only once oEmbed says the video plays elsewhere, and a failed oEmbed as not', async () => {
+    const unplayable = { playabilityStatus: { status: 'UNPLAYABLE', reason: 'El vídeo no está disponible' } };
+    const elsewhere = pageOfAnswers();
+    const refusedElsewhere = firstRefusal(elsewhere, Promise.resolve(true));
+    elsewhere.gets(answer(PLAYER, 200, unplayable));
+    expect(await settledYet(refusedElsewhere)).toBe(true);
+    const unknown = pageOfAnswers();
+    const refusedUnknown = firstRefusal(unknown, Promise.reject(new Error('oEmbed did not answer')));
+    unknown.gets(answer(PLAYER, 200, unplayable));
+    expect(await settledYet(refusedUnknown)).toBe(false);
   });
 });
 
