@@ -126,7 +126,7 @@ describe('ExpenseReport', () => {
       [undefined, undefined],
       [undefined, undefined],
       [{ path: '/expense/expenses', query: { status: 'to_review', period: 'all' } }, 'Open the expenses to review'],
-      [{ path: '/expense/expenses', query: { status: 'confirmed', paid: 'false', period: 'all' } }, 'Open the expenses pending payment'],
+      [{ path: '/expense/expenses', query: { status: 'unpaid', period: 'all' } }, 'Open the expenses pending payment'],
     ]);
   });
 

@@ -14,7 +14,7 @@ from live.operations import INTERNAL, operation
 
 from apps.expense.models import Expense, ExpenseTaxLine
 from apps.expense.queries.expenses import VIEW_BALANCE
-from apps.expense.queries.reminders import unpaid, unpaid_due
+from apps.expense.queries.unpaid import unpaid, unpaid_due
 from apps.expense.schemas import BalanceIn, BalanceOut, BreakdownOut, NothingIn, PayableOut
 from apps.invoice.revenue_periods import months_back
 from base.business import business_zone

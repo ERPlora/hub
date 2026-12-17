@@ -1870,6 +1870,7 @@
       "reports__report__list": "Look for saved reports",
       "expense__balance__breakdown": "Read the expenses by category and the next due dates",
       "expense__balance__payable": "Read what is owed to suppliers and the next due dates",
+      "expense__expense__totals": "Read what the expenses of a search add up to",
       "expense__balance__summary": "Read the balance of income and expenses",
       "expense__charge__candidates": "Look for the expenses a bank charge can be linked with",
       "expense__charge__link": "Link a bank charge with an expense",
@@ -3486,6 +3487,10 @@
       "invoiced_amount": "Invoiced",
       "invoiced_count": "Invoices added up",
       "overdue_amount": "Overdue amount",
+      "spent_amount": "Spent",
+      "spent_count": "Confirmed expenses added up",
+      "unpaid_amount": "Pending payment",
+      "unpaid_count": "Expenses still to pay",
       "previous": "Period before",
       "rates": "By tax rate",
       "ticket_base": "From tickets",
@@ -3550,6 +3555,9 @@
       },
       "email_inbox__message": {
         "to": "To"
+      },
+      "expense__expense": {
+        "overdue_count": "Overdue expenses"
       },
       "inventory__category": {
         "order": "Order"
@@ -4284,7 +4292,9 @@
       "expense__expense": {
         "confirmed": "Confirmed",
         "reading": "Reading",
-        "to_review": "To review"
+        "to_review": "To review",
+        "unpaid": "Pending payment",
+        "overdue": "Overdue"
       }
     },
     "choiceOrder": {

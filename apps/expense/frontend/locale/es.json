@@ -61,12 +61,21 @@
       "reading": "Leyendo",
       "toReview": "Por revisar",
       "confirmed": "Confirmado",
+      "unpaid": "Pendiente de pagar",
+      "overdue": "Vencido",
       "pending": "Pendiente",
       "duplicate": "Posible duplicado",
       "noData": "Sin datos de factura",
       "invoice": "Factura",
       "receipt": "Tique",
-      "all": "Todos"
+      "all": "Todos",
+      "figures": {
+        "label": "Totales de la lista",
+        "spent": "Gastado",
+        "unpaid": "Pendiente de pagar",
+        "overdue": "Vencido",
+        "count": "{n} gasto | {n} gastos"
+      }
     },
     "categories": {
       "goods": "Género y materiales",

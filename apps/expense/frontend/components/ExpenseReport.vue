@@ -20,7 +20,7 @@ import UpcomingList from './UpcomingList.vue';
 
 const LIST = '/expense/expenses';
 const TO_REVIEW = { path: LIST, query: { status: 'to_review', period: ALL_DATES } };
-const UNPAID = { path: LIST, query: { status: 'confirmed', paid: 'false', period: ALL_DATES } };
+const UNPAID = { path: LIST, query: { status: 'unpaid', period: ALL_DATES } };
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
