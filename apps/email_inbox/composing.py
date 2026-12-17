@@ -183,8 +183,8 @@ def compose(outgoing: Outgoing) -> EmailMultiAlternatives:
 
 
 def raw(outgoing: Outgoing) -> bytes:
-    """The email whole, in MIME, as its sender keeps it in their sent folder and as Microsoft Graph takes it to send:
-    with its Bcc, which Graph sends to and takes off what the others get."""
+    """The email whole, in MIME, as its sender keeps it in their sent folder: with its Bcc, as a mail program keeps
+    it."""
     message = compose(outgoing).message()
     if outgoing.bcc:
         message["Bcc"] = ", ".join(formataddr(address) for address in outgoing.bcc)

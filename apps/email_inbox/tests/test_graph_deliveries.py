@@ -4,6 +4,7 @@ no copy of its own. A refusal fails the email with Microsoft's reason, Microsoft
 longer valid stops the account. Against the fake Microsoft of ``fake_microsoft``."""
 
 import base64
+import json
 import uuid
 from email import message_from_bytes, policy
 
@@ -143,16 +144,36 @@ def drafted(luis, django_capture_on_commit_callbacks, **fields) -> Message:
     return Message.objects.get(pk=left.message_id)
 
 
-def test_bcc_goes_to_microsoft_in_the_mime_it_sends_and_takes_off(fake_microsoft, citas, luis, thread,
-                                                                   django_capture_on_commit_callbacks):
-    bcc = [{"address": "jefa@salon.example", "name": "Marta"}]
+BCC = [{"address": "jefa@salon.example", "name": "Marta"}]
 
-    message = drafted(luis, django_capture_on_commit_callbacks, conversation_id=str(thread.id), to=None, bcc=bcc)
 
-    [(_sender, raw)] = fake_microsoft.sent
-    sent = message_from_bytes(raw, policy=policy.default)
-    assert [address.addr_spec for address in sent["Bcc"].addresses] == ["jefa@salon.example"]
-    assert (message.status, message.bcc) == ("sent", bcc)
+def test_bcc_goes_as_a_draft_whose_bcc_recipients_are_set_never_in_its_mime(
+    fake_microsoft, citas, luis, thread, django_capture_on_commit_callbacks
+):
+    message = drafted(luis, django_capture_on_commit_callbacks, conversation_id=str(thread.id), to=None, bcc=BCC)
+
+    requests = [(request.method, request.url.path) for request in fake_microsoft.graph_requests()]
+    assert ("POST", "/v1.0/me/sendMail") not in requests
+    [patched] = [request for request in fake_microsoft.graph_requests() if request.method == "PATCH"]
+    assert json.loads(patched.content) == {
+        "bccRecipients": [{"emailAddress": {"address": "jefa@salon.example", "name": "Marta"}}]
+    }
+    [created] = [request for request in fake_microsoft.graph_requests() if request.method == "POST" and request.url.path == "/v1.0/me/messages"]
+    assert b"jefa@" not in base64.b64decode(created.content)
+    assert fake_microsoft.blind == [["jefa@salon.example"]]
+    assert (message.status, message.bcc) == ("sent", BCC)
+
+
+def test_bcc_microsoft_does_not_take_stops_the_email_and_its_draft_goes(
+    fake_microsoft, citas, luis, thread, django_capture_on_commit_callbacks
+):
+    fake_microsoft.answer_graph("messages/", graph_error(400, "ErrorInvalidRecipients", "Bad recipient."), method="PATCH")
+
+    message = drafted(luis, django_capture_on_commit_callbacks, conversation_id=str(thread.id), to=None, bcc=BCC)
+
+    assert (message.status, message.error_code, message.error_message) == ("failed", "email_inbox.refused", "Bad recipient.")
+    assert fake_microsoft.sent == []
+    assert fake_microsoft.mailbox(ADDRESS).messages("drafts") == []
 
 
 def test_a_forward_brings_its_file_from_the_microsoft_mailbox(fake_microsoft, citas, luis,

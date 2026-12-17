@@ -7,6 +7,7 @@ of its own, reads apart (``base.outbound.apart``), with the access of whoever as
 
 import base64
 
+from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
@@ -42,7 +43,7 @@ def locate(ctx: OperationContext, data: AttachmentFetchIn) -> dict:
     for message in found.messages.exclude(attachments=[]).order_by("sent_at", "id"):
         file = file_of(message, data.attachment_id)
         if file is not None:
-            return where_is(*_origin(ctx, message, file))
+            return where_is(*origin(message, file, within=conversations_of(ctx)))
     raise gone()
 
 
@@ -50,17 +51,20 @@ def file_of(message: Message, file_id: str) -> dict | None:
     return next((file for file in message.attachments if file.get("id") == file_id), None)
 
 
-def _origin(ctx: OperationContext, message: Message, file: dict) -> tuple[Message, dict]:
-    """Where a file is read from: its own email, or, for a forwarded one whose email's copy is not read yet, the
-    forwarded email, while ``ctx`` reaches it."""
-    forwarded = file.get("forwarded")
-    if file.get("part") or not forwarded:
-        return message, file
-    source = Message.objects.filter(conversation__in=conversations_of(ctx), pk=forwarded["message_id"]).first()
-    original = file_of(source, forwarded["id"]) if source is not None else None
-    if original is None:
-        raise gone()
-    return source, original
+def origin(message: Message, file: dict, *, within: QuerySet | None = None) -> tuple[Message, dict]:
+    """Where ``file`` of ``message`` is read from: its own email; or, for a forwarded file whose email's copy is not
+    read from its mailbox yet, the email it was forwarded from, as far back as it goes (a forward of a forward), each
+    email once. ``within``: only through these conversations, those of whoever opens it."""
+    seen = {message.pk}
+    while not file.get("part") and (forwarded := file.get("forwarded")):
+        rows = Message.objects.select_related("account").filter(pk=forwarded["message_id"])
+        source = (rows if within is None else rows.filter(conversation__in=within)).first()
+        original = file_of(source, forwarded["id"]) if source is not None and source.pk not in seen else None
+        if original is None:
+            raise gone()
+        seen.add(source.pk)
+        message, file = source, original
+    return message, file
 
 
 def where_is(message: Message, file: dict) -> dict:

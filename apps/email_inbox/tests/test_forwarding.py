@@ -115,13 +115,34 @@ def test_a_forward_is_a_new_email_never_a_reply(photo, luis):
         forward(luis, photo, conversation_id=str(photo.conversation_id))
 
 
-def test_the_forwarded_files_weigh_with_its_own(photo, luis, monkeypatch):
-    monkeypatch.setattr("apps.email_inbox.services.drafts.MAX_ATTACHMENTS", len(PHOTO) - 1)
+TOO_HEAVY = "The attachments may weigh 0 MB at most."
+
+
+def test_an_email_too_heavy_to_send_is_forwarded_once_its_files_are_taken_off(photo, luis, monkeypatch):
+    monkeypatch.setattr("apps.email_inbox.services.draft_sending.MAX_ATTACHMENTS", len(PHOTO) - 1)
+    draft = forward(luis, photo)
+    assert [file.name for file in draft.attachments] == ["foto.png"]
 
     with pytest.raises(InvalidPayload) as refused:
-        forward(luis, photo)
+        run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
+    assert refused.value.fields == {"attachments": TOO_HEAVY}
 
-    assert list(refused.value.fields) == ["attachments"]
+    lighter = forward(luis, photo, send_key=str(draft.send_key), version=draft.version, kept_files=[])
+    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": lighter.version}, as_person(luis))
+    assert going.id == draft.id
+
+
+def test_one_too_heavy_is_not_scheduled_either(photo, luis, monkeypatch):
+    monkeypatch.setattr("apps.email_inbox.services.draft_sending.MAX_ATTACHMENTS", len(PHOTO) - 1)
+    draft = forward(luis, photo)
+    at = timezone.now() + dt.timedelta(hours=1)
+
+    with pytest.raises(InvalidPayload) as refused:
+        run("email_inbox.draft.schedule", {"id": str(draft.id), "version": draft.version, "send_at": at.isoformat()},
+            as_person(luis))
+
+    assert refused.value.fields == {"attachments": TOO_HEAVY}
+    assert Draft.objects.get(pk=draft.id).status == "draft"
 
 
 # ── Leaving ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -274,6 +295,51 @@ def test_a_scheduled_forward_leaves_at_its_time_with_its_bcc_and_its_file(
     assert taken.recipients == ["gestoria@asesores.example", "jefa@salon.example"]
     assert taken.message["Bcc"] is None
     assert [part.get_filename() for part in taken.message.iter_attachments()] == ["foto.png"]
+
+
+def test_a_forward_just_sent_from_the_hub_is_forwarded_again_with_the_file_of_the_first_email(
+    fake_mail, photo, luis, django_capture_on_commit_callbacks
+):
+    first = leave(luis, forward(luis, photo), django_capture_on_commit_callbacks)
+    assert first.attachments[0]["part"] == ""
+
+    again = leave(luis, forward(luis, first, to=[{"address": "eva@asesores.example", "name": ""}]),
+                  django_capture_on_commit_callbacks)
+
+    assert (again.status, again.error_code) == ("sent", "")
+    _first, taken = fake_mail.received
+    assert [(part.get_filename(), part.get_content()) for part in taken.message.iter_attachments()] == [("foto.png", PHOTO)]
+
+
+def test_the_file_of_a_forward_of_a_forward_opens_from_the_first_email(
+    fake_mail, photo, luis, django_capture_on_commit_callbacks
+):
+    first = leave(luis, forward(luis, photo), django_capture_on_commit_callbacks)
+    draft = forward(luis, first, to=[{"address": "eva@asesores.example", "name": ""}])
+    again = leave(luis, draft, django_capture_on_commit_callbacks)
+
+    found = run(
+        "email_inbox.attachment.locate",
+        {"conversation_id": str(again.conversation_id), "attachment_id": again.attachments[0]["id"]},
+        as_person(luis),
+    )
+
+    assert (found.name, found.uid, found.part) == ("foto.png", photo.uid, photo.attachments[0]["part"])
+
+
+def test_a_forwarded_file_does_not_open_through_an_email_out_of_reach(photo, luis, ana, citas):
+    first = forward(luis, photo)
+    run("email_inbox.draft.send", {"id": str(first.id), "version": first.version}, as_person(luis))
+    left = run("email_inbox.draft.send_now", {"id": str(first.id), "version": first.version + 1}, as_person(luis))
+    [file] = Message.objects.get(pk=left.message_id).attachments
+    pedidos = make_account("pedidos@salon.example", people=(ana.person,))
+    Message.objects.filter(pk=left.message_id).update(account=pedidos)
+    Conversation.objects.filter(pk=left.conversation_id).update(account=pedidos)
+    AccountAccess.objects.filter(account=citas, person=ana.person).delete()
+
+    with pytest.raises(NotFound):
+        run("email_inbox.attachment.locate",
+            {"conversation_id": str(left.conversation_id), "attachment_id": file["id"]}, as_person(ana))
 
 
 # ── Opening its file ────────────────────────────────────────────────────────────────────────────────────────────────

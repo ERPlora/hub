@@ -161,13 +161,14 @@ def _moved(ctx: OperationContext, draft: Draft, data: DraftSaveIn) -> bool:
 
 
 def _files(draft: Draft, data: DraftSaveIn, person, *, created: bool) -> bool:
-    """Keep the files ``data`` keeps and adds, and those of the forwarded email it keeps (all of them when the forward
-    starts), 25 MB at most together; whether any came or went."""
+    """Keep the files ``data`` keeps and adds, 25 MB at most together, and those of the forwarded email it keeps (all
+    of them when the forward starts, whatever they weigh: the person takes some off, and the email is weighed whole
+    when it is sent); whether any came or went."""
     current = {row.pk: row.size for row in draft.files.all()}
     kept = set(data.kept_files) & current.keys()
     forwarded = draft.forward_files if created else forwarding.still_forwarded(draft, data.kept_files)
     weight = sum(current[pk] for pk in kept) + sum(size_of(file.data) for file in data.attachments)
-    if weight + forwarding.weight(draft, forwarded) > MAX_ATTACHMENTS:
+    if weight > MAX_ATTACHMENTS:
         message = str(TOO_HEAVY % {"mb": MAX_ATTACHMENTS // (1024 * 1024)})
         raise InvalidPayload(message, fields={"attachments": message})
     gone_ids = current.keys() - kept

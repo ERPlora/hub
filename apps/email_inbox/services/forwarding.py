@@ -20,7 +20,7 @@ from apps.email_inbox import composing, mailserver, parsing, transmit
 from apps.email_inbox.credentials import CredentialsUnavailable
 from apps.email_inbox.models import Account, Draft, Message
 from apps.email_inbox.queries import access
-from apps.email_inbox.queries.attachments import file_of, where_is
+from apps.email_inbox.queries.attachments import file_of, origin, where_is
 from apps.email_inbox.schemas.attachments import LocatedOut
 from base.business import business_zone
 
@@ -128,18 +128,14 @@ class _ToBring:
 def bringing(scope: Scope, message: Message) -> Callable[[], tuple[composing.File, ...]]:
     """What bringing the forwarded files of ``message`` asks, read now and asked once called, with no connection
     held: their content, or ``Gone``."""
-    wanted = [_where(file) for file in message.attachments if file.get("forwarded") and not file.get("part")]
+    wanted = [_where(message, file) for file in message.attachments if file.get("forwarded") and not file.get("part")]
     return lambda: _brought(scope, wanted)
 
 
-def _where(file: dict) -> _ToBring:
-    origin = file["forwarded"]
-    source = Message.objects.select_related("account").filter(pk=origin["message_id"]).first()
-    original = file_of(source, origin["id"]) if source is not None else None
+def _where(message: Message, file: dict) -> _ToBring:
     name, content_type = file.get("name", ""), file.get("content_type", "")
-    if original is None:
-        return _ToBring(name, content_type)
     try:
+        source, original = origin(message, file)
         found = LocatedOut.model_validate(where_is(source, original))
     except NotFound:
         return _ToBring(name, content_type)

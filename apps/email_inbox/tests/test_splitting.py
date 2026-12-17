@@ -4,13 +4,18 @@ was, and the conversation it leaves empty leaves the inbox. It changes only the 
 answers the moved email comes into its new conversation; the rest of the thread, into the conversation it left."""
 
 import datetime as dt
+import re
 import uuid
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.errors import Conflict, NotFound
 
 from apps.email_inbox import events as names
 from apps.email_inbox.models import Conversation, Draft, Message
+
+from base.tenancy.context import current_alias
 
 from .conftest import HUB_DB, NOW, as_person, events, make_account, make_conversation, make_message, run, system
 
@@ -135,6 +140,26 @@ def test_it_goes_back_only_to_a_conversation_of_its_account(citas, two_matters, 
         back(luis, other, elsewhere)
 
     assert Message.objects.get(pk=other.pk).conversation_id != elsewhere.pk
+
+
+def locked_tables(sql: str) -> list[str]:
+    """The tables a ``SELECT … FOR UPDATE`` locks: those it names after ``OF``, else every table it reads."""
+    head, _, clause = sql.partition("FOR UPDATE")
+    named = clause.split(" OF ", 1)[1] if " OF " in clause else head
+    return sorted(set(re.findall(r'"(customer_customer|email_inbox_\w+)"', named)))
+
+
+def test_moving_locks_the_card_before_the_email_and_its_conversations_and_nothing_else(citas, two_matters, luis):
+    thread, other = two_matters
+    run("customer.customer.create", {"name": "Lucía Ferrer", "email": "lucia@cliente.example"})
+
+    with CaptureQueriesContext(connections[current_alias()]) as said:
+        move(luis, other)
+
+    locks = [locked_tables(query["sql"]) for query in said.captured_queries if "FOR UPDATE" in query["sql"]]
+    assert locks[0] == ["customer_customer"]
+    assert ["email_inbox_message"] in locks and ["email_inbox_conversation"] in locks
+    assert all(tables in (["customer_customer"], ["email_inbox_message"], ["email_inbox_conversation"]) for tables in locks)
 
 
 # ── What comes after ────────────────────────────────────────────────────────────────────────────────────────────────

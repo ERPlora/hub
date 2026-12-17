@@ -32,8 +32,8 @@ def _other_side(message: Message) -> tuple[str, str]:
 
 
 def _locked(*conversation_ids) -> dict:
-    """The conversations ``conversation_ids``, locked always in the same order."""
-    rows = Conversation.objects.select_for_update().filter(pk__in=conversation_ids).order_by("id")
+    """The conversations ``conversation_ids``, locked always in the same order, and nothing else."""
+    rows = Conversation.objects.select_for_update(of=("self",)).filter(pk__in=conversation_ids).order_by("id")
     return {row.pk: row for row in rows.select_related("account")}
 
 
@@ -60,11 +60,14 @@ def _move(ctx: OperationContext, message: Message, leaving: Conversation, to: Co
     ai=NOT_A_TOOL,
 )
 def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
+    """The card of its other side is locked first, as the reading of a mailbox locks it before its emails and their
+    conversations: neither waits for the other."""
+    name, address = _other_side(access.message(ctx, data.id))
+    card = lock_card_with_email(address)
     message = access.message(ctx, data.id, lock=True)
     leaving = _locked(message.conversation_id)[message.conversation_id]
     if leaving.messages.count() == 1:
         raise Conflict(str(ONLY_EMAIL), code=ONLY_EMAIL_CODE)
-    name, address = _other_side(message)
     same = address.strip().lower() == leaving.contact_key
     new = Conversation.objects.create(
         account=leaving.account,
@@ -72,7 +75,7 @@ def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
         contact_name=name,
         subject=message.subject,
         view=leaving.view,
-        customer_id=leaving.customer_id if same else lock_card_with_email(address),
+        customer_id=leaving.customer_id if same else card,
     )
     return _move(ctx, message, leaving, new)
 

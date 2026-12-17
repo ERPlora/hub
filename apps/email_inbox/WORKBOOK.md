@@ -1091,7 +1091,9 @@ Si falla: un correo de una cuenta a la que no tienes acceso no se reenvía, como
 reenviado ya no está en la bandeja, o quien lo reenvía ya no tiene acceso a su cuenta, no sale: vuelve a borrador (o,
 programado, queda «No enviado») con el motivo («El correo que reenvía ya no está en la bandeja.»). Si un adjunto ya no
 está en el buzón, el correo queda «No enviado» con «El adjunto foto.png del correo reenviado ya no está en el buzón.»;
-si el buzón no contesta, se vuelve a intentar solo. Los adjuntos reenviados cuentan en los 25 MB.
+si el buzón no contesta, se vuelve a intentar solo. Los adjuntos reenviados cuentan en los 25 MB: un correo que pesa
+más se reenvía igual, quitando adjuntos, y no se envía ni se programa mientras pase de 25 MB («Los adjuntos pueden pesar
+como mucho 25 MB.»).
 Implicados: EMAIL_INBOX-F13, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F33 Mover un correo a una conversación nueva
@@ -1368,9 +1370,10 @@ papel tiene.
   correo al que se contesta o, si no lo trae, su `From`; `In-Reply-To` y `References` del hilo; el asunto, con un solo
   «Re:»; sin `Auto-Submitted` ni `Precedence`. El texto citado debajo, como lo deja un programa de correo. Se envía
   por el SMTP de la cuenta con el de Django (`EmailMessage` con su propia conexión), nunca por el buzón de ERPlora.
-  **Cco** va solo en el sobre del envío por SMTP, nunca en las cabeceras de lo que reciben los demás; por Microsoft
-  Graph, en la cabecera `Bcc` del MIME de `sendMail`, que Microsoft quita al entregar; la copia en «Enviados» la
-  lleva, como la guarda un programa de correo. **Responder a todos**: Para, la dirección de respuesta del correo
+  **Cco** va solo en el sobre del envío por SMTP, nunca en las cabeceras de lo que reciben los demás, y la copia en
+  «Enviados» la lleva, como la guarda un programa de correo. Por Microsoft Graph, un correo con Cco sale siempre como
+  borrador, sin `Bcc` en su MIME, con sus `bccRecipients` puestos con un `PATCH` (el campo documentado de un borrador,
+  con el `Mail.ReadWrite` que ya se pide); si no se pueden poner, el borrador se descarta y el correo no sale. **Responder a todos**: Para, la dirección de respuesta del correo
   contestado; Cc, los demás de su Para y su Cc, sin la de la cuenta ni repetidos. **Reenviar**: un correo nuevo en una
   conversación nueva, con el correo reenviado debajo («Mensaje reenviado», De, Fecha, Asunto, Para y Cc, en el idioma
   de quien lo envía) y sus adjuntos traídos del buzón al entregarlo, sin guardarlos en el Hub ni tener la base abierta
@@ -1432,8 +1435,8 @@ papel tiene.
 - **Las cuentas de Microsoft** (F23) se leen y se envían por Microsoft Graph, nunca por IMAP y SMTP, con el
   mismo análisis y la misma escritura de correos en MIME: la bandeja de entrada y Enviados con `messages/delta`, que
   hace el papel del UID y dice lo que ya no está; cada correo entero con `$value`; el envío con `sendMail` en MIME, que
-  Microsoft guarda solo en Enviados (sin el paso de la copia, como Gmail), y un correo de más de 3 MB por un borrador
-  al que se suben sus adjuntos (los de más de 3 MB, por una sesión de subida) y su envío. Los permisos delegados son
+  Microsoft guarda solo en Enviados (sin el paso de la copia, como Gmail), y un correo de más de 3 MB, o con Cco, por
+  un borrador al que se suben sus adjuntos (los de más de 3 MB, por una sesión de subida) y su envío. Los permisos delegados son
   `Mail.ReadWrite`, `Mail.ReadWrite.Shared`, `Mail.Send`, `Mail.Send.Shared`, `offline_access`, `openid` y `profile`
   (los `.Shared`, solo en cuentas de trabajo): la escritura solo sirve para esos borradores, y el buzón sigue sin
   tocarse. La página de Microsoft vuelve a una sola dirección fija del host de la plataforma,

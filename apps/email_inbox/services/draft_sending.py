@@ -34,7 +34,7 @@ from apps.email_inbox.schemas.drafts import (
     DueOut,
     LeftOut,
 )
-from apps.email_inbox.schemas.sending import TO_MISSING, SendIn
+from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, TO_MISSING, TOO_HEAVY, SendIn
 from base.services.sessions import acting_hub_user
 
 from .drafts import (
@@ -102,6 +102,14 @@ def _bcc(draft: Draft) -> list[str]:
         error = invalid.errors()[0]
         field = ".".join(str(part) for part in error["loc"])
         raise InvalidPayload(field_message(error), fields={field: field_message(error)}) from None
+
+
+def _refuse_too_heavy(draft: Draft) -> None:
+    """All the files ``draft`` carries, its own and those of the email it forwards, weigh 25 MB at most."""
+    own = sum(draft.files.values_list("size", flat=True))
+    if own + forwarding.weight(draft, draft.forward_files) > MAX_ATTACHMENTS:
+        message = str(TOO_HEAVY % {"mb": MAX_ATTACHMENTS // (1024 * 1024)})
+        raise InvalidPayload(message, fields={"attachments": message})
 
 
 def _named(checked: list[str], entries: list[dict]) -> list[dict]:
@@ -208,6 +216,7 @@ def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
     refuse_stopped(draft.account)
     _as_email(draft)
     _bcc(draft)
+    _refuse_too_heavy(draft)
     draft.status, draft.send_at = Draft.Status.SENDING, timezone.now() + UNDO
     draft.version += 1
     draft.language, draft.error_message = ctx.language, ""
@@ -349,6 +358,7 @@ def schedule(ctx: OperationContext, data: DraftScheduleIn) -> dict:
     refuse_stopped(found.account)
     _as_email(found)
     _bcc(found)
+    _refuse_too_heavy(found)
     found.status, found.send_at = Draft.Status.SCHEDULED, data.send_at
     found.version += 1
     found.language, found.error_message = ctx.language, ""

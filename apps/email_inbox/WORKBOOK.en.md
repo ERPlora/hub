@@ -1105,7 +1105,7 @@ reply goes to those the Hub put.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F32 Forward an email
-<!-- from WORKBOOK.md sha256:74e0471306fc -->
+<!-- from WORKBOOK.md sha256:b5d9ea9d88f5 -->
 Status: not done — the server is in place; the screen is missing: **Forward** in the header of each email and in the
 composer's mode, with the forwarded email under **…** and its attachments in chips (hub#3646)
 Vertical: common
@@ -1131,7 +1131,8 @@ the forwarded email is no longer in the inbox, or whoever forwards it no longer 
 leave: it goes back to draft (or, scheduled, stays "Not sent") with the reason ("The email it forwards is no longer in
 the inbox."). If an attachment is no longer in the mailbox, the email stays "Not sent" with "The file foto.png of the
 forwarded email is no longer in the mailbox."; if the mailbox does not answer, it is tried again by itself. The
-forwarded attachments count in the 25 MB.
+forwarded attachments count in the 25 MB: a heavier email is forwarded all the same, taking attachments off, and it is
+neither sent nor scheduled while it weighs over 25 MB ("The attachments may weigh 25 MB at most.").
 Involved: EMAIL_INBOX-F13, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F33 Move an email to a new conversation
