@@ -12,6 +12,7 @@ from apps.chat.api import router
 from apps.chat.models import Conversation, Settings
 from apps.email_inbox.tests.conftest import make_user
 from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.test_spa import csp_directives
 from config.api import api
 
 from .conftest import HOST, HUB_DB, A
@@ -125,6 +126,13 @@ def test_the_page_is_served_without_a_session(client):
     response = client.get(f"/p/{A.key}/chat", HTTP_HOST=HOST)
     assert response.status_code == 200
     assert response["Content-Type"].startswith("text/html")
+
+
+@pytest.mark.usefixtures("spa_manifest")
+def test_only_its_own_host_frames_the_page_the_website_s_window(client):
+    response = client.get(f"/p/{A.key}/chat", HTTP_HOST=HOST)
+    assert csp_directives(response)["frame-ancestors"] == "'self'"
+    assert response["X-Frame-Options"] == "SAMEORIGIN"
 
 
 def test_the_page_reads_whose_it_is_through_the_door(client):

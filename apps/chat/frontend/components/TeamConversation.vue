@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// A conversation as the team answers it, the piece any window of the team shows (the conversations' screen, keyed by
-// the conversation): above, the customer's email, their card for whoever opens the customers, whether they get the
-// answers by email and Open / Closed; below, the thread and the box from the team's side, and above the box how many
-// answers the team may still send until the customer writes again.
+// A conversation as the team answers it, the piece any window of the team shows (the conversations' screen and the
+// topbar's, keyed by the conversation): above, what the window puts first (the topbar's «Back»), the customer's email,
+// their card for whoever opens the customers, whether they get the answers by email and Open / Closed; below, the
+// thread and the box from the team's side, and above the box how many answers the team may still send until the
+// customer writes again.
 import { InlineFeedback, SupportChat } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
@@ -18,6 +19,7 @@ import type { ConversationStatus } from '../operations';
 const props = defineProps<{ conversationId: string }>();
 /** Who the conversation is with, for the title of the window that shows it. */
 const emit = defineEmits<{ named: [name: string] }>();
+defineSlots<{ lead?: () => unknown }>();
 
 /** The answers the team may send in a row until the customer writes again (the server's limit). */
 const REPLIES_IN_A_ROW = 3;
@@ -61,14 +63,26 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
     class="team-conversation"
     data-testid="chat-team-conversation"
   >
-    <InlineFeedback
-      v-if="gone"
-      tone="warning"
-      data-testid="chat-team-gone"
-      :heading="gone"
-    />
+    <template v-if="gone">
+      <header
+        v-if="$slots.lead"
+        class="team-conversation__head"
+        data-testid="chat-team-head"
+      >
+        <slot name="lead" />
+      </header>
+      <InlineFeedback
+        tone="warning"
+        data-testid="chat-team-gone"
+        :heading="gone"
+      />
+    </template>
     <template v-else>
-      <header class="team-conversation__head">
+      <header
+        class="team-conversation__head"
+        data-testid="chat-team-head"
+      >
+        <slot name="lead" />
         <p class="team-conversation__who">
           <span
             v-if="email"
@@ -175,6 +189,7 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
 }
 .team-conversation__who {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   gap: 4px 12px;
   min-width: 0;

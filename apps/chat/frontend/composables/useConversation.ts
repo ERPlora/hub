@@ -1,5 +1,6 @@
 // A customer's conversation on the chat page, read and written through base's public door. A visitor has no session for
-// live queries, so the newest messages are read again every few seconds while the page is in sight. Each message carries
+// live queries, so the newest messages are read again every few seconds while the page is open, also out of sight, where
+// an answer rings (`useAnswerRing`). Each message carries
 // a key of its own, the same on a retry, so the server keeps it once; the first one carries the customer's email and
 // gives the conversation its key. Each read also says whether the customer gets the team's answers by email.
 import {
@@ -113,16 +114,17 @@ function useThread(api: ApiClient, keys: ConversationKey) {
   return { thread, loading, failed, lost, emails: said.emails, chose: said.chose, forget, newest, earlier, reading };
 }
 
-/** Runs `read` every `REREAD_MS` while the page is in sight and `on` holds, and at once when the page comes back. */
-function rereadInSight(on: () => boolean, read: () => void, watched: ConversationKey['key']): void {
+/** Runs `read` every `REREAD_MS` while `on` holds, also out of sight, and at once when the page comes back in sight,
+ *  as a browser slows down the timers of a tab in the background. */
+function rereadWhileOpen(on: () => boolean, read: () => void, watched: ConversationKey['key']): void {
   let timer: ReturnType<typeof setInterval> | undefined;
-  const inSight = () => document.visibilityState === 'visible' && on();
   const sync = (): void => {
     clearInterval(timer);
-    timer = inSight() ? setInterval(read, REREAD_MS) : undefined;
+    timer = on() ? setInterval(read, REREAD_MS) : undefined;
   };
   const onVisibility = (): void => {
-    if (inSight()) read();
+    if (document.visibilityState !== 'visible' || !on()) return;
+    read();
     sync();
   };
   document.addEventListener('visibilitychange', onVisibility);
@@ -174,7 +176,7 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
     if (reading()) void newest(true);
   }
 
-  rereadInSight(
+  rereadWhileOpen(
     () => !!keys.key.value,
     () => {
       if (!reading()) void newest(true);

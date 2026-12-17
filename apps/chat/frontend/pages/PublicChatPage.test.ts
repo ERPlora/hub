@@ -102,6 +102,8 @@ describe('PublicChatPage', () => {
     expect(s.find('chat-door-closed').text()).toContain('Salón Aurora\'s chat is not available');
     expect((s.inDoc('chat-door-to-website') as HTMLElement & { href?: string }).href).toBe('/');
     expect(s.find('chat-door-to-website').text()).toBe('Go to the website');
+    // In the website's own window the page is a frame: the website opens over the whole tab, not inside the window.
+    expect((s.inDoc('chat-door-to-website') as HTMLElement & { target?: string }).target).toBe('_top');
     expect([s.find('chat-start').exists(), s.find('support-chat').exists()]).toEqual([false, false]);
   });
 

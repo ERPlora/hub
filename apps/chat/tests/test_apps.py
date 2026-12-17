@@ -44,7 +44,11 @@ def test_chat_gives_the_assistant_no_tool():
 
 def test_the_chat_page_is_a_public_page_of_its_own():
     assert chat().public_pages == {"chat": "chat.public"}
-    assert public_door.pages()["chat"] == public_door.Entry("chat", "chat.public", 28 * 1024 * 1024)
+    assert public_door.pages()["chat"] == public_door.Entry("chat", "chat.public", 28 * 1024 * 1024, framed=True)
+
+
+def test_its_own_host_frames_the_chat_page_in_the_website_s_window():
+    assert chat().public_framed == {"chat"}
 
 
 def test_the_page_takes_the_files_of_a_message_in_base64():
