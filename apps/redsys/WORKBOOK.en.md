@@ -100,11 +100,14 @@ settle, they open its detail to choose it). Whoever cannot decide payments only 
 orders so that tables can pay." to whoever can turn apps on.
 
 #### Payment detail (window)
-<!-- from WORKBOOK.md sha256:26e44eaf9738 -->
+<!-- from WORKBOOK.md sha256:252ac16e49a1 -->
 It opens by touching the row: the check and what was paid, line by line with its amount; the amount, the order number and
 the bank's authorisation code; the environment if it is the test one; the sale, with its number, which opens its document
 in Sales for whoever can see it; each refund with its amount, when and how it ended, with **Retry** and **Mark as
-returned** on the one left to settle; and, if a person decided it, who and when.
+returned** on the one left to settle; and, if a person decided it, who and when. It has its own address: on a reload or
+when its link is opened, also in another tab, it comes back open, and on a phone it takes the whole screen. At the top,
+beside close, **Copy link** (the icon alone) copies that address and says "Link copied". The browser's or the phone's
+Back closes it and leaves the list as it was.
 
 ### Settings
 <!-- from WORKBOOK.md sha256:0ec93d7e8b01 -->
@@ -340,7 +343,7 @@ Involved: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING
 VERIFACTU-F19
 
 ### REDSYS-F08 Look up the online payments
-<!-- from WORKBOOK.md sha256:65053012acca -->
+<!-- from WORKBOOK.md sha256:afab8ec6c499 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager, administrator, owner; the assistant, with the session of whoever speaks
@@ -350,11 +353,13 @@ Steps:
    receipt, from the most recent to the oldest.
 2. Search by the check ("table 4") or by the order number shown in Redsys's portal, or filter by status.
 3. Touch a payment to see its detail: what was paid, the bank's authorisation, the sale, its refunds and who decided, if a
-   person decided it.
+   person decided it. That window has its own address: with **Copy link** it goes to someone else, who opens it as it
+   is, and Back closes it.
 4. The sale also shows up in Sales, with "Online payment" as the payment method.
 In: the online payments and their sales.
 Out: nothing; it only reads.
-If it fails: "The online payments could not be loaded." with **Retry**.
+If it fails: "The online payments could not be loaded." with **Retry**. The link of a payment that does not exist says
+"That payment does not exist." and leaves the list.
 Involved: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decide an unconfirmed payment

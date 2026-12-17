@@ -108,6 +108,8 @@ const canDismiss = useUnsavedFormOnOpen('sale-department-form', () => ({ name: n
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="sale-department-form"
+    :copy-link="editing"
+    :phone-layout="editing ? 'fullscreen' : 'sheet'"
     :title="editing ? $t('sale.departments.form.editTitle') : $t('sale.departments.form.createTitle')"
     :submit-label="editing ? $t('sale.departments.form.save') : $t('sale.departments.form.add')"
     :pending="pending"

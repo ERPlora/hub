@@ -951,6 +951,10 @@
     "method": "get",
     "path": "/api/sale/departments"
   },
+  "sale.department.get": {
+    "method": "get",
+    "path": "/api/sale/departments/detail"
+  },
   "sale.department.create": {
     "method": "post",
     "path": "/api/sale/departments"
@@ -966,6 +970,10 @@
   "sale.quick_note.list": {
     "method": "get",
     "path": "/api/sale/quick_notes"
+  },
+  "sale.quick_note.get": {
+    "method": "get",
+    "path": "/api/sale/quick_notes/detail"
   },
   "sale.quick_note.create": {
     "method": "post",

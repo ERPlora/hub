@@ -225,12 +225,16 @@ also sees them, and a manager approves it for them with their PIN. Empty: "No sa
 "Loading…"; error: the notice with "Retry".
 
 #### Sale document
-<!-- from WORKBOOK.md sha256:c864478bf40c -->
+<!-- from WORKBOOK.md sha256:19df71f2bcc8 -->
 Window with a sale's ticket, which opens on tapping its row or "Document" and, by itself, on charging in
 **Sell**: the paper as it prints (title "Receipt" or "Invoice", the business with its tax ID, the number
 Invoicing gave it —"Invoice FACT-2026-000012", "Receipt TICKET-2026-000031"— or, without it, the sale's,
 date, lines, one VAT row per tax key, total, payment method, tendered and change, footer), the ✕ and the
 printer. Every print from **Sales** comes out with "DUPLICATE". Error: "Error loading the document".
+Opened from **Sales**, the window has its own address: on a reload or when its link is opened, also in another tab, it
+comes back open, also that of a sale from another period. Beside the ✕, **Copy link** (the icon alone) copies that
+address and says "Link copied". The browser's or the phone's Back closes it and leaves the list as it was. The one that
+opens by itself on charging in **Sell** has no address of its own.
 
 #### Refund
 <!-- from WORKBOOK.md sha256:f750d9288b7c -->
@@ -253,10 +257,14 @@ Here you set up the notes that come up most often on the lines of a check, such 
 you put a note on a line in **Sell**, they show as buttons and you just tap them instead of typing them.
 
 #### Details
-<!-- from WORKBOOK.md sha256:7706c765ef37 -->
+<!-- from WORKBOOK.md sha256:3437905f0fa8 -->
 Explanation, table (Note, Position) with search, **+** to add and, per row, "Edit" and "Delete". Empty:
 "No quick notes yet…"; loading: "Loading quick notes…". Whoever lacks the settings permission does not
 open it: by its address, "No access" (BASE-F118).
+A note opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
 
 ### Sections
 <!-- from WORKBOOK.md sha256:a6504a3624b5 -->
@@ -265,10 +273,14 @@ price, such as fruit and vegetables. Here you create them, each with the VAT it 
 they show. When you tap **Open price** in **Sell**, you pick the section and type the amount.
 
 #### Details
-<!-- from WORKBOOK.md sha256:e477660c85ac -->
+<!-- from WORKBOOK.md sha256:f79848a03c0c -->
 Explanation, table (Name, VAT charged, Position), **+** and, per row, "Edit" and "Delete". Empty: "No
 sections yet…"; loading: "Loading sections…". Whoever lacks the settings permission does not open
 it: by its address, "No access" (BASE-F118).
+A section opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
 
 ### Settings
 <!-- from WORKBOOK.md sha256:5308120b74d9 -->
@@ -1262,14 +1274,16 @@ Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-
 INVOICE-F10, INVOICE-F44
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:3c94c7f54d2c -->
+<!-- from WORKBOOK.md sha256:5b477fe661b1 -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
 Screen: Sale document
 Steps:
 1. In **Sales**, tap the row or the "Document" action; it also opens by itself after charging, the whole
-   check or part of it.
+   check or part of it. Opened from **Sales**, that window has its own address: with **Copy link** it goes to someone
+   else, who opens it as it is, and Back closes it. The link of a sale that does not exist says "That sale does not
+   exist." and leaves the list.
 2. The ticket shows ("Receipt", or "Invoice" if it was charged as an invoice). On top, the business: name,
    address and tax ID of the issuer, with its country's prefix if it is registered in the ROI (a duplicate
    says the same as the original, even if the issuer changes later), with the "Receipt header" under them. Without an issuer set up, the header's first line is the
@@ -1480,7 +1494,7 @@ a method turned on.
 Involved: REDSYS-F05
 
 ### SALE-F35 Add and order the open-price sections
-<!-- from WORKBOOK.md sha256:6d1c451fbcf9 -->
+<!-- from WORKBOOK.md sha256:8f1645ff6058 -->
 Status: done
 Vertical: common
 Actor: manager
@@ -1488,7 +1502,9 @@ Screen: Sections
 Steps:
 1. Open **Sales & POS → Sections**.
 2. Press **+**, write the Name ("e.g. Fruit and veg"), choose "VAT charged" and the Position.
-3. Press "Add". To change it, tap "Edit", correct it and press "Save"; to remove it, "Delete" and confirm.
+3. Press "Add". To change it, tap "Edit", correct it and press "Save"; to remove it, "Delete" and confirm. A
+   section's window has its own address: with **Copy link** it goes to someone else, who opens it as it is, and Back
+   closes it.
 4. In **Sell**, the "Open price" tile offers these sections in that order, with their VAT alongside. With
    the list empty it offers the VAT categories as they are.
 In: Taxes' VAT categories.
@@ -1496,13 +1512,14 @@ Out: the section (name, VAT category, position). What was already sold keeps the
 charged with.
 If it fails: a VAT category that does not exist is refused next to its field. A field's reason goes away
 as soon as that field is corrected ("VAT charged", by choosing another category). A section someone else
-already deleted: "That section is no longer in this business. Reload the list and try again.".
+already deleted: "That section is no longer in this business. Reload the list and try again.", also from the link
+of a section that is no longer there, which leaves the list.
 Through the assistant: its confirmation card says the section by its name, never by an id (one that is no longer there
 stays off the card), and the VAT it charges with today's rate, as the list does ("Product — generic · 21%") (BASE-F97).
 Involved: TAX-F01, BASE-F97
 
 ### SALE-F36 Prepare the quick notes
-<!-- from WORKBOOK.md sha256:45e837feb484 -->
+<!-- from WORKBOOK.md sha256:7ab61fad1e58 -->
 Status: done
 Vertical: common
 Actor: manager
@@ -1510,12 +1527,13 @@ Screen: Quick notes
 Steps:
 1. Open **Sales & POS → Quick notes**.
 2. Press **+**, write the Note (up to 80 characters, e.g. "no salt") and the Position.
-3. Press "Add". To change it, "Edit"; to remove it, "Delete" and confirm.
+3. Press "Add". To change it, "Edit"; to remove it, "Delete" and confirm. A note's window has its own address:
+   with **Copy link** it goes to someone else, who opens it as it is, and Back closes it.
 4. In **Sell**, a line's note sheet shows these notes as buttons, in that order.
 In: nothing from other apps.
 Out: the quick note. Deleting it stops offering it; notes already written keep their text.
 If it fails: "The quick note could not be saved."; a note that no longer exists: "That quick note is no
-longer in this business. Reload the list and try again.". The refusal of a field shows under it and goes
+longer in this business. Reload the list and try again.", also from its link, which leaves the list. The refusal of a field shows under it and goes
 away as soon as that field is corrected.
 Involved: none
 

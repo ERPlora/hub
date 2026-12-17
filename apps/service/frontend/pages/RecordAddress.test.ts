@@ -8,13 +8,14 @@ import { toastError } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { EMPLOYEE, flush, type MountOptions, mountService, page } from '../__tests__/mount-service';
+import { EMPLOYEE, flush, mountService, page } from '../__tests__/mount-service';
 import { pkg } from '../__tests__/package';
 import { service } from '../__tests__/service';
 import PackageFormModal from '../components/PackageFormModal.vue';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import PackagesPage from './PackagesPage.vue';
 import ServicesPage from './ServicesPage.vue';
+import { onItsList } from '../../../../frontend/testing/list-screen';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';
 
 afterEach(() => {
@@ -52,13 +53,7 @@ const SCREENS = [
 describe.each(SCREENS)('$name: the record open in its window has its own address', (screen) => {
   itOpensItsRecordAtItsAddress<{ id: string }>({
     ...screen,
-    mount: async (options: MountOptions) => {
-      const m = await mountService(screen.page, { path: screen.path, ...options });
-      await m.live();
-      await m.result(screen.list as never, page([...screen.rows]));
-      return m;
-    },
-    link: (id) => `${screen.path}?open=${id}&modal=record`,
+    ...onItsList(mountService, screen),
     reader: EMPLOYEE,
   });
 });
