@@ -183,6 +183,68 @@ def test_an_email_that_left_the_inbox_keeps_its_forward_from_leaving_with_why(ph
     assert Draft.objects.get(pk=draft.id).status == "draft"
 
 
+@pytest.fixture
+def plain(citas) -> Message:
+    """Lucía's email without files."""
+    conversation = make_conversation(citas, "lucia@cliente.example", subject="Cena")
+    return make_message(conversation, "l1@cliente.example", from_address="lucia@cliente.example", subject="Cena",
+                        text="Somos ocho.")
+
+
+def test_a_forward_without_files_whose_email_left_the_inbox_goes_back_with_why_and_keeps_what_was_written(
+    plain, luis
+):
+    draft = forward(luis, plain, text="Te reenvío lo de Lucía.")
+    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
+    Message.objects.filter(pk=plain.pk).delete()
+
+    left = run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(luis))
+
+    assert (left.left, left.reason) == (False, "The email it forwards is no longer in the inbox.")
+    kept = Draft.objects.get(pk=draft.id)
+    assert (kept.status, kept.error_message, kept.text) == (
+        "draft", "The email it forwards is no longer in the inbox.", "Te reenvío lo de Lucía."
+    )
+    assert not Message.objects.filter(send_key=draft.send_key).exists()
+
+
+def test_a_scheduled_forward_without_files_whose_email_left_the_inbox_is_not_sent_and_says_why(
+    plain, luis, clock, django_capture_on_commit_callbacks
+):
+    draft = forward(luis, plain, text="Te reenvío lo de Lucía.")
+    at = timezone.now() + dt.timedelta(hours=1)
+    run("email_inbox.draft.schedule", {"id": str(draft.id), "version": draft.version, "send_at": at.isoformat()},
+        as_person(luis))
+    Message.objects.filter(pk=plain.pk).delete()
+    clock(3600)
+
+    with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
+        system("email_inbox.draft.send_due")
+
+    kept = Draft.objects.get(pk=draft.id)
+    assert (kept.status, kept.error_message, kept.text) == (
+        "failed", "The email it forwards is no longer in the inbox.", "Te reenvío lo de Lucía."
+    )
+    assert not Message.objects.filter(send_key=draft.send_key).exists()
+
+
+def test_the_draft_says_it_forwards_an_email_also_once_its_email_is_out_of_reach(plain, luis, ana):
+    draft = forward(luis, plain)
+    assert (draft.forward, draft.forward_of.id) == (True, plain.id)
+    Message.objects.filter(pk=plain.pk).delete()
+
+    read = run("email_inbox.draft.get", {"id": str(draft.id)}, as_person(luis))
+
+    assert (read.forward, read.forward_of) == (True, None)
+
+
+def test_a_new_email_is_no_forward(citas, luis):
+    draft = run("email_inbox.draft.save", {"send_key": str(uuid.uuid4()), "version": 0, "account_id": str(citas.id),
+                                           "to": [GESTORIA], "subject": "Pedido"}, as_person(luis))
+
+    assert (draft.forward, draft.forward_of) == (False, None)
+
+
 def test_whoever_no_longer_reaches_the_forwarded_email_does_not_send_it(photo, luis, make_user):
     pedidos = make_account("pedidos@salon.example", people=(luis.person,))
     draft = forward(luis, photo, account_id=str(pedidos.id))

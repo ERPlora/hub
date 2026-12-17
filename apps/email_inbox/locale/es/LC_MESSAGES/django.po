@@ -809,6 +809,9 @@ msgstr "Un correo programado no se ha enviado"
 msgid "bcc"
 msgstr "cco"
 
+msgid "forward"
+msgstr "reenvío"
+
 msgid "forwarded email"
 msgstr "correo reenviado"
 

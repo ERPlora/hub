@@ -1305,8 +1305,9 @@ papel tiene.
 - `Note`: texto, autor y hora (`InternalNote` de `base/models/inbox.py`, la misma que la Bandeja de WhatsApp).
 - `Draft`: lo que se escribe en el Hub, de la cuenta y, en una respuesta, de la conversación y del correo al que
   contesta (`answers`, el que se eligió al empezarla, o el del pie del hilo); autor, Para, Cc y Cco (listas de
-  dirección y nombre, como se escribieron: se comprueban al enviar), en un reenvío el correo que reenvía (`forward_of`,
-  que queda vacío si sale de la bandeja) y los ids de sus adjuntos que van (`forward_files`), asunto, texto, estado (`draft`, `sending`), `send_at`, la clave de su envío
+  dirección y nombre, como se escribieron: se comprueban al enviar), en un reenvío la marca de que lo es (`forward`),
+  el correo que reenvía (`forward_of`, que queda vacío si sale de la bandeja: entonces no sale nunca, tenga adjuntos o
+  no) y los ids de sus adjuntos que van (`forward_files`), asunto, texto, estado (`draft`, `sending`), `send_at`, la clave de su envío
   (`send_key`, única), una versión que sube con cada cambio, cuándo se guardó, el idioma de quien lo envió (el de la
   cita) y por qué volvió sin salir (`error_message`). Un programado es `scheduled`, con su `send_at`, y uno que no pudo
   salir a su hora, `failed`, con su motivo. Una sola respuesta por conversación, a medias o saliendo (`draft` o

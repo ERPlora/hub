@@ -45,7 +45,7 @@ def start(ctx: OperationContext, draft: Draft, message_id: UUID) -> None:
     """``draft`` forwards the email ``message_id``, which ``ctx`` reaches, with all its files (not the pictures inside
     its formatted text)."""
     source = access.message(ctx, message_id)
-    draft.forward_of = source
+    draft.forward, draft.forward_of = True, source
     draft.forward_files = [file["id"] for file in source.attachments if not parsing.is_inline(file, source.html)]
 
 
@@ -64,7 +64,7 @@ def weight(draft: Draft, forwarded: list[str]) -> int:
 
 def gone(draft: Draft) -> str:
     """Why ``draft`` cannot leave because of what it forwards: the forwarded email left the inbox; else empty."""
-    return str(SOURCE_GONE) if draft.forward_of_id is None and draft.forward_files else ""
+    return str(SOURCE_GONE) if draft.forward and draft.forward_of_id is None else ""
 
 
 def accounts_needed(draft: Draft) -> list[Account]:

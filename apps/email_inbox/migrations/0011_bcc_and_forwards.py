@@ -18,6 +18,11 @@ class Migration(migrations.Migration):
         ),
         migrations.AddField(
             model_name='draft',
+            name='forward',
+            field=models.BooleanField(db_default=False, default=False, verbose_name='forward'),
+        ),
+        migrations.AddField(
+            model_name='draft',
             name='forward_files',
             field=models.JSONField(blank=True, db_default=[], default=list, verbose_name='forwarded files'),
         ),

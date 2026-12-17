@@ -57,7 +57,10 @@ export interface DraftOut {
   subject: string;
   text: string;
   attachments: DraftFileOut[];
-  /** The email it forwards, while whoever asks reaches it. */
+  /** Whether it forwards an email: it never leaves without it. */
+  forward: boolean;
+  /** The email it forwards; `null` when it is no forward, and for a forward whose email left the inbox or is out of
+   *  reach of whoever asks. */
   forward_of: MessageOut | null;
   author_id: string | null;
   author_name: string;

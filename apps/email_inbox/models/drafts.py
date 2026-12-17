@@ -53,6 +53,8 @@ class Draft(UUIDModel):
     to = models.JSONField(pgettext_lazy("email", "to"), default=list, blank=True)
     cc = models.JSONField(_("cc"), default=list, blank=True)
     bcc = models.JSONField(_("bcc"), default=list, blank=True, db_default=[])
+    # A forward never leaves without the email it forwards, also once that email has left the inbox.
+    forward = models.BooleanField(_("forward"), default=False, db_default=False)
     # The email a forward forwards, quoted below its text when it leaves.
     forward_of = models.ForeignKey(
         Message,

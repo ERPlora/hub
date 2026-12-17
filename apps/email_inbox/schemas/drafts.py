@@ -132,8 +132,10 @@ class DraftOut(Schema):
     attachments: list[DraftFileOut] = Field(
         description="The files it carries: its own, then those of the email it forwards that go."
     )
+    forward: bool = Field(description="Whether it forwards an email: it never leaves without it.")
     forward_of: MessageOut | None = Field(
-        description="The email it forwards, as the thread shows it, while whoever asks reaches it; none otherwise."
+        description="The email it forwards, as the thread shows it; none when it is no forward, and also for a forward "
+        "whose email left the inbox or is out of reach of whoever asks."
     )
     author_id: UUID | None = Field(description="Who writes it.")
     author_name: str = Field(description="Their name.")
