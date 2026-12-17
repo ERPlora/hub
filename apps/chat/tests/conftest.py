@@ -95,10 +95,10 @@ def written(chat: Conversation, text: str, author: str = Message.Author.CUSTOMER
     return Message.objects.create(conversation=chat, author=author, author_name=name, text=text, client_key=uuid.uuid4())
 
 
-def photo_in_store(chat: Conversation) -> str:
-    """A photo the customer sent in ``chat``, kept in the business's file store: its path there."""
+def photo_in_store(chat: Conversation, key: str = "chat/photo") -> str:
+    """A photo the customer sent in ``chat``, kept in the business's file store at ``key``: its path there."""
     photo = Attachment.objects.create(
-        message=written(chat, "Este color"), name="color.jpg", content_type="image/jpeg", size=3, file_key="chat/photo"
+        message=written(chat, "Este color"), name="color.jpg", content_type="image/jpeg", size=3, file_key=key
     )
     path = stored(system_context(A), photo.file_key)
     storages["hub_files"].save(path, ContentFile(b"JPG"))
@@ -161,6 +161,20 @@ def store_refuses(hub_files, monkeypatch):
         raise OSError("the store is down")
 
     monkeypatch.setattr(storages["hub_files"], "save", refuse)
+
+
+def store_cannot_delete(monkeypatch, *paths: str) -> None:
+    """The business's file store refuses to delete the files at ``paths``, as when it cannot be reached; it deletes the
+    rest."""
+    store = storages["hub_files"]
+    delete = store.delete
+
+    def refuse(name):
+        if name in paths:
+            raise OSError("the store is down")
+        delete(name)
+
+    monkeypatch.setattr(store, "delete", refuse)
 
 
 @pytest.fixture(autouse=True)

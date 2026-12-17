@@ -1,8 +1,8 @@
 """Two people of the team answering at the same instant (threads, real transactions): the second waits for the first
 one's lock on the conversation, then counts what it left, so the team never sends more than 3 answers in a row. Two runs
-of the yearly erasure at once erase each conversation once. Two people blocking the same email from two of its
-conversations keep it once, and two erasures that take the last two conversations of a blocked email leave no block
-behind.
+of the yearly erasure at once erase each conversation once, and one held by another session waits for the next run. Two
+people blocking the same email from two of its conversations keep it once, and two erasures that take the last two
+conversations of a blocked email leave no block behind.
 
 Business A runs on a plan with room for both sessions (``plan_with_room``): on Free's, the second would wait for its
 turn to open a transaction, never for the lock."""
@@ -15,6 +15,7 @@ import pytest
 from django.utils import timezone
 from live.context import system_context
 from live.errors import Conflict
+from live.operations import atomic
 
 from apps.chat import events as names
 from apps.chat.models import BlockedEmail, Conversation, Message
@@ -69,6 +70,21 @@ def test_two_runs_of_the_yearly_erasure_at_once_erase_each_conversation_once():
     assert not isinstance(second, Exception), second
     assert (first.count, second.count) == (3, 0)
     assert sorted(event["id"] for event in events(names.CONVERSATION_ERASED)) == sorted(gone)
+    assert not Conversation.objects.exists()
+
+
+def test_a_conversation_another_session_holds_stays_for_the_next_run_of_the_yearly_erasure():
+    old = timezone.now() - dt.timedelta(days=400)
+    held = conversation(ANA, last_message_at=old)
+    conversation("luis@correo.example", last_message_at=old)
+
+    with atomic():
+        list(Conversation.objects.select_for_update().filter(pk=held.pk))
+        [first] = at_once(expire)
+
+    assert getattr(first, "count", first) == 1
+    assert list(Conversation.objects.values_list("id", flat=True)) == [held.id]
+    assert expire().count == 1
     assert not Conversation.objects.exists()
 
 

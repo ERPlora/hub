@@ -879,13 +879,17 @@ Todas las claves son UUIDv7.
     `team_alerted_at` vacío;
   - el borrado al año (`chat.conversation.expire`), una vez al día, a las 03:41 UTC: toca cuando el último mensaje de
     la conversación más antigua (`last_message_at`, con su índice) cumple 365 días. Cada vuelta borra como mucho 500,
-    las más antiguas primero, y las que quedan, la siguiente. Borra con la misma pieza que el borrado con los datos del
-    cliente (`erase` de `services/erasure.py`): un aviso por conversación en la misma transacción, sus mensajes y sus
-    archivos con ella, los ficheros del almacén tras el COMMIT y el bloqueo del correo al que no le queda ninguna.
+    las más antiguas primero, y las que quedan, la siguiente. Borra como el borrado con los datos del cliente
+    (`services/erasure.py`): primero los ficheros del almacén (uno que ya no está no es un error) y después, en la misma
+    transacción, un aviso por conversación, la conversación con sus mensajes y sus archivos y el bloqueo del correo al
+    que no le queda ninguna. La fila del bloqueo se toma con `select_for_update` antes de buscar otras conversaciones
+    del correo, para que dos borrados a la vez no lo dejen sin ninguna. Una conversación con un fichero que el almacén
+    no pudo borrar se queda entera para la vuelta siguiente, y las demás se borran.
 - **Clientes.** `requires = ["customer"]`. «La única ficha viva con ese correo, sin distinguir mayúsculas» es una pieza
   de `apps/customer` (`lock_card_with_email`). `events.py` declara `REACTIONS` y `react`, como la Bandeja de correo:
   `created`, `updated` y `restored` → `claim_for_customer`; `merged` → `move_customer`; `deleted` →
-  `release_customer`; `erased` → `erase_for_customer`, que borra los ficheros del almacén tras el COMMIT.
+  `release_customer`; `erased` → `erase_for_customer`, que borra antes los ficheros del almacén: si uno no se puede
+  borrar, la reacción falla sin borrar nada y el relevo del outbox la vuelve a intentar.
 - **La campana, el sonido y el aviso**, calcados de la Bandeja de WhatsApp: un `BellCounter` `unread` hacia
   `/chat/window`, con el permiso `chat.reply`, que se refresca con `chat.message.received`,
   `chat.conversation.read` y `chat.conversation.erased`, y un `DeviceNotice` `unread` hacia

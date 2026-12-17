@@ -2,8 +2,8 @@
 
 A scheduled task of every day, on demand: its ``pending`` says when the oldest conversation turns 365 days since its
 last message. Each run erases the conversations due, the oldest first and a batch at a time, with their messages, their
-files (after the COMMIT) and the block of each email none of whose conversations is left, and says so of each; it sends
-the transcript to nobody. Running it again changes nothing.
+files and the block of each email none of whose conversations is left, and says so of each; it sends the transcript to
+nobody. One whose file the store cannot delete stays, whole, for the next run. Running it again changes nothing.
 """
 
 import datetime as dt
@@ -19,7 +19,6 @@ from apps.chat.schemas import NoIn
 from apps.chat.schemas.conversations import ExpireOut
 from apps.chat.services import erasure
 from base import scheduler
-from base.tenancy.context import current_alias
 
 from .conftest import (
     HUB_DB,
@@ -31,6 +30,7 @@ from .conftest import (
     events,
     photo_in_store,
     run,
+    store_cannot_delete,
     written,
 )
 
@@ -94,17 +94,14 @@ def test_the_oldest_conversation_is_due_365_days_after_its_last_message(clock):
 
 
 @pytest.mark.usefixtures("hub_files")
-def test_a_conversation_past_365_days_goes_with_its_messages_and_files_and_a_younger_one_stays(
-    clock, django_capture_on_commit_callbacks
-):
+def test_a_conversation_past_365_days_goes_with_its_messages_and_files_and_a_younger_one_stays(clock):
     gone = last_written(366)
     path = photo_in_store(gone)
     turned = last_written(365, "luis@correo.example")
     kept = last_written(364, "eva@correo.example")
     written(kept, "Hola")
 
-    with django_capture_on_commit_callbacks(using=current_alias(), execute=True):
-        assert expire() == 2
+    assert expire() == 2
 
     assert storages["hub_files"].exists(path) is False
     assert left() == [kept.id]
@@ -155,3 +152,35 @@ def test_the_block_of_an_email_with_another_conversation_left_stays(clock):
 
     assert left() == [kept.id]
     assert list(BlockedEmail.objects.values_list("email", flat=True)) == [ANA]
+
+
+# ── A file the store cannot delete ─────────────────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.usefixtures("hub_files")
+def test_a_conversation_whose_file_the_store_cannot_delete_stays_and_the_next_run_erases_it_whole(
+    clock, monkeypatch, caplog
+):
+    stuck = last_written(367)
+    first, second = photo_in_store(stuck, "chat/one"), photo_in_store(stuck, "chat/two")
+    other = last_written(366, "luis@correo.example")
+    store = storages["hub_files"]
+    delete = store.delete
+    store_cannot_delete(monkeypatch, second)
+
+    assert expire() == 1
+
+    assert left() == [stuck.id]
+    assert Attachment.objects.filter(message__conversation=stuck).count() == 2
+    assert store.exists(second)
+    assert events(names.CONVERSATION_ERASED) == [{"id": str(other.id)}]
+    assert f"a file of the conversation {stuck.id} could not be deleted" in caplog.text
+
+    monkeypatch.setattr(store, "delete", delete)
+
+    assert expire() == 1
+
+    assert left() == []
+    assert not Attachment.objects.exists()
+    assert (store.exists(first), store.exists(second)) == (False, False)
+    assert [event["id"] for event in events(names.CONVERSATION_ERASED)] == [str(other.id), str(stuck.id)]
