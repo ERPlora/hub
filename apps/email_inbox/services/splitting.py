@@ -46,8 +46,13 @@ def _move(ctx: OperationContext, message: Message, leaving: Conversation, to: Co
     message.save(update_fields=["conversation"])
     settle(ctx, to)
     settle(ctx, leaving)
-    payload = {key: str(value) for key, value in moved.items()}
-    record_event(ctx, events.MESSAGE_MOVED, {**payload, "account_id": str(message.account_id)})
+    payload = {
+        "id": str(message.id),
+        "conversation_id": str(to.pk),
+        "from_conversation_id": str(leaving.pk),
+        "account_id": str(message.account_id),
+    }
+    record_event(ctx, events.MESSAGE_MOVED, payload)
     return moved
 
 
@@ -58,6 +63,7 @@ def _move(ctx: OperationContext, message: Message, leaving: Conversation, to: Co
     input=MessageRefIn,
     output=MovedOut,
     ai=NOT_A_TOOL,
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
 )
 def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
     """The card of its other side is locked first, as the reading of a mailbox locks it before its emails and their
@@ -87,6 +93,7 @@ def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
     input=MoveBackIn,
     output=MovedOut,
     ai=NOT_A_TOOL,
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
 )
 def move_back(ctx: OperationContext, data: MoveBackIn) -> dict:
     """«Undo» of moving it: back in the conversation it came from, which must be of its account."""
