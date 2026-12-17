@@ -17,9 +17,19 @@ const ANSWERS = [
   { mode: 'forward', key: 'forward', icon: 'ion:arrow-redo-outline', label: 'email_inbox.thread.forward' },
 ] as const;
 const opened = ref<Event | null>(null);
+/** «Move» was chosen: told once its menu has left the screen, since the email's conversation closes after it and
+ *  would leave the menu behind it, catching every tap. */
+let moving = false;
 
 function move(): void {
+  moving = true;
   opened.value = null;
+}
+
+function closed(): void {
+  opened.value = null;
+  if (!moving) return;
+  moving = false;
   emit('move');
 }
 </script>
@@ -62,7 +72,7 @@ function move(): void {
         :is-open="opened !== null"
         :event="opened ?? undefined"
         alignment="end"
-        @did-dismiss="opened = null"
+        @did-dismiss="closed"
       >
         <ion-list lines="none">
           <ion-item

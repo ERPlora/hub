@@ -40,6 +40,8 @@ describe('MessageActions', () => {
     const option = m.find('msg-move-to-new');
     expect([markupText(option.html()), iconOf(option)]).toEqual(['Move to a new conversation', 'git-branch-outline']);
     await click(option.element);
+    expect(m.wrapper.emitted('move'), 'not while its menu is still on the screen').toBeUndefined();
+    m.wrapper.findComponent(PopoverStub).vm.$emit('didDismiss');
     expect(m.wrapper.emitted('move')).toEqual([[]]);
   });
 

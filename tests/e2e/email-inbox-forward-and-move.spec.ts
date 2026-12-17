@@ -55,6 +55,7 @@ const lastMessage = (page: Page) => opened(page).locator('[data-testid=email-inb
 /** Lucía's email about another matter, opened when the thread folds it. */
 async function otherMatter(page: Page) {
   const found = opened(page).locator('[data-testid=email-inbox-message]', { hasText: 'Otra cosa' }).first();
+  await expect(found).toBeVisible();
   const summary = found.locator('[data-testid=email-inbox-message-summary]');
   if (await summary.isVisible()) await summary.click();
   await expect(found.locator('[data-testid=email-inbox-message-reply]')).toBeVisible();
