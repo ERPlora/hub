@@ -120,12 +120,19 @@ test('an email about another matter moves to a conversation of its own, «Undo»
   await openContact(page, 'Lucía');
   const from = new URL(page.url()).searchParams.get('conversation');
   const other = await otherMatter(page);
-  await other.locator('[data-testid=email-inbox-message-more]').click();
   const move = page.locator('[data-testid=email-inbox-message-move-to-new]');
+  // Its menu, opened again at each size: a popover stays where it opened.
   await capturedAtSizes(page, 'email-inbox-move-to-new', SIZES, async () => {
-    if (!(await move.isVisible())) await other.locator('[data-testid=email-inbox-message-more]').click();
+    if (await move.isVisible()) {
+      await page.keyboard.press('Escape');
+      await expect(move).toBeHidden();
+    }
+    await other.locator('[data-testid=email-inbox-message-more]').click();
     await expect(move).toBeVisible();
   });
+  await page.keyboard.press('Escape');
+  await expect(move).toBeHidden();
+  await other.locator('[data-testid=email-inbox-message-more]').click();
   await move.click();
   const notice = page.getByTestId('toast').filter({ hasText: 'Movido a una conversación nueva' }).first();
   await expect(notice).toBeVisible();

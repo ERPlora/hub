@@ -45,19 +45,22 @@ const showAddress = computed(() => !!props.conversation.contact_address && props
         </span>
       </p>
     </div>
-    <MessageActions
+    <span
       v-if="canReply"
-      testid="email-inbox-head"
-      :can-move="false"
-      :busy="busy"
-      @answer="(mode) => emit('answer', mode)"
-    />
-    <MoveMenu
-      v-if="canReply"
-      :view="conversation.view"
-      :busy="busy"
-      @move="(change) => emit('move', change)"
-    />
+      class="ei-head__actions"
+    >
+      <MessageActions
+        testid="email-inbox-head"
+        :can-move="false"
+        :busy="busy"
+        @answer="(mode) => emit('answer', mode)"
+      />
+      <MoveMenu
+        :view="conversation.view"
+        :busy="busy"
+        @move="(change) => emit('move', change)"
+      />
+    </span>
   </header>
 </template>
 
@@ -69,8 +72,14 @@ const showAddress = computed(() => !!props.conversation.contact_address && props
   gap: 8px 12px;
 }
 .ei-head__who {
-  flex: 1 1 12rem;
+  flex: 1 1 8rem;
   min-width: 0;
+}
+.ei-head__actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
 }
 .ei-head__who p {
   margin: 0;

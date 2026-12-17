@@ -4,7 +4,7 @@
 // button unless it already has someone, and «Subject» for a new email.
 import { useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { AccountOut } from '../operations/accounts';
@@ -34,8 +34,11 @@ const SUGGESTED = 8;
 
 const t = useT();
 const client = useLiveClient();
+// Each line opens with its button, and on its own once someone is in it (a reply to all, a draft read back).
 const copying = ref(cc.value.length > 0);
 const blind = ref(bcc.value.length > 0);
+watch(cc, (now) => now.length > 0 && (copying.value = true));
+watch(bcc, (now) => now.length > 0 && (blind.value = true));
 
 async function suggest(text: string): Promise<Recipient[]> {
   const page = await client.api.call('customer.customer.list', { search: text, limit: SUGGESTED });

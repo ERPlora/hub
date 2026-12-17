@@ -32,6 +32,12 @@ describe('EmailFields', () => {
     expect(m.find('f-cc').exists()).toBe(true);
   });
 
+  it('opens «Cc» and «Bcc» when the Hub puts someone in them after it showed, as a reply to all does', async () => {
+    const m = await mountFields();
+    await m.wrapper.setProps({ cc: [LUCIA], bcc: [LUCIA] });
+    expect([m.find('f-cc').exists(), m.find('f-bcc').exists()]).toEqual([true, true]);
+  });
+
   it('keeps «Bcc» behind its own button, and open when it already has someone', async () => {
     const m = await mountFields();
     expect(m.find('f-bcc').exists()).toBe(false);
