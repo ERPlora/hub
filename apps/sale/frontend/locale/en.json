@@ -404,7 +404,6 @@
       "title": "Document",
       "loading": "Loading document…",
       "error": "Error loading the document",
-      "close": "Close",
       "bookNext": "Book next appointment",
       "print": "Print",
       "printFailed": "Could not print",

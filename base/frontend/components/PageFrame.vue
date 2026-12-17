@@ -1,26 +1,31 @@
 <script setup lang="ts">
-// The A4 the server prints for an invoice or a quote, shown as it is: framed from its own route, isolated (it runs
-// nothing; of the same origin, so the screen measures it and prints it), at its own width and as tall as its page, and
-// shrunk to the width of a narrower screen. Until it arrives, and while the page has no route to give it yet (`src`
-// null), the shape of a sheet; a new route frames it again. What arrives instead of the page (a refusal, a failure) is
-// said, with the server's words when it has them, and loads again on «Retry».
+// A page the server makes, shown as it is (an invoice's A4, the tables' QR cards): framed from its own route, isolated
+// (it runs nothing; of the same origin, so the screen measures it and prints it), at an A4's width and as tall as its
+// page, and shrunk to the width of a narrower screen. Until it arrives, and while the screen has no route to give it yet
+// (`src` null), the shape of a sheet; a new route frames it again. What arrives instead of the page (a refusal, a
+// failure: anything without the element only the page carries, `marker`) is said, with the server's words when it has
+// them, and loads again on «Retry».
 import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton, IonSkeletonText } from '@ionic/vue';
 import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
-import { printFrame } from '../../../../base/frontend/lib/print';
-import { useT } from '../composables/useT';
-import './quote-sheet.css';
-import './sheet-pieces.css';
+import { useBaseI18n } from '../lib/i18n';
+import { printFrame } from '../lib/print';
 
-const props = defineProps<{ src: string | null; title: string; testid: string }>();
+const props = defineProps<{
+  src: string | null;
+  title: string;
+  testid: string;
+  /** A selector only the expected page matches (`.sheet`): what tells it from a refusal. */
+  marker: string;
+}>();
 const emit = defineEmits<{ ready: [] }>();
 
 /** An A4 sheet's width on screen, in CSS pixels (210 mm). */
 const A4_WIDTH = (210 / 25.4) * 96;
 const SKELETON = [40, 30, 90, 70, 100, 100, 100, 60];
 
-const t = useT();
+const { t } = useBaseI18n();
 const stage = useTemplateRef<HTMLElement>('stage');
 const frame = useTemplateRef<HTMLIFrameElement>('frame');
 const state = shallowRef<'loading' | 'ready' | 'failed'>('loading');
@@ -31,7 +36,7 @@ const loads = shallowRef(0);
 
 function arrived(): void {
   const doc = frame.value?.contentDocument;
-  if (doc?.querySelector('.sheet')) {
+  if (doc?.querySelector(props.marker)) {
     height.value = doc.documentElement.scrollHeight;
     state.value = 'ready';
     emit('ready');
@@ -81,12 +86,12 @@ defineExpose({ print });
 </script>
 
 <template>
-  <div class="document-frame">
+  <div class="page-frame">
     <InlineFeedback
       v-if="state === 'failed'"
       tone="danger"
       role="alert"
-      :heading="t('invoice.page.loadError')"
+      :heading="t('base.pageFrame.loadError')"
       :data-testid="`${props.testid}-error`"
     >
       {{ refusal }}
@@ -96,13 +101,13 @@ defineExpose({ print });
           :data-testid="`${props.testid}-retry`"
           @click="reload"
         >
-          {{ t('invoice.live.retry') }}
+          {{ t('base.pageFrame.retry') }}
         </ion-button>
       </template>
     </InlineFeedback>
     <article
       v-if="state === 'loading'"
-      class="sheet-paper sheet-paper--loading"
+      class="page-frame__loading"
       :data-testid="`${props.testid}-loading`"
     >
       <ion-skeleton-text
@@ -114,8 +119,8 @@ defineExpose({ print });
     </article>
     <div
       ref="stage"
-      class="document-frame__stage"
-      :class="{ 'document-frame__stage--waiting': state !== 'ready' }"
+      class="page-frame__stage"
+      :class="{ 'page-frame__stage--waiting': state !== 'ready' }"
       :style="{ height: `${height * scale}px` }"
       :data-testid="props.testid"
     >
@@ -123,7 +128,7 @@ defineExpose({ print });
         v-if="props.src"
         ref="frame"
         :key="loads"
-        class="document-frame__paper"
+        class="page-frame__paper"
         :src="props.src"
         :title="props.title"
         sandbox="allow-same-origin allow-modals"
@@ -134,3 +139,57 @@ defineExpose({ print });
     </div>
   </div>
 </template>
+
+<style scoped>
+/* The page at its own width (210 mm) and as tall as it is: the screen scrolls it, never the frame. On a narrower screen
+   the frame shrinks to the width (its `transform`) and its stage keeps the shrunk height. The page inside is the
+   paper, white whatever the theme, as in the PDF. */
+.page-frame {
+  display: grid;
+  gap: 10px;
+  /* The sheet and its two side rules. */
+  width: min(calc(210mm + 2px), 100%);
+}
+.page-frame__loading {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  box-sizing: border-box;
+  aspect-ratio: 210 / 297;
+  max-height: 70vh;
+  padding: 48px 56px;
+  border: 1px solid var(--ion-border-color);
+  border-radius: 4px;
+  background: var(--ion-card-background);
+  box-shadow: var(--ep-shadow-md);
+}
+.page-frame__stage {
+  overflow: hidden;
+  border: 1px solid var(--ion-border-color);
+  border-radius: 4px;
+  box-shadow: var(--ep-shadow-md);
+}
+.page-frame__stage--waiting {
+  visibility: hidden;
+  border: 0;
+  box-shadow: none;
+}
+.page-frame__paper {
+  display: block;
+  width: 210mm;
+  border: 0;
+  transform-origin: top left;
+}
+@media (max-width: 767px) {
+  /* On a phone the paper runs from edge to edge of its card, edged above and below only. */
+  .page-frame__loading {
+    padding: 24px 16px;
+  }
+  .page-frame__loading,
+  .page-frame__stage {
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+</style>

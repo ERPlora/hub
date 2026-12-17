@@ -152,7 +152,6 @@
       }
     },
     "page": {
-      "loadError": "The document could not be loaded",
       "recordUnreadable": "Its VeriFactu record could not be read, and an invoice is never shown or printed without its QR."
     },
     "email": {

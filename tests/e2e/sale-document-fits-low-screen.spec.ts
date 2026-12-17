@@ -30,14 +30,14 @@ function fitOf(modal: Locator): Promise<WindowFit> {
   return windowFit(modal, {
     '✕': '[data-testid=sale-document-close]',
     'print button': '[data-testid=sale-document-print]',
-    footer: '.sale-doc-modal__footer',
+    footer: '.ep-paper-modal__footer',
     paper: '[data-testid=sale-receipt]',
   });
 }
 
 /** The ticket scrolled to its end inside the window: its last line ends above the footer. */
 async function scrolledToTheEnd(modal: Locator): Promise<WindowFit> {
-  await modal.locator('ion-content.sale-doc-modal__body').evaluate(async (content) => {
+  await modal.locator('ion-content.ep-paper-modal__body').evaluate(async (content) => {
     await (content as HTMLElement & { scrollToBottom(duration?: number): Promise<void> }).scrollToBottom(0);
   });
   return fitOf(modal);

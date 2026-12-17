@@ -152,7 +152,6 @@
       }
     },
     "page": {
-      "loadError": "No se pudo cargar el documento",
       "recordUnreadable": "No se pudo leer su registro de VeriFactu, y una factura nunca se enseña ni se imprime sin su QR."
     },
     "email": {
