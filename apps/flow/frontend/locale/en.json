@@ -1763,6 +1763,7 @@
       "verifactu__record__by_invoice": "Find the tax record of an invoice",
       "verifactu__record__create": "Create a tax record",
       "verifactu__record__get": "Read a tax record",
+      "verifactu__record__invoice": "Find the invoice to register by its number",
       "verifactu__record__list": "Look for tax records",
       "verifactu__representation__model": "Read the representation model",
       "verifactu__stats__compliance_summary": "Read the VeriFactu compliance summary",

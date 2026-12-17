@@ -330,6 +330,12 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "The caller's own staff record, its id and name only, never the pay: a cashier who does not see the team "
         "still sells as herself (SALE-F16).",
     ),
+    "verifactu.record.find": (
+        CHECKED_INSIDE,
+        "verifactu.correct_record or verifactu.transmit_record, what correcting, cancelling, sending, reconciling and "
+        "retrying a record ask for: it finds the record they take by its invoice's number before the assistant's card "
+        "(VERIFACTU-F22, F24, F25, F27, F30, BASE-F97); no route and no assistant tool.",
+    ),
     "website.public.catalog": (PUBLIC, "The published website's catalogue, for its visitors."),
     "website.public.look": (
         PUBLIC,

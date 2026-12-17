@@ -1073,6 +1073,12 @@ asistente no los ofrece y se hacen en **VeriFactu → Configuración** («Mi cer
 la API. Pensado para la voz: un registro se nombra por el **número de su
 factura** (`TICKET-2026-000012`) o por su secuencia; un emisor, por su NIF.
 
+Un registro dicho por el número de su factura (el último registro de esa factura) y una factura que sellar dicha por su
+número se buscan como los buscará la acción, y la tarjeta del asistente enseña lo que encuentra. Si el número no es de
+ningún registro o de ninguna factura, no sale tarjeta: el asistente dice que no existe y pregunta cuál. El «sí» vale
+solo para lo que enseñó la tarjeta: si antes de confirmar la factura tiene un registro más nuevo (su anulación), no se
+toca nada.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -1255,6 +1261,13 @@ sale «Registro: TICKET-2026-000012», nunca su id. Sellar una factura por su id
 en una transacción de solo lectura: quien no puede ver los registros o las facturas, un id que no existe o el de otro
 negocio, y una automatización sin nadie detrás, no ven esa línea. La marca de cada dato está en `card_names.py`
 (`base.E009` la comprueba al arrancar). Test: `test_card_names.py`.
+
+Dicho por su número y no por su id, el registro lo busca `verifactu.record.find` y la factura que sellar,
+`verifactu.record.invoice` (`queries/said.py`), igual que la acción (`find_record` y `find_invoice`), y cada escritura los
+declara como su comprobación (`"check"` de su `ai=`): un número que no es de nadie no saca tarjeta, y el «sí» solo vale
+para el registro que la tarjeta encontró. Piden el permiso de la escritura (subsanar o anular, o enviar a la AEAT; sellar
+para la factura), nunca el de ver los registros, y no son herramienta del asistente ni tienen ruta. El número al lado del
+id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `test_said.py`.
 
 ### La cadena, la huella y el QR
 
