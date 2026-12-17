@@ -6,13 +6,17 @@
 // own tab; coming back in the same browser, the email's link (`/chat/<key>`) in another, a link that opens nothing, and
 // the same email
 // in a third, whose message goes in the conversation without showing anything of it while its link goes to that email,
-// which then opens it all; and the device's limit reached with real calls, said above the box with the draft kept. Each
-// screen captured in the three sizes, in Spanish.
+// which then opens it all; and the device's limit reached with real calls, said above the box with the draft kept. On an
+// Android phone, without a website, the box to write in stays in sight above the keyboard and the page comes back to its
+// top once sent. Each screen captured in the three sizes, in Spanish.
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { shown } from './page-on-view';
 import {
+  androidPhone,
   atEachSize,
+  boxAboveTheKeyboard,
   BUSINESS,
   CHAT_PAGE,
   chatSpec,
@@ -31,6 +35,7 @@ import {
   sendButton,
   sendFailed,
   sendThroughTheDoor,
+  sentOnThePhone,
   startChat,
   teamAt,
   writeWithEmail,
@@ -76,6 +81,22 @@ test('CHAT-F06: a customer writes with their email, unconfirmed, and the message
   const { context } = await teamAt(browser, '/');
   const started = await conversationOf(context, LUCIA);
   expect(started, 'a new conversation in the team’s list').toMatchObject({ email: LUCIA, display_name: LUCIA, status: 'open', unread: true });
+});
+
+test('CHAT-F06: on an Android phone, without a website, the box to write in stays in sight above the keyboard, and once sent', async ({ browser }) => {
+  forgetChatLimits();
+  const { context, page } = await androidPhone(browser);
+  try {
+    await openChat(page);
+    await expect(shown(page).getByTestId('chat-door-site-bar')).toHaveCount(0);
+    await boxAboveTheKeyboard(page);
+    await capture(page, 'chat-phone-keyboard');
+    await sentOnThePhone(page, `movil.${Date.now()}@cliente.example`, '¿A qué hora abrís mañana?');
+    await expect(page.getByTestId('chat-door-title')).toBeInViewport({ ratio: 1 });
+    await capture(page, 'chat-phone-sent');
+  } finally {
+    await context.close();
+  }
 });
 
 test('CHAT-F07: a text with a photo and a PDF shows the photo in place and the PDF as a link, both open', async ({ browser }) => {

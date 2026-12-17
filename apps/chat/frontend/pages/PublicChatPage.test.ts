@@ -106,6 +106,13 @@ describe('PublicChatPage', () => {
     expect([s.inDoc('chat-door-site-bar'), s.inDoc('chat-door-site-footer')], 'without a website, no bar nor footer').toEqual([null, null]);
   });
 
+  it('without a website «Chat» is the line under the business’s name from the start, also while the name is coming', async () => {
+    door({ 'chat.public.page': [new ApiError(503, 'base.hub_busy', 'The business is busy.')] });
+    const s = await open();
+    const header = () => s.find('chat-column').find('.chat-column__header').classes();
+    expect(header()).not.toContain('chat-column__header--heading');
+  });
+
   it('wears the published website’s bar and footer around the conversation, «Chat» marked, also on an email’s link', async () => {
     for (const path of ['/chat', `/chat/${KEY}`]) {
       door({ 'chat.public.page': PAGE, 'chat.public.messages': { messages: [], has_more: false, emails: true } }, { look: SITE });
@@ -120,6 +127,7 @@ describe('PublicChatPage', () => {
       expect([s.find('chat-door-business-name').exists(), s.find('chat-door-business-logo').exists()], path).toEqual([false, false]);
       expect(s.find('chat-door-title').text(), path).toBe('Chat');
       expect(s.follows('chat-door-back', 'chat-door-title'), path).toBe(true);
+      expect(s.find('chat-column').find('.chat-column__header').classes(), path).toContain('chat-column__header--heading');
     }
   });
 
@@ -134,6 +142,7 @@ describe('PublicChatPage', () => {
     // The window says whose chat it is as the website around it does: by the name and the logo of its bar.
     expect(s.find('chat-door-business-name').text()).toBe('Pepe’s Bakery');
     expect(s.find('chat-door-business-logo').attributes('src')).toBe(SITE.logo_url);
+    expect(s.find('chat-column').find('.chat-column__header').classes()).not.toContain('chat-column__header--heading');
   });
 
   it('sends the first message through the door, with the email', async () => {

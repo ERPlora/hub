@@ -4,7 +4,8 @@
 // which the CSP allows where it forbids a <style>. A site in «auto» follows the visitor's device; one in light or dark
 // stays so whatever the device says. The page and its cards are on the site's page colour, as the website's own cards;
 // its bands (the footer) and the fields Ionic paints in its «light» colour (the box to write a message in), on the
-// site's surface.
+// site's surface. A notice keeps the Hub theme's colours of its tone, those of the mode the website shows: the device's
+// would set a dark tint under the site's dark text, or the other way round.
 import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue';
 
 import { type MatchMedia, useMediaQuery } from './media-query';
@@ -47,6 +48,39 @@ export interface LookLink {
   href: string;
   label: string;
 }
+
+/** Ionic's «danger» of the Hub theme, the same in light and in dark. */
+const DANGER = {
+  '--ion-color-danger': '#d6404f',
+  '--ion-color-danger-rgb': '214, 64, 79',
+  '--ion-color-danger-contrast': '#ffffff',
+  '--ion-color-danger-contrast-rgb': '255, 255, 255',
+  '--ion-color-danger-shade': '#bc3846',
+  '--ion-color-danger-tint': '#da5361',
+};
+
+/** The Hub theme's colours of a notice's tone and of Ionic's «danger» (theme/variables.css of `@erplora/ui`), by mode;
+ *  public-look.test.ts holds them to the theme's. */
+export const THEME_TONES: Readonly<Record<'light' | 'dark', Readonly<Record<string, string>>>> = {
+  light: {
+    '--ep-success-tint': '#e5f2ea',
+    '--ep-success-text': '#176b38',
+    '--ep-warning-tint': '#fcf5e3',
+    '--ep-warning-text': '#7a4f00',
+    '--ep-danger-tint': '#fae8ea',
+    '--ep-danger-text': '#b42f3f',
+    ...DANGER,
+  },
+  dark: {
+    '--ep-success-tint': '#1c2f27',
+    '--ep-success-text': '#3fbf6e',
+    '--ep-warning-tint': '#332c1b',
+    '--ep-warning-text': '#e8a912',
+    '--ep-danger-tint': '#352429',
+    '--ep-danger-text': '#f0707c',
+    ...DANGER,
+  },
+};
 
 /** The parts of the page a template always paints dark, whatever the page's mode: Bold's bar and footer, as the
  *  website's own (`data-bs-theme="dark"` in its template). */
@@ -99,6 +133,7 @@ export function lookStyle(look: PublicLook, dark: boolean): Record<string, strin
     '--ep-surface-muted': surface,
     '--ep-primary-tint': `color-mix(in srgb, ${primary} 12%, ${surface})`,
     '--ep-primary-text': colours.link,
+    ...THEME_TONES[dark ? 'dark' : 'light'],
     '--ion-font-family': look.letters.text,
     '--site-display-font': look.letters.display,
     ...Object.fromEntries(STEPS.map((step) => [`--ion-color-step-${step}`, `color-mix(in srgb, ${text} ${step / 10}%, ${bg})`])),

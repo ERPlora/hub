@@ -32,10 +32,11 @@ describe('ChatColumn', () => {
     expect(s.find('chat-door-title').text()).toBe('Chat');
   });
 
-  it('under a name «Chat» is a line of it; without one (the website’s bar names the business), the heading', async () => {
-    const named = await column();
-    expect(named.find('chat-column').find('.chat-column__header').classes()).toContain('chat-column__header--named');
-    const unnamed = await column({ businessName: '', logoUrl: '' });
-    expect(unnamed.find('chat-column').find('.chat-column__header').classes()).not.toContain('chat-column__header--named');
+  it('under the website’s bar, which names the business, «Chat» is the heading; elsewhere a line, with a name or not yet', async () => {
+    const header = async (props: Record<string, unknown>) =>
+      (await column(props)).find('chat-column').find('.chat-column__header').classes();
+    expect(await header({ underSiteBar: true, businessName: '', logoUrl: '' })).toContain('chat-column__header--heading');
+    expect(await header({})).not.toContain('chat-column__header--heading');
+    expect(await header({ businessName: '', logoUrl: '' })).not.toContain('chat-column__header--heading');
   });
 });

@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
-import { type Browser, type BrowserContext, expect, type Frame, type Locator, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, devices, expect, type Frame, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { type Registration, registerBusinessIn, registrationOf } from './business';
@@ -165,6 +165,87 @@ export async function expectRoomInFrame(page: Page, parts: Locator[]): Promise<v
     const gaps = { left: box!.x - frame!.x, right: frame!.x + frame!.width - box!.x - box!.width, bottom: frame!.y + frame!.height - box!.y - box!.height };
     expect(Math.min(gaps.left, gaps.right, gaps.bottom), `${part}: ${JSON.stringify(gaps)} from the frame`).toBeGreaterThanOrEqual(8);
   }
+}
+
+/** A phone's screen, 390 px wide. */
+export const PHONE = { width: 390, height: 844 };
+/** The keyboard's height Ionic reckons with on a phone in the browser (its `keyboardHeight`). */
+export const KEYBOARD = 290;
+
+/** An Android phone without a session, in Spanish: Ionic moves a field it is tapped on above the keyboard. */
+export async function androidPhone(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ ...devices['Pixel 7'], viewport: PHONE, locale: 'es-ES' });
+  return { context, page: await context.newPage() };
+}
+
+/** `box` is in the window and nothing covers its middle. */
+export async function inSightUncovered(box: Locator, where: string): Promise<void> {
+  await expect(box, `the box to write in, ${where}`).toBeInViewport({ ratio: 1 });
+  const covered = await box.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return !(top && (el.contains(top) || top.contains(el) || el.closest('ion-textarea')?.contains(top)));
+  });
+  expect(covered, `nothing over the box to write in, ${where}`).toBe(false);
+}
+
+async function bottomOf(box: Locator): Promise<number> {
+  const rect = await box.boundingBox();
+  return rect ? rect.y + rect.height : Number.POSITIVE_INFINITY;
+}
+
+/** The box to write in of `scope` tapped on the phone: it has the cursor, above where the keyboard comes out, with
+ *  nothing over it. While Ionic moves it up it shows a copy of it in its place, gone once the box is there. */
+export async function boxAboveTheKeyboard(scope: Page | Locator): Promise<void> {
+  await inSightUncovered(composerBox(scope), 'before tapping it');
+  await composerBox(scope).tap();
+  await expect(scope.locator('.cloned-input')).toHaveCount(0);
+  await expect(composerBox(scope)).toBeFocused();
+  await expect
+    .poll(() => bottomOf(composerBox(scope)), { message: 'the box to write in above where the keyboard comes out' })
+    .toBeLessThanOrEqual(PHONE.height - KEYBOARD);
+  await inSightUncovered(composerBox(scope), 'with the keyboard out');
+}
+
+/** On the phone, `text` sent with `email` from the box above the keyboard: the keyboard gone, the page is back at the top
+ *  of its screen, with the message just sent and the box in sight. */
+export async function sentOnThePhone(scope: Page | Locator, email: string, text: string): Promise<void> {
+  await inView(scope).getByTestId('chat-start-email').locator('input').fill(email);
+  await composerBox(scope).fill(text);
+  await sendButton(scope).tap();
+  await expect(inView(scope).getByTestId('chat-start-email')).toHaveCount(0);
+  await expect(messagesBy(scope, 'customer')).toHaveCount(1);
+  await expect(messagesBy(scope, 'customer')).toBeInViewport({ ratio: 1 });
+  await inSightUncovered(composerBox(scope), 'after sending');
+}
+
+/** WCAG contrast of `part`'s text (or icon) against what shows behind it: its ancestors' backgrounds, those that let
+ *  the one under them show through laid over it. */
+export function contrastOnScreen(part: Locator): Promise<number> {
+  return part.evaluate((el) => {
+    const ink = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const rgba = (css: string): number[] => {
+      ink.clearRect(0, 0, 1, 1);
+      ink.fillStyle = css;
+      ink.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = ink.getImageData(0, 0, 1, 1).data;
+      return [r, g, b, a / 255];
+    };
+    const over = (top: number[], below: number[]) => top.slice(0, 3).map((value, i) => value * top[3] + below[i] * (1 - top[3]));
+    const layers: number[][] = [];
+    for (let node: Element | null = el; node; node = node.parentElement) {
+      const colour = rgba(getComputedStyle(node).backgroundColor);
+      if (colour[3] > 0) layers.push(colour);
+      if (colour[3] === 1) break;
+    }
+    const behind = layers.reduceRight<number[]>((below, layer) => [...over(layer, below), 1], [255, 255, 255, 1]);
+    const luminance = (rgb: number[]) => {
+      const [r, g, b] = rgb.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [fg, bg] = [luminance(over(rgba(getComputedStyle(el).color), behind)), luminance(behind)];
+    return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+  });
 }
 
 /** `text` written in the box and sent: it is the newest message of `author` on view. */

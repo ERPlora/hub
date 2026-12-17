@@ -26,10 +26,12 @@ const { api, recaptchaSiteKey, slug, look } = openDoor(useLiveClient().config);
 const framed = !!window.frameElement;
 const page = shallowRef<PublicPageOut | null>(null);
 const loadError = shallowRef<ApiError | null>(null);
-/** Who the column says the chat is of: no one under the website's bar, which says it; in the website's window, the
- *  name and the logo of its bar, as the website around it shows them; without a website, the business's own. */
+/** The website's bar is above the page and says whose chat it is. */
+const underSiteBar = !!look && !framed;
+/** Who the column says the chat is of: no one under the website's bar; in the website's window, the name and the logo
+ *  of its bar, as the website around it shows them; without a website, the business's own. */
 const named = computed(() => {
-  if (look && !framed) return { name: '', logo: '' };
+  if (underSiteBar) return { name: '', logo: '' };
   if (look) return { name: look.name, logo: look.logo_url };
   return { name: page.value?.business_name ?? '', logo: page.value?.logo_url ?? '' };
 });
@@ -61,6 +63,7 @@ void load();
       :business-name="named.name"
       :logo-url="named.logo"
       :website-url="framed ? '' : page?.website_url"
+      :under-site-bar="underSiteBar"
     >
       <InlineFeedback
         v-if="loadError"

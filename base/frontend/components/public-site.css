@@ -28,10 +28,11 @@
  * edge to edge, so here the page drops both and each part keeps its own room. */
 ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content,
 ion-router-outlet#main.split-pane-main > .ion-page.public-site--fill > ion-content {
-  --padding-start: 0;
-  --padding-end: 0;
-  --padding-top: 0;
-  --padding-bottom: 0;
+  /* With a unit: Ionic adds the keyboard's room to the bottom one in a calc(), where a bare 0 is no length. */
+  --padding-start: 0px;
+  --padding-end: 0px;
+  --padding-top: 0px;
+  --padding-bottom: 0px;
   border-radius: 0;
 }
 ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::part(background),

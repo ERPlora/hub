@@ -12,6 +12,8 @@ defineProps<{
   logoUrl: string;
   /** Where the business's published website is; '' without a way back to it. */
   websiteUrl?: string;
+  /** The website's bar above names the business: «Chat» is the column's heading, not a line under a name. */
+  underSiteBar?: boolean;
 }>();
 </script>
 
@@ -21,7 +23,7 @@ defineProps<{
     data-testid="chat-column"
   >
     <div class="chat-column__frame">
-      <div :class="['chat-column__header', { 'chat-column__header--named': businessName }]">
+      <div :class="['chat-column__header', { 'chat-column__header--heading': underSiteBar }]">
         <ion-button
           v-if="websiteUrl"
           fill="clear"
@@ -82,14 +84,15 @@ defineProps<{
 .chat-column__header :deep(.public-header__name) {
   margin: 0;
 }
-/* Alone, «Chat» is the column's heading; under the business's name, a line of it. */
 .chat-column__header :deep(.public-header__title) {
-  font-size: 1.125rem;
-}
-.chat-column__header--named :deep(.public-header__title) {
   font-size: 0.8125rem;
   font-weight: 400;
   color: var(--ep-text-muted);
+}
+.chat-column__header--heading :deep(.public-header__title) {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: inherit;
 }
 .chat-column__body {
   display: flex;

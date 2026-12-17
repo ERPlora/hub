@@ -6,13 +6,31 @@
 //     the same edges, colours, letters of the name, links, «Entrar» and «Menú», with «Chat» marked; its background and
 //     letters are the website's, the conversation is under the bar and the box to write in is on the first screen;
 //   - the chat window over the website wears the website's colours and letters, without its bar and footer;
-//   - on an Android phone the box to write in stays in sight above the keyboard and under nothing once tapped, and after
-//     sending the page is back at the top of its screen, with the message just sent in sight.
+//   - on an Android phone, on the page and in the website's window, the box to write in stays in sight above the keyboard
+//     and under nothing once tapped, and after sending the page is back at the top of its screen, with the message just
+//     sent in sight;
+//   - a notice (the link sent to an email that already has a conversation) reads in the colours of the website's mode,
+//     a website in light on a device in dark and the other way round: its words at 4.5:1 at least, its icon at 3:1.
 // Each size is captured: the website, the chat page and the window over the website.
-import { devices, expect, type FrameLocator, type Locator, type Page, test } from '@playwright/test';
+import { expect, type FrameLocator, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { composerBox, emailField, messagesBy, sendButton, teamAt, websiteChatSpec } from './chat-helpers';
+import {
+  androidPhone,
+  boxAboveTheKeyboard,
+  composerBox,
+  contrastOnScreen,
+  emailField,
+  forgetChatLimits,
+  inSightUncovered,
+  openChat,
+  PHONE,
+  sentOnThePhone,
+  teamAt,
+  visitorWrites,
+  websiteChatSpec,
+  writeWithEmail,
+} from './chat-helpers';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { expectSameChrome, TEMPLATE_LETTERS, TEMPLATES } from './public-site-chrome';
 import { A } from './stack';
@@ -29,9 +47,6 @@ const THEMES: Record<(typeof TEMPLATES)[number], { palette: string; mode: string
   minimal: { palette: 'sand', mode: 'light' },
   bold: { palette: 'midnight', mode: 'dark' },
 };
-const PHONE = { width: 390, height: 844 };
-/** The keyboard's height Ionic reckons with on a phone in the browser (its `keyboardHeight`). */
-const KEYBOARD = 290;
 const chatWindow = (page: Page) => page.locator('#ws-chat-window');
 /** The chat page inside the window's frame. */
 const inWindow = (page: Page): FrameLocator => page.frameLocator('#ws-chat-window iframe');
@@ -49,23 +64,6 @@ function labelOffCentre(field: Locator): Promise<number> {
     };
     return Math.abs(middle(el.querySelector('.label-text')) - middle(el.querySelector('input')));
   });
-}
-
-/** Where the bottom of `box` is down the window. */
-async function bottomOf(box: Locator): Promise<number> {
-  const rect = await box.boundingBox();
-  return rect ? rect.y + rect.height : Number.POSITIVE_INFINITY;
-}
-
-/** `box` is in the window and nothing covers its middle. */
-async function inSightUncovered(box: Locator, where: string): Promise<void> {
-  await expect(box, `the box to write in, ${where}`).toBeInViewport({ ratio: 1 });
-  const covered = await box.evaluate((el) => {
-    const rect = el.getBoundingClientRect();
-    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    return !(top && (el.contains(top) || top.contains(el) || el.closest('ion-textarea')?.contains(top)));
-  });
-  expect(covered, `nothing over the box to write in, ${where}`).toBe(false);
 }
 
 async function wearsTheWebsite(website: Page, chat: Page, at: { template: (typeof TEMPLATES)[number]; where: string; width: number }): Promise<void> {
@@ -145,32 +143,66 @@ test('CHAT-F06 CHAT-F20: in each template the chat page wears the website’s ba
 
 test('CHAT-F06: on an Android phone the box to write in stays in sight above the keyboard once tapped, and once sent the page is back at its top', async ({ browser }) => {
   forgetWebsiteAnswer('chat');
-  const context = await browser.newContext({ ...devices['Pixel 7'], viewport: PHONE, locale: 'es-ES' });
+  forgetChatLimits();
+  const { context, page } = await androidPhone(browser);
   try {
-    const page = await context.newPage();
     await page.goto(`${A}/chat`);
     await expect(shown(page).getByTestId('chat-door-site-bar')).toBeVisible();
-    await inSightUncovered(composerBox(page), 'before tapping it');
-    await composerBox(page).tap();
-    // While Ionic scrolls the box up it shows a copy of it in its place, and takes the copy away once there.
-    await expect(page.locator('.cloned-input')).toHaveCount(0);
-    await expect(composerBox(page)).toBeFocused();
-    await expect
-      .poll(() => bottomOf(composerBox(page)), { message: 'the box to write in above where the keyboard comes up' })
-      .toBeLessThanOrEqual(PHONE.height - KEYBOARD);
-    await inSightUncovered(composerBox(page), 'with the keyboard up');
+    await boxAboveTheKeyboard(page);
     await capture(page, 'chat-look-phone-keyboard');
-    await emailField(page).locator('input').fill(`teclado.${Date.now()}@cliente.example`);
-    await composerBox(page).fill('¿Abrís el domingo?');
-    await sendButton(page).tap();
-    await expect(shown(page).getByTestId('chat-start-email')).toHaveCount(0);
-    // The keyboard gone, the page is back at the top of its screen: the bar, the message just sent and the box.
-    await expect(messagesBy(page, 'customer')).toHaveCount(1);
-    await expect(messagesBy(page, 'customer')).toBeInViewport({ ratio: 1 });
+    await sentOnThePhone(page, `teclado.${Date.now()}@cliente.example`, '¿Abrís el domingo?');
     await expect(shown(page).getByTestId('chat-door-site-bar')).toBeInViewport({ ratio: 1 });
-    await inSightUncovered(composerBox(page), 'after sending');
     await capture(page, 'chat-look-phone-sent');
   } finally {
     await context.close();
+  }
+});
+
+test('CHAT-F20: on an Android phone, in the website’s window, the box to write in stays in sight above the keyboard, and once sent', async ({ browser }) => {
+  forgetWebsiteAnswer('chat');
+  forgetChatLimits();
+  const { context, page } = await androidPhone(browser);
+  try {
+    await page.goto(`${A}/`);
+    await page.locator('button[data-ep-chat]').tap();
+    await expect(chatWindow(page)).toHaveClass(/\bshow\b/);
+    const chat = inWindow(page).locator('body');
+    await expect(chat.getByTestId('chat-door-title')).toHaveText('Chat');
+    await boxAboveTheKeyboard(chat);
+    await capture(page, 'chat-look-window-phone-keyboard');
+    await sentOnThePhone(chat, `ventana.teclado.${Date.now()}@cliente.example`, '¿Tenéis terraza?');
+    await capture(page, 'chat-look-window-phone-sent');
+  } finally {
+    await context.close();
+  }
+});
+
+/** A website in light and a device in dark, and the other way round. */
+const CROSSED = [
+  { name: 'light-site-dark-device', template: 'classic', theme: { palette: 'terracotta', mode: 'light' }, device: 'dark' },
+  { name: 'dark-site-light-device', template: 'modern', theme: { palette: 'ocean', mode: 'dark' }, device: 'light' },
+] as const;
+
+test('CHAT-F06: a notice reads in the colours of the website’s mode, also when the device is in the other one', async ({ browser }) => {
+  const owner = await teamAt(browser, '/');
+  for (const crossed of CROSSED) {
+    await publishSite(owner.context, { ...baseline(crossed.template), theme: { ...crossed.theme, custom: null } });
+    forgetWebsiteAnswer('chat');
+    const email = `aviso.${crossed.name}.${Date.now()}@cliente.example`;
+    await visitorWrites(browser, email, '¿Hacéis envíos?');
+    forgetChatLimits();
+    const context = await browser.newContext({ locale: 'es-ES', colorScheme: crossed.device, viewport: PHONE });
+    try {
+      const page = await context.newPage();
+      await openChat(page);
+      await writeWithEmail(page, email, 'Otra pregunta');
+      const notice = shown(page).getByTestId('chat-start-emailed');
+      await expect(notice).toBeVisible();
+      expect.soft(await contrastOnScreen(notice.locator('.body')), `the notice’s words, ${crossed.name}`).toBeGreaterThanOrEqual(4.5);
+      expect.soft(await contrastOnScreen(notice.locator('.icon')), `the notice’s icon, ${crossed.name}`).toBeGreaterThanOrEqual(3);
+      await capture(page, `chat-look-notice-${crossed.name}`);
+    } finally {
+      await context.close();
+    }
   }
 });
