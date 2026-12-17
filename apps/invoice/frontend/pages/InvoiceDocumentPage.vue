@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // The page of an issued invoice (INVOICE-F17, F18, F25, F26, F19, F05, F08): the A4 the server prints, framed as it is
-// (the very page its PDF is printed from), centred on the desk. In the bar, what can be done with it: «Print / PDF»
-// (the business's printer, else the device prints that A4), «Download PDF», «Send by email» and, where they apply and
-// for whoever may, «Mark as paid», «Rectify» and «Full invoice». Above the A4, only what it does not say: its status,
-// the warning of a full invoice without the customer's tax ID, why the last email did not leave, a refusal, its
-// VeriFactu receipt (VERIFACTU-F19, asked for by name: Invoicing does not require VeriFactu), the documents it is
-// linked with (each opens), when it was paid and its emails. With VeriFactu on, the A4 waits for its record so that it
-// carries its QR, and is framed again once the record arrives; a record it cannot read shows no A4 and prints nothing.
+// (the very page its PDF is printed from), centred on the desk. In the bar, «Copy link» and what can be done with it:
+// «Print / PDF» (the business's printer, else the device prints that A4), «Download PDF», «Send by email» and, where
+// they apply and for whoever may, «Mark as paid», «Rectify» and «Full invoice». Above the A4, only what it does not
+// say: its status, the warning of a full invoice without the customer's tax ID, why the last email did not leave, a
+// refusal, its VeriFactu receipt (VERIFACTU-F19, asked for by name: Invoicing does not require VeriFactu), the
+// documents it is linked with (each opens), when it was paid and its emails. With VeriFactu on, the A4 waits for its
+// record so that it carries its QR, and is framed again once the record arrives; a record it cannot read shows no A4
+// and prints nothing.
 // It follows `invoice.invoice.get` live.
-import { InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { CopyLinkButton, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -18,7 +19,7 @@ import { useRouter } from 'vue-router';
 import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import FiscalRecordFollower, { type FiscalRecordState } from '../components/FiscalRecordFollower.vue';
 import DocumentFacts from '../components/DocumentFacts.vue';
-import DocumentFrame from '../components/DocumentFrame.vue';
+import PageFrame from '../../../../base/frontend/components/PageFrame.vue';
 import PageNotices from '../components/PageNotices.vue';
 import RectifyModal from '../components/RectifyModal.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
@@ -83,7 +84,7 @@ const pageSrc = computed(() => {
 /** The A4 is framed again when its record arrives, so that it carries the QR. */
 const frameKey = computed(() => record.value?.id ?? 'none');
 const readyKey = shallowRef<string | null>(null);
-const paper = useTemplateRef<InstanceType<typeof DocumentFrame>>('paper');
+const paper = useTemplateRef<InstanceType<typeof PageFrame>>('paper');
 
 const facts = computed(() => (invoice.value ? linkedFacts(invoice.value, t, locale.value) : []));
 const { proposed, senders, fact: emailed, unsent } = useDocumentEmails('invoice', () => props.id);
@@ -119,6 +120,7 @@ function onSubstituted(full: InvoiceOut): void {
       v-if="invoice"
       #actions
     >
+      <CopyLinkButton data-testid="invoice-document-copy-link" />
       <TopbarButton
         icon="ion:receipt-outline"
         :label="$t('invoice.detail.print')"
@@ -231,13 +233,14 @@ function onSubstituted(full: InvoiceOut): void {
           :fields="emailed ? [...facts, emailed] : facts"
         />
       </div>
-      <DocumentFrame
+      <PageFrame
         v-if="(invoice || !error) && !recordError"
         ref="paper"
         :key="frameKey"
         :src="pageSrc"
         :title="title"
         testid="invoice-document"
+        marker=".sheet"
         @ready="readyKey = frameKey"
       />
     </div>

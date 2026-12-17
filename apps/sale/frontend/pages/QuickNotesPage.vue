@@ -2,10 +2,10 @@
 // Sales & POS → Quick notes (SALE-F36; WORKBOOK «Pantallas · Notas rápidas»): the old intro, then the live
 // `sale.quick_note.list` in a server-side DataTable — Note and Position —, «Search a note…», 50 a page
 // sorted by position. Whoever may change the till settings gets «+», «Edit» (also a tap on the row) and
-// «Delete» (confirmed with the old «Delete quick note»); anyone else sees the list read-only. New, changed
-// and deleted notes arrive through the stream (no refetch).
-import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+// «Delete» (confirmed with the old «Delete quick note»); anyone else sees the list read-only. A note open in its window
+// has an address of its own. New, changed and deleted notes arrive through the stream (no refetch).
+import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, useRecordWindow } from '@erplora/ui/components';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -37,8 +37,14 @@ const columns = computed<DataTableColumn<QuickNoteOut>[]>(() => [
 ]);
 
 // ── Add, edit, delete ─────────────────────────────────────────────────────────────────────────────
-const formOpen = ref(false);
-const editing = ref<QuickNoteOut | null>(null);
+const client = useLiveClient();
+/** The note open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show, create } = useRecordWindow<QuickNoteOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('sale.quick_note.get', { id }),
+  readError: () => t('sale.quickNotes.loadError'),
+  allowed: () => canManage.value,
+});
 const removal = useCommand('sale.quick_note.delete');
 const removing = ref<string | null>(null);
 const refused = ref<ListRefusal | null>(null);
@@ -55,8 +61,8 @@ const actions = computed<DataTableAction<QuickNoteOut>[]>(() =>
 function edit(note: QuickNoteOut | null): void {
   if (!canManage.value) return;
   refused.value = null;
-  editing.value = note;
-  formOpen.value = true;
+  if (note) show(note);
+  else create();
 }
 
 async function remove(note: QuickNoteOut): Promise<void> {
@@ -105,6 +111,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="sale-quick-notes"
       fill
       server-side

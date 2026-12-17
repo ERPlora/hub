@@ -6,10 +6,11 @@
 // why, and «Publish online» (COMBO-F16). Then «Courses»: a card per course in the order the till asks them (the handle and the arrows save
 // the whole order at once; «Withdraw» asks first), and «Add a course», which edits the course whose
 // «Edit details» was pressed. Every change comes back through the stream; a menu withdrawn meanwhile
-// (here or on another device) leaves only «This menu no longer exists», and the top bar's Back. Each course's
+// (here or on another device) leaves only «This menu no longer exists», and the top bar's Back. The page is the menu's own
+// address, which «Copy link» in the top bar copies while the menu is there. Each course's
 // «Add choice» waits for the business's money (its supplement is read in it, hub#946): if that read fails, the page
 // says it once, above the courses, with «Retry», to whoever manages the menu.
-import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
+import { ConfirmDialog, CopyLinkButton, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonReorderGroup } from '@ionic/vue';
@@ -102,6 +103,12 @@ async function confirmRemove(): Promise<void> {
     back-href="/combo/menus"
     content-layout="detail"
   >
+    <template
+      v-if="shown"
+      #actions
+    >
+      <CopyLinkButton data-testid="combo-builder-copy-link" />
+    </template>
     <PageNotices
       testid="combo-builder"
       :status="status"

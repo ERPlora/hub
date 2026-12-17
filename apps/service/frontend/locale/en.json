@@ -42,6 +42,7 @@
       "search": "Search service…",
       "empty": "No services.",
       "loadError": "The services could not be loaded.",
+      "archivedLink": "This service is archived. Restore it to edit it.",
       "new": "New service",
       "entity": {
         "one": "service",
@@ -149,6 +150,7 @@
       "search": "Search package…",
       "empty": "No packages.",
       "loadError": "The packages could not be loaded.",
+      "deletedLink": "This package was deleted.",
       "new": "New package",
       "orphans": "Vouchers with no customer",
       "entity": {

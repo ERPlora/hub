@@ -64,7 +64,7 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 40. REDSYS-F03, REDSYS-F04 — el cliente de la mesa 7 paga desde su QR, con la tarjeta de prueba, las dos cañas y las croquetas, y vuelve a la página de su mesa.
 41. REDSYS-F05, TABLE-F18 — la confirmación de Redsys cobra la cuenta de la mesa 7 con «Pago online» y la mesa queda libre.
 42. REDSYS-F07 — el cliente de la mesa 7 pasa por caja y el empleado le da su tique.
-43. REDSYS-F08 — el responsable encuentra ese pago por el número de pedido que enseña el portal de pruebas de Redsys y abre su venta.
+43. REDSYS-F08 — el responsable encuentra ese pago por el número de pedido que enseña el portal de pruebas de Redsys, copia el enlace de su ventana y abre su venta.
 44. REDSYS-F10 — una de las cañas de la mesa 7 estaba mal tirada: el responsable la devuelve en Ventas y su importe vuelve a la tarjeta.
 45. REDSYS-F11 — el propietario guarda por error otra clave en los ajustes de Redsys y el responsable devuelve la otra caña: Redsys no la hace y queda por resolver; con la clave buena otra vez, se reintenta.
 46. REDSYS-F06 — en la mesa 5, con dos cafés, mientras su cliente paga desde el QR el camarero cobra la cuenta en efectivo: el pago del móvil se devuelve entero.

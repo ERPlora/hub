@@ -1,6 +1,6 @@
-"""The tables' QR cards as one A4 PDF: a card per table with a QR, in the floor plan's order, each with what scanning
-does, the QR of its page, the table and its zone; only the tables asked for, or every one; in the language of whoever
-downloads it."""
+"""The tables' QR cards on A4, as one PDF and as the page the screen frames and prints: a card per table with a QR, in
+the floor plan's order, each with what scanning does, the QR of its page, the table and its zone; only the tables asked
+for, or every one; in the language of whoever asks for it."""
 
 import base64
 import json
@@ -10,6 +10,7 @@ from dataclasses import replace
 import pytest
 from live import assistant as shared
 from live.errors import OperationError, PermissionDenied
+from live.operations import INTERNAL, registry
 
 from apps.online_order.queries import qr_cards
 from base.qr import qr_image
@@ -84,12 +85,13 @@ def test_the_pdf_is_printed_for_real():
     assert content.startswith(b"%PDF-")
 
 
+@pytest.mark.parametrize("name", ["online_order.qr_code.pdf", "online_order.qr_code.page"])
 @pytest.mark.parametrize("asked", [None, "without_qr"])
-def test_without_a_table_with_a_qr_there_is_nothing_to_print(asked):
+def test_without_a_table_with_a_qr_there_is_nothing_to_print(asked, name):
     without = make_table("1")
     data = {"table_ids": [str(without.id)]} if asked else None
     with pytest.raises(OperationError) as refused:
-        run("online_order.qr_code.pdf", data)
+        run(name, data)
     assert (refused.value.code, refused.value.status) == ("online_order.no_qr_codes", 409)
 
 
@@ -105,16 +107,18 @@ def test_a_server_that_cannot_print_says_so(monkeypatch):
     assert (refused.value.code, refused.value.status) == ("online_order.pdf_unavailable", 503)
 
 
-def test_an_employee_does_not_get_the_cards():
+@pytest.mark.parametrize("name", ["online_order.qr_code.pdf", "online_order.qr_code.page"])
+def test_an_employee_does_not_get_the_cards(name):
     regenerate(make_table("1"))
     with pytest.raises(PermissionDenied):
-        run("online_order.qr_code.pdf", ctx=ctx_for("hub_employee"))
+        run(name, ctx=ctx_for("hub_employee"))
 
 
-def test_whoever_cannot_see_the_tables_does_not_get_their_cards():
+@pytest.mark.parametrize("name", ["online_order.qr_code.pdf", "online_order.qr_code.page"])
+def test_whoever_cannot_see_the_tables_does_not_get_their_cards(name):
     regenerate(make_table("1"))
     with pytest.raises(PermissionDenied):
-        run("online_order.qr_code.pdf", ctx=ctx_for(permissions={"online_order.view_qr_code"}))
+        run(name, ctx=ctx_for(permissions={"online_order.view_qr_code"}))
 
 
 def test_a_business_prints_only_its_own_tables(monkeypatch, hub_b):
@@ -145,10 +149,41 @@ def test_the_assistant_hands_the_person_the_file_and_the_model_hears_only_its_na
     assert ran["file"]["content"] not in json.dumps(plan["append"]) + json.dumps(plan["messages"])
 
 
-def test_the_page_is_printed_with_the_sheet_s_look(monkeypatch):
+def test_the_page_the_screen_frames_is_the_page_the_pdf_is_printed_from(monkeypatch):
+    one, two = make_table("1"), make_table("2")
+    regenerate(one)
+    regenerate(two)
+    pages = []
+    monkeypatch.setattr(qr_cards.pdf, "render_pdf", lambda page, **_: pages.append(page) or b"%PDF-1.7 cards")
+    asked = {"table_ids": [str(two.id)]}
+    run("online_order.qr_code.pdf", asked)
+    framed = run("online_order.qr_code.page", asked).html
+    assert [framed] == pages
+    assert [text_of(card, "title") for card in CARD.findall(framed)] == ["Table 2"]
+
+
+def test_the_page_carries_the_sheet_s_look_in_itself():
     regenerate(make_table("1"))
-    looks = []
-    monkeypatch.setattr(qr_cards.pdf, "render_pdf", lambda page, stylesheets=(): looks.extend(stylesheets) or b"%PDF-1.7 cards")
-    run("online_order.qr_code.pdf")
-    [look] = looks
+    page = run("online_order.qr_code.page").html
+    [look] = re.findall(r"<style>(.*?)</style>", page, re.S)
     assert "size: A4" in look and "grid-template-columns: repeat(3, 1fr)" in look and "dashed" in look
+
+
+def test_the_page_is_the_screen_s_own_and_never_an_assistant_tool():
+    assert registry["online_order.qr_code.page"].ai is INTERNAL
+
+
+def test_on_screen_the_sheet_keeps_the_margins_of_its_paper():
+    regenerate(make_table("1"))
+    [look] = re.findall(r"<style>(.*?)</style>", run("online_order.qr_code.page").html, re.S)
+    margin = re.search(r"@page \{ size: A4; margin: (\d+mm); \}", look).group(1)
+    assert re.search(rf"@media screen \{{ \.qr-sheet \{{ padding: {margin}; \}} \}}", look)
+
+
+def test_on_screen_a_lone_card_is_the_whole_sheet_and_on_paper_it_keeps_its_place():
+    regenerate(make_table("1"))
+    [look] = re.findall(r"<style>(.*?)</style>", run("online_order.qr_code.page").html, re.S)
+    screen = re.findall(r"@media screen \{(.*?)\} \}", look, re.S)
+    lone = r"\.qr-sheet:has\(> \.qr-card:only-child\) \{ grid-template-columns: 1fr; width: 59mm; padding: 4mm;"
+    assert any(re.search(lone, rules) for rules in screen)
+    assert not re.search(lone, re.sub(r"@media screen \{.*?\} \}", "", look, flags=re.S))

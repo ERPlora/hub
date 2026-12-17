@@ -4,8 +4,9 @@
 // the menu does on the receipt and, when the till does not offer it yet, why. Then «Courses», one card
 // each in their order (the handle and the arrows save the whole order at once; «Withdraw» asks first),
 // and «Add a course», which edits the course whose «Edit details» was pressed. The closed price and the
-// supplements are in the business's currency (its country's); a dash until it answers, never a euro.
-import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
+// supplements are in the business's currency (its country's); a dash until it answers, never a euro. The page is the
+// menu's own address, which «Copy link» in the top bar copies.
+import { ConfirmDialog, CopyLinkButton, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -168,6 +169,16 @@ describe('MenuBuilderPage', () => {
     await flush();
     expect(s.inDoc('combo-builder-gone')?.textContent).toContain('This menu no longer exists');
     expect([s.inDoc('combo-builder-loading'), s.inDoc('combo-builder-error')]).toEqual([null, null]);
+  });
+
+  it('carries «Copy link» in its top bar while it shows the menu, for whoever reads it; a menu gone has none', async () => {
+    const s = await setup({ session: EMPLOYEE });
+    expect(s.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
+    await s.show(MENU);
+    expect(s.wrapper.getComponent(CopyLinkButton).attributes('data-testid')).toBe('combo-builder-copy-link');
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'not_found'));
+    await flush();
+    expect(s.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
   });
 
   it('an employee reads the menu without the form', async () => {

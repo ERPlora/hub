@@ -30,6 +30,7 @@ import {
   settle,
   tabsOf,
 } from '../__tests__/mount-staff';
+import { member } from '../__tests__/rows';
 import MemberFormModal from '../components/MemberFormModal.vue';
 import MyRecordModal from '../components/MyRecordModal.vue';
 import TerminateDialog from '../components/TerminateDialog.vue';
@@ -40,23 +41,6 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.member.list';
 
-const member = (id: string, over: Partial<MemberOut> = {}): MemberOut => ({
-  id,
-  first_name: 'Ana',
-  last_name: 'López',
-  full_name: 'Ana López',
-  email: 'ana@example.com',
-  phone: '600',
-  employee_number: '',
-  role_id: 'r1',
-  role_name: 'Stylist',
-  user_id: null,
-  status: 'active',
-  is_bookable: true,
-  hire_date: null,
-  color: '',
-  ...over,
-});
 const ROWS = [
   member('m1'),
   member('m2', { first_name: 'Bea', last_name: 'Ruiz', full_name: 'Bea Ruiz', email: '', role_id: null, role_name: null, status: 'inactive' }),

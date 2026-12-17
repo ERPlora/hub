@@ -655,6 +655,10 @@
     "method": "get",
     "path": "/api/staff/roles"
   },
+  "staff.role.detail": {
+    "method": "get",
+    "path": "/api/staff/roles/detail"
+  },
   "staff.role.create": {
     "method": "post",
     "path": "/api/staff/roles"
@@ -947,6 +951,10 @@
     "method": "get",
     "path": "/api/sale/departments"
   },
+  "sale.department.get": {
+    "method": "get",
+    "path": "/api/sale/departments/detail"
+  },
   "sale.department.create": {
     "method": "post",
     "path": "/api/sale/departments"
@@ -962,6 +970,10 @@
   "sale.quick_note.list": {
     "method": "get",
     "path": "/api/sale/quick_notes"
+  },
+  "sale.quick_note.get": {
+    "method": "get",
+    "path": "/api/sale/quick_notes/detail"
   },
   "sale.quick_note.create": {
     "method": "post",
@@ -1011,6 +1023,10 @@
     "method": "get",
     "path": "/api/schedule/special_days"
   },
+  "schedule.special_day.get": {
+    "method": "get",
+    "path": "/api/schedule/special_days/detail"
+  },
   "schedule.special_day.create": {
     "method": "post",
     "path": "/api/schedule/special_days"
@@ -1030,6 +1046,10 @@
   "schedule.override.list": {
     "method": "get",
     "path": "/api/schedule/overrides"
+  },
+  "schedule.override.get": {
+    "method": "get",
+    "path": "/api/schedule/overrides/detail"
   },
   "schedule.override.create": {
     "method": "post",
@@ -1631,9 +1651,17 @@
     "method": "get",
     "path": "/api/online_order/qr_codes"
   },
+  "online_order.qr_code.page": {
+    "method": "get",
+    "path": "/api/online_order/qr_codes/page"
+  },
   "online_order.qr_code.pdf": {
     "method": "get",
     "path": "/api/online_order/qr_codes/pdf"
+  },
+  "online_order.qr_code.print": {
+    "method": "post",
+    "path": "/api/online_order/qr_codes/print"
   },
   "online_order.qr_code.regenerate": {
     "method": "post",
@@ -2298,6 +2326,10 @@
   "kitchen.station.list": {
     "method": "get",
     "path": "/api/kitchen/stations"
+  },
+  "kitchen.station.get": {
+    "method": "get",
+    "path": "/api/kitchen/stations/detail"
   },
   "kitchen.station.printers": {
     "method": "get",

@@ -107,7 +107,7 @@ intervals, such as a split shift or an interval that runs past midnight. While t
 yellow notice asks you to check it and confirm it with "Yes, these are my hours".
 
 #### Detail
-<!-- from WORKBOOK.md sha256:db2bc8d8d4fd -->
+<!-- from WORKBOOK.md sha256:b89a82ec275d -->
 A table of **seven fixed rows**, one per weekday, with the columns **Day**, **Hours** and **Status**; there
 is no add button: a day is edited. **Hours** says, for example, "10:00–14:00 · 17:00–20:00", "Open 24
 hours", "Closed" or "Not set"; **Status** says "Open", "Closed" or "—" (not set); above it, **Columns**.
@@ -121,6 +121,10 @@ they match your business — appointments outside them are refused." shows above
 **Yes, these are my hours** (the button, only for whoever can change the
 hours). On a phone it is the same table, with the day and its status; **Hours** shows when the row opens
 with its arrow.
+A day opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
 
 ### Special days
 <!-- from WORKBOOK.md sha256:ac118e551541 -->
@@ -130,7 +134,7 @@ other hours or closed, such as your vacation or summer hours. A special day wins
 the week. Tap a row to correct it, or tap **Delete** on it to remove it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6f9d8abafee5 -->
+<!-- from WORKBOOK.md sha256:23f8c67b0e60 -->
 Above the table, the tabs **Special days** (the one that opens) and **Overrides**, with a single table each that
 fills the screen. A link or a reload opens the same tab, and switching tabs makes the table left behind forget its
 search, its filters and its page.
@@ -149,6 +153,11 @@ search, its filters and its page.
   actions: **Edit** (or tapping the row; "Edit · {reason}", with **Save**) and **Delete**.
 - Delete asks for confirmation: "Delete" · "«{name}» will be deleted. This cannot be undone." with
   **Cancel** and **Delete**.
+
+A special day and an override open in a window over their table, with their own address, which also keeps the tab:
+on a reload or when their link is opened, also in another browser tab, they come back open, and on a phone they take
+the whole screen. At the top, beside close, **Copy link** (the icon alone) copies that address and says "Link
+copied". The browser's or the phone's Back closes the window and leaves the table as it was.
 
 ### Settings
 <!-- from WORKBOOK.md sha256:cd0b8c68ae3e -->
@@ -220,13 +229,14 @@ like a business without hours.
 Involved: none
 
 ### SCHEDULE-F02 Set a day's hours
-<!-- from WORKBOOK.md sha256:c7583ddbf403 -->
+<!-- from WORKBOOK.md sha256:b3999eb8d266 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Hours
 Steps:
 1. In **Hours**, tap **Edit** on the day (or tap the row): "Edit hours — Monday" opens (with the day you
-   tapped). The **Day** selector changes the day without closing.
+   tapped). The **Day** selector changes the day without closing. That window has its own address: with **Copy link**
+   it goes to someone else, who opens it as it is, and Back closes it.
 2. Choose one of three things: **Closed**; **Open 24 hours**; or one line per interval with its opening
    and its closing (10:00–14:00 and 17:00–20:00 for a split shift; 22:00–02:00 runs past midnight).
 3. Tap **Save day**: the form closes and the row shows the new summary.
@@ -240,7 +250,8 @@ interval.", "An interval cannot open and close at the same time; 00:00–00:00 i
 intervals overlap (or one runs past midnight into another); adjust the times so they do not clash.", "At
 most 12 intervals a day.". The reason goes as soon as a time of the intervals changes or a line is added or
 removed, without tapping "Save day" again, and comes back if the next try is refused too. A half-filled line is
-not sent: "Enter opening and closing times, or mark it as closed".
+not sent: "Enter opening and closing times, or mark it as closed". Whoever cannot change the hours sees the table,
+without the window, also from a link.
 Involved: Appointments and Reservations (they read the hours on the next booking)
 
 ### SCHEDULE-F03 Confirm the default week
@@ -451,13 +462,14 @@ If it fails: there is no screen; if there were no week, Appointments would see `
 Involved: none
 
 ### SCHEDULE-F13 Correct a special day or a temporary change
-<!-- from WORKBOOK.md sha256:609ba0f14902 -->
+<!-- from WORKBOOK.md sha256:ef98b10b00fa -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Special days
 Steps:
 1. Tap the row (or **Edit**): "Edit · Christmas" opens (with its name, or an override's reason) with what was
-   saved.
+   saved. That window has its own address: with **Copy link** it goes to someone else,
+   who opens it as it is, and Back closes it.
 2. Change the date, the name or the reason, the status, the intervals, "Repeats every year" or the notes.
 3. Tap **Save**.
 In: the special day or the temporary change (by id or by name) and what is sent; what is not sent stays as
@@ -466,7 +478,9 @@ Out: the corrected day or change (`schedule.special_day.updated`, `schedule.over
 without changing anything announces nothing.
 If it fails: the same refusals as when creating it (another special day's date, another change's range) and, if
 someone else deleted it meanwhile, "That special day does not exist in this business." or "That temporary change
-does not exist in this business.". Through the assistant, a name or a date that fits several or none brings up no
+does not exist in this business.", which the link of one that no longer exists also says, leaving the list;
+whoever cannot change the schedule sees the list, without the window.
+Through the assistant, a name or a date that fits several or none brings up no
 card: it tells you which ones fit, or that it does not exist, and asks you which one.
 Involved: Appointments, Reservations
 

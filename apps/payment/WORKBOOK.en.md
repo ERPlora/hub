@@ -115,7 +115,7 @@ with their name, their type, the account (covered except for its last four chara
 **New method** creates one, a row opens it to change it and each row offers **Deactivate** or **Activate**.
 
 #### Methods table
-<!-- from WORKBOOK.md sha256:dc421fce2e3c -->
+<!-- from WORKBOOK.md sha256:bd8d8ac6b3db -->
 
 A table with **Name**, **Type** (Cash, Bank transfer, Card, SEPA, Cheque or Other), **Account** (the
 reference of the bank account, covered except for its last four characters: an IBAN shows as
@@ -123,6 +123,10 @@ reference of the bank account, covered except for its last four characters: an I
 Search box "Search method…", type and status filters, 50 rows per page, sorted by name. **New method**
 opens the form; a row (or its **Edit**) opens "Editing method — {name}"; each row offers **Deactivate**
 or **Activate**.
+A method opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:6013c6421c3b -->
@@ -326,14 +330,15 @@ starts anything in another. This app listens to no other.
 Involved: FLOW-F21
 
 ### PAYMENT-F08 Edit, deactivate and reactivate a payment method
-<!-- from WORKBOOK.md sha256:d2a335812177 -->
+<!-- from WORKBOOK.md sha256:a5a8baab5309 -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: Methods
 Steps:
 1. In **Methods** tap a row (or its **Edit**): "Editing method — BBVA account" opens with what the
    row already says; **Account** and **Save** wait in grey while the whole method arrives (the list
-   masks the account).
+   masks the account). That window has its own address: with **Copy link** it goes to someone else,
+   who opens it as it is, and Back closes it.
 2. Change the name, the type or the account and tap **Save**. The name and the type can be changed
    before the whole method arrives: what was typed stays, and the method, when it arrives, fills only
    what has not been touched.
@@ -347,7 +352,8 @@ already used it keep it and show its new name.
 If it fails: a name that another method already has is refused under Name. Deactivating a deactivated
 one or activating an active one changes nothing and says why. A method is never deleted. Through the
 assistant, a name that matches several methods or none draws no card: the assistant says which ones fit
-and asks which one.
+and asks which one. The link of a method that no longer exists says "That payment method does not exist in this
+business." and leaves the list; whoever cannot change the methods sees the list, without the window.
 Involved: FLOW-F11, FLOW-F21
 
 ## Payments: what goes in and what comes out

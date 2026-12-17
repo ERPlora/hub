@@ -27,7 +27,7 @@ describe('SchedulesPage', () => {
   it('follows the first member by name, to know whether there is anyone and whom to show first', async () => {
     const s = await setup();
     expect(s.params('staff.member.list')).toEqual([{ sort: 'name', limit: 1 }]);
-    expect(s.find('staff-schedules-loading-members').exists()).toBe(true);
+    expect(s.find('staff-schedules-members-loading').exists()).toBe(true);
     await s.result('staff.member.list', FIRST);
     const picker = s.find('staff-schedules-member').element as HTMLElement & { value?: unknown; label?: string };
     expect([picker.label, picker.value]).toEqual(['Member', 'Ana López']);

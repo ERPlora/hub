@@ -50,7 +50,7 @@ describe('ExpensePanel', () => {
     expect(card.props('note')).toBe('Ingresos 5.000,00 € · Gastos 1.000,00 €');
     expect(mounted.wrapper.get('[data-testid="expense-panel-review"]').text()).toContain('3');
     expect(mounted.wrapper.get('[data-testid="expense-panel-review"]').attributes('href')).toBe('/expense/expenses?status=to_review&period=all');
-    expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').attributes('href')).toBe('/expense/expenses?status=confirmed&paid=false&period=all');
+    expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').attributes('href')).toBe('/expense/expenses?status=unpaid&period=all');
     expect(mounted.wrapper.get('[data-testid="expense-panel-payable"]').text()).toContain('363,00 €');
   });
 

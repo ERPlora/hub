@@ -23,8 +23,10 @@ const props = withDefaults(
     zone: ZoneOut | null;
     variant?: 'full' | 'plan';
     canDelete?: boolean;
+    /** The zone is open at its own address (Zones, not the floor plan): «Copy link», and the whole screen on a phone. */
+    copyLink?: boolean;
   }>(),
-  { variant: 'full', canDelete: false },
+  { variant: 'full', canDelete: false, copyLink: false },
 );
 
 const open = defineModel<boolean>('open', { default: false });
@@ -122,6 +124,8 @@ async function save(): Promise<void> {
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="table-zone-form"
+    :copy-link="copyLink"
+    :phone-layout="copyLink ? 'fullscreen' : 'sheet'"
     :title="title"
     :pending="pending"
     :error="error"

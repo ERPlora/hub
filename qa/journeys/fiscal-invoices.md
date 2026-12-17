@@ -17,14 +17,14 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 ## Recorrido
 
 1. INVOICE-F12 — una serie para las facturas hechas a mano.
-2. INVOICE-F13 — la serie, cambiada.
+2. INVOICE-F13 — la serie, cambiada, abierta desde el enlace copiado de su ventana.
 3. INVOICE-F27 — los datos de cobro del negocio: «Transferencia bancaria» y su IBAN.
 4. SALE-F04 — un cliente pide factura al cobrar: sus datos y su NIF.
 5. SALE-F05 — en un negocio que exige cliente, un cobro sin él.
 6. INVOICE-F05 — un tique de ayer pasa a factura completa en el mostrador.
 7. INVOICE-F04 — otro cliente la pide él mismo desde su tique.
 8. INVOICE-F03, INVOICE-F38 — en su hoja, en la serie del primer paso, una factura a mano a una empresa por un evento privado, a la atención de su responsable, de ayer, con vencimiento a 30 días, retención del 15 %, los datos de cobro que trae puestos y unas veinte partidas en tres secciones: la hoja dice lo que se cobra mientras se escribe y, al emitirla, se abre su ficha, que es su A4 con el QR arriba, en papel blanco también con el tema oscuro; y otra de ayer que vencía ayer mismo, sin IBAN, que al salir de la hoja a medias pregunta antes de descartarla.
-9. INVOICE-F16, INVOICE-F17 — las dos, buscadas y abiertas; las cifras de encima de la lista dicen lo pendiente de cobro de las dos y lo vencido de la segunda, y tocar «Vencido» deja en la lista solo la segunda.
+9. INVOICE-F16, INVOICE-F17 — las dos, buscadas y abiertas; las cifras de encima de la lista dicen lo pendiente de cobro de las dos y lo vencido de la segunda, y tocar «Vencido» deja en la lista solo la segunda. La ficha de la primera se abre también desde su enlace copiado.
 10. INVOICE-F18 — la primera, impresa: el A4 de su ficha con sus márgenes, ninguna fila partida ni ningún subtotal solo al principio de una página, lo retenido y lo que se cobra, además de su total, y cómo pagarla.
 11. INVOICE-F25 — la primera, descargada en PDF: es el mismo A4 que enseña su ficha, y su QR, leído con el móvil, abre el registro de esa factura.
 12. INVOICE-F26, INVOICE-F43 — la primera, enviada por correo a la dirección de la empresa: la ficha dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario; y otra vez, a otra dirección. Desde la línea de cada envío se descarga el PDF que llevaba, el mismo fichero que llegó al correo.
@@ -53,7 +53,7 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 35. INVOICE-F29 — al primero se le alarga la validez y se le cambia la nota al pie.
 36. INVOICE-F34, INVOICE-F37, INVOICE-F43 — el primero, enviado por correo a la dirección de la empresa: pasa a pendiente, la hoja dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario. Tras cambiarle un precio y enviarlo otra vez, cada línea de envío descarga lo que salió en ella: el primero, con el precio de antes.
 37. INVOICE-F37 — el segundo se lo dieron en mano al particular: marcado como enviado.
-38. INVOICE-F31 — los dos, buscados por su cliente y abiertos; entre los borradores ya no sale ninguno.
+38. INVOICE-F31 — los dos, buscados por su cliente y abiertos, el primero también desde el enlace copiado de su hoja; entre los borradores ya no sale ninguno.
 39. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar y su página es su A4.
 40. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: es el mismo A4 que enseña su página, en el mismo orden, con el logo y el color de su modelo, sin QR y sin «Factura» en ningún sitio.
 41. INVOICE-F35 — la hoja de su factura sale sin emitir, con todo lo del presupuesto y el NIF y la dirección de la empresa; en la serie del primer paso, quitando el bloque de la forma de pago y la nota al pie, cambiando el texto de una partida y facturando solo las horas (sin la sección del material), se emite: se abre la factura, que dice de qué presupuesto sale y lleva su modelo, y el presupuesto queda «Facturado en parte»; al convertirlo otra vez, la hoja trae solo el material; con su cantidad subida por encima de lo que quedaba y una fila nueva por el desplazamiento, que no estaba en el presupuesto, se emite, y el presupuesto queda «Facturado» con el número de sus dos facturas. Rectificada entera la primera, el presupuesto vuelve a «Facturado en parte» y, al convertirlo otra vez, la hoja trae las horas que facturó esa factura (sin emitirla).

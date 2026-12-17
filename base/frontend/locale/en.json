@@ -1776,6 +1776,10 @@
         "outdated": "this version of the ERPlora app cannot print; update it"
       }
     },
+    "pageFrame": {
+      "loadError": "The document could not be loaded",
+      "retry": "Retry"
+    },
     "qrShare": {
       "print": "Print QR",
       "download": "Download QR",

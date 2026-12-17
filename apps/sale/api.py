@@ -349,6 +349,11 @@ async def department_list(request, params: Query[DepartmentListIn]):
     return await run_operation(request, queries.departments.list_departments, params)
 
 
+@bind(router, "sale.department.get", "/sale/departments/detail")
+async def department_detail(request, params: Query[DepartmentRefIn]):
+    return await run_operation(request, queries.departments.get_department, params)
+
+
 @bind(router, "sale.department.create", "/sale/departments", status=201)
 async def department_create(request, data: DepartmentIn):
     return await run_operation(request, services.settings.create_department, data)
@@ -367,6 +372,11 @@ async def department_delete(request, data: DepartmentRefIn):
 @bind(router, "sale.quick_note.list", "/sale/quick_notes")
 async def quick_note_list(request, params: Query[QuickNoteListIn]):
     return await run_operation(request, queries.departments.list_quick_notes, params)
+
+
+@bind(router, "sale.quick_note.get", "/sale/quick_notes/detail")
+async def quick_note_detail(request, params: Query[QuickNoteRefIn]):
+    return await run_operation(request, queries.departments.get_quick_note, params)
 
 
 @bind(router, "sale.quick_note.create", "/sale/quick_notes", status=201)

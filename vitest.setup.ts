@@ -10,8 +10,8 @@
 // A page mounted alone paints the icons the running app paints (`createShell` registers them when the app starts), and
 // Ionic's elements attach as in a browser (`fillHappyDomGaps`, as packages/ui's own setup does), and an inline modal
 // that is open presents its content as in a browser (the test double of @erplora/ui). The shell's toasts are spies
-// that each test starts with unused (a real toast would leave its timer armed). A file that mocks `@ionic/vue` or
-// `@erplora/ui/shell` itself replaces that mock.
+// that each test starts with unused (a real toast would leave its timer armed), also those a piece of the library says
+// itself. A file that mocks `@ionic/vue` or `@erplora/ui/shell` itself replaces that mock.
 // A `vi.waitFor` waits as long as the machine's load says, as each test and hook does (vitest.load.ts, hub#765).
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +31,7 @@ import { scaleWaitFor } from './vitest.load';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('./base/frontend/__tests__/modal')).mockIonicModal(importOriginal));
 vi.mock('@erplora/ui/shell', async (importOriginal) => (await import('./base/frontend/__tests__/toast-spies')).shellWithToastSpies(importOriginal));
+vi.mock('./packages/ui/src/shell/toast', async (importOriginal) => (await import('./base/frontend/__tests__/toast-spies')).shellWithToastSpies(importOriginal));
 
 type Timer = ReturnType<typeof setTimeout>;
 type Handler = (...args: unknown[]) => void;

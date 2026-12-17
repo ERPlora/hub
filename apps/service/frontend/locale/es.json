@@ -42,6 +42,7 @@
       "search": "Buscar servicio…",
       "empty": "Sin servicios.",
       "loadError": "No se han podido cargar los servicios.",
+      "archivedLink": "Este servicio está archivado. Restáuralo para editarlo.",
       "new": "Nuevo servicio",
       "entity": {
         "one": "servicio",
@@ -149,6 +150,7 @@
       "search": "Buscar paquete…",
       "empty": "No hay paquetes.",
       "loadError": "No se han podido cargar los paquetes.",
+      "deletedLink": "Este paquete se eliminó.",
       "new": "Nuevo paquete",
       "orphans": "Bonos sin cliente",
       "entity": {

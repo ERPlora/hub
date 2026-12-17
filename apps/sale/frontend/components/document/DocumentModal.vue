@@ -2,9 +2,9 @@
 // The window of a sale's document (SALE-F29; the old `renderDocumentModal`), opened from Sales (a row,
 // «Document») and by the till right after charging:
 //   <DocumentModal v-model:open="showing" :sale-id="saleId" :duplicate="false" />
-// No header: the paper on a light background (centred when short, scrolling when long), a floating ✕
-// and a full-width print button in the footer. The document is a v-if child: nothing is subscribed
-// while the window is closed. Every print from Sales is a «DUPLICATE» (the default); the till passes
+// The window is the library's paper window (`PaperModal`): no header, the paper on a light background, a floating ✕
+// and here a full-width print button in the footer. The paper is only there while the window is open: nothing is
+// subscribed while it is closed. Every print from Sales is a «DUPLICATE» (the default); the till passes
 // `false` for the first paper after charging. «Print» asks the printing queue first (`sale.sale.print`,
 // PRINTING-F08): queued, a toast names the printer; not queued (Printing off, no receipt printer, a fiscal
 // document pending) or the queue out of reach, the device prints the screen's paper (`printPaper`: inside the
@@ -14,10 +14,10 @@
 // it is: the device prints nothing.
 // The till passes the appointment the sale comes from (`appointmentId`): then the footer also offers to book the
 // next appointment, while Appointments' settings ask for it (`useRebooking`); Sales' windows pass none.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, PaperModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon, toastError } from '@erplora/ui/shell';
-import { IonButton, IonContent, IonFooter, IonModal, IonToolbar } from '@ionic/vue';
+import { IonButton } from '@ionic/vue';
 import { shallowRef, toRef, watch } from 'vue';
 
 import { useT } from '../../composables/useT';
@@ -82,109 +82,60 @@ async function print(): Promise<void> {
 </script>
 
 <template>
-  <ion-modal
+  <PaperModal
+    v-model:open="open"
     class="sale-doc-modal"
-    :is-open="open"
-    :aria-label="$t('sale.document.title')"
-    data-testid="sale-document-modal"
-    @did-dismiss="open = false"
+    :label="$t('sale.document.title')"
+    testid="sale-document"
   >
-    <ion-content class="sale-doc-modal__body">
+    <SaleDocument
+      v-if="saleId"
+      :sale-id="saleId"
+      :duplicate="duplicate"
+      @ready="painted"
+      @failed="paper = null"
+    />
+    <template #footer>
       <ion-button
-        slot="fixed"
-        class="sale-doc-modal__close"
-        fill="clear"
-        color="medium"
-        :aria-label="$t('sale.document.close')"
-        :title="$t('sale.document.close')"
-        data-testid="sale-document-close"
-        @click="open = false"
+        v-if="receiptsHere"
+        expand="block"
+        :disabled="!paper || sending"
+        :aria-label="$t('sale.document.print')"
+        :title="$t('sale.document.print')"
+        data-testid="sale-document-print"
+        @click="print"
       >
         <HubIcon
           slot="icon-only"
-          name="ion:close"
+          name="ion:receipt-outline"
         />
       </ion-button>
-      <div class="sale-doc-modal__paper">
-        <SaleDocument
-          v-if="open && saleId"
-          :sale-id="saleId"
-          :duplicate="duplicate"
-          @ready="painted"
-          @failed="paper = null"
-        />
-      </div>
-    </ion-content>
-    <ion-footer class="sale-doc-modal__footer">
-      <ion-toolbar>
-        <ion-button
-          v-if="receiptsHere"
-          expand="block"
-          :disabled="!paper || sending"
-          :aria-label="$t('sale.document.print')"
-          :title="$t('sale.document.print')"
-          data-testid="sale-document-print"
-          @click="print"
-        >
-          <HubIcon
-            slot="icon-only"
-            name="ion:receipt-outline"
-          />
-        </ion-button>
-        <InlineFeedback
-          v-else
-          tone="info"
-          icon="information-circle-outline"
-          data-testid="sale-document-print-elsewhere"
-        >
-          {{ $t('sale.document.printElsewhere') }}
-        </InlineFeedback>
-        <ion-button
-          v-if="rebooking.offers.value"
-          class="sale-doc-modal__book-next"
-          fill="outline"
-          data-testid="sale-document-book-next"
-          @click="rebooking.bookNext"
-        >
-          {{ $t('sale.document.bookNext') }}
-        </ion-button>
-      </ion-toolbar>
-    </ion-footer>
-  </ion-modal>
+      <InlineFeedback
+        v-else
+        tone="info"
+        icon="information-circle-outline"
+        data-testid="sale-document-print-elsewhere"
+      >
+        {{ $t('sale.document.printElsewhere') }}
+      </InlineFeedback>
+      <ion-button
+        v-if="rebooking.offers.value"
+        class="sale-doc-modal__book-next"
+        fill="outline"
+        data-testid="sale-document-book-next"
+        @click="rebooking.bookNext"
+      >
+        {{ $t('sale.document.bookNext') }}
+      </ion-button>
+    </template>
+  </PaperModal>
 </template>
 
 <style>
-/* Not scoped: Ionic moves the modal to the app root. Every rule hangs from `ion-modal.sale-doc-modal`.
-   The old document window: 440 × 720 at most, radius 14, the paper on the light background. Its height is capped by
-   the page, not by `100vh`: in Chrome on a tablet or a phone, `100vh` also counts the screen under the address bar. */
-ion-modal.sale-doc-modal {
-  --width: min(440px, 100vw);
-  --height: min(720px, 100%);
-  --border-radius: 14px;
-}
-ion-modal.sale-doc-modal .sale-doc-modal__body {
-  --background: var(--ion-color-light, #f4f5f8);
-}
-ion-modal.sale-doc-modal .sale-doc-modal__close {
-  top: 4px;
-  right: 4px;
-}
-ion-modal.sale-doc-modal .sale-doc-modal__paper {
-  box-sizing: border-box;
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 44px 12px 16px;
-}
+/* Not scoped: Ionic moves the modal to the app root. The window itself is `PaperModal`'s; here only what a sale's paper
+   and its footer add. */
 ion-modal.sale-doc-modal .sale-receipt {
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
-}
-ion-modal.sale-doc-modal .sale-doc-modal__footer ion-toolbar {
-  --padding-start: 12px;
-  --padding-end: 12px;
-  --padding-top: 8px;
-  --padding-bottom: 8px;
 }
 ion-modal.sale-doc-modal .sale-doc-modal__book-next {
   display: block;

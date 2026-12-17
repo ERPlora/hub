@@ -1423,7 +1423,9 @@
       "online_order__public__payment": "Leer cómo va un pago con tarjeta que un móvil ha empezado desde su mesa",
       "online_order__public__send": "Enviar un pedido online",
       "online_order__qr_code__list": "Buscar los códigos QR de las mesas",
+      "online_order__qr_code__page": "Leer el A4 de los QR de las mesas",
       "online_order__qr_code__pdf": "Hacer el PDF de los QR de las mesas",
+      "online_order__qr_code__print": "Imprimir el QR de una mesa en la impresora de tiques",
       "online_order__qr_code__table": "Buscar la mesa cuyo código QR se regenera",
       "online_order__settings__get": "Leer los ajustes de Pedidos online",
       "online_order__settings__update": "Cambiar los ajustes de Pedidos online",
@@ -1522,6 +1524,7 @@
       "sale__department__create": "Crear una sección de ventas",
       "sale__department__delete": "Borrar una sección de ventas",
       "sale__department__find": "Buscar una sección de ventas",
+      "sale__department__get": "Leer una sección de ventas",
       "sale__department__list": "Buscar secciones de ventas",
       "sale__department__update": "Cambiar una sección de ventas",
       "sale__order__add_line": "Añadir una línea a una cuenta",
@@ -1558,6 +1561,7 @@
       "sale__quick_note__create": "Crear una nota rápida",
       "sale__quick_note__delete": "Borrar una nota rápida",
       "sale__quick_note__find": "Buscar una nota rápida",
+      "sale__quick_note__get": "Leer una nota rápida",
       "sale__quick_note__list": "Buscar notas rápidas",
       "sale__quick_note__update": "Cambiar una nota rápida",
       "sale__refund__by_idempotency_key": "Buscar una devolución por su clave",
@@ -1841,6 +1845,7 @@
       "chat__public__messages": "Leer los mensajes de una conversación del chat",
       "chat__public__send": "Enviar un mensaje desde la página del chat",
       "chat__public__attachment": "Traer un archivo de una conversación del chat",
+      "chat__public__confirm": "Confirmar el correo de una conversación del chat con su enlace",
       "chat__public__set_emails": "Dejar de recibir o volver a pedir los correos de una conversación del chat",
       "chat__conversation__list": "Leer las conversaciones del chat",
       "chat__conversation__get": "Leer una conversación del chat",
@@ -1868,6 +1873,7 @@
       "reports__report__list": "Buscar informes guardados",
       "expense__balance__breakdown": "Leer los gastos por categoría y los próximos vencimientos",
       "expense__balance__payable": "Leer lo pendiente de pagar a proveedores y los próximos vencimientos",
+      "expense__expense__totals": "Leer lo que suman los gastos de una búsqueda",
       "expense__balance__summary": "Leer el balance de ingresos y gastos",
       "expense__charge__candidates": "Buscar los gastos con los que vincular un cargo del banco",
       "expense__charge__link": "Vincular un cargo del banco con un gasto",
@@ -3484,6 +3490,10 @@
       "invoiced_amount": "Facturado",
       "invoiced_count": "Facturas sumadas",
       "overdue_amount": "Importe vencido",
+      "spent_amount": "Gastado",
+      "spent_count": "Gastos confirmados sumados",
+      "unpaid_amount": "Pendiente de pagar",
+      "unpaid_count": "Gastos por pagar",
       "previous": "Periodo anterior",
       "rates": "Por tipo de impuesto",
       "ticket_base": "De tiques",
@@ -3548,6 +3558,9 @@
       },
       "email_inbox__message": {
         "to": "Para"
+      },
+      "expense__expense": {
+        "overdue_count": "Gastos vencidos"
       },
       "inventory__category": {
         "order": "Orden"
@@ -4282,7 +4295,9 @@
       "expense__expense": {
         "confirmed": "Confirmado",
         "reading": "Leyendo",
-        "to_review": "Por revisar"
+        "to_review": "Por revisar",
+        "unpaid": "Pendiente de pagar",
+        "overdue": "Vencido"
       }
     },
     "choiceOrder": {

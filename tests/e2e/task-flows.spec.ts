@@ -222,14 +222,14 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       await test.step('TASK-F03 my open tasks, dated first', async () => {
         await post(context, '/task/tasks', { title: label('Undated'), assigned_to_id: me.id });
         await post(context, '/task/tasks', { title: dated, assigned_to_id: me.id, due_date: '2020-01-02' });
-        await shown(page).locator('[data-testid=task-view-mine]').click();
+        await shown(page).locator('[data-testid=task-views-mine]').click();
         await expect(rowOf(page, 'task-mine', dated)).toBeVisible();
         await expect(rowOf(page, 'task-mine', renamed)).toHaveCount(0);
         await expect(rowOf(page, 'task-mine', subtitle)).toHaveCount(0);
         // The oldest due date of my open tasks: the first card.
         await expect(shown(page).locator('[data-testid=task-mine-row]').first()).toContainText(dated);
         await snap(page, 'TASK-F03', width);
-        await shown(page).locator('[data-testid=task-view-all]').click();
+        await shown(page).locator('[data-testid=task-views-all]').click();
       });
 
       await test.step('TASK-F11 delete a task with its subtasks and comments', async () => {

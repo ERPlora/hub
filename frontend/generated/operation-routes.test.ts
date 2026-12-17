@@ -141,7 +141,7 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the 35 staff operations to apps/staff/api.py: queries by GET, commands by POST', () => {
+  it('binds the 36 staff operations to apps/staff/api.py: queries by GET, commands by POST', () => {
     const staff = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('staff.')));
     expect(staff).toEqual({
       'staff.member.list': { method: 'get', path: '/api/staff/members' },
@@ -159,6 +159,7 @@ describe('OPERATION_ROUTES', () => {
       'staff.commission.report': { method: 'get', path: '/api/staff/commissions/report' },
       'staff.account.list': { method: 'get', path: '/api/staff/accounts' },
       'staff.role.list': { method: 'get', path: '/api/staff/roles' },
+      'staff.role.detail': { method: 'get', path: '/api/staff/roles/detail' },
       'staff.role.create': { method: 'post', path: '/api/staff/roles' },
       'staff.role.update': { method: 'post', path: '/api/staff/roles/update' },
       'staff.schedule.list': { method: 'get', path: '/api/staff/schedules' },
@@ -182,7 +183,7 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the 64 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
+  it('binds the 66 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
     const sale = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('sale.')));
     expect(sale).toEqual({
       'sale.sale.list': { method: 'get', path: '/api/sale/sales' },
@@ -238,10 +239,12 @@ describe('OPERATION_ROUTES', () => {
       'sale.pos_settings.get': { method: 'get', path: '/api/sale/pos_settings' },
       'sale.letterhead.get': { method: 'get', path: '/api/sale/letterhead' },
       'sale.department.list': { method: 'get', path: '/api/sale/departments' },
+      'sale.department.get': { method: 'get', path: '/api/sale/departments/detail' },
       'sale.department.create': { method: 'post', path: '/api/sale/departments' },
       'sale.department.update': { method: 'post', path: '/api/sale/departments/update' },
       'sale.department.delete': { method: 'post', path: '/api/sale/departments/delete' },
       'sale.quick_note.list': { method: 'get', path: '/api/sale/quick_notes' },
+      'sale.quick_note.get': { method: 'get', path: '/api/sale/quick_notes/detail' },
       'sale.quick_note.create': { method: 'post', path: '/api/sale/quick_notes' },
       'sale.quick_note.update': { method: 'post', path: '/api/sale/quick_notes/update' },
       'sale.quick_note.delete': { method: 'post', path: '/api/sale/quick_notes/delete' },

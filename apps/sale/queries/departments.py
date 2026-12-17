@@ -7,14 +7,23 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
-from live.operations import AI, operation
+from live.operations import AI, INTERNAL, operation
 
 from apps.sale.models.departments import Department, QuickNote
 from apps.sale.models.orders import OrderLine
 from apps.sale.queries.rows import held
 from apps.sale.schemas.lines import OpenLineFields
 from apps.sale.schemas.said import LineDepartmentIn
-from apps.sale.schemas.settings import DepartmentListIn, DepartmentPage, QuickNoteListIn, QuickNotePage
+from apps.sale.schemas.settings import (
+    DepartmentListIn,
+    DepartmentOut,
+    DepartmentPage,
+    DepartmentRefIn,
+    QuickNoteListIn,
+    QuickNoteOut,
+    QuickNotePage,
+    QuickNoteRefIn,
+)
 from apps.tax.models import TaxCategory
 from apps.tax.queries.categories import chargeable
 from apps.tax.queries.jurisdiction import business_jurisdiction, business_today
@@ -176,6 +185,22 @@ def list_departments(ctx: OperationContext, params: DepartmentListIn) -> dict:
         }
 
 
+# Not an assistant tool: one section by its id, for a link to its window over the list; the model finds sections in
+# their list.
+@operation(
+    "sale.department.get",
+    kind="query",
+    permission="sale.view_sale",
+    input=DepartmentRefIn,
+    output=DepartmentOut,
+    ai=INTERNAL,
+)
+def get_department(ctx: OperationContext, params: DepartmentRefIn) -> dict:
+    with translation.override(ctx.language):
+        department = find_department(params.id, params.department)
+        return department_row(department, department_rates([department]))
+
+
 def quick_note_row(note: QuickNote) -> dict:
     return {"id": note.id, "text": note.text, "sort_order": note.sort_order}
 
@@ -213,6 +238,20 @@ def list_quick_notes(ctx: OperationContext, params: QuickNoteListIn) -> dict:
         "limit": params.limit,
         "offset": params.offset,
     }
+
+
+# Not an assistant tool: one quick note by its id, for a link to its window over the list; the model finds quick notes
+# in their list.
+@operation(
+    "sale.quick_note.get",
+    kind="query",
+    permission="sale.view_sale",
+    input=QuickNoteRefIn,
+    output=QuickNoteOut,
+    ai=INTERNAL,
+)
+def get_quick_note(ctx: OperationContext, params: QuickNoteRefIn) -> dict:
+    return quick_note_row(find_quick_note(params.id, params.quick_note))
 
 
 def line_department(data: OpenLineFields | LineDepartmentIn) -> Department | None:

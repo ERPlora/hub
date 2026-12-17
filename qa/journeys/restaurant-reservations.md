@@ -23,7 +23,7 @@ Para qué: preparar cuándo se puede reservar, tomar y cambiar reservas por tel�
 6. RESERVATION-F23 — la mesa 8.
 7. RESERVATION-F07 — la reserva de Lucía, confirmada; se sienta en `restaurant-lunch-service.md`.
 8. RESERVATION-F05 — cuánto queda libre hoy.
-9. RESERVATION-F08 — pasan a ser seis, a las 14:30.
+9. RESERVATION-F08 — pasan a ser seis, a las 14:30, en la ventana abierta desde el enlace copiado de la reserva.
 10. RESERVATION-F06, RESERVATION-F07 — Marcos, hoy a las 13:30, dos personas en la mesa 3, confirmada; se sienta en `restaurant-lunch-service.md`.
 11. TABLE-F30 — el asistente aparta la mesa 12 para Pedro, el viernes de 21:00 a 23:00.
 12. RESERVATION-F14 — el viernes a las 21:00 está lleno: Antonio, con su nombre y su teléfono, a la lista de espera.

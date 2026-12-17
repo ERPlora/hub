@@ -2,15 +2,17 @@
 // Tasks → Projects (WORKBOOK «Pantallas · Proyectos»; TASK-F12 to F14): the live `task.project.list` in a
 // server-side DataTable — Name, Code, Color (with its swatch) and Active (Yes / No, a list filter) —, the
 // newest first, «Search code or name…», column filters behind the toolbar funnel, 50 a
-// page. A row and its «Open» open the project's sheet; «+», for whoever manages projects, opens
-// «New project».
+// page. A row and its «Open» open the project's sheet, at an address of its own that the table keeps; «+», for whoever
+// manages projects, opens «New project».
 import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  useRecordWindow,
 } from '@erplora/ui/components';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -85,14 +87,14 @@ const actions = computed<DataTableAction<ProjectOut>[]>(() => [
   { id: 'open', label: t('task.actions.open'), icon: 'open-outline', color: 'primary', pinned: true },
 ]);
 
-const sheetProjectId = ref<string | null>(null);
-const sheetOpen = ref(false);
+const client = useLiveClient();
+/** The project whose sheet is open, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: sheetProject, open: sheetOpen, show: openSheet } = useRecordWindow<ProjectOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('task.project.detail', { id }),
+  readError: () => t('task.projects.loadError'),
+});
 const formOpen = ref(false);
-
-function openSheet(row: ProjectOut): void {
-  sheetProjectId.value = row.id;
-  sheetOpen.value = true;
-}
 
 const swatch = (row: unknown) => (row as ProjectOut).color;
 </script>
@@ -112,6 +114,7 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="task-projects"
       fill
       server-side
@@ -165,9 +168,9 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
     </DataTable>
     <ProjectFormModal v-model:open="formOpen" />
     <ProjectSheet
-      v-if="sheetProjectId"
+      v-if="sheetProject"
       v-model:open="sheetOpen"
-      :project-id="sheetProjectId"
+      :project-id="sheetProject.id"
     />
   </AppPage>
 </template>
