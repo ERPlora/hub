@@ -48,7 +48,6 @@ export function useAddressWindow(param: string) {
   const openId = computed(() => (route.path === ownPath && typeof route.query[param] === 'string' ? route.query[param] : ''));
 
   function open(id: string): void {
-    if (id === openId.value) return;
     const to = { query: { ...route.query, [param]: id }, hash: route.hash };
     void (openId.value ? router.replace(to) : router.push(to));
   }

@@ -48,7 +48,7 @@ describe.each([
   { name: 'under Meta’s review', row: approved({ id: 't5', status: 'PENDING', editable: false }) },
   { name: 'made in WhatsApp Manager', row: approved({ id: 't6', supported: false, editable: false }) },
   { name: 'being deleted', row: approved({ id: 't7', deleting: true }) },
-])('a link to a template $name opens no window', ({ row }) => {
+])('a template $name opens no window', ({ row }) => {
   const shut = (m: Awaited<ReturnType<typeof mount>>) => [
     (m.wrapper.findComponent(TemplateFormModal as Component).props() as Record<string, unknown>).open,
     (m.wrapper.findComponent(DataTable as unknown as Component).props() as Record<string, unknown>).record,
@@ -56,6 +56,23 @@ describe.each([
 
   it('on the page of the list, as its row, and says why', async () => {
     const m = await mount({ path: `${PATH}?open=${row.id}&modal=record`, answers: { [DETAIL]: [200, row] } }, [...ROWS, row]);
+    await flush();
+    expect(shut(m)).toEqual([false, null]);
+    expect(vi.mocked(toastError)).toHaveBeenCalledWith("This template can't be edited now.");
+  });
+
+  it('a tap on its row does nothing: no window, no read and no notice', async () => {
+    const m = await mount({}, [...ROWS, row]);
+    m.wrapper.findComponent(DataTable as unknown as Component).vm.$emit('rowClick', row);
+    await flush();
+    expect(shut(m)).toEqual([false, null]);
+    expect(m.sent().filter((call) => call.path === DETAIL)).toEqual([]);
+    expect(vi.mocked(toastError)).not.toHaveBeenCalled();
+  });
+
+  it('reached from the address with the list already on screen (Back, Forward), it opens no window either', async () => {
+    const m = await mount({ answers: { [DETAIL]: [200, row] } }, [...ROWS, row]);
+    await m.router.push(`${PATH}?open=${row.id}&modal=record`);
     await flush();
     expect(shut(m)).toEqual([false, null]);
     expect(vi.mocked(toastError)).toHaveBeenCalledWith("This template can't be edited now.");
