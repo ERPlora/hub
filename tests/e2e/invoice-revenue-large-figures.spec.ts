@@ -7,6 +7,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { boardShown, boardValue, boardWidget, HOME_BOARD, spanishOnTheHome } from './home-helpers';
 import { api } from './hub-api';
 import { cleanInvoices, issueByHand, readyToInvoice } from './invoice-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
@@ -86,13 +87,16 @@ test('INVOICE-F45: a month of more than a million reads every figure of the repo
   }
 });
 
+// Both panels of the month: the large one, and the small one, whose card takes half the row on a phone.
 test('INVOICE-F44: the month’s revenue of more than a million reads whole on one line on the Home', async ({ browser }) => {
+  const board = { key: HOME_BOARD, panels: ['invoice.revenue_small', 'invoice.revenue'] };
   for (const size of FOUR_SIZES) {
-    const { context, page } = await signedInSpanish(browser, size, '/');
+    const { context, page } = await spanishOnTheHome(browser, size, boardShown, { board, sweep: false });
     try {
-      const card = shown(page).locator('[data-testid="widget-board"] [data-testid="widget"][data-key="invoice.revenue"]');
-      await expect(card.locator('.ep-stat-card__value')).toHaveText(/^\d{1,3}(\.\d{3}){2,},\d{2}\s€$/);
-      await card.scrollIntoViewIfNeeded();
+      for (const panel of board.panels) {
+        await expect(boardValue(page, panel)).toHaveText(/^\d{1,3}(\.\d{3}){2,},\d{2}\s€$/);
+      }
+      await boardWidget(page, 'invoice.revenue_small').scrollIntoViewIfNeeded();
       await figuresWhole(page, `Home ${size.label}`);
       expect(await horizontalOverflow(page), `Home ${size.label}`).toBe(0);
       await capture(page, `APP-INVOICE-F44-large-figures-${size.label}`);
