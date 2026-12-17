@@ -12,13 +12,15 @@ withDefaults(
     first?: boolean;
     last?: boolean;
     lifted?: boolean;
+    /** The keyboard is moving it: its handle keeps the focus. */
+    held?: boolean;
     /** It stays where it is: «⋮» only removes it. */
     fixed?: boolean;
     readonly?: boolean;
-    /** Its place among the blocks: a lifted block's handle takes the focus back after each move. */
+    /** Its place among the blocks: a held block's handle takes the focus back after each move. */
     place?: number;
   }>(),
-  { first: false, last: false, lifted: false, fixed: false, readonly: false, place: 0 },
+  { first: false, last: false, lifted: false, held: false, fixed: false, readonly: false, place: 0 },
 );
 
 const emit = defineEmits<{
@@ -42,6 +44,7 @@ const emit = defineEmits<{
       :first="first"
       :last="last"
       :lifted="lifted"
+      :held="held"
       :fixed="fixed"
       :place="place"
       @act="emit('act', $event)"
