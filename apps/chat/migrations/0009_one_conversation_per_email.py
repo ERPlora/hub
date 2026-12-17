@@ -8,8 +8,7 @@ joining = importlib.import_module("apps.chat.migrations.0008_join_the_conversati
 
 def join_them_again(apps, schema_editor):
     # The code of before may have started another conversation of an email since 0008: joined again, and signed, with
-    # the table locked against writes until the constraint below is in.
-    schema_editor.execute("LOCK TABLE chat_conversation IN SHARE ROW EXCLUSIVE MODE")
+    # the tables locked against writes (the joining locks them) until the constraint below is in.
     joining.join_the_conversations_of_each_email(apps, schema_editor)
     joining.sign_each_key_with_its_email(apps, schema_editor)
     # The checks the moved messages left for the commit run now: the table's schema changes next, in this transaction.
