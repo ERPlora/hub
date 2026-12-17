@@ -32,6 +32,17 @@ export async function compactBar(page: Page): Promise<boolean> {
   return width <= NARROW_BAR;
 }
 
+/** From this width the side menu is pinned beside the screen; under it, a drawer behind the bar's menu button. */
+export const PINNED_MENU_MIN = 992;
+
+/** The pinned side menu opened whole with the bar's toggle, as a person does where this device left it folded to its
+ *  icons (it starts folded on a device that never opened it). */
+export async function unfoldPinnedMenu(page: Page): Promise<void> {
+  const pane = page.locator('ion-split-pane');
+  if (await pane.evaluate((el) => el.classList.contains('rail'))) await topbar(page).locator('[data-testid=topbar-rail]').click();
+  await expect(pane).not.toHaveClass(/\brail\b/);
+}
+
 /** The shell's «⋮» of the screen on view: on a narrow page's bar only. */
 export const topbarMore = (page: Page): Locator => shown(page).locator('[data-testid=topbar-more]');
 
