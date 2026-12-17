@@ -26,7 +26,7 @@ pytestmark = HUB_DB
 SET = "base.profile.preferences_set"
 MINE = {"language": "es", "theme_mode": "dark", "palette": "forest"}
 #: The key under ``base.profile.prefs`` of base's catalogue that «My profile» names each of these preferences by.
-SCREEN_KEYS = {"language": "language"}
+SCREEN_KEYS = {"language": "language", "theme_mode": "mode", "palette": "palette"}
 
 
 def line(arguments: dict, language: str) -> list[tuple]:
@@ -86,16 +86,16 @@ def test_preferences_that_name_none_show_no_card(owner, arguments):
             "en",
             [
                 ("language", "text", "Language", "The business's language"),
-                ("theme_mode", "text", "Appearance", "The business's appearance"),
-                ("palette", "text", "Palette", "The business's palette"),
+                ("theme_mode", "text", "Theme", "The business's appearance"),
+                ("palette", "text", "Theme palette", "The business's palette"),
             ],
         ),
         (
             "es",
             [
                 ("language", "text", "Idioma", "El idioma del negocio"),
-                ("theme_mode", "text", "Apariencia", "La apariencia del negocio"),
-                ("palette", "text", "Paleta", "La paleta del negocio"),
+                ("theme_mode", "text", "Tema", "La apariencia del negocio"),
+                ("palette", "text", "Paleta de tema", "La paleta del negocio"),
             ],
         ),
     ],

@@ -243,14 +243,14 @@ def test_a_product_sold_by_the_kilo_keeps_its_approximate_weight_per_box():
     assert create("Water").box_weight is None
 
 
-def test_the_weight_per_box_changes_alone_and_zero_removes_it():
+def test_the_weight_per_box_changes_alone_and_null_removes_it():
     loin = create("Pork loin", unit="kg", box_weight="5")
     clear_outbox()
 
     assert update(loin.id, box_weight="6.5").box_weight == Decimal("6.500")
     assert [name for name, _payload in outbox()] == [events.PRODUCT_UPDATED]
     assert update(loin.id, name="Loin").box_weight == Decimal("6.500")
-    assert update(loin.id, box_weight="0").box_weight is None
+    assert update(loin.id, box_weight=None).box_weight is None
     assert Product.objects.get().box_weight is None
 
 

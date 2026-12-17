@@ -81,6 +81,11 @@ const logo = computed(() => ownImageUrl(props.logoUrl));
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+/* The website's headings' family on a page that wears its look (PublicSitePage); the page's own otherwise. */
+.public-header__name,
+.public-header__title {
+  font-family: var(--site-display-font, inherit);
+}
 .public-header__title {
   margin: 0;
 }

@@ -3,17 +3,14 @@ import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeMedia } from '../__tests__/fake-media';
 import { DESKTOP_QUERY, useDesktop } from './desktop';
 
-function fakeMedia(matches: boolean) {
-  const listeners = new Set<(event: { matches: boolean }) => void>();
-  const media = {
-    matches,
-    addEventListener: vi.fn((_: string, fn: (event: { matches: boolean }) => void) => listeners.add(fn)),
-    removeEventListener: vi.fn((_: string, fn: (event: { matches: boolean }) => void) => listeners.delete(fn)),
-  };
-  vi.stubGlobal('matchMedia', vi.fn(() => media));
-  return { media, change: (now: boolean) => listeners.forEach((fn) => fn({ matches: now })) };
+/** The window's `matchMedia`, answering `matches` until told otherwise. */
+function windowMedia(matches: boolean) {
+  const fake = fakeMedia(matches);
+  vi.stubGlobal('matchMedia', fake.matchMedia);
+  return fake;
 }
 
 /** A component that paints what `useDesktop` says, live. */
@@ -28,7 +25,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('useDesktop', () => {
   it('asks a width no tablet has and follows it while mounted', async () => {
-    const { media, change } = fakeMedia(true);
+    const { media, change } = windowMedia(true);
     const wrapper = mount(Probe);
     expect(window.matchMedia).toHaveBeenCalledWith(DESKTOP_QUERY);
     expect(DESKTOP_QUERY).toBe('(min-width: 1200px)');
