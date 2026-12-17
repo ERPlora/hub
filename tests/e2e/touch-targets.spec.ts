@@ -7,6 +7,7 @@ import { login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { OWNER } from './saas-sign-in';
 import { A } from './stack';
+import { untilStill } from './still';
 
 const VIEWPORTS = [
   { width: 390, height: 844 },
@@ -82,6 +83,8 @@ for (const viewport of VIEWPORTS) {
     if (await fab.count()) await fab.click();
     const cart = till.locator('[data-testid="pos-cart-drawer"]');
     await expect(cart).toBeVisible();
+    // On a phone the check slides in from the side: measured mid-slide, a 44 px button reads 43.99997.
+    await untilStill(page);
     await expect44(cart.locator('[data-testid="pos-table-trigger"]:visible'), 'POS table trigger');
     await expect44(cart.locator('[data-testid="pos-open-checks"]:visible'), 'POS open checks');
     await expect44(cart.locator('[data-testid="pos-check-title-edit"]:visible'), 'POS check title edit');
