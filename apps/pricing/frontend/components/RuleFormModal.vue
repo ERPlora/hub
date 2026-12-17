@@ -76,6 +76,8 @@ const update = useCommand('pricing.rule.update');
 const pending = computed(() => creation.pending.value || update.pending.value);
 const error = computed(() => (props.rule ? update.error.value : creation.error.value));
 const title = computed(() => (props.rule ? t('pricing.rules.form.titleEdit', { name: props.rule.name }) : t('pricing.rules.form.titleNew')));
+/** The window's head: its title and, for a rule that exists, «Copy link» to its address and the whole screen on a phone. */
+const head = computed(() => ({ title: title.value, copyLink: !!props.rule, phoneLayout: props.rule ? 'fullscreen' : 'sheet' }) as const);
 
 const decimalText = (value: string | null): string => (value === null ? '' : quantityFieldText(value, locale.value));
 
@@ -273,7 +275,7 @@ const canDismiss = useUnsavedFormOnOpen(
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="pricing-rule-form"
-    :title="title"
+    v-bind="head"
     :submit-label="rule ? $t('pricing.rules.form.save') : $t('pricing.rules.form.create')"
     :pending="pending"
     :error="error"
