@@ -3667,6 +3667,14 @@
     "method": "post",
     "path": "/api/chat/conversations/set_status"
   },
+  "chat.conversation.block": {
+    "method": "post",
+    "path": "/api/chat/conversations/block"
+  },
+  "chat.conversation.unblock": {
+    "method": "post",
+    "path": "/api/chat/conversations/unblock"
+  },
   "chat.message.list": {
     "method": "get",
     "path": "/api/chat/messages"

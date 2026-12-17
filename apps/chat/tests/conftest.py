@@ -99,6 +99,11 @@ def run(name: str, payload: dict | None = None, ctx: OperationContext | None = N
     return op(ctx or ctx_for(), op.input.model_validate(payload or {}))
 
 
+def blocked(chat: Conversation) -> None:
+    """Somebody of the team blocks the email of ``chat``."""
+    run("chat.conversation.block", {"conversation_id": str(chat.id)}, team())
+
+
 def named(name: str, scope: Scope = A) -> None:
     """The business's name, as erplora.com registered it."""
     assert Hub.objects.filter(slug=scope.key).update(name=name) == 1

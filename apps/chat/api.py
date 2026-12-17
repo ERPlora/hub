@@ -64,6 +64,16 @@ async def conversation_set_status(request, data: SetStatusIn):
     return await run_operation(request, services.conversations.set_status, data)
 
 
+@bind(router, "chat.conversation.block", "/chat/conversations/block")
+async def conversation_block(request, data: ConversationRef):
+    return await run_operation(request, services.blocking.block, data)
+
+
+@bind(router, "chat.conversation.unblock", "/chat/conversations/unblock")
+async def conversation_unblock(request, data: ConversationRef):
+    return await run_operation(request, services.blocking.unblock, data)
+
+
 # Messages and their files
 
 

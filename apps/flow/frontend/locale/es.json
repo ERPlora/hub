@@ -1026,6 +1026,8 @@
       "chat__conversation__customer_linked": "se vincula una conversación del chat a un cliente",
       "chat__conversation__erased": "se borra una conversación del chat",
       "chat__conversation__emails_changed": "un cliente del chat deja de recibir o vuelve a pedir los correos de las respuestas",
+      "chat__conversation__blocked": "se bloquea a un visitante del chat",
+      "chat__conversation__unblocked": "se desbloquea a un visitante del chat",
       "redsys__settings__updated": "cambian los ajustes de Redsys",
       "redsys__payment__started": "un cliente va a pagar su cuenta con tarjeta",
       "redsys__payment__paid": "se cobra un pago con tarjeta desde una mesa",

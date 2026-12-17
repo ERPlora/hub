@@ -2,7 +2,8 @@
 // live queries, so the newest messages are read again every few seconds while the page is open, also out of sight, where
 // an answer rings (`useAnswerRing`). Each message carries
 // a key of its own, the same on a retry, so the server keeps it once; the first one carries the customer's email and
-// gives the conversation its key. Each read also says whether the customer gets the team's answers by email.
+// gives the conversation its key. Each read also says whether the customer gets the team's answers by email, and
+// whether the business blocked the conversation, which a refused message says too.
 import {
   type SupportChatDraft,
   type SupportChatMessage,
@@ -19,6 +20,7 @@ import type { ConversationKey } from './useConversationKey';
 
 export const REREAD_MS = 10_000;
 const NOT_FOUND = 'chat.conversation_not_found';
+const BLOCKED = 'chat.blocked';
 
 type Thread = SupportChatThread<SupportChatMessage>;
 const EMPTY: Thread = { messages: [], hasMore: false };
@@ -36,10 +38,11 @@ export interface ConversationOptions {
 
 const isLost = (error: unknown): error is ApiError => error instanceof ApiError && error.code === NOT_FOUND;
 
-/** Whether the customer gets the team's answers by email: what each read says, unless the customer chose after that
- *  read was asked. */
-function useEmailsSaid() {
+/** What each read says of the conversation besides its messages: whether the customer gets the team's answers by email,
+ *  unless the customer chose after that read was asked, and whether the business blocked it. */
+function useReadsSay() {
   const emails = shallowRef<boolean | null>(null);
+  const blocked = shallowRef(false);
   let choices = 0;
 
   function chose(value: boolean): void {
@@ -47,15 +50,21 @@ function useEmailsSaid() {
     emails.value = value;
   }
 
-  /** A read asked now: what it says of the emails, once it arrives. */
-  function asked(): (said: boolean) => void {
+  /** A read asked now: what it says, once it arrives. */
+  function asked(): (page: PublicMessagesOut) => void {
     const then = choices;
-    return (said) => {
-      if (choices === then) emails.value = said;
+    return (page) => {
+      if (choices === then) emails.value = page.emails;
+      blocked.value = page.blocked;
     };
   }
 
-  return { emails, chose, asked };
+  function forget(): void {
+    emails.value = null;
+    blocked.value = false;
+  }
+
+  return { emails, blocked, chose, asked, forget };
 }
 
 function useThread(api: ApiClient, keys: ConversationKey) {
@@ -64,14 +73,14 @@ function useThread(api: ApiClient, keys: ConversationKey) {
   const failed = shallowRef(false);
   /** Why the key this browser had opens nothing; '' while it does. */
   const lost = shallowRef('');
-  const said = useEmailsSaid();
+  const said = useReadsSay();
   let lastAsked = 0;
   let inFlight = 0;
 
   function forget(error: ApiError): void {
     keys.forget();
     thread.value = EMPTY;
-    said.emails.value = null;
+    said.forget();
     lost.value = error.message;
   }
 
@@ -92,7 +101,7 @@ function useThread(api: ApiClient, keys: ConversationKey) {
       if (asked !== lastAsked) return;
       keys.opened();
       thread.value = take(page);
-      heard(page.emails);
+      heard(page);
       failed.value = false;
     } catch (error) {
       if (asked !== lastAsked) return;
@@ -111,7 +120,8 @@ function useThread(api: ApiClient, keys: ConversationKey) {
   };
   const reading = () => inFlight > 0;
 
-  return { thread, loading, failed, lost, emails: said.emails, chose: said.chose, forget, newest, earlier, reading };
+  const { emails, blocked, chose } = said;
+  return { thread, loading, failed, lost, emails, chose, blocked, forget, newest, earlier, reading };
 }
 
 /** Runs `read` every `REREAD_MS` while `on` holds, also out of sight, and at once when the page comes back in sight,
@@ -138,7 +148,7 @@ function rereadWhileOpen(on: () => boolean, read: () => void, watched: Conversat
 
 export function useConversation(api: ApiClient, keys: ConversationKey, options: ConversationOptions) {
   const newKey = options.newKey ?? (() => globalThis.crypto.randomUUID());
-  const { thread, loading, failed, lost, emails, chose, forget, newest, earlier, reading } = useThread(api, keys);
+  const { thread, loading, failed, lost, emails, chose, blocked, forget, newest, earlier, reading } = useThread(api, keys);
   let clientKey = newKey();
   /** What «Try again» does again: the last that was asked for. */
   let again = loadNewest;
@@ -161,6 +171,8 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
       sent = await api.call('chat.public.send', { key, ...contact, ...draft, client_key: clientKey });
     } catch (error) {
       if (isLost(error)) forget(error);
+      // A first message refused for its email says so under the email: another one may still start a conversation.
+      if (key && error instanceof ApiError && error.code === BLOCKED) blocked.value = true;
       throw error;
     }
     clientKey = newKey();
@@ -185,5 +197,5 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
   );
   if (keys.key.value) void loadNewest();
 
-  return { thread, loading, failed, lost, emails, chose, forget, send, loadEarlier, retry: () => again() };
+  return { thread, loading, failed, lost, emails, chose, blocked, forget, send, loadEarlier, retry: () => again() };
 }

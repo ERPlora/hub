@@ -6,7 +6,7 @@ email and their message reaches you at once. Your team answers from Chat's scree
 sound and the app's notice; if nobody reads it within 5 minutes, an email reaches them. With each answer, the customer gets an email with the link to continue the conversation.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:62892136600e -->
+<!-- from WORKBOOK.md sha256:9419dbb4584d -->
 
 - **A single chat page**, on your business's address, which the QR code you download in the settings and put wherever
   you like (the counter, the table or the shop window) and the link of each email lead to; if you turn its button on,
@@ -35,7 +35,8 @@ sound and the app's notice; if nobody reads it within 5 minutes, an email reache
 - **The conversation is linked to the customer's record** whose email matches, in Customers. Erasing a customer's data
   also erases their conversations.
 - **Against abuse**, the check that a person is writing, limits on messages in a row and a hidden field for robots, as
-  in Online booking. The page sends emails to nobody: the only email the customer gets is the answer of a person of your
+  in Online booking. If someone is a nuisance, you block them from their conversation: neither it nor anyone who gives
+  their email can write again, until you unblock them from the same conversation. The page sends emails to nobody: the only email the customer gets is the answer of a person of your
   team. The chat's files count towards your plan's file space.
 
 It serves the hair salon (the client asks whether there is a slot on Saturday and sends a photo of the colour she wants)
@@ -98,11 +99,11 @@ its thread shows in a window: from there you answer, also with photos or files, 
 screen, the chat's button on the top bar, the bell and the app's notice open the same conversations in a window.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:e1a9fed7ad66 -->
+<!-- from WORKBOOK.md sha256:8e58f056c652 -->
 Menu **Chat → Conversations** (title "Chat"). The list is the table of the three sizes, 50 per page. Each row says the
 **customer** (the name of their Customers record or, without a record, their email), the beginning of the **last
 message**, its **time** (the time if it is today, "Yesterday", or the date, on the business's clock), the **status**
-(Open or Closed) and whether there is anything **unread**. Search by email or name; **Filters**, beside the search (on a
+(Open or Closed, and "Blocked" if you blocked the customer) and whether there is anything **unread**. Search by email or name; **Filters**, beside the search (on a
 mobile, in a sheet over the list), with **Status** and **Unread**, and **Apply**. Tapping the row opens the
 conversation. On a mobile the table leaves the customer and the time in sight; the rest shows on opening the row with
 its arrow.
@@ -110,10 +111,12 @@ its arrow.
 When a message arrives, its conversation goes up to the top on its own, with the unread mark, on every open screen.
 
 #### Conversation (window)
-<!-- from WORKBOOK.md sha256:dd627c59b65f -->
+<!-- from WORKBOOK.md sha256:ab9470f91d97 -->
 It opens over the list, which stays underneath; the screen's address carries the open conversation. At the top, the
-customer (the name of their record, with the link to it, or their email) and their email, and the status buttons **Open
-/ Closed**. If the customer has unsubscribed from the emails, under their email: "Gets no emails from this conversation". Below, the thread: the
+customer (the name of their record, with the link to it, or their email) and their email, the status buttons **Open /
+Closed** and the "⋮" menu, with **Block** or, if they are blocked, **Unblock**. If the customer has unsubscribed from the
+emails, under their email: "Gets no emails from this conversation"; if you blocked them, beside their email: "Blocked".
+Below, the thread: the
 customer's messages on the left and the team's on the right, with the name of whoever answered on the first of each run,
 the time on each one and a separator per day ("Today", "Yesterday" or the date). Photos are seen in place; other files
 are a link with their name and size. **See earlier ones** if there are more. At the bottom, "Write a message…" with
@@ -164,7 +167,7 @@ Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two car
 At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:d625609c2383 -->
+<!-- from WORKBOOK.md sha256:e544f862b664 -->
 Page `/p/<business>/chat` on the business's address, for anyone, without signing in or seeing anything of the team; the
 website's button opens it in a window over the website. At the top, the business's logo and name and "Chat". In the
 browser's language (English or Spanish).
@@ -187,6 +190,9 @@ browser's language (English or Spanish).
 
 On a mobile it fills the whole screen; on a computer, a centred reading column.
 
+If the business blocked the conversation, above the box it says "You cannot write in this chat." and **Send** cannot be
+pressed; what was written stays in the box. Once it is unblocked, it lets them write again within a few seconds.
+
 The link of an email with an answer opens the same page with that conversation, on any device; the unsubscribe link
 opens the conversation with the question "Stop getting emails from this conversation?", **Stop getting them** and
 **Cancel**.
@@ -203,16 +209,16 @@ conversation on any device. At the bottom it says that the answer is given in th
 nobody) and carries "Stop getting these emails". It goes in the language of their conversation.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:933539640f30 -->
+<!-- from WORKBOOK.md sha256:2556479eb446 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
 | Conversations | indicator | "There is no conversation yet."; with a search or filters, "No conversation matches." | the reason + **Retry**; in the window, the reason inside it; a message that does not go out, the reason above the box with what was written and its files kept | "You do not have permission" / "This app is not active in this business" |
 | Settings | indicator | — | the reason + **Retry**; on saving, the reason above **Save** | "You do not have permission" / "This app is not active in this business" |
-| Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry** | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
+| Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry**; a blocked conversation: "You cannot write in this chat." above the box, without being able to send | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:4262a3ed2739 -->
+<!-- from WORKBOOK.md sha256:5e910ea60104 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -237,7 +243,7 @@ nobody) and carries "Stop getting these emails". It goes in the language of thei
 | CHAT-F19 | At most 3 messages in a row from the business | done | common |
 | CHAT-F20 | Open the chat in a window from the website | done | common |
 | CHAT-F21 | Open the chat from the Hub's top bar | done | common |
-| CHAT-F22 | Block and unblock a visitor | not done | common |
+| CHAT-F22 | Block and unblock a visitor | done | common |
 | CHAT-F23 | Conversations are erased 365 days after their last message | not done | common |
 | CHAT-F24 | The customer hears each answer with the chat open | done | common |
 
@@ -570,7 +576,7 @@ If it fails: the Customers notice is tried again; repeating it changes nothing.
 Involved: CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F07, CUSTOMER-F13, CUSTOMER-F33
 
 ### CHAT-F17 Erasing a customer's data erases their conversations
-<!-- from WORKBOOK.md sha256:c0ebf1a0ad34 -->
+<!-- from WORKBOOK.md sha256:2269588146e9 -->
 Status: done
 Vertical: common
 Actor: system
@@ -578,7 +584,7 @@ Screen: none (it is erased from the record, in Customers)
 Steps:
 1. In Customers, the personal data of a record is erased.
 2. All the chat conversations linked to that record are erased, with their messages and their files, and leave the
-   list.
+   list. If their email was blocked and has no other conversation left, the block is removed too.
 3. If the customer writes again, a new conversation starts.
 In: the notice `customer.customer.erased`.
 Out: the conversations, their messages and their files, erased; notice `chat.conversation.erased` for each one.
@@ -672,21 +678,26 @@ does not show.
 Involved: CHAT-F02, CHAT-F03, CHAT-F08, CHAT-F09
 
 ### CHAT-F22 Block and unblock a visitor
-<!-- from WORKBOOK.md sha256:6fe8bb074c27 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:c61d3915cd33 -->
+Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
 Screen: Conversations
 Steps:
-1. In the conversation window, press **Block** and confirm it: "Blocked" shows beside their email.
-2. From then on, neither that conversation nor anyone who gives that email can write: on the chat page, the message
-   does not go out and above the box it says "You cannot write in this chat.", with what was written kept.
-3. The conversation stays in the list, with what was written.
-4. To unblock them, press **Unblock** in the same conversation: they can write again.
+1. In the conversation window, open the "⋮" menu, press **Block** and confirm it in "Block this visitor?": "Blocked"
+   shows beside their email and in their row of the list.
+2. From then on, neither that conversation nor anyone who gives that email, with capitals or without them, can write:
+   on the chat page, **Send** cannot be pressed and above the box it says "You cannot write in this chat.", with what was
+   written kept; whoever starts a conversation with that email sees it under the email field.
+3. The conversation stays in the list, with what was written, and the team can go on answering it.
+4. To unblock them, open the "⋮" menu of the same conversation and press **Unblock**: they can write again.
+5. Erasing the customer's data in Customers also removes their block, if they have no other conversation left
+   (CHAT-F17).
 In: the conversation and its email.
-Out: the email blocked or unblocked; notice `chat.conversation.blocked` or `chat.conversation.unblocked`.
+Out: the email blocked, with who blocked it and when, or unblocked; notice `chat.conversation.blocked` or
+`chat.conversation.unblocked`. Blocking it again, or from another conversation of the same email, changes nothing.
 If it fails: the reason inside the window; nothing changes.
-Involved: CHAT-F06, CHAT-F07
+Involved: CHAT-F06, CHAT-F07, CHAT-F17
 
 ### CHAT-F23 Conversations are erased 365 days after their last message
 <!-- from WORKBOOK.md sha256:c750922ffbf5 -->
@@ -736,23 +747,23 @@ names a conversation without a record by the masked email ("a•••@gmail.com
 names.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:979240fa2084 -->
+<!-- from WORKBOOK.md sha256:f7d960add506 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
 | `chat.settings.get` | Whether the chat is open to customers, its page's address and whether the website shows the button | F01, F04, F05 |
-| `chat.conversation.list` | The conversations, the one with the latest message on top, with search by email or the record's name and filters by status and unread | F02, F21 |
-| `chat.conversation.get` | One conversation: the customer, their email, the linked record, the status, whether it has anything unread, whether the customer gets the emails and how many messages the team has left until the customer answers | F03, F09, F18, F19, F21 |
+| `chat.conversation.list` | The conversations, the one with the latest message on top, with search by email or the record's name and filters by status and unread, and whether the customer of each one is blocked | F02, F21, F22 |
+| `chat.conversation.get` | One conversation: the customer, their email, the linked record, the status, whether it has anything unread, whether the customer gets the emails, whether they are blocked and how many messages the team has left until the customer answers | F03, F09, F18, F19, F21, F22 |
 | `chat.message.list` | A conversation's messages by pages, from the newest backwards, with who wrote them and their files | F03, F08, F21 |
 | `chat.attachment.get` | A message's file, to open or download it | F03 |
 | `chat.conversation.count_unread` | How many conversations have something unread: the bell counts it | F14 |
 | `chat.conversation.notices` | The conversations with something unread, from the newest to the oldest, with who wrote, what they last wrote and when: the device's notice and the sound | F14 |
 | `chat.public.page` | For the page and for the website: the business's name and logo, whether it is open, whether the website shows the button, the privacy policy's link and the published website's address | F05, F06, F13, F20 |
-| `chat.public.messages` | The messages of a key's conversation, by pages, with their files, and whether the customer gets its emails | F07, F08, F11, F13, F18, F20, F24 |
+| `chat.public.messages` | The messages of a key's conversation, by pages, with their files, whether the customer gets its emails and whether the business blocked it | F07, F08, F11, F13, F18, F20, F22, F24 |
 | `chat.public.attachment` | A file of a key's conversation | F07, F08 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:f00a52ea6e1f -->
+<!-- from WORKBOOK.md sha256:03fcdd4f3573 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -760,7 +771,9 @@ names.
 | `chat.message.send` | Stores an answer of the team with its text and its files, signed with the name of whoever answers, and once stored sends its email to the customer if they want it; refuses the fourth in a row without the customer having answered; asks for one key per message, and repeating does not duplicate it | F08, F10, F19, F21 |
 | `chat.conversation.read` | Marks the conversation as read for the whole team and keeps the waiting email to the team from going out | F03, F21 |
 | `chat.conversation.set_status` | Open or closed | F09, F21 |
-| `chat.public.send` | Stores a customer's message with its files; the first one, with their email, starts the conversation, links it to that email's record and gives the key the page keeps; a new one reopens the closed conversation and gives the team 3 messages again; asks for one key per message, and repeating does not duplicate it | F06, F07, F12, F16, F19, F20 |
+| `chat.conversation.block` | Blocks the conversation's email, with who and when: neither its conversations nor anyone who gives it writes again; repeating changes nothing | F22 |
+| `chat.conversation.unblock` | Unblocks the conversation's email; repeating changes nothing | F22 |
+| `chat.public.send` | Stores a customer's message with its files; the first one, with their email, starts the conversation, links it to that email's record and gives the key the page keeps; a new one reopens the closed conversation and gives the team 3 messages again; asks for one key per message, and repeating does not duplicate it; refuses the one of a blocked conversation and the one that gives a blocked email | F06, F07, F12, F16, F19, F20, F22 |
 | `chat.public.set_emails` | With the conversation's key, stores whether the customer wants its answers' emails or not, also with the chat closed | F13, F18 |
 
 From the system (no public route):
@@ -778,12 +791,12 @@ From the system (no public route):
 | `chat.conversation.erase_for_customer` | the reactions to Customers | F17 |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:26b344379fb9 -->
+<!-- from WORKBOOK.md sha256:339212a3a40d -->
 
 `chat.settings.updated`, `chat.conversation.started`, `chat.message.received`, `chat.message.sent`,
 `chat.conversation.read`, `chat.conversation.status_changed`, `chat.conversation.customer_linked`,
-`chat.conversation.emails_changed` (with `emails`, whether the customer wants the emails) and
-`chat.conversation.erased`. They carry identifiers, never an email, a name or a text of the customer.
+`chat.conversation.emails_changed` (with `emails`, whether the customer wants the emails), `chat.conversation.erased`,
+`chat.conversation.blocked` and `chat.conversation.unblocked`. They carry identifiers, never an email, a name or a text of the customer.
 
 ### What it reacts to and what it needs from other apps
 <!-- from WORKBOOK.md sha256:c2f11545ca83 -->
@@ -797,17 +810,17 @@ From the system (no public route):
   to the chat page. Chat does not need it.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:7601f7a52acf -->
+<!-- from WORKBOOK.md sha256:90735580ff69 -->
 
-- **Automations**: its notices can start an automation (FLOW-F21). Answering a customer and closing or reopening a
-  conversation are not steps of an automation: a person does them.
+- **Automations**: its notices can start an automation (FLOW-F21). Answering a customer, closing or reopening a
+  conversation and blocking or unblocking a visitor are not steps of an automation: a person does them.
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:6700616a72f3 -->
+<!-- from WORKBOOK.md sha256:19a5db1a4fb2 -->
 
 | Permission | Owner | Administrator | Manager | Employee |
 |---|---|---|---|---|
-| `chat.reply` (see the conversations, open their files, answer them, close and reopen them) | yes | yes | yes | yes |
+| `chat.reply` (see the conversations, open their files, answer them, close and reopen them, and block and unblock a visitor) | yes | yes | yes | yes |
 | `chat.manage` (Settings: opening or closing the chat, the link and the QR code, the website's button) | yes | yes | no | no |
 | `chat.public` (the chat page, without a session) | yes | yes | no | no |
 

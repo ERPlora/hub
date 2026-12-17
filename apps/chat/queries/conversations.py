@@ -10,6 +10,7 @@ from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.chat.models import Conversation
+from apps.chat.queries.blocking import with_blocked
 from apps.chat.schemas import ConversationRef
 from apps.chat.schemas.conversations import ConversationListIn, ConversationOut, ConversationPage
 from apps.customer.queries.contact import masked_address, sees_contact
@@ -27,8 +28,9 @@ GONE = _("This conversation no longer exists.")
 
 
 def find_conversation(conversation_id: UUID, *, lock: bool = False) -> Conversation:
-    """The conversation ``conversation_id``, with its card; not found once the customer's data was erased."""
-    rows = Conversation.objects.select_related("customer")
+    """The conversation ``conversation_id``, with its card and whether its email is blocked; not found once the
+    customer's data was erased."""
+    rows = with_blocked(Conversation.objects.select_related("customer"))
     if lock:
         rows = rows.select_for_update(of=("self",))
     found = rows.filter(pk=conversation_id).first()
@@ -62,6 +64,7 @@ def conversation_out(ctx: OperationContext, row: Conversation) -> dict:
         "unread": row.unread_since is not None,
         "replies_left": max(REPLIES_IN_A_ROW - row.replies_in_a_row, 0),
         "emails": row.unsubscribed_at is None,
+        "blocked": row.blocked,
         "started_at": row.started_at,
         "last_message_at": row.last_message_at,
         "last_message_preview": row.last_message_preview,
@@ -97,8 +100,9 @@ def _filtered(ctx: OperationContext, params: ConversationListIn) -> QuerySet:
     ai=INTERNAL,
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
-    rows = _filtered(ctx, params).select_related("customer").order_by("-last_message_at", "-id")
-    found = rows[params.offset : params.offset + params.limit]
+    rows = _filtered(ctx, params)
+    ordered = with_blocked(rows).select_related("customer").order_by("-last_message_at", "-id")
+    found = ordered[params.offset : params.offset + params.limit]
     return {
         "rows": [conversation_out(ctx, row) for row in found],
         "total": rows.count(),
