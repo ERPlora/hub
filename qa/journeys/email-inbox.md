@@ -35,8 +35,8 @@ Para qué: conectar las direcciones de correo del negocio y llevar sus conversac
 18. EMAIL_INBOX-F14 — el propietario añade algo desde su programa de correo de siempre.
 19. EMAIL_INBOX-F16 — la empleada la cierra; la clienta da las gracias y vuelve a abierta.
 20. EMAIL_INBOX-F18 — alguien sin ficha escribe a citas@: la empleada le crea la ficha.
-21. EMAIL_INBOX-F19 — el propietario pide al asistente que resuma la conversación de la clienta y que le conteste.
-22. EMAIL_INBOX-F13, EMAIL_INBOX-F24 — el propietario empieza un pedido a un proveedor desde pedidos@ y lo deja a medias.
+21. EMAIL_INBOX-F19 — con la conversación de la clienta abierta, el propietario pide al asistente que la resuma y que le conteste: la respuesta queda en el redactor, le pide que la acorte, la retoca a mano y la envía él.
+22. EMAIL_INBOX-F13, EMAIL_INBOX-F19, EMAIL_INBOX-F24 — el propietario abre un correo nuevo desde pedidos@, le pide al asistente el pedido a un proveedor y lo deja a medias.
 23. EMAIL_INBOX-F26, EMAIL_INBOX-F13 — lo retoma desde «Borradores», lo termina y lo envía.
 24. EMAIL_INBOX-F28 — el propietario programa otro pedido al proveedor desde pedidos@ para dentro de unos minutos.
 25. EMAIL_INBOX-F03, EMAIL_INBOX-F30 — la contraseña de pedidos@ cambia en el buzón: el pedido programado no sale («No enviado», con el aviso en la campana y en el móvil); la bandeja lo avisa, el propietario la corrige y lo reintenta.

@@ -133,7 +133,6 @@
       "note": "Internal note",
       "cc": "Cc",
       "removeFile": "Remove {name}",
-      "assistQuestion": "Draft a reply to {contact} in the email conversation “{subject}” of {account}.",
       "removeRecipient": "Remove {name}",
       "fromLabel": "From",
       "toLabel": "To"
@@ -141,7 +140,6 @@
     "compose": {
       "title": "New email",
       "subject": "Subject",
-      "assistQuestion": "Draft a new email from {account}.",
       "placeholder": "Write your email"
     },
     "connect": {
@@ -278,6 +276,21 @@
       "label": "Scheduled email",
       "take": "Take the draft",
       "changed": "This draft was changed in another tab or on another device."
+    },
+    "assistant": {
+      "reviewed": "I reviewed {count} earlier conversation | I reviewed {count} earlier conversations",
+      "reviewedWith": "I reviewed {count} earlier conversation with {contact} | I reviewed {count} earlier conversations with {contact}",
+      "seeDraft": "See the draft",
+      "reply": {
+        "prompt": "What do you want to answer?",
+        "suggestion": "Answer that we will look into it and get back to them today",
+        "placeholder": "Tell me what to answer"
+      },
+      "new": {
+        "prompt": "Tell me whom you want to write to and what.",
+        "placeholder": "Whom to write, and what?"
+      },
+      "adjust": "Ask for a change"
     }
   }
 }

@@ -46,6 +46,9 @@ export interface Draft {
   /** Its addresses are not shown here: a save leaves them as they are unless some are written. */
   hidden: Ref<boolean>;
   key: { value: string };
+  /** Moves each time the composer goes on with another draft, or with the Hub's instead of its own: sent, scheduled,
+   *  thrown away, taken, loaded again, or back from its way. Never while the person writes and it is kept. */
+  generation: Ref<number>;
   onSaved?: (saved: DraftOut) => void;
 }
 
@@ -86,6 +89,7 @@ export function draftOf(target: DraftTarget, onSaved?: (saved: DraftOut) => void
     error: ref(''),
     hidden: ref(false),
     key: { value: crypto.randomUUID() },
+    generation: ref(0),
     onSaved,
   };
   return d;
@@ -115,6 +119,7 @@ export function adopt(d: Draft, draft: DraftOut | null): void {
   d.conflict.value = '';
   d.error.value = own?.error ?? '';
   d.hidden.value = draft ? draft.to === null : d.read.replyHidden.value;
+  d.generation.value += 1;
 }
 
 /** A new draft, with a key of its own. */

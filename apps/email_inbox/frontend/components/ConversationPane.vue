@@ -3,14 +3,13 @@
 // out, the contact and the account, its facts, the thread from the oldest email to the most recent and, for whoever may
 // answer, the composer to reply or leave a note. The reply is kept as a draft by itself; a note half written, or a draft
 // that could not be kept, is told to the page, which asks before throwing it away. What is scheduled shows after the
-// thread, its author's buttons acting on it. The assistant opens beside it and takes the reply's question, without
-// closing anything.
+// thread, its author's buttons acting on it. The assistant opens beside it from the composer, without closing anything,
+// and writes the reply in it.
 import { InboxAssignee, InboxNote, type InboxPerson, InboxStatusChoice, InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
-import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useConversation } from '../composables/useConversation';
 import { useNotes } from '../composables/useNotes';
 import { useScheduledSend } from '../composables/useScheduledSend';
@@ -50,7 +49,6 @@ const assignee = computed<InboxPerson | null>(() =>
   conversation.value?.assigned_to_id ? { id: conversation.value.assigned_to_id, name: conversation.value.assigned_to_name } : null,
 );
 const when = (value: string) => threadTime(value, { locale: locale.value, timeZone: props.zone });
-const assistant = useAssistantDraft();
 /** The reply is on its way: the conversation stays until it is taken or refused. */
 const sending = ref(false);
 watch(sending, (now) => emit('sending', now));
@@ -65,13 +63,6 @@ const scheduled = computed(() => kept.data.value?.scheduled ?? []);
 const scheduling = useScheduledSend(() => props.zone);
 /** The reply it writes, in this conversation: the page opens another one in a new pane. */
 const target = { conversationId: props.conversationId };
-
-/** The assistant opens beside the conversation with the reply's question, the conversation named. */
-function assist(): void {
-  const shown = conversation.value;
-  if (!shown) return;
-  assistant.draft(t('email_inbox.composer.assistQuestion', { contact: shown.display_name, subject: shown.subject, account: shown.account_address }));
-}
 
 const title = computed(() => conversation.value?.subject || t('email_inbox.conversation.loading'));
 const threadError = computed(() => (messages.error.value && !detailError.value ? messages.error.value.message : undefined));
@@ -214,6 +205,7 @@ defineExpose({ flush });
         :zone="zone"
         :address="conversation.account_address"
         :contact="conversation.display_name"
+        :subject="conversation.subject"
         :thread="thread"
         :note-pending="noting.adding.value"
         :note-error="noting.error.value"
@@ -221,7 +213,6 @@ defineExpose({ flush });
         @sending="(now) => (sending = now)"
         @sent="(out) => emit('sent', out)"
         @scheduled="(out) => emit('scheduled', out)"
-        @assist="assist"
         @add-note="noting.add"
       />
     </template>

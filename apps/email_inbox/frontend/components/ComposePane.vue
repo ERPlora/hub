@@ -2,13 +2,13 @@
 // «Write an email» in the inbox's page, beside the list or on the whole page: the composer of a new email, from one of
 // the person's accounts (with one, already set), kept as a draft by itself, so leaving keeps it in «Drafts». Opened from
 // «Drafts», it goes on with that draft. Once kept the page is told its id, so a link or a reload opens the same one;
-// once sent the page takes it for «Undo». While it is being sent it stays; the assistant opens beside it. Opened on one
-// scheduled (from «Scheduled»), it shows it as the thread does, with its buttons, until it is a draft again.
+// once sent the page takes it for «Undo». While it is being sent it stays; the assistant opens beside it and writes in
+// it. Opened on one scheduled (from «Scheduled»), it shows it as the thread does, with its buttons, until it is a draft
+// again.
 import { useLive } from '@erplora/ui/sdk';
 import { toastInfo } from '@erplora/ui/shell';
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
-import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useScheduledSend } from '../composables/useScheduledSend';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { AccountOut } from '../operations/accounts';
@@ -37,7 +37,6 @@ const emit = defineEmits<{
 }>();
 
 const t = useT();
-const assistant = useAssistantDraft();
 /** The account it is written from at first: the one chosen in the inbox, else the first of the person's, in sight. */
 const account = ref(props.accountId || props.accounts[0]?.id || '');
 const from = computed(() => account.value);
@@ -76,12 +75,6 @@ onBeforeUnmount(() => {
 /** While the email is on its way it stays: closing it then could send it twice. */
 function leave(): void {
   if (!sending.value) emit('close');
-}
-
-/** The assistant opens beside it with the question, from the account chosen. */
-function assist(): void {
-  const address = props.accounts.find((row) => row.id === from.value)?.address ?? props.accounts[0]?.address ?? '';
-  assistant.draft(t('email_inbox.compose.assistQuestion', { account: address }));
 }
 
 function onHolding(now: boolean): void {
@@ -144,7 +137,6 @@ defineExpose({
       @saved="(draft) => emit('saved', draft)"
       @holding="onHolding"
       @sending="onSending"
-      @assist="assist"
     />
   </section>
 </template>

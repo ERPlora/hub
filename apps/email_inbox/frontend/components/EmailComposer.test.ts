@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { account, click, flush, message, mountInbox, prop, words } from '../__tests__/mount-inbox';
 import type { DraftOut } from '../operations/drafts';
+import { COMPOSER_SLOT, type ComposerHandle } from '../composables/useComposerAssistant';
 import EmailComposer from './EmailComposer.vue';
 import EmailFields from './EmailFields.vue';
 import SendingLine from './SendingLine.vue';
@@ -270,5 +271,69 @@ describe('EmailComposer: a new email', () => {
     await vi.advanceTimersByTimeAsync(2100);
     await flush();
     expect(m.wrapper.emitted('saved')?.[0][0]).toMatchObject({ id: 'd1' });
+  });
+});
+
+describe('EmailComposer: what the assistant writes', () => {
+  /** A reply mounted under a page that takes its composer, as the inbox's page does. */
+  async function mountReached(start: DraftOut | null = null, scheduled: DraftOut[] = []) {
+    let reached: ComposerHandle | null = null;
+    const slot = { attach: (handle: ComposerHandle) => ((reached = handle), () => (reached = null)) };
+    const m = await mountInbox(EmailComposer, {
+      props: { target: { conversationId: 'c1' }, address: 'citas@salon.example', contact: 'Carmen Ruiz', subject: 'Cambiar mi cita', zone: 'Europe/Madrid', testid: 'reply' },
+      api: () => Response.json(draft()),
+      provide: { [COMPOSER_SLOT as symbol]: slot },
+    });
+    await m.live();
+    await m.result('email_inbox.draft.for_conversation', { draft: start, scheduled, reply_to: [LUCIA] });
+    return { ...m, composer: () => m.wrapper.findComponent(InboxComposer), reached: () => reached! };
+  }
+
+  it('reaches the page with its conversation as the inbox names it, once its draft is known', async () => {
+    const m = await mountReached();
+    expect(m.reached().state()).toMatchObject({ kind: 'reply', conversationId: 'c1', subject: 'Cambiar mi cita', contact: 'Carmen Ruiz', account: 'citas@salon.example' });
+  });
+
+  it('unfolds with the assistant’s text marked, its new part highlighted, and «Undo» brings back what was there', async () => {
+    const m = await mountReached();
+    m.composer().vm.$emit('update:modelValue', 'Hola Carmen,');
+    await flush();
+    m.reached().write({ text: 'Hola Carmen,\nel viernes a las 10 te va bien.', kept: [] });
+    await flush();
+    expect([prop(m.composer(), 'open'), prop(m.composer(), 'modelValue'), prop(m.composer(), 'assistantDraft')]).toEqual([
+      true,
+      'Hola Carmen,\nel viernes a las 10 te va bien.',
+      true,
+    ]);
+    expect(prop(m.composer(), 'changed')).toEqual({ start: 13, end: 44 });
+    m.composer().vm.$emit('undo-assistant');
+    await flush();
+    expect([prop(m.composer(), 'modelValue'), prop(m.composer(), 'assistantDraft'), prop(m.composer(), 'changed')]).toEqual(['Hola Carmen,', false, null]);
+  });
+
+  it('writes another reply apart from one scheduled in its conversation, which it never touches', async () => {
+    const later = draft({ id: 'd7', status: 'scheduled', text: 'Recordatorio de la cita', send_at: '2026-12-04T07:00:00Z' });
+    const m = await mountReached(null, [later]);
+    expect(m.reached().state().holder).toEqual({ kind: 'own' });
+    m.reached().write({ text: 'Te confirmo el viernes.', kept: [] });
+    await flush();
+    expect(prop(m.composer(), 'modelValue')).toBe('Te confirmo el viernes.');
+    expect(later.text).toBe('Recordatorio de la cita');
+  });
+
+  it('forgets the assistant’s versions once its reply is sent: the next «Undo» never brings one back', async () => {
+    const m = await mountReached();
+    for (const text of ['Primera', 'Segunda']) {
+      m.reached().write({ text, kept: [] });
+      await flush();
+    }
+    m.composer().vm.$emit('send');
+    await flush();
+    expect([m.wrapper.emitted('sent')?.length, prop(m.composer(), 'assistantDraft')]).toEqual([1, false]);
+    m.reached().write({ text: 'Tercera', kept: [] });
+    await flush();
+    m.composer().vm.$emit('undo-assistant');
+    await flush();
+    expect([prop(m.composer(), 'modelValue'), prop(m.composer(), 'assistantDraft')]).toEqual(['', false]);
   });
 });

@@ -5,7 +5,7 @@
 // or is undone. A new email is read back once by its id. Leaving the browser with something not kept yet asks first.
 // Sending it and scheduling it for later both save what is unsaved first and start a new draft once the Hub takes it.
 import type { ApiError } from '@erplora/ui/sdk';
-import { computed, onBeforeUnmount, type Ref, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, readonly, type Ref, ref, watch } from 'vue';
 
 import { blank, formOf } from '../lib/draftForm';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
@@ -143,6 +143,7 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     locked: d.locked,
     typing: computed(() => !!d.other.value && now.value - Date.parse(d.other.value.saved_at) < TYPING_MS),
     mine: d.base,
+    generation: readonly(d.generation),
     hidden: d.hidden,
     written: computed(() => !blank(d.form.value, d.start.value, d.file.count.value)),
     holding: computed(() => d.dirty.value && d.state.value === 'failed'),

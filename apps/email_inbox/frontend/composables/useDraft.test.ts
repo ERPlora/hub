@@ -7,7 +7,8 @@ import { ref } from 'vue';
 
 import { flush } from '../__tests__/mount-inbox';
 import { draftOut, LUCIA } from '../__tests__/draft-out';
-import { onDraftClock, replyDraft as reply, setupDraft as setup, wait } from '../__tests__/draft-host';
+import { type Answer, onDraftClock, replyDraft as reply, setupDraft as setup, wait } from '../__tests__/draft-host';
+import type { DraftOut } from '../operations/drafts';
 
 const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z', seconds_left: 10, version: 2 };
 
@@ -167,6 +168,40 @@ describe('useDraft: a reply', () => {
     s.it.form.value.text = 'Con el menú';
     await wait(2100);
     expect(s.calls('save')[1].body).toMatchObject({ kept_files: ['f1'], attachments: [] });
+  });
+});
+
+describe('useDraft: going on with another draft', () => {
+  const refused = { error: { code: 'email_inbox.draft_changed', message: 'This draft was changed in another tab.' } };
+  const cases: [string, Record<string, Answer>, DraftOut, (s: Awaited<ReturnType<typeof reply>>) => Promise<unknown>][] = [
+    ['sending it', { '/api/email_inbox/drafts/send': [200, SENT] }, draft(), (s) => s.it.send()],
+    ['scheduling it', { '/api/email_inbox/drafts/schedule': [200, draft({ status: 'scheduled', version: 2 })] }, draft(), (s) => s.it.schedule('2026-12-04T07:00:00.000Z')],
+    ['throwing it away', {}, draft(), (s) => s.it.discard()],
+    ['taking somebody else’s', { '/api/email_inbox/drafts/take': [200, draft({ version: 2 })] }, draft({ mine: false, author_name: 'Marta' }), (s) => s.it.take()],
+    ['loading the latest', { '/api/email_inbox/drafts/save': [409, refused] }, draft(), async (s) => {
+      s.it.form.value.text = 'Lo mío';
+      await wait(2100);
+      await s.result('email_inbox.draft.for_conversation', { draft: draft({ text: 'De la otra pestaña', version: 2 }), reply_to: [LUCIA] });
+      await s.it.loadLatest();
+    }],
+    ['its sending undone', {}, draft({ status: 'sending' }), (s) =>
+      s.result('email_inbox.draft.for_conversation', { draft: draft({ text: 'Vuelve', version: 4 }), reply_to: [LUCIA] })],
+  ];
+
+  it.each(cases)('says it goes on with another draft after %s', async (_, answers, start, act) => {
+    const s = await reply(answers, start);
+    const before = s.it.generation.value;
+    await act(s);
+    await flush();
+    expect(s.it.generation.value).toBeGreaterThan(before);
+  });
+
+  it('goes on with the same draft while the person writes and it is kept', async () => {
+    const s = await reply({ '/api/email_inbox/drafts/save': [200, draft({ text: 'Hola, Lucía', version: 2 })] }, draft());
+    const before = s.it.generation.value;
+    s.it.form.value.text = 'Hola, Lucía';
+    await wait(2100);
+    expect([s.calls('save').length, s.it.generation.value]).toEqual([1, before]);
   });
 });
 

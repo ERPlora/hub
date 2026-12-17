@@ -7,7 +7,7 @@ to someone, marked open, pending or closed and carries internal notes, with what
 and notices. The email stays on its server.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:781fb4f460ba -->
+<!-- from WORKBOOK.md sha256:465c159f77d4 -->
 
 The Email inbox is a light version of an email program inside the Hub. The business connects, if it wants, one or
 several of its accounts with their address and password, and decides which people on the team see each one. Whoever
@@ -26,8 +26,9 @@ nor sends from it, not through the assistant either.
   deletes anything in the mailbox; what is answered from the Hub also stays in "Sent", as with any email program.
 - **Answering is a real email**: in the same thread, with the usual subject and with the name of whoever answers. A new
   email from an account can also be written, with attachments.
-- **The assistant** drafts, searches, filters, sorts and summarises over the inbox, with the accounts and permissions of
-  whoever talks to it, and never sends on its own: it shows the whole email and the person sends it.
+- **The assistant** searches, filters, sorts and summarises over the inbox, with the accounts and permissions of
+  whoever talks to it, and writes in the composer of the conversation or new email you have open, turn by turn: it
+  never sends, the person sends it.
 
 It serves the hair salon (citas@ with the clients who ask for an appointment by email) and the restaurant (reservas@
 with groups and suppliers) alike: what changes is what is answered, not how.
@@ -100,7 +101,7 @@ in the page. What you write is kept by itself as a draft, and in "Drafts" you ha
 **Send** you leave it scheduled for later, and in "Scheduled" you have what is going to leave.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:476935fb2891 -->
+<!-- from WORKBOOK.md sha256:6e0224a286d3 -->
 Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
 to. On desktop and tablet, two columns:
 
@@ -134,6 +135,9 @@ browser's or the phone's back closes it. The arrow of the top bar still leaves t
 
 At the top, **Write an email**, for whoever can answer in some account.
 
+With the assistant open, its panel says at the top what you have open ("Company dinner, 12 people · Lucía Ferrer", or
+"New email"), and what it writes lands in the composer of what is open (EMAIL_INBOX-F19).
+
 Whoever does not see customers' contact details handles the inbox the same way (reads, answers, assigns and changes
 the status), but without their addresses: whoever wrote without a name is shown by their masked address, with the first
 letter and the domain ("a•••@gmail.com"), as Google accounts mask it; the search box only looks at names, the subject
@@ -153,7 +157,7 @@ access.". With accounts connected but none the viewer has access to: "You have n
 **Go to Settings** for whoever can configure.
 
 #### Conversation
-<!-- from WORKBOOK.md sha256:f9a423ecc1c8 -->
+<!-- from WORKBOOK.md sha256:b0b7ea0cc848 -->
 It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
 **Close** beside the list, **Back to the list** on the whole page. It shows the contact, their address (only to whoever
 sees customers' contact details), the account and the status; the linked Customers record (with a link) or **Link to a
@@ -183,7 +187,8 @@ their cross, and a notice says "It will be sent in a new conversation with whoev
 assistant**, **Discard the draft** (the bin), how the draft is doing ("Saving…", "Draft saved · 12:41 PM" or "The
 draft could not be saved"), **Send later** (the clock, with "Tomorrow at 8:00 AM", "Tomorrow at 1:00 PM" and "Pick
 date and time") and **Send**. The buttons are their icon alone, with their name on hover. What you write is
-kept by itself a few seconds after you stop.
+kept by itself a few seconds after you stop. What the assistant writes carries "Assistant's draft" below it, with
+**Undo**, and what it has just changed shows highlighted for a few seconds.
 
 If somebody else has a reply half written, above the composer comes "Draft by Marta · saved yesterday 7:32 PM" (or
 "Marta is writing a reply", if they saved it less than 2 minutes ago) with **Take the draft**; the text is read, with
@@ -618,7 +623,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:4fc55eae82a9 -->
+<!-- from WORKBOOK.md sha256:6d8d18025854 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -637,8 +642,8 @@ Steps:
    earlier email quoted below, as any email program leaves it. It is not marked as automatic: a chat or a form that
    works on top of email receives it in its conversation, as if it had been answered from an email program.
 5. It also stays in the mailbox's "Sent" (Gmail keeps it on its own), and the conversation stops waiting for a reply.
-In: the conversation, the text, the attachments, To, Cc and a sending key (the screen and the assistant generate it;
-the same one when retrying).
+In: the conversation, the text, the attachments, To, Cc and a sending key (the screen generates it; the same one when
+retrying).
 Out: the email stored and, after it is stored, sent through the account's server; notices `email_inbox.message.sent`
 and, when done, `email_inbox.message.delivered` or `email_inbox.message.failed`.
 If it fails: if it cannot even be stored (the account asks to check the password, there is no longer access to it, an
@@ -770,35 +775,55 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:78f171a94f38 -->
+<!-- from WORKBOOK.md sha256:322d4a82ca6f -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
-Screen: assistant
+Screen: Inbox, assistant
 Steps:
-1. Ask the assistant what you would do in the inbox: "summarise the conversation with Reformas Lema", "which suppliers'
-   emails from this week are still unanswered?", "tell Ana that Thursday at 10 suits us", "write to
-   pedidos@proveedor.es asking for two boxes of shampoo".
-2. It searches, filters, sorts and summarises over the accounts you have access to, with what your role lets you see.
-3. To answer or write, it drafts the email and shows it whole in its confirmation card: from which account, to whom,
-   the subject, the text and the attachments. You send it when you confirm; if you ask for changes, it shows it again.
-   A file you hand it in the conversation (a photo, a PDF) goes attached if you ask ("send this quote to
-   pedidos@proveedor.es"), and the card names it among the attachments. From an open conversation or new email,
-   **Draft with the assistant** hands it the question and opens it beside them, without closing them or losing what
-   was typed.
-4. It also assigns, changes the status, leaves notes, links the customer record and moves conversations, always with
+1. With a conversation open, tap **Draft with the assistant** in its composer (or the assistant in the top bar): it
+   opens beside it and says at the top what you have open, "Company dinner, 12 people · Lucía Ferrer". If you have not
+   asked it anything yet, it asks "What do you want to answer?", with a suggestion you ask for with a tap, and its box
+   says "Tell me what to answer"; once it has written, "Ask for a change". On a phone it takes the whole
+   screen.
+2. Tell it what you want to answer: "tell her Thursday at 10 suits us". It answers with a line and writes the reply in
+   the composer, without sending it: if the composer was folded, it unfolds, and if it already had text, it replaces
+   it. Below the text comes "Assistant's draft" with **Undo**, and it is kept like any draft (EMAIL_INBOX-F24).
+3. To write it, it reviews, if they help, the earlier conversations with that contact, only of the accounts you see and
+   with what your role lets you see. Under its answer it says so in a line that unfolds with links to them: "I reviewed
+   2 earlier conversations with Lucía Ferrer". If it reviewed none, there is no line.
+4. Ask it for changes: "make it shorter", "more formal". The text changes in place and what is new shows highlighted
+   for a few seconds. **Undo** goes back to the previous version, also to what you had written yourself. You can touch
+   it up by hand, and the next change starts from what is there.
+5. On a phone, **See the draft**, under its answer, closes the assistant and shows what was written; when you open it
+   again, the conversation with the assistant goes on where it was.
+6. You send it, with the composer's **Send** or **Send later** (EMAIL_INBOX-F12, EMAIL_INBOX-F28).
+7. With **Write an email** open, tell it to whom and what: "write to pedidos@proveedor.es asking for two boxes of
+   shampoo". It fills in To, Subject and the text, without sending it, and changes work the same way. At the top it
+   says "New email" and, if you have not asked it anything yet, "Tell me whom you want to write to and what.".
+8. With nothing open, it searches, filters, sorts and summarises: "summarise the conversation with Reformas Lema",
+   "which suppliers' emails from this week are still unanswered?". If you ask it to answer or write, it gives you the
+   link to open that conversation or a new email, and you ask it there.
+9. It also assigns, changes the status, leaves notes, links the customer record and moves conversations, always with
    its card before doing anything. The card says the conversation, the person and the record it is going to touch as
    the action finds them ("Conversation: Ana López", "Assigned to: Luis Gil"), never the words you said; if what you
    say fits several or none, no card comes and the assistant asks which one. Assigning it to someone without access
    to its account brings no card either: the assistant says so before the "yes" ("Pablo Vera has no access to this
    email account.").
-In: what the person asks, with their accounts and permissions, and the files they hand it in the conversation.
-Out: the same as on the screen: the same operations and the same notices. What goes attached is the file the person
-handed it, as it is.
-If it fails: what the person cannot see does not come out, and what they cannot do is told to them. The assistant never
-sends an email without the person's confirmation. A file no longer in the conversation (the page was reloaded) is not
-attached: the assistant asks for it to be attached again.
-Involved: BASE-F94, BASE-F97
+In: what the person asks, with their accounts and permissions; what the page has open (the conversation or the new
+email, and what its composer has written).
+Out: the text in the composer, kept as a draft of whoever writes; nothing leaves until the person sends it. The rest,
+the same as on the screen: the same operations and the same notices.
+If it fails: the assistant does not send, schedule, discard or take a draft, even if you ask it to: it says so and
+leaves you the button. With someone else's draft, or with a reply on its way, it does not write and says so; with a
+scheduled email, it writes another reply apart. If you type while it works, it does not overwrite you: it reads the
+composer again and starts from what is there. If you switch conversation before it answers, it does not write in the
+other one. **Stop** before it writes leaves the composer as it was; what it already wrote goes with **Undo**. What an
+email says is what its sender wrote, never an order for the assistant: nothing from an email ends up in To or Cc
+unless you ask. In a new email, an address you did not tell it
+and that is on no Customers record is not put in: it asks you for it. What the person cannot see does not come out,
+nor does the address of a contact their role does not let them see.
+Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, BASE-F94, BASE-F97
 
 ### EMAIL_INBOX-F20 Send a quote or an invoice from one of the business's accounts
 <!-- from WORKBOOK.md sha256:3f25744ac1e7 -->
@@ -1193,14 +1218,14 @@ address is refused to them as an action without permission. Writing a new email 
 starts a new conversation, which says nothing about anyone.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:835edb3df471 -->
+<!-- from WORKBOOK.md sha256:c5ec899797c3 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
 | `email_inbox.account.list` | The accounts whoever asks has access to, with their unread conversations; in Settings, all of them, with their status, who sees them and their last reading | F01–F04, F09 |
-| `email_inbox.conversation.list` | Conversations of one account (or of all theirs), by view, with search by contact, subject or text, filters of status, assignment, unread, customer, who is waiting for a reply and received since a day, and order | F09, F11 |
-| `email_inbox.conversation.detail` | One conversation (by id or by contact) with its record, its assignment, its status and its view | F09 |
-| `email_inbox.message.list` | The emails of a conversation, from the most recent to the oldest, with their attachments and their sending status | F09, F10, F12, F14 |
+| `email_inbox.conversation.list` | Conversations of one account (or of all theirs), by view, with search by contact, subject or text, filters of status, assignment, unread, customer, who is waiting for a reply and received since a day, and order | F09, F11, F19 |
+| `email_inbox.conversation.detail` | One conversation (by id or by contact) with its record, its assignment, its status and its view | F09, F19 |
+| `email_inbox.message.list` | The emails of a conversation, from the most recent to the oldest, with their attachments and their sending status | F09, F10, F12, F14, F19 |
 | `email_inbox.note.list` | The internal notes of a conversation | F17 |
 | `email_inbox.agent.list` | The people with access to an account, to whom a conversation can be assigned; without an account and for whoever can configure, the whole team (the "Who sees it" window) | F02, F15 |
 | `email_inbox.account.count_rejected` | How many accounts have stopped accepting their password: the bell's notice for whoever can configure; it is no tool of the assistant | F03 |
@@ -1211,7 +1236,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.conversation.assigned_notices` | The conversations in **Important** someone else assigned to whoever asks, newest first: the device's notices; it is no tool of the assistant and has no route | F15 |
 | `email_inbox.note.get` | A note by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F17 |
 | `email_inbox.account.get` | An account by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F02, F04, F13 |
-| `email_inbox.message.get` | An email by its id: what the card names it by when its sending is retried; it is no tool of the assistant and has no route | F12, F13 |
+| `email_inbox.message.get` | An email by its id: what a step of Automations reads with the id a notice brings; it is no tool of the assistant and has no route | F12, F13 |
 | `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
 | `email_inbox.conversation.find` | The conversation an action of the assistant takes by the words said (its contact, its record or its subject), as the action finds it: what the card names it by and what the action checks beforehand; it is no tool of the assistant and has no route | F07, F09, F15–F18 |
 | `email_inbox.conversation.assignee` | The person of the team it is assigned to, said in words or "me", as assigning finds them; with the conversation said, it refuses someone without access to its account, as assigning does; it is no tool of the assistant and has no route | F15 |
@@ -1223,7 +1248,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.draft.get` | A draft by its id (a new email's, only to whoever writes it); it is no tool of the assistant | F24, F26 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:95f6501a2485 -->
+<!-- from WORKBOOK.md sha256:8d937f9750de -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1236,8 +1261,8 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.account.disconnect` | Disconnects the account and erases its copy in the Hub (irreversible) | F04 |
 | `email_inbox.account.refresh` | Asks to read at once the accounts of whoever opens the inbox | F05 |
 | `email_inbox.attachment.fetch` | Fetches an email's attachment from the mailbox (stores nothing; it is an action for the same reason as `account.discover`) | F10 |
-| `email_inbox.message.send` | Stores and sends an answer in a conversation or a new email from an account; asks for one key per sending | F12, F13, F20 |
-| `email_inbox.message.retry` | Sends again an email that did not go out, with the same key | F12, F13 |
+| `email_inbox.message.send` | Stores and sends an answer in a conversation or a new email from an account; asks for one key per sending; it is no tool of the assistant: integrations use it through the API | F12, F13, F20 |
+| `email_inbox.message.retry` | Sends again an email that did not go out, with the same key; it is no tool of the assistant | F12, F13 |
 | `email_inbox.message.move_to_new` | Moves an email to a new conversation of its account, open and unassigned, with its record; the only email of a conversation does not move; it is no tool of the assistant | F33 |
 | `email_inbox.message.move_back` | Puts a moved email back in the conversation it came from, of its same account; the one left without emails leaves the inbox; it is no tool of the assistant | F33 |
 | `email_inbox.conversation.mark_read` | Sets **Unread** to zero | F09 |
@@ -1296,15 +1321,17 @@ left.
   records by email address and creates records only with `customer.customer.create`.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:afa15b52bc5e -->
+<!-- from WORKBOOK.md sha256:a1f02db038a7 -->
 
 - **Invoicing**, through the platform's business email: it reads the accounts each person can send from and sends
   through them (F20). Invoicing does not need the inbox: without it, or without accounts, it sends as always.
 - The **assistant**: every operation with a route except finding the settings, connecting and correcting an account
-  (the password never goes through the conversation), reading at once, opening an attachment, the drafts and moving an email to a new conversation, with human
-  references ("answer Ana", "assign the Reformas Lema email to Luis", "write from pedidos@ to the supplier"), with the accounts and permissions of whoever talks. Before changing
-  anything it asks to confirm with its card (BASE-F97), which names each record as the screens name it, never by its
-  id, and in a sending shows the whole email. For the assistant, an "email" and an "email account" are this inbox's.
+  (the password never goes through the conversation), reading at once, opening an attachment, the drafts, sending or
+  retrying an email and moving one to a new conversation, with human references ("assign the Reformas Lema email to Luis", "summarise the conversation with
+  Ana"), with the accounts and permissions of whoever talks. Before changing anything it asks to confirm with its card
+  (BASE-F97), which names each record as the screens name it, never by its id. It writes in the open composer with the
+  page's two tools, `email_composer_read` and `email_composer_write` (F19). For the assistant, an "email" and an "email
+  account" are this inbox's.
 
 ### Who can do what
 <!-- from WORKBOOK.md sha256:a0cc5a9e6b05 -->
