@@ -643,9 +643,10 @@ Pasos:
    diseño, su paleta y su fondo (claro u oscuro como la web; en «Automático», como el móvil) y sus letras, con la barra
    y el pie de la web de borde a borde y con el carácter de su diseño (en Llamativa, oscuros y en mayúsculas; en
    Minimalista, el nombre en mayúsculas espaciadas y el pie sin banda). La barra lleva el logo y el nombre del negocio,
-   que llevan a la web, sus enlaces («Nuestros menús», marcado, «Reservar» si el negocio reserva por internet y las
-   secciones de la web, que llevan a cada una) y «Entrar»; en un móvil o en una tableta en vertical, los enlaces se
-   pliegan tras «Menú». El pie lleva el nombre, su línea, «Nuestros menús», las secciones, «Entrar» y el crédito. Sin
+   que llevan a la web, sus enlaces («Nuestros menús», marcado, «Reservar» si el negocio reserva por internet, «Chat»
+   si la web lo lleva, que abre la página del chat, y las secciones de la web, que llevan a cada una) y «Entrar»; en un
+   móvil o en una tableta en vertical, los enlaces se pliegan tras «Menú». El pie lleva el nombre, su línea, «Nuestros
+   menús», «Chat» si la web lo lleva, las secciones, «Entrar» y el crédito. Sin
    web publicada, encabezan la página el logo y el nombre del negocio.
 3. Con más de un menú publicado, debajo hay una pestaña por menú, con su nombre y en el orden de la lista de menús, y se
    ve solo el elegido: al abrir, el primero. La dirección recuerda el menú abierto: al recargarla, al compartirla o

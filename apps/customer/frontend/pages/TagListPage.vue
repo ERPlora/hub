@@ -4,7 +4,6 @@
 // the active filter behind the table's funnel. «Add» and «Edit» (also a tap on the row) to whoever configures; «Delete» to the
 // owner and the admin. The same screen as Groups.
 import {
-  type DataTableAction,
   type DataTableColumn,
   type DataTableFilters,
   DataTable,
@@ -16,6 +15,7 @@ import { computed, ref, watch } from 'vue';
 
 import EntityDeleteDialog from '../components/EntityDeleteDialog.vue';
 import TagFormModal from '../components/TagFormModal.vue';
+import { useConfigRows } from '../lib/useConfigRows';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { type SortDir, useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
@@ -76,24 +76,14 @@ const columns = computed<DataTableColumn<TagRow>[]>(() => [
   },
 ]);
 
-const actions = computed<DataTableAction<TagRow>[]>(() => [
-  ...(canConfigure.value ? [{ id: 'edit', label: t('customer.common.edit'), icon: 'ion:create-outline' }] : []),
-  ...(canDelete.value ? [{ id: 'delete', label: t('customer.common.delete'), icon: 'ion:trash-outline', color: 'danger' }] : []),
-]);
-
-const formOpen = ref(false);
-const editing = ref<TagRow | null>(null);
-const deleting = ref<{ id: string; name: string } | null>(null);
-
-function edit(row: TagRow | null): void {
-  editing.value = row;
-  formOpen.value = true;
-}
-
-function onAction(event: { actionId: string; row: TagRow }): void {
-  if (event.actionId === 'edit') edit(event.row);
-  if (event.actionId === 'delete') deleting.value = { id: event.row.id, name: event.row.name };
-}
+/** The tag open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { actions, record, shown: editing, open: formOpen, show: edit, create, deleting, onAction } = useConfigRows<TagRow>({
+  detail: 'customer.tag.detail',
+  rows: () => result.value?.rows ?? [],
+  readError: 'customer.tags.loadError',
+  canConfigure,
+  canDelete,
+});
 
 function onSort(next: { sort: string; dir: SortDir }): void {
   list.setSort(next);
@@ -126,6 +116,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       v-else
       v-model:search="list.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       testid="customer-tags"
       fill
       server-side
@@ -153,7 +144,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       @sort-change="onSort"
       @row-click="edit"
       @action="onAction"
-      @add="edit(null)"
+      @add="create()"
       @retry="refresh()"
     >
       <template #color="{ row }">

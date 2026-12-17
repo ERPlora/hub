@@ -14,7 +14,7 @@ from django.utils.translation import pgettext
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
-from apps.website import app_pages, booking_link, menu_link
+from apps.website import app_pages, booking_link, chat_button, menu_link
 from apps.website.look import COLOUR_ROLES, LETTERS, LookOut
 from apps.website.palettes import resolve
 from apps.website.queries.editor import shown_reviews
@@ -45,17 +45,25 @@ def public_look(ctx: OperationContext, data: NoIn) -> dict:
 
 
 def _links(ctx: OperationContext, site) -> dict:
-    """The links of the site's bar («Our menus», «Book», its sections) and of its footer («Our menus», its sections), and
-    «Log in», in the visitor's language, as the published page paints them."""
+    """The links of the site's bar («Our menus», «Book», «Chat», its sections) and of its footer («Our menus», «Chat»,
+    its sections), and «Log in», in the visitor's language, as the published page paints them. «Chat» leads to the
+    chat's page: only the website itself opens it in a window."""
     published = site.published_content
     reviews = shown_reviews(ctx.scope.key, published["content"], site.reviews_snapshot)
     with translation.override(ctx.language):
         menus = menu_link.view(app_pages.address(menu_link.PAGE, ctx.scope))
         book = booking_link.view(app_pages.address(booking_link.PAGE, ctx.scope))
+        chat = _chat_link(app_pages.address(chat_button.PAGE, ctx.scope))
         sections = section_links(published["content"], published.get("catalog"), business_currency(ctx.scope), reviews)
         login = {"href": f"/{LOGIN_PATH}", "label": pgettext("website", "Log in")}
     return {
-        "bar_links": [link for link in (menus, book) if link] + sections,
-        "footer_links": ([menus] if menus else []) + sections,
+        "bar_links": [link for link in (menus, book, chat) if link] + sections,
+        "footer_links": [link for link in (menus, chat) if link] + sections,
         "login": login,
     }
+
+
+def _chat_link(url: str) -> dict[str, str]:
+    """«Chat» to ``url`` in the active language; none without ``url``."""
+    said = chat_button.view(url, "")
+    return {"href": said["href"], "label": said["link"]} if said else {}

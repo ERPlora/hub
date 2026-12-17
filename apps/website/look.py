@@ -75,6 +75,10 @@ class LookOut(Schema):
     name: str = Field(description="The name the site's bar shows.")
     logo_url: str = Field(description="The logo the site's bar shows; empty: none.")
     footer_text: str = Field(description="The short line of the site's footer; empty: none.")
-    bar_links: list[LookLink] = Field(description="The links of the site's bar, in its order: «Our menus», «Book», its sections.")
-    footer_links: list[LookLink] = Field(description="The links of the site's footer, in its order: «Our menus», its sections.")
+    bar_links: list[LookLink] = Field(
+        description="The links of the site's bar, in its order: «Our menus», «Book», «Chat», its sections."
+    )
+    footer_links: list[LookLink] = Field(
+        description="The links of the site's footer, in its order: «Our menus», «Chat», its sections."
+    )
     login: LookLink = Field(description="«Log in», to the team's sign-in.")

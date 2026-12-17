@@ -87,6 +87,7 @@ void load();
               fill="outline"
               data-testid="chat-door-to-website"
               :href="page.website_url"
+              target="_top"
             >
               {{ $t('chat.door.toWebsite') }}
             </ion-button>

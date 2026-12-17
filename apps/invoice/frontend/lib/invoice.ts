@@ -14,10 +14,10 @@ type Translate = (key: string, named?: Record<string, unknown>) => string;
 
 export const TYPE_CODES: readonly InvoiceType[] = ['F1', 'F2', 'F3', 'R1', 'R2', 'R3', 'R4', 'R5'];
 /** What the list filters by: the statuses an invoice keeps, and the overdue ones. */
-export const STATUS_FILTERS: readonly InvoiceStatusFilter[] = ['issued', 'overdue', 'paid', 'cancelled'];
+export const STATUS_FILTERS: readonly InvoiceStatusFilter[] = ['issued', 'pending', 'overdue', 'paid', 'cancelled'];
 export const SOURCE_CODES: readonly InvoiceSource[] = ['sale', 'manual', 'substitution', 'rectification', 'refund', 'void'];
 
-const TONES: Record<InvoiceStatusFilter, StatusPillTone> = { issued: 'info', overdue: 'warning', paid: 'success', cancelled: 'danger' };
+const TONES: Record<InvoiceStatusFilter, StatusPillTone> = { issued: 'info', pending: 'info', overdue: 'warning', paid: 'success', cancelled: 'danger' };
 
 /** The colour of a status: issued in progress, overdue needs attention, paid done, cancelled blocked. */
 export function statusTone(status: InvoiceStatusFilter): StatusPillTone {

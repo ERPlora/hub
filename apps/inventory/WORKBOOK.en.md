@@ -199,7 +199,7 @@ Empty: "No products". Loading: "Loading…". Error: the table's notice with "Ret
 form shows inside the panel; that of a row action, in a notice that floats and leaves on its own, without moving the table.
 
 #### Product card
-<!-- from WORKBOOK.md sha256:28f77c160d03 -->
+<!-- from WORKBOOK.md sha256:a471dbb5b9a4 -->
 Window with the product's name: SKU, Price (with the quantity it is for when that is not one unit:
 "€32.00 / kg"), Stock, Status ("Yes · Sold out" if it is sold out) and "Website"
 ("Shown" or "Hidden"); the
@@ -207,6 +207,11 @@ SKU's barcode on a white plate with the SKU below; "Print barcode" and, with sto
 physical product, "Receive stock" and "Count stock", and "Write off stock" if the item tracks its
 stock; with permission to change products, "Mark sold out" or "Put back on sale". A failure when
 printing or when marking shows inside the window.
+The card opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
+A link to a product that no longer exists says "This product does not exist in this hub." and leaves the list.
 
 #### Goods receipt
 <!-- from WORKBOOK.md sha256:a08f9ac3c0cd -->
@@ -266,7 +271,7 @@ without deleting its products: they just stop being in it. The table's toolbar i
 an Excel and downloads them in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:99d23d777311 -->
+<!-- from WORKBOOK.md sha256:956fe74b960f -->
 Table with Name, Slug and Products (how many active ones it has, sold-out ones included: the same
 figure as the till's category strip, which shows them too); search box "Search category…"; 25 per page;
 **Import** (CSV or Excel) and **Download**. It opens in the till's order: each category's position and, at the same position,
@@ -276,6 +281,10 @@ are two or more. The **+** and the row (or "Edit") open the panel: Name, "Slug (
 "Tax rate" ("— (default)" or a tax category), "Cancel editing" and "Save" / "Save changes". "Delete"
 opens "Delete category" with what is going to happen and "Delete and unlink" / "Cancel". Empty: "No
 categories.". Loading: "Loading…".
+A category opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
 
 ### Settings
 <!-- from WORKBOOK.md sha256:095cff87d13c -->
@@ -514,7 +523,7 @@ If it fails: the refusals of the product's edit form.
 Involved: SALE-F01, TAX-F01
 
 ### INVENTORY-F06 Create and edit a category
-<!-- from WORKBOOK.md sha256:5f7a497b3381 -->
+<!-- from WORKBOOK.md sha256:3cff6567701c -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -525,6 +534,8 @@ Steps:
    API, an empty slug is remade from the name (a category is never left without a slug). Choose, if you
    want, "Tax rate" ("— (default)" leaves it empty).
 3. Tap "Save" or "Save changes". The category shows in the table with its number of products.
+4. The window of a category that already exists has its own address: with **Copy link** it goes to someone else,
+   who opens it as it is, and Back closes it.
 In: the tax categories and their type, from Taxes.
 Out: the category saved. A new one shows last on the till, after the ones there already were; one
 created with its position (through the assistant or the API) keeps it. Editing it from the screen does
@@ -533,6 +544,8 @@ through the assistant or the API are kept. Sales
 reads it for the till's category strip, and Kitchen to choose what it sends to each station. A
 category is not turned off: it is created, edited or deleted.
 If it fails: "Save" is off without a Name. A refusal shows inside the panel, with its reason. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
+The link of a category that no longer exists says "This category no longer exists." and leaves the list; whoever
+cannot change categories sees the list, without the window.
 Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Delete a category
@@ -1011,13 +1024,14 @@ refund's notice does not bring them; if they go back to the shelf, they are coun
 Involved: SALE-F31
 
 ### INVENTORY-F25 Print the barcode label
-<!-- from WORKBOOK.md sha256:bdde94aff118 -->
+<!-- from WORKBOOK.md sha256:4f10abb8e32a -->
 Status: done
 Actor: administrator, manager, employee, cashier
 Screen: Product card
 Steps:
 1. Open the product's card (tap the row or, in its "⋮", "Details"): the barcode of its SKU shows on a white plate,
-   with the SKU below, which also reads with the dark theme.
+   with the SKU below, which also reads with the dark theme. The card has its own address: with **Copy link** it
+   goes to someone else, who opens it as it is, and Back closes it.
 2. Tap "Print barcode".
 3. The label (name, barcode and price) goes to Printing's queue, to the printer with the "Label"
    function, and the card says which one it went to ("Sent to Counter."). The device that collects that printer's jobs

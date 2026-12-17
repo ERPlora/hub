@@ -10,9 +10,9 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice.queries.documents import render_document
-from apps.invoice.queries.overdue import OVERDUE, overdue
+from apps.invoice.queries.overdue import status_filter
 from apps.invoice.queries.ownership import INVOICES
-from apps.invoice.queries.platform_reading import SHOWN_STATUS, with_source, with_status
+from apps.invoice.queries.platform_reading import SHOWN_STATUS, with_source
 from apps.invoice.queries.rows import _page, document_of_sale, find_invoice, invoice_detail, invoice_row, with_links
 from apps.invoice.schemas.invoices import (
     BySourceIn,
@@ -65,14 +65,16 @@ def _ordering(sort: str, direction: str) -> list:
 
 def filter_invoices(ctx: OperationContext, params: InvoiceFiltersIn):
     """The invoices the caller sees that match the list's search and filters."""
-    invoices = INVOICES.visible(ctx)
+    return narrowed(INVOICES.visible(ctx), params)
+
+
+def narrowed(invoices, params: InvoiceFiltersIn):
+    """Of ``invoices``, those that match the list's search and filters."""
     if params.search:
         text = params.search.strip()
         invoices = invoices.filter(contains_text(text, "number", "customer_name", "customer_tax_id"))
-    if params.status == OVERDUE:
-        invoices = invoices.filter(overdue())
-    elif params.status:
-        invoices = invoices.filter(with_status(params.status))
+    if params.status:
+        invoices = invoices.filter(status_filter(params.status))
     if params.source_type:
         invoices = invoices.filter(with_source(params.source_type))
     exact = {
@@ -112,7 +114,8 @@ def filter_invoices(ctx: OperationContext, params: InvoiceFiltersIn):
             ),
         },
         "description": "List the invoices, the last issued first: search by number, customer's name or tax ID; filter "
-        "by status (issued, paid, cancelled; overdue: not paid and past its due date), type (F1, F2 ticket, F3, R1–R5), "
+        "by status (issued, paid, cancelled; pending: left to collect; overdue: left to collect past its due date), type "
+        "(F1, F2 ticket, F3, R1–R5), "
         "series, source, issue dates and total (cents). Pages of up to 100."
     },
 )

@@ -4,8 +4,9 @@ A screen takes the permission of the entry of its app's menu (``navigation`` in 
 ``permission`` that opens it) whose ``path`` is its longest prefix: a screen under no entry would have no permission to
 open with. So every route with a session of a module's ``frontend/routes.ts`` lies under one of its entries, and every
 entry leads to a screen of its app. What is not a screen of the app is left out: a route without a session (the public
-pages a customer opens), a background piece (``meta.background``, which the shell mounts beside every screen), a
-redirect, and what only the development server registers (``import.meta.env.DEV``).
+pages a customer opens), a background piece (``meta.background``, which the shell mounts beside every screen), a piece
+of the topbar (``meta.topbar``, which the shell paints in every screen's bar), a redirect, and what only the development
+server registers (``import.meta.env.DEV``).
 """
 
 import re
@@ -19,7 +20,8 @@ ROUTE = re.compile(r"\{\s*path:\s*'(?P<path>[^']+)'(?P<body>(?:[^{}]|\{[^{}]*\})
 #: The routes only the development server registers: ``...(import.meta.env.DEV ? [ … ] : [])``.
 DEV_ONLY = re.compile(r"\.\.\.\(\s*import\.meta\.env\.DEV\s*\?\s*\[[^\[\]]*\]\s*:\s*\[\]\s*\)")
 SESSION = re.compile(r"\bauth:\s*true\b")
-BACKGROUND = re.compile(r"\bbackground:\s*true\b")
+#: A piece the shell mounts beside every screen or in every screen's topbar: no screen.
+PIECE = re.compile(r"\b(?:background|topbar):\s*true\b")
 REDIRECT = re.compile(r"\bredirect:")
 
 
@@ -29,7 +31,7 @@ def screens(routes_ts: str) -> list[str]:
     return [
         match["path"]
         for match in ROUTE.finditer(shipped)
-        if SESSION.search(match["body"]) and not BACKGROUND.search(match["body"]) and not REDIRECT.search(match["body"])
+        if SESSION.search(match["body"]) and not PIECE.search(match["body"]) and not REDIRECT.search(match["body"])
     ]
 
 
@@ -74,6 +76,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/stock/settings', component: () => import('./pages/SettingsPage.vue'), meta: { auth: true } },
   { path: '/stock-guide', component: () => import('./pages/GuidePage.vue'), meta: { auth: true } },
   { path: '/stock/host', component: () => import('./components/Host.vue'), meta: { auth: true, background: true } },
+  { path: '/stock/bar', component: () => import('./components/BarButton.vue'), meta: { auth: true, topbar: true } },
   { path: '/p/:slug/stock', component: () => import('./pages/PublicPage.vue'), meta: { auth: false, chrome: false } },
   ...(import.meta.env.DEV
     ? [

@@ -450,13 +450,17 @@ Sale: nada guardado. Las cifras:
   tiques) y su resta, como estimación: «IVA a pagar» si el repercutido es mayor, o «IVA a compensar», en
   positivo, si es mayor el soportado.
 - Pendiente de pagar: el total de los gastos confirmados sin pagar, de cualquier fecha, y cuántos son.
+- Próximos vencimientos: los diez gastos confirmados sin pagar con la fecha de vencimiento más cercana, de
+  cualquier fecha, primero los vencidos.
 - Gastos por mes: los de cada uno de los doce meses hasta el último del periodo, con el mismo criterio que
   Gastos.
 - Gastos por categoría y proveedores con más gasto: los gastos del periodo, con el mismo criterio que Gastos;
   de los proveedores, los cinco con más gasto.
 Si falla: «No se pudo cargar el balance» con el motivo y «Reintentar». Un periodo que aún no ha empezado,
 también unas fechas que empiezan después de hoy, no es un fallo: debajo del selector sale «Ese periodo aún no ha
-empezado.» y cada bloque dice que no hay datos, sin «Reintentar».
+empezado.» y cada bloque del periodo dice que no hay datos, sin «Reintentar»; «Pendiente de pagar» y los próximos
+vencimientos, que son de cualquier fecha, siguen a la vista. Si lo pendiente no se puede cargar, su cifra y los
+próximos vencimientos lo dicen con su «Reintentar», sin tocar el resto.
 Implicados: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 Ver en el Inicio el balance del periodo
@@ -473,7 +477,9 @@ Pasos:
 Entra: lo mismo que EXPENSE-F12, para el periodo elegido; si nunca se eligió ninguno, el mes en curso.
 Sale: nada guardado en el negocio; el dispositivo recuerda el tipo de periodo, no el periodo al que se llegó
 con las flechas ni las fechas elegidas.
-Si falla: el panel dice que no se pudo cargar, sin tapar el resto del Inicio.
+Si falla: el panel dice que no se pudo cargar, sin tapar el resto del Inicio. Un periodo que aún no ha empezado
+no es un fallo: debajo del selector sale «Ese periodo aún no ha empezado.», el panel dice que no hay datos en ese
+periodo y lo pendiente de pagar sigue a la vista.
 Implicados: EXPENSE-F12
 
 ### EXPENSE-F14 Ver los documentos de los gastos en Archivos

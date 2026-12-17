@@ -104,6 +104,11 @@ async def group_list(request, params: Query[GroupListIn]):
     return await run_operation(request, queries.groups.list_groups, params)
 
 
+@bind(router, "customer.group.detail", "/customer/groups/detail")
+async def group_detail(request, params: Query[GroupRefIn]):
+    return await run_operation(request, queries.records.group_detail, params)
+
+
 @bind(router, "customer.group.create", "/customer/groups", status=201)
 async def group_create(request, data: GroupIn):
     return await run_operation(request, services.groups.create_group, data)
@@ -124,6 +129,11 @@ async def tag_list(request, params: Query[TagListIn]):
     return await run_operation(request, queries.tags.list_tags, params)
 
 
+@bind(router, "customer.tag.detail", "/customer/tags/detail")
+async def tag_detail(request, params: Query[TagRefIn]):
+    return await run_operation(request, queries.records.tag_detail, params)
+
+
 @bind(router, "customer.tag.create", "/customer/tags", status=201)
 async def tag_create(request, data: TagIn):
     return await run_operation(request, services.tags.create_tag, data)
@@ -142,6 +152,11 @@ async def tag_delete(request, data: TagRefIn):
 @bind(router, "customer.field.list", "/customer/fields")
 async def field_list(request, params: Query[FieldListIn]):
     return await run_operation(request, queries.custom_fields.list_fields, params)
+
+
+@bind(router, "customer.field.detail", "/customer/fields/detail")
+async def field_detail(request, params: Query[FieldRefIn]):
+    return await run_operation(request, queries.records.field_detail, params)
 
 
 @bind(router, "customer.field.create", "/customer/fields", status=201)

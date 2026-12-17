@@ -342,12 +342,20 @@ msgid "Write to us"
 msgstr "Escríbenos"
 
 msgctxt "website"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "website"
 msgid "Our menus"
 msgstr "Nuestros menús"
 
 msgctxt "website"
 msgid "Book"
 msgstr "Reservar"
+
+msgctxt "website"
+msgid "Chat"
+msgstr "Chat"
 
 msgctxt "website cta"
 msgid "Find us"

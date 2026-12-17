@@ -4,7 +4,9 @@
 // step, or puts the list's address in its place when the entry behind is not that list (a link, a reload, filters
 // changed since).
 import { computed, shallowRef, watch } from 'vue';
-import { type LocationQuery, type LocationQueryRaw, type Router, useRoute, useRouter } from 'vue-router';
+import { type LocationQuery, type LocationQueryRaw, useRoute, useRouter } from 'vue-router';
+
+import { closeAddressWindow } from '../../../../base/frontend/lib/address-window';
 
 export type InboxPane = { kind: 'conversation'; id: string } | { kind: 'compose'; id: string | null } | null;
 
@@ -23,22 +25,6 @@ function withoutPane(query: LocationQuery): LocationQuery {
   delete rest.conversation;
   delete rest.compose;
   return rest;
-}
-
-const asText = (query: LocationQuery) =>
-  JSON.stringify(
-    Object.entries(query)
-      .map(([name, value]) => [name, Array.isArray(value) ? value : [value]])
-      .sort(([a], [b]) => String(a).localeCompare(String(b))),
-  );
-
-/** The entry behind this one is the list as it is now, without anything open; a history that does not say what is
- *  behind (not the browser's) has it when this page added the step. */
-function listBehind(router: Router, list: { path: string; query: LocationQuery }, pushed: boolean): boolean {
-  const back = (router.options.history.state as { back?: unknown } | null)?.back;
-  if (typeof back !== 'string') return pushed;
-  const behind = router.resolve(back);
-  return behind.path === list.path && asText(behind.query) === asText(list.query);
 }
 
 export function useInboxPane() {
@@ -74,12 +60,7 @@ export function useInboxPane() {
   }
 
   async function close(): Promise<void> {
-    const list = withoutPane(route.query);
-    if (listBehind(router, { path: route.path, query: list }, pushed)) {
-      router.back();
-      return;
-    }
-    await router.replace({ query: list, hash: route.hash });
+    await closeAddressWindow(router, ['conversation', 'compose'], pushed);
   }
 
   return {

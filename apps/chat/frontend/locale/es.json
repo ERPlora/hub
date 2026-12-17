@@ -92,6 +92,10 @@
       "agentName": "El equipo",
       "repliesLeft": "El equipo puede mandar {count} mensaje más hasta que el cliente conteste. | El equipo puede mandar {count} mensajes más hasta que el cliente conteste.",
       "noRepliesLeft": "El equipo ha mandado {count} mensaje seguido. Podrás escribir de nuevo cuando el cliente conteste. | El equipo ha mandado {count} mensajes seguidos. Podrás escribir de nuevo cuando el cliente conteste."
+    },
+    "bar": {
+      "label": "Chat",
+      "back": "Volver a las conversaciones"
     }
   }
 }

@@ -2,8 +2,9 @@
 // browser of its own, without a session, in the language of that browser, and the conversations as the team's API and
 // the business's database say them.
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Frame, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { type Registration, registerBusinessIn, registrationOf } from './business';
@@ -14,6 +15,7 @@ import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
+import { type Site, siteBackOffline } from './website-helpers';
 
 export const CHAT_APPS = ['customer', 'chat'] as const;
 export const CHAT_PAGE = `${A}/p/a/chat`;
@@ -96,10 +98,33 @@ export async function atEachSize(page: Page, name: string, ready: () => Promise<
   await page.setViewportSize(DESK);
 }
 
+type ChatSettings = { open?: boolean; website_button?: boolean };
+
 /** The chat's settings saved through the API, as «Save» sends them. */
-export async function chatSettings(context: BrowserContext, body: { open?: boolean; website_button?: boolean }): Promise<void> {
+export async function chatSettings(context: BrowserContext, body: ChatSettings): Promise<void> {
   const saved = await api(context, A, 'POST', '/chat/settings/update', body);
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+}
+
+/** A chat spec with the business's website on and published, then the chat's `settings` if given; after its tests the
+ *  chat's website button goes off and the site back offline as it was found. */
+export function websiteChatSpec(settings?: ChatSettings): ChatSpec {
+  let found: Site | undefined;
+  return chatSpec({
+    apps: [...CHAT_APPS, 'website'],
+    before: async (owner) => {
+      const site = await api<Site>(owner, A, 'GET', '/website/site');
+      expect(site.status).toBe(200);
+      found = site.data;
+      const published = await api(owner, A, 'POST', '/website/site/publish');
+      expect(published.status, JSON.stringify(published.data)).toBe(200);
+      if (settings) await chatSettings(owner, settings);
+    },
+    after: async (owner) => {
+      await chatSettings(owner, { open: true, website_button: false });
+      if (found) await siteBackOffline(owner, found);
+    },
+  });
 }
 
 /** A customer's browser with no session, in Spanish, at `size` (a desk's by default). */
@@ -155,6 +180,44 @@ export async function startChat(page: Page, email: string, text: string): Promis
   await sendText(page, text);
   await expect(emailField(page)).toHaveCount(0);
 }
+
+/** A visitor of the chat page, in a browser of their own, starts a conversation with `text`. */
+export async function visitorWrites(browser: Browser, email: string, text: string): Promise<void> {
+  forgetChatLimits();
+  const visitor = await customerBrowser(browser);
+  try {
+    await openChat(visitor.page);
+    await startChat(visitor.page, email, text);
+  } finally {
+    await visitor.context.close();
+  }
+}
+
+/** `text` answered by the team in the conversation `id`, through the team's API. */
+export async function teamAnswers(context: BrowserContext, id: string, text: string): Promise<void> {
+  const sent = await api(context, A, 'POST', '/chat/messages/send', { conversation_id: id, text, client_key: randomUUID() });
+  expect(sent.status, JSON.stringify(sent.data)).toBe(200);
+}
+
+/** From the next page `context` loads, counts the notes the Web Audio of each page and frame is asked to play, and still
+ *  plays them: what the chime rings, two notes each time. */
+export async function countNotes(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => {
+    const scope = window as unknown as { __chatNotes: number; AudioContext: typeof AudioContext };
+    scope.__chatNotes = 0;
+    const Real = scope.AudioContext;
+    scope.AudioContext = class extends Real {
+      createOscillator(): OscillatorNode {
+        scope.__chatNotes += 1;
+        return super.createOscillator();
+      }
+    };
+  });
+}
+
+/** The notes the chime of `target`, a page or a frame of it, has rung since it loaded (`countNotes`). */
+export const notes = (target: Page | Frame): Promise<number> =>
+  target.evaluate(() => (window as unknown as { __chatNotes: number }).__chatNotes);
 
 /** A photo drawn in the browser and saved as a PNG named `name`, as one picked from a phone's gallery. */
 export async function photo(page: Page, name: string): Promise<{ name: string; mimeType: string; buffer: Buffer }> {
@@ -244,8 +307,22 @@ export async function readEveryConversation(context: BrowserContext): Promise<vo
 export const conversationRow = (page: Page, id: string): Locator =>
   shown(page).locator(`[data-testid=chat-conversations-row][data-id="${id}"]`);
 
-/** The window of the conversation over the team's list: Ionic presents it outside the page on view. */
-export const conversationWindow = (page: Page): Locator => page.locator('ion-modal.chat-window');
+/** The window of the conversation over the team's list: Ionic presents it outside the page on view. (The topbar's chat
+ *  window is another `ion-modal.chat-window`, always in the page while Chat is on.) */
+export const conversationWindow = (page: Page): Locator => page.locator('ion-modal[data-testid=chat-window]');
+
+/** The topbar's chat window, over whatever screen is on view: Ionic presents it outside the page on view. */
+export const barWindow = (page: Page): Locator => page.locator('ion-modal[data-testid=chat-bar-window]');
+
+/** The rows of the conversations' list in the topbar's chat window. */
+export const barRows = (page: Page): Locator => barWindow(page).locator('[data-testid=chat-bar-conversations-row]');
+
+/** The team's chat window `window` fills a phone's screen at `size`, as a long form does. */
+export async function expectWindowFillsThePhone(window: Locator, size: { width: number; height: number }): Promise<void> {
+  await expect
+    .poll(async () => window.locator('.ep-form-modal__content').boundingBox(), { message: 'the window fills the phone' })
+    .toMatchObject({ x: 0, y: 0, width: size.width, height: size.height });
+}
 
 /** Where the email of the newest answer of the team in the conversation `id` is: `sent`, `queued`… or `''` for none. */
 export const newestAnswerEmail = (id: string): string =>
