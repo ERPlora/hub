@@ -204,14 +204,15 @@ test('TABLE-F16, SALE-F24: merging the table of the till check from Tables says 
   const till = shown(page);
   await till.locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
   await expect(toastSaying(page, 'That check was joined with another one')).toBeVisible();
-  await expect(toasts(page).filter({ hasText: 'closed on another device' })).toHaveCount(0);
+  // Counted once, not waited for: a retrying count would pass as soon as a wrong red toast left by itself.
+  expect(await toasts(page).filter({ hasText: 'closed on another device' }).count()).toBe(0);
   await expect(till.locator('[data-testid=pos-check-title]')).toHaveValue(`Table ${other}`);
   expect(await page.evaluate((key) => localStorage.getItem(key), CURRENT_CHECK_KEY)).toBe(stays);
   await expect(till.locator('[data-testid^=pos-line-]').filter({ hasText: coffee.name })).not.toHaveCount(0);
   const joined = await api<{ status: string; lines: { sku: string }[] }>(context, A, 'GET', `/sale/orders/detail?order_id=${stays}`);
   expect(joined.data.status).toBe('open');
   expect(joined.data.lines.filter((line) => line.sku === SKU)).toHaveLength(2);
-  await expect(toasts(page).filter({ hasText: 'closed on another device' })).toHaveCount(0);
+  expect(await toasts(page).filter({ hasText: 'closed on another device' }).count()).toBe(0);
 });
 
 /** The sizes the fleet checks a screen at: desk, tall tablet and low phone. */
