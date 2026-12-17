@@ -16,7 +16,7 @@ import { api } from './hub-api';
 import { createProduct, stamp } from './inventory-helpers';
 import { scrolledTo } from './page-on-view';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
-import { expectSameChrome, TEMPLATE_LETTERS as LETTERS, TEMPLATES } from './public-site-chrome';
+import { expectSameChrome, pageChrome, TEMPLATE_LETTERS as LETTERS, TEMPLATES } from './public-site-chrome';
 import { A } from './stack';
 import { baseline, forgetWebsiteAnswer, menuSpecDone, ownerOfTheSite, publishSite, type Site, WIDE } from './website-helpers';
 
@@ -108,7 +108,7 @@ test('COMBO-F17: with the website published, in each template, the page wears it
       expect((await website.goto(`${A}/`))?.status()).toBe(200);
       expect((await menus.goto(`${A}${PAGE}?menu=${kidsId}`))?.status()).toBe(200);
       await expect(card(menus, kidsId)).toBeVisible();
-      await expectSameChrome(website, menus, { testid: 'combo-door', where, width: size.width });
+      await expectSameChrome(website, menus, { parts: pageChrome('combo-door'), where, width: size.width });
     }
     expect.soft(await fontOf(menus, '.combo-door'), `text, ${template}`).toMatch(LETTERS[template].text);
     expect.soft(await fontOf(menus, `[data-testid=combo-door-menu-${kidsId}-name]`), `headings, ${template}`).toMatch(LETTERS[template].display);

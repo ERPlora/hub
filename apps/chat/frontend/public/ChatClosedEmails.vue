@@ -1,9 +1,7 @@
 <script setup lang="ts">
 // Under the closed chat's notice. Its conversations are not shown, but the link of an email to stop the emails still
 // works: the page reads only whether that conversation gets them and asks, as it does open.
-import { InlineFeedback } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
-import { IonButton } from '@ionic/vue';
 import { shallowRef } from 'vue';
 
 import { type ConversationLink, useConversationKey } from '../composables/useConversationKey';
@@ -51,34 +49,35 @@ if (keys.stopEmails) void read();
 </script>
 
 <template>
-  <InlineFeedback
+  <p
     v-if="lost"
-    class="ion-margin"
-    tone="warning"
+    class="alert alert-warning small py-2"
     role="alert"
     data-testid="chat-closed-lost"
   >
     {{ lost }}
-  </InlineFeedback>
-  <InlineFeedback
+  </p>
+  <div
     v-else-if="failed"
-    class="ion-margin"
-    tone="danger"
+    class="alert alert-danger small py-2"
     role="alert"
     data-testid="chat-closed-error"
-    :heading="$t('chat.door.loadError')"
   >
-    {{ failed.message }}
-    <template #actions>
-      <ion-button
-        fill="clear"
-        data-testid="chat-closed-retry"
-        @click="read"
-      >
-        {{ $t('chat.door.retry') }}
-      </ion-button>
-    </template>
-  </InlineFeedback>
+    <p class="fw-semibold mb-1">
+      {{ $t('chat.door.loadError') }}
+    </p>
+    <p class="mb-2">
+      {{ failed.message }}
+    </p>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-danger"
+      data-testid="chat-closed-retry"
+      @click="read"
+    >
+      {{ $t('chat.door.retry') }}
+    </button>
+  </div>
   <ChatEmails
     :emails="emails"
     :asking="choice.asking.value"

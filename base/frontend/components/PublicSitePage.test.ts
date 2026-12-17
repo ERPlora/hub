@@ -19,36 +19,27 @@ const HERE = '/p/casa-pepa/menu';
 const Page = defineComponent({
   props: {
     look: { type: Object as PropType<PublicLook | null>, default: null },
-    fill: { type: Boolean, default: false },
-    bare: { type: Boolean, default: false },
   },
   setup: (props) => () =>
     h(
       PublicSitePage,
-      { look: props.look, testid: 'door', fill: props.fill, bare: props.bare },
+      { look: props.look, testid: 'door' },
       { default: () => h('p', { 'data-testid': 'inside' }, 'The menus') },
     ),
 });
 
-function device(dark: boolean, touch = false): void {
+function device(dark: boolean): void {
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: (query === '(prefers-color-scheme: dark)' && dark) || (query === '(pointer: coarse)' && touch),
+    matches: query === '(prefers-color-scheme: dark)' && dark,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }));
 }
 
-async function open(look: PublicLook | null, { dark = false, fill = false, bare = false, path = HERE, touch = false } = {}) {
-  device(dark, touch);
-  return mountBase(Page, { props: { look, fill, bare }, routes: [HERE, path], path } as never);
+async function open(look: PublicLook | null, { dark = false, path = HERE } = {}) {
+  device(dark);
+  return mountBase(Page, { props: { look }, routes: [HERE, path], path } as never);
 }
-
-/** The site's look with «Chat» in its bar and in its footer, to the chat's page at `/chat`. */
-const WITH_CHAT: PublicLook = {
-  ...LOOK,
-  bar_links: [...LOOK.bar_links, { href: '/chat', label: 'Chat' }],
-  footer_links: [...LOOK.footer_links, { href: '/chat', label: 'Chat' }],
-};
 
 const texts = (nodes: NodeListOf<Element> | undefined) => [...(nodes ?? [])].map((node) => node.textContent?.trim());
 const links = (root: Element | null) =>
@@ -162,65 +153,6 @@ describe('PublicSitePage', () => {
       for (const part of ['door-site-bar', 'door-site-footer']) {
         expect((s.inDoc(part) as HTMLElement).style.getPropertyValue('--ion-background-color'), `${template} ${part}`).toBe('');
       }
-    }
-  });
-
-  it('marks the open page’s link also on the addresses under it, as an email’s link to the chat, `/chat/<key>`', async () => {
-    for (const path of ['/chat', `/chat/${'k'.repeat(43)}`]) {
-      const s = await open(WITH_CHAT, { path });
-      const marked = (root: Element | null) => links(root).filter(([, , current]) => current === 'page').map(([label]) => label);
-      expect(marked(s.inDoc('door-site-links')), path).toEqual(['Chat']);
-      expect(marked(s.inDoc('door-site-footer')), path).toEqual(['Chat']);
-    }
-  });
-
-  it('a page that is a screen of its own takes the screen under the bar, with the footer below it, with or without a website', async () => {
-    const s = await open(LOOK, { fill: true });
-    const screen = s.inDoc('door-screen');
-    expect(s.inDoc('door')?.classList.contains('public-site--fill')).toBe(true);
-    expect([screen?.contains(s.inDoc('door-site-bar')), screen?.contains(s.inDoc('inside'))]).toEqual([true, true]);
-    expect(screen?.contains(s.inDoc('door-site-footer'))).toBe(false);
-    const alone = await open(null, { fill: true });
-    expect(alone.inDoc('door')?.classList.contains('public-site--fill')).toBe(true);
-    expect(alone.inDoc('door-screen')?.contains(alone.inDoc('inside'))).toBe(true);
-    expect((await open(LOOK)).inDoc('door')?.classList.contains('public-site--fill')).toBe(false);
-  });
-
-  it('inside the website’s own window it wears the site’s colours, letters and character without its bar and footer', async () => {
-    const s = await open({ ...LOOK, template: 'modern' }, { fill: true, bare: true });
-    const page = s.inDoc('door') as HTMLElement;
-    expect([s.inDoc('door-site-bar'), s.inDoc('door-site-footer')]).toEqual([null, null]);
-    expect(page.style.getPropertyValue('--ion-background-color')).toBe('#fffaf5');
-    expect(page.style.getPropertyValue('--ion-font-family')).toBe('Avenir Next, Arial, sans-serif');
-    expect(['public-site', 'public-site--modern'].map((name) => page.classList.contains(name))).toEqual([true, true]);
-    expect(s.inDoc('inside')?.textContent).toBe('The menus');
-  });
-
-  it('on a touch screen, a screen of its own goes back to its top once none of its fields has the keyboard', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout'] });
-    try {
-      for (const [touch, fill, stays, scrolled] of [
-        [true, true, false, 1],
-        [true, true, true, 0],
-        [false, true, false, 0],
-        [true, false, false, 0],
-      ] as const) {
-        const s = await open(LOOK, { fill, touch });
-        const content = s.inDoc('door')!.querySelector('ion-content') as HTMLElement & { scrollToTop: () => Promise<void> };
-        content.scrollToTop = vi.fn(async () => undefined);
-        const box = document.createElement('ion-textarea');
-        const other = document.createElement('ion-input');
-        const inner = document.createElement('textarea');
-        s.inDoc('inside')!.append(box, other);
-        (stays ? other : box).append(inner);
-        if (stays) inner.focus();
-        box.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-        vi.runAllTimers();
-        expect(content.scrollToTop, `touch ${touch}, fill ${fill}, another field ${stays}`).toHaveBeenCalledTimes(scrolled);
-        s.wrapper.unmount();
-      }
-    } finally {
-      vi.useRealTimers();
     }
   });
 });

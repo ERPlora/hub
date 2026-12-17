@@ -1,0 +1,164 @@
+/* The chat page's own stylesheet (frontend/chat-page.ts). Bootstrap 5.3 paints the page with the website's palette,
+ * letters and mode (site.css and the page's <style>, while the business publishes its website): this only lays out the
+ * one card, its thread and its bubbles, and draws the icons. Nothing of ERPlora's own colours. */
+
+/* The page's main is a column the card fills: alone, the whole page; under the website's bar, the page under it
+   (site.css's ws-screen); in the website's window, the window. Measured by the page's own height, never by the
+   screen's units, which count the address bar. */
+main[data-ep-page] {
+  display: flex;
+  flex-direction: column;
+}
+
+html:has(> body > main[data-ep-page]:only-child),
+body:has(> main[data-ep-page]:only-child),
+body > main[data-ep-page]:only-child {
+  block-size: 100%;
+}
+
+.chat-card {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+/* In the website's window the window's own box is the card's: its border, its radius and its shadow. */
+.chat-card--window {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Alone, the whole screen on a phone; from the tablet up, a reading column in the middle. */
+.chat-card--alone {
+  border: 0;
+  border-radius: 0;
+}
+
+@media (min-width: 768px) {
+  body > main[data-ep-page]:only-child {
+    padding: 1.5rem;
+  }
+
+  .chat-card--alone {
+    inline-size: 100%;
+    max-inline-size: 48rem;
+    margin-inline: auto;
+    border: var(--bs-card-border-width) solid var(--bs-card-border-color);
+    border-radius: var(--bs-card-border-radius);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+}
+
+/* Under the website's bar: a reading column, as the website's sections are. */
+.chat-card--site {
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  box-shadow: var(--bs-box-shadow-sm);
+}
+
+.chat-card__logo {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  object-fit: contain;
+}
+
+.chat-card__closed {
+  overflow-y: auto;
+}
+
+/* Google's words in place of its badge, which would cover the card's corner (Google lets a page hide the badge while
+   its words are in the flow of the form). */
+.chat-card__recaptcha {
+  font-size: 0.75rem;
+}
+
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
+/* The conversation takes what the card leaves and scrolls inside; the box stays at the bottom. */
+.chat-thread {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat-bubble {
+  max-inline-size: min(36rem, 85%);
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble__text {
+  white-space: pre-wrap;
+}
+
+.chat-bubble__media {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 16rem;
+}
+
+/* The box grows with what is written, up to a few lines, then scrolls. */
+.chat-box__field {
+  field-sizing: content;
+  min-block-size: calc(1.5em + 0.75rem + 2px);
+  max-block-size: 8rem;
+  resize: none;
+}
+
+.chat-box__button {
+  flex-shrink: 0;
+  inline-size: calc(1.5em + 0.75rem + 2px);
+  block-size: calc(1.5em + 0.75rem + 2px);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-box__file {
+  max-inline-size: 100%;
+}
+
+.chat-box__thumb {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  object-fit: cover;
+}
+
+.chat-box__remove {
+  font-size: 0.6rem;
+}
+
+/* The icons: Ionicons (MIT), as `ionicons/icons` writes them, painted in the text's colour (icons.test.ts). */
+.chat-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  -webkit-mask: var(--chat-icon) center / contain no-repeat;
+  mask: var(--chat-icon) center / contain no-repeat;
+}
+
+.chat-icon-attach {
+  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M460 240H320a48 48 0 0 1-48-48V52a4 4 0 0 0-4-4h-53.25a65.4 65.4 0 0 0-6.5-9.81C196.72 23.88 179.59 16 160 16c-37.68 0-64 29.61-64 72v144c0 25 20.34 40 40 40a39.57 39.57 0 0 0 40-40V80a16 16 0 0 0-32 0v152a7.75 7.75 0 0 1-8 8c-2.23 0-8-1.44-8-8V88c0-19.34 8.41-40 32-40 29.69 0 32 30.15 32 39.38v138.75c0 17.45-5.47 33.23-15.41 44.46C166.5 282 152.47 288 136 288s-30.5-6-40.59-17.41C85.47 259.36 80 243.58 80 226.13V144a16 16 0 0 0-32 0v82.13c0 51.51 33.19 89.63 80 93.53V432a64 64 0 0 0 64 64h208a64 64 0 0 0 64-64V244a4 4 0 0 0-4-4'/><path d='M320 208h129.81a2 2 0 0 0 1.41-3.41L307.41 60.78a2 2 0 0 0-3.41 1.41V192a16 16 0 0 0 16 16'/></svg>");
+}
+
+.chat-icon-back {
+  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M48 256c0 114.87 93.13 208 208 208s208-93.13 208-208S370.87 48 256 48 48 141.13 48 256m212.65-91.36a16 16 0 0 1 .09 22.63L208.42 240H342a16 16 0 0 1 0 32H208.42l52.32 52.73A16 16 0 1 1 238 347.27l-79.39-80a16 16 0 0 1 0-22.54l79.39-80a16 16 0 0 1 22.65-.09'/></svg>");
+}
+
+.chat-icon-chat {
+  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M60.44 389.17c0 .07 0 .2-.08.38.03-.12.05-.25.08-.38M439.9 405.6a26.8 26.8 0 0 1-9.59-2l-56.78-20.13-.42-.17a9.9 9.9 0 0 0-3.91-.76 10.3 10.3 0 0 0-3.62.66c-1.38.52-13.81 5.19-26.85 8.77-7.07 1.94-31.68 8.27-51.43 8.27-50.48 0-97.68-19.4-132.89-54.63A183.38 183.38 0 0 1 100.3 215.1a176 176 0 0 1 4.06-37.58c8.79-40.62 32.07-77.57 65.55-104A194.76 194.76 0 0 1 290.3 32c52.21 0 100.86 20 137 56.18 34.16 34.27 52.88 79.33 52.73 126.87a177.86 177.86 0 0 1-30.3 99.15l-.19.28-.74 1c-.17.23-.34.45-.5.68l-.15.27a22 22 0 0 0-1.08 2.09l15.74 55.94a26.4 26.4 0 0 1 1.12 7.11 24 24 0 0 1-24.03 24.03'/><path d='M299.87 425.39a15.74 15.74 0 0 0-10.29-8.1c-5.78-1.53-12.52-1.27-17.67-1.65a201.78 201.78 0 0 1-128.82-58.75A199.2 199.2 0 0 1 86.4 244.16C85 234.42 85 232 85 232a16 16 0 0 0-28-10.58s-7.88 8.58-11.6 17.19a162.09 162.09 0 0 0 11 150.06C59 393 59 395 58.42 399.5c-2.73 14.11-7.51 39-10 51.91a24 24 0 0 0 8 22.92l.46.39A24.34 24.34 0 0 0 72 480a23.4 23.4 0 0 0 9-1.79l53.51-20.65a8.05 8.05 0 0 1 5.72 0c21.07 7.84 43 12 63.78 12a176 176 0 0 0 74.91-16.66c5.46-2.56 14-5.34 19-11.12a15 15 0 0 0 1.95-16.39'/></svg>");
+}
+
+.chat-icon-file {
+  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M428 224H288a48 48 0 0 1-48-48V36a4 4 0 0 0-4-4h-92a64 64 0 0 0-64 64v320a64 64 0 0 0 64 64h224a64 64 0 0 0 64-64V228a4 4 0 0 0-4-4'/><path d='M419.22 188.59 275.41 44.78a2 2 0 0 0-3.41 1.41V176a16 16 0 0 0 16 16h129.81a2 2 0 0 0 1.41-3.41'/></svg>");
+}
+
+.chat-icon-send {
+  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='m476.59 227.05-.16-.07L49.35 49.84A23.56 23.56 0 0 0 27.14 52 24.65 24.65 0 0 0 16 72.59v113.29a24 24 0 0 0 19.52 23.57l232.93 43.07a4 4 0 0 1 0 7.86L35.53 303.45A24 24 0 0 0 16 327v113.31A23.57 23.57 0 0 0 26.59 460a23.94 23.94 0 0 0 13.22 4 24.55 24.55 0 0 0 9.52-1.93L476.4 285.94l.19-.09a32 32 0 0 0 0-58.8'/></svg>");
+}

@@ -151,8 +151,9 @@ el título va centrado y al inicio si va a la izquierda (una ficha sola ocupa to
 **Entrar**, y al final la firma «© <año> ERPlora» (se abre aparte). Si el negocio ha encendido el botón del chat en
 los ajustes del **Chat** (de entrada está apagado) y tiene el chat abierto (CHAT-F05), abajo a la derecha flota un botón
 redondo con el icono del chat, sin texto («Escribir a <negocio>» como etiqueta y título; sin nombre, «Escríbenos»), que
-abre el chat del negocio en una ventana encima de la página, a pantalla completa en el teléfono, con el botón de cerrar
-arriba; la barra y el pie llevan además «Chat», que abre la misma ventana; el pie deja sitio debajo para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
+abre el chat del negocio en una ventana encima de la página, una sola tarjeta con los colores y las letras de la web, a
+pantalla completa en el teléfono, con el botón de cerrar en su cabecera; la barra y el pie llevan además «Chat», que
+abre la misma ventana; el pie deja sitio debajo para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
 si el sistema pide menos movimiento). La pestaña del navegador lleva el logotipo o, sin él, la inicial del nombre en
 el color principal. Se adapta a móvil, tableta y ordenador (Bootstrap 5.3) sin desplazamiento lateral, con la paleta
 elegida en claro o en oscuro; en automático, sigue el dispositivo del visitante y cambia si este cambia con la página
@@ -382,8 +383,9 @@ Pasos:
    siempre.
 4. Si el negocio ha encendido el botón del chat en los ajustes del Chat (de entrada está apagado) y tiene el chat
    abierto, el botón redondo del chat de abajo a la derecha abre la página del chat en una ventana encima de la web,
-   con su paleta, su fondo y sus letras, y «Chat», en la barra y en el pie, abre la misma ventana; al cerrarla, el
-   visitante sigue en el mismo sitio de la página. Una visita que no abre la ventana no carga el chat.
+   una sola tarjeta con su paleta, su fondo, sus letras y sus esquinas redondeadas, y «Chat», en la barra y en el pie,
+   abre la misma ventana; al cerrarla, con su botón o con **Esc**, el visitante sigue en el mismo sitio de la página.
+   El chat se carga al acercarse al botón o a «Chat»; una visita que no se acerca no lo carga.
 5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
    de los menús del negocio con el aspecto de la web: su diseño, su paleta, su fondo y sus letras, y su barra y su pie,
    con sus mismos enlaces y «Entrar».
@@ -618,10 +620,19 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   mientras su respuesta dice `website_button`. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no
   pinta el trazo de `chatbubbles-outline`. En la dirección del negocio (`render_site` sin `hub_address`) es un botón que
   abre una ventana de Bootstrap (`modal`, `modal-fullscreen-sm-down`) por sus atributos `data-bs-*`, sin script en la
-  página, con su `btn-close` y un `iframe` con la dirección de la página en `data-src`; el paquete de la web
-  (`frontend/website.ts`) importa el `modal` de Bootstrap y `frontend/public/chat.ts`, que se la pone la primera vez
-  que se abre la ventana (`show.bs.modal`). La CSP de la página no cambia: su `default-src 'self'` ya deja enmarcar el
-  mismo host. En el dominio propio es el enlace de siempre.
+  página, sin cabecera propia: su caja (`modal-content`, `overflow-hidden` para que sus esquinas recorten el marco) solo
+  lleva un `iframe` con la dirección de la página tal como la viste la ventana (`/chat?embed=1`) en `data-src`, y la
+  página pinta la única cabecera, con su botón de cerrar. El paquete de la web (`frontend/website.ts`) importa el
+  `modal` de Bootstrap y `frontend/public/chat.ts`, que le pone la dirección al marco al acercar el puntero, tocar o
+  enfocar el botón o «Chat» o, como mucho, al abrirse (`show.bs.modal`), le da el foco al abrirse y cierra la ventana
+  cuando la página de su marco, de su mismo origen, se lo pide (`postMessage`). La CSP de la página no cambia: su
+  `default-src 'self'` ya deja enmarcar el mismo host. En el dominio propio es el enlace de siempre.
+- **La página de otra app con su propio paquete** (`wear.py`, `base.public_home.wear`): la del chat. La web la viste
+  con su misma plantilla (`templates/website/wear.html`, que extiende la del diseño publicado y cambia sus bloques
+  `head_assets`, `main` y `chat_button`), con su barra y su pie, cuyas secciones llevan a `/#<sección>` (`home`) y cuyo
+  «Chat» es esa página, marcada (`here`), y un `<main data-ep-page>` vacío que ocupa la pantalla bajo la barra
+  (`ws-screen`); dentro de su ventana (`?embed=1`, `wear_embed.html`), sin barra ni pie. No se guarda: lleva el nonce
+  de la respuesta.
 - **El enlace a los menús** (`menu_link`): la página `menu` de Menús y combos mientras `combo.public.menu` contesta, es
   decir, mientras hay algún menú publicado (sin ninguno, contesta que no existe). Va el primero de la barra y del pie
   (`_topbar.html` y `_footer_columns.html`, `data-ep-menus`), y con él la barra se despliega aunque no haya secciones.

@@ -335,13 +335,9 @@ body:has(> .ws-chat) > footer > .container {
   padding-block-end: 4.5rem;
 }
 
-/* The chat's window: the chat page in a frame that fills it. From the tablet up, as tall as the page lets it (up to
-   45rem); on a phone, Bootstrap's full screen (`modal-fullscreen-sm-down`). */
-.ws-chat-window .modal-body {
-  display: flex;
-  min-block-size: 0;
-}
-
+/* The chat's window: one card, the chat page in a frame that fills the window's box and paints its one header, on the
+   same page colour; the box's rounded corners clip it (`overflow-hidden`). From the tablet up, as tall as the page lets
+   it (up to 45rem); on a phone, Bootstrap's full screen (`modal-fullscreen-sm-down`). */
 .ws-chat-frame {
   flex: 1 1 auto;
   inline-size: 100%;
@@ -357,6 +353,27 @@ body:has(> .ws-chat) > footer > .container {
   .ws-chat-window .modal-content {
     block-size: 100%;
   }
+}
+
+/* Another page of the business worn by the site (the chat's, templates/website/wear.html): it takes the screen under
+   the sticky bar, measured by the page's own height (never by the screen's units, which count the address bar), and the
+   footer comes below it, reached by scrolling: the body's last row has no height, and the footer overflows it. */
+html:has(.ws-screen) {
+  block-size: 100%;
+}
+
+body:has(> .ws-screen) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 0;
+  block-size: 100%;
+}
+
+body:has(> .ws-screen) > footer {
+  align-self: start;
+}
+
+.ws-screen {
+  min-block-size: 0;
 }
 
 /* 3. The templates' character */

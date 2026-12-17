@@ -40,7 +40,7 @@ describe('vite.config', () => {
     expect(pluginNames(config.plugins)).toEqual(expect.arrayContaining(['vite:vue', 'unplugin-icons', 'erplora:defines']));
   });
 
-  it('builds frontend/main.ts and frontend/website.ts into frontend/dist with the manifest Django reads', () => {
+  it('builds frontend/main.ts, frontend/website.ts and frontend/chat-page.ts into frontend/dist with the manifest Django reads', () => {
     const build = config.build ?? {};
     expect(build.outDir).toBe('frontend/dist');
     expect(build.emptyOutDir).toBe(true);
@@ -48,8 +48,13 @@ describe('vite.config', () => {
     expect(build.manifest).toBe('.vite/manifest.json');
     expect(build.target).toBe('es2022');
     // The manifest keys are these paths: settings.LIVE["spa"]["entry"] = "frontend/main.ts" (the SPA), and
-    // {% hub_assets "frontend/website.ts" %} (base/templatetags/hub_assets.py) for a hub's public website.
-    expect(build.rollupOptions?.input).toEqual({ main: 'frontend/main.ts', website: 'frontend/website.ts' });
+    // {% hub_assets "frontend/website.ts" %} (base/templatetags/hub_assets.py) for a hub's public website, and the chat
+    // page's light bundle (`public_entries` of apps/chat, base/public_page.py).
+    expect(build.rollupOptions?.input).toEqual({
+      main: 'frontend/main.ts',
+      website: 'frontend/website.ts',
+      chat: 'frontend/chat-page.ts',
+    });
   });
 
   it('runs the dev server on localhost:5173 only, with absolute asset URLs and HMR there', async () => {

@@ -46,11 +46,12 @@ def test_chat_gives_the_assistant_no_tool():
     assert [op.name for op in registry.values() if op.app_label == "chat" and op.ai_spec()] == []
 
 
-def test_the_chat_page_is_a_public_page_of_its_own_at_the_root_of_the_business_s_address():
+def test_the_chat_page_is_a_public_page_of_its_own_at_the_root_of_the_business_s_address_with_a_light_bundle():
     assert chat().public_pages == {"chat": "chat.public"}
     key = chat().public_root_pages["chat"]
+    # Not the SPA: a light page of its own, which the door serves with that entry of the build (base.public_page).
     assert public_door.pages()["chat"] == public_door.Entry(
-        "chat", "chat.public", 28 * 1024 * 1024, framed=True, root_key=key
+        "chat", "chat.public", 28 * 1024 * 1024, framed=True, root_key=key, bundle="frontend/chat-page.ts"
     )
 
 

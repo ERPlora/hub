@@ -1,6 +1,7 @@
 // The bar and the footer of the business's website as a page paints them, measured the same way on the website itself
-// and on a public page that wears its look (PublicSitePage), so that a spec can say the two are the same: where each
-// starts and ends across the window, the colour it shows, the letters of the business's name and the links it carries.
+// and on a public page that wears its look (PublicSitePage, or the website's own templates around the chat page), so
+// that a spec can say the two are the same: where each starts and ends across the window, the colour it shows, the
+// letters of the business's name and the links it carries.
 import { expect, type Page } from '@playwright/test';
 
 /** Where a page keeps each part of the website's bar and footer. */
@@ -15,7 +16,7 @@ export interface ChromeParts {
   footerLinks: string;
 }
 
-/** The website's own page (apps/website/templates/website/_topbar.html and _footer.html). */
+/** The website's own page (apps/website/templates/website/_topbar.html and _footer.html), and the chat page it wears. */
 export const WEBSITE_CHROME: ChromeParts = {
   bar: 'header[data-ep-section=topbar]',
   footer: 'footer[data-ep-section=footer]',
@@ -100,12 +101,12 @@ export const TEMPLATE_LETTERS: Record<(typeof TEMPLATES)[number], { text: RegExp
   bold: { text: /^"Avenir Next", Avenir,/, display: /^"Avenir Next Condensed", "Bahnschrift SemiCondensed",/ },
 };
 
-/** The bar and the footer of the public page `testid` on `page` are those of the `website`, from edge to edge of a
- *  window `width` wide: their edges, colours, the letters of the name, the links, «Log in» and «Menu». */
-export async function expectSameChrome(website: Page, page: Page, at: { testid: string; where: string; width: number }): Promise<void> {
+/** The bar and the footer of the public page on `page`, found by `at.parts`, are those of the `website`, from edge to
+ *  edge of a window `width` wide: their edges, colours, the letters of the name, the links, «Log in» and «Menu». */
+export async function expectSameChrome(website: Page, page: Page, at: { parts: ChromeParts; where: string; width: number }): Promise<void> {
   const { where, width } = at;
   const own = await chromeOf(website, WEBSITE_CHROME);
-  const worn = await chromeOf(page, pageChrome(at.testid));
+  const worn = await chromeOf(page, at.parts);
   expect.soft(worn.bar, `bar, ${where}`).toEqual(own.bar);
   expect.soft(worn.footer, `footer, ${where}`).toEqual(own.footer);
   expect.soft([own.bar.left, own.bar.right, own.footer.left, own.footer.right], `edges, ${where}`).toEqual([0, width, 0, width]);

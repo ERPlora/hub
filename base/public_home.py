@@ -22,6 +22,11 @@ installed, and only on the first request that asks):
   the links of its bar), which the business's other public pages wear: ``base.public_door`` hands it to the page with
   its HTML. Called only after ``is_published`` said ``True`` on the same request; ``None`` if the site went offline
   in between.
+- ``wear(request: HttpRequest, head: str, *, embed: bool) -> str | None``: the HTML of a public page with a bundle of
+  its own (``base.public_page``) as the published site wears it: the site's document, colours and letters, with
+  ``head`` (the page's script and data) in its head and an empty ``<main data-ep-page>`` the script mounts on, between
+  the site's bar and footer; with ``embed``, for the site's own window, without them. Called only after
+  ``is_published`` said ``True`` on the same request; ``None`` if the site went offline in between.
 
 :func:`website_enabled` asks once per request: the gate and the view share the answer.
 """
@@ -62,3 +67,8 @@ def respond(request: HttpRequest) -> HttpResponse:
 def look(request: HttpRequest) -> dict | None:
     """The published website's look for ``request.hub``'s other public pages, or ``None`` without one."""
     return _provider().look(request) if website_enabled(request) else None
+
+
+def wear(request: HttpRequest, head: str, *, embed: bool) -> str | None:
+    """A public page with a bundle of its own, worn by the published website of ``request.hub``; ``None`` without one."""
+    return _provider().wear(request, head, embed=embed) if website_enabled(request) else None

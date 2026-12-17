@@ -141,24 +141,28 @@ export async function openChat(page: Page, link = ''): Promise<void> {
   await expect(page.getByTestId('chat-door-title')).toHaveText('Chat');
 }
 
+/** The customer's chat page, Bootstrap without Ionic: its main, which holds the one card. */
+export const chatPage = (page: Page): Locator => page.locator('main[data-ep-page]');
+
 export const composerBox = (scope: Page | Locator): Locator => inView(scope).locator('[data-testid=support-chat-input] textarea');
 export const sendButton = (scope: Page | Locator): Locator => inView(scope).getByTestId('support-chat-send');
 export const draftFiles = (scope: Page | Locator): Locator => inView(scope).getByTestId('support-chat-draft-file');
 export const sendFailed = (scope: Page | Locator): Locator => inView(scope).getByTestId('support-chat-send-failed');
-export const emailField = (page: Page): Locator => shown(page).getByTestId('chat-start-email');
+export const emailField = (page: Page): Locator => inView(page).getByTestId('chat-start-email');
 
 /** The messages of the conversation by whoever wrote them. */
 export const messagesBy = (scope: Page | Locator, author: 'customer' | 'agent'): Locator =>
   inView(scope).locator(`[data-testid=support-chat-message][data-author=${author}]`);
 
-/** What is on view of `scope`: the page without what the screens Ionic keeps underneath hold, or a window as it is. */
+/** What is on view of `scope`: the customer's chat page, the team's page without what the screens Ionic keeps underneath
+ *  hold, or a window as it is. */
 function inView(scope: Page | Locator): Locator {
-  return 'goto' in scope ? shown(scope) : scope;
+  return 'goto' in scope ? chatPage(scope).or(shown(scope)).first() : scope;
 }
 
-/** Each of `parts` keeps at least 8 px from the sides and the bottom of the chat page's frame: nothing touches its edge. */
+/** Each of `parts` keeps at least 8 px from the sides and the bottom of the chat page's card: nothing touches its edge. */
 export async function expectRoomInFrame(page: Page, parts: Locator[]): Promise<void> {
-  const frame = await shown(page).getByTestId('chat-column').locator('> *').first().boundingBox();
+  const frame = await chatPage(page).getByTestId('chat-door').boundingBox();
   for (const part of parts) {
     const box = await part.boundingBox();
     expect(frame && box, 'the frame and its part, laid out').toBeTruthy();
@@ -169,10 +173,10 @@ export async function expectRoomInFrame(page: Page, parts: Locator[]): Promise<v
 
 /** A phone's screen, 390 px wide. */
 export const PHONE = { width: 390, height: 844 };
-/** The keyboard's height Ionic reckons with on a phone in the browser (its `keyboardHeight`). */
+/** A phone's keyboard, as tall as Android's. */
 export const KEYBOARD = 290;
 
-/** An Android phone without a session, in Spanish: Ionic moves a field it is tapped on above the keyboard. */
+/** An Android phone without a session, in Spanish. */
 export async function androidPhone(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ ...devices['Pixel 7'], viewport: PHONE, locale: 'es-ES' });
   return { context, page: await context.newPage() };
@@ -184,39 +188,40 @@ export async function inSightUncovered(box: Locator, where: string): Promise<voi
   const covered = await box.evaluate((el) => {
     const rect = el.getBoundingClientRect();
     const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    return !(top && (el.contains(top) || top.contains(el) || el.closest('ion-textarea')?.contains(top)));
+    return !(top && (el.contains(top) || top.contains(el)));
   });
   expect(covered, `nothing over the box to write in, ${where}`).toBe(false);
 }
 
-async function bottomOf(box: Locator): Promise<number> {
-  const rect = await box.boundingBox();
-  return rect ? rect.y + rect.height : Number.POSITIVE_INFINITY;
+/** The page's viewport says Chrome on Android to leave the page only what is above the keyboard
+ *  (`interactive-widget=resizes-content`); `scope` is a page, or the body of the frame of the website's window. */
+function viewportOf(scope: Page | Locator): Locator {
+  return 'goto' in scope ? scope.locator('meta[name=viewport]') : scope.locator('xpath=/html/head/meta[@name="viewport"]');
 }
 
-/** The box to write in of `scope` tapped on the phone: it has the cursor, above where the keyboard comes out, with
- *  nothing over it. While Ionic moves it up it shows a copy of it in its place, gone once the box is there. */
-export async function boxAboveTheKeyboard(scope: Page | Locator): Promise<void> {
+/** The box to write in of `scope` tapped on the phone, and the keyboard out: Chrome on Android leaves the page what is
+ *  above the keyboard, as the page's viewport asks, and the box is still in sight with nothing over it. */
+export async function boxAboveTheKeyboard(scope: Page | Locator, page: Page): Promise<void> {
+  await expect(viewportOf(scope)).toHaveAttribute('content', /interactive-widget=resizes-content/);
   await inSightUncovered(composerBox(scope), 'before tapping it');
   await composerBox(scope).tap();
-  await expect(scope.locator('.cloned-input')).toHaveCount(0);
   await expect(composerBox(scope)).toBeFocused();
-  await expect
-    .poll(() => bottomOf(composerBox(scope)), { message: 'the box to write in above where the keyboard comes out' })
-    .toBeLessThanOrEqual(PHONE.height - KEYBOARD);
+  await page.setViewportSize({ width: PHONE.width, height: PHONE.height - KEYBOARD });
   await inSightUncovered(composerBox(scope), 'with the keyboard out');
 }
 
-/** On the phone, `text` sent with `email` from the box above the keyboard: the keyboard gone, the page is back at the top
- *  of its screen, with the message just sent and the box in sight. */
-export async function sentOnThePhone(scope: Page | Locator, email: string, text: string): Promise<void> {
-  await inView(scope).getByTestId('chat-start-email').locator('input').fill(email);
-  await composerBox(scope).fill(text);
+/** On the phone, `text` sent with `email` from the box above the keyboard: the keyboard gone, the page is where it was,
+ *  at the top of its screen, with the message just sent and the box in sight. */
+export async function sentOnThePhone(scope: Page | Locator, page: Page, sent: { email: string; text: string }): Promise<void> {
+  await inView(scope).getByTestId('chat-start-email').fill(sent.email);
+  await composerBox(scope).fill(sent.text);
   await sendButton(scope).tap();
   await expect(inView(scope).getByTestId('chat-start-email')).toHaveCount(0);
   await expect(messagesBy(scope, 'customer')).toHaveCount(1);
+  await page.setViewportSize(PHONE);
   await expect(messagesBy(scope, 'customer')).toBeInViewport({ ratio: 1 });
   await inSightUncovered(composerBox(scope), 'after sending');
+  expect(await page.evaluate(() => window.scrollY), 'the page at the top of its screen').toBe(0);
 }
 
 /** WCAG contrast of `part`'s text (or icon) against what shows behind it: its ancestors' backgrounds, those that let
@@ -258,14 +263,14 @@ export async function sendText(scope: Page | Locator, text: string, author: 'cus
 
 /** A new conversation: `email` above the box and `text` sent with it, as a customer starts one. */
 export async function startChat(page: Page, email: string, text: string): Promise<void> {
-  await emailField(page).locator('input').fill(email);
+  await emailField(page).fill(email);
   await sendText(page, text);
   await expect(emailField(page)).toHaveCount(0);
 }
 
 /** `text` sent with `email` above the box, from a browser without the conversation's key. */
 export async function writeWithEmail(page: Page, email: string, text: string): Promise<void> {
-  await emailField(page).locator('input').fill(email);
+  await emailField(page).fill(email);
   await composerBox(page).fill(text);
   await sendButton(page).click();
 }

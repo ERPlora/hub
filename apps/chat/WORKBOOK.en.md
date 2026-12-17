@@ -175,29 +175,33 @@ Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two car
 At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:b683334d7fd1 -->
+<!-- from WORKBOOK.md sha256:381842eef2d5 -->
 Page `/chat` on the business's address (`<business>.erplora.com/chat`), for anyone, without signing in or seeing
 anything of the team; the link of an email opens it at `<business>.erplora.com/chat/<link>`, and the website's button,
-in a window over the website. At the top, the business's logo and name and "Chat". In the browser's language (English
-or Spanish).
+in a window over the website. It is a single card with a single header: at the top, the business's logo and name and
+"Chat". In the browser's language (English or Spanish).
 
 If the business has its website published, the page wears its look, like its menus' page: its design, its palette
 (light, dark or the device's, like the website), its background and its letters, with the website's bar at the top,
-which says whose it is, and its footer below, with the same links, "Chat" marked and "Log in". Above the conversation
-stay an arrow, only with its icon ("Back to the website" in its label), which leads to the website (to its own domain if
-the website uses it), and "Chat". Inside the website's window the page wears the website's colours and letters and, at
-the top, the name and the logo of its bar, without the bar, the footer or the arrow: the window's close button is there.
+which says whose it is, and its footer below, the website's own, with the same links, "Chat" marked and "Log in". The
+card's header has an arrow, only with its icon ("Back to the website" in its label), which leads to the website (to its
+own domain if the website uses it), and "Chat". Without a published website, the card wears the browser's own look,
+light or dark like the device. The website's window is the same card, with the website's colours, letters and rounded
+corners and a single background: in its header, in one row, the logo and the name of the website's bar, "Chat" and the
+close button, only with its icon ("Close" in its label), white or black depending on the website's theme; without the
+bar, the footer or the arrow. **Esc** closes it too, and on closing it the focus goes back to the button that opened
+it.
 
 1. **The first time**, the empty conversation, "How can we help you?", with **Email** above the box to write in. Below,
    who uses their data: "Your details will be used by <business> to answer you, and ERPlora will process them on behalf
    of <business>. Read the privacy policy.", with the link to the policy. The email and the first message go out
    together with **Send**, and the email is not asked for again in that conversation.
-2. **The conversation**: the same window as ERPlora's support chat. The customer's messages on the right and the
-   business's on the left, with the name of whoever answers on the first of each run, the time on each one and a
-   separator per day. Photos are seen in place; other files are a link with their name and size. At the bottom, "Write a
-   message…" with **Attach** and **Send**, only with their icon. Up to 5 files and 20 MB per message. With the reCAPTCHA
-   check switched on, Google's badge shows in the bottom right corner while the conversation is open, with no text of
-   ours.
+2. **The conversation**: the customer's messages on the right, in the website's main colour, and the business's on the
+   left, with the name of whoever answers on the first of each run, the time on each one and a separator per day. Photos
+   are seen in place; other files are a link with their name and size. At the bottom, "Write a message…" with **Attach**
+   and **Send**, only with their icon. Up to 5 files and 20 MB per message. With the reCAPTCHA check switched on,
+   Google's notice shows under the box, "This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of
+   Service apply.", with its two links, instead of its badge.
 3. With the page open, what the team answers appears on its own, within a few seconds, and rings once, also with the
    tab in the background.
 4. **The emails**: opened with the link of an email, under the conversation, "We send each answer to your email." or,
@@ -208,8 +212,9 @@ the top, the name and the logo of its bar, without the bar, the footer or the ar
 
 On a mobile it fills the whole screen; on a computer, a centred reading column. With the website's bar, the
 conversation fills the screen under it and the footer is further down, on scrolling down the page; on a phone, on
-tapping the box to write in, the box moves up above the keyboard and nothing covers it, and when the keyboard closes
-the page goes back to the top, with the bar and the conversation in sight.
+tapping the box to write in, the page keeps what the keyboard leaves in sight and the box stays above the keyboard,
+with nothing covering it; when the keyboard closes, the page is still at the top, with the bar and the conversation in
+sight.
 
 If the business blocked the conversation, above the box it says "You cannot write in this chat." and **Send** cannot be
 pressed; what was written stays in the box. Once it is unblocked, it lets them write again within a few seconds.
@@ -698,7 +703,7 @@ box, the reason, with what was written and its files kept.
 Involved: CHAT-F07, CHAT-F08, CHAT-F10
 
 ### CHAT-F20 Open the chat in a window from the website
-<!-- from WORKBOOK.md sha256:10004a0ef994 -->
+<!-- from WORKBOOK.md sha256:35c72a6db0f7 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -706,12 +711,15 @@ Screen: Chat page
 Steps:
 1. On the business's published website, on its address at erplora.com, with the chat's button visible and the chat
    open, the visitor taps the round chat button at the bottom right, or "Chat" in the bar or in the footer.
-2. The chat opens in a window over the website, without leaving it: the same chat page, with the website's colours and
-   letters and without its bar or its footer, with the close button at the top and without the arrow back to the
-   website. On a phone, the window fills the screen.
-3. They write and follow the conversation as on the chat page; on closing the window they stay on the website, at the
-   same place on the page, and on opening it again, their conversation is still there.
-4. A visit that does not open the window does not load the chat.
+2. The chat opens in a window over the website, without leaving it: a single card, the same chat page, with the
+   website's colours, letters and rounded corners and without its bar or its footer; in its header, in one row, the
+   website's name, "Chat" and the close button, without the arrow back to the website. On a phone, the window fills the
+   screen.
+3. They write and follow the conversation as on the chat page; on closing the window, with its button or with **Esc**,
+   they stay on the website, at the same place on the page and with the keyboard on the button that opened it, and on
+   opening it again, their conversation is still there.
+4. The chat loads when the pointer comes near the button or "Chat", when they are touched or reached with the keyboard,
+   so that it is ready when the window opens; a visit that does not come near does not load it.
 5. On the business's own domain there is no window: the button and "Chat" lead to the chat page, on the business's
    address at erplora.com (`<business>.erplora.com/chat`), with the website's look, whose arrow goes back to the
    website on its own domain.

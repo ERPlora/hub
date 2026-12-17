@@ -1,7 +1,7 @@
 """The chat's button on the published page: there while the business's Chat is open and wants it, painted as a round
 button with the chat's icon and no text, labelled for the business in the visitor's language, with «Chat» in the bar and
 in the footer. On the business's address the button and the links open the chat page in the same window over the page,
-a frame that loads it the first time the window opens; on its own domain, where the chat page is not, they lead to the
+a frame that loads it as the visitor nears them (``chat.ts``); on its own domain, where the chat page is not, they lead to the
 page on its address. How Chat is asked (by its read's name, kept a minute) is in ``test_app_pages.py``."""
 
 import re
@@ -74,11 +74,11 @@ def test_its_label_names_the_business_in_the_visitor_s_language(lang, name, labe
         assert chat_button.view(CHAT_URL, name) == {"href": CHAT_URL, "label": label, "link": "Chat"}
 
 
-@pytest.mark.parametrize(("lang", "close"), [("en", "Close"), ("es", "Cerrar")])
-def test_in_a_window_it_names_the_window_s_close_button_too(lang, close):
-    with translation.override(lang):
-        said = chat_button.view(CHAT_URL, "Pepe's Bistro", window=True)
-    assert (said["href"], said["window"], said["close"]) == (CHAT_URL, True, close)
+def test_in_a_window_it_names_the_address_of_the_window_s_page():
+    said = chat_button.view(CHAT_URL, "Pepe's Bistro", window=True)
+    # The chat page inside the website's window: its colours and letters, without the bar nor the footer.
+    assert (said["href"], said["window"], said["frame"]) == (CHAT_URL, True, f"{CHAT_URL}?embed=1")
+    assert "close" not in said
 
 
 def test_without_an_address_there_is_no_button():
@@ -137,11 +137,11 @@ def test_the_button_opens_the_chat_page_in_a_window_whose_frame_waits_to_load_it
     assert {"modal", "fade", "ws-chat-window"} <= classes(window)
     assert 'aria-label="Write to Pepe&#x27;s Bistro"' in window
     assert re.search(r'class="modal-dialog[^"]*\bmodal-fullscreen-sm-down\b', inside)
-    [close] = re.findall(r"<button\b[^>]*\bbtn-close\b[^>]*>", inside)
-    assert 'data-bs-dismiss="modal"' in close
-    assert ('aria-label="Close"' in close, 'title="Close"' in close) == (True, True)
+    # One card: the window is only the frame's box, whose page paints the one header and its close button.
+    assert "modal-header" not in inside and "btn-close" not in inside
+    assert re.search(r'class="modal-content[^"]*\boverflow-hidden\b', inside)
     [frame] = re.findall(r"<iframe\b[^>]*>", inside)
-    assert f'data-src="{CHAT_URL}"' in frame
+    assert f'data-src="{CHAT_URL}?embed=1"' in frame
     assert 'title="Write to Pepe&#x27;s Bistro"' in frame
     assert " src=" not in frame
     assert LINK.findall(html) == []
@@ -194,7 +194,8 @@ def test_with_every_section_hidden_the_bar_still_opens_to_the_chat(template):
 def test_the_button_and_its_window_speak_the_visitor_s_language():
     html = page(lang="es")
     assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in BUTTON.findall(html)[0][0]
-    assert 'aria-label="Cerrar"' in html
+    [(window, _)] = WINDOW.findall(html)
+    assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in window
 
 
 @pytest.mark.usefixtures("website_manifest")

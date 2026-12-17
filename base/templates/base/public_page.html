@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{ lang }}" data-bs-theme="light" data-ep-mode="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<title>{{ title }}</title>
+{% for icon in icons %}<link rel="{{ icon.rel }}" href="{{ icon.href }}"{% if icon.sizes %} sizes="{{ icon.sizes }}"{% endif %}>
+{% endfor %}{{ head }}
+</head>
+<body>
+<main data-ep-page></main>
+</body>
+</html>

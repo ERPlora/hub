@@ -10,6 +10,7 @@
 //   A refusal is said too, by its reason; an answer without a place is a failure, never «saved» without where.
 import { isOlderAppRefusal, nativeBridge, tapStartedAnAction, toastError, toastSuccess } from '@erplora/ui/shell';
 
+import { saveInBrowser } from './browser-file';
 import { bytesToBase64 } from './data';
 
 /** The app's command that writes a file into Downloads (ERPlora/app `src-tauri/src/lib.rs`). */
@@ -29,15 +30,6 @@ function refusalOf(answer: string): DownloadRefusal {
   return 'failed';
 }
 
-function inTheBrowser(filename: string, blob: Blob): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 /**
  * Saves `blob` as `filename` where the person will find it, and says so where nothing else would. Resolves `true`
  * when the file was handed over (the browser's downloads, or the app's Downloads, whose place a toast says) and
@@ -48,7 +40,7 @@ export async function saveFile(filename: string, blob: Blob, t: Translate, win: 
   tapStartedAnAction();
   const bridge = nativeBridge(win);
   if (!bridge) {
-    inTheBrowser(filename, blob);
+    saveInBrowser(filename, blob);
     return true;
   }
   let refusal: DownloadRefusal;

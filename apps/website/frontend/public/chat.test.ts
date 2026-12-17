@@ -1,52 +1,105 @@
 // The chat's window on the published page (`website/_chat_button.html`): Bootstrap opens it by its data attributes, and
-// its frame waits without an address until the window first opens, so a visit that never opens the chat loads neither
-// its page nor reCAPTCHA. Opened again, the frame keeps the conversation as it was.
-import { describe, expect, it } from 'vitest';
+// its frame gets its address as the visitor nears the button or a «Chat» link (the pointer over it, a finger on it or
+// the keyboard's focus), so the chat is there when the window opens and a visit that never goes near the chat loads
+// neither its page nor reCAPTCHA. Opened again, the frame keeps the conversation as it was. The page inside paints the
+// window's one header: its close button and its Escape ask the window to close, from the frame of this same site only.
+import { describe, expect, it, vi } from 'vitest';
 
-import { loadChatOnOpen } from './chat';
+import { CLOSE_WINDOW } from '../../../../base/frontend/lib/public-window';
+import { readyChatWindow } from './chat';
 
-const CHAT = '/chat';
+const FRAME = '/chat?embed=1';
 
 function page(withWindow = true): Document {
   const doc = document.implementation.createHTMLDocument('site');
   doc.body.innerHTML = withWindow
-    ? `<div class="modal" id="ws-chat-window" data-ep-chat-window><iframe title="Write to us" data-src="${CHAT}"></iframe></div>`
-    : `<a href="https://a.erplora.com${CHAT}" data-ep-chat>Chat</a>`;
+    ? `<button type="button" data-bs-toggle="modal" data-bs-target="#ws-chat-window" data-ep-chat></button>
+       <a href="/chat" role="button" data-bs-toggle="modal" data-bs-target="#ws-chat-window" data-ep-chat-link>Chat</a>
+       <div class="modal" id="ws-chat-window" data-ep-chat-window><iframe title="Write to us" data-src="${FRAME}"></iframe></div>`
+    : `<a href="https://a.erplora.com/chat" data-ep-chat>Chat</a>`;
   return doc;
 }
 
 const frame = (doc: Document) => doc.querySelector('iframe') as HTMLIFrameElement;
+const dialog = (doc: Document) => doc.getElementById('ws-chat-window') as HTMLElement;
 /** What Bootstrap dispatches on the window as it starts to open it. */
-const opening = (doc: Document) => doc.getElementById('ws-chat-window')?.dispatchEvent(new Event('show.bs.modal'));
+const opening = (doc: Document) => dialog(doc).dispatchEvent(new Event('show.bs.modal'));
 
-describe('loadChatOnOpen', () => {
-  it('leaves the frame without an address until the window opens', () => {
+function ready(doc: Document) {
+  const hide = vi.fn();
+  readyChatWindow(doc, { hide, win: window });
+  return hide;
+}
+
+describe('readyChatWindow', () => {
+  it('leaves the frame without an address while nobody nears the chat', () => {
     const doc = page();
-    loadChatOnOpen(doc);
+    ready(doc);
     expect(frame(doc).getAttribute('src')).toBeNull();
   });
 
-  it('gives the frame the chat page as the window first opens', () => {
+  it.each([
+    ['the pointer over the button', '[data-ep-chat]', 'pointerenter'],
+    ['a finger on the button', '[data-ep-chat]', 'pointerdown'],
+    ['the keyboard on the button', '[data-ep-chat]', 'focus'],
+    ['the pointer over «Chat»', '[data-ep-chat-link]', 'pointerenter'],
+  ])('loads the chat page in the frame with %s, before it is pressed', (_, selector, type) => {
     const doc = page();
-    loadChatOnOpen(doc);
+    ready(doc);
+    doc.querySelector(selector)?.dispatchEvent(new Event(type));
+    expect(frame(doc).getAttribute('src')).toBe(FRAME);
+  });
+
+  it('loads it as the window opens, whatever opened it', () => {
+    const doc = page();
+    ready(doc);
     opening(doc);
-    expect(frame(doc).getAttribute('src')).toBe(CHAT);
+    expect(frame(doc).getAttribute('src')).toBe(FRAME);
   });
 
   it('opened again, keeps the frame where it was', () => {
     const doc = page();
-    loadChatOnOpen(doc);
+    ready(doc);
     opening(doc);
-    // Where the frame is now, as its page left it (a conversation's key read from its address).
-    frame(doc).setAttribute('src', `${CHAT}#kept`);
+    // Where the frame is now, as its page left it.
+    frame(doc).setAttribute('src', `${FRAME}#kept`);
+    doc.querySelector('[data-ep-chat]')?.dispatchEvent(new Event('pointerenter'));
     opening(doc);
-    expect(frame(doc).getAttribute('src')).toBe(`${CHAT}#kept`);
+    expect(frame(doc).getAttribute('src')).toBe(`${FRAME}#kept`);
+  });
+
+  it('closes the window when the page in its frame asks, from this same site', () => {
+    const doc = page();
+    const hide = ready(doc);
+    const asked = { data: CLOSE_WINDOW, origin: window.location.origin, source: frame(doc).contentWindow };
+    window.dispatchEvent(new MessageEvent('message', asked));
+    expect(hide).toHaveBeenCalledWith(dialog(doc));
+  });
+
+  it.each([
+    ['another site', { origin: 'https://evil.example' }],
+    ['another window of this site', { source: window }],
+    ['another message', { data: 'close' }],
+  ])('does not close it for %s', (_, change) => {
+    const doc = page();
+    const hide = ready(doc);
+    const asked = { data: CLOSE_WINDOW, origin: window.location.origin, source: frame(doc).contentWindow, ...change };
+    window.dispatchEvent(new MessageEvent('message', asked as MessageEventInit));
+    expect(hide).not.toHaveBeenCalled();
+  });
+
+  it('gives the frame the focus once the window is open, so the keyboard goes on inside the chat', () => {
+    const doc = page();
+    ready(doc);
+    const focus = vi.spyOn(frame(doc), 'focus');
+    dialog(doc).dispatchEvent(new Event('shown.bs.modal'));
+    expect(focus).toHaveBeenCalledTimes(1);
   });
 
   it('does nothing on a page whose button leads to the chat page (its own domain) or that has no chat', () => {
     const linked = page(false);
-    expect(() => loadChatOnOpen(linked)).not.toThrow();
+    expect(() => ready(linked)).not.toThrow();
     expect(linked.querySelector('iframe')).toBeNull();
-    expect(() => loadChatOnOpen(document.implementation.createHTMLDocument('none'))).not.toThrow();
+    expect(() => ready(document.implementation.createHTMLDocument('none'))).not.toThrow();
   });
 });

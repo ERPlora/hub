@@ -19,6 +19,7 @@ from apps.online_booking.tests.conftest import TUESDAY, anytime, booking_data, c
 from base.operations import hub_id
 from base.public_recaptcha import RecaptchaIn, action
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
+from base.tests.test_public_page import data_block
 from base.tests.test_spa import csp_directives, json_block
 
 #: Fixtures of Online booking's tests: business A entered, its clock stood still, and the hours of its diary open.
@@ -236,9 +237,11 @@ class TestThePage:
             "actions": {"online_booking.public.book": "online_booking_public_book"},
         }
 
-    def test_switched_on_the_chat_page_gets_the_action_of_its_message_alone(self, client, recaptcha_on):
-        _, block = json_block(client.get("/chat", HTTP_HOST=HOST), "public-door")
+    def test_switched_on_the_chat_page_gets_the_action_of_its_message_alone_and_admits_google(self, client, recaptcha_on):
+        page = client.get("/chat", HTTP_HOST=HOST)
+        block = data_block(page.content.decode(), "public-door")
         assert block["recaptcha"]["actions"] == {"chat.public.send": "chat_public_send"}
+        assert all(origin in csp_directives(page)["script-src"] for origin in GOOGLE_SCRIPTS)
 
     def test_switched_on_only_the_pages_that_send_admit_google(self, client, recaptcha_on):
         page = csp_directives(client.get(f"/p/{A.key}/book", HTTP_HOST=HOST))

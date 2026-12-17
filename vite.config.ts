@@ -35,8 +35,9 @@ export default defineConfig({
     emptyOutDir: true,
     manifest: '.vite/manifest.json',
     target: 'es2022',
-    // `main` = the SPA (`LIVE["spa"]["entry"]`); `website` = a hub's public website (`{% hub_assets %}`, apps/website).
-    rollupOptions: { input: { main: 'frontend/main.ts', website: 'frontend/website.ts' } },
+    // `main` = the SPA (`LIVE["spa"]["entry"]`); `website` = a hub's public website (`{% hub_assets %}`, apps/website);
+    // `chat` = the chat page's light bundle (`public_entries` of apps/chat, base/public_page.py).
+    rollupOptions: { input: { main: 'frontend/main.ts', website: 'frontend/website.ts', chat: 'frontend/chat-page.ts' } },
   },
   server: {
     host: DEV_HOST,

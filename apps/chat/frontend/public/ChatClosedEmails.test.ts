@@ -4,7 +4,8 @@
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { askingToStop, click, confirmStopping, fakeDoor as door, memoryStorage, mountChat, settle, VISITOR } from '../__tests__/mount-chat';
+import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
+import { confirmStopping, fakeDoor as door, mountPage } from '../__tests__/mount-page';
 import type { ConversationLink } from '../composables/useConversationKey';
 import ChatClosedEmails from './ChatClosedEmails.vue';
 
@@ -16,9 +17,8 @@ const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no
 const READ = (emails: boolean) => ({ messages: [{ id: 'm1', author: 'agent', author_name: 'Marta', text: 'Hola', created_at: '2030-03-05T10:00:00Z', attachments: [] }], has_more: false, emails });
 
 async function open(api: ApiClient, link = STOP) {
-  const m = await mountChat(ChatClosedEmails, { props: { api, slug: 'salon-aurora', link }, session: VISITOR });
-  await settle();
-  const asking = () => askingToStop(m.wrapper);
+  const m = await mountPage(ChatClosedEmails, { props: { api, slug: 'salon-aurora', link } });
+  const asking = () => m.find('chat-emails-ask').exists();
   return { ...m, asking };
 }
 
@@ -71,8 +71,7 @@ describe('ChatClosedEmails', () => {
     const s = await open(api);
     expect(s.find('chat-closed-error').text()).toContain('The business is busy.');
     expect(s.asking()).toBe(false);
-    await click(s.inDoc('chat-closed-retry'));
-    await settle();
+    await s.press('chat-closed-retry');
     expect([s.find('chat-closed-error').exists(), s.asking()]).toEqual([false, true]);
   });
 

@@ -2,9 +2,9 @@
 // The first thread shown only learns where things stand, so neither what the conversation opened with nor the earlier
 // messages brought later ring. Inside the website's chat window the page lives on while the window is closed: there it
 // learns without ringing, so what came meanwhile does not ring when it opens again.
-import type { SupportChatMessage, SupportChatThread } from '@erplora/ui/components';
-import { Chime, type ChimeOptions } from '@erplora/ui/shell';
 import { type Ref, watch } from 'vue';
+
+import { Chime, type ChimeOptions, type SupportChatMessage, type SupportChatThread } from '../lib/ui-parts';
 
 const RING: ChimeOptions = { tone: 'chime', volume: 70 };
 
