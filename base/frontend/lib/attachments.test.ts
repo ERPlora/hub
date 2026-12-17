@@ -5,6 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { openAttachment, viewable } from './attachments';
 
+const mocks = vi.hoisted(() => ({ tapStartedAnAction: vi.fn(), toastSuccess: vi.fn(async () => undefined) }));
+vi.mock('@erplora/ui/shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
+  tapStartedAnAction: mocks.tapStartedAnAction,
+  toastSuccess: mocks.toastSuccess,
+}));
+
 const PDF = { filename: 'presupuesto.pdf', content_type: 'application/pdf', content_base64: btoa('%PDF-1.4') };
 const ZIP = { filename: 'fotos.zip', content_type: 'application/zip', content_base64: btoa('PK') };
 const t = (key: string) => key;
@@ -58,5 +65,12 @@ describe('openAttachment', () => {
       openAttachment({ name: 'presupuesto.pdf', content_type: 'application/pdf' }, async () => Promise.reject(gone), { t, win }),
     ).rejects.toBe(gone);
     expect(tab.close).toHaveBeenCalled();
+  });
+
+  it('tells the shell’s guard, in the tap itself, that it started an action: its quick repeat brings no second file', () => {
+    mocks.tapStartedAnAction.mockClear();
+    const win = { open: vi.fn(), __TAURI__: { core: { invoke: vi.fn() } } };
+    void openAttachment({ name: 'fotos.zip', content_type: 'application/zip' }, () => new Promise(() => undefined), { t, win });
+    expect(mocks.tapStartedAnAction).toHaveBeenCalledOnce();
   });
 });

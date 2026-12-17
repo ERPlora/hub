@@ -8,11 +8,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { browserDownloads, insideTheAppSaving, keyText as t, outOfTheApp } from '../__tests__/app-download';
 import { saveCsv, saveFile, SAVE_DOWNLOAD_COMMAND } from './download';
 
-const mocks = vi.hoisted(() => ({ toastSuccess: vi.fn(async () => undefined), toastError: vi.fn(async () => undefined) }));
+const mocks = vi.hoisted(() => ({
+  toastSuccess: vi.fn(async () => undefined),
+  toastError: vi.fn(async () => undefined),
+  tapStartedAnAction: vi.fn(),
+}));
 vi.mock('@erplora/ui/shell', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
   toastSuccess: mocks.toastSuccess,
   toastError: mocks.toastError,
+  tapStartedAnAction: mocks.tapStartedAnAction,
 }));
 
 function decoded(base64: string): number[] {
@@ -24,6 +29,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   mocks.toastSuccess.mockClear();
   mocks.toastError.mockClear();
+  mocks.tapStartedAnAction.mockClear();
 });
 
 describe('saveFile in a browser', () => {
@@ -117,6 +123,21 @@ describe('saveFile inside the installed app', () => {
     await saveFile('x.pdf', new Blob(['x']), t, { __TAURI__: { core: { invoke } } });
 
     expect(invoke).toHaveBeenCalledWith('save_download', expect.objectContaining({ name: 'x.pdf' }));
+  });
+});
+
+describe('a tablet repeating the tap on a button that saves a file', () => {
+  // The button stays on while the file is saved: the shell's guard takes the repeat of that tap for the same tap only
+  // when it is told, in that very tap, that the tap started an action.
+  it.each([
+    ['in a browser', () => browserDownloads()],
+    ['inside the installed app', () => insideTheAppSaving({ path: 'Download/openapi.json' })],
+  ])('%s, says so to the guard in the tap that asked for the file, before saving anything', (_where, setUp) => {
+    setUp();
+
+    void saveFile('openapi.json', new Blob(['{}']), t);
+
+    expect(mocks.tapStartedAnAction).toHaveBeenCalledOnce();
   });
 });
 
