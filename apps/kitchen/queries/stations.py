@@ -132,8 +132,8 @@ def list_stations(ctx: OperationContext, params: StationListIn) -> dict:
     ai=INTERNAL,
 )
 def get_station(ctx: OperationContext, params: StationRefIn) -> dict:
-    """One station by its id or its name, for the assistant's card (``schemas.A_STATION``): the screens and the model read
-    the stations from their list, so it is no tool of the assistant nor a route of the API."""
+    """One station by its id or its name, for the assistant's card (``schemas.A_STATION``) and for a link to a station's
+    window, which reads it by its id; the model reads the stations from their list, so it is no tool of the assistant."""
     station = find_station(params.station_id, params.station)
     return station_row(station, in_progress_by_station(current_settings()).get(station.id, 0), *received(station))
 

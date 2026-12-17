@@ -5,8 +5,8 @@
 // overwritten; an untouched field follows the live project), Deactivate / Activate (which never sends
 // what was typed and not saved) and Delete, asked first; the project's tasks in a server-side table, the most recent
 // first, and «Add task», which creates it inside the project. The project and its tasks are followed live; a refusal is
-// painted inside the sheet, which stays open.
-import { ConfirmDialog, DataTable, type DataTableColumn, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
+// painted inside the sheet, which stays open. The sheet is at its project's address, which «Copy link» copies.
+import { ConfirmDialog, CopyLinkButton, DataTable, type DataTableColumn, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
@@ -164,6 +164,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
           </span>
         </ion-title>
         <ion-buttons slot="end">
+          <CopyLinkButton data-testid="task-project-sheet-copy-link" />
           <ion-button
             data-testid="task-project-sheet-close"
             @click="close"

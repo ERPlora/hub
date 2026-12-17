@@ -6,6 +6,7 @@ id or as a person says it.
 """
 
 import json
+import uuid
 
 import pytest
 from live.ninja import ensure_api_parity
@@ -37,6 +38,7 @@ ROUTES = {
     ("POST", "/kitchen/items/bump", "kitchen.item.bump"),
     ("POST", "/kitchen/items/recall", "kitchen.item.recall"),
     ("GET", "/kitchen/stations", "kitchen.station.list"),
+    ("GET", "/kitchen/stations/detail", "kitchen.station.get"),
     ("GET", "/kitchen/stations/printers", "kitchen.station.printers"),
     ("POST", "/kitchen/stations", "kitchen.station.create"),
     ("POST", "/kitchen/stations/update", "kitchen.station.update"),
@@ -132,6 +134,24 @@ def test_a_cook_moves_tickets_but_does_not_run_the_kitchen(employee_client):
     ):
         assert response.status_code == 403
         assert response.json()["error"]["code"] == "permission_denied"
+
+
+@HUB_DB
+def test_a_link_reads_a_station_by_its_id_as_its_list_shows_it(admin_client):
+    grill = post(admin_client, "/kitchen/stations", {"name": "Grill"}).json()
+    read = get(admin_client, "/kitchen/stations/detail", station_id=grill["id"])
+    assert (read.status_code, read.json()) == (200, get(admin_client, "/kitchen/stations").json()["rows"][0])
+    missing = get(admin_client, "/kitchen/stations/detail", station_id=str(uuid.uuid7()))
+    assert (missing.status_code, missing.json()["error"]["code"]) == (404, "kitchen.station_not_found")
+
+
+@HUB_DB
+def test_another_business_does_not_read_a_station(client, make_user, hub_b):
+    client.force_login(make_user("boss", host=A.key, role="hub_admin"))
+    grill = post(client, "/kitchen/stations", {"name": "Grill"}).json()
+    client.force_login(make_user("eve", host=B.key, role="hub_admin"))
+    read = get(client, "/kitchen/stations/detail", host=f"{B.key}.localhost", station_id=grill["id"])
+    assert (read.status_code, read.json()["error"]["code"]) == (404, "kitchen.station_not_found")
 
 
 @HUB_DB

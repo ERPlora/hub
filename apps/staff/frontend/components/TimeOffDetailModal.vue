@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // A time-off request opened from its row, read only, followed live: who, its type, its days, its status, its reason,
 // its notes and who approved it. The server gives a person their own and everyone's only to whoever may see them;
-// what it refuses is said instead of the fields. «Close» is its only button.
+// what it refuses is said instead of the fields. «Close» is its only button, beside «Copy link»: it is always open at
+// its own address.
 import { FormModal, InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
@@ -45,6 +46,8 @@ const fields = computed<Array<[string, string]>>(() => {
     testid="staff-time-off-detail"
     :title="title"
     readonly
+    copy-link
+    phone-layout="fullscreen"
   >
     <InlineFeedback
       v-if="error"

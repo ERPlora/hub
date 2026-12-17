@@ -3,7 +3,7 @@
 // Status and Complete; Assign to (a person, searched) with Assign, Assign to me and Unassign; Edit and
 // Delete; the subtasks with Open (and Back) and «Add subtask»; the comments, newest first, signed, with
 // «Comment». Everything live; a refusal stays inside the sheet, next to what was typed.
-import { Combo, ConfirmDialog, StatusPill } from '@erplora/ui/components';
+import { Combo, ConfirmDialog, CopyLinkButton, StatusPill } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, EMPLOYEE, errorFrame, expectSheetDiscardsOnClose, ionValue, mountTask, OWNER, page, settle } from '../__tests__/mount-task';
@@ -151,6 +151,17 @@ describe('TaskSheet', () => {
     await s.reopen();
     expect(s.params(DETAIL)).toEqual([{ id: 't1' }]);
     expect(s.inDoc('task-sheet-back')).toBeNull();
+  });
+
+  it('carries «Copy link» on the task it opened at its address, and not inside one of its subtasks, which has none', async () => {
+    const s = await setup();
+    expect(s.wrapper.findComponent(CopyLinkButton).exists()).toBe(true);
+    await click(s.el('task-sheet-subtask-open-t2'));
+    await s.reopen();
+    await s.result(DETAIL, SUB);
+    expect(s.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
+    await click(s.el('task-sheet-back'));
+    expect(s.wrapper.findComponent(CopyLinkButton).exists()).toBe(true);
   });
 
   it('adds a subtask under the task and empties the box once accepted', async () => {

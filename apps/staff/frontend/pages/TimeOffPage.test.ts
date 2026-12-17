@@ -13,6 +13,7 @@ import type { Component } from 'vue';
 
 import type { TimeOffDetailOut, TimeOffOut } from '../operations/time_off';
 import { EMPLOYEE, errorFrame, MANAGER, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
+import { timeOff as off } from '../__tests__/rows';
 import TimeOffDetailModal from '../components/TimeOffDetailModal.vue';
 import TimeOffFormModal from '../components/TimeOffFormModal.vue';
 import TimeOffPage from './TimeOffPage.vue';
@@ -21,22 +22,6 @@ import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.time_off.list';
-const off = (id: string, over: Partial<TimeOffOut> = {}): TimeOffOut => ({
-  id,
-  member_id: 'm1',
-  member_name: 'Ana López',
-  leave_type: 'vacation',
-  leave_type_label: 'Vacation',
-  start_date: '2026-11-02',
-  end_date: '2026-11-06',
-  is_full_day: true,
-  start_time: null,
-  end_time: null,
-  status: 'pending',
-  approved_by_id: null,
-  approved_at: null,
-  ...over,
-});
 const ROWS = [
   off('t1'),
   off('t2', { member_id: 'm2', member_name: 'Bea Ruiz', leave_type: 'personal', start_date: '2026-11-10', end_date: '2026-11-10', is_full_day: false, start_time: '09:00:00', end_time: '13:00:00', status: 'approved' }),
@@ -289,16 +274,16 @@ describe('TimeOffPage: a request opens with its reason and notes (STAFF-F08, F18
     expect(s.prop('rowClickable')).toBe(true);
     s.table().vm.$emit('rowClick', own);
     await flush();
-    expect([detail(s).exists(), detail(s).props('timeOffId')]).toEqual([true, 't9']);
+    expect([detail(s).props('open'), detail(s).props('timeOffId')]).toEqual([true, 't9']);
     detail(s).vm.$emit('update:open', false);
     await flush();
-    expect(detail(s).exists()).toBe(false);
+    expect(detail(s).props('open')).toBe(false);
     s.find('staff-time-off-whose').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'all' } }));
     await flush();
     expect(s.prop('rowClickable')).toBe(false);
     s.table().vm.$emit('rowClick', ROWS[0]);
     await flush();
-    expect(detail(s).exists()).toBe(false);
+    expect([detail(s).props('open'), detail(s).props('timeOffId')]).toEqual([false, 't9']);
   });
 
   it('whoever sees the detail of all time off opens any request from «All»', async () => {

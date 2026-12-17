@@ -2,9 +2,18 @@
 // Staff → Roles (WORKBOOK «Pantallas · Roles»; STAFF-F04, F23): the live `staff.role.list` in a
 // server-side DataTable — Role (its colour, and «Retired» on a retired one), Description and Members
 // (the active people who hold it) —, «Search role…», sort by any column, filters behind the table's funnel, 50 a page. Whoever
-// manages roles adds («New») and opens a row («Edit · {name}», where a role is also retired). Changes
-// come back through the stream.
-import { type DataTableColumn, type DataTableFilterField, type DataTableFilters, DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+// manages roles adds («New») and opens a row («Edit · {name}», where a role is also retired), at an address of its own
+// that the table keeps. Changes come back through the stream.
+import {
+  type DataTableColumn,
+  type DataTableFilterField,
+  type DataTableFilters,
+  DataTable,
+  EmptyState,
+  StatusPill,
+  useRecordWindow,
+} from '@erplora/ui/components';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
@@ -90,13 +99,17 @@ const columns = computed<DataTableColumn<RoleOut>[]>(() => [
   },
 ]);
 
-const editing = ref<RoleOut | null>(null);
-const formOpen = ref(false);
+const client = useLiveClient();
+/** The role open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show, create } = useRecordWindow<RoleOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('staff.role.detail', { id }),
+  readError: () => t('staff.roles.loadError'),
+  allowed: () => canManage.value,
+});
 
-function openForm(role: RoleOut | null): void {
-  if (!canManage.value) return;
-  editing.value = role;
-  formOpen.value = true;
+function openForm(role: RoleOut): void {
+  if (canManage.value) show(role);
 }
 </script>
 
@@ -116,6 +129,7 @@ function openForm(role: RoleOut | null): void {
       v-if="!blocked"
       v-model:search="table.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       :filter-errors="filterErrors"
       testid="staff-roles"
       fill
@@ -143,7 +157,7 @@ function openForm(role: RoleOut | null): void {
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @row-click="openForm"
-      @add="openForm(null)"
+      @add="create()"
       @retry="refresh()"
     >
       <template #name="{ row }">
@@ -177,6 +191,7 @@ function openForm(role: RoleOut | null): void {
       v-if="canManage"
       v-model:open="formOpen"
       :role="editing"
+      :copy-link="!!editing"
     />
   </AppPage>
 </template>

@@ -157,7 +157,7 @@ recall it, serve it, reprint it or cancel it; tapping it shows its detail. "New 
 does not go through the till.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:396ac1e0ef56 -->
+<!-- from WORKBOOK.md sha256:25386b879a76 -->
 Menu **Kitchen → Tickets**. Table of all the tickets, newest first, 50 per page (another size is chosen
 at the bottom):
 Ticket (the short number and the destination: "#0013 Table 9"), Type, Priority, Status, Dishes (in words:
@@ -168,7 +168,11 @@ sent last) and show when the row is opened with its arrow. Actions per
 row, icon only: "Fire", "Ready", "Served", "Recall" and "Cancel" (in the "⋮" menu, with confirmation and an
 optional reason); only the ones the profile can do show up, and the ones the state does not allow are
 hidden. Tapping a row opens its detail: the dishes with the customer's allergy, their menu, their modifiers, their
-station and their state. "New ticket" opens the panel (full screen on the phone) with Type, Destination, Notes and
+station and their state. The detail has its own address: on a reload or when its link is opened, also in another tab,
+it comes back open, and on a phone it takes the whole screen; at the top, beside close, **Copy link** (the icon alone)
+copies that address and says "Link copied", and Back closes it and leaves the list as it was. The link of a ticket
+that no longer exists says "That kitchen ticket does not exist in this business." and leaves the list.
+"New ticket" opens the panel (full screen on the phone) with Type, Destination, Notes and
 its dishes (product of the catalogue, quantity and note; "Add dish", its +), and "Create ticket". Empty: "No
 tickets.". Loading: the table skeleton. Load error: the table's, with retry; a rejection of an action
 shows in its dialog or in a notice that floats, without moving the table, and one of the creation, inside the panel.
@@ -181,7 +185,7 @@ delete it. In each station's window you choose the categories and the products t
 station shows under "No station" and prints on the kitchen printer.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8a3391449d9f -->
+<!-- from WORKBOOK.md sha256:b2dbb3254330 -->
 Menu **Kitchen → Stations**. A single table, which fills the screen: Station (with its colour), Receives (the
 categories that go to it, by their name, and how many single products: "Drinks, Coffees and 2 products"; "—" if it
 receives nothing; it is the first column to hide when it does not fit), Destination ("Screen and paper", "Screen
@@ -198,6 +202,10 @@ loaded. Close and open the window again." shows under them. Per row: "Edit" (als
 "Delete", which asks "Delete «<name>»?". Empty: "No stations.". Loading: the skeleton.
 Error: the table's, with retry; each rejection inside its form or its dialog. The actions only show to whoever
 can manage stations (manager, administrator, owner).
+A station opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
 
 ### History
 <!-- from WORKBOOK.md sha256:4f37fd6b4274 -->
@@ -318,12 +326,13 @@ station keeps the printer it is given. Whoever cannot manage stations does not s
 Involved: KITCHEN-F02, KITCHEN-F03, KITCHEN-F04, KITCHEN-F08, PRINTING-F04
 
 ### KITCHEN-F02 Edit, rename or switch off a station
-<!-- from WORKBOOK.md sha256:087527b1a9aa -->
+<!-- from WORKBOOK.md sha256:e847b97b7d47 -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
 Steps:
-1. Tap the row (or "Edit"): "Edit station · Grill" opens.
+1. Tap the row (or "Edit"): "Edit station · Grill" opens. That window has its own address: with **Copy link** it
+   goes to someone else, who opens it as it is, and Back closes it.
 2. Change the name, the colour, the destination, the printer, "Active" or what it receives.
 3. Press "Save": the table updates.
 In: the station and what changes.
@@ -335,7 +344,8 @@ If it fails: inside the form, each reason under its field until that field is co
 one says the same. A repeated name is rejected; saving a station that another device has just
 deleted says it no longer exists. A printer the business does not have is rejected as when creating it,
 with the ones it has; changing something else of a station whose printer is no longer in Printing saves it without
-touching its printer.
+touching its printer. The link of a station that no longer exists says "That station does not exist in this
+business." and leaves the list; whoever cannot manage the stations sees the list, without the window.
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 
 ### KITCHEN-F03 Delete a station
