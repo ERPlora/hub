@@ -1,7 +1,7 @@
 // Types of apps/email_inbox/schemas/drafts.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { PageIn } from './fields';
-import type { AttachmentIn } from './messages';
+import type { AttachmentIn, MessageOut } from './messages';
 
 export interface Recipient {
   address: string;
@@ -15,8 +15,16 @@ export interface DraftSaveIn {
   /** `null` keeps those the draft has: whoever does not see the customers' addresses never gets them. */
   to: Recipient[] | null;
   cc: Recipient[] | null;
+  bcc?: Recipient[] | null;
+  /** First save of a reply: the email it answers; left out, the other side's last. */
+  answers_id?: string;
+  /** First save of a reply: with `cc` null, everyone else the answered email went to, without the account. */
+  reply_all?: boolean;
+  /** First save of a new email: the email it forwards, with all its files (then kept or not by `kept_files`). */
+  forward_of_id?: string;
   subject: string;
   text: string;
+  /** Its own files and the forwarded email's that stay. */
   kept_files: string[];
   attachments: AttachmentIn[];
   /** The version this save starts from: 0 for a new draft. */
@@ -31,6 +39,8 @@ export interface DraftFileOut {
   name: string;
   content_type: string;
   size: number;
+  /** A file of the forwarded email: brought from its mailbox when it leaves. */
+  forwarded: boolean;
 }
 
 export interface DraftOut {
@@ -43,9 +53,12 @@ export interface DraftOut {
   /** `null` to whoever does not see the customers' addresses. */
   to: Recipient[] | null;
   cc: Recipient[] | null;
+  bcc: Recipient[] | null;
   subject: string;
   text: string;
   attachments: DraftFileOut[];
+  /** The email it forwards, while whoever asks reaches it. */
+  forward_of: MessageOut | null;
   author_id: string | null;
   author_name: string;
   /** Whoever asks writes it: only they change it, send it or throw it away. */

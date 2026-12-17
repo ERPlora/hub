@@ -115,6 +115,7 @@ def by_key(declared, key: str):
 AWAITING = [
     events.MESSAGE_RECEIVED,
     events.MESSAGE_SENT,
+    events.MESSAGE_MOVED,
     events.STATUS_CHANGED,
     events.MOVED,
     events.ERASED,

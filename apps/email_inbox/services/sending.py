@@ -169,7 +169,8 @@ def queue(ctx: OperationContext, conversation: Conversation, data: SendIn, mail:
     from_draft = OutgoingFile.objects.filter(draft_id=message.pk)
     adopted = [attachment_of(row) for row in from_draft]
     from_draft.update(message=message, draft=None)
-    message.attachments = [*adopted, *keep_files(account, data.attachments, person, message=message)]
+    forwarded = mail.get("attachments", [])
+    message.attachments = [*adopted, *forwarded, *keep_files(account, data.attachments, person, message=message)]
     message.save(update_fields=["attachments"])
     _touch(conversation, message)
     _tell(ctx, message)

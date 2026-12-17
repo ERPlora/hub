@@ -405,3 +405,28 @@ def test_the_task_says_why_it_did_not_leave_in_its_authors_language(why, clock, 
     system("email_inbox.draft.send_due", {})
 
     assert Draft.objects.get(pk=draft.id).error_message == SPANISH[why]
+
+
+# ── Bcc ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_a_bcc_that_is_not_an_address_is_refused_and_says_which(clock, citas, lucia, luis):
+    draft = written(luis, lucia, bcc=[{"address": "marta.salon.example"}])
+
+    with pytest.raises(InvalidPayload) as refused:
+        send(luis, draft)
+
+    assert list(refused.value.fields) == ["bcc.0"]
+    assert Draft.objects.get(pk=draft.id).status == "draft"
+
+
+def test_what_leaves_keeps_its_bcc_and_undo_gives_it_back(clock, citas, lucia, luis):
+    bcc = [{"address": "jefa@salon.example", "name": "Marta"}]
+    draft = written(luis, lucia, bcc=bcc)
+    back = act("cancel_send", luis, send(luis, draft))
+    assert [entry.model_dump() for entry in back.bcc] == bcc
+
+    going = send(luis, back)
+    left = leave_now(luis, going)
+
+    assert Message.objects.get(pk=left.message_id).bcc == bcc

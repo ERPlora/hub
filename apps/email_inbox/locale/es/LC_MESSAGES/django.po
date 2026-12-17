@@ -805,3 +805,42 @@ msgstr "Ver el correo"
 msgid "A scheduled email was not sent"
 msgstr "Un correo programado no se ha enviado"
 
+
+msgid "bcc"
+msgstr "cco"
+
+msgid "forwarded email"
+msgstr "correo reenviado"
+
+msgid "forwarded files"
+msgstr "adjuntos reenviados"
+
+msgid "A forward is a new email: give the account it leaves from, not a conversation."
+msgstr "Reenviar es escribir un correo nuevo: indica la cuenta desde la que sale, no una conversación."
+
+msgid "The email it forwards is no longer in the inbox."
+msgstr "El correo que reenvía ya no está en la bandeja."
+
+msgid "The file %(name)s of the forwarded email is no longer in the mailbox."
+msgstr "El adjunto %(name)s del correo reenviado ya no está en el buzón."
+
+msgid "This is the only email of its conversation."
+msgstr "Es el único correo de su conversación."
+
+msgid "---------- Forwarded message ----------"
+msgstr "---------- Mensaje reenviado ----------"
+
+msgid "From: %(sender)s"
+msgstr "De: %(sender)s"
+
+msgid "Date: %(date)s"
+msgstr "Fecha: %(date)s"
+
+msgid "Subject: %(subject)s"
+msgstr "Asunto: %(subject)s"
+
+msgid "To: %(to)s"
+msgstr "Para: %(to)s"
+
+msgid "Cc: %(cc)s"
+msgstr "Cc: %(cc)s"

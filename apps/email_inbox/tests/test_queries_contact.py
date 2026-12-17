@@ -81,19 +81,21 @@ def test_without_it_the_inbox_names_them_without_the_address(staff, lacking, cli
     detail = get(client, DETAIL, id=str(staff["nameless"].id)).json()
     assert (detail["display_name"], detail["contact_address"]) == (MASKED, None)
     thread = get(client, "/email_inbox/messages", id=str(staff["nameless"].id)).json()["rows"]
-    assert [(row["from_name"], row["from_address"], row["to"], row["cc"], row["reply_to"]) for row in thread] == [
-        (MASKED, None, None, None, None)
+    assert [(row["from_name"], row["from_address"], row["to"], row["cc"], row["bcc"], row["reply_to"]) for row in thread] == [
+        (MASKED, None, None, None, None, None)
     ]
 
 
 def test_without_it_a_draft_and_where_a_reply_goes_come_without_their_addresses(staff, lacking, client):
     olga_draft = {"send_key": "018f0000-0000-7000-8000-0000000000d1", "version": 0, "text": "Sí"}
     client.force_login(staff["olga"])
-    kept = post(client, "/email_inbox/drafts/save", {**olga_draft, "conversation_id": str(staff["ana"].id), "to": [{"address": ANA}]})
-    assert kept.json()["to"] == [{"address": ANA, "name": ""}]
+    kept = post(client, "/email_inbox/drafts/save", {
+        **olga_draft, "conversation_id": str(staff["ana"].id), "to": [{"address": ANA}], "bcc": [{"address": NAMELESS}],
+    })
+    assert (kept.json()["to"], kept.json()["bcc"]) == ([{"address": ANA, "name": ""}], [{"address": NAMELESS, "name": ""}])
     client.force_login(staff["eva"])
     seen = get(client, "/email_inbox/drafts/conversation", conversation_id=str(staff["ana"].id)).json()
-    assert (seen["reply_to"], seen["draft"]["to"], seen["draft"]["cc"]) == (None, None, None)
+    assert (seen["reply_to"], seen["draft"]["to"], seen["draft"]["cc"], seen["draft"]["bcc"]) == (None, None, None, None)
     listed = post(client, "/email_inbox/drafts/save", {
         "send_key": "018f0000-0000-7000-8000-0000000000d2",
         "version": 0,
@@ -112,12 +114,15 @@ def test_without_it_a_save_that_does_not_say_its_addresses_keeps_them(staff, lac
         "conversation_id": str(staff["nameless"].id),
         "to": [{"address": NAMELESS}],
         "cc": [{"address": ANA}],
+        "bcc": [{"address": ANA}],
     }).json()
     post(client, "/email_inbox/drafts/save", {
-        "send_key": first["send_key"], "version": 1, "conversation_id": str(staff["nameless"].id), "to": None, "cc": None, "text": "Hola",
+        "send_key": first["send_key"], "version": 1, "conversation_id": str(staff["nameless"].id), "to": None, "cc": None,
+        "bcc": None, "text": "Hola",
     })
     draft = staff["nameless"].drafts.get()
     assert (draft.to, draft.cc, draft.text) == ([{"address": NAMELESS, "name": ""}], [{"address": ANA, "name": ""}], "Hola")
+    assert draft.bcc == [{"address": ANA, "name": ""}]
 
 
 def test_without_it_drafts_are_not_searched_by_their_addresses(staff, lacking, client):

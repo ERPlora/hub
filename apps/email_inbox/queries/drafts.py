@@ -20,6 +20,7 @@ from apps.email_inbox.models.drafts import ACTIVE, LATER
 from apps.email_inbox.queries import access
 from apps.customer.queries.contact import sees_contact
 from apps.email_inbox.queries.conversations import actor_id, contact_shown, page, refuse_addresses
+from apps.email_inbox.queries.messages import answered_ids, message_out
 from apps.email_inbox.schemas.drafts import (
     DraftListIn,
     DraftOut,
@@ -88,9 +89,39 @@ def reachable_draft(ctx: OperationContext, draft_id: UUID, *, lock: bool = False
     return rows.filter(pk=draft_id).first()
 
 
+def answered_in(conversation: Conversation, message_id: UUID | None) -> Message | None:
+    """The email of ``conversation`` a reply answers: ``message_id``, or by default the other side's last. One the
+    conversation does not have is ``NotFound``."""
+    if message_id is None:
+        return answered_by_reply(conversation)
+    found = conversation.messages.filter(pk=message_id).first()
+    if found is None:
+        raise NotFound(str(access.NO_ACCESS), code=access.NO_ACCESS_CODE)
+    return found
+
+
+def forwarded_source(ctx: OperationContext, draft: Draft) -> Message | None:
+    """The email ``draft`` forwards, while ``ctx`` reaches it."""
+    if draft.forward_of_id is None:
+        return None
+    return Message.objects.filter(conversation__in=access.conversations_of(ctx), pk=draft.forward_of_id).first()
+
+
+def forwarded_files(draft: Draft, source: Message | None) -> list[dict]:
+    """The files of ``source`` that go with the forward ``draft``, as a draft's files are read."""
+    files = {file.get("id"): file for file in (source.attachments if source is not None else [])}
+    keys = ("name", "content_type", "size")
+    return [
+        {"id": fid, **{key: files[fid].get(key) for key in keys}, "forwarded": True}
+        for fid in draft.forward_files
+        if fid in files
+    ]
+
+
 def draft_out(ctx: OperationContext, draft: Draft) -> dict:
     """A draft as every read and write returns it."""
-    files = draft.files.order_by("created_at", "id").values("id", "name", "content_type", "size")
+    files = list(draft.files.order_by("created_at", "id").values("id", "name", "content_type", "size"))
+    source = forwarded_source(ctx, draft)
     mine = draft.author_id is not None and draft.author_id == actor_id(ctx)
     return {
         "id": draft.id,
@@ -101,9 +132,11 @@ def draft_out(ctx: OperationContext, draft: Draft) -> dict:
         "answers_id": draft.answers_id,
         "to": draft.to,
         "cc": draft.cc,
+        "bcc": draft.bcc,
         "subject": draft.subject,
         "text": draft.text,
-        "attachments": list(files),
+        "attachments": [*files, *forwarded_files(draft, source)],
+        "forward_of": message_out(ctx, source, answered_ids(source.conversation_id, [source])) if source else None,
         "author_id": draft.author_id,
         "author_name": team_name_at(draft, "author"),
         "mine": mine,

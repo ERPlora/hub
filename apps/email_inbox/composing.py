@@ -2,7 +2,8 @@
 
 A reply goes from the account's address with the name of whoever answers, to the Reply-To of the email it answers (else
 its From), in its thread (In-Reply-To and References), with one «Re:» and the email it answers quoted below; nothing
-marks it automatic. Nothing here talks to a server or the database.
+marks it automatic. A forward carries the email it forwards below, with who wrote it, when and to whom. Bcc goes in the
+envelope only: never in what the others get. Nothing here talks to a server or the database.
 """
 
 import datetime as dt
@@ -48,6 +49,19 @@ class Outgoing:
     in_reply_to: str = ""
     references: tuple[str, ...] = ()
     files: tuple[File, ...] = ()
+    bcc: tuple[Address, ...] = ()
+
+
+@dataclass(frozen=True)
+class Forwarded:
+    """The email a forward carries below its text."""
+
+    sender: Address
+    when: dt.datetime
+    subject: str
+    to: tuple[Address, ...]
+    cc: tuple[Address, ...]
+    text: str
 
 
 def domain_of(address: str) -> str:
@@ -73,6 +87,18 @@ def answer_to(reply_to: list[dict], from_address: str, from_name: str) -> Addres
     return from_name, from_address
 
 
+def reply_all_cc(to: list[dict], cc: list[dict], *, leaving: set[str]) -> list[dict]:
+    """Whom a reply to all copies: everyone else the email went to (its To, then its Cc), each once, without the
+    addresses in ``leaving`` (lowercased: the account's own and whom the reply goes to)."""
+    seen, copied = set(leaving), []
+    for entry in [*to, *cc]:
+        key = entry.get("address", "").strip().lower()
+        if key and key not in seen:
+            seen.add(key)
+            copied.append({"address": entry["address"].strip(), "name": entry.get("name", "")})
+    return copied
+
+
 def thread_of(message_id: str, references: str) -> tuple[str, tuple[str, ...]]:
     """The In-Reply-To and the References of an answer to the email ``message_id`` whose References are
     ``references`` (RFC 5322, 3.6.4)."""
@@ -91,6 +117,27 @@ def quotation(text: str, sender_name: str, sender_address: str, when: dt.datetim
     }
     lines = [f"> {line}" if line else ">" for line in text.splitlines()]
     return "\n".join([said, *lines])
+
+
+def _named(address: Address) -> str:
+    name, where = address
+    return f"{name} <{where}>" if name else where
+
+
+def forwarded(email: Forwarded) -> str:
+    """``email`` as a mail program forwards it below the text: who wrote it, when (in the active language and at
+    ``when``'s clock), its subject and to whom, then its text."""
+    lines = [
+        _("---------- Forwarded message ----------"),
+        _("From: %(sender)s") % {"sender": _named(email.sender)},
+        _("Date: %(date)s") % {"date": formats.date_format(email.when, "DATETIME_FORMAT")},
+        (_("Subject: %(subject)s") % {"subject": email.subject}).rstrip(),
+    ]
+    if email.to:
+        lines.append(_("To: %(to)s") % {"to": ", ".join(_named(one) for one in email.to)})
+    if email.cc:
+        lines.append(_("Cc: %(cc)s") % {"cc": ", ".join(_named(one) for one in email.cc)})
+    return "\n".join([*lines, "", email.text])
 
 
 def _plain(outgoing: Outgoing) -> str:
@@ -122,6 +169,7 @@ def compose(outgoing: Outgoing) -> EmailMultiAlternatives:
         from_email=formataddr((outgoing.sender_name, outgoing.account)),
         to=[formataddr(address) for address in outgoing.to],
         cc=[formataddr(address) for address in outgoing.cc],
+        bcc=[formataddr(address) for address in outgoing.bcc],
         headers={
             "Message-ID": f"<{outgoing.message_id}>",
             "Date": format_datetime(outgoing.date),
@@ -132,3 +180,12 @@ def compose(outgoing: Outgoing) -> EmailMultiAlternatives:
     for file in outgoing.files:
         message.attach(file.name, file.content, file.content_type)
     return message
+
+
+def raw(outgoing: Outgoing) -> bytes:
+    """The email whole, in MIME, as its sender keeps it in their sent folder and as Microsoft Graph takes it to send:
+    with its Bcc, which Graph sends to and takes off what the others get."""
+    message = compose(outgoing).message()
+    if outgoing.bcc:
+        message["Bcc"] = ", ".join(formataddr(address) for address in outgoing.bcc)
+    return message.as_bytes()

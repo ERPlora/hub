@@ -5,15 +5,20 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AwareDatetime, StringConstraints, model_validator
 
+from apps.customer.schemas.fields import Email
 from apps.email_inbox.models import Draft
 from apps.email_inbox.schemas.accounts import AN_ACCOUNT
 from apps.email_inbox.schemas.conversations import A_CONVERSATION, CONVERSATION, Page, PageIn
+from apps.email_inbox.schemas.messages import MessageOut
 from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, REPLY_OR_NEW, AttachmentIn, weighing_at_most
 from base.sensitive import CUSTOMER_CONTACT
+
+FORWARD_IS_NEW = _("A forward is a new email: give the account it leaves from, not a conversation.")
 
 #: The most addresses one line of a draft (To, Cc) keeps.
 MAX_RECIPIENTS = 100
@@ -59,6 +64,26 @@ class DraftSaveIn(Schema):
     cc: list[RecipientIn] | None = Field(
         default_factory=list, max_length=MAX_RECIPIENTS, description="Copied, if anyone; none keeps those it has."
     )
+    bcc: list[RecipientIn] | None = Field(
+        default_factory=list,
+        max_length=MAX_RECIPIENTS,
+        description="Copied unseen by the others, if anyone; none keeps those it has.",
+    )
+    answers_id: UUID | None = Field(
+        None,
+        description="The first save of a reply: the email of its conversation it answers. Left out, the other side's "
+        "last.",
+    )
+    reply_all: bool = Field(
+        False,
+        description="The first save of a reply: with cc left out (none), it copies everyone else the email it answers "
+        "went to, without the account itself.",
+    )
+    forward_of_id: UUID | None = Field(
+        None,
+        description="The first save of a new email: the email it forwards, quoted below its text, and with all its "
+        "files; kept_files keeps those that stay at each save after.",
+    )
     subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
         "", description="The subject of a new email; a reply keeps its conversation's."
     )
@@ -77,14 +102,19 @@ class DraftSaveIn(Schema):
     def _reply_or_new(self) -> "DraftSaveIn":
         if (self.conversation_id is None) == (self.account_id is None):
             raise ValueError(str(REPLY_OR_NEW))
+        if self.forward_of_id is not None and self.conversation_id is not None:
+            raise ValueError(str(FORWARD_IS_NEW))
         return self
 
 
 class DraftFileOut(Schema):
-    id: UUID = Field(description="The file kept with the draft.")
+    id: UUID = Field(description="The file kept with the draft, or the forwarded email's file that goes with it.")
     name: str = Field(description="Its name.")
     content_type: str = Field(description="Its type.")
     size: int = Field(description="Its size, in bytes.")
+    forwarded: bool = Field(
+        False, description="A file of the forwarded email: brought from its mailbox when it leaves, not kept here."
+    )
 
 
 class DraftOut(Schema):
@@ -96,9 +126,15 @@ class DraftOut(Schema):
     answers_id: UUID | None = Field(description="The email a reply answers.")
     to: list[RecipientOut] | None = Field(description="Who it goes to.", json_schema_extra=CUSTOMER_CONTACT)
     cc: list[RecipientOut] | None = Field(description="Copied.", json_schema_extra=CUSTOMER_CONTACT)
+    bcc: list[RecipientOut] | None = Field(description="Copied unseen.", json_schema_extra=CUSTOMER_CONTACT)
     subject: str = Field(description="Its subject.")
     text: str = Field(description="What it says.")
-    attachments: list[DraftFileOut] = Field(description="The files it carries.")
+    attachments: list[DraftFileOut] = Field(
+        description="The files it carries: its own, then those of the email it forwards that go."
+    )
+    forward_of: MessageOut | None = Field(
+        description="The email it forwards, as the thread shows it, while whoever asks reaches it; none otherwise."
+    )
     author_id: UUID | None = Field(description="Who writes it.")
     author_name: str = Field(description="Their name.")
     mine: bool = Field(description="Whether whoever asks writes it: only they change it, send it or throw it away.")
@@ -122,6 +158,12 @@ class DraftRefIn(Schema):
 
 class DraftSendIn(DraftRefIn):
     version: int = Field(ge=1, description="The version the person sees: one changed since is not sent.")
+
+
+class BccIn(Schema):
+    """A draft's Bcc as it is checked before it is sent."""
+
+    bcc: list[Email] = Field(default_factory=list, description="Copied unseen by the others.")
 
 
 class DraftScheduleIn(DraftSendIn):

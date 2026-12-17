@@ -4,15 +4,20 @@ no copy of its own. A refusal fails the email with Microsoft's reason, Microsoft
 longer valid stops the account. Against the fake Microsoft of ``fake_microsoft``."""
 
 import base64
+import uuid
 from email import message_from_bytes, policy
 
 import pytest
 
 from apps.email_inbox import events as names
+from apps.email_inbox.models import Message
+from apps.email_inbox.services.reading import read
 from apps.email_inbox.tests.fake_microsoft import fake_microsoft, graph_error, token_error
-from apps.email_inbox.tests.mailbox_samples import luis, reply, thread
+from apps.email_inbox.tests.mailbox_samples import PHOTO, luis, reply, thread, with_a_photo
+from base.tenancy.context import current_alias
+from base.tenancy.tests.business import A
 
-from .conftest import HUB_DB, events, make_microsoft_account
+from .conftest import HUB_DB, as_person, events, make_microsoft_account, run
 
 #: The fixtures this module takes from the fake Microsoft and the shared samples.
 __all__ = ["fake_microsoft", "luis", "reply", "thread"]
@@ -123,3 +128,59 @@ def test_erploras_own_application_refused_tries_the_email_again_and_leaves_the_a
     assert (message.status, message.error_code) == ("sending", "email_inbox.no_answer")
     assert message.error_message == "This Hub cannot reach Microsoft mailboxes right now."
     assert message.next_attempt_at is not None
+
+
+# ── Bcc and forwards ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def drafted(luis, django_capture_on_commit_callbacks, **fields) -> Message:
+    """A draft of citas@ sent, left at once and handed to Graph after the COMMIT."""
+    payload = {"send_key": str(uuid.uuid4()), "version": 0, "text": "Hola", **fields}
+    draft = run("email_inbox.draft.save", payload, as_person(luis))
+    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
+    with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
+        left = run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(luis))
+    return Message.objects.get(pk=left.message_id)
+
+
+def test_bcc_goes_to_microsoft_in_the_mime_it_sends_and_takes_off(fake_microsoft, citas, luis, thread,
+                                                                   django_capture_on_commit_callbacks):
+    bcc = [{"address": "jefa@salon.example", "name": "Marta"}]
+
+    message = drafted(luis, django_capture_on_commit_callbacks, conversation_id=str(thread.id), to=None, bcc=bcc)
+
+    [(_sender, raw)] = fake_microsoft.sent
+    sent = message_from_bytes(raw, policy=policy.default)
+    assert [address.addr_spec for address in sent["Bcc"].addresses] == ["jefa@salon.example"]
+    assert (message.status, message.bcc) == ("sent", bcc)
+
+
+def test_a_forward_brings_its_file_from_the_microsoft_mailbox(fake_microsoft, citas, luis,
+                                                               django_capture_on_commit_callbacks):
+    fake_microsoft.mailbox(ADDRESS).add("inbox", with_a_photo())
+    read(A, citas.id)
+    source = Message.objects.get()
+
+    drafted(
+        luis,
+        django_capture_on_commit_callbacks,
+        account_id=str(citas.id),
+        forward_of_id=str(source.id),
+        to=[{"address": "gestoria@asesores.example", "name": ""}],
+        subject="Fwd: La foto",
+    )
+
+    [(_sender, raw)] = fake_microsoft.sent
+    sent = message_from_bytes(raw, policy=policy.default)
+    assert [(part.get_filename(), part.get_content()) for part in sent.iter_attachments()] == [("foto.png", PHOTO)]
+
+
+def test_without_the_key_that_opens_the_grant_it_is_tried_later(fake_microsoft, reply, settings):
+    settings.FLOW_SECRETS_KEY = ""
+
+    message = reply()
+
+    message.refresh_from_db()
+    assert (message.status, message.error_code) == ("sending", "email_inbox.no_answer")
+    assert message.error_message == "Email accounts cannot be connected right now."
+    assert fake_microsoft.sent == []

@@ -35,7 +35,7 @@ from apps.email_inbox.schemas.conversations import (
     MoveIn,
     SetStatusIn,
 )
-from apps.email_inbox.schemas.messages import MessageListIn
+from apps.email_inbox.schemas.messages import MessageListIn, MessageRefIn, MoveBackIn
 from apps.email_inbox.schemas.microsoft import MicrosoftConnectIn, MicrosoftSignInIn
 from apps.email_inbox.schemas.notes import NoteAddIn, NoteListIn, NoteRefIn
 from apps.email_inbox.schemas.sending import MAX_SEND_BODY, RetryIn, SendIn
@@ -105,6 +105,16 @@ async def message_send(request, data: SendIn):
 @bind(router, "email_inbox.message.retry", "/email_inbox/messages/retry")
 async def message_retry(request, data: RetryIn):
     return await run_operation(request, services.sending.retry_message, data)
+
+
+@bind(router, "email_inbox.message.move_to_new", "/email_inbox/messages/move-to-new")
+async def message_move_to_new(request, data: MessageRefIn):
+    return await run_operation(request, services.splitting.move_to_new, data)
+
+
+@bind(router, "email_inbox.message.move_back", "/email_inbox/messages/move-back")
+async def message_move_back(request, data: MoveBackIn):
+    return await run_operation(request, services.splitting.move_back, data)
 
 
 # Conversations

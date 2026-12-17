@@ -159,7 +159,7 @@ describe('useDraft: a reply', () => {
   });
 
   it('sends a picked file once and keeps it after by its id', async () => {
-    const s = await reply({ '/api/email_inbox/drafts/save': [200, draft({ attachments: [{ id: 'f1', name: 'menu.txt', content_type: 'text/plain', size: 4 }] })] });
+    const s = await reply({ '/api/email_inbox/drafts/save': [200, draft({ attachments: [{ id: 'f1', name: 'menu.txt', content_type: 'text/plain', size: 4, forwarded: false }] })] });
     s.it.addFiles([new File(['menu'], 'menu.txt', { type: 'text/plain' })]);
     await wait(2100);
     expect((s.calls('save')[0].body as { attachments: unknown[] }).attachments).toEqual([{ name: 'menu.txt', content_type: 'text/plain', data: 'bWVudQ==' }]);

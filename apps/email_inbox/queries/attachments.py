@@ -12,8 +12,8 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
-from apps.email_inbox.models import Folder, OutgoingFile
-from apps.email_inbox.queries.access import conversation
+from apps.email_inbox.models import Folder, Message, OutgoingFile
+from apps.email_inbox.queries.access import conversation, conversations_of
 from apps.email_inbox.schemas.attachments import AttachmentFetchIn, LocatedOut
 
 GONE_CODE = "email_inbox.attachment_gone"
@@ -40,13 +40,32 @@ def locate(ctx: OperationContext, data: AttachmentFetchIn) -> dict:
     ``email_inbox.no_access``, a file it no longer has ``email_inbox.attachment_gone``."""
     found = conversation(ctx, data.conversation_id)
     for message in found.messages.exclude(attachments=[]).order_by("sent_at", "id"):
-        file = next((file for file in message.attachments if file.get("id") == data.attachment_id), None)
+        file = file_of(message, data.attachment_id)
         if file is not None:
-            return _where(message, file)
+            return where_is(*_origin(ctx, message, file))
     raise gone()
 
 
-def _where(message, file: dict) -> dict:
+def file_of(message: Message, file_id: str) -> dict | None:
+    return next((file for file in message.attachments if file.get("id") == file_id), None)
+
+
+def _origin(ctx: OperationContext, message: Message, file: dict) -> tuple[Message, dict]:
+    """Where a file is read from: its own email, or, for a forwarded one whose email's copy is not read yet, the
+    forwarded email, while ``ctx`` reaches it."""
+    forwarded = file.get("forwarded")
+    if file.get("part") or not forwarded:
+        return message, file
+    source = Message.objects.filter(conversation__in=conversations_of(ctx), pk=forwarded["message_id"]).first()
+    original = file_of(source, forwarded["id"]) if source is not None else None
+    if original is None:
+        raise gone()
+    return source, original
+
+
+def where_is(message: Message, file: dict) -> dict:
+    """Where ``file`` of ``message`` is: its content, while the Hub keeps a copy of it; else its place in the mailbox
+    (``email_inbox.attachment_gone`` when it has none)."""
     copy = OutgoingFile.objects.filter(message=message, pk=file["id"]).first()
     if copy is not None:
         content = base64.b64encode(bytes(copy.content)).decode()

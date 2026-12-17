@@ -24,6 +24,7 @@ from apps.email_inbox.models.drafts import ACTIVE, LATER
 from apps.email_inbox.queries import access
 from apps.email_inbox.queries.drafts import DUE, RECEIVE, answered_by_reply, draft_out, reachable_draft
 from apps.email_inbox.schemas.drafts import (
+    BccIn,
     DraftOut,
     DraftRefIn,
     DraftScheduleIn,
@@ -47,6 +48,7 @@ from .drafts import (
     refuse_unless_own,
     told,
 )
+from . import forwarding
 from .sending import new_conversation, queue, refuse_stopped, reply_mail, stopped
 
 logger = logging.getLogger(__name__)
@@ -92,6 +94,16 @@ def _as_email(draft: Draft) -> SendIn:
         raise InvalidPayload(next(iter(fields.values())), fields=fields) from None
 
 
+def _bcc(draft: Draft) -> list[str]:
+    """``draft``'s Bcc, checked as its other addresses are; a refusal says which one."""
+    try:
+        return BccIn(bcc=_addresses(draft.bcc)).bcc
+    except ValidationError as invalid:
+        error = invalid.errors()[0]
+        field = ".".join(str(part) for part in error["loc"])
+        raise InvalidPayload(field_message(error), fields={field: field_message(error)}) from None
+
+
 def _named(checked: list[str], entries: list[dict]) -> list[dict]:
     """The checked addresses with the names the draft kept for them."""
     return [{"address": address, "name": entry.get("name", "")} for address, entry in zip(checked, entries, strict=True)]
@@ -111,21 +123,24 @@ def _leave(ctx: OperationContext, draft: Draft) -> Message | None:
         mail = reply_mail(ctx, data, conversation, draft.answers or answered_by_reply(conversation))
     else:
         conversation = new_conversation(draft.account, data)
-        mail = {"subject": data.subject}
+        mail = {"subject": data.subject, **forwarding.mail(ctx, draft)}
     if data.to:
         mail["to"] = _named(data.to, draft.to)
-    mail.update(id=draft.pk, cc=_named(data.cc, draft.cc or []))
+    mail.update(id=draft.pk, cc=_named(data.cc, draft.cc or []), bcc=_named(_bcc(draft), draft.bcc))
     message = queue(ctx, conversation, data, mail, draft.author)
     draft.delete()
     return message
 
 
 def _why_not(draft: Draft) -> str:
-    """Why ``draft`` cannot leave now: its author no longer reaches its account, or the account stopped; else empty."""
-    account = draft.account
-    if draft.author is None or not access.has_access(account, draft.author):
-        return str(NO_LONGER_REACHES % {"address": account.address})
-    return stopped(account)
+    """Why ``draft`` cannot leave now: the email it forwards left the inbox, its author no longer reaches its account
+    or the forwarded email's, or its account stopped; else empty."""
+    if gone := forwarding.gone(draft):
+        return gone
+    for account in forwarding.accounts_needed(draft):
+        if draft.author is None or not access.has_access(account, draft.author):
+            return str(NO_LONGER_REACHES % {"address": account.address})
+    return stopped(draft.account)
 
 
 def _back(ctx: OperationContext, draft: Draft, reason: str = "") -> None:
@@ -192,6 +207,7 @@ def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
     refuse_unless_current(draft, data.version)
     refuse_stopped(draft.account)
     _as_email(draft)
+    _bcc(draft)
     draft.status, draft.send_at = Draft.Status.SENDING, timezone.now() + UNDO
     draft.version += 1
     draft.language, draft.error_message = ctx.language, ""
@@ -332,6 +348,7 @@ def schedule(ctx: OperationContext, data: DraftScheduleIn) -> dict:
     refuse_unless_current(found, data.version)
     refuse_stopped(found.account)
     _as_email(found)
+    _bcc(found)
     found.status, found.send_at = Draft.Status.SCHEDULED, data.send_at
     found.version += 1
     found.language, found.error_message = ctx.language, ""

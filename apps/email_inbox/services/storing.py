@@ -17,7 +17,7 @@ from live.outbox import record_event
 
 from apps.customer.models import Customer
 from apps.customer.services.writes import lock_cards_with_emails
-from apps.email_inbox import classify, events, threads
+from apps.email_inbox import classify, events, parsing, threads
 from apps.email_inbox.models import Account, Conversation, Folder, Message, OutgoingFile, SenderRule, View
 from apps.email_inbox.queries.sync import READING_HOLD, RECEIVE
 from apps.email_inbox.schemas.storing import ReadEmailIn, RemoveGoneIn, RemoveGoneOut, StoreIn, StoreOut
@@ -98,7 +98,7 @@ def remove_gone(ctx: OperationContext, data: RemoveGoneIn) -> dict:
     removed = rows.count()
     rows.delete()
     for conversation in conversations:
-        _settle(ctx, conversation)
+        settle(ctx, conversation)
     return {"removed": removed}
 
 
@@ -264,10 +264,10 @@ def _with_parts(kept: list[dict], read) -> tuple[list[dict], set[str]]:
 
 def has_files(attachments: list[dict], html: str) -> bool:
     """Whether an email carries a file to show under it: a picture inside its formatted text is not one."""
-    return any(not (file.get("content_id") and f"cid:{file['content_id']}" in html) for file in attachments)
+    return any(not parsing.is_inline(file, html) for file in attachments)
 
 
-def _settle(ctx: OperationContext, conversation: Conversation) -> None:
+def settle(ctx: OperationContext, conversation: Conversation) -> None:
     """What a conversation shows once some of its emails left: its last email, its files and no more unread than the
     other side's emails it has; none left, it leaves the inbox, and what somebody wrote in it stays as a new email."""
     messages = conversation.messages.all()

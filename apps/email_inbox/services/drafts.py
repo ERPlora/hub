@@ -17,7 +17,7 @@ from apps.email_inbox.queries import access
 from apps.email_inbox.queries.drafts import (
     DRAFT_GONE,
     DRAFT_GONE_CODE,
-    answered_by_reply,
+    answered_in,
     draft_out,
     is_without_author,
     reachable_draft,
@@ -28,6 +28,7 @@ from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, TOO_HEAVY, size_of
 from base.queries.people import team_name
 from base.services.sessions import acting_hub_user
 
+from . import forwarding
 from .sending import keep_files
 
 DRAFT_CHANGED_CODE = "email_inbox.draft_changed"
@@ -96,6 +97,22 @@ def keep_written(ctx: OperationContext, conversation) -> None:
         told(ctx, events.DRAFT_SAVED, draft)
 
 
+def _new_reply(ctx: OperationContext, data: DraftSaveIn) -> Draft:
+    """A reply's draft, answering the email it was started on, or the other side's last; to whom that email asks when
+    ``to`` is left out (whoever does not see the addresses starts one as everybody else does), and with everyone else it
+    went to in copy for a reply to all."""
+    conversation = access.conversation(ctx, data.conversation_id)
+    _refuse_a_second_reply(conversation)
+    answered = answered_in(conversation, data.answers_id)
+    draft = Draft(account=conversation.account, conversation=conversation, answers=answered)
+    draft.to = [reply_recipient(conversation, answered)] if data.to is None else []
+    if data.reply_all and data.cc is None and answered is not None:
+        to = draft.to if data.to is None else [entry.model_dump() for entry in data.to]
+        leaving = {conversation.account.address.lower(), *(entry["address"].lower() for entry in to)}
+        draft.cc = composing.reply_all_cc(answered.to, answered.cc, leaving=leaving)
+    return draft
+
+
 def _new(ctx: OperationContext, data: DraftSaveIn, person) -> Draft:
     """The draft a first save starts: a reply answering the email at the foot of its conversation, or a new email."""
     if data.version != 0:
@@ -103,14 +120,11 @@ def _new(ctx: OperationContext, data: DraftSaveIn, person) -> Draft:
     if Message.objects.filter(send_key=data.send_key).exists():
         raise Conflict(str(ALREADY_SENT), code=ALREADY_SENT_CODE)
     if data.conversation_id is not None:
-        conversation = access.conversation(ctx, data.conversation_id)
-        _refuse_a_second_reply(conversation)
-        answered = answered_by_reply(conversation)
-        draft = Draft(account=conversation.account, conversation=conversation, answers=answered)
-        # Whoever does not see the addresses starts a reply to whom the email asks, as everybody else does.
-        draft.to = [reply_recipient(conversation, answered)] if data.to is None else []
+        draft = _new_reply(ctx, data)
     else:
         draft = Draft(account=access.account(ctx, data.account_id))
+        if data.forward_of_id is not None:
+            forwarding.start(ctx, draft, data.forward_of_id)
     draft.author, draft.send_key = person, data.send_key
     _apply(draft, data)
     try:
@@ -127,6 +141,7 @@ def _apply(draft: Draft, data: DraftSaveIn) -> bool:
     said = {
         "to": draft.to if data.to is None else [entry.model_dump() for entry in data.to],
         "cc": draft.cc if data.cc is None else [entry.model_dump() for entry in data.cc],
+        "bcc": draft.bcc if data.bcc is None else [entry.model_dump() for entry in data.bcc],
         "subject": data.subject if draft.conversation_id is None else draft.subject,
         "text": data.text,
     }
@@ -145,18 +160,22 @@ def _moved(ctx: OperationContext, draft: Draft, data: DraftSaveIn) -> bool:
     return True
 
 
-def _files(draft: Draft, data: DraftSaveIn, person) -> bool:
-    """Keep the files ``data`` keeps and adds, 25 MB at most together; whether any came or went."""
+def _files(draft: Draft, data: DraftSaveIn, person, *, created: bool) -> bool:
+    """Keep the files ``data`` keeps and adds, and those of the forwarded email it keeps (all of them when the forward
+    starts), 25 MB at most together; whether any came or went."""
     current = {row.pk: row.size for row in draft.files.all()}
     kept = set(data.kept_files) & current.keys()
+    forwarded = draft.forward_files if created else forwarding.still_forwarded(draft, data.kept_files)
     weight = sum(current[pk] for pk in kept) + sum(size_of(file.data) for file in data.attachments)
-    if weight > MAX_ATTACHMENTS:
+    if weight + forwarding.weight(draft, forwarded) > MAX_ATTACHMENTS:
         message = str(TOO_HEAVY % {"mb": MAX_ATTACHMENTS // (1024 * 1024)})
         raise InvalidPayload(message, fields={"attachments": message})
     gone_ids = current.keys() - kept
     draft.files.filter(pk__in=gone_ids).delete()
     keep_files(draft.account, data.attachments, person, draft=draft)
-    return bool(gone_ids or data.attachments)
+    dropped = forwarded != draft.forward_files
+    draft.forward_files = forwarded
+    return bool(gone_ids or data.attachments or dropped)
 
 
 def _existing(ctx: OperationContext, data: DraftSaveIn, person) -> Draft | None:
@@ -187,7 +206,7 @@ def save_draft(ctx: OperationContext, data: DraftSaveIn) -> dict:
     created = draft is None
     if created:
         draft = _new(ctx, data, person)
-    changed = _moved(ctx, draft, data) | _apply(draft, data) | _files(draft, data, person)
+    changed = _moved(ctx, draft, data) | _apply(draft, data) | _files(draft, data, person, created=created)
     if created or changed:
         if not created:
             draft.version += 1

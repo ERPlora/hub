@@ -1,0 +1,232 @@
+"""Forwarding an email (EMAIL_INBOX-F32): a new email of an account the person reaches, with the forwarded email quoted
+below its text and the files of it the person keeps, which are never kept in the Hub: the delivery brings them from the
+forwarded email's mailbox. A file no longer there leaves the email «Not sent» with why; a mailbox that does not answer
+is asked again later. Against the fake mail servers of ``fake_mail``."""
+
+import datetime as dt
+import uuid
+
+import pydantic
+import pytest
+from django.utils import timezone
+from live.errors import InvalidPayload, NotFound
+
+from apps.email_inbox import credentials
+from apps.email_inbox.models import Account, AccountAccess, Conversation, Draft, Message
+from apps.email_inbox.services.reading import read
+from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
+from apps.email_inbox.tests.mailbox_samples import PHOTO, with_a_photo
+from base.tenancy.context import current_alias
+from base.tenancy.tests.business import A
+
+from .conftest import HUB_DB, as_person, make_account, make_conversation, make_message, run, system
+
+__all__ = ["fake_mail", "fake_mail_certificate"]
+
+pytestmark = HUB_DB
+
+ADDRESS = "citas@salon.example"
+PASSWORD = "app-password"
+GESTORIA = {"address": "gestoria@asesores.example", "name": "Gestoría"}
+
+
+@pytest.fixture
+def citas(fake_mail, mailbox, luis, ana):
+    return make_account(
+        ADDRESS,
+        people=(luis.person, ana.person),
+        password_token=credentials.seal(PASSWORD),
+        **fake_mail.account_fields(ADDRESS),
+    )
+
+
+@pytest.fixture
+def photo(mailbox, citas) -> Message:
+    """Ana's email with a photo, as a reading of the mailbox kept it."""
+    mailbox.add("INBOX", with_a_photo(), internal_date=timezone.now() - dt.timedelta(days=1))
+    read(A, citas.id)
+    return Message.objects.get()
+
+
+def forward(user, source: Message, **fields):
+    payload = {
+        "send_key": str(uuid.uuid4()),
+        "version": 0,
+        "account_id": str(source.account_id),
+        "forward_of_id": str(source.id),
+        "to": [GESTORIA],
+        "subject": "Fwd: La foto",
+        "text": "Te reenvío la foto de Ana.",
+        **fields,
+    }
+    return run("email_inbox.draft.save", payload, as_person(user))
+
+
+def leave(user, draft, django_capture_on_commit_callbacks) -> Message:
+    """«Send», then what the screen asks when its notice ends; the delivery runs after the COMMIT."""
+    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(user))
+    with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
+        left = run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(user))
+    return Message.objects.get(pk=left.message_id)
+
+
+# ── Starting it ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_a_forward_carries_the_email_and_all_its_files(photo, luis):
+    draft = forward(luis, photo)
+
+    assert (draft.forward_of.id, draft.conversation_id) == (photo.id, None)
+    assert [(file.name, file.size, file.forwarded) for file in draft.attachments] == [("foto.png", len(PHOTO), True)]
+    assert Draft.objects.get(pk=draft.id).forward_files == [photo.attachments[0]["id"]]
+
+
+def test_a_file_left_out_at_a_later_save_no_longer_goes(photo, luis):
+    draft = forward(luis, photo)
+
+    again = forward(luis, photo, send_key=str(draft.send_key), version=draft.version, kept_files=[])
+
+    assert (again.attachments, again.version) == ([], draft.version + 1)
+    assert Draft.objects.get(pk=draft.id).forward_files == []
+
+
+def test_a_file_kept_at_a_later_save_still_goes(photo, luis):
+    draft = forward(luis, photo)
+    kept = [str(file.id) for file in draft.attachments]
+
+    again = forward(luis, photo, send_key=str(draft.send_key), version=draft.version, kept_files=kept)
+
+    assert [file.name for file in again.attachments] == ["foto.png"]
+    assert again.version == draft.version
+
+
+def test_an_email_out_of_reach_is_not_forwarded(citas, luis, make_user):
+    other = make_account("pedidos@salon.example")
+    source = make_message(make_conversation(other, "eva@cliente.example"), "m9@cliente.example")
+
+    with pytest.raises(NotFound):
+        forward(luis, source, account_id=str(citas.id))
+
+    assert not Draft.objects.exists()
+
+
+def test_a_forward_is_a_new_email_never_a_reply(photo, luis):
+    with pytest.raises(pydantic.ValidationError):
+        forward(luis, photo, conversation_id=str(photo.conversation_id))
+
+
+def test_the_forwarded_files_weigh_with_its_own(photo, luis, monkeypatch):
+    monkeypatch.setattr("apps.email_inbox.services.drafts.MAX_ATTACHMENTS", len(PHOTO) - 1)
+
+    with pytest.raises(InvalidPayload) as refused:
+        forward(luis, photo)
+
+    assert list(refused.value.fields) == ["attachments"]
+
+
+# ── Leaving ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_it_leaves_in_a_new_conversation_with_the_email_quoted_and_its_file_brought_from_the_mailbox(
+    fake_mail, photo, luis, django_capture_on_commit_callbacks
+):
+    message = leave(luis, forward(luis, photo), django_capture_on_commit_callbacks)
+
+    conversation = Conversation.objects.get(pk=message.conversation_id)
+    assert (conversation.contact_address, conversation.subject) == ("gestoria@asesores.example", "Fwd: La foto")
+    assert conversation.pk != photo.conversation_id
+    assert (message.status, message.in_reply_to) == ("sent", "")
+    assert message.quoted.splitlines()[:2] == ["---------- Forwarded message ----------", "From: Ana <ana@cliente.example>"]
+    [taken] = fake_mail.received
+    sent = taken.message
+    assert taken.recipients == ["gestoria@asesores.example"]
+    assert "Te mando la foto." in sent.get_body(("plain",)).get_content()
+    assert [(part.get_filename(), part.get_content()) for part in sent.iter_attachments()] == [("foto.png", PHOTO)]
+    assert fake_mail.changes() == []
+
+
+def test_a_file_no_longer_in_the_mailbox_leaves_it_not_sent_with_why(
+    mailbox, photo, luis, django_capture_on_commit_callbacks
+):
+    draft = forward(luis, photo)
+    mailbox.remove("INBOX", photo.uid)
+
+    message = leave(luis, draft, django_capture_on_commit_callbacks)
+
+    assert (message.status, message.error_code) == ("failed", "email_inbox.forwarded_file_gone")
+    assert message.error_message == "The file foto.png of the forwarded email is no longer in the mailbox."
+    assert message.next_attempt_at is None
+
+
+def test_a_mailbox_that_does_not_answer_is_asked_again_later_and_stops_no_account(
+    fake_mail, photo, luis, django_capture_on_commit_callbacks
+):
+    draft = forward(luis, photo)
+    fake_mail.refuse_imap_login("NO [AUTHENTICATIONFAILED] Invalid credentials")
+
+    message = leave(luis, draft, django_capture_on_commit_callbacks)
+
+    assert (message.status, message.error_code) == ("sending", "email_inbox.no_answer")
+    assert message.next_attempt_at is not None
+    assert Account.objects.get(pk=photo.account_id).status == Account.Status.CONNECTED
+    assert fake_mail.received == []
+
+
+def test_an_email_that_left_the_inbox_keeps_its_forward_from_leaving_with_why(photo, luis):
+    draft = forward(luis, photo)
+    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
+    Message.objects.filter(pk=photo.pk).delete()
+
+    left = run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(luis))
+
+    assert (left.left, left.reason) == (False, "The email it forwards is no longer in the inbox.")
+    assert Draft.objects.get(pk=draft.id).status == "draft"
+
+
+def test_whoever_no_longer_reaches_the_forwarded_email_does_not_send_it(photo, luis, make_user):
+    pedidos = make_account("pedidos@salon.example", people=(luis.person,))
+    draft = forward(luis, photo, account_id=str(pedidos.id))
+    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
+    AccountAccess.objects.filter(account_id=photo.account_id, person=luis.person).delete()
+
+    left = run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(luis))
+
+    assert (left.left, left.reason) == (False, f"Whoever wrote it no longer has access to {ADDRESS}.")
+
+
+def test_a_scheduled_forward_leaves_at_its_time_with_its_bcc_and_its_file(
+    fake_mail, photo, luis, clock, django_capture_on_commit_callbacks
+):
+    draft = forward(luis, photo, bcc=[{"address": "jefa@salon.example", "name": "Marta"}])
+    at = timezone.now() + dt.timedelta(hours=1)
+    run("email_inbox.draft.schedule", {"id": str(draft.id), "version": draft.version, "send_at": at.isoformat()},
+        as_person(luis))
+    clock(3600)
+
+    with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
+        system("email_inbox.draft.send_due")
+
+    message = Message.objects.get(send_key=draft.send_key)
+    assert (message.status, message.bcc) == ("sent", [{"address": "jefa@salon.example", "name": "Marta"}])
+    [taken] = fake_mail.received
+    assert taken.recipients == ["gestoria@asesores.example", "jefa@salon.example"]
+    assert taken.message["Bcc"] is None
+    assert [part.get_filename() for part in taken.message.iter_attachments()] == ["foto.png"]
+
+
+# ── Opening its file ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_its_file_opens_from_the_forwarded_email_until_its_own_copy_is_read(photo, luis):
+    draft = forward(luis, photo)
+    run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
+    left = run("email_inbox.draft.send_now", {"id": str(draft.id), "version": draft.version + 1}, as_person(luis))
+    [file] = Message.objects.get(pk=left.message_id).attachments
+
+    found = run(
+        "email_inbox.attachment.locate",
+        {"conversation_id": str(left.conversation_id), "attachment_id": file["id"]},
+        as_person(luis),
+    )
+
+    assert (found.name, found.uid, found.part) == ("foto.png", photo.uid, photo.attachments[0]["part"])

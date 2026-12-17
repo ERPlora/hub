@@ -7,7 +7,8 @@ migration of its own), with everything of theirs, so the server fields are requi
 0007 takes the chat's marks out of the state and leaves their columns in the database, with a default there, for the
 code of before; the one chat's account a business could have is no longer a constraint. 0008 turns the emails the chat
 left into emails of the mailbox, where their copy went, with nothing left to hand over. 0009 lets a conversation hold
-scheduled emails beside its one reply, and back keeps every one of them as a draft.
+scheduled emails beside its one reply, and back keeps every one of them as a draft. 0010 gives an email and a draft
+their Bcc, and a draft the email it forwards with the files of it that go; the code of before keeps writing meanwhile.
 
 They run on a business's own database, cloned from the template for each test, through the migrator's alias as
 ``migrate_hubs`` runs them.
@@ -244,3 +245,41 @@ def test_0009_goes_back_keeping_every_scheduled_email_as_a_draft_without_its_tim
     again = migrate(database, SCHEDULED)
 
     assert again.get_model(APP, "Draft").objects.using(using).count() == 5
+
+
+FORWARDS = [(APP, "0010_bcc_and_forwards")]
+
+
+def test_0010_gives_bcc_and_forwards_that_the_code_of_before_writes_around_and_goes_back(database):
+    new = migrate(database, FORWARDS)
+    using = database.alias
+    account = new.get_model(APP, "Account").objects.using(using).create(
+        address="citas@salon.example", password_token="sealed", **SERVERS
+    )
+    conversation = new.get_model(APP, "Conversation").objects.using(using).create(
+        account=account, contact_address="ana@cliente.example"
+    )
+    source = new.get_model(APP, "Message").objects.using(using).create(
+        account=account, conversation=conversation, message_id="m1@cliente.example", sent_at="2026-12-16T10:00Z",
+        bcc=[{"address": "jefa@salon.example", "name": ""}],
+    )
+    new.get_model(APP, "Draft").objects.using(using).create(
+        account=account, send_key=uuid.uuid4(), forward_of=source, forward_files=["f1"],
+        bcc=[{"address": "jefa@salon.example", "name": ""}],
+    )
+    with database.cursor() as cursor:
+        # What the code of before writes, which names none of the new columns, takes the database's default.
+        cursor.execute(
+            "INSERT INTO email_inbox_draft (id, account_id, send_key, version, saved_at, created_at, status, \"to\", "
+            "cc, subject, text, error_message, language) VALUES (%s, %s, %s, 1, now(), now(), 'draft', '[]', '[]', "
+            "'', '', '', '')",
+            [uuid.uuid4(), account.pk, uuid.uuid4()],
+        )
+        cursor.execute("SELECT bcc::text, forward_files::text FROM email_inbox_draft WHERE forward_of_id IS NULL")
+        assert cursor.fetchall() == [("[]", "[]")]
+
+    migrate(database, SCHEDULED)
+
+    assert not {"bcc"} & columns(database, "email_inbox_message")
+    assert not {"bcc", "forward_of_id", "forward_files"} & columns(database, "email_inbox_draft")
+    assert migrate(database, FORWARDS).get_model(APP, "Draft").objects.using(using).count() == 2

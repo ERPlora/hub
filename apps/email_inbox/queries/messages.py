@@ -3,7 +3,6 @@
 from uuid import UUID
 
 from live.context import OperationContext
-from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.email_inbox.models import Message
@@ -54,6 +53,7 @@ def message_out(ctx: OperationContext, row: Message, answered: dict[str, UUID]) 
         "from_address": row.from_address,
         "to": _addresses(row.to),
         "cc": _addresses(row.cc),
+        "bcc": _addresses(row.bcc),
         "reply_to": _addresses(row.reply_to),
         "subject": row.subject,
         "sent_at": row.sent_at,
@@ -112,7 +112,5 @@ def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
     ai=INTERNAL,
 )
 def get_message(ctx: OperationContext, data: MessageRefIn) -> dict:
-    found = Message.objects.filter(conversation__in=access.conversations_of(ctx), pk=data.id).first()
-    if found is None:
-        raise NotFound(str(access.NO_ACCESS), code=access.NO_ACCESS_CODE)
+    found = access.message(ctx, data.id)
     return message_out(ctx, found, answered_ids(found.conversation_id, [found]))

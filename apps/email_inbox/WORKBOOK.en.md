@@ -153,13 +153,15 @@ access.". With accounts connected but none the viewer has access to: "You have n
 **Go to Settings** for whoever can configure.
 
 #### Conversation
-<!-- from WORKBOOK.md sha256:09b2bd31338e -->
+<!-- from WORKBOOK.md sha256:f9a423ecc1c8 -->
 It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
 **Close** beside the list, **Back to the list** on the whole page. It shows the contact, their address (only to whoever
 sees customers' contact details), the account and the status; the linked Customers record (with a link) or **Link to a
 record** / **Create record**; **Assigned to** with the team selector and **Assign to me**; the status buttons **Open /
 Pending / Closed**; **More actions** (the three dots) with **Move to Other** (or **Move to Important**); and the
-thread, from the oldest email to the most recent.
+thread, from the oldest email to the most recent. Each email carries **Reply**, **Reply all** and **Forward** in its
+header, and **Move to a new conversation** in its three dots, which splits it into a conversation of its own with the
+notice "Moved to a new conversation" and **Undo**.
 
 Each email says who sends it, to whom, when (the time if it is today, the day of the week and the time if it is from
 the six days before, or the date; the whole date at a hover) and its subject if it changes; the quoted text of the earlier ones is folded
@@ -173,8 +175,11 @@ their author and time. **Show earlier** if there are more.
 At the foot of the thread, the composer, folded into "Write a reply…", which opens it to reply, with the **Internal
 note** icon beside it. Open, it chooses between **Reply** and **Internal note**. To reply: **From** (the conversation's
 account, with your name), **To** in chips, already with the reply address of the email you answer, which go with their
-cross and grow as you write another address (with the matching Customers records as suggestions), **Cc** if needed,
-the text, which grows as you write, and **…** to see the email being quoted. Below, **Attach**, **Draft with the
+cross and grow as you write another address (with the matching Customers records as suggestions), **Cc** and **Bcc**
+if needed, the text, which grows as you write, and **…** to see the email being quoted. At the top, the composer says
+how it replies (**Reply**, **Reply all** or **Forward**) and lets you change it. When forwarding, **To** starts empty,
+**Subject** comes with "Fwd:", the forwarded email shows with **…**, its attachments go in chips that come off with
+their cross, and a notice says "It will be sent in a new conversation with whoever receives it.". Below, **Attach**, **Draft with the
 assistant**, **Discard the draft** (the bin), how the draft is doing ("Saving…", "Draft saved · 12:41 PM" or "The
 draft could not be saved"), **Send later** (the clock, with "Tomorrow at 8:00 AM", "Tomorrow at 1:00 PM" and "Pick
 date and time") and **Send**. The buttons are their icon alone, with their name on hover. What you write is
@@ -197,11 +202,11 @@ account, or is no longer on the team, whoever can answer has **Take the draft**:
 its time.
 
 #### Write an email
-<!-- from WORKBOOK.md sha256:979e4ec0cf6e -->
+<!-- from WORKBOOK.md sha256:338d7f6b85e4 -->
 It opens with **Write an email**, beside the list or on the whole page like a conversation, with "New email" at the
 top. It is the same composer as for replying, with **From** (the accounts whoever opens it can write in; with only one,
-already chosen), **To** in chips (with the Customers records as suggestions), **Cc** if needed, **Subject** and the
-text; below, **Attach**, **Draft with the assistant**, **Discard the draft**, how the draft is doing and **Send**, with
+already chosen), **To** in chips (with the Customers records as suggestions), **Cc** and **Bcc** if needed,
+**Subject** and the text; below, **Attach**, **Draft with the assistant**, **Discard the draft**, how the draft is doing and **Send**, with
 **Send later** beside it. It is kept by itself; leaving with something written asks nothing: it stays in "Drafts" and a
 notice says so ("Saved in Drafts"). Opening it from "Drafts" picks it up where it was. A scheduled one opens from
 "Scheduled" as in the thread: its text, when it leaves and its buttons.
@@ -299,7 +304,7 @@ account", which is a window, asks the same. Opening the assistant asks nothing a
 and what was written stays.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:cb6cea25a89c -->
+<!-- from WORKBOOK.md sha256:a8d37def5888 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -333,6 +338,10 @@ and what was written stays.
 | EMAIL_INBOX-F28 | Schedule an email | done | common |
 | EMAIL_INBOX-F29 | See my scheduled emails, send them now, change their time or cancel them | done | common |
 | EMAIL_INBOX-F30 | A scheduled email that does not leave | done | common |
+| EMAIL_INBOX-F31 | Reply all | not done | common |
+| EMAIL_INBOX-F32 | Forward an email | not done | common |
+| EMAIL_INBOX-F33 | Move an email to a new conversation | not done | common |
+| EMAIL_INBOX-F34 | Send with a blind copy (Bcc) | not done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
 <!-- from WORKBOOK.md sha256:83d1d11565ce -->
@@ -1075,6 +1084,100 @@ same time still leave.
 If it fails: if on retrying it still cannot leave, it says so with the reason and stays as "Not sent".
 Involved: EMAIL_INBOX-F03, EMAIL_INBOX-F28, EMAIL_INBOX-F29
 
+### EMAIL_INBOX-F31 Reply all
+<!-- from WORKBOOK.md sha256:0a6a1e2bb39e -->
+Status: not done — the server is in place; the screen is missing: **Reply all** in the header of each email and in the
+composer's mode (hub#3646)
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. In the thread, in the header of the email you answer, press **Reply all** (or, with the composer open, choose it in
+   its mode).
+2. **To** brings that email's reply address, as when replying (EMAIL_INBOX-F12), and **Cc** everyone else it went to,
+   in its **To** and its **Cc**: without the account's own address and without repeating anybody. They can be taken off
+   or added.
+3. Write and send as when replying: it goes out in the same thread, quoting the email you answer.
+In: the conversation, the email being answered and the text.
+Out: the reply, as in EMAIL_INBOX-F12, with the others in copy.
+If it fails: as when replying. Whoever does not see contact details does not see the addresses in **To** or **Cc**: the
+reply goes to those the Hub put.
+Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F24
+
+### EMAIL_INBOX-F32 Forward an email
+<!-- from WORKBOOK.md sha256:74e0471306fc -->
+Status: not done — the server is in place; the screen is missing: **Forward** in the header of each email and in the
+composer's mode, with the forwarded email under **…** and its attachments in chips (hub#3646)
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. In the header of an email of the thread, press **Forward**.
+2. The composer of a new email opens with the notice "It will be sent in a new conversation with whoever receives it.":
+   **From** the conversation's account (you can choose another of yours), **To** empty, **Subject** "Fwd: …", the
+   forwarded email below (it shows with **…**) and its attachments in chips, which come off with their cross. It is
+   kept by itself as a draft (EMAIL_INBOX-F24).
+3. Write whom it goes to (for instance, the accountancy firm) and, if you like, a few lines, and press **Send** or the
+   clock (EMAIL_INBOX-F27, EMAIL_INBOX-F28).
+4. It goes out as a new email, in a new conversation with whoever receives it: what is said with a third party does not
+   mix with the customer's conversation. Below your text goes the forwarded email, as an email program leaves it:
+   "---------- Forwarded message ----------", who wrote it, when, its subject, whom it went to and its text, in your
+   language. Its attachments are brought from the mailbox when it is sent: the Hub does not keep them.
+In: the email being forwarded, the account it leaves from, the addresses, the subject, the text and the attachments
+that stay.
+Out: a new conversation with its email, sent as a new email (EMAIL_INBOX-F13).
+If it fails: an email of an account you have no access to is not forwarded, as if it did not exist. If, when it leaves,
+the forwarded email is no longer in the inbox, or whoever forwards it no longer has access to its account, it does not
+leave: it goes back to draft (or, scheduled, stays "Not sent") with the reason ("The email it forwards is no longer in
+the inbox."). If an attachment is no longer in the mailbox, the email stays "Not sent" with "The file foto.png of the
+forwarded email is no longer in the mailbox."; if the mailbox does not answer, it is tried again by itself. The
+forwarded attachments count in the 25 MB.
+Involved: EMAIL_INBOX-F13, EMAIL_INBOX-F24
+
+### EMAIL_INBOX-F33 Move an email to a new conversation
+<!-- from WORKBOOK.md sha256:b56e6951ec2a -->
+Status: not done — the server is in place; the screen is missing: **Move to a new conversation** in the three dots of
+each email and the notice with **Undo** (hub#3646)
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. In a thread where the customer has started another matter (in the one about Saturday's dinner they ask for another
+   dinner in January), open the three dots of that email and choose **Move to a new conversation**.
+2. The email leaves this conversation and starts a new one of the same account, open and unassigned, with whoever wrote
+   it, its subject and the same Customers record; it opens with the notice "Moved to a new conversation" and **Undo**.
+3. The conversation of before keeps its other emails, its assignment, its status and its notes. What answers that email
+   comes into the new conversation; what answers the others, into the one of before. A reply half written in the
+   conversation of before that answered that email answers its last email instead.
+4. **Undo** puts it back in its conversation; the new one, left without emails, leaves the inbox, and what somebody had
+   written in it goes to "Drafts" as a new email.
+In: the email and, when undoing, the conversation it came from.
+Out: the new conversation with that email; notice `email_inbox.message.moved`, also when undoing.
+If it fails: the only email of a conversation does not move ("This is the only email of its conversation."). An email
+of an account without access, or going back to a conversation of another account, is as if it did not exist. Nothing
+changes in the mailbox.
+Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F09
+
+### EMAIL_INBOX-F34 Send with a blind copy (Bcc)
+<!-- from WORKBOOK.md sha256:87e5d141bccc -->
+Status: not done — the server is in place; the screen is missing: **Bcc** beside **To** in the composer and in the sent
+email of the thread (hub#3646)
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. In the composer, when replying or in a new email, press **Bcc** beside **To** and write whom it goes to without the
+   others seeing it (for instance, the manager's address).
+2. Send as always, also with the clock or with **Undo**.
+3. Everybody receives it, and whoever goes in **Bcc** does not show in what the others receive, neither through the
+   account's server nor through Microsoft. In the mailbox's "Sent", and in the thread for whoever sees contact details,
+   the email shows its **Bcc**.
+In: the **Bcc** addresses, checked when sending as the others are.
+Out: the email with its **Bcc**.
+If it fails: a misspelled address in **Bcc** does not let it be sent and says which one. Whoever does not see contact
+details does not see the **Bcc** addresses.
+Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:ec353996d2ed -->
 
@@ -1119,7 +1222,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.draft.get` | A draft by its id (a new email's, only to whoever writes it); it is no tool of the assistant | F24, F26 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:b7a9a536ae76 -->
+<!-- from WORKBOOK.md sha256:95f6501a2485 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1134,16 +1237,18 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.attachment.fetch` | Fetches an email's attachment from the mailbox (stores nothing; it is an action for the same reason as `account.discover`) | F10 |
 | `email_inbox.message.send` | Stores and sends an answer in a conversation or a new email from an account; asks for one key per sending | F12, F13, F20 |
 | `email_inbox.message.retry` | Sends again an email that did not go out, with the same key | F12, F13 |
+| `email_inbox.message.move_to_new` | Moves an email to a new conversation of its account, open and unassigned, with its record; the only email of a conversation does not move; it is no tool of the assistant | F33 |
+| `email_inbox.message.move_back` | Puts a moved email back in the conversation it came from, of its same account; the one left without emails leaves the inbox; it is no tool of the assistant | F33 |
 | `email_inbox.conversation.mark_read` | Sets **Unread** to zero | F09 |
 | `email_inbox.conversation.assign` | Assigns or unassigns; "Assign to me" does not override anyone | F15 |
 | `email_inbox.conversation.set_status` | Open, pending or closed | F16 |
 | `email_inbox.conversation.move` | To "Important" or to "Other", once or always for its sender | F07 |
 | `email_inbox.conversation.link_customer` | Links to a record, creates the record or unlinks | F18 |
 | `email_inbox.note.add` / `email_inbox.note.delete` | Internal notes | F17 |
-| `email_inbox.draft.save` | Keeps a reply or a new email as it is, with its key and the version it starts from; refuses one that starts from an older version or is not whoever saves it's; it is no tool of the assistant | F24 |
+| `email_inbox.draft.save` | Keeps a reply or a new email as it is (To, Cc, Bcc, subject, text and attachments), with its key and the version it starts from; when a reply starts, the email it answers and, to reply all, the others in Cc; when a forward starts, the email it forwards with all its attachments; refuses one that starts from an older version or is not whoever saves it's; it is no tool of the assistant | F24, F31, F32, F34 |
 | `email_inbox.draft.discard` | Deletes one's own draft with its attachments | F24 |
 | `email_inbox.draft.take` | Gives whoever asks somebody else's draft in a conversation, or a scheduled or not sent email of whoever no longer has access to its account or is no longer there, with its state and its time | F25, F29 |
-| `email_inbox.draft.send` | Checks the draft as any email and leaves it going out 10 seconds later; it is no tool of the assistant | F12, F13, F27 |
+| `email_inbox.draft.send` | Checks the draft as any email and leaves it going out 10 seconds later; it is no tool of the assistant | F12, F13, F27, F31, F32, F34 |
 | `email_inbox.draft.schedule` | Checks the draft as any email and schedules it for an instant to come, or changes the time of one scheduled or not sent; it is no tool of the assistant | F28, F29 |
 | `email_inbox.draft.cancel_send` | Brings back to a draft one that is going out, scheduled or not sent (if its conversation does not already have another reply half written or on its way), or says it already left | F27, F29 |
 | `email_inbox.draft.send_now` | Puts it in the sending queue now, with the draft's id and key, if the send it names (its version) is still the current one; one scheduled or not sent leaves at once; asked again, it gives the same email; it is no tool of the assistant | F27, F29, F30 |
@@ -1165,11 +1270,11 @@ From the system (no public route):
 | `email_inbox.draft.next_due`, `email_inbox.draft.send_due` | the worker's task of every minute: when the first draft sent or scheduled goes out, and sending those whose time came | F27, F28, F30 |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:81931456d2db -->
+<!-- from WORKBOOK.md sha256:51d365ded3a8 -->
 
 `email_inbox.account.connected`, `email_inbox.account.updated`, `email_inbox.account.access_changed`,
 `email_inbox.account.disconnected`, `email_inbox.account.synced`, `email_inbox.message.received`,
-`email_inbox.message.sent`, `email_inbox.message.delivered`, `email_inbox.message.failed`,
+`email_inbox.message.sent`, `email_inbox.message.delivered`, `email_inbox.message.failed`, `email_inbox.message.moved`,
 `email_inbox.conversation.read`, `email_inbox.conversation.assigned`, `email_inbox.conversation.status_changed`,
 `email_inbox.conversation.moved`, `email_inbox.conversation.customer_linked`, `email_inbox.conversation.erased`,
 `email_inbox.note.added`, `email_inbox.note.deleted`, `email_inbox.draft.created`, `email_inbox.draft.saved`,
@@ -1177,7 +1282,8 @@ From the system (no public route):
 `email_inbox.draft.taken`, `email_inbox.draft.scheduled`, `email_inbox.draft.cancelled`, `email_inbox.draft.failed`.
 They carry identifiers, never an address, a name, a subject or the text of an email or of a draft;
 `email_inbox.draft.scheduled` also says with `later` whether it was scheduled for later (true) or leaves with its
-seconds to take it back (false).
+seconds to take it back (false), and `email_inbox.message.moved`, with `from_conversation_id`, which conversation it
+left.
 
 ### What it reacts to and what it needs from other apps
 <!-- from WORKBOOK.md sha256:382678ee2f37 -->
@@ -1189,12 +1295,12 @@ seconds to take it back (false).
   records by email address and creates records only with `customer.customer.create`.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:aaa2f718588f -->
+<!-- from WORKBOOK.md sha256:afa15b52bc5e -->
 
 - **Invoicing**, through the platform's business email: it reads the accounts each person can send from and sends
   through them (F20). Invoicing does not need the inbox: without it, or without accounts, it sends as always.
 - The **assistant**: every operation with a route except finding the settings, connecting and correcting an account
-  (the password never goes through the conversation), reading at once, opening an attachment and the drafts, with human
+  (the password never goes through the conversation), reading at once, opening an attachment, the drafts and moving an email to a new conversation, with human
   references ("answer Ana", "assign the Reformas Lema email to Luis", "write from pedidos@ to the supplier"), with the accounts and permissions of whoever talks. Before changing
   anything it asks to confirm with its card (BASE-F97), which names each record as the screens name it, never by its
   id, and in a sending shows the whole email. For the assistant, an "email" and an "email account" are this inbox's.

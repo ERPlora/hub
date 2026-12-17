@@ -33,6 +33,8 @@ ROUTES = {
     ("GET", "/email_inbox/messages", "email_inbox.message.list"),
     ("POST", "/email_inbox/messages/send", "email_inbox.message.send"),
     ("POST", "/email_inbox/messages/retry", "email_inbox.message.retry"),
+    ("POST", "/email_inbox/messages/move-to-new", "email_inbox.message.move_to_new"),
+    ("POST", "/email_inbox/messages/move-back", "email_inbox.message.move_back"),
     ("POST", "/email_inbox/attachments/fetch", "email_inbox.attachment.fetch"),
     ("GET", "/email_inbox/notes", "email_inbox.note.list"),
     ("POST", "/email_inbox/notes", "email_inbox.note.add"),

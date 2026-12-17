@@ -52,6 +52,18 @@ class Draft(UUIDModel):
     # Lists of {"address", "name"}, as typed: checked when it is sent.
     to = models.JSONField(pgettext_lazy("email", "to"), default=list, blank=True)
     cc = models.JSONField(_("cc"), default=list, blank=True)
+    bcc = models.JSONField(_("bcc"), default=list, blank=True, db_default=[])
+    # The email a forward forwards, quoted below its text when it leaves.
+    forward_of = models.ForeignKey(
+        Message,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name=_("forwarded email"),
+    )
+    # The ids of that email's files that go with it, brought from its mailbox when it leaves.
+    forward_files = models.JSONField(_("forwarded files"), default=list, blank=True, db_default=[])
     subject = models.CharField(_("subject"), max_length=500, blank=True)
     text = models.TextField(_("text"), blank=True)
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.DRAFT)

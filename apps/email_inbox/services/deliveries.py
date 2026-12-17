@@ -28,7 +28,7 @@ from apps.email_inbox.queries.deliveries import (
 from apps.email_inbox.schemas.deliveries import ClaimOut, DeliveryRefIn, RecordIn, RecordOut, ResumeIn, ResumeOut
 from base import outbound
 
-from . import graph_deliveries
+from . import forwarding, graph_deliveries
 
 #: How many one pass of the worker takes per business.
 RESUME_BATCH = 50
@@ -36,6 +36,9 @@ RESUME_BATCH = 50
 REFUSED_CODE = "email_inbox.refused"
 NO_ANSWER_CODE = "email_inbox.no_answer"
 PASSWORD_REJECTED_CODE = "email_inbox.password_rejected"
+FORWARDED_FILE_GONE_CODE = "email_inbox.forwarded_file_gone"
+#: Why an email did not leave, by what was answered when it is not tried again.
+_NOT_SENT = {transmit.NO_ANSWER: NO_ANSWER_CODE, transmit.GONE: FORWARDED_FILE_GONE_CODE}
 
 
 def deliver(scope: Scope, message_id: UUID) -> None:
@@ -71,6 +74,7 @@ def _outgoing(message: Message) -> composing.Outgoing:
         sender_name=message.from_name,
         to=tuple((entry["name"], entry["address"]) for entry in message.to),
         cc=tuple((entry["name"], entry["address"]) for entry in message.cc),
+        bcc=tuple((entry["name"], entry["address"]) for entry in message.bcc),
         message_id=message.message_id,
         date=message.sent_at,
         subject=message.subject,
@@ -84,27 +88,32 @@ def _outgoing(message: Message) -> composing.Outgoing:
 
 def _handing(ctx: OperationContext, message_id: UUID, step: str) -> Callable[[], transmit.Outcome]:
     """What to ask the server for ``step``, read now (after the claim's COMMIT) and asked once the connections are
-    given back."""
+    given back: first the files of a forwarded email from its mailbox, then the email with them. The copy kept in the
+    sent folder says its Bcc, as a mail program keeps it; one whose forwarded file is gone keeps none."""
     message = Message.objects.select_related("account", "conversation").get(pk=message_id)
     account = message.account
+    if account.transport == Account.Transport.GRAPH and step != SEND:
+        return partial(transmit.Outcome, transmit.NOWHERE)  # a Microsoft account's sent copy is Microsoft's
+    bring = partial(forwarding.handing, forwarding.bringing(ctx.scope, message), _outgoing(message))
     if account.transport == Account.Transport.GRAPH:
-        return _through_graph(ctx, message, step)
+        return partial(bring, graph_deliveries.sending(ctx.scope, account), gone_kind=transmit.GONE)
     try:
         password = mailserver.password_of(account)
     except CredentialsUnavailable as unavailable:
         return partial(transmit.Outcome, transmit.NO_ANSWER, unavailable.message)
     if step == SEND:
-        return partial(transmit.send, mailserver.outgoing(account), password, composing.compose(_outgoing(message)))
-    raw = composing.compose(_outgoing(message)).message().as_bytes()
+        return partial(bring, partial(_by_smtp, mailserver.outgoing(account), password), gone_kind=transmit.GONE)
     sent = Folder.objects.filter(account=account, role=Folder.Role.SENT).values_list("name", flat=True).first()
-    return partial(transmit.keep, mailserver.incoming(account), password, raw, sent or transmit.SENT_FOLDER)
+    keep = partial(_kept_copy, mailserver.incoming(account), password, sent or transmit.SENT_FOLDER)
+    return partial(bring, keep, gone_kind=transmit.NOWHERE)
 
 
-def _through_graph(ctx: OperationContext, message: Message, step: str) -> Callable[[], transmit.Outcome]:
-    """A Microsoft account only sends: its sent copy is Microsoft's."""
-    if step != SEND:
-        return partial(transmit.Outcome, transmit.NOWHERE)
-    return graph_deliveries.sending(ctx.scope, message.account, _outgoing(message))
+def _by_smtp(endpoint: mailserver.Endpoint, password: str, outgoing: composing.Outgoing) -> transmit.Outcome:
+    return transmit.send(endpoint, password, composing.compose(outgoing))
+
+
+def _kept_copy(endpoint: mailserver.Endpoint, password: str, folder: str, outgoing: composing.Outgoing) -> transmit.Outcome:
+    return transmit.keep(endpoint, password, composing.raw(outgoing), folder)
 
 
 # Not an assistant tool: the deliveries run it, as the system.
@@ -177,7 +186,7 @@ def _sent(ctx: OperationContext, message: Message, data: RecordIn) -> bool:
     elif data.kind == transmit.NO_ANSWER and data.retry:
         _try_later(message, data.said)
     else:
-        _failed(ctx, message, NO_ANSWER_CODE if data.kind == transmit.NO_ANSWER else REFUSED_CODE, data.said)
+        _failed(ctx, message, _NOT_SENT.get(data.kind, REFUSED_CODE), data.said)
     return False
 
 

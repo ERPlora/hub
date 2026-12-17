@@ -17,17 +17,23 @@ from apps.email_inbox.models import Account
 from .grants import mailbox_of
 
 
-def sending(scope: Scope, account: Account, outgoing: composing.Outgoing) -> Callable[[], transmit.Outcome]:
-    """What sending ``outgoing`` from the Microsoft account ``account`` asks Graph, asked once called."""
+def sending(scope: Scope, account: Account) -> Callable[[composing.Outgoing], transmit.Outcome]:
+    """What sending an email from the Microsoft account ``account`` asks Graph, its mailbox opened now and the email
+    composed once called. Its MIME says its Bcc: Graph sends to it and takes it off what the others get."""
     try:
         mailbox = mailbox_of(scope, account)
     except CredentialsUnavailable as unavailable:
-        return partial(transmit.Outcome, transmit.NO_ANSWER, unavailable.message)
-    raw = composing.compose(outgoing).message().as_bytes()
+        why = transmit.Outcome(transmit.NO_ANSWER, unavailable.message)
+        return lambda outgoing: why
+    return partial(_hand, mailbox)
+
+
+def _hand(mailbox: graph.Mailbox, outgoing: composing.Outgoing) -> transmit.Outcome:
+    raw = composing.raw(outgoing)
     if graph.fits_one_request(raw) or not outgoing.files:
-        return partial(transmit.carried, partial(_send_mime, mailbox, raw))
-    bare = composing.compose(replace(outgoing, files=())).message().as_bytes()
-    return partial(transmit.carried, partial(_send_draft, mailbox, bare, outgoing))
+        return transmit.carried(partial(_send_mime, mailbox, raw))
+    bare = composing.raw(replace(outgoing, files=()))
+    return transmit.carried(partial(_send_draft, mailbox, bare, outgoing))
 
 
 def _send_mime(mailbox: graph.Mailbox, raw: bytes) -> None:

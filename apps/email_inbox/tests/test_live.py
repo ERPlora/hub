@@ -8,7 +8,7 @@ from live.live_registry import live_registry
 from apps.email_inbox import events as E
 
 ACCOUNT = {E.ACCOUNT_CONNECTED, E.ACCOUNT_UPDATED, E.ACCOUNT_ACCESS_CHANGED, E.ACCOUNT_DISCONNECTED, E.ACCOUNT_SYNCED}
-UNREAD = {E.MESSAGE_RECEIVED, E.CONVERSATION_READ, E.MOVED, E.ERASED}
+UNREAD = {E.MESSAGE_RECEIVED, E.MESSAGE_MOVED, E.CONVERSATION_READ, E.MOVED, E.ERASED}
 CARD = [
     "customer.customer.updated",
     "customer.customer.merged",
@@ -20,6 +20,7 @@ REACH = [E.ACCOUNT_CONNECTED, E.ACCOUNT_ACCESS_CHANGED, E.ACCOUNT_DISCONNECTED, 
 INBOX = [
     E.MESSAGE_RECEIVED,
     E.MESSAGE_SENT,
+    E.MESSAGE_MOVED,
     E.CONVERSATION_READ,
     E.ASSIGNED,
     E.STATUS_CHANGED,
@@ -54,6 +55,7 @@ def test_each_screen_of_the_conversations_and_its_events():
         E.MESSAGE_SENT,
         E.MESSAGE_DELIVERED,
         E.MESSAGE_FAILED,
+        E.MESSAGE_MOVED,
         E.ERASED,
         *REACH,
     ]
@@ -75,8 +77,14 @@ def test_the_drafts_follow_each_draft_and_the_email_that_leaves():
     ]
     assert followed["email_inbox.draft.list"] == drafts
     assert followed["email_inbox.draft.get"] == drafts
-    # Where a reply goes changes with each email the other side sends.
-    assert followed["email_inbox.draft.for_conversation"] == [*E.DRAFT_EVENTS, E.MESSAGE_RECEIVED, E.ERASED, *REACH]
+    # Where a reply goes changes with each email the other side sends, and with one moved in or out.
+    assert followed["email_inbox.draft.for_conversation"] == [
+        *E.DRAFT_EVENTS,
+        E.MESSAGE_RECEIVED,
+        E.MESSAGE_MOVED,
+        E.ERASED,
+        *REACH,
+    ]
 
 
 def test_the_registry_is_valid():
@@ -85,7 +93,7 @@ def test_the_registry_is_valid():
 
 def test_what_the_bell_and_the_device_are_told_follows_its_events():
     followed = live_registry.subscribable
-    awaiting = [E.MESSAGE_RECEIVED, E.MESSAGE_SENT, E.STATUS_CHANGED, E.MOVED, E.ERASED, *REACH]
+    awaiting = [E.MESSAGE_RECEIVED, E.MESSAGE_SENT, E.MESSAGE_MOVED, E.STATUS_CHANGED, E.MOVED, E.ERASED, *REACH]
     assert followed["email_inbox.conversation.count_awaiting_reply"] == awaiting
     assert followed["email_inbox.conversation.count_assigned"] == [*awaiting, E.ASSIGNED]
     assert followed["email_inbox.conversation.notices"] == [*awaiting, *CARD]

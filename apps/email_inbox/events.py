@@ -25,6 +25,8 @@ MESSAGE_RECEIVED = "email_inbox.message.received"
 MESSAGE_SENT = "email_inbox.message.sent"
 MESSAGE_DELIVERED = "email_inbox.message.delivered"
 MESSAGE_FAILED = "email_inbox.message.failed"
+#: An email moved to a conversation of its own, or put back in the one it came from (``from_conversation_id``).
+MESSAGE_MOVED = "email_inbox.message.moved"
 CONVERSATION_READ = "email_inbox.conversation.read"
 ASSIGNED = "email_inbox.conversation.assigned"
 STATUS_CHANGED = "email_inbox.conversation.status_changed"
@@ -56,6 +58,7 @@ ALL = [
     MESSAGE_SENT,
     MESSAGE_DELIVERED,
     MESSAGE_FAILED,
+    MESSAGE_MOVED,
     CONVERSATION_READ,
     ASSIGNED,
     STATUS_CHANGED,
@@ -109,12 +112,13 @@ FAILED_EVENTS = [
 ]
 
 #: What changes whether a conversation of «Important» the person reaches waits for an answer (EMAIL_INBOX-F05; the
-#: bell's count): an email in or out, its status, a move between «Important» and «Other», its erasure, and which
-#: accounts the person reaches (an account connected, its access, its disconnection, a reading that drops what was
-#: deleted in the mailbox). Never a read, a note nor a card joined.
+#: bell's count): an email in, out or moved to a conversation of its own, its status, a move between «Important» and
+#: «Other», its erasure, and which accounts the person reaches (an account connected, its access, its disconnection, a
+#: reading that drops what was deleted in the mailbox). Never a read, a note nor a card joined.
 AWAITING_REPLY_EVENTS = [
     MESSAGE_RECEIVED,
     MESSAGE_SENT,
+    MESSAGE_MOVED,
     STATUS_CHANGED,
     MOVED,
     ERASED,
