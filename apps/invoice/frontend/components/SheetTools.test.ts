@@ -54,14 +54,18 @@ describe('SheetTools', () => {
     expect(['up', 'down', 'duplicate', 'remove'].map((id) => s.find(`block-3-menu-${id}`).exists())).toEqual([false, false, false, true]);
   });
 
-  it('takes the focus back on its handle once a lifted one has moved', async () => {
+  it.each([
+    ['a lifted one has moved', { lifted: true, held: true }, 'row-4-handle'],
+    ['Escape has put it back, no longer lifted', { lifted: false, held: true }, 'row-4-handle'],
+    ['nothing holds it', {}, null],
+  ])('takes the focus back on its handle once %s, and only then', async (_, props, focused) => {
     const place = ref(2);
-    const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', lifted: true, held: true, place: place.value }));
+    const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', ...props, place: place.value }));
     const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
     (document.activeElement as HTMLElement | null)?.blur();
     place.value = 1;
     await flush();
-    expect(document.activeElement?.getAttribute('data-testid')).toBe('row-4-handle');
+    expect(document.activeElement?.getAttribute('data-testid') ?? null).toBe(focused);
     m.wrapper.unmount();
   });
 
@@ -69,27 +73,6 @@ describe('SheetTools', () => {
     const m = await mountInvoice(defineComponent(() => () => h(SheetTools, { name: 'Payment', testid: 'block-3', lifted: true, held: true })), { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
     await flush();
     expect(document.activeElement?.getAttribute('data-testid')).toBe('block-3-handle');
-    m.wrapper.unmount();
-  });
-
-  it('takes the focus back once Escape has put it back, no longer lifted', async () => {
-    const place = ref(2);
-    const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', lifted: false, held: true, place: place.value }));
-    const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
-    (document.activeElement as HTMLElement | null)?.blur();
-    place.value = 1;
-    await flush();
-    expect(document.activeElement?.getAttribute('data-testid')).toBe('row-4-handle');
-    m.wrapper.unmount();
-  });
-
-  it('leaves the focus alone when it is not held', async () => {
-    const place = ref(2);
-    const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', place: place.value }));
-    const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
-    place.value = 1;
-    await flush();
-    expect(document.activeElement).toBe(document.body);
     m.wrapper.unmount();
   });
 
