@@ -19,7 +19,7 @@ Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estacion
 2. TABLE-F02 — seis mesas más en la terraza, de la T5 a la T10.
 3. TABLE-F03 — las mesas de la terraza, colocadas en el plano.
 4. TABLE-F07 — veinte mesas más para la sala, de la 7 a la 26, pedidas al asistente.
-5. TABLE-F04 — la mesa 12 pasa a seis plazas y se borra la 20.
+5. TABLE-F04 — la mesa 12 pasa a seis plazas, abierta desde el enlace copiado de su ventana, y se borra la 20.
 6. TABLE-F05 — la mesa 7 cojea: fuera de servicio y, arreglada, de vuelta.
 7. TABLE-F06 — «Terraza» pasa a llamarse «Terraza cubierta».
 8. TABLE-F08 — los comensales al sentar y los avisos de tiempo.

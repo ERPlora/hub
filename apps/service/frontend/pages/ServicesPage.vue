@@ -4,7 +4,8 @@
 // service-business-currency), Duration (min) and Status (Active, Not configured with its reason, Archived) —,
 // «Search service…», column filters
 // (Status on Archived is the archived view), 50 a page. «New service» (whoever may add)
-// and a row (whoever may edit) open the form. A row offers Edit and Archive (with its confirmation);
+// and a row (whoever may edit) open the form, which has an address of its own while it shows a service. A row offers
+// Edit and Archive (with its confirmation);
 // the archived view only Restore. Changes come back through the stream.
 import {
   ConfirmDialog,
@@ -14,6 +15,7 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -150,20 +152,25 @@ const actions = computed<DataTableAction<ServiceOut>[]>(() => {
   ];
 });
 
-// The form
-const editing = ref<ServiceOut | null>(null);
-const formOpen = ref(false);
-function openForm(service: ServiceOut | null): void {
-  editing.value = service;
-  formOpen.value = true;
+// The form: a service opens in it by its id, which the table keeps in the address, so a reload or a link opens it.
+// A service archived since its link was copied opens no form, as its row in the archived view: the link says why.
+function offered(found: ServiceOut): ServiceOut {
+  if (!found.is_active) throw new Error(t('service.services.archivedLink'));
+  return found;
 }
+const client = useLiveClient();
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<ServiceOut>({
+  rows: () => result.value?.rows ?? [],
+  read: async (id) => offered(await client.api.call('service.service.get', { id })),
+  readError: () => t('service.services.loadError'),
+  allowed: () => canChange.value && !archivedView.value,
+});
 
 // Row actions
 const archive = useCommand('service.service.archive');
 const restore = useCommand('service.service.restore');
 const archiving = ref<ServiceOut | null>(null);
 const archiveOpen = ref(false);
-const client = useLiveClient();
 /** Upcoming appointments that keep using the service being archived (Appointments' count). */
 const upcoming = ref(0);
 const archiveConsequences = computed(() =>
@@ -231,6 +238,7 @@ function onRowClick(row: ServiceOut): void {
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="service-services"
       :list-query="{ operation: 'service.service.list', params: listParams() }"
       fill
@@ -260,7 +268,7 @@ function onRowClick(row: ServiceOut): void {
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @row-click="onRowClick"
-      @add="openForm(null)"
+      @add="create()"
       @action="onAction"
       @retry="refresh()"
     >
