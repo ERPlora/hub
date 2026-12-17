@@ -148,6 +148,18 @@ def test_the_inbox_shows_photos_and_voice_notes_from_the_saas_s_origin_only(
         assert csp[unchanged] == policy[unchanged]
 
 
+def test_with_a_bucket_the_pages_show_its_photos_from_that_bucket_s_address_only(load_settings):
+    # A public photo is a redirect to its signed link in the bucket (base.media): an <img> follows it, and img-src
+    # lets in that bucket's own address and no other (no `https:`, no `*.amazonaws.com`).
+    bucket = "https://erplora-prod-hubs.s3.eu-west-1.amazonaws.com"
+    loaded = load_settings(**PRODUCTION_ENV, AWS_STORAGE_BUCKET_NAME="erplora-prod-hubs", AWS_REGION="eu-west-1")
+    assert loaded["HUB_FILES_ORIGIN"] == bucket
+    assert loaded["SECURE_CSP"]["img-src"] == [*base_policy()["img-src"], "https://erplora.com", bucket]
+    for unchanged in ("default-src", "script-src", "connect-src", "media-src"):
+        assert bucket not in loaded["SECURE_CSP"][unchanged]
+    assert load_settings(**DEVELOPMENT_ENV)["HUB_FILES_ORIGIN"] == ""
+
+
 @pytest.mark.parametrize("env", [PRODUCTION_ENV, DEVELOPMENT_ENV], ids=["production", "development"])
 def test_the_gate_pages_take_their_stylesheet_and_logo_from_self(load_settings, env):
     # A hub being prepared, gone or suspended answers a page rendered without the request (no nonce): it wears

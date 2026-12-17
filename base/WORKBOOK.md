@@ -5357,8 +5357,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   una app apagada en el negocio (`base.activation.off_apps`) no sirve ninguna de las suyas. Cada carpeta empieza por la
   etiqueta de su app y una `/`, acaba en `/` y no sube (`..`, `.`, segmento vacío, `\`): una app nunca abre la carpeta de
   otra. Lo que no cumple no se sirve y `base.E010` lo dice al arrancar. Una app que guarde archivos para enseñarlos los
-  declara ahí, sin tocar `base/`. Tests: `base/tests/test_media.py` (miembro, visitante, otro hub, app apagada, `..` y la
-  carpeta de otra app) y, por app, el suyo (`apps/whatsapp_inbox/tests/test_template_header_file.py`).
+  declara ahí, sin tocar `base/`. Con el almacén en el bucket (AWS), el archivo de una carpeta pública no pasa por el
+  proceso web: tras esas comprobaciones, la respuesta es una redirección (302, que el navegador guarda 5 minutos) a su
+  enlace en el bucket, firmado con SigV4 para 10 minutos (`base.media.to_the_bucket`, `base.storage.LINK_SECONDS`), que
+  lo da con su tipo y con la caché de un año; así una página con muchas fotos no frena lo demás del negocio. Un archivo
+  de miembros sigue saliendo del Hub, tras mirar la sesión, porque un enlace firmado vale para quien lo tenga. Las
+  páginas dejan entrar imágenes de la dirección de ese bucket y de ninguna otra (`HUB_FILES_ORIGIN`, en `img-src` de la
+  CSP del Hub y de la web pública). Sin bucket (local, tests) el Hub sirve el archivo. Tests: `base/tests/test_media.py`
+  (miembro, visitante, otro hub, app apagada, `..` y la carpeta de otra app), `base/tests/test_media_bucket.py` (lo
+  mismo con un S3 de verdad, siguiendo la redirección) y, por app, el suyo
+  (`apps/whatsapp_inbox/tests/test_template_header_file.py`).
 - **La puerta pública `/p/<slug>/<página>`** (`base/public_door.py`): las páginas sin sesión que una app da a los
   clientes del negocio, en el host de su hub. La app la pide en su `LiveAppConfig` con `public_pages = {"<página>":
   "<permiso>"}`, un permiso suyo (uno de otra app, o que no declara, no abre nada: la puerta se lo da a cualquiera; ni

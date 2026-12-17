@@ -17,11 +17,13 @@ _DEV_SERVER_DIRECTIVES = ("script-src", "style-src", "img-src", "font-src", "con
 
 def public_policy() -> dict[str, list[str]]:
     """The public page's policy, a fresh dict on every call, read from the settings of the moment."""
+    # Its photos, in the bucket, are redirects to their signed links there (base.media).
+    bucket = [settings.HUB_FILES_ORIGIN] if settings.HUB_FILES_ORIGIN else []
     policy = {
         "default-src": [CSP.SELF],
         "script-src": [CSP.SELF],
         "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
-        "img-src": [CSP.SELF, "data:"],
+        "img-src": [CSP.SELF, "data:", *bucket],
         "font-src": [CSP.SELF, "data:"],
         "connect-src": [CSP.SELF],
         "frame-ancestors": [CSP.NONE],
