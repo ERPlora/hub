@@ -26,6 +26,8 @@ pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a")]
 HTML = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
 SAAS = "http://localhost:8001"
 PAGE = "<!doctype html><title>Acme</title><a href=/auth/login>Sign in</a>"
+#: The published site's look as the provider answers it (``website.public.look``).
+LOOK = {"template": "classic", "mode": "light"}
 
 
 @pytest.fixture(autouse=True)
@@ -48,6 +50,9 @@ class FakeProvider:
     def respond(self, request) -> HttpResponse:
         self.served.append(request.hub.slug)
         return HttpResponse(PAGE, content_type="text/html; charset=utf-8")
+
+    def look(self, request) -> dict:
+        return {**LOOK, "of": request.hub.slug}
 
 
 def installed(monkeypatch, present: bool) -> None:
@@ -182,3 +187,20 @@ def test_the_provider_is_the_website_module(monkeypatch):
     provider = types.ModuleType("apps.website.public_home")
     monkeypatch.setitem(sys.modules, "apps.website.public_home", provider)
     assert public_home._provider() is provider
+
+
+# The look the business's other public pages wear
+
+
+def test_a_published_site_gives_its_look_to_the_business_s_other_pages(client, website):
+    request = client.get(f"/p/{A.key}/book", HTTP_HOST=HOST).wsgi_request
+    assert public_home.look(request) == {**LOOK, "of": A.key}
+
+
+def test_without_a_published_site_or_without_the_module_there_is_no_look(client, website, monkeypatch):
+    # The answer is asked once per request: each case opens the page again.
+    website.published = False
+    assert public_home.look(client.get(f"/p/{A.key}/book", HTTP_HOST=HOST).wsgi_request) is None
+    installed(monkeypatch, False)
+    website.published = True
+    assert public_home.look(client.get(f"/p/{A.key}/book", HTTP_HOST=HOST).wsgi_request) is None

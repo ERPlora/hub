@@ -24,6 +24,6 @@ Para qué: montar la página pública con su diseño, sus fotos, la carta o los 
 9. WEBSITE-F06 — la vista previa.
 10. WEBSITE-F07 — la página, publicada.
 11. WEBSITE-F09 — la dirección y el QR, compartidos, y el QR del catálogo para las mesas.
-12. WEBSITE-F10 — un cliente abre la página desde el QR, y otro escanea el de la mesa y llega directo a la carta; en un restaurante con el menú del día publicado (COMBO-F16), «Nuestros menús» de la barra abre sus menús, y al despublicarlo desaparece; con la página de reservas encendida (ONLINE_BOOKING-F07), «Reservar» de la barra y de la portada abre la página de reservas, y al apagarla desaparece.
+12. WEBSITE-F10 — un cliente abre la página desde el QR, y otro escanea el de la mesa y llega directo a la carta; en un restaurante con el menú del día publicado (COMBO-F16), «Nuestros menús» de la barra abre sus menús con el aspecto de la web (COMBO-F17): la misma barra y el mismo pie, su paleta y sus letras; con un segundo menú publicado, una pestaña por menú, y la dirección con el segundo elegido, recargada o compartida, lo abre otra vez; al despublicarlos, «Nuestros menús» desaparece; con la página de reservas encendida (ONLINE_BOOKING-F07), «Reservar» de la barra y de la portada abre la página de reservas, y al apagarla desaparece.
 13. BASE-F110 — la misma página, por el dominio propio, con las fotos de la carta.
 14. WEBSITE-F08 — la página, desconectada.

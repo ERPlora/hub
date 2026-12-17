@@ -235,3 +235,15 @@ export async function signedInSpanish(
 export async function saveSessionForTheSweep(context: BrowserContext): Promise<void> {
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 }
+
+/** The QA's Lenovo held sideways, as the native app's window. */
+export const TABLET = { width: 1280, height: 761 };
+
+/** The owner on `next`, in English, on a touch screen the size of the tablet. */
+export async function onTablet(browser: Browser, next: string): Promise<{ page: Page; close(): Promise<void> }> {
+  const context = await browser.newContext({ baseURL: A, viewport: TABLET, hasTouch: true, locale: 'en-US' });
+  const page = await context.newPage();
+  await login(page, A, next);
+  await saveSessionForTheSweep(context);
+  return { page, close: () => context.close() };
+}
