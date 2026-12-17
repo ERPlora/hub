@@ -311,8 +311,7 @@ en «⋮».
 Un rol: cuántas personas lo tienen y, en un panel por app encendida, cada permiso con su frase
 y si lo da («Permitido»), lo deja hacer con la aprobación de un responsable («Con aprobación») o no («No»). Es de solo
 lectura, salvo uno propio para quien gestiona los roles, que ahí mismo le cambia el nombre, la descripción y lo que
-permite, y pulsa «Guardar». Tiene su propia dirección: en la barra, «Copiar enlace» (solo el icono; en el teléfono,
-dentro del «⋮») la copia y avisa «Enlace copiado».
+permite, y pulsa «Guardar».
 
 ### Empleados · API keys
 Las llaves con las que otro sistema llama a la API del negocio: «Nueva API key», la tabla de llaves y, al pie, el
@@ -324,8 +323,7 @@ quién se la aprobó, o que la hizo por su cuenta alguien a quien su rol se lo p
 
 ### Ficha de una persona
 Desde una fila de **Empleados › Personal**, para quien administra, con el botón de volver: «Sus datos» (con «Abrir
-en erplora.com»), «Rol en este negocio», «PIN» y «Placa». Tiene su propia dirección: en la barra, «Copiar enlace» (solo
-el icono; en el teléfono, dentro del «⋮») la copia y avisa «Enlace copiado».
+en erplora.com»), «Rol en este negocio», «PIN» y «Placa».
 
 ### Hace falta una aprobación
 Sobre la pantalla en la que se intentó la acción: qué se aprueba, «¿Quién lo aprueba?» con las caras y el teclado

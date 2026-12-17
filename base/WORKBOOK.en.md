@@ -323,12 +323,11 @@ allows". Whoever manages the roles has "New role" at the top and, in each row, "
 "Edit" and "Delete" in "⋮".
 
 ### Employees · Roles · What it allows
-<!-- from WORKBOOK.md sha256:d2296bfa48b3 -->
+<!-- from WORKBOOK.md sha256:b6e877da5f77 -->
 A role: how many people have it and, in a panel per app that is on, each permission with its phrase
 and whether the role gives it ("Allowed"), lets a person do it with a manager's approval ("With approval") or not ("No").
 It is read only, save one of the business's own for whoever manages the roles, who changes its name, its description
-and what it allows right there, and presses "Save". It has its own address: in the bar, "Copy link" (just the icon; on
-the phone, inside the "⋮") copies it and says "Link copied".
+and what it allows right there, and presses "Save".
 
 ### Employees · API keys
 <!-- from WORKBOOK.md sha256:c4e8c06601f5 -->
@@ -341,10 +340,9 @@ The read-only record of the actions that can need a manager's approval: who did 
 somebody whose role allows it did it by themselves.
 
 ### A person's page
-<!-- from WORKBOOK.md sha256:25b97e7f92de -->
+<!-- from WORKBOOK.md sha256:8e28c650c128 -->
 From a row of **Employees › Staff**, for whoever runs the business, with the back button: "Their details" (with
-"Open on erplora.com"), "Role in this business", "PIN" and "Badge". It has its own address: in the bar, "Copy link"
-(just the icon; on the phone, inside the "⋮") copies it and says "Link copied".
+"Open on erplora.com"), "Role in this business", "PIN" and "Badge".
 
 ### An approval is needed
 <!-- from WORKBOOK.md sha256:df4d17e11e2b -->
