@@ -1011,6 +1011,10 @@
     "method": "get",
     "path": "/api/schedule/special_days"
   },
+  "schedule.special_day.get": {
+    "method": "get",
+    "path": "/api/schedule/special_days/detail"
+  },
   "schedule.special_day.create": {
     "method": "post",
     "path": "/api/schedule/special_days"
@@ -1030,6 +1034,10 @@
   "schedule.override.list": {
     "method": "get",
     "path": "/api/schedule/overrides"
+  },
+  "schedule.override.get": {
+    "method": "get",
+    "path": "/api/schedule/overrides/detail"
   },
   "schedule.override.create": {
     "method": "post",
@@ -2306,6 +2314,10 @@
   "kitchen.station.list": {
     "method": "get",
     "path": "/api/kitchen/stations"
+  },
+  "kitchen.station.get": {
+    "method": "get",
+    "path": "/api/kitchen/stations/detail"
   },
   "kitchen.station.printers": {
     "method": "get",

@@ -124,6 +124,8 @@ const canDismiss = useUnsavedForm('payment-method-form', () => (open.value ? for
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="payment-method-form"
+    :copy-link="!!method"
+    :phone-layout="method ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="method ? $t('payment.methods.form.save') : $t('payment.methods.form.create')"
     :pending="pending"

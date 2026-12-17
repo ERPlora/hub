@@ -133,6 +133,10 @@ reserva»** y, por fila, según su estado: «Confirmar», «Sentar», «Completa
 presentado», «Editar» y «Borrar» (solo el administrador). Tocar una fila la abre para editarla. Quien no ve el
 contacto de los clientes tiene la tabla sin «Teléfono» y el buscador «Buscar cliente…», que solo mira el
 nombre. Nadie ordena la tabla por el teléfono: el orden diría el número a quien no lo ve.
+Una reserva se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
 
 Vacía: «No hay reservas este día», con explicación y «Nueva reserva». Buscando sin resultados:
 «Ninguna reserva coincide con la búsqueda» y «Limpiar filtros». Cargando: «Cargando…» y las cifras en
@@ -393,7 +397,8 @@ Actor: empleado, responsable, asistente
 Pantalla: Reservas (fila → «Editar», o tocar la fila)
 Pasos:
 1. Cambia el día, la hora, los comensales, la duración, la mesa (o quítala), el contacto o las notas.
-   «Guardar».
+   «Guardar». Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la abre
+   tal cual, y el atrás la cierra.
 2. El cambio pasa la misma puerta que el alta del personal (sin contar la propia reserva), aunque la
    reserva naciera por internet o por WhatsApp: el personal cambia cualquier grupo y llena una franja
    llena con «Reservar igualmente». Si estaba confirmada, Mesas mueve su retención a la mesa y la hora
@@ -409,7 +414,8 @@ Sale: la reserva cambiada (avisa: `reservation.reservation.updated`).
 Si falla: los mismos motivos que al tomar una reserva a mano, y el primero, un teléfono que no es de su país: «No es un
 teléfono válido de su país: revisa las cifras o escríbelo con su prefijo internacional (+44…).», en el
 campo Teléfono, y no cambia nada; en otro estado: «Esta reserva ya no se puede cambiar: solo sus
-notas.».
+notas.». El enlace de una reserva que ya no existe dice «Esa reserva no existe en este negocio.» y deja la lista;
+quien no puede cambiar las reservas ve la lista, sin la ventana.
 Implicados: TABLE-F26, RESERVATION-F06, RESERVATION-F18, BASE-F119
 
 ### RESERVATION-F09 Cancelar una reserva

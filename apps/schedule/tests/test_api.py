@@ -4,6 +4,8 @@ Requests go to business A's host (``HOST``, scope ``A``) with Django's sync test
 transaction.
 """
 
+import uuid
+
 import pytest
 from django.utils import translation
 from live.ninja import ensure_api_parity
@@ -22,11 +24,13 @@ ROUTES = {
     ("POST", "/schedule/week/set_days", "schedule.week.set_days"),
     ("POST", "/schedule/week/confirm", "schedule.week.confirm"),
     ("GET", "/schedule/special_days", "schedule.special_day.list"),
+    ("GET", "/schedule/special_days/detail", "schedule.special_day.get"),
     ("POST", "/schedule/special_days", "schedule.special_day.create"),
     ("POST", "/schedule/special_days/bulk_create", "schedule.special_day.bulk_create"),
     ("POST", "/schedule/special_days/update", "schedule.special_day.update"),
     ("POST", "/schedule/special_days/delete", "schedule.special_day.delete"),
     ("GET", "/schedule/overrides", "schedule.override.list"),
+    ("GET", "/schedule/overrides/detail", "schedule.override.get"),
     ("POST", "/schedule/overrides", "schedule.override.create"),
     ("POST", "/schedule/overrides/update", "schedule.override.update"),
     ("POST", "/schedule/overrides/delete", "schedule.override.delete"),
@@ -194,6 +198,22 @@ def test_the_422_speaks_the_requests_language(admin_client):
     assert response.json()["error"]["fields"] == {
         "intervals": "Un día abierto necesita al menos un tramo horario."
     }
+
+
+@HUB_DB
+@pytest.mark.parametrize(
+    ("path", "make", "missing"),
+    [
+        ("/schedule/special_days", lambda: make_special_day("2027-12-25"), "That special day does not exist in this business."),
+        ("/schedule/overrides", lambda: make_override("2027-08-01", "2027-08-15"), "That temporary change does not exist in this business."),
+    ],
+)
+def test_a_link_reads_a_special_day_or_a_temporary_change_by_its_id(employee_client, path, make, missing):
+    made = make()
+    read = get(employee_client, f"{path}/detail", id=str(made.id))
+    assert (read.status_code, read.json()) == (200, get(employee_client, path).json()["rows"][0])
+    gone = get(employee_client, f"{path}/detail", id=str(uuid.uuid7()))
+    assert (gone.status_code, gone.json()["error"]["message"]) == (404, missing)
 
 
 @HUB_DB

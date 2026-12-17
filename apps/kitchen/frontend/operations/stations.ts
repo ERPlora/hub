@@ -57,6 +57,7 @@ export interface StationPrintersOut {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'kitchen.station.list': { input: StationListIn; output: Page<StationOut> };
+    'kitchen.station.get': { input: { station_id: string }; output: StationOut };
     'kitchen.station.printers': { input: StationPrintersIn; output: StationPrintersOut };
     'kitchen.station.create': { input: StationIn; output: StationOut };
     'kitchen.station.update': { input: StationPatchIn; output: StationOut };
