@@ -22,8 +22,10 @@ const props = withDefaults(
     errorText?: string;
     showError?: boolean;
     disabled?: boolean;
+    /** Only a quantity above zero: a zero says so, like what is not a quantity. */
+    positive?: boolean;
   }>(),
-  { unit: undefined, step: undefined, errorText: undefined, showError: false, disabled: false },
+  { unit: undefined, step: undefined, errorText: undefined, showError: false, disabled: false, positive: false },
 );
 const text = defineModel<string>({ required: true });
 
@@ -33,7 +35,11 @@ const left = ref(false);
 const hint = computed(() =>
   props.unit && props.step ? t('inventory.common.stepHint', { unit: props.unit, step: formatQuantity(props.step, locale.value) }) : undefined,
 );
-const readError = computed(() => (readQuantity(text.value).ok ? '' : t('inventory.common.noQuantity')));
+const readError = computed(() => {
+  const read = readQuantity(text.value, { positive: props.positive });
+  if (read.ok) return '';
+  return t(read.zero ? 'inventory.common.notPositive' : 'inventory.common.noQuantity');
+});
 const message = computed(() => props.errorText || ((left.value || props.showError) && readError.value) || undefined);
 </script>
 

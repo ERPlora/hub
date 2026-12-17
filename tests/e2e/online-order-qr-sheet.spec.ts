@@ -1,7 +1,8 @@
 // The tables' QR codes of Online orders, end to end in a browser: the owner opens «QR codes», gives the tables without a
 // QR their first one at once, prints the sheet (one card per table, drawn in the browser), regenerates the QR of one
-// table after confirming that the printed one stops working, and prints that table alone. The browser's print dialog
-// is stood in for by a counter that reads the paper the page hands it; the run's zone and tables are deleted after it.
+// table after confirming that the printed one stops working, and prints that table alone; then downloads the QR codes as
+// one PDF made by the server, of the run's zone and of one ticked table. The browser's print dialog is stood in for by
+// a counter that reads the paper the page hands it; the run's zone and tables are deleted after it.
 // flow: ONLINE_ORDER-F01
 // flow: ONLINE_ORDER-F02
 
@@ -9,6 +10,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -17,7 +19,7 @@ import { A } from './stack';
 import { untilStill } from './still';
 import { printedQr, standInForThePrintDialog } from './online-order-helpers';
 import { stamp } from './sale-helpers';
-import { rowAction } from './service-helpers';
+import { filterBy, rowAction } from './service-helpers';
 import { toasts } from './toast-helpers';
 
 const RUN = stamp();
@@ -131,4 +133,52 @@ test('ONLINE_ORDER-F01, F02: the missing QR codes at once, the sheet printed, on
   await expect.poll(async () => (await printed()).count).toBe(2);
   expect((await printed()).cards).toEqual([{ words: `Scan to order Table ${first.number} ${ZONE}`, drawn: true }]);
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+});
+
+test('ONLINE_ORDER-F02: the QR codes of the tables as one PDF, as the list stands', async () => {
+  await page.setViewportSize(SIZES[0]);
+  await page.goto(`${A}/online_order/qr-codes`);
+  const [first, second] = tables;
+  await expect(row(first.id)).toBeVisible();
+  const button = shown(page).locator(`[data-testid=${LIST}-pdf]`);
+  await expect(button).toHaveAttribute('title', 'Download the QR codes as PDF');
+  await expect(shown(page).getByRole('button', { name: 'Download the QR codes as PDF' })).toBeVisible();
+
+  /** Presses the button and returns the tables the PDF asked for and the file the browser saved. */
+  async function download(): Promise<{ asked: string[]; name: string; head: string }> {
+    const [request, file] = await Promise.all([
+      page.waitForRequest((sent) => sent.url().includes('/api/online_order/qr_codes/pdf')),
+      page.waitForEvent('download'),
+      button.click(),
+    ]);
+    const bytes = await (await file.createReadStream()).toArray();
+    return {
+      asked: new URL(request.url()).searchParams.getAll('table_ids').sort(),
+      name: file.suggestedFilename(),
+      head: Buffer.concat(bytes).subarray(0, 5).toString('latin1'),
+    };
+  }
+
+  await filterBy(page, LIST, 'zone_name', ZONE);
+  await expect(shown(page).locator(`[data-testid=${LIST}-row]`)).toHaveCount(2);
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await expect(row(first.id)).toBeVisible();
+    await untilStill(page);
+    await capture(page, `ONLINE-ORDER-QR-CODES-zone-${size.label}`);
+  }
+  await page.setViewportSize(SIZES[0]);
+  expect(await download()).toEqual({ asked: [first.id, second.id].sort(), name: 'Table QR codes.pdf', head: '%PDF-' });
+
+  await row(second.id).locator('ion-checkbox').click();
+  await expect(row(second.id).locator('ion-checkbox')).toHaveJSProperty('checked', true);
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await expect(row(second.id)).toBeVisible();
+    await untilStill(page);
+    await capture(page, `ONLINE-ORDER-QR-CODES-ticked-${size.label}`);
+  }
+  await page.setViewportSize(SIZES[0]);
+  await afterADoubleTap(page);
+  expect((await download()).asked).toEqual([second.id]);
 });

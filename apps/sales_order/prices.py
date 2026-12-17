@@ -44,7 +44,8 @@ class Pricer:
         return [found for product in products if (found := self.price(product)) is not None]
 
     def price(self, product) -> Priced | None:
-        if not product.tax_category_key:
+        # Inventory's own flag: no tax category, or one Taxes deactivated, is not sold, as at the till.
+        if product.needs_tax_setup or not product.tax_category_key:
             return None
         quantity = KILO_IN[product.unit] if weighed(product) else Decimal(1)
         try:

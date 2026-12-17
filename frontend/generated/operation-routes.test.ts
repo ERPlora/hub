@@ -21,11 +21,14 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the eighteen tax operations to apps/tax/api.py: queries by GET, commands by POST', () => {
+  it('binds the twenty-one tax operations to apps/tax/api.py: queries by GET, commands by POST', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'tax.category.list': { method: 'get', path: '/api/tax/categories' },
       'tax.category.get': { method: 'get', path: '/api/tax/categories/detail' },
       'tax.category.create': { method: 'post', path: '/api/tax/categories' },
+      'tax.category.rename': { method: 'post', path: '/api/tax/categories/rename' },
+      'tax.category.deactivate': { method: 'post', path: '/api/tax/categories/deactivate' },
+      'tax.category.activate': { method: 'post', path: '/api/tax/categories/activate' },
       'tax.rule.list': { method: 'get', path: '/api/tax/rules' },
       'tax.rule.status': { method: 'get', path: '/api/tax/rules/status' },
       'tax.rule.parent_candidates': { method: 'get', path: '/api/tax/rules/parent_candidates' },
@@ -43,7 +46,7 @@ describe('OPERATION_ROUTES', () => {
       'tax.settings.get': { method: 'get', path: '/api/tax/settings' },
       'tax.settings.update': { method: 'post', path: '/api/tax/settings' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('tax.'))).toHaveLength(18);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('tax.'))).toHaveLength(21);
   });
 
   it('binds the thirty-two routed inventory operations to apps/inventory/api.py (the two sale reactions have no route)', () => {

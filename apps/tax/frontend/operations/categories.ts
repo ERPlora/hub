@@ -1,6 +1,6 @@
 // Types of apps/tax/schemas/categories.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
-import type { OperationClass, PageIn, SortDir } from './fields';
+import type { OperationClass, PageIn, SortDir, StatusFilter } from './fields';
 
 export interface CategoryListIn extends PageIn {
   search?: string;
@@ -9,6 +9,8 @@ export interface CategoryListIn extends PageIn {
   display_name?: string;
   display_description?: string;
   is_system?: boolean;
+  /** The active ones unless asked otherwise. */
+  status?: StatusFilter;
   sort?: 'key' | 'name' | 'display_name' | 'display_description' | 'is_system' | 'is_active' | 'id';
   dir?: SortDir;
   /** Where the rate column is read; Spain by default. */
@@ -25,6 +27,18 @@ export interface CategoryIn {
   name: string;
   description?: string;
   is_system?: boolean;
+}
+
+/** A category by its key, its name or an alias. */
+export interface CategoryRefIn {
+  /** Its key, its name or an alias. */
+  tax_category_key: string;
+}
+
+/** A category of the business's own, corrected: what is left out stays as it is. */
+export interface CategoryRenameIn extends CategoryRefIn {
+  name?: string;
+  description?: string;
 }
 
 export interface CategoryOut {
@@ -49,5 +63,8 @@ declare module '@erplora/ui/sdk' {
     'tax.category.list': { input: CategoryListIn; output: Page<CategoryRowOut> };
     'tax.category.get': { input: CategoryGetIn; output: CategoryOut & { label: string } };
     'tax.category.create': { input: CategoryIn; output: CategoryOut };
+    'tax.category.rename': { input: CategoryRenameIn; output: CategoryOut };
+    'tax.category.deactivate': { input: CategoryRefIn; output: CategoryOut };
+    'tax.category.activate': { input: CategoryRefIn; output: CategoryOut };
   }
 }

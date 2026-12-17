@@ -213,7 +213,7 @@ class ProductRecoverIn(ProductIn, ImageInCopyIn):
 
 
 class ProductPatchIn(ProductRefIn, AllergensPatchIn):
-    """Only the fields sent are changed; ``null`` leaves one as it is; ``ean13: ""`` clears it.
+    """Only the fields sent are changed; ``null`` removes ``box_weight`` and leaves any other as it is; ``ean13: ""`` clears it.
 
     The SKU (the product's identity), the type and the stock are not editable: sending them is a 422.
     """
@@ -247,7 +247,7 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
     pricing_unit: UnitCode | None = Field(
         None, description="New unit the price refers to."
     )
-    box_weight: Quantity | None = Field(None, ge=0, description=BOX_WEIGHT + " 0 removes it.")
+    box_weight: Quantity | None = Field(None, gt=0, description=BOX_WEIGHT + " Sent as null, it is removed.")
     track_stock: bool | None = Field(
         None, description="Track (true) or stop tracking (false) its stock."
     )

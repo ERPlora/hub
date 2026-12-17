@@ -33,16 +33,19 @@ with the main address, the name and the links to those pages it shows, and one k
 painted again, so it never shows those of before.
 """
 
+from django.conf import settings
 from django.core.cache import cache
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.utils.cache import patch_vary_headers
 from django.utils.translation import get_supported_language_variant
 from django.utils.translation.trans_real import parse_accept_lang_header
-from live.context import Scope
+from live.context import OperationContext, Scope
+from live.errors import AppInactive, NotFound
 
 from apps.website import app_pages, booking_link, chat_button, menu_link, queries, services
 from apps.website.csp import own_domain_policy, public_policy
 from apps.website.render import local_day, render_site
+from apps.website.schemas import NoIn
 from base import custom_domains
 from base.business import currency_of
 from base.qr import public_url
@@ -111,6 +114,21 @@ def respond(request: HttpRequest) -> HttpResponse:
     patch_vary_headers(response, ["Accept-Language", "Cookie"])
     response._csp_config = own_domain_policy() if own_domain else public_policy()
     return response
+
+
+def look(request: HttpRequest) -> dict | None:
+    """The live publication's look in the language of ``request``, which the business's other public pages wear
+    (``website.public.look``); ``None`` if the site went offline since ``is_published`` said it was there."""
+    ctx = OperationContext(
+        scope=_scope(request.hub),
+        actor=None,
+        permissions=frozenset(),
+        language=getattr(request, "LANGUAGE_CODE", None) or settings.LANGUAGE_CODE,
+    )
+    try:
+        return queries.look.public_look(ctx, NoIn()).model_dump(mode="json")
+    except AppInactive, NotFound:
+        return None
 
 
 def main_address(hub) -> str:
