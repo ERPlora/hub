@@ -167,7 +167,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
         @press="downloadPdf"
       />
       <TopbarButton
-        icon="ion:print-outline"
+        icon="lucide:printer"
         :label="$t('online_order.qrCodes.print')"
         :disabled="!hasCards"
         data-testid="online-order-qr-print"

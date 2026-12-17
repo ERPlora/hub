@@ -96,7 +96,7 @@ async function print(): Promise<void> {
         >
           <HubIcon
             slot="icon-only"
-            name="ion:print-outline"
+            name="lucide:printer"
           />
         </ion-button>
       </div>
