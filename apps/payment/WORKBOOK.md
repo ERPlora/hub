@@ -123,6 +123,10 @@ Desactivado). Buscador
 «Buscar método…», filtros de tipo y estado, 50 filas por página, ordenada por nombre. **Nuevo
 método** abre el formulario; una fila (o su **Editar**) abre «Editando método — {nombre}»; cada fila
 ofrece **Desactivar** o **Activar**.
+Un método se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono lo
+cierra y deja la lista como estaba.
 
 ## Estados de cada pantalla
 
@@ -320,7 +324,8 @@ Pantalla: Métodos
 Pasos:
 1. En **Métodos** pulsa una fila (o su **Editar**): se abre «Editando método — Cuenta BBVA» con lo
    que ya dice la fila; la **Cuenta** y **Guardar** esperan en gris mientras llega la ficha completa
-   (la lista enmascara la cuenta).
+   (la lista enmascara la cuenta). Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona,
+   que la abre tal cual, y el atrás la cierra.
 2. Cambia el nombre, el tipo o la cuenta y pulsa **Guardar**. El nombre y el tipo se pueden cambiar
    antes de que llegue la ficha: lo escrito se queda, y la ficha, al llegar, solo rellena lo que no se
    ha tocado.
@@ -334,7 +339,8 @@ lo usaron lo conservan y enseñan su nombre nuevo.
 Si falla: un nombre que ya tiene otro método se rechaza debajo de Nombre. Desactivar uno desactivado
 o activar uno activo no cambia nada y dice por qué. Un método no se borra nunca. Por el asistente,
 un nombre que encaja con varios métodos o con ninguno no saca tarjeta: el asistente dice cuáles encajan y
-pregunta cuál.
+pregunta cuál. El enlace de un método que ya no existe dice «Ese método de pago no existe en este negocio.» y deja la
+lista; quien no puede cambiar los métodos ve la lista, sin la ventana.
 Implicados: FLOW-F11, FLOW-F21
 
 ## Pagos: lo que entra y lo que sale

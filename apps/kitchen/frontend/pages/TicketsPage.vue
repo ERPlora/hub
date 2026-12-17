@@ -4,7 +4,7 @@
 // and Sent; «Search ticket or destination…», filters by type, priority and
 // status. Row actions, icon only, only for whoever may and only when the status allows:
 // Fire, Ready, Served, Recall, Reprint and Cancel (in «⋮», asks first with an optional reason). A row opens
-// its detail; «New ticket» opens the form (its type starts at the settings' default).
+// its detail, at an address of its own that the table keeps; «New ticket» opens the form (its type starts at the settings' default).
 import {
   ConfirmDialog,
   DataTable,
@@ -12,8 +12,9 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  useRecordWindow,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
+import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
 import { computed, ref } from 'vue';
@@ -159,8 +160,15 @@ const reprint = useCommand('kitchen.ticket.reprint');
 const cancel = useCommand('kitchen.ticket.cancel');
 const STEPS = { start, ready, serve, recall } as const;
 
+const client = useLiveClient();
+/** The ticket whose detail is open, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown, open: detailOpen, show: openDetail } = useRecordWindow<{ id: string }>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('kitchen.ticket.get', { ticket_id: id }),
+  readError: () => t('kitchen.detail.loadError'),
+});
+
 const target = ref<TicketRowOut | null>(null);
-const detailOpen = ref(false);
 const formOpen = ref(false);
 const cancelOpen = ref(false);
 const reason = ref('');
@@ -177,7 +185,7 @@ async function step(run: () => Promise<unknown>): Promise<void> {
 
 function onAction({ actionId, row }: { actionId: string; row: TicketRowOut }): void {
   target.value = row;
-  if (actionId === 'detail') detailOpen.value = true;
+  if (actionId === 'detail') openDetail(row);
   else if (actionId === 'cancel') {
     cancel.error.value = null;
     reason.value = '';
@@ -189,11 +197,6 @@ function onAction({ actionId, row }: { actionId: string; row: TicketRowOut }): v
   } else if (actionId in STEPS) {
     void step(() => STEPS[actionId as keyof typeof STEPS].run({ ticket_id: row.id }));
   }
-}
-
-function openDetail(row: TicketRowOut): void {
-  target.value = row;
-  detailOpen.value = true;
 }
 
 async function confirmCancel(): Promise<void> {
@@ -222,6 +225,7 @@ async function confirmCancel(): Promise<void> {
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="kitchen-tickets"
       fill
       server-side
@@ -264,9 +268,9 @@ async function confirmCancel(): Promise<void> {
       </template>
     </DataTable>
     <TicketDetailModal
-      v-if="detailOpen && target"
+      v-if="detailOpen && shown"
       v-model:open="detailOpen"
-      :ticket-id="target.id"
+      :ticket-id="shown.id"
       :timezone="timezone"
     />
     <TicketFormModal

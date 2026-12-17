@@ -25,7 +25,7 @@ Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estacion
 8. TABLE-F08 — los comensales al sentar y los avisos de tiempo.
 9. KITCHEN-F01 — las estaciones «Cocina» y «Barra».
 10. KITCHEN-F04 — las bebidas a «Barra» y el resto de la carta a «Cocina».
-11. KITCHEN-F02 — «Barra» pasa a «Barra y cafés».
+11. KITCHEN-F02 — «Barra» pasa a «Barra y cafés», en la ventana abierta desde el enlace copiado de la estación.
 12. KITCHEN-F03 — se borra una estación de prueba.
 13. KITCHEN-F26 — la pantalla de cocina, en la tableta de la cocina.
 14. CASH_REGISTER-F02 — el cajón de la barra.

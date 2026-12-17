@@ -166,7 +166,11 @@ misma tabla: la comanda y sus acciones se quedan, las demás columnas salen una 
 el estado y la hora de envío) y se ven al abrir la fila con su flecha. Acciones por fila, solo icono: «Lanzar», «Lista», «Servida»,
 «Recuperar» y «Cancelar» (en el menú «⋮», con confirmación y motivo opcional); solo salen las que el
 perfil puede hacer y se esconden las que el estado no admite. Tocar una fila abre su detalle: los
-platos con la alergia del cliente, su menú, sus suplementos, su estación y su estado. «Nueva comanda» abre el panel
+platos con la alergia del cliente, su menú, sus suplementos, su estación y su estado. El detalle tiene su propia
+dirección: al recargar o al abrir su enlace, también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la
+pantalla; arriba, junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado», y el
+atrás lo cierra y deja la lista como estaba. El enlace de una comanda que ya no existe dice «Esa comanda no existe en
+este negocio.» y deja la lista. «Nueva comanda» abre el panel
 (a pantalla completa en el móvil) con Tipo, Destino, Notas y sus platos (producto del catálogo, cantidad y nota;
 «Añadir plato», su +), y «Crear comanda». Vacía: «Sin comandas.». Cargando: el esqueleto de la tabla. Error de carga: el de la
 tabla con reintento; un rechazo de una acción sale en su diálogo o en un aviso que flota, sin mover la tabla, y uno del alta,
@@ -195,6 +199,10 @@ cargar el catálogo. Cierra y vuelve a abrir la ventana.». Por fila: «Editar»
 «Eliminar», que pregunta «¿Eliminar «<nombre>»?». Vacía: «Sin estaciones.». Cargando: el esqueleto.
 Error: el de la tabla con reintento; cada rechazo dentro de su formulario o de su diálogo. Las
 acciones solo salen a quien puede gestionar estaciones (responsable, administrador, propietario).
+Una estación se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
 
 ### Historial
 Lo que ha pasado en la cocina, lo último primero: qué se hizo, en qué comanda y con qué plato, quién y cuándo.
@@ -312,7 +320,8 @@ Estado: hecho
 Actor: responsable, administrador
 Pantalla: Estaciones
 Pasos:
-1. Toca la fila (o «Editar»): se abre «Editar estación · Plancha».
+1. Toca la fila (o «Editar»): se abre «Editar estación · Plancha». Esa ventana tiene su propia dirección:
+   con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Cambia el nombre, el color, el destino, la impresora, «Activa» o lo que recibe.
 3. Pulsa «Guardar»: la tabla se actualiza.
 Entra: la estación y lo que cambia.
@@ -323,7 +332,8 @@ Si falla: dentro del formulario, cada motivo bajo su campo hasta que se corrige 
 diga lo mismo. Un nombre repetido se rechaza; guardar una estación que otro
 dispositivo acaba de eliminar dice que ya no existe. Una impresora que el negocio no tiene se rechaza como al
 crearla, con las que hay; cambiar otra cosa de una estación cuya impresora ya no está en Impresión la guarda sin
-tocar su impresora.
+tocar su impresora. El enlace de una estación que ya no existe dice «Esa estación no existe en este negocio.» y deja la
+lista; quien no puede gestionar las estaciones ve la lista, sin la ventana.
 Implicados: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 
 ### KITCHEN-F03 Eliminar una estación
