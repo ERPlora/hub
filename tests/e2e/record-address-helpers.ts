@@ -4,6 +4,7 @@
 // button and with Back, and opened from its link in another tab, at 390, 834 and 1440.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
@@ -31,7 +32,7 @@ export async function copiesItsLink(page: Page, button: string): Promise<void> {
 export async function newTab(context: BrowserContext, url: string, size: { width: number; height: number }): Promise<Page> {
   const tab = await context.newPage();
   await tab.setViewportSize(size);
-  await tab.goto(url);
+  await openWhenFree(tab, url);
   return tab;
 }
 
@@ -124,12 +125,12 @@ export interface InItsPage {
 export async function opensAsItsPage(page: Page, context: BrowserContext, record: InItsPage): Promise<void> {
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
-    await page.goto(record.list);
+    await openWhenFree(page, record.list);
     await record.row(page).click();
     await expect(page).toHaveURL(record.recordPath);
     await expect(record.shows(page)).toBeVisible();
 
-    await page.reload();
+    await openWhenFree({ goto: () => page.reload() }, page.url());
     await expect(record.shows(page)).toBeVisible();
     await capture(page, `RECORD-ADDRESS-${record.shot}-${size.label}`);
     await copiesItsLink(page, record.copy);

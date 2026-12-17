@@ -82,7 +82,7 @@ it, change its status or leave an internal note. Above the list, the warnings ab
 messages.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c4f297f033c0 -->
+<!-- from WORKBOOK.md sha256:4292b2cd6f02 -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
 name, or the WhatsApp one, or the number), **Phone**, **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
@@ -90,7 +90,9 @@ search box "Filter contact or phone…"; filters **Status**, **Assigned to** (Me
 **Waiting for a reply** behind **Filters**, next to the search box (on the phone they open in a sheet over the list)
 and with **Apply**; 50 per page; the most recent activity first. On the phone the table keeps the contact and the time
 of the last message in sight; the rest shows when the row opens with its arrow. Row action **Open** (or tap the row): the conversation opens in a panel on top
-of the list, which stays underneath. Whoever does not see the customers' contact details works the inbox the same
+of the list, which stays underneath. The open conversation has its own address: on reloading or opening its link,
+also in another tab, it comes back open; in the panel, **Copy link** (just the icon) copies that address and says "Link
+copied", and the browser's or the phone's back closes it and leaves the list as it was. Whoever does not see the customers' contact details works the inbox the same
 (reads, answers, assigns and changes the status), but without the number: the table has no "Phone", the search box
 says "Filter contact…" and only looks at the names, the panel does not show the number, and whoever wrote without a
 name is seen by their masked number, with the first three digits and the last four ("+346••••2333"), as shared
@@ -153,8 +155,11 @@ there or was not accepted) and **Delete**. Empty: "No templates." with "Create o
 it. The ones made in WhatsApp Manager appear here too.".
 
 #### Template (sheet)
-<!-- from WORKBOOK.md sha256:f1a23b5f10c2 -->
-It opens with **Add template** ("New template") or **Edit** ("Edit template — name"), on top of Settings. Fields:
+<!-- from WORKBOOK.md sha256:f731e8226378 -->
+It opens with **Add template** ("New template") or **Edit** ("Edit template — name"), on top of Settings. The one
+being edited has its own address: on reloading or opening its link it comes back open, on the phone it fills the
+screen and, next to close, **Copy link** (just the icon) copies that address and says "Link copied"; back closes it.
+Fields:
 **Name** ("Lowercase letters, numbers and underscores. It cannot be changed later."), **Language** and **Category**
 (Utility or Marketing), **Header type** (Text, Photo, Video or Document) with **Header (optional)** if it is text or,
 if it carries a file, **Choose file** (its cloud; "No file chosen"; once chosen, its name and size with **Change file**, the same cloud, what it
@@ -321,7 +326,7 @@ If it fails: if two cards have the same number, it is linked to neither and the 
 Involved: Customers, CUSTOMER-F33
 
 ### WHATSAPP_INBOX-F05 Read a conversation
-<!-- from WORKBOOK.md sha256:6403c268d017 -->
+<!-- from WORKBOOK.md sha256:336888bf2da7 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -334,7 +339,8 @@ Steps:
    its type in the reader's language ("Location", "Button reply"…), and a reaction (👍) shows on the message it
    answers, without counting in **Unread**.
 4. On opening it, **Unread** goes back to "—"; a message that arrives with the thread open is left read too.
-5. **Close** goes back to the list.
+5. **Close**, or back, goes back to the list. The conversation has its own address: with **Copy link**, in the panel,
+   it is sent to another person on the team, who opens it as it is.
 In: the search, the filters and the chosen conversation. Whoever does not see the customers' contact details
 (BASE-F119) searches and names the conversation only by the name of the contact or of their card, and reads and
 answers it without seeing the number: whoever wrote without a name is seen by their masked number ("+346••••2333").
@@ -937,12 +943,13 @@ be created all the same.
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F30 Edit a template
-<!-- from WORKBOOK.md sha256:df6b55feb9ac -->
+<!-- from WORKBOOK.md sha256:bc7b489a3139 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings, Template (sheet)
 Steps:
-1. In **Settings → Meta templates**, press **Edit** on the row (or tap it).
+1. In **Settings → Meta templates**, press **Edit** on the row (or tap it). The sheet has its own address: with **Copy
+   link** it is sent to another person, who opens it as it is, and back closes it.
 2. Change the text, the examples, the header (also its file, which the sheet shows with its thumbnail, with **Change
    file**), the footer or the buttons (the category, only if Meta rejected it; the name and the language do not
    change) and press **Save and send to Meta**.
@@ -956,7 +963,9 @@ it."), nor one on its way ("This template is on its way to Meta: wait a moment."
 cannot write, or disabled or deleted in WhatsApp Manager, is changed there ("This template is changed in WhatsApp
 Manager: the Hub cannot change it."); the category of an approved one: "Meta only lets you change the category of a
 template it rejected.". If the change does not reach Meta, the row says "Changes not sent: …" with **Send to Meta
-again**; the rest, as when creating it.
+again**; the rest, as when creating it. The link of a template that can no longer be edited (in review, from WhatsApp
+Manager or being deleted) does not open the sheet and says "This template can't be edited now."; that of one that no
+longer exists, "That template no longer exists.".
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F31 Delete a template

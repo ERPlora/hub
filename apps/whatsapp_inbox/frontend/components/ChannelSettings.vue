@@ -7,8 +7,8 @@
 // «Upgrade plan» (erplora.com's plans) at the cap —; «Meta templates» — the live `whatsapp_inbox.template.list` with
 // Name, Language, Category, Status in Meta (Meta's reason, where it is on its way to Meta, and that one made in
 // WhatsApp Manager the Hub cannot fill is not sent nor edited here) and Text;
-// «Add template» and a row open the form (F29, F30), Delete asks first (F31), «Send to Meta again» hands
-// over again what did not get there. Between the month and the templates, «What do you use it for?» (AutoReplyCards,
+// «Add template» and a row open the form (F29, F30), a template at its own address over the list, Delete asks first
+// (F31), «Send to Meta again» hands over again what did not get there. Between the month and the templates, «What do you use it for?» (AutoReplyCards,
 // F14–F18), only for a business with Citas or Reservas on. «Upgrade plan» sells, so only to the owner and on the web
 // (`useMayBuy`), and goes with the pass (`PlanUpgradeLink`).
 import {
@@ -19,8 +19,9 @@ import {
   EmptyState,
   InlineFeedback,
   UsageMeter,
+  useRecordWindow,
 } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -114,12 +115,18 @@ const actions = computed<DataTableAction<TemplateOut>[]>(() => [
   { id: 'delete', label: t('whatsapp_inbox.templates.actions.delete'), icon: 'trash-outline', color: 'danger', hidden: (row) => row.deleting },
 ]);
 
-const editing = ref<TemplateOut | null>(null);
-const formOpen = ref(false);
-function openForm(row: TemplateOut | null): void {
-  editing.value = row;
-  formOpen.value = true;
+/** What the Hub can change now opens in the form; a link to anything else opens nothing and says why. */
+const opens = (row: TemplateOut): boolean => row.editable && !row.deleting;
+function changeable(found: TemplateOut): TemplateOut {
+  if (!opens(found)) throw new Error(t('whatsapp_inbox.templates.notEditableLink'));
+  return found;
 }
+const client = useLiveClient();
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<TemplateOut>({
+  rows: () => (templates.value?.rows ?? []).filter(opens),
+  read: async (id) => changeable(await client.api.call('whatsapp_inbox.template.detail', { id })),
+  readError: () => t('whatsapp_inbox.templates.readError'),
+});
 
 const remove = useCommand('whatsapp_inbox.template.delete');
 const retry = useCommand('whatsapp_inbox.template.retry');
@@ -232,6 +239,7 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
       </h2>
       <DataTable
         v-model:search="table.search.value"
+        v-model:record="record"
         testid="whatsapp-inbox-templates"
         server-side
         searchable
@@ -256,8 +264,8 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         @page-size-change="table.setPageSize"
         @sort-change="table.setSort"
         @retry="refresh()"
-        @add="openForm(null)"
-        @row-click="(row: TemplateOut) => row.editable && !row.deleting && openForm(row)"
+        @add="create"
+        @row-click="(row: TemplateOut) => opens(row) && openForm(row)"
         @action="onAction"
       >
         <template #empty>
@@ -276,9 +284,12 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         :heading="retry.error.value.message"
       />
     </section>
+    <!-- Its FormModal takes «Copy link» and the whole phone screen for a template open at its own address. -->
     <TemplateFormModal
       v-model:open="formOpen"
       :template="editing"
+      :copy-link="!!editing"
+      :phone-layout="editing ? 'fullscreen' : 'sheet'"
     />
     <ConfirmDialog
       v-model:open="deleteOpen"

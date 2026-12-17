@@ -1795,6 +1795,7 @@
       "whatsapp_inbox__note__get": "Read a note of a WhatsApp conversation",
       "whatsapp_inbox__template__list": "Look for WhatsApp templates",
       "whatsapp_inbox__template__get": "Read a WhatsApp template",
+      "whatsapp_inbox__template__detail": "Read a WhatsApp template and what Meta says of it",
       "whatsapp_inbox__template__retry": "Send a WhatsApp template to Meta again",
       "whatsapp_inbox__message__notify": "Send a WhatsApp to a customer",
       "whatsapp_inbox__message__get": "Read a WhatsApp message",
