@@ -331,6 +331,11 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "still sells as herself (SALE-F16).",
     ),
     "website.public.catalog": (PUBLIC, "The published website's catalogue, for its visitors."),
+    "website.public.look": (
+        PUBLIC,
+        "The published website's look, which base's public door hands the business's other public pages with their "
+        "HTML; no route and no assistant tool.",
+    ),
     "website.public.reviews": (PUBLIC, "The published website's reviews, for its visitors."),
     "website.public.site": (PUBLIC, "The published website, for its visitors."),
     "whatsapp_inbox.conversation.find": (
