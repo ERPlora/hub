@@ -14,7 +14,7 @@ import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { addToTill, cleanRoom, cleanSales, linesOf, sendRound, shots, stamp, tillReady } from './sale-helpers';
-import { ownerPage, post } from './service-helpers';
+import { ownerPage, post, rowAction } from './service-helpers';
 import { A } from './stack';
 import { openApps } from './topbar';
 
@@ -167,9 +167,7 @@ test('TABLE-F13, TABLE-F24, SALE-F17: a check taken off its table and seated aga
     await expect(sheet).toBeHidden();
     await shown(page).locator('[data-testid=tab-sessions]').click();
     await shown(page).locator('[data-testid=table-sessions-segment-all]').click();
-    const row = `table-sessions-row-${seat.data.rows[0].id}`;
-    await shown(page).locator(`[data-testid=${row}-menu]`).click();
-    await page.locator(`ion-popover [data-testid=${row}-restore]`).click();
+    await rowAction(page, 'table-sessions', seat.data.rows[0].id, 'restore');
     const restore = page.locator('ion-modal[data-testid=table-restore]');
     await restore.locator('[data-testid=table-restore-table]').click();
     await page.locator('ion-popover.select-popover ion-radio').filter({ hasText: tables.e.number }).click();

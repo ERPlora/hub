@@ -110,6 +110,10 @@ cocina (si es otro) e Impuesto propio (su categoría fiscal si la tiene). Quien 
 en cada fila, Editar y Borrar. Vacía: «Este grupo todavía no tiene opciones.». Si tiene menos opciones de las que pide
 el mínimo (y no se repiten), un aviso lo dice: el TPV no podría completarlo. A qué se aplica el grupo no está en la
 hoja: se elige en su formulario.
+La hoja tiene su propia dirección: al recargar o al abrir su enlace, también en otra pestaña, vuelve abierta. Arriba,
+junto a «Cerrar», **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del
+navegador o del teléfono la cierra y deja la lista como estaba. Un enlace a un grupo que ya no existe dice «Este grupo
+no existe.» y deja la lista.
 
 #### Formularios
 - **Grupo** («Nuevo grupo» / «Editando grupo — {nombre}»): Nombre, «Nombre en la comanda», «Mínimo (1 o
@@ -222,7 +226,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, asistente
 Pantalla: Suplementos (hoja del grupo)
 Pasos:
-1. Abre el grupo y, en Opciones, pulsa «Añadir opción».
+1. Abre el grupo (toca su fila) y, en Opciones, pulsa «Añadir opción». Su hoja tiene su propia dirección: con
+   **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Escribe el Nombre (único dentro del grupo) y, si hace falta, el nombre de comanda.
 3. Escribe el Suplemento en la moneda del negocio, la de su país, con sus decimales (el yen no tiene):
    positivo cobra de más, negativo descuenta, vacío o 0 es gratis. Por el asistente, una opción pedida sin

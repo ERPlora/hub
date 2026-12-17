@@ -5,8 +5,17 @@
 // (CategoryFormModal); «Delete» says what will happen and unlinks; the sort button opens the
 // sort-categories window (CategoryReorderModal); the table's «Import» of a CSV or an Excel (calls of at
 // most 100 rows, then «Import result») and «Download» of the list. Writes come back through the stream:
-// nothing here refetches.
-import { type DataTableAction, type DataTableActionEvent, type DataTableColumn, DataTable, EmptyState, InlineFeedback, useConfirm } from '@erplora/ui/components';
+// nothing here refetches. A category opens in a window over the list with an address of its own, which the table keeps.
+import {
+  type DataTableAction,
+  type DataTableActionEvent,
+  type DataTableColumn,
+  DataTable,
+  EmptyState,
+  InlineFeedback,
+  useConfirm,
+  useRecordWindow,
+} from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -42,14 +51,14 @@ table.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 /** A refused row action or import: no dialog is open, so it is said above the table. */
 
-const editing = ref<Category | null>(null);
-const formOpen = ref(false);
+/** The category open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<Category>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('inventory.category.get', { id }),
+  readError: () => t('inventory.categories.loadError'),
+  allowed: () => canChange.value,
+});
 const reorderOpen = ref(false);
-
-function openForm(row: Category | null): void {
-  editing.value = row;
-  formOpen.value = true;
-}
 
 const remove = useCommand('inventory.category.delete');
 
@@ -149,6 +158,7 @@ async function importFile(file: File): Promise<void> {
     <DataTable
       v-else
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="inventory-categories"
       :list-query="{ operation: 'inventory.category.list', params: { ...table.params.value } }"
       :importable="canAdd"
@@ -177,7 +187,7 @@ async function importFile(file: File): Promise<void> {
       @sort-change="table.setSort"
       @row-click="canChange && openForm($event)"
       @action="onAction"
-      @add="openForm(null)"
+      @add="create()"
       @retry="refresh()"
       @import="importFile"
     >

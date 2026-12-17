@@ -49,7 +49,7 @@ describe('OPERATION_ROUTES', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('tax.'))).toHaveLength(21);
   });
 
-  it('binds the thirty-two routed inventory operations to apps/inventory/api.py (the two sale reactions have no route)', () => {
+  it('binds the thirty-three routed inventory operations to apps/inventory/api.py (the two sale reactions have no route)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'inventory.product.list': { method: 'get', path: '/api/inventory/products' },
       'inventory.product.get': { method: 'get', path: '/api/inventory/products/detail' },
@@ -71,6 +71,7 @@ describe('OPERATION_ROUTES', () => {
       'inventory.product_category.add': { method: 'post', path: '/api/inventory/product_categories/add' },
       'inventory.product_category.remove': { method: 'post', path: '/api/inventory/product_categories/remove' },
       'inventory.category.list': { method: 'get', path: '/api/inventory/categories' },
+      'inventory.category.get': { method: 'get', path: '/api/inventory/categories/detail' },
       'inventory.category.export': { method: 'get', path: '/api/inventory/categories/export' },
       'inventory.category.create': { method: 'post', path: '/api/inventory/categories' },
       'inventory.category.bulk_create': { method: 'post', path: '/api/inventory/categories/bulk_create' },
@@ -86,10 +87,10 @@ describe('OPERATION_ROUTES', () => {
       'inventory.config.get': { method: 'get', path: '/api/inventory/config' },
       'inventory.config.update': { method: 'post', path: '/api/inventory/config' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('inventory.'))).toHaveLength(32);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('inventory.'))).toHaveLength(33);
   });
 
-  it('binds the 41 customer operations that have a route (apps/customer/api.py); purchase.record/void are the system\'s', () => {
+  it('binds the 44 customer operations that have a route (apps/customer/api.py); purchase.record/void are the system\'s', () => {
     const customer = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('customer.')));
     expect(customer).toEqual({
       'customer.customer.list': { method: 'get', path: '/api/customer/customers' },
@@ -106,14 +107,17 @@ describe('OPERATION_ROUTES', () => {
       'customer.customer.merge': { method: 'post', path: '/api/customer/customers/merge' },
       'customer.customer.erase': { method: 'post', path: '/api/customer/customers/erase' },
       'customer.group.list': { method: 'get', path: '/api/customer/groups' },
+      'customer.group.detail': { method: 'get', path: '/api/customer/groups/detail' },
       'customer.group.create': { method: 'post', path: '/api/customer/groups' },
       'customer.group.update': { method: 'post', path: '/api/customer/groups/update' },
       'customer.group.delete': { method: 'post', path: '/api/customer/groups/delete' },
       'customer.tag.list': { method: 'get', path: '/api/customer/tags' },
+      'customer.tag.detail': { method: 'get', path: '/api/customer/tags/detail' },
       'customer.tag.create': { method: 'post', path: '/api/customer/tags' },
       'customer.tag.update': { method: 'post', path: '/api/customer/tags/update' },
       'customer.tag.delete': { method: 'post', path: '/api/customer/tags/delete' },
       'customer.field.list': { method: 'get', path: '/api/customer/fields' },
+      'customer.field.detail': { method: 'get', path: '/api/customer/fields/detail' },
       'customer.field.create': { method: 'post', path: '/api/customer/fields' },
       'customer.field.update': { method: 'post', path: '/api/customer/fields/update' },
       'customer.field.delete': { method: 'post', path: '/api/customer/fields/delete' },

@@ -100,7 +100,7 @@ Whoever can manage sees **"New group"** and, on each row, **Edit** and **Delete*
 the group's sheet, for everyone.
 
 #### Group sheet
-<!-- from WORKBOOK.md sha256:3215b0bb1708 -->
+<!-- from WORKBOOK.md sha256:e3bb4aa80f28 -->
 Title "Group — {name}" and its rule. Below, a single table in pages, **Options**, like the screens' ones: what does
 not fit waits under the row, which opens with its arrow. It goes in the till's order and is sorted by Option or
 Supplement: Option (its name and, under it, its allergens if it has any, "Allergens: Milk"), Supplement in the
@@ -109,6 +109,10 @@ Kitchen name (if different) and Own tax (its tax category if it has one). Whoeve
 and, on each row, Edit and Delete. Empty: "This group has no options yet.". If it has fewer options than the minimum
 asks for (and they cannot repeat), a notice says so: the till could not complete it. What the group applies to is not
 in the sheet: it is chosen in its form.
+The sheet has its own address: on a reload or when its link is opened, also in another tab, it comes back open. At
+the top, beside "Close", **Copy link** (the icon alone) copies that address and says "Link copied". The browser's or
+the phone's Back closes it and leaves the list as it was. A link to a group that no longer exists says "This group
+does not exist." and leaves the list.
 
 #### Forms
 <!-- from WORKBOOK.md sha256:80bbde78c0a9 -->
@@ -228,12 +232,13 @@ card comes up.
 Involved: SALE-F11, BASE-F97
 
 ### MODIFIER-F04 Add, change or remove the options of a group
-<!-- from WORKBOOK.md sha256:7ba1434773c8 -->
+<!-- from WORKBOOK.md sha256:7668a59431fe -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Modifiers (group sheet)
 Steps:
-1. Open the group and, in Options, tap "Add option".
+1. Open the group (tap its row) and, in Options, tap "Add option". Its sheet has its own address: with **Copy
+   link** it goes to someone else, who opens it as it is, and Back closes it.
 2. Type the Name (unique within the group) and, if needed, the kitchen ticket name.
 3. Type the Supplement in the business's currency, its country's, with its decimals (the yen has none):
    positive charges more, negative is a discount, empty or 0 is free. Through the assistant, an option asked

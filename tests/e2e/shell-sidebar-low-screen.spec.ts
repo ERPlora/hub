@@ -11,6 +11,7 @@ import { login, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { rememberInterfaceSize } from './screen';
+import { PINNED_MENU_MIN, unfoldPinnedMenu } from './topbar';
 
 interface Size {
   label: string;
@@ -64,8 +65,10 @@ async function entriesAgainstTheirList(page: Page) {
 }
 
 async function openMenu(page: Page, size: Size): Promise<void> {
-  if (size.width < 992) {
+  if (size.width < PINNED_MENU_MIN) {
     await shown(page).locator('ion-header.app-topbar ion-menu-button').click();
+  } else {
+    await unfoldPinnedMenu(page);
   }
   await expect(menu(page)).toBeVisible();
   await expect(menu(page).locator('[data-testid=nav-settings]')).toBeVisible();

@@ -133,6 +133,9 @@ la dirección, así que al recargar o al abrir un enlace se ve la misma; cambiar
 Quien no ve el contacto de los clientes tiene la ficha sin «Email» ni «Teléfono» y el consentimiento sin la
 dirección para la que se dio.
 
+La ficha tiene su propia dirección: al recargar o al abrir su enlace, también en otra pestaña, se ve la misma. En la
+barra, **Copiar enlace** (solo el icono; en el teléfono, dentro del «⋮») copia esa dirección y avisa «Enlace copiado».
+
 ### Grupos
 Los grupos ordenan a tus clientes, por ejemplo «Socios» o «Empresas». Aquí los creas, les cambias el nombre o el
 color, los desactivas y los eliminas; después, en la ficha de cada cliente, marcas a qué grupos pertenece.
@@ -141,6 +144,10 @@ color, los desactivas y los eliminas; después, en la ficha de cada cliente, mar
 Tabla «Nombre», «Descripción», «Clientes» (cuántas fichas vivas tiene), «Orden» y «Activo»; buscador
 «Buscar grupo…» y filtro de activos; **Añadir** y **Editar** a quien puede configurar y al empleado (con
 el PIN de un responsable), **Eliminar** al propietario y al administrador.
+Un grupo se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierto, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
 
 ### Etiquetas
 Las etiquetas son marcas de color que pones a una ficha para reconocer al cliente de un vistazo, por ejemplo
@@ -149,7 +156,8 @@ que lleva.
 
 #### Detalle
 Tabla «Nombre», «Color», «Clientes» y «Activa»; buscador «Buscar etiqueta…» y filtros de color y de activas;
-mismas acciones que Grupos.
+mismas acciones que Grupos. Una etiqueta se abre, como un grupo, en su ventana con su propia dirección y **Copiar
+enlace**.
 
 ### Campos
 Los campos propios son los datos que tu negocio quiere guardar de cada cliente y que la ficha no trae, como la talla
@@ -159,7 +167,8 @@ largo) y decides si son obligatorios; salen en la ficha de todos tus clientes.
 #### Detalle
 Tabla «Nombre», «Tipo», «Obligatorio» (Sí/No), «Orden» y «Activo»; buscador «Buscar campo…»; filtros
 por tipo, obligatorio y activo; **Añadir**, **Editar** y **Eliminar** a quien puede configurar y al
-empleado (con el PIN de un responsable).
+empleado (con el PIN de un responsable). Un campo se abre, como un grupo, en su ventana con su propia dirección y
+**Copiar enlace**.
 
 ## Estados de cada pantalla
 
@@ -292,6 +301,8 @@ Pasos:
 3. Las pestañas **Compras** y **Pedidos** enseñan sus compras y sus pedidos enlazados, cada una con
    su tabla a toda la pantalla. Al recargar se ve la misma pestaña.
 4. **← Volver** regresa a la lista, esté en la pestaña que esté.
+5. La ficha tiene su propia dirección: con **Copiar enlace**, en la barra, se manda a otra persona, que la abre tal
+   cual.
 Entra: la ficha y, aparte, su actividad, sus compras y su historial de consentimientos.
 Sale: nada; solo lectura. Si otra persona la cambia mientras está abierta, se ve el cambio sin
 recargar.
@@ -807,7 +818,8 @@ Pasos:
    «Orden». **Guardar** → «Grupo creado».
 2. Para cambiarlo, toca la fila («Editar · Socios»), que añade la casilla «Activo». **Guardar** →
    «Grupo actualizado». Un grupo desactivado deja de ofrecerse en las fichas (las que lo tienen lo
-   conservan) y sigue en la lista con el filtro de inactivos, desde donde se vuelve a activar.
+   conservan) y sigue en la lista con el filtro de inactivos, desde donde se vuelve a activar. Esa ventana tiene su
+   propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 3. Para quitarlo, **Eliminar**: «¿Eliminar Socios? Las fichas que lo tienen lo pierden.» → «Grupo
    Socios eliminado».
 4. Un empleado no abre Grupos: por su dirección, «Sin acceso», y se lo pide a quien lleva el negocio.
@@ -820,6 +832,8 @@ extremos): «Ya hay un grupo con ese nombre. Elige otro nombre.» debajo de «No
 inactivo libera su nombre, y reactivarlo con un nombre que ya tiene otro se rechaza igual. Si en «Hace
 falta una aprobación» se pulsa «Cancelar», el formulario sigue abierto con lo escrito y dice «Esto
 necesita la aprobación de un encargado.». El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
+El enlace de un grupo que ya no existe dice «Ese grupo ya no existe.» y deja la lista; quien no puede cambiar grupos
+ve la lista, sin la ventana.
 Implicados: BASE-F84
 
 ### CUSTOMER-F28 Crear, cambiar y eliminar etiquetas de clientes
@@ -831,7 +845,7 @@ Pasos:
 1. En **Etiquetas** pulsa **Añadir** («Nueva etiqueta»): «Nombre» y «Color». **Guardar** →
    «Etiqueta creada».
 2. Al editar («Editar · Habitual») aparece «Activa», como en los grupos. **Guardar** → «Etiqueta
-   actualizada».
+   actualizada». Como la de un grupo, esa ventana tiene su propia dirección y **Copiar enlace**.
 3. **Eliminar**: «¿Eliminar Habitual? Las fichas que la tienen la pierden.» → «Etiqueta Habitual
    eliminada».
 4. Como en los grupos, un empleado no abre Etiquetas: por su dirección, «Sin acceso».
@@ -841,6 +855,7 @@ Sale: la etiqueta, que se asigna desde cada ficha (CUSTOMER-F06), y su aviso
 Si falla: «Ya hay una etiqueta con ese nombre. Elige otro nombre.» debajo de «Nombre»; «Cancelar» en
 «Hace falta una aprobación»: «Esto necesita la aprobación de un encargado.» y no se guarda nada.
 El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
+El enlace de una etiqueta que ya no existe dice «Esa etiqueta ya no existe.» y deja la lista.
 Implicados: BASE-F84
 
 ### CUSTOMER-F29 Definir los campos personalizados de la ficha
@@ -854,7 +869,8 @@ Pasos:
 2. **Guardar** → «Campo creado». El campo aparece en la ficha de TODOS los clientes, al verla y al
    editarla, con su forma.
 3. Al editar («Editar · Talla») aparece «Activo»: un campo inactivo no sale en las fichas ni se
-   exige, y sus valores se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor.
+   exige, y sus valores se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Como la de un
+   grupo, esa ventana tiene su propia dirección y **Copiar enlace**.
    **Eliminar** → «¿Eliminar Talla? Se borran también los valores guardados en las fichas.» →
    «Campo Talla eliminado».
 4. Como en los grupos, un empleado no abre Campos: por su dirección, «Sin acceso».
@@ -867,6 +883,7 @@ selección sin opciones: «Añade al menos una opción.»; cambiar el tipo de un
 campo ya tiene valores en algunas fichas: su tipo no se puede cambiar.»; «Cancelar» en «Hace falta una
 aprobación»: «Esto necesita la aprobación de un encargado.» y no cambia nada.
 El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
+El enlace de un campo que ya no existe dice «Ese campo ya no existe.» y deja la lista.
 Implicados: BASE-F84
 
 ### CUSTOMER-F30 Dar la ficha de un cliente a otras apps

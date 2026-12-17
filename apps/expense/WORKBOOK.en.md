@@ -442,7 +442,7 @@ corrected.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:99bfa948c759 -->
+<!-- from WORKBOOK.md sha256:0dd0802681b2 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Dashboard
@@ -467,16 +467,20 @@ Out: nothing saved. The figures:
   difference, as an estimate: "VAT to pay" if the output VAT is larger, or "VAT to offset", as a
   positive amount, if the input VAT is larger.
 - Pending payment: the total of the confirmed unpaid expenses, of any date, and how many they are.
+- Upcoming due dates: the ten confirmed unpaid expenses with the nearest due date, of any date, overdue ones
+  first.
 - Expenses by month: those of each of the twelve months up to the period's last one, counted as Expenses.
 - Expenses by category and suppliers you spent most on: the period's expenses, counted as Expenses; of the
   suppliers, the five you spent most on.
 If it fails: "The balance could not be loaded" with the reason and "Retry". A period that has not started yet,
 also dates that start after today, is not a failure: "That period has not started yet." shows under the period
-picker and each block says there is no data, with no "Retry".
+picker and each block of the period says there is no data, with no "Retry"; "Pending payment" and the upcoming
+due dates, which are of any date, stay in view. If what is pending cannot be loaded, its figure and the upcoming
+due dates say so with their own "Retry", without touching the rest.
 Involved: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 See the period's balance on the Home
-<!-- from WORKBOOK.md sha256:01718e0e8297 -->
+<!-- from WORKBOOK.md sha256:c8601ff42f1b -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Home
@@ -490,7 +494,9 @@ Steps:
 In: the same as EXPENSE-F12, for the chosen period; if none was ever chosen, the current month.
 Out: nothing saved in the business; the device remembers the kind of period, not the period reached with the
 arrows nor the dates chosen.
-If it fails: the panel says it could not be loaded, without covering the rest of the Home.
+If it fails: the panel says it could not be loaded, without covering the rest of the Home. A period that has not
+started yet is not a failure: "That period has not started yet." shows under the period picker, the panel says
+there is no data in that period and what is pending payment stays in view.
 Involved: EXPENSE-F12
 
 ### EXPENSE-F14 See the expenses' documents in Files

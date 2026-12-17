@@ -31,6 +31,7 @@ def test_each_query_and_its_events():
         "expense.supplier.get": counted,
         "expense.balance.summary": sums,
         "expense.balance.breakdown": sums,
+        "expense.balance.payable": {events.EXPENSE_CONFIRMED, events.EXPENSE_UPDATED, events.EXPENSE_PAID},
         "expense.folder.list": {events.EXPENSE_CONFIRMED, events.EXPENSE_UPDATED},
         "expense.charge.list": {
             *events.BANK_EVENTS,
