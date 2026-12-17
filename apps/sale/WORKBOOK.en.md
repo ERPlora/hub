@@ -593,7 +593,7 @@ check stays in **Sell**.
 Involved: CASH_REGISTER-F03, CASH_REGISTER-F04, CASH_REGISTER-F17
 
 ### SALE-F09 Sell at an open price by section
-<!-- from WORKBOOK.md sha256:d43469de6be8 -->
+<!-- from WORKBOOK.md sha256:03d646a46c76 -->
 Status: done
 Vertical: common
 Actor: manager (employee with the open-price permission); cashier, with a manager's approval
@@ -616,8 +616,10 @@ said its currency (what was typed stays and is read as soon as it arrives). If t
 the sheet says so ("The business's currency could not be read", with the reason) and offers "Retry"; as soon
 as it arrives, "Add" lights up. With no sections or categories, "There are no tax categories to choose from.
 Set up your VAT first, in Taxes.". If "Cancel" is pressed in "An approval is needed", the line does not go in
-and the sheet says "This needs a manager's approval.".
-Involved: TAX-F18, BASE-F84
+and the sheet says "This needs a manager's approval.". A section whose tax category was deactivated in Taxes
+does not add the line, as an item does not: "«Section» cannot be sold: it has no tax category. Its VAT is
+missing.", until it is restored or it gets another one.
+Involved: TAX-F18, TAX-F21, BASE-F84
 
 ### SALE-F10 Sell by weight, typing the quantity
 <!-- from WORKBOOK.md sha256:aa7efcfd5d09 -->

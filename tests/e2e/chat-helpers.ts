@@ -2,8 +2,9 @@
 // browser of its own, without a session, in the language of that browser, and the conversations as the team's API and
 // the business's database say them.
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Frame, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { type Registration, registerBusinessIn, registrationOf } from './business';
@@ -191,6 +192,32 @@ export async function visitorWrites(browser: Browser, email: string, text: strin
     await visitor.context.close();
   }
 }
+
+/** `text` answered by the team in the conversation `id`, through the team's API. */
+export async function teamAnswers(context: BrowserContext, id: string, text: string): Promise<void> {
+  const sent = await api(context, A, 'POST', '/chat/messages/send', { conversation_id: id, text, client_key: randomUUID() });
+  expect(sent.status, JSON.stringify(sent.data)).toBe(200);
+}
+
+/** From the next page `context` loads, counts the notes the Web Audio of each page and frame is asked to play, and still
+ *  plays them: what the chime rings, two notes each time. */
+export async function countNotes(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => {
+    const scope = window as unknown as { __chatNotes: number; AudioContext: typeof AudioContext };
+    scope.__chatNotes = 0;
+    const Real = scope.AudioContext;
+    scope.AudioContext = class extends Real {
+      createOscillator(): OscillatorNode {
+        scope.__chatNotes += 1;
+        return super.createOscillator();
+      }
+    };
+  });
+}
+
+/** The notes the chime of `target`, a page or a frame of it, has rung since it loaded (`countNotes`). */
+export const notes = (target: Page | Frame): Promise<number> =>
+  target.evaluate(() => (window as unknown as { __chatNotes: number }).__chatNotes);
 
 /** A photo drawn in the browser and saved as a PNG named `name`, as one picked from a phone's gallery. */
 export async function photo(page: Page, name: string): Promise<{ name: string; mimeType: string; buffer: Buffer }> {

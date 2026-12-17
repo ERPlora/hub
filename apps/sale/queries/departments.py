@@ -16,6 +16,7 @@ from apps.sale.schemas.lines import OpenLineFields
 from apps.sale.schemas.said import LineDepartmentIn
 from apps.sale.schemas.settings import DepartmentListIn, DepartmentPage, QuickNoteListIn, QuickNotePage
 from apps.tax.models import TaxCategory
+from apps.tax.queries.categories import chargeable
 from apps.tax.queries.jurisdiction import business_jurisdiction, business_today
 from apps.tax.queries.naming import category_by_reference
 from apps.tax.queries.resolution import current_rates
@@ -125,7 +126,7 @@ def find_quick_note(
 def find_tax_category(reference: str, field: str = "tax_category_key") -> TaxCategory:
     """An active tax category by its key, its name or an alias; else a 422 on ``field``."""
     category = category_by_reference(reference)
-    if category is None or not category.is_active:
+    if not chargeable(category):
         raise InvalidPayload(
             str(TAX_CATEGORY_UNKNOWN),
             code="invalid_field",

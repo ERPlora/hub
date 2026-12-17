@@ -957,6 +957,9 @@
       "task__task__updated": "cambia una tarea",
       "tax__alias__created": "se crea un alias de impuesto",
       "tax__category__created": "se crea una categoría de impuesto",
+      "tax__category__activated": "se activa una categoría de impuesto",
+      "tax__category__deactivated": "se desactiva una categoría de impuesto",
+      "tax__category__renamed": "se corrige una categoría de impuesto",
       "tax__rule__activated": "se activa una regla de impuesto",
       "tax__rule__created": "se crea una regla de impuesto",
       "tax__rule__deactivated": "se desactiva una regla de impuesto",
@@ -1415,6 +1418,7 @@
       "online_order__public__payment": "Leer cómo va un pago con tarjeta que un móvil ha empezado desde su mesa",
       "online_order__public__send": "Enviar un pedido online",
       "online_order__qr_code__list": "Buscar los códigos QR de las mesas",
+      "online_order__qr_code__pdf": "Hacer el PDF de los QR de las mesas",
       "online_order__qr_code__table": "Buscar la mesa cuyo código QR se regenera",
       "online_order__settings__get": "Leer los ajustes de Pedidos online",
       "online_order__settings__update": "Cambiar los ajustes de Pedidos online",
@@ -1732,6 +1736,7 @@
       "tax__category__create": "Crear una categoría de impuesto",
       "tax__category__get": "Leer una categoría de impuesto",
       "tax__category__list": "Buscar categorías de impuesto",
+      "tax__category__rename": "Corregir una categoría de impuesto",
       "tax__rate__calculate": "Calcular un impuesto",
       "tax__rule__get": "Leer una regla de impuesto",
       "tax__rule__countries": "Buscar los países con reglas de impuesto",
@@ -4209,6 +4214,11 @@
         "done": "Hecha",
         "in_progress": "En curso",
         "todo": "Por hacer"
+      },
+      "tax__category": {
+        "active": "Activas",
+        "all": "Todas",
+        "inactive": "Desactivadas"
       },
       "tax__rule": {
         "active": "Activas",

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Online orders → Table QR codes (ONLINE_ORDER-F01, F02): every table in the floor plan's order (the server's), live,
 // read whole because the sheet prints them all, with its zone, the address its QR opens and when it was generated.
-// «Print sheet» prints one card per table with a QR; «Print QR» prints a row's own. «Regenerate QR» asks first,
+// «Print sheet» prints one card per table with a QR; «Print QR» prints a row's own. The PDF button downloads the cards
+// of the tables as the list stands (selected, filtered by zone, or all), made by the server. «Regenerate QR» asks first,
 // because the printed QR stops working at once; a table without a code gets its first one without asking, and
 // «Generate the missing QR codes» gives one to each table still without, one after another.
 import {
@@ -9,17 +10,20 @@ import {
   type DataTableAction,
   type DataTableActionEvent,
   type DataTableColumn,
+  type DataTableFilters,
   EmptyState,
   formatDateTime,
   InlineFeedback,
   useConfirm,
 } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
-import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { AppPage, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { cardsAsListed, ZONE_FILTER, zoneOptions } from '../lib/qr-cards';
 import type { TableCodeOut } from '../operations';
+import '../operations/qr-cards';
 import QrSheet from '../../../../base/frontend/components/QrSheet.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -27,6 +31,7 @@ import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
 import { useQrImages } from '../../../../base/frontend/lib/qr-images';
 import { type QrCard, useQrPrint } from '../../../../base/frontend/lib/qr-print';
+import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 /** Where the tables of the room are added. */
@@ -51,8 +56,14 @@ const { images, ready } = useQrImages(() => coded.value.map((row) => row.url!));
 const tableName = (row: TableCodeOut): string => t('online_order.sheet.table', { number: row.number });
 
 const columns = computed<DataTableColumn<TableCodeOut>[]>(() => [
-  { key: 'number', label: t('online_order.qrCodes.columns.number'), format: (_, row) => tableName(row) },
-  { key: 'zone_name', label: t('online_order.qrCodes.columns.zone'), priority: 1, minWidth: '7rem', format: (_, row) => row.zone_name ?? t('online_order.qrCodes.noZone') },
+  { key: 'number', label: t('online_order.qrCodes.columns.number'), minWidth: '4rem', format: (_, row) => tableName(row) },
+  {
+    key: 'zone_name',
+    label: t('online_order.qrCodes.columns.zone'),
+    priority: 1,
+    format: (_, row) => row.zone_name ?? t('online_order.qrCodes.noZone'),
+    filter: { type: 'select', key: ZONE_FILTER, options: zoneOptions(rows.value) },
+  },
   { key: 'url', label: t('online_order.qrCodes.columns.url'), priority: 3, minWidth: '8rem', format: (_, row) => row.url ?? t('online_order.qrCodes.noCode') },
   {
     key: 'issued_at',
@@ -126,6 +137,19 @@ async function print(only?: TableCodeOut): Promise<void> {
   }
 }
 
+// The PDF of the cards: the tables as the list stands, by id once a selection or a filter narrows it.
+const selected = ref<string[]>([]);
+const filters = ref<DataTableFilters>({});
+const listed = computed(() => cardsAsListed(rows.value, selected.value, filters.value));
+const client = useLiveClient();
+const pdf = useFileDownload('online_order.qrCodes.downloadFailed');
+const canDownload = computed(() => list.complete.value && listed.value.tables.length > 0 && !pdf.preparing.value);
+
+function downloadPdf(): void {
+  const { tables, narrowed } = listed.value;
+  void pdf.download(() => client.api.call('online_order.qr_code.pdf', narrowed ? { table_ids: tables.map((row) => row.table_id) } : {}));
+}
+
 function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
   if (actionId === 'print') void print(row);
   else void regenerate(row);
@@ -140,6 +164,13 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
     content-layout="fill"
   >
     <template #actions>
+      <TopbarButton
+        icon="ion:download-outline"
+        :label="$t('online_order.qrCodes.download')"
+        :disabled="!canDownload"
+        data-testid="online-order-qr-pdf"
+        @press="downloadPdf"
+      />
       <ion-button
         data-testid="online-order-qr-print"
         :disabled="!canPrint"
@@ -176,12 +207,15 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
       </template>
     </InlineFeedback>
     <DataTable
+      v-model:selected="selected"
+      v-model:filters="filters"
       testid="online-order-qr"
       fill
       :rows="rows"
       row-key="table_id"
       :columns="columns"
       :actions="actions"
+      selectable
       :entity-label="{ one: $t('online_order.qrCodes.entity.one'), many: $t('online_order.qrCodes.entity.many') }"
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.qrCodes.loadError')) : undefined"

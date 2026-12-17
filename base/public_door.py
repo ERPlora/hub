@@ -11,7 +11,8 @@ business that has the app on and only when ``<slug>`` is that business's own (``
 business is never read from the address, so another's slug is not found.
 
 - ``GET /p/<slug>/<page>``: the SPA's HTML (``base.spa.shell``), whose route of the same path paints the page, with the
-  business's money (``public-door``) for its prices: a visitor has no session to ask for it. ``GET
+  business's money (``public-door``) for its prices: a visitor has no session to ask for it; and, while the business
+  publishes its website, the website's look (``base.public_home.look``), which the page may wear. ``GET
   /p/<slug>/<page>/<key>`` is the same HTML, for a route of the page that reads the key (a customer's personal link):
   the door never reads it, so the HTML is the same whether the key opens anything or not.
 - ``POST /p/<slug>/api/<operation>``: an operation asking exactly the page's permission (one of that app's), run in
@@ -44,7 +45,7 @@ from live.operations import Operation, registry
 from ninja import NinjaAPI, Schema
 from ninja.errors import ValidationError
 
-from base import business, public_recaptcha, spa
+from base import business, public_home, public_recaptcha, spa
 from base.activation import off_apps
 from base.request_body import take_body
 
@@ -145,12 +146,15 @@ def enveloped(view: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
 def open_page(request: HttpRequest, slug: str, name: str, key: str = "") -> HttpResponse:
     entry = opened(request, slug, pages().get(name))
     currency = business.currency_of(request.hub.country)
-    money = {"currency": currency, "currency_decimals": business.currency_decimals(currency)}
+    door = {"currency": currency, "currency_decimals": business.currency_decimals(currency)}
+    look = public_home.look(request)
+    if look is not None:
+        door["look"] = look
     sends = public_recaptcha.page_block(entry.permission)
     if not sends:
-        page = spa.shell(request, blocks={DOOR_BLOCK_ID: money})
+        page = spa.shell(request, blocks={DOOR_BLOCK_ID: door})
     else:
-        page = public_recaptcha.admit_google(spa.shell(request, blocks={DOOR_BLOCK_ID: {**money, "recaptcha": sends}}))
+        page = public_recaptcha.admit_google(spa.shell(request, blocks={DOOR_BLOCK_ID: {**door, "recaptcha": sends}}))
     return framed_by_its_host(page) if entry.framed else page
 
 
