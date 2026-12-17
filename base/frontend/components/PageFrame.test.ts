@@ -28,15 +28,17 @@ afterEach(() => {
   printFrame.mockClear();
 });
 
-async function frame(locale: 'en' | 'es' = 'en', src: string | null = SRC) {
+async function frame(locale: 'en' | 'es' = 'en', src: string | null = SRC, more: Record<string, unknown> = {}) {
   vi.stubGlobal('ResizeObserver', StageObserver);
-  const props = { src, title: 'Invoice FACT-2026-000001', testid: 'invoice-page', marker: '.sheet' };
+  const props = { src, title: 'Invoice FACT-2026-000001', testid: 'invoice-page', marker: '.sheet', ...more };
   const m = await mountBase(PageFrame, { props, locale });
   const iframe = () => m.wrapper.get('iframe');
-  /** The frame finishes loading `body`, a page `height` pixels tall. */
-  async function loads(body: string, height = 1500): Promise<void> {
+  /** The frame finishes loading `body`, a page `height` pixels tall whose content (its `marker`) is `width` wide. */
+  async function loads(body: string, height = 1500, width = 794): Promise<void> {
     const doc = new DOMParser().parseFromString(`<!doctype html><html><head></head>${body}</html>`, 'text/html');
     Object.defineProperty(doc.documentElement, 'scrollHeight', { value: height, configurable: true });
+    const content = doc.querySelector('.sheet');
+    if (content) content.getBoundingClientRect = () => ({ width, height }) as DOMRect;
     Object.defineProperty(iframe().element, 'contentDocument', { value: doc, configurable: true });
     await iframe().trigger('load');
     await flush();
@@ -103,6 +105,26 @@ describe('PageFrame', () => {
     await flush();
 
     expect(iframe().attributes('style')).toContain('scale(1)');
+  });
+
+  it('fitted to what the page holds, takes its content\'s width, not an A4\'s, and shrinks from there', async () => {
+    const { wrapper, iframe, loads } = await frame('en', SRC, { fit: true });
+    await loads(PAGE, 300, 240);
+
+    expect(iframe().attributes('style')).toContain('width: 240px');
+    expect(wrapper.get('.page-frame').attributes('style')).toContain('--page-frame-width: 242px');
+    observed?.([{ contentRect: { width: 120 } }]);
+    await flush();
+    expect(iframe().attributes('style')).toContain('scale(0.5)');
+    expect(wrapper.get('[data-testid="invoice-page"]').attributes('style')).toContain('height: 150px');
+  });
+
+  it('without fitting, the frame is an A4\'s width whatever the page holds', async () => {
+    const { wrapper, iframe, loads } = await frame();
+    await loads(PAGE, 300, 240);
+
+    expect(iframe().attributes('style')).not.toContain('width:');
+    expect(wrapper.get('.page-frame').attributes('style') ?? '').not.toContain('width');
   });
 
   it('says the server’s words when what arrived is a refusal, not the page, and loads it again on «Retry»', async () => {

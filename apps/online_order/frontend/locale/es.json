@@ -46,7 +46,8 @@
       "window": {
         "table": "QR de la mesa {number}",
         "download": "Descargar PDF",
-        "print": "Imprimir en A4"
+        "print": "Imprimir en A4",
+        "ticket": "Imprimir en la impresora de tiques"
       }
     },
     "sheet": {

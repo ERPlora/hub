@@ -42,6 +42,11 @@ async def qr_code_page(request, params: Query[QrCardsIn]):
     return framed_page(await run_operation(request, queries.qr_cards.tables_qr_page, params))
 
 
+@bind(router, "online_order.qr_code.print", "/online_order/qr_codes/print")
+async def qr_code_print(request, data: QrTableRefIn):
+    return await run_operation(request, services.qr_print.print_qr_code, data)
+
+
 @bind(router, "online_order.order.list", "/online_order/orders")
 async def order_list(request, params: Query[OrderListIn]):
     return await run_operation(request, queries.list_orders, params)
