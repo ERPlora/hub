@@ -98,7 +98,7 @@ PDF with every table, those of a zone or the ones you tick, you see, print or do
 a QR should no longer work, you regenerate it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:0f393f455954 -->
+<!-- from WORKBOOK.md sha256:f610e008223b -->
 Menu **Online orders → QR codes**. List: Table ("Table 4"), Zone ("No zone" if it has none), Address and Generated
 ("No QR yet" on a table without a code); on a phone the table and its zone show, and the rest when the row is opened. At
 the top, two buttons that are only their icon, for the tables as the list stands: the ones ticked with their box or,
@@ -110,13 +110,16 @@ alone, and **Regenerate QR** asks for confirmation ("Regenerate the QR of table 
 table that has none yet. If some tables have no QR, a notice says how many are not on the sheet, with **Generate the
 missing QR codes**.
 
-The cards' window, with no header like the receipt's, shows the A4 sheet the server makes, the same the PDF comes from:
-three cards per row, each with "Scan to order", the QR, "Table 4" and its zone, and its dashed edge to cut it out; on a
-narrow screen the sheet shrinks to its width. It is called "QR of table 4" or, the one of **Print sheet**, "QR codes of
-the tables". At the bottom, two buttons that are only their icon: **Download PDF** brings the PDF of those same tables
-and **Print on A4** prints the sheet (in the installed app, through its print screen; in the browser, through its
-dialog). Both wait for the sheet to arrive, and the ✕ closes the window. The QR is drawn inside the sheet: it asks
-nothing more of the internet.
+The cards' window, with no header like the receipt's, shows what the server makes, the same the PDF comes from: one
+table's, its card alone and centred, in a window as narrow as the receipt's; the one of **Print sheet**, the A4 sheet
+with three cards per row. Each card has "Scan to order", the QR, "Table 4" and its zone, and its dashed edge to cut it
+out; on a narrow screen the sheet shrinks to its width. It is called "QR of table 4" or "QR codes of the tables". At
+the bottom, buttons that are only their icon: **Download PDF** brings the PDF of those same tables and **Print on A4**
+prints the A4 sheet (one table's too, with its card in its place on the sheet; in the installed app, through its print
+screen; in the browser, through its dialog); both wait for what it shows to arrive. In one table's,
+**Print on the receipt printer** sends its card to the printer with Printing's Receipt function, and a notice names the
+printer ("Sent to Till.") or says it waits in its queue because no device prints it now. The ✕ closes the window. The
+QR is drawn inside the card: it asks nothing more of the internet.
 
 #### Table page (the customer, with no session)
 <!-- from WORKBOOK.md sha256:0b375781bf54 -->
@@ -238,11 +241,11 @@ delivered, "This business is not taking delivery orders right now") with "Try ag
 under the business's name, with no menu or order; the orders that phone already sent stay under **Your orders**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:00ca70bd6c5f -->
+<!-- from WORKBOOK.md sha256:f9ae3d43cc4f -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
-| QR codes | The list loading; **Print sheet** and **Download the QR codes as PDF**, off until all the tables are in, and if no table the list leaves has a QR; while the PDF is being made, **Download the QR codes as PDF** waits; in the cards' window, the shape of a sheet while it arrives, and **Download PDF** and **Print on A4** wait | "No tables yet", with **Go to Tables** for whoever can add them | The list's, with "Retry"; that of generating or regenerating, in a passing notice with its reason; "The sheet could not be printed.", with the reason when the device gives one; that of downloading the PDF, in a passing notice with its reason ("The QR codes could not be downloaded: …"); if the sheet does not reach the window, "The document could not be loaded", with the server's reason and "Retry" |
+| QR codes | The list loading; **Print sheet** and **Download the QR codes as PDF**, off until all the tables are in, and if no table the list leaves has a QR; while the PDF is being made, **Download the QR codes as PDF** waits; in the cards' window, the shape of a sheet while it arrives, and **Download PDF** and **Print on A4** wait; while the card goes to the receipt printer, its button waits | "No tables yet", with **Go to Tables** for whoever can add them | The list's, with "Retry"; that of generating or regenerating, in a passing notice with its reason; "The sheet could not be printed.", with the reason when the device gives one; that of downloading the PDF, in a passing notice with its reason ("The QR codes could not be downloaded: …"); if the sheet does not reach the window, "The document could not be loaded", with the server's reason and "Retry"; that of the receipt printer, in a passing notice with its reason (Printing off, no receipt printer) |
 | Settings | "Loading…"; the zones, loading; while saving, **Save** waits; while the QR is drawn, **Print QR** and **Download QR** wait | The settings, not applicable: until saved, the factory ones. Without zones, "No delivery zones yet" with "Add one for each area you deliver to, with its postal codes."; with **Orders ahead for delivery** on, instead, "Without delivery zones, nobody can order for delivery." with **Add zone** | "The settings could not be loaded."; that of saving, in a notice above **Save** with its reason; "The delivery zones could not be loaded." with "Retry"; that of saving a zone, in its window and under its field; that of deleting it, in a passing notice; "The link could not be copied: select it and copy it by hand."; "The QR could not be drawn."; "The QR could not be printed." with its reason; that of downloading, in a passing notice |
 | Orders | The list loading; while an order is accepted or rejected, its two buttons wait | "No orders to accept", with "The orders of tables without an open check and those ordered ahead will show up here." | The list's, with "Retry"; that of accepting or rejecting, in a passing notice with its reason |
 | Order-ahead page | Those of the Table page | Those of the Table page | Those of the Table page, except the QR's, which there is none of here; with neither pickup nor delivery, "This business is not taking pickup orders right now" (or "… delivery orders right now", if it only delivered) with "Try again later or call the restaurant.", with only the business's name; an empty field of the order, under the field; a phone that is not valid, its reason from Customers; "That time has already passed: pick a later one."; "There is no pickup at that time: pick a time within today's opening hours." ("There is no delivery at that time…", for delivery); "We do not deliver to that postal code.", under **Postal code**; their zone's minimum order, above **Send order**; if the business turns one of the two off while ordering, its reason in the order, which stays with the other one to be sent |
@@ -303,7 +306,7 @@ QR.
 Involved: ONLINE_ORDER-F02, TABLE-F02, TABLE-F04
 
 ### ONLINE_ORDER-F02 See, print and download the tables' QR sheet
-<!-- from WORKBOOK.md sha256:f508d84858c6 -->
+<!-- from WORKBOOK.md sha256:5400031e4faf -->
 Status: done
 Actor: owner, administrator or manager; the assistant, with the session of whoever speaks, gives the list and the PDF
 Screen: QR codes
@@ -314,19 +317,25 @@ Steps:
    to cut out and leave on each table, of the tables the list leaves (the ticked ones, those of the filter's zone or
    every one). The tables with no QR yet are not on it, and the screen says how many there are. In the window, **Print
    on A4** prints it and **Download PDF** brings it as a PDF.
-3. For a single table (the one whose QR was regenerated), **View QR** on its row opens the window with only its own,
-   with the same two buttons.
+3. For a single table (the one whose QR was regenerated), **View QR** on its row opens the window with its card alone,
+   with the same two buttons and a third, **Print on the receipt printer**, which sends it to the business's receipt
+   printer (the one with Printing's Receipt function): a notice names the printer. Talking to the assistant ("print
+   table 4's QR code on the receipt printer"), it does the same.
 4. To have it as a file, press **Download the QR codes as PDF**: it brings one A4 PDF with the same cards, of the tables
    the list leaves: the ones you tick with their box or, with none ticked, those of the zone chosen in the **Zone**
    filter, and every one without a filter. Talking to the assistant ("give me the QR codes of the terrace tables as a
    PDF"), it hands over the same file.
 In: the tables and their zones, from Tables.
-Out: nothing; it only reads, prints and downloads.
+Out: a job in Printing's queue, the table's card, when it goes to the receipt printer; the rest only reads, prints on
+the device and downloads.
 If it fails: without tables, "No tables yet", with **Go to Tables**; if the device does not print, "The sheet could not
 be printed.", with its reason when it gives one; if the sheet does not reach the window, "The document could not be
 loaded", with the reason and "Retry"; if none of the tables chosen has a QR, **Print sheet** and **Download the QR codes
 as PDF** stay off (through the API, "None of these tables has a QR yet: generate it first."); if the server cannot make the PDF, "The QR codes could not be
-downloaded: The PDF cannot be made right now. Try again later."; whoever cannot see the tables' QR codes does not see
+downloaded: The PDF cannot be made right now. Try again later."; on the receipt printer, with Printing off, "Printing
+is off: turn it on in Apps to print on the receipt printer.", with no printer with the Receipt function, "There is no
+receipt printer: add one in Printing to print the QR.", and a table with no QR, "This table has no QR yet: generate it
+first.", printing nothing; whoever may not print in Printing gets its "You do not have permission"; whoever cannot see the tables' QR codes does not see
 the tab ("You do not have permission" through the API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
 
@@ -799,11 +808,12 @@ which only names it on that card. The same with the delivery zones: the read of 
 only names it on the card of what changes or deletes it, and the zones are given by the list.
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:6e1fe7fbabc7 -->
+<!-- from WORKBOOK.md sha256:7420c607421a -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Gives a table a new code; the previous one stops working at once | regenerate the tables' QR codes (+ see tables) | F01 | `online_order.qr_code.regenerate` |
+| Sends a table's QR card to the receipt printer: it asks Printing, by its name, for a job with the `qr_card` paper ("Scan to order", the table, its zone and the address of its page) for the Receipt function, and says which printer prints it or that it waits in its queue. A table with no QR (409 `online_order.no_qr_code`), Printing off (409 `online_order.printing_off`) or no printer with the Receipt function (409 `online_order.no_receipt_printer`) leave nothing in the queue | see the tables' QR codes (+ see tables, print in Printing) | F02 | `online_order.qr_code.print` |
 | Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes and the modifiers of each one, at the menu's price; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, or a delivery order with the name, the phone, the address, the postal code and the delivery time, which always waits; the delivery one adds to its total the delivery charge of its postal code's zone (without a zone, 409 `online_order.no_delivery_zone`) and its dishes must reach the zone's minimum order (409 `online_order.below_minimum`); with orders ahead for pickup, or delivery orders, off, it saves nothing (409 `online_order.pickup_off` or `online_order.delivery_off`) | anyone with the table's QR or the order-ahead address, without a session | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
 | Cancels an order of a code's table that nobody has accepted or rejected yet, by the id its sending answered: it stops waiting and goes into no check. One already decided, accepted, rejected or cancelled (409 `online_order.order_decided`), another table's or one that does not exist (404 `online_order.order_not_found`), a code that opens no table (404 `online_order.qr_not_active`) or too many cancellations in a row from the table or in the business (429) change nothing | anyone with the table's QR, without a session | F19 | `online_order.public.cancel` |
 | Starts the card payment of the check the customer had before them, if it is still the only open check of a code's table: Redsys records the payment and gives its page and the signed form, which comes back to that table's page; with the check split (409 `online_order.check_split`), if it is no longer the table's open check (409 `online_order.check_changed`), with Redsys off (409 `online_order.pay_with_staff`) or after too many attempts in a row from the table or in the business (429), it starts nothing | anyone with the table's QR, without a session, with Redsys on | REDSYS-F03 | `online_order.public.pay` |
