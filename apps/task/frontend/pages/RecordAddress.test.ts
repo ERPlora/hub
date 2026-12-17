@@ -127,14 +127,14 @@ describe('Tasks: a task’s sheet has its own address, in «All» and in «My ta
     expect(s.query()).toEqual({ view: 'mine' });
     await s.result('task.task.mine', page(ROWS));
     await s.act('table', 'rowClick', ROWS[1]);
-    expect([s.tables()[0].props('testid'), ...shown(s)]).toEqual(['task-mine', 't2', true, 't2']);
+    expect([(s.tables()[0].props() as Record<string, unknown>).testid, ...shown(s)]).toEqual(['task-mine', 't2', true, 't2']);
     expect(s.query()).toEqual({ view: 'mine', 'mine.open': 't2', 'mine.modal': 'record' });
   });
 
   it('a link to one of my tasks opens «My tasks» with its sheet', async () => {
     const path = '/task/tasks?view=mine&mine.open=t2&mine.modal=record';
     const s = await setup({ mine: true, path, answers: { [DETAIL]: [200, ROWS[1]] } });
-    expect([s.tables()[0].props('testid'), ...shown(s)]).toEqual(['task-mine', 't2', true, 't2']);
+    expect([(s.tables()[0].props() as Record<string, unknown>).testid, ...shown(s)]).toEqual(['task-mine', 't2', true, 't2']);
     expect(s.query()).toEqual({ view: 'mine', 'mine.open': 't2', 'mine.modal': 'record' });
   });
 
