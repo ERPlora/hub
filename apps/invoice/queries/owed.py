@@ -7,18 +7,16 @@ from django.db.models.functions import Coalesce
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
-from apps.invoice.models import RECTIFYING_TYPES, Invoice
-from apps.invoice.queries.overdue import overdue
+from apps.invoice.models import Invoice
+from apps.invoice.queries.overdue import overdue, pending
 from apps.invoice.schemas.owed import OwedIn, OwedOut
 
 
 def still_owed(own: QuerySet[Invoice]) -> QuerySet[Invoice]:
     """The documents of ``own`` still to be collected, each with what is left of it (``left``)."""
     taken = own.filter(rectifies=OuterRef("pk")).order_by().values("rectifies").annotate(total=Sum("total_amount"))
-    return (
-        own.filter(status=Invoice.Status.ISSUED, substitutions__isnull=True)
-        .exclude(invoice_type__in=RECTIFYING_TYPES)
-        .annotate(left=F("total_amount") - F("withholding_amount") + Coalesce(Subquery(taken.values("total")), 0))
+    return own.filter(pending()).annotate(
+        left=F("total_amount") - F("withholding_amount") + Coalesce(Subquery(taken.values("total")), 0)
     )
 
 

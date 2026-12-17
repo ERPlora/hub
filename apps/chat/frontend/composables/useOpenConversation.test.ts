@@ -1,24 +1,13 @@
-// The conversation open over the list lives in the address (`?conversation=<id>`), so the bell, the device's notice and
-// the team's email open it. Opening it is a step of the history that Back undoes; closing it with its own button goes
-// back to the list, or puts the list in its place when the entry behind is not that list.
+// The conversation open over the list lives in the address (`?conversation=<id>`), so the team's email opens it. Opening
+// it is a step of the history that Back undoes; closing it with its own button goes back to the list, or puts the list in
+// its place when the entry behind is not that list.
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
-import { createRouter, createWebHistory, type Router } from 'vue-router';
+import type { Router } from 'vue-router';
 
+import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
 import { useOpenConversation } from './useOpenConversation';
-
-const blank = { template: '<div />' };
-
-/** The browser's own history with these entries, the last one on view; Back is held, so a test reads whether it was
- *  asked for. */
-async function browserAt(...addresses: string[]): Promise<{ router: Router; back: MockInstance }> {
-  window.history.replaceState(null, '', '/');
-  const router = createRouter({ history: createWebHistory(), routes: [{ path: '/:any(.*)*', component: blank }] });
-  for (const address of addresses) await router.push(address);
-  await router.isReady();
-  return { router, back: vi.spyOn(router, 'back').mockImplementation(() => undefined) };
-}
 
 function opened(router: Router) {
   let got!: ReturnType<typeof useOpenConversation>;

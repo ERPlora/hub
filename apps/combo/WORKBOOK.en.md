@@ -656,7 +656,7 @@ the assistant does not offer it. Through the assistant, a name that fits several
 Involved: COMBO-F03, COMBO-F04, COMBO-F17, COMBO-F18
 
 ### COMBO-F17 See the published menus from a phone, without a session
-<!-- from WORKBOOK.md sha256:3f4154119092 -->
+<!-- from WORKBOOK.md sha256:be8caa6aedf4 -->
 Status: done
 Actor: customer (without a session)
 Screen: Menus page (`/p/<business>/menu`, on the business's address)
@@ -666,9 +666,10 @@ Steps:
    design, its palette and its background (light or dark as the website; in "Automatic", as the phone) and its letters,
    with the website's bar and footer from edge to edge and with its design's character (in Bold, dark and in capitals;
    in Minimal, the name in spaced capitals and the footer without a band). The bar carries the business's logo and
-   name, which lead to the website, its links ("Our menus", marked, "Book" if the business takes bookings online and
-   the website's sections, which lead to each one) and "Log in"; on a phone or a tablet upright, the links fold behind
-   "Menu". The footer carries the name, its line, "Our menus", the sections, "Log in" and the credit. Without a
+   name, which lead to the website, its links ("Our menus", marked, "Book" if the business takes bookings online,
+   "Chat" if the website carries it, which opens the chat's page, and the website's sections, which lead to each one)
+   and "Log in"; on a phone or a tablet upright, the links fold behind "Menu". The footer carries the name, its line,
+   "Our menus", "Chat" if the website carries it, the sections, "Log in" and the credit. Without a
    published website, the business's logo and name head the page.
 3. With more than one menu published, below there is a tab per menu, with its name and in the order of the list of
    menus, and only the chosen one shows: on opening, the first. The address remembers the open menu: on reloading it,

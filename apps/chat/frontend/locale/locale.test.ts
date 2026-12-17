@@ -16,6 +16,7 @@ describe('chat catalogues (en source + es)', () => {
       'chat.settings.title': 'the app’s name, «Chat», in both languages',
       'chat.door.title': 'the app’s name, «Chat», in both languages',
       'chat.conversations.title': 'the app’s name, «Chat», in both languages',
+      'chat.bar.label': 'the topbar’s button is the app’s name, «Chat», in both languages',
       'chat.website.visible': '«Visible» is spelt the same in both languages',
     },
   });

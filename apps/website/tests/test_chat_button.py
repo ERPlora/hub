@@ -1,6 +1,8 @@
 """The chat's button on the published page: there while the business's Chat is open and wants it, painted as a round
-button with the chat's icon and no text, labelled for the business in the visitor's language. How Chat is asked (by
-its read's name, kept a minute) is in ``test_app_pages.py``."""
+button with the chat's icon and no text, labelled for the business in the visitor's language, with «Chat» in the bar and
+in the footer. On the business's address the button and the links open the chat page in the same window over the page,
+a frame that loads it the first time the window opens; on its own domain, where the chat page is not, they lead to the
+page on its address. How Chat is asked (by its read's name, kept a minute) is in ``test_app_pages.py``."""
 
 import re
 
@@ -14,7 +16,13 @@ from apps.website.schemas import TEMPLATES
 from apps.website.tests.conftest import HUB_DB, A, full_content
 
 CHAT_URL = f"/p/{A.key}/chat"
-BUTTON = re.compile(r"<a\b([^>]*\bdata-ep-chat\b[^>]*)>(.*?)</a>", re.S)
+#: Its address on erplora.com, where a page painted for its own domain sends the chat.
+OWN_ADDRESS = f"https://{A.key}.erplora.com/"
+LINK = re.compile(r"<a\b([^>]*\bdata-ep-chat(?![-\w])[^>]*)>(.*?)</a>", re.S)
+BUTTON = re.compile(r"<button\b([^>]*\bdata-ep-chat(?![-\w])[^>]*)>(.*?)</button>", re.S)
+#: «Chat» in the bar and in the footer.
+NAV = re.compile(r"<a\b([^>]*\bdata-ep-chat-link\b[^>]*)>(.*?)</a>", re.S)
+WINDOW = re.compile(r"<div\b([^>]*\bdata-ep-chat-window\b[^>]*)>(.*)</div>", re.S)
 
 
 def button() -> str:
@@ -63,17 +71,25 @@ def test_chat_is_asked_by_nobody_who_may_read_only_its_page():
 )
 def test_its_label_names_the_business_in_the_visitor_s_language(lang, name, label):
     with translation.override(lang):
-        assert chat_button.view(CHAT_URL, name) == {"href": CHAT_URL, "label": label}
+        assert chat_button.view(CHAT_URL, name) == {"href": CHAT_URL, "label": label, "link": "Chat"}
+
+
+@pytest.mark.parametrize(("lang", "close"), [("en", "Close"), ("es", "Cerrar")])
+def test_in_a_window_it_names_the_window_s_close_button_too(lang, close):
+    with translation.override(lang):
+        said = chat_button.view(CHAT_URL, "Pepe's Bistro", window=True)
+    assert (said["href"], said["window"], said["close"]) == (CHAT_URL, True, close)
 
 
 def test_without_an_address_there_is_no_button():
     assert chat_button.view("", "Pepe's Bistro") == {}
+    assert chat_button.view("", "Pepe's Bistro", window=True) == {}
 
 
 # On the page
 
 
-def page(template: str = "classic", lang: str = "en", chat_url: str = CHAT_URL) -> str:
+def page(template: str = "classic", lang: str = "en", chat_url: str = CHAT_URL, hub_address: str = "") -> str:
     return render_site(
         template,
         {"palette": "ocean"},
@@ -82,8 +98,13 @@ def page(template: str = "classic", lang: str = "en", chat_url: str = CHAT_URL) 
         name="a",
         currency="EUR",
         catalog={},
+        hub_address=hub_address,
         links={"chat": chat_url},
     )
+
+
+def classes(attributes: str) -> set[str]:
+    return set(re.search(r'class="([^"]*)"', attributes).group(1).split())
 
 
 @pytest.mark.usefixtures("website_manifest")
@@ -91,24 +112,109 @@ def page(template: str = "classic", lang: str = "en", chat_url: str = CHAT_URL) 
 def test_every_template_paints_a_round_button_at_the_bottom_right_with_the_chat_icon_and_no_text(template):
     html = page(template)
     [(attributes, inside)] = BUTTON.findall(html)
-    assert f'href="{CHAT_URL}"' in attributes
+    assert 'type="button"' in attributes
     assert 'aria-label="Write to Pepe&#x27;s Bistro"' in attributes
     assert 'title="Write to Pepe&#x27;s Bistro"' in attributes
-    classes = set(re.search(r'class="([^"]*)"', attributes).group(1).split())
-    assert {"btn", "btn-primary", "rounded-circle", "position-fixed", "bottom-0", "end-0", "ws-chat"} <= classes
+    assert {"btn", "btn-primary", "rounded-circle", "position-fixed", "bottom-0", "end-0", "ws-chat"} <= classes(attributes)
     # Bootstrap's ``shadow`` is !important: it would hide the button's focus ring (ws-chat draws both).
-    assert "shadow" not in classes
+    assert "shadow" not in classes(attributes)
     assert re.fullmatch(r'\s*<span class="ws-icon ws-icon-chat[^"]*" aria-hidden="true"></span>\s*', inside)
     # Over everything else, as the page's last element.
-    assert html.index("data-ep-chat") > html.index('data-ep-section="footer"')
+    assert BUTTON.search(html).start() > html.index('data-ep-section="footer"')
 
 
 @pytest.mark.usefixtures("website_manifest")
-def test_the_button_speaks_the_visitor_s_language():
-    assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in page(lang="es")
+@pytest.mark.parametrize("template", TEMPLATES)
+def test_the_button_opens_the_chat_page_in_a_window_whose_frame_waits_to_load_it(template):
+    # By Bootstrap's data attributes, without a script on the page: its bundle loads the frame the first time it opens.
+    html = page(template)
+    [(attributes, _)] = BUTTON.findall(html)
+    assert 'data-bs-toggle="modal"' in attributes
+    assert 'data-bs-target="#ws-chat-window"' in attributes
+    assert 'aria-haspopup="dialog"' in attributes
+    [(window, inside)] = WINDOW.findall(html)
+    assert 'id="ws-chat-window"' in window
+    assert {"modal", "fade", "ws-chat-window"} <= classes(window)
+    assert 'aria-label="Write to Pepe&#x27;s Bistro"' in window
+    assert re.search(r'class="modal-dialog[^"]*\bmodal-fullscreen-sm-down\b', inside)
+    [close] = re.findall(r"<button\b[^>]*\bbtn-close\b[^>]*>", inside)
+    assert 'data-bs-dismiss="modal"' in close
+    assert ('aria-label="Close"' in close, 'title="Close"' in close) == (True, True)
+    [frame] = re.findall(r"<iframe\b[^>]*>", inside)
+    assert f'data-src="{CHAT_URL}"' in frame
+    assert 'title="Write to Pepe&#x27;s Bistro"' in frame
+    assert " src=" not in frame
+    assert LINK.findall(html) == []
+    assert html.index("data-ep-chat-window") > html.index('data-ep-section="footer"')
+
+
+def nav(html: str) -> list[tuple[str, str, str]]:
+    """Where each «Chat» of the page leads, what it says and the part of the page it is in."""
+    footer = html.index('data-ep-section="footer"')
+    return [
+        (re.search(r'href="([^"]*)"', attributes).group(1), text.strip(), "footer" if found.start() > footer else "bar")
+        for found in NAV.finditer(html)
+        for attributes, text in [found.groups()]
+    ]
+
+
+@pytest.mark.usefixtures("website_manifest")
+@pytest.mark.parametrize("template", TEMPLATES)
+def test_the_bar_and_the_footer_link_to_the_chat_opening_the_same_window(template):
+    html = page(template)
+    assert nav(html) == [(CHAT_URL, "Chat", "bar"), (CHAT_URL, "Chat", "footer")]
+    for attributes, _ in NAV.findall(html):
+        assert 'data-bs-toggle="modal"' in attributes
+        assert 'data-bs-target="#ws-chat-window"' in attributes
+        assert ('role="button"' in attributes, 'aria-haspopup="dialog"' in attributes) == (True, True)
+    assert len(WINDOW.findall(html)) == 1
+    assert html.count('id="ws-chat-window"') == 1
+    bar = html[html.index('data-ep-section="topbar"') : html.index('data-ep-section="hero"')]
+    assert bar.index("data-ep-chat-link") < bar.index('href="#about"')
+
+
+@pytest.mark.usefixtures("website_manifest")
+def test_the_links_say_chat_in_spanish_too():
+    assert [text for _, text, _ in nav(page(lang="es"))] == ["Chat", "Chat"]
+
+
+@pytest.mark.usefixtures("website_manifest")
+@pytest.mark.parametrize("template", TEMPLATES)
+def test_with_every_section_hidden_the_bar_still_opens_to_the_chat(template):
+    hidden = {"hidden": True}
+    content = full_content(about=hidden, catalog=hidden, gallery=hidden, reviews=hidden, contact=hidden, location=hidden)
+    html = render_site(
+        template, {"palette": "ocean"}, content, "en", name="a", currency="EUR", catalog={}, links={"chat": CHAT_URL}
+    )
+    assert nav(html) == [(CHAT_URL, "Chat", "bar"), (CHAT_URL, "Chat", "footer")]
+    assert 'data-bs-target="#ws-nav"' in html
+
+
+@pytest.mark.usefixtures("website_manifest")
+def test_the_button_and_its_window_speak_the_visitor_s_language():
+    html = page(lang="es")
+    assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in BUTTON.findall(html)[0][0]
+    assert 'aria-label="Cerrar"' in html
+
+
+@pytest.mark.usefixtures("website_manifest")
+@pytest.mark.parametrize("template", TEMPLATES)
+def test_on_its_own_domain_the_button_leads_to_the_chat_page_on_its_address_without_a_window(template):
+    # There the chat page is another site's: framed, it would lose the cookie its calls send back.
+    html = page(template, chat_url=f"{OWN_ADDRESS}p/{A.key}/chat", hub_address=OWN_ADDRESS)
+    [(attributes, inside)] = LINK.findall(html)
+    assert f'href="{OWN_ADDRESS}p/{A.key}/chat"' in attributes
+    assert 'aria-label="Write to Pepe&#x27;s Bistro"' in attributes
+    assert {"btn", "rounded-circle", "position-fixed", "ws-chat"} <= classes(attributes)
+    assert re.fullmatch(r'\s*<span class="ws-icon ws-icon-chat[^"]*" aria-hidden="true"></span>\s*', inside)
+    assert (BUTTON.findall(html), WINDOW.findall(html), "<iframe" in html) == ([], [], False)
+    own = f"{OWN_ADDRESS}p/{A.key}/chat"
+    assert nav(html) == [(own, "Chat", "bar"), (own, "Chat", "footer")]
+    assert "data-bs-toggle=\"modal\"" not in html
 
 
 @pytest.mark.usefixtures("website_manifest")
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_without_the_chat_s_address_the_page_has_no_button(template):
-    assert "data-ep-chat" not in page(template, chat_url="")
+    html = page(template, chat_url="")
+    assert ("data-ep-chat" in html, "<iframe" in html) == (False, False)

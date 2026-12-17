@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { IonButton, IonSpinner } from '@ionic/vue';
+import { PrivacyNotice } from '@erplora/ui/components';
 import { useRecaptcha } from '@erplora/ui/sdk';
-import { openExternalLink } from '@erplora/ui/shell';
 import { computed, useId } from 'vue';
 
 import { useT } from '../composables/useT';
@@ -28,18 +28,12 @@ function typed(event: Event): void {
 
 <template>
   <div :class="['ob-public-submit', { 'ob-public-submit--protected': recaptchaSiteKey }]">
-    <p
-      class="ob-public-submit__privacy"
-      data-testid="ob-preview-privacy"
-    >
-      {{ $t('online_booking.door.privacy', { business }) }}
-      <a
-        :href="privacyPolicyUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        @click="openExternalLink(privacyPolicyUrl, $event)"
-      >{{ $t('online_booking.door.privacyLink') }}</a>.
-    </p>
+    <PrivacyNotice
+      testid="ob-preview-privacy"
+      :text="$t('online_booking.door.privacy', { business })"
+      :link-label="$t('online_booking.door.privacyLink')"
+      :href="privacyPolicyUrl"
+    />
     <div
       class="ob-public-submit__trap"
       data-testid="ob-preview-trap"
@@ -78,17 +72,6 @@ function typed(event: Event): void {
 .ob-public-submit {
   display: grid;
   gap: 12px;
-}
-.ob-public-submit__privacy {
-  margin: 0;
-  color: var(--ep-text-muted);
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-.ob-public-submit__privacy a {
-  color: var(--ion-color-primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 .ob-public-submit__trap {
   position: absolute;

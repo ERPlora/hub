@@ -36,7 +36,7 @@ def visitor():
 
 
 def linked(monkeypatch, *paths: str) -> None:
-    """The business's other pages that answer: those of ``paths`` (``menu``, ``book``), on the hub's address."""
+    """The business's pages that answer: those of ``paths`` (``menu``, ``book``, ``chat``), on the hub's address."""
     monkeypatch.setattr(
         app_pages,
         "address",
@@ -154,17 +154,19 @@ SECTIONS = [
 
 @HUB_DB
 def test_the_bar_and_the_footer_link_as_the_site_s_own_in_the_visitor_s_language(monkeypatch):
-    # The site's bar: «Our menus», «Book», then its sections; its footer: «Our menus» and its sections, never «Book».
+    # The site's bar: «Our menus», «Book», «Chat», then its sections; its footer: «Our menus», «Chat» and its sections,
+    # never «Book». «Chat» leads to the chat's page: only the website itself opens it in a window.
     save()
     run("website.site.publish")
-    linked(monkeypatch, "menu", "book")
+    linked(monkeypatch, "menu", "book", "chat")
     out = run("website.public.look", ctx=visitor())
     menus, book = {"href": f"/p/{A.key}/menu", "label": "Our menus"}, {"href": f"/p/{A.key}/book", "label": "Book"}
-    assert [link.model_dump() for link in out.bar_links] == [menus, book, *SECTIONS]
-    assert [link.model_dump() for link in out.footer_links] == [menus, *SECTIONS]
+    chat = {"href": f"/p/{A.key}/chat", "label": "Chat"}
+    assert [link.model_dump() for link in out.bar_links] == [menus, book, chat, *SECTIONS]
+    assert [link.model_dump() for link in out.footer_links] == [menus, chat, *SECTIONS]
     assert out.login.model_dump() == {"href": "/auth/login", "label": "Log in"}
     spanish = run("website.public.look", ctx=with_language(visitor(), "es"))
-    assert [link.label for link in spanish.bar_links] == ["Nuestros menús", "Reservar", "Sobre nosotros", "Nuestros servicios", "Contacto", "Dónde estamos"]
+    assert [link.label for link in spanish.bar_links] == ["Nuestros menús", "Reservar", "Chat", "Sobre nosotros", "Nuestros servicios", "Contacto", "Dónde estamos"]
     assert spanish.login.label == "Entrar"
 
 

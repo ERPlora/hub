@@ -5,22 +5,19 @@
 // website», while the team still answers the conversations it had; open again, the customer writes again; closed, an
 // email's link still stops the emails without showing the conversation; the link
 // copied, the QR's sheet printed (the browser's print dialog stood in for) and its PNG downloaded; and the website shows
-// its round button while it is «Visible» and the chat open, which leads to the chat page, and hides it otherwise. Each
+// its round button while it is «Visible» and the chat open, which opens the chat page in a window, and hides it otherwise. Each
 // screen captured in the three sizes, in Spanish.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 import {
   atEachSize,
   BUSINESS,
-  CHAT_APPS,
   CHAT_PAGE,
   chatSettings,
-  chatSpec,
   composerBox,
   conversationOf,
   conversationWindow,
@@ -34,35 +31,21 @@ import {
   sendText,
   startChat,
   teamAt,
+  websiteChatSpec,
 } from './chat-helpers';
-import { forgetWebsiteAnswer, type Site, siteBackOffline } from './website-helpers';
+import { forgetWebsiteAnswer } from './website-helpers';
 
 test.describe.configure({ mode: 'serial' });
 
 const ROSA = `rosa.${Date.now()}@cliente.example`;
-let found: Site | undefined;
-
-const run = chatSpec({
-  apps: [...CHAT_APPS, 'website'],
-  before: async (owner) => {
-    const site = await api<Site>(owner, A, 'GET', '/website/site');
-    expect(site.status).toBe(200);
-    found = site.data;
-    const published = await api(owner, A, 'POST', '/website/site/publish');
-    expect(published.status, JSON.stringify(published.data)).toBe(200);
-  },
-  after: async (owner) => {
-    await chatSettings(owner, { open: true, website_button: false });
-    if (found) await siteBackOffline(owner, found);
-  },
-});
+const run = websiteChatSpec();
 
 const pageSwitch = (page: Page) => shown(page).getByTestId('chat-page-toggle');
 const pageState = (page: Page) => shown(page).getByTestId('chat-page-status');
 const websiteSwitch = (page: Page) => shown(page).getByTestId('chat-website-toggle');
 const websiteState = (page: Page) => shown(page).getByTestId('chat-website-state');
 /** The chat's round button on the website `page` shows. */
-const chatButton = (page: Page) => page.locator('a[data-ep-chat]');
+const chatButton = (page: Page) => page.locator('[data-ep-chat]');
 
 async function save(page: Page): Promise<void> {
   await shown(page).getByTestId('chat-settings-save').click();
@@ -205,7 +188,7 @@ test('CHAT-F04: the link copied, the QR’s sheet printed and its PNG downloaded
   }
 });
 
-test('CHAT-F05: the website shows the round chat button while it is «Visible» and the chat open, and it leads to the chat page', async ({ browser }) => {
+test('CHAT-F05: the website shows the round chat button while it is «Visible» and the chat open, and it opens the chat page', async ({ browser }) => {
   const { context, page } = await teamAt(browser, '/chat/settings');
   await websiteSwitch(page).click();
   await expect(websiteState(page)).toHaveText('Visible');
@@ -224,8 +207,8 @@ test('CHAT-F05: the website shows the round chat button while it is «Visible» 
       expect(view.height - box.y - box.height, 'at the bottom').toBeLessThan(40);
     });
     await button.click();
-    await expect(site).toHaveURL(/\/p\/a\/chat$/);
-    await expect(emailField(site)).toBeVisible();
+    await expect(site.locator('#ws-chat-window iframe')).toHaveAttribute('src', '/p/a/chat');
+    await expect(site.frameLocator('#ws-chat-window iframe').getByTestId('chat-start-email')).toBeVisible();
   });
 
   await chatSettings(context, { open: false });

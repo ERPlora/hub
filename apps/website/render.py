@@ -103,8 +103,9 @@ def render_site(  # noqa: PLR0913
     ``canonical`` is the page's main address, which its head tells search engines (``rel="canonical"``,
     ``public_home``, hub#818); without one, as in the preview, it names none.
     ``links`` are where the page's links to the business's other pages go (``app_pages``): ``chat``, its round button
-    (``chat_button``), ``menus``, in the bar and the footer (``menu_link``), and ``book``, in the bar and first in the
-    header (``booking_link``); without one, that link is not there.
+    (``chat_button``, in a window on the business's address and a link on its own domain), ``menus``, in the bar and
+    the footer (``menu_link``), and ``book``, in the bar and first in the header (``booking_link``); without one, that
+    link is not there.
     Raises ``ValueError`` for an unknown template or an invalid theme or content.
     """
     if template not in TEMPLATES:
@@ -131,7 +132,7 @@ def render_site(  # noqa: PLR0913
             "content": valid_content,
             "body": body,
             "ctas": _calls_to_action(body, book),
-            "chat": chat_view(links.get("chat", ""), site_name),
+            "chat": chat_view(links.get("chat", ""), site_name, window=not hub_address),
             "menus": menus_view(links.get("menus", "")),
             "book": book,
         }
