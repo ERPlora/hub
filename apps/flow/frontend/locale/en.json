@@ -3683,6 +3683,7 @@
         "invoice": "Invoice",
         "kitchen_order": "Kitchen order",
         "prebill": "Pre-bill",
+        "qr_card": "QR card",
         "receipt": "Receipt",
         "ticket": "Ticket"
       },
