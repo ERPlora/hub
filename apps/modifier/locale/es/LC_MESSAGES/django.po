@@ -142,6 +142,9 @@ msgstr "Estas opciones dejan el precio de «%(product)s» por debajo de cero."
 msgid "“%(product)s” is sold by weight or measure: an option with a supplement cannot go with it."
 msgstr "«%(product)s» se vende a peso o por medida: no admite una opción con suplemento."
 
+msgid "“%(option)s” cannot be sold: its tax category is not active in Taxes."
+msgstr "«%(option)s» no se puede vender: su categoría fiscal no está activa en Impuestos."
+
 msgid "Say which group: its id, or its name."
 msgstr "Di qué grupo: su id, o su nombre."
 

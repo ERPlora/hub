@@ -8,10 +8,10 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { type Ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import { refusal } from '../lib/refusal';
 import { placed, type SheetFailure } from '../lib/sheetProblems';
 import type { QuoteOut } from '../operations/quotes';
-import { usePdfDownload } from './usePdfDownload';
 import type { QuoteDraft } from './useQuoteDraft';
 import { useT } from './useT';
 
@@ -75,7 +75,7 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
 function useSheetPdf(quote: Readonly<Ref<QuoteOut | null | undefined>>, sheet: { busy: Ref<boolean>; saved: () => Promise<boolean> }) {
   const client = useLiveClient();
   const { busy, saved } = sheet;
-  const file = usePdfDownload();
+  const file = useFileDownload('invoice.detail.pdf.failed');
 
   async function pdf(): Promise<void> {
     const doc = quote.value;

@@ -160,7 +160,13 @@
       "noPermissionBody": "El balance está oculto, no vale cero."
     },
     "panel": {
-      "result": "Resultado del mes",
+      "result": {
+        "month": "Resultado del mes",
+        "quarter": "Resultado del trimestre",
+        "half": "Resultado del semestre",
+        "year": "Resultado del año",
+        "range": "Resultado del periodo"
+      },
       "monthSummary": "Ingresos {income} · Gastos {expenses}",
       "review": "{n} por revisar",
       "payable": "Pendiente de pagar: {amount}"

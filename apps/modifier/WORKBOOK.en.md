@@ -327,7 +327,7 @@ again." and nothing goes in.
 Involved: SALE-F11, SALE-F42
 
 ### MODIFIER-F07 Charge the supplement: price and VAT
-<!-- from WORKBOOK.md sha256:867ace544c95 -->
+<!-- from WORKBOOK.md sha256:84b6f62163d2 -->
 Status: done
 Actor: system
 Screen: none
@@ -352,8 +352,10 @@ group below its minimum, "Choose at least N in «Group»."; above its maximum, "
 «Group»."; an option repeated where it cannot be, "«Option» cannot be chosen more than once."; some
 discounts that would take the dish below zero, "These options take the price of «Dish» below zero.";
 an option with a supplement on an item sold by weight or by measure, "«Item» is sold by weight or
-measure: an option with a supplement cannot go with it.". The line does not go in.
-Involved: SALE-F11
+measure: an option with a supplement cannot go with it."; an option with a tax category of its own that was
+deactivated in Taxes, "«Option» cannot be sold: its tax category is not active in Taxes.", until it is restored
+or it gets another one. The line does not go in.
+Involved: SALE-F11, TAX-F21
 
 ### MODIFIER-F08 Have the supplement show on the kitchen ticket
 <!-- from WORKBOOK.md sha256:cce3f0aa7225 -->

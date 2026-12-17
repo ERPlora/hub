@@ -1328,12 +1328,12 @@ msgid "photo"
 msgstr "foto"
 
 #: models.py:238
-msgid "appearance"
-msgstr "apariencia"
+msgid "theme"
+msgstr "tema"
 
 #: models.py:239
-msgid "palette"
-msgstr "paleta"
+msgid "theme palette"
+msgstr "paleta de tema"
 
 #: models.py:243
 msgid "profile"

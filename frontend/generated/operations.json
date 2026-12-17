@@ -523,6 +523,18 @@
     "method": "post",
     "path": "/api/tax/categories"
   },
+  "tax.category.rename": {
+    "method": "post",
+    "path": "/api/tax/categories/rename"
+  },
+  "tax.category.deactivate": {
+    "method": "post",
+    "path": "/api/tax/categories/deactivate"
+  },
+  "tax.category.activate": {
+    "method": "post",
+    "path": "/api/tax/categories/activate"
+  },
   "tax.rule.list": {
     "method": "get",
     "path": "/api/tax/rules"
@@ -1618,6 +1630,10 @@
   "online_order.qr_code.list": {
     "method": "get",
     "path": "/api/online_order/qr_codes"
+  },
+  "online_order.qr_code.pdf": {
+    "method": "get",
+    "path": "/api/online_order/qr_codes/pdf"
   },
   "online_order.qr_code.regenerate": {
     "method": "post",

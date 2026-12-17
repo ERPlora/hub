@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from live.errors import Conflict
 
 from apps.inventory.models import Unit
+from apps.tax.queries.categories import chargeable
 
 OPTION_NOT_OFFERED = _("This option is not offered with this product.")
 CHOICE_BELOW_MIN = _("Choose at least %(min)s in “%(group)s”.")
@@ -15,6 +16,7 @@ CHOICE_ABOVE_MAX = _("Choose at most %(max)s in “%(group)s”.")
 OPTION_REPEATED = _("“%(option)s” cannot be chosen more than once.")
 PRICE_BELOW_ZERO = _("These options take the price of “%(product)s” below zero.")
 PRICED_BY_MEASURE = _("“%(product)s” is sold by weight or measure: an option with a supplement cannot go with it.")
+OPTION_UNTAXED = _("“%(option)s” cannot be sold: its tax category is not active in Taxes.")
 
 #: What a pick that taxes differently carries to its own line, besides how many.
 OWN_LINE_FIELDS = ("option_id", "group_id", "name", "kitchen_name", "tax_category_key", "price_delta")
@@ -50,7 +52,10 @@ def _check_group(group, chosen: Counter) -> None:
 
 def pick(option, group, product) -> dict:
     """One choice at its catalog price, with what the kitchen reads and its allergens; on a line of its own when it
-    taxes differently from ``product``."""
+    taxes differently from ``product``. One with a tax category of its own that Taxes deactivated is not sold, as a
+    product with one is not."""
+    if option.tax_category is not None and not chargeable(option.tax_category):
+        raise _refuse("modifier.tax_category_missing", str(OPTION_UNTAXED) % {"option": option.name})
     return {
         "option_id": option.id,
         "group_id": group.id,

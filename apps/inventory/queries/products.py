@@ -22,13 +22,14 @@ from apps.inventory.schemas.products import (
     SaleProductPage,
 )
 from apps.inventory.schemas.stock import LowStockListIn, LowStockPage
+from apps.tax.queries.categories import chargeable, not_chargeable
 from base import images
 from base.queries.catalog_images import image_suggestion, titled_search
 from base.ordering import list_order_for
 from base.text_search import contains_text
 
 #: Products that cannot be sold for lack of a live tax category.
-UNTAXED = Q(tax_category__isnull=True) | Q(tax_category__is_active=False)
+UNTAXED = not_chargeable()
 #: On sale: what the till offers (INVENTORY-F27). A sold-out article (INVENTORY-F29) stays active, off the till.
 ON_SALE = Q(is_active=True, is_sold_out=False)
 
@@ -52,7 +53,7 @@ def tracks_stock(product: Product, settings: Settings) -> bool:
 
 def needs_tax_setup(product: Product) -> bool:
     """No tax category, or one that Taxes deactivated: it cannot be sold until it has one."""
-    return product.tax_category is None or not product.tax_category.is_active
+    return not chargeable(product.tax_category)
 
 
 def load_product(product_id: UUID, scope: Scope) -> dict | None:

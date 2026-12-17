@@ -67,7 +67,8 @@ def _live(scope: Scope) -> QuerySet[Site]:
     return Site.objects.filter(LIVE)
 
 
-def _live_site(scope: Scope) -> Site:
+def live_site(scope: Scope) -> Site:
+    """``scope``'s live publication; 404 ``app_inactive`` while the module is off, ``website.not_published`` without one."""
     site = _live(scope).first()
     if site is None:
         raise NotFound(str(NOT_PUBLISHED), code="website.not_published")
@@ -121,7 +122,7 @@ def _without_hidden(content: dict) -> dict:
 )
 def public_site(ctx: OperationContext, data: NoIn) -> dict:
     _count_visitor(ctx)
-    site = _live_site(ctx.scope)
+    site = live_site(ctx.scope)
     published = site.published_content
     return {
         "version": site.published_version,
@@ -144,7 +145,7 @@ def public_site(ctx: OperationContext, data: NoIn) -> dict:
 )
 def public_catalog(ctx: OperationContext, data: NoIn) -> dict:
     _count_visitor(ctx)
-    site = _live_site(ctx.scope)
+    site = live_site(ctx.scope)
     currency = business_currency(ctx.scope)
     key = catalog_cache_key(ctx.scope.key, site.published_version, ctx.language, currency)
     cached = cache.get(key)
@@ -183,7 +184,7 @@ def live_catalog(scope: Scope, content: dict) -> dict[str, Any]:
 )
 def public_reviews(ctx: OperationContext, data: NoIn) -> dict:
     _count_visitor(ctx)
-    site = _live_site(ctx.scope)
+    site = live_site(ctx.scope)
     payload = shown_reviews(ctx.scope.key, site.published_content["content"], site.reviews_snapshot)
     with translation.override(ctx.language):
         view = reviews_view(payload)
