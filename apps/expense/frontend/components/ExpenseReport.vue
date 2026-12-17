@@ -29,14 +29,18 @@ const router = useRouter();
 const period = computed(() => readExpensePeriod(typeof route.query.period === 'string' ? route.query.period : undefined));
 const summary = useLive('expense.balance.summary', () => ({ period: period.value.period }));
 const breakdown = useLive('expense.balance.breakdown', () => ({ period: period.value.period }));
+// A period the server refuses (one that has not started yet) has nothing to count: its reason goes under the picker and
+// the report stays empty, never a failed load with a Retry that cannot help.
 const periodError = computed(() => fieldErrors(summary.error.value).period);
 const amount = (value: number | null) => (value === null ? '—' : formatMoney(value, locale.value, money.value));
 // A live query keeps its last answer while the next one loads: figures of another period are never shown.
 const shown = computed(() => (summary.data.value?.period === period.value.period ? summary.data.value : undefined));
 const shownBreakdown = computed(() => (breakdown.data.value?.period === period.value.period ? breakdown.data.value : undefined));
 const inactive = computed(() => summary.error.value?.code === 'app_inactive');
-const failed = computed(() => summary.status.value === 'error');
-const breakdownFailed = computed(() => breakdown.status.value === 'error');
+const failed = computed(() => summary.status.value === 'error' && !periodError.value);
+const breakdownFailed = computed(() => breakdown.status.value === 'error' && !fieldErrors(breakdown.error.value).period);
+const loading = computed(() => !shown.value && summary.status.value !== 'error');
+const breakdownLoading = computed(() => !shownBreakdown.value && breakdown.status.value !== 'error');
 const restricted = computed(() => {
   const data = shown.value;
   return !!data && [data.income, data.expenses, data.result, data.vat_output, data.vat_input, data.vat_due, data.vat_to_offset, data.payable].some((value) => value === null);
@@ -113,7 +117,7 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
       <ReportFigures
         :period="period"
         :balance="shown"
-        :loading="!shown && !failed"
+        :loading="loading"
         :failed="failed"
         @retry="summary.refresh()"
       />
@@ -130,7 +134,7 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
           :highlight="months.highlight"
           :description="$t('expense.report.byMonthDescription')"
           :format="(value: number) => formatMoney(value, locale, money)"
-          :loading="!shownBreakdown && !breakdownFailed"
+          :loading="breakdownLoading"
           :error="breakdownFailed"
           testid="expense-report-months-chart"
           @retry="breakdown.refresh()"
@@ -146,7 +150,7 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
             :tone="EXPENSES_TONE"
             testid="expense-category"
             :empty-label="$t('expense.balance.noCategories')"
-            :loading="!shownBreakdown && !breakdownFailed"
+            :loading="breakdownLoading"
             :error="breakdownFailed"
             @retry="breakdown.refresh()"
           />
@@ -160,7 +164,7 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
             :tone="EXPENSES_TONE"
             testid="expense-supplier"
             :empty-label="$t('expense.balance.noCategories')"
-            :loading="!shownBreakdown && !breakdownFailed"
+            :loading="breakdownLoading"
             :error="breakdownFailed"
             @retry="breakdown.refresh()"
           />
@@ -183,7 +187,7 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
         >
           <UpcomingList
             :rows="shownBreakdown?.upcoming ?? []"
-            :loading="!shownBreakdown && !breakdownFailed"
+            :loading="breakdownLoading"
             :error="breakdownFailed"
             @retry="breakdown.refresh()"
           />
