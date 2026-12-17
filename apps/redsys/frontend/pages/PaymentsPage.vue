@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Redsys › Online payments: the payments customers made or started from their table's QR, live and newest first, with
 // their receipt to print, the unconfirmed ones to decide and the refunds Redsys has not made to settle. Every decision
-// asks first; a refund is settled by its own id, read when its button is pressed.
+// asks first; a refund is settled by its own id, read when its button is pressed. A payment open in its window has an
+// address of its own.
 import {
   DataTable,
   type DataTableAction,
@@ -13,6 +14,7 @@ import {
   InlineFeedback,
   StatusPill,
   useConfirm,
+  useRecordWindow,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -107,8 +109,13 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
 /** Payments and refunds a decision or a print is running on: their buttons wait. */
 const busy = shallowRef<ReadonlySet<string>>(new Set());
 const printing = shallowRef<string | null>(null);
-/** The payment whose window is open, as its row was when it was touched: the list may move on under it. */
-const selected = shallowRef<PaymentRowOut | null>(null);
+/** The payment whose window is open, as its row was when it was touched (the list may move on under it), by its id: the
+ *  table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: selected, open: detailOpen, show: openDetail } = useRecordWindow<Pick<PaymentRowOut, 'id' | 'title' | 'order_number'>>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('redsys.payment.get', { id }),
+  readError: () => t('redsys.payments.detailError'),
+});
 const commands = {
   'mark-paid': useCommand('redsys.payment.mark_paid'),
   'mark-not-paid': useCommand('redsys.payment.mark_not_paid'),
@@ -173,7 +180,7 @@ async function settleFromRow(row: PaymentRowOut, action: Settlement): Promise<vo
     return;
   }
   if (refunds.length === 1) await settle(refunds[0], action, [row.id]);
-  else selected.value = row;
+  else openDetail(row);
 }
 
 const unconfirmed = (row: PaymentRowOut): boolean => canDecide.value && row.status === 'unconfirmed';
@@ -230,6 +237,7 @@ function decideSelected(action: Decision): void {
       v-if="!blocked"
       v-model:search="table.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       testid="redsys-payments"
       fill
       server-side
@@ -256,7 +264,7 @@ function decideSelected(action: Decision): void {
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
-      @row-click="selected = $event"
+      @row-click="openDetail"
       @action="onAction"
       @retry="refresh()"
     >
@@ -278,11 +286,10 @@ function decideSelected(action: Decision): void {
       </template>
     </DataTable>
     <PaymentDetailModal
-      v-if="selected"
+      v-if="detailOpen && selected"
+      v-model:open="detailOpen"
       :payment-id="selected.id"
-      :open="true"
       :busy="busy"
-      @update:open="selected = null"
       @print="printing ??= selected.id"
       @decide="decideSelected"
       @settle="settle($event.refund, $event.action)"
