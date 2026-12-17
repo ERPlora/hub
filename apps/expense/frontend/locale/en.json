@@ -61,12 +61,21 @@
       "reading": "Reading",
       "toReview": "To review",
       "confirmed": "Confirmed",
+      "unpaid": "Pending payment",
+      "overdue": "Overdue",
       "pending": "Pending",
       "duplicate": "Possible duplicate",
       "noData": "No invoice data",
       "invoice": "Invoice",
       "receipt": "Receipt",
-      "all": "All"
+      "all": "All",
+      "figures": {
+        "label": "Totals of the list",
+        "spent": "Spent",
+        "unpaid": "Pending payment",
+        "overdue": "Overdue",
+        "count": "{n} expense | {n} expenses"
+      }
     },
     "categories": {
       "goods": "Goods and materials",

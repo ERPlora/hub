@@ -87,7 +87,7 @@ class ExpenseConfig(LiveAppConfig):
         BellCounter(
             key="payments_due",
             operation="expense.expense.count_due",
-            route="/expense/expenses?status=confirmed&paid=false&period=all",
+            route="/expense/expenses?status=unpaid&period=all",
             label=_("Expenses to pay"),
             icon="ion:time-outline",
             permission="expense.manage",

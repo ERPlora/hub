@@ -16,7 +16,16 @@ from live.operations import INTERNAL, operation
 
 from apps.expense.documents import shown_name
 from apps.expense.models import BankCharge, Expense, ExpenseTaxLine
-from apps.expense.schemas import ExpenseFileIn, ExpenseFileOut, ExpenseListIn, ExpenseOut, ExpensePage, ExpenseRefIn
+from apps.expense.queries.unpaid import status_filter
+from apps.expense.schemas import (
+    ExpenseFileIn,
+    ExpenseFileOut,
+    ExpenseFiltersIn,
+    ExpenseListIn,
+    ExpenseOut,
+    ExpensePage,
+    ExpenseRefIn,
+)
 from base.files.names import served
 from base.ordering import list_order
 from base.text_search import contains_text
@@ -60,7 +69,10 @@ EXPENSE_ORDER = {
 )
 def expense_list(ctx: OperationContext, params: ExpenseListIn) -> dict:
     order = list_order(*EXPENSE_ORDER[params.sort], descending=params.dir == "desc", nulls_last=True)
-    rows = _filtered(_with_no_data(Expense.objects.all()), params).order_by(*order)
+    rows = listed(params)
+    if params.status:
+        rows = rows.filter(status_filter(params.status))
+    rows = rows.order_by(*order)
     amounts = rows.annotate(base=Coalesce(Sum("tax_lines__base"), 0), vat=Coalesce(Sum("tax_lines__tax"), 0))
     page = list(amounts[params.offset : params.offset + params.limit])
     flagged = _flagged(page)
@@ -69,11 +81,12 @@ def expense_list(ctx: OperationContext, params: ExpenseListIn) -> dict:
     return {"rows": page, "total": rows.count(), "limit": params.limit, "offset": params.offset}
 
 
-def _filtered(rows: QuerySet[Expense], params: ExpenseListIn) -> QuerySet[Expense]:
+def listed(params: ExpenseFiltersIn) -> QuerySet[Expense]:
+    """The expenses the list keeps for its search and filters, whatever their status."""
+    rows = _with_no_data(Expense.objects.all())
     if params.search:
         rows = rows.filter(contains_text(params.search, "supplier_name", "supplier_tax_id", "number"))
     exact = {
-        "status": params.status,
         "kind": params.kind,
         "category": params.category,
         "paid": params.paid,
