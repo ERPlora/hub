@@ -1861,6 +1861,7 @@
       "invoice__invoice__revenue_breakdown": "Leer el desglose de los ingresos de un periodo",
       "reports__report__list": "Buscar informes guardados",
       "expense__balance__breakdown": "Leer los gastos por categoría y los próximos vencimientos",
+      "expense__balance__payable": "Leer lo pendiente de pagar a proveedores y los próximos vencimientos",
       "expense__balance__summary": "Leer el balance de ingresos y gastos",
       "expense__charge__candidates": "Buscar los gastos con los que vincular un cargo del banco",
       "expense__charge__link": "Vincular un cargo del banco con un gasto",
