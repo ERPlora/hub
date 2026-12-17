@@ -171,3 +171,10 @@ def test_the_page_carries_the_sheet_s_look_in_itself():
 
 def test_the_page_is_the_screen_s_own_and_never_an_assistant_tool():
     assert registry["online_order.qr_code.page"].ai is INTERNAL
+
+
+def test_on_screen_the_sheet_keeps_the_margins_of_its_paper():
+    regenerate(make_table("1"))
+    [look] = re.findall(r"<style>(.*?)</style>", run("online_order.qr_code.page").html, re.S)
+    margin = re.search(r"@page \{ size: A4; margin: (\d+mm); \}", look).group(1)
+    assert re.search(rf"@media screen \{{ \.qr-sheet \{{ padding: {margin}; \}} \}}", look)

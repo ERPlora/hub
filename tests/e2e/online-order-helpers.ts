@@ -279,6 +279,39 @@ export async function standInForThePrintDialog(context: BrowserContext): Promise
   });
 }
 
+/** The window of the tables' QR cards (`QrCardsWindow`), the page the server sent into its frame and its two buttons. */
+export function qrWindow(page: Page) {
+  const modal = page.locator('[data-testid=online-order-qr-window-modal]');
+  const frame = '[data-testid=online-order-qr-window-page-frame]';
+  return {
+    modal,
+    sheet: modal.frameLocator(frame).locator('.qr-sheet'),
+    download: modal.locator('[data-testid=online-order-qr-window-download]'),
+    print: modal.locator('[data-testid=online-order-qr-window-print]'),
+    close: modal.locator('[data-testid=online-order-qr-window-close]'),
+    /** Each card of the page: its words and whether its QR is drawn inside the page. */
+    cards: (): Promise<PrintedQr['cards']> =>
+      modal
+        .frameLocator(frame)
+        .locator('.qr-card')
+        .evaluateAll((cards) =>
+          cards.map((card) => ({
+            words: [...card.querySelectorAll('p')].map((line) => (line.textContent ?? '').trim()).join(' '),
+            drawn: (card.querySelector('img')?.getAttribute('src') ?? '').startsWith('data:image/png;base64,'),
+          })),
+        ),
+    /** From now on, counts the prints of the page the window holds instead of opening the print dialog. */
+    countPrints: async (): Promise<() => Promise<number>> => {
+      await modal.locator(frame).evaluate((element: HTMLIFrameElement) => {
+        const state = window as unknown as { qrPrints: number };
+        state.qrPrints = 0;
+        if (element.contentWindow) element.contentWindow.print = () => (state.qrPrints += 1);
+      });
+      return () => page.evaluate(() => (window as unknown as { qrPrints: number }).qrPrints);
+    },
+  };
+}
+
 /** What `page` has printed so far, through the stand-in of `standInForThePrintDialog`. */
 export const printedQr = (page: Page) => page.evaluate(() => (window as unknown as { printed: PrintedQr }).printed);
 

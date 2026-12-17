@@ -3,6 +3,8 @@
 @page { size: A4; margin: 12mm; }
 body { margin: 0; color: #000; background: #fff; font-family: sans-serif; }
 .qr-sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+/* On screen the sheet keeps the margins of its paper, which only printing gives it. */
+@media screen { .qr-sheet { padding: 12mm; } }
 .qr-card { break-inside: avoid; padding: 5mm 3mm; border: 0.3mm dashed #000; text-align: center; }
 .qr-card p { margin: 0; }
 .qr-card__scan, .qr-card__detail { font-size: 11pt; }
