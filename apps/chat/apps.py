@@ -44,6 +44,8 @@ class ChatConfig(LiveAppConfig):
     # The page base's public door serves without a session at /p/<slug>/chat: whoever opens it holds ``chat.public``
     # and nothing else.
     public_pages = {"chat": "chat.public"}
+    # The business's website opens that page in a window, a frame of its own host.
+    public_framed = {"chat"}
     # A message carries up to 20 MB of photos and files, a third bigger in base64.
     public_body_bytes = 28 * 1024 * 1024
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included).
@@ -89,12 +91,13 @@ class ChatConfig(LiveAppConfig):
             permission="chat.manage",
         ),
     ]
-    # The bell counts the conversations with a message of a customer nobody of the team has read (CHAT-F14).
+    # The bell counts the conversations with a message of a customer nobody of the team has read (CHAT-F14); its button
+    # opens the chat window over the screen in view, which nobody has to leave to answer.
     bell = [
         BellCounter(
             key="unread",
             operation="chat.conversation.count_unread",
-            route="/chat/conversations",
+            route="/chat/window",
             label=_("Unread chat conversations"),
             icon="ion:chatbubbles-outline",
             permission="chat.reply",
@@ -108,14 +111,14 @@ class ChatConfig(LiveAppConfig):
         )
     ]
     # The installed app tells the device of each new message of a customer, with who and what they wrote; a tap opens
-    # that conversation.
+    # that conversation in the chat window over the screen in view.
     notices = [
         DeviceNotice(
             key="unread",
             operation="chat.conversation.notices",
             title=[_("Chat · {display_name}"), _("New chat message")],
             body=["{last_message_preview}"],
-            route="/chat/conversations?conversation={id}",
+            route="/chat/window?conversation={id}",
             permission="chat.reply",
             refresh_on=[MESSAGE_RECEIVED],
         )

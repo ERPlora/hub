@@ -6,6 +6,7 @@
 import { SupportChat } from '@erplora/ui/components';
 import { untitledIconButtons } from '@erplora/ui/testing';
 import { describe, expect, it } from 'vitest';
+import { defineComponent, h } from 'vue';
 
 import {
   type BusinessMountOptions,
@@ -136,6 +137,22 @@ describe('TeamConversation', () => {
     await settle();
     expect(s.text('chat-team-gone')).toBe('msg chat.conversation_not_found');
     expect(s.wrapper.findComponent(SupportChat).exists()).toBe(false);
+  });
+
+  it('puts what its window gives at the start of its head (the topbar’s «Back»), also once the conversation is gone', async () => {
+    const Host = defineComponent(() => () =>
+      h(TeamConversation, { conversationId: CONVERSATION }, { lead: () => h('button', { 'data-testid': 'lead' }, 'Back') }),
+    );
+    const s = await mountTeam(Host);
+    await s.live();
+    await s.result(GET, conversationRow());
+    const head = () => s.find('chat-team-head');
+    expect(head().find('[data-testid=lead]').exists()).toBe(true);
+    expect(head().element.firstElementChild?.getAttribute('data-testid')).toBe('lead');
+    s.net.lastStream().push(errorFrame(s.subId(GET), 'chat.conversation_not_found'));
+    await settle();
+    expect(s.find('chat-team-gone').exists()).toBe(true);
+    expect(head().find('[data-testid=lead]').exists()).toBe(true);
   });
 
   it('speaks Spanish', async () => {

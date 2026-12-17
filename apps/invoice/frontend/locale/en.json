@@ -36,6 +36,7 @@
     },
     "status": {
       "issued": "Issued",
+      "pending": "Still to collect",
       "overdue": "Overdue",
       "paid": "Paid",
       "cancelled": "Cancelled"
@@ -93,7 +94,14 @@
         "markPaid": "Mark as paid",
         "rectify": "Rectify"
       },
-      "noResultsMessage": "Nothing matches your search or filters."
+      "noResultsMessage": "Nothing matches your search or filters.",
+      "figures": {
+        "label": "Totals of the list",
+        "invoiced": "Invoiced",
+        "pending": "Still to collect",
+        "overdue": "Overdue",
+        "count": "{n} invoice | {n} invoices"
+      }
     },
     "filters": {
       "series": "Series",

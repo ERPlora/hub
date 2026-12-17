@@ -1285,6 +1285,7 @@
       "invoice__catalog_item__search": "Look for catalog items for a document",
       "invoice__invoice__list": "Look for invoices",
       "invoice__invoice__owed": "Read what customers owe",
+      "invoice__invoice__totals": "Read what the invoices of a search add up to",
       "sales_order__order__catalog": "Read a customer's catalog with their prices",
       "sales_order__order__create": "Save a sales order",
       "sales_order__order__customers": "Look for customers to take an order for",
@@ -3471,6 +3472,9 @@
       "invoice_base": "From invoices",
       "months": "Months",
       "pending_amount": "Still to collect",
+      "invoiced_amount": "Invoiced",
+      "invoiced_count": "Invoices added up",
+      "overdue_amount": "Overdue amount",
       "previous": "Period before",
       "rates": "By tax rate",
       "ticket_base": "From tickets",
@@ -4097,6 +4101,7 @@
         "cancelled": "Cancelled",
         "issued": "Issued",
         "overdue": "Overdue",
+        "pending": "Still to collect",
         "paid": "Paid"
       },
       "invoice__quote": {
