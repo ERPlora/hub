@@ -29,8 +29,8 @@ import type { AccountOut } from '../operations/accounts';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import type { MessageOut } from '../operations/messages';
 import EmailFields from './EmailFields.vue';
-import ForwardedQuote from './ForwardedQuote.vue';
 import PickedFiles from './PickedFiles.vue';
+import QuotedEmail from './QuotedEmail.vue';
 import SendingLine from './SendingLine.vue';
 
 const props = withDefaults(
@@ -358,40 +358,15 @@ defineExpose({ flush: draft.flush, written: draft.written, answer });
       />
     </template>
     <template
-      v-if="forwarded"
+      v-if="forwarded || (reply && answered)"
       #quote
     >
-      <ForwardedQuote
-        :message="forwarded"
+      <QuotedEmail
+        :message="(forwarded ?? answered)!"
+        :forward="!!forwarded"
         :zone="zone"
         :testid="testid"
       />
     </template>
-    <template
-      v-else-if="reply && answered"
-      #quote
-    >
-      <blockquote
-        class="ei-quote"
-        :data-testid="`${testid}-quote`"
-      >
-        <small>{{ answered.from_name || answered.from_address }} · {{ when(answered.sent_at) }}</small>
-        <p>{{ answered.text }}</p>
-      </blockquote>
-    </template>
   </InboxComposer>
 </template>
-
-<style scoped>
-.ei-quote {
-  margin: 4px 0 8px;
-  padding: 0 0 0 12px;
-  border-inline-start: 3px solid var(--ep-border);
-  color: var(--ep-text-muted);
-  font-size: 0.875rem;
-}
-.ei-quote p {
-  margin: 4px 0 0;
-  white-space: pre-wrap;
-}
-</style>

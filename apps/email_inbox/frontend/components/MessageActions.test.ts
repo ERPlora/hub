@@ -1,15 +1,10 @@
 // The actions of one email of the thread (EMAIL_INBOX-F12, F31, F32, F33): Reply, Reply all and Forward as icons alone,
 // each named and titled, and its «⋮» with «Move to a new conversation», with its icon and its words.
+import { PopoverStub } from '@erplora/ui/testing/ionic';
 import { describe, expect, it } from 'vitest';
-import { defineComponent, h } from 'vue';
 
 import { click, markupText, mountInbox, settle } from '../__tests__/mount-inbox';
 import MessageActions from './MessageActions.vue';
-
-const PopoverStub = defineComponent({
-  props: { isOpen: Boolean },
-  setup: (props, { slots }) => () => (props.isOpen ? h('div', { 'data-stub': 'popover' }, slots.default?.()) : null),
-});
 
 const iconOf = (found: { find: (selector: string) => { element: Element } }) =>
   (found.find('ion-icon').element as HTMLElement & { name?: string }).name;

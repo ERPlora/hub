@@ -193,12 +193,17 @@ def test_a_mailbox_that_does_not_answer_is_asked_again_later_and_stops_no_accoun
     assert fake_mail.received == []
 
 
-def test_an_email_that_left_the_inbox_keeps_its_forward_from_leaving_with_why(photo, luis):
-    draft = forward(luis, photo)
-    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
-    Message.objects.filter(pk=photo.pk).delete()
+def sent_after_its_email_left(user, source: Message, **fields):
+    """A forward of ``source`` sent, ``source`` gone from the inbox, and what the screen asks when «Undo» ends."""
+    draft = forward(user, source, **fields)
+    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(user))
+    Message.objects.filter(pk=source.pk).delete()
+    left = run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(user))
+    return draft, left
 
-    left = run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(luis))
+
+def test_an_email_that_left_the_inbox_keeps_its_forward_from_leaving_with_why(photo, luis):
+    draft, left = sent_after_its_email_left(luis, photo)
 
     assert (left.left, left.reason) == (False, "The email it forwards is no longer in the inbox.")
     assert Draft.objects.get(pk=draft.id).status == "draft"
@@ -215,11 +220,7 @@ def plain(citas) -> Message:
 def test_a_forward_without_files_whose_email_left_the_inbox_goes_back_with_why_and_keeps_what_was_written(
     plain, luis
 ):
-    draft = forward(luis, plain, text="Te reenvío lo de Lucía.")
-    going = run("email_inbox.draft.send", {"id": str(draft.id), "version": draft.version}, as_person(luis))
-    Message.objects.filter(pk=plain.pk).delete()
-
-    left = run("email_inbox.draft.send_now", {"id": str(going.id), "version": going.version}, as_person(luis))
+    draft, left = sent_after_its_email_left(luis, plain, text="Te reenvío lo de Lucía.")
 
     assert (left.left, left.reason) == (False, "The email it forwards is no longer in the inbox.")
     kept = Draft.objects.get(pk=draft.id)
