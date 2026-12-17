@@ -10,12 +10,12 @@ from django.db.models import Count, Expression, F, QuerySet, Sum
 from django.db.models.functions import Coalesce, TruncMonth
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.expense.models import Expense, ExpenseTaxLine
 from apps.expense.queries.expenses import VIEW_BALANCE
-from apps.expense.queries.reminders import unpaid_due
-from apps.expense.schemas import BalanceIn, BalanceOut, BreakdownOut
+from apps.expense.queries.reminders import unpaid, unpaid_due
+from apps.expense.schemas import BalanceIn, BalanceOut, BreakdownOut, NothingIn, PayableOut
 from apps.invoice.revenue_periods import months_back
 from base.business import business_zone
 from base.operations import call
@@ -80,7 +80,7 @@ def summary(ctx: OperationContext, data: BalanceIn) -> dict:
     invoices = ExpenseTaxLine.objects.filter(expense__in=issued.filter(kind=Expense.Kind.INVOICE))
     bases_and_vat = invoices.aggregate(base=Coalesce(Sum("base"), 0), tax=Coalesce(Sum("tax"), 0))
     receipts = issued.filter(kind=Expense.Kind.RECEIPT).aggregate(total=Coalesce(Sum("total"), 0))["total"]
-    owed = _confirmed().filter(paid=False).aggregate(total=Coalesce(Sum("total"), 0), count=Count("id"))
+    owed = _owed()
     expenses = bases_and_vat["base"] + receipts
     # Without the business's totals Invoicing answers none, and so does every figure of this answer.
     income_base, income_tax = income.base or 0, income.tax or 0
@@ -130,8 +130,29 @@ def breakdown(ctx: OperationContext, data: BalanceIn) -> dict:
     }
 
 
+@operation(
+    "expense.balance.payable",
+    kind="query",
+    permission=VIEW_BALANCE,
+    input=NothingIn,
+    output=PayableOut,
+    expose_api=True,
+    # The Panel's own read of what does not depend on its period, so a period the balance refuses keeps it; the
+    # assistant reads the same in the summary and the breakdown.
+    ai=INTERNAL,
+)
+def payable(ctx: OperationContext, data: NothingIn) -> dict:
+    owed = _owed()
+    return {"payable": owed["total"], "payable_count": owed["count"], "upcoming": _upcoming()}
+
+
 def _confirmed() -> QuerySet[Expense]:
     return Expense.objects.filter(status=Expense.Status.CONFIRMED)
+
+
+def _owed() -> dict:
+    """What the confirmed unpaid expenses of any date add up to, and how many they are."""
+    return unpaid().aggregate(total=Coalesce(Sum("total"), 0), count=Count("id"))
 
 
 def _amounts(issued: QuerySet[Expense], on_line: F | Expression, on_expense: F | Expression) -> dict:

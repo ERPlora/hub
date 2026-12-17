@@ -3863,6 +3863,10 @@
     "method": "get",
     "path": "/api/expense/balance/breakdown"
   },
+  "expense.balance.payable": {
+    "method": "get",
+    "path": "/api/expense/balance/payable"
+  },
   "expense.folder.list": {
     "method": "get",
     "path": "/api/expense/folder"

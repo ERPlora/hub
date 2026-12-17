@@ -34,6 +34,7 @@ ROUTES = {
     ("POST", "/expense/suppliers/update", "expense.supplier.update"),
     ("GET", "/expense/balance", "expense.balance.summary"),
     ("GET", "/expense/balance/breakdown", "expense.balance.breakdown"),
+    ("GET", "/expense/balance/payable", "expense.balance.payable"),
     ("GET", "/expense/folder", "expense.folder.list"),
     ("GET", "/expense/bank/charges", "expense.charge.list"),
     ("GET", "/expense/bank/statements", "expense.statement.list"),
