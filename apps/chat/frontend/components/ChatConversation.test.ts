@@ -6,6 +6,7 @@
 // conversation the business blocked lets nobody write in it, and says why above the box.
 import { PrivacyNotice, SupportChat, type SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
+import { Chime } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -21,6 +22,7 @@ import {
   VISITOR,
   writeMessage as write,
 } from '../__tests__/mount-chat';
+import { REREAD_MS } from '../composables/useConversation';
 import ChatConversation from './ChatConversation.vue';
 
 const KEY = 'k'.repeat(43);
@@ -161,6 +163,22 @@ describe('ChatConversation: coming back', () => {
     expect(s.find('support-chat-author').text()).toBe('Marta');
     expect(s.texts()).toHaveLength(2);
     expect(s.find('chat-emails').text()).toContain('You get no emails from this conversation.');
+  });
+
+  it('rings the chime for an answer that comes while it is open, not for those it opened with', async () => {
+    localStorage.setItem(STORED, KEY);
+    const marta = { author: 'agent' as const, author_name: 'Marta' };
+    const first = [message('m1'), message('m2', { ...marta, created_at: '2030-03-05T10:00:00Z' })];
+    const answer = message('m3', { ...marta, created_at: '2030-03-05T10:05:00Z' });
+    const { api } = door({ 'chat.public.messages': [READ(true, first), READ(true, [...first, answer])] });
+    const play = vi.spyOn(Chime.prototype, 'play').mockImplementation(() => undefined);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const s = await open(api);
+    expect(play).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(REREAD_MS);
+    await settle();
+    expect(s.texts()).toHaveLength(3);
+    expect(play).toHaveBeenCalledTimes(1);
   });
 
   it('opens a personal link’s conversation, keeps its key and wipes it from the address bar', async () => {

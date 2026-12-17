@@ -152,7 +152,7 @@ el título va centrado y al inicio si va a la izquierda (una ficha sola ocupa to
 los ajustes del **Chat** (de entrada está apagado) y tiene el chat abierto (CHAT-F05), abajo a la derecha flota un botón
 redondo con el icono del chat, sin texto («Escribir a <negocio>» como etiqueta y título; sin nombre, «Escríbenos»), que
 abre el chat del negocio en una ventana encima de la página, a pantalla completa en el teléfono, con el botón de cerrar
-arriba; el pie deja sitio debajo para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
+arriba; la barra y el pie llevan además «Chat», que abre la misma ventana; el pie deja sitio debajo para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
 si el sistema pide menos movimiento). La pestaña del navegador lleva el logotipo o, sin él, la inicial del nombre en
 el color principal. Se adapta a móvil, tableta y ordenador (Bootstrap 5.3) sin desplazamiento lateral, con la paleta
 elegida en claro o en oscuro; en automático, sigue el dispositivo del visitante y cambia si este cambia con la página
@@ -381,8 +381,9 @@ Pasos:
 3. **Entrar** lleva al acceso de ERPlora y, al entrar, a la app; con la sesión abierta, la dirección abre la app como
    siempre.
 4. Si el negocio ha encendido el botón del chat en los ajustes del Chat (de entrada está apagado) y tiene el chat
-   abierto, el botón redondo del chat de abajo a la derecha abre la página del chat en una ventana encima de la web;
-   una visita que no lo toca no carga el chat.
+   abierto, el botón redondo del chat de abajo a la derecha abre la página del chat en una ventana encima de la web, y
+   «Chat», en la barra y en el pie, abre la misma ventana; al cerrarla, el visitante sigue en el mismo sitio de la
+   página. Una visita que no abre la ventana no carga el chat.
 5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
    de los menús del negocio.
 6. Si Reservas online acepta reservas (su página de reservas está encendida), **Reservar** va en la barra, después de
@@ -404,9 +405,10 @@ como mucho un minuto después de encender o apagar la página de reservas (más 
 la página).
 Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva al acceso del equipo; quien hace más de
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
-misma página: **Entrar**, el botón del chat (allí sin ventana: lleva a la página del chat), «Nuestros menús» y
-**Reservar** llevan a su dirección de erplora.com y, sin página que
-enseñar, el dominio dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón,
+misma página: **Entrar**, el botón del chat y «Chat» (allí sin ventana: llevan a la página del chat), «Nuestros menús»
+y **Reservar** llevan a su dirección de erplora.com y, sin página que
+enseñar, el dominio dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón
+ni «Chat»,
 y con Menús y combos apagada o sin ningún menú publicado, sin «Nuestros menús»; con Reservas online apagada o su
 página de reservas apagada, sin **Reservar**: nunca con un error.
 Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05,
@@ -559,8 +561,9 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   que empieza apagado), y guarda la respuesta un minuto (`chat_button`), así que una visita servida de la página
   guardada no abre transacción. Con el Chat apagado, sin él o si no contesta, no hay botón, nunca un error. En la
   dirección del negocio el botón abre `/p/<slug>/chat` en una ventana encima de la web, un `iframe` del mismo host que
-  la puerta del Chat deja enmarcar (CHAT-F20); por su dominio propio, donde esa página es de otro sitio, es un enlace a
-  la misma página en su dirección de erplora.com.
+  la puerta del Chat deja enmarcar (CHAT-F20), y «Chat», en la barra y en el pie (`_chat_link.html`), abre la misma
+  ventana; por su dominio propio, donde esa página es de otro sitio, el botón y «Chat» son enlaces a la misma página
+  en su dirección de erplora.com.
 - **Reservas online**, solo si está activa en el negocio: la página pública le pregunta por el nombre de su consulta
   `online_booking.public.page` (ONLINE_BOOKING-F01), con un contexto que solo puede leerla (`online_booking.public`), y
   guarda la respuesta un minuto (`booking_link`); con la página de reservas apagada la consulta dice que no existe
