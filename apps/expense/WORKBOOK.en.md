@@ -153,8 +153,8 @@ Two sections, side by side when they fit, with a single "Save":
   expenses are overdue now and how many fall due within that time.
 
 ### On the Home
-<!-- from WORKBOOK.md sha256:163e9b9f400c -->
-A panel with the month's balance — income, expenses and result — and the expenses to review and still to pay, which opens the app's Dashboard.
+<!-- from WORKBOOK.md sha256:c2eaba6d5f66 -->
+A panel with the balance — income, expenses and result — of the period chosen in it (Month, Quarter, Half-year, Year or "Dates", with the same selector as the Dashboard), and the expenses to review and still to pay; it opens the app's Dashboard on that period.
 
 ### In Files
 <!-- from WORKBOOK.md sha256:e226c83f1edb -->
@@ -179,7 +179,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:b5a5a71ab14f -->
+<!-- from WORKBOOK.md sha256:e1f9a9182a36 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -195,7 +195,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F10 | See the expenses and the ones left to review | done |
 | EXPENSE-F11 | See and correct a supplier | done |
 | EXPENSE-F12 | See the balance of income and expenses | done |
-| EXPENSE-F13 | See the month's balance on the Home | done |
+| EXPENSE-F13 | See the period's balance on the Home | done |
 | EXPENSE-F14 | See the expenses' documents in Files | done |
 | EXPENSE-F15 | Ask the assistant about the expenses and the balance | done |
 | EXPENSE-F16 | Pick up a reading left half-way | done |
@@ -474,16 +474,21 @@ If it fails: "The balance could not be loaded" with the reason and "Retry". A pe
 also dates that start after today, gives that same notice with the reason "That period has not started yet.".
 Involved: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
-### EXPENSE-F13 See the month's balance on the Home
-<!-- from WORKBOOK.md sha256:b0a389c1fca5 -->
+### EXPENSE-F13 See the period's balance on the Home
+<!-- from WORKBOOK.md sha256:01718e0e8297 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Home
 Steps:
-1. Open the **Home**: the balance panel of the month gives the income, the expenses and the result.
-2. Tap it to open the app's Dashboard (EXPENSE-F12).
-In: the same as EXPENSE-F12, for this month.
-Out: nothing saved.
+1. Open the **Home**: the balance panel gives the income, the expenses and the result of the period, with the
+   same selector as the app's Dashboard (EXPENSE-F12): Month, Quarter, Half-year or Year, with arrows to the
+   previous and the next one, or "Dates", with a start date and an end date.
+2. Choose another kind of period: the panel remembers it on this device and, back on the Home, opens on the
+   current period of that kind. The dates chosen with "Dates" last for that visit.
+3. Tap it to open the app's Dashboard (EXPENSE-F12) on the same period.
+In: the same as EXPENSE-F12, for the chosen period; if none was ever chosen, the current month.
+Out: nothing saved in the business; the device remembers the kind of period, not the period reached with the
+arrows nor the dates chosen.
 If it fails: the panel says it could not be loaded, without covering the rest of the Home.
 Involved: EXPENSE-F12
 

@@ -100,7 +100,7 @@ def test_every_operation_is_described_for_the_assistant():
     # The assistant uses the app by voice and text with the user's own session: it sees every
     # operation, and a write says how risky it is (high: fiscal, bulk).
     ops = {name: op for name, op in registry.items() if name.startswith("tax.")}
-    assert len(ops) == 19
+    assert len(ops) == 22
     assert {name for name, op in ops.items() if op.ai is INTERNAL} == INTERNAL_READS
     for name, op in ops.items():
         if name in INTERNAL_READS:

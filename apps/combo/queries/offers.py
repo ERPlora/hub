@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.combo.models import ChoiceOption, Combo
 from apps.inventory.models import Unit
 from apps.tax.models import TaxCategory
+from apps.tax.queries.categories import chargeable
 
 from .dish_options import TAKEAWAY_CATEGORY, takeaway_key
 
@@ -34,7 +35,7 @@ def sold_by_unit(product) -> bool:
 def premises_key(product) -> str | None:
     """The product's tax category, while Taxes has it active."""
     tax = product.tax_category
-    return tax.key if tax and tax.is_active else None
+    return tax.key if chargeable(tax) else None
 
 
 def away_key(product, targets: frozenset[str]) -> str | None:
@@ -72,9 +73,7 @@ def blockers(combo: Combo, targets: frozenset[str]) -> list[dict]:
                 "group_id": None,
             }
         )
-    if combo.supply_kind == Combo.SupplyKind.SERVICE and not (
-        combo.tax_category and combo.tax_category.is_active
-    ):
+    if combo.supply_kind == Combo.SupplyKind.SERVICE and not chargeable(combo.tax_category):
         found.append(
             {
                 "code": "combo.tax_category_inactive",
