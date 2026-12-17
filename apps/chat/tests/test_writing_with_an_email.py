@@ -28,7 +28,7 @@ from .conftest import events as recorded
 pytestmark = HUB_DB
 
 CARMEN = "carmen@correo.example"
-BASE = f"https://{A.key}.{settings.HUB_BASE_DOMAIN}/p/{A.key}/chat"
+BASE = f"https://{A.key}.{settings.HUB_BASE_DOMAIN}/chat"
 OTHER_DEVICE = "198.51.100.9"
 PHOTO = {"name": "color.jpg", "content_type": "image/jpeg", "data": base64.b64encode(b"\xff\xd8JPG").decode()}
 
@@ -54,7 +54,7 @@ def answer(chat: Conversation, text: str):
 
 
 def link(chat: Conversation) -> str:
-    return f"{BASE}#{key_of(chat)}"
+    return f"{BASE}/{key_of(chat)}"
 
 
 # ── The message ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -132,7 +132,7 @@ def test_the_link_goes_to_the_email_after_the_commit_in_the_conversation_s_langu
         link(chat),
         "",
         "Si no has sido tú, no tienes que hacer nada.",
-        f"Dejar de recibir estos correos: {link(chat)}&emails=off",
+        f"Dejar de recibir estos correos: {link(chat)}?emails=off",
     ]
     message = Message.objects.get(text="¿Me reserváis el sábado?")
     assert email.extra_headers["Message-ID"].startswith(f"<{message.id}@")
@@ -235,7 +235,7 @@ def test_whoever_writes_with_another_s_email_reads_nothing_of_their_conversation
             run(name, payload, impostor.ctx())
 
     [email] = mail.outbox
-    [key] = re.findall(rf"{re.escape(BASE)}#([\w-]+)$", email.body, flags=re.MULTILINE)
+    [key] = re.findall(rf"{re.escape(BASE)}/([\w-]+)$", email.body, flags=re.MULTILINE)
     owner = Browser(address="192.0.2.44")
     texts = [message.text for message in owner.call("chat.public.messages", {"key": key}).messages]
     assert texts == ["Este es el color", "Lo tenemos", "¿Qué me dijisteis?"]

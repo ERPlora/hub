@@ -3,7 +3,8 @@
 // with the email above the box and who uses the data under it, an email missing or not an address said under its
 // field, and the first message, which reaches the team's list as a new open conversation with something unread; past
 // five files the box says so; a text with a photo, shown in place, and a PDF, a link with its size, each opened in its
-// own tab; coming back in the same browser, the email's link in another, a link that opens nothing, and the same email
+// own tab; coming back in the same browser, the email's link (`/chat/<key>`) in another, a link that opens nothing, and
+// the same email
 // in a third, whose message goes in the conversation without showing anything of it while its link goes to that email,
 // which then opens it all; and the device's limit reached with real calls, said above the box with the draft kept. Each
 // screen captured in the three sizes, in Spanish.
@@ -13,6 +14,7 @@ import { shown } from './page-on-view';
 import {
   atEachSize,
   BUSINESS,
+  CHAT_PAGE,
   chatSpec,
   composerBox,
   conversationOf,
@@ -130,9 +132,9 @@ test('CHAT-F11: the same browser keeps the conversation, the email’s link open
   const key = await keptKey(page);
   const other = await customerBrowser(browser);
   try {
-    await openChat(other.page, `#${key}`);
+    await openChat(other.page, `/${key}`);
     await expect(messagesBy(other.page, 'customer')).toHaveCount(2);
-    await expect(other.page).toHaveURL(/\/p\/a\/chat$/);
+    await expect(other.page, 'the link’s address stays as it is').toHaveURL(`${CHAT_PAGE}/${key}`);
     expect(await keptKey(other.page), 'the link’s browser keeps it from then on').toBe(key);
     await other.page.reload();
     await expect(messagesBy(other.page, 'customer')).toHaveCount(2);
@@ -142,7 +144,7 @@ test('CHAT-F11: the same browser keeps the conversation, the email’s link open
 
   const lost = await customerBrowser(browser);
   try {
-    await openChat(lost.page, '#esta-llave-no-abre-nada');
+    await openChat(lost.page, `/${'A'.repeat(43)}`);
     const notice = shown(lost.page).getByTestId('chat-start-lost');
     await expect(notice).toHaveText('Este enlace ya no abre ninguna conversación. Puedes empezar otra.');
     await expect(emailField(lost.page)).toBeVisible();
@@ -169,7 +171,7 @@ test('CHAT-F11: the same browser keeps the conversation, the email’s link open
 
   const owner = await customerBrowser(browser);
   try {
-    await openChat(owner.page, `#${key}`);
+    await openChat(owner.page, `/${key}`);
     await expect(messagesBy(owner.page, 'customer')).toHaveCount(3);
     await expect(messagesBy(owner.page, 'customer').last()).toContainText(ELSEWHERE);
   } finally {

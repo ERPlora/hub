@@ -336,9 +336,9 @@ def test_an_open_chat_that_wants_it_puts_its_button_on_the_page(client):
     # flow: WEBSITE-F10 — at the bottom right, opening the chat page on the business's address in a window.
     open_chat()
     publish()
-    assert chat_windows(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    assert chat_windows(visit(client).content.decode()) == ["/chat"]
     assert chat_links(visit(client).content.decode()) == []
-    assert chat_nav(visit(client).content.decode()) == [f"/p/{A.key}/chat"] * 2
+    assert chat_nav(visit(client).content.decode()) == ["/chat"] * 2
     assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in visit(client, language="es").content.decode()
 
 
@@ -362,13 +362,13 @@ def test_with_the_chat_closed_the_page_has_no_button_nor_link(client):
 def test_the_kept_page_follows_the_chat_s_switch_within_a_minute(client, monkeypatch):
     open_chat()
     publish()
-    assert chat_buttons(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    assert chat_buttons(visit(client).content.decode()) == ["/chat"]
     run("chat.settings.update", {"website_button": False})
     later(monkeypatch, 61)
     assert chat_buttons(visit(client).content.decode()) == []
     run("chat.settings.update", {"website_button": True})
     later(monkeypatch, 122)
-    assert chat_buttons(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    assert chat_buttons(visit(client).content.decode()) == ["/chat"]
     # One page kept for the publication, painted again each time.
     assert len(chat_buttons(cache.get(page_cache_key(A.key, 1, "en", local_day(""), "EUR"))["html"])) == 1
 

@@ -1,20 +1,19 @@
 <script setup lang="ts">
 // Under the closed chat's notice. Its conversations are not shown, but the link of an email to stop the emails still
-// works: the page reads only whether that conversation gets them and asks, as it does open. Whatever link opened the
-// page, its key leaves the address bar.
+// works: the page reads only whether that conversation gets them and asks, as it does open.
 import { InlineFeedback } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { shallowRef } from 'vue';
 
-import { useConversationKey } from '../composables/useConversationKey';
+import { type ConversationLink, useConversationKey } from '../composables/useConversationKey';
 import { useEmails } from '../composables/useEmails';
 import ChatEmails from './ChatEmails.vue';
 
-const props = defineProps<{ api: ApiClient; slug: string }>();
+const props = defineProps<{ api: ApiClient; slug: string; link: ConversationLink }>();
 
 const NOT_FOUND = 'chat.conversation_not_found';
-const keys = useConversationKey(props.slug);
+const keys = useConversationKey(props.slug, props.link);
 const emails = shallowRef<boolean | null>(null);
 /** Why the link's key opens nothing; '' while it does. */
 const lost = shallowRef('');

@@ -32,6 +32,7 @@
       "retry": "Reintentar",
       "closed": "El chat de {business} no está disponible",
       "toWebsite": "Ir a la web",
+      "backToWebsite": "Volver a la web",
       "conversation": "Chat con {business}",
       "emptyHeading": "¿En qué podemos ayudarte?",
       "businessFallback": "este negocio",

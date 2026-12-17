@@ -17,6 +17,7 @@ from apps.chat.queries.messages import messages_page
 from apps.chat.queries.settings import is_open, settings_row
 from apps.chat.schemas import NoIn
 from apps.chat.schemas.public import PublicMessagesIn, PublicMessagesOut, PublicPageOut
+from base import custom_domains
 from base.operations import business_name, privacy_policy_url
 from base.public_home import website_enabled
 from base.queries.business_logo import logo_url
@@ -45,15 +46,23 @@ def of_email(email: str, *, lock: bool = False) -> Conversation | None:
 def public_page(ctx: OperationContext, data: NoIn) -> dict:
     row = settings_row()
     opened = is_open(row)
-    published = ctx.request is not None and website_enabled(ctx.request)
     return {
         "business_name": business_name(ctx.scope),
         "logo_url": logo_url(ctx.scope),
         "privacy_policy_url": privacy_policy_url(),
         "open": opened,
         "website_button": opened and row is not None and row.website_button,
-        "website_url": "/" if published else "",
+        "website_url": website_url(ctx.request),
     }
+
+
+def website_url(request) -> str:
+    """Where the business's published website is: its own domain while the door opens it there, else the root of this
+    address; empty without one."""
+    if request is None or not website_enabled(request):
+        return ""
+    domain = custom_domains.served_on(request.hub)
+    return f"https://{domain}/" if domain else "/"
 
 
 # Not an assistant tool: the messages of the conversation the page's key opens, read again every few seconds.

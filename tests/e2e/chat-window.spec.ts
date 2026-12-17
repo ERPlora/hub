@@ -41,7 +41,7 @@ const frame = (page: Page) => chatWindow(page).locator('iframe');
 /** The chat page inside the window's frame. */
 const chat = (page: Page) => page.frameLocator('#ws-chat-window iframe').locator('body');
 /** The window's frame, to count what its chime rang. */
-const chatFrame = (page: Page): Frame => page.frames().find((one) => new URL(one.url()).pathname === '/p/a/chat')!;
+const chatFrame = (page: Page): Frame => page.frames().find((one) => new URL(one.url()).pathname === '/chat')!;
 /** «Chat» in the bar or in the footer. */
 const chatLink = (page: Page, part: 'topbar' | 'footer') => page.locator(`[data-ep-section="${part}"] [data-ep-chat-link]`);
 /** Long enough for the chat page's next read, every 10 s. */
@@ -81,13 +81,14 @@ test('CHAT-F20: the website’s button opens the chat in a window over it, loade
     await expect(button(page)).toHaveAttribute('aria-label', `Escribir a ${BUSINESS}`);
     await expect(button(page)).toHaveText('');
     await expect(frame(page)).not.toHaveAttribute('src', /./);
-    expect(asked.filter((path) => path.startsWith('/p/a/')), 'nothing of the chat before the button').toEqual([]);
+    expect(asked.filter((path) => path === '/chat' || path.startsWith('/p/a/')), 'nothing of the chat before the button').toEqual([]);
 
     await openWindow(page);
-    await expect(frame(page)).toHaveAttribute('src', '/p/a/chat');
+    await expect(frame(page)).toHaveAttribute('src', '/chat');
     await expect(frame(page)).toHaveAttribute('title', `Escribir a ${BUSINESS}`);
     await expect(chatWindow(page).locator('.btn-close')).toHaveAttribute('aria-label', 'Cerrar');
     await expect(chat(page).getByTestId('chat-door-title')).toHaveText('Chat');
+    await expect(chat(page).getByTestId('chat-door-back'), 'the window’s close button is the way back').toHaveCount(0);
     await chat(page).getByTestId('chat-start-email').locator('input').fill(email);
     await sendText(chat(page), text);
     await expect(chat(page).getByTestId('chat-start-email')).toHaveCount(0);

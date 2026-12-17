@@ -1,7 +1,7 @@
 // A public page's way in through base's public door (`base/public_door.py`), for a visitor without a session: each
 // operation the page names posted to `/p/<slug>/api/<operation>` with its input as the JSON body (never the query
-// string, which servers log: a personal link's token travels in it), and the business's money from the page's own HTML
-// (`public-door`), since a visitor has no session to read `base.business.get` with. With reCAPTCHA on, the block also
+// string, which servers log: a personal link's token travels in it), and the business's slug and money from the page's
+// own HTML (`public-door`), since a visitor has no session to read `base.business.get` with. With reCAPTCHA on, the block also
 // names the page's sends (`base/public_recaptcha.py`): each carries Google's token of its action, a read never asks.
 import type { Money } from '@erplora/ui/components';
 import {
@@ -36,6 +36,7 @@ export interface DoorDeps extends HeaderDeps {
 
 /** What base embeds as `public-door`; `recaptcha` only while it is on, on a page that sends. */
 interface DoorBlock {
+  slug: string;
   currency: string;
   currency_decimals: number;
   recaptcha?: { site_key: string; actions: Record<string, string> };
@@ -60,6 +61,12 @@ function browser(): DoorDeps {
 export interface PublicPage {
   slug: string;
   operations: readonly string[];
+}
+
+/** The slug of the business whose page this is, for a page whose address names none (the chat's `/chat`); '' without
+ *  the block. */
+export function doorSlug(doc: Document = document): string {
+  return readJsonBlock<DoorBlock>('public-door', doc)?.slug ?? '';
 }
 
 /** The shell's trusted script origins on this page: Google's two on a page that sends with reCAPTCHA on, else none. */

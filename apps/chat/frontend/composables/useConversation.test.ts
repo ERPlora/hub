@@ -10,7 +10,7 @@ import { effectScope, nextTick } from 'vue';
 
 import { fakeDoor as door, keysIn } from '../__tests__/mount-chat';
 import { useConversation } from './useConversation';
-import { useConversationKey } from './useConversationKey';
+import { type ConversationLink, NO_LINK, useConversationKey } from './useConversationKey';
 
 const KEY = 'k'.repeat(43);
 const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
@@ -24,11 +24,11 @@ const STORED = 'chat.key.salon-aurora';
 let visibility: DocumentVisibilityState = 'visible';
 let uuids = 0;
 
-/** The conversation of the key this browser kept (`stored`) or of a personal link's fragment (`hash`). */
-function start(api: ApiClient, stored: Record<string, string> = {}, hash = '') {
+/** The conversation of the key this browser kept (`stored`) or of a personal link's (`link`). */
+function start(api: ApiClient, stored: Record<string, string> = {}, link: ConversationLink = NO_LINK) {
   const scope = effectScope();
   const items = new Map(Object.entries(stored));
-  const keys = useConversationKey('salon-aurora', keysIn(items, hash));
+  const keys = useConversationKey('salon-aurora', link, keysIn(items));
   const chat = scope.run(() =>
     useConversation(api, keys, {
       contact: () => ({ email: 'carmen@example.com', website: '' }),
@@ -95,7 +95,7 @@ describe('useConversation', () => {
 
   it('keeps a personal link’s key in place of the one this browser had once it opens its conversation', async () => {
     const { api, calls } = door({ 'chat.public.messages': [{ messages: [message('m1')], has_more: false }] });
-    const { items, scope } = start(api, { [STORED]: 'older' }, `#${KEY}`);
+    const { items, scope } = start(api, { [STORED]: 'older' }, { key: KEY, stopEmails: false });
     await flush();
     expect(calls[0]).toEqual({ op: 'chat.public.messages', input: { key: KEY } });
     expect(items.get(STORED)).toBe(KEY);
@@ -104,7 +104,7 @@ describe('useConversation', () => {
 
   it('a personal link that opens nothing leaves the key this browser had, and says why', async () => {
     const { api } = door({ 'chat.public.messages': [NOT_FOUND] });
-    const { chat, keys, items, scope } = start(api, { [STORED]: 'older' }, `#${KEY}`);
+    const { chat, keys, items, scope } = start(api, { [STORED]: 'older' }, { key: KEY, stopEmails: false });
     await flush();
     expect([keys.key.value, chat.lost.value, items.get(STORED)]).toEqual(['', NOT_FOUND.message, 'older']);
     scope.stop();
@@ -113,7 +113,7 @@ describe('useConversation', () => {
   it('keeps a personal link’s key once a message goes with it, though its first read failed', async () => {
     const busy = new ApiError(503, 'base.hub_busy', 'The business is busy.');
     const { api } = door({ 'chat.public.messages': [busy], 'chat.public.send': { key: KEY, message: message('m1') } });
-    const { chat, items, scope } = start(api, { [STORED]: 'older' }, `#${KEY}`);
+    const { chat, items, scope } = start(api, { [STORED]: 'older' }, { key: KEY, stopEmails: false });
     await flush();
     expect([chat.failed.value, items.get(STORED)]).toEqual([true, 'older']);
     await chat.send({ text: 'Hola', attachments: [] });
@@ -279,7 +279,7 @@ describe('useConversation', () => {
 
   it('a link that opened nothing is no longer said once a message goes with the email', async () => {
     const { api } = door({ 'chat.public.messages': [NOT_FOUND], 'chat.public.send': [{ key: '', message: null }] });
-    const { chat, scope } = start(api, {}, `#${KEY}`);
+    const { chat, scope } = start(api, {}, { key: KEY, stopEmails: false });
     await flush();
     expect(chat.lost.value).toBe(NOT_FOUND.message);
     await chat.send({ text: 'Hola', attachments: [] });

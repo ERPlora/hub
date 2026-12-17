@@ -28,9 +28,16 @@ const routes: RouteRecordRaw[] = [
     }),
     meta: { auth: true },
   },
-  // The chat page a customer opens without a session; base's public door serves its HTML on this path.
+  // The chat page a customer opens without a session, whose HTML base's public door serves at the root of the business's
+  // address: `/chat`, and `/chat/<key>` for an email's link, whose key takes only its exact form (`public_root_pages` of
+  // apps.py), so no other path under `/chat/` is the page's.
   {
-    path: '/p/:slug/chat',
+    path: '/chat',
+    component: () => import('./pages/PublicChatPage.vue'),
+    meta: { auth: false, chrome: false },
+  },
+  {
+    path: '/chat/:key([A-Za-z0-9_-]{43})',
     component: () => import('./pages/PublicChatPage.vue'),
     meta: { auth: false, chrome: false },
   },

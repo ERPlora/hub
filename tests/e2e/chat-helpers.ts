@@ -18,7 +18,7 @@ import { A } from './stack';
 import { type Site, siteBackOffline } from './website-helpers';
 
 export const CHAT_APPS = ['customer', 'chat'] as const;
-export const CHAT_PAGE = `${A}/p/a/chat`;
+export const CHAT_PAGE = `${A}/chat`;
 export const DESK = { width: 1440, height: 900 };
 
 /** The name `a` goes by while a chat spec runs: the chat page and the words of the website carry it. */
@@ -133,9 +133,10 @@ export async function customerBrowser(browser: Browser, size = DESK): Promise<{ 
   return { context, page: await context.newPage() };
 }
 
-/** The chat page opened in `page` (with `hash`, an email's link's), once it has its business. */
-export async function openChat(page: Page, hash = ''): Promise<void> {
-  await page.goto(`${CHAT_PAGE}${hash}`);
+/** The chat page opened in `page` (with `link`, the rest of an email's link: `/<key>`, `/<key>?emails=off`), once it has
+ *  its business. */
+export async function openChat(page: Page, link = ''): Promise<void> {
+  await page.goto(`${CHAT_PAGE}${link}`);
   await expect(page.getByTestId('chat-door-loading')).toHaveCount(0);
   await expect(page.getByTestId('chat-door-title')).toHaveText('Chat');
 }

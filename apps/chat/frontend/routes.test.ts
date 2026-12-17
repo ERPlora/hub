@@ -1,7 +1,8 @@
 // The chat app's `routes.ts`: routes → pages and nothing else (main.ts reads the default export). The team's conversations
 // and the settings, behind a session; the address that opens the topbar's chat window over the screen in view; the chat
-// page base's public door serves without one (`/p/<slug>/chat`); the chat's piece that runs on every screen and its piece
-// of the topbar, which are no screens.
+// page base's public door serves without one, `/chat` and `/chat/<key>` of the business's address, whose key takes only
+// its exact form so every other path under `/chat/` stays the team's; the chat's piece that runs on every screen and its
+// piece of the topbar, which are no screens.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +24,11 @@ vi.mock('./pages/PublicChatPage.vue', () => ({ default: { name: 'PublicChatPage'
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SOURCE = readFileSync(join(HERE, 'routes.ts'), 'utf8');
 const APPS_PY = readFileSync(join(HERE, '..', 'apps.py'), 'utf8');
+
+/** The pattern of the key of the page's address, as `apps.py` declares it (`public_root_pages`). */
+const [, KEY] = /public_root_pages = \{"chat": "([^"]+)"\}/.exec(APPS_PY) ?? [];
+const LINK = `/chat/:key(${KEY})`;
+const A_KEY = 'ycWQMToM6MA8z8A2uboiEDAevJVZqRo2-vGtzY4ziLI';
 
 function route(path: string): RouteRecordRaw {
   const found = routes.find((r) => r.path === path);
@@ -55,7 +61,8 @@ describe('chat routes.ts', () => {
       ['/chat/conversations', true],
       ['/chat/settings', true],
       ['/chat/window', true],
-      ['/p/:slug/chat', false],
+      ['/chat', false],
+      [LINK, false],
       ['/chat/entry', true],
       ['/chat/bar', true],
     ]);
@@ -92,12 +99,21 @@ describe('chat routes.ts', () => {
   });
 
   it('paints the public page without the shell’s menus: a customer is no member of the team', () => {
-    expect(route('/p/:slug/chat').meta?.chrome).toBe(false);
+    expect([route('/chat').meta?.chrome, route(LINK).meta?.chrome]).toEqual([false, false]);
   });
 
-  it('serves the public page on the path base names for it (apps.py `public_pages`)', () => {
+  it('serves the public page at the root of the address base gives it (apps.py `public_pages`)', () => {
     const [, page] = /public_pages = \{"([^"]+)"/.exec(APPS_PY) ?? [];
-    expect(route('/p/:slug/chat').path).toBe(`/p/:slug/${page}`);
+    expect([route('/chat').path, route(LINK).path]).toEqual([`/${page}`, `/${page}/:key(${KEY})`]);
+  });
+
+  it('opens the public page with a key of its exact form alone, and leaves every screen of the team its own', async () => {
+    const { router } = await hubAt('/');
+    const opens = (path: string) => router.resolve(path).matched.at(-1)?.path;
+    expect([opens('/chat'), opens(`/chat/${A_KEY}`), opens(`/chat/${A_KEY}?emails=off`)]).toEqual(['/chat', LINK, LINK]);
+    expect(router.resolve(`/chat/${A_KEY}`).params.key).toBe(A_KEY);
+    for (const path of ['/chat/conversations', '/chat/settings', '/chat/entry', '/chat/bar']) expect(opens(path)).toBe(path);
+    for (const path of [`/chat/${A_KEY.slice(1)}`, `/chat/${A_KEY}x`, `/chat/${A_KEY}/more`]) expect(opens(path)).toBe('/:any(.*)*');
   });
 
   it('every menu entry of apps.py has its page', () => {
@@ -111,7 +127,8 @@ describe('chat routes.ts', () => {
     for (const r of routes.filter((r) => !r.redirect)) expect(typeof r.component).toBe('function');
     expect(await load(route('/chat/conversations'))).toEqual({ name: 'ConversationsPage' });
     expect(await load(route('/chat/settings'))).toEqual({ name: 'SettingsPage' });
-    expect(await load(route('/p/:slug/chat'))).toEqual({ name: 'PublicChatPage' });
+    expect(await load(route('/chat'))).toEqual({ name: 'PublicChatPage' });
+    expect(await load(route(LINK))).toEqual({ name: 'PublicChatPage' });
     expect(await load(route('/chat/entry'))).toEqual({ name: 'ChatEntry' });
     expect(await load(route('/chat/bar'))).toEqual({ name: 'ChatBarButton' });
   });

@@ -2,7 +2,10 @@
 (``/p/<slug>/<page>``, beside the files of ``/p/media`` and ``/p/catalog``).
 
 An app gives a page by naming it in its ``LiveAppConfig``: ``public_pages = {"<page>": "<permission>"}``, its path under
-``/p/<slug>/`` and the one permission of its own that whoever opens it holds. A page whose calls carry files declares the
+``/p/<slug>/`` and the one permission of its own that whoever opens it holds. A page that a customer's personal link opens
+may be at the root of the business's address instead, ``/<page>`` and ``/<page>/<key>``: its app names it in
+``public_root_pages`` with the pattern its key fits (``base.link_keys``), and the route takes only a key of that exact
+form, so no screen of the team under ``/<page>/`` is its. A page whose calls carry files declares the
 largest body they may weigh, ``public_body_bytes`` (Django's ceiling, 2.5 MB, for every other page). A page is framed by
 nobody (``frame-ancestors 'none'``) unless its app names it in ``public_framed``: then only its own host frames it, as
 the business's website does in its chat's window. A permission of another app's, or one the
@@ -11,9 +14,12 @@ business that has the app on and only when ``<slug>`` is that business's own (``
 business is never read from the address, so another's slug is not found.
 
 - ``GET /p/<slug>/<page>``: the SPA's HTML (``base.spa.shell``), whose route of the same path paints the page, with the
-  business's money (``public-door``) for its prices: a visitor has no session to ask for it. ``GET
-  /p/<slug>/<page>/<key>`` is the same HTML, for a route of the page that reads the key (a customer's personal link):
-  the door never reads it, so the HTML is the same whether the key opens anything or not.
+  business's slug, where its calls go, and its money (``public-door``) for its prices: a visitor has no session to ask
+  for it. ``GET /p/<slug>/<page>/<key>`` is the same HTML, for a route of the page that reads the key (a customer's
+  personal link): the door never reads it, so the HTML is the same whether the key opens anything or not.
+- ``GET /<page>`` and ``GET /<page>/<key>`` of a page at the root: the same HTML, which tells the next site nothing of
+  where the visitor comes from (``Referrer-Policy: no-referrer``) and which search engines do not index (``noindex`` in
+  its headers and its head). The key is in the path, which the log never writes (``base.link_keys``).
 - ``POST /p/<slug>/api/<operation>``: an operation asking exactly the page's permission (one of that app's), run in
   this process as nobody signed in, with that permission and nothing else, whoever is signed in. Its input is the JSON
   body, never the query string, which servers log (a customer's personal link travels in it); its answer, the
@@ -24,6 +30,7 @@ business is never read from the address, so another's slug is not found.
 A third party's signed notice comes in by a door of its own, ``base.public_notices``, which opens and runs as this one.
 """
 
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import wraps
@@ -32,6 +39,7 @@ import pydantic
 from django.conf import settings
 from django.core import checks
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
+from django.urls import URLPattern, re_path
 from django.utils.csp import CSP
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
@@ -46,6 +54,7 @@ from ninja.errors import ValidationError
 
 from base import business, public_recaptcha, spa
 from base.activation import off_apps
+from base.link_keys import PUBLIC_ROOT_PAGES, root_pages
 from base.request_body import take_body
 
 #: Where an app names its pages without a session, in its ``LiveAppConfig``, and the largest body their calls take.
@@ -53,8 +62,10 @@ PUBLIC_PAGES = "public_pages"
 PUBLIC_BODY_BYTES = "public_body_bytes"
 #: The pages an app lets its own host frame.
 PUBLIC_FRAMED = "public_framed"
-#: The block of the page's HTML with the business's money.
+#: The block of the page's HTML with the business's slug and its money.
 DOOR_BLOCK_ID = "public-door"
+#: What tells search engines not to index a page at the root, in its headers and in its head.
+NOT_INDEXED = "noindex"
 
 # The hub API's own answer to a failure, for the door's calls: the single envelope, a 422 per field, in the visitor's
 # language.
@@ -70,18 +81,47 @@ class Entry:
     permission: str
     body_bytes: int | None = None
     framed: bool = False
+    #: The pattern of the key of a page at the root of the business's address; empty for a page under ``/p/<slug>/``.
+    root_key: str = ""
 
 
 def pages() -> dict[str, Entry]:
     """Every page the installed apps give, by its path; what ``base.E020`` refuses is left out."""
     return {
-        path: Entry(
-            config.label, permission, getattr(config, PUBLIC_BODY_BYTES, None), path in getattr(config, PUBLIC_FRAMED, ())
-        )
+        path: _entry(config, path, permission)
         for config in all_live_app_configs()
         if not _problems(config)
         for path, permission in getattr(config, PUBLIC_PAGES, {}).items()
     }
+
+
+def _entry(config, path: str, permission: str) -> Entry:
+    return Entry(
+        config.label,
+        permission,
+        getattr(config, PUBLIC_BODY_BYTES, None),
+        path in getattr(config, PUBLIC_FRAMED, ()),
+        getattr(config, PUBLIC_ROOT_PAGES, {}).get(path, ""),
+    )
+
+
+def page_path(name: str, slug: str) -> str:
+    """Where the page ``name`` of the business ``slug`` is, from the root of its address."""
+    return name if name in root_pages() else f"p/{slug}/{name}"
+
+
+def root_routes() -> list[URLPattern]:
+    """The routes of the pages at the root of the business's address: ``/<page>`` and ``/<page>/<key>``, with a key of
+    its exact pattern alone."""
+    return [
+        route
+        for name, entry in pages().items()
+        if entry.root_key
+        for route in (
+            re_path(rf"^{re.escape(name)}/?$", open_root_page, {"name": name}),
+            re_path(rf"^{re.escape(name)}/(?P<key>{entry.root_key})$", open_root_page, {"name": name}),
+        )
+    ]
 
 
 @checks.register("base")
@@ -143,14 +183,29 @@ def enveloped(view: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
 
 @require_safe
 def open_page(request: HttpRequest, slug: str, name: str, key: str = "") -> HttpResponse:
-    entry = opened(request, slug, pages().get(name))
+    entry = pages().get(name)
+    return _served(request, opened(request, slug, None if entry is None or entry.root_key else entry))
+
+
+@require_safe
+def open_root_page(request: HttpRequest, name: str, key: str = "") -> HttpResponse:
+    hub = getattr(request, "hub", None)
+    page = _served(request, opened(request, hub.slug if hub is not None else "", pages().get(name)))
+    page["Referrer-Policy"] = "no-referrer"
+    page["X-Robots-Tag"] = NOT_INDEXED
+    page.content = page.content.replace(b"<head>", f'<head>\n  <meta name="robots" content="{NOT_INDEXED}">'.encode(), 1)
+    return page
+
+
+def _served(request: HttpRequest, entry: Entry) -> HttpResponse:
+    """The page of ``entry``, for this host's business."""
     currency = business.currency_of(request.hub.country)
-    money = {"currency": currency, "currency_decimals": business.currency_decimals(currency)}
+    door = {"slug": request.hub.slug, "currency": currency, "currency_decimals": business.currency_decimals(currency)}
     sends = public_recaptcha.page_block(entry.permission)
     if not sends:
-        page = spa.shell(request, blocks={DOOR_BLOCK_ID: money})
+        page = spa.shell(request, blocks={DOOR_BLOCK_ID: door})
     else:
-        page = public_recaptcha.admit_google(spa.shell(request, blocks={DOOR_BLOCK_ID: {**money, "recaptcha": sends}}))
+        page = public_recaptcha.admit_google(spa.shell(request, blocks={DOOR_BLOCK_ID: {**door, "recaptcha": sends}}))
     return framed_by_its_host(page) if entry.framed else page
 
 

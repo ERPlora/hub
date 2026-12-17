@@ -165,7 +165,7 @@ test('CHAT-F18: the email’s link asks before stopping the emails, the team see
   try {
     const ask = fromEmail.page.locator('ion-modal').filter({ hasText: '¿Dejar de recibir correos de esta conversación?' });
     const emails = shown(fromEmail.page).getByTestId('chat-emails');
-    await openChat(fromEmail.page, `#${key}&emails=off`);
+    await openChat(fromEmail.page, `/${key}?emails=off`);
     await expect(ask).toBeVisible();
     await expect(messagesBy(fromEmail.page, 'customer').first()).toContainText(QUESTION);
     await atEachSize(fromEmail.page, 'emails-ask', () => expect(ask).toBeVisible());
@@ -173,9 +173,7 @@ test('CHAT-F18: the email’s link asks before stopping the emails, the team see
     await expect(ask).toBeHidden();
     await expect(emails).toHaveText('Te mandamos cada respuesta a tu correo.');
 
-    // Only the hash would change: away first, so the link loads the page again.
-    await fromEmail.page.goto('about:blank');
-    await openChat(fromEmail.page, `#${key}&emails=off`);
+    await openChat(fromEmail.page, `/${key}?emails=off`);
     await ask.getByTestId('chat-emails-ask-submit').click();
     await expect(emails).toContainText('No recibes correos de esta conversación.');
     await expect(fromEmail.page.getByTestId('chat-emails-resume')).toBeVisible();

@@ -1,5 +1,6 @@
 """The chat's key: the link of an email's one conversation with a business, which the chat page keeps and its emails
-carry in the address's fragment. The Hub keeps only its SHA-256."""
+carry in the page's address, ``/chat/<key>`` (43 characters of base64url, the form ``public_root_pages`` of ``apps.py``
+takes). The Hub keeps only its SHA-256."""
 
 import base64
 import hashlib

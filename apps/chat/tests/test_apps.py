@@ -1,11 +1,15 @@
 """Chat declares its module metadata, its menu entries, its public page, its permissions and what each role gets."""
 
+import re
+import uuid
+
 from django.apps import apps
 from django.conf import settings
 from django.utils import translation
 from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
+from apps.chat.keys import key_for
 from base import public_door
 from base.home.shown_modules import shell_icon
 
@@ -42,9 +46,21 @@ def test_chat_gives_the_assistant_no_tool():
     assert [op.name for op in registry.values() if op.app_label == "chat" and op.ai_spec()] == []
 
 
-def test_the_chat_page_is_a_public_page_of_its_own():
+def test_the_chat_page_is_a_public_page_of_its_own_at_the_root_of_the_business_s_address():
     assert chat().public_pages == {"chat": "chat.public"}
-    assert public_door.pages()["chat"] == public_door.Entry("chat", "chat.public", 28 * 1024 * 1024, framed=True)
+    key = chat().public_root_pages["chat"]
+    assert public_door.pages()["chat"] == public_door.Entry(
+        "chat", "chat.public", 28 * 1024 * 1024, framed=True, root_key=key
+    )
+
+
+def test_the_address_of_the_page_takes_every_key_the_chat_gives_and_nothing_longer_or_shorter():
+    key = re.compile(chat().public_root_pages["chat"])
+    for email in ("carmen@example.com", " LUIS@Example.com", "x@y.es"):
+        given = key_for(uuid.uuid4(), email)
+        assert key.fullmatch(given)
+        assert not key.fullmatch(given[:-1]) and not key.fullmatch(f"{given}A")
+    assert not key.fullmatch("conversations")
 
 
 def test_its_own_host_frames_the_chat_page_in_the_website_s_window():

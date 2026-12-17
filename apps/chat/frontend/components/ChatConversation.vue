@@ -13,7 +13,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useAnswerRing } from '../composables/useAnswerRing';
 import { useAttachments } from '../composables/useAttachments';
 import { useConversation } from '../composables/useConversation';
-import { useConversationKey } from '../composables/useConversationKey';
+import { type ConversationLink, useConversationKey } from '../composables/useConversationKey';
 import { useEmails } from '../composables/useEmails';
 import { isEmailAddress } from '../lib/email';
 import ChatEmails from './ChatEmails.vue';
@@ -22,6 +22,8 @@ import ChatStart from './ChatStart.vue';
 const props = defineProps<{
   api: ApiClient;
   slug: string;
+  /** What the page's address brings: an email's key, and whether it is the link to stop the emails. */
+  link: ConversationLink;
   /** The business's name, or the words for it when it has none. */
   businessName: string;
   privacyPolicyUrl: string;
@@ -32,7 +34,7 @@ const props = defineProps<{
 const emit = defineEmits<{ closed: [] }>();
 
 const { t } = useBaseI18n();
-const keys = useConversationKey(props.slug);
+const keys = useConversationKey(props.slug, props.link);
 const { key } = keys;
 const email = shallowRef('');
 const website = shallowRef('');

@@ -29,7 +29,7 @@ from base.schemas.scheduler import PendingOut
 RETRY = dt.timedelta(minutes=1)
 #: The tries of one email before it is given up, about two hours after its answer.
 TRIES = 8
-#: The mark of the conversation's link that makes the chat page ask whether to stop these emails.
+#: The query of the conversation's link that makes the chat page ask whether to stop these emails.
 UNSUBSCRIBE_MARK = "emails=off"
 SUBJECT = _("%(business)s answered you in the chat")
 LINK_SUBJECT = _("Your conversation with %(business)s")
@@ -54,10 +54,10 @@ def letter_of(ctx: OperationContext, message: Message) -> dict:
     """The email of ``message`` to the customer of its conversation, in the conversation's language: an answer of the
     team, or the conversation's link for a message of the customer's."""
     conversation = message.conversation
-    link = f"{page_url(ctx)}#{key_of(ctx.scope, conversation)}"
+    link = f"{page_url(ctx)}/{key_of(ctx.scope, conversation)}"
     with translation.override(conversation.language):
         business = business_name(ctx.scope)
-        said = {"business": business, "link": link, "unsubscribe": f"{link}&{UNSUBSCRIBE_MARK}"}
+        said = {"business": business, "link": link, "unsubscribe": f"{link}?{UNSUBSCRIBE_MARK}"}
         if message.author == Message.Author.CUSTOMER:
             subject, template = LINK_SUBJECT, "chat/link_email.txt"
         else:

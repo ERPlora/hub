@@ -78,7 +78,7 @@ def test_the_booking_page_is_the_shell_for_a_visitor_without_a_session(client):
     assert (me["user"], me["permissions"]) == (None, [])
     # A visitor has no session to read the business's money with: the page gets it here, for its prices.
     _, door_block = json_block(response, "public-door")
-    assert door_block == {"currency": "EUR", "currency_decimals": 2}
+    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
     assert "no-store" in response["Cache-Control"]
 
 
@@ -261,7 +261,7 @@ def test_her_link_opens_the_booking_page_whose_calls_read_her_booking(anytime):
     _, me = json_block(response, "session-me")
     assert (me["user"], me["permissions"]) == (None, [])
     _, door_block = json_block(response, "public-door")
-    assert door_block == {"currency": "EUR", "currency_decimals": 2}
+    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
     assert "no-store" in response["Cache-Control"]
     # Her address never leaves the business's host as the referrer of a link she follows.
     assert response["Referrer-Policy"] == "same-origin"

@@ -6,9 +6,12 @@ from live.operations import INTERNAL, operation
 
 from apps.chat.models import Settings
 from apps.chat.schemas import NoIn, SettingsOut
+from base.public_door import page_path
 from base.qr import public_url
 
 MANAGE = "chat.manage"
+#: The chat page, which base's public door serves (``public_pages`` of ``apps.py``).
+PAGE = "chat"
 
 
 def settings_row(lock: bool = False) -> Settings | None:
@@ -22,9 +25,9 @@ def is_open(row: Settings | None) -> bool:
 
 
 def page_url(ctx: OperationContext) -> str:
-    """The chat page's address: ``/p/<slug>/chat`` on the hub's public address."""
+    """The chat page's address: ``/chat`` of the hub's public address."""
     slug = ctx.scope.key
-    return f"{public_url(slug, ctx.request)}p/{slug}/chat"
+    return f"{public_url(slug, ctx.request)}{page_path(PAGE, slug)}"
 
 
 def settings_out(ctx: OperationContext, row: Settings | None) -> dict:

@@ -211,11 +211,11 @@ def test_the_chat_s_button_leaves_the_domain_for_the_chat_page_on_the_business_s
     open_chat()
     publish()
     on_domain = visit(client).content.decode()
-    assert (chat_links(on_domain), chat_windows(on_domain)) == ([f"https://{HOST}/p/{A.key}/chat"], [])
-    assert chat_nav(on_domain) == [f"https://{HOST}/p/{A.key}/chat"] * 2
+    assert (chat_links(on_domain), chat_windows(on_domain)) == ([f"https://{HOST}/chat"], [])
+    assert chat_nav(on_domain) == [f"https://{HOST}/chat"] * 2
     on_address = visit(client, host=SLUG_HOST).content.decode()
-    assert (chat_links(on_address), chat_windows(on_address)) == ([], [f"/p/{A.key}/chat"])
-    assert chat_nav(on_address) == [f"/p/{A.key}/chat"] * 2
+    assert (chat_links(on_address), chat_windows(on_address)) == ([], ["/chat"])
+    assert chat_nav(on_address) == ["/chat"] * 2
 
 
 def test_the_link_to_the_menus_leaves_the_domain_for_the_menus_page_on_the_business_s_own_address(client, connected):

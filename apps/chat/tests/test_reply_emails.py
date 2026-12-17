@@ -44,7 +44,7 @@ pytestmark = HUB_DB
 
 NEXT = "chat.reply_email.next_due"
 CARMEN = "carmen@correo.example"
-BASE = f"https://{A.key}.{settings.HUB_BASE_DOMAIN}/p/{A.key}/chat"
+BASE = f"https://{A.key}.{settings.HUB_BASE_DOMAIN}/chat"
 
 
 @pytest.fixture
@@ -81,7 +81,7 @@ def kept(message) -> Message:
 
 
 def link(chat: Conversation) -> str:
-    return f"{BASE}#{key_of(chat)}"
+    return f"{BASE}/{key_of(chat)}"
 
 
 # ── The operations and the task ───────────────────────────────────────────────────────────────────────────────────
@@ -133,7 +133,7 @@ def test_each_answer_reaches_the_customer_at_once_in_the_conversation_s_language
         f"Seguir en el chat: {link(chat)}",
         "",
         "Para contestar, escribe en el chat: las respuestas a este correo no llegan a nadie.",
-        f"Dejar de recibir estos correos: {link(chat)}&emails=off",
+        f"Dejar de recibir estos correos: {link(chat)}?emails=off",
     ]
     assert email.extra_headers["Message-ID"].startswith(f"<{sent.id}@")
     assert "List-Unsubscribe" not in email.extra_headers
@@ -154,7 +154,7 @@ def test_an_english_conversation_gets_it_in_english(clock, after_commit, salon, 
         f"Continue in the chat: {link(chat)}",
         "",
         "To answer, write in the chat: replies to this email reach nobody.",
-        f"Stop receiving these emails: {link(chat)}&emails=off",
+        f"Stop receiving these emails: {link(chat)}?emails=off",
     ]
 
 
