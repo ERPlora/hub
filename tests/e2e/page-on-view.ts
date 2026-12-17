@@ -1,5 +1,5 @@
 // The page on view: the one the router shows (never a dialog over it), what it marks, what it shows while it loads,
-// the three sizes it is seen at, scrolling to what it paints again and how far it runs past its right edge.
+// the sizes it is seen at, scrolling to what it paints again and how far it runs past its right edge.
 import type { Locator, Page } from '@playwright/test';
 
 /** The three sizes the e2e looks at a screen in: a phone, a tablet and a desk. */
@@ -7,6 +7,12 @@ export const THREE_SIZES = [
   { label: '390', width: 390, height: 844 },
   { label: '834', width: 834, height: 1112 },
   { label: '1440', width: 1440, height: 900 },
+] as const;
+
+/** The three sizes with the low phone before them, where a text that only just fits a phone shows it first. */
+export const FOUR_SIZES = [
+  { label: '375', width: 375, height: 667 },
+  ...THREE_SIZES,
 ] as const;
 
 /** The sizes the fleet checks a screen at: desktop, tablet and a low phone. */
