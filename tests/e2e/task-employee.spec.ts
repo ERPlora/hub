@@ -49,7 +49,7 @@ test('an employee works their own tasks and nobody else’s', async ({ browser }
     await capture(page, 'task-employee-all');
 
     // «My tasks»: the open ones assigned to me; the one I complete stays in its slot, as Done.
-    await shown(page).locator('[data-testid=task-view-mine]').click();
+    await shown(page).locator('[data-testid=task-views-mine]').click();
     await expect(rowOf(page, 'task-mine', ownTitle)).toBeVisible();
     await rowAction(page, 'task-mine', own.id, 'complete');
     await expect(toastSaying(page, 'Task completed')).toBeVisible();
@@ -59,8 +59,8 @@ test('an employee works their own tasks and nobody else’s', async ({ browser }
     await untilStill(page);
     await capture(page, 'task-employee-mine');
     // Leaving the tab lets it go.
-    await shown(page).locator('[data-testid=task-view-all]').click();
-    await shown(page).locator('[data-testid=task-view-mine]').click();
+    await shown(page).locator('[data-testid=task-views-all]').click();
+    await shown(page).locator('[data-testid=task-views-mine]').click();
     await expect(rowOf(page, 'task-mine', ownTitle)).toHaveCount(0);
     expect(second.id).toBeTruthy();
 

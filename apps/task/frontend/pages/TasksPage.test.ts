@@ -225,9 +225,9 @@ describe('TasksPage · All', () => {
 describe('TasksPage · My tasks', () => {
   it('is offered only to whoever has a staff record', async () => {
     const s = await setup({ me: { member: null } });
-    expect(s.wrapper.find('[data-testid="task-view-mine"]').exists()).toBe(false);
+    expect(s.wrapper.find('[data-testid="task-views-mine"]').exists()).toBe(false);
     const withRecord = await setup();
-    expect(withRecord.wrapper.find('[data-testid="task-view-mine"]').exists()).toBe(true);
+    expect(withRecord.wrapper.find('[data-testid="task-views-mine"]').exists()).toBe(true);
   });
 
   it('follows my open tasks and keeps the one I complete in its slot, as done, until I leave the tab', async () => {
@@ -266,7 +266,7 @@ describe('TasksPage · Spanish', () => {
     await s.show(page(ROWS));
     expect(s.cells(0).slice(2, 4)).toEqual(['Por hacer', 'Urgente']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar nº o título…');
-    expect(s.wrapper.find('[data-testid="task-view-mine"]').html()).toContain('Mis tareas');
+    expect(s.wrapper.find('[data-testid="task-views-mine"]').html()).toContain('Mis tareas');
   });
 });
 

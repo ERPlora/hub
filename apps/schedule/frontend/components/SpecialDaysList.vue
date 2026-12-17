@@ -27,8 +27,8 @@ import SpecialDayFormModal from './SpecialDayFormModal.vue';
 
 const t = useT();
 const locale = useLocale();
-const { canAdd, canChange, canDelete, actions, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
-  useRowEditing<SpecialDayOut>('schedule.special_day.delete');
+const { canAdd, canChange, canDelete, actions, record, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
+  useRowEditing('special_day', () => result.value?.rows ?? []);
 
 const table = useServerTable({ sort: 'date' });
 /** The table's filters (its funnel): a filter not in use is absent. */
@@ -116,6 +116,7 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
       v-if="!blocked"
       v-model:search="table.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       testid="schedule-special-days"
       server-side
       searchable

@@ -82,8 +82,9 @@ With **+** you create a task; from its row you start it or complete it, and tapp
 its comments, where you also assign it, edit it or delete it. If you are an employee, you only see your own.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:9447c986e2b8 -->
-At the top, the **All / My tasks** selector ("My tasks" only shows to whoever has a linked record).
+<!-- from WORKBOOK.md sha256:eb869c3a6436 -->
+At the top, the **All / My tasks** tabs ("My tasks" only shows to whoever has a linked record). The tab chosen goes
+in the address: on a reload or when its link is opened, the same one comes back.
 
 **All**: table with the search box "Search no. or title…" (number, title, description, assignee or
 project), columns **Title, No., Status, Priority, Due** and **Assignee**; **Project** exists
@@ -110,7 +111,7 @@ row. The one I complete from its row stays in its place, as done and without act
 change tab.
 
 #### Task (sheet)
-<!-- from WORKBOOK.md sha256:0ccba9c5059b -->
+<!-- from WORKBOOK.md sha256:d02ef4ec7621 -->
 It opens over the list with: **TSK-YYYYMMDD-NNNN — Title**, whole over the lines it needs; its status and its
 priority; the description;
 **Due**, **Completed**, **Assigned to** ("Unassigned"), **Project**, **Created** and **Created by**.
@@ -124,6 +125,11 @@ priority; the description;
 - **Comments ({n})**, the newest at the top, each with its author and its date; below, "Add
   comment…" and **Comment**. The box empties as soon as the comment is accepted; if it is refused, the
   text stays next to the reason.
+
+The sheet has its own address, also the one opened from **My tasks**: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside **Close**, **Copy link**
+(the icon alone) copies that address and says "Link copied"; inside a subtask it does not show, because the address is
+that of the task opened from the list. The browser's or the phone's Back closes it and leaves the list as it was.
 
 ### Projects
 <!-- from WORKBOOK.md sha256:fb8195ec056b -->
@@ -142,12 +148,16 @@ bar); sort by any column, 50 per page. A project's task counters count only the 
 manager; the employee sees the list.
 
 #### Project (sheet)
-<!-- from WORKBOOK.md sha256:a0b0662332d3 -->
+<!-- from WORKBOOK.md sha256:9d3a505f8fe0 -->
 **Name** with its colour, **Active / Inactive** and the **Code**; **Name** and **Color** editable with
 **Save** (the code does not change: it is the project's key); **Deactivate / Activate** (does not send what was
 typed without saving); **Delete** with confirmation; **Tasks in this project** with how many there are, a table in
 pages with Title, Status and No., the most recent first and sortable by any of the three; "New task…" and
 **Add task**, which creates it inside the project.
+
+The sheet has its own address: on a reload or when its link is opened, also in another tab, it comes back open, and on
+a phone it takes the whole screen. At the top, beside **Close**, **Copy link** (the icon alone) copies that address and
+says "Link copied". The browser's or the phone's Back closes it and leaves the list as it was.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:2ed16870b8f2 -->
@@ -230,12 +240,12 @@ If it fails: "The tasks could not be loaded." with **Retry**; through the API, a
 Involved: Staff (the assignee's name)
 
 ### TASK-F03 See my tasks
-<!-- from WORKBOOK.md sha256:b9bec9b2ac7a -->
+<!-- from WORKBOOK.md sha256:3c02f2757584 -->
 Status: done (server and screen)
 Actor: whoever has a record linked to their account, assistant
 Screen: Tasks (My tasks)
 Steps:
-1. Tap **My tasks**.
+1. Tap **My tasks**: the tab goes in the address, and its link opens it as it is.
 2. My **open** tasks show (to do, in progress and blocked): with a date first, the nearest
    at the top; then without a date, the newest first.
 3. The one I complete from its row stays in its place as done until I change tab.
@@ -245,17 +255,18 @@ If it fails: nothing of its own.
 Involved: Staff (my record)
 
 ### TASK-F04 Open a task
-<!-- from WORKBOOK.md sha256:5804d8cac979 -->
+<!-- from WORKBOOK.md sha256:374444d248a6 -->
 Status: done (server and screen)
 Actor: whoever sees it
 Screen: Task (sheet)
 Steps:
-1. Tap the row (or **Detail**): the sheet opens with the header, the description and the details.
+1. Tap the row (or **Detail**): the sheet opens with the header, the description and the details. The sheet has its
+   own address: with **Copy link** it goes to someone else, who opens it as it is, and Back closes it.
 2. Below, its subtasks and its comments. **Open** on a subtask goes into it; **Back** leaves.
 In: the task, by id or, from the assistant, by its number or its title.
 Out: the task, its subtasks and its comments; everything is followed live.
 If it fails: "That task does not exist in this business." (also if it belongs to another person and the employee does not
-see it); several tasks that match the title: it says which.
+see it, and from a link, which leaves the list); several tasks that match the title: it says which.
 Involved: none
 
 ### TASK-F05 Start or change the status
@@ -383,19 +394,20 @@ If it fails: "There is already a project with that code." under the field; a col
 Involved: Staff (the owner)
 
 ### TASK-F13 Open and change a project
-<!-- from WORKBOOK.md sha256:02a5bdd9b4f9 -->
+<!-- from WORKBOOK.md sha256:758260c7bd92 -->
 Status: done (server and screen)
 Actor: everyone opens it; the owner, the administrator and the manager change it
 Screen: Project (sheet)
 Steps:
-1. Tap the row (or **Open**): the sheet shows with its name, its status, its code and its tasks.
+1. Tap the row (or **Open**): the sheet shows with its name, its status, its code and its tasks. The sheet has its
+   own address: with **Copy link** it goes to someone else, who opens it as it is, and Back closes it.
 2. Change name or colour and **Save**; **Deactivate** takes it out of use (it is no longer offered when creating
    tasks, its tasks stay); **Activate** brings it back.
 3. **Add task** creates a task inside the project.
 In: the project, by id or, from the assistant, by its code or its name.
 Out: the project (`task.project.updated`). Saving without changes announces nothing.
-If it fails: "That project does not exist in this business." inside the sheet, which stays open; an empty
-name is not sent.
+If it fails: "That project does not exist in this business." inside the sheet, which stays open; from the link of a
+project that no longer exists, in a notice, and the list stays; an empty name is not sent.
 Involved: BASE-F05
 
 ### TASK-F14 Delete a project

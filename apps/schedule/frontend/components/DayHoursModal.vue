@@ -83,6 +83,8 @@ const canDismiss = useUnsavedFormOnOpen('schedule-day-form', () => ({ weekday: w
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="schedule-day-form"
+    copy-link
+    phone-layout="fullscreen"
     :title="title"
     :submit-label="$t('schedule.hours.form.submit')"
     :pending="saving.pending.value"

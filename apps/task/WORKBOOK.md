@@ -86,7 +86,8 @@ que vencen antes. Con **+** creas una tarea; desde su fila la inicias o la compl
 subtareas y sus comentarios, donde también la asignas, la editas o la borras. Si eres empleado, ves solo las tuyas.
 
 #### Detalle
-Arriba, el selector **Todas / Mis tareas** («Mis tareas» solo sale a quien tiene ficha vinculada).
+Arriba, las pestañas **Todas / Mis tareas** («Mis tareas» solo sale a quien tiene ficha vinculada). La pestaña
+elegida va en la dirección: al recargar o al abrir su enlace vuelve la misma.
 
 **Todas**: tabla con buscador «Buscar nº o título…» (nº, título, descripción, responsable o
 proyecto), columnas **Título, Nº, Estado, Prioridad, Vence** y **Responsable**; **Proyecto** existe
@@ -127,6 +128,12 @@ prioridad; la descripción;
   comentario…» y **Comentar**. La caja se vacía en cuanto el comentario se acepta; si se rechaza, el
   texto se queda junto al motivo.
 
+La hoja tiene su propia dirección, también la que se abre desde **Mis tareas**: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a **Cerrar**, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado»; dentro de una subtarea no sale, porque la
+dirección es la de la tarea abierta desde la lista. El atrás del navegador o del teléfono la cierra y deja la lista
+como estaba.
+
 ### Proyectos
 Aquí están los proyectos que agrupan las tareas, como «Apertura del local», con su código, su nombre, su color y si
 están activos. Con **+** creas uno; al tocarlo se abre con sus tareas, donde cambias su nombre o su color, lo
@@ -147,6 +154,10 @@ responsable; el empleado ve la lista.
 tecleado sin guardar); **Borrar** con confirmación; **Tareas de este proyecto** con cuántas hay, una tabla por páginas
 con Título, Estado y Nº, la más reciente primero y ordenable por cualquiera de las tres; «Nueva tarea…» y
 **Añadir tarea**, que la crea dentro del proyecto.
+
+La hoja tiene su propia dirección: al recargar o al abrir su enlace, también en otra pestaña, vuelve abierta, y en el
+teléfono ocupa toda la pantalla. Arriba, junto a **Cerrar**, **Copiar enlace** (solo el icono) copia esa dirección y
+avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y deja la lista como estaba.
 
 ## Estados de cada pantalla
 
@@ -228,7 +239,7 @@ Estado: hecho (servidor y pantalla)
 Actor: quien tiene ficha vinculada a su cuenta, asistente
 Pantalla: Tareas (Mis tareas)
 Pasos:
-1. Pulsa **Mis tareas**.
+1. Pulsa **Mis tareas**: la pestaña va en la dirección, y su enlace la abre tal cual.
 2. Salen mis tareas **abiertas** (por hacer, en curso y bloqueadas): con fecha primero, la más
    próxima arriba; luego sin fecha, las más nuevas primero.
 3. La que completo desde su fila se queda en su sitio como hecha hasta que cambio de pestaña.
@@ -242,12 +253,13 @@ Estado: hecho (servidor y pantalla)
 Actor: quien la ve
 Pantalla: Tarea (hoja)
 Pasos:
-1. Pulsa la fila (o **Detalle**): se abre la hoja con la cabecera, la descripción y los datos.
+1. Pulsa la fila (o **Detalle**): se abre la hoja con la cabecera, la descripción y los datos. La hoja tiene su
+   propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Debajo, sus subtareas y sus comentarios. **Abrir** en una subtarea entra en ella; **Volver** sale.
 Entra: la tarea, por id o, desde el asistente, por su número o su título.
 Sale: la tarea, sus subtareas y sus comentarios; todo se sigue en vivo.
 Si falla: «Esa tarea no existe en este negocio.» (también si es de otra persona y el empleado no la
-ve); varias tareas que encajan con el título: se dicen cuáles.
+ve, y desde un enlace, que deja la lista); varias tareas que encajan con el título: se dicen cuáles.
 Implicados: ninguno
 
 ### TASK-F05 Iniciar o cambiar el estado
@@ -371,14 +383,15 @@ Estado: hecho (servidor y pantalla)
 Actor: todos lo abren; lo cambian el propietario, el administrador y el responsable
 Pantalla: Proyecto (hoja)
 Pasos:
-1. Pulsa la fila (o **Abrir**): la hoja sale con su nombre, su estado, su código y sus tareas.
+1. Pulsa la fila (o **Abrir**): la hoja sale con su nombre, su estado, su código y sus tareas. La hoja tiene su
+   propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Cambia nombre o color y **Guardar**; **Desactivar** lo saca de uso (deja de ofrecerse al crear
    tareas, sus tareas siguen); **Activar** lo devuelve.
 3. **Añadir tarea** crea una tarea dentro del proyecto.
 Entra: el proyecto, por id o, desde el asistente, por su código o su nombre.
 Sale: el proyecto (`task.project.updated`). Guardar sin cambios no avisa.
-Si falla: «Ese proyecto no existe en este negocio.» dentro de la hoja, que sigue abierta; un nombre
-vacío no se envía.
+Si falla: «Ese proyecto no existe en este negocio.» dentro de la hoja, que sigue abierta; desde el enlace de un
+proyecto que ya no existe, en un aviso, y se queda la lista; un nombre vacío no se envía.
 Implicados: BASE-F05
 
 ### TASK-F14 Borrar un proyecto

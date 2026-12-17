@@ -12,24 +12,14 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { SpecialDayOut } from '../operations';
 import { errorFrame, flush, type MountOptions, mountSchedule, page, settle } from '../__tests__/mount-schedule';
 import { itNamesTheListThatDoesNotLoad, itOnlyReadsForAnEmployee } from '../__tests__/list-checks';
+import { specialDay as day } from '../__tests__/rows';
 import SpecialDayFormModal from './SpecialDayFormModal.vue';
 import SpecialDaysList from './SpecialDaysList.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'schedule.special_day.list';
-const day = (id: string, over: Partial<SpecialDayOut> = {}): SpecialDayOut => ({
-  id,
-  date: '2026-12-25',
-  name: 'Christmas',
-  is_closed: true,
-  recurring_yearly: true,
-  notes: '',
-  intervals: [],
-  ...over,
-});
 const ROWS = [
   day('sd1', { date: '2026-12-24', name: 'Christmas Eve', is_closed: false, recurring_yearly: false, intervals: [
     { open_time: '10:00:00', close_time: '13:00:00' },

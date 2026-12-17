@@ -17,12 +17,12 @@ Para qué: dejar el salón listo para dar citas: cuándo abre, qué servicios ha
 1. BASE-F29, BASE-F31, BASE-F32 — la plantilla de peluquería.
 2. SCHEDULE-F03 — la semana por defecto, desde Inicio.
 3. SCHEDULE-F01 — el horario de la semana.
-4. SCHEDULE-F02 — el sábado, de 9:00 a 14:00.
+4. SCHEDULE-F02 — el sábado, de 9:00 a 14:00, en la ventana abierta desde el enlace copiado de su día.
 5. SCHEDULE-F08 — la semana empieza en lunes.
 6. SCHEDULE-F09 — la zona horaria con la que se lee.
 7. SCHEDULE-F04 — el festivo local, cerrado.
 8. SCHEDULE-F05 — el horario de verano, como cambio temporal.
-9. SCHEDULE-F13 — el horario de verano, corregido.
+9. SCHEDULE-F13 — el horario de verano, corregido en la ventana abierta desde su enlace, en la pestaña «Cambios temporales».
 10. SCHEDULE-F06 — un día especial que sobra, borrado.
 11. SCHEDULE-F07, SCHEDULE-F14 — al asistente: los festivos del año y, en una frase, la semana con las horas que ya tiene (lunes a viernes de 9:00 a 18:00, sábado de 9:00 a 14:00, domingo cerrado), en una sola tarjeta.
 12. SERVICE-F07 — la categoría «Manicura», que la plantilla no trae.

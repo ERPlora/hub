@@ -31,6 +31,8 @@ import type { MemberOut } from '../operations/members';
 const props = defineProps<{
   /** The row being edited; `null` = «New». */
   member: MemberOut | null;
+  /** The record is open at its own address: «Copy link», and the whole screen on a phone. */
+  copyLink?: boolean;
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
@@ -211,6 +213,8 @@ async function save(): Promise<void> {
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="staff-member-form"
+    :copy-link="copyLink"
+    :phone-layout="copyLink ? 'fullscreen' : 'sheet'"
     :title="title"
     :pending="pending"
     :error="error"

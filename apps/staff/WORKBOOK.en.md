@@ -87,7 +87,7 @@ owner and the administrator also deactivate or terminate them from the row. Whoe
 record sees it in **My record**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:dfe7c0c633df -->
+<!-- from WORKBOOK.md sha256:78fdc9856e84 -->
 Above the table, three figures: **Active staff**, **On leave today** and **Pending time off**
 (STAFF-F23). Below, the table with the search "Search member…" (first name, last name, employee ID or role, and
 email and phone for whoever sees the team's contact details), columns **Name, Role, Email, Status** and, only for
@@ -106,6 +106,10 @@ confirmation. The rate (in the column, in the form and in "My record") is in the
 country's in Settings → Business (euros in Spain, złoty in Poland), with its decimals (the yen has none) and
 its symbol at the end of the field; while the business has not answered, an amount is "—", never euros or guessed
 decimals.
+A person's record opens in a window over the list, with its own address: on a reload or when its link is opened, also
+in another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves the
+list as it was.
 
 #### Home panels
 <!-- from WORKBOOK.md sha256:24d5a8acdba3 -->
@@ -121,10 +125,13 @@ without reloading. The same figures stay inside Staff: the three above the Staff
 above the Time Off one and the "Members" column of Roles (STAFF-F20 and STAFF-F23).
 
 ### Roles
-<!-- from WORKBOOK.md sha256:304aab01fb91 -->
+<!-- from WORKBOOK.md sha256:cc157c586b05 -->
 Table with the search "Search role…" and columns **Role, Description, Members** (how many **Active**
 people hold it). **+** opens **New** (**Role name, Description, Color**); a row opens **Edit**, where the
-role is also **retired** (it stops being offered) or turned active again.
+role is also **retired** (it stops being offered) or turned active again. A role opens in a window over the list, with
+its own address: on a reload or when its link is opened, also in another tab, it comes back open, and on a phone it
+takes the whole screen. At the top, beside close, **Copy link** (the icon alone) copies that address and says "Link
+copied". The browser's or the phone's Back closes it and leaves the list as it was.
 
 ### Time Off
 <!-- from WORKBOOK.md sha256:5b0f71086c06 -->
@@ -136,6 +143,13 @@ employee asks for it for themselves), **Type** (Vacation, Sick leave, Personal, 
 **From, To, Full day** (if it is turned off, **From (time)** and **To (time)**) and **Reason**. The reason
 and the notes are only seen by whoever has the permission and by the person themselves: the employee lands on **My
 time off**, their own with their reason, and a time off opens with its reason and its notes.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:8c3e719c1abb -->
+A time off opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link** (the
+icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves the list
+as it was.
 
 ### Schedules
 <!-- from WORKBOOK.md sha256:af328a2d3801 -->
@@ -256,13 +270,14 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, Save
 Involved: BASE-F97, BASE-F119
 
 ### STAFF-F02 Edit a professional's record
-<!-- from WORKBOOK.md sha256:dd52b84ee7dc -->
+<!-- from WORKBOOK.md sha256:d5519edcae29 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
 Steps:
 1. Tap the row: **Edit · Ana García** opens (the assistant names it by its name) with what the row already
-   says, and "Loading…" while the whole record arrives; Save waits in grey until then.
+   says, and "Loading…" while the whole record arrives; Save waits in grey until then. That window has its own
+   address: with **Copy link** it goes to someone else, who opens it as it is, and Back closes it.
 2. Change what is needed, also before the record arrives: what was typed or chosen stays, and the record,
    when it arrives, fills only what has not been touched. **Status** offers Active, Inactive and
    On leave (the final termination is done with **Terminate**, in the row). "No role" removes the role, "No Hub access" unlinks the
@@ -277,7 +292,8 @@ either.
 If it fails: the same refusals as when adding; "That staff member does not exist in this business." if it
 is no longer there (also if it was terminated); setting **Inactive** with pending or approved time off not
 yet ended: "That staff member has pending or approved time off that has not ended yet. Resolve it
-first.".
+first.". The link of a record that is no longer there (also a terminated one) says "That staff member does not exist
+in this business." and leaves the list; whoever cannot edit records sees the list, without the window.
 Involved: BASE-F119
 
 ### STAFF-F03 Link the record to an account of the business
@@ -305,7 +321,7 @@ link it at the same time; "That Hub user has no access to this business.".
 Involved: ATTENDANCE-F01, TASK-F03, BASE-F55
 
 ### STAFF-F04 Create, edit and retire a role
-<!-- from WORKBOOK.md sha256:d0b9d14b18db -->
+<!-- from WORKBOOK.md sha256:a5fec112e865 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Roles
@@ -313,13 +329,16 @@ Steps:
 1. In **Roles**, tap **+**, write the Name (required, up to 100) and, if you want, Description and Color,
    and save: the role shows with 0 members and can already be chosen in a record.
 2. To change it, tap its row, change the name, the description, the color or the order, or turn
-   **Active** off to retire it, and save.
+   **Active** off to retire it, and save. That window has its own address: with **Copy link** it goes to someone
+   else, who opens it as it is, and Back closes it.
 In: what was typed.
 Out: the role (`staff.role.created` or `staff.role.updated`). A retired role stops being offered in the
 records; the ones that already carry it keep it. "Members" counts only **Active** people. A role grants
 no permissions.
 If it fails: "A role with that name already exists." (case-insensitive), under the name, which goes as soon as
-the name is corrected and comes back if the next try is refused too; "That role does not exist in this business.".
+the name is corrected and comes back if the next try is refused too; "That role does not exist in this business.",
+also from the link of a role that no longer exists, which leaves the list; whoever cannot manage the roles sees the
+list, without the window.
 Involved: TIP-F08
 
 ### STAFF-F05 Deactivate a professional
@@ -381,7 +400,7 @@ refused whole.
 Involved: none
 
 ### STAFF-F08 See my own record and my time off
-<!-- from WORKBOOK.md sha256:02c6cc1ac1cd -->
+<!-- from WORKBOOK.md sha256:7a11a1fe8362 -->
 Status: done (server and screen)
 Actor: employee (and any person with a linked record), assistant
 Screen: Staff (own view), Time Off
@@ -390,13 +409,15 @@ Steps:
    opens on **My time off** if they cannot see the reason of the rest of the team's.
 2. In **My record** they see their record with **their own** rate and commission (without the HR notes) and their
    own email and phone, even if they do not see the rest of the team's contact details; in **My time off**, their time
-   off with its reason, and on tapping one, the time off with its reason, its notes and who approved it.
+   off with its reason, and on tapping one, the time off with its reason, its notes and who approved it, in a window
+   with its own address: with **Copy link** it is kept or sent, and whoever opens it sees it as it is if they may see
+   it.
 3. The record and the time off are read-only: a single button, **Close**.
 In: the account they get in with (it cannot be faked).
 Out: nothing changes. Without a linked record, the answer comes empty.
 If it fails: without a record or without time off, empty. Someone else's time off, for whoever sees only their own
-(through the API or the assistant): "That time-off request does not exist in this business.", as one that does not
-exist.
+(through the API, the assistant or a link, which leaves the list): "That time-off request does not exist in this
+business.", as one that does not exist.
 Involved: none
 
 ### STAFF-F09 Give the team to other apps
@@ -524,12 +545,13 @@ business.".
 Involved: none
 
 ### STAFF-F18 Approve or reject time off
-<!-- from WORKBOOK.md sha256:06de451cd2f7 -->
+<!-- from WORKBOOK.md sha256:2f5d77d1cced -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Time Off
 Steps:
-1. Find the **Pending** time off (the Status filter helps); tapping it opens it with its reason and its notes.
+1. Find the **Pending** time off (the Status filter helps); tapping it opens it with its reason and its notes, in a
+   window with its own address: with **Copy link** it goes to someone else, and Back closes it.
 2. Tap **Approve** or **Reject**: the row turns **Approved** or **Rejected**.
 In: the time off and the person's other approved ones.
 Out: the new status and, when approving, who approved (by their name in My profile or, without it, their
@@ -700,7 +722,7 @@ what was said better, nothing is touched and the new card shows. When a record i
 over the one that comes by its id, and the card shows that one.
 
 ### What it offers: queries (they read and change nothing; all but the accounts and the session's record can be followed live)
-<!-- from WORKBOOK.md sha256:4a4e3b330dfd -->
+<!-- from WORKBOOK.md sha256:1b12f75e8800 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -713,7 +735,7 @@ over the one that comes by its id, and the card shows that one.
 | What each professional earned in a period (today, yesterday, this week, this month or two days): sold with refunds taken off, commission and totals; it says if the business has no Sales | see: one's own row; with seeing the pay and the business's totals, the whole team's | F21 | `staff.commission.report` |
 | The figures: records, active, on leave, inactive, away today and pending requests | see | F23 | `staff.member.stats` |
 | The roles with their active members, with filters and sorting | see | F04, F23 | `staff.role.list` |
-| A role by its id, also a retired one: what the assistant's card reads to name it (BASE-F97) | see | F01, F02, F04, F07 | `staff.role.detail` |
+| A role by its id, also a retired one: what the assistant's card reads to name it (BASE-F97) and the role a link to its window opens | see | F01, F02, F04, F07 | `staff.role.detail` |
 | A person's schedules with their week | see | F13–F15 | `staff.schedule.list` |
 | A schedule with its week and the `label` the assistant's card names it by (BASE-F97) | see | F14, F15 | `staff.schedule.detail` |
 | A person's availability by days | see | F16 | `staff.availability.for_member` |
