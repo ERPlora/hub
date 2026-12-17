@@ -13,7 +13,6 @@ import {
   DataTable,
   EmptyState,
 } from '@erplora/ui/components';
-import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
@@ -28,6 +27,8 @@ import PageNotices, { blockingError } from './PageNotices.vue';
 
 const t = useT();
 const locale = useLocale();
+const { canAdd, canChange, canDelete, actions, record, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
+  useRowEditing('override', () => result.value?.rows ?? []);
 
 const table = useServerTable({ sort: 'start_date' });
 /** The table's filters (its funnel): a filter not in use is absent. */
@@ -47,14 +48,6 @@ const {
   refresh,
 } = useLiveList('schedule.override.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as OverrideListIn, () => table.windows.value);
 table.followResult(result);
-
-const client = useLiveClient();
-const { canAdd, canChange, canDelete, actions, record, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
-  useRowEditing<OverrideOut>('schedule.override.delete', {
-    rows: () => result.value?.rows ?? [],
-    read: (id) => client.api.call('schedule.override.get', { id }),
-    readError: () => t('schedule.overrides.loadError'),
-  });
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message : undefined));

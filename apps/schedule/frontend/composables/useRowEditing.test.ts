@@ -1,7 +1,7 @@
 // `useRowEditing`: what Schedule's two lists, special days and temporary changes, do alike with their rows — who may
 // add, correct and delete (the session's permissions), the row actions that follow, the form for a new row or the one
-// being corrected (at the row's own address, which the table keeps), and the delete asked first, whose refusal floats
-// in a toast.
+// being corrected (at the row's own address, which the table keeps; one a link names that the list does not show is
+// read by its id), and the delete asked first, whose refusal floats in a toast.
 import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
@@ -12,16 +12,14 @@ import { useRowEditing } from './useRowEditing';
 
 const EASTER: OverrideOut = { id: 'o1', start_date: '2026-04-01', end_date: '2026-04-05', reason: 'Easter', is_closed: true, intervals: [] };
 
+const SUMMER: OverrideOut = { id: 'o9', start_date: '2026-08-01', end_date: '2026-08-31', reason: 'Summer', is_closed: false, intervals: [] };
+
 /** What the host component made (its refs, not the component's unwrapped proxy). */
-let captured: ReturnType<typeof useRowEditing<OverrideOut>> | undefined;
+let captured: ReturnType<typeof useRowEditing<'override'>> | undefined;
 
 const Host = defineComponent({
   setup() {
-    captured = useRowEditing<OverrideOut>('schedule.override.delete', {
-      rows: () => [EASTER],
-      read: () => Promise.reject(new Error('not read')),
-      readError: () => 'not read',
-    });
+    captured = useRowEditing('override', () => [EASTER]);
     return () => h('div');
   },
 });
@@ -46,6 +44,15 @@ describe('useRowEditing', () => {
     rows.onAction({ actionId: 'edit', row: EASTER });
     await flush();
     expect([rows.formOpen.value, rows.editing.value, rows.record.value]).toEqual([true, EASTER, 'o1']);
+  });
+
+  it('reads by its id one the list does not show, from its own list, and opens it at its address', async () => {
+    const s = await setup();
+    s.answer(200, SUMMER);
+    s.rows.record.value = 'o9';
+    await settle();
+    expect(s.sent()).toEqual([{ method: 'GET', path: '/api/schedule/overrides/detail', query: { id: 'o9' }, body: undefined }]);
+    expect([s.rows.formOpen.value, s.rows.editing.value]).toEqual([true, SUMMER]);
   });
 
   it('asks before deleting, then sends the delete of its list and closes the question', async () => {

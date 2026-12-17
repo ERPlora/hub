@@ -1,14 +1,28 @@
 // What Schedule's two lists, special days and temporary changes, do alike with their rows: who may add, correct and
 // delete, the row actions that follow, the form for a new row or the one being corrected (at the row's own address,
-// which the table keeps), and the delete asked first, whose refusal floats in a toast (no dialog is open by then).
-import { type DataTableAction, type RecordWindowOptions, useRecordWindow } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+// which the table keeps; one a link names that the list does not show is read by its id), and the delete asked first,
+// whose refusal floats in a toast (no dialog is open by then).
+import { type DataTableAction, useRecordWindow } from '@erplora/ui/components';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { computed, type Ref, ref } from 'vue';
 
+import type { OverrideOut, SpecialDayOut } from '../operations';
 import { useT } from './useT';
 
-type DeleteOperation = 'schedule.special_day.delete' | 'schedule.override.delete';
+/** Each list's rows, by the name its operations take. */
+interface ListRows {
+  special_day: SpecialDayOut;
+  override: OverrideOut;
+}
+type List = keyof ListRows;
+
+const OPERATIONS = {
+  special_day: { get: 'schedule.special_day.get', delete: 'schedule.special_day.delete', loadError: 'schedule.specialDays.loadError' },
+  override: { get: 'schedule.override.get', delete: 'schedule.override.delete', loadError: 'schedule.overrides.loadError' },
+} as const;
+
+type DeleteOperation = (typeof OPERATIONS)[List]['delete'];
 
 const failed = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure));
 
@@ -38,17 +52,23 @@ function useAskedDelete<Row extends { id: string }>(operation: DeleteOperation) 
   return { deleting, deleteOpen, removal, ask, remove };
 }
 
-/** The list's rows open in the form, and the read by id of one a link names that the list does not show. */
-type RowSource<Row extends { id: string }> = Omit<RecordWindowOptions<Row>, 'allowed'>;
-
-export function useRowEditing<Row extends { id: string }>(deleteOperation: DeleteOperation, source: RowSource<Row>) {
+/** `rows`: the ones the list shows now, which open without asking the server. */
+export function useRowEditing<L extends List>(list: L, rows: () => readonly ListRows[L][]) {
+  type Row = ListRows[L];
   const session = useSession();
   const t = useT();
+  const client = useLiveClient();
   const canAdd = computed(() => session.can('schedule.add'));
   const canChange = computed(() => session.can('schedule.change'));
   const canDelete = computed(() => session.can('schedule.delete'));
-  const { record, shown: editing, open: formOpen, show, create } = useRecordWindow<Row>({ ...source, allowed: () => canChange.value });
-  const { ask, ...asked } = useAskedDelete<Row>(deleteOperation);
+  const operations = OPERATIONS[list];
+  const { record, shown: editing, open: formOpen, show, create } = useRecordWindow<Row>({
+    rows,
+    read: (id) => client.api.call(operations.get, { id }) as Promise<Row>,
+    readError: () => t(operations.loadError),
+    allowed: () => canChange.value,
+  });
+  const { ask, ...asked } = useAskedDelete<Row>(operations.delete);
 
   const actions = computed<DataTableAction<Row>[]>(() => [
     ...(canChange.value ? [{ id: 'edit', label: t('schedule.actions.edit'), icon: 'create-outline' }] : []),
