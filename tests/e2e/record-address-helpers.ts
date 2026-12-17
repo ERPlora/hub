@@ -1,8 +1,7 @@
 // What the e2e of a record opened from a list at an address of its own share: «Copy link» and what it copies, a new
 // tab on a link, and the whole round of a record that opens in a window over its list (`open=<id>&modal=record`, with
 // the prefix of the second table of a screen): opened from its row, back after a reload, copied, closed with its own
-// button and with Back, and opened from its link in another tab, at 390, 834 and 1440; and the same round of a record
-// that is its own page, which its bar's back arrow and Back leave for the list.
+// button and with Back, and opened from its link in another tab, at 390, 834 and 1440.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { openWhenFree } from './busy-page';
@@ -104,6 +103,11 @@ export async function opensInItsWindow(page: Page, context: BrowserContext, reco
   }
 }
 
+/** A name input of a form window, holding `name`. */
+export const holds = (window: Locator, testid: string, name: string) => expect(window.locator(`[data-testid=${testid}] input`)).toHaveValue(name);
+export const rowOf = (testid: string, id: string) => (tab: Page) => shown(tab).locator(`[data-testid=${testid}-row][data-id="${id}"]`);
+export const modal = (testid: string) => (tab: Page) => tab.locator(`ion-modal[data-testid=${testid}]`);
+
 /** A record that opens as its own page. */
 export interface InItsPage {
   list: string;
@@ -145,8 +149,3 @@ export async function opensAsItsPage(page: Page, context: BrowserContext, record
     await expect(record.row(page)).toBeVisible();
   }
 }
-
-/** A name input of a form window, holding `name`. */
-export const holds = (window: Locator, testid: string, name: string) => expect(window.locator(`[data-testid=${testid}] input`)).toHaveValue(name);
-export const rowOf = (testid: string, id: string) => (tab: Page) => shown(tab).locator(`[data-testid=${testid}-row][data-id="${id}"]`);
-export const modal = (testid: string) => (tab: Page) => tab.locator(`ion-modal[data-testid=${testid}]`);
