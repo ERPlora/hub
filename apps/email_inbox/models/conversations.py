@@ -138,6 +138,8 @@ class Message(UUIDModel):
     # Lists of {"address", "name"}.
     to = models.JSONField(pgettext_lazy("email", "to"), default=list, blank=True)
     cc = models.JSONField(_("cc"), default=list, blank=True)
+    # Of one sent from the Hub: whom it went to unseen by the others.
+    bcc = models.JSONField(_("bcc"), default=list, blank=True, db_default=[])
     reply_to = models.JSONField(_("reply to"), default=list, blank=True)
     subject = models.CharField(_("subject"), max_length=500, blank=True)
     sent_at = models.DateTimeField(_("date"))

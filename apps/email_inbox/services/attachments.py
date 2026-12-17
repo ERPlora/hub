@@ -59,7 +59,7 @@ def _where_it_is(ctx: OperationContext, data: AttachmentFetchIn) -> tuple[Locate
 def _from_the_mailbox(scope: Scope, found: LocatedOut, account: Account) -> bytes:
     """The file's content, from the mailbox's copy of its email (opened read-only, fetched without marking it read)."""
     try:
-        raw = _whole_email(scope, found, account)
+        raw = whole_email(scope, found, account, apart=True)
     except mailserver.Refused:
         raise gone() from None
     except mailserver.MailServerError:
@@ -70,10 +70,11 @@ def _from_the_mailbox(scope: Scope, found: LocatedOut, account: Account) -> byte
     return file[2]
 
 
-def _whole_email(scope: Scope, found: LocatedOut, account: Account) -> bytes | None:
-    """The mailbox's copy of the email, whole; ``None`` when it is no longer where it was read."""
+def whole_email(scope: Scope, found: LocatedOut, account: Account, *, apart: bool) -> bytes | None:
+    """The mailbox's copy of the email, whole (opened read-only, fetched without marking it read); ``None`` when it is
+    no longer where it was read. ``apart``: from an operation with no database of its own."""
     if found.remote_id:
-        with mailbox_of(scope, account, apart=True) as mailbox:
+        with mailbox_of(scope, account, apart=apart) as mailbox:
             return mailbox.mime(found.remote_id)
     with mailserver.imap(mailserver.incoming(account), mailserver.password_of(account)) as client:
         opened = folders.open_folder(client, found.folder)

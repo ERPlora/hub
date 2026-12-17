@@ -7,13 +7,16 @@ migration of its own), with everything of theirs, so the server fields are requi
 0007 takes the chat's marks out of the state and leaves their columns in the database, with a default there, for the
 code of before; the one chat's account a business could have is no longer a constraint. 0008 turns the emails the chat
 left into emails of the mailbox, where their copy went, with nothing left to hand over. 0009 drops those columns, and
-going back brings them again as 0007 left them, each with its default in the database.
+going back brings them again as 0007 left them, each with its default in the database. 0010 lets a conversation
+hold scheduled emails beside its one reply, and back keeps every one of them as a draft. 0011 gives an email and a draft
+their Bcc, and a draft the email it forwards with the files of it that go; the code of before keeps writing meanwhile.
 
 They run on a business's own database, cloned from the template for each test, through the migrator's alias as
 ``migrate_hubs`` runs them.
 """
 
 import io
+import uuid
 
 from django.core.management import call_command
 from django.db.migrations.executor import MigrationExecutor
@@ -241,3 +244,93 @@ def test_a_new_business_never_has_the_chat_s_columns_and_0009_goes_back_to_them_
     migrate(database, DROPPED)
     for table, dropped in CHAT_COLUMNS.items():
         assert not dropped & columns(database, table)
+
+
+SCHEDULED = [(APP, "0010_draft_scheduled")]
+
+
+def test_0010_goes_back_keeping_every_scheduled_email_as_a_draft_without_its_time(database):
+    """Back, one reply per conversation again: what was scheduled or not sent is a draft without its time, and one whose
+    conversation already holds another reply becomes a new email of its account, «Re:» of its conversation's subject."""
+    new = migrate(database, SCHEDULED)
+    using = database.alias
+    account = new.get_model(APP, "Account").objects.using(using).create(
+        address="citas@salon.example", password_token="sealed", **SERVERS
+    )
+    conversations = new.get_model(APP, "Conversation").objects.using(using)
+    busy = conversations.create(account=account, contact_address="ana@cliente.example", subject="Cena")
+    free = conversations.create(account=account, contact_address="eva@cliente.example", subject="Re: Mesa")
+    drafts = new.get_model(APP, "Draft").objects.using(using)
+    lucia = [{"address": "ana@cliente.example", "name": "Ana"}]
+
+    def draft(conversation, status, minutes, **fields):
+        at = None if status == "draft" else f"2026-12-17T08:{minutes:02d}Z"
+        return drafts.create(
+            account=account, conversation=conversation, status=status, send_at=at, send_key=uuid.uuid4(), to=lucia,
+            text=f"{status} {minutes}", **fields,
+        )
+
+    being_written = draft(busy, "draft", 0)
+    over_it = draft(busy, "scheduled", 5)
+    stays = draft(free, "failed", 1, error_message="No salió.")
+    second = draft(free, "scheduled", 9)
+    new_email = draft(None, "scheduled", 3, subject="Pedido")
+
+    old = migrate(database, DROPPED)
+
+    kept = {row.pk: row for row in old.get_model(APP, "Draft").objects.using(using).all()}
+    assert len(kept) == 5
+    assert {row.status for row in kept.values()} == {"draft"}
+    assert {row.send_at for row in kept.values()} == {None}
+    assert kept[being_written.pk].conversation_id == busy.pk
+    assert kept[stays.pk].conversation_id == free.pk
+    assert [(kept[pk].conversation_id, kept[pk].subject) for pk in (over_it.pk, second.pk, new_email.pk)] == [
+        (None, "Re: Cena"),
+        (None, "Re: Mesa"),
+        (None, "Pedido"),
+    ]
+    assert (kept[over_it.pk].text, kept[over_it.pk].to, kept[over_it.pk].account_id) == ("scheduled 5", lucia, account.pk)
+
+    again = migrate(database, SCHEDULED)
+
+    assert again.get_model(APP, "Draft").objects.using(using).count() == 5
+
+
+FORWARDS = [(APP, "0011_bcc_and_forwards")]
+
+
+def test_0011_gives_bcc_and_forwards_that_the_code_of_before_writes_around_and_goes_back(database):
+    new = migrate(database, FORWARDS)
+    using = database.alias
+    account = new.get_model(APP, "Account").objects.using(using).create(
+        address="citas@salon.example", password_token="sealed", **SERVERS
+    )
+    conversation = new.get_model(APP, "Conversation").objects.using(using).create(
+        account=account, contact_address="ana@cliente.example"
+    )
+    source = new.get_model(APP, "Message").objects.using(using).create(
+        account=account, conversation=conversation, message_id="m1@cliente.example", sent_at="2026-12-16T10:00Z",
+        bcc=[{"address": "jefa@salon.example", "name": ""}],
+    )
+    new.get_model(APP, "Draft").objects.using(using).create(
+        account=account, send_key=uuid.uuid4(), forward=True, forward_of=source, forward_files=["f1"],
+        bcc=[{"address": "jefa@salon.example", "name": ""}],
+    )
+    with database.cursor() as cursor:
+        # What the code of before writes, which names none of the new columns, takes the database's default.
+        cursor.execute(
+            "INSERT INTO email_inbox_draft (id, account_id, send_key, version, saved_at, created_at, status, \"to\", "
+            "cc, subject, text, error_message, language) VALUES (%s, %s, %s, 1, now(), now(), 'draft', '[]', '[]', "
+            "'', '', '', '')",
+            [uuid.uuid4(), account.pk, uuid.uuid4()],
+        )
+        cursor.execute(
+            "SELECT bcc::text, forward, forward_files::text, reply_all FROM email_inbox_draft WHERE forward_of_id IS NULL"
+        )
+        assert cursor.fetchall() == [("[]", False, "[]", False)]
+
+    migrate(database, SCHEDULED)
+
+    assert not {"bcc"} & columns(database, "email_inbox_message")
+    assert not {"bcc", "forward", "forward_of_id", "forward_files", "reply_all"} & columns(database, "email_inbox_draft")
+    assert migrate(database, FORWARDS).get_model(APP, "Draft").objects.using(using).count() == 2

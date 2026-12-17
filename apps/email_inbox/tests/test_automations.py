@@ -25,6 +25,8 @@ OFFERED = {
     "email_inbox.conversation.move",
     "email_inbox.conversation.notices",
     "email_inbox.conversation.set_status",
+    "email_inbox.draft.count_failed",
+    "email_inbox.draft.failed_notices",
     "email_inbox.message.get",
     "email_inbox.message.list",
     "email_inbox.note.add",

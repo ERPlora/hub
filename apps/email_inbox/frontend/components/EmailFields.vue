@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // The fields of an email over the composer's text: «From» (a reply's account and the person, said; the accounts a new
-// email may go from, chosen), «To» in chips with the customers that match as suggestions, «Cc» behind its button unless
-// it already has someone, and «Subject» for a new email.
+// email may go from, chosen), «To» in chips with the customers that match as suggestions, «Cc» and «Bcc» each behind its
+// button unless it already has someone, and «Subject» for a new email.
 import { useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { AccountOut } from '../operations/accounts';
@@ -25,6 +25,7 @@ withDefaults(
 );
 const to = defineModel<Recipient[]>('to', { required: true });
 const cc = defineModel<Recipient[]>('cc', { required: true });
+const bcc = defineModel<Recipient[]>('bcc', { required: true });
 const subject = defineModel<string>('subject', { required: true });
 const account = defineModel<string>('account', { required: true });
 
@@ -33,7 +34,11 @@ const SUGGESTED = 8;
 
 const t = useT();
 const client = useLiveClient();
+// Each line opens with its button, and on its own once someone is in it (a reply to all, a draft read back).
 const copying = ref(cc.value.length > 0);
+const blind = ref(bcc.value.length > 0);
+watch(cc, (now) => now.length > 0 && (copying.value = true));
+watch(bcc, (now) => now.length > 0 && (blind.value = true));
 
 async function suggest(text: string): Promise<Recipient[]> {
   const page = await client.api.call('customer.customer.list', { search: text, limit: SUGGESTED });
@@ -98,6 +103,15 @@ async function suggest(text: string): Promise<Recipient[]> {
       >
         {{ t('email_inbox.composer.cc') }}
       </ion-button>
+      <ion-button
+        v-if="!blind && !disabled"
+        fill="clear"
+        size="small"
+        :data-testid="`${testid}-bcc-toggle`"
+        @click="blind = true"
+      >
+        {{ t('email_inbox.composer.bcc') }}
+      </ion-button>
     </div>
     <div
       v-if="copying && !hiddenTo"
@@ -108,6 +122,19 @@ async function suggest(text: string): Promise<Recipient[]> {
         v-model="cc"
         :label="t('email_inbox.composer.cc')"
         :testid="`${testid}-cc-chips`"
+        :disabled="disabled"
+        :suggest="suggest"
+      />
+    </div>
+    <div
+      v-if="blind && !hiddenTo"
+      class="ei-fields__row"
+      :data-testid="`${testid}-bcc`"
+    >
+      <RecipientChips
+        v-model="bcc"
+        :label="t('email_inbox.composer.bcc')"
+        :testid="`${testid}-bcc-chips`"
         :disabled="disabled"
         :suggest="suggest"
       />

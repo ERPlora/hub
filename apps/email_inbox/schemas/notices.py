@@ -1,5 +1,5 @@
-"""Schemas of what the inbox tells a person: the customer emails waiting for an answer and what somebody else assigned
-to them, for the bell's counts and the device's notices."""
+"""Schemas of what the inbox tells a person: the customer emails waiting for an answer, what somebody else assigned
+to them and their scheduled emails that were not sent, for the bell's counts and the device's notices."""
 
 from datetime import datetime
 from uuid import UUID
@@ -43,3 +43,25 @@ class NoticeOut(Schema):
 
 class NoticesOut(Schema):
     rows: list[NoticeOut] = Field(description="What the device tells, the newest first.")
+
+
+class FailedCountOut(Schema):
+    count: int = Field(description="The caller's own scheduled emails that could not leave at their time.")
+
+
+class FailedNoticeOut(Schema):
+    id: UUID = Field(description="The scheduled email's id.")
+    at: datetime = Field(description="When it was to leave.")
+    display_name: str = Field(
+        description="Whom it was for: the conversation's contact, or a new email's first recipient, masked to whoever "
+        "does not see the customers' contact details."
+    )
+    reason: str = Field(description="Why it was not sent, in the language it was scheduled in.")
+    opens: str = Field(
+        description="What a tap opens in the inbox: its conversation (conversation=<id>), or a new email's page "
+        "(compose=<id>)."
+    )
+
+
+class FailedNoticesOut(Schema):
+    rows: list[FailedNoticeOut] = Field(description="What the device tells, the newest first.")

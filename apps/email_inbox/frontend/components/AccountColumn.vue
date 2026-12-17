@@ -1,11 +1,13 @@
 <script setup lang="ts">
 // The inbox's accounts: «All» and each account the person has access to, as the server orders them, each with its
-// unread conversations, and under them «Drafts», the person's own, for whoever may answer; on a phone, the same choice
-// in a selector above the list.
+// unread conversations, and under them «Drafts» and «Scheduled», the person's own, for whoever may answer; on a phone,
+// the same choice in a selector above the list.
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
+import { useT } from '../../../../base/frontend/lib/translate';
+import type { Folder } from '../composables/useFolders';
 import type { AccountOut } from '../operations/accounts';
 
 const props = defineProps<{
@@ -13,14 +15,35 @@ const props = defineProps<{
   loading: boolean;
   /** The chosen account's id; `''` is «All». */
   selected: string;
-  /** «Drafts» is shown instead of the conversations. */
-  drafts: boolean;
-  draftCount: number;
+  /** The folder shown instead of the conversations, if any. */
+  folder: Folder | null;
+  counts: Record<Folder, number>;
 }>();
-const emit = defineEmits<{ 'update:selected': [id: string]; 'update:drafts': [open: boolean]; connect: [] }>();
+const emit = defineEmits<{ 'update:selected': [id: string]; 'update:folder': [folder: Folder | null]; connect: [] }>();
 
-/** The selector's value for «Drafts»: no account has it. */
-const DRAFTS = '__drafts';
+/** The selector's value for a folder: no account has it. */
+const PREFIX = '__';
+
+const t = useT();
+const folders = computed(() => {
+  const { drafts, scheduled } = props.counts;
+  return [
+    {
+      id: 'drafts' as const,
+      icon: 'ion:document-text-outline',
+      label: t('email_inbox.drafts.title'),
+      count: drafts,
+      said: t('email_inbox.drafts.count', { count: drafts }),
+    },
+    {
+      id: 'scheduled' as const,
+      icon: 'ion:time-outline',
+      label: t('email_inbox.scheduled.title'),
+      count: scheduled,
+      said: t('email_inbox.scheduled.count', { count: scheduled }),
+    },
+  ];
+});
 
 const session = useSession();
 const canConfigure = computed(() => session.can('email_inbox.configure'));
@@ -35,15 +58,16 @@ function parts(address: string): { local: string; domain: string } {
 
 function choose(id: unknown): void {
   const value = typeof id === 'string' ? id : '';
-  if (value === DRAFTS) {
-    if (!props.drafts) emit('update:drafts', true);
+  const folder = folders.value.find((one) => PREFIX + one.id === value);
+  if (folder) {
+    if (props.folder !== folder.id) emit('update:folder', folder.id);
     return;
   }
-  if (props.drafts) emit('update:drafts', false);
+  if (props.folder) emit('update:folder', null);
   if (value !== props.selected) emit('update:selected', value);
 }
 
-const current = (id: string) => (!props.drafts && props.selected === id ? 'true' : undefined);
+const current = (id: string) => (!props.folder && props.selected === id ? 'true' : undefined);
 </script>
 
 <template>
@@ -140,26 +164,29 @@ const current = (id: string) => (!props.drafts && props.selected === id ? 'true'
       v-if="canWrite && !(loading && !accounts)"
       class="ei-accounts__list ei-accounts__folders"
     >
-      <li>
+      <li
+        v-for="one in folders"
+        :key="one.id"
+      >
         <button
           type="button"
           class="ei-accounts__item"
-          data-testid="email-inbox-drafts-folder"
-          :aria-current="drafts ? 'true' : undefined"
-          @click="choose(DRAFTS)"
+          :data-testid="`email-inbox-${one.id}-folder`"
+          :aria-current="folder === one.id ? 'true' : undefined"
+          @click="choose(PREFIX + one.id)"
         >
           <HubIcon
             class="ei-accounts__icon"
-            name="ion:document-text-outline"
+            :name="one.icon"
           />
           <span class="ei-accounts__name">
-            <strong>{{ $t('email_inbox.drafts.title') }}</strong>
+            <strong>{{ one.label }}</strong>
           </span>
           <span
-            v-if="draftCount > 0"
+            v-if="one.count > 0"
             class="ei-accounts__badge ei-accounts__badge--muted"
-            :aria-label="$t('email_inbox.drafts.count', { count: draftCount })"
-          >{{ draftCount }}</span>
+            :aria-label="one.said"
+          >{{ one.count }}</span>
         </button>
       </li>
     </ul>
@@ -172,25 +199,33 @@ const current = (id: string) => (!props.drafts && props.selected === id ? 'true'
     interface="popover"
     data-testid="email-inbox-account-select"
     :label="$t('email_inbox.accounts.label')"
-    :value="drafts ? DRAFTS : selected"
+    :value="folder ? PREFIX + folder : selected"
     @ion-change="choose($event.detail.value)"
   >
-    <ion-select-option value="">
+    <!-- Each option is made again when its figure changes: the selector repaints what it shows only when an option
+         comes or goes, never when the words of one change. -->
+    <ion-select-option
+      :key="`all-${totalUnread}`"
+      value=""
+    >
       {{ $t('email_inbox.accounts.allAccounts') }} ({{ totalUnread }})
     </ion-select-option>
     <ion-select-option
       v-for="row in rows"
-      :key="row.id"
+      :key="`${row.id}-${row.unread}`"
       :value="row.id"
     >
       {{ row.address }} ({{ row.unread }})
     </ion-select-option>
-    <ion-select-option
-      v-if="canWrite"
-      :value="DRAFTS"
-    >
-      {{ $t('email_inbox.drafts.title') }} ({{ draftCount }})
-    </ion-select-option>
+    <template v-if="canWrite">
+      <ion-select-option
+        v-for="one in folders"
+        :key="`${one.id}-${one.count}`"
+        :value="PREFIX + one.id"
+      >
+        {{ one.label }} ({{ one.count }})
+      </ion-select-option>
+    </template>
   </ion-select>
 </template>
 
