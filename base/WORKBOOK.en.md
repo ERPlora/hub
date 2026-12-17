@@ -268,10 +268,10 @@ Over the screen in use, with no menu: "The sale stays open. From now on it is in
 here.", "Who is taking over?" with the faces, the keypad and "Cancel".
 
 ### My profile
-<!-- from WORKBOOK.md sha256:b91362c5379d -->
+<!-- from WORKBOOK.md sha256:5b7d4d424a10 -->
 From "Profile" in the user menu. At the top, the person (face, name and role); below, "Account details" (with the
-photo), "Preferences" (language and appearance: palette, theme and interface size from 80 to 120%, default 100%) and
-"PIN".
+photo), "Preferences" (language and appearance: palette, theme and interface size from 60 to 120%, default 100%,
+which the device keeps) and "PIN".
 
 ### Support
 <!-- from WORKBOOK.md sha256:78d0be847b43 -->
@@ -2226,7 +2226,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:63f53e590c01 -->
+<!-- from WORKBOOK.md sha256:b0005e95fe2f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2240,30 +2240,36 @@ Steps:
   3. "Choose image" uploads a JPG, PNG or WebP photo of up to 2 MB ("Photo updated"); "Remove" deletes it
      ("Photo removed").
   4. In "Preferences", "Language" ("Use the business’s language", "Español", "English") and "Appearance" ("Theme
-     palette", "Theme": "System (auto)", "Light", "Dark", and "Interface size": 80, 90, 100, 110 or 120%, default
-     100%) are saved on choosing and applied at once on any device; "Use the business’s appearance" undoes their own
-     and returns the size to 100%. The language reaches the whole open application, also the texts the server sends
+     palette", "Theme": "System (auto)", "Light", "Dark") are saved on choosing and applied at once on any device;
+     "Use the business’s appearance" undoes their own. "Interface size" (60, 70, 80, 90, 100, 110 or 120%, default
+     100%; "Scale the whole interface from 60% to 120%. It is saved on this device, for whoever uses it.") applies at
+     once and this device keeps it, not the account: each device remembers its own, whoever enters, and "Use the
+     business’s appearance" does not touch it. The language reaches the whole open application, also the texts the server sends
      (the side menu, "My apps", the checklist, the Home's panels and the bell), without reloading or going back to
      Home, and the same on their other devices with the session open, at once and on reloading, even if another
      language was chosen there the last time. With "Use the business’s language", the device where they choose it
      switches to the business's, and the others, on reloading.
   5. If they ask the assistant for it ("switch me to English"), the card says only what they asked for, with the name
-     of its datum ("Language: English", "Interface size: 110%"; what goes back to the business's, by its name: "The
+     of its datum ("Language: English", "Palette: Ocean"; what goes back to the business's, by its name: "The
      business's language"). On confirming it only that changes, and
-     the theme, the palette and the size they did not name stay as they were. The new language applies just as from the
+     the theme and the palette they did not name stay as they were. The new language applies just as from the
      selector: the open application switches to it without reloading, and stays in it on reloading or opening it again,
      also on their other devices. The same with the appearance ("put the app in dark mode"): the open application
-     switches to the new theme, palette or size without reloading.
+     switches to the new theme or palette without reloading. The assistant does not change the interface size: it
+     belongs to each device and is chosen here.
 In: the profile of whoever has the session.
 Out: their name in this business (the one in the side menu, on the faces and in "Devices"; without it, the side menu and the
 faces say the one of their linked Staff record, STAFF-F03), their photo, their language and their
-appearance, including the interface size, which follow them on any device they enter, with their PIN, badge or account,
+appearance, which follow them on any device they enter, with their PIN, badge or account,
 or where they already have the session open. With "Use the business’s language", the business's, however they enter,
 also when the business changes it (BASE-F51). The email is only for contact: it does not change the erplora.com account.
+The interface size stays in the browser of this device, for whoever enters next, also after signing out; "Change
+business" in the app erases it with the rest of what the business kept on it.
 If it fails: if the profile could not be read, "Could not load the profile" — "Your details stay the same. Check
 the connection and try again." with "Retry". On saving: "Could not save the profile"; a refused photo: "Could not
 save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences. Check the
-connection and try again.".
+connection and try again."; a browser that does not let the size be kept: "This device could not keep the interface
+size: it applies until the page is reloaded.", and the chosen size shows all the same.
 Involved: BASE-F51
 
 ### BASE-F65 Change my PIN from My profile
@@ -3258,7 +3264,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:f3aaa293d82b -->
+<!-- from WORKBOOK.md sha256:9a1c4ff8706e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3279,8 +3285,8 @@ Steps:
      "¡Gracias por su visita!", which reads as if something called that were changed). Each datum after it, and a
      figure, an amount, a yes or a no or a value of a closed list in first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
-     as its price; "Change in My profile: Interface size: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
-     never a bare "110%" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
+     as its price; "Change in My profile: Palette: Ocean" and "Change in Time clock: Allowed radius (m): 50 m",
+     never a bare "Ocean" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
      Guests: 3". An amount, every datum its app declares as money, shows
      in the business's currency (never in cents), also inside a datum that groups others, and the assistant
      understands it the same even if the app changes how it explains it: "at €15" shows "€15.00", never "1500". The

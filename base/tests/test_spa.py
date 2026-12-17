@@ -151,7 +151,7 @@ def test_the_shell_embeds_this_hub_s_name_and_where_its_plan_is_changed_on_the_s
         "manage_url": "",
         # The session's way in (base/tests/test_access_spa.py).
         "access": {"credential": "account", "switch_user": False, "idle_minutes": None},
-        "preferences": {"theme_mode": "", "palette": "", "ui_scale": 100},
+        "preferences": {"theme_mode": "", "palette": ""},
         # A customer's business, not ERPlora's own (base/tests/test_platform_hub_no_plan.py).
         "platform": False,
         # hub#683: where erplora.com serves the ERPlora app of each system it publishes (PUBLIC-F24: no macOS), to anyone.
