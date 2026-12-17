@@ -117,7 +117,7 @@ whole book by name, phone or email; by the phone and the email, only for whoever
 details.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b778351d2c33 -->
+<!-- from WORKBOOK.md sha256:e7a2c3487d31 -->
 Menu **Reservations → Reservations**. At the top, the **day bar**: "Previous day", the date, "Next day"
 and "Today" when on another day; the day in words; and three figures: **covers** (people coming, without
 the cancelled ones nor the no-shows), **bookings** and **next slot** (the first one that has not ended,
@@ -135,6 +135,10 @@ according to its status: "Confirm", "Seat", "Complete", "Cancel", "No-show", "Ed
 administrator only). Tapping a row opens it to edit it. Whoever does not see the customers' contact details has
 the table without "Phone" and the search box "Search guest…", which only looks at the name. Nobody
 sorts the table by the phone: the order would tell the number to whoever does not see it.
+A reservation opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
 
 Empty: "No reservations this day", with an explanation and "New reservation". Searching without results:
 "No reservations match your search" and "Clear filters". Loading: "Loading…" and the figures in grey.
@@ -407,13 +411,14 @@ table out of service (blocked, deactivated, deleted or in a deactivated zone), w
 Involved: TABLE-F25, RESERVATION-F19
 
 ### RESERVATION-F08 Change a reservation (day, time, guests, table)
-<!-- from WORKBOOK.md sha256:7a3e4eead4a3 -->
+<!-- from WORKBOOK.md sha256:89184b406866 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Edit", or tap the row)
 Steps:
 1. Change the day, the time, the guests, the duration, the table (or remove it), the contact or the
-   notes. "Save".
+   notes. "Save". That window has its own address: with **Copy link** it goes to someone else,
+   who opens it as it is, and Back closes it.
 2. The change goes through the same door as a new reservation taken by the staff (without counting the
    reservation itself), even if the reservation was born online or through WhatsApp: the staff changes any
    party and fills a full slot with "Book anyway". If it was confirmed, Tables moves its hold to the new
@@ -430,7 +435,9 @@ Out: the changed reservation (announces: `reservation.reservation.updated`).
 If it fails: the same reasons as when taking a reservation by hand, and the first one, a phone that is not of its country:
 "This is not a valid phone number of its country: check the digits or write it with its international
 prefix (+44…).", in the Phone field, and nothing changes; in another status: "This reservation can no
-longer change: only its notes.".
+longer change: only its notes.". The link of a reservation that no longer exists says "That reservation does not
+exist in this business." and leaves the list; whoever cannot change the reservations sees the list, without the
+window.
 Involved: TABLE-F26, RESERVATION-F06, RESERVATION-F18, BASE-F119
 
 ### RESERVATION-F09 Cancel a reservation
