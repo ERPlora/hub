@@ -3,14 +3,15 @@
 // `schedule.week.get` as seven fixed rows — Day, Hours («10:00–14:00 · 17:00–20:00», «Open 24 hours»,
 // «Closed», «Not set») and Status — in the order of «Week starts» (the server folds and turns the week).
 // No «+»: a day is edited, never added (Google Business Profile, Square, Fresha). «Edit» or the row opens
-// «Edit hours — {day}» for whoever can change the hours. While the week is still the default one, the
+// «Edit hours — {day}» for whoever can change the hours, at an address of its own that the table keeps (the day by its
+// number, 0 for Monday). While the week is still the default one, the
 // yellow notice with «Yes, these are my hours» (`schedule.week.confirm`); a refused confirmation is said
 // above the table.
-import { type DataTableAction, type DataTableColumn, DataTable, InlineFeedback } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { type DataTableAction, type DataTableColumn, DataTable, InlineFeedback, useRecordWindow } from '@erplora/ui/components';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 import DayHoursModal from '../components/DayHoursModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -34,7 +35,12 @@ const unconfirmed = computed(() => !!week.value && !week.value.confirmed && week
 
 const dayName = (weekday: number): string => t(`schedule.days.${weekday}`);
 
-const columns = computed<DataTableColumn<WeekDayOut>[]>(() => [
+/** A day of the week as a row of the table, named by its number. */
+type DayRow = WeekDayOut & { id: string };
+const byWeekday = (day: WeekDayOut): DayRow => ({ ...day, id: String(day.weekday) });
+const days = computed(() => (week.value?.days ?? []).map(byWeekday));
+
+const columns = computed<DataTableColumn<DayRow>[]>(() => [
   { key: 'weekday', label: t('schedule.hours.columns.day'), format: (_, row) => dayName(row.weekday) },
   // Wide enough for a split day («10:00 AM–2:00 PM · 5:00 PM–8:00 PM»); on a phone it waits under the row and the
   // status says whether the day opens.
@@ -42,19 +48,28 @@ const columns = computed<DataTableColumn<WeekDayOut>[]>(() => [
   { key: 'status', label: t('schedule.hours.columns.status'), priority: 1, format: (_, row) => statusOf(row, t) },
 ]);
 
-const actions = computed<DataTableAction<WeekDayOut>[]>(() =>
+const actions = computed<DataTableAction<DayRow>[]>(() =>
   canChange.value ? [{ id: 'edit', label: t('schedule.actions.edit'), icon: 'create-outline' }] : [],
 );
 
-const editing = ref<WeekDayOut | null>(null);
-const formOpen = ref(false);
-const confirmation = useCommand('schedule.week.confirm');
+const client = useLiveClient();
 
-function edit(row: WeekDayOut): void {
-  if (!canChange.value) return;
-  editing.value = row;
-  formOpen.value = true;
+/** The day of a link the table does not show yet: read from the week. */
+async function readDay(id: string): Promise<DayRow> {
+  const found = (await client.api.call('schedule.week.get', {})).days.find((day) => String(day.weekday) === id);
+  if (!found) throw new Error(t('schedule.hours.loadError'));
+  return byWeekday(found);
 }
+
+/** The day open in its window: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: edit } = useRecordWindow<DayRow>({
+  rows: () => days.value,
+  read: readDay,
+  readError: () => t('schedule.hours.loadError'),
+  allowed: () => canChange.value,
+});
+
+const confirmation = useCommand('schedule.week.confirm');
 
 async function confirmWeek(): Promise<void> {
   if (confirmation.pending.value) return;
@@ -100,10 +115,10 @@ async function confirmWeek(): Promise<void> {
     </InlineFeedback>
     <DataTable
       v-if="!blocked"
+      v-model:record="record"
       testid="schedule-hours"
       fill
-      :row-key="(row: WeekDayOut) => String(row.weekday)"
-      :rows="week?.days ?? []"
+      :rows="days"
       :page-size="7"
       :page-size-options="[]"
       :entity-label="{ one: $t('schedule.hours.entity.one'), many: $t('schedule.hours.entity.many') }"
@@ -115,7 +130,7 @@ async function confirmWeek(): Promise<void> {
       :columns="columns"
       route-query
       @action="({ row }) => edit(row)"
-      @row-click="edit"
+      @row-click="(row: DayRow) => canChange && edit(row)"
       @retry="refresh()"
     />
     <DayHoursModal

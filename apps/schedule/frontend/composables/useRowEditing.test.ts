@@ -1,6 +1,7 @@
 // `useRowEditing`: what Schedule's two lists, special days and temporary changes, do alike with their rows — who may
 // add, correct and delete (the session's permissions), the row actions that follow, the form for a new row or the one
-// being corrected, and the delete asked first, whose refusal floats in a toast.
+// being corrected (at the row's own address, which the table keeps), and the delete asked first, whose refusal floats
+// in a toast.
 import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
@@ -16,7 +17,11 @@ let captured: ReturnType<typeof useRowEditing<OverrideOut>> | undefined;
 
 const Host = defineComponent({
   setup() {
-    captured = useRowEditing<OverrideOut>('schedule.override.delete');
+    captured = useRowEditing<OverrideOut>('schedule.override.delete', {
+      rows: () => [EASTER],
+      read: () => Promise.reject(new Error('not read')),
+      readError: () => 'not read',
+    });
     return () => h('div');
   },
 });
@@ -33,13 +38,14 @@ describe('useRowEditing', () => {
     expect([rows.canAdd.value, rows.canChange.value, rows.canDelete.value]).toEqual([true, true, true]);
   });
 
-  it('opens the form empty to add, or with the row to correct, from «+», the row or «Edit»', async () => {
+  it('opens the form empty and without an address to add, or with the row to correct at its address, from «+», the row or «Edit»', async () => {
     const { rows } = await setup();
     rows.openForm(null);
-    expect([rows.formOpen.value, rows.editing.value]).toEqual([true, null]);
+    expect([rows.formOpen.value, rows.editing.value, rows.record.value]).toEqual([true, null, null]);
     rows.formOpen.value = false;
     rows.onAction({ actionId: 'edit', row: EASTER });
-    expect([rows.formOpen.value, rows.editing.value]).toEqual([true, EASTER]);
+    await flush();
+    expect([rows.formOpen.value, rows.editing.value, rows.record.value]).toEqual([true, EASTER, 'o1']);
   });
 
   it('asks before deleting, then sends the delete of its list and closes the question', async () => {
@@ -70,6 +76,7 @@ describe('useRowEditing', () => {
     rows.openForm(null);
     rows.onAction({ actionId: 'edit', row: EASTER });
     rows.onAction({ actionId: 'delete', row: EASTER });
-    expect([rows.formOpen.value, rows.deleteOpen.value]).toEqual([false, false]);
+    await flush();
+    expect([rows.formOpen.value, rows.deleteOpen.value, rows.record.value]).toEqual([false, false, null]);
   });
 });

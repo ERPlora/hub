@@ -2,11 +2,11 @@
 // Kitchen → Stations (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01 to F04), live (`kitchen.station.list`): a
 // single table of the stations — Station (with its colour), Receives (its categories by name and how many single
 // products), Destination, Printer (the function and, if chosen, the printer), In progress (its dishes to cook) and
-// Active —, «Search station…», «Add station»; per row Edit (also a tap on the row; its window chooses what the
-// station receives) and Delete (asks first; a refusal shows in the dialog). The actions only for whoever runs the
+// Active —, «Search station…», «Add station»; per row Edit (also a tap on the row; its window, at an address of its own
+// that the table keeps, chooses what the station receives) and Delete (asks first; a refusal shows in the dialog). The actions only for whoever runs the
 // stations (`kitchen.manage_station`).
-import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, useRecordWindow } from '@erplora/ui/components';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -62,16 +62,18 @@ const stationActions = computed<DataTableAction<StationOut>[]>(() =>
     : [],
 );
 
+const client = useLiveClient();
+/** The station open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show: edit, create } = useRecordWindow<StationOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('kitchen.station.get', { station_id: id }),
+  readError: () => t('kitchen.stations.loadError'),
+  allowed: () => canManage.value,
+});
+
 const target = ref<StationOut | null>(null);
-const formOpen = ref(false);
 const deleteOpen = ref(false);
 const removal = useCommand('kitchen.station.delete');
-
-function edit(row: StationOut | null): void {
-  if (!canManage.value) return;
-  target.value = row;
-  formOpen.value = true;
-}
 
 function onStationAction({ actionId, row }: { actionId: string; row: StationOut }): void {
   if (actionId === 'edit') edit(row);
@@ -108,6 +110,7 @@ async function confirmDelete(): Promise<void> {
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="kitchen-stations"
       fill
       server-side
@@ -134,8 +137,8 @@ async function confirmDelete(): Promise<void> {
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @action="onStationAction"
-      @row-click="edit"
-      @primary-action="edit(null)"
+      @row-click="(row: StationOut) => canManage && edit(row)"
+      @primary-action="create()"
       @retry="refresh()"
     >
       <template #name="{ row }">
@@ -158,7 +161,7 @@ async function confirmDelete(): Promise<void> {
 
     <StationFormModal
       v-model:open="formOpen"
-      :station="target"
+      :station="editing"
     />
     <ConfirmDialog
       v-model:open="deleteOpen"

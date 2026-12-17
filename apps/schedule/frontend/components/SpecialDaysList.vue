@@ -13,6 +13,7 @@ import {
   DataTable,
   EmptyState,
 } from '@erplora/ui/components';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
@@ -27,8 +28,6 @@ import SpecialDayFormModal from './SpecialDayFormModal.vue';
 
 const t = useT();
 const locale = useLocale();
-const { canAdd, canChange, canDelete, actions, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
-  useRowEditing<SpecialDayOut>('schedule.special_day.delete');
 
 const table = useServerTable({ sort: 'date' });
 /** The table's filters (its funnel): a filter not in use is absent. */
@@ -52,6 +51,14 @@ const {
   refresh,
 } = useLiveList('schedule.special_day.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as SpecialDayListIn, () => table.windows.value);
 table.followResult(result);
+
+const client = useLiveClient();
+const { canAdd, canChange, canDelete, actions, record, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
+  useRowEditing<SpecialDayOut>('schedule.special_day.delete', {
+    rows: () => result.value?.rows ?? [],
+    read: (id) => client.api.call('schedule.special_day.get', { id }),
+    readError: () => t('schedule.specialDays.loadError'),
+  });
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message : undefined));
@@ -116,6 +123,7 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
       v-if="!blocked"
       v-model:search="table.search.value"
       v-model:filters="filters"
+      v-model:record="record"
       testid="schedule-special-days"
       server-side
       searchable

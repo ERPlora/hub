@@ -1,7 +1,7 @@
 // What Schedule's two lists, special days and temporary changes, do alike with their rows: who may add, correct and
-// delete, the row actions that follow, the form for a new row or the one being corrected, and the delete asked first,
-// whose refusal floats in a toast (no dialog is open by then).
-import type { DataTableAction } from '@erplora/ui/components';
+// delete, the row actions that follow, the form for a new row or the one being corrected (at the row's own address,
+// which the table keeps), and the delete asked first, whose refusal floats in a toast (no dialog is open by then).
+import { type DataTableAction, type RecordWindowOptions, useRecordWindow } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { computed, type Ref, ref } from 'vue';
@@ -38,14 +38,16 @@ function useAskedDelete<Row extends { id: string }>(operation: DeleteOperation) 
   return { deleting, deleteOpen, removal, ask, remove };
 }
 
-export function useRowEditing<Row extends { id: string }>(deleteOperation: DeleteOperation) {
+/** The list's rows open in the form, and the read by id of one a link names that the list does not show. */
+type RowSource<Row extends { id: string }> = Omit<RecordWindowOptions<Row>, 'allowed'>;
+
+export function useRowEditing<Row extends { id: string }>(deleteOperation: DeleteOperation, source: RowSource<Row>) {
   const session = useSession();
   const t = useT();
   const canAdd = computed(() => session.can('schedule.add'));
   const canChange = computed(() => session.can('schedule.change'));
   const canDelete = computed(() => session.can('schedule.delete'));
-  const editing = ref(null) as Ref<Row | null>;
-  const formOpen = ref(false);
+  const { record, shown: editing, open: formOpen, show, create } = useRecordWindow<Row>({ ...source, allowed: () => canChange.value });
   const { ask, ...asked } = useAskedDelete<Row>(deleteOperation);
 
   const actions = computed<DataTableAction<Row>[]>(() => [
@@ -55,8 +57,8 @@ export function useRowEditing<Row extends { id: string }>(deleteOperation: Delet
 
   function openForm(row: Row | null): void {
     if (row ? !canChange.value : !canAdd.value) return;
-    editing.value = row;
-    formOpen.value = true;
+    if (row) show(row);
+    else create();
   }
 
   function onAction({ actionId, row }: { actionId: string; row: Row }): void {
@@ -64,5 +66,5 @@ export function useRowEditing<Row extends { id: string }>(deleteOperation: Delet
     else if (actionId === 'delete' && canDelete.value) ask(row);
   }
 
-  return { canAdd, canChange, canDelete, actions, editing, formOpen, openForm, onAction, ...asked };
+  return { canAdd, canChange, canDelete, actions, record, editing, formOpen, openForm, onAction, ...asked };
 }

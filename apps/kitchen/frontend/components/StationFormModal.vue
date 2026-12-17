@@ -180,6 +180,8 @@ async function save(): Promise<void> {
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="kitchen-station-form"
+    :copy-link="!!station"
+    :phone-layout="station ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="current ? t('kitchen.stations.form.save') : t('kitchen.stations.form.create')"
     :pending="pending"

@@ -1,7 +1,8 @@
 // Payments → Payment methods (PAYMENT-F05): a payment method opens in its window over the list with an address of its
 // own (`open=<id>&modal=record`, kept by the table): a reload or a link opens it again, also when it is not on the page
-// of the list, read by its id. Only who records payments opens one, as a tap on its row. The window carries «Copy
-// link» and fills a phone's screen; «New method» is the usual sheet, empty and without an address.
+// of the list, read by its id. Only who records payments opens one, as a tap on its row. The window reads the whole
+// method as it opens, since the list masks its account. It carries «Copy link» and fills a phone's screen; «New
+// method» is the usual sheet, empty and without an address.
 import { afterEach, describe } from 'vitest';
 
 import { method } from '../__tests__/method';
@@ -31,5 +32,6 @@ describe('MethodsPage: the payment method open in its window has its own address
     window: MethodFormModal,
     prop: 'method',
     reader: EMPLOYEE,
+    windowReads: true,
   });
 });

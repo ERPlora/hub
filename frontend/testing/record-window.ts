@@ -37,6 +37,8 @@ export interface RecordScreen<Row extends { id: string }> {
   /** The table's event of «New», which opens the same window, empty and without an address: `add` unless said; `null`
    *  when «New» opens another window or there is none. */
   create?: string | null;
+  /** The window reads its record whole as it opens on one (the list shows it in part): one more read each time. */
+  windowReads?: boolean;
 }
 
 async function opened<Row extends { id: string }>(screen: RecordScreen<Row>, options: Parameters<RecordScreen<Row>['mount']>[0] = {}) {
@@ -61,12 +63,15 @@ export function itOpensItsRecordAtItsAddress<Row extends { id: string }>(screen:
   const [first, second] = screen.rows;
   const holds = screen.holds ?? ((row: Row) => row);
   const edit = screen.edit === undefined ? 'edit' : screen.edit;
+  const query = screen.query ?? ((id: string) => ({ id }));
+  /** The reads of the record `id` when its window opens on it: the list's, when it does not show it, then the window's. */
+  const readsOf = (id: string, listReads: boolean) => [...(listReads ? [query(id)] : []), ...(screen.windowReads ? [query(id)] : [])];
 
   it('a tap on a row opens it in its window and names it to the table, which keeps it in the address; closing it takes it out', async () => {
     const s = await opened(screen);
     await s.act('table', 'rowClick', second);
     expect(s.shown()).toEqual([second.id, true, holds(second)]);
-    expect(s.reads()).toEqual([]);
+    expect(s.reads().map((call) => call.query)).toEqual(readsOf(second.id, false));
     await s.act('window', 'update:open', false);
     expect([s.record(), s.said('open') ?? false]).toEqual([null, false]);
   });
@@ -83,7 +88,7 @@ export function itOpensItsRecordAtItsAddress<Row extends { id: string }>(screen:
     const { elsewhere } = screen;
     const s = await opened(screen, { path: screen.link(elsewhere.id), answers: { [screen.detail]: [200, screen.answer?.(elsewhere) ?? elsewhere] } });
     await flush();
-    expect(s.reads().map((call) => call.query)).toEqual([screen.query?.(elsewhere.id) ?? { id: elsewhere.id }]);
+    expect(s.reads().map((call) => call.query)).toEqual(readsOf(elsewhere.id, true));
     expect(s.shown()).toEqual([elsewhere.id, true, holds(elsewhere)]);
   });
 
