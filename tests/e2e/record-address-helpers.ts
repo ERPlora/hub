@@ -106,3 +106,45 @@ export async function opensInItsWindow(page: Page, context: BrowserContext, reco
 export const holds = (window: Locator, testid: string, name: string) => expect(window.locator(`[data-testid=${testid}] input`)).toHaveValue(name);
 export const rowOf = (testid: string, id: string) => (tab: Page) => shown(tab).locator(`[data-testid=${testid}-row][data-id="${id}"]`);
 export const modal = (testid: string) => (tab: Page) => tab.locator(`ion-modal[data-testid=${testid}]`);
+
+/** A record that opens as its own page. */
+export interface InItsPage {
+  list: string;
+  /** The address of the list, which the record's own Back leaves. */
+  listPath: RegExp;
+  recordPath: RegExp;
+  row: (tab: Page) => Locator;
+  shows: (tab: Page) => Locator;
+  /** Back from a link lands on the whole list, where the record's row is on its first page. */
+  listedAfterBack: boolean;
+  copy: string;
+  shot: string;
+}
+
+export async function opensAsItsPage(page: Page, context: BrowserContext, record: InItsPage): Promise<void> {
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await page.goto(record.list);
+    await record.row(page).click();
+    await expect(page).toHaveURL(record.recordPath);
+    await expect(record.shows(page)).toBeVisible();
+
+    await page.reload();
+    await expect(record.shows(page)).toBeVisible();
+    await capture(page, `RECORD-ADDRESS-${record.shot}-${size.label}`);
+    await copiesItsLink(page, record.copy);
+
+    const shared = await newTab(context, page.url(), size);
+    await expect(record.shows(shared)).toBeVisible();
+    const before = await entries(shared);
+    await shown(shared).locator('[data-testid=topbar-back]').click();
+    await expect(shared).toHaveURL(record.listPath);
+    if (record.listedAfterBack) await expect(record.row(shared)).toBeVisible();
+    expect(await entries(shared)).toBe(before);
+    await shared.close();
+
+    await page.goBack();
+    await expect(page).toHaveURL(record.listPath);
+    await expect(record.row(page)).toBeVisible();
+  }
+}
