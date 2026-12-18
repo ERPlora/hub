@@ -70,8 +70,8 @@ def receipt_page(ctx: OperationContext, kind: str, document: dict, record: dict 
     """The whole page of the receipt ``document`` (``receipt_paper``), with its look in itself, in the language of
     ``ctx``; with ``record``, VeriFactu's QR opens it, as on the printed paper."""
     money = _Money(currency)
-    breakdown, taxes = _taxes(kind, document, money)
     with translation.override(ctx.language):
+        breakdown, taxes = _taxes(kind, document, money)
         return render_to_string(
             "sale/receipt.html",
             {
