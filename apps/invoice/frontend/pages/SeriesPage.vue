@@ -12,11 +12,12 @@ import { computed } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
-import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import { firstNumber } from '../lib/numberFormats';
-import type { SeriesOut } from '../operations/series';
+import type { SeriesListIn, SeriesOut } from '../operations/series';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('invoice');
 
@@ -24,8 +25,9 @@ const session = useSession();
 const canManage = computed(() => session.can('invoice.manage_series'));
 const t = useT();
 
-const table = useServerTable('invoice.series.list', { sort: 'year', dir: 'desc', maxSearch: 120 });
-const { data: result, status, error, refresh } = table;
+const table = useServerTable({ sort: '-year', sortForm: 'split', maxSearch: 120 });
+const { data: result, status, error, refresh } = useLiveList('invoice.series.list', () => table.query.value as SeriesListIn, () => table.windows.value);
+table.followResult(result);
 const numbering = useLive('invoice.numbering.status', () => ({}));
 
 const blocked = computed(() => blockingError(error.value));
