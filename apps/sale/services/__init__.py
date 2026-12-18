@@ -30,6 +30,7 @@ from . import (
     orders as orders,
     printouts as printouts,
     reactions as reactions,
+    receipt_emails as receipt_emails,
     refunds as refunds,
     sale_lines as sale_lines,
     settings as settings,

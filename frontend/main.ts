@@ -39,6 +39,7 @@ import { screenTitle } from '../base/frontend/lib/screen-title';
 import { shellSidebar, SIDEBAR } from '../base/frontend/lib/sidebar';
 import { beforeSignOut } from '../base/frontend/lib/sign-out';
 import { tableTools } from '../base/frontend/lib/table-tools';
+import { hubFileSources } from '../base/frontend/lib/file-sources';
 import { OPERATION_ROUTES } from './generated/operation-routes';
 
 /**
@@ -226,11 +227,13 @@ export async function boot(
     // «My apps» in the topbar.
     sidebar: shellSidebar(SIDEBAR),
     userMenu: userMenu(doc),
-    // Every list's «Download» (BASE-F138) and the pieces the apps put on its toolbar («Analyze»).
+    // Every list's «Download» (BASE-F138), the pieces the apps put on its toolbar («Analyze») and the business's files
+    // every file picker offers on Android (BASE-F142).
     chrome: {
       ...CHROME,
       exportList: (request) => exportList(client, request, { t: translate, locale: () => shellSession.me.value?.language ?? config.lang, screen }),
       tableTools: tableTools(shellSession, readJsonBlock<HubHome>('hub-home', doc)?.table_tools ?? []),
+      fileSources: hubFileSources(shellSession, (key) => translate(key)),
     },
     actionNotices: useHubActionNotices,
     // Google's reCAPTCHA scripts, only on a public page that sends while it is on.

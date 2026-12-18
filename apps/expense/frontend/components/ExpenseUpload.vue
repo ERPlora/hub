@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FilePicker } from '@erplora/ui/components';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, useTemplateRef } from 'vue';
@@ -6,14 +7,8 @@ import { computed, useTemplateRef } from 'vue';
 const emit = defineEmits<{ files: [files: File[]] }>();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage'));
-const picker = useTemplateRef<HTMLInputElement>('picker');
-const camera = useTemplateRef<HTMLInputElement>('camera');
-
-function picked(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  emit('files', Array.from(input.files ?? []));
-  input.value = '';
-}
+const picker = useTemplateRef<{ open: () => void }>('picker');
+const camera = useTemplateRef<{ open: () => void }>('camera');
 </script>
 
 <template>
@@ -27,7 +22,7 @@ function picked(event: Event): void {
         data-testid="expense-upload"
         :aria-label="$t('expense.upload.button')"
         :title="$t('expense.upload.button')"
-        @click="picker?.click()"
+        @click="picker?.open()"
       >
         <HubIcon
           slot="icon-only"
@@ -40,7 +35,7 @@ function picked(event: Event): void {
         data-testid="expense-camera"
         :aria-label="$t('expense.upload.camera')"
         :title="$t('expense.upload.camera')"
-        @click="camera?.click()"
+        @click="camera?.open()"
       >
         <HubIcon
           slot="icon-only"
@@ -48,35 +43,26 @@ function picked(event: Event): void {
         />
       </ion-button>
     </div>
-    <input
+    <FilePicker
       ref="picker"
-      class="expense-upload__input"
-      data-testid="expense-file-input"
-      type="file"
-      multiple
+      :title="$t('expense.upload.button')"
       accept="application/pdf,image/*"
-      tabindex="-1"
-      aria-hidden="true"
-      @change="picked"
-    >
-    <input
+      multiple
+      testid="expense-file-input"
+      @files="emit('files', $event)"
+    />
+    <FilePicker
       ref="camera"
-      class="expense-upload__input"
-      data-testid="expense-camera-input"
-      type="file"
+      :title="$t('expense.upload.camera')"
       accept="image/*"
       capture="environment"
-      tabindex="-1"
-      aria-hidden="true"
-      @change="picked"
-    >
+      testid="expense-camera-input"
+      @files="emit('files', $event)"
+    />
   </div>
 </template>
 
 <style scoped>
-.expense-upload {
-  position: relative;
-}
 .expense-upload__buttons {
   display: flex;
   gap: 4px;
@@ -84,13 +70,6 @@ function picked(event: Event): void {
 .expense-upload__buttons ion-button {
   min-width: 44px;
   min-height: 44px;
-}
-.expense-upload__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
 }
 @media (min-width: 1024px) {
   .expense-upload__camera {

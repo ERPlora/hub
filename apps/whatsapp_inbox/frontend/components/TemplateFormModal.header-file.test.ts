@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { FilePicker } from '@erplora/ui/components';
+import { describe, expect, it, vi } from 'vitest';
 
 import { click, flush, settle } from '../__tests__/mount-inbox';
 import { approved, setup } from '../__tests__/template-form';
@@ -56,6 +57,20 @@ describe('TemplateFormModal: a header with a file (WHATSAPP_INBOX-F29)', () => {
     await s.choose('header-format', 'DOCUMENT');
     expect(s.field('header-file-rules').textContent).toContain('PDF, up to 25 MB');
     expect(s.field('header-file-input').getAttribute('accept')).toBe('application/pdf');
+  });
+
+  it('its button opens a file picker titled like the button, for one file of the header’s type', async () => {
+    const s = await setup();
+    await s.choose('header-format', 'IMAGE');
+    const picker = s.wrapper.findComponent(FilePicker);
+    expect([picker.props('title'), picker.props('accept'), picker.props('multiple')]).toEqual(['Choose file', 'image/jpeg,image/png', false]);
+    const opened = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      await click(s.field('header-file-choose'));
+      expect(opened.mock.contexts).toEqual([s.field('header-file-input')]);
+    } finally {
+      opened.mockRestore();
+    }
   });
 
   it('a file of another type, or too heavy, is said under the field and never uploaded', async () => {
@@ -145,6 +160,7 @@ describe('TemplateFormModal: a header with a file (WHATSAPP_INBOX-F29)', () => {
     expect(s.field('header-file-name').textContent).toContain('carta.jpg');
     expect(s.field('header-file-preview-image').getAttribute('src')).toBe(SAMPLE.url);
     expect([s.field('header-file-choose').textContent?.trim(), s.field('header-file-choose').title]).toEqual(['', 'Change file']);
+    expect(s.wrapper.findComponent(FilePicker).props('title')).toBe('Change file');
     s.answer(200, approved());
     await click(s.submit());
     await flush();

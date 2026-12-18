@@ -3,7 +3,7 @@
 // network's key and its address, typed or read by the assistant from a photo of its configuration sheet (lib/sheet.ts)
 // for the person to check before «Set up». Nothing of them is kept: they live in the window that holds them. A brand
 // whose password the window asks apart leaves that field out, and one whose sheet the reading does not know, the photo.
-import { InlineFeedback } from '@erplora/ui/components';
+import { FilePicker, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonInputPasswordToggle, IonNote, IonSpinner } from '@ionic/vue';
@@ -36,8 +36,8 @@ const client = useLiveClient();
 const reading = useCommand('printing.printer.read_sheet');
 const usage = shallowRef<AssistantUsage | null | 'failed'>(null);
 const said = shallowRef<Said | null>(null);
-const camera = useTemplateRef<HTMLInputElement>('camera');
-const picker = useTemplateRef<HTMLInputElement>('picker');
+const camera = useTemplateRef<{ open: () => void }>('camera');
+const picker = useTemplateRef<{ open: () => void }>('picker');
 
 const offered = computed(() => props.photo && photoOffered(usage.value));
 const hint = computed(() => t(brandKey('printing.setUp.wifi.detailsHint', props.brand, te)));
@@ -53,11 +53,7 @@ const ssid = detail('ssid');
 const key = detail('password');
 const address = detail('address');
 
-async function readPhoto(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = '';
-  if (!file) return;
+async function readPhoto([file]: File[]): Promise<void> {
   said.value = null;
   let read: SheetRead = { kind: 'unavailable' };
   try {
@@ -138,7 +134,7 @@ onMounted(() => {
       :aria-label="t('printing.setUp.wifi.photo')"
       :title="t('printing.setUp.wifi.photo')"
       :disabled="disabled || busy"
-      @click="camera?.click()"
+      @click="camera?.open()"
     >
       <ion-spinner
         v-if="busy"
@@ -158,34 +154,28 @@ onMounted(() => {
       :aria-label="t('printing.setUp.wifi.pickPhoto')"
       :title="t('printing.setUp.wifi.pickPhoto')"
       :disabled="disabled || busy"
-      @click="picker?.click()"
+      @click="picker?.open()"
     >
       <HubIcon
         slot="icon-only"
         name="ion:image-outline"
       />
     </ion-button>
-    <input
+    <FilePicker
       ref="camera"
-      class="printing-details__input"
-      data-testid="printing-setup-photo-camera-input"
-      type="file"
+      :title="t('printing.setUp.wifi.photo')"
       accept="image/*"
       capture="environment"
-      tabindex="-1"
-      aria-hidden="true"
-      @change="readPhoto"
-    >
-    <input
+      testid="printing-setup-photo-camera-input"
+      @files="readPhoto"
+    />
+    <FilePicker
       ref="picker"
-      class="printing-details__input"
-      data-testid="printing-setup-photo-input"
-      type="file"
+      :title="t('printing.setUp.wifi.pickPhoto')"
       accept="image/*"
-      tabindex="-1"
-      aria-hidden="true"
-      @change="readPhoto"
-    >
+      testid="printing-setup-photo-input"
+      @files="readPhoto"
+    />
   </div>
   <InlineFeedback
     v-if="said"
@@ -210,19 +200,11 @@ onMounted(() => {
   font-size: 0.875rem;
 }
 .printing-details__photo {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
 }
 .printing-details__photo ion-button {
   min-height: 44px;
-}
-.printing-details__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
 }
 </style>

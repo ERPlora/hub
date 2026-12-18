@@ -3,7 +3,8 @@
 // shows the text as it will go out; «Send» waits until everything is filled in, sends it through
 // erplora.com and closes. A refusal (no marketing consent, the window, erplora.com down) stays on top
 // of the dialog with what was typed.
-import { describe, expect, it } from 'vitest';
+import { FilePicker } from '@erplora/ui/components';
+import { describe, expect, it, vi } from 'vitest';
 
 import { click, flush, ionValue, mountInbox, settle } from '../__tests__/mount-inbox';
 import type { TemplateOut } from '../operations/templates';
@@ -156,6 +157,7 @@ describe('TemplateSendModal: a header with a file (WHATSAPP_INBOX-F33)', () => {
     await s.pick('t3');
     expect(s.inDoc('whatsapp-inbox-template-file-name')?.textContent).toContain('carta.jpg');
     expect(s.inDoc('whatsapp-inbox-template-file-rules')?.textContent).toContain('JPEG or PNG, up to 5 MB.');
+    expect(s.wrapper.findComponent(FilePicker).props('title')).toBe('Change file');
     await ionValue(s.variable(1), 'Ana', 'ionInput');
     s.answer(201, { id: 'm9', status: 'queued' });
     await click(s.send());
@@ -186,6 +188,21 @@ describe('TemplateSendModal: a header with a file (WHATSAPP_INBOX-F33)', () => {
     await click(s.send());
     await flush();
     expect(s.sent().at(-1)?.body).toMatchObject({ template: { name: 'promo_foto', header_sample: 's2' } });
+  });
+
+  it('«Choose file» opens a file picker titled like the button, for one file of the header’s type', async () => {
+    const s = await setup();
+    await s.result(OP, PHOTO_TEMPLATES);
+    await s.pick('t4');
+    const picker = s.wrapper.findComponent(FilePicker);
+    expect([picker.props('title'), picker.props('accept'), picker.props('multiple')]).toEqual(['Choose file', 'image/jpeg,image/png', false]);
+    const opened = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      await click(s.inDoc('whatsapp-inbox-template-file-choose')!);
+      expect(opened.mock.contexts).toEqual([s.inDoc('whatsapp-inbox-template-file-input')]);
+    } finally {
+      opened.mockRestore();
+    }
   });
 
   it('shows the thumbnail of the template’s own photo next to its name', async () => {

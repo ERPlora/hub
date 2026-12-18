@@ -155,6 +155,10 @@
     "method": "get",
     "path": "/api/files/raw"
   },
+  "base.file.recent": {
+    "method": "get",
+    "path": "/api/files/recent"
+  },
   "base.file.upload": {
     "method": "post",
     "path": "/api/files/upload"
@@ -794,6 +798,14 @@
   "sale.sale.pdf": {
     "method": "get",
     "path": "/api/sale/sales/pdf"
+  },
+  "sale.email.send": {
+    "method": "post",
+    "path": "/api/sale/sales/email"
+  },
+  "sale.email.list": {
+    "method": "get",
+    "path": "/api/sale/sales/emails"
   },
   "sale.sale.refund": {
     "method": "post",

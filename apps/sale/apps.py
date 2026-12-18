@@ -25,6 +25,7 @@ class SaleConfig(LiveAppConfig):
         "RefundPayment": "history",
         "RefundLine": "history",
         "VoucherSession": "history",
+        "ReceiptEmail": "history",
     }
     kind = "app"
     verbose_name = _("Sales & POS")
@@ -238,6 +239,18 @@ class SaleConfig(LiveAppConfig):
             params={"limit": 8, "sort": "created_at", "dir": "desc"},
             map={"title": "number", "description": "customer_name", "time": "created_at"},
         ),
+    ]
+
+    # The worker hands over again the receipts' emails nobody took, and tells the ones that stopped half-way (cron in
+    # UTC), only when one is left stuck (its ``pending``).
+    scheduled_tasks = [
+        {
+            "name": "resume_receipt_emails",
+            "operation": "sale.email.resume",
+            "cron": "*/5 * * * *",
+            "catch_up": "collapse",
+            "pending": "sale.email.next_resume",
+        }
     ]
 
     fiscal_archive_models = ("Sale", "SaleLine", "SalePayment", "Refund", "RefundLine", "RefundPayment")

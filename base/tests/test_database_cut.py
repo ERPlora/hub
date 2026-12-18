@@ -595,6 +595,7 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "redsys.refund.retry",
         "reports.block.recalculate",
         "reports.block.run",
+        "sale.email.send",
         "sale.order.fire",
         "sale.sale.complete",
         "sale.sale.complete_over_limit",
