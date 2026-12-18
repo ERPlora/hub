@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next online_order\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 06:18+0100\n"
+"POT-Creation-Date: 2026-12-18 05:10+0100\n"
 "PO-Revision-Date: 2026-11-25 08:56+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -391,28 +391,20 @@ msgstr "Este negocio no acepta encargos para recoger ahora."
 msgid "This business is not taking delivery orders right now."
 msgstr "Este negocio no acepta encargos a domicilio ahora."
 
-#: queries/qr_cards.py:23
+#: queries/qr_cards.py:19
 msgid "None of these tables has a QR yet: generate it first."
 msgstr "Ninguna de esas mesas tiene QR todavía: genéralo primero."
 
-#: queries/qr_cards.py:24
-msgid "The PDF cannot be made right now. Try again later."
-msgstr "El PDF no se puede hacer ahora mismo. Inténtalo más tarde."
-
-#: queries/qr_cards.py:46
-msgid "Scan to order"
-msgstr "Escanea para pedir"
-
-#: queries/qr_cards.py:46
+#: queries/qr_cards.py:35
 #, python-format
 msgid "Table %(number)s"
 msgstr "Mesa %(number)s"
 
-#: queries/qr_cards.py:57
-msgid "QR codes of the tables"
-msgstr "Códigos QR de las mesas"
+#: queries/qr_cards.py:36
+msgid "Scan to order"
+msgstr "Escanea para pedir"
 
-#: queries/qr_cards.py:76
+#: queries/qr_cards.py:42
 msgctxt "file name"
 msgid "Table QR codes"
 msgstr "QR de las mesas"
@@ -451,17 +443,9 @@ msgstr "Esto ya no está en la carta: quítalo de tu pedido y vuelve a enviarlo.
 msgid "Postal code %(postal_code)s is already in the %(zone)s zone."
 msgstr "El código postal %(postal_code)s ya está en la zona %(zone)s."
 
-#: services/qr_print.py:22
+#: services/qr_print.py:20
 msgid "This table has no QR yet: generate it first."
 msgstr "Esta mesa aún no tiene QR: genéralo primero."
-
-#: services/qr_print.py:23
-msgid "Printing is off: turn it on in Apps to print on the receipt printer."
-msgstr "Impresión está apagada: actívala en Apps para imprimir en la impresora de tiques."
-
-#: services/qr_print.py:24
-msgid "There is no receipt printer: add one in Printing to print the QR."
-msgstr "No hay ninguna impresora de tiques: añade una en Impresión para imprimir el QR."
 
 #: services/table_payment.py:25
 msgid "Too many attempts in a row. Wait a few minutes or pay with the staff."

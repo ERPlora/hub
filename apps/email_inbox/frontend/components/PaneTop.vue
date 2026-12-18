@@ -3,11 +3,10 @@
 // the whole page, «Close» at the end of its line when it sits beside the list. While it is open, Android's Back on the
 // installed app takes the same way out. While what is open is sending (`held`), there is no way out: the screen stays.
 // As it opens, the focus goes to its title, where a screen reader starts reading what opened.
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, useSystemBack } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, onMounted, useTemplateRef } from 'vue';
 
-import { useSystemBack } from '../../../../base/frontend/lib/system-back-layers';
 import { useT } from '../../../../base/frontend/lib/translate';
 
 const props = defineProps<{ title: string; wide: boolean; testid: string; held?: boolean }>();

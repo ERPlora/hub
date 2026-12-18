@@ -13,7 +13,7 @@ import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonList } from '@ionic/vue';
 import { computed, onBeforeUnmount, shallowRef } from 'vue';
 
-import { useLiveWindows } from '../../composables/useLiveWindows';
+import { useLoadMoreList } from '../../composables/useLoadMoreList';
 import { useLocale, useT } from '../../composables/useT';
 import { throughManager } from '../../lib/approval';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
@@ -41,7 +41,7 @@ const canBuild = computed(() => session.can('sale.add_sale'));
 /** Whoever builds checks deletes them: an empty one by themselves, one with lines with a manager's approval. */
 const canDelete = computed(() => canVoid.value || canBuild.value);
 
-const checks = useLiveWindows<'sale.order.list', OrderRow>('sale.order.list', () => ({ status: 'open' }), 20);
+const checks = useLoadMoreList<'sale.order.list', OrderRow>('sale.order.list', () => ({ status: 'open' }), 20);
 const rows = computed(() => checks.rows.value.filter((row) => row.id !== props.currentId));
 
 const voiding = useCommand('sale.order.void');

@@ -12,10 +12,11 @@ import { computed, ref } from 'vue';
 import ListNotices, { blockingError, type ListRefusal } from '../components/backoffice/ListNotices.vue';
 import QuickNoteFormModal from '../components/backoffice/QuickNoteFormModal.vue';
 import { refusal } from '../lib/refusal';
-import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
-import type { QuickNoteOut } from '../operations/settings';
+import type { QuickNoteListIn, QuickNoteOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('sale');
 
@@ -25,8 +26,9 @@ const t = useT();
 const { confirm } = useConfirm();
 
 // `search` of QuickNoteListIn takes 80 characters.
-const table = useServerTable('sale.quick_note.list', { sort: 'sort_order', maxSearch: 80 });
-const { data: result, status, error } = table;
+const table = useServerTable({ sort: 'sort_order', sortForm: 'split', maxSearch: 80 });
+const { data: result, status, error, refresh } = useLiveList('sale.quick_note.list', () => table.query.value as QuickNoteListIn, () => table.windows.value);
+table.followResult(result);
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
@@ -115,7 +117,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
       testid="sale-quick-notes"
       fill
       server-side
-      :list-query="{ operation: 'sale.quick_note.list', params: table.query.value }"
+      :list-query="{ operation: 'sale.quick_note.list', params: { ...table.query.value } }"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -145,7 +147,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
       @add="edit(null)"
       @row-click="edit"
       @action="onAction"
-      @retry="table.refresh()"
+      @retry="refresh()"
     >
       <template #empty>
         <EmptyState

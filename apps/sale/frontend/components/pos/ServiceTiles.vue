@@ -10,13 +10,13 @@ import { IonButton, IonSpinner } from '@ionic/vue';
 import { watch } from 'vue';
 
 import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
-import { useLiveWindows } from '../../composables/useLiveWindows';
+import { useLoadMoreList } from '../../composables/useLoadMoreList';
 import ServiceTile from './ServiceTile.vue';
 
 defineProps<{ alone?: boolean }>();
 const emit = defineEmits<{ pick: [service: ServiceSaleOut]; total: [total: number] }>();
 
-const services = useLiveWindows<'service.service.list_for_sale', ServiceSaleOut>('service.service.list_for_sale', () => ({}), 100);
+const services = useLoadMoreList<'service.service.list_for_sale', ServiceSaleOut>('service.service.list_for_sale', () => ({}), 100);
 
 watch(
   () => services.total.value,

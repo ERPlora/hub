@@ -1423,7 +1423,7 @@
       "online_order__public__payment": "Read how a card payment a phone started from its table is going",
       "online_order__public__send": "Send an online order",
       "online_order__qr_code__list": "Look for the tables' QR codes",
-      "online_order__qr_code__page": "Read the A4 page of the tables' QR codes",
+      "online_order__qr_code__cards": "Read the cards of the tables' QR codes",
       "online_order__qr_code__pdf": "Make the PDF of the tables' QR codes",
       "online_order__qr_code__print": "Print a table's QR on the receipt printer",
       "online_order__qr_code__table": "Find the table whose QR code is regenerated",
@@ -3551,7 +3551,8 @@
       "validity": "Validity",
       "last_error_text": "Last error, in words",
       "ticket_name": "Name on the ticket",
-      "who": "Who did it, in words"
+      "who": "Who did it, in words",
+      "cards": "Cards"
     },
     "fieldsOf": {
       "email_inbox__conversation": {

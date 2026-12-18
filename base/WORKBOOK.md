@@ -77,8 +77,9 @@ llenarse.
   siguiente, un botón que pasa a pedir que se pulse otra vez, como «Cerrar de todos modos» o «Toca otra vez para
   eliminar»), el segundo toque de un doble toque no llega a lo que queda debajo: esa confirmación se hace con un toque
   aparte. Dos toques seguidos sobre lo mismo, que sigue diciendo lo mismo (un artículo del TPV, el «+» de una
-  cantidad), cuentan dos, y también sobre lo que lleva la cuenta de sus toques en su propio botón (una opción que se
-  repite, de «Queso» a «Queso × 2»).
+  cantidad, la flecha de mes de un calendario, aunque el segundo llegue mientras el calendario aún se desliza al mes
+  del primero), cuentan dos, y también sobre lo que lleva la cuenta de sus toques en su propio botón (una opción que
+  se repite, de «Queso» a «Queso × 2»).
 
 ## Pantallas
 
@@ -542,6 +543,7 @@ En la pantalla Archivos:
 | BASE-F138 | Descargar una lista en Excel, PDF o CSV | hecho |
 | BASE-F139 | Ver en la campana que hay una versión nueva de la app de Google Play y actualizarla | parcial — falta comprobarlo en una tableta con la app instalada desde Google Play |
 | BASE-F140 | Recoger y desplegar el menú lateral | hecho |
+| BASE-F141 | Ver, descargar e imprimir la tarjeta de un QR | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -3887,6 +3889,37 @@ filtra más o descárgala en Excel.». Nunca baja a medias. Sin permiso para ver
 se puede preparar por otra razón, un aviso «No se pudo descargar la lista.» y el botón vuelve a estar listo.
 Implicados: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10, BASE-F85
 
+### BASE-F141 Ver, descargar e imprimir la tarjeta de un QR
+Estado: hecho
+Actor: quien puede ver ese QR en su pantalla; para sacarlo por la impresora de tiques, además, quien puede imprimir en
+Impresión
+Pantalla: la ventana de la tarjeta de un QR, que abre cada QR del negocio desde su pantalla; hoy, los de las mesas en
+Pedidos online › Códigos QR («Ver QR» de una mesa e «Imprimir hoja», ONLINE_ORDER-F02)
+Pasos:
+  1. Desde la pantalla de un QR, abre su ventana: enseña la tarjeta tal como sale en papel, con lo que hace escanearla
+     («Escanea para pedir»), el QR, su título («Mesa 4») y, si la tiene, una línea debajo (la zona). Una tarjeta sale
+     sola y centrada, en una ventana estrecha como un tique; varias, en su hoja A4, tres por fila y con el borde
+     discontinuo para recortarlas. En una pantalla estrecha la hoja se encoge a su ancho.
+  2. Abajo, tres botones de solo icono, con su nombre al pasar el ratón: **Descargar PDF** baja esa misma hoja en un PDF
+     A4; **Imprimir en A4** la imprime en la impresora del aparato (en la app instalada, por su pantalla de imprimir; en
+     el navegador, por su diálogo); los dos esperan a que se vea la hoja. **Imprimir en la impresora de tiques** saca
+     cada tarjeta, una por papel, por la impresora de tiques del negocio, la de la función Recibo de Impresión.
+  3. Al mandarlas a la impresora de tiques, un aviso nombra la impresora («Enviado a Caja.») o dice que esperan en su
+     cola porque ningún dispositivo la imprime ahora, como los tiques de Ventas.
+  4. La pantalla de un QR puede poner sus propios botones detrás de los tres (bajar la imagen del QR, por ejemplo). La ✕
+     cierra la ventana.
+Entra: el QR o los QR que da la pantalla que abre la ventana.
+Sale: el PDF descargado, la hoja impresa en el aparato o un trabajo por tarjeta en la cola de Impresión. No cambia nada
+más del negocio. El QR va dibujado dentro de la tarjeta: no pide nada a internet.
+Si falla: si no se puede preparar el PDF, «No se han podido descargar los QR: …» con el motivo; si el aparato no
+imprime, «No se han podido imprimir los QR.», con su motivo cuando lo da; si la hoja no llega, «No se pudo cargar el
+documento», con el motivo y «Reintentar». Por la impresora de tiques, con Impresión apagada, «Impresión está apagada:
+actívala en Apps para imprimir en la impresora de tiques.», y sin ninguna impresora con la función Recibo, «No hay
+ninguna impresora de tiques: añade una en Impresión para imprimir el QR.»; en los dos casos no queda nada en la cola.
+Quien no puede imprimir en Impresión recibe su «No tienes permiso». Lo que dice la pantalla del QR (que una mesa aún no
+tiene QR, por ejemplo) sale con sus palabras.
+Implicados: ONLINE_ORDER-F02, BASE-F112
+
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho
 Actor: sistema
@@ -6123,6 +6156,30 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Importar (Productos, Categorías y Clientes) lee el fichero elegido, CSV o Excel, con `base/frontend/lib/table-file.ts`:
   la primera hoja de un Excel sale con las mismas filas que su CSV.
 
+### La tarjeta de un QR (BASE-F141)
+
+- `base.qr_card.page` (lectura, `GET /api/qr_cards/page`, servida como página con `framed_page`) y `base.qr_card.pdf`
+  (lectura, `GET /api/qr_cards/pdf`) reciben `source`, la lectura de una app que da las tarjetas, por su nombre, y sus
+  `params` en JSON; `base.qr_card.print` (acción, `POST /api/qr_cards/print`, permiso `printing.print`) recibe lo mismo y
+  pide a Impresión, por su nombre (`printing.job.create`), un trabajo por tarjeta con el papel `qr_card` y la función
+  Recibo; Impresión apagada o ausente es 409 `base.printing_off`, y sin impresora de esa función, 409
+  `base.no_receipt_printer`, sin dejar nada en la cola. Las tres son de la pantalla, sin `ai=`.
+- Una fuente es toda lectura registrada cuya salida es `QrCardsOut` (`base/schemas/qr_cards.py`: `name`, el de la hoja
+  y del PDF, y `cards`, una o más, cada una con `title`, `detail`, `scan` y `url`); otro nombre se rechaza como una
+  fuente que la persona no puede usar (`base.qr_card_source_unknown`, 403), sin decir qué lecturas existen. La fuente
+  corre con el contexto de quien pide: su permiso y sus rechazos llegan tal cual.
+- La hoja es `base/templates/base/qr_cards.html`, con su aspecto dentro (`qr_cards.css`): de ella salen la página y el
+  PDF (`live.pdf`). `cards_page` y `cards_file` (`base/queries/qr_cards.py`) y `send_cards` (`base/services/qr_cards.py`)
+  sirven a la orden de una app que hace lo mismo para el asistente (`online_order.qr_code.pdf` y `.print`).
+- En la interfaz, `base/frontend/components/QrCardsWindow.vue` (`source`, `params`, `title`, `testid`, `sheet`,
+  `v-model:open` y el slot `actions`, con `PaperModal` de `@erplora/ui` y `PageFrame`) y `base/frontend/lib/qr-cards.ts`
+  (`qrCardsAsked`, y `useQrCardsPdf` para el PDF desde la barra de una pantalla).
+- Un QR nuevo es una lectura de su app con `output=QrCardsOut`, `ai=INTERNAL`, sin ruta y con el permiso de su
+  pantalla, que da las tarjetas en el idioma de quien pide o rechaza con su motivo, y su pantalla abre `QrCardsWindow`
+  con ella. Pruebas: `base/tests/test_qr_cards.py`, `base/tests/test_services_qr_cards.py`,
+  `base/frontend/components/QrCardsWindow.test.ts` y `base/frontend/lib/qr-cards.test.ts`; la pantalla prueba solo que
+  abre la ventana con su fuente.
+
 ### Operaciones y sus flujos
 
 Cada operación de la plataforma, y la de otra app que pide un flujo de la plataforma, con los flujos que la usan; las que no
@@ -6204,6 +6261,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.approval.approvers`, `base.approval.approve`, `base.approval.spend` | F84 |
 | `base.approval.list`, `base.approval.export` | F85 |
 | `base.list.export` | F138 |
+| `base.qr_card.page`, `base.qr_card.pdf`, `base.qr_card.print` | F141 |
 | `base.api_key.create` | F86 |
 | `base.api_key.rotate` | F87 |
 | `base.api_key.revoke` | F88 |

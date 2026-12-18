@@ -20,7 +20,7 @@ export async function openPicker(page: Page, field: Locator, presentation: 'date
 }
 
 /** The month the calendar shows, as `year * 12 + month`: the middle one of the three it renders. */
-async function shownMonth(picker: Locator): Promise<number> {
+export async function shownMonth(picker: Locator): Promise<number> {
   const day = picker.locator('.calendar-month').nth(1).locator('.calendar-day[data-month]').first();
   const [year, month] = await Promise.all([day.getAttribute('data-year'), day.getAttribute('data-month')]);
   return Number(year) * 12 + Number(month);
@@ -80,12 +80,9 @@ export async function dayIn(picker: Locator, day: string): Promise<Locator> {
   for (let moves = 0; moves < 24; moves++) {
     const shown = await shownMonth(picker);
     if (shown === target) break;
-    const arrow = picker.locator('.calendar-next-prev ion-button').nth(shown < target ? 1 : 0);
-    // A tap while the calendar still settles is lost: tap again until the month moves.
-    await expect(async () => {
-      if ((await shownMonth(picker)) === shown) await arrow.click();
-      await expect.poll(() => shownMonth(picker), { timeout: 2_000 }).not.toBe(shown);
-    }).toPass();
+    // Every tap on an arrow moves a month, also one made while the calendar still slides to the last.
+    await picker.locator(shown < target ? '[part~="next-button"]' : '[part~="previous-button"]').click();
+    await expect.poll(() => shownMonth(picker)).not.toBe(shown);
   }
   return picker.locator('.calendar-month').nth(1).locator(`.calendar-day[data-day="${date}"][data-month="${month}"]`);
 }

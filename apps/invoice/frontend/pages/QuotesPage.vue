@@ -19,13 +19,15 @@ import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { tablePaging } from '../../../../base/frontend/lib/server-page';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import QuoteNumberingModal from '../components/QuoteNumberingModal.vue';
-import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, moneyOf } from '../lib/format';
 import { QUOTE_STATUS_FILTERS, quoteFilterQuery, quoteStatus, quoteTone } from '../lib/quote';
-import type { QuoteRowOut } from '../operations/quotes';
+import type { QuoteListIn, QuoteRowOut } from '../operations/quotes';
 
 const tabs = useAppTabs('invoice');
 const session = useSession();
@@ -36,14 +38,16 @@ const t = useT();
 const locale = useLocale();
 
 const filters = ref<DataTableFilters>({});
-const table = useServerTable('invoice.quote.list', {
-  sort: 'date',
-  dir: 'desc',
+const table = useServerTable({
+  sort: '-date',
+  sortForm: 'split',
   maxSearch: 120,
   filters: () => quoteFilterQuery(filters.value),
   narrowed: () => Object.keys(quoteFilterQuery(filters.value)).length > 0,
 });
-const { status, error } = table;
+const { data: result, status, error, refresh } = useLiveList('invoice.quote.list', () => table.query.value as QuoteListIn, () => table.windows.value);
+table.followResult(result);
+const paging = tablePaging(table);
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
@@ -119,12 +123,16 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
     />
     <DataTable
       v-if="!blocked"
-      v-bind="table.bound.value"
+      v-bind="paging"
       v-model:search="table.search.value"
       v-model:filters="filters"
+      server-side
+      :rows="result?.rows ?? []"
+      :total="result?.total ?? 0"
+      :loading="status === 'loading'"
       testid="quote-list"
       fill
-      :list-query="{ operation: 'invoice.quote.list', params: table.query.value }"
+      :list-query="{ operation: 'invoice.quote.list', params: { ...table.query.value } }"
       searchable
       row-clickable
       :entity-label="{ one: $t('invoice.quotes.list.entity.one'), many: $t('invoice.quotes.list.entity.many') }"
@@ -138,6 +146,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
       @row-click="open"
       @action="onAction"
       @add="router.push('/invoice/quotes/new')"
+      @retry="refresh()"
     >
       <template #status="{ row }">
         <StatusPill

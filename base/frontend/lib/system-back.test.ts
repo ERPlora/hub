@@ -18,7 +18,9 @@
 //   4. the listener goes when the page goes (Tauri keeps listeners across page loads) or when the shell lets go.
 import { describe, expect, it, vi } from 'vitest';
 
-import { closeTopmostLayer, screenBack, SHELL_BACK_EVENT } from './system-back';
+import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
+
+import { closeTopmostLayer, screenBack } from './system-back';
 import { type FakeMenu, freshEachTest, openMenu, presentOverlay, screen } from '../__tests__/system-back-layers';
 
 freshEachTest();

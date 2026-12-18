@@ -1,9 +1,9 @@
-/* The look of the tables' QR cards on A4 (online_order/qr_cards.html), carried inside the page: black on white, three
-   to a row, each with its dashed edge to cut it out. */
+/* The look of the QR cards on A4 (base/qr_cards.html), carried inside the page: black on white, three to a row, each
+   with its dashed edge to cut it out. */
 @page { size: A4; margin: 12mm; }
 body { margin: 0; color: #000; background: #fff; font-family: sans-serif; }
 .qr-sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
-/* On screen the sheet keeps the margins of its paper, which only printing gives it; a lone card (one table's window) is
+/* On screen the sheet keeps the margins of its paper, which only printing gives it; a lone card (a window of one QR) is
    the whole sheet, as wide as a card of the paper. Printed, it keeps its place on the A4. */
 @media screen { .qr-sheet { padding: 12mm; } }
 @media screen { .qr-sheet:has(> .qr-card:only-child) { grid-template-columns: 1fr; width: 59mm; padding: 4mm; } }

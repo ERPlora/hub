@@ -24,7 +24,7 @@ import type { SaleComboOut } from '../../../../combo/frontend/operations';
 import type { CategoryOut } from '../../../../inventory/frontend/operations/categories';
 import type { ProductOut } from '../../../../inventory/frontend/operations/products';
 import type { ServiceOut, ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
-import { useLiveWindows } from '../../composables/useLiveWindows';
+import { useLoadMoreList } from '../../composables/useLoadMoreList';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useT } from '../../composables/useT';
 import CatalogNotices from './CatalogNotices.vue';
@@ -93,7 +93,7 @@ const tapNotice = shallowRef<TapNotice | null>(null);
 /** The toast of a refused tap, named so it goes with the notice once what it says stops being true. */
 const TAP_TOAST = 'sale-pos-tap-notice';
 
-const categories = useLiveWindows<'inventory.category.list', CategoryOut>('inventory.category.list', () => ({ sort: 'order' }), 100);
+const categories = useLoadMoreList<'inventory.category.list', CategoryOut>('inventory.category.list', () => ({ sort: 'order' }), 100);
 const articlesCount = useLive('inventory.product.list', { is_active: true, include_sold_out: true, limit: 1, offset: 0 });
 /** «All» counts what it shows: the articles and the services; unknown until both are known. */
 const allCount = computed(() => {
@@ -104,12 +104,12 @@ const allCount = computed(() => {
 const ARTICLES = { is_active: true, include_sold_out: true, sort: 'name' } as const;
 /** «All»'s articles. While they are every article, a category filters them on the device: a query of its own would
  *  reopen the tab's live stream (the server runs every query of the screen again) and paint the grid again. */
-const everything = useLiveWindows<'inventory.product.list', ProductOut>('inventory.product.list', () => ARTICLES, 100);
+const everything = useLoadMoreList<'inventory.product.list', ProductOut>('inventory.product.list', () => ARTICLES, 100);
 const onDevice = computed(() => everything.total.value !== undefined && !everything.hasMore.value);
 /** The category that asks its own articles: one of a catalogue bigger than the windows open. Otherwise its query is
  *  «All»'s, which shares that subscription. */
 const asked = computed(() => (onDevice.value ? '' : productCategory.value));
-const ofCategory = useLiveWindows<'inventory.product.list', ProductOut>(
+const ofCategory = useLoadMoreList<'inventory.product.list', ProductOut>(
   'inventory.product.list',
   () => ({ ...ARTICLES, ...(asked.value ? { category_id: asked.value } : {}) }),
   100,

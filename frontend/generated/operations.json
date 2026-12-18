@@ -1651,10 +1651,6 @@
     "method": "get",
     "path": "/api/online_order/qr_codes"
   },
-  "online_order.qr_code.page": {
-    "method": "get",
-    "path": "/api/online_order/qr_codes/page"
-  },
   "online_order.qr_code.pdf": {
     "method": "get",
     "path": "/api/online_order/qr_codes/pdf"
@@ -3678,6 +3674,18 @@
   "base.list.export": {
     "method": "get",
     "path": "/api/lists/export"
+  },
+  "base.qr_card.page": {
+    "method": "get",
+    "path": "/api/qr_cards/page"
+  },
+  "base.qr_card.pdf": {
+    "method": "get",
+    "path": "/api/qr_cards/pdf"
+  },
+  "base.qr_card.print": {
+    "method": "post",
+    "path": "/api/qr_cards/print"
   },
   "base.saas_pass.create": {
     "method": "post",

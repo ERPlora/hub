@@ -9,8 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { TableCodeOut } from '../operations';
 import { codeRow, flush, itFollowsTheListLive, type MountOptions, mountListPage, page, VIEWER } from '../__tests__/mount-online-order';
-import QrCardsWindow from '../components/QrCardsWindow.vue';
 import QrCodesPage from './QrCodesPage.vue';
+import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
@@ -30,10 +30,12 @@ async function setup(options: MountOptions = {}) {
   const m = await mountListPage<TableCodeOut>(QrCodesPage, { testid: 'online-order-qr', op: OP }, options);
   const printButton = () => m.find('online-order-qr-print');
   const printable = () => !(printButton().element as HTMLElement & { disabled: boolean }).disabled;
-  /** The window of the cards: whether it is open, which tables it asks for (null: every one) and its title. */
+  /** The window of the cards: whether it is open, the source it names, the tables it asks for (none: every one), its
+   *  title and whether it holds a sheet. */
   const shown = () => {
     const window = m.wrapper.findComponent(QrCardsWindow);
-    return { open: window.props('open'), tableIds: window.props('tableIds'), title: window.props('title') };
+    const { open, source, params, title, sheet } = window.props();
+    return { open, source, tableIds: (params as { table_ids?: string[] } | undefined)?.table_ids ?? null, title, sheet };
   };
   return { ...m, printButton, printable, shown };
 }
@@ -117,7 +119,7 @@ describe('QrCodesPage: the window of the cards', () => {
     expect(s.shown().open).toBe(false);
     await s.printButton().trigger('click');
     await flush();
-    expect(s.shown()).toEqual({ open: true, tableIds: null, title: 'QR codes of the tables' });
+    expect(s.shown()).toEqual({ open: true, source: 'online_order.qr_code.cards', tableIds: null, title: 'QR codes of the tables', sheet: true });
   });
 
   it('«Print sheet» opens the sheet of the tables as the list stands: selected, or of the zone filtered', async () => {
@@ -126,11 +128,11 @@ describe('QrCodesPage: the window of the cards', () => {
     s.table().vm.$emit('update:filters', { zone_name: 'Terrace' });
     await s.printButton().trigger('click');
     await flush();
-    expect(s.shown().tableIds).toEqual(['t4']);
-    s.table().vm.$emit('update:selected', ['t10']);
+    expect([s.shown().tableIds, s.shown().sheet]).toEqual([['t4'], false]);
+    s.table().vm.$emit('update:selected', ['t10', 't4']);
     await s.printButton().trigger('click');
     await flush();
-    expect(s.shown().tableIds).toEqual(['t10']);
+    expect([s.shown().tableIds, s.shown().sheet]).toEqual([['t4', 't10'], true]);
   });
 
   it('«Print sheet» stays off until every window of a long list has come', async () => {
@@ -153,7 +155,7 @@ describe('QrCodesPage: the window of the cards', () => {
     await s.show([FOUR, TEN]);
     await pressRowAction(s.wrapper, 't10', 'view');
     await flush();
-    expect(s.shown()).toEqual({ open: true, tableIds: ['t10'], title: 'QR of table 10' });
+    expect(s.shown()).toEqual({ open: true, source: 'online_order.qr_code.cards', tableIds: ['t10'], title: 'QR of table 10', sheet: false });
   });
 
   it('the window closes', async () => {

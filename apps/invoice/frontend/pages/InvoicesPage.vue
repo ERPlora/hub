@@ -27,13 +27,15 @@ import InvoiceListFigures from '../components/InvoiceListFigures.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import RectifyModal from '../components/RectifyModal.vue';
 import { useMarkPaid } from '../composables/useMarkPaid';
-import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, formatDate, formatMoney, moneyOf, useBusinessMoney } from '../lib/format';
 import { shownStatus, SOURCE_CODES, STATUS_FILTERS, statusTone, TYPE_CODES } from '../lib/invoice';
 import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/invoiceFilters';
 import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { tablePaging } from '../../../../base/frontend/lib/server-page';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('invoice');
 
@@ -50,15 +52,20 @@ const SERIES_MAX = 20;
 /** The table's filters (its funnel), as typed: the total in the business's money. A filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 const money = useBusinessMoney();
-const table = useServerTable('invoice.invoice.list', {
-  sort: 'issued_at',
-  dir: 'desc',
+const pageFilters = computed((): Partial<InvoiceListIn> => filterQuery(filters.value, money.value));
+const table = useServerTable({
+  sort: '-issued_at',
+  sortForm: 'split',
   maxSearch: 120,
-  filters: (): Partial<InvoiceListIn> => filterQuery(filters.value, money.value),
+  filters: () => pageFilters.value,
   // Only the filters that really apply narrow the list (an amount it cannot read does not).
   narrowed: () => filtersInUse(filters.value, money.value) > 0,
 });
-const { status, error } = table;
+const { data: result, status, error, refresh } = useLiveList('invoice.invoice.list', () => table.query.value as InvoiceListIn, () => table.windows.value);
+table.followResult(result);
+const paging = tablePaging(table);
+/** What the list keeps whatever its order or its page: its filters and its search, added up over the table. */
+const filterParams = computed(() => ({ ...pageFilters.value, search: table.query.value.search }));
 
 const blocked = computed(() => blockingError(error.value));
 /** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
@@ -186,17 +193,21 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
     />
     <InvoiceListFigures
       v-if="!blocked"
-      :params="table.filterParams.value"
+      :params="filterParams"
       @pick="pickStatus"
     />
     <DataTable
       v-if="!blocked"
-      v-bind="table.bound.value"
+      v-bind="paging"
       v-model:search="table.search.value"
       v-model:filters="filters"
+      server-side
+      :rows="result?.rows ?? []"
+      :total="result?.total ?? 0"
+      :loading="status === 'loading'"
       testid="invoice-list"
       fill
-      :list-query="{ operation: 'invoice.invoice.list', params: table.query.value }"
+      :list-query="{ operation: 'invoice.invoice.list', params: { ...table.query.value } }"
       searchable
       :filter-fields="filterFields"
       :filter-errors="filterErrors"
@@ -212,6 +223,7 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       @row-click="open"
       @action="onAction"
       @add="router.push('/invoice/invoices/new')"
+      @retry="refresh()"
     >
       <template #status="{ row }">
         <StatusPill
