@@ -5,7 +5,7 @@ from decouple import config
 from django.utils.csp import CSP
 from live.csp import YOUTUBE_NOCOOKIE, base_policy, debug_policy, with_frames
 
-from base.storage import hub_files_storage
+from base.storage import hub_files_origin, hub_files_storage
 from config.settings.core import BASE_DIR, DEBUG, VITE_DEV_SERVER
 from config.settings.saas_contract import SAAS_URL
 
@@ -68,13 +68,16 @@ STATICFILES_FINDERS = [
 # credentials, or MEDIA_ROOT on disk without one. Every module reaches it as storages["hub_files"].
 
 MEDIA_ROOT = config("MEDIA_ROOT", default=BASE_DIR / "media", cast=Path)
-STORAGES["hub_files"] = hub_files_storage(
-    {
-        "AWS_STORAGE_BUCKET_NAME": config("AWS_STORAGE_BUCKET_NAME", default=""),
-        "AWS_REGION": config("AWS_REGION", default=""),
-    },
-    MEDIA_ROOT,
-)
+hub_files_env = {
+    "AWS_STORAGE_BUCKET_NAME": config("AWS_STORAGE_BUCKET_NAME", default=""),
+    "AWS_REGION": config("AWS_REGION", default=""),
+}
+STORAGES["hub_files"] = hub_files_storage(hub_files_env, MEDIA_ROOT)
+# A public photo in the bucket is a redirect to its signed link there (base.media): the pages show images from that
+# bucket's own address, and from no other. Empty without a bucket, where the Hub serves every file itself.
+HUB_FILES_ORIGIN = hub_files_origin(hub_files_env)
+if HUB_FILES_ORIGIN:
+    SECURE_CSP["img-src"] = [*SECURE_CSP["img-src"], HUB_FILES_ORIGIN]
 # The shared image library (base.image_catalog): ERPlora/blueprints' img/. With a bucket, its copy
 # under shared/catalog/ in it (publish.yml writes it); without one, the ERPlora/blueprints checkout beside this repo.
 # CATALOG_DIR names a folder that wins over the bucket.
