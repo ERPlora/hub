@@ -192,7 +192,7 @@ ahead for pickup and for delivery; you add the delivery zones and you have the o
 it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:f902e1eb5439 -->
+<!-- from WORKBOOK.md sha256:396420b04d6b -->
 Menu **Online orders → Settings**. Four switches, each with what it does below it: **Accept orders automatically**
 ("Every order goes into the table's check and on to the kitchen without anyone accepting it, the first one of a table
 without an open check too."), **Order only within opening hours** ("Outside the opening hours of Schedules, the
@@ -211,10 +211,12 @@ which asks for confirmation ("Delete the Centre zone?"). Both open the same wind
 (empty or 0, no minimum and free), and **Save**, which waits until it has the name and some postal code and says what
 is missing. With **Orders ahead for delivery** on and no zone, instead of the empty list a notice says "Without
 delivery zones, nobody can order for delivery." with **Add zone**. Below, **Order-ahead address**: the address, with
-**Copy link** (the copy icon) beside it, its QR and, under it, **Print QR** (the QR icon: a card with "Scan to order",
-the QR and "Pickup", to cut out) and **Download QR** (the download icon: the QR's PNG image, for the website, social
-media or a print shop). It is one for the business, for pickup and for delivery, different from the tables', and it
-does not change. It updates on its own if another person changes the settings or the zones, or the hours are confirmed.
+**Copy link** (the copy icon) beside it, and under it **QR code of the order-ahead address** (the QR icon), which opens
+the window of a QR's card, the one of every QR of the Hub: the card "Scan to order", the QR and "Pickup", with **Download
+PDF**, **Print on A4** and **Print on the receipt printer**, and **Copy link** and the QR as **PNG** or **SVG** (for the
+website, social media or a print shop). It is one for the business, for pickup and for delivery, different from the
+tables', and it does not change. It updates on its own if another person changes the settings or the zones, or the hours
+are confirmed.
 
 #### Order-ahead page (the customer, with no session)
 <!-- from WORKBOOK.md sha256:33fbc803bd77 -->
@@ -241,12 +243,12 @@ delivered, "This business is not taking delivery orders right now") with "Try ag
 under the business's name, with no menu or order; the orders that phone already sent stay under **Your orders**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:209fda06e542 -->
+<!-- from WORKBOOK.md sha256:0546c1be877b -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
 | QR codes | The list loading; **Print sheet** and **Download the QR codes as PDF**, off until all the tables are in, and if no table the list leaves has a QR; while the PDF is being made, **Download the QR codes as PDF** waits; in the cards' window, the shape of a sheet while it arrives, and **Download PDF** and **Print on A4** wait; while the cards go to the receipt printer, its button waits | "No tables yet", with **Go to Tables** for whoever can add them | The list's, with "Retry"; that of generating or regenerating, in a passing notice with its reason; "The QR codes could not be printed.", with the reason when the device gives one; that of downloading the PDF, in a passing notice with its reason ("The QR codes could not be downloaded: …"); if the sheet does not reach the window, "The document could not be loaded", with the server's reason and "Retry"; that of the receipt printer, in a passing notice with its reason (Printing off, no receipt printer) |
-| Settings | "Loading…"; the zones, loading; while saving, **Save** waits; while the QR is drawn, **Print QR** and **Download QR** wait | The settings, not applicable: until saved, the factory ones. Without zones, "No delivery zones yet" with "Add one for each area you deliver to, with its postal codes."; with **Orders ahead for delivery** on, instead, "Without delivery zones, nobody can order for delivery." with **Add zone** | "The settings could not be loaded."; that of saving, in a notice above **Save** with its reason; "The delivery zones could not be loaded." with "Retry"; that of saving a zone, in its window and under its field; that of deleting it, in a passing notice; "The link could not be copied: select it and copy it by hand."; "The QR could not be drawn."; "The QR could not be printed." with its reason; that of downloading, in a passing notice |
+| Settings | "Loading…"; the zones, loading; while saving, **Save** waits; in the window of the order-ahead address's QR, the shape of the card while it comes, and **Download PDF** and **Print on A4** wait | The settings, not applicable: until saved, the factory ones. Without zones, "No delivery zones yet" with "Add one for each area you deliver to, with its postal codes."; with **Orders ahead for delivery** on, instead, "Without delivery zones, nobody can order for delivery." with **Add zone** | "The settings could not be loaded."; that of saving, in a notice above **Save** with its reason; "The delivery zones could not be loaded." with "Retry"; that of saving a zone, in its window and under its field; that of deleting it, in a passing notice; "The link could not be copied: select it and copy it by hand."; "The QR could not be drawn."; "The QR could not be printed." with its reason; that of downloading, in a passing notice |
 | Orders | The list loading; while an order is accepted or rejected, its two buttons wait | "No orders to accept", with "The orders of tables without an open check and those ordered ahead will show up here." | The list's, with "Retry"; that of accepting or rejecting, in a passing notice with its reason |
 | Order-ahead page | Those of the Table page | Those of the Table page | Those of the Table page, except the QR's, which there is none of here; with neither pickup nor delivery, "This business is not taking pickup orders right now" (or "… delivery orders right now", if it only delivered) with "Try again later or call the restaurant.", with only the business's name; an empty field of the order, under the field; a phone that is not valid, its reason from Customers; "That time has already passed: pick a later one."; "There is no pickup at that time: pick a time within today's opening hours." ("There is no delivery at that time…", for delivery); "We do not deliver to that postal code.", under **Postal code**; their zone's minimum order, above **Send order**; if the business turns one of the two off while ordering, its reason in the order, which stays with the other one to be sent |
 | Table page | "Loading the menu…"; on a dish's card, "Loading its options…"; while it is sent, **Send order** waits; while an order is cancelled, its **Cancel order** waits; in **Your check**, "Loading your check…" | "No dishes on the menu yet", with "Ask the staff what you can order."; the order with nothing in it, "Your order is empty" with "Add dishes from the menu." | "The menu could not be loaded." with "Retry"; on the card, "Its options could not be loaded." with "Retry"; a QR that no longer works, "This QR is no longer active" with "Ask the staff for help.", with nothing of the business; a refused order, its reason in the order, which stays to be sent again; without a connection, "No connection. Check it and send the order again."; outside the opening hours, if the business only lets orders in within them, "Orders are not being taken right now" with "Ask the staff."; if **Your orders** or the check cannot be brought up to date, "Reconnecting…" and what is painted stays; the check that cannot be read, "Your check could not be loaded." with "Retry"; that of cancelling an order, under **Your orders**: "This order has already been decided." if the restaurant decided it first, with its real status on the order, and without a connection, "No connection. Check it and try again." |
@@ -572,7 +574,7 @@ If it fails: without a connection, "Reconnecting…" and what is painted stays u
 Involved: ONLINE_ORDER-F06, ONLINE_ORDER-F09, ONLINE_ORDER-F10, ONLINE_ORDER-F16
 
 ### ONLINE_ORDER-F12 Turn on pickup orders and share their address
-<!-- from WORKBOOK.md sha256:2f516cd7fa28 -->
+<!-- from WORKBOOK.md sha256:c3c8eece1045 -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of who speaks
 Screen: Settings
@@ -582,19 +584,25 @@ Steps:
    the menu nor sending an order, through the public API either.
 2. Taps **Save**: it applies from the next pickup order. Those already waiting keep waiting for someone to decide them,
    and the phone that sent them keeps seeing them under **Your orders**, also if it is turned off again.
-3. Below, in **Order-ahead address**, **Copy link** copies the address ("Link copied") to put it on the business's website or
-   social media; **Print QR** prints its QR on a card for the shop window or the counter, and **Download QR** downloads
-   the image. It is a single one for the business, different from the tables', and it neither expires nor changes.
-   The "Link copied" notice shows above **Print QR** and **Download QR**, without covering them: they can be tapped
-   right away.
+3. Below, in **Order-ahead address**, **Copy link** copies the address ("Link copied") to put it on the business's
+   website or social media. It is a single one for the business, different from the tables', and it neither expires nor
+   changes. The "Link copied" notice shows above **QR code of the order-ahead address**, without covering it: it can be
+   tapped right away.
+4. **QR code of the order-ahead address** (the QR icon) opens the window of a QR's card (BASE-F141) with the card "Scan
+   to order", the QR and "Pickup": **Download PDF** downloads it ("Order-ahead QR code.pdf"), **Print on A4** prints it on
+   the device's printer and **Print on the receipt printer** sends it to the business's receipt printer, for the shop
+   window or the counter. At the foot, also, **Copy link** and the QR as **PNG** or **SVG** ("pickup-qr-<business>.png",
+   "qr-encargos-…" in Spanish).
 In: the app's settings and the business's hours (Schedules), which says whether its week is confirmed.
-Out: the saved settings, with who and when, and their notice; the order-ahead address and its QR.
+Out: the saved settings, with who and when, and their notice; the order-ahead address and its QR's card, printed or as a
+PDF, or its image.
 If it fails: nothing is saved and the notice says why. Whoever cannot change the settings does not see the tab ("You do
 not have permission" through the API). With **Orders ahead for pickup** on and the Schedules week unconfirmed, it warns
 that pickup will only be possible in the factory week (Monday to Friday, 9:00 to 18:00), with **Go to Schedules**. If the
-device does not let it copy, "The link could not be copied: select it and copy it by hand."; if it does not print, "The
-QR could not be printed." with its reason.
-Involved: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03
+device does not let it copy, "The link could not be copied: select it and copy it by hand." (in the window, "The link
+could not be copied."); if the image does not come, "The QR could not be downloaded."; what fails when printing or
+downloading the PDF, as in BASE-F141.
+Involved: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03, BASE-F141
 
 ### ONLINE_ORDER-F13 Turn on delivery orders and their delivery zones
 <!-- from WORKBOOK.md sha256:895527897925 -->
@@ -779,7 +787,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:dd019964d7e8 -->
+<!-- from WORKBOOK.md sha256:b34925ced4ec -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -797,6 +805,8 @@ and, if it repeats, its zone.
 | One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
 | The table said when regenerating its QR or when sending its card to the receipt printer, as both find it: what the assistant's card reads to name it and what it checks before showing it; words that fit several tables or none bring no card | regenerate the tables' QR codes (+ see tables); for the card of whoever sends it to the receipt printer, see the tables' QR codes | F01, F02 | `online_order.qr_code.table` |
 | The settings: whether orders go in on their own, whether ordering is only within opening hours, whether orders ahead for pickup are taken, the order-ahead address, whether delivery orders are taken and whether the Schedules week is confirmed | change the settings | F07, F12, F13 | `online_order.settings.get` |
+| The card of the order-ahead address's QR, of which the window of a QR's card makes its page, its PDF and what it sends to the receipt printer; it is not an assistant tool and has no route of its own | change the settings | F12 | `online_order.pickup.cards` |
+| The order-ahead address's QR, as PNG or SVG (`format`), as the file that is downloaded; it is not an assistant tool | change the settings | F12 | `online_order.pickup.qr` |
 | The delivery zones, by name, each with its postal codes, its minimum order and its delivery charge, in pages (up to 100) | change the settings | F13 | `online_order.delivery_zone.list` |
 | One delivery zone by its id, with the same as the list | change the settings | F13 | `online_order.delivery_zone.get` |
 
