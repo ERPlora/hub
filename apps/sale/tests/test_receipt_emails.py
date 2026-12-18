@@ -64,13 +64,15 @@ def kept(out) -> ReceiptEmail:
 
 
 def only_mail():
-    [message] = mail.outbox
-    return message
+    """The one mail that left."""
+    assert len(mail.outbox) == 1, [message.subject for message in mail.outbox]
+    return mail.outbox[0]
 
 
 def attached(message) -> tuple[str, bytes, str]:
-    [attachment] = message.attachments
-    return tuple(attachment)
+    """The name, the bytes and the type of the one file of ``message``."""
+    assert len(message.attachments) == 1
+    return tuple(message.attachments[0])
 
 
 def as_answer(content: bytes):
@@ -79,10 +81,12 @@ def as_answer(content: bytes):
 
 
 def events_of(name: str) -> list[dict]:
-    return [event.payload for event in OutboxEvent.objects.filter(name=name).order_by("id")]
+    """The payloads of the events ``name`` in the outbox, in their order."""
+    return list(OutboxEvent.objects.filter(name=name).order_by("id").values_list("payload", flat=True))
 
 
 def business(**values) -> None:
+    """The business of the tests, as erplora.com's photo leaves it."""
     Hub.objects.filter(slug=A.key).update(**values)
 
 
@@ -350,31 +354,21 @@ def test_the_owner_left_meanwhile_and_there_is_nowhere_to_reply():
 # One delivery at a time
 
 
-def test_a_delivery_is_taken_once():
+@pytest.mark.parametrize(("left_at", "mails", "ends"), [("queued", 1, "sent"), ("sending", 0, "sending")])
+def test_a_delivery_takes_only_an_email_nobody_took_and_only_once(left_at, mails, ends):
     out = asked(charge())
-    service.deliver(A, out.id)
-    service.deliver(A, out.id)
-    assert (len(mail.outbox), kept(out).status) == (1, "sent")
-
-
-def test_one_already_on_its_way_is_not_taken_again():
-    out = asked(charge())
-    ReceiptEmail.objects.filter(pk=out.id).update(status="sending")
-    service.deliver(A, out.id)
-    assert (mail.outbox, kept(out).status) == ([], "sending")
+    ReceiptEmail.objects.filter(pk=out.id).update(status=left_at)
+    for _ in range(2):
+        service.deliver(A, out.id)
+    assert (len(mail.outbox), kept(out).status) == (mails, ends)
 
 
 def test_no_connection_waits_for_the_mail_server(monkeypatch, send):
-    released: list[int] = []
-    monkeypatch.setattr(outbound, "release", lambda: released.append(len(mail.outbox)))
-    real = service.business_mail.send
-
-    def late(letter):
-        assert released == [0]
-        real(letter)
-
-    monkeypatch.setattr(service.business_mail, "send", late)
+    steps: list[str] = []
+    monkeypatch.setattr(outbound, "release", lambda: steps.append("connection given back"))
+    monkeypatch.setattr(service.business_mail, "send", lambda letter: steps.append(f"mail to {letter.to}"))
     assert kept(send(charge())).status == "sent"
+    assert steps == ["connection given back", f"mail to {ANA}"]
 
 
 def test_only_the_system_takes_and_ends_a_delivery():

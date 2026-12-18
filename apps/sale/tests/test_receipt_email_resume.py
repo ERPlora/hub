@@ -45,37 +45,30 @@ def next_resume():
     return run("sale.email.next_resume", {}, system_context(A)).at
 
 
-def test_one_nobody_took_goes_out(resume):
-    out = left("queued", 5)
-    assert resume().resumed == 1
-    assert (len(mail.outbox), kept(out).status) == (1, "sent")
+#: An email left at a step that many minutes ago → what the sweep counts, the mails that leave and the step it ends at.
+LEFT = [
+    (("queued", 5), {"resumed": 1, "unconfirmed": 0}, 1, "sent"),
+    (("queued", 1), {"resumed": 0, "unconfirmed": 0}, 0, "queued"),
+    (("sending", 5), {"resumed": 0, "unconfirmed": 0}, 0, "sending"),
+    (("sending", 11), {"resumed": 0, "unconfirmed": 1}, 0, "failed"),
+    (("sent", 60), {"resumed": 0, "unconfirmed": 0}, 0, "sent"),
+    (("failed", 60), {"resumed": 0, "unconfirmed": 0}, 0, "failed"),
+]
 
 
-def test_one_just_asked_for_is_left_to_its_own_delivery(resume):
-    out = left("queued", 1)
-    assert resume().resumed == 0
-    assert (mail.outbox, kept(out).status) == ([], "queued")
+@pytest.mark.parametrize(("at", "counted", "mails", "ends"), LEFT)
+def test_the_sweep_sends_what_nobody_took_and_ends_what_stopped_half_way_and_nothing_else(resume, at, counted, mails, ends):
+    out = left(*at)
+    assert resume().model_dump() == counted
+    assert (len(mail.outbox), kept(out).status) == (mails, ends)
 
 
-def test_one_that_stopped_while_it_was_sent_is_told_as_not_confirmed_and_never_sent_twice(resume):
+def test_one_that_stopped_while_it_was_sent_ends_not_confirmed_once_and_is_never_sent_twice(resume):
     out = left("sending", 11)
-    assert resume().unconfirmed == 1
-    assert (mail.outbox, kept(out).status, kept(out).error_code) == ([], "failed", "sale.email_unconfirmed")
-    assert OutboxEvent.objects.filter(name=events.RECEIPT_EMAIL_FAILED).count() == 1
-    assert resume().unconfirmed == 0
-
-
-def test_one_still_being_sent_is_left_alone(resume):
-    out = left("sending", 5)
-    assert resume().unconfirmed == 0
-    assert kept(out).status == "sending"
-
-
-@pytest.mark.parametrize("status", ["sent", "failed"])
-def test_what_already_ended_is_never_touched(resume, status):
-    out = left(status, 60)
     resume()
-    assert (mail.outbox, kept(out).status) == ([], status)
+    resume()
+    assert (kept(out).error_code, mail.outbox) == ("sale.email_unconfirmed", [])
+    assert OutboxEvent.objects.filter(name=events.RECEIPT_EMAIL_FAILED).count() == 1
 
 
 def test_the_worker_looks_for_them_only_when_one_is_left_stuck_and_at_most_every_five_minutes():

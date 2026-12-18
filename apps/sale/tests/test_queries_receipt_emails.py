@@ -117,23 +117,30 @@ def test_the_owner_without_an_email_is_told_how_to_fix_it():
         )
 
 
-def test_every_reason_is_said_in_the_reader_s_language():
-    assert set(REASONS) == {
-        "sale.email_unavailable",
-        "sale.email_refused",
-        "sale.email_unconfirmed",
-        "sale.email_no_reply",
-        "sale.document_pending",
-        "sale.record_unreadable",
-        "invoice.pdf_unavailable",
-    }
-    for code in REASONS:
-        with translation.override("en"):
-            english = reason_of(code)
-        with translation.override("es"):
-            assert english and reason_of(code) not in ("", english), code
+CODES = (
+    "sale.email_unavailable",
+    "sale.email_refused",
+    "sale.email_unconfirmed",
+    "sale.email_no_reply",
+    "sale.document_pending",
+    "sale.record_unreadable",
+    "invoice.pdf_unavailable",
+)
+
+
+def test_every_way_an_email_ends_unsent_has_its_reason():
+    assert sorted(REASONS) == sorted(CODES)
     assert reason_of("") == ""
     assert reason_of("another.code") == reason_of("sale.email_unavailable")
+
+
+@pytest.mark.parametrize("code", CODES)
+def test_each_reason_is_said_in_the_reader_s_language(code):
+    said = {}
+    for language in ("en", "es"):
+        with translation.override(language):
+            said[language] = reason_of(code)
+    assert "" not in said.values() and said["en"] != said["es"]
 
 
 def test_a_refused_address_and_one_not_confirmed_say_what_to_do():
