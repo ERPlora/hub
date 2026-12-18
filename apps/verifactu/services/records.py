@@ -54,6 +54,7 @@ CORRECT = "verifactu.correct_record"
         "when an invoice is issued; asking again answers the same record. In production it is refused while the "
         "business has no way to the AEAT (the route's own code), so the sale or invoice is not issued.",
         "risk": "normal",
+        "check": "verifactu.record.invoice",
         "asks": {
             "en": (
                 "chain the registration of the last invoice we issued",
@@ -94,6 +95,7 @@ def create_record(ctx: OperationContext, data: RecordCreateIn) -> RecordCreateOu
         "invoice's number): a new record of the same invoice, read again, marked as a correction, enters the queue; "
         "the old one is kept as it is. If the invoice itself is wrong, rectify it in Invoicing instead.",
         "risk": "high",
+        "check": "verifactu.record.find",
         "asks": {
             "en": (
                 "correct the registration the AEAT rejected",
@@ -130,6 +132,7 @@ def correct_record(ctx: OperationContext, data: RecordCorrectIn) -> RecordCreate
         "number), with the reason: a chained cancellation record (RegistroAnulacion) is sealed and sent. A refund or "
         "a correction is never this: it is a rectifying invoice in Invoicing. The invoice stays in Invoicing.",
         "risk": "high",
+        "check": "verifactu.record.find",
         "asks": {
             "en": (
                 "cancel the VeriFactu registration of an invoice issued by mistake",
@@ -181,6 +184,7 @@ def cancel_record(ctx: OperationContext, data: RecordCancelIn) -> RecordCreateOu
         "pending ones of its chain, through ERPlora's gateway, respecting the AEAT's waiting time. It is never taken as "
         "accepted without the AEAT's answer; without the gateway it stays in the queue.",
         "risk": "high",
+        "check": "verifactu.record.find",
         "asks": {
             "en": (
                 "send VeriFactu entry 12 to the AEAT now",
@@ -213,6 +217,7 @@ def transmit_record(ctx: OperationContext, data: RecordTransmitIn) -> TransmitOu
         "record (same fingerprint) does it leave the queue as registered; otherwise nothing changes and it is sent "
         "again. Nothing the AEAT does not hold ever leaves the queue.",
         "risk": "high",
+        "check": "verifactu.record.find",
         "asks": {
             "en": (
                 "reconcile VeriFactu entry 12 with the AEAT",

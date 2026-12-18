@@ -103,10 +103,11 @@ and, on credit, "Due date" with "15 days", "30 days" and "60 days" and "Due on �
 by weight, "Back to weighing" goes back to the previous step.
 
 ### Orders
-<!-- from WORKBOOK.md sha256:281ef7a68e80 -->
+<!-- from WORKBOOK.md sha256:11d1070a30b0 -->
 One table in the three sizes, with "Search order or customer…" and the "Status" filter ("Pending delivery",
 "Invoiced", "Cancelled"). Columns: Number, Date, Customer, Sales rep, Delivery, Total and Status; those that do not fit
-are seen by opening the row with its arrow. A pending order with lines still to weigh shows its total with "≈". Per
+are seen by opening the row with its arrow. 50 orders per page (another size is chosen at the foot); on a phone the
+next ones arrive at the end of the list. A pending order with lines still to weigh shows its total with "≈". Per
 row, the eye ("View"), the receipt ("Deliver and invoice", on a pending one) and the "⋮" with "Repeat", "Change" and
 "Cancel" (these two, only on a pending one). The list downloads in Excel, PDF or CSV as it is filtered.
 

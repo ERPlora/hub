@@ -30,6 +30,7 @@ ROUTES = {
     ("POST", "/sale/sales/complete_over_limit", "sale.sale.complete_over_limit"),
     ("POST", "/sale/sales/void", "sale.sale.void"),
     ("POST", "/sale/sales/print", "sale.sale.print"),
+    ("GET", "/sale/sales/pdf", "sale.sale.pdf"),
     ("POST", "/sale/sales/refund", "sale.sale.refund"),
     ("POST", "/sale/sales/issue_documents", "sale.sale.issue_documents"),
     ("GET", "/sale/checkout/preview", "sale.checkout.preview"),

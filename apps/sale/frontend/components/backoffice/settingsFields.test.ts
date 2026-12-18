@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { SETTINGS_FIELDS } from './settingsFields';
 
 describe('SETTINGS_FIELDS', () => {
-  it('lists the 17 fields of the till settings, in the server’s order, each once', () => {
+  it('lists the 19 fields of the till settings, in the server’s order, each once', () => {
     expect(SETTINGS_FIELDS.map((field) => field.key)).toEqual([
       'allow_cash',
       'allow_card',
@@ -25,12 +25,14 @@ describe('SETTINGS_FIELDS', () => {
       'receipt_footer_image',
       'receipt_marketing_url',
       'receipt_marketing_text',
+      'enable_receipt_email',
+      'enable_receipt_share',
     ]);
   });
 
   it('gives each the control its type asks for, with the server’s limits', () => {
     const control = Object.fromEntries(SETTINGS_FIELDS.map((field) => [field.key, field]));
-    for (const key of ['allow_cash', 'allow_card', 'allow_transfer', 'show_products', 'show_services', 'require_customer', 'allow_discounts', 'enable_parked_tickets', 'default_tax_included', 'auto_invoice_with_tax_id']) {
+    for (const key of ['allow_cash', 'allow_card', 'allow_transfer', 'show_products', 'show_services', 'require_customer', 'allow_discounts', 'enable_parked_tickets', 'default_tax_included', 'auto_invoice_with_tax_id', 'enable_receipt_email', 'enable_receipt_share']) {
       expect(control[key].control, key).toBe('toggle');
     }
     expect(control.max_discount_percent).toMatchObject({ control: 'number', min: 0, max: 100 });
@@ -51,6 +53,8 @@ describe('SETTINGS_FIELDS', () => {
       'receipt_header',
       'receipt_marketing_url',
       'receipt_marketing_text',
+      'enable_receipt_email',
+      'enable_receipt_share',
     ]);
   });
 });

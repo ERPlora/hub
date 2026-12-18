@@ -1,28 +1,22 @@
 <script setup lang="ts">
 import { DataTable, type DataTableColumn, EmptyState, InlineFeedback, useRecordWindow } from '@erplora/ui/components';
-import { useLive, useLiveClient } from '@erplora/ui/sdk';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { Supplier, SupplierSort } from '../operations/expense';
 import SupplierFormModal from './SupplierFormModal.vue';
 
 const { t } = useBaseI18n();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage'));
-const table = useServerPage<SupplierSort>({ sort: 'name' });
+const table = useServerTable<SupplierSort, 'split'>({ sort: 'name', sortForm: 'split' });
 const paging = tablePaging(table);
-/** The search and the order, without the page: also the table's list query. */
-const listParams = computed(() => ({
-  ...(table.words.value ? { search: table.words.value } : {}),
-  sort: table.sort.value,
-  dir: table.dir.value,
-}));
-const { data, status, error, refresh } = useLive('expense.supplier.list', () => ({ ...listParams.value, ...table.window.value }));
-stepBackWhenEmptied(data, table.pageSize, table.goToPage);
+const { data, status, error, refresh } = useLiveList('expense.supplier.list', () => table.query.value, () => table.windows.value);
+table.followResult(data);
 const client = useLiveClient();
 /** The supplier open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
 const { record, shown: editing, open, show } = useRecordWindow<Supplier>({
@@ -54,7 +48,7 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
       v-model:record="record"
       testid="expense-suppliers-table"
       server-side
-      :list-query="{ operation: 'expense.supplier.list', params: listParams }"
+      :list-query="{ operation: 'expense.supplier.list', params: { ...table.query.value } }"
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"

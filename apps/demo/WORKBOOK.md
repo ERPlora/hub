@@ -53,8 +53,8 @@ La pestaña abre la lista «Elementos»: una tabla con Nombre, Estado («Abierto
 tiene) y Actualizado. Buscador «Buscar…» por nombre (sin distinguir mayúsculas); el embudo abre
 «Filtros», con el de estado («Todos», «Abierto», «Hecho»); 50 por página (se puede cambiar), del cambiado
 más recientemente al más antiguo; las cuatro columnas ordenan la lista entera al tocar su cabecera. En el móvil es la misma tabla, con Nombre, Estado y Líneas (Actualizado se ve al
-abrir la fila con su flecha), y los siguientes llegan al llegar al final hasta 100 elementos y, con más, de página
-en página («Página anterior», «Página siguiente» y «1 / 3»). Botón
+abrir la fila con su flecha), y los siguientes llegan al llegar al final de la lista, hasta el último, sin pasar
+a páginas. Botón
 **«Nuevo elemento»** solo para quien puede gestionar. Tocar una fila abre la ficha. Encima, las cifras
 «Abiertos», «Hechos» y «Líneas», solo para quien puede gestionar.
 
@@ -321,8 +321,9 @@ papel en ningún negocio.
   (`tests/test_assistant_card_records.py`); el trinquete `UNNAMED_REFERENCES` de
   `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca. El estado, la única lista cerrada de
   sus escrituras, sale con las etiquetas de `Item.Status` en cada idioma.
-- La lista nunca pide más de 100 filas (`PAGE_MAX`, el `le=100` de `ItemListIn`): la carga al llegar al final crece
-  hasta ese tope y, con más elementos, el `DataTable` pagina también en el móvil (`maxWindow`).
+- Ninguna consulta de la lista pide más de 100 filas (el `le=100` de `ItemListIn`): al llegar al final en el móvil,
+  la lista crece con una ventana viva más por cada 100 filas (`useServerTable` y `useLiveList`, los comunes del Hub
+  en `base/frontend/lib/`) y nunca pasa a páginas.
 - El administrador de Django tiene CRUD sobre los elementos y sus líneas (en línea), como el de las
   demás apps (PLAN §17 y PLAN-HUB §3.2): es la vía de soporte para reparar una fila, por el
   ORM, sin aviso ni las reglas de `services.py` (ni elemento cerrado ni posición siguiente); las

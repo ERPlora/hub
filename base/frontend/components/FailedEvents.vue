@@ -3,27 +3,25 @@
 // table. The list is read again whenever the relay gives one up or one is resent or discarded, so the bell and this
 // list never disagree. A failed read is never shown as «All in order», because a lost event may be fiscal.
 import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, useConfirm } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
+import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonTextarea } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
-import { stepBackWhenEmptied } from '../lib/emptied-page';
 import { useBaseI18n } from '../lib/i18n';
+import { liveListOf } from '../lib/live-list';
+import { useTablePages } from '../lib/server-table';
 import { failureKey } from '../lib/system';
-import { PAGE_MAX, usePageWindow } from '../lib/page-window';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FailedEvent } from '../operations/failed_events';
 
 const { t, locale } = useBaseI18n();
 const { confirm } = useConfirm();
 
-const list = usePageWindow();
-const { data, status, refresh } = useLive('base.failed_event.list', () => list.window.value);
-stepBackWhenEmptied(
-  computed(() => (data.value ? { rows: data.value.items, total: data.value.total, offset: list.window.value.offset } : undefined)),
-  list.pageSize,
-  list.goToPage,
+const list = useTablePages();
+const { data, status, refresh } = liveListOf('items')('base.failed_event.list', () => ({}), () => list.windows.value);
+list.followResult(
+  computed(() => (data.value ? { rows: data.value.items, total: data.value.total, offset: list.windows.value[0].offset } : undefined)),
 );
 const retry = useCommand('base.failed_event.retry');
 const retryAll = useCommand('base.failed_event.retry_all');
@@ -151,7 +149,6 @@ async function confirmDiscard(): Promise<void> {
       :total="total"
       :page="list.page.value"
       :page-size="list.pageSize.value"
-      :max-window="PAGE_MAX"
       :entity-label="{ one: t('base.system.failed.entity.one'), many: t('base.system.failed.entity.many') }"
       :loading="loading"
       :error="failed ? t('base.system.failed.errorBody') : undefined"

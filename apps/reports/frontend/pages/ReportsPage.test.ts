@@ -42,7 +42,7 @@ describe('ReportsPage', () => {
     expect(m.params('reports.report.list')).toEqual([FIRST]);
     expect(m.prop('loading')).toBe(true);
     await m.result(m.stream, 'reports.report.list', { ...PAGE, total: 120 });
-    expect([m.prop('serverSide'), m.prop('total'), m.prop('maxWindow'), m.prop('loading')]).toEqual([true, 120, 100, false]);
+    expect([m.prop('serverSide'), m.prop('total'), m.prop('maxWindow'), m.prop('loading')], 'a phone grows to the end: no longest window').toEqual([true, 120, undefined, false]);
     m.table().vm.$emit('pageChange', 1);
     await flush();
     expect(m.params('reports.report.list')).toEqual([{ ...FIRST, offset: 50 }]);

@@ -76,6 +76,8 @@ class SettingsFields(Schema):
     receipt_marketing_text: str = Field(
         max_length=200, description="Caption of the promotional QR."
     )
+    enable_receipt_email: bool = Field(description="The receipt's window offers to send it by email as a PDF.")
+    enable_receipt_share: bool = Field(description="The receipt's window offers to share it as a PDF.")
 
 
 class SettingsOut(SettingsFields):
@@ -148,6 +150,10 @@ class SettingsPatchIn(Closed):
     receipt_marketing_text: str | None = Field(
         None, max_length=200, description="Caption of the promotional QR."
     )
+    enable_receipt_email: bool | None = Field(
+        None, description="The receipt's window offers to send it by email as a PDF."
+    )
+    enable_receipt_share: bool | None = Field(None, description="The receipt's window offers to share it as a PDF.")
 
 
 # ── Payment methods ───────────────────────────────────────────────────────────────────────────────

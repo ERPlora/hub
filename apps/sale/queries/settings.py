@@ -25,6 +25,8 @@ SETTINGS_FIELDS = [
     "receipt_footer_image",
     "receipt_marketing_url",
     "receipt_marketing_text",
+    "enable_receipt_email",
+    "enable_receipt_share",
 ]
 
 

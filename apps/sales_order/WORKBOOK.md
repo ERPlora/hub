@@ -101,7 +101,8 @@ peso, «Volver a pesar» vuelve al paso anterior.
 ### Pedidos
 Una tabla en los tres tamaños, con «Buscar pedido o cliente…» y el filtro «Estado» («Pendiente de entrega»,
 «Facturado», «Cancelado»). Columnas: Número, Fecha, Cliente, Comercial, Entrega, Total y Estado; las que no caben se ven
-al abrir la fila con su flecha. Un pedido pendiente con líneas sin pesar enseña su total con «≈». Por fila, el ojo
+al abrir la fila con su flecha. 50 pedidos por página (otro tamaño se elige al pie); en el móvil los siguientes llegan
+al llegar al final de la lista. Un pedido pendiente con líneas sin pesar enseña su total con «≈». Por fila, el ojo
 («Ver»), el recibo («Entregar y facturar», en uno pendiente) y el «⋮» con «Repetir», «Cambiar» y «Cancelar» (estos dos,
 solo en uno pendiente). La lista se descarga en Excel, PDF o CSV tal como está filtrada.
 

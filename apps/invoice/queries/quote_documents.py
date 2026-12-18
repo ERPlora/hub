@@ -142,7 +142,7 @@ def printed_quote(ctx: OperationContext, quote: Quote) -> bytes:
 def quote_pdf(ctx: OperationContext, params: QuoteRefIn) -> dict:
     quote = find_quote(params.quote_id, params.number)
     return {
-        "filename": file_name(quote),
+        "filename": file_name(quote.number),
         "content_type": CONTENT_TYPE,
         "content_base64": base64.b64encode(printed_quote(ctx, quote)).decode("ascii"),
     }

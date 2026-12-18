@@ -19,16 +19,12 @@ from live.outbox import record_event
 
 from apps.sale import events, paper
 from apps.sale.models.orders import Order
-from apps.sale.models.sales import FiscalStatus
 from apps.sale.queries.business import business_currency
 from apps.sale.queries.checkout import preview
 from apps.sale.queries.letterhead import business_letterhead
 from apps.sale.queries.orders import find_order
-from apps.sale.queries.paper_record import RECORD_UNREADABLE, paper_record
-from apps.sale.queries.people import cashier_name
-from apps.sale.queries.receipt_codes import receipt_url
+from apps.sale.queries.receipt_paper import receipt_paper
 from apps.sale.queries.sales import sale_detail, visible_sale
-from apps.sale.queries.settings import current_settings
 from apps.sale.schemas.checkout import PreviewIn
 from apps.sale.schemas.orders import BillNoteOut, OrderRefIn
 from apps.sale.schemas.sales import PaperOut, SaleOut, SalePrintIn
@@ -45,7 +41,6 @@ NOT_QUEUED = {"queued": False, "job_id": None, "printer": None, "waits_for_devic
 
 NO_PRINTER_FOR_THE_SALE = _("No receipt printer takes this sale's paper: open the sale to print it on this device.")
 NO_PRINTER_FOR_THE_BILL = _("No receipt printer takes this bill: open it in Sales to print it on this device.")
-DOCUMENT_PENDING = _("Its fiscal document is still pending: open the sale to issue it.")
 
 
 class _Unprintable(Exception):
@@ -94,40 +89,20 @@ def _queue_paper(ctx: OperationContext, request: dict) -> dict:
     return {"queued": True, "job_id": job.id, "printer": job.printer_name, "waits_for_device": answer.waits_for_device}
 
 
-def _fiscal_record(ctx: OperationContext, sale: SaleOut) -> dict | None:
-    """``paper_record``, whose refusal keeps the paper from the queue: never a paper without its QR."""
-    try:
-        return paper_record(ctx, sale)
-    except Conflict as unreadable:
-        raise _Unprintable(unreadable.code, RECORD_UNREADABLE) from unreadable
-
-
 def _sale_paper(ctx: OperationContext, detail: SaleOut, *, duplicate: bool, key: str, at_checkout: bool) -> dict:
     """The receipt (or the full invoice) of the sale ``detail`` to the receipt printer's queue, a ticket with the code
     its customer asks for the full invoice with. ``at_checkout``: the print by itself of the charge — it follows the
     printing settings, and the drawer opens only when cash came in. A fiscal document still pending never prints as if
     issued: the screen's paper says it is pending. ``_Unprintable`` when it is not queued."""
-    if detail.invoice_status == FiscalStatus.PENDING:
-        raise _Unprintable("sale.document_pending", DOCUMENT_PENDING)
-    record = _fiscal_record(ctx, detail)
-    settings = current_settings()
-    currency = detail.currency
-    with translation.override(ctx.language):
-        kind, document = paper.receipt(
-            detail,
-            letterhead=business_letterhead(ctx, detail.invoice_id),
-            footer=settings.receipt_footer,
-            duplicate=duplicate,
-            record=record,
-        )
-        document.update(paper.cashier(cashier_name(detail.created_by)))
-        if detail.receipt_code:
-            document.update(paper.claim(detail.receipt_code, receipt_url(ctx, detail.receipt_code)))
+    try:
+        kind, document, _record = receipt_paper(ctx, detail, duplicate=duplicate)
+    except Conflict as refused:
+        raise _Unprintable(refused.code, refused.message) from refused
     request = {
         "job_key": key,
         "document_type": kind,
         "document": document,
-        "currency": currency,
+        "currency": detail.currency,
         "source_app": "sale",
         "source_ref": document["receipt_id"][:64],
     }

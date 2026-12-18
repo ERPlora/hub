@@ -8,31 +8,13 @@ import { describe, expect, it } from 'vitest';
 
 import { BYE, click, errorFrame, flush, ionValue, mountSale, taxSettings } from '../../__tests__/mount-sale';
 import type { SettingsOut } from '../../operations/settings';
+import { settings } from '../pos/__tests__/fixtures';
 import SettingsField from './SettingsField.vue';
 import SettingsForm from './SettingsForm.vue';
 
 type Control = HTMLElement & { checked?: boolean; value?: unknown; disabled?: boolean; errorText?: string };
 
-const SETTINGS: SettingsOut = {
-  allow_cash: true,
-  allow_card: true,
-  allow_transfer: false,
-  show_products: true,
-  show_services: true,
-  require_customer: false,
-  allow_discounts: true,
-  max_discount_percent: 100,
-  enable_parked_tickets: true,
-  default_tax_included: true,
-  auto_invoice_with_tax_id: false,
-  default_document_type: 'ticket',
-  receipt_header: '',
-  receipt_footer: '',
-  receipt_footer_image: '',
-  receipt_marketing_url: '',
-  receipt_marketing_text: '',
-  updated_at: null,
-};
+const SETTINGS: SettingsOut = settings();
 
 async function setup(editable = true, locale: 'en' | 'es' = 'en') {
   const m = await mountSale(SettingsForm, { props: { editable }, locale });
@@ -65,7 +47,7 @@ describe('SettingsForm: reading', () => {
     const s = await setup();
     await s.show({ ...SETTINGS, max_discount_percent: 15, default_document_type: 'invoice', receipt_header: 'Bar Pepe\nCalle Mayor 1' });
     const rows = s.wrapper.findAllComponents(SettingsField);
-    expect(rows.map((row) => row.props('field').key)).toHaveLength(17);
+    expect(rows.map((row) => row.props('field').key)).toHaveLength(19);
     expect(rows[0].props('icon')).toBe('ion:card-outline');
     expect(rows.slice(1).every((row) => row.props('icon') === undefined)).toBe(true);
     expect([s.control('allow_cash').checked, s.control('allow_transfer').checked]).toEqual([true, false]);
@@ -295,5 +277,18 @@ describe('SettingsForm: Spanish', () => {
     const r = await setup(false, 'es');
     await r.show(SETTINGS);
     expect(r.text('sale-settings-read-only')).toBe('No tienes permiso para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.');
+  });
+
+  it('names the two ways the receipt leaves the till without paper, both off, and says what each does', async () => {
+    const s = await setup(true, 'es');
+    await s.show(SETTINGS);
+    const said = (key: string) => {
+      const row = s.wrapper.findAllComponents(SettingsField).find((field) => field.props('field').key === key);
+      return [s.control(key).getAttribute('aria-label'), s.control(key).checked, row?.find('p').text()];
+    };
+    expect([said('enable_receipt_email'), said('enable_receipt_share')]).toEqual([
+      ['Enviar el tique por correo', false, 'La ventana del tique ofrece enviárselo al cliente por correo en PDF.'],
+      ['Compartir el tique', false, 'La ventana del tique ofrece compartirlo en PDF, por ejemplo por WhatsApp.'],
+    ]);
   });
 });

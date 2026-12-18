@@ -795,6 +795,10 @@
     "method": "post",
     "path": "/api/sale/sales/print"
   },
+  "sale.sale.pdf": {
+    "method": "get",
+    "path": "/api/sale/sales/pdf"
+  },
   "sale.sale.refund": {
     "method": "post",
     "path": "/api/sale/sales/refund"

@@ -10,16 +10,16 @@ import {
   InlineFeedback,
   useConfirm,
 } from '@erplora/ui/components';
-import { useLive, useLiveClient } from '@erplora/ui/sdk';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonInput } from '@ionic/vue';
-import { computed, ref, shallowRef } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
-import { PAGE_MAX, usePageWindow } from '../../../../base/frontend/lib/page-window';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { ReportRowOut, ReportSort } from '../operations';
 
@@ -30,36 +30,15 @@ const session = useSession();
 const client = useLiveClient();
 const { confirm } = useConfirm();
 const canManage = computed(() => session.can('reports.manage'));
-const list = usePageWindow();
-const text = ref('');
-/** `v-model:search` of the table: a new search starts from the first page. */
-const search = computed({
-  get: () => text.value,
-  set: (value: string) => {
-    text.value = value;
-    list.goToPage(0);
-  },
-});
-const sort = ref('updated_at');
-const dir = ref<'asc' | 'desc'>('desc');
-function setSort(next: { sort: string; dir: 'asc' | 'desc' }): void {
-  sort.value = next.sort;
-  dir.value = next.dir;
-  list.goToPage(0);
-}
-/** What the list is asked for, without its page: also the query the table's «Download» reads. */
-const query = computed(() => ({
-  ...(text.value.trim() ? { search: text.value.trim() } : {}),
-  sort: (dir.value === 'desc' ? `-${sort.value}` : sort.value) as ReportSort,
-}));
-const { data, status, error, refresh } = useLive('reports.report.list', () => ({ ...query.value, ...list.window.value }));
-stepBackWhenEmptied(data, list.pageSize, list.goToPage);
+const list = useServerTable<ReportSort>({ sort: '-updated_at' });
+const paging = tablePaging(list);
+const { data, status, error, refresh } = useLiveList('reports.report.list', () => list.query.value, () => list.windows.value);
+list.followResult(data);
 const renaming = shallowRef<ReportRowOut | null>(null);
 const renameOpen = shallowRef(false);
 const renameTitle = shallowRef('');
 const mayCloseRename = useUnsavedFormOnOpen('report-rename-modal', renameTitle, renameOpen);
 const pending = shallowRef(false);
-const filtered = computed(() => text.value.trim() !== '');
 const inactive = computed(() => error.value?.code === 'app_inactive');
 const forbidden = computed(() => error.value?.code === 'permission_denied');
 
@@ -173,21 +152,17 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
     </InlineFeedback>
     <DataTable
       v-else
-      v-model:search="search"
+      v-model:search="list.search.value"
       testid="reports-list"
       fill
       server-side
-      :list-query="{ operation: 'reports.report.list', params: query }"
+      :list-query="{ operation: 'reports.report.list', params: { ...list.query.value } }"
       searchable
       hide-toolbar-when-empty
       row-clickable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
-      :page="list.page.value"
-      :page-size="list.pageSize.value"
-      :max-window="PAGE_MAX"
-      :sort="sort"
-      :sort-dir="dir"
+      v-bind="paging"
       :search-placeholder="$t('reports.search')"
       :entity-label="{ one: $t('reports.list.entity.one'), many: $t('reports.list.entity.many') }"
       :loading="status === 'loading'"
@@ -197,10 +172,6 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       :labels="{ add: $t('reports.new'), loadError: $t('reports.loadError'), retry: $t('reports.retry') }"
       :columns="columns"
       route-query
-      @page-change="list.goToPage"
-      @load-more="list.loadMore"
-      @page-size-change="list.setPageSize"
-      @sort-change="setSort"
       @row-click="open"
       @add="newReport"
       @action="onAction"
@@ -209,12 +180,12 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       <template #empty>
         <EmptyState
           icon="ion:trending-up-outline"
-          :heading="filtered ? $t('reports.noResults') : $t('reports.empty')"
-          :message="filtered ? $t('reports.noResultsMessage') : $t('reports.emptyAction')"
+          :heading="list.filtered.value ? $t('reports.noResults') : $t('reports.empty')"
+          :message="list.filtered.value ? $t('reports.noResultsMessage') : $t('reports.emptyAction')"
           data-testid="reports-empty"
         >
           <template
-            v-if="canManage && !filtered"
+            v-if="canManage && !list.filtered.value"
             #action
           >
             <ion-button

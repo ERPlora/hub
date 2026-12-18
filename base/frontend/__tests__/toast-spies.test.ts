@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { clearToastSpies, shellWithToastSpies } from './toast-spies';
+import { clearToastSpies, shellWithTapSpy, shellWithToastSpies } from './toast-spies';
 
 const TOASTS = ['toast', 'toastSuccess', 'toastError', 'toastWarning', 'toastInfo'];
 
@@ -22,5 +22,25 @@ describe('shellWithToastSpies', () => {
     clearToastSpies();
 
     expect(TOASTS.filter((name) => vi.mocked(shell[name] as () => void).mock.calls.length)).toEqual([]);
+  });
+});
+
+describe('shellWithTapSpy', () => {
+  it('is the shell with its toasts as spies and its guard against a repeated tap as a spy too', async () => {
+    const real = Object.fromEntries([...TOASTS, 'tapStartedAnAction', 'createShell'].map((name) => [name, () => name]));
+
+    const shell = await shellWithTapSpy(async () => real);
+
+    expect([...TOASTS, 'tapStartedAnAction'].filter((name) => !vi.isMockFunction(shell[name]))).toEqual([]);
+    expect(shell.createShell).toBe(real.createShell);
+  });
+
+  it('forgets the taps it was told by the time the next test clears the spies', async () => {
+    const shell = await shellWithTapSpy(async () => ({}));
+    (shell.tapStartedAnAction as () => void)();
+
+    clearToastSpies();
+
+    expect(vi.mocked(shell.tapStartedAnAction as () => void).mock.calls).toEqual([]);
   });
 });

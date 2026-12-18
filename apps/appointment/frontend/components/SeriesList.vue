@@ -14,7 +14,7 @@ import {
   EmptyState,
 } from '@erplora/ui/components';
 import { toast, toastError } from '@erplora/ui/shell';
-import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
+import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -23,8 +23,8 @@ import { formatShortDate, formatTime } from '../lib/clock';
 import { describeOutcome, describeUpdate, type OutcomeText, outcomeSentence, type SeriesChange } from '../lib/outcome';
 import type { Frequency, MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
-import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const props = withDefaults(
   defineProps<{
@@ -41,9 +41,6 @@ const MAX_TURNS = 20;
 
 const t = useT();
 const locale = useLocale();
-/** The columns the server sorts the series by; `-` in front, the other way. */
-type SeriesSort = 'customer_name' | 'staff_name' | 'start_date';
-const table = useServerPage<SeriesSort>({ sort: 'customer_name' });
 const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'biweekly', 'monthly'];
 
 /** The table's filters as the list takes them: «Active» is a yes or no. */
@@ -51,14 +48,15 @@ function filterParams({ frequency, is_active: active }: DataTableFilters): Parti
   return { ...(frequency ? { frequency: frequency as Frequency } : {}), ...(active ? { is_active: active === 'true' } : {}) };
 }
 
-/** What the list reads, but its page: the search, the filters and the order (the table's «Download» reads it too). */
-const query = computed(() => ({
-  ...filterParams(table.filters.value),
-  ...(table.words.value ? { search: table.words.value } : {}),
-  sort: `${table.dir.value === 'desc' ? '-' : ''}${table.sort.value}`,
-}));
-const list = useLive('appointment.recurring.list', () => ({ ...query.value, ...table.window.value }));
-stepBackWhenEmptied(list.data, table.pageSize, table.goToPage);
+const filters = ref<DataTableFilters>({});
+const table = useServerTable({
+  sort: 'customer_name',
+  filters: () => filterParams(filters.value),
+  narrowed: () => Object.keys(filterParams(filters.value)).length > 0,
+});
+const paging = tablePaging(table);
+const list = useLiveList('appointment.recurring.list', () => table.query.value, () => table.windows.value);
+table.followResult(list.data);
 
 const activate = useCommand('appointment.recurring.activate');
 const deactivate = useCommand('appointment.recurring.deactivate');
@@ -218,15 +216,11 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       fill
       searchable
       server-side
-      :list-query="{ operation: 'appointment.recurring.list', params: query }"
-      :filters="table.filters.value"
+      :list-query="{ operation: 'appointment.recurring.list', params: { ...table.query.value } }"
+      :filters="filters"
       :rows="list.data.value?.rows ?? []"
       :total="list.data.value?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :max-window="table.max"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :columns="columns"
       :actions="actions"
       :search-placeholder="$t('appointment.series.search')"
@@ -238,11 +232,7 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       route-query="series"
       @action="onAction"
       @add="openNew"
-      @page-change="table.goToPage"
-      @page-size-change="table.setPageSize"
-      @load-more="table.loadMore"
-      @sort-change="table.setSort"
-      @filters-change="table.setFilters"
+      @filters-change="filters = $event"
       @retry="list.refresh()"
     >
       <template #customer="{ row }">

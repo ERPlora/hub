@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
-import { useServerTable, windowsOf } from './server-table';
+import { tablePaging, useServerTable, useTablePages, windowsOf } from './server-table';
 
 function setup(options: Parameters<typeof useServerTable>[0] = { sort: 'name' }) {
   const scope = effectScope();
@@ -236,5 +236,59 @@ describe('windowsOf', () => {
       { limit: 20, offset: 60 },
       { limit: 10, offset: 80 },
     ]);
+  });
+});
+
+// A list whose sort is not the table's columns (the inbox, the failed events) keeps only its pages: the same windows as a
+// table with a sort, grown at the end of a phone's list past the 100 rows the server gives at once.
+describe('useTablePages', () => {
+  it('a page alone on a desk; a phone grows it from its first row in windows of at most 100, past 100 too', () => {
+    const scope = effectScope();
+    const pages = scope.run(() => useTablePages())!;
+    expect(pages.windows.value).toEqual([{ limit: 50, offset: 0 }]);
+    pages.loadMore();
+    pages.loadMore();
+    expect(pages.windows.value).toEqual([
+      { limit: 100, offset: 0 },
+      { limit: 50, offset: 100 },
+    ]);
+    pages.goToPage(1);
+    expect(pages.windows.value).toEqual([{ limit: 50, offset: 50 }]);
+    pages.setPageSize(20);
+    expect([pages.page.value, pages.windows.value]).toEqual([0, [{ limit: 20, offset: 0 }]]);
+  });
+
+  it('takes the page size it is given, and steps back from a page emptied elsewhere', async () => {
+    const scope = effectScope();
+    const pages = scope.run(() => useTablePages(20))!;
+    const result = shallowRef<{ rows: unknown[]; total: number; offset: number } | undefined>(undefined);
+    pages.followResult(result);
+    pages.goToPage(3);
+    result.value = { rows: [], total: 30, offset: 60 };
+    await nextTick();
+    expect([pages.page.value, pages.windows.value]).toEqual([1, [{ limit: 20, offset: 20 }]]);
+  });
+});
+
+describe('tablePaging: what a server-side DataTable takes from its paging state', () => {
+  it('its page, page size and sort, followed as they change, and never a longest window: a phone grows to the end', () => {
+    const { table } = setup({ sort: '-name', pageSize: 25 });
+    const paging = tablePaging(table);
+    expect(paging.value).toMatchObject({ page: 0, pageSize: 25, sort: 'name', sortDir: 'desc' });
+    expect(paging.value).not.toHaveProperty('maxWindow');
+    table.setSort({ sort: 'total', dir: 'asc' });
+    table.goToPage(2);
+    expect(paging.value).toMatchObject({ page: 2, sort: 'total', sortDir: 'asc' });
+  });
+
+  it('hands the table’s paging and sorting events to the state that keeps them', () => {
+    const { table } = setup({ sort: 'name', pageSize: 25 });
+    const paging = tablePaging(table);
+    paging.value.onSortChange({ sort: 'total', dir: 'desc' });
+    paging.value.onPageSizeChange(10);
+    paging.value.onPageChange(3);
+    paging.value.onLoadMore();
+    expect([table.sort.value, table.dir.value, table.pageSize.value, table.page.value]).toEqual(['total', 'desc', 10, 3]);
+    expect(table.windows.value).toEqual([{ limit: 20, offset: 30 }]);
   });
 });

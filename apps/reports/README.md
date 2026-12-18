@@ -18,7 +18,7 @@ nunca el servidor del Hub; los datos los lee el Hub con las listas de cada app y
 | Permisos | `reports.view` y `reports.manage` (propietario, administrador y responsable) |
 | Pantallas | `/reports/reports` y `/reports/reports/:id`; navegación con `reports.view` |
 | Operaciones | 8 consultas (`queries.py`: `report.list`, `report.detail`, `source.list`, `tool.list`, `block.pinned`; las exportaciones `report.pdf`, `report.excel` y `block.csv`, que escriben `pdf.py`, `excel.py` y `csv_file.py` con `exporting.py`; el código de un bloque lo escribe `writer.py`) y 15 acciones (`services/`: `report.create`, `save`, `rename`, `set_period`, `duplicate`, `delete`; `block.run`, `recalculate`, `record`, `set_chart`, `pin`, `unpin`, `duplicate`, `move`, `delete`); 22 rutas en `/api/reports/…` (`block.record` no tiene ruta) |
-| Frontend | Ionic Vue, `useLive` solo para la lista; el detalle se lee una vez y sus bloques se recalculan al abrir; `useAssistantPageTools` contesta `run_block` |
+| Frontend | Ionic Vue, `useLiveList` (la lista viva común del Hub) solo para la lista; el detalle se lee una vez y sus bloques se recalculan al abrir; `useAssistantPageTools` contesta `run_block` |
 | Panel de Inicio | un panel por bloque puesto en Inicio: el panel `block` (`BlockPanel.vue`) con `widget_rows = {"block": "reports.block.pinned"}`, que `base/home/widgets.py` convierte en un panel por fila; se recalcula con `reports.block.recalculate` al abrir Inicio |
 | Eventos | 7 (`events.py`); no reacciona a ningún aviso |
 | La función | `REPORTS_RUNNER_FUNCTION` (vacía: no hay función y el bloque falla con «Reintentar»), invocada con `TenantId` = el id del negocio (`runner.py`) |

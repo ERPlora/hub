@@ -225,7 +225,7 @@ class RecordCreateIn(Schema):
         None,
         title=gettext_noop("Invoice number"),
         description="Number of the issued invoice, instead of its id.",
-        json_schema_extra={"name_of": "invoice_id"},
+        json_schema_extra=card_names.AN_INVOICE_SAID,
     )
 
     @model_validator(mode="after")
@@ -251,6 +251,16 @@ class RecordTransmitIn(RecordRefIn):
 
 class RecordReconcileIn(RecordRefIn):
     """A record of the queue to ask the AEAT about."""
+
+
+class RecordFoundOut(Schema):
+    id: UUID = Field(description="Id of the record.")
+    invoice_number: str = Field(description="Number of its invoice.")
+
+
+class InvoiceFoundOut(Schema):
+    id: UUID = Field(description="Id of the invoice.")
+    number: str = Field(description="Its number.")
 
 
 class ReconcileOut(Schema):
