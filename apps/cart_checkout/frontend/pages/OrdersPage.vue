@@ -21,8 +21,8 @@ import { computed, ref, watch } from 'vue';
 
 import FailOrderModal from '../components/FailOrderModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, filterCents, formatMoney, ORDER_TONE, recordMoney, TOTAL_BOUNDS, useBusinessMoney } from '../lib/format';
 import type { OrderListIn, OrderOut, OrderStatus } from '../operations';

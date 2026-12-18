@@ -1,25 +1,28 @@
-// `useLiveList(op, query, windows)`: a server-side list that may show more rows than the server gives at
-// once (100, `PageIn`): one live subscription per window of `useServerTable` — the first one made in
-// setup (so it pauses with the page, as any `useLive`), the extra ones a phone opens at the end of the list in
-// effect scopes of their own, dropped when the windows shrink. The result joins the windows' rows in
-// order, as long as each one has arrived, with the count of the first.
-import type { ApiError, InputOf, LiveStatus, OutputOf } from '@erplora/ui/sdk';
+// `useLiveList(op, query, windows)`: a server-side list that may show more rows than the server gives at once, with one
+// live subscription per window of `useServerTable`. The first one is made in setup, so it pauses with the page as any
+// `useLive`; the extra ones a phone opens at the end of the list live in effect scopes of their own, dropped when the
+// windows shrink. The rows are joined in order as long as each window has arrived, with the count of the first; only
+// the first window's loading makes the list load, so the rows on screen stay while the next window comes.
+import type { ApiError, InputOf, LiveStatus, OpName, OutputOf } from '@erplora/ui/sdk';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { computed, effectScope, type EffectScope, onScopeDispose, shallowRef, watch } from 'vue';
 
-import type { ListWindow } from './useServerTable';
+import type { ListWindow } from './server-table';
 
-/** The attendance lists that page on the server. */
-export type ListOp = 'attendance.record.list';
+type Query<Op extends OpName> = Omit<InputOf<Op>, 'limit' | 'offset'>;
 
-type Query<Op extends ListOp> = Omit<InputOf<Op>, 'limit' | 'offset'>;
-
-interface Extra<Op extends ListOp> {
+interface Extra<Op extends OpName> {
   scope: EffectScope;
   live: ReturnType<typeof useLive<Op>>;
 }
 
-export function useLiveList<Op extends ListOp>(op: Op, query: () => Query<Op>, windows: () => readonly ListWindow[]) {
+interface PageOut {
+  rows: unknown[];
+  total: number;
+  offset: number;
+}
+
+export function useLiveList<Op extends OpName>(op: Op, query: () => Query<Op>, windows: () => readonly ListWindow[]) {
   const client = useLiveClient();
   const paramsOf = (index: number) => () => ({ ...query(), ...(windows()[index] ?? windows()[0]) }) as InputOf<Op>;
 
@@ -47,12 +50,12 @@ export function useLiveList<Op extends ListOp>(op: Op, query: () => Query<Op>, w
   const all = computed(() => [first, ...extras.value.map((extra) => extra.live)]);
 
   const data = computed<OutputOf<Op> | undefined>(() => {
-    const head = first.data.value as { rows: unknown[]; total: number; offset: number } | undefined;
+    const head = first.data.value as PageOut | undefined;
     if (!head) return undefined;
     const rows = [...head.rows];
     let limit = (windows()[0] ?? { limit: head.rows.length }).limit;
     for (const [index, extra] of extras.value.entries()) {
-      const part = extra.live.data.value as { rows: unknown[] } | undefined;
+      const part = extra.live.data.value as PageOut | undefined;
       if (!part) break;
       rows.push(...part.rows);
       limit += windows()[index + 1]?.limit ?? 0;
