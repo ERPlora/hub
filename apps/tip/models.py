@@ -68,6 +68,9 @@ class Tip(UUIDModel):
     method_type = models.CharField(_("payment method type"), max_length=16, choices=PaymentMethod.Type.choices)
     amount = models.PositiveBigIntegerField(_("amount"))
     status = models.CharField(_("status"), max_length=8, choices=Status.choices, default=Status.ACTIVE)
+    # The business day of the working day it was recorded in, whose split it goes into: Time clock keeps a working day
+    # wholly on the day it began, also past midnight (a bar closing at two). Empty: the day it was recorded on.
+    shift_day = models.DateField(_("day of the working day"), null=True, blank=True)
     # The drawer session it entered; empty: it entered none (the drawer off, or closed for a tip not in cash).
     session = models.ForeignKey(
         Session, on_delete=models.PROTECT, null=True, blank=True, related_name="+", verbose_name=_("cash session")

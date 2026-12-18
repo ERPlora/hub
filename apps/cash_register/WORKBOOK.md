@@ -502,7 +502,8 @@ Pasos:
    nombre o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo entero, también en
    las sesiones de antes.
 3. Repasa Movimientos: cada venta se nombra por su documento («Tique …», «Factura …»), una devolución
-   «Devolución de …» y una anulación «Anulación de …»; un movimiento a mano enseña su concepto. Y repasa
+   «Devolución de …» y una anulación «Anulación de …»; un movimiento a mano enseña su concepto. La forma de
+   pago de cada línea se lee como en Ventas, en el idioma de quien la mira («Efectivo», «Pago online»). Y repasa
    Arqueos.
 4. Para mandársela a otra persona, pulsa **Copiar enlace**: quien abre ese enlace ve la misma sesión.
 5. Pulsa «Volver»: vuelve a la lista como estaba o, si se abrió por un enlace, a la lista.

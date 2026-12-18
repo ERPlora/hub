@@ -883,7 +883,7 @@ el empleado: lee los impuestos en cada venta y en cada factura, y no cambia nada
   fecha de la factura y el día de una venta, y lo congela `tests/test_guardrails_fiscal_clock.py`.
 - **Tipos de fábrica de IGIC, IPSI, recargo de equivalencia o de otros países**: no se siembran, a propósito
   (un tipo inventado se declararía); los crea el negocio (TAX-F04, TAX-F06, TAX-F11).
-- **`useServerTable`/`useLiveList` y `formatPercent`/`formatDate` en `@erplora/ui`**: siguen en
+- **`formatPercent`/`formatDate` en `@erplora/ui`**: siguen en
   [`UI-REQUESTS.md`](UI-REQUESTS.md), sin llegar a `ui`.
 
 ## Lo que NO hace, a propósito

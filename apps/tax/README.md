@@ -74,5 +74,5 @@ pnpm e2e tests/e2e/tax-flows.spec.ts tests/e2e/tax-categories.spec.ts tests/e2e/
 
 - Que el aviso y el paso «Tus impuestos» miren el territorio del negocio (desde hub#996 ya cuentan solo las reglas de
   su país) y «hoy» en la zona del negocio: «Lo que queda fuera» del WORKBOOK.
-- `useServerTable`/`useLiveList` y los formateadores de porcentaje y fecha en `@erplora/ui`:
+- Los formateadores de porcentaje y fecha en `@erplora/ui`:
   [`UI-REQUESTS.md`](UI-REQUESTS.md).

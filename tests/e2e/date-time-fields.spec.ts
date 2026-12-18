@@ -3,7 +3,7 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 
 import { shown } from './page-on-view';
-import { cutInPicker, openPicker, pickTime, timeAsShown } from './date-time-fields';
+import { cutInPicker, openPicker, pickTime, timeAsShown, wheelNamed } from './date-time-fields';
 import { ownerPage } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
@@ -35,10 +35,10 @@ async function onTimeField(browser: Browser, body: (page: Page, field: Locator) 
  *  not there yet; then, at the next tap or half a second later, it is back at the hour it had while the option tapped is
  *  the one that looks taken. */
 async function letTheNextHourGo(page: Page): Promise<void> {
-  await page.evaluate(() => {
+  await page.evaluate((hours) => {
     document.addEventListener('click', function tapped(event) {
       const option = event.composedPath().find((node): node is HTMLElement =>
-        node instanceof HTMLElement && node.matches('ion-picker-column[aria-label="Select an hour"] > ion-picker-column-option'));
+        node instanceof HTMLElement && node.matches(`${hours} > ion-picker-column-option`));
       if (!option) return;
       document.removeEventListener('click', tapped);
       const wheel = option.parentElement as HourWheel;
@@ -61,21 +61,21 @@ async function letTheNextHourGo(page: Page): Promise<void> {
       document.addEventListener('click', letGo, true);
       stay();
     });
-  });
+  }, wheelNamed('hour'));
 }
 
 /** The wheel moves to the hour before as Done is tapped. */
 async function moveTheHourAtDone(page: Page): Promise<void> {
-  await page.evaluate(() => {
+  await page.evaluate((hours) => {
     document.addEventListener('click', function move(event) {
       const path = event.composedPath().filter((node) => node instanceof HTMLElement);
       if (!path.some((node) => node.id === 'confirm-button')) return;
       document.removeEventListener('click', move, true);
       const picker = path.find((node) => node.localName === 'ion-datetime')!;
-      const wheel = picker.shadowRoot!.querySelector('ion-picker-column[aria-label="Select an hour"]') as HourWheel;
+      const wheel = picker.shadowRoot!.querySelector(hours) as HourWheel;
       void wheel.setValue(wheel.value - 1);
     }, true);
-  });
+  }, wheelNamed('hour'));
 }
 
 test('on a tablet held sideways the calendar and the wheel of a form show whole in the middle of the screen', async ({ browser }) => {

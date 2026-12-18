@@ -411,7 +411,7 @@ table out of service (blocked, deactivated, deleted or in a deactivated zone), w
 Involved: TABLE-F25, RESERVATION-F19
 
 ### RESERVATION-F08 Change a reservation (day, time, guests, table)
-<!-- from WORKBOOK.md sha256:89184b406866 -->
+<!-- from WORKBOOK.md sha256:418be2213ee3 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Edit", or tap the row)
@@ -437,7 +437,7 @@ If it fails: the same reasons as when taking a reservation by hand, and the firs
 prefix (+44…).", in the Phone field, and nothing changes; in another status: "This reservation can no
 longer change: only its notes.". The link of a reservation that no longer exists says "That reservation does not
 exist in this business." and leaves the list; whoever cannot change the reservations sees the list, without the
-window.
+window, and the notice "You do not have permission to open this.".
 Involved: TABLE-F26, RESERVATION-F06, RESERVATION-F18, BASE-F119
 
 ### RESERVATION-F09 Cancel a reservation

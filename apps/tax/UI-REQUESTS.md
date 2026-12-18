@@ -3,24 +3,8 @@
 Lo que las páginas de Impuestos necesitan de `@erplora/ui` y todavía no está. Mientras tanto usan lo
 más parecido que ya existe (dicho en cada punto); se cambia en cuanto llegue.
 
-**Estado al cerrar la app (CLOSE-TAX, 2026-10-22):** las dos peticiones siguen abiertas: ninguna ha llegado a
-`ERPlora/ui` (`origin/main` de635ff; el puntero del Hub, 07b4392). Sus sustitutos funcionan y ningún flujo está roto;
-van propuestas para `## 6` de `archive/migration/MIGRATION.md` de `ERPlora/erplora-next` como
-`tax:ui-live-server-table` y `tax:ui-percent-date-format`. La primera es la misma que
-`cart_checkout:ui-live-server-table` y `combo:ui-live-server-table` (las copias de casi todas las apps salen de las de
-Impuestos): con una compartida se cierran todas.
-
-## `useServerTable` y `useLiveList` en el SDK (`@erplora/ui/sdk`)
-
-- **Qué**: el estado de una lista del servidor (búsqueda ≤ 120, orden, página, tamaño, «Cargar más») y su
-  seguimiento en vivo en **ventanas de 100 filas como máximo** (el servidor rechaza un `limit` mayor con
-  un 422), cada una una suscripción, fusionadas en una página para el `DataTable`.
-- **Por qué compartido**: el patrón de la lista de demo ya está copiado en `inventory` y `staff`, y la
-  copia de demo pide `limit: pageSize * windowPages` (más de 100 tras varios «Cargar más»).
-- **API (la de `apps/tax/frontend/composables/`)**: `useServerTable({ sort, dir?, pageSize? })` →
-  `{ search, page, pageSize, sort, dir, filtered, query, windows, params, goToPage, setPageSize, setSort,
-  loadMore, restart, followResult }`; `useLiveList(op, query, windows)` → `{ data, status, error,
-  refresh }`.
+Queda abierta una petición, la de los formateadores de porcentaje y de fecha (`tax:ui-percent-date-format`); su
+sustituto funciona y ningún flujo está roto. La tabla de servidor viva ya no se pide: es la común del Hub (abajo).
 
 ## Formateadores de porcentaje y de fecha
 
@@ -36,6 +20,8 @@ Impuestos): con una compartida se cierran todas.
   `ion:arrow-undo-outline`: los llevan las pestañas, el menú y las acciones de Reglas.
 - `Combo` (el `ok-combo` del producto actual): el País y la Categoría de las altas de regla y de alias;
   el `SearchSelect` propio se ha borrado.
+- La tabla de servidor viva, `useServerTable` y `useLiveList`: son los comunes del Hub (`base/frontend/lib/`), y
+  las copias de la app se han borrado.
 - Los filtros de columna en el embudo del `DataTable` (hub#27) y la tabla a altura completa (`fill`,
   hub#24): el `FilterPanel` propio se ha borrado; el selector Estado de Reglas sigue fuera del embudo
   (taxes#50).

@@ -5,6 +5,7 @@ The sale lines of an open shift are read from sale at the moment of looking; the
 the session, so a closed shift never moves again (whatever sale does afterwards).
 """
 
+import dataclasses
 import datetime as dt
 
 import pytest
@@ -13,8 +14,18 @@ from django.utils import timezone
 from apps.cash_register.models import Movement, Session
 from live.errors import Conflict
 
-from apps.cash_register.tests.conftest import HUB_DB, charge, drawer_lock_off, open_session, refund, run, void
+from apps.cash_register.tests.conftest import (
+    HUB_DB,
+    charge,
+    ctx_for,
+    drawer_lock_off,
+    open_session,
+    refund,
+    run,
+    void,
+)
 from apps.sale.models.payment_methods import PaymentMethod
+from apps.sale.queries.payment_methods import TAKE_ONLINE_PAYMENT
 from apps.sale.models.sales import Sale
 
 pytestmark = HUB_DB
@@ -120,6 +131,42 @@ def test_a_mixed_payment_leaves_one_line_per_tender_and_only_the_cash_in_the_dra
         figures.other_sales,
     ) == (12100, 7100, 5000, 0)
     assert figures.expected_cash == 7100
+
+
+def test_each_line_says_its_payment_method_as_sales_does_in_the_reader_s_language(coffee):
+    """Sales keeps the methods it makes («Cash», «Card», «Online payment») by their English name; the shift says
+    them in the reader's language, as Sales' own screens do, and a method the business named stays as named."""
+    session = open_session(0)
+    ctx = ctx_for()
+    charging_online = dataclasses.replace(ctx, permissions=ctx.permissions | {TAKE_ONLINE_PAYMENT})
+    online = run("sale.payment_method.ensure_online", {}, charging_online)
+    bizum = PaymentMethod.objects.create(name="Bizum", type=PaymentMethod.Type.OTHER)
+    charge(payments=[{"method": "cash", "amount": 150}])
+    charge(payments=[{"method": "card", "amount": 150}])
+    charge(payments=[{"method_id": str(bizum.id), "amount": 150}])
+    sold_online = run(
+        "sale.sale.complete",
+        {
+            "idempotency_key": "cash-register-online-0001",
+            "lines": [{"product": "COF"}],
+            "payments": [{"method_id": str(online.id), "amount": 150}],
+        },
+        charging_online,
+    )
+    refund(sold_online, 50)
+
+    in_spanish = run(
+        "cash_register.movement.list", {"session_id": str(session.id)}, ctx_for(language="es")
+    ).rows
+    said = sorted((line.type, line.method_name) for line in in_spanish)
+
+    assert said == [
+        ("refund", "Pago online"),
+        ("sale", "Bizum"),
+        ("sale", "Efectivo"),
+        ("sale", "Pago online"),
+        ("sale", "Tarjeta"),
+    ]
 
 
 def test_comps_go_apart_at_cost_once_per_sale(shirt):

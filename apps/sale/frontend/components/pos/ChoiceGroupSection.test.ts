@@ -39,6 +39,13 @@ describe('ChoiceGroupSection', () => {
     expect(s.inDoc('pos-menu-dish-espresso')?.textContent).not.toContain('€');
   });
 
+  it('marks a choice that repeats as counting its taps, so a double tap on it counts two; a choice that does not, never', async () => {
+    const repeats = await setup('options', { picks: [], refused: null });
+    expect(repeats.inDoc('pos-option-latte')?.hasAttribute('data-counts-taps')).toBe(true);
+    const once = await setup('menu', { picks: [], refused: null }, null, { ...COFFEE, allow_repeat: false });
+    expect(once.inDoc('pos-menu-dish-latte')?.hasAttribute('data-counts-taps')).toBe(false);
+  });
+
   it('says the minimum and the ceiling together when they differ, and «at least» without a ceiling', async () => {
     const range = await setup('menu', { picks: [], refused: null }, null, { ...COFFEE, min_choices: 1, max_choices: 4 });
     expect(range.inDoc('pos-menu-rule-coffee')?.textContent?.trim()).toBe('Elige de 1 a 4');

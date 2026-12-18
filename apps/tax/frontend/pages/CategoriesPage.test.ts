@@ -130,6 +130,14 @@ describe('CategoriesPage: the live list', () => {
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['display_name', 'desc']);
   });
 
+  it('searches at most the 120 characters the server takes', async () => {
+    const s = await setup();
+    await s.show(PAGE);
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    expect(s.params()).toEqual([expect.objectContaining({ search: 'x'.repeat(120) })]);
+  });
+
   it('searches on the server, trimmed; an empty answer says «No results»', async () => {
     const s = await setup();
     await s.show(PAGE);

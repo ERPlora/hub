@@ -19,8 +19,8 @@ import { useRouter } from 'vue-router';
 
 import MenuFormModal from '../components/MenuFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import type { ComboListIn, ComboOut, SupplyKind } from '../operations';
@@ -33,7 +33,7 @@ const locale = useLocale();
 const money = useBusinessMoney();
 const canManage = computed(() => session.can('combo.manage'));
 
-const table = useServerTable({ sort: 'sort_order' });
+const table = useServerTable({ sort: 'sort_order', sortForm: 'split', maxSearch: 120 });
 const filters = ref<DataTableFilters>({});
 
 /** The filters as the query takes them: «On sale» is a yes/no. */
@@ -48,7 +48,8 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('combo.combo.list', () => ({ ...query.value, ...table.query.value }), () => table.windows.value);
+const listParams = () => ({ ...query.value, ...table.query.value }) as ComboListIn;
+const { data: result, status, error, refresh } = useLiveList('combo.combo.list', listParams, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
