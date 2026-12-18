@@ -8,6 +8,7 @@ import { IonButton } from '@ionic/vue';
 
 import { saveFile } from '../lib/download';
 import { useBaseI18n } from '../lib/i18n';
+import './qr-share-actions.css';
 
 const FORMATS = { png: 'image/png', svg: 'image/svg+xml' } as const;
 type Format = keyof typeof FORMATS;
@@ -59,6 +60,7 @@ async function download(format: Format): Promise<void> {
   <ion-button
     v-for="(_, format) in FORMATS"
     :key="format"
+    class="qr-share-actions__format"
     fill="outline"
     :aria-label="t(`base.qrCards.${format}`)"
     :title="t(`base.qrCards.${format}`)"
