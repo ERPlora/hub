@@ -1277,7 +1277,7 @@ Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-
 INVOICE-F10, INVOICE-F44
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:75a089662462 -->
+<!-- from WORKBOOK.md sha256:89350998d86e -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1322,13 +1322,6 @@ Steps:
    ticket or invoice and then the corrective invoices), and "Fiscal documents issued." shows. Before that,
    the Hub retries it by itself for a few minutes: if the cause is fixed in time, the pill goes away by
    itself.
-5. **The receipt as a PDF**: the assistant can be asked for it ("give me the receipt of sale 7 as a PDF") and hands it
-   over as a file named by its number. It is the receipt printer's paper, with the same details in the same order:
-   the fiscal QR on top ("QR tributario:" and "VERI*FACTU"), the business, the number, the date, who charged, the
-   lines, the taxes, the total, the payment and the footer; on an invoice, the customer with their tax ID and address
-   and the table of rates. It comes on an 80 mm strip cut under its last line. Instead of the second QR, "Ask for your
-   full invoice:" with the address as a link and the ticket's code under it. It comes with "DUPLICATE", unless the
-   original is asked for. It is also the file the receipt's window shares and sends by email.
 In: the sale, with the number of its fiscal document (which Invoicing gave it in the same charge), and
 Invoicing's issuer, read by name and as the platform: whoever sells prints those details even if they
 cannot read Invoicing. The paper does not touch the document or its fiscal record.
@@ -1347,10 +1340,7 @@ document pending, "Its fiscal document is still pending: open the sale to issue 
 cannot be read, "Its VeriFactu record could not be read, and its paper never prints without its QR.". If the printer
 takes it but no device that is on prints its queue (none set up with it, or the one that has it, off), the ticket
 waits in that queue: the assistant says it waits in that printer's queue and will come out when a device set up to
-print it does, never that it has reprinted it. The receipt as a PDF is not made with its fiscal document pending
-("Its fiscal document is still pending: open the sale to issue it.") or without being able to read its VeriFactu record
-("Its VeriFactu record could not be read, and its paper never prints without its QR."); if the server cannot make the
-PDF, "The PDF cannot be made right now. Try again later.".
+print it does, never that it has reprinted it.
 Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, SALE-F44, SALE-F45, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
@@ -1794,7 +1784,7 @@ field, as in the sales list.
 Involved: SALE-F28, REPORTS-F01
 
 ### SALE-F44 Share the receipt
-<!-- from WORKBOOK.md sha256:8855e938ba53 -->
+<!-- from WORKBOOK.md sha256:3d60d638870b -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -1805,20 +1795,27 @@ Steps:
    off, the button does not show. On a device that leaves the receipt to the main till, the button is still there,
    above its note.
 2. When pressed, the button waits while the PDF is made and the receipt as a PDF opens in the device's share menu
-   (WhatsApp, email…), named by its number: the one that opens on charging is the original and the one from
-   **Sales** carries "DUPLICATE", as when it is printed. Where the browser does not share files or does not open that
-   menu, it is downloaded. In the ERPlora app, whose built-in browser has no such menu, it is saved in Downloads and
-   "Saved to" shows with its path.
-3. Closing the share menu without choosing anything is no error and says nothing.
+   (WhatsApp, email…), named by its number. Where the browser does not share files or does not open that menu, it is
+   downloaded. In the ERPlora app, whose built-in browser has no such menu, it is saved in Downloads and "Saved to"
+   shows with its path.
+3. The PDF is the receipt printer's paper, with the same details in the same order: the fiscal QR on top ("QR
+   tributario:" and "VERI*FACTU"), the business, the number, the date, who charged, the lines, the taxes, the total, the
+   payment and the footer; on an invoice, the customer with their tax ID and address and the table of rates. It comes on
+   an 80 mm strip cut under its last line. Instead of the second QR, "Ask for your full invoice:" with the address as a
+   link and the ticket's code under it. It comes with "DUPLICATE" except for the first paper right after charging, as
+   when printing.
+4. Closing the share menu without choosing anything is no error and says nothing.
 In: the receipt as a PDF.
 Out: nothing saved.
-If it fails: "Could not share the receipt: " and the PDF's reason (its fiscal document is still pending, its VeriFactu
-record cannot be read, the server cannot make the PDF); if the fallback download fails, the same notice with its
-reason and, inside the app, the app's notice saying why it did not save it. The button can be pressed again.
+If it fails: "Could not share the receipt: " and the reason. The PDF is not made with its fiscal document pending ("Its
+fiscal document is still pending: open the sale to issue it.") or without being able to read its VeriFactu record ("Its
+VeriFactu record could not be read, and its paper never prints without its QR."); if the server cannot make it, "The
+PDF cannot be made right now. Try again later.". If the fallback download fails, the same notice with its reason and,
+inside the app, the app's notice saying why it did not save it. The button can be pressed again.
 Involved: SALE-F29, SALE-F34, BASE-F112
 
 ### SALE-F45 Send the receipt by email
-<!-- from WORKBOOK.md sha256:ab9433b5a02b -->
+<!-- from WORKBOOK.md sha256:e7fc0a4d8813 -->
 Status: not done — the action that sends the email with its record, and the receipt window's button and window, are missing; the setting (SALE-F34) and the receipt as a PDF (SALE-F29) already exist
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -1830,7 +1827,7 @@ Steps:
 2. When pressed, a small window asks for the address. It comes filled in with the one on the sale's customer card if
    whoever charges can see the customers' contact details; if not, empty.
 3. On sending, the window says it is being sent and, then, that it has been sent. The email comes from
-   noreply@erplora.com with replies going to the business and carries the receipt as a PDF.
+   noreply@erplora.com with replies going to the business and carries the receipt as a PDF, the same one that is shared.
 In: the receipt as a PDF and the business's email.
 Out: the sending, noted with how it ended.
 If it fails: the reason in the window, also when the hourly email limit runs out.
@@ -1877,7 +1874,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:f78dbfe2acac -->
+<!-- from WORKBOOK.md sha256:56d04b211a1f -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1885,7 +1882,7 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total and who served the sale; with the sales list's filters, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
-| A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why | see sales | F29, F44, F45 | `sale.sale.pdf` |
+| A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, it is no tool of the assistant (which reprints the receipt) | see sales | F29, F44, F45 | `sale.sale.pdf` |
 | The sale recorded with a charge attempt key | see sales | F06 | `sale.sale.by_idempotency_key` |
 | The figures of a period of business days, with the tax its sales were declared with (empty if they mix taxes) | see sales | F28 | `sale.sale.stats` |
 | What was sold today and today's tickets | see sales | F28 | `sale.sale.today` |
