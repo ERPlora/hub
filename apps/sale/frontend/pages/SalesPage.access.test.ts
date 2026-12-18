@@ -124,4 +124,20 @@ describe('SalesPage: before a void or a refund begins', () => {
     await flush();
     expect(await s.approval('void')).toBe('A manager will have to approve this void.');
   });
+
+  it.each([
+    ['void', WITHOUT_VOIDS, 'A manager will have to approve this void.'],
+    ['refund', WITHOUT_REFUNDS, 'A manager will have to approve this refund.'],
+  ])('the open window of «%s» stops saying so once the role says no, and says so again with approval', async (action, without, said) => {
+    const session = ref<SaleSession>(EMPLOYEE);
+    const s = await setup({ session });
+    await s.press(action);
+    expect(await s.approval(action)).toBe(said);
+    session.value = without;
+    await flush();
+    expect(await s.approval(action)).toBeNull();
+    session.value = EMPLOYEE;
+    await flush();
+    expect(await s.approval(action)).toBe(said);
+  });
 });
