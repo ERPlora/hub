@@ -6,8 +6,8 @@ import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, Stat
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, sessionsAndDays, useBusinessMoney } from '../lib/format';
 import type { GrantOut, GrantSort, ListedGrantOut } from '../operations/grants';

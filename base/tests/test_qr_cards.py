@@ -4,6 +4,7 @@ printed as the PDF it downloads, the same page. The source is a read named by th
 refusals; any other name is refused."""
 
 import base64
+import dataclasses
 import re
 
 import pydantic
@@ -15,7 +16,7 @@ from live.operations import INTERNAL, get, registry
 from base.qr import qr_image
 from base.queries import qr_cards
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
-from base.tests.qr_card_source import SEE, SOURCE, asked, owner, qr_source, run, url_of
+from base.tests.qr_card_source import SAMPLE, SEE, SOURCE, asked, owner, qr_source, run, url_of
 from base.tests.routes import assert_bound, spa_routes
 
 __all__ = ["in_business_a", "qr_source"]
@@ -111,6 +112,16 @@ def test_a_name_that_is_no_source_of_cards_is_refused_without_saying_which_are(n
     with pytest.raises(PermissionDenied) as refused:
         run(name, {"source": source})
     assert refused.value.code == "base.qr_card_source_unknown"
+
+
+@pytest.mark.parametrize("name", ["base.qr_card.page", "base.qr_card.pdf", "base.qr_card.print"])
+def test_an_action_that_answers_cards_is_no_source_and_is_not_run(name, monkeypatch):
+    ran = []
+    action = dataclasses.replace(SAMPLE, name="base.qr_card.sample_action", kind="command", fn=lambda ctx, data: ran.append(data))
+    monkeypatch.setitem(registry, action.name, action)
+    with pytest.raises(PermissionDenied) as refused:
+        run(name, {"source": action.name})
+    assert (refused.value.code, ran) == ("base.qr_card_source_unknown", [])
 
 
 def test_params_that_are_no_json_object_are_refused_by_field():

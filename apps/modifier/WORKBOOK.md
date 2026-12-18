@@ -765,7 +765,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
 
 - **Páginas** (`frontend/`): `pages/GroupsPage.vue` (la tabla, `useLiveList` en ventanas de hasta 100),
   `components/GroupSheet.vue` (la hoja: `modifier.group.get` vivo y una sola `DataTable`, las opciones, en modo
-  servidor con `useServerTable` y `useLiveList`),
+  servidor con `useServerTable` y `useLiveList` comunes del Hub, en `base/frontend/lib/`),
   `GroupFormModal` (con `GroupAppliesToFields`: «Categorías» y «Productos», dos `ion-select` múltiples que leen
   `modifier.link.catalog` al abrir; al guardar, primero el grupo y después, si cambió lo marcado,
   `modifier.link.replace`), `OptionFormModal` (con el `MoneyInput` de `@erplora/ui` con signo, `signed`, y el `Combo`

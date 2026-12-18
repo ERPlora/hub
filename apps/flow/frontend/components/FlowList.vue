@@ -21,10 +21,10 @@ import { IonButton, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useFirstAnswer } from '../composables/useFirstAnswer';
-import { useLiveList } from '../composables/useLiveList';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { useServerTable } from '../composables/useServerTable';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { describeTrigger, runStatusPill, statePill } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { TriggerKind } from '../operations/fields';

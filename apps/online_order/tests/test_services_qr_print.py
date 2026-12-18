@@ -36,6 +36,16 @@ def test_the_table_s_card_goes_to_the_receipt_printer_and_the_answer_names_it():
     assert card_of(job) == {"title": "Table 4", "detail": "Terrace", "scan": "Scan to order", "qr_data": url}
 
 
+def test_the_sheet_s_cards_sent_by_the_window_wait_in_the_queue_in_the_name_of_online_orders():
+    for number in ("4", "7"):
+        regenerate(make_table(number))
+    till()
+    answer = run("base.qr_card.print", {"source": "online_order.qr_code.cards"})
+    jobs = list(PrintJob.objects.order_by("created_at"))
+    assert [(job.source_app, job.document["title"]) for job in jobs] == [("online_order", "Table 4"), ("online_order", "Table 7")]
+    assert sorted(answer.jobs) == sorted(job.id for job in jobs)
+
+
 def test_the_card_speaks_the_language_of_whoever_prints_it_and_a_table_without_a_zone_has_no_detail():
     url = regenerate(table := make_table("7"))
     till()

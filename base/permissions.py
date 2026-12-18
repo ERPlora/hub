@@ -47,6 +47,14 @@ class RoleHeld(NamedTuple):
     own: BusinessRole | None
 
 
+def role_label(held: RoleHeld) -> str:
+    """How the role that rules is named: as the business wrote it, or the membership's one in the active language
+    (a basic role, or ERPlora's support)."""
+    if held.own is not None:
+        return held.own.name
+    return str(dict(Membership._meta.get_field("role").flatchoices)[held.invitation])
+
+
 def is_a_person(actor: Any) -> bool:
     """Whether ``actor`` is a signed-in person (a control user), not the platform, an API key or nobody."""
     return hasattr(actor, "get_username") and bool(getattr(actor, "is_authenticated", False))

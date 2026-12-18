@@ -832,13 +832,6 @@
         "saved": "PIN updated",
         "length": "The PIN must have {n} digit. | The PIN must have {n} digits.",
         "mismatch": "The two PINs do not match."
-      },
-      "roles": {
-        "hub_owner": "Owner",
-        "hub_admin": "Admin",
-        "hub_manager": "Manager",
-        "hub_employee": "Employee",
-        "hub_accountant": "Accountant"
       }
     },
     "device": {

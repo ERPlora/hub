@@ -30,5 +30,5 @@ sustituto en la misma PR del puntero.
   `@erplora/ui/components` con la prop `signed` y su botón ±, y lee con `parseMoney(text, { money, signed: true })`;
   la copia de la app (`lib/money.ts` + `components/MoneyInput.vue`) se borró. Servicios, Inventario y Menús lo
   adoptan en la parte 2.
-- **`useLiveList` / `useServerTable` / `useT`** (`frontend/composables/`): copias de las de Impuestos, como en el
-  resto de apps; mismo destino (`@erplora/ui/sdk`).
+- **`useT`** (`frontend/composables/`): copia de la de Impuestos, como en el resto de apps; mismo destino
+  (`@erplora/ui/sdk`). `useLiveList` y `useServerTable` ya son los comunes del Hub (`base/frontend/lib/`).
