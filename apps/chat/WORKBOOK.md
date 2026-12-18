@@ -125,8 +125,9 @@ Cerrada** y el menú «⋮», con **Bloquear** o, si está bloqueado, **Desbloqu
 los correos, bajo su correo: «No recibe correos de esta conversación»; si lo bloqueaste, junto a su correo:
 «Bloqueado». Debajo, el hilo: los mensajes del
 cliente a la izquierda y los del equipo a la derecha, con el nombre de quien contestó en el primero de cada tanda, la
-hora en cada uno y un separador por día («Hoy», «Ayer» o la fecha). Las fotos se ven en su sitio; los demás archivos
-son un enlace con su nombre y su tamaño. **Ver anteriores** si hay más. Abajo, «Escribe un mensaje…» con **Adjuntar** y
+hora en cada uno y un separador por día («Hoy», «Ayer» o la fecha). Las fotos se ven en su sitio y, al tocar una, se
+abre entera en un visor encima de la conversación; los demás archivos son un enlace con su nombre y su tamaño. **Ver
+anteriores** si hay más. Abajo, «Escribe un mensaje…» con **Adjuntar** y
 **Enviar**, solo con su icono; hasta 5 archivos y 20 MB por mensaje. Encima del cuadro, cuántos mensajes puede mandar
 todavía el equipo hasta que el cliente conteste; sin ninguno, **Enviar** no se puede pulsar. Es la misma ventana de
 conversación que ve el cliente, desde el lado del equipo.
@@ -328,7 +329,9 @@ Pasos:
    hilo, del mensaje más antiguo al más nuevo.
 2. Los mensajes del cliente van a la izquierda y los del equipo a la derecha, con el nombre de quien contestó; las fotos
    se ven en su sitio y los demás archivos son un enlace con su nombre y su tamaño, que se abre o se descarga al
-   tocarlo. **Ver anteriores** trae los más antiguos.
+   tocarlo. **Ver anteriores** trae los más antiguos. Al tocar una foto se abre entera en el visor de Archivos, encima de
+   la conversación, con **Descargar** y **Cerrar**; en la app instalada, el botón Atrás del dispositivo cierra la foto y
+   deja la conversación.
 3. Al abrirla, la marca de sin leer se va para todo el equipo, la campana baja en todas las pantallas y ya no sale el
    correo al equipo por esa conversación.
 4. **Cerrar** la ventana vuelve a la lista.
@@ -336,8 +339,8 @@ Entra: la conversación elegida. Quien no ve el contacto de los clientes la lee 
 (BASE-F119).
 Sale: la conversación leída para todo el equipo; aviso `chat.conversation.read`.
 Si falla: el motivo dentro de la ventana; la lista sigue disponible. Una conversación que ya no existe (se borraron los
-datos del cliente) dice «Esta conversación ya no existe.».
-Implicados: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F119
+datos del cliente) dice «Esta conversación ya no existe.». Una foto que no se puede descargar dice el motivo en un aviso.
+Implicados: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F74, BASE-F119
 
 ### CHAT-F04 Compartir la página: el enlace y el QR
 Estado: hecho

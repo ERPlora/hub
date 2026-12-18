@@ -2515,7 +2515,7 @@ an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
 ### BASE-F74 Preview and download a file
-<!-- from WORKBOOK.md sha256:9fba0b1d1a58 -->
+<!-- from WORKBOOK.md sha256:d585c7272dda -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2550,7 +2550,7 @@ could not be read" with "It may be damaged or saved in another format. Download 
 device."; a sheet or a document over 10 MB (or one that would take too much once opened) is not even fetched: "Too
 large to preview" with "The preview opens files of up to 10 MB. Download it to open it with an app on your device.".
 "Download" is always at the top. If it could not be downloaded, "Could not download “menu.pdf”:" and the reason.
-Involved: BASE-F112 (inside the app)
+Involved: CHAT-F03, BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
 <!-- from WORKBOOK.md sha256:2f18051a71dd -->
