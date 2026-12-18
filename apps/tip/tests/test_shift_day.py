@@ -211,7 +211,9 @@ def received(day: dt.date, name: str = "Carlos Ruiz") -> int:
 ONE_COFFEE, TEN_COFFEES = 12, 124
 
 
-def test_the_sales_past_midnight_of_a_night_shift_count_in_its_tip_out(waiters, kitchen, clock_to):
+def night_of_coffees(waiters, kitchen, clock_to):
+    """From ten to two, Ana, Bea and Carlos on: Ana serves a coffee with a 10 € tip at eleven and ten more coffees at
+    half past midnight."""
     ana, bea = waiters
     clock_in(ana, bea, kitchen)
     clock_to(BEFORE_MIDNIGHT)
@@ -220,6 +222,11 @@ def test_the_sales_past_midnight_of_a_night_shift_count_in_its_tip_out(waiters, 
     charge("10", payments=CARD, staff_id=str(ana.id))
     clock_to(CLOSING)
     clock_out(ana, bea, kitchen)
+    return waiters
+
+
+def test_the_sales_past_midnight_of_a_night_shift_count_in_its_tip_out(waiters, kitchen, clock_to):
+    night_of_coffees(waiters, kitchen, clock_to)
     assert received(FIRST_DAY) == ONE_COFFEE + TEN_COFFEES
 
 
@@ -243,14 +250,7 @@ def test_a_sale_past_midnight_of_someone_who_already_left_counts_with_the_team_s
 
 
 def test_the_night_s_sales_past_midnight_do_not_count_again_in_the_next_day(waiters, kitchen, clock_to):
-    ana, bea = waiters
-    clock_in(ana, bea, kitchen)
-    clock_to(BEFORE_MIDNIGHT)
-    served_by(ana, 1000)
-    clock_to(PAST_MIDNIGHT)
-    charge("10", payments=CARD, staff_id=str(ana.id))
-    clock_to(CLOSING)
-    clock_out(ana, bea, kitchen)
+    ana, _bea = night_of_coffees(waiters, kitchen, clock_to)
     clock_to(NEXT_NOON)
     clock_in(ana, kitchen)
     served_by(ana, 500)
