@@ -41,7 +41,7 @@ import { CLAIM_ANSWER, DICTATION, DONE, GREETING, LINK_ANSWER } from './assistan
 import { saasSql } from './assistant-real';
 import { chats, panelSpec, spend } from './provider-helpers';
 import { endDictation, installSpeech, say } from '@erplora/ui/testing/speech';
-import { pressAssistant, topbarMore, topbarMoreMenu } from './topbar';
+import { HOME_ROWS_OF_MORE, pressAssistant, rowsOfOpenMore, topbarMore, topbarMoreMenu } from './topbar';
 
 const provider = panelSpec();
 
@@ -51,12 +51,12 @@ test('the sparkles open the panel on the right (on a phone, from «⋮»): docke
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await home(page);
     if (vp.width < 768) {
-      // The sparkles, «My apps» and the help folded into «⋮», so the title stays centred; the bell stays on the bar.
+      // The sparkles, «My apps», the help and the chat folded into «⋮», so the title stays centred; the bell stays on the bar.
       await expect(shown(page).locator('[data-testid="assistant-button"]')).toHaveCount(0);
       await expect(shown(page).locator('[data-testid="action-bell"]')).toBeVisible();
       await topbarMore(page).click();
       await expect(topbarMoreMenu(page).locator('[data-testid="assistant-button"]')).toHaveText('Assistant');
-      await expect(topbarMoreMenu(page).locator('ion-button')).toHaveCount(3);
+      await expect.poll(() => rowsOfOpenMore(page)).toEqual(HOME_ROWS_OF_MORE);
       await untilStill(page);
       await page.screenshot({ path: shot(`APP-BASE-9-BASE-G110-more-${vp.label}`) });
       await page.keyboard.press('Escape');

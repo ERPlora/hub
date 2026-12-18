@@ -85,6 +85,12 @@ async function tab(page: Page, id: string): Promise<void> {
   await expect(testid(page, `tab-${id}`)).toHaveClass(/segment-button-checked/);
 }
 
+// «Staff» lists who has entered the hub, and the employee may not have: no other file is needed for them to be there.
+test.beforeAll(async ({ browser }) => {
+  const { context } = await signedIn(browser, VIEWPORTS[1440], '/', true);
+  await context.close();
+});
+
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   const width = Number(label);
 

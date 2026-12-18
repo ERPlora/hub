@@ -70,7 +70,8 @@ const onScreen = (cell: Locator, parts: string) =>
   }, parts);
 
 /** Whether the column `key` of `row` gave way, as the window narrows from `from` to `to` px ten at a time: what leaves
- *  and what stays depends on the fonts of the machine, so the widths are walked and not named. Nowhere is it cut. */
+ *  and what stays depends on the fonts of the machine and on the side menu, folded or whole, so the widths are walked and
+ *  not named. Nowhere is it cut. */
 async function givesWay(page: Page, row: Locator, key: string, [from, to]: readonly [number, number]): Promise<Set<boolean>> {
   const seen = new Set<boolean>();
   for (let width = from; width >= to; width -= 10) {
@@ -154,7 +155,7 @@ test('EXPENSE-F04 — the date of an expense is long or in figures, the same in 
       expect([['1 may 2026', '30 nov 2026'], ['1/5/26', '30/11/26']], `one way of writing the day at ${size.width}`).toContainEqual(days.sort());
       await capture(page, `LIST-CELLS-date-${size.width}`);
     }
-    expect(await givesWay(page, rows.first(), 'issue_date', [1280, 1180]), 'the day goes short in a narrow column and long again').toEqual(new Set([true, false]));
+    expect(await givesWay(page, rows.first(), 'issue_date', [1280, 1000]), 'the day goes short in a narrow column and long again').toEqual(new Set([true, false]));
     await at(page, SIZES[0]);
     await rows.first().locator('ion-button button').first().focus();
     await page.keyboard.press('Enter');
