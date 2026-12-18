@@ -143,6 +143,14 @@ describe('ListDetailPage', () => {
     ]);
   });
 
+  it('searches at most the 120 characters the server takes', async () => {
+    const s = await setup();
+    await s.result(LIST, VIP);
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    expect(s.params(ITEMS)).toEqual([expect.objectContaining({ search: 'x'.repeat(120) })]);
+  });
+
   it('a deactivated list offers no new price nor Edit, only Remove', async () => {
     const s = await setup();
     await s.result(LIST, priceList({ is_active: false }));

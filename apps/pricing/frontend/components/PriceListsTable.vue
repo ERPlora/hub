@@ -19,9 +19,9 @@ import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useLiveList } from '../composables/useLiveList';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useRowActivation } from '../composables/useRowActivation';
-import { useServerTable } from '../composables/useServerTable';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
@@ -40,7 +40,7 @@ const t = useT();
 const money = useBusinessMoney();
 const canManage = computed(() => session.can('pricing.manage'));
 
-const table = useServerTable({ sort: 'name' });
+const table = useServerTable({ sort: 'name', sortForm: 'split', maxSearch: 120 });
 const filters = ref<DataTableFilters>({ status: DEFAULT_STATUS });
 
 const query = computed<Partial<PriceListListIn>>(() => {
