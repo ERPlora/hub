@@ -977,7 +977,8 @@ Pasos:
    fiscal se entrega al cobrar.». Con descuento en la cuenta, la fila «Descuento» dice lo que quita (el
    mismo importe que el pie de la cuenta): con precios con IVA, las líneas menos el descuento dan el total.
 3. Pulsa la impresora de arriba: con **Impresión** y una impresora de tiques activa, la cuenta sale por
-   ella, con el impuesto en una sola línea («IVA», «IGIC» o «IPSI»), y se lee «Enviado a Barra.»; si no, sale por
+   ella, con la nota de cada línea debajo, como en el tique (en un encargo a domicilio, la del envío: la dirección y
+   el teléfono), y con el impuesto en una sola línea («IVA», «IGIC» o «IPSI»), y se lee «Enviado a Barra.»; si no, sale por
    el diálogo de impresión del dispositivo con la cuenta sola: el del navegador o, en la app instalada, su pantalla de impresión (el
    diálogo del sistema, con la impresora o «Guardar como PDF»). Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
    apagado en **Impresión → Ajustes**, en un dispositivo sin impresora de tiques propia no hay impresora que pulsar:

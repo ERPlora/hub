@@ -88,6 +88,8 @@ export interface PreviewLineOut {
   line_total: number;
   /** The options charged inside the line. */
   modifiers: string[];
+  /** The line's note, as its bill and its ticket print it. */
+  notes: string;
   /** An option of another tax category, charged on a line of its own under its dish. */
   is_child: boolean;
   /** SALE-F12: the menu this line charges, or a dish of (split per dish); empty otherwise. */

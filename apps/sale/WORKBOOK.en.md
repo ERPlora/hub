@@ -1013,7 +1013,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:9bb97f92687e -->
+<!-- from WORKBOOK.md sha256:c0843b1389a7 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1028,7 +1028,8 @@ Steps:
    says what it takes off (the same amount as the check's footer): with prices including VAT, the lines
    minus the discount give the total.
 3. Press the printer at the top: with **Printing** and an active ticket printer, the bill comes out on
-   it, with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
+   it, with each line's note under it, as on the receipt (on a delivery order, the delivery's: the address and the
+   phone), and with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
    dialog with the bill alone: the browser's or, in the installed app, its print screen (the system's
    dialog, with the printer or "Save as PDF"). With "Devices without their own printer can print the bill and the receipt"
    off in **Printing → Settings**, on a device without a receipt printer of its own there is no printer to press:
