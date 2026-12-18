@@ -419,7 +419,7 @@ name."; a retired or missing role, the Staff warning.
 Involved: STAFF-F04, TIP-F05, TIP-F10
 
 ### TIP-F09 Share with another role (tip-out)
-<!-- from WORKBOOK.md sha256:572b0e30f40d -->
+<!-- from WORKBOOK.md sha256:1fafc2bbab32 -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
@@ -428,7 +428,11 @@ Steps:
 1. In the window of a rule (a new one or "Edit"), press "Add a tip-out to another role".
 2. Choose the role that gives (waiter), the one that receives (kitchen or bar) and what it gives: a % of its day's
    sales, without VAT, or of its day's tips. Press "Save".
-In: the day's charged sales and tips of each person of the role that gives.
+In: the day's charged sales and tips of each person of the role that gives. Like their tips (TIP-F11), a sale charged
+during a working day that runs past midnight counts on the day that working day began: that of its person or, if its
+person was not clocked in when it was charged, that of the team begun the day before and still running (a forgotten one,
+pending review, does not count until it is corrected in Time clock). The sale keeps its own day, that of its numbering
+and its tax record: only the distribution counts it this way.
 Out: the rule with its tip-out to another role. Each person of the role that gives hands over their part before the
 pool, never more than the tips they have that day, and their part is shared among the people of the receiving role
 who clocked in that day, as the rule says (by hours or in equal parts). With nobody of that role clocked in that day,
@@ -455,7 +459,7 @@ clock is not on: the distribution comes from the clocked working days.".
 Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day
-<!-- from WORKBOOK.md sha256:d63908eb6cac -->
+<!-- from WORKBOOK.md sha256:a03d803f4e23 -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
@@ -472,7 +476,7 @@ it began on, as in Time clock (ATTENDANCE-F01), and so do the tips recorded whil
 the tip's person has no open working day or the tip is the pool's, those recorded while some working day of the team
 begun the day before is still open (a forgotten one, pending review, no longer counts). The others belong to the day
 they are recorded on, from 00:00 to 24:00 in the business's time. The Report, the list of tips and My tips count each
-tip on the day it is recorded.
+tip on the day it is recorded. The sales of a tip-out to another role go with the same working day (TIP-F09).
 Out: each person's share, fixed (announces: `tip.pool.settled`, `tip.pool.reopened`): their tips, what they declared,
 what they put in, what they receive and what they are left with; changing the rules later does not touch it, and it goes
 into the pending payouts (TIP-F12). While the day is approved, its tips are not recorded, adjusted or voided, nor is
