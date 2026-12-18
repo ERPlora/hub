@@ -699,27 +699,29 @@ published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16, WEBSITE-F02, WEBSITE-F07, WEBSITE-F10
 
 ### COMBO-F18 Share the menus page: its link and its QR code
-<!-- from WORKBOOK.md sha256:f71b568660b3 -->
+<!-- from WORKBOOK.md sha256:072816da12bc -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Menu builder
 Steps:
 1. Open a published menu: under the "Publish online" switch is the address of the menus page and, beside
    it, the QR code button, "Share and QR".
-2. Tap it: "Share and QR" opens with "The address of your menus' page", the button to copy it and the QR code of that
-   address.
-3. Tap the copy button to take the link ("Link copied"), or "Download PNG" (to print it and put it on the door or the
-   tables) or "Download SVG" (so it keeps its quality at any size).
+2. Tap it: the window of a QR's card opens, the one of every QR of the Hub (BASE-F141), with the card of the menus page:
+   "Scan to see our menus", its QR and "Menus".
+3. At the foot, **Download PDF** downloads the card ("Menus page QR code.pdf"), **Print on A4** prints it on the
+   device's printer and **Print on the receipt printer** sends it to the business's receipt printer, to put it on the
+   door or the tables. **Copy link** copies the address ("Link copied"), and **PNG** (to print) or **SVG** (so it keeps
+   its quality at any size) download the QR's image.
 4. Close the window with the X or by tapping outside it.
 In: nothing; the address is the same for every menu of the business.
-Out: the link copied or the QR's file, "menu-qr-<business>.png" or ".svg" ("qr-menus-…" in Spanish), in the
-browser's downloads or, in the
-installed app, in its Downloads, which says where it saved it.
-If it fails: if the browser does not allow copying, under the link it says how to copy it by hand; if the QR does not
-come, "The file could not be downloaded.". A menu not published has no "Share and QR". The QR opens the menus page,
+Out: the card printed or as a PDF, the link copied or the QR's file, "menu-qr-<business>.png" or ".svg" ("qr-menus-…" in
+Spanish), in the browser's downloads or, in the installed app, in its Downloads, which says where it saved it.
+If it fails: if the browser does not allow copying, "The link could not be copied."; if the QR does not come, "The QR
+could not be downloaded."; what fails when printing or downloading the PDF, as in BASE-F141. A menu not published has no
+"Share and QR". The QR opens the menus page,
 which shows only what is published and on sale. The assistant does not give the QR's file, as it does not
 give the Website's: it says the page's address when it publishes a menu and the QR is downloaded from the screen.
-Involved: COMBO-F16, COMBO-F17
+Involved: COMBO-F16, COMBO-F17, BASE-F141
 
 ### COMBO-F19 Mark a choice as always on the menu
 <!-- from WORKBOOK.md sha256:eb8c3aa7a366 -->
@@ -821,7 +823,7 @@ menu or another course that comes beside the course's or the choice's, or beside
 to, reordered in or looked for in: the action does not use it and the card does not show it (hub#1278).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:54c729cb66b0 -->
+<!-- from WORKBOOK.md sha256:724b8a24672c -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -837,6 +839,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | Up to five images of the library for a menu's photo, by its name; it sets none | view | F14 | `combo.combo.suggest_image` |
 | The menus page: the business's name and logo and the published menus the till offers, with their courses and their available choices; with no menu published, 404 as a page that does not exist. It is no tool of the assistant and has no route in the API: the page asks for it, through the public door | anyone, without a session | F17 | `combo.public.menu` |
 | The QR code of the menus page, in PNG or SVG (`format`), as the file that is downloaded; it is no tool of the assistant | view | F18 | `combo.qr.get` |
+| The card of the menus page's QR, of which the window of a QR's card makes its page, its PDF and what it sends to the receipt printer; it is no tool of the assistant and has no route of its own | view | F18 | `combo.qr.cards` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:9ebe07686637 -->

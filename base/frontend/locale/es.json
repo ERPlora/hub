@@ -1779,6 +1779,19 @@
       "drawFailed": "No se ha podido dibujar el QR.",
       "printFailed": "No se ha podido imprimir el QR."
     },
+    "qrCards": {
+      "download": "Descargar PDF",
+      "print": "Imprimir en A4",
+      "ticket": "Imprimir en la impresora de tiques",
+      "downloadFailed": "No se han podido descargar los QR: {reason}",
+      "printFailed": "No se han podido imprimir los QR.",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "copyFailed": "No se pudo copiar el enlace.",
+      "png": "Descargar el QR en PNG",
+      "svg": "Descargar el QR en SVG",
+      "imageFailed": "No se ha podido descargar el QR."
+    },
     "publicHeader": {
       "logoAlt": "Logo de {business}",
       "businessFallback": "este negocio"

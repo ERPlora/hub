@@ -58,7 +58,7 @@ el contenido y el diseño se guardan por separado.
 
 ### Página web
 Aquí preparas y publicas la página web del negocio. Arriba ves si está en línea y en qué dirección, con **Guardar**,
-**Publicar**, **Desconectar** y **Compartir y QR**. Debajo, el editor (diseño, colores, fondo y cada sección) y la
+**Publicar**, **Desconectar**, **Compartir y QR** y, con el catálogo a la vista, **QR del catálogo**. Debajo, el editor (diseño, colores, fondo y cada sección) y la
 vista previa tal y como la verán tus clientes; cuando la pantalla no deja sitio para los dos (en una tableta, en un
 móvil o con el asistente abierto al lado), la pestaña **Editar / Vista previa** cambia entre los dos. Lo que cambias se guarda en un borrador, y tus clientes no lo ven hasta que pulsas **Publicar**.
 
@@ -66,8 +66,9 @@ móvil o con el asistente abierto al lado), la pestaña **Editar / Vista previa*
 Arriba, el estado: «Tu página web aún no está en línea. Publícala para que tus clientes puedan verla.» (nunca
 publicada), «Tu página web está fuera de línea. Publícala para volver a ponerla en línea.» (desconectada) o «Tu página
 web está en línea en …» (con la dirección), y «Tienes cambios que aún no están publicados.» cuando el borrador ha
-cambiado desde la última publicación. Al lado, **Guardar**, **Publicar**, **Desconectar** (solo en línea) y
-**Compartir y QR**, y si todo está guardado o no.
+cambiado desde la última publicación. Al lado, **Guardar**, **Publicar**, **Desconectar** (solo en línea),
+**Compartir y QR** (el icono del QR) y, si el borrador muestra el catálogo, **QR del catálogo**, y si todo está guardado o
+no.
 
 Debajo, el editor y la vista previa. En un ordenador, uno al lado del otro; cuando la pantalla no deja sitio para los
 dos (en una tableta, en un móvil o con el asistente abierto al lado), una pestaña **Editar / Vista previa** cambia
@@ -118,13 +119,12 @@ entre los dos.
   **Ordenador** o de **Móvil**, y **Recargar la vista previa**. Se recarga sola tras cada guardado.
 
 #### Compartir y QR
-La dirección de la página web con **Copiar enlace** (su icono, junto a ella), su código QR y **Descargar PNG** (para imprimir) y
-**Descargar SVG** (para ampliar sin perder calidad). Avisa de que, en el dispositivo donde se ha entrado, la
-dirección abre la app (para ver la página: el móvil o una ventana privada) y, si la página no está en línea, de que
-la dirección aún lleva al acceso del equipo. Si el borrador muestra el catálogo, debajo, separada por una línea, «La
-dirección de tu catálogo»: la misma dirección, que abre la página directamente en el catálogo, con su **Copiar
-enlace**, su QR y sus **Descargar PNG** y **Descargar SVG**, y la nota «Abre tu página web directamente en el
-catálogo: imprime su QR para tus mesas o tu mostrador.».
+La ventana de la tarjeta de un QR, la de todos los QR del Hub (BASE-F141), con la tarjeta de la dirección de la página
+web: «Escanea para visitar nuestra web», su QR y «Página web». Al pie, **Descargar PDF**, **Imprimir en A4** e
+**Imprimir en la impresora de tiques**, que sacan la tarjeta, y **Copiar enlace** (su icono), **PNG** (para imprimir) y
+**SVG** (para ampliar sin perder calidad), que dan la dirección y la imagen de su QR. **QR del catálogo** abre la misma
+ventana con la tarjeta del catálogo: «Escanea para ver nuestro catálogo», su QR y «Catálogo»; su dirección es la de la
+página terminada en `#catalog`, que la abre directamente en el catálogo: es el QR para las mesas o el mostrador.
 
 #### La página pública
 La plantilla elegida con lo publicado, en la dirección del negocio: barra superior
@@ -175,7 +175,7 @@ propietario, tal cual.
 | Vacío | Sin Inventario ni Servicios activos, Catálogo dice «Activa Inventario o Servicios para mostrar aquí tus productos o servicios.»; la galería sin fotos, «Aún no hay fotos: añade la primera. Se muestran en este orden.»; sin enlace de Google, «Pega el enlace para mostrar tu valoración y tus reseñas de Google.» |
 | Error | Al cargar: «No se pudo cargar la página web» con el motivo. Al guardar: «No se pudo guardar la página web» y el mensaje bajo cada campo, sin perder lo escrito. Al publicar o desconectar: un aviso. La vista previa que no llega: «No se pudo cargar la página web» con **Recargar la vista previa**. Un catálogo cuyas categorías no se pueden leer: «No se pudieron cargar las categorías» bajo el selector. |
 | App inactiva | «Esta app no está activa en este negocio». |
-| Sin permiso | Sin permiso de ver: «Solo el propietario o un administrador pueden cambiar la página web.» Con el de ver (responsable): el estado, **Compartir y QR** y ese mismo aviso, sin editor. |
+| Sin permiso | Sin permiso de ver: «Solo el propietario o un administrador pueden cambiar la página web.» Con el de ver (responsable): el estado, **Compartir y QR**, **QR del catálogo** si la página lo muestra y ese mismo aviso, sin editor. |
 
 ## Flujos
 
@@ -355,20 +355,25 @@ Estado: hecho (servidor, pantalla y e2e)
 Actor: propietario, administrador, responsable, API
 Pantalla: Compartir y QR
 Pasos:
-1. En **Página web**, pulsa **Compartir y QR**.
-2. **Copiar enlace**, el icono junto a la dirección, la copia («Enlace copiado»); **Descargar PNG** baja el QR para imprimirlo y
-   **Descargar SVG** para ampliarlo sin perder calidad.
-3. Si el borrador muestra el catálogo, debajo está «La dirección de tu catálogo», con su propio
-   **Copiar enlace**, **Descargar PNG** y **Descargar SVG**: es el QR para imprimir y dejar en las mesas.
-4. **Cerrar** vuelve al editor.
+1. En **Página web**, pulsa **Compartir y QR** (el icono del QR): se abre la ventana de la tarjeta de un QR (BASE-F141)
+   con la tarjeta «Escanea para visitar nuestra web», su QR y «Página web».
+2. **Descargar PDF** baja la tarjeta («QR de la página web.pdf»), **Imprimir en A4** la imprime en la impresora del
+   aparato e **Imprimir en la impresora de tiques** la saca por la impresora de tiques del negocio. **Copiar enlace**
+   copia la dirección («Enlace copiado»); **PNG** baja el QR para imprimirlo y **SVG** para ampliarlo sin perder calidad.
+3. Si el borrador muestra el catálogo, al lado de **Compartir y QR** está **QR del catálogo**, que abre la misma ventana
+   con la tarjeta «Escanea para ver nuestro catálogo», su QR y «Catálogo», y los mismos botones: es el QR para imprimir y
+   dejar en las mesas.
+4. La X o tocar fuera vuelve al editor.
 Entra: nada: la dirección es la del negocio.
-Sale: la dirección pública del negocio, la suya en erplora.com tal y como la ve el navegador, y su QR; con el catálogo
-a la vista, también la del catálogo, la misma dirección terminada en `#catalog`, que abre la página directamente en él
-(también en el dominio propio del negocio, con su dirección), y su QR. Con el catálogo oculto, sin fuente o con su
-app apagada, ese bloque no sale. Avisa de que en ese dispositivo la dirección abre la app (para ver la página: el móvil
-o una ventana privada) y, si la página no está en línea, de que aún lleva al acceso del equipo.
-Si falla: si no se puede copiar, «No se pudo copiar el enlace: selecciónalo y cópialo a mano.».
-Implicados: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (dentro de la app)
+Sale: la dirección pública del negocio, la suya en erplora.com tal y como la ve el navegador, y la tarjeta de su QR,
+impresa o en PDF, o su imagen («qr-web-<negocio>.png» o «.svg»); con el catálogo a la vista, también la del catálogo, la
+misma dirección terminada en `#catalog`, que abre la página directamente en él (también en el dominio propio del
+negocio, con su dirección), con su tarjeta («QR del catálogo.pdf») y su imagen («qr-catalogo-<negocio>.png»). Con el
+catálogo oculto, sin fuente o con su app apagada, **QR del catálogo** no sale. Mientras la página no está en línea, el
+estado de arriba lo dice: la dirección aún lleva al acceso del equipo.
+Si falla: si no se puede copiar, «No se pudo copiar el enlace.»; si el QR no llega, «No se ha podido descargar el QR.»;
+lo que falla al imprimir o al bajar el PDF, como en BASE-F141.
+Implicados: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (dentro de la app), BASE-F141
 
 ### WEBSITE-F10 Visitar la página pública
 Estado: hecho (servidor, página pública y e2e)
@@ -494,6 +499,7 @@ las mismas reglas y los mismos permisos.
 | Una imagen subida por el nombre de su archivo: lo que lee la tarjeta del asistente para nombrarla (BASE-F97) | ver | F04, F11 | `website.image.get` |
 | Una categoría de Inventario o de Servicios por su nombre: lo que lee la tarjeta del asistente para nombrarla (BASE-F97) | gestionar | F05 | `website.category.get` |
 | El QR de la dirección pública o del catálogo (`target`: `page` o `catalog`, la misma dirección con `#catalog`), en PNG o SVG | ver | F09 | `website.qr.get` |
+| La tarjeta del QR de la dirección pública o del catálogo (`target`), de la que la ventana de la tarjeta de un QR hace su página, su PDF y lo que saca por la impresora de tiques; no es herramienta del asistente ni tiene ruta propia | ver | F09 | `website.qr.cards` |
 | Lo publicado, sin las secciones ocultas (sin sesión) | cualquiera | F10 | `website.public.site` |
 | El catálogo publicado, leído en ese momento: cada producto con su foto, su descripción y sus alérgenos, y los precios y los nombres de los alérgenos en el idioma de quien pregunta y en la moneda del negocio (sin sesión) | cualquiera | F05, F10 | `website.public.catalog` |
 | Las reseñas de Google guardadas del sitio publicado, con sus textos en el idioma de quien pregunta (sin sesión; nunca pregunta a Google) | cualquiera | F10, F12 | `website.public.reviews` |
@@ -524,7 +530,8 @@ formato y tamaño si se subió antes de guardarse ese nombre: «En la galería d
 → lee el borrador, encuentra la foto cuyo archivo dice «caña» (`cerveza_cana.jpg`) y la devuelve la primera en
 `gallery.images`. Ese nombre lo escribe el servidor en cada lectura y no se guarda: lo que se manda en `name` no cuenta
 como cambio. No son herramientas del asistente, a propósito: la vista previa (`website.site.preview`, una página HTML), la subida de imágenes (`website.image.upload`,
-un fichero en base64 de hasta 5 MB) y el QR (`website.qr.get`, una imagen en base64), que se usan desde la pantalla, ni
+un fichero en base64 de hasta 5 MB), el QR (`website.qr.get`, una imagen en base64) y su tarjeta (`website.qr.cards`,
+la fuente de la ventana común del QR), que se usan desde la pantalla, ni
 las tres lecturas públicas de los visitantes (`website.public.*`), ni las dos con las que su tarjeta nombra una imagen
 o una categoría (`website.image.get` y `website.category.get`).
 
@@ -872,10 +879,11 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   ordenarlas y otra `ImageUpload` para añadir al final, hasta 12), `ReviewsEditor` (el enlace de Google Maps y la nota
   de cómo están las reseñas, de `website.site.get` → `reviews`), `CategoryPicker` (lee
   `website.catalog.categories` al cambiar la fuente), `PreviewFrame` (el iframe de `/api/website/site/preview`); de
-  `@erplora/ui/components`, `ColorInput` (en `PalettePicker`), `ImageUpload`, `InlineFeedback`, `ShareDialog` («Compartir
-  y QR»; el botón que lo abre es `website-share`) y `useConfirm`.
+  `@erplora/ui/components`, `ColorInput` (en `PalettePicker`), `ImageUpload`, `InlineFeedback` y `useConfirm`.
+  `WebsiteShare` es el botón de un QR de la web (`website-share`, «Compartir y QR», o `website-share-catalog`, «QR del
+  catálogo») con la ventana común de la plataforma (`QrCardsWindow`, fuente `website.qr.cards` con su `target`) y, al
+  pie, `QrShareActions` con la dirección y las URLs de su imagen (`website.qr.get`).
 - `lib/draft.ts` (copia del borrador, comparación, errores por campo), `lib/hours.ts`, `lib/upload.ts` (fichero →
   base64 → `website.image.upload`), `lib/palettes.ts` (las paletas del fichero compartido, los colores de un tema:
-  `ownColours`, `currentColours`, `withColour` y `themeColours`), `lib/share.ts` (lo que comparte «Compartir y QR»: la
-  dirección con sus notas y, con catálogo, la del catálogo; sus QR de `website.qr.get` y cómo se guarda el archivo).
+  `ownColours`, `currentColours`, `withColour` y `themeColours`).
 - Textos en `frontend/locale/{en,es}.json`; los de la página pública, en el catálogo de Django de la app.

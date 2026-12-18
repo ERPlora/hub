@@ -106,16 +106,17 @@ el navegador, a sus descargas. **Imprimir hoja** abre esas mismas tarjetas en la
 («¿Regenerar el QR de la mesa 4 (Terraza)?»), o **Generar QR** en una mesa que aún no tiene. Si hay mesas sin QR, un
 aviso dice cuántas no salen en la hoja, con **Generar los QR que faltan**.
 
-La ventana de las tarjetas, sin cabecera como la del tique, enseña lo que hace el servidor, lo mismo de lo que sale el
-PDF: la de una mesa, su tarjeta sola y centrada, en una ventana estrecha como la del tique; la de **Imprimir hoja**, la
-hoja A4 con tres tarjetas por fila. Cada tarjeta lleva «Escanea para pedir», el QR, «Mesa 4» y su zona, y su borde
-discontinuo para recortarla; en una pantalla estrecha la hoja se encoge a su ancho. Se llama «QR de la mesa 4» o
-«Códigos QR de las mesas». Abajo, botones de solo icono: **Descargar PDF** baja el PDF de esas mismas mesas e **Imprimir
-en A4** imprime la hoja A4 (también la de una mesa, con su tarjeta en su sitio de la hoja; en la app instalada, por su
-pantalla de imprimir; en el navegador, por su diálogo); los dos esperan a que llegue lo que enseña. En la de una mesa,
-**Imprimir en la impresora de tiques** saca su tarjeta por la impresora con la función Recibo de Impresión, y un aviso
-nombra la impresora («Enviado a Caja.») o dice que espera en su cola porque ningún dispositivo la imprime ahora. La ✕
-cierra la ventana. El QR va dibujado dentro de la tarjeta: no pide nada más a internet.
+La ventana de las tarjetas es la de todos los QR del Hub, sin cabecera como la del tique, y enseña lo que hace el
+servidor, lo mismo de lo que sale el PDF: la de una mesa, su tarjeta sola y centrada, en una ventana estrecha como la
+del tique; la de **Imprimir hoja**, la hoja A4 con tres tarjetas por fila. Cada tarjeta lleva «Escanea para pedir», el
+QR, «Mesa 4» y su zona, y su borde discontinuo para recortarla; en una pantalla estrecha la hoja se encoge a su ancho.
+Se llama «QR de la mesa 4» o «Códigos QR de las mesas». Abajo, botones de solo icono: **Descargar PDF** baja el PDF de
+esas mismas mesas e **Imprimir en A4** imprime la hoja A4 (también la de una mesa, con su tarjeta en su sitio de la
+hoja; en la app instalada, por su pantalla de imprimir; en el navegador, por su diálogo); los dos esperan a que llegue
+lo que enseña. **Imprimir en la impresora de tiques** saca cada tarjeta, una por papel, por la impresora con la función
+Recibo de Impresión, también las de la hoja, y un aviso nombra la impresora («Enviado a Caja.») o dice que esperan en su
+cola porque ningún dispositivo la imprime ahora. La ✕ cierra la ventana. El QR va dibujado dentro de la tarjeta: no pide
+nada más a internet.
 
 #### Página de la mesa (el cliente, sin sesión)
 La que ve el cliente en su móvil al escanear el QR de su mesa: la carta del negocio, con la mesa en la que está
@@ -197,11 +198,12 @@ que pide confirmación («¿Eliminar la zona Centro?»). Las dos abren la misma 
 («Separados por comas: 28001, 28002, 28012»), **Pedido mínimo** y **Envío**, en la moneda del negocio (vacíos o 0, sin
 mínimo y gratis), y **Guardar**, que espera hasta tener el nombre y algún código postal y dice qué falta. Con **Encargos
 a domicilio** encendido y sin ninguna zona, en lugar de la lista vacía un aviso dice «Sin zonas de reparto, nadie puede
-encargar a domicilio.» con **Añadir zona**. Debajo, **Dirección para encargar**: la dirección, con **Copiar** (el icono
-de copiar) al lado, su QR y, debajo, **Imprimir QR** (el icono del QR: una tarjeta con «Escanea para pedir», el QR y
-«Para recoger», para recortarla) y **Descargar QR** (el icono de descarga: la imagen PNG del QR, para la web, las redes o
-una imprenta). Es una sola para el negocio, para recoger y a domicilio, distinta de las de las mesas, y no cambia. Se
-actualiza sola si otra persona cambia los ajustes o las zonas, o si se confirma el horario.
+encargar a domicilio.» con **Añadir zona**. Debajo, **Dirección para encargar**: la dirección, con **Copiar enlace** (el
+icono de copiar) al lado, y junto al título **Código QR de la dirección para encargar** (el icono del QR), que abre la
+ventana de la tarjeta de un QR, la de todos los QR del Hub: la tarjeta «Escanea para pedir», el QR y «Para recoger», con **Descargar
+PDF**, **Imprimir en A4** e **Imprimir en la impresora de tiques**, y **Copiar enlace** y el QR en **PNG** o **SVG** (para
+la web, las redes o una imprenta). Es una sola para el negocio, para recoger y a domicilio, distinta de las de las mesas,
+y no cambia. Se actualiza sola si otra persona cambia los ajustes o las zonas, o si se confirma el horario.
 
 #### Página para encargar (el cliente, sin sesión)
 La que ve el cliente en su móvil al abrir la dirección para encargar del negocio: la misma carta que la de una mesa, con
@@ -229,8 +231,8 @@ debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil 
 
 | Pantalla | Cargando | Vacío | Error |
 |---|---|---|---|
-| Códigos QR | La lista en carga; **Imprimir hoja** y **Descargar los QR en PDF**, apagados hasta tener todas las mesas, y si ninguna mesa de las que deja la lista tiene QR; mientras se prepara el PDF, **Descargar los QR en PDF** espera; en la ventana de las tarjetas, la forma de una hoja mientras llega, y **Descargar PDF** e **Imprimir en A4** esperan; mientras va la tarjeta a la impresora de tiques, su botón espera | «Aún no hay mesas», con **Ir a Mesas** a quien puede añadirlas | El de la lista con «Reintentar»; el de generar o regenerar, en un aviso efímero con su motivo; «No se ha podido imprimir la hoja.», con el motivo cuando el aparato lo da; el de descargar el PDF, en un aviso efímero con su motivo («No se han podido descargar los QR: …»); si la hoja no llega a la ventana, «No se pudo cargar el documento», con el motivo del servidor y «Reintentar»; el de la impresora de tiques, en un aviso efímero con su motivo (Impresión apagada, sin impresora de tiques) |
-| Ajustes | «Cargando…»; las zonas, en carga; mientras se guarda, **Guardar** espera; mientras se dibuja el QR, **Imprimir QR** y **Descargar QR** esperan | Los ajustes, no aplica: hasta guardarlos, los de fábrica. Sin zonas, «Aún no hay zonas de reparto» con «Añade una por cada zona a la que llevas los encargos, con sus códigos postales.»; con **Encargos a domicilio** encendido, en su lugar, «Sin zonas de reparto, nadie puede encargar a domicilio.» con **Añadir zona** | «No se han podido cargar los ajustes.»; el de guardar, en un aviso sobre **Guardar** con su motivo; «No se han podido cargar las zonas de reparto.» con «Reintentar»; el de guardar una zona, en su ventana y debajo de su campo; el de eliminarla, en un aviso efímero; «No se pudo copiar el enlace: selecciónalo y cópialo a mano.»; «No se ha podido dibujar el QR.»; «No se ha podido imprimir el QR.» con su motivo; el de descargar, en un aviso efímero |
+| Códigos QR | La lista en carga; **Imprimir hoja** y **Descargar los QR en PDF**, apagados hasta tener todas las mesas, y si ninguna mesa de las que deja la lista tiene QR; mientras se prepara el PDF, **Descargar los QR en PDF** espera; en la ventana de las tarjetas, la forma de una hoja mientras llega, y **Descargar PDF** e **Imprimir en A4** esperan; mientras van las tarjetas a la impresora de tiques, su botón espera | «Aún no hay mesas», con **Ir a Mesas** a quien puede añadirlas | El de la lista con «Reintentar»; el de generar o regenerar, en un aviso efímero con su motivo; «No se han podido imprimir los QR.», con el motivo cuando el aparato lo da; el de descargar el PDF, en un aviso efímero con su motivo («No se han podido descargar los QR: …»); si la hoja no llega a la ventana, «No se pudo cargar el documento», con el motivo del servidor y «Reintentar»; el de la impresora de tiques, en un aviso efímero con su motivo (Impresión apagada, sin impresora de tiques) |
+| Ajustes | «Cargando…»; las zonas, en carga; mientras se guarda, **Guardar** espera; en la ventana del QR de la dirección para encargar, la forma de la tarjeta mientras llega, y **Descargar PDF** e **Imprimir en A4** esperan | Los ajustes, no aplica: hasta guardarlos, los de fábrica. Sin zonas, «Aún no hay zonas de reparto» con «Añade una por cada zona a la que llevas los encargos, con sus códigos postales.»; con **Encargos a domicilio** encendido, en su lugar, «Sin zonas de reparto, nadie puede encargar a domicilio.» con **Añadir zona** | «No se han podido cargar los ajustes.»; el de guardar, en un aviso sobre **Guardar** con su motivo; «No se han podido cargar las zonas de reparto.» con «Reintentar»; el de guardar una zona, en su ventana y debajo de su campo; el de eliminarla, en un aviso efímero; «No se pudo copiar el enlace: selecciónalo y cópialo a mano.»; «No se ha podido dibujar el QR.»; «No se ha podido imprimir el QR.» con su motivo; el de descargar, en un aviso efímero |
 | Pedidos | La lista en carga; mientras se acepta o se rechaza un pedido, sus dos botones esperan | «No hay pedidos por aceptar», con «Los pedidos de las mesas sin cuenta abierta y los encargos aparecerán aquí.» | El de la lista con «Reintentar»; el de aceptar o rechazar, en un aviso efímero con su motivo |
 | Página para encargar | Los de la Página de la mesa | Los de la Página de la mesa | Los de la Página de la mesa, salvo el del QR, que aquí no hay; sin recoger ni llevar a domicilio, «Este negocio no acepta encargos para recoger ahora» (o «… a domicilio ahora», si solo llevaba a domicilio) con «Vuelve a intentarlo más tarde o llama al local.», solo con el nombre del negocio; un campo vacío del encargo, debajo del campo; un teléfono que no es válido, su motivo de Clientes; «Esa hora ya ha pasado: elige una más tarde.»; «A esa hora no se recoge: elige una hora dentro del horario de hoy.» («A esa hora no se entrega…», a domicilio); «No llevamos pedidos a ese código postal.», debajo de **Código postal**; el pedido mínimo de su zona, encima de **Enviar pedido**; si el negocio apaga una de las dos mientras se encarga, su motivo en el pedido, que se queda con la otra para enviarlo |
 | Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera; mientras se cancela un pedido, su **Cancelar pedido** espera; en **Tu cuenta**, «Cargando tu cuenta…» | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.»; fuera del horario, si el negocio solo deja pedir dentro de él, «Ahora no se aceptan pedidos» con «Pregunta al personal.»; si **Tus pedidos** o la cuenta no se pueden poner al día, «Reconectando…» y lo pintado se queda; la cuenta que no se puede leer, «No se ha podido cargar tu cuenta.» con «Reintentar»; el de cancelar un pedido, debajo de **Tus pedidos**: «Este pedido ya está decidido.» si el local lo decidió antes, con su estado de verdad en el pedido, y sin conexión, «Sin conexión. Compruébala y vuelve a intentarlo.» |
@@ -294,21 +296,21 @@ Pasos:
    su página y cuándo se generó. Las mesas salen en el orden del plano de sala (la 2 antes que la 10).
 2. Pulsa **Imprimir hoja**: se abre la ventana de las tarjetas con la hoja A4 de un QR por mesa, con su número y su
    zona, para recortar y dejar en cada mesa, de las mesas que deja la lista (las marcadas, las de la zona del filtro o
-   todas). Las mesas que aún no tienen QR no salen, y la pantalla dice cuántas son. En la ventana, **Imprimir en A4**
-   la imprime y **Descargar PDF** la baja en PDF.
+   todas). Las mesas que aún no tienen QR no salen, y la pantalla dice cuántas son. En la ventana, **Imprimir en A4** la
+   imprime, **Descargar PDF** la baja en PDF e **Imprimir en la impresora de tiques** saca una tarjeta por mesa por la
+   impresora de tiques del negocio (la de la función Recibo de Impresión): un aviso nombra la impresora.
 3. Para una sola mesa (la del QR regenerado), **Ver QR** en su fila abre la ventana con su tarjeta sola, con los mismos
-   dos botones y un tercero, **Imprimir en la impresora de tiques**, que la saca por la impresora de tiques del negocio
-   (la de la función Recibo de Impresión): un aviso nombra la impresora. Hablando con el asistente («imprime el QR de la
-   mesa 4 en la impresora de tiques»), hace lo mismo.
+   tres botones. Hablando con el asistente («imprime el QR de la mesa 4 en la impresora de tiques»), la saca por la
+   impresora de tiques.
 4. Para tenerla como fichero, pulsa **Descargar los QR en PDF**: baja un solo PDF en A4 con las mismas tarjetas, de las
    mesas que deja la lista: las que marcas con su casilla o, sin marcar ninguna, las de la zona elegida en el filtro
    **Zona**, y todas si no hay filtro. Hablando con el asistente («dame en PDF los QR de las mesas de la terraza»),
    entrega el mismo fichero.
 Entra: las mesas y sus zonas, de Mesas.
-Sale: un trabajo en la cola de Impresión, la tarjeta de la mesa, cuando se saca por la impresora de tiques; lo demás
-solo se lee, se imprime en el aparato y se descarga.
-Si falla: sin mesas dadas de alta, «Aún no hay mesas», con **Ir a Mesas**; si el aparato no imprime, «No se ha podido
-imprimir la hoja.», con su motivo cuando lo da; si la hoja no llega a la ventana, «No se pudo cargar el documento», con
+Sale: un trabajo en la cola de Impresión por cada tarjeta, cuando se sacan por la impresora de tiques; lo demás solo se
+lee, se imprime en el aparato y se descarga.
+Si falla: sin mesas dadas de alta, «Aún no hay mesas», con **Ir a Mesas**; si el aparato no imprime, «No se han podido
+imprimir los QR.», con su motivo cuando lo da; si la hoja no llega a la ventana, «No se pudo cargar el documento», con
 el motivo y «Reintentar»; si ninguna de las mesas elegidas tiene QR, **Imprimir hoja** y **Descargar los QR en PDF** se
 quedan apagados (por la API, «Ninguna de esas mesas tiene QR todavía: genéralo primero.»); si el servidor no puede hacer el PDF, «No se han podido
 descargar los QR: El PDF no se puede hacer ahora mismo. Inténtalo más tarde.»; por la impresora de tiques, con Impresión
@@ -317,7 +319,7 @@ la función Recibo, «No hay ninguna impresora de tiques: añade una en Impresi�
 «Esta mesa aún no tiene QR: genéralo primero.», sin imprimir nada; quien no puede imprimir en Impresión recibe su «No
 tienes permiso»; quien no puede ver los QR de las mesas no
 ve la pestaña («No tienes permiso» por la API).
-Implicados: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
+Implicados: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09, BASE-F141
 
 ### ONLINE_ORDER-F03 El cliente abre la carta desde el QR de su mesa
 Estado: hecho
@@ -546,19 +548,25 @@ Pasos:
    carta ni enviar un encargo, tampoco por la API pública.
 2. Pulsa **Guardar**: vale desde el encargo siguiente. Los que ya esperan siguen esperando a que alguien los decida, y
    el móvil que los envió los sigue viendo en **Tus pedidos**, también si se vuelve a apagar.
-3. Debajo, en **Dirección para encargar**, **Copiar** copia la dirección («Enlace copiado») para ponerla en la web del
-   negocio o en las redes; **Imprimir QR** imprime su QR en una tarjeta para el escaparate o el mostrador, y
-   **Descargar QR** baja la imagen. Es una sola para el negocio, distinta de las de las mesas, y no caduca ni cambia.
-   El aviso «Enlace copiado» sale por encima de **Imprimir QR** y **Descargar QR**, sin taparlos: se pueden pulsar
+3. Debajo, en **Dirección para encargar**, **Copiar enlace** copia la dirección («Enlace copiado») para ponerla en la
+   web del negocio o en las redes. Es una sola para el negocio, distinta de las de las mesas, y no caduca ni cambia.
+   El aviso «Enlace copiado» no tapa **Código QR de la dirección para encargar**, junto al título: se puede pulsar
    enseguida.
+4. **Código QR de la dirección para encargar** (el icono del QR, junto al título) abre la ventana de la tarjeta de un QR (BASE-F141) con
+   la tarjeta «Escanea para pedir», el QR y «Para recoger»: **Descargar PDF** la baja («QR para encargar.pdf»),
+   **Imprimir en A4** la imprime en la impresora del aparato e **Imprimir en la impresora de tiques** la saca por la
+   impresora de tiques del negocio, para el escaparate o el mostrador. Al pie, además, **Copiar enlace** y el QR en
+   **PNG** o **SVG** («qr-encargos-<negocio>.png», «pickup-qr-…» en inglés).
 Entra: los ajustes de la app y el horario del negocio (Horarios), que dice si su semana está confirmada.
-Sale: los ajustes guardados, con quién y cuándo, y su aviso; la dirección para encargar y su QR.
+Sale: los ajustes guardados, con quién y cuándo, y su aviso; la dirección para encargar y la tarjeta de su QR, impresa o
+en PDF, o su imagen.
 Si falla: no se guarda nada y el aviso dice el motivo. Quien no puede cambiar los ajustes no ve la pestaña («No tienes
 permiso» por la API). Con **Encargos para recoger** encendido y la semana de Horarios sin confirmar, avisa de que solo
 se podrá recoger en la semana de fábrica (de lunes a viernes, de 9:00 a 18:00), con **Ir a Horarios**. Si el aparato no
-deja copiar, «No se pudo copiar el enlace: selecciónalo y cópialo a mano.»; si no imprime, «No se ha podido imprimir
-el QR.» con su motivo.
-Implicados: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03
+deja copiar, «No se pudo copiar el enlace: selecciónalo y cópialo a mano.» (en la ventana, «No se pudo copiar el
+enlace.»); si la imagen no llega, «No se ha podido descargar el QR.»; lo que falla al imprimir o al bajar el PDF, como en
+BASE-F141.
+Implicados: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03, BASE-F141
 
 ### ONLINE_ORDER-F13 Encender los encargos a domicilio y sus zonas de reparto
 Estado: hecho
@@ -736,8 +744,8 @@ zona.
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las mesas en el orden del plano de sala, cada una con su zona y, si ya lo tiene, su código, la dirección de su página y cuándo se generó, en páginas (hasta 100) | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.list` |
-| Un solo PDF en A4 con la tarjeta del QR de cada mesa para imprimir y recortar («Escanea para pedir», el QR, la mesa y su zona), en el orden del plano de sala: las mesas dichas por su id o, sin ellas, todas; las que aún no tienen QR no salen, y si no queda ninguna lo dice | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.pdf` |
-| La misma hoja A4 de las tarjetas de QR de las mesas, la página de la que sale el PDF, servida como página para la ventana de la pantalla, que la enseña y la imprime; las mismas mesas y el mismo aviso si no queda ninguna; no es herramienta del asistente, que entrega el PDF | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.page` |
+| Un solo PDF en A4 con la tarjeta del QR de cada mesa para imprimir y recortar («Escanea para pedir», el QR, la mesa y su zona), en el orden del plano de sala, hecho por la tarjeta de un QR de la plataforma: las mesas dichas por su id o, sin ellas, todas; las que aún no tienen QR no salen, y si no queda ninguna lo dice | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.pdf` |
+| Las tarjetas de esas mismas mesas, de las que la ventana de la tarjeta de un QR hace su página, su PDF y lo que saca por la impresora de tiques; el mismo aviso si no queda ninguna; no es herramienta del asistente ni tiene ruta propia | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.cards` |
 | Lo que queda por pagar de la cuenta abierta de la mesa de un código, línea a línea y lo apuntara quien lo apuntara, con su descuento y su total (las dos de una cuenta dividida, juntas), y si se puede pagar ahora con tarjeta o por qué no: Redsys apagada o sin el pago desde la mesa, la mesa sin cuenta abierta o con la cuenta dividida, el negocio exige un cliente en cada venta o no queda nada por cobrar; nada de otras mesas, ni impuestos ni costes | cualquiera con el QR de la mesa, sin sesión | F06, REDSYS-F02, REDSYS-F03 | `online_order.public.check` |
 | Cómo va un pago con tarjeta que ha empezado un móvil desde la mesa de un código, por su id: su estado, su importe y cuándo se empezó; el de otra mesa, el de otro negocio o uno que no existe no sale, igual en los tres casos | cualquiera con el QR de la mesa, sin sesión, con Redsys encendida | REDSYS-F04 | `online_order.public.payment` |
 | La carta de la mesa de un código, o sin código la de encargar: el nombre del negocio, el número y la zona de la mesa, si ahora se puede pedir, los platos a la venta que se muestran en la carta por categoría y los menús con sus platos; sin código, también si están apagados los encargos para recoger y los de a domicilio (apagados o sin zonas de reparto) y, con los de a domicilio encendidos, los códigos postales, el pedido mínimo y el envío de cada zona, sin su nombre; con los dos apagados, solo el nombre del negocio y que están apagados | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F03, F07, F09, F12, F13, F14 | `online_order.public.menu` |
@@ -749,6 +757,8 @@ zona.
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
 | La mesa dicha al regenerar su QR o al sacar su tarjeta por la impresora de tiques, tal como la encuentran las dos: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; unas palabras que valen para varias mesas o para ninguna no sacan tarjeta | regenerar los QR de las mesas (+ ver mesas); para la tarjeta de quien la saca por la impresora de tiques, ver los QR de las mesas | F01, F02 | `online_order.qr_code.table` |
 | Los ajustes: si los pedidos entran solos, si solo se pide dentro del horario, si se aceptan encargos para recoger, la dirección para encargar, si se aceptan encargos a domicilio y si la semana de Horarios está confirmada | cambiar los ajustes | F07, F12, F13 | `online_order.settings.get` |
+| La tarjeta del QR de la dirección para encargar, de la que la ventana de la tarjeta de un QR hace su página, su PDF y lo que saca por la impresora de tiques; no es herramienta del asistente ni tiene ruta propia | cambiar los ajustes | F12 | `online_order.pickup.cards` |
+| El QR de la dirección para encargar, en PNG o SVG (`format`), como el archivo que se descarga; no es herramienta del asistente | cambiar los ajustes | F12 | `online_order.pickup.qr` |
 | Las zonas de reparto, por su nombre, cada una con sus códigos postales, su pedido mínimo y su envío, en páginas (hasta 100) | cambiar los ajustes | F13 | `online_order.delivery_zone.list` |
 | Una zona de reparto por su id, con lo mismo que la lista | cambiar los ajustes | F13 | `online_order.delivery_zone.get` |
 
@@ -764,7 +774,7 @@ en la tarjeta de lo que la cambia o la elimina, y las zonas las da la lista.
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Da a una mesa un código nuevo; el anterior deja de valer al momento | regenerar los QR de las mesas (+ ver mesas) | F01 | `online_order.qr_code.regenerate` |
-| Saca la tarjeta del QR de una mesa por la impresora de tiques: pide a Impresión, por su nombre, un trabajo con el papel `qr_card` («Escanea para pedir», la mesa, su zona y la dirección de su página) para la función Recibo, y dice qué impresora lo imprime o que espera en su cola. Una mesa sin QR (409 `online_order.no_qr_code`), Impresión apagada (409 `online_order.printing_off`) o sin impresora con la función Recibo (409 `online_order.no_receipt_printer`) no dejan nada en la cola | ver los QR de las mesas (+ ver mesas, imprimir en Impresión) | F02 | `online_order.qr_code.print` |
+| Saca la tarjeta del QR de una mesa por la impresora de tiques, con la tarjeta de un QR de la plataforma: un trabajo de Impresión con el papel `qr_card` («Escanea para pedir», la mesa, su zona y la dirección de su página) para la función Recibo, y dice qué impresora lo imprime o que espera en su cola. Una mesa sin QR (409 `online_order.no_qr_code`), Impresión apagada (409 `base.printing_off`) o sin impresora con la función Recibo (409 `base.no_receipt_printer`) no dejan nada en la cola | ver los QR de las mesas (+ ver mesas, imprimir en Impresión) | F02 | `online_order.qr_code.print` |
 | Guarda el pedido de la mesa de un código: cada plato con sus suplementos y cada menú con sus platos y los suplementos de cada uno, al precio de la carta; si la mesa tiene la cuenta abierta entra en ella y va a cocina, si el negocio acepta los pedidos automáticamente también abre la cuenta, y si no, espera; fuera del horario, si el negocio solo deja pedir dentro de él, no guarda nada. Sin código, guarda un encargo para recoger con el nombre, el teléfono y la hora de recogida, o uno a domicilio con el nombre, el teléfono, la dirección, el código postal y la hora de entrega, que siempre espera; el de a domicilio suma a su total el envío de la zona de su código postal (sin zona, 409 `online_order.no_delivery_zone`) y sus platos tienen que llegar al pedido mínimo de la zona (409 `online_order.below_minimum`); con los encargos para recoger, o los de a domicilio, apagados, no guarda nada (409 `online_order.pickup_off` o `online_order.delivery_off`) | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
 | Cancela un pedido de la mesa de un código que nadie ha aceptado ni rechazado todavía, por el id que devolvió su envío: deja de esperar y no entra en ninguna cuenta. Uno ya decidido, aceptado, rechazado o cancelado (409 `online_order.order_decided`), el de otra mesa o uno que no existe (404 `online_order.order_not_found`), un código que no abre ninguna mesa (404 `online_order.qr_not_active`) o demasiadas cancelaciones seguidas desde la mesa o en el negocio (429) no cambian nada | cualquiera con el QR de la mesa, sin sesión | F19 | `online_order.public.cancel` |
 | Empieza el pago con tarjeta de la cuenta que el cliente tenía delante, si sigue siendo la única cuenta abierta de la mesa de un código: Redsys apunta el pago y da su página y el formulario firmado, que vuelve a la página de esa mesa; con la cuenta dividida (409 `online_order.check_split`), si ya no es la cuenta abierta de la mesa (409 `online_order.check_changed`), con Redsys apagada (409 `online_order.pay_with_staff`) o tras demasiados intentos seguidos desde la mesa o en el negocio (429), no empieza nada | cualquiera con el QR de la mesa, sin sesión, con Redsys encendida | REDSYS-F03 | `online_order.public.pay` |
@@ -946,10 +956,12 @@ más.
   `online_order.public.send` dan el 409 `online_order.pickup_off` antes de mirar nada más, así que no se crea ninguna
   ficha de cliente. `online_order.public.orders` sigue leyendo los encargos que el móvil ya envió. La página de una mesa
   no lo mira. `online_order.settings.get` da la dirección (`pickup_url`, `/p/<negocio>/order` sobre la dirección pública
-  del negocio, la de `base.qr.public_url`), que no lleva código y no cambia. La pinta `QrShare` de la plataforma
-  (`base/frontend/components/QrShare.vue`): su QR se dibuja en el navegador (`useQrImages`) y se imprime en una
-  tarjeta para recortar (`QrSheet` con `printPaper`); la dirección se copia con
-  `CopyField` de `@erplora/ui`, como la de Página web.
+  del negocio, la de `base.qr.public_url`, en `queries/addresses.py`), que no lleva código y no cambia. La pinta
+  `components/PickupShare.vue`: la dirección se copia con `CopyField` de `@erplora/ui` y su QR se abre en la ventana
+  común de la plataforma (`QrCardsWindow`, BASE-F141) con la fuente `online_order.pickup.cards` (`queries/pickup_qr.py`,
+  `ai=INTERNAL`, sin ruta, con el permiso de los ajustes), que da su tarjeta en el idioma de quien la pide. Al pie,
+  `QrShareActions` de la plataforma copia la dirección y baja la imagen de `online_order.pickup.qr`
+  (`GET /api/online_order/pickup/qr?format=png|svg`, dibujada con `base.qr`).
 - **Las zonas de reparto** (ONLINE_ORDER-F13) son un modelo propio (`models_delivery.py`): `DeliveryZone` (UUIDv7: el
   nombre, el pedido mínimo `min_order` y el envío `delivery_fee`, en céntimos) y `DeliveryPostalCode`, una fila por
   código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas/`, hasta 10 caracteres) y
@@ -1073,8 +1085,9 @@ fines de semana de un restaurante, la misma razón por la que Reservas no la apl
 **Encender y compartir la recogida (2026-12-02).** Qamarero enciende su módulo de pedidos para recoger desde el TPV y
 Last.app da para llevar su propio QR, aparte de los de las mesas; Square y Toast dan su enlace de pedidos online con un
 QR para descargar o imprimir, que no cambia. Aquí, **Encargos para recoger**, apagado de fábrica para que nadie reciba
-encargos sin haberlo decidido, y la dirección para recoger con **Copiar**, **Imprimir QR** y **Descargar QR**, uno solo
-para el negocio, sin regenerarlo: a diferencia del de una mesa, está hecho para publicarse.
+encargos sin haberlo decidido, y la dirección para recoger con **Copiar enlace** y su QR en la ventana de todos los QR
+(PDF, A4, impresora de tiques, imagen), uno solo para el negocio, sin regenerarlo: a diferencia del de una mesa, está
+hecho para publicarse.
 
 **Para recoger (2026-12-02).**
 

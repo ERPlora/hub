@@ -1,13 +1,13 @@
 <!doctype html>
 {% comment %}
-  The tables' QR cards on A4 (apps/online_order/queries/qr_cards.py): the page the PDF is printed from and the screen
-  frames and prints. Every word comes written in the reader's language; its look and each QR go inside the page.
+  The QR cards of a source on A4 (base/queries/qr_cards.py): the page the PDF is printed from and the screen frames and
+  prints. Every word comes written in the reader's language; its look and each QR go inside the page.
 {% endcomment %}
 <html lang="{{ language }}">
 <head>
 <meta charset="utf-8">
 <title>{{ title }}</title>
-<style>{% include "online_order/qr_cards.css" %}</style>
+<style>{% include "base/qr_cards.css" %}</style>
 </head>
 <body>
 <section class="qr-sheet">

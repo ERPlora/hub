@@ -40,19 +40,13 @@
       "generated": "Table {table} has its QR.",
       "regenerated": "Table {table} has a new QR. Print it and swap the old one.",
       "failed": "The QR could not be generated.",
-      "printFailed": "The sheet could not be printed.",
       "download": "Download the QR codes as PDF",
-      "downloadFailed": "The QR codes could not be downloaded: {reason}",
       "window": {
-        "table": "QR of table {number}",
-        "download": "Download PDF",
-        "print": "Print on A4",
-        "ticket": "Print on the receipt printer"
+        "table": "QR of table {number}"
       }
     },
     "sheet": {
       "title": "QR codes of the tables",
-      "scan": "Scan to order",
       "table": "Table {number}"
     },
     "menu": {
@@ -215,8 +209,7 @@
     "share": {
       "title": "Order-ahead address",
       "hint": "Put it on your website, on social media or in the shop window: it never changes.",
-      "alt": "QR code of the order-ahead address",
-      "file": "pickup-qr"
+      "qr": "QR code of the order-ahead address"
     },
     "zones": {
       "title": "Delivery zones",

@@ -436,7 +436,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:fb83b80059ac -->
+<!-- from WORKBOOK.md sha256:edab27a0ebbd -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -575,6 +575,7 @@ On the Employees screens and the API documentation:
 | BASE-F138 | Download a list in Excel, PDF or CSV | done |
 | BASE-F139 | See in the bell that there is a new version of the Google Play app and update it | partial — it has yet to be tried on a tablet with the app installed from Google Play |
 | BASE-F140 | Collapse and expand the side menu | done |
+| BASE-F141 | See, download and print a QR card | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -4023,6 +4024,37 @@ PDF takes: filter it more or download it in Excel.". It never comes down halfway
 it says so as its screen does. If it cannot be prepared for another reason, a notice "The list could not be downloaded."
 and the button is ready again.
 Involved: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10, BASE-F85
+
+### BASE-F141 See, download and print a QR card
+<!-- from WORKBOOK.md sha256:82c2d0c2e425 -->
+Status: done
+Actor: whoever may see that QR on its screen; to send it to the receipt printer, also whoever may print in Printing
+Screen: the window of a QR card, which each QR of the business opens from its screen; today, the tables' ones in Online
+orders › QR codes ("View QR" of a table and "Print sheet", ONLINE_ORDER-F02)
+Steps:
+  1. From the screen of a QR, open its window: it shows the card as it comes out on paper, with what scanning it does
+     ("Scan to order"), the QR, its title ("Table 4") and, if it has one, a line under it (the zone). One card shows
+     alone and centred, in a window as narrow as a receipt; several, on their A4 sheet, three to a row and with the
+     dashed edge to cut them out. On a narrow screen the sheet shrinks to its width.
+  2. Below, three buttons that are only their icon, with their name on hovering: **Download PDF** downloads that same
+     sheet as an A4 PDF; **Print on A4** prints it on the device's printer (in the installed app, through its print
+     screen; in the browser, through its dialog); both wait until the sheet shows. **Print on the receipt printer**
+     sends each card, one per paper, to the business's receipt printer, the one with Printing's Receipt function.
+  3. On sending them to the receipt printer, a notice names the printer ("Sent to Till.") or says they wait in its queue
+     because no device prints it now, as Sales' receipts do.
+  4. The screen of a QR may put its own buttons after the three (downloading the QR's image, for example). The ✕ closes
+     the window.
+In: the QR or QRs the screen that opens the window gives.
+Out: the downloaded PDF, the sheet printed on the device or one job per card in Printing's queue. Nothing else of the
+business changes. The QR is drawn inside the card: it asks nothing of the internet.
+If it fails: if the PDF cannot be prepared, "The QR codes could not be downloaded: …" with the reason; if the device does
+not print, "The QR codes could not be printed.", with its reason when it gives one; if the sheet does not arrive, "The
+document could not be loaded", with the reason and "Retry". On the receipt printer, with Printing off, "Printing is off:
+turn it on in Apps to print on the receipt printer.", and with no printer with the Receipt function, "There is no
+receipt printer: add one in Printing to print the QR."; in both cases nothing stays in the queue. Whoever may not print
+in Printing gets its "You do not have permission". What the screen of the QR says (that a table has no QR yet, for
+example) comes out in its words.
+Involved: ONLINE_ORDER-F02, BASE-F112
 
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:a0d41ca37d4c -->

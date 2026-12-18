@@ -621,3 +621,33 @@ msgstr "qr-web"
 msgctxt "file name"
 msgid "website-catalog-qr"
 msgstr "qr-catalogo"
+
+#: qr.py
+msgctxt "file name"
+msgid "Website QR code"
+msgstr "QR de la página web"
+
+#: qr.py
+msgctxt "QR card"
+msgid "Scan to visit our website"
+msgstr "Escanea para visitar nuestra web"
+
+#: qr.py
+msgctxt "QR card"
+msgid "Website"
+msgstr "Página web"
+
+#: qr.py
+msgctxt "file name"
+msgid "Catalog QR code"
+msgstr "QR del catálogo"
+
+#: qr.py
+msgctxt "QR card"
+msgid "Scan to see our catalog"
+msgstr "Escanea para ver nuestro catálogo"
+
+#: qr.py
+msgctxt "QR card"
+msgid "Catalog"
+msgstr "Catálogo"
