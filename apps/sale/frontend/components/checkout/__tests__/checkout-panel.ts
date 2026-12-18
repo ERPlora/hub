@@ -41,7 +41,7 @@ export const CASH = method('m-cash', 'cash', 'Cash');
 export const TRANSFER: PaymentMethodOut = { ...method('m-transfer', 'transfer', 'Transfer'), allowed: false };
 export const METHODS = { rows: [CARD, CASH, TRANSFER], total: 3, limit: 100, offset: 0 };
 
-export export const SETTINGS: SettingsOut = settings();
+export const SETTINGS: SettingsOut = settings();
 
 export const CUSTOMER: CustomerSnapshot = {
   customer_id: 'c1',
