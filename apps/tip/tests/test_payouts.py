@@ -171,7 +171,30 @@ def test_tips_paid_without_rules_stay_theirs_when_the_first_rule_comes(team):
     assert owed(pending()) == [("Ana Ruiz", 700, 600, 100)]
 
 
-def test_the_days_after_the_last_payout_without_rules_wait_for_their_approval(team):
+def _computer_clock_at(text: str) -> type[dt.datetime]:
+    """The computer's clock, the one Django's ``timezone.now()`` reads, standing at ``text`` in UTC."""
+    instant = dt.datetime.fromisoformat(text).replace(tzinfo=dt.UTC)
+
+    class Standing(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return instant.astimezone(tz)
+
+    return Standing
+
+
+@pytest.fixture
+def computer_clock(monkeypatch):
+    """The computer's clock one second before midnight in Madrid; calling it takes the clock past midnight."""
+    monkeypatch.setattr(timezone, "datetime", _computer_clock_at("2026-12-17T22:59:59"))
+    return lambda: monkeypatch.setattr(timezone, "datetime", _computer_clock_at("2026-12-17T23:00:01"))
+
+
+@pytest.mark.usefixtures("computer_clock")
+def test_the_days_after_the_last_payout_without_rules_wait_for_their_approval(computer_clock, team):
+    """The team clocked in before midnight in Madrid and the body runs after it, as in a run of the merge queue: the
+    tests read the clock they are given, never the computer's, so the day approved is still the one of the team."""
+    computer_clock()
     yesterday = timezone.now() - dt.timedelta(days=1)
     Tip.objects.update(created_at=yesterday)
     pay(team["ana"], way="other")

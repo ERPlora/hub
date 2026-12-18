@@ -7,7 +7,11 @@ Nothing of another app is made by hand: it goes through that app's own operation
 """
 
 import dataclasses
+import datetime as dt
+import time
 
+import pytest
+from django.utils import timezone
 from live.context import system_context
 
 from apps.sale.models.payment_methods import PaymentMethod
@@ -35,6 +39,20 @@ __all__ = [
 ]
 
 CARD = [{"method": "card"}]
+
+#: Where Django's clock starts in every test: noon in Madrid, and half past midnight there while UTC is still on the
+#: day before.
+INSTANTS = {"noon": "2026-12-02T11:00", "past-midnight-local": "2026-12-02T23:30"}
+
+
+@pytest.fixture(autouse=True, params=list(INSTANTS.values()), ids=list(INSTANTS))
+def clock(request, monkeypatch) -> dt.datetime:
+    """Django's clock, set before the test's other fixtures and running on from there: a test reads one business day
+    from its fixtures to its end, whatever the time on the computer, and what it does later is still later."""
+    start = dt.datetime.fromisoformat(request.param).replace(tzinfo=dt.UTC)
+    started = time.monotonic()
+    monkeypatch.setattr(timezone, "now", lambda: start + dt.timedelta(seconds=time.monotonic() - started))
+    return start
 
 
 def member(first_name: str = "Bea", **more):
