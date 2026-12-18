@@ -1,11 +1,11 @@
 """What publishing a menu on the menus' public page or taking it off answers (``combo.combo.publish`` and
 ``combo.combo.unpublish``, COMBO-F16), a menu as its builder reads it, with that page's address, and what the page's QR
-is asked in (``combo.qr.get``, COMBO-F18)."""
+card is asked in (``combo.qr.cards``, COMBO-F18)."""
 
-from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.combo.schemas.menus import ComboDetailOut
 
@@ -29,5 +29,5 @@ class ComboPublishedOut(Schema):
     page_url: str = Field(description="The address of the menus' public page.")
 
 
-class ComboQrIn(Schema):
-    format: Literal["png", "svg"] = Field("png", description="png (to print) or svg (to scale).")
+class ComboQrCardsIn(Schema):
+    model_config = ConfigDict(extra="forbid")

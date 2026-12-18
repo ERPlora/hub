@@ -5,7 +5,7 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
-import { useWholeList } from '../composables/useWholeList';
+import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useT } from '../composables/useT';
 import type { AppointmentRow } from '../operations/appointments';
 import AppointmentList from './AppointmentList.vue';
@@ -14,10 +14,7 @@ defineProps<{ now: Date; canDelete: boolean }>();
 const emit = defineEmits<{ action: [event: { actionId: string; row: AppointmentRow }]; back: [] }>();
 
 const t = useT();
-const list = useWholeList<'appointment.appointment.list_to_confirm', AppointmentRow>(
-  'appointment.appointment.list_to_confirm',
-  () => ({}),
-);
+const list = useLiveAllRows('appointment.appointment.list_to_confirm');
 const error = computed(() => (list.status.value === 'error' ? t('appointment.list.loadError') : undefined));
 </script>
 

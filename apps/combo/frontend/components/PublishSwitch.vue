@@ -1,16 +1,17 @@
 <script setup lang="ts">
 // «Publish online» of the menu builder (COMBO-F16): saved the moment it moves. On, the address of the menus' public
 // page, opened in another tab (in the installed app, in the system browser: `openExternalLink`), with «Share and QR»
-// beside it (COMBO-F18), and, while the till does not offer the menu, that the page does not show it. A refusal puts the
+// beside it, which opens the page's QR in the window every QR of the Hub opens (COMBO-F18), and, while the till does not
+// offer the menu, that the page does not show it. A refusal puts the
 // switch back and says why; whoever may not manage menus sees it and cannot move it.
-import { InlineFeedback, ShareDialog } from '@erplora/ui/components';
+import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon, openExternalLink, useSession } from '@erplora/ui/shell';
 import { IonButton, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
-import { useT } from '../composables/useT';
-import { menuShare } from '../lib/share';
+import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
+import QrShareActions from '../../../../base/frontend/components/QrShareActions.vue';
 import type { ComboViewOut } from '../operations-public';
 import './publish-switch.css';
 
@@ -23,9 +24,8 @@ const unpublish = useCommand('combo.combo.unpublish');
 const pending = computed(() => publish.pending.value || unpublish.pending.value);
 const error = computed(() => publish.error.value ?? unpublish.error.value);
 const checked = ref(props.menu.is_published);
-const t = useT();
 const sharing = ref(false);
-const share = computed(() => menuShare(t, props.menu.page_url));
+const QR = '/api/combo/qr';
 
 watch(
   () => props.menu.is_published,
@@ -95,10 +95,20 @@ async function change(on: boolean): Promise<void> {
     >
       {{ $t('combo.publish.hidden') }}
     </p>
-    <ShareDialog
+    <QrCardsWindow
       v-model:open="sharing"
-      v-bind="share"
-    />
+      source="combo.qr.cards"
+      :title="$t('combo.share.qr')"
+      testid="combo-share"
+    >
+      <template #actions>
+        <QrShareActions
+          :url="menu.page_url"
+          :qr="{ png: `${QR}?format=png`, svg: `${QR}?format=svg` }"
+          testid="combo-share"
+        />
+      </template>
+    </QrCardsWindow>
     <InlineFeedback
       v-if="error"
       tone="danger"

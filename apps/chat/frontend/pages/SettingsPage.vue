@@ -22,7 +22,6 @@ const BLOCKING: Record<string, 'inactive' | 'forbidden'> = { app_inactive: 'inac
 
 const tabs = useAppTabs('chat');
 const { data: saved, error: loadError, refresh: retry } = useLive('chat.settings.get', {});
-const { data: business } = useLive('base.business.get', {});
 const settingsForm = useSettingsForm(saved, useCommand('chat.settings.update'), { toForm });
 const { form, set } = settingsForm;
 
@@ -84,8 +83,6 @@ function toForm(settings: SettingsOut): Form {
       <ChatPageCard
         :open="form.open"
         :url="saved.page_url"
-        :business-name="business?.name ?? ''"
-        :logo-url="business?.logo_url ?? ''"
         @update:open="set('open', $event)"
       />
       <section

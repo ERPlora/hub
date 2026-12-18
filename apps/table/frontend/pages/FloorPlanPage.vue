@@ -12,7 +12,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TableFormModal from '../components/TableFormModal.vue';
 import TableSheet from '../components/TableSheet.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
-import { useAllRows } from '../composables/useAllRows';
+import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useFloorViews } from '../composables/useFloorViews';
 import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
@@ -70,7 +70,7 @@ const narrow = useNarrowPage();
 
 // Every table of the room is read from the start and the zone strip only picks the zone painted: a query that
 // waited for the zones would change when they came and drop its first stream, and a zone tap would reopen it.
-const plan = useAllRows('table.table.list', () => ({ sort: 'number' }));
+const plan = useLiveAllRows('table.table.list', () => ({ sort: 'number' }));
 /** The tables as the clock paints them now: a reservation enters its window or ends with no event. */
 const painted = computed<TableOut[]>(() =>
   plan.rows.value.map((table) => {

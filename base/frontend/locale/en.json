@@ -1773,18 +1773,18 @@
       "loadError": "The document could not be loaded",
       "retry": "Retry"
     },
-    "qrShare": {
-      "print": "Print QR",
-      "download": "Download QR",
-      "drawFailed": "The QR could not be drawn.",
-      "printFailed": "The QR could not be printed."
-    },
     "qrCards": {
       "download": "Download PDF",
       "print": "Print on A4",
       "ticket": "Print on the receipt printer",
       "downloadFailed": "The QR codes could not be downloaded: {reason}",
-      "printFailed": "The QR codes could not be printed."
+      "printFailed": "The QR codes could not be printed.",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "The link could not be copied.",
+      "png": "Download the QR as PNG",
+      "svg": "Download the QR as SVG",
+      "imageFailed": "The QR could not be downloaded."
     },
     "publicHeader": {
       "logoAlt": "{business} logo",

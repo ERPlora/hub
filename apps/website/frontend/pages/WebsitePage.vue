@@ -4,9 +4,9 @@
 // designs, the palette (with the owner's two colours over it, if changed) and the page mode, and one block per fixed section (the optional ones with «Show»). The draft
 // is saved by hand or two seconds after the last change (`website.site.save`), and the real preview beside it
 // reloads after each save, also one made elsewhere (`website.site.preview`, in a frame). «Publish» and «Take offline» ask first; «Share and
-// QR» gives the address and its QR. Where the screen has room for both, the form and the preview stand side by side;
+// QR» opens the address's QR, and, with a catalog on the page, «Catalog QR» beside it opens the catalog's. Where the screen has room for both, the form and the preview stand side by side;
 // elsewhere a segment switches between them. Squarespace's, Wix's and Shopify's editors, reduced to fixed sections.
-import { ImageUpload, InlineFeedback, ShareDialog, useConfirm, useFormRefusal } from '@erplora/ui/components';
+import { ImageUpload, InlineFeedback, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import {
@@ -37,12 +37,12 @@ import PreviewFrame from '../components/PreviewFrame.vue';
 import ReviewsEditor from '../components/ReviewsEditor.vue';
 import SaveNotice from '../components/SaveNotice.vue';
 import TemplatePicker from '../components/TemplatePicker.vue';
+import WebsiteShare from '../components/WebsiteShare.vue';
 import { usePreviewReload } from '../composables/usePreviewReload';
 import { useT } from '../composables/useT';
 import { copyOf, errorUnder, sameDraft, toDraft, toSaveIn } from '../lib/draft';
 import { defaultHours } from '../lib/hours';
 import { isColour, themeColours } from '../lib/palettes';
-import { websiteShare } from '../lib/share';
 import { makeUploader } from '../lib/upload';
 import type { CatalogSource, Content, SaveIn, ThemeMode } from '../operations';
 
@@ -79,7 +79,6 @@ const previewKey = usePreviewReload(saved);
  * there folded the section being typed in at each keystroke (the field lost the focus, the page jumped). */
 const openSections = ref<string[]>(['topbar', 'hero']);
 const view = ref<'edit' | 'preview'>('edit');
-const sharing = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const dirty = computed(() => !!draft.value && !!saved.value && !sameDraft(draft.value, saved.value));
@@ -116,14 +115,10 @@ const sourceOff = computed(() => {
   const source = draft.value?.content.catalog.source ?? null;
   return source && !sources.value.includes(source) ? source : null;
 });
-/** What «Share and QR» shares: the page's address and, while the draft shows a catalog, the catalog's own. */
-const share = computed(() => {
+/** The draft shows a catalog: its own QR is offered beside the website's. */
+const showsCatalog = computed(() => {
   const catalog = draft.value?.content.catalog;
-  return websiteShare(t, {
-    url: site.value?.public_url ?? '',
-    isLive: site.value?.is_live ?? false,
-    catalog: Boolean(catalog?.source && !catalog.hidden && !sourceOff.value),
-  });
+  return Boolean(catalog?.source && !catalog.hidden && !sourceOff.value);
 });
 
 watch(
@@ -339,18 +334,15 @@ function setHoursShown(shown: boolean): void {
           >
             {{ t('website.actions.unpublish') }}
           </ion-button>
-          <ion-button
-            fill="clear"
-            data-testid="website-share"
-            :aria-label="t('website.actions.share')"
-            :title="t('website.actions.share')"
-            @click="sharing = true"
-          >
-            <HubIcon
-              slot="icon-only"
-              name="ion:qr-code-outline"
-            />
-          </ion-button>
+          <WebsiteShare
+            target="page"
+            :url="site.public_url"
+          />
+          <WebsiteShare
+            v-if="showsCatalog"
+            target="catalog"
+            :url="site.public_url"
+          />
         </div>
       </div>
 
@@ -803,10 +795,6 @@ function setHoursShown(shown: boolean): void {
           </section>
         </div>
       </template>
-      <ShareDialog
-        v-model:open="sharing"
-        v-bind="share"
-      />
     </div>
     <p
       v-else

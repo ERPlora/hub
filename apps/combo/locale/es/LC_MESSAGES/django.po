@@ -517,3 +517,18 @@ msgstr "Nombres parecidos allí: %(names)s."
 msgctxt "file name"
 msgid "menu-qr"
 msgstr "qr-menus"
+
+#: queries/qr.py
+msgctxt "QR card"
+msgid "Menus"
+msgstr "Menús"
+
+#: queries/qr.py
+msgctxt "QR card"
+msgid "Scan to see our menus"
+msgstr "Escanea para ver nuestros menús"
+
+#: queries/qr.py
+msgctxt "file name"
+msgid "Menus page QR code"
+msgstr "QR de la página de los menús"

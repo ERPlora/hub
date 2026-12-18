@@ -2,13 +2,14 @@
 // table sees it after scanning the menu's QR. Two dishes of Inventory in their own category: one with a photo of its
 // own, a description and two allergens, one with a photo of the shared library. The catalog's address (the page's with
 // `#catalog`) opens the page right at the catalog, and each card shows its photo (loaded lazily), its description and
-// its allergens in the visitor's language, at 375, 820 and 1440, with no error of the page's security policy; «Share and
-// QR» gives that address and its QR; and on the business's own domain both photos load too. Hub `a`'s site, its photo
+// its allergens in the visitor's language, at 375, 820 and 1440, with no error of the page's security policy; «Catalog
+// QR» opens its QR card with that address and its image; and on the business's own domain both photos load too. Hub `a`'s site, its photo
 // and its products are put back after, also when a test fails: the other specs expect `/` of `a` to jump to the login.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
+import { qrWindow } from './online-order-helpers';
 import { scrolledTo } from './page-on-view';
 import { psql } from './psql';
 import { createProduct, stamp } from './inventory-helpers';
@@ -123,29 +124,29 @@ test(`${KEY}: a visitor in Spanish reads the allergens by their Spanish names`, 
   await context.close();
 });
 
-test(`${KEY}: «Share and QR» gives the catalog's own address and QR, to print for the tables`, async () => {
+test(`${KEY}: «Catalog QR» opens the window of the catalog's QR card, to print for the tables, with its link and its image`, async () => {
   if (!owner) throw new Error('No owner of a.');
   const { page, context } = owner;
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
   await page.goto(`${A}/website`);
-  await page.getByTestId('website-share').click();
-  await expect(page.getByTestId('website-share-catalog-url')).toHaveText(`${A}/#catalog`);
-  await expect(page.getByTestId('website-share-catalog-hint')).toContainText('tables');
-  const qr = page.getByTestId('website-share-catalog-qr');
-  await expect.poll(() => qr.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-  await page.getByTestId('website-share-catalog-copy').click();
+  const qr = qrWindow(page, 'website-share-catalog');
+  await page.getByTestId('website-share-catalog').click();
+  await expect(qr.sheet).toBeVisible();
+  expect(await qr.cards()).toEqual([{ words: 'Scan to see our catalog Catalog', drawn: true }]);
+  await qr.part('copy').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`${A}/#catalog`);
   const download = page.waitForEvent('download');
-  await page.getByTestId('website-share-catalog-png').click();
+  await qr.part('png').click();
   expect((await download).suggestedFilename()).toBe('website-catalog-qr-a.png');
   for (const size of PUBLIC_SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
-    await qr.scrollIntoViewIfNeeded();
+    await expect(qr.sheet).toBeVisible();
     await atRest(page);
     await capture(page, `${KEY}-SHARE-${size.name}`);
   }
   await page.setViewportSize(WIDE);
-  await page.getByTestId('share-dialog-close').click();
+  await qr.close.click();
+  await expect(qr.modal).toBeHidden();
 });
 
 test(`${KEY}: on the business's own domain both photos load, its own and the library's`, async ({ browser }) => {

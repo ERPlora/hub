@@ -34,8 +34,8 @@ import ToConfirmList from '../components/ToConfirmList.vue';
 import WeekBoard from '../components/WeekBoard.vue';
 import { useAgendaActions } from '../composables/useAgendaActions';
 import { useGridZoom } from '../composables/useGridZoom';
-import { useWholeList } from '../composables/useWholeList';
 import { useLocale, useT } from '../composables/useT';
+import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import type { BlockPreset } from '../lib/blocks';
 import { formatTime, todayIn, wallInput, weekDays } from '../lib/clock';
@@ -103,10 +103,7 @@ const range = computed(() => ({ date_from: days.value[0], date_to: days.value[da
 /** What the list reads, but its window: the range, its order and the status filtered by («Download» reads it too). */
 const listParams = computed(() => ({ ...range.value, sort: 'start' as const, ...(status.value ? { status: status.value as AppointmentStatus } : {}) }));
 
-const list = useWholeList<'appointment.appointment.list', AppointmentRow>(
-  'appointment.appointment.list',
-  () => listParams.value,
-);
+const list = useLiveAllRows('appointment.appointment.list', () => listParams.value);
 
 const lanes = useLive('appointment.agenda.lanes', range);
 const blocks = useLive(

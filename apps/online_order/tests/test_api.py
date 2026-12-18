@@ -22,6 +22,7 @@ ROUTES = {
     ("GET", "/online_order/qr_codes", "online_order.qr_code.list"),
     ("POST", "/online_order/qr_codes/regenerate", "online_order.qr_code.regenerate"),
     ("GET", "/online_order/qr_codes/pdf", "online_order.qr_code.pdf"),
+    ("GET", "/online_order/pickup/qr", "online_order.pickup.qr"),
     ("POST", "/online_order/qr_codes/print", "online_order.qr_code.print"),
     ("GET", "/online_order/orders", "online_order.order.list"),
     ("GET", "/online_order/orders/count_pending", "online_order.order.count_pending"),
