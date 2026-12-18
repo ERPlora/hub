@@ -77,6 +77,15 @@ afterEach(() => {
 });
 
 describe('FilePreview', () => {
+  it('shows a picture the page already holds from the address it gives, not from Files', async () => {
+    const photo = { path: '', name: 'color.jpg', size: 1200, content_type: 'image/jpeg', preview: 'image' } as const;
+    await mountBase(FilePreview, { props: { file: photo, url: 'blob:hub/1', open: true } });
+    await flush();
+    expect(inDoc('file-preview-title')?.textContent).toBe('color.jpg');
+    expect(inDoc('file-preview-image')?.getAttribute('src')).toBe('blob:hub/1');
+    expect(fetchFile).not.toHaveBeenCalled();
+  });
+
   it('titles the viewer with the file’s name, with «Download» and «Close»', async () => {
     const m = await show(item('foto.png', 'image', 'image/png'));
     expect(inDoc('file-preview-title')?.textContent).toBe('foto.png');

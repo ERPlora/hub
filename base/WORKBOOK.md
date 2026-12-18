@@ -2454,7 +2454,7 @@ dispositivo.»; una hoja o un documento de más de 10 MB (o que al abrirlo ocupa
 «Demasiado grande para la vista previa» con «La vista previa abre archivos de hasta 10 MB. Descárgalo para abrirlo
 con una aplicación de tu dispositivo.». «Descargar» sigue siempre arriba. Si no se pudo descargar, «No se pudo
 descargar «carta.pdf»:» y el motivo.
-Implicados: BASE-F112 (dentro de la app)
+Implicados: CHAT-F03, BASE-F112 (dentro de la app)
 
 ### BASE-F75 Mover y renombrar un archivo o una carpeta
 Estado: hecho
