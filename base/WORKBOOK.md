@@ -77,7 +77,8 @@ llenarse.
   siguiente, un botón que pasa a pedir que se pulse otra vez, como «Cerrar de todos modos» o «Toca otra vez para
   eliminar»), el segundo toque de un doble toque no llega a lo que queda debajo: esa confirmación se hace con un toque
   aparte. Dos toques seguidos sobre lo mismo, que sigue diciendo lo mismo (un artículo del TPV, el «+» de una
-  cantidad), cuentan dos.
+  cantidad), cuentan dos, y también sobre lo que lleva la cuenta de sus toques en su propio botón (una opción que se
+  repite, de «Queso» a «Queso × 2»).
 
 ## Pantallas
 

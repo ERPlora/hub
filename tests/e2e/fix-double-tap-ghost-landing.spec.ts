@@ -83,7 +83,9 @@ for (const size of [LENOVO_SIDEWAYS, ...FLEET_SIZES]) {
       await expect(legs(sheet)).toHaveCount(2);
     });
 
-    test(`SALE-F03: a double tap on ✕ of a payment taken removes that one, not the one that moves up into its place (${at})`, async ({ page }) => {
+    // At 820x1180 the sheet sits in the middle of the screen and shrinks around it: the next payment's ✕ ends half a row
+    // below the finger, and the repeat misses it with or without the guard, so there this test would prove nothing.
+    if (size.width !== 820) test(`SALE-F03: a double tap on ✕ of a payment taken removes that one, not the one that moves up into its place (${at})`, async ({ page }) => {
       const sheet = await splitByCard(page);
       for (const euros of [1, 2, 3]) await takeByCard(sheet, euros);
       await expect(legs(sheet)).toHaveCount(3);
