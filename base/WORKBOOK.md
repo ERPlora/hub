@@ -3892,8 +3892,10 @@ Implicados: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTO
 Estado: hecho
 Actor: quien puede ver ese QR en su pantalla; para sacarlo por la impresora de tiques, además, quien puede imprimir en
 Impresión
-Pantalla: la ventana de la tarjeta de un QR, que abre cada QR del negocio desde su pantalla; hoy, los de las mesas en
-Pedidos online › Códigos QR («Ver QR» de una mesa e «Imprimir hoja», ONLINE_ORDER-F02)
+Pantalla: la ventana de la tarjeta de un QR, que abre cada QR del negocio desde su pantalla: los de las mesas en
+Pedidos online › Códigos QR («Ver QR» de una mesa e «Imprimir hoja», ONLINE_ORDER-F02), el de la dirección para encargar
+(ONLINE_ORDER-F12), el de la página de los menús (COMBO-F18), los de la página web (WEBSITE-F09) y el de la página del
+chat (CHAT-F04)
 Pasos:
   1. Desde la pantalla de un QR, abre su ventana: enseña la tarjeta tal como sale en papel, con lo que hace escanearla
      («Escanea para pedir»), el QR, su título («Mesa 4») y, si la tiene, una línea debajo (la zona). Una tarjeta sale
@@ -3917,7 +3919,7 @@ actívala en Apps para imprimir en la impresora de tiques.», y sin ninguna impr
 ninguna impresora de tiques: añade una en Impresión para imprimir el QR.»; en los dos casos no queda nada en la cola.
 Quien no puede imprimir en Impresión recibe su «No tienes permiso». Lo que dice la pantalla del QR (que una mesa aún no
 tiene QR, por ejemplo) sale con sus palabras.
-Implicados: ONLINE_ORDER-F02, BASE-F112
+Implicados: ONLINE_ORDER-F02, ONLINE_ORDER-F12, COMBO-F18, WEBSITE-F09, CHAT-F04, BASE-F112
 
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho

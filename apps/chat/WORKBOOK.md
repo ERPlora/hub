@@ -162,8 +162,9 @@ su página y decides si tu web enseña el botón del chat.
 Menú **Chat → Ajustes** (título «Chat»), solo propietario y administrador. Dos tarjetas, una debajo de otra:
 
 - **Página del chat**: el interruptor **Abierta a los clientes**, con su estado escrito debajo, «Abierta» o «Cerrada»;
-  de entrada, abierta. Su dirección, `<negocio>.erplora.com/chat`, con **Copiar enlace** junto a ella, y su QR, con
-  **Imprimir** y **Descargar** debajo. Lo impreso es una hoja con el logo, el nombre del negocio, el QR y «Escanea para escribirnos».
+  de entrada, abierta. Su dirección, `<negocio>.erplora.com/chat`, con **Copiar enlace** junto a ella, y, junto al
+  título, **Código QR de la página del chat**, que abre la ventana de la tarjeta de su QR: «Escanea para escribirnos», el
+  QR y el nombre del negocio.
 - **Botón del chat en la web**: un interruptor, con su estado escrito debajo, «Visible» u «Oculto»; de entrada,
   oculto. La web solo lo enseña si está publicada y el chat abierto, y abre la página del chat en una ventana encima de
   la web; con él, la barra y el pie de la web llevan «Chat», que abre la misma ventana.
@@ -345,16 +346,21 @@ Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. En **Página del chat**, pulsa **Copiar enlace**: «Enlace copiado».
-2. Pulsa **Imprimir**: se imprime la hoja con el logo, el nombre del negocio, el QR y «Escanea para escribirnos», para
+2. **Código QR de la página del chat** (el icono del QR, junto al título) abre la ventana de la tarjeta de un QR con la
+   tarjeta «Escanea para escribirnos», el QR y el nombre del negocio («Chat» si el negocio aún no
+   tiene nombre): **Descargar PDF** la baja («QR de la página del chat.pdf»), **Imprimir en A4** la imprime en la
+   impresora del aparato e **Imprimir en la impresora de tiques** la saca por la impresora de tiques del negocio, para
    el mostrador, la mesa o el escaparate.
-3. O pulsa **Descargar**: se guarda el QR como imagen PNG, para ponerlo donde quieras.
+3. Al pie de la ventana, además, **Copiar enlace** y el QR en **PNG** o **SVG** («qr-chat-<negocio>.png»,
+   «chat-qr-…» en inglés), para ponerlo donde quieras.
 4. Quien escanea el QR o abre el enlace llega a la página del chat y escribe con su correo; si ese correo ya tiene
    conversación, la sigue con el enlace que le llega a ese correo (CHAT-F11).
-Entra: la dirección de la página del chat, que no cambia.
-Sale: nada cambia en el Hub.
-Si falla: si el QR no se puede dibujar, en su lugar «No se ha podido dibujar el QR.», y **Imprimir** y **Descargar** no
-se pueden pulsar; si no se puede imprimir, un aviso con el motivo.
-Implicados: CHAT-F06, CHAT-F11
+Entra: la dirección de la página del chat, que no cambia, y el nombre del negocio.
+Sale: la tarjeta del QR, impresa o en PDF, o su imagen. Nada más cambia en el Hub.
+Si falla: si el aparato no deja copiar, «No se pudo copiar el enlace: selecciónalo y cópialo a mano.» (en la ventana,
+«No se pudo copiar el enlace.»); si la imagen no llega, «No se ha podido descargar el QR.»; lo que falla al imprimir o
+al bajar el PDF, como en BASE-F141.
+Implicados: CHAT-F06, CHAT-F11, BASE-F141
 
 ### CHAT-F05 Enseñar u ocultar el botón en la web
 Estado: hecho
@@ -782,6 +788,8 @@ nombres de las fichas.
 | Operación | Qué devuelve | Flujos |
 |---|---|---|
 | `chat.settings.get` | Si el chat está abierto a los clientes, la dirección de su página y si la web enseña el botón | F01, F04, F05 |
+| `chat.page.cards` | La tarjeta del QR de la página del chat, «Escanea para escribirnos» con el nombre del negocio y su dirección, que la ventana común del QR enseña, baja en PDF y saca por la impresora de tiques | F04 |
+| `chat.page.qr` | El QR de la página del chat como imagen, PNG o SVG | F04 |
 | `chat.conversation.list` | Las conversaciones, la del mensaje más reciente arriba, con búsqueda por correo o nombre de la ficha y filtros de estado y sin leer, y si el cliente de cada una está bloqueado | F02, F21, F22 |
 | `chat.conversation.get` | Una conversación: el cliente, su correo, la ficha unida, el estado, si tiene algo sin leer, si el cliente recibe los correos, si está bloqueado, y cuántos mensajes le quedan al equipo hasta que el cliente conteste | F03, F09, F18, F19, F21, F22 |
 | `chat.message.list` | Los mensajes de una conversación por páginas, del más nuevo hacia atrás, con quién los escribió y sus archivos | F03, F08, F21 |
@@ -1063,8 +1071,8 @@ Todas las claves son UUIDv7.
   en `ERPlora/live`.
 - **La pantalla del equipo.** La lista es `DataTable`; la conversación se abre en su ventana sobre la lista con
   `?conversation=`, como en la Bandeja de correo. El hilo y el cuadro de contestar son `SupportChat` de `@erplora/ui`,
-  el mismo del chat de soporte, con `side: 'agent'`; el enlace con su QR para imprimir y descargar es una pieza de la
-  plataforma que usan también Pedidos online y Reservas online. La página del cliente pinta su hilo y su cuadro con
+  el mismo del chat de soporte, con `side: 'agent'`; el QR de la página es una fuente de la pieza común del QR,
+  `chat.page.cards` (`queries/page_qr.py`), que abre `QrCardsWindow` con su imagen, `chat.page.qr`, en `QrShareActions`. La página del cliente pinta su hilo y su cuadro con
   Bootstrap (más abajo) con las mismas reglas de `SupportChat` (días, tandas, enlaces, límites de archivos, desplazamiento).
   El servidor del chat de soporte de ERPlora no se comparte ni cambia.
 - **Los archivos** pasan por `base.queries.files.refuse_past_the_plans_space` al guardarse, los del cliente y los del
