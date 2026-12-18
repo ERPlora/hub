@@ -10,9 +10,9 @@ import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonSearchbar, I
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { fileUrl } from '../lib/file-url';
-import { childrenOf, extensionOf, type FolderNode, formatSize, iconFor } from '../lib/files';
+import { childrenOf, extensionOf, type FilePreview, type FolderNode, formatSize, iconFor } from '../lib/files';
 import { useBaseI18n } from '../lib/i18n';
-import type { FileItem } from '../operations/files';
+import type { RecentFile } from '../operations/files';
 
 /** The newest files the window opens on, as many as a tablet shows under the folders. */
 const RECENT = 6;
@@ -33,7 +33,7 @@ const search = ref('');
 const folder = ref('');
 const status = ref<'loading' | 'ready' | 'error'>('loading');
 const folders = shallowRef<FolderNode[]>([]);
-const files = shallowRef<FileItem[]>([]);
+const files = shallowRef<RecentFile[]>([]);
 const crumbs = shallowRef<{ path: string; name: string }[]>([]);
 /** The file being brought, while it comes. */
 const bringing = ref('');
@@ -44,7 +44,7 @@ const searching = computed(() => search.value.trim() !== '');
 const atRoot = computed(() => !searching.value && folder.value === '');
 const empty = computed(() => status.value === 'ready' && !folders.value.length && !files.value.length);
 
-async function read(): Promise<{ folders: FolderNode[]; files: FileItem[]; crumbs: { path: string; name: string }[] }> {
+async function read(): Promise<{ folders: FolderNode[]; files: RecentFile[]; crumbs: { path: string; name: string }[] }> {
   if (searching.value) {
     const found = await client.api.call('base.file.recent', { search: search.value.trim() });
     return { folders: [], files: found.files, crumbs: [] };
@@ -95,8 +95,20 @@ function openFolder(path: string): void {
   void load();
 }
 
-const takes = (item: FileItem) => acceptsFile({ name: item.name, type: item.content_type }, props.accept);
-const meta = (item: FileItem) =>
+/** How Files shows a file of that type, for its icon: the newest files come without it. */
+function kindOf(contentType: string): FilePreview {
+  const type = contentType.toLowerCase();
+  if (type.startsWith('image/')) return 'image';
+  if (type === 'application/pdf') return 'pdf';
+  if (type.startsWith('audio/')) return 'audio';
+  if (type.startsWith('video/')) return 'video';
+  if (type === 'text/csv' || type.includes('spreadsheet') || type.includes('excel')) return 'table';
+  if (type.includes('json')) return 'json';
+  return type.startsWith('text/') ? 'text' : '';
+}
+
+const takes = (item: RecentFile) => acceptsFile({ name: item.name, type: item.content_type }, props.accept);
+const meta = (item: RecentFile) =>
   [
     extensionOf(item.name).toUpperCase(),
     formatSize(item.size, locale.value),
@@ -107,7 +119,7 @@ const meta = (item: FileItem) =>
 
 const reasonOf = (failure: unknown) => (failure instanceof ApiError || failure instanceof Error ? failure.message : String(failure));
 
-async function choose(item: FileItem): Promise<void> {
+async function choose(item: RecentFile): Promise<void> {
   if (bringing.value) return;
   bringing.value = item.path;
   try {
@@ -291,7 +303,7 @@ async function choose(item: FileItem): Promise<void> {
               />
               <HubIcon
                 v-else
-                :name="iconFor(item.preview)"
+                :name="iconFor(kindOf(item.content_type))"
                 aria-hidden="true"
               />
               <span class="hub-files__text">

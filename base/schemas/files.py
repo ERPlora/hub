@@ -121,11 +121,21 @@ class FileRecentIn(Schema):
     )
 
 
-class FileRecentOut(Schema):
-    """``base.file.recent``: the newest files of every folder of the business, or the ones whose name holds the
-    search, 50 at most."""
+class FileRecentItemOut(Schema):
+    """A file of ``base.file.recent``: where it is, its size, its date and its type."""
 
-    files: list[FileItemOut]
+    path: str
+    name: str
+    size: int = Field(description="Bytes.")
+    modified: dt.datetime | None
+    content_type: str
+
+
+class FileRecentOut(Schema):
+    """``base.file.recent``: the newest files of every folder of the business, or those with the search in their name,
+    50 at most."""
+
+    files: list[FileRecentItemOut]
 
 
 class FileReadIn(Schema):

@@ -60,23 +60,18 @@ def newest(stored: Iterable[Stored], search: str = "") -> list[dict]:
             found.append((parts[-1], item))
     found.sort(key=lambda named: (*_order(named[0]), named[1].key))
     found.sort(key=lambda named: _newest_first(named[1]), reverse=True)  # stable: a tie keeps the order by name
-    return [_file(item.key, name, item) for name, item in found[:MOST_RECENT]]
+    return [_file(item.key, name, item, preview=False) for name, item in found[:MOST_RECENT]]
 
 
 def _newest_first(item: Stored) -> tuple[bool, float]:
     return item.modified is not None, item.modified.timestamp() if item.modified else 0.0
 
 
-def _file(path: str, name: str, item: Stored) -> dict:
-    content_type, preview = served(name)
-    return {
-        "path": path,
-        "name": name,
-        "size": item.size,
-        "modified": item.modified,
-        "content_type": content_type,
-        "preview": preview,
-    }
+def _file(path: str, name: str, item: Stored, *, preview: bool = True) -> dict:
+    """A file as a listing gives it; ``preview``: with how the Files screen shows it."""
+    content_type, shown = served(name)
+    found = {"path": path, "name": name, "size": item.size, "modified": item.modified, "content_type": content_type}
+    return {**found, "preview": shown} if preview else found
 
 
 def _folder_files(store: Storage, hub: uuid.UUID, folder: str) -> list[Stored]:

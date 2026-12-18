@@ -40,7 +40,9 @@ function listing(folder = '', files: FileItem[] = []): FilesListing {
 }
 
 type Reply = (params: URLSearchParams) => Response | Promise<Response>;
-const RECENT: Reply = (params) => Response.json({ files: params.get('search') === 'zzz' ? [] : [MAKRO, PRICES, PHOTO] });
+/** `base.file.recent` answers no preview code: the window draws each icon from the file's type. */
+const recentOf = (files: FileItem[]) => files.map((file) => Object.fromEntries(Object.entries(file).filter(([key]) => key !== 'preview')));
+const RECENT: Reply = (params) => Response.json({ files: params.get('search') === 'zzz' ? [] : recentOf([MAKRO, PRICES, PHOTO]) });
 const LIST: Reply = (params) => Response.json(listing(params.get('folder') ?? '', params.get('folder') ? [MAKRO] : [PRICES]));
 
 async function setup(props: Record<string, unknown> = {}, replies: { recent?: Reply; list?: Reply } = {}, locale: 'en' | 'es' = 'en') {
@@ -87,6 +89,11 @@ describe('HubFilesWindow', () => {
     expect(s.all('folder-').map(text)).toEqual(['Facturas', 'Fotos']);
     expect(names(s.all('file-'))).toEqual(['Factura Makro.pdf', 'Precios.xlsx', 'Bravas.jpg']);
     expect(text(s.el('recent-label'))).toBe('Recent');
+    const icons = s.all('file-').map((row) => {
+      const icon = row.querySelector('ion-icon') as (HTMLElement & { icon?: string }) | null;
+      return icon?.icon ?? icon?.getAttribute('name');
+    });
+    expect(icons.every(Boolean) && new Set(icons).size).toBe(3);
   });
 
   it('shows what the field does not take, but does not let it be chosen', async () => {

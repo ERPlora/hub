@@ -54,7 +54,6 @@ def test_the_newest_come_first_from_every_folder_with_their_whole_path():
             "size": 20,
             "modified": at(9),
             "content_type": "application/pdf",
-            "preview": "pdf",
         },
         {
             "path": "Facturas/marzo.jpg",
@@ -62,7 +61,6 @@ def test_the_newest_come_first_from_every_folder_with_their_whole_path():
             "size": 30,
             "modified": at(5),
             "content_type": "image/jpeg",
-            "preview": "image",
         },
         {
             "path": "old.pdf",
@@ -70,7 +68,6 @@ def test_the_newest_come_first_from_every_folder_with_their_whole_path():
             "size": 10,
             "modified": at(1),
             "content_type": "application/pdf",
-            "preview": "pdf",
         },
     ]
 
@@ -180,12 +177,12 @@ def test_it_gives_the_files_of_the_hub_that_asks_only(store, hub_b):
 
     [found] = run()["files"]
 
-    assert {key: found[key] for key in ("path", "name", "size", "content_type", "preview")} == {
+    # No preview code: the assistant would read it as a code, and the picker draws the icon from the type.
+    assert {key: value for key, value in found.items() if key != "modified"} == {
         "path": "Facturas/2026/makro.pdf",
         "name": "makro.pdf",
         "size": len(PDF),
         "content_type": "application/pdf",
-        "preview": "pdf",
     }
     assert found["modified"]
     with use_hub(hub_b):
