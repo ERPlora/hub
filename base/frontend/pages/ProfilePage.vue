@@ -26,7 +26,7 @@ const avatarSet = useCommand('base.profile.avatar_set');
 const avatarRemove = useCommand('base.profile.avatar_remove');
 
 const fullName = computed(() => [profile.value?.first_name, profile.value?.last_name].filter(Boolean).join(' '));
-const roleLabel = computed(() => (profile.value?.role ? t(`base.profile.roles.${profile.value.role}`) : ''));
+const roleLabel = computed(() => profile.value?.role ?? '');
 
 // ── Account details ──
 const form = ref<DataForm | null>(null);
