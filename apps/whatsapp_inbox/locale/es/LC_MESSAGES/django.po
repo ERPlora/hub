@@ -14,9 +14,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
-msgid "WhatsApp"
-msgstr "WhatsApp"
-
 msgid "WhatsApp inbox"
 msgstr "Bandeja de WhatsApp"
 
@@ -75,15 +72,6 @@ msgstr "número de teléfono"
 
 msgid "display name"
 msgstr "nombre visible"
-
-msgid "monthly limit"
-msgstr "límite mensual"
-
-msgid "used this month"
-msgstr "usados este mes"
-
-msgid "month of the figure"
-msgstr "mes de la cifra"
 
 msgid "version"
 msgstr "versión"
@@ -417,11 +405,8 @@ msgstr "WhatsApp no está conectado. Conecta el número del negocio en Ajustes p
 msgid "This server cannot reach erplora.com, so nothing can be sent from it."
 msgstr "Este servidor no llega a erplora.com, así que desde él no se puede enviar nada."
 
-msgid "You have used every WhatsApp message of your plan this month: nothing can be sent until next month or until you upgrade the plan."
-msgstr "Has usado todos los mensajes de WhatsApp de tu plan este mes: no se puede enviar nada hasta el mes que viene o hasta que mejores el plan."
-
-msgid "Your plan does not include WhatsApp messages: nothing can be sent until you upgrade the plan."
-msgstr "Tu plan no incluye mensajes de WhatsApp: no se puede enviar nada hasta que mejores el plan."
+msgid "Meta needs a payment method on your WhatsApp Business account to send templates. Add one in Meta Business Suite."
+msgstr "Meta necesita un método de pago en tu cuenta de WhatsApp Business para enviar plantillas. Añádelo en Meta Business Suite."
 
 msgid "erplora.com did not send the message."
 msgstr "erplora.com no ha enviado el mensaje."
@@ -691,8 +676,8 @@ msgstr "Comprueba que justo ese número tiene conversación de WhatsApp con tu n
 msgid "Reads the appointment, for its day, time, service and professional."
 msgstr "Lee la cita, para decir su día, su hora, el servicio y el profesional."
 
-msgid "Sends the customer the WhatsApp, only in their own conversation and within your plan's messages."
-msgstr "Manda el WhatsApp a la clienta, solo en su propia conversación y dentro de los mensajes de tu plan."
+msgid "Sends the customer the WhatsApp, only in their own conversation."
+msgstr "Manda el WhatsApp a la clienta, solo en su propia conversación."
 
 msgid "Tell the customer by WhatsApp when their reservation is confirmed"
 msgstr "Avisar por WhatsApp al cliente cuando se confirma su reserva"
@@ -709,8 +694,8 @@ msgstr "¡Confirmada! Te esperamos el {{steps.s1.date_label}} a las {{steps.s1.t
 msgid "Reads the reservation, for its number, day, time and guests."
 msgstr "Lee la reserva, para saber su número, su día, su hora y los comensales."
 
-msgid "Sends the guest the WhatsApp, only in their own conversation and within your plan's messages."
-msgstr "Manda el WhatsApp al cliente, solo en su propia conversación y dentro de los mensajes de tu plan."
+msgid "Sends the guest the WhatsApp, only in their own conversation."
+msgstr "Manda el WhatsApp al cliente, solo en su propia conversación."
 
 # How the assistant's card names each datum of a write (the titles of the schemas, as the screens say them)
 msgid "Assigned to"
@@ -972,8 +957,8 @@ msgstr "Lo apunta en la lista de espera, en su propia ficha, cuando no hay sitio
 msgid "needs attention"
 msgstr "necesita atención"
 
-msgid "Sends the customer the WhatsApp, only in her own conversation and within your plan's messages."
-msgstr "Manda el WhatsApp a la clienta, solo en su propia conversación y dentro de los mensajes de tu plan."
+msgid "Sends the customer the WhatsApp, only in her own conversation."
+msgstr "Manda el WhatsApp a la clienta, solo en su propia conversación."
 
 #: apps.py
 #, python-format

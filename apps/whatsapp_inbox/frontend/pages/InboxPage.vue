@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// WhatsApp inbox → Inbox (WHATSAPP_INBOX-F03, F05, F09, F10, F13), the product's «Bandeja de entrada»: the
+// WhatsApp inbox → Inbox (WHATSAPP_INBOX-F03, F05, F09, F10), the product's «Bandeja de entrada»: the
 // live `whatsapp_inbox.conversation.list` in a server-side DataTable — Contact, Phone (only for whoever sees the
 // customers' contact details), Status, Assigned to, Unread and Last message (the time if today, «Yesterday» or the
 // date, on the business clock) —, «Filter contact or phone…» (a number typed any way; «Filter contact…» to whoever
@@ -7,8 +7,7 @@
 // 50 a page, the latest activity first. «Open» (or the row) opens the conversation in a panel above the
 // list, kept in the address (`?conversation=`): opening it is a step of the history, which Back undoes. Above
 // it: «Reconnecting…», the number not connected or to reconnect («Go to Settings», where it is connected, for
-// whoever configures), the month's messages spent or a plan that includes none (with «Upgrade plan», erplora.com's
-// plans, for the owner), a number erased. A conversation an automatic answer could not answer says «Needs attention»
+// whoever configures), a number erased. A conversation an automatic answer could not answer says «Needs attention»
 // by its name (F20).
 import {
   type DataTableAction,
@@ -29,12 +28,9 @@ import { useRouter } from 'vue-router';
 
 import ConversationPanel from '../components/ConversationPanel.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
-import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { formatMessageTime } from '../lib/format';
-import { nearCap, noAllowance } from '../lib/plan';
 import { kindLabel } from '../lib/thread';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations/conversations';
 import { useAddressWindow } from '../../../../base/frontend/lib/address-window';
@@ -84,11 +80,6 @@ const { data: result, status, error, refresh } = useLiveList('whatsapp_inbox.con
 const blocked = computed(() => blockingError(error.value));
 
 const { data: channel } = useLive('whatsapp_inbox.channel.get', {});
-/** «Upgrade plan» at the cap: for the owner, who alone buys, only with erplora.com to send them to, and only on the web. */
-const mayBuy = useMayBuy();
-const upgradeUrl = computed(() => (mayBuy.value && channel.value?.plans_url) || '');
-// From 80 % of the month's messages, how many are left (WHATSAPP_INBOX-F13).
-const left = computed(() => nearCap(channel.value));
 
 // The open conversation lives in the address, so a link (the bell, another app) opens it; Back closes it.
 const conversation = useAddressWindow('conversation');
@@ -211,44 +202,6 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
             :href="SETTINGS"
             @click.prevent="router.push(SETTINGS)"
           >{{ $t('whatsapp_inbox.inbox.goToSettings') }}</a>
-        </template>
-      </InlineFeedback>
-      <InlineFeedback
-        v-if="channel?.cap_reached"
-        tone="warning"
-        data-testid="whatsapp-inbox-cap-reached"
-      >
-        {{ noAllowance(channel) ? $t('whatsapp_inbox.inbox.notIncluded') : $t('whatsapp_inbox.inbox.capReached') }}
-        <template
-          v-if="upgradeUrl"
-          #actions
-        >
-          <PlanUpgradeLink
-            class="wa-inbox__link"
-            data-testid="whatsapp-inbox-upgrade"
-            :url="upgradeUrl"
-          >
-            {{ $t('whatsapp_inbox.upgradePlan') }}
-          </PlanUpgradeLink>
-        </template>
-      </InlineFeedback>
-      <InlineFeedback
-        v-else-if="left"
-        tone="warning"
-        data-testid="whatsapp-inbox-near-cap"
-      >
-        {{ $t('whatsapp_inbox.inbox.nearCap', { left: left.left, limit: left.limit }, left.left) }}
-        <template
-          v-if="upgradeUrl"
-          #actions
-        >
-          <PlanUpgradeLink
-            class="wa-inbox__link"
-            data-testid="whatsapp-inbox-upgrade"
-            :url="upgradeUrl"
-          >
-            {{ $t('whatsapp_inbox.upgradePlan') }}
-          </PlanUpgradeLink>
         </template>
       </InlineFeedback>
       <ConversationPanel

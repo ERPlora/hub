@@ -3,7 +3,6 @@ a night, for the SaaS (``base.usage.list``)."""
 
 import dataclasses
 import datetime as dt
-from collections.abc import Iterable
 from typing import Any
 
 from django.db.models import Q, Max, Min, Sum
@@ -15,7 +14,6 @@ from live.operations import AI, INTERNAL, operation
 
 from base import activation, files, home, meter
 from base.people import FREE_ROLES
-from base.apps_on import active_apps
 from base.models import Hub, Membership
 from base.models.sessions import SessionOwner
 from base.permissions import ADMINISTER_HUB
@@ -76,8 +74,8 @@ def plan_usage(ctx: OperationContext, data: PlanUsageIn) -> dict:
     ones the cap on devices keeps)
     and the apps it chose; what the last night measured (``database``, ``files``, the 30 days of ``activity``);
     what is counted during the day (``base.meter``: ``connections``, ``requests``, who is active now), as control has it
-    plus what this process has not written yet; and what its apps say their plan includes (``meters``). The assistant's
-    messages wait on erplora.com, so the screen asks ``base.assistant.usage`` apart. Memory and CPU cannot be attributed
+    plus what this process has not written yet. The assistant's messages wait on erplora.com, so the screen asks
+    ``base.assistant.usage`` apart. Memory and CPU cannot be attributed
     to a business. For who runs the business."""
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     state, plan, known = _plan_of(hub)
@@ -109,7 +107,6 @@ def plan_usage(ctx: OperationContext, data: PlanUsageIn) -> dict:
         "connections": _connections_usage(hub, known, counted),
         "requests": {"this_month": counted.requests_this_month, "since": counted.requests_since},
         "activity": _activity_usage(hub, demo, last, counted),
-        "meters": _apps_meters(ctx, hub, home.shown_modules.home_modules(active_apps(ctx.scope), demo_hub=demo)),
     }
 
 
@@ -231,29 +228,18 @@ def _activity_usage(hub: Hub | None, demo: bool, last: HubUsageDaily | None, cou
     }
 
 
-def _apps_meters(ctx: OperationContext, hub: Hub | None, modules: Iterable[Any]) -> list[dict]:
-    """What the apps on say their plan includes (``base.home.plan_meters.plan_meters``), read in the business's own database: none in
-    a demo, which is not measured."""
-    return [] if hub is None or hub.is_demo else home.plan_meters.plan_meters(ctx, modules)
-
-
-def _plan_motives(ctx: OperationContext, hub: Hub | None, modules: Iterable[Any]) -> int:
+def _plan_motives(hub: Hub | None) -> int:
     """How many reasons to upgrade the bell can tell (BASE-F40) without asking erplora.com, so never the assistant's: the
-    files close to the plan's space or full, a capacity that fell short when a bigger plan would give more, and the
-    meters of the apps close to what the plan includes. People, devices and apps at their limit are none: a Free business
-    with its one device in use is fine. None without the plan or in a demo."""
+    files close to the plan's space or full, and a capacity that fell short when a bigger plan would give more. People,
+    devices and apps at their limit are none: a Free business with its one device in use is fine. None without the plan
+    or in a demo."""
     state, _, known = _plan_of(hub)
     if not known or hub is None or hub.is_demo:
         return 0
     files_status = _files_usage(state, known, _last_night(hub))["status"]
     capacity = _connections_usage(hub, known, _counted_during_the_day(hub))
     fell_short = bool(capacity["busy_last_7_days"]) and capacity["bigger_plan_gives_more"]
-    meters = sum(
-        1
-        for meter in _apps_meters(ctx, hub, modules)
-        if meter["limit"] and meter["used"] is not None and _is_near(meter["used"], meter["limit"])
-    )
-    return int(files_status in ("near", "full")) + int(fell_short) + meters
+    return int(files_status in ("near", "full")) + int(fell_short)
 
 
 # Not an assistant tool: the platform's door (/internal, the SaaS), no person.

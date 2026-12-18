@@ -1,15 +1,15 @@
-// WhatsApp inbox → Settings («Ajustes del canal»; WHATSAPP_INBOX-F01, F02, F13, F27, F28), owner and admin
+// WhatsApp inbox → Settings («Ajustes del canal»; WHATSAPP_INBOX-F01, F02, F27, F28), owner and admin
 // only: «Your number» (connected with the number and the name, not connected, or to reconnect), connected,
-// reconnected and disconnected here (components/NumberConnection.vue); «This month» (messages sent against the plan's, or that the plan includes none, with «Upgrade plan»); «Meta templates»
+// reconnected and disconnected here (components/NumberConnection.vue); «Meta templates»
 // — Name, Language, Category, Status in Meta and Text, «Search template…», Meta's reason on a rejected
 // one, «No templates.» with where they are made. Whoever may not configure reads «You do not have permission».
 import { DataTable, EmptyState, UsageMeter } from '@erplora/ui/components';
-import { AppPage, applySurface } from '@erplora/ui/shell';
+import { AppPage } from '@erplora/ui/shell';
 import { columnHeaders } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { ADMIN, errorFrame, flush, followUpgrade, MANAGER, type MountOptions, mountInbox, SIGNED } from '../__tests__/mount-inbox';
+import { ADMIN, errorFrame, flush, MANAGER, type MountOptions, mountInbox } from '../__tests__/mount-inbox';
 import type { ChannelOut } from '../operations/channel';
 import type { TemplateOut } from '../operations/templates';
 import SettingsPage from './SettingsPage.vue';
@@ -22,12 +22,8 @@ const CONNECTED: ChannelOut = {
   status: 'connected',
   phone_number: '+34910000000',
   display_name: 'Peluquería Ana',
-  monthly_limit: 150,
-  monthly_usage: 12,
-  cap_reached: false,
   synced_at: '2026-10-15T09:00:00Z',
   manage_url: 'http://localhost:8001',
-  plans_url: 'http://localhost:8001/store/plans',
 };
 const template = (over: Partial<TemplateOut> = {}): TemplateOut => ({
   id: 't1',
@@ -70,7 +66,7 @@ async function setup(options: MountOptions = {}, channel: ChannelOut = CONNECTED
   return { ...m, table, prop };
 }
 
-describe('SettingsPage: the number and the month', () => {
+describe('SettingsPage: the number', () => {
   it('is «Channel settings»: the number connected, its name and «Disconnect», here and not in erplora.com', async () => {
     const s = await setup();
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Channel settings');
@@ -91,89 +87,12 @@ describe('SettingsPage: the number and the month', () => {
     );
   });
 
-  it('the month: messages sent against the plan’s, and the cap said with «Upgrade plan» when it is reached', async () => {
+  it('counts no messages against a plan: Meta charges the business for them, whatever erplora.com said before', async () => {
     const s = await setup();
-    // The block is titled «This month» once: the meter's own label says what it counts (hub#118 review).
-    expect(s.wrapper.findComponent(UsageMeter).props()).toMatchObject({ value: 12, max: 150, label: 'Messages sent' });
-    expect(s.find('whatsapp-inbox-settings-month').text()).toContain('12 of 150 messages sent');
+    expect(s.find('whatsapp-inbox-settings-month').exists()).toBe(false);
+    expect(s.wrapper.findComponent(UsageMeter).exists()).toBe(false);
     expect(s.find('whatsapp-inbox-settings-upgrade').exists()).toBe(false);
-    const spent = await setup({}, { ...CONNECTED, monthly_usage: 150, cap_reached: true });
-    expect(spent.find('whatsapp-inbox-settings-month').text()).toContain('You have used all the messages of your plan this month.');
-    expect(spent.find('whatsapp-inbox-settings-upgrade').attributes()).toMatchObject({
-      href: 'http://localhost:8001/store/plans',
-      target: '_blank',
-      rel: 'noopener',
-    });
-    expect(spent.find('whatsapp-inbox-settings-upgrade').text()).toBe('Upgrade plan');
-  });
-
-  it('an administrator configures the inbox but is not offered «Upgrade plan»: only the owner buys', async () => {
-    const spent = await setup({ session: ADMIN }, { ...CONNECTED, monthly_usage: 150, cap_reached: true });
-    expect(spent.find('whatsapp-inbox-settings-month').text()).toContain('You have used all the messages of your plan this month.');
-    expect(spent.find('whatsapp-inbox-settings-upgrade').exists()).toBe(false);
-  });
-
-  it('«Upgrade plan» goes with the pass: already signed in on erplora.com (BASE-F11, hub#723)', async () => {
-    const s = await setup({}, { ...CONNECTED, monthly_usage: 150, cap_reached: true });
-    s.answer(200, { url: SIGNED });
-    const before = s.sent().length;
-    expect(await followUpgrade(s.find('whatsapp-inbox-settings-upgrade').element)).toBe(SIGNED);
-    expect(s.sent().slice(before)).toEqual([{ method: 'POST', path: '/api/saas-pass', query: {}, body: { next: 'plan' } }]);
-  });
-
-  // «Upgrade plan» sells, and everything that sells is web only (surface.ts): in the installed app the link opened
-  // nothing, so there the month says it without the link.
-  it('«Upgrade plan» sells: never on the app surfaces, where the month still says it is spent', async () => {
-    applySurface('mobile');
-    try {
-      const spent = await setup({}, { ...CONNECTED, monthly_usage: 150, cap_reached: true });
-      expect(spent.find('whatsapp-inbox-settings-month').text()).toContain('You have used all the messages of your plan this month.');
-      expect(spent.find('whatsapp-inbox-settings-upgrade').exists()).toBe(false);
-    } finally {
-      applySurface('web');
-    }
-  });
-
-  it('from 80 % of the month\'s messages, the month says how many are left, with «Upgrade plan»', async () => {
-    const near = await setup({}, { ...CONNECTED, monthly_usage: 120 });
-    const month = near.find('whatsapp-inbox-settings-month');
-    expect(month.text()).toContain('120 of 150 messages sent');
-    expect(month.find('[data-testid=whatsapp-inbox-settings-near-cap]').text()).toBe('You have 30 of 150 messages of your plan left this month.');
-    expect(near.find('whatsapp-inbox-settings-upgrade').attributes('href')).toBe('http://localhost:8001/store/plans');
-    const below = await setup({}, { ...CONNECTED, monthly_usage: 119 });
-    expect(below.find('whatsapp-inbox-settings-near-cap').exists()).toBe(false);
-    expect(below.find('whatsapp-inbox-settings-upgrade').exists()).toBe(false);
-    const spent = await setup({}, { ...CONNECTED, monthly_usage: 150, cap_reached: true });
-    expect(spent.find('whatsapp-inbox-settings-near-cap').exists()).toBe(false);
-  });
-
-  it.each([
-    ['es', 149, 'Te queda 1 de 150 mensajes de tu plan este mes.'],
-    ['es', 120, 'Te quedan 30 de 150 mensajes de tu plan este mes.'],
-    ['en', 149, 'You have 1 of 150 messages of your plan left this month.'],
-    ['en', 120, 'You have 30 of 150 messages of your plan left this month.'],
-  ] as const)('in %s, near the cap with %i sent: the singular for one message left, the plural from two (hub#1044)', async (locale, used, said) => {
-    const near = await setup({ locale }, { ...CONNECTED, monthly_usage: used });
-    expect(near.find('whatsapp-inbox-settings-near-cap').text()).toBe(said);
-  });
-
-  it('a plan without WhatsApp messages says so, never «No limit» (WHATSAPP_INBOX-F13, 0 = none)', async () => {
-    const none = await setup({}, { ...CONNECTED, monthly_limit: 0, monthly_usage: 0, cap_reached: true });
-    expect(none.wrapper.findComponent(UsageMeter).exists()).toBe(false);
-    const month = none.find('whatsapp-inbox-settings-month');
-    expect(month.text()).toContain('Your plan does not include WhatsApp messages.');
-    expect(month.text()).not.toContain('No limit');
-    expect(none.find('whatsapp-inbox-settings-upgrade').attributes('href')).toBe('http://localhost:8001/store/plans');
-    // A server not linked to erplora.com has nowhere to send the owner.
-    const unlinked = await setup({}, { ...CONNECTED, monthly_limit: 0, monthly_usage: 0, cap_reached: true, plans_url: '' });
-    expect(unlinked.find('whatsapp-inbox-settings-upgrade').exists()).toBe(false);
-  });
-
-  it('before erplora.com speaks, the month says it is not known yet (no figure, no cap)', async () => {
-    const unknown = await setup({}, { ...CONNECTED, status: 'not_connected', phone_number: '', monthly_limit: 0, monthly_usage: 0, synced_at: null });
-    expect(unknown.wrapper.findComponent(UsageMeter).exists()).toBe(false);
-    expect(unknown.find('whatsapp-inbox-settings-month').text()).toContain('erplora.com has not reported this month’s messages yet.');
-    expect(unknown.find('whatsapp-inbox-settings-upgrade').exists()).toBe(false);
+    expect(s.find('whatsapp-inbox-number-billing').text()).toContain('Meta charges your business for its WhatsApp messages');
   });
 });
 
@@ -369,11 +288,11 @@ describe('SettingsPage: making, changing and deleting templates (WHATSAPP_INBOX-
 });
 
 describe('SettingsPage: «What do you use it for?» (WHATSAPP_INBOX-F14, F15)', () => {
-  it('offers the automatic answers between the month and the templates when Citas or Reservas is on', async () => {
+  it('offers the automatic answers between the number and the templates when Citas or Reservas is on', async () => {
     const session = { ...ADMIN, apps: [{ label: 'flow', state: 'on' as const }, { label: 'appointment', state: 'on' as const }] };
     const s = await setup({ session });
     const blocks = s.wrapper.findAll('.wa-settings__block').map((block) => block.attributes('data-testid'));
-    expect(blocks.indexOf('whatsapp-inbox-autoreply')).toBe(blocks.indexOf('whatsapp-inbox-settings-month') + 1);
+    expect(blocks.indexOf('whatsapp-inbox-autoreply')).toBe(blocks.indexOf('whatsapp-inbox-settings-number') + 1);
     expect(s.params('flow.recipe.list')).toEqual([{}]);
   });
 
@@ -395,11 +314,6 @@ describe('SettingsPage: who sees it', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Ajustes del canal');
-    expect(s.find('whatsapp-inbox-settings-month').text()).toContain('12 de 150 mensajes enviados');
-    const none = await setup({ locale: 'es' }, { ...CONNECTED, monthly_limit: 0, monthly_usage: 0, cap_reached: true });
-    expect(none.find('whatsapp-inbox-settings-month').text()).toContain('Tu plan no incluye mensajes de WhatsApp.');
-    expect(none.find('whatsapp-inbox-settings-upgrade').text()).toBe('Mejorar el plan');
-    const near = await setup({ locale: 'es' }, { ...CONNECTED, monthly_usage: 120 });
-    expect(near.find('whatsapp-inbox-settings-near-cap').text()).toBe('Te quedan 30 de 150 mensajes de tu plan este mes.');
+    expect(s.find('whatsapp-inbox-number-billing').text()).toContain('Meta cobra a tu negocio sus mensajes de WhatsApp');
   });
 });

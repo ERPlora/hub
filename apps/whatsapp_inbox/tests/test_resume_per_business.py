@@ -26,7 +26,7 @@ def connected(hub, phone: str) -> None:
     with use_hub(hub):
         system(
             "whatsapp_inbox.channel.sync",
-            {"version": 1, "status": "connected", "phone_number": phone, "monthly_limit": 150, "templates": None},
+            {"version": 1, "status": "connected", "phone_number": phone, "templates": None},
             scope,
         )
 

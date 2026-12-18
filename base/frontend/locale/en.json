@@ -610,8 +610,6 @@
           "filesNear": "you are almost out of space for files",
           "assistantFull": "the assistant's messages are spent this month",
           "assistantNear": "the assistant's messages are almost spent this month",
-          "meterFull": "{name} messages are spent this month",
-          "meterNear": "{name} messages are almost spent this month",
           "capacity": "your business runs out of capacity at its busiest moments"
         },
         "included": "What your plan includes",
@@ -631,7 +629,6 @@
           "noLimit": "{used} · No limit",
           "connections": "{used} of {limit} connection | {used} of {limit} connections",
           "connectionsOpen": "{used} connection | {used} connections",
-          "notIncluded": "Your plan does not include {name}",
           "notIncludedAssistant": "Your plan does not include the assistant",
           "unavailable": "Not available right now",
           "loading": "Reading…"
@@ -642,7 +639,6 @@
         },
         "fellShort": "Fell short once this week | Fell short {count} times this week",
         "topCapacity": "You already have the maximum capacity: tell us in “Support”.",
-        "notMeasured": "Not measured yet.",
         "notMeasuredToday": "Not measured today yet.",
         "notMeasuredYet": "Measured every night: the first figure comes tomorrow.",
         "since": "Since {day}",

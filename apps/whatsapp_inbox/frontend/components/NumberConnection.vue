@@ -4,7 +4,8 @@
 // (`whatsapp_inbox.channel.prepare`, door 10) and offers «Connect WhatsApp» («Reconnect») only when that window can be
 // opened, saying why not otherwise; the window is followed by useMetaSignup and its one-time code goes to
 // `whatsapp_inbox.channel.connect` (door 11). «Disconnect» asks first (`whatsapp_inbox.channel.disconnect`, door 12).
-// The state itself comes back live: the parent's `channel.get` follows erplora.com's answer and its photo.
+// The state itself comes back live: the parent's `channel.get` follows erplora.com's answer and its photo. Under it, that
+// Meta charges the business for its messages and sends no template without a payment method on its Meta account.
 import { ConfirmDialog, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -117,6 +118,12 @@ async function confirmDisconnect(): Promise<void> {
       class="wa-number__hint"
     >
       {{ $t('whatsapp_inbox.settings.reconnectHint') }}
+    </p>
+    <p
+      class="wa-number__hint"
+      data-testid="whatsapp-inbox-number-billing"
+    >
+      {{ $t('whatsapp_inbox.settings.billing') }}
     </p>
 
     <template v-if="connectable">

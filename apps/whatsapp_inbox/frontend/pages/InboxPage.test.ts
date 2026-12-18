@@ -1,27 +1,24 @@
-// WhatsApp inbox → Inbox (WHATSAPP_INBOX-F03, F05, F09, F10, F13; the WORKBOOK's screens): the live
+// WhatsApp inbox → Inbox (WHATSAPP_INBOX-F03, F05, F09, F10; the WORKBOOK's screens): the live
 // `whatsapp_inbox.conversation.list` in a server-side DataTable — Contact, Phone, Status, Assigned to,
 // Unread and Last message —, «Filter contact or phone…», filters by status, assignment and unread, 50 a
 // page, latest activity first; «Open» (or the row) opens the conversation in a panel above the list
 // (also from `?conversation=`); the notices: number not connected or to reconnect (with «Go to Settings», where it
-// is connected, for whoever configures), month spent, number erased; every state of the screen.
+// is connected, for whoever configures), number erased; every state of the screen.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { AppPage, applySurface, toastSuccess } from '@erplora/ui/shell';
+import { AppPage, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import {
-  ADMIN,
   click,
   EMPLOYEE,
   errorFrame,
   flush,
-  followUpgrade,
   itPaintsTheTabsItsSessionOpens,
   MANAGER,
   mountInbox,
   type MountOptions,
-  SIGNED,
 } from '../__tests__/mount-inbox';
 import ConversationPanel from '../components/ConversationPanel.vue';
 import type { ChannelOut } from '../operations/channel';
@@ -65,12 +62,8 @@ const CONNECTED: ChannelOut = {
   status: 'connected',
   phone_number: '+34910000000',
   display_name: 'Peluquería Ana',
-  monthly_limit: 150,
-  monthly_usage: 10,
-  cap_reached: false,
   synced_at: '2026-10-15T09:00:00Z',
   manage_url: 'http://localhost:8001',
-  plans_url: 'http://localhost:8001/store/plans',
 };
 
 async function setup(options: MountOptions = {}, channel: ChannelOut = CONNECTED, timezone = 'Europe/Madrid') {
@@ -278,7 +271,7 @@ describe('InboxPage: the conversation above the list', () => {
   });
 });
 
-describe('InboxPage: the channel notices (WHATSAPP_INBOX-F01, F02, F13)', () => {
+describe('InboxPage: the channel notices (WHATSAPP_INBOX-F01, F02)', () => {
   it('a number not connected: the notice, and «Go to Settings» (where it is connected) for whoever configures', async () => {
     const s = await setup({}, { ...CONNECTED, status: 'not_connected', phone_number: '' });
     expect(s.find('whatsapp-inbox-not-connected').text()).toContain('Connect the business’s number in Settings');
@@ -290,124 +283,34 @@ describe('InboxPage: the channel notices (WHATSAPP_INBOX-F01, F02, F13)', () => 
     expect(employee.find('whatsapp-inbox-go-to-settings').exists()).toBe(false);
   });
 
-  it('a number to reconnect, and the month spent', async () => {
+  it('a number to reconnect', async () => {
     const reconnect = await setup({}, { ...CONNECTED, status: 'reconnect_needed' });
     expect(reconnect.find('whatsapp-inbox-reconnect').text()).toContain('reconnect the number in Settings');
     expect(reconnect.find('whatsapp-inbox-go-to-settings').exists()).toBe(true);
-    const spent = await setup({}, { ...CONNECTED, cap_reached: true, monthly_usage: 150 });
-    expect(spent.find('whatsapp-inbox-cap-reached').text()).toContain('You have used all the WhatsApp messages of your plan this month.');
-    expect(spent.find('whatsapp-inbox-upgrade').attributes()).toMatchObject({
-      href: 'http://localhost:8001/store/plans',
-      target: '_blank',
-      rel: 'noopener',
-    });
-    expect(spent.find('whatsapp-inbox-upgrade').text()).toBe('Upgrade plan');
-    expect((await setup()).find('whatsapp-inbox-cap-reached').exists()).toBe(false);
-  });
-
-  // «Upgrade plan» sells, and everything that sells is web only (surface.ts): in the installed app the link would open
-  // nothing, so there the inbox says it without the link.
-  it('«Upgrade plan» sells: never on the app surfaces, where the inbox still says the month is spent', async () => {
-    applySurface('mobile');
-    try {
-      const spent = await setup({}, { ...CONNECTED, cap_reached: true, monthly_usage: 150 });
-      expect(spent.find('whatsapp-inbox-cap-reached').text()).toContain('You have used all the WhatsApp messages of your plan this month.');
-      expect(spent.find('whatsapp-inbox-upgrade').exists()).toBe(false);
-    } finally {
-      applySurface('web');
-    }
-  });
-
-  it('from 80 % of the month\'s messages the inbox says how many are left, «Upgrade plan» for the owner (as the assistant, BASE-F104)', async () => {
-    const near = await setup({}, { ...CONNECTED, monthly_usage: 120 });
-    expect(near.find('whatsapp-inbox-near-cap').text()).toContain('You have 30 of 150 WhatsApp messages of your plan left this month.');
-    expect(near.find('whatsapp-inbox-near-cap').attributes('data-tone')).toBe('warning');
-    expect(near.find('whatsapp-inbox-cap-reached').exists()).toBe(false);
-    expect(near.find('whatsapp-inbox-upgrade').attributes()).toMatchObject({
-      href: 'http://localhost:8001/store/plans',
-      target: '_blank',
-      rel: 'noopener',
-    });
-    // Each notice puts the inbox's own words inside the platform's link (hub#853): this one too, not only the cap's.
-    expect(near.find('whatsapp-inbox-upgrade').text()).toBe('Upgrade plan');
-    const employee = await setup({ session: EMPLOYEE }, { ...CONNECTED, monthly_usage: 120 });
-    expect(employee.find('whatsapp-inbox-near-cap').text()).toContain('You have 30 of 150 WhatsApp messages of your plan left this month.');
-    expect(employee.find('whatsapp-inbox-upgrade').exists()).toBe(false);
-    // An administrator configures the inbox but does not buy: only the owner does, on erplora.com.
-    const admin = await setup({ session: ADMIN }, { ...CONNECTED, monthly_usage: 120 });
-    expect(admin.find('whatsapp-inbox-near-cap').exists()).toBe(true);
-    expect(admin.find('whatsapp-inbox-upgrade').exists()).toBe(false);
-    // Below 80 %, nothing; once spent, the cap says it instead.
-    expect((await setup({}, { ...CONNECTED, monthly_usage: 119 })).find('whatsapp-inbox-near-cap').exists()).toBe(false);
-    const spent = await setup({}, { ...CONNECTED, monthly_usage: 150, cap_reached: true });
-    expect(spent.find('whatsapp-inbox-near-cap').exists()).toBe(false);
-    expect(spent.find('whatsapp-inbox-cap-reached').exists()).toBe(true);
-    // A new month (or a bigger plan) takes it away by itself, without reloading.
-    await near.result(CHANNEL, CONNECTED);
-    expect(near.find('whatsapp-inbox-near-cap').exists()).toBe(false);
-  });
-
-  it.each([
-    ['es', 149, 'Te queda 1 de 150 mensajes de WhatsApp de tu plan este mes.'],
-    ['es', 120, 'Te quedan 30 de 150 mensajes de WhatsApp de tu plan este mes.'],
-    ['en', 149, 'You have 1 of 150 WhatsApp messages of your plan left this month.'],
-    ['en', 120, 'You have 30 of 150 WhatsApp messages of your plan left this month.'],
-  ] as const)('in %s, near the cap with %i sent: the singular for one message left, the plural from two (hub#1044)', async (locale, used, said) => {
-    const near = await setup({ locale }, { ...CONNECTED, monthly_usage: used });
-    expect(near.find('whatsapp-inbox-near-cap').text()).toContain(said);
-  });
-
-  it('a plan without WhatsApp messages says so above the list, «Upgrade plan» for the owner (0 = none)', async () => {
-    const none = { ...CONNECTED, monthly_limit: 0, monthly_usage: 0, cap_reached: true };
-    const s = await setup({}, none);
-    const notice = s.find('whatsapp-inbox-cap-reached');
-    expect(notice.text()).toContain('Your plan does not include WhatsApp messages.');
-    expect(notice.text()).not.toContain('next month');
-    expect(s.find('whatsapp-inbox-upgrade').attributes('href')).toBe('http://localhost:8001/store/plans');
     // The open conversation knows it too: its «Send» says why instead of sending.
-    await s.result(LIST, PAGE);
-    s.table().vm.$emit('rowClick', PAGE.rows[0]);
+    await reconnect.result(LIST, PAGE);
+    reconnect.table().vm.$emit('rowClick', PAGE.rows[0]);
     await flush();
-    expect(s.wrapper.findComponent(ConversationPanel).props('channel')).toEqual(none);
-    const employee = await setup({ session: EMPLOYEE }, none);
-    expect(employee.find('whatsapp-inbox-cap-reached').text()).toContain('Your plan does not include WhatsApp messages.');
-    expect(employee.find('whatsapp-inbox-upgrade').exists()).toBe(false);
-    const unlinked = await setup({}, { ...none, plans_url: '' });
-    expect(unlinked.find('whatsapp-inbox-upgrade').exists()).toBe(false);
+    expect(reconnect.wrapper.findComponent(ConversationPanel).props('channel')).toMatchObject({ status: 'reconnect_needed' });
   });
 
-  it('«Upgrade plan» goes with the pass, at the cap and near it: already signed in on erplora.com (BASE-F11, hub#723)', async () => {
-    for (const channel of [
-      { ...CONNECTED, monthly_usage: 150, cap_reached: true },
-      { ...CONNECTED, monthly_usage: 120 },
-    ]) {
-      const s = await setup({}, channel);
-      s.answer(200, { url: SIGNED });
-      expect(await followUpgrade(s.find('whatsapp-inbox-upgrade').element)).toBe(SIGNED);
-      expect(s.sent()).toEqual([{ method: 'POST', path: '/api/saas-pass', query: {}, body: { next: 'plan' } }]);
+  it('a connected number says nothing above the list: no plan counts its messages, Meta charges the business', async () => {
+    const s = await setup();
+    for (const notice of ['not-connected', 'reconnect', 'cap-reached', 'near-cap', 'upgrade']) {
+      expect(s.find(`whatsapp-inbox-${notice}`).exists(), notice).toBe(false);
     }
   });
 
-  it('a number reconnected (or a new month) takes its notice away by itself, without reloading', async () => {
-    const s = await setup({}, { ...CONNECTED, status: 'reconnect_needed', cap_reached: true });
+  it('a number reconnected takes its notice away by itself, without reloading', async () => {
+    const s = await setup({}, { ...CONNECTED, status: 'reconnect_needed' });
     expect(s.find('whatsapp-inbox-reconnect').exists()).toBe(true);
-    expect(s.find('whatsapp-inbox-cap-reached').exists()).toBe(true);
     await s.result(CHANNEL, CONNECTED);
     expect(s.find('whatsapp-inbox-reconnect').exists()).toBe(false);
-    expect(s.find('whatsapp-inbox-cap-reached').exists()).toBe(false);
   });
 
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' }, { ...CONNECTED, status: 'not_connected' });
     expect(s.find('whatsapp-inbox-not-connected').text()).toContain('WhatsApp no está conectado.');
-    const none = await setup({ locale: 'es' }, { ...CONNECTED, monthly_limit: 0, monthly_usage: 0, cap_reached: true });
-    expect(none.find('whatsapp-inbox-cap-reached').text()).toContain(
-      'Tu plan no incluye mensajes de WhatsApp. Los mensajes siguen llegando aquí, pero no se puede enviar nada hasta que mejores el plan.',
-    );
-    expect(none.find('whatsapp-inbox-upgrade').text()).toBe('Mejorar el plan');
-    const near = await setup({ locale: 'es' }, { ...CONNECTED, monthly_usage: 120 });
-    expect(near.find('whatsapp-inbox-near-cap').text()).toContain('Te quedan 30 de 150 mensajes de WhatsApp de tu plan este mes.');
-    expect(near.find('whatsapp-inbox-upgrade').text()).toBe('Mejorar el plan');
     await s.result(LIST, PAGE);
     expect(s.prop('searchPlaceholder')).toBe('Filtrar contacto o teléfono…');
     expect(s.prop('filterFields')).toEqual([{ type: 'boolean', key: 'awaiting_reply', label: 'Esperan respuesta' }]);

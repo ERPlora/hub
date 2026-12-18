@@ -92,9 +92,6 @@ def channel_state(version: int = 42, **fields) -> dict:
         "status": "connected",
         "phone_number": "+34910000000",
         "display_name": "Peluquería Ana",
-        "monthly_limit": 150,
-        "monthly_usage": 12,
-        "usage_month": "2026-10",
         "templates": None,
         **fields,
     }
@@ -172,7 +169,7 @@ def test_the_status_of_an_unknown_message_is_200_and_not_updated(client, acme):
     assert answer.status_code == 200 and answer.json() == {"updated": False, "status": None}
 
 
-# Door 3: the number, its month and its templates
+# Door 3: the number and its templates
 
 
 def test_channel_applies_the_numbers_state(client, acme):
@@ -180,7 +177,17 @@ def test_channel_applies_the_numbers_state(client, acme):
 
     assert answer.status_code == 200 and answer.json() == {"applied": True, "version": 42}
     shown = channel_now()
-    assert (shown.status, shown.phone_number, shown.monthly_limit) == ("connected", "+34910000000", 150)
+    assert (shown.status, shown.phone_number) == ("connected", "+34910000000")
+
+
+def test_a_state_that_still_carries_the_plan_s_message_figures_is_applied(client, acme):
+    """erplora.com of before still says how many WhatsApp messages the plan includes and has spent: the rest of the
+    state applies, and the number sends whatever those figures say."""
+    old = channel_state(42, monthly_limit=0, monthly_usage=150, usage_month="2026-10")
+    answer = post(client, CHANNEL, {"hub": A.key, **old})
+
+    assert answer.status_code == 200 and answer.json() == {"applied": True, "version": 42}
+    assert channel_now().status == "connected"
 
 
 def test_an_older_channel_state_is_not_applied(client, acme):
@@ -537,7 +544,7 @@ def test_with_the_app_off_the_photo_applies_and_its_whatsapp_is_ignored(client, 
 
 @pytest.mark.parametrize(
     "block",
-    [[], "connected", {**channel_state(), "status": "maybe"}, {**channel_state(), "monthly_limit": -1}],
+    [[], "connected", {**channel_state(), "status": "maybe"}, {**channel_state(), "phone_number": "910000000"}],
 )
 def test_a_whatsapp_out_of_contract_keeps_nothing_of_the_photo(client, acme, block):
     # As its VeriFactu block: the SaaS hears 422 and the photo is kept by none of its parts.

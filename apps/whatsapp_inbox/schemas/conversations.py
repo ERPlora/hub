@@ -131,9 +131,9 @@ class ConversationDetailOut(ConversationOut):
         description="When the 24-hour window closes."
     )
     can_send: bool = Field(
-        description="Whether the business can send now (number connected, allowance left)."
+        description="Whether the business can send now (its number connected through erplora.com)."
     )
-    send_blocked: Literal["not_connected", "cap_reached", "unconfigured"] | None = (
+    send_blocked: Literal["not_connected", "unconfigured"] | None = (
         Field(description="Why nothing can be sent now, if so.")
     )
 
@@ -166,9 +166,6 @@ class SummaryOut(Schema):
     unread_conversations: int = Field(description="Conversations with unread messages.")
     awaiting_reply: int = Field(
         description="Open conversations whose last message is the customer's."
-    )
-    cap_reached: bool = Field(
-        description="Whether this month's messages of the plan are spent (always when it includes none)."
     )
 
 

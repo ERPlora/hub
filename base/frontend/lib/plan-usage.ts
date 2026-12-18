@@ -2,8 +2,8 @@
 // business whether to upgrade, and the rows of what the plan includes, the fullest first. The same reading paints both,
 // so a bar's colour never says something the line does not.
 //
-// - Red, «You have to upgrade»: files full, the assistant's or an app's messages spent this month, or a capacity that fell
-//   short in 7 days when a bigger plan would give more. Amber, «You should upgrade»: files or those messages from 80 %.
+// - Red, «You have to upgrade»: files full, the assistant's messages spent this month, or a capacity that fell short in 7
+//   days when a bigger plan would give more. Amber, «You should upgrade»: files or those messages from 80 %.
 // - People, devices and apps at their limit say «Full» on their row and never change the colour: a Free business with its
 //   one device in use is fine, and that alarm would never go away.
 // - Capacity never goes by its percentage, only by the times it fell short: with a limit of 1 the first operation is its
@@ -11,13 +11,13 @@
 //   but neither is it green: a neutral line says so, unless a real motive wins it.
 // - What the plan does not include, could not be read or was not measured yet is no motive.
 // - Green only when everything that applies was read: with no motive, while the assistant answers the line says it is
-//   checking, and with the assistant or an app that could not be read it says not everything could be checked, never that
-//   the plan is enough (30 of 30 messages with the assistant down would read green). A motive is still true without them:
-//   it is said. What the plan does not include is nothing to check, and a figure not measured yet does not hold the green:
-//   a business on its first day has no files measured, and an app with no number never will.
+//   checking, and when it could not be read it says not everything could be checked, never that the plan is enough (30 of
+//   30 messages with the assistant down would read green). A motive is still true without it: it is said. What the plan
+//   does not include is nothing to check, and a figure not measured yet does not hold the green: a business on its first
+//   day has no files measured.
 //
 // The bell's row tells the same from the server, without what waits on erplora.com (`base.queries._plan_motives`).
-import type { AssistantUsage, PlanMeter, PlanUsage } from '../operations/usage';
+import type { AssistantUsage, PlanUsage } from '../operations/usage';
 
 /** From here on what a plan includes is close to its limit: the server's `base.queries.NEAR_PERCENT`. */
 export const NEAR_PERCENT = 80;
@@ -30,11 +30,8 @@ type MotiveTone = 'danger' | 'warning';
 type RowTone = MotiveTone | 'success';
 
 export interface Motive {
-  /** `files`, `assistant`, `capacity` or the app of a meter. */
   key: string;
-  kind: 'files' | 'assistant' | 'capacity' | 'meter';
-  /** What a meter is called. */
-  label: string | null;
+  kind: 'files' | 'assistant' | 'capacity';
   tone: MotiveTone;
   /** How full, to tell apart motives of the same gravity. */
   fullness: number;
@@ -59,9 +56,7 @@ export type RowState = 'measured' | 'noLimit' | 'notIncluded' | 'notMeasured' | 
 
 export interface UsageRow {
   id: string;
-  kind: 'files' | 'apps' | 'people' | 'devices' | 'assistant' | 'meter' | 'capacity';
-  /** What a meter is called. */
-  label: string | null;
+  kind: 'files' | 'apps' | 'people' | 'devices' | 'assistant' | 'capacity';
   used: number | null;
   limit: number | null;
   /** How full; null: no bar. */
@@ -71,9 +66,9 @@ export interface UsageRow {
   state: RowState;
 }
 
-/** How a monthly allowance stands; null: nothing to say of it. */
-function messagesTone(used: number | null, limit: number | null): RowTone | null {
-  if (used === null || !limit) return null;
+/** How the assistant's monthly messages stand; null: nothing to say of them. */
+function messagesTone(used: number, limit: number): RowTone | null {
+  if (!limit) return null;
   const percent = (used / limit) * 100;
   if (percent >= 100) return 'danger';
   return percent >= NEAR_PERCENT ? 'warning' : 'success';
@@ -88,23 +83,11 @@ export function verdictOf(usage: PlanUsage, assistant: AssistantRead): UsageVerd
   const motives: Motive[] = [];
   const { status, percent } = usage.files;
   if (status === 'full' || status === 'near') {
-    motives.push({
-      key: 'files',
-      kind: 'files',
-      label: null,
-      tone: status === 'full' ? 'danger' : 'warning',
-      fullness: percent ?? 0,
-    });
+    motives.push({ key: 'files', kind: 'files', tone: status === 'full' ? 'danger' : 'warning', fullness: percent ?? 0 });
   }
-  const allowance = (kind: Motive['kind'], key: string, label: string | null, used: number | null, limit: number | null) => {
-    const tone = messagesTone(used, limit);
-    if (tone === 'danger' || tone === 'warning') {
-      motives.push({ key, kind, label, tone, fullness: ((used ?? 0) / (limit ?? 1)) * 100 });
-    }
-  };
-  if (assistant && assistant !== 'failed') allowance('assistant', 'assistant', null, assistant.used, assistant.limit);
-  for (const meter of usage.meters) allowance('meter', meter.key, meter.label, meter.used, meter.limit);
-  if (fellShort(usage)) motives.push({ key: 'capacity', kind: 'capacity', label: null, tone: 'danger', fullness: 100 });
+  const messages = messagesMotive(assistant);
+  if (messages) motives.push(messages);
+  if (fellShort(usage)) motives.push({ key: 'capacity', kind: 'capacity', tone: 'danger', fullness: 100 });
 
   const [motive] = [...motives].sort((a, b) => GRAVITY[b.tone] - GRAVITY[a.tone] || b.fullness - a.fullness);
   const full = (['people', 'devices', 'apps'] as const).filter((thing) => {
@@ -116,15 +99,22 @@ export function verdictOf(usage: PlanUsage, assistant: AssistantRead): UsageVerd
   return { tone: neutral ? 'neutral' : 'success', motive: null, full, neutral };
 }
 
+function messagesMotive(assistant: AssistantRead): Motive | null {
+  if (!assistant || assistant === 'failed') return null;
+  const tone = messagesTone(assistant.used, assistant.limit);
+  if (tone !== 'danger' && tone !== 'warning') return null;
+  return { key: 'assistant', kind: 'assistant', tone, fullness: (assistant.used / assistant.limit) * 100 };
+}
+
 /** Why there is no green with no motive; first what may still turn out to be one: «no need to upgrade» needs it all read. */
 function neutralReason(usage: PlanUsage, assistant: AssistantRead): UsageVerdict['neutral'] {
   if (assistant === null) return 'checking';
-  if (assistant === 'failed' || usage.meters.some((meter) => !meter.available)) return 'incomplete';
+  if (assistant === 'failed') return 'incomplete';
   return shortOfRoom(usage) ? 'capacity' : null;
 }
 
 function row(id: string, kind: UsageRow['kind'], fields: Partial<UsageRow>): UsageRow {
-  return { id, kind, label: null, used: null, limit: null, percent: null, tone: 'success', pill: null, state: 'measured', ...fields };
+  return { id, kind, used: null, limit: null, percent: null, tone: 'success', pill: null, state: 'measured', ...fields };
 }
 
 function seats(kind: FullThing, usage: PlanUsage): UsageRow {
@@ -142,23 +132,14 @@ function files(usage: PlanUsage): UsageRow {
   return row('files', 'files', { used: bytes, limit, percent, tone, pill: status === 'within' ? null : status });
 }
 
-function messages(id: string, kind: UsageRow['kind'], label: string | null, used: number, limit: number): UsageRow {
-  if (limit === 0) return row(id, kind, { label, used, limit, state: 'notIncluded' });
-  const tone = messagesTone(used, limit) ?? 'success';
-  const pill = tone === 'danger' ? 'full' : tone === 'warning' ? 'near' : null;
-  return row(id, kind, { label, used, limit, percent: (used / limit) * 100, tone, pill });
-}
-
 function assistantRow(read: AssistantRead): UsageRow {
   if (read === null) return row('assistant', 'assistant', { state: 'loading' });
   if (read === 'failed') return row('assistant', 'assistant', { state: 'unavailable' });
-  return messages('assistant', 'assistant', null, read.used, read.limit);
-}
-
-function meterRow({ key, label, used, limit, available }: PlanMeter): UsageRow {
-  if (!available) return row(key, 'meter', { label, state: 'unavailable' });
-  if (used === null || limit === null) return row(key, 'meter', { label, state: 'notMeasured' });
-  return messages(key, 'meter', label, used, limit);
+  const { used, limit } = read;
+  if (limit === 0) return row('assistant', 'assistant', { used, limit, state: 'notIncluded' });
+  const tone = messagesTone(used, limit) ?? 'success';
+  const pill = tone === 'danger' ? 'full' : tone === 'warning' ? 'near' : null;
+  return row('assistant', 'assistant', { used, limit, percent: (used / limit) * 100, tone, pill });
 }
 
 function capacity(usage: PlanUsage): UsageRow {
@@ -192,7 +173,6 @@ export function usageRows(usage: PlanUsage, assistant: AssistantRead): UsageRow[
     seats('apps', usage),
     seats('people', usage),
     assistantRow(assistant),
-    ...usage.meters.map(meterRow),
     seats('devices', usage),
     capacity(usage),
   ];

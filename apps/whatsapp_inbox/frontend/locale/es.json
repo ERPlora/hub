@@ -16,7 +16,6 @@
     "noResultsMessage": "Nada coincide con tu búsqueda o tus filtros.",
     "yesterday": "Ayer",
     "cancel": "Cancelar",
-    "upgradePlan": "Mejorar el plan",
     "status": {
       "open": "Abierta",
       "pending": "Pendiente",
@@ -50,9 +49,6 @@
       "notConnected": "WhatsApp no está conectado. Conecta el número del negocio en Ajustes para recibir y enviar mensajes.",
       "reconnectNeeded": "WhatsApp pide volver a conectar el número en Ajustes: hasta entonces no se puede enviar nada.",
       "goToSettings": "Ir a Ajustes",
-      "capReached": "Has usado todos los mensajes de WhatsApp de tu plan este mes. Los mensajes siguen llegando aquí, pero no se pueden enviar hasta el mes que viene o hasta que mejores el plan.",
-      "nearCap": "Te queda {left} de {limit} mensajes de WhatsApp de tu plan este mes. | Te quedan {left} de {limit} mensajes de WhatsApp de tu plan este mes.",
-      "notIncluded": "Tu plan no incluye mensajes de WhatsApp. Los mensajes siguen llegando aquí, pero no se puede enviar nada hasta que mejores el plan.",
       "erased": "Se han borrado los datos de este número.",
       "needsAttention": "Necesita atención"
     },
@@ -129,10 +125,8 @@
       "discard": "Descartar",
       "blocked": {
         "not_connected": "WhatsApp no está conectado: conecta el número en Ajustes para enviar.",
-        "cap_reached": "Los mensajes de WhatsApp de tu plan de este mes están gastados: no se puede enviar nada hasta el mes que viene.",
         "unconfigured": "Este Hub no llega a erplora.com, así que desde él no se puede enviar nada."
       },
-      "notIncluded": "Tu plan no incluye mensajes de WhatsApp: no se puede enviar nada.",
       "reconnectNeeded": "Hay que reconectar el número en Ajustes para enviar."
     },
     "templates": {
@@ -264,13 +258,7 @@
       "reconnectNeeded": "Hay que reconectar",
       "notConnectedHint": "Conecta el número de WhatsApp del negocio: los mensajes llegarán aquí.",
       "reconnectHint": "WhatsApp retiró el permiso: vuelve a conectar el número. Hasta entonces no se puede enviar nada.",
-      "month": "Este mes",
-      "sent": "Mensajes enviados",
-      "usage": "{used} de {count} mensaje enviado | {used} de {count} mensajes enviados",
-      "notIncluded": "Tu plan no incluye mensajes de WhatsApp.",
-      "notReported": "erplora.com todavía no ha informado de los mensajes de este mes.",
-      "capReached": "Has usado todos los mensajes de tu plan este mes.",
-      "nearCap": "Te queda {left} de {limit} mensajes de tu plan este mes. | Te quedan {left} de {limit} mensajes de tu plan este mes.",
+      "billing": "Meta cobra a tu negocio sus mensajes de WhatsApp: para enviar plantillas, tu cuenta de Meta necesita un método de pago.",
       "templatesTitle": "Plantillas de Meta",
       "loadError": "No se pudo cargar el canal.",
       "connection": {

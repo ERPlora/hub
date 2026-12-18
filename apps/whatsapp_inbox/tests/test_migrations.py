@@ -208,3 +208,25 @@ def test_0014_writes_down_who_assigned_a_conversation_and_when_and_goes_back(dat
 
     assert not ASSIGNED_COLUMNS & columns(database, "whatsapp_inbox_conversation")
     assert old.get_model(APP, "Conversation").objects.using(database.alias).count() == 1
+
+
+PLAN_BEFORE = [(APP, "0014_conversation_assigned_by_at")]
+PLAN_AFTER = [(APP, "0015_channel_without_plan_messages")]
+PLAN_COLUMNS = {"monthly_limit", "monthly_usage", "usage_month"}
+
+
+def test_0015_leaves_the_plan_s_figures_in_the_database_only_and_goes_back(database):
+    old = migrate(database, PLAN_BEFORE)
+    old.get_model(APP, "Channel").objects.using(database.alias).create(status="connected", monthly_limit=150, version=3)
+
+    new = migrate(database, PLAN_AFTER)
+
+    # The code of before still reads them while the deploy migrates; a row written from now on gets their default.
+    assert PLAN_COLUMNS <= columns(database, "whatsapp_inbox_channel")
+    Channel = new.get_model(APP, "Channel")
+    Channel.objects.using(database.alias).all().delete()
+    Channel.objects.using(database.alias).create(status="connected", version=4)
+
+    back = migrate(database, PLAN_BEFORE)
+    row = back.get_model(APP, "Channel").objects.using(database.alias).get()
+    assert (row.version, row.monthly_limit, row.monthly_usage, row.usage_month) == (4, 0, 0, "")

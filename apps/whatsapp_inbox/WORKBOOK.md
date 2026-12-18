@@ -81,8 +81,7 @@ WhatsApp Manager a crear las plantillas saca al dueño de la app para lo que hac
 Aquí están las conversaciones con tus clientes, primero la de actividad más reciente, con su estado, a quién está
 asignada y cuántos mensajes quedan sin leer. Busca por contacto o teléfono (por teléfono, solo quien ve el contacto
 de los clientes), o filtra por estado, asignación o sin leer. Al abrir una, su hilo sale en un panel encima de la lista: desde ahí contestas, envías una plantilla, la
-asignas, cambias su estado o dejas una nota interna. Encima de la lista, los avisos del número y de los mensajes del
-plan.
+asignas, cambias su estado o dejas una nota interna. Encima de la lista, los avisos del número.
 
 #### Detalle
 Menú **Bandeja de WhatsApp → Bandeja de entrada** (título «Bandeja de WhatsApp»). La ven todos los
@@ -115,20 +114,14 @@ la línea «Escribe un mensaje…», con el icono de la nota interna al lado, qu
 horas cerrada, el redactor lo dice encima («Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp
 solo deja escribirle con una plantilla aprobada.») y solo envía **Plantilla**: la respuesta queda en solo lectura, sin
 nada que invite a escribir, y lo que ya estaba escrito cuando la ventana se cerró sigue a la vista. Con el número sin
-conectar o por reconectar, los mensajes del plan gastados o sin erplora.com, lo mismo, y **Plantilla** también se
+conectar o por reconectar o sin erplora.com, lo mismo, y **Plantilla** también se
 apaga. La **Nota interna** se puede dejar siempre. Solo el propietario y el administrador ven **Borrar datos de este
 número**.
 
 Avisos encima de la lista: «Reconectando…» mientras vuelve la conexión en vivo; el número sin
 conectar («WhatsApp no está conectado. Conecta el número del negocio en Ajustes para recibir y enviar
 mensajes.») o por reconectar («WhatsApp pide volver a conectar el número en Ajustes: hasta entonces no se
-puede enviar nada.»), los dos con **Ir a Ajustes** para quien puede configurar; desde el 80 % de los mensajes
-del mes, los que quedan («Te quedan 30 de 150 mensajes de WhatsApp de tu plan este mes.»); los mensajes del plan
-gastados este mes («Has usado todos los mensajes de WhatsApp de tu plan este mes. Los mensajes siguen
-llegando aquí, pero no se pueden enviar hasta el mes que viene o hasta que mejores el plan.») o un plan que
-no incluye ninguno («Tu plan no incluye mensajes de WhatsApp. Los mensajes siguen llegando aquí, pero no se
-puede enviar nada hasta que mejores el plan.»), los tres con **Mejorar el plan** para el propietario, en
-el navegador (en la app instalada no está: lo que vende solo está en la web, y en erplora.com solo compra el propietario).
+puede enviar nada.»), los dos con **Ir a Ajustes** para quien puede configurar.
 Vacía: «Sin conversaciones.», a la vista bajo el buscador también en el móvil; con búsqueda o filtro:
 «Sin resultados»; cargando: indicador; error de lista: el motivo con **Reintentar**; error del panel: el
 motivo que da el Hub o «No se pudo cargar la conversación»; una foto o una nota de voz que no carga: «No se ha
@@ -136,20 +129,17 @@ podido cargar la imagen.» o «No se ha podido cargar la nota de voz.», con **A
 
 ### Ajustes
 Solo para el propietario y el administrador. En **Tu número** conectas, vuelves a conectar o desconectas el
-WhatsApp del negocio; en **Este mes** ves los mensajes enviados frente a los de tu plan; en **¿Para qué lo usas?**
+WhatsApp del negocio y ves que los mensajes te los cobra Meta; en **¿Para qué lo usas?**
 (con Citas o Reservas) enciendes las respuestas automáticas que reservan citas o mesas; y en **Plantillas de Meta**
 creas, editas y borras las plantillas y ves qué dice Meta de cada una.
 
 #### Detalle
 Menú **Bandeja de WhatsApp → Ajustes** (título «Ajustes del canal»), solo propietario y
-administrador. Tres bloques: **Tu número** («Conectado» con el número y el nombre del negocio, «Sin
-conectar» o «Hay que reconectar»; sin conectar o por reconectar, «Comprobando con erplora.com…» y luego
-**Conectar WhatsApp** o **Volver a conectar**, o el motivo por el que todavía no se puede; conectado o por
-reconectar, **Desconectar**, que pregunta antes); **Este mes** (los mensajes
-enviados frente a los del plan; desde el 80 %, «Te quedan 30 de 150 mensajes de tu plan este mes.», y en el tope
-«Has usado todos los mensajes de tu plan este mes.»; si el plan no incluye ninguno, «Tu plan no incluye mensajes de
-WhatsApp.»; antes de que erplora.com hable, «erplora.com todavía no ha informado de los mensajes de este mes.»; desde
-el 80 % y en el tope, **Mejorar el plan**, que abre los planes de erplora.com, solo para el propietario y en el navegador); y **Plantillas de Meta**: tabla con **Nombre**,
+administrador. Dos bloques: **Tu número** («Conectado» con el número y el nombre del negocio, «Sin
+conectar» o «Hay que reconectar»; debajo, siempre, «Meta cobra a tu negocio sus mensajes de WhatsApp: para enviar
+plantillas, tu cuenta de Meta necesita un método de pago.»; sin conectar o por reconectar, «Comprobando con
+erplora.com…» y luego **Conectar WhatsApp** o **Volver a conectar**, o el motivo por el que todavía no se puede;
+conectado o por reconectar, **Desconectar**, que pregunta antes); y **Plantillas de Meta**: tabla con **Nombre**,
 **Idioma**, **Categoría** (Utilidad, Marketing, Autenticación), **Estado en Meta** (Sin enviar a Meta,
 Aprobada, En revisión, Rechazada, Pausada por Meta, Desactivada por Meta, Borrada en WhatsApp Manager;
 debajo, cuando toca, «Enviándose a Meta…», «No aceptada: …», «Cambios sin enviar: …» o «Borrándose en
@@ -207,7 +197,6 @@ cambios» cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás
 | WHATSAPP_INBOX-F10 | Borrar los datos de un número sin ficha | hecho | comun |
 | WHATSAPP_INBOX-F11 | Borrar los datos de una clienta desde su ficha | hecho | comun |
 | WHATSAPP_INBOX-F12 | Unir dos fichas de la misma clienta | hecho | comun |
-| WHATSAPP_INBOX-F13 | Ver el consumo del mes y llegar al tope | hecho | comun |
 | WHATSAPP_INBOX-F14 | Activar «Reservar citas» | hecho | peluqueria |
 | WHATSAPP_INBOX-F15 | Activar «Reservar mesa» | hecho | restaurante |
 | WHATSAPP_INBOX-F16 | Decidir si las reservas por WhatsApp se confirman solas | hecho | comun |
@@ -295,7 +284,6 @@ Pasos:
    en **Sin leer**; si uno llegó vacío (foto del historial anunciada antes de tiempo) y después llega
    completo, se completa en su sitio.
 5. Si la conversación estaba pendiente o cerrada, vuelve a **Abierta**.
-6. Con los mensajes del plan gastados, el mensaje llega igual: el tope solo limita lo que se envía.
 Entra: cada mensaje que erplora.com recibe de Meta para este negocio.
 Sale: una conversación por número y el mensaje guardado; aviso `whatsapp_inbox.message.received`.
 Si falla: si el Hub no contesta, erplora.com guarda el mensaje y lo vuelve a entregar; un número que no
@@ -484,38 +472,6 @@ Sale: las conversaciones, en la ficha que queda.
 Si falla: el aviso se reintenta; repetirlo no cambia nada.
 Implicados: Clientes
 
-### WHATSAPP_INBOX-F13 Ver el consumo del mes y llegar al tope
-Estado: hecho
-Actor: todos (aviso), propietario y administrador (Ajustes)
-Pantalla: Bandeja de entrada, Ajustes
-Pasos:
-1. **Ajustes → Este mes** enseña los mensajes enviados este mes frente a los del plan; los dos
-   números los pone erplora.com. Si el plan no incluye mensajes de WhatsApp, lo dice («Tu plan no incluye
-   mensajes de WhatsApp.»), nunca que no tiene límite; desde el 80 % de los del plan, por ejemplo, «Te quedan 30
-   de 150 mensajes de tu plan este mes.» con **Mejorar el plan** (para el propietario, en el navegador; en la app instalada no está); en el tope, «Has usado todos los mensajes de tu
-   plan este mes.»; antes de que erplora.com hable, «erplora.com todavía no ha informado de los mensajes de este
-   mes.».
-2. Desde el 80 % de los mensajes del mes, la bandeja lo avisa encima de la lista, por ejemplo, «Te quedan 30 de 150
-   mensajes de WhatsApp de tu plan este mes.»; el propietario ve, en el navegador, **Mejorar el plan**, que
-   abre los planes de erplora.com ya dentro con su cuenta. Por debajo del 80 %, nada. La cuenta se mueve
-   sola, sin recargar.
-3. En el tope (con un plan que no incluye ninguno, desde el primer mensaje), la bandeja lo avisa encima de
-   la lista y **Enviar** lo explica en vez de enviar («Tu plan no incluye mensajes de WhatsApp: no se puede
-   enviar nada.» cuando el plan no incluye ninguno); el propietario ve, en el navegador, **Mejorar el
-   plan**, que abre los planes de erplora.com ya dentro con su cuenta.
-4. Lo que escriben los clientes se sigue guardando.
-5. Al cambiar de mes (el de erplora.com, que cuenta los mensajes en UTC: en España, a la 1:00 o las 2:00 del día 1) el
-   aviso se va aunque erplora.com aún no haya hablado; si el plan no incluye mensajes, sigue.
-Entra: el consumo y el tope del mes que manda erplora.com (0: el plan no incluye ninguno).
-Sale: el aviso en la bandeja y en Ajustes; nada se guarda.
-Si falla: si erplora.com rechaza un envío por el tope (las cifras del Hub iban por detrás), el mensaje no
-llega a Meta ni se cuenta, queda «No entregado» y lo dice con «Los mensajes de WhatsApp de tu plan de este mes
-están gastados: no se puede enviar nada hasta el mes que viene.», nunca como motivo de Meta; si pide ir más
-despacio, no es el tope: el mensaje queda «No enviado» con **Reintentar**. Si el pase de **Mejorar el plan** no llega
-(un error, 8 segundos sin respuesta o una sesión abierta sin la cuenta), se abre la dirección de siempre: erplora.com pide
-entrar con la cuenta y sigue hasta los planes.
-Implicados: erplora.com, BASE-F11, BASE-F104
-
 ### WHATSAPP_INBOX-F14 Activar «Reservar citas»
 Estado: hecho
 Actor: propietario, administrador
@@ -663,15 +619,15 @@ Pasos:
 2. Su conversación queda marcada «Necesita atención», que se ve junto a su nombre en la bandeja, y la campana la
    cuenta entre los clientes que esperan respuesta.
 3. No se le manda nada más en ese turno.
-4. La marca se pone solo en ese caso y cuando la respuesta automática no contesta porque se gastaron los
-   mensajes del plan del mes o el número no está conectado; cuando es el propio asistente quien contesta que
-   alguien del negocio le responderá, la conversación no se marca.
+4. La marca se pone solo en ese caso (también cuando el asistente no contesta porque se gastaron sus mensajes del
+   plan de este mes) y cuando la respuesta automática no contesta porque el número no está conectado; cuando es el
+   propio asistente quien contesta que alguien del negocio le responderá, la conversación no se marca.
 5. La marca se quita en cuanto alguien del negocio le contesta (desde la bandeja o desde el móvil) o la deja
    pendiente o cerrada.
 Entra: lo que contestó el asistente en ese turno.
 Sale: una disculpa y la marca de atención (`whatsapp_inbox.conversation.flagged`).
 Si falla: si la marca no se puede poner, la disculpa sale igual y el mensaje sigue sin leer en la bandeja.
-Implicados: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F13, WHATSAPP_INBOX-F24
+Implicados: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F24, BASE-F104
 
 ### WHATSAPP_INBOX-F21 La clienta pide cita por WhatsApp
 Estado: hecho
@@ -696,9 +652,7 @@ y, tras el sí, cita confirmada o pendiente (Citas, `appointment.appointment.cre
 por WhatsApp; nunca en la ficha de otra persona aunque el mensaje la nombre: la ficha la pone la automatización y el
 asistente no puede cambiarla. Los servicios y su duración salen del catálogo de Servicios; las horas libres, de Citas,
 las de una clienta (la antelación mínima cuenta y nada se solapa).
-Si falla: F20; sin hueco, se le dice por qué y se le ofrecen otros. Con los mensajes del plan del mes
-gastados no recibe nada (ni acuse, ni respuesta, ni cita) y su mensaje queda en la bandeja con «Necesita
-atención» (F13).
+Si falla: F20; sin hueco, se le dice por qué y se le ofrecen otros.
 Implicados: APPOINTMENT-F02, APPOINTMENT-F18, CUSTOMER-F10, CUSTOMER-F26, FLOW-F37, FLOW-F38, WHATSAPP_INBOX-F16,
 WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
@@ -718,8 +672,7 @@ Pasos:
 Entra: el mensaje y la última cita de esa clienta.
 Sale: la cita anulada o movida en Citas como si la anulara o moviera ella misma
 (`appointment.appointment.cancelled`, `appointment.appointment.rescheduled`); nunca la de otra persona.
-Si falla: F20; si Citas lo rechaza, se le explica. Con los mensajes del plan del mes gastados no se anula ni
-se mueve nada, no recibe respuesta y la conversación queda con «Necesita atención» (F13).
+Si falla: F20; si Citas lo rechaza, se le explica.
 Implicados: APPOINTMENT-F04, APPOINTMENT-F06, FLOW-F28, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F23 La clienta recibe el aviso cuando el salón confirma
@@ -749,7 +702,7 @@ Sale: un WhatsApp a la clienta, que se ve en su conversación de la bandeja (`wh
 el mismo aviso nunca sale dos veces.
 Si falla: el motivo queda en el historial de la automatización y nada se ve en la Agenda. Sin teléfono en la
 ficha o sin conversación con ese número, la automatización se para en su paso, sin error; fuera de las 24
-horas sin la plantilla aprobada, con el número sin conectar o con los mensajes del mes gastados, se para con
+horas sin la plantilla aprobada o con el número sin conectar, se para con
 el motivo. Lo que Meta rechace después se ve en la conversación («No entregado»).
 Implicados: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WHATSAPP_INBOX-F14,
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
@@ -777,9 +730,7 @@ con el teléfono desde el que escribe y el nombre que dé en el mensaje (si no d
 su ficha o, si su teléfono no tiene, a una nueva de origen WhatsApp (Clientes), y respuesta por WhatsApp; nunca a la
 ficha de otra persona aunque el mensaje la nombre, ni con otro teléfono aunque el mensaje lo dé: la ficha y el
 teléfono los pone la automatización y el asistente no puede cambiarlos.
-Si falla: F20; sin plazas o con demasiados comensales, se le explica. Con los mensajes del plan del mes
-gastados no recibe nada (ni acuse, ni respuesta, ni reserva) y su mensaje queda en la bandeja con
-«Necesita atención» (F13).
+Si falla: F20; sin plazas o con demasiados comensales, se le explica.
 Implicados: RESERVATION-F05, RESERVATION-F14, RESERVATION-F17, CUSTOMER-F10, FLOW-F37, FLOW-F38,
 WHATSAPP_INBOX-F16, WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
@@ -801,8 +752,7 @@ en Reservas, y la respuesta por WhatsApp; nunca la de otra persona: el cambio y 
 la ficha de su número, que pone la automatización y el asistente no puede cambiar ni quitar, así que Reservas rechaza
 la de una reserva que no es suya aunque se apruebe, y la tarjeta de **Esperan tu respuesta** dice de quién es la
 reserva antes de tu **Aprobar**.
-Si falla: F20; si Reservas lo rechaza, se le explica. Con los mensajes del plan del mes gastados no se cambia ni se
-anula nada, no recibe respuesta y la conversación queda con «Necesita atención» (F13).
+Si falla: F20; si Reservas lo rechaza, se le explica.
 Implicados: RESERVATION-F09, RESERVATION-F18, FLOW-F28, FLOW-F38, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F24
 
 ### WHATSAPP_INBOX-F26 El cliente recibe el aviso cuando el restaurante confirma
@@ -831,7 +781,7 @@ Sale: un WhatsApp al cliente, que se ve en su conversación de la bandeja (`what
 el mismo aviso nunca sale dos veces.
 Si falla: el motivo queda en el historial de la automatización y nada se ve en Reservas. Sin teléfono en la
 reserva o sin conversación con ese número, la automatización se para en su paso, sin error; fuera de las 24
-horas sin la plantilla aprobada, con el número sin conectar o con los mensajes del mes gastados, se para con
+horas sin la plantilla aprobada o con el número sin conectar, se para con
 el motivo. Lo que Meta rechace después se ve en la conversación («No entregado»). Un negocio sin Reservas no
 ve esta automatización.
 Implicados: RESERVATION-F07, RESERVATION-F19, FLOW-F31, FLOW-F33, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F29,
@@ -909,8 +859,7 @@ negocio: vuelve a elegirlo con Editar.». Si Meta no la acepta o pide esperar, l
 dice «No aceptada: …» con el motivo de Meta («Meta no ha contestado. Inténtalo de nuevo en unos
 minutos.» cuando Meta no contesta: nunca culpa a ERPlora) y se corrige con **Editar** o se repite con
 **Volver a enviar a Meta**. Si erplora.com no contesta, la lista lo dice y **Volver a enviar a Meta** la
-entrega otra vez con la misma clave (también sola, a los pocos minutos, mientras erplora.com no conteste): nunca se registra dos veces. Con
-el mes gastado se puede crear igual.
+entrega otra vez con la misma clave (también sola, a los pocos minutos, mientras erplora.com no conteste): nunca se registra dos veces.
 Implicados: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F30 Editar una plantilla
@@ -979,9 +928,9 @@ respuesta automática (F21, F22, F24, F25): la negrita `**así**` como `*así*`,
 en vez de dos y un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente.
 Si falla: si no se puede ni guardar, el redactor conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.»,
 el motivo y **Reintentar**, que lo envía con la misma clave: han pasado más de 24 horas desde el último mensaje del
-cliente («Han pasado más de 24 horas…»), o el número no está conectado, el mes está gastado o el Hub no llega a
+cliente («Han pasado más de 24 horas…»), o el número no está conectado o el Hub no llega a
 erplora.com (el redactor lo dice antes de escribir).
-Si erplora.com lo rechaza (número bloqueado, tope del mes…), la burbuja dice «No entregado» y su motivo; si
+Si erplora.com lo rechaza (número bloqueado…), la burbuja dice «No entregado» y su motivo; si
 erplora.com no tiene conectado el número del negocio, lo dice el Hub con sus palabras («WhatsApp no está
 conectado: conecta el número en Ajustes para enviar.»), nunca como motivo de Meta.
 Si erplora.com no contesta, no confirma o pide ir más despacio, la burbuja dice «No enviado» con
@@ -1143,10 +1092,10 @@ Sale: un WhatsApp a la clienta, que se ve en su conversación de la bandeja (`wh
 recordatorio nunca sale dos veces; la marca «Confirmada por la clienta» (`appointment.appointment.customer_confirmed`)
 o la anulación de la clienta (`appointment.appointment.cancelled`) (APPOINTMENT-F30) y la respuesta en su conversación.
 Si falla: el motivo queda en el historial de la automatización y nada se ve en la Agenda. Sin teléfono en la ficha,
-sin la plantilla aprobada, con el número sin conectar o con los mensajes del mes gastados (F13), se para con el
+sin la plantilla aprobada o con el número sin conectar, se para con el
 motivo. Lo que Meta rechace después se ve en la conversación («No entregado»).
 Implicados: APPOINTMENT-F03, APPOINTMENT-F06, APPOINTMENT-F30, CUSTOMER-F11, FLOW-F31, FLOW-F33,
-WHATSAPP_INBOX-F13, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
+WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
 WHATSAPP_INBOX-F38
 
 ## Servicios: lo que entra y lo que sale
@@ -1166,7 +1115,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.conversation.list` | Conversaciones, con búsqueda por contacto o teléfono y filtros de estado, asignación, sin leer, quién espera respuesta y ficha | F05, F09 |
 | `whatsapp_inbox.conversation.detail` | Una conversación (por id, número o nombre) con su ficha, su asignación y si la ventana de 24 h está abierta | F05 |
 | `whatsapp_inbox.conversation.by_phone` | La conversación de un número exacto (formato internacional), o ninguna: para avisar desde otra app | F23, F26 |
-| `whatsapp_inbox.conversation.summary` | Abiertas, sin leer y esperando respuesta, y si el tope del mes está gastado | F09, F13 |
+| `whatsapp_inbox.conversation.summary` | Abiertas, sin leer y esperando respuesta | F09 |
 | `whatsapp_inbox.conversation.count_awaiting_reply` | Cuántos clientes esperan respuesta (abiertas con el último mensaje del cliente o marcadas «Necesita atención»): lo cuenta la campana | F09 |
 | `whatsapp_inbox.conversation.notices` | Los clientes que esperan respuesta en una conversación sin asignar o asignada a quien pregunta (sin una persona detrás, como una llave de API o una automatización, todos), del más reciente al más antiguo, con quién, lo último que escribió y cuándo: los avisos del dispositivo | F09 |
 | `whatsapp_inbox.conversation.count_assigned` | Cuántas conversaciones asignadas a quien pregunta por otra persona esperan respuesta: lo cuenta la campana; no es herramienta del asistente ni tiene ruta | F07 |
@@ -1178,7 +1127,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.template_sample.detail` | El archivo de una cabecera por su id, como lo devolvió al guardarlo (nombre, foto, vídeo o documento y tamaño); solo el del negocio que pregunta | F29, F30 |
 | `whatsapp_inbox.note.get` | Una nota interna por su id, con su texto: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | F36 |
 | `whatsapp_inbox.template.get` | Una plantilla del negocio por su id con su nombre y su idioma («recordatorio (es)»), también una borrada aquí que Meta aún tiene: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | F30, F31 |
-| `whatsapp_inbox.channel.get` | El estado del número y el consumo del mes | F01, F02, F13 |
+| `whatsapp_inbox.channel.get` | El estado del número, el número y su nombre | F01, F02 |
 | `whatsapp_inbox.channel.health` | Si el número está conectado (`ok`), WhatsApp pide volver a conectarlo (`no_signal`) o no hay número (`not_configured`): lo que lee la fila de cómo está funcionando el negocio del Inicio, con «Conectar WhatsApp» hacia los ajustes (`WhatsappInboxConfig.health`); no es herramienta del asistente ni tiene ruta en la API | BASE-F02 |
 | `whatsapp_inbox.agent.list` | Las personas del negocio a las que se puede asignar una conversación | F07 |
 
@@ -1287,9 +1236,7 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
 ### Modelo
 
 - `Channel` (una fila por negocio): estado del número (`not_connected`, `connected`, `reconnect_needed`),
-  número y nombre, tope y consumo del mes (`monthly_limit`, `monthly_usage`, `usage_month` `AAAA-MM`; 0 = el
-  plan no incluye ninguno, nunca sin límite, y antes de la primera foto, `synced_at` vacío, no se supone
-  tope: `Channel.cap_reached`) y la
+  número y nombre y la
   `version` de la última foto de erplora.com **de ese negocio** (una igual o más vieja se ignora). Cada negocio
   tiene su BD (desde el corte S5, hub#602) y una sola fila en ella: dos primeras fotos a la vez crean una y la otra
   la encuentra. Solo la escribe lo que dice erplora.com: su foto y su respuesta al conectar o desconectar desde
@@ -1406,14 +1353,13 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   a la BD de otro hub. El barrido pasa por el mismo camino, dentro del `use_hub` de cada negocio
   (`tests/test_resume_per_business.py`).
 - **Un mensaje nunca es «enviado» sin el id de Meta.** Respuestas de erplora.com: 200 con
-  `wa_message_id` → `sent`; 409 → `failed` con su motivo (`whatsapp.cap_reached` se guarda como
-  `whatsapp_inbox.cap_reached`; `whatsapp.reconnect_needed`, el 190 de Meta, como
+  `wa_message_id` → `sent`; 409 → `failed` con su motivo (`whatsapp.reconnect_needed`, el 190 de Meta, como
   `whatsapp_inbox.reconnect_needed` con el texto del Hub (`RECONNECT_NEEDED`), nunca el de Meta, y la burbuja
   lo dice como **Tu número** mientras el canal siga `reconnect_needed`; `whatsapp.not_connected`, erplora.com sin
   número del negocio, como `whatsapp_inbox.channel_not_connected` con el texto del Hub (`NOT_CONNECTED`; la burbuja,
   el de la caja de respuesta), nunca como motivo de Meta; cualquier otro como
   `whatsapp_inbox.send_refused`, con el motivo de Meta); conexión fallida o un
-  4xx que no es 409 (también un 429: ir más despacio no es el tope) → no ha salido (`sending`,
+  4xx que no es 409 (también un 429, ir más despacio) → no ha salido (`sending`,
   `whatsapp_inbox.saas_unreachable`); 5xx, tiempo de lectura agotado o 200 sin id → no se sabe
   (`sending`, `whatsapp_inbox.send_unknown`). Los dos últimos se reintentan **con la misma clave** («No
   enviado · Reintentar», `message.retry`): erplora.com nunca envía dos veces la misma clave. Un error de
@@ -1431,12 +1377,15 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   de una plantilla guarda el código del Hub (`error_code`, `submit_error_code`) y, solo en un rechazo que el Hub
   no nombra (`whatsapp_inbox.send_refused`, `whatsapp_inbox.template_refused`), las palabras de Meta o de
   erplora.com tal como llegaron (`error_message`, `submit_error`). Las palabras del Hub para sus códigos
-  (`cap_reached`, `reconnect_needed`, `saas_unreachable`, `send_unknown`, `conversation_erased`,
+  (`reconnect_needed`, `saas_unreachable`, `send_unknown`, `conversation_erased`,
   `meta_unreachable`, `meta_rate_limited`, `channel_not_connected`; con `saas_unreachable` y `send_unknown`,
-  las del borrado mientras la plantilla se está borrando) se ponen al leer (`message.list`, `template.list` y
-  las respuestas de sus escrituras), en el idioma de quien mira. Así el reintento del worker, que escribe en
+  las del borrado mientras la plantilla se está borrando) y para el 131042 de Meta, que llega como estado `failed`
+  cuando la cuenta de Meta del negocio no tiene método de pago y Meta no envía la plantilla
+  (`META_PAYMENT_MISSING`, que la burbuja enseña tal cual, sin «Motivo de Meta»), se ponen al leer
+  (`message.list`, `template.list` y las respuestas de sus escrituras), en el idioma de quien mira. Así el reintento del worker, que escribe en
   inglés, no cambia el idioma de lo que ve la persona, y una fila de antes, con el texto ya guardado, se lee
-  igual por su código.
+  igual por su código. Un código del Hub que ya no nombra, guardado sin palabras, se lee como el rechazo de
+  erplora.com («erplora.com no ha enviado el mensaje.»).
 - **La lista de Meta nunca pisa al Hub**: una plantilla `DRAFT` que va de camino conserva lo escrito, un
   cambio pendiente espera en `draft` (el veredicto de Meta nunca cae sobre un texto cambiado después) y
   una borrada aquí no vuelve (ni por nombre mientras su borrado está `pending`, ni por su `meta_id`).
@@ -1483,9 +1432,9 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   la dé, y la tarjeta dice los botones por cuántos son, nunca por su código.
 - La ventana de 24 h se cuenta desde el último mensaje **del cliente** (`last_inbound_at`), en el
   servidor; fuera de ella, `message.send` con texto da 409 `whatsapp_inbox.window_closed`. Sin
-  `SAAS_INTERNAL_URL`, sin número conectado o con el mes gastado no se guarda nada (409
-  `whatsapp_inbox.saas_unconfigured`, `whatsapp_inbox.channel_not_connected`,
-  `whatsapp_inbox.cap_reached`). Recibir no mira el tope.
+  `SAAS_INTERNAL_URL` o sin número conectado no se guarda nada (409
+  `whatsapp_inbox.saas_unconfigured`, `whatsapp_inbox.channel_not_connected`). Ningún tope cuenta los mensajes:
+  los cobra Meta al negocio.
 - Una plantilla `MARKETING` exige la ficha viva de la conversación o, si no hay conversación, la única
   ficha viva de ese número, con el consentimiento `marketing` por `whatsapp` en vigor (el último hecho
   de Clientes); 409 `whatsapp_inbox.marketing_consent_missing`.
@@ -1508,9 +1457,7 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
 - `message.received` dice a qué mensaje **del Hub** contesta (`reply_to_message_id`: solo uno con
   `origin=hub` de esa conversación) y la opción (`reply_id`), los dos siempre presentes. Ningún evento
   lleva el número, el nombre ni el texto: el outbox se guarda días después de un borrado.
-- Zona horaria: las horas de la bandeja, en la del negocio (`useBusinessZone`, hub#779); el mes del tope es el de
-  erplora.com, que lo cuenta en UTC y rechaza por él (`usage_month`): el Hub lo lee en ese mismo reloj
-  (`clock.allowance_month`, hub#771), porque en el del negocio llamaría gastado o nuevo a un mes horas antes que él.
+- Zona horaria: las horas de la bandeja, en la del negocio (`useBusinessZone`, hub#779).
 - **Las 32 herramientas del asistente dicen sus `asks`** en `en` y `es` (hub#1108): `whatsapp_inbox` está en
   `LIVE_ASSISTANT_ASKS_REQUIRED`, y `base/tests/test_assistant_asks.py` exige que cada frase traiga su herramienta entre
   las diez primeras, rol a rol. `tests/test_assistant_asks.py` mide con las frases reales de la QA de la capa 2
@@ -1590,12 +1537,12 @@ número de pruebas en `tests/e2e/whatsapp-inbox-erplora.spec.ts`:
    envió el mensaje (su `Idempotency-Key`)**: erplora.com la manda siempre, porque un estado puede llegar
    antes que su respuesta al envío y solo la clave lo casa. Respuesta 200
    `{"updated": true|false, "status": "…"}`; un mensaje desconocido es 200 con `updated: false`.
-3. `PUT /internal/whatsapp/channel` → `whatsapp_inbox.channel.sync`, cada vez que cambia el número, el
-   consumo o una plantilla (también cuando Meta cambia un veredicto: erplora.com escucha su aviso):
+3. `PUT /internal/whatsapp/channel` → `whatsapp_inbox.channel.sync`, cada vez que cambia el número o una
+   plantilla (también cuando Meta cambia un veredicto: erplora.com escucha su aviso):
 
    ```json
    {"hub": "a", "version": 42, "status": "connected", "phone_number": "+34910000000",
-    "display_name": "Peluquería Ana", "monthly_limit": 150, "monthly_usage": 12, "usage_month": "2026-10",
+    "display_name": "Peluquería Ana",
     "templates": [{"name": "recordatorio", "language": "es", "category": "UTILITY", "status": "APPROVED",
                    "header_format": "TEXT", "header": "Tu cita", "body": "Hola {{1}}, te esperamos el {{2}}.",
                    "body_examples": ["Ana", "viernes"], "footer": "",
@@ -1606,8 +1553,8 @@ número de pruebas en `tests/e2e/whatsapp-inbox-erplora.spec.ts`:
    → 200 `{"applied": true|false, "version": 42}`. `templates: null` deja las plantillas como están;
    una lista las sustituye (las que faltan quedan `DELETED`), sin pisar lo que el Hub tiene de camino ni
    traer de vuelta lo borrado aquí. `header_format`: vacío, `TEXT`, `IMAGE`, `VIDEO`, `DOCUMENT` o
-   `LOCATION`. Una `version` igual o menor que la guardada no se aplica. El historial que trae la
-   conexión no gasta cupo: `monthly_usage` cuenta solo lo que envía el negocio.
+   `LOCATION`. Una `version` igual o menor que la guardada no se aplica. Un campo que el Hub no conoce se
+   ignora.
 4. La clave `whatsapp` de la **foto de estado** (`PUT /internal/hubs/{id}/state`): el mismo cuerpo que la
    puerta 3 (sin `hub`), con la `version` de la foto; `base` se la pasa a `whatsapp_inbox.channel.sync`.
 
@@ -1636,14 +1583,14 @@ erplora.com, con su webhook de Meta (`saas/whatsapp/internal.py`; su WORKBOOK,
    el mensaje en camino con `whatsapp_inbox.meta_unreachable`, dicho como de Meta.
 
    Respuestas: 200 `{"wa_message_id": "wamid…"}` (aceptado por Meta); 409
-   `{"error": {"code": "whatsapp.cap_reached" | "whatsapp.not_connected" | "whatsapp.reconnect_needed" |
+   `{"error": {"code": "whatsapp.not_connected" | "whatsapp.reconnect_needed" |
    "whatsapp.window_closed" | "whatsapp.template_not_approved" | "whatsapp.recipient_blocked" |
    "whatsapp.meta_rejected", "message": "…"}}` = no ha salido (`reconnect_needed`: el permiso caducó o se
    retiró, el 190 de Meta, y erplora.com marca el número «Hay que reconectar» con foto nueva; `meta_rejected`:
    otro rechazo de Meta, con su motivo);
    un 4xx que no es 409 (también 429) = no ha salido; 5xx o sin respuesta = no se sabe. erplora.com
-   **nunca envía dos veces la misma clave** (devuelve el `wa_message_id` que ya tenía) y **reserva el
-   cupo del mes de forma atómica al aceptar**: dos envíos simultáneos no pueden pasar ambos el tope.
+   **nunca envía dos veces la misma clave** (devuelve el `wa_message_id` que ya tenía). No cuenta los mensajes ni
+   los frena: los cobra Meta al negocio.
 6. `POST {SAAS_INTERNAL_URL}/internal/whatsapp/erase`:
 
    ```json
@@ -1877,10 +1824,10 @@ el **Aprobar** se comprueba la cita de verdad) y en la e2e `tests/e2e/appointmen
   de «Contrato con el SaaS»): el Hub nunca llama a Meta (`PLAN-SAAS.md` §1.1 y §19, `PLAN-HUB.md` §8).
 - Las plantillas se crean en el Hub (Ajustes), y erplora.com solo las registra en Meta (puertas 8 y 9)
   (`PLAN-SAAS.md` §1.1; mercado: Odoo, WATI, Respond.io, Twilio, Gupshup, AiSensy, Interakt y Zoko).
-- El cupo de WhatsApp lo cuenta y lo frena erplora.com, y el Hub solo enseña sus cifras (`PLAN-SAAS.md` §19).
-- El aviso al 80 % del cupo: F13 avisa desde el 80 % en la bandeja y en Ajustes, con las cifras de erplora.com, como
-  el asistente (BASE-F104); WATI, respond.io, Gupshup, Zoko, Twilio, Odoo, Fresha y ActiveCampaign avisan antes de
-  agotar el saldo o el cupo; aquí el tope corta los envíos, sin paquetes ni exceso.
+- Los mensajes de WhatsApp no tienen tope por plan: ERPlora es proveedor de tecnología de Meta (Tech Provider), cada
+  negocio pone su método de pago en su propia cuenta de Meta y Meta le cobra lo que use. Sin método de pago, el número
+  contesta dentro de las 24 horas, pero Meta no envía plantillas (su error 131042). Las respuestas automáticas
+  gastan los mensajes del asistente del plan (BASE-F104), no de WhatsApp.
 
 ### Lo que queda fuera
 
@@ -1900,5 +1847,6 @@ el **Aprobar** se comprueba la cita de verdad) y en la e2e `tests/e2e/appointmen
   pueda anular reservas o cualquier cita. La excepción es el recordatorio de la cita (F39): Confirmar deja la marca
   «Confirmada por la clienta» (no cambia el estado) y Anular anula con la política de la clienta; los toca la propia
   clienta sobre su cita y se aplican al momento, sin pasar por el asistente ni esperar aprobación.
+- **No pone tope a los mensajes de WhatsApp ni los cuenta**: los cobra Meta al negocio.
 - **No hace campañas** ni envíos masivos.
 - No sincroniza grupos ni listas de difusión (límite de la coexistencia de Meta).

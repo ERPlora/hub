@@ -110,9 +110,6 @@ def connect(version: int = 1, templates: list | None = None, scope: Scope = A, *
         "status": "connected",
         "phone_number": "+34910000000",
         "display_name": "Peluquería Ana",
-        "monthly_limit": 150,
-        "monthly_usage": 10,
-        "usage_month": "2026-10",
         "templates": templates,
     }
     body.update(fields)

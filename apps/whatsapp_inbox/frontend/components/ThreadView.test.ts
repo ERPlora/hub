@@ -99,24 +99,18 @@ describe('ThreadView', () => {
     expect(failed.text()).toContain("Meta's reason: Re-engagement message");
   });
 
-  it('a send erplora.com refused for the plan’s cap says it in the Hub’s words, never as Meta’s reason (WHATSAPP_INBOX-F13)', async () => {
-    const capped = message({
-      id: 'g',
-      direction: 'outbound',
-      origin: 'hub',
-      status: 'failed',
-      error_code: 'whatsapp_inbox.cap_reached',
-      error_message: "The plan's WhatsApp messages of this month are spent.",
-    });
+  it('a template Meta refused for want of a payment method says the Hub’s words as they come, never as Meta’s reason (WHATSAPP_INBOX-F33)', async () => {
     for (const [locale, said] of [
-      ['en', "This month's WhatsApp messages of your plan are spent: nothing can be sent until next month."],
-      ['es', 'Los mensajes de WhatsApp de tu plan de este mes están gastados: no se puede enviar nada hasta el mes que viene.'],
+      ['en', 'Meta needs a payment method on your WhatsApp Business account to send templates. Add one in Meta Business Suite.'],
+      ['es', 'Meta necesita un método de pago en tu cuenta de WhatsApp Business para enviar plantillas. Añádelo en Meta Business Suite.'],
     ] as const) {
-      const s = await setup({ messages: [capped] }, locale);
+      // The server says it in the reader's language: the thread shows it whole, without «Meta's reason».
+      const unpaid = message({ id: 'p', direction: 'outbound', origin: 'hub', status: 'failed', error_code: '131042', error_message: said });
+      const s = await setup({ messages: [unpaid] }, locale);
       const error = s.bubbles()[0].find('[data-testid="whatsapp-inbox-message-error"]');
-      expect(error.attributes('data-code'), locale).toBe('whatsapp_inbox.cap_reached');
+      expect(error.attributes('data-code'), locale).toBe('131042');
       expect(error.text(), locale).toBe(said);
-      expect(s.bubbles()[0].text(), locale).not.toMatch(/Meta's reason|Motivo de Meta|The plan's WhatsApp/);
+      expect(s.bubbles()[0].text(), locale).not.toMatch(/Meta's reason|Motivo de Meta/);
     }
   });
 

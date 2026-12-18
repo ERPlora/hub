@@ -161,19 +161,6 @@ def test_when_the_assistant_says_nothing_they_get_the_apology_too(gateway, tick)
     assert Conversation.objects.get().needs_attention is True
 
 
-def test_with_the_month_s_messages_spent_nothing_goes_nothing_is_asked_and_they_wait_marked(gateway, tick):  # noqa: F811
-    restaurant()
-    connect(version=2, monthly_usage=150)
-    lucia_writes()
-
-    tick()
-
-    assert outbound() == []
-    assert gateway.sent(CHAT) == [] and gateway.sent(SEND) == []
-    assert Conversation.objects.get().needs_attention is True
-    assert Customer.objects.count() == 0
-
-
 @pytest.mark.parametrize(
     "fields",
     [
