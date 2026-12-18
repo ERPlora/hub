@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next chat\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 03:18+0100\n"
+"POT-Creation-Date: 2026-12-18 08:12+0100\n"
 "PO-Revision-Date: 2026-12-04 02:30+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -65,21 +65,21 @@ msgstr ""
 msgid "Write on the chat page"
 msgstr "Escribir en la página del chat"
 
-#: apps.py:91
+#: apps.py:95
 msgctxt "chat menu"
 msgid "Conversations"
 msgstr "Conversaciones"
 
-#: apps.py:98
+#: apps.py:102
 msgctxt "chat menu"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: apps.py:111
+#: apps.py:115
 msgid "Unread chat conversations"
 msgstr "Conversaciones del chat sin leer"
 
-#: apps.py:117
+#: apps.py:121
 #, python-format
 msgid "%(count)d unread chat conversation"
 msgid_plural "%(count)d unread chat conversations"
@@ -87,7 +87,7 @@ msgstr[0] "%(count)d conversación del chat sin leer"
 msgstr[1] "%(count)d conversaciones del chat sin leer"
 msgstr[2] "%(count)d conversaciones del chat sin leer"
 
-#: apps.py:119
+#: apps.py:123
 msgid ""
 "If nobody reads a message in 5 minutes, an email goes to whoever answers the "
 "chat."
@@ -95,16 +95,16 @@ msgstr ""
 "Si nadie lee un mensaje en 5 minutos, sale un correo a quienes contestan el "
 "chat."
 
-#: apps.py:120
+#: apps.py:124
 msgid "Read the conversations"
 msgstr "Leer las conversaciones"
 
-#: apps.py:129
+#: apps.py:133
 #, python-brace-format
 msgid "Chat · {display_name}"
 msgstr "Chat · {display_name}"
 
-#: apps.py:129
+#: apps.py:133
 msgid "New chat message"
 msgstr "Mensaje nuevo en el chat"
 
@@ -121,7 +121,7 @@ msgstr "abierto a los clientes"
 msgid "button on the website"
 msgstr "botón en la web"
 
-#: models.py:23 models.py:76
+#: models.py:23 models.py:81
 msgid "updated at"
 msgstr "actualizado el"
 
@@ -167,193 +167,194 @@ msgstr "idioma"
 msgid "key hash"
 msgstr "hash de la llave"
 
+#: models.py:62
 msgid "provisional key hash"
 msgstr "hash de la llave provisional"
 
-#: models.py:59
+#: models.py:64
 msgid "started on"
 msgstr "empezada el"
 
-#: models.py:60
+#: models.py:65
 msgid "last message"
 msgstr "último mensaje"
 
-#: models.py:62
+#: models.py:67
 msgid "last message, preview"
 msgstr "último mensaje, principio"
 
-#: models.py:65
+#: models.py:70
 msgid "unread since"
 msgstr "sin leer desde"
 
-#: models.py:67
+#: models.py:72
 msgid "answers in a row"
 msgstr "respuestas seguidas"
 
-#: models.py:69
+#: models.py:74
 msgid "emails stopped at"
 msgstr "correos dados de baja el"
 
-#: models.py:70
+#: models.py:75
 msgid "team alerted at"
 msgstr "equipo avisado el"
 
-#: models.py:72
+#: models.py:77
 msgid "emails to the team sent"
 msgstr "correos al equipo enviados"
 
-#: models.py:73
+#: models.py:78
 msgid "email to the team claimed until"
 msgstr "correo al equipo tomado hasta"
 
-#: models.py:75
+#: models.py:80
 msgid "link emailed at"
 msgstr "enlace enviado por correo el"
 
-#: models.py:79
+#: models.py:84
 msgid "chat conversation"
 msgstr "conversación del chat"
 
-#: models.py:80
+#: models.py:85
 msgid "chat conversations"
 msgstr "conversaciones del chat"
 
-#: models.py:92
+#: models.py:97
 msgctxt "chat author"
 msgid "Customer"
 msgstr "Cliente"
 
-#: models.py:93
+#: models.py:98
 msgctxt "chat author"
 msgid "Team"
 msgstr "Equipo"
 
-#: models.py:99
+#: models.py:104
 msgctxt "chat email"
 msgid "None"
 msgstr "Ninguno"
 
-#: models.py:100
+#: models.py:105
 msgctxt "chat email"
 msgid "Waiting"
 msgstr "Pendiente"
 
-#: models.py:101
+#: models.py:106
 msgctxt "chat email"
 msgid "Being sent"
 msgstr "Enviándose"
 
-#: models.py:102
+#: models.py:107
 msgctxt "chat email"
 msgid "Sent"
 msgstr "Enviado"
 
-#: models.py:103
+#: models.py:108
 msgctxt "chat email"
 msgid "Not sent"
 msgstr "No enviado"
 
 # | msgid "chat conversation"
-#: models.py:106
+#: models.py:111
 msgid "conversation"
 msgstr "conversación"
 
-#: models.py:108
+#: models.py:113
 msgid "author"
 msgstr "autor"
 
-#: models.py:109
+#: models.py:114
 msgid "author's name"
 msgstr "nombre del autor"
 
-#: models.py:110
+#: models.py:115
 msgid "text"
 msgstr "texto"
 
-#: models.py:111
+#: models.py:116
 msgid "sender's key"
 msgstr "clave del remitente"
 
-#: models.py:112
+#: models.py:117
 msgid "sent at"
 msgstr "enviado el"
 
 # | msgid "Chat closed to customers"
-#: models.py:114
+#: models.py:119
 msgid "email to the customer"
 msgstr "correo al cliente"
 
-#: models.py:117
+#: models.py:122
 msgid "email due at"
 msgstr "correo pendiente para"
 
-#: models.py:118
+#: models.py:123
 msgid "email tries"
 msgstr "intentos del correo"
 
-#: models.py:121
+#: models.py:126
 msgid "chat message"
 msgstr "mensaje del chat"
 
 # | msgid "chat settings"
-#: models.py:122
+#: models.py:127
 msgid "chat messages"
 msgstr "mensajes del chat"
 
-#: models.py:136
+#: models.py:141
 msgid "email"
 msgstr "email"
 
-#: models.py:137
+#: models.py:142
 msgid "blocked at"
 msgstr "bloqueado el"
 
-#: models.py:138
+#: models.py:143
 msgid "blocked by"
 msgstr "bloqueado por"
 
-#: models.py:141
+#: models.py:146
 msgid "blocked email"
 msgstr "correo bloqueado"
 
-#: models.py:142
+#: models.py:147
 msgid "blocked emails"
 msgstr "correos bloqueados"
 
-#: models.py:152
+#: models.py:157
 msgid "message"
 msgstr "mensaje"
 
-#: models.py:153
+#: models.py:158
 msgid "name"
 msgstr "nombre"
 
-#: models.py:154
+#: models.py:159
 msgid "type"
 msgstr "tipo"
 
-#: models.py:155
+#: models.py:160
 msgid "size"
 msgstr "tamaño"
 
-#: models.py:156
+#: models.py:161
 msgid "file"
 msgstr "archivo"
 
-#: models.py:159
+#: models.py:164
 msgid "chat file"
 msgstr "archivo del chat"
 
 # | msgid "chat settings"
-#: models.py:160
+#: models.py:165
 msgid "chat files"
 msgstr "archivos del chat"
 
-#: queries/attachments.py:28
+#: queries/attachments.py:29
 msgid "The file could not be brought. Try again."
 msgstr "No se ha podido traer el archivo. Inténtalo de nuevo."
 
-#: queries/attachments.py:29
+#: queries/attachments.py:30
 msgid "That file is no longer in this conversation."
 msgstr "Ese archivo ya no está en esta conversación."
 
@@ -365,7 +366,27 @@ msgstr "No puedes escribir en este chat."
 msgid "This conversation no longer exists."
 msgstr "Esta conversación ya no existe."
 
-#: queries/public.py:25
+#: queries/page_qr.py:29
+msgctxt "QR card"
+msgid "Chat"
+msgstr "Chat"
+
+#: queries/page_qr.py:30
+msgctxt "QR card"
+msgid "Scan to write to us"
+msgstr "Escanea para escribirnos"
+
+#: queries/page_qr.py:31
+msgctxt "file name"
+msgid "Chat page QR code"
+msgstr "QR de la página del chat"
+
+#: queries/page_qr.py:36
+msgctxt "file name"
+msgid "chat-qr"
+msgstr "qr-chat"
+
+#: queries/public.py:29
 msgid "This link no longer opens any conversation. You can start another."
 msgstr "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
 
@@ -419,33 +440,33 @@ msgstr[2] ""
 "El equipo ha mandado %(count)d mensajes seguidos. Podrás escribir de nuevo "
 "cuando el cliente conteste."
 
-#: services/sending.py:55
+#: services/sending.py:59
 msgid "This chat is not available."
 msgstr "Este chat no está disponible."
 
-#: services/sending.py:56
+#: services/sending.py:60
 msgid "Enter your email."
 msgstr "Escribe tu correo."
 
-#: services/sending.py:57
+#: services/sending.py:61
 msgid "This chat cannot take files right now. Send the message without them."
 msgstr ""
 "No se pueden recibir archivos en este chat ahora mismo. Manda el mensaje sin "
 "ellos."
 
-#: services/sending.py:58
+#: services/sending.py:62
 msgid "The message could not be sent. What you wrote is still here: try again."
 msgstr ""
 "No se ha podido enviar el mensaje. Lo que has escrito sigue aquí: inténtalo "
 "de nuevo."
 
-#: services/sending.py:59
+#: services/sending.py:63
 msgid "You have sent many messages in a row. Wait a few minutes and try again."
 msgstr ""
 "Has enviado muchos mensajes seguidos. Espera unos minutos y vuelve a "
 "intentarlo."
 
-#: services/sending.py:60
+#: services/sending.py:64
 #, python-format
 msgid ""
 "%(business)s is receiving many messages right now. Try again in a few "
@@ -454,7 +475,7 @@ msgstr ""
 "%(business)s está recibiendo muchos mensajes ahora mismo. Inténtalo de nuevo "
 "en unos minutos."
 
-#: services/sending.py:61
+#: services/sending.py:65
 msgid "This business"
 msgstr "Este negocio"
 

@@ -26,6 +26,7 @@ pytestmark = HUB_DB
 ROUTES = {
     ("GET", "/chat/settings", "chat.settings.get"),
     ("POST", "/chat/settings/update", "chat.settings.update"),
+    ("GET", "/chat/page/qr", "chat.page.qr"),
     ("GET", "/chat/conversations", "chat.conversation.list"),
     ("GET", "/chat/conversations/detail", "chat.conversation.get"),
     ("GET", "/chat/conversations/count_unread", "chat.conversation.count_unread"),
@@ -80,6 +81,15 @@ def test_the_owner_closes_the_chat_over_http(owner_client):
     read = owner_client.get("/api/chat/settings", HTTP_HOST=HOST).json()
     assert (read["open"], read["website_button"]) == (False, False)
     assert read["page_url"] == f"http://{HOST}/chat"
+
+
+def test_the_owner_downloads_the_chat_page_s_qr_as_the_image_it_is(owner_client):
+    png = owner_client.get("/api/chat/page/qr", {"format": "png"}, HTTP_HOST=HOST)
+    assert (png.status_code, png["Content-Type"]) == (200, "image/png")
+    assert png["Content-Disposition"] == f'attachment; filename="chat-qr-{A.key}.png"'
+    assert png.content.startswith(b"\x89PNG")
+    svg = owner_client.get("/api/chat/page/qr", {"format": "svg"}, HTTP_HOST=HOST, HTTP_ACCEPT="application/json")
+    assert (svg.status_code, svg.json()["url"], svg.json()["content_type"]) == (200, f"http://{HOST}/chat", "image/svg+xml")
 
 
 def test_an_employee_has_no_chat_settings(client, make_user):
