@@ -100,6 +100,16 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     expect(s.prop('filters')).toEqual({ status: 'pending' });
   });
 
+  it('the rows-per-page chooser changes how many orders the server gives, from the first page', async () => {
+    const s = await setup();
+    s.table().vm.$emit('pageChange', 2);
+    await flush();
+    s.table().vm.$emit('pageSizeChange', 25);
+    await flush();
+    expect(s.params('sales_order.order.list')).toEqual([{ sort: 'created_at', dir: 'desc', limit: 25, offset: 0 }]);
+    expect(s.prop('pageSize')).toBe(25);
+  });
+
   it('says there are no orders yet, and offers nothing to whoever only sees them', async () => {
     const s = await setup({ session: VIEWER });
     await s.result('sales_order.order.list', page([]));
