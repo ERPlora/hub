@@ -1750,7 +1750,7 @@ Pasos:
 3. Pulsa **Enviar**: la ventana dice «Enviando el tique a ana@example.com…» y, cuando el servidor de correo lo
    recibe, «Tique enviado a ana@example.com.», con un solo botón, «Cerrar». El correo sale de noreply@erplora.com, con
    las respuestas al correo del propietario del negocio, en el idioma del negocio: el asunto «Tique 2026-T-000123 de
-   Bar Ana», la fecha y el total, y el tique en PDF adjunto, el mismo que el de SALE-F29. Tras cobrar va como original;
+   Bar Ana», la fecha y el total, y el tique en PDF adjunto, el mismo que se comparte. Tras cobrar va como original;
    desde **Ventas**, con «DUPLICADO», como al reimprimirlo.
 4. Si no se envió, la ventana dice por qué y **Enviar** lo manda otra vez, como un correo nuevo. Pulsar otra vez tras
    un corte de la red no lo manda dos veces.
