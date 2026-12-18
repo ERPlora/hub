@@ -1,5 +1,6 @@
+import { DataTable } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
-import { defineComponent, h, ref } from 'vue';
+import { defineComponent, h, ref, type VNode } from 'vue';
 
 import { OWNER } from '../__tests__/mount-base';
 import { BYE, errorFrame, flush, mountInShell, page } from '../__tests__/mount-in-shell';
@@ -9,14 +10,17 @@ import type { ListWindow } from './server-table';
 const OP = 'demo.item.list';
 const row = (id: string) => ({ id, name: id });
 
-async function setup(initial: ListWindow[]) {
+type List = ReturnType<typeof useLiveList<'demo.item.list'>>;
+
+const ids = (list: List): VNode => h('p', ((list.data.value?.rows ?? []) as { id: string }[]).map((r) => r.id).join(','));
+
+async function setup(initial: ListWindow[], paint: (list: List) => VNode = ids) {
   const windows = ref(initial);
-  const exposed: { list?: ReturnType<typeof useLiveList<'demo.item.list'>> } = {};
+  const exposed: { list?: List } = {};
   const Host = defineComponent({
     setup() {
       exposed.list = useLiveList(OP, () => ({ sort: 'name' as const }), () => windows.value);
-      const rows = () => (exposed.list!.data.value?.rows ?? []) as { id: string }[];
-      return () => h('p', rows().map((r) => r.id).join(','));
+      return () => paint(exposed.list!);
     },
   });
   const m = await mountInShell(Host, {}, { path: '/', session: OWNER, messages: { en: {}, es: {} } });
@@ -24,8 +28,8 @@ async function setup(initial: ListWindow[]) {
   return { ...m, windows, list: exposed.list! };
 }
 
-async function withTwoWindows() {
-  const s = await setup([{ limit: 100, offset: 0 }]);
+async function withTwoWindows(paint?: (list: List) => VNode) {
+  const s = await setup([{ limit: 100, offset: 0 }], paint);
   await s.result(OP, page([row('a')], 150, 100, 0));
   s.windows.value = [
     { limit: 100, offset: 0 },
@@ -58,13 +62,32 @@ describe('useLiveList', () => {
       { sort: 'name', limit: 100, offset: 0 },
       { sort: 'name', limit: 50, offset: 100 },
     ]);
-    // The first window stays painted, and the list stays live, while the next one is on its way.
+    // The first window stays painted while the next one is on its way, and the list loads until that one answers.
     expect(s.list.data.value?.rows).toEqual([row('a')]);
-    expect(s.list.status.value).toBe('live');
+    expect(s.list.status.value).toBe('loading');
     await s.result(OP, page([row('a')], 150, 100, 0), { offset: 0 });
+    expect(s.list.status.value).toBe('loading');
     await s.result(OP, page([row('z')], 150, 50, 100), { offset: 100 });
     expect(s.list.data.value).toEqual({ rows: [row('a'), row('z')], total: 150, limit: 150, offset: 0 });
+    expect(s.list.status.value).toBe('live');
     expect(s.wrapper.text()).toBe('a,z');
+  });
+
+  it('a table growing past its first window keeps its rows on screen while the next one loads', async () => {
+    const s = await withTwoWindows((list) =>
+      h(DataTable, {
+        testid: 'grown',
+        serverSide: true,
+        columns: [{ key: 'name', label: 'Name' }],
+        rows: (list.data.value?.rows ?? []) as { id: string }[],
+        total: list.data.value?.total ?? 0,
+        pageSize: 50,
+        loading: list.status.value === 'loading',
+      }),
+    );
+    expect(s.list.status.value).toBe('loading');
+    expect(s.wrapper.findAll('[data-testid=grown-row]')).toHaveLength(1);
+    expect(s.wrapper.find('[data-testid=grown-loading]').exists()).toBe(false);
   });
 
   it('an error in any window is the list’s error', async () => {

@@ -32,8 +32,8 @@ import ListConfirm, { type ListAction } from '../components/ListConfirm.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import PriceItemFormModal from '../components/PriceItemFormModal.vue';
 import PriceListFormModal from '../components/PriceListFormModal.vue';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatQuantity, listMoney, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { taxBasisLabel } from '../lib/rules';
@@ -57,7 +57,7 @@ const money = computed(() => listMoney(list.value?.currency));
 const business = useBusinessMoney();
 
 // Its prices
-const table = useServerTable({ sort: 'name' });
+const table = useServerTable({ sort: 'name', sortForm: 'split', maxSearch: 120 });
 const filters = ref<DataTableFilters>({});
 const query = computed<Partial<PriceItemListIn>>(() => ({
   price_list_id: props.id,

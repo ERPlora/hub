@@ -22,8 +22,8 @@ import { dayOf, formatShortDate, formatTime, timeOf } from '../../../appointment
 import { STATUS_TONE } from '../../../appointment/frontend/lib/states';
 import CancelDialog from '../components/CancelDialog.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { allowed, type InboxAction, inboxActions } from '../lib/actions';
 import type { BookingListIn, BookingRow, BookingSort, BookingStatus } from '../operations';
@@ -51,7 +51,7 @@ const session = useSession();
 const t = useT();
 const locale = useLocale();
 
-const table = useServerTable({ sort: 'booked_at', dir: 'desc' });
+const table = useServerTable({ sort: '-booked_at', sortForm: 'split', maxSearch: 100 });
 const filters = ref<DataTableFilters>({});
 
 /** The table's filters as the query takes them: a day is its first and last day. */

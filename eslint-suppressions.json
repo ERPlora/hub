@@ -67,16 +67,6 @@
       "count": 1
     }
   },
-  "apps/combo/frontend/composables/useLiveList.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/combo/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/customer/frontend/__tests__/mount-customer.ts": {
     "max-params": {
       "count": 1
@@ -164,16 +154,6 @@
       "count": 1
     }
   },
-  "apps/online_booking/frontend/composables/useLiveList.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/online_booking/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/pricing/frontend/__tests__/table-checks.ts": {
     "max-params": {
       "count": 1
@@ -181,16 +161,6 @@
   },
   "apps/pricing/frontend/components/RuleFormModal.vue": {
     "vue/max-lines-per-block": {
-      "count": 1
-    }
-  },
-  "apps/pricing/frontend/composables/useLiveList.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/pricing/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -292,16 +262,6 @@
       "count": 2
     }
   },
-  "apps/schedule/frontend/composables/useLiveList.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/schedule/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/service/frontend/composables/useServerTable.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -368,16 +328,6 @@
       "count": 1
     }
   },
-  "apps/tax/frontend/composables/useLiveList.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/tax/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/tax/frontend/pages/RulesPage.vue": {
     "max-lines-per-function": {
       "count": 1
@@ -431,17 +381,7 @@
       "count": 2
     }
   },
-  "apps/whatsapp_inbox/frontend/composables/useLiveList.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/whatsapp_inbox/frontend/composables/useMetaSignup.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/whatsapp_inbox/frontend/composables/useServerTable.ts": {
     "max-lines-per-function": {
       "count": 1
     }
