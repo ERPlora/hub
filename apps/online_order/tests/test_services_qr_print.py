@@ -1,13 +1,11 @@
-"""A table's QR card on the business's receipt printer: Printing's queue takes the card (what scanning does, the QR of
-the table's page, the table and its zone) for its Receipt printer, and the answer names the printer. With Printing off
-or no receipt printer it says so and nothing is printed; a table without a QR has nothing to print."""
+"""A table's QR card on the business's receipt printer, the assistant's: the table said as a person says it, its card
+(what scanning does, the address of the table's page, the table and its zone) sent by the common QR piece, whose
+refusals reach it as they are; a table without a QR has nothing to print."""
 
-import dataclasses
 from dataclasses import replace
 
 import pytest
-from live.errors import AppInactive, Conflict, NotFound, PermissionDenied
-from live.operations import registry
+from live.errors import Conflict, NotFound, PermissionDenied
 
 from apps.printing.models import PrintJob
 from base.tenancy.context import use_hub
@@ -62,12 +60,6 @@ def test_the_table_is_said_as_a_person_says_it():
     assert PrintJob.objects.get().document["title"] == "Table 4"
 
 
-def test_the_answer_says_when_no_device_prints_that_printer_now():
-    regenerate(table := make_table("4"))
-    till()
-    assert run("online_order.qr_code.print", {"id": str(table.id)}).waits_for_device is True
-
-
 def test_a_table_without_a_qr_has_nothing_to_print():
     table = make_table("4")
     till()
@@ -80,29 +72,9 @@ def test_without_a_receipt_printer_it_says_so_and_nothing_waits_in_the_queue():
     regenerate(table := make_table("4"))
     till("Kitchen", usage="kitchen")
     refusal = refused({"id": str(table.id)}, replace(ctx_for(), language="es"))
-    assert (refusal.code, refusal.status) == ("online_order.no_receipt_printer", 409)
+    assert (refusal.code, refusal.status) == ("base.no_receipt_printer", 409)
     assert str(refusal.message) == "No hay ninguna impresora de tiques: añade una en Impresión para imprimir el QR."
     assert not PrintJob.objects.exists()
-
-
-def test_with_printing_absent_it_says_so(monkeypatch):
-    regenerate(table := make_table("4"))
-    monkeypatch.delitem(registry, "printing.job.create")
-    refusal = refused({"id": str(table.id)})
-    assert (refusal.code, str(refusal.message)) == (
-        "online_order.printing_off",
-        "Printing is off: turn it on in Apps to print on the receipt printer.",
-    )
-
-
-def test_with_printing_off_it_says_so(monkeypatch):
-    regenerate(table := make_table("4"))
-
-    def off(ctx, data):
-        raise AppInactive("Printing is off.")
-
-    monkeypatch.setitem(registry, "printing.job.create", dataclasses.replace(registry["printing.job.create"], fn=off))
-    assert refused({"id": str(table.id)}).code == "online_order.printing_off"
 
 
 def test_whoever_cannot_see_the_qr_codes_does_not_print_them():
@@ -110,15 +82,6 @@ def test_whoever_cannot_see_the_qr_codes_does_not_print_them():
     till()
     with pytest.raises(PermissionDenied):
         run("online_order.qr_code.print", {"id": str(table.id)}, ctx_for("hub_employee"))
-
-
-def test_whoever_may_not_print_gets_printing_s_refusal_and_nothing_is_queued():
-    regenerate(table := make_table("4"))
-    till()
-    owner = ctx_for()
-    with pytest.raises(PermissionDenied):
-        run("online_order.qr_code.print", {"id": str(table.id)}, replace(owner, permissions=owner.permissions - {"printing.print"}))
-    assert not PrintJob.objects.exists()
 
 
 def test_a_business_prints_only_its_own_tables(hub_b):
