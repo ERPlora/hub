@@ -62,8 +62,8 @@ describe('ExpenseDetailPage: the expense at its own address', () => {
     expect(copyLink(m).attributes('data-testid')).toBe('expense-copy-link');
   });
 
-  it('whoever only looks has it too, once the expense is on screen', async () => {
-    const detail = expenseDetail({ status: 'confirmed' });
+  it('whoever only looks has it too, once the expense is on screen, and none of the actions that change it', async () => {
+    const detail = expenseDetail({ status: 'confirmed', paid: false });
     const m = await mountExpense(ExpenseDetailPage, {
       path: `/expense/expenses/${detail.id}`, props: { id: detail.id }, session: ACCOUNTANT, stubs: { ExpenseDocument: true },
     });
@@ -72,6 +72,7 @@ describe('ExpenseDetailPage: the expense at its own address', () => {
     await m.result('expense.expense.get', detail, { id: detail.id });
     await m.result('expense.expense.list', { rows: [expenseRow()], total: 1, limit: 100, offset: 0 }, { status: 'to_review' });
     expect(copyLink(m).attributes('data-testid')).toBe('expense-copy-link');
+    expect([m.find('expense-edit').exists(), m.find('expense-mark-paid').exists()]).toEqual([false, false]);
   });
 
   it('the end of the review queue is no expense: no «Copy link»', async () => {
