@@ -11,8 +11,8 @@ const SETTINGS_ROWS =
   "select format('insert into attendance_attendancesettings (id, slot, require_location, geofence_radius_m, workplace_lat, workplace_lng, auto_close_after_hours, updated_at) values (%L, %s, %L, %s, %L, %L, %s, %L)', id, slot, require_location, geofence_radius_m, workplace_lat, workplace_lng, auto_close_after_hours, updated_at) from attendance_attendancesettings";
 
 /** Registers the hooks of a spec file that needs the time clock as a new business has it: with no settings saved when it
- *  starts. The ones found are put back after it. They may be another file's: after a test that runs out of time,
- *  Playwright can close the worker before its `afterAll`, and what that file saved stays. */
+ *  starts. The ones found are put back after it. They may be another file's: when a test runs out of time, its file's
+ *  `afterAll` may not finish, and what that file saved stays. */
 export function noSettingsForTheFile(): void {
   let found: string[] = [];
   test.beforeAll(() => {
