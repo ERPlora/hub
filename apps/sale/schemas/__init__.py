@@ -16,6 +16,7 @@ from . import (
     lines as lines,
     orders as orders,
     reactions as reactions,
+    receipt_emails as receipt_emails,
     records as records,
     refunds as refunds,
     said as said,

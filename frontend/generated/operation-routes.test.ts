@@ -183,7 +183,7 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the 67 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
+  it('binds the 69 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
     const sale = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('sale.')));
     expect(sale).toEqual({
       'sale.sale.list': { method: 'get', path: '/api/sale/sales' },
@@ -200,6 +200,8 @@ describe('OPERATION_ROUTES', () => {
       'sale.sale.void': { method: 'post', path: '/api/sale/sales/void' },
       'sale.sale.print': { method: 'post', path: '/api/sale/sales/print' },
       'sale.sale.pdf': { method: 'get', path: '/api/sale/sales/pdf' },
+      'sale.email.send': { method: 'post', path: '/api/sale/sales/email' },
+      'sale.email.list': { method: 'get', path: '/api/sale/sales/emails' },
       'sale.sale.refund': { method: 'post', path: '/api/sale/sales/refund' },
       'sale.sale.issue_documents': { method: 'post', path: '/api/sale/sales/issue_documents' },
       'sale.checkout.preview': { method: 'get', path: '/api/sale/checkout/preview' },

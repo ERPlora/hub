@@ -10,6 +10,7 @@
 - ``Refund`` (with ``RefundPayment`` and ``RefundLine``) gives money back by tender, and the lines that
   return with it.
 - ``PaymentMethod``, ``Settings`` (one row), ``Department`` and ``QuickNote`` are the till's catalogues.
+- ``ReceiptEmail`` logs each email of a sale's receipt and how it ended.
 
 Money is in whole cents and never negative; quantities are exact decimals with three places. Inventory
 and Services are no requirement: a line keeps a copy of its product or its service, whose id is a plain
@@ -29,4 +30,5 @@ from . import (
     numbering as numbering,
     refunds as refunds,
     voucher_sessions as voucher_sessions,
+    receipt_emails as receipt_emails,
 )
