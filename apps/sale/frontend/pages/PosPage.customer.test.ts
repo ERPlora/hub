@@ -16,12 +16,13 @@ const LUCIA_CARD = {
   name: 'Lucía',
   company_name: '',
   tax_id: '',
-  address: '',
-  postal_code: '',
-  city: '',
+  address: 'Calle Mayor 1',
+  postal_code: '28001',
+  city: 'Madrid',
   country: 'ES',
 };
-const CHECKOUT_LUCIA = { ...LUCIA, display_name: 'Lucía' };
+/** What the charge gets: her tax details, with the address as one line. */
+const CHECKOUT_LUCIA = { ...LUCIA, display_name: 'Lucía', customer_address: 'Calle Mayor 1, 28001 Madrid, Spain' };
 
 const shownName = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findComponent(CartHeading).props('customerName');
 
@@ -65,9 +66,7 @@ describe('PosPage: the customer of the check, followed live', () => {
   it('the customer taken off the check elsewhere, or whose card was deleted, leaves the till at once', async () => {
     const s = await setup();
     await s.addProduct();
-    s.reply({ order_id: 'o1', customer_id: 'c1' });
-    s.wrapper.findComponent({ name: 'CustomerSearch' }).vm.$emit('update:modelValue', LUCIA);
-    await settle();
+    await s.chooseCustomer();
     await s.result('customer.order.customer', { order_id: 'o1', customer_id: 'c1' }, { order_id: 'o1' });
     await settle();
     expect(shownName(s)).toBe('Lucía');
@@ -78,8 +77,7 @@ describe('PosPage: the customer of the check, followed live', () => {
 
   it('an answer from before the till linked the customer it chose does not take her off', async () => {
     const s = await setup();
-    s.wrapper.findComponent({ name: 'CustomerSearch' }).vm.$emit('update:modelValue', LUCIA);
-    await settle();
+    await s.chooseCustomer();
     await s.addProduct();
     await s.result('customer.order.customer', { order_id: 'o1', customer_id: null }, { order_id: 'o1' });
     await settle();

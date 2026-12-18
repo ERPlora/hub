@@ -847,7 +847,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:396a648b9399 -->
+<!-- from WORKBOOK.md sha256:8894325f6b5b -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -863,10 +863,13 @@ Steps:
    "Park it and open", "Delete it and open" or "Cancel". A table's check asks nothing: it stays on its
    table and the other one opens.
 5. On reloading the screen, each device goes back to the check it had open.
-In: on resuming the check, its customer, from Customers (CUSTOMER-F19).
+In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it is on screen, the customer
+put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at
+once (TABLE-F32).
 Out: the check stays open with its title; parking never voids it.
 If it fails: "The check could not be parked. It is still on screen.". With "Allow parked tickets" off
-there is no park button anywhere.
+there is no park button anywhere. If its customer's card cannot be read, "The check's customer could not be
+read. Choose them again if the sale needs one." and the check stays as it was.
 Involved: CUSTOMER-F19, TABLE-F11, TABLE-F33
 
 ### SALE-F18 Delete an open check

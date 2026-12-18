@@ -17,11 +17,12 @@ import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toast, toastError, toastSuccess, toastWarning, useSession, useSystemBack } from '@erplora/ui/shell';
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
-import CustomerSearch, { type CustomerSnapshot, snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
+import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
 import CheckoutSheet from '../components/checkout/CheckoutSheet.vue';
 import DocumentModal from '../components/document/DocumentModal.vue';
 import CartFab from '../components/pos/CartFab.vue';
 import CheckFollower from '../components/pos/CheckFollower.vue';
+import CustomerFollower from '../components/pos/CustomerFollower.vue';
 import ComboSheet from '../components/pos/ComboSheet.vue';
 import DirtyCheckDialog from '../components/pos/DirtyCheckDialog.vue';
 import DiscountSheet from '../components/pos/DiscountSheet.vue';
@@ -41,6 +42,7 @@ import TablePicker from '../components/pos/TablePicker.vue';
 import { shortTime } from '../components/pos/till';
 import VoidLineSheet from '../components/pos/VoidLineSheet.vue';
 import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
+import { useCheckCustomer } from '../composables/pos/useCheckCustomer';
 import { useCheckStaff } from '../composables/pos/useCheckStaff';
 import { useCheckTable } from '../composables/pos/useCheckTable';
 import { useDrawerFocus } from '../composables/pos/useDrawerFocus';
@@ -79,9 +81,6 @@ const loadError = computed(() => {
 });
 
 // ── The check ────────────────────────────────────────────────────────────────────────────────────
-const customer = shallowRef<CustomerSnapshot | null>(null);
-/** The check whose customer was read back (or found to have none). */
-const customerRead = shallowRef<string | null>(null);
 const choosingCustomer = shallowRef(false);
 const marks = shallowRef<string[]>([]);
 const preview = shallowRef<PreviewOut | undefined>();
@@ -101,6 +100,9 @@ const till = useTill({
     void loadCustomer(id);
   },
   opening: () => serving.opening(),
+});
+const { customer, customerRead, followsCustomer, linkCustomer, onCustomer, loadCustomer, onLinked, clear: clearCustomer } = useCheckCustomer({
+  orderId: till.orderId,
 });
 const { staff, ...serving } = useCheckStaff(till);
 const order = computed(() => till.order.value);
@@ -144,45 +146,13 @@ watch(charging, (now) => {
 
 /** The screen starts afresh: no check, no customer, «me» serving, nothing marked. */
 function clearScreen(): void {
-  customer.value = null;
-  customerRead.value = null;
+  clearCustomer();
   serving.clear();
   marks.value = [];
 }
 
 // ── The customer (the Customers app's search) ─────────────────────────────────────────────────────
-const link = useCommand('customer.order.link');
-const linkOf = useCommand('customer.order.customer');
-const cardOf = useCommand('customer.customer.detail');
-
 const wordsOf = useWordsOf();
-
-async function linkCustomer(orderId: string, snapshot: CustomerSnapshot | null): Promise<void> {
-  try {
-    await link.run({ order_id: orderId, customer_id: snapshot?.customer_id ?? null });
-  } catch (error) {
-    toastError(wordsOf(error, 'sale.pos.customerLinkFailed'));
-  }
-}
-
-function onCustomer(next: CustomerSnapshot | null): void {
-  customer.value = next;
-  if (till.orderId.value) void linkCustomer(till.orderId.value, next);
-}
-
-/** A resumed (or reloaded) check gets its customer back from the card linked to it. */
-async function loadCustomer(orderId: string): Promise<void> {
-  try {
-    const linked = await linkOf.run({ order_id: orderId });
-    if (!linked.customer_id || till.orderId.value !== orderId) return;
-    const card = await cardOf.run({ id: linked.customer_id });
-    if (till.orderId.value === orderId) customer.value = snapshotOf(card, locale.value);
-  } catch (error) {
-    toastError(wordsOf(error, 'sale.pos.customerLoadFailed'));
-  } finally {
-    if (till.orderId.value === orderId) customerRead.value = orderId;
-  }
-}
 
 function askCustomer(): void {
   toastWarning(t('sale.pos.customerRequiredCharge'));
@@ -670,6 +640,12 @@ onMounted(() => {
           @preview="preview = $event"
           @preview-error="previewError = $event"
           @gone="till.gone()"
+        />
+        <CustomerFollower
+          v-if="followsCustomer && till.orderId.value"
+          :key="`customer-${till.orderId.value}`"
+          :order-id="till.orderId.value"
+          @linked="onLinked"
         />
         <TableFollower
           v-if="followsTable && till.orderId.value"
