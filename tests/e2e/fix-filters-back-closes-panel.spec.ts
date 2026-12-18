@@ -10,7 +10,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { shot } from './captures';
 import { openFilters } from './list-tools-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
@@ -30,6 +30,7 @@ const hook = (page: Page, suffix: string): Locator => shown(page).locator(`[data
 /** Personal opened from its tile on Home, as the person does, so the list has Home behind it in the history. */
 async function membersFromHome(page: Page): Promise<void> {
   await login(page, A);
+  await saveSessionForTheSweep(page.context());
   await insideTheApp(page);
   await page.goto(`${A}/`);
   await shown(page).locator('a[data-testid=home-my-app][href*="/staff"]').click();
