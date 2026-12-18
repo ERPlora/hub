@@ -6,11 +6,12 @@
 import { type DataTableColumn, DataTable, EmptyState, formatDateTime } from '@erplora/ui/components';
 import { computed } from 'vue';
 
-import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { conceptOf, methodOf, typeOf } from '../lib/lines';
 import { formatSignedMoney, useBusinessMoney } from '../lib/money';
 import type { MovementListIn, MovementRow } from '../operations/movements';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const props = defineProps<{
   /** Which lines: `{ session_id }` of a session, or `{ unassigned: true }`. */
@@ -29,13 +30,14 @@ const t = useT();
 const locale = useLocale();
 const business = useBusinessMoney();
 
-const table = useServerTable('cash_register.movement.list', {
-  sort: 'created_at',
-  dir: 'desc',
+const table = useServerTable({
+  sort: '-created_at',
+  sortForm: 'split',
   maxSearch: 100,
   filters: () => props.query,
 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, error, refresh } = useLiveList('cash_register.movement.list', () => table.query.value as MovementListIn, () => table.windows.value);
+table.followResult(result);
 
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('cash_register.detail.loadError')) : undefined));
 const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value);

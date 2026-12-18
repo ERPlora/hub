@@ -22,13 +22,14 @@ import { computed, ref, shallowRef } from 'vue';
 
 import CancelJobModal from '../components/CancelJobModal.vue';
 import { useNow } from '../composables/useNow';
-import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { JOB_TONE, jobDetail, jobFlags, jobTitle } from '../lib/format';
 import { refusal } from '../lib/refusal';
 import type { JobStatus, Usage } from '../operations/fields';
 import type { JobListIn, JobOut } from '../operations/jobs';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('printing');
 
@@ -52,14 +53,15 @@ const query = computed<Partial<JobListIn>>(() => {
     ...(f.printer_id ? { printer_id: f.printer_id } : {}),
   };
 });
-const table = useServerTable('printing.job.list', {
-  sort: 'created_at',
-  dir: 'desc',
+const table = useServerTable({
+  sort: '-created_at',
+  sortForm: 'split',
   maxSearch: 64,
   filters: () => query.value,
   narrowed: () => Object.keys(filters.value).length > 0,
 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, error, refresh } = useLiveList('printing.job.list', () => table.query.value as JobListIn, () => table.windows.value);
+table.followResult(result);
 const printers = useLive('printing.printer.list', { limit: 100 });
 const retry = useCommand('printing.job.retry');
 
@@ -187,7 +189,7 @@ function onAction({ actionId, row }: { actionId: string; row: JobOut }): void {
       testid="printing-jobs"
       fill
       server-side
-      :list-query="{ operation: 'printing.job.list', params: table.query.value }"
+      :list-query="{ operation: 'printing.job.list', params: { ...table.query.value } }"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"

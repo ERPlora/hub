@@ -5,13 +5,13 @@
 // typed by hand. Mounted only while the note sheet is open.
 import { IonButton, IonChip } from '@ionic/vue';
 
-import { useLiveWindows } from '../../composables/useLiveWindows';
+import { useLoadMoreList } from '../../composables/useLoadMoreList';
 import type { QuickNoteOut } from '../../operations/settings';
 import { noteHasChip, toggleNoteChip } from './till';
 
 const text = defineModel<string>({ required: true });
 
-const notes = useLiveWindows<'sale.quick_note.list', QuickNoteOut>(
+const notes = useLoadMoreList<'sale.quick_note.list', QuickNoteOut>(
   'sale.quick_note.list',
   () => ({ sort: 'sort_order', dir: 'asc' }),
   24,

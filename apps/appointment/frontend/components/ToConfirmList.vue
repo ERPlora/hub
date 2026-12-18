@@ -5,7 +5,7 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
-import { useWholeList } from '../composables/useLiveWindows';
+import { useWholeList } from '../composables/useWholeList';
 import { useT } from '../composables/useT';
 import type { AppointmentRow } from '../operations/appointments';
 import AppointmentList from './AppointmentList.vue';

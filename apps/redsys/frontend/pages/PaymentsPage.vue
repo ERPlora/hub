@@ -23,14 +23,15 @@ import { computed, shallowRef } from 'vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
-import { useServerTable } from '../../../sale/frontend/composables/useServerTable';
 import PaymentDetailModal from '../components/PaymentDetailModal.vue';
 import PaymentPrintJob from '../components/PaymentPrintJob.vue';
 import { type Decision, PAYMENT_STATUSES, type Settlement, settles, statusTone } from '../lib/payments';
-import type { PaymentRefundOut, PaymentRowOut, PaymentStatus } from '../operations/payments';
+import type { PaymentListIn, PaymentRefundOut, PaymentRowOut, PaymentStatus } from '../operations/payments';
 
 /** The longest search the list takes (`PaymentListIn.search`). */
 const MAX_SEARCH = 100;
@@ -54,14 +55,15 @@ const chosenStatus = computed(() => {
   const status = filters.value.status as PaymentStatus | undefined;
   return status && PAYMENT_STATUSES.includes(status) ? status : undefined;
 });
-const table = useServerTable('redsys.payment.list', {
-  sort: 'created_at',
-  dir: 'desc',
+const table = useServerTable({
+  sort: '-created_at',
+  sortForm: 'split',
   maxSearch: MAX_SEARCH,
   filters: () => (chosenStatus.value ? { status: chosenStatus.value } : {}),
   narrowed: () => chosenStatus.value !== undefined,
 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, error, refresh } = useLiveList('redsys.payment.list', () => table.query.value as PaymentListIn, () => table.windows.value);
+table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('redsys.payments.loadError')) : undefined));
 
@@ -241,7 +243,7 @@ function decideSelected(action: Decision): void {
       testid="redsys-payments"
       fill
       server-side
-      :list-query="{ operation: 'redsys.payment.list', params: table.query.value }"
+      :list-query="{ operation: 'redsys.payment.list', params: { ...table.query.value } }"
       searchable
       row-key="id"
       row-clickable

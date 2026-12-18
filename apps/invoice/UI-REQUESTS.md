@@ -30,9 +30,3 @@ Al registrarlos, cambiar a la vez `apps.py` (`icon`, `navigation` y `setup`), su
   Facturación: un importe vacío sale como «—» y el precio unitario lleva hasta dos decimales más que la moneda
   (`formatUnitPrice`). Faltan esos dos casos y los otros tres formateadores.
 - **Hoy**: `frontend/lib/format.ts` (copia del de Ventas, más `formatDate`). Se borra cuando lleguen.
-
-## Motor de listas vivas por ventanas y tabla de servidor
-
-- **Qué**: `useLiveWindows` y `useServerTable` (ventanas de hasta 100 filas, cada una su suscripción;
-  búsqueda, orden, páginas y filtros propios), hoy copiados en cada app.
-- **Hoy**: `frontend/composables/useLiveWindows.ts` y `useServerTable.ts`, copias de los de Ventas.

@@ -2,12 +2,14 @@
 // value, the column with a leading «-» for descending (`name`, `-start_date`), or, with `sortForm: 'split'`, as `sort` and
 // `dir` apart. On a phone the end of the list grows the rows from the page's first one; they are cut in windows of at
 // most 100 rows, because the server refuses a bigger `limit`, and each window is one live subscription (`useLiveList`).
+// A page with filters of its own hands them over as `filters`: they lead the query, and a change of what they say starts
+// again from the first page.
 import type { DataTableSort, DataTableSortDir } from '@erplora/ui/components';
-import { computed, type Ref, ref } from 'vue';
+import { computed, type Ref, ref, watch } from 'vue';
 
 import { stepBackWhenEmptied } from './emptied-page';
 
-const MAX_LIMIT = 100;
+export const MAX_LIMIT = 100;
 
 export interface ListWindow {
   limit: number;
@@ -34,14 +36,18 @@ export interface ServerTableOptions<S extends string = string, F extends SortFor
   sortForm?: F;
   /** The longest search the list read takes: a longer one is cut to it. */
   maxSearch?: number;
+  /** The page's own filters, as the list read takes them. */
+  filters?: () => object;
+  /** The page's own filters narrow the rows. */
+  narrowed?: () => boolean;
 }
 
 type QueryOf<F extends SortForm, S extends string> = F extends 'split' ? SplitSortQuery<S> : ServerTableQuery<S>;
 
-export function windowsOf(start: number, rows: number): ListWindow[] {
+export function windowsOf(start: number, rows: number, size = MAX_LIMIT): ListWindow[] {
   const out: ListWindow[] = [];
-  for (let taken = 0; taken < rows; taken += MAX_LIMIT) {
-    out.push({ limit: Math.min(MAX_LIMIT, rows - taken), offset: start + taken });
+  for (let taken = 0; taken < rows; taken += size) {
+    out.push({ limit: Math.min(size, rows - taken), offset: start + taken });
   }
   return out;
 }
@@ -85,11 +91,16 @@ export function useServerTable<S extends string = string, F extends SortForm = '
     windowPages.value += 1;
   }
 
-  const filtered = computed(() => text.value.trim() !== '' || narrowed.value);
+  /** By what they say: the same filters in a new object are no change. */
+  const pageFilters = computed(() => JSON.stringify(options.filters?.() ?? {}));
+  watch(pageFilters, () => goToPage(0));
+
+  const filtered = computed(() => text.value.trim() !== '' || narrowed.value || (options.narrowed?.() ?? false));
   const query = computed(() => {
+    const own = JSON.parse(pageFilters.value) as object;
     const search = text.value.trim().slice(0, options.maxSearch) || undefined;
-    if (options.sortForm === 'split') return { search, sort: sort.value, dir: dir.value } as QueryOf<F, S>;
-    return { search, sort: dir.value === 'desc' ? `-${sort.value}` : sort.value } as QueryOf<F, S>;
+    if (options.sortForm === 'split') return { ...own, search, sort: sort.value, dir: dir.value } as QueryOf<F, S>;
+    return { ...own, search, sort: dir.value === 'desc' ? `-${sort.value}` : sort.value } as QueryOf<F, S>;
   });
   const windows = computed(() => windowsOf(page.value * pageSize.value, pageSize.value * windowPages.value));
   const params = computed(() => ({ ...query.value, ...windows.value[0] }));

@@ -4,10 +4,11 @@
 // windows shrink. The rows are joined in order as long as each window has arrived, with the count of the first and
 // whatever else the first page says (the runs that failed). The list loads until every window has answered; the
 // DataTable keeps the rows it has on screen meanwhile.
-import type { ApiError, InputOf, LiveStatus, OpName, OutputOf } from '@erplora/ui/sdk';
+import type { InputOf, OpName, OutputOf } from '@erplora/ui/sdk';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { computed, effectScope, type EffectScope, onScopeDispose, shallowRef, watch } from 'vue';
 
+import { liveWindowsState } from './live-windows-state';
 import type { ListWindow } from './server-table';
 
 type Query<Op extends OpName> = Omit<InputOf<Op>, 'limit' | 'offset'>;
@@ -64,14 +65,7 @@ export function useLiveList<Op extends OpName>(op: Op, query: () => Query<Op>, w
     return { ...head, rows, limit } as OutputOf<Op>;
   });
 
-  const status = computed<LiveStatus>(() => {
-    const statuses = all.value.map((live) => live.status.value);
-    if (statuses.includes('reconnecting')) return 'reconnecting';
-    if (statuses.includes('error')) return 'error';
-    return statuses.includes('loading') ? 'loading' : 'live';
-  });
-
-  const error = computed<ApiError | null>(() => all.value.map((live) => live.error.value).find((e) => e !== null) ?? null);
+  const { status, error } = liveWindowsState(all);
 
   return { data, status, error, refresh: first.refresh };
 }

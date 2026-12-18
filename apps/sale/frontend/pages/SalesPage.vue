@@ -38,7 +38,6 @@ import SalesWeek from '../components/sales/SalesWeek.vue';
 import { useBusinessDay } from '../components/sales/useBusinessDay';
 import VoidSaleModal from '../components/sales/VoidSaleModal.vue';
 import { useReceiptsHere } from '../composables/useReceiptsHere';
-import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { mayBegin } from '../lib/approval';
 import { amountFilterErrors, formatMoney, type Money, moneyOf, useBusinessMoney } from '../lib/format';
@@ -46,6 +45,8 @@ import { refusal } from '../lib/refusal';
 import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
 import type { SaleListIn, SaleRow } from '../operations/sales';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 
 const tabs = useAppTabs('sale');
@@ -94,15 +95,16 @@ function pickPeriod(event: CustomEvent<{ value?: unknown }>): void {
 }
 
 // ── The list: the period and the filters travel with every window (at most 100 rows each) ─────────
-const table = useServerTable('sale.sale.list', {
-  sort: 'created_at',
-  dir: 'desc',
+const table = useServerTable({
+  sort: '-created_at',
+  sortForm: 'split',
   maxSearch: 200,
   filters: (): Partial<SaleListIn> => ({ ...filterQuery(filters.value, business.value), ...bounds.value }),
   // Only the filters that really apply narrow the list (an amount it cannot read does not).
   narrowed: () => filtersInUse(filters.value, business.value) > 0,
 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, error, refresh } = useLiveList('sale.sale.list', () => table.query.value as SaleListIn, () => table.windows.value);
+table.followResult(result);
 
 /** The failures that replace the list with a notice: the app is off here, or the person may not look. */
 const blocked = computed(() => (error.value?.code === 'app_inactive' || error.value?.code === 'permission_denied' ? error.value.code : null));
@@ -323,7 +325,7 @@ function beginRefund(row: SaleRow): void {
       testid="sales-table"
       fill
       server-side
-      :list-query="{ operation: 'sale.sale.list', params: table.query.value }"
+      :list-query="{ operation: 'sale.sale.list', params: { ...table.query.value } }"
       searchable
       :filter-errors="filterErrors"
       row-clickable
