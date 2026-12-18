@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// WhatsApp inbox → Settings, the product's «Ajustes del canal» (WHATSAPP_INBOX-F01, F02, F13, F27, F28):
-// owner and admin only. Its body (the number, the month, the Meta templates) is ChannelSettings, mounted
+// WhatsApp inbox → Settings, the product's «Ajustes del canal» (WHATSAPP_INBOX-F01, F02, F27, F28):
+// owner and admin only. Its body (the number and the Meta templates) is ChannelSettings, mounted
 // only for whoever configures, so nobody else subscribes to it; everyone else reads «You do not have
 // permission», as the old menu entry answered.
 import { InlineFeedback } from '@erplora/ui/components';
