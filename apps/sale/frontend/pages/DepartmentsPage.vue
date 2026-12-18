@@ -14,11 +14,12 @@ import DepartmentFormModal from '../components/backoffice/DepartmentFormModal.vu
 import ListNotices, { blockingError, type ListRefusal } from '../components/backoffice/ListNotices.vue';
 import { refusal } from '../lib/refusal';
 import { taxLabel } from '../lib/taxLabel';
-import { useServerTable } from '../composables/useServerTable';
 import { useTaxName } from '../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../composables/useT';
-import type { DepartmentOut } from '../operations/settings';
+import type { DepartmentListIn, DepartmentOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('sale');
 
@@ -31,8 +32,9 @@ const locale = useLocale();
 const { confirm } = useConfirm();
 
 // `search` of DepartmentListIn takes 60 characters.
-const table = useServerTable('sale.department.list', { sort: 'sort_order', maxSearch: 60 });
-const { data: result, status, error } = table;
+const table = useServerTable({ sort: 'sort_order', sortForm: 'split', maxSearch: 60 });
+const { data: result, status, error, refresh } = useLiveList('sale.department.list', () => table.query.value as DepartmentListIn, () => table.windows.value);
+table.followResult(result);
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
@@ -159,7 +161,7 @@ function onAction({ actionId, row }: { actionId: string; row: DepartmentOut }): 
       @add="edit(null)"
       @row-click="edit"
       @action="onAction"
-      @retry="table.refresh()"
+      @retry="refresh()"
     >
       <template #empty>
         <EmptyState

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
-import { useServerTable } from './server-table';
+import { useServerTable, windowsOf } from './server-table';
 
 function setup(options: Parameters<typeof useServerTable>[0] = { sort: 'name' }) {
   const scope = effectScope();
@@ -159,5 +159,65 @@ describe('useServerTable', () => {
     result.value = { rows: [], total: 0, offset: 0 };
     await nextTick();
     expect(table.page.value).toBe(2);
+  });
+});
+
+// A page with filters of its own outside the table's search (Sales: the period, the status, the total) hands them over:
+// they go first in the query, so with every window, a change of what they say starts again from the first page, and
+// the page says whether they narrow the rows (the empty state then says «No results», not «Nothing yet»).
+describe('useServerTable: the page’s own filters', () => {
+  function withFilters() {
+    const filters = shallowRef<object>({ date_from: '2026-10-14' });
+    const narrowed = shallowRef(false);
+    const options = { sort: '-created_at', sortForm: 'split' as const, filters: () => filters.value, narrowed: () => narrowed.value };
+    const { table } = setup(options);
+    return { table, filters, narrowed };
+  }
+
+  it('travel in the query, before its search and sort, and so with every window', () => {
+    const { table } = withFilters();
+    table.search.value = '0007';
+    expect(table.query.value).toEqual({ date_from: '2026-10-14', search: '0007', sort: 'created_at', dir: 'desc' });
+    expect(table.params.value).toEqual({ date_from: '2026-10-14', search: '0007', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
+    const signed = setup({ sort: '-created_at', filters: () => ({ status: 'open' }) }).table;
+    expect(signed.query.value).toEqual({ status: 'open', sort: '-created_at' });
+  });
+
+  it('a change of what they say starts again from the first page, in one window; the same filters anew are no change', async () => {
+    const { table, filters } = withFilters();
+    table.goToPage(2);
+    filters.value = { date_from: '2026-10-14' };
+    await nextTick();
+    expect(table.page.value).toBe(2);
+    table.loadMore();
+    filters.value = { status: 'voided' };
+    await nextTick();
+    expect(table.page.value).toBe(0);
+    expect(table.windows.value).toEqual([{ limit: 50, offset: 0 }]);
+    expect(table.query.value).toEqual({ status: 'voided', sort: 'created_at', dir: 'desc' });
+  });
+
+  it('the list is filtered while the page says they narrow it, or while there is a search', () => {
+    const { table, narrowed } = withFilters();
+    expect(table.filtered.value).toBe(false);
+    narrowed.value = true;
+    expect(table.filtered.value).toBe(true);
+    narrowed.value = false;
+    table.search.value = '0007';
+    expect(table.filtered.value).toBe(true);
+  });
+});
+
+describe('windowsOf', () => {
+  it('cuts the rows asked into windows of at most `size`, 100 unless said, from the first row', () => {
+    expect(windowsOf(0, 150)).toEqual([
+      { limit: 100, offset: 0 },
+      { limit: 50, offset: 100 },
+    ]);
+    expect(windowsOf(40, 50, 20)).toEqual([
+      { limit: 20, offset: 40 },
+      { limit: 20, offset: 60 },
+      { limit: 10, offset: 80 },
+    ]);
   });
 });

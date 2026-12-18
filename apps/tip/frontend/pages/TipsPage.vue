@@ -19,11 +19,12 @@ import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, reactive, ref, shallowRef } from 'vue';
 
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
-import { useServerTable } from '../../../sale/frontend/composables/useServerTable';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import PeriodSelect from '../components/PeriodSelect.vue';
 import TipAdjustModal from '../components/TipAdjustModal.vue';
@@ -61,14 +62,15 @@ const filterQuery = computed<Partial<TipListIn>>(() => {
   };
 });
 
-const table = useServerTable('tip.tip.list', {
-  sort: 'created_at',
-  dir: 'desc',
+const table = useServerTable({
+  sort: '-created_at',
+  sortForm: 'split',
   maxSearch: MAX_SEARCH,
   filters: () => ({ ...bounds.value, ...filterQuery.value }),
   narrowed: () => Object.keys(filterQuery.value).length > 0,
 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, error, refresh } = useLiveList('tip.tip.list', () => table.query.value as TipListIn, () => table.windows.value);
+table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
