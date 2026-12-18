@@ -2,6 +2,7 @@
 // network's key and its address, with how to read them from its configuration sheet. «Fill in from a photo» takes or
 // picks a photo of the sheet, which the assistant reads into the fields for the person to check; it is offered only
 // while the plan has the assistant and messages left (BASE-F104), and every answer that fills nothing is said in words.
+import { FilePicker } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { flush, ionValue, mountPrinting, settle } from '../__tests__/mount-printing';
@@ -83,6 +84,28 @@ describe('PrinterDetailsFields', () => {
     const picker = s.find('printing-setup-photo-input');
     expect([camera.attributes('accept'), camera.attributes('capture')]).toEqual(['image/*', 'environment']);
     expect([picker.attributes('accept'), picker.attributes('capture')]).toEqual(['image/*', undefined]);
+  });
+
+  it('takes and picks the photo through two file pickers named by their icons', async () => {
+    const s = await setup();
+    const pickers = s.wrapper.findAllComponents(FilePicker).map((picker) => [
+      picker.props('title'), picker.props('accept'), picker.props('capture'), picker.props('testid'),
+    ]);
+    expect(pickers).toEqual([
+      ['Fill in from a photo', 'image/*', 'environment', 'printing-setup-photo-camera-input'],
+      ['Choose a photo already taken', 'image/*', undefined, 'printing-setup-photo-input'],
+    ]);
+  });
+
+  it('each photo icon opens its own picker', async () => {
+    const s = await setup();
+    const clicks: string[] = [];
+    for (const id of ['printing-setup-photo-camera-input', 'printing-setup-photo-input']) {
+      s.find(id).element.addEventListener('click', () => clicks.push(id));
+    }
+    await s.find('printing-setup-photo').trigger('click');
+    await s.find('printing-setup-photo-pick').trigger('click');
+    expect(clicks).toEqual(['printing-setup-photo-camera-input', 'printing-setup-photo-input']);
   });
 
   it('is not offered with a plan without the assistant or the month’s messages used up', async () => {

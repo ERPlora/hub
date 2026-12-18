@@ -14,6 +14,7 @@ from base.schemas.files import (
     FileListIn,
     FileMoveIn,
     FileReadIn,
+    FileRecentIn,
     FileRenameIn,
     FileUploadIn,
 )
@@ -28,6 +29,11 @@ MAX_FILE_BODY = 35_100_000
 @bind(router, "base.file.list", "/files")
 async def file_list(request, params: Query[FileListIn]):
     return await run_operation(request, queries.files.file_list, params)
+
+
+@bind(router, "base.file.recent", "/files/recent")
+async def file_recent(request, params: Query[FileRecentIn]):
+    return await run_operation(request, queries.files.file_recent, params)
 
 
 @bind(

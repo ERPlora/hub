@@ -5,6 +5,7 @@
 // business signs itself; a company names its legal representative), the data-protection essentials BEFORE any identity
 // document is asked, and the two to four PDFs to upload («Send for review»). A refusal is said by its code. The
 // taxpayer is Invoicing's issuer, read and never asked here. Only who configures VeriFactu sends it.
+import { FilePicker } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -184,6 +185,16 @@ describe('the attachments', () => {
     await click(s.find('verifactu-grant-choose-id_copy').element);
     spy.mockRestore();
     expect(opened).toEqual(['verifactu-grant-file-id_copy']);
+  });
+
+  it('each document has its own file picker, named by its «Attach…» button', async () => {
+    const s = await setup();
+    const pickers = s.wrapper.findAllComponents(FilePicker).map((picker) => [picker.props('testid'), picker.props('title'), picker.props('multiple')]);
+    expect(pickers).toEqual([
+      ['verifactu-grant-file-signed_model', 'Attach the signed form (PDF)', false],
+      ['verifactu-grant-file-id_copy', 'Attach a copy of the ID (PDF)', false],
+      ['verifactu-grant-file-representation_proof', 'Attach the proof of representation (PDF)', false],
+    ]);
   });
 
   it('each one takes a PDF', async () => {
