@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { h, ref } from 'vue';
 
-import { SHELL_BACK_EVENT } from '../../../../../base/frontend/lib/system-back';
+import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
 import { click, errorFrame, ionValue, mountSale, settle } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { line, order, preview, settings } from './__tests__/fixtures';

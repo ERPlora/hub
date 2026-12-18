@@ -1,7 +1,7 @@
 // Sales & POS → Sell on a phone, or in a till as narrow as one: the check is a drawer the cart button opens.
 import { describe, expect, it, vi } from 'vitest';
 
-import { SHELL_BACK_EVENT } from '../../../../base/frontend/lib/system-back';
+import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
 import { click, settle } from '../__tests__/mount-sale';
 import { freshEachTest, setup, TWO } from '../__tests__/pos-page';
 import { stubResizeObserver } from '../__tests__/resize-observer';

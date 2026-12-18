@@ -3,7 +3,7 @@
 // Back on the installed app takes the same way out while it is open.
 import { describe, expect, it } from 'vitest';
 
-import { SHELL_BACK_EVENT } from '../../../../base/frontend/lib/system-back';
+import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
 import { click, mountInbox } from '../__tests__/mount-inbox';
 import PaneTop from './PaneTop.vue';
 
