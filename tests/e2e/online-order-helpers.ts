@@ -17,7 +17,6 @@ import { createProduct } from './inventory-helpers';
 import { relayPass } from './outbox-relay';
 import { addToTill, drawerOff, restoreDrawer, tillReady } from './sale-helpers';
 import { capturedFitting, THREE_SIZES } from './screen';
-import { untilStill } from './still';
 
 /** The owner of `a` signed in on a desk, with Online orders on (recorded in `turnedOn`) and the run's zone `zone`. */
 export async function ownerWithOnlineOrders(browser: Browser, zone: string, turnedOn: string[]) {
@@ -300,14 +299,14 @@ export function qrWindow(page: Page, testid = 'online-order-qr-window') {
   };
 }
 
-/** The QR window `qr` on view at each of the three sizes, its card drawn, captured as `<name>-<W>x<H>`; then back at the
- *  desk. */
+/** The QR window `qr` on view at each of the three sizes, its card drawn and nothing past the right edge, captured as
+ *  `<name>-<W>x<H>`; then back at the desk. */
 export async function qrWindowAtEachSize(page: Page, qr: ReturnType<typeof qrWindow>, name: string): Promise<void> {
   for (const size of THREE_SIZES) {
+    const label = `${size.width}x${size.height}`;
     await page.setViewportSize(size);
     await expect(qr.sheet).toBeVisible();
-    await untilStill(page);
-    await capture(page, `${name}-${size.width}x${size.height}`);
+    await capturedFitting(page, `${name}-${label}`, label);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 }
