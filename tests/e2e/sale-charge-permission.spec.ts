@@ -2,7 +2,8 @@
 // The owner gives the employee, who is at the till with something on the check, a role of the business without «Take
 // payments»: «Charge» goes at once, without a reload, while the check, its total and the rest stay. What needs that
 // permission, asked anyway (the API), is refused naming it by its phrase, never by its code. Back to their own role,
-// «Charge» returns. With the charge window already open, the window says the refusal in those words, with no «Retry».
+// «Charge» returns. With the charge window already open, the window says the refusal in those words, with no «Retry»,
+// until their role is back.
 // The role, the product and the check are the run's own.
 import { type Browser, expect, test } from '@playwright/test';
 
@@ -105,6 +106,14 @@ test('SALE-F01 BASE-F130: the charge window open when the role loses «Take paym
       await expect(refusal).toBeVisible();
       await capture(till.page, `sale-charge-permission-window-${size.label}`);
     }
+
+    // Back to their own role: the notice goes with the window still open, and a window opened again does not bring it.
+    expect(await give('hub_employee')).toMatchObject({ status: 200, data: { role: 'hub_employee' } });
+    await expect(refusal).toHaveCount(0);
+    await till.page.locator('[data-testid=sale-checkout-close]').filter({ visible: true }).click();
+    await shown(till.page).locator('[data-testid=pos-charge]').click();
+    await expect(till.page.locator('[data-testid=sale-checkout-tendered]').filter({ visible: true })).toBeVisible();
+    await expect(refusal).toHaveCount(0);
   } finally {
     await done();
   }
