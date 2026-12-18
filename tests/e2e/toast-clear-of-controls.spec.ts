@@ -217,30 +217,30 @@ async function faultsOf(address: string, size: Size): Promise<string[]> {
   return found;
 }
 
-test('ONLINE_ORDER-F12: right after «Copiar enlace», «Enlace copiado» leaves «Imprimir QR» and «Descargar QR» clear, and a tap on «Descargar QR» downloads the QR', async () => {
+test('ONLINE_ORDER-F12: right after «Copiar enlace», «Enlace copiado» leaves the QR\'s button clear, and a tap on it opens its window', async () => {
   test.setTimeout(240_000);
   await opened('/online_order/settings');
   for (const size of SIZES) {
     await test.step(size.label, async () => {
       await sized(size);
-      const download = shown(page).locator('[data-testid=online-order-pickup-download]');
-      await download.scrollIntoViewIfNeeded();
+      const qrButton = shown(page).locator('[data-testid=online-order-pickup-qr]');
+      await qrButton.scrollIntoViewIfNeeded();
       await settled(page);
       await shown(page).locator('[data-testid=online-order-pickup-copy]').click();
       await expect(newestToast(page)).toContainText('Enlace copiado');
       await untilStill(page);
       const pill = (await newestToast(page).locator('.ep-toast__body').boundingBox())!;
-      for (const testid of ['online-order-pickup-print', 'online-order-pickup-download']) {
-        const button = (await shown(page).locator(`[data-testid=${testid}]`).boundingBox())!;
-        const apart = pill.y + pill.height <= button.y || button.y + button.height <= pill.y || pill.x + pill.width <= button.x || button.x + button.width <= pill.x;
-        expect(apart, `«Enlace copiado» clear of ${testid} at ${size.label}`).toBe(true);
-      }
+      const button = (await qrButton.boundingBox())!;
+      const apart = pill.y + pill.height <= button.y || button.y + button.height <= pill.y || pill.x + pill.width <= button.x || button.x + button.width <= pill.x;
+      expect(apart, `«Enlace copiado» clear of the QR's button at ${size.label}`).toBe(true);
       await capture(page, `TOAST-CLEAR-online-order-qr-${size.label}`);
-      const box = (await download.boundingBox())!;
-      const saved = page.waitForEvent('download', { timeout: 10_000 });
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      expect((await saved).suggestedFilename()).toBe('qr-encargos.png');
+      // Escape clears the notices and would close the window too: they go before it opens.
       await dismissToasts(page);
+      await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
+      const qrWindow = page.locator('[data-testid=online-order-pickup-qr-modal]');
+      await expect(qrWindow).toBeVisible();
+      await qrWindow.locator('[data-testid=online-order-pickup-qr-close]').click();
+      await expect(qrWindow).toBeHidden();
     });
   }
 });

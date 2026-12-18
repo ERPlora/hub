@@ -70,6 +70,7 @@ def test_the_operations_of_the_app():
         *CARD_ONLY,
         *EXPORT_ONLY,
         *DOOR_ONLY,
+        *QR_PIECE_ONLY,
     }
     assert {name for name, op in operations.items() if op.kind == "command"} == {
         "website.site.save",
@@ -107,6 +108,8 @@ CARD_ONLY = {"website.image.get", "website.category.get"}
 EXPORT_ONLY = {"website.image.download"}
 #: What only base's public door reads, for the business's other public pages to wear the site's look. No tool, no route.
 DOOR_ONLY = {"website.public.look"}
+#: What only the common QR piece reads: the cards it shows, prints and downloads as a PDF. No tool, no route.
+QR_PIECE_ONLY = {"website.qr.cards"}
 SCREEN_ONLY = {
     "website.site.preview",
     "website.image.upload",
@@ -117,6 +120,7 @@ SCREEN_ONLY = {
     *CARD_ONLY,
     *EXPORT_ONLY,
     *DOOR_ONLY,
+    *QR_PIECE_ONLY,
 }
 
 

@@ -1,0 +1,13 @@
+/* «PNG» and «SVG» stand beside the window's buttons that are only their icon (brand.css of the library): as tall as
+   those, not as a button with words. */
+.qr-share-actions__format {
+  --padding-top: 0;
+  --padding-bottom: 0;
+  min-height: 36px;
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  .qr-share-actions__format {
+    min-height: 44px;
+  }
+}

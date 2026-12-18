@@ -1,69 +1,39 @@
-// `useLiveAllRows(op, query)`: every row of a live list a screen needs whole (a sheet to print), read in windows of a
-// hundred, the server's cap on a list's `limit`. The first window is subscribed in setup, so it pauses with the page as
-// any `useLive`; the others, as many as its total asks, in effect scopes of their own, dropped when the total shrinks.
-// The rows are joined in order as long as each window has come, so they never jump.
-import type { ApiError, InputOf, LiveStatus, OpName, OutputOf } from '@erplora/ui/sdk';
-import { useLive, useLiveClient } from '@erplora/ui/sdk';
-import { computed, effectScope, type EffectScope, onScopeDispose, shallowRef, watch } from 'vue';
+// `useLiveAllRows(op, query)`: every row of a live list a screen needs whole (a sheet to print, the agenda's range, a
+// floor plan), up to a thousand, through `useLiveList`: one window of a hundred (the server's cap on a list's `limit`)
+// first, then as many as its total asks. The rows are joined in order as long as each window has come, so they never
+// jump; the list loads until every window has answered and is complete once they all have.
+import type { InputOf, OpName, OutputOf } from '@erplora/ui/sdk';
+import { computed, shallowRef, watch } from 'vue';
 
-/** The server's cap on a list's `limit`. */
-export const WINDOW = 100;
+import { useLiveList } from './live-list';
+import { MAX_LIMIT, windowsOf } from './server-table';
+
+/** The most rows a whole list follows: ten windows. */
+export const MAX_ROWS = 1000;
 
 interface Page<Row> {
   rows: Row[];
   total: number;
+  limit: number;
 }
 
-type RowOf<Op extends OpName> = OutputOf<Op> extends Page<infer Row> ? Row : never;
+type RowOf<Op extends OpName> = OutputOf<Op> extends { rows: (infer Row)[] } ? Row : never;
 type Query<Op extends OpName> = Omit<InputOf<Op>, 'limit' | 'offset'>;
 
+/** Whole windows, so a row more or less never changes what the last one asks. */
+const windowsFor = (total: number) => windowsOf(0, Math.max(1, Math.ceil(Math.min(total, MAX_ROWS) / MAX_LIMIT)) * MAX_LIMIT);
+
 export function useLiveAllRows<Op extends OpName>(op: Op, query: () => Query<Op> = () => ({}) as Query<Op>) {
-  const client = useLiveClient();
-  const paramsOf = (index: number) => () => ({ ...query(), limit: WINDOW, offset: index * WINDOW }) as InputOf<Op>;
-  const pageOf = (live: { data: { value: unknown } }) => live.data.value as Page<RowOf<Op>> | undefined;
-
-  const first = useLive(op, paramsOf(0));
-  const extras = shallowRef<{ scope: EffectScope; live: ReturnType<typeof useLive<Op>> }[]>([]);
-  const total = computed(() => pageOf(first)?.total ?? 0);
-
-  watch(
-    () => Math.max(0, Math.ceil(total.value / WINDOW) - 1),
-    (count) => {
-      const now = [...extras.value];
-      while (now.length > count) now.pop()?.scope.stop();
-      while (now.length < count) {
-        const scope = effectScope();
-        const live = scope.run(() => useLive(op, paramsOf(now.length + 1), { client }))!;
-        now.push({ scope, live });
-      }
-      extras.value = now;
-    },
-  );
-  onScopeDispose(() => {
-    for (const extra of extras.value) extra.scope.stop();
+  const windows = shallowRef(windowsFor(0));
+  const list = useLiveList(op, query, () => windows.value);
+  const page = computed(() => list.data.value as Page<RowOf<Op>> | undefined);
+  const total = computed(() => page.value?.total ?? 0);
+  watch(total, (now) => {
+    windows.value = windowsFor(now);
   });
 
-  const all = computed(() => [first, ...extras.value.map((extra) => extra.live)]);
-  const arrived = computed(() => {
-    const pages: Page<RowOf<Op>>[] = [];
-    for (const live of all.value) {
-      const part = pageOf(live);
-      if (!part) break;
-      pages.push(part);
-    }
-    return pages;
-  });
+  const rows = computed<RowOf<Op>[]>(() => page.value?.rows ?? []);
+  const complete = computed(() => !!page.value && page.value.limit >= Math.min(page.value.total, MAX_ROWS));
 
-  const rows = computed<RowOf<Op>[]>(() => arrived.value.flatMap((part) => part.rows));
-  const complete = computed(() => arrived.value.length > 0 && arrived.value.length === all.value.length);
-
-  const status = computed<LiveStatus>(() => {
-    const statuses = all.value.map((live) => live.status.value);
-    if (statuses.includes('reconnecting')) return 'reconnecting';
-    if (statuses.includes('error')) return 'error';
-    return first.status.value === 'loading' ? 'loading' : 'live';
-  });
-  const error = computed<ApiError | null>(() => all.value.map((live) => live.error.value).find((e) => e !== null) ?? null);
-
-  return { rows, total, complete, status, error, refresh: first.refresh };
+  return { rows, total, complete, status: list.status, error: list.error, refresh: list.refresh };
 }

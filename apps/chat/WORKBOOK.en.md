@@ -161,13 +161,12 @@ Only for the owner and the administrator. Here you open or close the chat to you
 code of its page and decide whether your website shows the chat's button.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:21bc698e91f0 -->
+<!-- from WORKBOOK.md sha256:6348bae4ce6c -->
 Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two cards, one under the other:
 
 - **Chat page**: the switch **Open to customers**, with its status written under it, "Open" or "Closed"; open to begin
-  with. Its address, `<business>.erplora.com/chat`, with **Copy link** beside it, and its QR code, with **Print** and
-  **Download** under it. What is
-  printed is a sheet with the logo, the business's name, the QR code and "Scan to write to us".
+  with. Its address, `<business>.erplora.com/chat`, with **Copy link** beside it, and, beside the title, **QR code of
+  the chat page**, which opens the window of its QR card: "Scan to write to us", the QR code and the business's name.
 - **Chat button on the website**: a switch, with its status written under it, "Visible" or "Hidden"; hidden to begin
   with. The website only shows it if it is published and the chat open, and it opens the chat page in a window over
   the website; with it, the website's bar and footer carry "Chat", which opens the same window.
@@ -350,23 +349,27 @@ customer's data was erased) says "This conversation no longer exists.".
 Involved: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F119
 
 ### CHAT-F04 Share the page: the link and the QR code
-<!-- from WORKBOOK.md sha256:067f2e8b9372 -->
+<!-- from WORKBOOK.md sha256:056c23f24445 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
 Steps:
 1. In **Chat page**, press **Copy link**: "Link copied".
-2. Press **Print**: the sheet with the logo, the business's name, the QR code and "Scan to write to us" is printed, for
-   the counter, the table or the shop window.
-3. Or press **Download**: the QR code is saved as a PNG image, to put it wherever you like.
+2. **QR code of the chat page** (the QR icon, beside the title) opens the window of a QR card with the card "Scan to
+   write to us", the QR code and the business's name ("Chat" if the business has no name yet): **Download
+   PDF** downloads it as a PDF, **Print on A4** prints it on the device's printer and **Print on the
+   receipt printer** sends it to the business's receipt printer, for the counter, the table or the shop window.
+3. At the foot of the window, as well, **Copy link** and the QR code as **PNG** or **SVG**, to put it wherever you like.
 4. Whoever scans the QR code or opens the link reaches the chat page and writes with their email; if that email already
    has a conversation, they continue it with the link that reaches that email (CHAT-F11).
-In: the chat page's address, which does not change.
-Out: nothing changes in the Hub.
-If it fails: if the QR code cannot be drawn, instead "The QR code could not be drawn.", and **Print** and **Download**
-cannot be pressed; if it cannot be printed, a notice with the reason.
-Involved: CHAT-F06, CHAT-F11
+In: the chat page's address, which does not change, and the business's name.
+Out: the QR card, printed or as a PDF ("Chat page QR code.pdf"), or its image ("chat-qr-<business>.png" or ".svg",
+"qr-chat-…" in Spanish). Nothing else changes in the Hub.
+If it fails: if the device does not let you copy, "The link could not be copied: select it and copy it by hand." (in the
+window, "The link could not be copied."); if the image does not arrive, "The QR could not be downloaded."; what
+fails when printing or downloading the PDF, the window says with its reason.
+Involved: CHAT-F06, CHAT-F11, BASE-F141
 
 ### CHAT-F05 Show or hide the button on the website
 <!-- from WORKBOOK.md sha256:379d2433a56b -->
@@ -820,11 +823,13 @@ names a conversation without a record by the masked email ("a•••@gmail.com
 names.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:f7d960add506 -->
+<!-- from WORKBOOK.md sha256:138b92a525ad -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
 | `chat.settings.get` | Whether the chat is open to customers, its page's address and whether the website shows the button | F01, F04, F05 |
+| `chat.page.cards` | The QR card of the chat page, "Scan to write to us" with the business's name and its address, which the common QR window shows, downloads as a PDF and sends to the receipt printer | F04 |
+| `chat.page.qr` | The chat page's QR code as an image, PNG or SVG | F04 |
 | `chat.conversation.list` | The conversations, the one with the latest message on top, with search by email or the record's name and filters by status and unread, and whether the customer of each one is blocked | F02, F21, F22 |
 | `chat.conversation.get` | One conversation: the customer, their email, the linked record, the status, whether it has anything unread, whether the customer gets the emails, whether they are blocked and how many messages the team has left until the customer answers | F03, F09, F18, F19, F21, F22 |
 | `chat.message.list` | A conversation's messages by pages, from the newest backwards, with who wrote them and their files | F03, F08, F21 |

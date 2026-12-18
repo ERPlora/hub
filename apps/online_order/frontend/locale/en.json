@@ -47,7 +47,6 @@
     },
     "sheet": {
       "title": "QR codes of the tables",
-      "scan": "Scan to order",
       "table": "Table {number}"
     },
     "menu": {
@@ -210,8 +209,7 @@
     "share": {
       "title": "Order-ahead address",
       "hint": "Put it on your website, on social media or in the shop window: it never changes.",
-      "alt": "QR code of the order-ahead address",
-      "file": "pickup-qr"
+      "qr": "QR code of the order-ahead address"
     },
     "zones": {
       "title": "Delivery zones",

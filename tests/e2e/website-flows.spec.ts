@@ -11,6 +11,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { horizontalOverflow, THREE_SIZES } from './page-on-view';
+import { qrWindow, qrWindowAtEachSize } from './online-order-helpers';
 import { psql } from './psql';
 import { MAIL_DIR, OWNER } from './saas-sign-in';
 import { A, SAAS } from './stack';
@@ -118,31 +119,27 @@ test('WEBSITE-F08: «Take offline» asks first, and the address goes back to the
 });
 
 // flow: WEBSITE-F09
-test('WEBSITE-F09: «Share and QR» gives the address to copy and its QR as PNG and SVG', async () => {
+test('WEBSITE-F09: «Share and QR» opens the window of the address\'s QR card, its link to copy and its image as PNG and SVG', async () => {
   const { page } = owner;
   await reset(page);
   await owner.context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
+  const qr = qrWindow(page, 'website-share');
   await page.getByTestId('website-share').click();
-  await expect(page.getByTestId('website-share-url')).toContainText(PUBLIC_URL);
-  // Offline, the address still opens the team's sign-in; signed in here, it opens the app.
-  await expect(page.getByTestId('website-share-not-live')).toBeVisible();
-  await expect(page.getByTestId('website-share-signed-in')).toBeVisible();
-  const qr = page.getByTestId('website-share-qr');
-  await expect(qr).toBeVisible();
-  await expect.poll(() => qr.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await page.getByTestId('website-share-copy').click();
+  await expect(qr.sheet).toBeVisible();
+  expect(await qr.cards()).toEqual([{ words: 'Scan to visit our website Website', drawn: true }]);
+  await qr.part('copy').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(PUBLIC_URL);
-  for (const [button, name] of [
-    ['website-share-png', 'website-qr-a.png'],
-    ['website-share-svg', 'website-qr-a.svg'],
+  for (const [format, name] of [
+    ['png', 'website-qr-a.png'],
+    ['svg', 'website-qr-a.svg'],
   ] as const) {
     const download = page.waitForEvent('download');
-    await page.getByTestId(button).click();
+    await qr.part(format).click();
     expect((await download).suggestedFilename()).toBe(name);
   }
-  await threeShots(page, 'F09', () => page.getByTestId('website-share-qr'));
-  await page.getByTestId('share-dialog-close').click();
-  await expect(page.getByTestId('website-share-qr')).toBeHidden();
+  await qrWindowAtEachSize(page, qr, 'APP-WEBSITE-F09');
+  await qr.close.click();
+  await expect(qr.modal).toBeHidden();
 });
 
 // flow: WEBSITE-F10

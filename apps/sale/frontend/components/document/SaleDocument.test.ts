@@ -10,7 +10,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SessionMe } from '@erplora/ui/shell';
 
 import { errorFrame, flush, MANAGER, mountSale } from '../../__tests__/mount-sale';
-import { RECEIPT_QR_OPTIONS, receiptClaimUrl } from '../../composables/useReceiptClaim';
+import { PAPER_QR_OPTIONS } from '../../../../../base/frontend/lib/paper-qr';
+import { receiptClaimUrl } from '../../composables/useReceiptClaim';
 import { LETTERHEAD, saleOut, SETTINGS } from './__tests__/fixtures';
 import PendingDocuments from './PendingDocuments.vue';
 import ReceiptPaper from './ReceiptPaper.vue';
@@ -221,7 +222,7 @@ describe('SaleDocument', () => {
       await s.showSale(saleOut({ receipt_code: CODE }));
       await s.showSettings();
       const url = receiptClaimUrl(window.location, CODE);
-      expect(drawing).toHaveBeenCalledWith(url, RECEIPT_QR_OPTIONS);
+      expect(drawing).toHaveBeenCalledWith(url, PAPER_QR_OPTIONS);
       expect(s.find('sale-document-loading').exists()).toBe(true);
       expect(s.wrapper.emitted('ready')).toBeUndefined();
       drawn('data:image/png;base64,UVI=');

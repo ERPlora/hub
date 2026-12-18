@@ -1,6 +1,6 @@
 // The website editor (`/website`): the site live (`website.site.get`), a form per section with «Show» on the
 // optional ones, the four designs and the colours, saved by hand or 2 s after the last change, the real preview
-// reloaded after each save, publishing (and taking offline) behind a confirmation, and «Share and QR». Loading,
+// reloaded after each save, publishing (and taking offline) behind a confirmation, and the website's QR codes. Loading,
 // error, never published, offline and live each say so; a manager only reads; the 422 lands on its field.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
@@ -23,6 +23,7 @@ import type { SiteOut } from '../operations';
 import en from '../locale/en.json';
 import GalleryEditor from '../components/GalleryEditor.vue';
 import ReviewsEditor from '../components/ReviewsEditor.vue';
+import WebsiteShare from '../components/WebsiteShare.vue';
 import WebsitePage from './WebsitePage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(), toastSuccess: vi.fn(), toastError: vi.fn() }));
@@ -449,27 +450,24 @@ describe('WebsitePage', () => {
   });
 
   // flow: WEBSITE-F09
-  it('opens «Share and QR» with the public address', async () => {
+  it('«Share and QR» opens the QR of the public address', async () => {
     const s = await setup();
     await s.show();
-    // One hook per control: the button and its dialog are told apart (the e2e clicks the button by it).
+    // One hook per control: the button and its window are told apart (the e2e clicks the button by it).
     expect(s.wrapper.findAll('[data-testid="website-share"]')).toHaveLength(1);
-    const share = s.wrapper.get('[data-testid="website-share"]');
-    expect([share.text(), share.attributes('aria-label'), share.attributes('title')]).toEqual(['', 'Share and QR', 'Share and QR']);
-    await share.trigger('click');
-    await settle();
-    expect(s.testid('website-share-url').text()).toBe('https://a.erplora.com/');
+    expect(s.wrapper.findAllComponents(WebsiteShare).map((one) => one.props())).toEqual([
+      { target: 'page', url: 'https://a.erplora.com/' },
+    ]);
   });
 
-  // flow: WEBSITE-F09 — the catalog's own address and QR, only while the draft shows a catalog from an app that is on.
+  // flow: WEBSITE-F09 — the catalog's own QR, only while the draft shows a catalog from an app that is on.
   it.each([['service', false, true], ['service', true, false], ['inventory', false, false], [null, false, false]] as const)(
-    'with the catalog from %s (hidden: %s), «Share and QR» offers the catalog’s QR: %s',
+    'with the catalog from %s (hidden: %s), the catalog’s QR is offered beside it: %s',
     async (source, hidden, offered) => {
       const s = await setup();
       await s.show({ ...SITE, content: { ...SITE.content, catalog: { ...SITE.content.catalog, source, hidden } } });
-      await s.wrapper.get('[data-testid="website-share"]').trigger('click');
-      await settle();
-      expect(s.testid('website-share-catalog-url').exists()).toBe(offered);
+      const shared = s.wrapper.findAllComponents(WebsiteShare).map((one) => one.props('target'));
+      expect(shared).toEqual(offered ? ['page', 'catalog'] : ['page']);
     },
   );
 
