@@ -7,10 +7,10 @@ from live.context import OperationContext
 from live.errors import Unauthorized
 from live.operations import AI, operation
 
-from base.models import Hub, Membership
+from base.models import Hub
 from base.models.profile import Profile
 from base.operations import hub_id
-from base.permissions import VIEW_HOME
+from base.permissions import VIEW_HOME, role_held, role_label
 from base.schemas.profile import ProfileIn, ProfileOut
 from base.storage import media_url
 
@@ -45,7 +45,7 @@ def profile_get(ctx: OperationContext, data: ProfileIn) -> dict[str, Any]:
     """«My profile»: always the profile of whoever asks; without a row, the account's name."""
     user = signed_in(ctx)
     profile = Profile.objects.filter(username=user.get_username()).first()
-    role = Membership.objects.filter(user=user, host=ctx.scope.key).values_list("role", flat=True).first() or ""
+    held = role_held(user, ctx.scope)
     return {
         "first_name": profile.first_name if profile else user.first_name,
         "last_name": profile.last_name if profile else user.last_name,
@@ -54,7 +54,7 @@ def profile_get(ctx: OperationContext, data: ProfileIn) -> dict[str, Any]:
         "language": profile.language if profile else "",
         "theme_mode": profile.theme_mode if profile else "",
         "palette": profile.palette if profile else "",
-        "role": role,
+        "role": role_label(held) if held is not None else "",
         "has_pin": has_pin(user),
         "pin_length": access_settings().pin_length,
     }

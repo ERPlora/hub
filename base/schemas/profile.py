@@ -21,7 +21,12 @@ class ProfileOut(Schema):
     language: Literal["", "es", "en"] = Field(description="Empty: the business's.")
     theme_mode: Literal["", "system", "light", "dark"] = Field(description="Empty: the business's.")
     palette: str = Field(description="Empty: the business's.")
-    role: str
+    role: str = Field(
+        description=(
+            "The role that rules what the person may do here, by its name: the business's own as it named it, else "
+            "their invitation's in the reader's language; empty without one."
+        )
+    )
     has_pin: bool
     pin_length: int
 
