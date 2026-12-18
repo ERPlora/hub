@@ -106,17 +106,17 @@ el navegador, a sus descargas. **Imprimir hoja** abre esas mismas tarjetas en la
 («¿Regenerar el QR de la mesa 4 (Terraza)?»), o **Generar QR** en una mesa que aún no tiene. Si hay mesas sin QR, un
 aviso dice cuántas no salen en la hoja, con **Generar los QR que faltan**.
 
-La ventana de las tarjetas es la de la tarjeta de un QR de la plataforma (BASE-F141), sin cabecera como la del tique, y
-enseña lo que hace el servidor, lo mismo de lo que sale el PDF: la de una mesa, su tarjeta sola y centrada, en una
-ventana estrecha como la del tique; la de **Imprimir hoja**, la hoja A4 con tres tarjetas por fila. Cada tarjeta lleva «Escanea para pedir», el QR, «Mesa 4» y su zona, y su borde
-discontinuo para recortarla; en una pantalla estrecha la hoja se encoge a su ancho. Se llama «QR de la mesa 4» o
-«Códigos QR de las mesas». Abajo, botones de solo icono: **Descargar PDF** baja el PDF de esas mismas mesas e **Imprimir
-en A4** imprime la hoja A4 (también la de una mesa, con su tarjeta en su sitio de la hoja; en la app instalada, por su
-pantalla de imprimir; en el navegador, por su diálogo); los dos esperan a que llegue lo que enseña. **Imprimir en la
-impresora de tiques** saca cada tarjeta, una por papel, por la impresora con la función Recibo de Impresión, también las
-de la hoja, y un aviso nombra la impresora («Enviado a Caja.») o dice que esperan en su cola porque ningún dispositivo
-la imprime ahora. La ✕
-cierra la ventana. El QR va dibujado dentro de la tarjeta: no pide nada más a internet.
+La ventana de las tarjetas es la de todos los QR del Hub, sin cabecera como la del tique, y enseña lo que hace el
+servidor, lo mismo de lo que sale el PDF: la de una mesa, su tarjeta sola y centrada, en una ventana estrecha como la
+del tique; la de **Imprimir hoja**, la hoja A4 con tres tarjetas por fila. Cada tarjeta lleva «Escanea para pedir», el
+QR, «Mesa 4» y su zona, y su borde discontinuo para recortarla; en una pantalla estrecha la hoja se encoge a su ancho.
+Se llama «QR de la mesa 4» o «Códigos QR de las mesas». Abajo, botones de solo icono: **Descargar PDF** baja el PDF de
+esas mismas mesas e **Imprimir en A4** imprime la hoja A4 (también la de una mesa, con su tarjeta en su sitio de la
+hoja; en la app instalada, por su pantalla de imprimir; en el navegador, por su diálogo); los dos esperan a que llegue
+lo que enseña. **Imprimir en la impresora de tiques** saca cada tarjeta, una por papel, por la impresora con la función
+Recibo de Impresión, también las de la hoja, y un aviso nombra la impresora («Enviado a Caja.») o dice que esperan en su
+cola porque ningún dispositivo la imprime ahora. La ✕ cierra la ventana. El QR va dibujado dentro de la tarjeta: no pide
+nada más a internet.
 
 #### Página de la mesa (el cliente, sin sesión)
 La que ve el cliente en su móvil al escanear el QR de su mesa: la carta del negocio, con la mesa en la que está
@@ -295,10 +295,9 @@ Pasos:
    su página y cuándo se generó. Las mesas salen en el orden del plano de sala (la 2 antes que la 10).
 2. Pulsa **Imprimir hoja**: se abre la ventana de las tarjetas con la hoja A4 de un QR por mesa, con su número y su
    zona, para recortar y dejar en cada mesa, de las mesas que deja la lista (las marcadas, las de la zona del filtro o
-   todas). Las mesas que aún no tienen QR no salen, y la pantalla dice cuántas son. En la ventana (la de la tarjeta de
-   un QR, BASE-F141), **Imprimir en A4** la imprime, **Descargar PDF** la baja en PDF e **Imprimir en la impresora de
-   tiques** saca una tarjeta por mesa por la impresora de tiques del negocio (la de la función Recibo de Impresión): un
-   aviso nombra la impresora.
+   todas). Las mesas que aún no tienen QR no salen, y la pantalla dice cuántas son. En la ventana, **Imprimir en A4** la
+   imprime, **Descargar PDF** la baja en PDF e **Imprimir en la impresora de tiques** saca una tarjeta por mesa por la
+   impresora de tiques del negocio (la de la función Recibo de Impresión): un aviso nombra la impresora.
 3. Para una sola mesa (la del QR regenerado), **Ver QR** en su fila abre la ventana con su tarjeta sola, con los mismos
    tres botones. Hablando con el asistente («imprime el QR de la mesa 4 en la impresora de tiques»), la saca por la
    impresora de tiques.

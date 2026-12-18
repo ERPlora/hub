@@ -98,7 +98,7 @@ PDF with every table, those of a zone or the ones you tick, you see, print or do
 a QR should no longer work, you regenerate it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:88180949bd70 -->
+<!-- from WORKBOOK.md sha256:b5aec5904cfd -->
 Menu **Online orders → QR codes**. List: Table ("Table 4"), Zone ("No zone" if it has none), Address and Generated
 ("No QR yet" on a table without a code); on a phone the table and its zone show, and the rest when the row is opened. At
 the top, two buttons that are only their icon, for the tables as the list stands: the ones ticked with their box or,
@@ -110,16 +110,16 @@ alone, and **Regenerate QR** asks for confirmation ("Regenerate the QR of table 
 table that has none yet. If some tables have no QR, a notice says how many are not on the sheet, with **Generate the
 missing QR codes**.
 
-The cards' window is the platform's window of a QR card (BASE-F141), with no header like the receipt's, and shows what
-the server makes, the same the PDF comes from: one table's, its card alone and centred, in a window as narrow as the
-receipt's; the one of **Print sheet**, the A4 sheet with three cards per row. Each card has "Scan to order", the QR, "Table 4" and its zone, and its dashed edge to cut it
-out; on a narrow screen the sheet shrinks to its width. It is called "QR of table 4" or "QR codes of the tables". At
-the bottom, buttons that are only their icon: **Download PDF** brings the PDF of those same tables and **Print on A4**
-prints the A4 sheet (one table's too, with its card in its place on the sheet; in the installed app, through its print
-screen; in the browser, through its dialog); both wait for what it shows to arrive. **Print on the receipt printer**
-sends each card, one per paper, to the printer with Printing's Receipt function, the sheet's too, and a notice names the
-printer ("Sent to Till.") or says they wait in its queue because no device prints it now. The ✕ closes the window. The
-QR is drawn inside the card: it asks nothing more of the internet.
+The cards' window is the one of every QR of the Hub, with no header like the receipt's, and shows what the server makes,
+the same the PDF comes from: one table's, its card alone and centred, in a window as narrow as the receipt's; the one of
+**Print sheet**, the A4 sheet with three cards per row. Each card has "Scan to order", the QR, "Table 4" and its zone,
+and its dashed edge to cut it out; on a narrow screen the sheet shrinks to its width. It is called "QR of table 4" or
+"QR codes of the tables". At the bottom, buttons that are only their icon: **Download PDF** brings the PDF of those same
+tables and **Print on A4** prints the A4 sheet (one table's too, with its card in its place on the sheet; in the
+installed app, through its print screen; in the browser, through its dialog); both wait for what it shows to arrive.
+**Print on the receipt printer** sends each card, one per paper, to the printer with Printing's Receipt function, the
+sheet's too, and a notice names the printer ("Sent to Till.") or says they wait in its queue because no device prints it
+now. The ✕ closes the window. The QR is drawn inside the card: it asks nothing more of the internet.
 
 #### Table page (the customer, with no session)
 <!-- from WORKBOOK.md sha256:0b375781bf54 -->
@@ -306,7 +306,7 @@ QR.
 Involved: ONLINE_ORDER-F02, TABLE-F02, TABLE-F04
 
 ### ONLINE_ORDER-F02 See, print and download the tables' QR sheet
-<!-- from WORKBOOK.md sha256:90c51f3ec396 -->
+<!-- from WORKBOOK.md sha256:671dde35b01c -->
 Status: done
 Actor: owner, administrator or manager; the assistant, with the session of whoever speaks, gives the list and the PDF
 Screen: QR codes
@@ -315,10 +315,9 @@ Steps:
    address of its page and when it was generated. The tables come in the floor plan's order (2 before 10).
 2. Press **Print sheet**: the cards' window opens with the A4 sheet of one QR per table, with its number and its zone,
    to cut out and leave on each table, of the tables the list leaves (the ticked ones, those of the filter's zone or
-   every one). The tables with no QR yet are not on it, and the screen says how many there are. In the window (the one
-   of a QR card, BASE-F141), **Print on A4** prints it, **Download PDF** brings it as a PDF and **Print on the receipt
-   printer** sends one card per table to the business's receipt printer (the one with Printing's Receipt function): a
-   notice names the printer.
+   every one). The tables with no QR yet are not on it, and the screen says how many there are. In the window, **Print
+   on A4** prints it, **Download PDF** brings it as a PDF and **Print on the receipt printer** sends one card per table
+   to the business's receipt printer (the one with Printing's Receipt function): a notice names the printer.
 3. For a single table (the one whose QR was regenerated), **View QR** on its row opens the window with its card alone,
    with the same three buttons. Talking to the assistant ("print table 4's QR code on the receipt printer"), it sends it
    to the receipt printer.
