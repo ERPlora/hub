@@ -14,7 +14,7 @@ Para qué: que cada persona entre como le toca (cuenta, PIN o placa), con su rol
 
 ## Recorrido
 
-1. BASE-F81 — cómo entra cada persona.
+1. BASE-F81 — cómo entra cada persona; la ficha de una, abierta desde el enlace que se copió de ella.
 2. BASE-F82, BASE-F83 — antes del cambio, «Qué permite» de Encargado; uno de los dos empleados pasa a responsable: desde aquí, el responsable y el empleado.
 3. BASE-F127 — el propietario duplica «Empleado» con «Duplicar» y lo llama «Cajero»; después, «Nuevo rol» a partir de «Cajero» con el mismo nombre, que se rechaza en la ventana.
 4. BASE-F128 — a «Cajero» le quita «Cobrar», deja «Anular una venta» en «No» y lo guarda; lo vuelve a abrir desde «Editar».

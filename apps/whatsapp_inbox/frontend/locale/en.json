@@ -148,6 +148,8 @@
       "empty": "No templates.",
       "emptyHint": "Create one with “Add template”: Meta reviews it. The ones made in WhatsApp Manager appear here too.",
       "loadError": "Could not load the templates.",
+      "readError": "Could not load the template.",
+      "notEditableLink": "This template can't be edited now.",
       "rejectedReason": "Meta's reason: {reason}",
       "entity": {
         "one": "template",

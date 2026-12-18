@@ -190,6 +190,11 @@ async def template_list(request, params: Query[TemplateListIn]):
     return await run_operation(request, queries.templates.list_templates, params)
 
 
+@bind(router, "whatsapp_inbox.template.detail", "/whatsapp_inbox/templates/detail")
+async def template_detail(request, params: Query[TemplateRefIn]):
+    return await run_operation(request, queries.templates.template_detail, params)
+
+
 @bind(router, "whatsapp_inbox.channel.get", "/whatsapp_inbox/channel")
 async def channel_get(request):
     return await run_operation(request, queries.channel.channel_get)

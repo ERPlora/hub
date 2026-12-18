@@ -237,13 +237,17 @@ describe('InboxPage: the conversation above the list', () => {
     const s = await setup();
     await s.result(LIST, PAGE);
     expect(s.prop<{ id: string; label: string }[]>('actions').map((a) => [a.id, a.label])).toEqual([['open', 'Open']]);
+    const push = vi.spyOn(s.router, 'push');
     s.table().vm.$emit('rowClick', PAGE.rows[0]);
     await flush();
     expect(s.wrapper.findComponent(ConversationPanel).props('conversationId')).toBe('c1');
     expect(s.router.currentRoute.value.query).toEqual({ conversation: 'c1' });
+    // Opening it is a step of the history, which Back undoes; another one over it takes that step.
+    expect(push).toHaveBeenCalledTimes(1);
     s.table().vm.$emit('action', { actionId: 'open', row: PAGE.rows[1] });
     await flush();
     expect(s.wrapper.findComponent(ConversationPanel).props('conversationId')).toBe('c2');
+    expect(push).toHaveBeenCalledTimes(1);
     s.wrapper.findComponent(ConversationPanel).vm.$emit('close');
     await flush();
     expect(s.wrapper.findComponent(ConversationPanel).exists()).toBe(false);
