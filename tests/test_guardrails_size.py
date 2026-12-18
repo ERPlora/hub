@@ -313,7 +313,7 @@ def test_every_exception_points_to_the_issue_that_tracks_splitting_the_files():
         ("tests/e2e/helpers.ts", 500),
         ("tests/e2e/sale.spec.ts", 500),
         (".github/scripts/deploy-order.sh", 100),
-        (".github/scripts/pytest-shard.test.sh", 1500),
+        (".github/scripts/test-shard.test.sh", 1500),
         ("base/static/base/hub.css", 1000),
         ("base/templates/base/spa.html", 1000),
         ("base/tests/fixtures/ticket.html", 1500),
@@ -336,7 +336,7 @@ def test_each_language_has_its_own_cap(path, cap):
         ("apps/sale/conftest.py", True),
         ("apps/sale/frontend/pages/PosPage.test.ts", True),
         ("tests/e2e/sale.spec.ts", True),
-        (".github/scripts/pytest-shard.test.sh", True),
+        (".github/scripts/test-shard.test.sh", True),
     ],
 )
 def test_a_file_is_a_test_by_its_folder_or_its_name(path, test):

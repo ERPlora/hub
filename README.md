@@ -600,11 +600,12 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    ellas mismas o con una función o una clase que importan de una carpeta de pruebas), en los mismos trozos que la
    suite entera (seis), o uno por fichero de prueba si elige menos; cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
-   `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos, Vitest y el build) y el
-   humo de navegador: no corren en una rama que solo cambia ficheros propios del servidor (su Python, los
-   catálogos `.po` de Django y los `WORKBOOK`), salvo los que lee Vitest (los `apps.py`, el Python de `base/`,
-   `config/` y los módulos que leen las claves del `.env` de la e2e). El check sale verde con esos dos saltados
-   solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de textos (los tests `@screens`
+   `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos y el build en el job `frontend`,
+   y Vitest repartido en tres trozos en el job `vitest`) y el humo de navegador: no corren en una rama que solo cambia
+   ficheros propios del servidor (su Python, los catálogos `.po` de Django y los `WORKBOOK`), salvo los que lee Vitest
+   (los `apps.py`, el Python de `base/`, `config/` y los módulos que leen las claves del `.env` de la e2e). El check
+   sale verde con ellos saltados solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de
+   textos (los tests `@screens`
    de `screens-text-fits.spec.ts`, en el job `screens`; `scripts/affected_screens.py`): las de las apps cuya interfaz
    cambia la rama (su `frontend/`, sus plantillas y estáticos, su `apps.py`) y las de las apps cuyo frontend importa el
    suyo; las de todas si cambia lo que comparten todas las pantallas (el `frontend/`, las plantillas y los estáticos de

@@ -123,26 +123,27 @@ check("only build and deploy get an OIDC token",
       sorted(name for name, job in jobs.items() if (job.get("permissions") or {}).get("id-token") == "write")
       == ["build", "deploy"])
 
-# --- test.yml: six independent jobs behind the required check "test / test" --------------------
+# --- test.yml: the independent jobs behind the required check "test / test" --------------------
 tjobs = test.get("jobs", {})
-TEST_JOBS = ("python", "frontend", "scripts", "smoke", "screens", "reports_runner")
-check("test.yml has the jobs select, python, frontend, scripts, smoke, screens, reports_runner and test",
+TEST_JOBS = ("python", "frontend", "vitest", "scripts", "smoke", "screens", "reports_runner")
+check("test.yml has the jobs select, python, frontend, vitest, scripts, smoke, screens, reports_runner and test",
       {"select", *TEST_JOBS, "test"} <= set(tjobs))
-check("scripts and reports_runner wait for nothing (frontend and smoke: test-verdict.test.sh)",
+check("scripts and reports_runner wait for nothing (frontend, vitest and smoke: test-verdict.test.sh)",
       all(not needs(tjobs.get(name, {})) for name in ("scripts", "reports_runner")))
 check("python waits only for select, which chooses its tests", needs(tjobs.get("python", {})) == ["select"])
-check("test (the required check) needs select, python, frontend, scripts, smoke, screens and reports_runner",
+check("test (the required check) needs select, python, frontend, vitest, scripts, smoke, screens and reports_runner",
       set(needs(tjobs.get("test", {}))) == {"select", *TEST_JOBS})
 check("test reports a red or skipped job, not a cancelled run", str(tjobs.get("test", {}).get("if", "")) == "${{ !cancelled() }}")
-# A red shard of python's matrix (or a red job) only turns "test / test" red if test reads every job's result and
+# A red shard of python's or vitest's matrix (or a red job) only turns "test / test" red if test reads every job's result and
 # nothing turns a failure into a pass on the way: no continue-on-error, on a job or on a step (hub#1185).
 test_results = "\n".join(str((step.get("env") or {}).get("RESULTS", "")) for step in steps(tjobs.get("test", {})))
-check("test reads the result of select, python (every shard), frontend, scripts, smoke, screens and reports_runner",
+check("test reads the result of select, python and vitest (every shard), frontend, scripts, smoke, screens and reports_runner",
       all(f"{name}=${{{{ needs.{name}.result }}}}" in test_results for name in ("select", *TEST_JOBS)))
 check("no job or step of test.yml continues on error, so no red shard is hidden",
       not any("continue-on-error" in job or any("continue-on-error" in step for step in steps(job))
               for job in tjobs.values()))
-python_runs, frontend_runs, scripts_runs = (runs(tjobs.get(name, {})) for name in ("python", "frontend", "scripts"))
+python_runs, frontend_runs, vitest_runs, scripts_runs = (
+    runs(tjobs.get(name, {})) for name in ("python", "frontend", "vitest", "scripts"))
 check("python runs pytest over a Postgres service",
       "pytest" in python_runs and "postgres" in (tjobs.get("python", {}).get("services") or {}))
 check("pytest runs in parallel (pytest-xdist)", "pytest" in python_runs and " -n " in python_runs)
@@ -194,7 +195,7 @@ check("no step of test.yml runs apt-get or apt.postgresql.org.sh by itself: apt 
       "apt-get" not in every_run and "apt.postgresql.org.sh" not in every_run)
 # pytest is spread over a matrix of shards (hub#1185): a single job ran the whole suite, which grows every day, and
 # GitHub's runners take from 18 to 29 min on the same commit, so a slow one hit the job's 30 minutes and turned PRs and
-# main's deploy red without a failing test. Each shard runs its share through pytest-shard.sh with the index and total
+# main's deploy red without a failing test. Each shard runs its share through test-shard.sh with the index and total
 # GitHub gives the job (strategy.job-index, strategy.job-total), so the shards cover the whole suite whatever the size
 # of the matrix; a failing shard cancels none of the others, so every failure shows; and the job's timeout stays where
 # it was, with a warning from the shard before it gets near.
@@ -234,35 +235,67 @@ check("python's matrix is the shards select chose, and nothing else",
       matrix == {"shard": "${{ fromJSON(needs.select.outputs.shards) }}"})
 check("a failing shard cancels none of the others (fail-fast: false)", strategy.get("fail-fast") is False)
 check("the python job keeps its 30-minute timeout", python_job.get("timeout-minutes") == 30)
-shard_step = next((step for step in python_steps if "pytest-shard.sh" in str(step.get("run", ""))), {})
-shard_env = shard_step.get("env") or {}
-shard_lines = str(shard_step.get("run", "")).splitlines()
-shard_run = [shard_env.get(word.strip('"')[1:], word) if word.strip('"').startswith("$") else word
-             for word in next((line for line in shard_lines if "pytest-shard.sh" in line), "").split()]
-check("pytest runs through pytest-shard.sh with the job's index and total in the matrix",
-      shard_run[:4] == ["bash", ".github/scripts/pytest-shard.sh", "${{ strategy.job-index }}", "${{ strategy.job-total }}"])
+
+
+def shard_command(job):
+    """The step of a job that runs test-shard.sh, its lines and the words of the call, with the step's env in them."""
+    step = next((step for step in steps(job) if "test-shard.sh" in str(step.get("run", ""))), {})
+    env = step.get("env") or {}
+    lines = str(step.get("run", "")).splitlines()
+    call = next((line for line in lines if "test-shard.sh" in line), "")
+    return step, lines, [env.get(word.strip('"')[1:], word) if word.strip('"').startswith("$") else word
+                         for word in call.split()]
+
+
+def warns_in_time(job, call):
+    """Whether the shard warns before the job's timeout, with room to add a shard."""
+    warn_minutes = call[5] if len(call) > 5 else ""
+    return warn_minutes.isdigit() and 0 < int(warn_minutes) <= job.get("timeout-minutes", 0) * 2 // 3
+
+
+def shard_of(runner):
+    """The call of test-shard.sh that runs the job's own share, by its index and the size of its matrix."""
+    return ["bash", ".github/scripts/test-shard.sh", runner, "${{ strategy.job-index }}", "${{ strategy.job-total }}"]
+
+
+shard_step, shard_lines, shard_run = shard_command(python_job)
+check("pytest runs through test-shard.sh with the job's index and total in the matrix",
+      shard_run[:5] == shard_of("pytest"))
 check("each shard runs the paths select chose, after the rest of pytest's arguments",
-      shard_env.get("PYTEST_PATHS") == "${{ needs.select.outputs.paths }}"
+      (shard_step.get("env") or {}).get("PYTEST_PATHS") == "${{ needs.select.outputs.paths }}"
       and shard_lines[:1] == ['read -ra paths <<< "$PYTEST_PATHS"'] and shard_run[-1:] == ['"${paths[@]}"'])
-warn_minutes = shard_run[4] if len(shard_run) > 4 else ""
-check("the shard warns before the job's timeout, with room to add a shard",
-      warn_minutes.isdigit() and 0 < int(warn_minutes) <= python_job.get("timeout-minutes", 0) * 2 // 3)
-check("each shard runs pytest in parallel (pytest-xdist)", " -n " in " ".join(shard_run[5:]) + " ")
-check("pytest runs only through pytest-shard.sh", "pytest " not in python_runs.replace(str(shard_step.get("run")), ""))
+check("the shard of pytest warns before the job's timeout, with room to add a shard", warns_in_time(python_job, shard_run))
+check("each shard runs pytest in parallel (pytest-xdist)", " -n " in " ".join(shard_run[6:]) + " ")
+check("pytest runs only through test-shard.sh", "pytest " not in python_runs.replace(str(shard_step.get("run")), ""))
 lock = (folder.resolve().parent.parent / "uv.lock").read_text()
-check("pytest-split, which pytest-shard.sh runs, is locked in uv.lock", '\nname = "pytest-split"\n' in lock)
+check("pytest-split, which test-shard.sh runs, is locked in uv.lock", '\nname = "pytest-split"\n' in lock)
 # tests/test_guardrails_size.py compares the size allow list with the one where the branch left origin/main, and fails
 # when origin/main is not there: a shallow checkout has neither that branch nor the history to find the point.
 python_checkout = next((step for step in python_steps if "actions/checkout" in str(step.get("uses", ""))), {})
 check("the python job checks out the whole history, origin/main included (fetch-depth: 0)",
       (python_checkout.get("with") or {}).get("fetch-depth") == 0)
-check("frontend runs lint, typecheck, Vitest and the build",
-      all(f"pnpm {task}" in frontend_runs for task in ("lint", "typecheck", "test", "build")))
+check("frontend runs lint, typecheck and the build once, in a single job",
+      all(f"pnpm {task}" in frontend_runs for task in ("lint", "typecheck", "build"))
+      and "strategy" not in tjobs.get("frontend", {}))
+# Vitest is spread over a matrix too: beside lint, typecheck and the build in a single job, it filled the job's 30
+# minutes on a slow runner, and the job was cut with every test green.
+vitest_job = tjobs.get("vitest", {})
+vitest_strategy = vitest_job.get("strategy") or {}
+vitest_shards = (vitest_strategy.get("matrix") or {}).get("shard") or []
+check("Vitest runs in a matrix of at least 3 shards, and nothing else",
+      list(vitest_strategy.get("matrix") or {}) == ["shard"] and len(vitest_shards) >= 3
+      and vitest_shards == list(range(1, len(vitest_shards) + 1)))
+check("a failing shard of Vitest cancels none of the others (fail-fast: false)", vitest_strategy.get("fail-fast") is False)
+vitest_step, _, vitest_run = shard_command(vitest_job)
+check("Vitest runs through test-shard.sh with the job's index and total in the matrix", vitest_run[:5] == shard_of("vitest"))
+check("the shard of Vitest warns before the job's timeout, with room to add a shard", warns_in_time(vitest_job, vitest_run))
+check("Vitest runs only through test-shard.sh, and no other job runs it",
+      not any(name in job_runs for name in ("pnpm test", "vitest ") for job_runs in (
+          frontend_runs, vitest_runs.replace(str(vitest_step.get("run")), ""))))
 # Vitest checks the scripts the e2e runs inside the SaaS against the SaaS of main (tests/e2e/saas-names.ts), so the SaaS
 # is beside the Hub, with its live submodule and its dependencies, before Vitest.
-frontend_job = tjobs.get("frontend", {})
 for setup in ("clone-repo.sh ERPlora/saas ../saas", "submodule update --init", "uv sync --locked --directory ../saas"):
-    check(f"frontend runs {setup} before Vitest", before(frontend_job, setup, "pnpm test"))
+    check(f"vitest runs {setup} before its tests", before(vitest_job, setup, "test-shard.sh"))
 check("scripts runs actionlint, shellcheck and the script tests",
       all(needle in scripts_runs for needle in ("actionlint", "shellcheck", ".test.sh")))
 # A passing error of GitHub (a 5xx, a cut connection) while the CI fetches a tool is retried instead of turning a PR

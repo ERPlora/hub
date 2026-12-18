@@ -153,7 +153,7 @@ const LINTS: readonly Lint[] = [
  *  and the shell scripts' tests. */
 const IGNORED = [
   'frontend/dist/assets/main-abc.js',
-  '.github/scripts/pytest-shard.test.sh',
+  '.github/scripts/test-shard.test.sh',
   'staticfiles/admin/js/core.js',
   '.venv/lib/python3.14/site-packages/django/contrib/admin/static/admin/js/core.js',
   'reports_runner/.venv/lib/python3.14/site-packages/matplotlib/backends/web_backend/js/mpl.js',
