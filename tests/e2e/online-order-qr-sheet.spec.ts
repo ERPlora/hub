@@ -1,12 +1,13 @@
 // The tables' QR codes of Online orders, end to end in a browser: the owner opens «QR codes», gives the tables without a
-// QR their first one at once, opens the sheet in the cards' window (the page the server makes, one card per table) and
-// prints it on A4, regenerates the QR of one table after confirming that the printed one stops working, and opens that
-// table alone with «View QR»: its card alone in the middle of the window, printed on A4, sent to the run's receipt
-// printer and downloaded as a PDF; then downloads the QR codes as one PDF made by the server, of the run's zone and of
-// one ticked table. The print dialog of the window's page is stood in for by a counter; the run's zone, tables,
+// QR their first one at once, opens the sheet in the platform's window of QR cards (the page the server makes, one card
+// per table), prints it on A4 and sends it to the run's receipt printer, one card per table, regenerates the QR of one
+// table after confirming that the printed one stops working, and opens that table alone with «View QR»: its card alone
+// in the middle of the window, printed on A4, sent to the run's receipt printer and downloaded as a PDF; then downloads
+// the QR codes as one PDF made by the server, of the run's zone and of one ticked table. The print dialog of the window's page is stood in for by a counter; the run's zone, tables,
 // printer and its jobs are deleted after it.
 // flow: ONLINE_ORDER-F01
 // flow: ONLINE_ORDER-F02
+// flow: BASE-F141
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
@@ -55,6 +56,19 @@ async function codes(): Promise<CodeRow[]> {
 }
 
 const row = (id: string) => shown(page).locator(`[data-testid=${LIST}-row][data-id="${id}"]`);
+/** The PDF of the common QR piece, and the tables a request of it asked for from the tables' cards (none: every one). */
+const PDF = '/api/qr_cards/pdf';
+function askedTables(url: string): string[] {
+  const query = new URL(url).searchParams;
+  expect(query.get('source')).toBe('online_order.qr_code.cards');
+  return (JSON.parse(query.get('params') ?? '{}') as { table_ids?: string[] }).table_ids ?? [];
+}
+/** How many papers wait in the queue of the run's receipt printer. */
+async function queuedOnTheTill(): Promise<number> {
+  const answer = await api<{ rows: unknown[] }>(context, A, 'GET', `/printing/jobs?printer_id=${tillId}&limit=100`);
+  expect(answer.status, JSON.stringify(answer.data)).toBe(200);
+  return answer.data.rows.length;
+}
 
 test.beforeAll(async ({ browser }) => {
   context = await browser.newContext({ viewport: SIZES[0] });
@@ -132,6 +146,12 @@ test('ONLINE_ORDER-F01, F02: the missing QR codes at once, the sheet printed, on
   const prints = await qr.countPrints();
   await qr.print.click();
   await expect.poll(prints).toBe(1);
+  // The sheet on the receipt printer: one card per table.
+  const queuedBefore = await queuedOnTheTill();
+  await dismissToasts(page);
+  await qr.ticket.click();
+  await expect(toasts(page).last()).toContainText(TILL);
+  await expect.poll(queuedOnTheTill).toBe(queuedBefore + tables.length);
   await qr.close.click();
   await expect(qr.modal).toBeHidden();
 
@@ -173,11 +193,11 @@ test('ONLINE_ORDER-F01, F02: the missing QR codes at once, the sheet printed, on
   await qr.ticket.click();
   await expect(toasts(page).last()).toContainText(TILL);
   const [request, file] = await Promise.all([
-    page.waitForRequest((sent) => sent.url().includes('/api/online_order/qr_codes/pdf')),
+    page.waitForRequest((sent) => sent.url().includes(PDF)),
     page.waitForEvent('download'),
     qr.download.click(),
   ]);
-  expect(new URL(request.url()).searchParams.getAll('table_ids')).toEqual([first.id]);
+  expect(askedTables(request.url())).toEqual([first.id]);
   expect(file.suggestedFilename()).toBe('Table QR codes.pdf');
   await qr.close.click();
   await expect(qr.modal).toBeHidden();
@@ -195,13 +215,13 @@ test('ONLINE_ORDER-F02: the QR codes of the tables as one PDF, as the list stand
   /** Presses the button and returns the tables the PDF asked for and the file the browser saved. */
   async function download(): Promise<{ asked: string[]; name: string; head: string }> {
     const [request, file] = await Promise.all([
-      page.waitForRequest((sent) => sent.url().includes('/api/online_order/qr_codes/pdf')),
+      page.waitForRequest((sent) => sent.url().includes(PDF)),
       page.waitForEvent('download'),
       button.click(),
     ]);
     const bytes = await (await file.createReadStream()).toArray();
     return {
-      asked: new URL(request.url()).searchParams.getAll('table_ids').sort(),
+      asked: askedTables(request.url()).sort(),
       name: file.suggestedFilename(),
       head: Buffer.concat(bytes).subarray(0, 5).toString('latin1'),
     };
