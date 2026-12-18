@@ -601,7 +601,7 @@ cliente o a un compañero).
 - `frontend/routes.ts`: `/task/tasks` y `/task/projects`; las pestañas son las dos entradas del menú, las que la
   persona puede abrir (`useAppTabs`).
 - Listas en vivo con `useLiveList` (ventanas de 100 filas, cada una su suscripción) y `useServerTable`
-  (orden `columna`/`-columna`); escrituras con `useCommand`.
+  (orden `columna`/`-columna`), los comunes del Hub (`base/frontend/lib/`); escrituras con `useCommand`.
 - La hoja de la tarea y la del proyecto son `ion-modal` con sus consultas en vivo; la ruta de
   subtareas abiertas (**Volver**) vive en la hoja.
 - Los selectores de persona y de proyecto buscan en el servidor (`Combo` de `@erplora/ui`).

@@ -12,8 +12,8 @@ import { computed, ref } from 'vue';
 
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import type { CategoryOut } from '../operations/categories';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';

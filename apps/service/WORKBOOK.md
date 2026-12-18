@@ -1512,7 +1512,8 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
 - `frontend/routes.ts`: `/service/services`, `/service/categories`, `/service/packages` y
   `/service/settings`; la barra de pestañas son las entradas del menú que la persona puede abrir
   (`useAppTabs`): «Ajustes», solo para quien puede guardarlos.
-- Listas en vivo con `useLiveList` (ventanas de 100 filas) y `useServerTable`; filtros por columna del
+- Listas en vivo con `useLiveList` (ventanas de 100 filas) y `useServerTable`, los comunes del Hub
+  (`base/frontend/lib/`); filtros por columna del
   `DataTable`; escrituras con `useCommand`; los selectores de listas largas (categoría, categoría
   fiscal, servicio, profesional) son `Combo` que buscan en el servidor.
 - Las hojas de un bono (Movimientos, Bonos vendidos, Bonos sin cliente) son un `DataTable` en modo servidor dentro de

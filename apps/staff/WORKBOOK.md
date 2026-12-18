@@ -943,7 +943,8 @@ ofrece la plantilla «La lista de bienvenida de alguien nuevo en el equipo» sob
   390 px sin que nada asomara (la ilusión de que la fila acaba ahí, la misma trampa de la barra de pestañas). Solo se suscribe quien ve la compensación. La consulta pide `sale.sale.by_staff` por su
   nombre (`live.operations.get`): Ventas ausente o apagada da `sales_available: false`.
 - Listas en vivo con `useLiveList` (ventanas de 100 filas como suscripciones aparte: el servidor no da
-  más de 100) y `useServerTable` (orden `columna`/`-columna`); escrituras con `useCommand`.
+  más de 100) y `useServerTable` (orden `columna`/`-columna`), los comunes del Hub (`base/frontend/lib/`);
+  escrituras con `useCommand`.
 - Un horario nuevo solo nace «Por defecto» si la persona no tiene ya uno: un segundo (el de verano)
   no le quita la marca al habitual sin que nadie lo pida.
 - Ajustes envía solo los campos que la persona tocó y cambió; lo que otra persona guarde mientras

@@ -1,8 +1,9 @@
 // `useLiveList(op, query, windows)`: a server-side list that may show more rows than the server gives at once, with one
 // live subscription per window of `useServerTable`. The first one is made in setup, so it pauses with the page as any
 // `useLive`; the extra ones a phone opens at the end of the list live in effect scopes of their own, dropped when the
-// windows shrink. The rows are joined in order as long as each window has arrived, with the count of the first; only
-// the first window's loading makes the list load, so the rows on screen stay while the next window comes.
+// windows shrink. The rows are joined in order as long as each window has arrived, with the count of the first and
+// whatever else the first page says (the runs that failed); only the first window's loading makes the list load, so
+// the rows on screen stay while the next window comes.
 import type { ApiError, InputOf, LiveStatus, OpName, OutputOf } from '@erplora/ui/sdk';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { computed, effectScope, type EffectScope, onScopeDispose, shallowRef, watch } from 'vue';
@@ -60,7 +61,7 @@ export function useLiveList<Op extends OpName>(op: Op, query: () => Query<Op>, w
       rows.push(...part.rows);
       limit += windows()[index + 1]?.limit ?? 0;
     }
-    return { rows, total: head.total, limit, offset: head.offset } as OutputOf<Op>;
+    return { ...head, rows, limit } as OutputOf<Op>;
   });
 
   const status = computed<LiveStatus>(() => {
