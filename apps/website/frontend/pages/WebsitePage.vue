@@ -859,6 +859,13 @@ function setHoursShown(shown: boolean): void {
   grid-auto-columns: minmax(min-content, 1fr);
   margin-block: 4px 8px;
 }
+/* Ionic's 70 px minimum per option and its 13 px sides asked for 250 px of the 226 that a 320 px phone leaves the strip
+   in its card, and the options ran past both of its edges. Each option takes what its word needs. */
+.we-mode ion-segment-button {
+  min-width: 0;
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
 .we-note {
   font-size: 0.8125rem;
   padding-block: 4px;
