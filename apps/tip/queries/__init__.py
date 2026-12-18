@@ -20,8 +20,8 @@ from apps.staff.models import Member
 from apps.staff.queries.reads import live_members
 from apps.tip.models import Settings, Tip
 from apps.tip.queries.days import active_tips, business_today, day_start, split_day
-from apps.tip.queries.policy import SHIFTS, SHIFTS_PAGE
 from apps.tip.queries.pools import TO_CHANGE, refuse_on_settled
+from apps.tip.queries.shift_day import working_days
 from apps.tip.schemas import (
     MineOut,
     ReportIn,
@@ -34,7 +34,7 @@ from apps.tip.schemas import (
     TipPage,
     TipRefIn,
 )
-from base.operations import answer_if_on, call
+from base.operations import call
 from base.ordering import list_order
 from base.only_theirs import only_theirs
 from base.text_search import contains_text
@@ -327,15 +327,10 @@ def _shifts(ctx: OperationContext, first: dt.date, last: dt.date) -> list | None
     """Time clock's working days that ran in the period, as the caller may read them; ``None`` with Time clock absent,
     off or not theirs to read. A working day belongs to the day it was clocked in on, so those of the evening before
     are asked for too: one still running after midnight keeps its tips."""
-    since, found = day_start(first), []
-    while True:
-        asked = {"date_from": first - dt.timedelta(days=1), "date_to": last, "sort": "clock_in_at"}
-        page = answer_if_on(ctx, SHIFTS, {**asked, "limit": SHIFTS_PAGE, "offset": len(found)})
-        if page is None:
-            return None
-        found += page.rows
-        if not page.rows or len(found) >= page.total:
-            return [shift for shift in found if shift.clock_out_at is None or shift.clock_out_at > since]
+    found, since = working_days(ctx, first - dt.timedelta(days=1), last), day_start(first)
+    if found is None:
+        return None
+    return [shift for shift in found if shift.clock_out_at is None or shift.clock_out_at > since]
 
 
 def _count(line: dict, tip: Tip) -> None:

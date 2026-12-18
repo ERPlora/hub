@@ -1,13 +1,16 @@
 """A working day that runs past midnight is wholly of the day it began on, as Time clock keeps it: a tip recorded
 during it goes into that day's split, with its person's working day or, for a tip of nobody clocked in, with the team's
 of the evening before while one of them still runs. Recorded outside every working day, it is of the day it is
-recorded on."""
+recorded on. A sale goes into a tip-out of sales by the same rule, on the moment it was charged; the sale itself keeps
+its own business day."""
 
 import datetime as dt
+from types import SimpleNamespace
 
 import pytest
 from live.errors import Conflict
 
+from apps.tip.queries import shift_day
 from base import activation
 
 from .conftest import CARD, HUB_DB, add_tip, charge, member, open_session, run
@@ -189,3 +192,107 @@ def test_a_night_tip_approved_with_its_day_is_not_owed_again_as_its_own(waiters,
     run("tip.rule.delete", {"rule": "Everyone"})
     due = run("tip.payout.due", {})
     assert [(row.member_name, row.pending) for row in due.rows] == [("Ana Ruiz", 100), ("Bea Ruiz", 100)]
+
+
+@pytest.fixture
+def kitchen(waiters):
+    """Carlos, the kitchen, to whom each waiter hands 10 % of their sales before taxes in the rule «Everyone»."""
+    carlos = member("Carlos", role_id=str(run("staff.role.create", {"name": "Kitchen"}).id))
+    tip_out = {"from_role": "Waiter", "to_role": "Kitchen", "percent": "10", "base": "sales"}
+    run("tip.rule.update", {"rule": "Everyone", "tip_outs": [tip_out]})
+    return carlos
+
+
+def received(day: dt.date, name: str = "Carlos Ruiz") -> int:
+    return next(row.receives for row in preview(day).rows if row.member_name == name)
+
+
+#: A tenth of a coffee's taxable base (1.50 € with 21 % VAT, 1.24 € before taxes), and of ten of them on one sale.
+ONE_COFFEE, TEN_COFFEES = 12, 124
+
+
+def test_the_sales_past_midnight_of_a_night_shift_count_in_its_tip_out(waiters, kitchen, clock_to):
+    ana, bea = waiters
+    clock_in(ana, bea, kitchen)
+    clock_to(BEFORE_MIDNIGHT)
+    served_by(ana, 1000)
+    clock_to(PAST_MIDNIGHT)
+    charge("10", payments=CARD, staff_id=str(ana.id))
+    clock_to(CLOSING)
+    clock_out(ana, bea, kitchen)
+    assert received(FIRST_DAY) == ONE_COFFEE + TEN_COFFEES
+
+
+def test_a_sale_past_midnight_of_someone_who_already_left_counts_with_the_team_still_on_the_night(
+    waiters, kitchen, clock_to
+):
+    """Ana clocked out at eleven; the table she served pays at half past midnight, while Bea and Carlos are still in.
+    Her working day of the next noon began after that sale: it is not the one the sale was charged in."""
+    ana, bea = waiters
+    clock_in(ana, bea, kitchen)
+    clock_to(BEFORE_MIDNIGHT)
+    served_by(ana, 1000)
+    clock_out(ana)
+    clock_to(PAST_MIDNIGHT)
+    charge("10", payments=CARD, staff_id=str(ana.id))
+    clock_to(CLOSING)
+    clock_out(bea, kitchen)
+    clock_to(NEXT_NOON)
+    clock_in(ana)
+    assert received(FIRST_DAY) == ONE_COFFEE + TEN_COFFEES
+
+
+def test_the_night_s_sales_past_midnight_do_not_count_again_in_the_next_day(waiters, kitchen, clock_to):
+    ana, bea = waiters
+    clock_in(ana, bea, kitchen)
+    clock_to(BEFORE_MIDNIGHT)
+    served_by(ana, 1000)
+    clock_to(PAST_MIDNIGHT)
+    charge("10", payments=CARD, staff_id=str(ana.id))
+    clock_to(CLOSING)
+    clock_out(ana, bea, kitchen)
+    clock_to(NEXT_NOON)
+    clock_in(ana, kitchen)
+    served_by(ana, 500)
+    clock_to("2026-12-03T12:00")
+    clock_out(ana, kitchen)
+    assert received(NEXT_DAY) == ONE_COFFEE
+
+
+def test_whoever_clocked_in_after_midnight_keeps_their_sales_on_their_own_working_day(waiters, kitchen, clock_to):
+    """Ana's and Carlos's night is still running at six in the morning; Bea left at eleven and is back at six for her
+    next working day."""
+    ana, bea = waiters
+    clock_in(ana, bea, kitchen)
+    clock_to(BEFORE_MIDNIGHT)
+    served_by(bea, 1000)
+    clock_out(bea)
+    clock_to(EARLY_MORNING)
+    clock_in(bea)
+    served_by(bea, 100)
+    clock_to("2026-12-03T06:00")
+    clock_out(ana, bea, kitchen)
+    assert received(FIRST_DAY) == ONE_COFFEE
+
+
+def test_a_forgotten_clock_out_does_not_take_the_next_day_s_sales(waiters, kitchen, clock_to):
+    """Ana never clocked out: fourteen hours on, her working day waits for review and no longer runs. Bea serves without
+    clocking in."""
+    ana, bea = waiters
+    clock_in(ana)
+    clock_to(NEXT_NOON)
+    clock_in(kitchen)
+    clock_to("2026-12-03T11:30")
+    served_by(bea, 100)
+    assert received(NEXT_DAY) == ONE_COFFEE
+
+
+def test_every_page_of_working_days_is_read(monkeypatch):
+    """Time clock answers a page of working days at a time: a busy week has more than one."""
+    working = [SimpleNamespace(number=number) for number in range(shift_day.SHIFTS_PAGE + 1)]
+
+    def answer(ctx, name, asked):
+        return SimpleNamespace(rows=working[asked["offset"] :][: asked["limit"]], total=len(working))
+
+    monkeypatch.setattr(shift_day, "answer_if_on", answer)
+    assert shift_day.working_days(None, FIRST_DAY, NEXT_DAY) == working
