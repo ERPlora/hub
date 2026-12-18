@@ -544,6 +544,7 @@ En la pantalla Archivos:
 | BASE-F139 | Ver en la campana que hay una versión nueva de la app de Google Play y actualizarla | parcial — falta comprobarlo en una tableta con la app instalada desde Google Play |
 | BASE-F140 | Recoger y desplegar el menú lateral | hecho |
 | BASE-F141 | Ver, descargar e imprimir la tarjeta de un QR | hecho |
+| BASE-F142 | Elegir de dónde viene un archivo en Android | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -3921,6 +3922,36 @@ Quien no puede imprimir en Impresión recibe su «No tienes permiso». Lo que di
 tiene QR, por ejemplo) sale con sus palabras.
 Implicados: ONLINE_ORDER-F02, ONLINE_ORDER-F12, COMBO-F18, WEBSITE-F09, CHAT-F04, BASE-F112
 
+### BASE-F142 Elegir de dónde viene un archivo en Android
+Estado: hecho
+Actor: quien adjunta, sube o importa un archivo en una pantalla del Hub
+Pantalla: todo botón que adjunta, sube o importa un archivo, en la app de ERPlora o en Chrome de Android
+Pasos:
+  1. Al pulsar adjuntar, subir o importar se abre una hoja desde abajo con lo que hace el botón («Adjuntar», «Importar»)
+     y lo que admite ese campo, cada opción con su icono y su texto: «Hacer foto» (la cámara; en la app no sale, porque
+     allí se abrirían las fotos), «Fotos» (el selector de fotos de Android), «Archivos del Hub» (lo ya subido a
+     Archivos) y «Archivos del dispositivo», que lleva debajo «Se abre a pantalla completa. Para volver sin elegir, usa
+     Atrás.». Un campo que no admite imágenes (un Excel, un CSV, un certificado) no ofrece cámara ni fotos. «Archivos
+     del Hub» solo sale a quien puede ver los archivos del negocio, y nunca al subir en la propia pantalla Archivos.
+  2. «Hacer foto», «Fotos» y «Archivos del dispositivo» abren su pantalla de Android en el mismo toque. «Archivos del
+     dispositivo» abre el explorador directamente sobre todos los archivos (PDF, Excel, descargas, fotos guardadas),
+     sin pasar antes por el selector de cámara y fotos. Lo elegido llega al campo como siempre.
+  3. «Archivos del Hub» abre una ventana de la app con un buscador, las carpetas del negocio y sus archivos más
+     recientes. Tocar una carpeta la abre, con el camino arriba para volver; el buscador busca por nombre en todas las
+     carpetas. Lo que el campo no admite sale atenuado y no se puede elegir. Al tocar un archivo la ventana se cierra y
+     el archivo queda en el campo como si viniera del dispositivo.
+  4. La hoja se cierra con «Cancelar», tocando fuera o con Atrás, y la ventana, con su ✕, tocando fuera o con Atrás: se
+     vuelve a la misma pantalla, sin salir de ella. Si al campo solo le queda una opción, no hay hoja: se abre esa.
+  5. En un ordenador o en un iPhone no hay hoja: el botón abre el selector de archivos del sistema, como siempre.
+Entra: lo que admite el campo (sus tipos y si acepta varios) y, en «Archivos del Hub», los archivos del negocio.
+Sale: el archivo o los archivos elegidos, en el campo que los pidió; nada se sube ni se guarda hasta que la pantalla lo
+hace como siempre.
+Si falla: si los archivos del negocio no se pueden cargar, la ventana dice «No se pudieron cargar los archivos» con
+«Reintentar»; sin ninguno, «Sin archivos»; si la búsqueda no encuentra nada, «Ningún archivo coincide con
+«factura».»; si el archivo elegido no se puede traer, «No se pudo abrir «carta.pdf»:» y el motivo, y la ventana sigue
+abierta; si el explorador no da el archivo, «No se pudo abrir el archivo. Inténtalo de nuevo.».
+Implicados: BASE-F72, BASE-F73, BASE-F94
+
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho
 Actor: sistema
@@ -6240,9 +6271,10 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.device.remove` | F70 |
 | `base.device.detail` | F69, F70, F97 |
 | `base.device.prune` | F71 |
-| `base.file.list` | F72, F136 |
+| `base.file.list` | F72, F136, F142 |
 | `base.file.upload`, `base.file.create_folder` | F73 |
 | `base.file.read` | F74 |
+| `base.file.recent` | F142 |
 | `base.file.move`, `base.file.rename` | F75 |
 | `base.file.delete` | F76 |
 | `base.person.list` | F77, F80, F81, F119 |

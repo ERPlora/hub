@@ -40,6 +40,7 @@ MB = 1024**2
 OPERATIONS = {
     "base.file.list": ("query", VIEW),
     "base.file.read": ("query", VIEW),
+    "base.file.recent": ("query", VIEW),
     "base.file.upload": ("command", UPLOAD),
     "base.file.create_folder": ("command", UPLOAD),
     "base.file.rename": ("command", UPLOAD),
@@ -312,6 +313,7 @@ def test_who_may_not_delete_does_not(store):
 ROUTES = {
     ("GET", "/api/files", "base.file.list"),
     ("GET", "/api/files/raw", "base.file.read"),
+    ("GET", "/api/files/recent", "base.file.recent"),
     ("POST", "/api/files/upload", "base.file.upload"),
     ("POST", "/api/files/folder", "base.file.create_folder"),
     ("POST", "/api/files/rename", "base.file.rename"),

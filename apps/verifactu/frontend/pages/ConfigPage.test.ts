@@ -5,6 +5,7 @@
 // loaded or not, holder, uploaded and expiry dates, the warning before it expires, and the business's .p12/.pfx
 // uploaded here with its password («Upload the certificate») or removed («Remove», asking first). Only who
 // configures VeriFactu uploads or removes it.
+import { FilePicker } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -148,6 +149,16 @@ describe('ConfigPage', () => {
     expect(s.find('verifactu-config-cert-choose').text()).toBe('Choose the .p12 / .pfx file');
     expect(s.find('verifactu-config-cert-upload').text()).toBe('Upload the certificate');
     expect(s.find('verifactu-config-cert-remove').exists()).toBe(false);
+  });
+
+  it('the certificate is chosen through a file picker named by its button, which opens it', async () => {
+    const s = await ownTab();
+    const picker = s.wrapper.findAllComponents(FilePicker).find((one) => one.props('testid') === 'verifactu-config-cert-file');
+    expect([picker?.props('title'), picker?.props('accept'), picker?.props('multiple')]).toEqual(['Choose the .p12 / .pfx file', '.p12,.pfx', false]);
+    let opened = false;
+    s.wrapper.get('[data-testid="verifactu-config-cert-file"]').element.addEventListener('click', () => { opened = true; });
+    await click(s.find('verifactu-config-cert-choose').element);
+    expect(opened).toBe(true);
   });
 
   it('«Upload the certificate» sends the file in base64 with its password', async () => {

@@ -43,9 +43,9 @@ describe('main.ts', () => {
     expect(importBoot.home).toBe(true);
   });
 
-  it("plugs base's pieces into the chrome: the assistant in the topbar, «Upgrade plan» and «Manage on erplora.com» at the menu's foot, and the device's notices and the assistant's panel beside the pane", async () => {
+  it("plugs base's pieces into the chrome: the assistant in the topbar, «Upgrade plan» and «Manage on erplora.com» at the menu's foot, the device's notices and the assistant's panel beside the pane, and the Hub's files for every file picker", async () => {
     const chrome = importBoot.chrome as Record<string, unknown>;
-    expect(Object.keys(chrome).sort()).toEqual(['background', 'exportList', 'sidebarFooter', 'tableTools', 'topbar']);
+    expect(Object.keys(chrome).sort()).toEqual(['background', 'exportList', 'fileSources', 'sidebarFooter', 'tableTools', 'topbar']);
     for (const piece of Object.values(chrome)) expect(piece).toBeTruthy();
     // Loaded on demand; what each one loads.
     const loaded = async (piece: unknown) =>

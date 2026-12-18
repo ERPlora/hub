@@ -10,11 +10,11 @@
 // while Meta has not approved it. One key per save, kept until the Hub takes it: pressing again never
 // registers it twice. The dialog closes when the Hub kept it (Meta's answer comes back live in the table);
 // a refusal stays in it with what was typed.
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import { FilePicker, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/vue';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -239,7 +239,7 @@ function setButton(index: number, patch: Partial<ButtonForm>): void {
 }
 // ── The header's file ──────────────────────────────────────────────────────────────────────────────
 
-const picker = shallowRef<HTMLInputElement | null>(null);
+const picker = useTemplateRef<{ open: () => void }>('picker');
 
 function setHeaderFormat(value: string): void {
   const kind: HeaderKind = (HEADER_FORMATS as readonly string[]).includes(value) ? (value as HeaderKind) : 'TEXT';
@@ -250,10 +250,7 @@ function setHeaderFormat(value: string): void {
   if (form.value.sample && form.value.sample.header_format !== kind) set('sample', null);
 }
 
-async function onPick(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = ''; // choosing the same file again is a change too
+async function onPick([file]: File[]): Promise<void> {
   const kind = fileKind.value;
   if (!file || !kind) return;
   fileError.value = '';
@@ -471,7 +468,7 @@ const canDismiss = useUnsavedFormOnOpen(ID, form, open);
               :disabled="uploading"
               :data-testid="`${ID}-header-file-choose`"
               v-bind="{ 'aria-label': t(`whatsapp_inbox.templates.editor.${uploading ? 'uploading' : form.sample ? 'changeFile' : 'chooseFile'}`), title: t(`whatsapp_inbox.templates.editor.${uploading ? 'uploading' : form.sample ? 'changeFile' : 'chooseFile'}`) }"
-              @click="picker?.click()"
+              @click="picker?.open()"
             >
               <ion-spinner
                 v-if="uploading"
@@ -500,14 +497,13 @@ const canDismiss = useUnsavedFormOnOpen(ID, form, open);
           >
             {{ fileError || fieldErrors.header_sample }}
           </p>
-          <input
+          <FilePicker
             ref="picker"
-            type="file"
-            hidden
+            :title="t(`whatsapp_inbox.templates.editor.${form.sample ? 'changeFile' : 'chooseFile'}`)"
             :accept="SAMPLE_RULES[fileKind].accept"
-            :data-testid="`${ID}-header-file-input`"
-            @change="onPick"
-          >
+            :testid="`${ID}-header-file-input`"
+            @files="onPick"
+          />
         </div>
         <ion-input
           v-else
