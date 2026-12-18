@@ -2324,6 +2324,8 @@
       "employee_number": "Employee number",
       "enable_cash_register": "Enable cash register",
       "enable_parked_tickets": "Enable parked tickets",
+      "enable_receipt_email": "Send the receipt by email",
+      "enable_receipt_share": "Share the receipt",
       "end": "End",
       "end_date": "End date",
       "end_date_from": "End date from",

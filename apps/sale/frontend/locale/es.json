@@ -709,6 +709,14 @@
         "receipt_marketing_text": {
           "label": "Texto del QR promocional",
           "description": "P.ej. «Escanea y déjanos una reseña»."
+        },
+        "enable_receipt_email": {
+          "label": "Enviar el tique por correo",
+          "description": "La ventana del tique ofrece enviárselo al cliente por correo en PDF."
+        },
+        "enable_receipt_share": {
+          "label": "Compartir el tique",
+          "description": "La ventana del tique ofrece compartirlo en PDF, por ejemplo por WhatsApp."
         }
       }
     }

@@ -37,4 +37,6 @@ export const SETTINGS_FIELDS: readonly SettingsField[] = Object.freeze([
   { key: 'receipt_footer_image', control: 'text', type: 'url', maxlength: 500 },
   { key: 'receipt_marketing_url', control: 'text', type: 'url', maxlength: 500, described: true },
   { key: 'receipt_marketing_text', control: 'text', type: 'text', maxlength: 200, described: true },
+  { key: 'enable_receipt_email', control: 'toggle', described: true },
+  { key: 'enable_receipt_share', control: 'toggle', described: true },
 ]);

@@ -31,6 +31,8 @@ const SETTINGS: SettingsOut = {
   receipt_footer_image: '',
   receipt_marketing_url: '',
   receipt_marketing_text: '',
+  enable_receipt_email: false,
+  enable_receipt_share: false,
   updated_at: null,
 };
 
@@ -65,7 +67,7 @@ describe('SettingsForm: reading', () => {
     const s = await setup();
     await s.show({ ...SETTINGS, max_discount_percent: 15, default_document_type: 'invoice', receipt_header: 'Bar Pepe\nCalle Mayor 1' });
     const rows = s.wrapper.findAllComponents(SettingsField);
-    expect(rows.map((row) => row.props('field').key)).toHaveLength(17);
+    expect(rows.map((row) => row.props('field').key)).toHaveLength(19);
     expect(rows[0].props('icon')).toBe('ion:card-outline');
     expect(rows.slice(1).every((row) => row.props('icon') === undefined)).toBe(true);
     expect([s.control('allow_cash').checked, s.control('allow_transfer').checked]).toEqual([true, false]);

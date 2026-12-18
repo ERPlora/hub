@@ -50,6 +50,8 @@ class Settings(UUIDModel):
     receipt_marketing_text = models.CharField(
         _("promotional QR text"), max_length=200, blank=True
     )
+    enable_receipt_email = models.BooleanField(_("send the receipt by email"), default=False, db_default=False)
+    enable_receipt_share = models.BooleanField(_("share the receipt"), default=False, db_default=False)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
     updated_by = _actor(_("updated by"))
 

@@ -709,6 +709,14 @@
         "receipt_marketing_text": {
           "label": "Promotional QR text",
           "description": "For example “Scan and leave us a review”."
+        },
+        "enable_receipt_email": {
+          "label": "Send the receipt by email",
+          "description": "The receipt window offers to email it to the customer as a PDF."
+        },
+        "enable_receipt_share": {
+          "label": "Share the receipt",
+          "description": "The receipt window offers to share it as a PDF, for example by WhatsApp."
         }
       }
     }

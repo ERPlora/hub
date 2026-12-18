@@ -2324,6 +2324,8 @@
       "employee_number": "Número de empleado",
       "enable_cash_register": "Usar la caja",
       "enable_parked_tickets": "Tiques aparcados",
+      "enable_receipt_email": "Enviar el tique por correo",
+      "enable_receipt_share": "Compartir el tique",
       "end": "Fin",
       "end_date": "Fecha de fin",
       "end_date_from": "Fin desde",

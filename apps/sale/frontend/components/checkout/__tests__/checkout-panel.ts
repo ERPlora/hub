@@ -58,6 +58,8 @@ export const SETTINGS: SettingsOut = {
   receipt_footer_image: '',
   receipt_marketing_url: '',
   receipt_marketing_text: '',
+  enable_receipt_email: false,
+  enable_receipt_share: false,
   updated_at: null,
 };
 
