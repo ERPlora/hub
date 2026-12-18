@@ -1773,12 +1773,6 @@
       "loadError": "The document could not be loaded",
       "retry": "Retry"
     },
-    "qrShare": {
-      "print": "Print QR",
-      "download": "Download QR",
-      "drawFailed": "The QR could not be drawn.",
-      "printFailed": "The QR could not be printed."
-    },
     "qrCards": {
       "download": "Download PDF",
       "print": "Print on A4",
