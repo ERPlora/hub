@@ -22,8 +22,8 @@ import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { choiceRule, formatDelta, useBusinessMoney } from '../lib/format';
 import type { GroupOut, OptionOut, OptionSort } from '../operations';

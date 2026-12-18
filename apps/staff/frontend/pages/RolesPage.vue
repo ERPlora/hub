@@ -19,8 +19,8 @@ import { computed, ref, watch } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import RoleFormModal from '../components/RoleFormModal.vue';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import type { RoleListIn, RoleOut } from '../operations/roles';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';

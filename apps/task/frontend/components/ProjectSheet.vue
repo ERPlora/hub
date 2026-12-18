@@ -14,8 +14,8 @@ import { computed, ref, watch } from 'vue';
 
 import { useSheetWaysOut, useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/format';
 import type { ProjectPatchIn, TaskOut, TaskSort } from '../operations';

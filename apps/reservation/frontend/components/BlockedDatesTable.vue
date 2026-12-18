@@ -4,9 +4,9 @@
 import { ConfirmDialog, DataTable, type DataTableColumn, type DataTableFilters, EmptyState } from '@erplora/ui/components';
 import { computed, ref } from 'vue';
 
-import { useLiveList } from '../composables/useLiveList';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useRowRemoval } from '../composables/useRowRemoval';
-import { useServerTable } from '../composables/useServerTable';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
 import type { BlockedDateOut } from '../operations/blocked_dates';

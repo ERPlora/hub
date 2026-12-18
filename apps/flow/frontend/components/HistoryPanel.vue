@@ -14,7 +14,7 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import HelpMarkdown from '../../../../base/frontend/components/HelpMarkdown.vue';
-import { useLiveList } from '../composables/useLiveList';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { usePhrasing } from '../composables/usePhrasing';
 import { advice } from '../lib/advice';
 import { wording } from '../lib/refusal';

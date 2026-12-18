@@ -135,4 +135,29 @@ describe('SheetLinesEditor', () => {
     expect(s.lines.value).toEqual(ROWS);
     expect(s.find('sheet-proposal-1').exists()).toBe(false);
   });
+
+  it('gives the focus back to the handle of a row the keyboard moved and Escape put back', async () => {
+    const lines = ref<DraftLine[]>(ROWS.map((row) => ({ ...row })));
+    const Host = defineComponent(() => () =>
+      h(SheetLinesEditor, { lines: lines.value, 'onUpdate:lines': (now: DraftLine[]) => (lines.value = now), figures: sheetFigures(lines.value, EUR), money: EUR, rateLabel: 'VAT %', defaultRate: '21', errors: {} }),
+    );
+    const m = await mountInvoice(Host, { attachTo: document.body } as never);
+    const focused = () => document.activeElement?.getAttribute('data-testid');
+    const press = async (key: string) => {
+      const target = document.activeElement as HTMLElement;
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      // Chrome takes the focus off a row that moves, and jsdom does not: the handle loses it here as it does there.
+      if (key !== ' ') target.blur();
+      await flush();
+    };
+    (m.find('sheet-row-4-handle').element as HTMLElement).focus();
+    await press(' ');
+    await press('ArrowUp');
+    expect(lines.value.map((line) => line.uid)).toEqual([1, 2, 4, 3]);
+    expect(focused()).toBe('sheet-row-4-handle');
+    await press('Escape');
+    expect(lines.value.map((line) => line.uid)).toEqual([1, 2, 3, 4]);
+    expect(focused()).toBe('sheet-row-4-handle');
+    m.wrapper.unmount();
+  });
 });

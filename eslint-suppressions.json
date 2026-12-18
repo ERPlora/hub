@@ -90,11 +90,6 @@
       "count": 1
     }
   },
-  "apps/flow/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/flow/frontend/lib/document.ts": {
     "max-params": {
       "count": 1
@@ -144,11 +139,6 @@
       "count": 1
     }
   },
-  "apps/modifier/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/modifier/frontend/lib/format.ts": {
     "max-params": {
       "count": 1
@@ -181,11 +171,6 @@
   },
   "apps/reservation/frontend/components/ReservationFormModal.vue": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "apps/reservation/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -262,21 +247,11 @@
       "count": 2
     }
   },
-  "apps/service/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/staff/frontend/components/MemberFormModal.vue": {
     "complexity": {
       "count": 1
     },
     "vue/max-lines-per-block": {
-      "count": 1
-    }
-  },
-  "apps/staff/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -286,11 +261,6 @@
     },
     "max-params": {
       "count": 2
-    }
-  },
-  "apps/table/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "apps/table/frontend/lib/floor.ts": {
@@ -315,11 +285,6 @@
   },
   "apps/task/frontend/components/TaskSheet.vue": {
     "vue/max-lines-per-block": {
-      "count": 1
-    }
-  },
-  "apps/task/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
