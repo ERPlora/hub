@@ -3,15 +3,16 @@
 // When the first tap changes what is under the finger, the second landed on whatever the screen put there. On the
 // Charge sheet, the «Add this payment» that covers the check shrinks the sheet, and the second tap fell on the
 // backdrop, which asks «Discard changes?»; in «Payments taken», ✕ removes a payment, the next one moves up into its
-// place, and the second tap removed that one too. Here, on a touch tablet held sideways, each is tapped twice by touch
-// 0.15 s apart, and only the first tap acts. A double tap on a product of the till still adds it twice: the finger
-// lands on the same tile both times.
+// place, and the second tap removed that one too. Here, by touch on the QA's tablet held sideways and at each size,
+// each is tapped twice 0.15 s apart, and only the first tap acts. A double tap on a product of the till still adds it
+// twice: the finger lands on the same tile both times.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { touchTwice } from './click-landing';
 import { cleanInventory, type Product } from './inventory-helpers';
 import { login, saveSessionForTheSweep } from './login';
-import { shown } from './page-on-view';
+import { FLEET_SIZES, shown } from './page-on-view';
 import { chargeSheet, drinkAndCard } from './sale-checkout-helpers';
 import { cleanSales, linesOf, openTillCart, stamp, tillReady } from './sale-helpers';
 import { A } from './stack';
@@ -20,11 +21,8 @@ import { noQuestion } from './unsaved-back-helpers';
 
 const KEY = 'FIX-HUB-3733-GHOST-TAP';
 const RUN = stamp();
-/** How long after the first a tablet's repeated tap comes, as the QA measured it. */
-const REPEAT_MS = 150;
-
-// The QA's Lenovo held sideways, as the app's window, by touch.
-test.use({ hasTouch: true, viewport: { width: 1280, height: 761 } });
+/** The QA's Lenovo held sideways, as the app's window. */
+const LENOVO_SIDEWAYS = { width: 1280, height: 761 };
 
 let product: Product;
 /** The id of the business's card method. */
@@ -39,14 +37,9 @@ test.afterAll(() => {
   cleanInventory();
 });
 
-/** Two touches on the middle of `target`, the second `REPEAT_MS` after the first, as a tablet repeats a tap. */
+/** Two touches on the middle of `target`, 0.15 s apart, as a tablet repeats a tap. */
 async function doubleTouch(page: Page, target: Locator): Promise<void> {
-  const box = (await target.boundingBox())!;
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  const first = Date.now();
-  await page.touchscreen.tap(x, y);
-  await page.waitForTimeout(Math.max(0, REPEAT_MS - (Date.now() - first)));
-  await page.touchscreen.tap(x, y);
+  await touchTwice(page, target);
   await settled(page);
 }
 
@@ -70,40 +63,50 @@ async function takeByCard(sheet: Locator, euros: number): Promise<void> {
 
 const legs = (sheet: Locator): Locator => sheet.locator('[data-testid=sale-checkout-leg]');
 
-test('SALE-F03: a double tap on the «Add this payment» that covers the check takes it once and asks nothing', async ({ page }) => {
-  const sheet = await splitByCard(page);
-  await takeByCard(sheet, 2);
-  await expect(legs(sheet)).toHaveCount(1);
+for (const size of [LENOVO_SIDEWAYS, ...FLEET_SIZES]) {
+  const at = `${size.width}x${size.height}`;
 
-  await doubleTouch(page, sheet.locator('[data-testid=sale-checkout-add-leg]'));
-  await capture(page, `${KEY}-covered`);
+  test.describe(at, () => {
+    test.use({ hasTouch: true, viewport: size });
 
-  await expect(sheet.locator('[data-testid=sale-checkout-remaining]')).toHaveAttribute('data-covered', 'true');
-  await noQuestion(page);
-  await expect(sheet).toBeVisible();
-  await expect(legs(sheet)).toHaveCount(2);
-});
+    test(`SALE-F03: a double tap on the «Add this payment» that covers the check takes it once and asks nothing (${at})`, async ({ page }) => {
+      const sheet = await splitByCard(page);
+      await takeByCard(sheet, 2);
+      await expect(legs(sheet)).toHaveCount(1);
 
-test('SALE-F03: a double tap on ✕ of a payment taken removes that one, not the one that moves up into its place', async ({ page }) => {
-  const sheet = await splitByCard(page);
-  for (const euros of [1, 2, 3]) await takeByCard(sheet, euros);
-  await expect(legs(sheet)).toHaveCount(3);
+      await doubleTouch(page, sheet.locator('[data-testid=sale-checkout-add-leg]'));
+      await capture(page, `${KEY}-covered-${at}`);
 
-  await doubleTouch(page, legs(sheet).first().locator('[data-testid=sale-checkout-leg-remove]'));
-  await capture(page, `${KEY}-removed`);
+      await expect(sheet.locator('[data-testid=sale-checkout-remaining]')).toHaveAttribute('data-covered', 'true');
+      await noQuestion(page);
+      await expect(sheet).toBeVisible();
+      await expect(legs(sheet)).toHaveCount(2);
+    });
 
-  await expect(legs(sheet)).toHaveCount(2);
-  await expect(legs(sheet).first()).toContainText('2.00');
-  await expect(legs(sheet).last()).toContainText('3.00');
-});
+    // At 820x1180 the sheet sits in the middle of the screen and shrinks around it: the next payment's ✕ ends half a row
+    // below the finger, and the repeat misses it with or without the guard, so there this test would prove nothing.
+    if (size.width !== 820) test(`SALE-F03: a double tap on ✕ of a payment taken removes that one, not the one that moves up into its place (${at})`, async ({ page }) => {
+      const sheet = await splitByCard(page);
+      for (const euros of [1, 2, 3]) await takeByCard(sheet, euros);
+      await expect(legs(sheet)).toHaveCount(3);
 
-test('SALE-F01: a double tap on a product of the till still adds it twice', async ({ page }) => {
-  await login(page, A, '/sale/pos');
-  await tillReady(page);
-  await doubleTouch(page, shown(page).locator(`[data-testid=pos-product-${product.id}]`));
-  await openTillCart(page);
-  await capture(page, `${KEY}-two-on-the-check`);
-  await saveSessionForTheSweep(page.context());
+      await doubleTouch(page, legs(sheet).first().locator('[data-testid=sale-checkout-leg-remove]'));
+      await capture(page, `${KEY}-removed-${at}`);
 
-  await expect(linesOf(page, product).first().locator('[data-testid=pos-qty-field]')).toHaveValue('2');
-});
+      await expect(legs(sheet)).toHaveCount(2);
+      await expect(legs(sheet).first()).toContainText('2.00');
+      await expect(legs(sheet).last()).toContainText('3.00');
+    });
+
+    test(`SALE-F01: a double tap on a product of the till still adds it twice (${at})`, async ({ page }) => {
+      await login(page, A, '/sale/pos');
+      await tillReady(page);
+      await doubleTouch(page, shown(page).locator(`[data-testid=pos-product-${product.id}]`));
+      await openTillCart(page);
+      await capture(page, `${KEY}-two-on-the-check-${at}`);
+      await saveSessionForTheSweep(page.context());
+
+      await expect(linesOf(page, product).first().locator('[data-testid=pos-qty-field]')).toHaveValue('2');
+    });
+  });
+}
