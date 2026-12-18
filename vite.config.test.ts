@@ -4,7 +4,7 @@
 // runs: under happy-dom a stand-in for `node:os` never reaches the config's own import of it.
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { PluginOption } from 'vite';
+import type { Plugin, PluginOption, Rollup } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import config from './vite.config';
@@ -13,6 +13,13 @@ const HUB_DIR = dirname(fileURLToPath(import.meta.url));
 
 function pluginNames(options: PluginOption[] | undefined): string[] {
   return (options ?? []).flat(Infinity as 1).flatMap((p) => (p && 'name' in p ? [p.name] : []));
+}
+
+/** The plugin of the config named `name`. */
+function plugin(name: string): Plugin {
+  const found = (config.plugins ?? []).flat(Infinity as 1).find((p) => p && 'name' in p && p.name === name);
+  if (!found) throw new Error(`no plugin ${name}`);
+  return found as Plugin;
 }
 
 describe('vite.config', () => {
@@ -40,7 +47,7 @@ describe('vite.config', () => {
     expect(pluginNames(config.plugins)).toEqual(expect.arrayContaining(['vite:vue', 'unplugin-icons', 'erplora:defines']));
   });
 
-  it('builds frontend/main.ts and frontend/website.ts into frontend/dist with the manifest Django reads', () => {
+  it('builds frontend/main.ts, frontend/website.ts and frontend/chat-page.ts into frontend/dist with the manifest Django reads', () => {
     const build = config.build ?? {};
     expect(build.outDir).toBe('frontend/dist');
     expect(build.emptyOutDir).toBe(true);
@@ -48,8 +55,52 @@ describe('vite.config', () => {
     expect(build.manifest).toBe('.vite/manifest.json');
     expect(build.target).toBe('es2022');
     // The manifest keys are these paths: settings.LIVE["spa"]["entry"] = "frontend/main.ts" (the SPA), and
-    // {% hub_assets "frontend/website.ts" %} (base/templatetags/hub_assets.py) for a hub's public website.
-    expect(build.rollupOptions?.input).toEqual({ main: 'frontend/main.ts', website: 'frontend/website.ts' });
+    // {% hub_assets "frontend/website.ts" %} (base/templatetags/hub_assets.py) for a hub's public website, and the chat
+    // page's light bundle (`public_entries` of apps/chat, base/public_page.py).
+    expect(build.rollupOptions?.input).toEqual({
+      main: 'frontend/main.ts',
+      website: 'frontend/website.ts',
+      chat: 'frontend/chat-page.ts',
+    });
+  });
+
+  it('keeps vue-router in a chunk of its own, after the shared plugins group it: the chat page shares vendor-vue without it', () => {
+    const apart = plugin('hub:router-apart');
+    const shared = (id: string) => (/node_modules\/(vue|vue-router)\//.test(id) ? 'vendor-vue' : undefined);
+    const grouped = (apart.config as (c: object) => { build: { rollupOptions: { output: { manualChunks: typeof shared } } } })({
+      build: { rollupOptions: { output: { manualChunks: shared } } },
+    }).build.rollupOptions.output.manualChunks;
+    expect(grouped('/hub/node_modules/.pnpm/vue-router@4.6.0/node_modules/vue-router/dist/vue-router.mjs')).toBe('vendor-router');
+    expect(grouped('/hub/node_modules/vue/dist/vue.runtime.esm-bundler.js')).toBe('vendor-vue');
+    expect(grouped('/hub/apps/chat/frontend/public/mount.ts')).toBeUndefined();
+    const names = pluginNames(config.plugins);
+    expect(names.indexOf('hub:router-apart')).toBeGreaterThan(names.indexOf('erplora:defines'));
+  });
+
+  it('fails the build when the chat page’s bundle brings Ionic, the shell or components entries, vue-router or the SPA', () => {
+    const light = plugin('hub:chat-page-light');
+    const chunk = (fileName: string, modules: string[], extra: object = {}) =>
+      ({ type: 'chunk', fileName, imports: [], modules: Object.fromEntries(modules.map((id) => [id, {}])), ...extra }) as unknown as Rollup.OutputChunk;
+    const bundle = (shared: string[]) => ({
+      'chat.js': chunk('chat.js', ['/hub/frontend/chat-page.ts'], { isEntry: true, facadeModuleId: '/hub/frontend/chat-page.ts', imports: ['vendor.js'] }),
+      'vendor.js': chunk('vendor.js', shared),
+      'main.js': chunk('main.js', ['/hub/frontend/main.ts', '/hub/node_modules/@ionic/vue/dist/index.js'], { isEntry: true }),
+    });
+    const built = (shared: string[]) => {
+      const error = vi.fn();
+      (light.generateBundle as (this: object, o: object, b: object) => void).call({ error }, {}, bundle(shared));
+      return error;
+    };
+    expect(built(['/hub/node_modules/vue/dist/vue.runtime.esm-bundler.js'])).not.toHaveBeenCalled();
+    for (const brought of [
+      '/hub/node_modules/.pnpm/@ionic+vue@8/node_modules/@ionic/vue/dist/index.js',
+      '/hub/node_modules/.pnpm/vue-router@4/node_modules/vue-router/dist/vue-router.mjs',
+      '/hub/packages/ui/src/shell/index.ts',
+      '/hub/packages/ui/src/components/index.ts',
+      '/hub/frontend/main.ts',
+    ]) {
+      expect(built([brought]), brought).toHaveBeenCalledWith(expect.stringContaining(brought));
+    }
   });
 
   it('runs the dev server on localhost:5173 only, with absolute asset URLs and HMR there', async () => {

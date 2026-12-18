@@ -1,0 +1,2 @@
+{% load hub_assets %}{% for id, data in blocks.items %}{{ data|json_script:id }}
+{% endfor %}{% hub_assets entry %}

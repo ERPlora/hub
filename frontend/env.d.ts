@@ -11,3 +11,12 @@ declare module '*.vue' {
 declare module 'pdfjs-dist/legacy/build/pdf.worker.mjs' {
   export const WorkerMessageHandler: unknown;
 }
+
+// Bootstrap's modal from its own source ships no types: the website's chat window is closed by the page in its frame
+// (apps/website/frontend/public/chat.ts).
+declare module 'bootstrap/js/src/modal.js' {
+  export default class Modal {
+    static getOrCreateInstance(element: Element): Modal;
+    hide(): void;
+  }
+}

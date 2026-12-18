@@ -6,11 +6,12 @@
 // box how many answers the team may still send until the customer writes again.
 import { InlineFeedback, StatusPill, SupportChat } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
-import { useSession } from '@erplora/ui/shell';
+import { toastError, useSession } from '@erplora/ui/shell';
 import { IonLabel, IonNote, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
+import { openAttachment } from '../../../../base/frontend/lib/attachments';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useAttachments } from '../composables/useAttachments';
 import { useBlocking } from '../composables/useBlocking';
@@ -39,7 +40,7 @@ const { shown, attachmentUrl, open } = useAttachments(
     fetch: (attachment) => api.call('chat.attachment.get', { conversation_id: props.conversationId, attachment_id: attachment.id }),
     messages: () => thread.value.messages,
   },
-  { t: base.t },
+  { openFile: (attachment, fetchIt) => openAttachment(attachment, fetchIt, { t: base.t }), failed: toastError },
 );
 
 const name = computed(() => conversation.value?.display_name ?? '');

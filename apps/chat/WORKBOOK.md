@@ -173,21 +173,31 @@ Abajo, **Guardar**, que se puede pulsar en cuanto se cambia algo. Al guardar: «
 #### Página del chat (el cliente, sin sesión)
 Página `/chat` en la dirección del negocio (`<negocio>.erplora.com/chat`), para cualquiera, sin iniciar sesión ni ver
 nada del equipo; el enlace de un correo la abre en `<negocio>.erplora.com/chat/<enlace>`, y el botón de la web, en una
-ventana encima de la web. Arriba, el logo y el nombre del negocio y «Chat» y, si el negocio tiene su web publicada,
-antes de ellos una flecha, solo con su icono («Volver a la web» en su etiqueta), que lleva a la web: a su dominio propio
-si la web lo usa. Dentro de la ventana de la web no sale: allí está su botón de cerrar. En el idioma del navegador
-(inglés o español).
+ventana encima de la web. Es una sola tarjeta con una sola cabecera: arriba, el logo y el nombre del negocio y «Chat». En
+el idioma del navegador (inglés o español).
+
+Si el negocio tiene su web publicada, la página lleva su aspecto, como la de sus menús: su diseño, su paleta (clara,
+oscura o la del dispositivo, como la web), su fondo y sus letras, con la barra de la web arriba, que dice de quién es, y
+su pie debajo, los de la propia web, con sus mismos enlaces, «Chat» marcado y «Entrar». La cabecera de la tarjeta tiene
+una flecha, solo con su icono («Volver a la web» en su etiqueta), que lleva a la web (a su dominio propio si la web lo
+usa), y «Chat». Sin web publicada, la tarjeta lleva el aspecto propio del navegador, claro u oscuro como el dispositivo.
+La ventana de la web es la misma tarjeta, con los colores, las letras y las esquinas redondeadas de la web y un solo
+fondo: en su cabecera, en una fila, el logo y el nombre de la barra de la web, «Chat» y el botón de cerrar, solo con su
+icono («Cerrar» en su etiqueta), blanco o negro según el tema de la web; sin la barra, el pie ni la flecha. **Esc** también
+la cierra, y al cerrarse se vuelve al botón que la abrió. Mientras la página del chat se carga, o si no contesta, la
+ventana lleva su propio botón de cerrar en esa misma esquina.
 
 1. **La primera vez**, la conversación vacía, «¿En qué podemos ayudarte?», con **Correo electrónico** encima del cuadro
    para escribir. Debajo, quién usa sus datos: «Tus datos los usará <negocio> para contestarte, y ERPlora los tratará
    por encargo de <negocio>. Lee la política de privacidad.», con el enlace a la política. El correo y el primer
    mensaje salen juntos con **Enviar**, y el correo ya no se vuelve a pedir en esa conversación.
-2. **La conversación**: la misma ventana que el chat de soporte de ERPlora. Los mensajes del cliente a la derecha y los
-   del negocio a la izquierda, con el nombre de quien contesta en el primero de cada tanda, la hora en cada uno y un
-   separador por día. Las fotos se ven en su sitio; los demás archivos son un enlace con su nombre y su tamaño. Abajo,
-   «Escribe un mensaje…» con **Adjuntar** y **Enviar**, solo con su icono. Hasta 5 archivos y 20 MB por mensaje. Con la
-   comprobación de reCAPTCHA encendida, abajo a la derecha se ve la insignia de Google mientras está la conversación,
-   sin ningún texto nuestro.
+2. **La conversación**: los mensajes del cliente a la derecha, en el color principal de la web, y los del negocio a la
+   izquierda, con el nombre de quien contesta en el primero de cada tanda, la hora en cada uno y un separador por día.
+   Las fotos se ven en su sitio; los demás archivos son un enlace con su nombre y su tamaño. Abajo, «Escribe un
+   mensaje…» con **Adjuntar** y **Enviar**, solo con su icono. Hasta 5 archivos y 20 MB por mensaje. Con la comprobación
+   de reCAPTCHA encendida, debajo del cuadro sale el aviso de Google, «Este sitio está protegido por reCAPTCHA y se
+   aplican la Política de privacidad y las Condiciones del servicio de Google.», con sus dos enlaces, en lugar de su
+   insignia.
 3. Con la página abierta, lo que contesta el equipo aparece solo, en unos segundos, y suena una vez, también con la
    pestaña en segundo plano.
 4. **Los correos**: abierta con el enlace de un correo, bajo la conversación, «Te mandamos cada respuesta a tu correo.»
@@ -195,7 +205,10 @@ si la web lo usa. Dentro de la ventana de la web no sale: allí está su botón 
    la empezó sin el enlace no lo ve: darse de baja o volver a pedirlos solo se puede con el enlace del correo.
 5. **Al volver** en el mismo navegador, se abre su conversación, con lo que el equipo contestó mientras tanto.
 
-En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada.
+En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada. Con la barra de la web, la
+conversación ocupa la pantalla debajo de ella y el pie queda más abajo, al bajar por la página; en el teléfono, al tocar
+el cuadro para escribir, la página se queda con lo que el teclado deja a la vista y el cuadro sigue encima del teclado,
+sin que nada lo tape; al cerrarse el teclado, la página sigue arriba, con la barra y la conversación a la vista.
 
 Si el negocio bloqueó la conversación, encima del cuadro dice «No puedes escribir en este chat.» y **Enviar** no se
 puede pulsar; lo escrito se queda en el cuadro. Al desbloquearla, vuelve a dejar escribir en unos segundos.
@@ -661,17 +674,23 @@ Pantalla: Página del chat
 Pasos:
 1. En la página web publicada del negocio, en su dirección de erplora.com, con el botón del chat visible y el chat
    abierto, el visitante toca el botón redondo del chat de abajo a la derecha, o «Chat» en la barra o en el pie.
-2. El chat se abre en una ventana encima de la web, sin salir de ella: la misma página del chat, con el botón de cerrar
-   arriba y sin la flecha para volver a la web. En el teléfono, la ventana ocupa la pantalla.
-3. Escribe y sigue la conversación como en la página del chat; al cerrar la ventana sigue en la web, en el mismo sitio
-   de la página, y al abrirla otra vez, su conversación sigue ahí.
-4. Una visita que no abre la ventana no carga el chat.
+2. El chat se abre en una ventana encima de la web, sin salir de ella: una sola tarjeta, la misma página del chat, con
+   los colores, las letras y las esquinas redondeadas de la web y sin su barra ni su pie; en su cabecera, en una fila,
+   el nombre de la web, «Chat» y el botón de cerrar, sin la flecha para volver a la web. En el teléfono, la ventana
+   ocupa la pantalla.
+3. Escribe y sigue la conversación como en la página del chat; al cerrar la ventana, con su botón o con **Esc**, sigue
+   en la web, en el mismo sitio de la página y con el teclado en el botón que la abrió, y al abrirla otra vez, su
+   conversación sigue ahí.
+4. El chat se carga al acercar el puntero al botón o a «Chat», al tocarlos o al llegar a ellos con el teclado, para que
+   esté listo al abrir la ventana; una visita que no se acerca no lo carga.
 5. En el dominio propio del negocio no hay ventana: el botón y «Chat» llevan a la página del chat, en la dirección del
-   negocio en erplora.com (`<negocio>.erplora.com/chat`), cuya flecha vuelve a la web del dominio propio.
+   negocio en erplora.com (`<negocio>.erplora.com/chat`), con el aspecto de la web, cuya flecha vuelve a la web del
+   dominio propio.
 Entra: la web publicada, el botón visible y el chat abierto.
 Sale: lo mismo que en la página del chat.
-Si falla: dentro de la ventana, los mismos avisos que en la página del chat; con el botón oculto o el chat cerrado, la
-web no lleva ni el botón ni «Chat».
+Si falla: dentro de la ventana, los mismos avisos que en la página del chat; si la página del chat tarda o no contesta,
+la ventana lleva su propio botón de cerrar y **Esc** la cierra; con el botón oculto o el chat cerrado, la web no lleva
+ni el botón ni «Chat».
 Implicados: CHAT-F05, CHAT-F06, CHAT-F24, WEBSITE-F10
 
 ### CHAT-F21 Abrir el chat desde la barra superior del Hub
@@ -1044,10 +1063,10 @@ Todas las claves son UUIDv7.
   en `ERPlora/live`.
 - **La pantalla del equipo.** La lista es `DataTable`; la conversación se abre en su ventana sobre la lista con
   `?conversation=`, como en la Bandeja de correo. El hilo y el cuadro de contestar son `SupportChat` de `@erplora/ui`,
-  el mismo de la página del cliente y del chat de soporte, con `side: 'agent'` en el Hub y `side: 'customer'` en la
-  página; el enlace con su QR para imprimir y descargar, y la cabecera de la
-  página con el logo y el nombre, son piezas de la plataforma que usan también Pedidos online y Reservas online. El
-  servidor del chat de soporte de ERPlora no se comparte ni cambia.
+  el mismo del chat de soporte, con `side: 'agent'`; el enlace con su QR para imprimir y descargar es una pieza de la
+  plataforma que usan también Pedidos online y Reservas online. La página del cliente pinta su hilo y su cuadro con
+  Bootstrap (más abajo) con las mismas reglas de `SupportChat` (días, tandas, enlaces, límites de archivos, desplazamiento).
+  El servidor del chat de soporte de ERPlora no se comparte ni cambia.
 - **Los archivos** pasan por `base.queries.files.refuse_past_the_plans_space` al guardarse, los del cliente y los del
   equipo, y los sirven solo las operaciones del Chat. A la página del cliente el rechazo le llega con su propio texto,
   no con el del plan del negocio.
@@ -1072,21 +1091,51 @@ Todas las claves son UUIDv7.
   equipo), 422 por campo (`email`, `text`, `attachments`), 429 `chat.too_many_messages` y `chat.busy`, y 503
   `chat.file_not_kept` y `chat.file_unavailable` cuando el almacén de ficheros no guarda o no da un archivo; en el Hub,
   409 `base.file_no_space` sin espacio en el plan.
+- **La página del cliente, ligera.** No es una pantalla de la SPA: el Chat declara en `public_entries` su paquete
+  propio de Vite, `frontend/chat-page.ts`, y la puerta (`base/public_page.py`) sirve un HTML suyo con ese paquete bajo
+  el nonce de la CSP estricta, el bloque `spa-config`, el bloque `public-door` y la cookie de CSRF, sin caché. El
+  paquete es Bootstrap 5.3 con `site.css` de la web, `apps/chat/frontend/public/chat-page.css` y Vue con las piezas del
+  Chat de `apps/chat/frontend/public/` (`ChatPage`, `ChatConversation`, `ChatThread`, `ChatComposer`…), sin Ionic, sin
+  el shell ni los componentes del Hub: la lógica son los mismos composables del Chat, y de `@erplora/ui` solo toma sus
+  ficheros puros (`apps/chat/frontend/lib/ui-parts.ts`: el hilo por días, los límites de archivos, el `Chime`, las
+  palabras de `supportChat`), porque las entradas del paquete arrastran Ionic y los estilos del Hub. La prueba
+  `frontend/chat-page.test.ts` recorre lo que importa y falla con Ionic, el shell, los componentes o la SPA, y el
+  propio `pnpm build` falla si lo que sale para la página lo trae, o trae `vue-router`, que va en un trozo propio
+  (`hub:chat-page-light` y `hub:router-apart` de `vite.config.ts`). Baja unos 117 KB comprimidos (40 de ellos, Bootstrap
+  y la hoja de la web, los mismos ficheros que la web ya bajó), frente a los unos 780 KB de la SPA entera que bajaba
+  antes.
+- **El aspecto de la web.** Con la web publicada, la web viste la página (`base.public_home.wear`,
+  `apps/website/wear.py`): su propia plantilla (`website/wear.html`) con su barra y su pie, sus colores, sus letras y su
+  modo, y en lugar de sus secciones el `<main data-ep-page>` vacío que llena el paquete; los enlaces de las secciones
+  llevan a `/#<sección>` y «Chat» es esta página, marcada, sin botón redondo. La tarjeta ocupa la pantalla bajo la barra
+  con el alto de la página, no con unidades de pantalla (`ws-screen` de `site.css`), y el pie queda debajo. La vista
+  pide `interactive-widget=resizes-content`, así que en Android el teclado deja a la página solo lo que hay encima y el
+  cuadro sigue a la vista. Un `<main data-ep-page="fill">` (la página sola y la de la ventana) ocupa toda la página
+  aunque un script añada algo al `body` después, como la insignia de Google. Sin web, la puerta sirve `base/public_page.html`, Bootstrap neutro que sigue el claro u
+  oscuro del dispositivo.
 - **La ventana en la web.** En la dirección del negocio en erplora.com, el botón de la web
   (`apps/website/templates/website/_chat_button.html`) es una ventana de Bootstrap (`modal`, a pantalla completa en el
-  teléfono) que se abre por sus atributos `data-bs-*`, sin script en la página, con un `iframe` de `/chat`;
-  el paquete de la web (`apps/website/frontend/public/chat.ts`) le pone la dirección la primera vez que se abre
-  (`show.bs.modal`), así que una visita que no abre el chat no carga su página ni reCAPTCHA. Es un `iframe` y no un
-  script porque la web es HTML guardado en la caché y compartido, sin cookie ni nonce, y las llamadas de la puerta
-  piden la cookie de CSRF que deja la página del chat. El Chat declara su página en `public_framed`: la puerta deja que
-  la enmarque solo su propio host (`frame-ancestors 'self'` y `X-Frame-Options: SAMEORIGIN`); las demás páginas de la
-  puerta no se dejan enmarcar. Dentro de la ventana la página no lleva la flecha para volver a la web: se sabe
-  enmarcada por su `frameElement`. En el dominio propio del negocio no hay ventana: la página del chat vive en su
-  dirección de erplora.com, otro sitio, donde enmarcada no recibiría su cookie de CSRF (`SameSite=Lax`) y su
-  almacenamiento quedaría partido; el botón es un enlace a ella, `https://<slug>.erplora.com/chat`, y su flecha vuelve
-  a la web del dominio propio (`website_url` de `chat.public.page`: el dominio propio mientras la puerta abre la web
-  en él, si no la raíz de la dirección del negocio; vacío sin web publicada). «Chat», en la barra y en el pie (`_chat_link.html`), abre la misma
-  ventana con los mismos atributos, y en el dominio propio lleva a la misma página.
+  teléfono) que se abre por sus atributos `data-bs-*`, sin script en la página, con un `iframe` de `/chat?embed=1`
+  que llena su caja, sin cabecera propia: la página enmarcada lleva la tarjeta entera (`website/wear_embed.html`: solo
+  los colores y las letras de la web) y su cabecera, con el botón de cerrar (`btn-close` de Bootstrap, que se vuelve
+  blanco con el tema oscuro). Cerrar o **Esc** dentro del marco mandan un `postMessage` a la web de su mismo origen
+  (`base/frontend/lib/public-window.ts`), y la web (`apps/website/frontend/public/chat.ts`) cierra la ventana solo si
+  el mensaje viene de su marco y de su origen, también si llega mientras se abre (Bootstrap lo ignoraría); Bootstrap
+  devuelve el foco al botón. Hasta que la página dice que se ve (otro `postMessage`, al montarse), la ventana lleva su
+  propio `btn-close` (`data-ep-chat-close`, sobre la esquina del marco) y el foco, donde Esc la cierra: una página que
+  tarda, contesta 404 o 503 o no llega no deja atrapado a nadie; una carga del marco que no trae la página lo vuelve a
+  enseñar. La web pone la dirección al marco al acercar el puntero, tocar o enfocar el botón o «Chat» (`pointerenter`,
+  `pointerdown`, `focus`) o, como mucho, al abrirse (`show.bs.modal`), y le da el foco cuando la página ya se ve. Es un `iframe` y no un script porque la web es HTML guardado
+  en la caché y compartido, sin cookie ni nonce, y las llamadas de la puerta piden la cookie de CSRF que deja la página
+  del chat. El Chat declara su página en `public_framed`: la puerta deja que la enmarque solo su propio host
+  (`frame-ancestors 'self'` y `X-Frame-Options: SAMEORIGIN`). La insignia de reCAPTCHA se esconde
+  (`.grecaptcha-badge`) y en su lugar va el texto que Google pide, debajo del cuadro. En el dominio propio del negocio
+  no hay ventana: la página del chat vive en su dirección de erplora.com, otro sitio, donde enmarcada no recibiría su
+  cookie de CSRF (`SameSite=Lax`) y su almacenamiento quedaría partido; el botón es un enlace a ella,
+  `https://<slug>.erplora.com/chat`, y su flecha vuelve a la web del dominio propio (`website_url` de
+  `chat.public.page`: el dominio propio mientras la puerta abre la web en él, si no la raíz de la dirección del negocio;
+  vacío sin web publicada). «Chat», en la barra y en el pie (`_chat_link.html`), abre la misma ventana con los mismos
+  atributos, y en el dominio propio lleva a la misma página.
 - **El botón de la barra superior.** Una ruta del Chat marcada `meta.topbar` (`/chat/bar`, `ChatBarButton`) es su
   pieza de la barra: un `TopbarButton` con `aria-haspopup="dialog"`, solo con el Chat encendido y `chat.reply`, que
   pide abrir la ventana. La ventana (`ChatBarWindow`) vive en la pieza de fondo del Chat (`ChatEntry`,

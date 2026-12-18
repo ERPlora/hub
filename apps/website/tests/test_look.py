@@ -37,11 +37,7 @@ def visitor():
 
 def linked(monkeypatch, *paths: str) -> None:
     """The business's pages that answer: those of ``paths`` (``menu``, ``book``, ``chat``), on the hub's address."""
-    monkeypatch.setattr(
-        app_pages,
-        "address",
-        lambda page, scope, hub_address="": f"/p/{scope.key}/{page.path}" if page.path in paths else "",
-    )
+    monkeypatch.setattr(app_pages, "_shown", lambda page, scope: page.path in paths)
 
 
 # The letters
@@ -155,13 +151,14 @@ SECTIONS = [
 @HUB_DB
 def test_the_bar_and_the_footer_link_as_the_site_s_own_in_the_visitor_s_language(monkeypatch):
     # The site's bar: «Our menus», «Book», «Chat», then its sections; its footer: «Our menus», «Chat» and its sections,
-    # never «Book». «Chat» leads to the chat's page: only the website itself opens it in a window.
+    # never «Book». «Chat» leads to the chat's page, at the root of the business's address: only the website itself
+    # opens it in a window.
     save()
     run("website.site.publish")
     linked(monkeypatch, "menu", "book", "chat")
     out = run("website.public.look", ctx=visitor())
     menus, book = {"href": f"/p/{A.key}/menu", "label": "Our menus"}, {"href": f"/p/{A.key}/book", "label": "Book"}
-    chat = {"href": f"/p/{A.key}/chat", "label": "Chat"}
+    chat = {"href": "/chat", "label": "Chat"}
     assert [link.model_dump() for link in out.bar_links] == [menus, book, chat, *SECTIONS]
     assert [link.model_dump() for link in out.footer_links] == [menus, chat, *SECTIONS]
     assert out.login.model_dump() == {"href": "/auth/login", "label": "Log in"}
