@@ -1786,6 +1786,13 @@
       "drawFailed": "The QR could not be drawn.",
       "printFailed": "The QR could not be printed."
     },
+    "qrCards": {
+      "download": "Download PDF",
+      "print": "Print on A4",
+      "ticket": "Print on the receipt printer",
+      "downloadFailed": "The QR codes could not be downloaded: {reason}",
+      "printFailed": "The QR codes could not be printed."
+    },
     "publicHeader": {
       "logoAlt": "{business} logo",
       "businessFallback": "the business"

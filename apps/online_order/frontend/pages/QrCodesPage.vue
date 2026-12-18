@@ -2,8 +2,8 @@
 // Online orders → Table QR codes (ONLINE_ORDER-F01, F02): every table in the floor plan's order (the server's), live,
 // read whole because the sheet carries them all, with its zone, the address its QR opens and when it was generated.
 // The cards of the tables as the list stands (selected, filtered by zone, or all) download as one PDF from the bar, and
-// «Print sheet» opens them in the window of the cards, where they print on A4 or download; «View QR» opens a row's own.
-// The server makes the page and the PDF. «Regenerate QR» asks first, because the printed QR stops working at once; a
+// «Print sheet» opens them in the window of the platform's QR cards, where they print on A4 or on the receipt printer, or
+// download; «View QR» opens a row's own. The tables' cards are the source the window and the PDF name. «Regenerate QR» asks first, because the printed QR stops working at once; a
 // table without a code gets its first one without asking, and «Generate the missing QR codes» gives one to each table
 // still without, one after another.
 import {
@@ -17,23 +17,24 @@ import {
   InlineFeedback,
   useConfirm,
 } from '@erplora/ui/components';
-import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import QrCardsWindow from '../components/QrCardsWindow.vue';
 import { cardsAsListed, ZONE_FILTER, zoneOptions } from '../lib/qr-cards';
 import type { TableCodeOut } from '../operations';
-import '../operations/qr-cards';
+import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
-import { useFileDownload } from '../../../../base/frontend/lib/server-file';
+import { qrCardsAsked, useQrCardsPdf } from '../../../../base/frontend/lib/qr-cards';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 /** Where the tables of the room are added. */
 const TABLES = '/table/tables';
+/** The read that gives the tables' cards to the window and the PDF. */
+const CARDS = 'online_order.qr_code.cards';
 
 const tabs = useAppTabs('online_order');
 const { t, locale } = useBaseI18n();
@@ -122,18 +123,20 @@ const selected = ref<string[]>([]);
 const filters = ref<DataTableFilters>({});
 const listed = computed(() => cardsAsListed(rows.value, selected.value, filters.value));
 const listedIds = (): string[] | null => (listed.value.narrowed ? listed.value.tables.map((row) => row.table_id) : null);
-const client = useLiveClient();
-const pdf = useFileDownload('online_order.qrCodes.downloadFailed');
+const cardsOf = (tableIds: string[] | null) => (tableIds ? { table_ids: tableIds } : {});
+const pdf = useQrCardsPdf();
 const hasCards = computed(() => list.complete.value && listed.value.tables.length > 0);
 const canDownload = computed(() => hasCards.value && !pdf.preparing.value);
 
 function downloadPdf(): void {
-  const tableIds = listedIds();
-  void pdf.download(() => client.api.call('online_order.qr_code.pdf', tableIds ? { table_ids: tableIds } : {}));
+  void pdf.download(qrCardsAsked(CARDS, cardsOf(listedIds())));
 }
 
 /** The window of the cards: which tables it shows (null: every one) and its name; none while it is closed. */
 const cardsWindow = ref<{ tableIds: string[] | null; title: string } | null>(null);
+const windowParams = computed(() => cardsOf(cardsWindow.value?.tableIds ?? null));
+/** One table's card shows alone; several, on their sheet. */
+const windowSheet = computed(() => cardsWindow.value?.tableIds?.length !== 1);
 const windowOpen = computed({
   get: () => cardsWindow.value !== null,
   set: (open: boolean) => {
@@ -242,8 +245,11 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
     </DataTable>
     <QrCardsWindow
       v-model:open="windowOpen"
-      :table-ids="cardsWindow?.tableIds ?? null"
+      :source="CARDS"
+      :params="windowParams"
       :title="cardsWindow?.title ?? ''"
+      testid="online-order-qr-window"
+      :sheet="windowSheet"
     />
   </AppPage>
 </template>
