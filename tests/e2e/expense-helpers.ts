@@ -1,11 +1,14 @@
 // What the Expenses specs share: the documents they upload, waiting for the server to keep them, the review that a
-// document uploaded alone opens by itself, and a screen captured whole at each size.
-import { type BrowserContext, expect, type Page, type ViewportSize } from '@playwright/test';
+// document uploaded alone opens by itself, the list searched in Spanish, and a screen captured whole at each size.
+import { type Browser, type BrowserContext, expect, type Page, type ViewportSize } from '@playwright/test';
 
 import { capture } from './captures';
+import { saveSessionForTheSweep } from './login';
 import { relayPassAndWait } from './outbox-relay';
-import { horizontalOverflow, shown } from './page-on-view';
+import { horizontalOverflow, shown, testid } from './page-on-view';
 import { psql } from './psql';
+import { localOwner } from './reports-local-auth';
+import { A } from './stack';
 import { settled } from './still';
 
 const READING = 'Este gasto aún se está leyendo';
@@ -29,6 +32,21 @@ export async function fitToContent(page: Page, width: number): Promise<void> {
   });
   const height = page.viewportSize()?.height ?? 1000;
   await page.setViewportSize({ width, height: height + Math.ceil(hidden) });
+}
+
+/** Expenses › Expenses in Spanish for the owner of `a`, at `size`, in all dates and searched for `search`, with the
+ *  session kept for the visual sweep. The caller closes the context. */
+export async function expensesSearched(browser: Browser, size: ViewportSize, search: string): Promise<{ context: BrowserContext; page: Page }> {
+  const { context, page } = await localOwner(browser, size, { language: 'es' });
+  try {
+    await page.goto(`${A}/expense/expenses?period=all`);
+    await saveSessionForTheSweep(context);
+    await testid(page, 'expense-table-search').locator('input').fill(search);
+    return { context, page };
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
 }
 
 /** An unpaid expense on the Register, of `total` cents (121 € by default), written straight in the database: `key`,

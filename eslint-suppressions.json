@@ -32,11 +32,6 @@
       "count": 1
     }
   },
-  "apps/attendance/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/attendance/frontend/lib/time.ts": {
     "max-params": {
       "count": 1
@@ -49,11 +44,6 @@
   },
   "apps/cart_checkout/frontend/__tests__/list-page-checks.ts": {
     "max-params": {
-      "count": 1
-    }
-  },
-  "apps/cart_checkout/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -164,11 +154,6 @@
       "count": 1
     }
   },
-  "apps/kitchen/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/modifier/frontend/composables/useServerTable.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -185,11 +170,6 @@
     }
   },
   "apps/online_booking/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/payment/frontend/composables/useServerTable.ts": {
     "max-lines-per-function": {
       "count": 1
     }
