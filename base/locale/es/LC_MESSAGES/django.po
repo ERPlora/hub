@@ -3316,3 +3316,19 @@ msgstr "notas"
 #: schemas/base64_files.py:11
 msgid "This file could not be read."
 msgstr "No se ha podido leer este archivo."
+
+#: base/queries/qr_cards.py
+msgid "These are not QR codes that can be printed."
+msgstr "Estos no son unos QR que se puedan imprimir."
+
+#: base/queries/qr_cards.py
+msgid "The PDF cannot be made right now. Try again later."
+msgstr "El PDF no se puede hacer ahora mismo. Inténtalo más tarde."
+
+#: base/services/qr_cards.py
+msgid "Printing is off: turn it on in Apps to print on the receipt printer."
+msgstr "Impresión está apagada: actívala en Apps para imprimir en la impresora de tiques."
+
+#: base/services/qr_cards.py
+msgid "There is no receipt printer: add one in Printing to print the QR."
+msgstr "No hay ninguna impresora de tiques: añade una en Impresión para imprimir el QR."
