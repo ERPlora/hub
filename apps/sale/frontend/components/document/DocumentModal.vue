@@ -3,7 +3,7 @@
 // «Document») and by the till right after charging:
 //   <DocumentModal v-model:open="showing" :sale-id="saleId" :duplicate="false" />
 // The window is the library's paper window (`PaperModal`): no header, the paper on a light background, a floating ✕
-// and here a full-width print button in the footer. The paper is only there while the window is open: nothing is
+// and here its buttons in a row in the footer. The paper is only there while the window is open: nothing is
 // subscribed while it is closed. Every print from Sales is a «DUPLICATE» (the default); the till passes
 // `false` for the first paper after charging. «Print» asks the printing queue first (`sale.sale.print`,
 // PRINTING-F08): queued, a toast names the printer; not queued (Printing off, no receipt printer, a fiscal
@@ -13,7 +13,8 @@
 // button but a note that they print at the main till, and Printing's refusal, if a print still gets there, is said as
 // it is: the device prints nothing.
 // The till passes the appointment the sale comes from (`appointmentId`): then the footer also offers to book the
-// next appointment, while Appointments' settings ask for it (`useRebooking`); Sales' windows pass none.
+// next appointment, while Appointments' settings ask for it (`useRebooking`); Sales' windows pass none. Beside print,
+// in the same row, «Send the receipt by email» while Sales' settings have it on (SALE-F45).
 import { InlineFeedback, PaperModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon, toastError } from '@erplora/ui/shell';
@@ -26,6 +27,7 @@ import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceipt
 import { queuedForPrinting } from '../../lib/print-queue';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
+import ReceiptEmail from './ReceiptEmail.vue';
 import SaleDocument from './SaleDocument.vue';
 
 const props = withDefaults(
@@ -96,22 +98,31 @@ async function print(): Promise<void> {
       @failed="paper = null"
     />
     <template #footer>
-      <ion-button
-        v-if="receiptsHere"
-        expand="block"
-        :disabled="!paper || sending"
-        :aria-label="$t('sale.document.print')"
-        :title="$t('sale.document.print')"
-        data-testid="sale-document-print"
-        @click="print"
+      <div
+        class="ep-paper-modal__actions"
+        data-testid="sale-document-actions"
       >
-        <HubIcon
-          slot="icon-only"
-          name="ion:receipt-outline"
+        <ion-button
+          v-if="receiptsHere"
+          :disabled="!paper || sending"
+          :aria-label="$t('sale.document.print')"
+          :title="$t('sale.document.print')"
+          data-testid="sale-document-print"
+          @click="print"
+        >
+          <HubIcon
+            slot="icon-only"
+            name="ion:receipt-outline"
+          />
+        </ion-button>
+        <ReceiptEmail
+          v-if="open && saleId"
+          :sale-id="saleId"
+          :duplicate="duplicate"
         />
-      </ion-button>
+      </div>
       <InlineFeedback
-        v-else
+        v-if="!receiptsHere"
         tone="info"
         icon="information-circle-outline"
         data-testid="sale-document-print-elsewhere"

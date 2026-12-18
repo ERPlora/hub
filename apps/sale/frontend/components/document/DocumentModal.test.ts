@@ -14,8 +14,10 @@ import { flush, type MountOptions, mountSale } from '../../__tests__/mount-sale'
 import { AT_THE_MAIN_TILL, RECEIPTS_HERE, REFUSED_HERE, withPrinting } from '../../__tests__/main-till';
 import { PrintRefused } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
+import { settings } from '../pos/__tests__/fixtures';
 import { LETTERHEAD, saleOut, SETTINGS } from './__tests__/fixtures';
 import DocumentModal from './DocumentModal.vue';
+import ReceiptEmail from './ReceiptEmail.vue';
 import ReceiptPaper from './ReceiptPaper.vue';
 import source from './DocumentModal.vue?raw';
 
@@ -158,6 +160,23 @@ describe('DocumentModal', () => {
     await s.clock.advance(2000);
     await flush();
     expect(s.params('sale.sale.get')).toEqual([]);
+  });
+
+  it('offers sending the receipt by email beside printing only while its setting is on (SALE-F45)', async () => {
+    const off = await setup();
+    await off.load();
+    expect(off.find('sale-document-email').exists()).toBe(false);
+    const s = await setup({ duplicate: false });
+    await s.result('sale.sale.get', saleOut());
+    await s.result('sale.pos_settings.get', settings({ enable_receipt_email: true }));
+    await s.result('sale.letterhead.get', LETTERHEAD);
+    const row = s.find('sale-document-actions');
+    expect(row.classes()).toContain('ep-paper-modal__actions');
+    expect(row.findAll('[data-testid]').map((button) => button.attributes('data-testid'))).toEqual([
+      'sale-document-print',
+      'sale-document-email',
+    ]);
+    expect(s.wrapper.findComponent(ReceiptEmail).props()).toEqual({ saleId: 's1', duplicate: false });
   });
 
   it('names its buttons in the reader’s language', async () => {
