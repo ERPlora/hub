@@ -654,7 +654,8 @@ Pasos:
 3. Con más de un menú publicado, debajo hay una pestaña por menú, con su nombre y en el orden de la lista de menús, y se
    ve solo el elegido: al abrir, el primero. La dirección recuerda el menú abierto: al recargarla, al compartirla o
    desde un QR hecho con ella se abre ese mismo menú, y una que nombra un menú que ya no está publicado
-   abre el primero. Con un solo menú publicado no hay pestañas.
+   abre el primero. Con un solo menú publicado no hay pestañas. Si las pestañas no caben a lo ancho (en un móvil, con
+   varios menús), la fila empieza en la primera y se desliza de lado entera, y la del menú abierto se ve al abrir.
 4. Del menú que se ve: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y cada plato
    («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si lo tiene
    («+2,00 €») y sus alérgenos («Alérgenos: Gluten, Leche»).
