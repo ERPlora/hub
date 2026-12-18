@@ -12,6 +12,7 @@ from decimal import Decimal
 import pypdfium2.raw as pdfium
 import pytest
 import zxingcpp
+from django.utils import translation
 from live import assistant as shared
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import get
@@ -135,6 +136,11 @@ def test_a_full_invoice_names_both_parties_and_each_rate(bar):
 def test_it_is_written_in_the_language_of_who_asks(bar):
     out = pdf(charge(), ctx_for(language="es"))
     assert {"duplicado", "tique:", "cambio"} <= set(words(text(out)))
+    paper = printed_paper()
+    with translation.override("es"):
+        amounts = [_money(paper[key]) for key in ("subtotal", "total", "paid", "change")]
+        amounts += [_money(row["tax"]) for row in paper["tax_breakdown"]]
+    assert missing(amounts, out) == []
 
 
 def test_a_ticket_whose_fiscal_document_is_pending_has_no_pdf(product):
