@@ -225,8 +225,8 @@ Ventana del tique de una venta, que se abre al tocar su fila o «Documento» y, 
 **Vender**: el papel tal como se imprime (título «Tique» o «Factura», el negocio con su NIF,
 el número que le dio Facturación —«Factura FACT-2026-000012», «Tique TICKET-2026-000031»— o, sin
 él, el de la venta, fecha, líneas, una fila de IVA por clave fiscal, total, forma de pago, entregado y
-cambio, pie), la ✕ y la impresora. Toda impresión desde **Ventas** sale con «DUPLICADO». Error:
-«Error cargando el documento».
+cambio, pie), la ✕ y la impresora y, con «Compartir el tique» encendido, **Compartir** (solo el icono, SALE-F44).
+Toda impresión desde **Ventas** sale con «DUPLICADO». Error: «Error cargando el documento».
 Abierta desde **Ventas**, la ventana tiene su propia dirección: al recargar o al abrir su enlace, también en otra
 pestaña, vuelve abierta, también la de una venta de otro periodo. Junto a la ✕, **Copiar enlace** (solo el icono) copia
 esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y deja la lista como estaba.
@@ -348,7 +348,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | SALE-F41 | Marcar la alergia del cliente en una línea | restaurante | hecho |
 | SALE-F42 | Elegir los suplementos de un plato del menú | restaurante | hecho |
 | SALE-F43 | Leer lo vendido línea a línea | común | hecho |
-| SALE-F44 | Compartir el tique | común | no hecho |
+| SALE-F44 | Compartir el tique | común | hecho |
 | SALE-F45 | Enviar el tique por correo | común | no hecho |
 
 ### SALE-F01 Vender y cobrar en efectivo
@@ -1717,22 +1717,26 @@ la lista de ventas.
 Implicados: SALE-F28, REPORTS-F01
 
 ### SALE-F44 Compartir el tique
-Estado: no hecho — falta el botón «Compartir» de la ventana del tique; el ajuste (SALE-F34) y el tique en PDF (SALE-F29) ya existen
+Estado: hecho
 Vertical: común
 Actor: empleado (de sus ventas), responsable (de todas)
 Pantalla: Documento de venta
 Pasos:
 1. Con «Compartir el tique» encendido en **Ajustes**, la ventana del tique (la que se abre sola tras cobrar y la que
-   abre una venta en **Ventas**) lleva junto a la impresora un botón de solo icono, «Compartir»;
-   apagado, el botón no sale.
-2. Al pulsarlo, el tique en PDF se abre en el menú de compartir del dispositivo (WhatsApp, correo…), con el
-   nombre de su número. Donde el dispositivo no comparte archivos, se descarga.
+   abre una venta en **Ventas**) lleva junto a la impresora un botón de solo icono, «Compartir»; apagado, el botón no
+   sale. En un dispositivo que deja el tique a la caja principal, el botón sigue ahí, sobre su aviso.
+2. Al pulsarlo, el botón espera mientras se hace el PDF y el tique en PDF se abre en el menú de compartir del
+   dispositivo (WhatsApp, correo…), con el nombre de su número: el que se abre al cobrar es el original y el de
+   **Ventas** lleva «DUPLICADO», como al imprimirlo. Donde el navegador no comparte archivos o no abre ese menú, se
+   descarga. En la app de ERPlora, cuyo navegador interno no tiene ese menú, se guarda en Descargas y sale «Guardado
+   en» con su ruta.
 3. Cerrar el menú de compartir sin elegir nada no es un error y no avisa de nada.
 Entra: el tique en PDF.
 Sale: nada guardado.
-Si falla: el motivo en un aviso, el mismo que da el PDF (documento fiscal pendiente, registro de VeriFactu que no se
-lee); si la descarga de respaldo falla, un aviso lo dice.
-Implicados: SALE-F29, SALE-F34
+Si falla: «No se ha podido compartir el tique: » y el motivo del PDF (su documento fiscal sigue pendiente, su registro
+de VeriFactu no se puede leer, el servidor no puede hacer el PDF); si la descarga de respaldo falla, el mismo aviso con
+su motivo y, dentro de la app, el aviso de la app que dice por qué no lo guardó. El botón se puede volver a pulsar.
+Implicados: SALE-F29, SALE-F34, BASE-F112
 
 ### SALE-F45 Enviar el tique por correo
 Estado: no hecho — faltan la acción que envía el correo con su registro y el botón y la ventana del tique; el ajuste (SALE-F34) y el tique en PDF (SALE-F29) ya existen
@@ -2034,6 +2038,10 @@ es una línea.
   El PDF lo pinta `templates/sale/receipt.html` con `pdf_of` y `file_name` de Facturación, en una página de 80 × 1000 mm
   que `cut` recorta con pypdfium2 bajo su última línea, porque WeasyPrint no admite un alto automático. Los ajustes
   `enable_receipt_email` y `enable_receipt_share` llegan al TPV con `sale.pos_settings.get`.
+- **Compartir el tique** (`components/document/ReceiptShareButton.vue`) pide `sale.sale.pdf` y se lo da a `useFileShare`
+  de base (`base/frontend/lib/share-file.ts`): `navigator.share` con el archivo si `navigator.canShare` lo acepta y, si
+  no, `saveFile`. Dentro de la app nunca usa `navigator.share`: el WebView de Android no lo tiene y el WebView2 de
+  Windows lo tiene sin hacer nada antes de Windows 11 22H2.
   El equipo de Personal y la cita son UUID opacos (`staff_id`, `appointment_id`).
 - **Servicios no es requisito** (como Inventario): la línea de un servicio guarda una copia (id como
   UUID sin clave ajena, `service_id`, nombre, precio y categoría fiscal), leída con

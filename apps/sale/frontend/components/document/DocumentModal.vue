@@ -3,7 +3,8 @@
 // «Document») and by the till right after charging:
 //   <DocumentModal v-model:open="showing" :sale-id="saleId" :duplicate="false" />
 // The window is the library's paper window (`PaperModal`): no header, the paper on a light background, a floating ✕
-// and here a full-width print button in the footer. The paper is only there while the window is open: nothing is
+// and here, in one row of the footer, the print button and, while Sales' setting asks for it, «Share»
+// (`ReceiptShareButton`, SALE-F44). The paper is only there while the window is open: nothing is
 // subscribed while it is closed. Every print from Sales is a «DUPLICATE» (the default); the till passes
 // `false` for the first paper after charging. «Print» asks the printing queue first (`sale.sale.print`,
 // PRINTING-F08): queued, a toast names the printer; not queued (Printing off, no receipt printer, a fiscal
@@ -26,6 +27,7 @@ import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceipt
 import { queuedForPrinting } from '../../lib/print-queue';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
+import ReceiptShareButton from './ReceiptShareButton.vue';
 import SaleDocument from './SaleDocument.vue';
 
 const props = withDefaults(
@@ -96,22 +98,29 @@ async function print(): Promise<void> {
       @failed="paper = null"
     />
     <template #footer>
-      <ion-button
-        v-if="receiptsHere"
-        expand="block"
-        :disabled="!paper || sending"
-        :aria-label="$t('sale.document.print')"
-        :title="$t('sale.document.print')"
-        data-testid="sale-document-print"
-        @click="print"
-      >
-        <HubIcon
-          slot="icon-only"
-          name="ion:receipt-outline"
+      <div class="ep-paper-modal__actions">
+        <ion-button
+          v-if="receiptsHere"
+          expand="block"
+          :disabled="!paper || sending"
+          :aria-label="$t('sale.document.print')"
+          :title="$t('sale.document.print')"
+          data-testid="sale-document-print"
+          @click="print"
+        >
+          <HubIcon
+            slot="icon-only"
+            name="ion:receipt-outline"
+          />
+        </ion-button>
+        <ReceiptShareButton
+          v-if="open && saleId"
+          :sale-id="saleId"
+          :duplicate="duplicate"
         />
-      </ion-button>
+      </div>
       <InlineFeedback
-        v-else
+        v-if="!receiptsHere"
         tone="info"
         icon="information-circle-outline"
         data-testid="sale-document-print-elsewhere"

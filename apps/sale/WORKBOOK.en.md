@@ -225,12 +225,13 @@ also sees them, and a manager approves it for them with their PIN. Empty: "No sa
 "Loading…"; error: the notice with "Retry".
 
 #### Sale document
-<!-- from WORKBOOK.md sha256:19df71f2bcc8 -->
+<!-- from WORKBOOK.md sha256:25f57d0a37c1 -->
 Window with a sale's ticket, which opens on tapping its row or "Document" and, by itself, on charging in
 **Sell**: the paper as it prints (title "Receipt" or "Invoice", the business with its tax ID, the number
 Invoicing gave it —"Invoice FACT-2026-000012", "Receipt TICKET-2026-000031"— or, without it, the sale's,
 date, lines, one VAT row per tax key, total, payment method, tendered and change, footer), the ✕ and the
-printer. Every print from **Sales** comes out with "DUPLICATE". Error: "Error loading the document".
+printer and, with "Share the receipt" turned on, **Share** (the icon alone, SALE-F44).
+Every print from **Sales** comes out with "DUPLICATE". Error: "Error loading the document".
 Opened from **Sales**, the window has its own address: on a reload or when its link is opened, also in another tab, it
 comes back open, also that of a sale from another period. Beside the ✕, **Copy link** (the icon alone) copies that
 address and says "Link copied". The browser's or the phone's Back closes it and leaves the list as it was. The one that
@@ -316,7 +317,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:decd682c4700 -->
+<!-- from WORKBOOK.md sha256:44bcfa6d6e07 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -363,7 +364,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F41 | Mark the customer's allergy on a line | restaurant | done |
 | SALE-F42 | Choose the modifiers of a dish in a menu | restaurant | done |
 | SALE-F43 | Read what was sold line by line | common | done |
-| SALE-F44 | Share the receipt | common | not done |
+| SALE-F44 | Share the receipt | common | done |
 | SALE-F45 | Send the receipt by email | common | not done |
 
 ### SALE-F01 Sell and charge in cash
@@ -1793,23 +1794,28 @@ field, as in the sales list.
 Involved: SALE-F28, REPORTS-F01
 
 ### SALE-F44 Share the receipt
-<!-- from WORKBOOK.md sha256:6f892c69b86d -->
-Status: not done — the receipt window's "Share" button is missing; the setting (SALE-F34) and the receipt as a PDF (SALE-F29) already exist
+<!-- from WORKBOOK.md sha256:8855e938ba53 -->
+Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
 Screen: Sale document
 Steps:
 1. With "Share the receipt" turned on in **Settings**, the receipt's window (the one that opens by itself after
-   charging and the one a sale opens in **Sales**) carries an icon-only button next to the printer,
-   "Share"; turned off, the button does not show.
-2. When pressed, the receipt as a PDF opens in the device's share menu (WhatsApp, email…), named by its
-   number. Where the device does not share files, it is downloaded.
+   charging and the one a sale opens in **Sales**) carries an icon-only button next to the printer, "Share"; turned
+   off, the button does not show. On a device that leaves the receipt to the main till, the button is still there,
+   above its note.
+2. When pressed, the button waits while the PDF is made and the receipt as a PDF opens in the device's share menu
+   (WhatsApp, email…), named by its number: the one that opens on charging is the original and the one from
+   **Sales** carries "DUPLICATE", as when it is printed. Where the browser does not share files or does not open that
+   menu, it is downloaded. In the ERPlora app, whose built-in browser has no such menu, it is saved in Downloads and
+   "Saved to" shows with its path.
 3. Closing the share menu without choosing anything is no error and says nothing.
 In: the receipt as a PDF.
 Out: nothing saved.
-If it fails: the reason in a notice, the same the PDF gives (fiscal document pending, VeriFactu record that cannot be
-read); if the fallback download fails, a notice says so.
-Involved: SALE-F29, SALE-F34
+If it fails: "Could not share the receipt: " and the PDF's reason (its fiscal document is still pending, its VeriFactu
+record cannot be read, the server cannot make the PDF); if the fallback download fails, the same notice with its
+reason and, inside the app, the app's notice saying why it did not save it. The button can be pressed again.
+Involved: SALE-F29, SALE-F34, BASE-F112
 
 ### SALE-F45 Send the receipt by email
 <!-- from WORKBOOK.md sha256:ab9433b5a02b -->
