@@ -13,7 +13,7 @@ import pypdfium2.raw as pdfium
 from django.template.loader import render_to_string
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import INTERNAL, operation
 
 from apps.invoice.queries.pdf import CONTENT_TYPE, file_name, pdf_of
 from apps.sale.queries.receipt_paper import receipt_paper
@@ -112,21 +112,8 @@ def cut(content: bytes) -> bytes:
     input=SalePrintIn,
     output=SalePdfOut,
     expose_api=True,
-    ai=AI(
-        description="Writes the PDF file of a sale's receipt (or its full invoice), by the sale's id or number, for the "
-        "person to keep or send: the paper the receipt printer prints, with its VeriFactu QR. duplicate marks it as a "
-        "copy. With its fiscal document still pending or its VeriFactu record unreadable, it fails and says why.",
-        asks={
-            "en": (
-                "give me the receipt of sale 7 as a PDF",
-                "I want that ticket in PDF to send it to the customer",
-            ),
-            "es": (
-                "pásame en PDF el tique de la venta 7",
-                "quiero ese tique en PDF para mandárselo al cliente",
-            ),
-        },
-    ),
+    # The receipt's window shares or sends it; the assistant reprints the receipt with sale.sale.print.
+    ai=INTERNAL,
 )
 def sale_pdf(ctx: OperationContext, data: SalePrintIn) -> dict:
     sale = visible_sale(ctx, data.sale_id, data.sale)

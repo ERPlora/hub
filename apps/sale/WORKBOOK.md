@@ -1261,13 +1261,6 @@ Pasos:
    su estado y la acción «Emitir ahora» (para quien cobra). «Emitir ahora» emite todo lo que espera, en
    orden (su tique o factura y luego las rectificativas), y sale «Documentos fiscales emitidos.». Antes,
    el Hub lo reintenta solo unos minutos: si la causa se arregla a tiempo, la pastilla se va sola.
-5. **El tique en PDF**: se le puede pedir al asistente («pásame en PDF el tique de la venta 7»), que lo entrega como
-   archivo con el nombre de su número. Es el papel de la impresora de tiques, con los mismos datos y en el mismo orden:
-   el QR fiscal arriba («QR tributario:» y «VERI*FACTU»), el negocio, el número, la fecha, quien cobró, las líneas, los
-   impuestos, el total, el pago y el pie; en una factura, el cliente con su NIF y su domicilio y la tabla de tipos. Va
-   en una tira de 80 mm cortada bajo su última línea. En lugar del segundo QR, «Pide tu factura completa:» con la
-   dirección como enlace y el código del tique debajo. Sale con «DUPLICADO», salvo que se pida el original. Es también
-   el archivo que se comparte y se envía por correo desde la ventana del tique.
 Entra: la venta, con el número de su documento fiscal (que Facturación le dio en el mismo cobro), y el
 emisor de Facturación, que se lee por nombre y como la plataforma: quien vende imprime esos datos aunque
 no pueda leer Facturación. El papel no toca el documento ni su registro fiscal.
@@ -1286,10 +1279,7 @@ dispositivo.»; con su documento fiscal pendiente, «Su documento fiscal sigue p
 emitirlo.», y si no se puede leer su registro de VeriFactu, «No se pudo leer su registro de VeriFactu, y su papel
 nunca se imprime sin su QR.». Si la impresora lo recibe pero ningún dispositivo encendido imprime su cola (ninguno dado
 de alta con ella, o el que la tiene, apagado), el tique queda en esa cola: el asistente dice que queda en la cola de esa
-impresora y que saldrá cuando un dispositivo dado de alta la imprima, nunca que lo ha reimpreso. El tique en PDF no
-se hace con su documento fiscal pendiente («Su documento fiscal sigue pendiente: abre la venta para emitirlo.») ni sin
-poder leer su registro de VeriFactu («No se pudo leer su registro de VeriFactu, y su papel nunca se imprime sin su
-QR.»); si el servidor no puede hacer el PDF, «El PDF no se puede hacer ahora mismo. Inténtalo más tarde.».
+impresora y que saldrá cuando un dispositivo dado de alta la imprima, nunca que lo ha reimpreso.
 Implicados: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, SALE-F44, SALE-F45, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Anular una venta cobrada
@@ -1726,12 +1716,19 @@ Pasos:
    abre una venta en **Ventas**) lleva junto a la impresora un botón de solo icono, «Compartir»;
    apagado, el botón no sale.
 2. Al pulsarlo, el tique en PDF se abre en el menú de compartir del dispositivo (WhatsApp, correo…), con el
-   nombre de su número. Donde el dispositivo no comparte archivos, se descarga.
+   nombre de su número. Donde el dispositivo no comparte archivos, se descarga. El PDF es el papel de la impresora de
+   tiques, con los mismos datos y en el mismo orden: el QR fiscal arriba («QR tributario:» y «VERI*FACTU»), el negocio,
+   el número, la fecha, quien cobró, las líneas, los impuestos, el total, el pago y el pie; en una factura, el cliente
+   con su NIF y su domicilio y la tabla de tipos. Va en una tira de 80 mm cortada bajo su última línea. En lugar del
+   segundo QR, «Pide tu factura completa:» con la dirección como enlace y el código del tique debajo. Sale con
+   «DUPLICADO» salvo el primer papel justo tras cobrar, como al imprimir.
 3. Cerrar el menú de compartir sin elegir nada no es un error y no avisa de nada.
 Entra: el tique en PDF.
 Sale: nada guardado.
-Si falla: el motivo en un aviso, el mismo que da el PDF (documento fiscal pendiente, registro de VeriFactu que no se
-lee); si la descarga de respaldo falla, un aviso lo dice.
+Si falla: el PDF no se hace con su documento fiscal pendiente («Su documento fiscal sigue pendiente: abre la venta para
+emitirlo.») ni sin poder leer su registro de VeriFactu («No se pudo leer su registro de VeriFactu, y su papel nunca se
+imprime sin su QR.»); si el servidor no puede hacerlo, «El PDF no se puede hacer ahora mismo. Inténtalo más tarde.». El
+motivo sale en un aviso; si la descarga de respaldo falla, un aviso lo dice.
 Implicados: SALE-F29, SALE-F34
 
 ### SALE-F45 Enviar el tique por correo
@@ -1746,7 +1743,7 @@ Pasos:
 2. Al pulsarlo, una ventana pequeña pide la dirección. Viene escrita la de la ficha del cliente de la venta si quien
    cobra puede ver los datos de contacto de los clientes; si no, vacía.
 3. Al enviar, la ventana dice que se está enviando y, después, que se ha enviado. El correo sale de
-   noreply@erplora.com con las respuestas al negocio y lleva el tique en PDF.
+   noreply@erplora.com con las respuestas al negocio y lleva el tique en PDF, el mismo que se comparte.
 Entra: el tique en PDF y el correo del negocio.
 Sale: el envío, apuntado con cómo acabó.
 Si falla: el motivo en la ventana, también cuando se agota el tope de correos por hora.
@@ -1796,7 +1793,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total y quién atendió la venta; con los filtros de la lista de ventas, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
 | Una venta entera: cabecera, cliente con su NIF y domicilio (en una factura), líneas, cobros, desglose de IVA y lo devuelto | ver ventas | F29 | `sale.sale.get` |
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |
-| El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué | ver ventas | F29, F44, F45 | `sale.sale.pdf` |
+| El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué; lo pide la ventana del tique, no es herramienta del asistente (que reimprime el tique) | ver ventas | F29, F44, F45 | `sale.sale.pdf` |
 | La venta grabada con una clave de intento de cobro | ver ventas | F06 | `sale.sale.by_idempotency_key` |
 | Las cifras de un periodo de días del negocio, con el impuesto con que se declararon sus ventas (vacío si mezclan impuestos) | ver ventas | F28 | `sale.sale.stats` |
 | Lo vendido hoy y los tiques de hoy | ver ventas | F28 | `sale.sale.today` |
