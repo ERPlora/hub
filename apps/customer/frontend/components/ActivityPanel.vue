@@ -10,8 +10,8 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
-import { windowsOf } from '../lib/useListState';
-import { useLiveList } from '../lib/useLiveList';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { windowsOf } from '../../../../base/frontend/lib/server-table';
 import { recordMoney, useBusinessMoney } from '../lib/money';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { ActivityRow } from '../operations/activity';
@@ -30,7 +30,7 @@ watch(
   () => (limit.value = STEP),
 );
 const windows = computed(() => windowsOf(0, limit.value));
-const { data, status, error } = useLiveList('customer.activity.list', () => ({ customer_id: props.customerId }), windows);
+const { data, status, error } = useLiveList('customer.activity.list', () => ({ customer_id: props.customerId }), () => windows.value);
 const rows = computed(() => data.value?.rows ?? []);
 const more = computed(() => (data.value ? data.value.total > data.value.rows.length : false));
 

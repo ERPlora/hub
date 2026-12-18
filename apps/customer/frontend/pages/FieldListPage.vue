@@ -17,8 +17,9 @@ import EntityDeleteDialog from '../components/EntityDeleteDialog.vue';
 import FieldFormModal from '../components/FieldFormModal.vue';
 import { useConfigRows } from '../lib/useConfigRows';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import { type SortDir, useListState } from '../lib/useListState';
-import { useLiveList } from '../lib/useLiveList';
+import { withDescending } from '../lib/listSort';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { FieldListIn, FieldRow } from '../operations/custom_fields';
 import type { CustomFieldType } from '../operations/fields';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -31,7 +32,7 @@ const canConfigure = computed(() => session.can('customer.configure') || session
 const canDelete = canConfigure;
 const { t } = useCustomerI18n();
 
-const list = useListState({ sort: 'sort_order' });
+const list = useServerTable({ sort: 'sort_order', sortForm: 'split' });
 const TYPES: CustomFieldType[] = ['text', 'number', 'date', 'boolean', 'select', 'textarea'];
 /** The table's filters (its funnel): a filter not in use is absent; yes/no as `'true'`/`'false'`. */
 const filters = ref<DataTableFilters>({});
@@ -42,10 +43,10 @@ const query = computed(
       ...(filters.value.field_type ? { field_type: filters.value.field_type as CustomFieldType } : {}),
       ...(filters.value.is_required ? { is_required: filters.value.is_required === 'true' } : {}),
       ...(filters.value.is_active ? { is_active: filters.value.is_active === 'true' } : {}),
-      ...list.base.value,
+      ...withDescending(list.query.value),
     }) as FieldListIn,
 );
-const { data: result, status, error, refresh } = useLiveList('customer.field.list', () => query.value, list.windows);
+const { data: result, status, error, refresh } = useLiveList('customer.field.list', () => query.value, () => list.windows.value);
 list.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -81,10 +82,6 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
   canConfigure,
   canDelete,
 });
-
-function onSort(next: { sort: string; dir: SortDir }): void {
-  list.setSort(next);
-}
 </script>
 
 <template>
@@ -138,7 +135,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       @page-change="list.goToPage"
       @load-more="list.loadMore"
       @page-size-change="list.setPageSize"
-      @sort-change="onSort"
+      @sort-change="list.setSort"
       @row-click="edit"
       @action="onAction"
       @add="create()"

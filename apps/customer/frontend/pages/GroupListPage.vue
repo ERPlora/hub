@@ -18,8 +18,9 @@ import EntityDeleteDialog from '../components/EntityDeleteDialog.vue';
 import GroupFormModal from '../components/GroupFormModal.vue';
 import { useConfigRows } from '../lib/useConfigRows';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import { type SortDir, useListState } from '../lib/useListState';
-import { useLiveList } from '../lib/useLiveList';
+import { withDescending } from '../lib/listSort';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { GroupListIn, GroupRow } from '../operations/groups';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -31,7 +32,7 @@ const canConfigure = computed(() => session.can('customer.configure') || session
 const canDelete = computed(() => session.can('customer.delete'));
 const { t } = useCustomerI18n();
 
-const list = useListState({ sort: 'name' });
+const list = useServerTable({ sort: 'name', sortForm: 'split' });
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 watch(filters, (now) => list.restart({ narrowed: Object.keys(now).length > 0 }));
@@ -39,10 +40,10 @@ const query = computed(
   () =>
     ({
       ...(filters.value.is_active ? { is_active: filters.value.is_active === 'true' } : {}),
-      ...list.base.value,
+      ...withDescending(list.query.value),
     }) as GroupListIn,
 );
-const { data: result, status, error, refresh } = useLiveList('customer.group.list', () => query.value, list.windows);
+const { data: result, status, error, refresh } = useLiveList('customer.group.list', () => query.value, () => list.windows.value);
 list.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -76,10 +77,6 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
   canConfigure,
   canDelete,
 });
-
-function onSort(next: { sort: string; dir: SortDir }): void {
-  list.setSort(next);
-}
 </script>
 
 <template>
@@ -133,7 +130,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       @page-change="list.goToPage"
       @load-more="list.loadMore"
       @page-size-change="list.setPageSize"
-      @sort-change="onSort"
+      @sort-change="list.setSort"
       @row-click="edit"
       @action="onAction"
       @add="create()"
