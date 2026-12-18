@@ -241,9 +241,11 @@ Pasos:
    partido a media palabra: en los tres tamaños ocupa en su fila las líneas que necesita, cortadas entre
    palabras, y sale también al dejar el puntero encima.
 2. Escribe en el buscador (nombre, el aviso que la arranca o las acciones que hace) o, con el botón de
-   filtros, filtra por **Ver** y **Arranca con**; ordena por **Últimas tocadas primero** o **Nombre**. En
-   el escritorio el buscador, el orden y el botón de filtros caben en una línea; en el teléfono el buscador
-   va en su propia línea y lo demás debajo.
+   filtros, filtra por **Ver** y **Arranca con**; ordena por **Últimas tocadas primero** o **Nombre**, o
+   toca la cabecera **Nombre**, que ordena de la A a la Z y, otra vez, al revés. En el escritorio el
+   buscador, el orden y el botón de filtros caben en una línea; en el teléfono el buscador va en su propia
+   línea y lo demás debajo. Lo buscado, filtrado y ordenado va en la dirección: al recargar, al volver atrás
+   o al abrir el enlace, la lista sale igual.
 3. Sin resultados: «Aquí no hay nada que encaje con eso.» y **Volver a verlas todas**.
 4. Toca una fila para abrirla en el editor. La automatización tiene su propia dirección: con **Copiar enlace**, en la
    barra, se manda a otra persona, que la abre tal cual.
