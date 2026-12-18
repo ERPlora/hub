@@ -349,7 +349,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | SALE-F42 | Elegir los suplementos de un plato del menú | restaurante | hecho |
 | SALE-F43 | Leer lo vendido línea a línea | común | hecho |
 | SALE-F44 | Compartir el tique | común | hecho |
-| SALE-F45 | Enviar el tique por correo | común | no hecho |
+| SALE-F45 | Enviar el tique por correo | común | hecho |
 
 ### SALE-F01 Vender y cobrar en efectivo
 Estado: hecho
@@ -1738,22 +1738,39 @@ a pulsar.
 Implicados: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Enviar el tique por correo
-Estado: no hecho — faltan la acción que envía el correo con su registro y el botón y la ventana del tique; el ajuste (SALE-F34) y el tique en PDF (SALE-F29) ya existen
+Estado: hecho
 Vertical: común
 Actor: empleado (de sus ventas), responsable (de todas)
 Pantalla: Documento de venta
 Pasos:
 1. Con «Enviar el tique por correo» encendido en **Ajustes**, la ventana del tique (la que se abre sola tras cobrar y
-   la que abre una venta en **Ventas**) lleva junto a la impresora un botón de solo icono, «Enviar
-   por correo»; apagado, el botón no sale.
-2. Al pulsarlo, una ventana pequeña pide la dirección. Viene escrita la de la ficha del cliente de la venta si quien
-   cobra puede ver los datos de contacto de los clientes; si no, vacía.
-3. Al enviar, la ventana dice que se está enviando y, después, que se ha enviado. El correo sale de
-   noreply@erplora.com con las respuestas al negocio y lleva el tique en PDF, el mismo que se comparte.
-Entra: el tique en PDF y el correo del negocio.
-Sale: el envío, apuntado con cómo acabó.
-Si falla: el motivo en la ventana, también cuando se agota el tope de correos por hora.
-Implicados: SALE-F29, SALE-F34
+   la que abre una venta en **Ventas**) lleva junto a la impresora, en la misma fila, un botón de solo icono, «Enviar
+   el tique por correo»; apagado, el botón no sale.
+2. Al pulsarlo se abre la ventana «Enviar el tique por correo» con el campo «Correo del cliente». Mientras busca la
+   dirección dice «Buscando el correo del cliente…»; viene escrita la de la ficha del cliente de la venta si quien
+   cobra puede ver los datos de contacto de los clientes; si no, vacía, y «Enviar» espera a que se escriba una («Escribe
+   el correo al que enviarlo.»). Lo escrito no lo pisa la dirección que llega después.
+3. Pulsa **Enviar**: la ventana dice «Enviando el tique a ana@example.com…» y, cuando el servidor de correo lo
+   recibe, «Tique enviado a ana@example.com.», con un solo botón, «Cerrar». El correo sale de noreply@erplora.com, con
+   las respuestas al correo del propietario del negocio, en el idioma del negocio: el asunto «Tique 2026-T-000123 de
+   Bar Ana», la fecha y el total, y el tique en PDF adjunto, el mismo que se comparte. Tras cobrar va como original;
+   desde **Ventas**, con «DUPLICADO», como al reimprimirlo.
+4. Si no se envió, la ventana dice por qué y **Enviar** lo manda otra vez, como un correo nuevo. Pulsar otra vez tras
+   un corte de la red no lo manda dos veces.
+Entra: el tique en PDF y el correo del propietario del negocio, adonde van las respuestas.
+Sale: el envío, apuntado con cómo acabó y sin cambiar nada de la venta. Un envío que se quedó a medias (el proceso se
+paró) lo retoma el servidor a los pocos minutos; uno que se paró mientras se enviaba acaba como no confirmado, nunca
+se manda dos veces solo. Si se borran los datos personales de la ficha del cliente, sus envíos pierden la dirección.
+Si falla: el motivo encima del campo, sin apuntar nada: con los 50 correos de la hora gastados, «Este negocio ya ha
+enviado todos los tiques que puede enviar por correo en una hora. Inténtalo más tarde.»; en una demo, «Una demo no
+envía correos.»; sin correo del propietario, «La cuenta del propietario no tiene un correo para recibir las respuestas
+del cliente. Añade uno en erplora.com para enviar los tiques.»; con su documento fiscal pendiente, «Su documento fiscal
+sigue pendiente: abre la venta para emitirlo.»; sin red, «No se ha podido enviar el tique. Inténtalo de nuevo.». Si el
+correo no sale, la ventana lo dice: «El tique no se ha enviado:» y el motivo (la dirección no acepta el correo, el
+servidor de correo no responde, el PDF no se pudo hacer, el registro de VeriFactu no se puede leer o no se pudo
+confirmar el envío). Si no se puede leer la dirección de la ficha, el campo dice «No se ha podido leer el correo del
+cliente: escríbelo.».
+Implicados: SALE-F29, SALE-F34, CUSTOMER-F16
 
 ## Qué comparten los verticales
 
@@ -1800,6 +1817,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Una venta entera: cabecera, cliente con su NIF y domicilio (en una factura), líneas, cobros, desglose de IVA y lo devuelto | ver ventas | F29 | `sale.sale.get` |
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |
 | El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué; lo pide la ventana del tique, no es herramienta del asistente (que reimprime el tique) | ver ventas | F29, F44, F45 | `sale.sale.pdf` |
+| Los correos del tique de una venta, el último primero: a quién (solo para quien ve el contacto de los clientes), cuándo, si salió y, si no, por qué; y el correo de la ficha de su cliente, el que se propone | ver ventas | F45 | `sale.email.list` |
 | La venta grabada con una clave de intento de cobro | ver ventas | F06 | `sale.sale.by_idempotency_key` |
 | Las cifras de un periodo de días del negocio, con el impuesto con que se declararon sus ventas (vacío si mezclan impuestos) | ver ventas | F28 | `sale.sale.stats` |
 | Lo vendido hoy y los tiques de hoy | ver ventas | F28 | `sale.sale.today` |
@@ -1847,6 +1865,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Da a Facturación, al emitir el tique o la factura de una venta o la rectificativa de su anulación, la venta tal como se cobró (y, si está anulada, cuándo y por qué) y lo que valía cada línea a su precio antes de descuentos (una invitación o una línea pagada con bono, nada). No cambia nada, pero deja la venta bloqueada hasta que acaba la emisión, como la bloquean su anulación y su devolución | solo el sistema | INVOICE-F01, INVOICE-F02, INVOICE-F06, INVOICE-F07 | `sale.sale.invoice_source` |
 | Da a Facturación, al emitir la rectificativa de una devolución, la devolución con lo que vuelve (cada línea de la venta tal como se cobró) y lo que la venta llevaba devuelto hasta ella. No cambia nada, pero deja la venta bloqueada hasta que acaba la emisión, como la bloquea la propia devolución | solo el sistema | INVOICE-F06, INVOICE-F09, INVOICE-F10 | `sale.refund.invoice_source` |
 | Vuelve a imprimir el tique o la factura de una venta, con «DUPLICADO», por la impresora de tiques; si ninguna lo recibe (o su documento fiscal está pendiente, o no se puede leer su QR), falla y dice por qué, y la pantalla lo imprime en el dispositivo | ver ventas | F29 | `sale.sale.print` |
+| Envía por correo el tique o la factura de una venta, en PDF, como original o con «DUPLICADO», a una dirección: lo apunta y lo manda tras guardarlo, con las respuestas al correo del propietario del negocio; hasta 50 por hora por negocio; nunca en una demo ni sin el correo del propietario ni con su documento fiscal pendiente; repetido con la misma clave, no lo manda dos veces | ver ventas | F45 | `sale.email.send` |
 | Devuelve dinero de una venta por cobro, y las líneas que vuelven (las pagadas con bono devuelven su sesión); con su rectificativa en la misma devolución | devolver | F31, F32 | `sale.sale.refund` |
 | Abre una cuenta, con o sin líneas (artículos, servicios —a su precio reservado o al de la profesional— o precio libre) y con su origen (el TPV, o un pedido online que la abre); la de una cita que ya tiene una abierta devuelve esa (`already`) | montar la cuenta | F01, F17, F19, F26, F38 | `sale.order.open` |
 | Añade un artículo del catálogo a una cuenta | montar la cuenta | F01, F10, F11, F40 | `sale.order.add_line` |
@@ -1901,6 +1920,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Línea quitada | Quitar o anular una línea | La cuenta y la línea | `sale.order.line_removed` |
 | Línea anulada | Anular una línea enviada | La cuenta, la línea y el motivo | `sale.order.line_voided` |
 | Medio de pago, ajustes, sección, nota rápida | Crearlos o cambiarlos | Cuál | `sale.payment_method.created`, `sale.settings.updated`, `sale.department.*`, `sale.quick_note.*` |
+| Correo del tique pedido, enviado o no enviado | Enviar el tique por correo, y cuando acaba | El correo, la venta y su número (nunca la dirección) | `sale.email.requested`, `sale.email.sent`, `sale.email.failed` |
 
 ### A qué reacciona
 
@@ -1908,6 +1928,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 |---|---|---|---|
 | Fichas unidas (`customer.customer.merged`) | Clientes | Pasa las ventas de la ficha absorbida a la que queda (F33) | `sale.customer.reassign` |
 | Documento emitido (`invoice.invoice.issued`) | Facturación | Enlaza por su origen (`source = {type, sale_id, refund_id, void}`) un documento que quedó pendiente: la rectificativa de una devolución vuelve a esa devolución, la de una anulación a la venta, el tique o la factura del cobro a la venta; lo demás (factura manual, F3 que sustituye, rectificativa de una factura) es de Facturación (F29) | `sale.sale.record_invoice` |
+| Datos personales borrados (`customer.customer.erased`) | Clientes | Quita la dirección de los correos con que se enviaron los tiques de sus ventas (F45); el resto del registro se queda | `sale.email.forget_customer` |
 
 ### Lo que necesita de otras apps
 
@@ -2044,6 +2065,15 @@ es una línea.
   `share_failed` es el aviso de error, y con cualquier otro rechazo (`share_unavailable`, una app anterior a la orden o
   vinculada a otro negocio) lo guarda con `saveFile`, que dice dónde o por qué no. Allí nunca usa `navigator.share`: el
   WebView de Android no lo tiene y el WebView2 de Windows lo tiene sin hacer nada antes de Windows 11 22H2.
+- **El correo del tique** (`services/receipt_emails.py`, F45) sigue el camino del de una factura: la petición se guarda
+  en `ReceiptEmail` en una transacción corta, con su evento; tras el COMMIT, `base.outbound` pinta el PDF con
+  `sale.sale.pdf` y lo entrega con `base.business_mail.send`, y cómo acabó se guarda en otra (`sale.email.claim` y
+  `sale.email.record`, solo el sistema). El asunto y el cuerpo son los de una factura (`invoice/email.txt`), y su tope
+  por hora, del mismo tamaño (`EMAILS_PER_HOUR`), se cuenta aparte (`sale.email:<negocio>`). La tarea
+  `resume_receipt_emails` (`sale.email.resume`, cada 5 minutos y solo cuando hay uno atascado, `sale.email.next_resume`)
+  vuelve a entregar lo que nadie tomó en 2 minutos y da por no confirmado lo que lleva 10 enviándose. No es una
+  herramienta del asistente ni lo manda una automatización sola (riesgo alto). La ventana (`ReceiptEmail.vue`,
+  `ReceiptEmailDialog.vue`) se monta al primer toque y sigue el envío con `sale.email.list`.
 - **Servicios no es requisito** (como Inventario): la línea de un servicio guarda una copia (id como
   UUID sin clave ajena, `service_id`, nombre, precio y categoría fiscal), leída con
   `service.service.get` al añadirla. Una línea pagada con bono guarda la sesión que la paga

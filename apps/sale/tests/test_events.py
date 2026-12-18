@@ -14,7 +14,7 @@ from apps.sale import events
 from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import HUB_DB, A, run
 
-PAST_FACT = re.compile(r"^sale\.[a-z_]+\.[a-z_]+(ed|_from_appointment)$")
+PAST_FACT = re.compile(r"^sale\.[a-z_]+\.([a-z_]+(ed|_from_appointment)|sent)$")
 
 
 def declared():
@@ -52,6 +52,9 @@ def test_the_events_of_the_workbook():
         "QUICK_NOTE_CREATED": "sale.quick_note.created",
         "QUICK_NOTE_UPDATED": "sale.quick_note.updated",
         "QUICK_NOTE_DELETED": "sale.quick_note.deleted",
+        "RECEIPT_EMAIL_REQUESTED": "sale.email.requested",
+        "RECEIPT_EMAIL_SENT": "sale.email.sent",
+        "RECEIPT_EMAIL_FAILED": "sale.email.failed",
     }
 
 
@@ -65,11 +68,13 @@ def test_all_lists_every_event_once():
     assert events.ALL == list(declared().values())
 
 
-def test_it_reacts_to_two_customer_cards_merged_and_to_a_document_issued():
+def test_it_reacts_to_two_customer_cards_merged_to_one_erased_and_to_a_document_issued():
     # Invoicing issues the document of a sale in the charge itself; when it could not (no issuer yet,
-    # INVOICE-F06) its own reaction issues it later, and the sale learns its number from the notice.
+    # INVOICE-F06) its own reaction issues it later, and the sale learns its number from the notice. An erased card
+    # leaves no address in the log of its receipts' emails.
     assert events.REACTIONS == {
         "customer.customer.merged": "sale.customer.reassign",
+        "customer.customer.erased": "sale.email.forget_customer",
         "invoice.invoice.issued": "sale.sale.record_invoice",
     }
 

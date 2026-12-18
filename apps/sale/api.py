@@ -34,6 +34,7 @@ from apps.sale.schemas.orders import (
     OrderUpdateLineIn,
     OrderVoidLineIn,
 )
+from apps.sale.schemas.receipt_emails import ReceiptEmailListIn, SendReceiptEmailIn
 from apps.sale.schemas.refunds import RefundByKeyIn, RefundIn
 from apps.sale.schemas.sales import (
     LetterheadIn,
@@ -137,6 +138,16 @@ async def sale_print(request, data: SalePrintIn):
 @bind(router, "sale.sale.pdf", "/sale/sales/pdf")
 async def sale_pdf(request, params: Query[SalePrintIn]):
     return await run_operation(request, queries.receipt_pdf.sale_pdf, params)
+
+
+@bind(router, "sale.email.send", "/sale/sales/email")
+async def sale_email_send(request, data: SendReceiptEmailIn):
+    return await run_operation(request, services.receipt_emails.send_email, data)
+
+
+@bind(router, "sale.email.list", "/sale/sales/emails")
+async def sale_email_list(request, params: Query[ReceiptEmailListIn]):
+    return await run_operation(request, queries.receipt_emails.list_emails, params)
 
 
 @bind(router, "sale.sale.refund", "/sale/sales/refund")
