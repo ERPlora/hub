@@ -137,6 +137,14 @@ describe('OverridesList', () => {
     ]);
   });
 
+  it('searches at most the 200 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    await s.reopen();
+    expect(s.params(OP)).toEqual([expect.objectContaining({ search: 'x'.repeat(200) })]);
+  });
+
   it('«No overrides.» when there is none', async () => {
     const s = await setup();
     await s.show(page([]));

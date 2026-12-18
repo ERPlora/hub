@@ -82,6 +82,13 @@ describe('RulesTable', () => {
 
   itStartsOnTheActiveOnes(setup, OP, 'rule');
 
+  it('searches at most the 120 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    expect(s.params(OP)).toEqual([expect.objectContaining({ search: 'x'.repeat(120) })]);
+  });
+
   it('with only the default filter, an empty answer is «No discount rules.», not a search without results', async () => {
     const s = await setup();
     await s.show(page([]));

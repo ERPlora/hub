@@ -115,6 +115,13 @@ describe('AliasesPage: the live list', () => {
     expect(await openRow(s.wrapper, 'a1')).toEqual({ Source: 'Shipped' });
   });
 
+  it('searches at most the 120 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    expect(s.listParams()).toEqual([expect.objectContaining({ search: 'x'.repeat(120) })]);
+  });
+
   it('searches on the server; an empty answer says «No results», no alias at all «No category aliases.»', async () => {
     const s = await setup();
     await s.show(EMPTY);

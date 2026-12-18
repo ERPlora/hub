@@ -136,6 +136,14 @@ describe('SpecialDaysList', () => {
     expect(s.params(OP)[0]).toMatchObject({ sort: 'name', dir: 'desc' });
   });
 
+  it('searches at most the 200 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    await s.reopen();
+    expect(s.params(OP)).toEqual([expect.objectContaining({ search: 'x'.repeat(200) })]);
+  });
+
   it('«Sin días especiales.» when there is none; «No results» when a filter finds nothing', async () => {
     const s = await setup();
     await s.show(page([]));

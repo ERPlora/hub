@@ -265,6 +265,14 @@ describe('SettingsPage: Meta templates (WHATSAPP_INBOX-F27, F28)', () => {
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['status', 'desc']);
   });
 
+  it('searches at most the 120 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    await s.reopen();
+    expect(s.params(TEMPLATES)).toEqual([expect.objectContaining({ search: 'x'.repeat(120) })]);
+  });
+
   it('a search goes to the server; empty says where templates are made', async () => {
     const s = await setup();
     s.table().vm.$emit('update:search', 'record');
