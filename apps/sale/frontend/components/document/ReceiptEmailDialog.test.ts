@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { errorFrame } from '../../../../../packages/ui/src/sdk/__tests__/live-harness';
+import { expectUnsavedFormAsksBeforeClosing, expectUntouchedWindowClosesAtOnce } from '../../../../../base/frontend/__tests__/unsaved-form';
 import { click, flush, ionValue, mountSale } from '../../__tests__/mount-sale';
 import type { ReceiptEmailListOut, ReceiptEmailOut } from '../../operations/sales';
 import ReceiptEmailDialog from './ReceiptEmailDialog.vue';
@@ -156,6 +157,29 @@ describe('ReceiptEmailDialog', () => {
     await click(s.submit());
     const [first, another] = s.sends().map((request) => (request.body as { attempt_key: string }).attempt_key);
     expect(another).not.toBe(first);
+  });
+
+  it('closing it with another address written and not sent asks «Discard changes?»; as opened it closes at once', async () => {
+    const s = await setup();
+    await s.list({ customer_email: 'ana@example.com', emails: [] });
+    await expectUntouchedWindowClosesAtOnce(s, 'sale-receipt-email');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('sale-receipt-email'),
+      change: () => s.type('luis@example.com'),
+      restore: () => s.type('ana@example.com'),
+    });
+  });
+
+  it('once sent to the address written, it closes without asking', async () => {
+    const s = await setup();
+    await s.list({ customer_email: null, emails: [] });
+    await s.type('luis@example.com');
+    s.answer(200, { ...QUEUED, to: 'luis@example.com' });
+    await click(s.submit());
+    await s.list({ customer_email: null, emails: [{ ...SENT, to: 'luis@example.com' }] });
+    await click(s.inDoc('sale-receipt-email-done'));
+    await flush();
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
   it('speaks the reader’s language', async () => {

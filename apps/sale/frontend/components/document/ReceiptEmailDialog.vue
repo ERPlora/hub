@@ -7,6 +7,7 @@ import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
+import { useUnsavedForm } from '../../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
 import type { ReceiptEmailOut } from '../../operations/sales';
@@ -71,6 +72,9 @@ const help = computed(() => {
 });
 const error = computed(() => refusal(command.error.value, t('sale.document.email.notSent')));
 
+// Another address written and not sent yet asks «Discard changes?» before the window closes.
+const canDismiss = useUnsavedForm('sale-receipt-email', address, () => asked.value?.to ?? emails.data.value?.customer_email ?? '');
+
 function write(value: unknown): void {
   written.value = true;
   to.value = String(value ?? '');
@@ -91,6 +95,7 @@ async function send(): Promise<void> {
 <template>
   <FormModal
     v-model:open="open"
+    :can-dismiss="canDismiss"
     testid="sale-receipt-email"
     :title="$t('sale.document.email.send')"
     :submit-label="$t('sale.document.email.submit')"
