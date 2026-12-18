@@ -1,19 +1,29 @@
 // A download in a test (hub#1041): the page inside the installed app, whose bridge answers `save_download` as
-// ERPlora/app does (HUB_APP-F30) — the place it saved the file, or a refusal by its code — and the files a browser
-// would have saved through a link, captured instead of followed. Shared by every screen that downloads.
+// ERPlora/app does (HUB_APP-F30) — the place it saved the file, or a refusal by its code — or any other command it is
+// given (`share_file`), and the files a browser would have saved through a link, captured instead of followed. Shared
+// by every screen that downloads.
 import { afterEach, vi } from 'vitest';
 
 type TauriWindow = { __TAURI__?: { core: { invoke: (command: string, args?: unknown) => Promise<unknown> } } };
 
-/** Puts the page inside the installed app; `save_download` answers `answer` (a refusal when it is a string). */
-export function insideTheAppSaving(answer: { path: string } | string | Record<string, never>) {
+/** What the app answers a command: its result, or its refusal when it is a string. */
+type AppAnswer = Record<string, unknown> | string;
+
+/** Puts the page inside the installed app; each command of `answers` answers its own, any other nothing. */
+export function insideTheAppAnswering(answers: Record<string, AppAnswer>) {
   const invoke = vi.fn<(command: string, args?: unknown) => Promise<unknown>>(async (command) => {
-    if (command !== 'save_download') return undefined;
+    if (!(command in answers)) return undefined;
+    const answer = answers[command];
     if (typeof answer === 'string') throw answer;
     return answer;
   });
   (window as TauriWindow).__TAURI__ = { core: { invoke } };
   return invoke;
+}
+
+/** Puts the page inside the installed app; `save_download` answers `answer` (a refusal when it is a string). */
+export function insideTheAppSaving(answer: { path: string } | string | Record<string, never>) {
+  return insideTheAppAnswering({ save_download: answer });
 }
 
 /** Takes the page out of the installed app again (an `afterEach`). */
