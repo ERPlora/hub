@@ -8,33 +8,13 @@ import { describe, expect, it } from 'vitest';
 
 import { BYE, click, errorFrame, flush, ionValue, mountSale, taxSettings } from '../../__tests__/mount-sale';
 import type { SettingsOut } from '../../operations/settings';
+import { settings } from '../pos/__tests__/fixtures';
 import SettingsField from './SettingsField.vue';
 import SettingsForm from './SettingsForm.vue';
 
 type Control = HTMLElement & { checked?: boolean; value?: unknown; disabled?: boolean; errorText?: string };
 
-const SETTINGS: SettingsOut = {
-  allow_cash: true,
-  allow_card: true,
-  allow_transfer: false,
-  show_products: true,
-  show_services: true,
-  require_customer: false,
-  allow_discounts: true,
-  max_discount_percent: 100,
-  enable_parked_tickets: true,
-  default_tax_included: true,
-  auto_invoice_with_tax_id: false,
-  default_document_type: 'ticket',
-  receipt_header: '',
-  receipt_footer: '',
-  receipt_footer_image: '',
-  receipt_marketing_url: '',
-  receipt_marketing_text: '',
-  enable_receipt_email: false,
-  enable_receipt_share: false,
-  updated_at: null,
-};
+const SETTINGS: SettingsOut = settings();
 
 async function setup(editable = true, locale: 'en' | 'es' = 'en') {
   const m = await mountSale(SettingsForm, { props: { editable }, locale });

@@ -3,6 +3,7 @@ sends it. A quote's prints the same way (``queries/quote_documents.py``)."""
 
 import base64
 import re
+from collections.abc import Sequence
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -28,10 +29,11 @@ def printed(ctx: OperationContext, invoice: Invoice, *, duplicate: bool = False)
     return pdf_of(ctx, invoice_page(ctx, invoice, duplicate=duplicate))
 
 
-def pdf_of(ctx: OperationContext, page: str) -> bytes:
-    """The A4 ``page`` printed as a PDF; a server that cannot print says so in the language of ``ctx``."""
+def pdf_of(ctx: OperationContext, page: str, *, stylesheets: Sequence[str] = ()) -> bytes:
+    """``page`` printed as a PDF, with the CSS of ``stylesheets``: an invoice's or a quote's A4, or a sale's receipt. A
+    server that cannot print says so in the language of ``ctx``."""
     try:
-        return pdf.render_pdf(page)
+        return pdf.render_pdf(page, stylesheets=stylesheets)
     except OSError as missing:
         # WeasyPrint's libraries are missing on this server (the image installs them).
         with translation.override(ctx.language):

@@ -4,37 +4,12 @@
   before the rest, with its texts fixed in Spanish), then the business, the number and the date, the lines, the taxes
   and the total, the payment, the address to ask for the full invoice (a link: the file has no second QR to scan) and
   the footer. Every word and figure comes
-  written in the reader's language from queries.receipt_pdf; the page carries its look and its images in itself.
+  written in the reader's language from queries.receipt_pdf, its look in receipt.css and its images in the page itself.
 {% endcomment %}
 <html lang="{{ language }}">
 <head>
 <meta charset="utf-8">
 <title>{% if invoice %}{% translate "Invoice" context "receipt" %}{% else %}{% translate "Receipt" context "receipt" %}{% endif %} {{ paper.receipt_id }}</title>
-<style>
-  @page { size: 80mm 1000mm; margin: 0; }
-  body { margin: 0; background: #fff; }
-  .receipt { box-sizing: border-box; width: 80mm; padding: 4mm 4mm 6mm; color: #000;
-    font-family: 'DejaVu Sans Mono', monospace; font-size: 8pt; line-height: 1.4; }
-  .center { text-align: center; }
-  .strong { font-weight: 700; }
-  .business { font-size: 10pt; font-weight: 700; text-transform: uppercase; }
-  .title { font-size: 11pt; font-weight: 700; letter-spacing: .08em; }
-  .rule { border: none; border-top: 1px dashed #000; margin: 2mm 0; }
-  .rule-strong { border: none; border-top: 3px double #000; margin: 2mm 0; }
-  .number { white-space: nowrap; }
-  .wrap { overflow-wrap: anywhere; }
-  table { width: 100%; border-collapse: collapse; }
-  td { padding: .3mm 0; vertical-align: top; }
-  tr, .qr, .claim { break-inside: avoid; }
-  .num { text-align: right; white-space: nowrap; padding-left: 2mm; }
-  .detail { padding-left: 3mm; font-size: 7pt; }
-  .total td { font-size: 11pt; font-weight: 700; }
-  .qr { text-align: center; }
-  /* The AEAT asks for 30 to 40 mm from dot to dot, as on the A4 invoice and the screen's paper. */
-  .qr img { display: block; width: 35mm; height: 35mm; margin: 1mm auto; }
-  .link { color: #000; }
-  .footer { white-space: pre-line; }
-</style>
 </head>
 <body>
 <article class="receipt">

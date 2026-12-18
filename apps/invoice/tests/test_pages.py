@@ -26,7 +26,7 @@ def printed_from(monkeypatch, download) -> str:
     """The page the PDF that ``download()`` asks for is printed from."""
     pages = []
 
-    def spied(html):
+    def spied(html, **_):
         pages.append(html)
         return b"%PDF-"
 

@@ -1577,6 +1577,7 @@
       "sale__sale__stats": "Read the sales figures",
       "sale__sale__today": "Read today's sales",
       "sale__sale__print": "Print a sale's receipt again",
+      "sale__sale__pdf": "Make the PDF of a sale's receipt",
       "sale__sale__voucher_sold": "Take a voucher sold off its seller's production",
       "sale__sale__voucher_unsold": "Count a voided voucher in its seller's production again",
       "sale__sale_line__list": "Look for the lines of the sales",

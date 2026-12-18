@@ -7,6 +7,7 @@ import type { CompleteIn, PreviewOut } from '../../../operations/checkout';
 import type { SaleOut } from '../../../operations/sales';
 import type { PaymentMethodOut, SettingsOut } from '../../../operations/settings';
 import CheckoutPanel from '../CheckoutPanel.vue';
+import { settings } from '../../pos/__tests__/fixtures';
 import { method } from './methods';
 
 export const PREVIEW_OP = 'sale.checkout.preview';
@@ -40,28 +41,7 @@ export const CASH = method('m-cash', 'cash', 'Cash');
 export const TRANSFER: PaymentMethodOut = { ...method('m-transfer', 'transfer', 'Transfer'), allowed: false };
 export const METHODS = { rows: [CARD, CASH, TRANSFER], total: 3, limit: 100, offset: 0 };
 
-export const SETTINGS: SettingsOut = {
-  allow_cash: true,
-  allow_card: true,
-  allow_transfer: false,
-  show_products: true,
-  show_services: true,
-  require_customer: false,
-  allow_discounts: true,
-  max_discount_percent: 100,
-  enable_parked_tickets: true,
-  default_tax_included: true,
-  auto_invoice_with_tax_id: false,
-  default_document_type: 'ticket',
-  receipt_header: '',
-  receipt_footer: '',
-  receipt_footer_image: '',
-  receipt_marketing_url: '',
-  receipt_marketing_text: '',
-  enable_receipt_email: false,
-  enable_receipt_share: false,
-  updated_at: null,
-};
+export export const SETTINGS: SettingsOut = settings();
 
 export const CUSTOMER: CustomerSnapshot = {
   customer_id: 'c1',

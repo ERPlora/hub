@@ -576,9 +576,9 @@ def test_the_page_it_is_printed_from_is_the_a4_itself(issuer, monkeypatch):
     pages = []
     render = pdf.render_pdf
 
-    def spied(html):
+    def spied(html, **sheets):
         pages.append(html)
-        return render(html)
+        return render(html, **sheets)
 
     monkeypatch.setattr(pdf, "render_pdf", spied)
     downloaded(invoice)

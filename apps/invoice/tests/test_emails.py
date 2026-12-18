@@ -88,7 +88,7 @@ def test_its_pdf_carries_the_qr_of_its_verifactu_record(send):
 
 
 def test_nothing_is_printed_nor_sent_until_the_request_is_committed(monkeypatch):
-    monkeypatch.setattr(pdf, "render_pdf", lambda html: pytest.fail("printed inside the transaction"))
+    monkeypatch.setattr(pdf, "render_pdf", lambda html, **_: pytest.fail("printed inside the transaction"))
     out = asked(manual(), to=ANA)
     assert (out.status, mail.outbox) == ("queued", [])
 
@@ -383,7 +383,7 @@ def test_after_a_failure_it_can_be_sent_again(monkeypatch, send):
 
 
 def test_without_its_pdf_nothing_leaves(monkeypatch, send):
-    def missing(html):
+    def missing(html, **_):
         raise OSError("no pango")
 
     monkeypatch.setattr(pdf, "render_pdf", missing)

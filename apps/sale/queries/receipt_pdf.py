@@ -1,6 +1,7 @@
 """A sale's receipt as a PDF (SALE-F29): the paper the receipt printer prints, on a strip as wide as its paper, for the
 receipt's window to share it or send it by email. Every datum is ``receipt_paper``'s, the printer's own; this only lays
-them out (``templates/sale/receipt.html``) in the language of who asks, and Invoicing prints the page as its own PDFs."""
+them out (``templates/sale/receipt.html``, with its look in ``receipt.css``) in the language of who asks, and Invoicing
+prints the page as its own PDFs."""
 
 import base64
 import io
@@ -12,7 +13,7 @@ import pypdfium2.raw as pdfium
 from django.template.loader import render_to_string
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import operation
+from live.operations import AI, operation
 
 from apps.invoice.queries.pdf import CONTENT_TYPE, file_name, pdf_of
 from apps.sale.queries.receipt_paper import receipt_paper
@@ -21,6 +22,7 @@ from apps.sale.schemas.sales import SaleOut, SalePdfOut, SalePrintIn
 from base.business import currency_decimals, money_text, quantity_text, quantity_with_unit
 
 
+STYLESHEET = "sale/receipt.css"
 #: What is left of the strip under its last line when it is cut, in points: 4 mm, as the paper's own margin.
 UNDER_THE_LAST_LINE = 4 / 25.4 * 72
 
@@ -110,11 +112,11 @@ def cut(content: bytes) -> bytes:
     input=SalePrintIn,
     output=SalePdfOut,
     expose_api=True,
-    ai={
-        # A file with the customer's name, and on a full invoice their tax ID, for a person to keep or send: no
-        # automation runs it alone.
-        "risk": "high",
-        "asks": {
+    ai=AI(
+        description="Writes the PDF file of a sale's receipt (or its full invoice), by the sale's id or number, for the "
+        "person to keep or send: the paper the receipt printer prints, with its VeriFactu QR. duplicate marks it as a "
+        "copy. With its fiscal document still pending or its VeriFactu record unreadable, it fails and says why.",
+        asks={
             "en": (
                 "give me the receipt of sale 7 as a PDF",
                 "I want that ticket in PDF to send it to the customer",
@@ -124,17 +126,15 @@ def cut(content: bytes) -> bytes:
                 "quiero ese tique en PDF para mandárselo al cliente",
             ),
         },
-        "description": "Writes the PDF file of a sale's receipt (or its full invoice), by the sale's id or number, for "
-        "the person to keep or send: the paper the receipt printer prints, with its VeriFactu QR. duplicate marks it as "
-        "a copy. With its fiscal document still pending or its VeriFactu record unreadable, it fails and says why.",
-    },
+    ),
 )
 def sale_pdf(ctx: OperationContext, data: SalePrintIn) -> dict:
     sale = visible_sale(ctx, data.sale_id, data.sale)
     with translation.override(ctx.language):
         detail = SaleOut.model_validate(sale_detail(sale))
     kind, document, record = receipt_paper(ctx, detail, duplicate=data.duplicate)
-    content = cut(pdf_of(ctx, receipt_page(ctx, kind, document, record, detail.currency)))
+    page = receipt_page(ctx, kind, document, record, detail.currency)
+    content = cut(pdf_of(ctx, page, stylesheets=[render_to_string(STYLESHEET)]))
     return {
         "filename": file_name(document["receipt_id"]),
         "content_type": CONTENT_TYPE,
