@@ -1242,7 +1242,7 @@ Cocina necesita:
 
 ### Lo que queda fuera
 
-- Iconos deseados, las copias de `useServerTable`/`useLiveList`/`useT`/`useNow` y el selector de color
+- Iconos deseados, las copias de `useT`/`useNow` y el selector de color
   (`UI-REQUESTS.md`): no han llegado a `@erplora/ui` y cada uno tiene su sustituto.
 - Lo que sigue pedido a Ventas («Lo que pide a otras apps»): los índices parciales de las rondas por
   recibir. Sin ellos no se rompe ningún flujo.
