@@ -21,10 +21,12 @@ const props = withDefaults(
     lifted?: boolean;
     /** It stays where it is (the footnote): no handle, and «⋮» only removes it. */
     fixed?: boolean;
-    /** Its place: once a lifted one has moved, its handle takes the focus back, which the move took away. */
+    /** The keyboard is moving it: its handle keeps the focus, which a move or a new paint would take away. */
+    held?: boolean;
+    /** Its place: once a held one has moved, its handle takes the focus back. */
     place?: number;
   }>(),
-  { first: false, last: false, lifted: false, fixed: false, place: 0 },
+  { first: false, last: false, lifted: false, fixed: false, held: false, place: 0 },
 );
 
 const emit = defineEmits<{
@@ -51,11 +53,13 @@ const options = computed<SheetMenuOption[]>(() => {
 });
 
 const handle = shallowRef<{ $el: HTMLElement }>();
+// Immediate: a block that crosses the table is painted anew in the other group, and its new handle takes the focus.
 watch(
   () => props.place,
   () => {
-    if (props.lifted) void nextTick(() => handle.value?.$el.focus());
+    if (props.held) void nextTick(() => handle.value?.$el.focus());
   },
+  { immediate: true },
 );
 
 function present(event: Event): void {
