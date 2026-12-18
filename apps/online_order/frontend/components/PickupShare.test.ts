@@ -1,7 +1,8 @@
 // PickupShare (ONLINE_ORDER-F12, F13): the order-ahead address, the business's one to order ahead, to copy beside it,
 // and «QR code of the order-ahead address», its icon alone, which opens the window every QR of the Hub opens with the
 // card of that address (`online_order.pickup.cards`), its link to copy and its image as PNG or SVG.
-import { describe, expect, it } from 'vitest';
+import { toastSuccess } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
@@ -26,6 +27,15 @@ describe('PickupShare', () => {
     expect(iconOnly(s.part('copy'))).toEqual(iconOnlyNamed('Copy link'));
     expect(iconOnly(s.part('qr'))).toEqual(iconOnlyNamed('QR code of the order-ahead address'));
     expect(s.qrWindow().props('open')).toBe(false);
+  });
+
+  it('says «Link copied» once the address is copied', async () => {
+    const clipboard = { writeText: vi.fn().mockResolvedValue(undefined) };
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+    const s = await share();
+    await s.part('copy').trigger('click');
+    await flush();
+    expect([clipboard.writeText.mock.calls, vi.mocked(toastSuccess).mock.calls.at(-1)]).toEqual([[[URL]], ['Link copied']]);
   });
 
   it('opens the window of its QR card, with the address to copy and its image', async () => {

@@ -9,6 +9,7 @@ import pytest
 from django.test import RequestFactory
 from django.utils import translation
 from live.errors import PermissionDenied
+from live.operations import INTERNAL, registry
 
 from apps.printing.models import PrintJob
 from base.tests.qr_card_source import card_of, till
@@ -51,6 +52,11 @@ def test_the_card_sent_by_the_window_waits_in_the_queue_in_the_name_of_online_or
     run("base.qr_card.print", {"source": SOURCE}, reached())
     [job] = PrintJob.objects.all()
     assert (job.source_app, card_of(job)) == ("online_order", {"title": "Pickup", "scan": "Scan to order", "qr_data": ADDRESS})
+
+
+def test_the_card_is_the_piece_s_source_alone_never_an_assistant_tool_nor_a_route():
+    op = registry[SOURCE]
+    assert (op.ai, op.expose_api) == (INTERNAL, False)
 
 
 @pytest.mark.parametrize("name", [SOURCE, "online_order.pickup.qr"])
