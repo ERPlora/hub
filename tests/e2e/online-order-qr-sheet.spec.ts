@@ -150,7 +150,7 @@ test('ONLINE_ORDER-F01, F02: the missing QR codes at once, the sheet printed, on
   const queuedBefore = await queuedOnTheTill();
   await qr.ticket.click();
   await expect(toasts(page).last()).toContainText(TILL);
-  await expect.poll(queuedOnTheTill).toBe(queuedBefore + tables.length);
+  await expect.poll(queuedOnTheTill).toBe(queuedBefore + sheet.length);
   await qr.close.click();
   await expect(qr.modal).toBeHidden();
 
