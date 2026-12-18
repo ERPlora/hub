@@ -2461,7 +2461,7 @@ If it fails: "Could not remove the unused devices. Check the connection and try 
 Involved: BASE-F70, BASE-F98
 
 ### BASE-F72 See the business's files
-<!-- from WORKBOOK.md sha256:4daa32721895 -->
+<!-- from WORKBOOK.md sha256:3821799218c5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2478,6 +2478,8 @@ Steps:
   5. An empty folder says "No files" (to whoever administers the business, also "Upload a file or drag it here.").
   6. The folder brings itself up to date when someone on the team uploads, moves, renames or deletes something, from
      any device.
+  7. Each file has a ⋮ with what the person can do with it. A folder only has one if the person can rename, move or
+     delete it: whoever only sees the files opens it by tapping it, with no ⋮, as with an app's folders.
 In: the files and folders of this business, never another's. The folders the apps use for their own things (the
 website's images) do not show here, but the one an app shows read only (BASE-F136).
 Out: nothing saved.

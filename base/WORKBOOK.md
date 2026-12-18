@@ -2380,6 +2380,9 @@ Pasos:
      aquí.»).
   6. La carpeta se pone al día sola cuando alguien del equipo sube, mueve, renombra o elimina algo, desde cualquier
      dispositivo.
+  7. Cada archivo lleva un ⋮ con lo que la persona puede hacer con él. Una carpeta solo lo lleva si la persona puede
+     renombrarla, moverla o eliminarla: quien solo ve los archivos la abre pulsándola, sin ⋮, igual que las carpetas
+     de una app.
 Entra: los archivos y las carpetas de este negocio, nunca los de otro. Las carpetas que usan las apps para lo suyo
 (las imágenes de la web) no salen aquí, salvo la que una app enseña de solo lectura (BASE-F136).
 Sale: nada guardado.

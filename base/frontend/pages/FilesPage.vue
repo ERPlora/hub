@@ -89,6 +89,7 @@ const failed = computed(() => status.value === 'error');
 const loading = computed(() => !listing.value && !failed.value);
 const can = computed(() => listing.value?.can ?? { upload: false, delete: false });
 const canMove = computed(() => can.value.upload && can.value.delete);
+const canChange = computed(() => can.value.upload || can.value.delete);
 const tree = computed(() => listing.value?.folders ?? []);
 const flat = computed(() => flatFolders(tree.value));
 
@@ -622,7 +623,7 @@ async function askDelete(entry: Entry): Promise<void> {
               </button>
             </template>
             <ion-button
-              v-if="folder && listing && (can.upload || can.delete)"
+              v-if="folder && listing && canChange"
               fill="clear"
               size="small"
               data-testid="files-folder-actions"
@@ -735,6 +736,7 @@ async function askDelete(entry: Entry): Promise<void> {
                   </span>
                 </button>
                 <ion-button
+                  v-if="entry.file || canChange"
                   fill="clear"
                   size="small"
                   class="files-item-actions"
