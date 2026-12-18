@@ -4,7 +4,7 @@ import type { ConversationRefIn, PageIn } from './fields';
 
 export type SortDir = 'asc' | 'desc';
 export type ConversationStatus = 'open' | 'pending' | 'closed';
-export type SendBlocked = 'not_connected' | 'cap_reached' | 'unconfigured';
+export type SendBlocked = 'not_connected' | 'unconfigured';
 
 export interface ConversationListIn extends PageIn {
   search?: string;
@@ -63,7 +63,6 @@ export interface SummaryOut {
   open: number;
   unread_conversations: number;
   awaiting_reply: number;
-  cap_reached: boolean;
 }
 
 // WHATSAPP_INBOX-F09: who waits for an answer, read by the Home's bell and the device's notices (base).

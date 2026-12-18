@@ -9,6 +9,7 @@ import datetime as dt
 
 import pydantic
 import pytest
+from django.utils import translation
 from live.errors import InvalidPayload, PermissionDenied
 
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
@@ -334,6 +335,34 @@ def test_failed_replaces_sent_or_delivered_with_meta_s_reason():
         "More than 24 hours",
         NOW,
     )
+
+
+@pytest.mark.parametrize(
+    ("language", "words"),
+    [
+        (
+            "en",
+            "Meta needs a payment method on your WhatsApp Business account to send templates. "
+            "Add one in Meta Business Suite.",
+        ),
+        (
+            "es",
+            "Meta necesita un método de pago en tu cuenta de WhatsApp Business para enviar plantillas. "
+            "Añádelo en Meta Business Suite.",
+        ),
+    ],
+)
+def test_a_template_meta_refused_for_want_of_a_payment_method_says_so_in_the_reader_s_language(language, words):
+    """Meta's 131042: the business has no payment method on its own Meta account, so Meta sends no template. The
+    business pays Meta for its messages, so the thread tells it where to fix it instead of Meta's raw words."""
+    message = sent_message()
+    status("wamid.OUT", "failed", error={"code": "131042", "message": "Business eligibility payment issue"})
+    with translation.override(language):
+        rows = run(
+            "whatsapp_inbox.message.list", {"id": str(message.conversation_id)}, ctx_for(language=language)
+        ).rows
+    [shown] = [row for row in rows if row.id == message.id]
+    assert (shown.status, shown.error_code, shown.error_message) == ("failed", "131042", words)
 
 
 def test_an_unknown_message_changes_nothing():

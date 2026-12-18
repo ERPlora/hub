@@ -825,7 +825,7 @@ Pasos:
      app instalada no está.
   2. Lo pulsa: se abre en una pestaña nueva la página del plan de este negocio en erplora.com, ya dentro con su
      cuenta: no vuelve a escribir la contraseña aunque ese navegador no tuviera abierta la sesión de erplora.com. Igual
-     desde cualquier otro «Mejorar plan» del Hub: Sistema, Empleados, Apps, el panel del asistente y la Bandeja de WhatsApp.
+     desde cualquier otro «Mejorar plan» del Hub: Sistema, Empleados, Apps y el panel del asistente.
   3. El propietario, el administrador o el encargado que entró con su cuenta tiene además, al pie del menú (justo
      debajo de «Mejorar plan», si lo tiene), «Gestionar en erplora.com», con el icono de enlace externo (en el menú
      plegado, solo el icono).
@@ -844,7 +844,7 @@ que ya no es de este negocio le dice que no lo es (ACCOUNTS-F29). Un empleado, u
 y la app de Google Play no tienen «Gestionar en erplora.com». Quien no es el propietario no tiene «Mejorar plan» en
 ningún sitio del Hub, ni la Tienda de erplora.com: el administrador, el encargado y el empleado no compran. En el negocio
 propio de ERPlora, que no tiene plan ni compra nada, tampoco los tiene su propietario; «Gestionar en erplora.com», sí.
-Implicados: BASE-F40, BASE-F104, WHATSAPP_INBOX-F13, ACCOUNTS-F29, BASE-F132
+Implicados: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
 
 ### BASE-F132 Abrir el Hub en el móvil con el código del menú lateral
 Estado: hecho
@@ -1605,22 +1605,22 @@ Pasos:
      administrador, en la app instalada o donde ese enlace no sale, sin botón, «Los planes se gestionan desde tu cuenta
      de ERPlora, en erplora.com.».
   2. Debajo, una línea le dice si tiene que ampliar. En verde, «Tu plan te alcanza». En ámbar, «Te conviene ampliar:» y
-     el motivo, con los archivos o los mensajes del mes desde el 80 %: «casi no te quedan archivos», «casi no te quedan
-     mensajes del asistente este mes» o «casi no te quedan mensajes de WhatsApp este mes». En rojo, «Tienes que
-     ampliar:» y el motivo: «ya no caben más archivos», «se han acabado los mensajes del asistente de este mes», «se han
-     acabado los mensajes de WhatsApp de este mes» o «tu negocio se queda sin capacidad en los momentos de más trabajo».
+     el motivo, con los archivos o los mensajes del asistente del mes desde el 80 %: «casi no te quedan archivos» o
+     «casi no te quedan mensajes del asistente este mes». En rojo, «Tienes que ampliar:» y el motivo: «ya no caben más
+     archivos», «se han acabado los mensajes del asistente de este mes» o «tu negocio se queda sin capacidad en los
+     momentos de más trabajo».
      Con varios motivos, gana el más grave y, a igualdad, el más lleno. El verde sale solo cuando todo lo que aplica se
      ha podido leer: sin motivos, mientras algo contesta, «Comprobando tu plan…»; si algo no se ha podido leer, «No
      hemos podido comprobarlo todo», con «Reintentar». Un motivo se dice igual, porque sigue siendo cierto, y lo que su
      plan no incluye no queda por comprobar.
   3. «Lo que incluye tu plan», de lo más lleno a lo menos: «Archivos» («1,2 GB de 5 GB», con «Medido el 24 nov 2026»),
-     «Apps», «Personas» y «Dispositivos» («3 de 5»), y el asistente y, con su app encendida, «WhatsApp»
-     («120 de 500 al mes»), cada uno con su barra, del color de la línea de arriba. Desde el 80 %, los archivos y
-     los mensajes dicen «Cerca»; al llegar al tope, cualquiera dice «Completo».
+     «Apps», «Personas» y «Dispositivos» («3 de 5») y el asistente («120 de 500 al mes»), cada uno con su barra, del
+     color de la línea de arriba. Desde el 80 %, los archivos y los mensajes del asistente dicen «Cerca»; al llegar al
+     tope, cualquiera dice «Completo».
   4. Personas, dispositivos y apps al tope no cambian el color de arriba: un negocio Gratis con 1 de 1 dispositivo está
      bien. Debajo de la línea verde se lee «Personas al completo: para añadir más, amplía el plan.».
-  5. Con tope 0, «3 · Sin límite», sin barra. Los mensajes no tienen esa posibilidad: con 0, «Tu plan no incluye
-     asistente» o «Tu plan no incluye WhatsApp», sin barra, y no son motivo de nada.
+  5. Con tope 0, «3 · Sin límite», sin barra. Los mensajes del asistente no tienen esa posibilidad: con 0, «Tu plan no
+     incluye asistente», sin barra, y no son motivo de nada.
   6. Al final de la lista, «Capacidad»: «2 de 5 conexiones», el máximo medido hoy frente a lo que de verdad
      tiene (lo que incluye su plan o, si es menos, lo que da el servicio), con su barra. Nunca va por porcentaje, porque
      con tope 1 la primera operación del día ya es el 100 %, sino por las veces que a alguien le salió «Demasiadas
@@ -1634,7 +1634,7 @@ Pasos:
      el negocio desde el día 1; «Activas ahora», las personas con actividad en los últimos 5 minutos; «Últimos 30 días»
      y «Tamaño de la base», con «Medido el 24 nov 2026». Ni CPU ni memoria: no se pueden atribuir a un negocio, así que
      no salen, ni una frase en su lugar.
-  9. Con motivos que el hub sabe sin preguntar a erplora.com (los archivos, la capacidad y WhatsApp), la campana de quien
+  9. Con motivos que el hub sabe sin preguntar a erplora.com (los archivos y la capacidad), la campana de quien
      administra el negocio lleva el aviso «1 límite del plan por revisar», que suma uno por motivo, con «Tu negocio
      está llegando a lo que incluye su plan: algunas cosas pueden pararse o ir lentas hasta que lo amplíes.», y «Ver el
      uso del plan» abre «Sistema» en «Uso y plan». Sin ellos, el aviso desaparece.
@@ -1643,16 +1643,15 @@ Pasos:
       preguntar cualquiera.
 Entra: lo que se mide de este negocio: cada noche, lo que ocupan sus archivos y su base de datos y las personas que
 tuvieron actividad; durante el día, sus peticiones, sus conexiones y quién tiene actividad. Los topes del plan que
-erplora.com le pasa al hub, las apps que eligió, los mensajes del asistente que cuenta erplora.com y los de WhatsApp.
+erplora.com le pasa al hub, las apps que eligió y los mensajes del asistente que cuenta erplora.com.
 Sale: nada guardado al mirar la pantalla. Lo medido queda por negocio y día, y erplora.com lo recoge cada noche para
 que el equipo de ERPlora vea lo mismo (HUBS-F22).
 Si falla: «No se pudo consultar el sistema» — «Las métricas y los registros no están disponibles ahora. Puedes volver a
 intentarlo.» con «Reintentar». Lo que aún no se ha medido lo dice, nunca con un cero: antes de la primera noche, «Se
 mide cada noche: la primera cifra llega mañana.»; sin medida de la capacidad o de las peticiones hoy, «Todavía sin medir
-hoy.»; WhatsApp antes de que erplora.com mande sus cifras, «Todavía sin medir.»; si las peticiones o las veces que se
-quedó corta llevan contándose menos que su periodo, dicen «Desde el 24 nov 2026». El asistente se pregunta a erplora.com
-aparte: si no contesta, su fila dice «No disponible ahora», sin cifra, y la pantalla sigue; lo mismo si no se puede leer
-WhatsApp. En una demo, en lugar de todo: «En una demo no se mide el uso: sus datos se borran al terminar.». Mientras el
+hoy.»; si las peticiones o las veces que se quedó corta llevan contándose menos que su periodo, dicen «Desde el 24 nov
+2026». El asistente se pregunta a erplora.com aparte: si no contesta, su fila dice «No disponible ahora», sin cifra, y la
+pantalla sigue. En una demo, en lugar de todo: «En una demo no se mide el uso: sus datos se borran al terminar.». Mientras el
 hub no conoce el plan: «Todavía no conocemos el plan de este negocio: aparecerá en cuanto erplora.com lo envíe.» y, bajo
 «Lo que usas», las cifras sin tope, barra, pastilla ni línea de arriba. El negocio propio de ERPlora no lo tendrá nunca:
 en su lugar dice «Este es el negocio de ERPlora: no tiene plan.», con las mismas cifras.
@@ -4938,11 +4937,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - «Uso y plan» (BASE-F40, hub#603). `SystemUsage.vue` lee `base.plan.usage` y, aparte,
   `base.assistant.usage`, que espera a erplora.com; `lib/plan-usage.ts` saca de ahí la línea de arriba y las filas, sin
   estado. La fila de la campana (`base.plan_limits` de `base.bell.counters`) la calcula `queries.usage._plan_motives`, sin
-  preguntar a erplora.com, con los mismos umbrales. Una app dice qué incluye su plan declarando `plan_meter` en su
-  `LiveAppConfig` (`home.plan_meters.plan_meters`, comprobado por `base.E013`): `base` no lee tablas de otra app. `base/meter.py`
-  cuenta en la memoria de cada proceso que atiende peticiones y lo vuelca cada 60 s y al salir
-  (`services.usage.activity_recorded`, `services.usage.people_seen`): peticiones en `HubDatabaseMiddleware`, personas en
-  `HubContextBuilder.from_request`, pico en `Limiter.take`, fuera de su lock. «Sin hueco» solo cuando llega a un cliente
+  preguntar a erplora.com, con los mismos umbrales. `base/meter.py` cuenta en la memoria de cada proceso que atiende
+  peticiones y lo vuelca cada 60 s y al salir (`services.usage.activity_recorded`, `services.usage.people_seen`):
+  peticiones en `HubDatabaseMiddleware`, personas en `HubContextBuilder.from_request`, pico en `Limiter.take`, fuera de
+  su lock. «Sin hueco» solo cuando llega a un cliente
   (`HubBusy.reached_client`, gancho de `live`): nunca un reintento del ejecutor vivo. Solo lo arranca `config/asgi.py`: lo
   que hace el worker no es la petición de nadie. Una lectura suma lo que su proceso aún no ha volcado (`meter.unflushed`).
   El tope es el efectivo (`PGBOUNCER_MAX_DB_CONNECTIONS`, `limits.plan_limits`), también en el semáforo. El hub de
@@ -5296,8 +5294,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   la Tienda de `AppsPage` y `AppBlockedPage`, también). Las direcciones de los planes y de la Tienda las da
   `base/saas_store.py`, vacías en el hub de ERPlora (`platform_hub.is_platform_slug`): sin dirección no sale ninguno
   (`base/tests/test_saas_store.py`, `test_platform_hub_no_plan.py`). La colocan
-  `UpgradePlanLink` (pie del menú, con su icono), `SystemUsage`, `PeopleList`, `AppsPage` y la Bandeja de WhatsApp
-  (`InboxPage`, `MessageComposer`, `ChannelSettings`, con su «Mejorar el plan»); su test prohíbe que un `.vue` vuelva a
+  `UpgradePlanLink` (pie del menú, con su icono), `SystemUsage`, `PeopleList` y `AppsPage`; su test prohíbe que un `.vue` vuelva a
   escribir a mano `openSaasPass('plan', …)`. Además usan `useSaasPass` `ManageLink` (`business`) y `openPlan` de
   `lib/assistant-hub.ts`, que recibe el clic de «Mejorar plan» del panel de `@erplora/ui` (`plan`) y pasa el cliente del
   panel a `useSaasPass`, porque ese clic corre fuera del `setup` de un componente. Tests: `base/tests/test_saas_pass.py`,
@@ -5321,7 +5318,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   son los dos únicos caminos de salida del Hub (gh:hub#439): todo enlace `_blank` de `base/frontend` y de las apps llama a
   `openExternalLink` u `openSaasPass` en su `@click` (o en la función que nombra), los que llevan al panel de erplora.com («Invitar»,
   «Cambiar roles», «Abrir en erplora.com», «Cambiar en erplora.com») llevan además `managementOffered()`, y lo que
-  vende («Mejorar plan» del acceso, de WhatsApp…) va con `isWeb`; lo vigila `frontend/external-links.test.ts`, con
+  vende («Mejorar plan» del acceso, de Sistema…) va con `isWeb`; lo vigila `frontend/external-links.test.ts`, con
   su lista de espera por issue, hoy vacía. Tests:
   `base/tests/test_spa.py`, `test_access_spa.py`, `ManageLink.test.ts`, `SidebarFooter.test.ts`,
   `ShellChrome.test.ts`, `lib/management.test.ts`; e2e

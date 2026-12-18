@@ -60,7 +60,7 @@ import { GRAPH_PORT_OFFSET, META_APP, NUMBER_ID, PROBE_CODE, WABA_ID } from './w
 import { configProblem, type DoorAnswer, type ErploraRun, graphProblem } from './whatsapp-graph-erplora';
 import { type GraphThread, startGraphThread } from './whatsapp-graph-thread';
 import { messageIds, type Push, pushProblem } from './whatsapp-pushes';
-import { type ErploraSeed, SEED_TEMPLATES, seedArguments } from './whatsapp-seed';
+import { SEED_TEMPLATES } from './whatsapp-seed';
 
 export { NUMBER_ID, SEED_TEMPLATES, WABA_ID };
 
@@ -218,21 +218,20 @@ export function keepPhoto(): void {
 
 /** Gives `a` its WhatsApp number in the run's erplora.com, with erplora.com's own test seed, and has it push the
  *  photo to this Hub: what the seed printed (`delivered` true when this Hub took it). The seed also keeps `a`'s
- *  templates as erplora.com does after reading Meta's list (`SEED_TEMPLATES`) and sets the month's usage to `used`
- *  (whatsapp-seed.ts).
+ *  templates as erplora.com does after reading Meta's list (`SEED_TEMPLATES` of whatsapp-seed.ts).
  *  That photo replaces `a`'s with erplora.com's, plan included (Free: one device), and writes its channel's row, so
  *  the seed keeps both first (`keepPhoto`) until `restorePhoto`, the last step of the spec's `afterAll`
  *  (whatsapp-photo.test.ts says so).
- *  Running it again keeps what exists, connects the number again (a reconnect asked by Meta is cleared), sets the
- *  usage again and pushes once more; what is kept stays the first seed's. */
-export function seedErplora(seed: ErploraSeed = {}): { delivered: boolean; hub_error: string } {
+ *  Running it again keeps what exists, connects the number again (a reconnect asked by Meta is cleared) and pushes
+ *  once more; what is kept stays the first seed's. */
+export function seedErplora(): { delivered: boolean; hub_error: string } {
   const script = join(SAAS_DIR, 'tests', 'e2e', 'panel', 'whatsapp_hub_seed.py');
   if (!existsSync(script)) {
     throw new Error(`erplora.com's checkout with ${script} is needed (E2E_SAAS_DIR): see whatsapp-helpers.ts.`);
   }
   const ids = hubIds();
   keepPhoto();
-  return inErplora([script, ids.a, ids.b, ...seedArguments(seed)]);
+  return inErplora([script, ids.a, ids.b]);
 }
 
 /** Puts back `a`'s photo as it was at the spec's first `keepPhoto` (or `seedErplora`), its version too, and the row
@@ -379,18 +378,6 @@ function pushesOf(ids: string[]): Push[] {
   return JSON.parse(out.trim()) as Push[];
 }
 
-/** The WhatsApp messages erplora.com counts for `a` this calendar month (UTC), as its plan's allowance reads them. */
-export function erploraUsage(): number {
-  const sql =
-    "select coalesce(max(used), 0) from whatsapp_usage where month = to_char(now() at time zone 'utc', 'YYYY-MM') " +
-    `and hub_id = '${hubIds().a.replace(/'/g, '')}'`;
-  const out = execFileSync('docker', ['compose', 'exec', '-T', 'postgres', 'psql', '-U', 'hub', '-d', SAAS_DB, '-At', '-c', sql], {
-    cwd: REPO_DIR,
-    encoding: 'utf8',
-  });
-  return Number(out.trim());
-}
-
 /** Posts `body` to erplora.com's webhook as Meta does (`meta`) and fails saying why unless erplora.com took it and
  *  handed this Hub every message it carries: an attachment refused for its origin names `WHATSAPP_MEDIA_BASE_URL`. */
 export async function metaHandsOver(request: APIRequestContext, body: string): Promise<void> {
@@ -434,23 +421,17 @@ export async function settledShots(page: Page, name: string, ready: (page: Page)
 
 export interface ChannelPush {
   status: 'not_connected' | 'connected' | 'reconnect_needed';
-  monthly_limit?: number;
-  monthly_usage?: number;
   templates?: unknown[] | null;
 }
 
 /** erplora.com's state of the number (and, when given, the templates Meta holds). */
 export function pushChannel(state: ChannelPush): void {
   version += 1;
-  const month = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' }).slice(0, 7);
   system('whatsapp_inbox.channel.sync', {
     version,
     status: state.status,
     phone_number: state.status === 'not_connected' ? '' : '+34910000000',
     display_name: state.status === 'not_connected' ? '' : 'e2e. Peluquería',
-    monthly_limit: state.monthly_limit ?? 150,
-    monthly_usage: state.monthly_usage ?? 12,
-    usage_month: month,
     templates: state.templates ?? null,
   });
 }

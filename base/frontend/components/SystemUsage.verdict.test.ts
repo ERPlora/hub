@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { AssistantUsage } from '../operations/usage';
 import { flush, mountBase } from '../__tests__/mount-base';
-import { FELL_SHORT, figures, freshEachTest, FULL_FILES, MESSAGES, NEAR_FILES, OP, open, WHATSAPP } from '../__tests__/system-usage';
+import { FELL_SHORT, figures, freshEachTest, FULL_FILES, MESSAGES, NEAR_FILES, OP, open } from '../__tests__/system-usage';
 import SystemUsage from './SystemUsage.vue';
 
 freshEachTest();
@@ -51,15 +51,6 @@ describe('SystemUsage', () => {
       const spent = await open(figures(), { assistant: { ...MESSAGES, used: 300 } });
       expect(spent.part('verdict').attributes('data-tone')).toBe('danger');
       expect(spent.part('verdict').text()).toContain("You have to upgrade: the assistant's messages are spent this month");
-    });
-
-    it('an app’s messages, near and spent', async () => {
-      const near = await open(figures({ meters: [{ ...WHATSAPP, used: 120 }] }));
-      expect(near.part('verdict').text()).toContain('You should upgrade: WhatsApp messages are almost spent this month');
-      near.wrapper.unmount();
-      const spent = await open(figures({ meters: [{ ...WHATSAPP, used: 150 }] }));
-      expect(spent.part('verdict').attributes('data-tone')).toBe('danger');
-      expect(spent.part('verdict').text()).toContain('You have to upgrade: WhatsApp messages are spent this month');
     });
 
     it('people, devices and apps at their limit stay green, and say so under the line', async () => {
@@ -140,13 +131,6 @@ describe('SystemUsage', () => {
       expect(m.wrapper.find('[data-testid="system-usage-verdict-retry"]').exists()).toBe(false);
     });
 
-    it('with an app that could not be read it never says green', async () => {
-      const m = await open(figures({ meters: [{ ...WHATSAPP, used: null, limit: null, available: false }] }));
-      expect(m.part('verdict').attributes('data-tone')).toBe('neutral');
-      expect(m.part('verdict').text()).toContain('We could not check everything');
-      expect(m.part('verdict-retry').exists()).toBe(true);
-    });
-
     it('a motive is still true with the assistant down: it is said, with no «Retry»', async () => {
       const m = await open(figures({ files: FULL_FILES }), { assistant: 'failed' });
       expect(m.part('verdict').attributes('data-tone')).toBe('danger');
@@ -154,8 +138,8 @@ describe('SystemUsage', () => {
       expect(m.part('verdict-retry').exists()).toBe(false);
     });
 
-    it('a plan with no assistant or no WhatsApp has nothing left to check: green', async () => {
-      const m = await open(figures({ meters: [{ ...WHATSAPP, used: 0, limit: 0 }] }), { assistant: { ...MESSAGES, used: 0, limit: 0 } });
+    it('a plan with no assistant has nothing left to check: green', async () => {
+      const m = await open(figures(), { assistant: { ...MESSAGES, used: 0, limit: 0 } });
       expect(m.part('verdict').attributes('data-tone')).toBe('success');
       expect(m.part('verdict').text()).toContain('Your plan is enough');
     });

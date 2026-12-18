@@ -102,7 +102,7 @@
     "website.site.get": {"reviews.state": ["empty", "failed", "ready", "unavailable", "waiting"]},
     "website.site.save": {"reviews.state": ["empty", "failed", "ready", "unavailable", "waiting"]},
     "whatsapp_inbox.channel.prepare": {"reason": ["not_configured", "popups_blocked", "window_unavailable"]},
-    "whatsapp_inbox.conversation.detail": {"send_blocked": ["cap_reached", "not_connected", "unconfigured"]}
+    "whatsapp_inbox.conversation.detail": {"send_blocked": ["not_connected", "unconfigured"]}
   },
   "undeclared": {
     "appointment.recurring.activate": ["day_of_week"],

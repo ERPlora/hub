@@ -137,24 +137,15 @@ def test_without_the_saas_url_nothing_is_kept(settings):
 
 
 @respx.mock
-def test_with_the_month_s_messages_spent_nothing_is_kept():
+def test_a_connected_number_sends_whatever_plan_erplora_com_of_before_still_names(delivered):
+    """Meta charges the business for its messages, so no plan stops them: a photo that still says the plan includes
+    none and the month is spent sends all the same."""
     c = ready()
-    connect(version=5, monthly_limit=150, monthly_usage=150, usage_month="2026-10")
+    connect(version=5, monthly_limit=0, monthly_usage=150, usage_month="2026-10")
     route = answering()
-    with pytest.raises(Conflict) as excinfo:
-        send({"id": str(c.id), "text": "Hola"})
-    assert excinfo.value.code == "whatsapp_inbox.cap_reached"
-    assert route.call_count == 0
-
-
-def test_with_the_month_s_messages_spent_what_customers_write_still_arrives():
-    """The cap only limits what the business sends."""
-    c = ready()
-    connect(version=5, monthly_limit=150, monthly_usage=150, usage_month="2026-10")
-    out = receive("wamid.AFTER", text="¿Tenéis hora el viernes?")
-    assert out.created is True and out.conversation_id == c.id
-    c.refresh_from_db()
-    assert (c.unread_count, c.last_message_preview) == (2, "¿Tenéis hora el viernes?")
+    message = stored(delivered(lambda: send({"id": str(c.id), "text": "Hola"})))
+    assert (message.status, message.error_code) == ("sent", "")
+    assert route.call_count == 1
 
 
 @respx.mock
@@ -168,14 +159,6 @@ def test_erplora_s_refusal_leaves_the_message_not_delivered_with_its_reason(deli
         "The customer blocked the business.",
         None,
     )
-
-
-@respx.mock
-def test_erplora_s_cap_refusal_is_the_hub_s_own_cap_reached(delivered):
-    c = ready()
-    answering(409, {"error": {"code": "whatsapp.cap_reached", "message": "Monthly allowance spent."}})
-    message = stored(delivered(lambda: send({"id": str(c.id), "text": "Hola"})))
-    assert (message.status, message.error_code) == ("failed", "whatsapp_inbox.cap_reached")
 
 
 @pytest.mark.parametrize(
@@ -192,13 +175,6 @@ def test_erplora_s_cap_refusal_is_the_hub_s_own_cap_reached(delivered):
             "failed",
             "whatsapp_inbox.reconnect_needed",
             "El permiso de WhatsApp para tu número caducó: vuelve a conectarlo.",
-        ),
-        (
-            httpx.Response(409, json={"error": {"code": "whatsapp.cap_reached", "message": "Monthly allowance spent."}}),
-            "failed",
-            "whatsapp_inbox.cap_reached",
-            "Has usado todos los mensajes de WhatsApp de tu plan este mes: no se puede enviar nada hasta el mes que "
-            "viene o hasta que mejores el plan.",
         ),
         # erplora.com has no number of the business: its own state, never Meta's reason, in the Hub's words.
         (
@@ -258,6 +234,20 @@ def test_a_reason_kept_in_words_before_the_code_alone_is_still_said_in_the_reade
         "whatsapp_inbox.send_unknown",
         "erplora.com no ha confirmado el mensaje. Vuelve a intentarlo: nunca se envía dos veces.",
     )
+
+
+@respx.mock
+def test_a_refusal_kept_under_a_code_the_hub_no_longer_names_says_erplora_com_did_not_send_it(delivered):
+    """A message erplora.com refused when it still capped a plan's messages keeps that code and no words: it still says
+    why in the reader's language, never an empty reason."""
+    c = ready()
+    answering(409, {"error": {"code": "whatsapp.recipient_blocked", "message": "Blocked."}})
+    out = delivered(lambda: send({"id": str(c.id), "text": "Hola"}))
+    Message.objects.filter(pk=out.id).update(error_code="whatsapp_inbox.cap_reached", error_message="")
+    with translation.override("es"):
+        rows = run("whatsapp_inbox.message.list", {"id": str(c.id)}, ctx_for(language="es")).rows
+    [shown] = [row for row in rows if row.id == out.id]
+    assert (shown.status, shown.error_message) == ("failed", "erplora.com no ha enviado el mensaje.")
 
 
 @respx.mock

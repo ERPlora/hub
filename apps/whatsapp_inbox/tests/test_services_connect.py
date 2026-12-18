@@ -209,7 +209,7 @@ def test_the_number_meta_s_window_chose_is_the_business_s_at_once(hub_a, hub_b):
 
     route = respx.post(CONNECT).mock(return_value=httpx.Response(200, json=CONNECTED))
     with use_hub(hub_b):
-        system("whatsapp_inbox.channel.sync", {"version": 9, "status": "not_connected", "monthly_limit": 150}, Scope("host", hub_b.slug))
+        system("whatsapp_inbox.channel.sync", {"version": 9, "status": "not_connected"}, Scope("host", hub_b.slug))
 
     with use_hub(hub_a):
         out = run("whatsapp_inbox.channel.connect", WINDOW, ctx_for(scope=Scope("host", hub_a.slug)))
@@ -221,7 +221,7 @@ def test_the_number_meta_s_window_chose_is_the_business_s_at_once(hub_a, hub_b):
         assert events("whatsapp_inbox.channel.connected") == [{"history_requested": False}]
     with use_hub(hub_b):
         b = run("whatsapp_inbox.channel.get", {}, ctx_for(scope=Scope("host", hub_b.slug)))
-        assert (b.status, b.phone_number, b.monthly_limit) == ("not_connected", "", 150)
+        assert (b.status, b.phone_number, b.synced_at is not None) == ("not_connected", "", True)
 
 
 @respx.mock
@@ -327,7 +327,7 @@ def test_a_200_that_is_not_a_connected_e164_number_keeps_nothing(answer):
 
 
 @respx.mock
-def test_disconnecting_leaves_the_business_without_its_number_and_keeps_the_month():
+def test_disconnecting_leaves_the_business_without_its_number():
     connect(version=3)
     route = respx.post(DISCONNECT).mock(return_value=httpx.Response(200, json={"disconnected": True}))
 
@@ -335,7 +335,7 @@ def test_disconnecting_leaves_the_business_without_its_number_and_keeps_the_mont
 
     assert route.calls.last.request.content == b'{"hub":"tenant-a"}'
     now = run("whatsapp_inbox.channel.get")
-    assert (now.status, now.phone_number, now.display_name, now.monthly_limit) == ("not_connected", "", "", 150)
+    assert (now.status, now.phone_number, now.display_name) == ("not_connected", "", "")
     assert Channel.objects.get().version == 3
     assert events("whatsapp_inbox.channel.disconnected") == [{}]
 

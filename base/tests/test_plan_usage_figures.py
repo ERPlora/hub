@@ -447,7 +447,8 @@ def test_a_demo_says_so_and_carries_no_figure(hub_a):
         "bigger_plan_gives_more": False,
     }
     assert usage["activity"] == {"active_now": None, "last_30_days": None, "day": None}
-    assert usage["meters"] == []
+    # No app counts anything of its own against the plan: WhatsApp's messages are paid to Meta by the business.
+    assert "meters" not in usage
 
 
 def test_a_business_is_no_demo(hub_a):
@@ -492,31 +493,6 @@ def test_a_plan_with_no_limit_of_apps_says_none(hub_a):
     on_plan(hub_a, STARTER, max_apps=0)
 
     assert usage_of(hub_a)["apps"]["limit"] is None
-
-
-# ── What an app says its plan includes (the hook: base reads no other app's tables) ───────────────────────────────────
-
-
-def whatsapp_meter(used=None, limit=None, *, available=True):
-    return {"key": "whatsapp_inbox", "label": "WhatsApp", "used": used, "limit": limit, "available": available}
-
-
-@pytest.fixture
-def an_app_meter(monkeypatch):
-    """What the apps on declare: ``an_app_meter(used, limit)``."""
-
-    def declare(used=None, limit=None, *, available=True):
-        monkeypatch.setattr(
-            "base.home.plan_meters.plan_meters", lambda ctx, configs: [whatsapp_meter(used, limit, available=available)]
-        )
-
-    return declare
-
-
-def test_the_meters_of_the_apps_on_go_in_the_answer(hub_a, an_app_meter):
-    an_app_meter(40, 150)
-
-    assert usage_of(hub_a)["meters"] == [whatsapp_meter(40, 150)]
 
 
 # ── The bell, with no call to erplora.com ─────────────────────────────────────────────────────────────────────────────
@@ -590,18 +566,6 @@ def test_reaching_the_top_for_a_moment_is_no_motive(hub_a):
     did(hub_a, TODAY, peak=1)
 
     assert bell_of(hub_a) == []
-
-
-@pytest.mark.parametrize(
-    ("used", "limit", "rows"),
-    [(119, 150, 0), (120, 150, 1), (150, 150, 1), (0, 0, 0), (None, None, 0)],
-    ids=["below 80 %", "from 80 %", "spent", "the plan includes none", "not measured"],
-)
-def test_an_app_s_meter_is_a_motive_from_80_percent(hub_a, an_app_meter, used, limit, rows):
-    on_plan(hub_a, STARTER)
-    an_app_meter(used, limit)
-
-    assert len(bell_of(hub_a)) == rows
 
 
 def test_people_devices_and_apps_at_their_limit_are_no_motive(hub_a):

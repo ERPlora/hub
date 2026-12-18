@@ -21,7 +21,6 @@ const OWN: PlanUsage = {
   connections: { peak_today: 2, limit: 6, busy_last_7_days: 0, busy_since: null, bigger_plan_gives_more: false },
   requests: { this_month: 18420, since: null },
   activity: { active_now: 2, last_30_days: 6, day: '2026-10-30' },
-  meters: [{ key: 'whatsapp_inbox', label: 'WhatsApp', used: null, limit: null, available: true }],
 };
 
 async function open(usage: PlanUsage, locale: 'en' | 'es' = 'en') {

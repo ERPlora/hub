@@ -31,6 +31,5 @@ Para qué: conectar el número del negocio y llevar las conversaciones desde la 
 16. WHATSAPP_INBOX-F33 — al día siguiente, una plantilla al mismo cliente.
 17. WHATSAPP_INBOX-F35 — la conversación, resuelta.
 18. WHATSAPP_INBOX-F08 — el propietario contesta desde WhatsApp Business en su móvil.
-19. WHATSAPP_INBOX-F13 — el consumo del mes.
-20. WHATSAPP_INBOX-F10 — los datos de un número sin ficha, borrados.
-21. WHATSAPP_INBOX-F02 — el número, desconectado y conectado otra vez.
+19. WHATSAPP_INBOX-F10 — los datos de un número sin ficha, borrados.
+20. WHATSAPP_INBOX-F02 — el número, desconectado y conectado otra vez.

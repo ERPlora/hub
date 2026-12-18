@@ -66,9 +66,6 @@ function channel(status: 'not_connected' | 'connected') {
     status,
     phone_number: status === 'connected' ? '+34910000000' : '',
     display_name: status === 'connected' ? `${PREFIX}Peluquería` : '',
-    monthly_limit: 150,
-    monthly_usage: 3,
-    usage_month: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' }).slice(0, 7),
     templates: null,
   };
 }

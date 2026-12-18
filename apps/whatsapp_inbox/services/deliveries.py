@@ -32,7 +32,6 @@ RESUME_BATCH = 50
 #: erplora.com's 409 codes the Hub knows by name → its code, said in its own words when read (queries); any other
 #: is «erplora.com did not send it», with Meta's reason as it came.
 _REFUSALS = {
-    "whatsapp.cap_reached": "whatsapp_inbox.cap_reached",
     "whatsapp.not_connected": "whatsapp_inbox.channel_not_connected",
     "whatsapp.reconnect_needed": "whatsapp_inbox.reconnect_needed",
     HEADER_SAMPLE_MISSING_CODE: HEADER_SAMPLE_MISSING_CODE,

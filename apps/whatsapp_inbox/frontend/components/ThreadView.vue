@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The thread of a conversation (WHATSAPP_INBOX-F05, F06, F08, F34, F36), as the product's panel painted
 // it: oldest first, the customer's messages on the left, the business's on the right with their
-// delivery status (Sending…, Sent, Delivered, Read, Not delivered and Meta's reason, or the plan's cap of F13; «Not sent» with
+// delivery status (Sending…, Sent, Delivered, Read, Not delivered and Meta's reason, or the Hub's words for it; «Not sent» with
 // «Retry» when erplora.com gave no final answer; refused for WhatsApp's expired permission, «Needs reconnecting» with
 // «Reconnect» to Settings for whoever configures while the number still needs it, and only what happened once it is
 // back), the owner's replies from the phone marked «From the
@@ -90,13 +90,16 @@ function notSent(message: MessageOut): boolean {
 }
 
 const EXPIRED = 'whatsapp_inbox.reconnect_needed';
+/** Meta's code for a business with no payment method on its Meta account: the server already says it in the Hub's
+ *  words, in the reader's language. */
+const PAYMENT_MISSING = '131042';
 
-/** Why a message was not delivered: erplora.com's refusal for the plan's cap, or for having no number of the
- *  business, in the Hub's words (neither is Meta's, and erplora.com says them in English); WhatsApp's expired
- *  permission as «Your number» says it while the number still needs reconnecting, and as what happened once it is
- *  back; any other with Meta's reason. */
+/** Why a message was not delivered: erplora.com's refusal for having no number of the business, in the Hub's words
+ *  (it is not Meta's, and erplora.com says it in English); Meta's want of a payment method as the server words it;
+ *  WhatsApp's expired permission as «Your number» says it while the number still needs reconnecting, and as what
+ *  happened once it is back; any other with Meta's reason. */
 function failedText(message: MessageOut): string {
-  if (message.error_code === 'whatsapp_inbox.cap_reached') return t('whatsapp_inbox.composer.blocked.cap_reached');
+  if (message.error_code === PAYMENT_MISSING) return message.error_message;
   if (message.error_code === 'whatsapp_inbox.channel_not_connected') return t('whatsapp_inbox.composer.blocked.not_connected');
   if (message.error_code === EXPIRED) {
     return t(props.reconnectNeeded ? 'whatsapp_inbox.settings.reconnectNeeded' : 'whatsapp_inbox.thread.permissionExpired');

@@ -121,21 +121,17 @@ describe('ConversationPanel: what it shows', () => {
     expect(s.wrapper.findComponent(MessageComposer).props('channel')).toBeNull();
   });
 
-  it('hands the business’s channel to the box, which says why nothing can be sent (WHATSAPP_INBOX-F13)', async () => {
+  it('hands the business’s channel to the box, which says why nothing can be sent (WHATSAPP_INBOX-F02)', async () => {
     const channel: ChannelOut = {
-      status: 'connected',
-      phone_number: '+34910000000',
-      display_name: 'Peluquería Ana',
-      monthly_limit: 0,
-      monthly_usage: 0,
-      cap_reached: true,
+      status: 'not_connected',
+      phone_number: '',
+      display_name: '',
       synced_at: '2026-10-15T09:00:00Z',
       manage_url: 'http://localhost:8001',
-      plans_url: 'http://localhost:8001/store/plans',
     };
-    const s = await setup({ can_send: false, send_blocked: 'cap_reached' }, { props: { conversationId: 'c1', channel } });
+    const s = await setup({ can_send: false, send_blocked: 'not_connected' }, { props: { conversationId: 'c1', channel } });
     expect(s.wrapper.findComponent(MessageComposer).props('channel')).toEqual(channel);
-    expect(s.find('whatsapp-inbox-composer-blocked').text()).toContain('Your plan does not include WhatsApp messages');
+    expect(s.find('whatsapp-inbox-composer-blocked').text()).toContain('WhatsApp is not connected');
   });
 
   it('tells the thread whether the number still needs reconnecting, so a refused bubble offers «Reconnect» only then (WHATSAPP_INBOX-F34, F02)', async () => {
@@ -143,12 +139,8 @@ describe('ConversationPanel: what it shows', () => {
       status: 'reconnect_needed',
       phone_number: '+34910000000',
       display_name: 'Peluquería Ana',
-      monthly_limit: 150,
-      monthly_usage: 3,
-      cap_reached: false,
       synced_at: '2026-10-15T09:00:00Z',
       manage_url: 'http://localhost:8001',
-      plans_url: 'http://localhost:8001/store/plans',
     };
     const s = await setup({ can_send: false, send_blocked: 'not_connected' }, { props: { conversationId: 'c1', channel } });
     expect(s.wrapper.findComponent(ThreadView).props('reconnectNeeded')).toBe(true);

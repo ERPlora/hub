@@ -87,8 +87,6 @@ def test_it_says_whether_anything_can_be_sent_now():
     assert run("whatsapp_inbox.message.get", {"id": str(message().id)}).can_send is False  # no number connected yet
     connect()
     assert run("whatsapp_inbox.message.get", {"id": str(message().id)}).can_send is True
-    connect(version=2, monthly_usage=150)  # the month's 150 spent
-    assert run("whatsapp_inbox.message.get", {"id": str(message().id)}).can_send is False
 
 
 def test_a_message_of_an_erased_conversation_or_of_nobody_is_not_found():
