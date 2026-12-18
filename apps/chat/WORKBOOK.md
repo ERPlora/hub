@@ -348,18 +348,18 @@ Pasos:
 1. En **Página del chat**, pulsa **Copiar enlace**: «Enlace copiado».
 2. **Código QR de la página del chat** (el icono del QR, junto al título) abre la ventana de la tarjeta de un QR con la
    tarjeta «Escanea para escribirnos», el QR y el nombre del negocio («Chat» si el negocio aún no
-   tiene nombre): **Descargar PDF** la baja («QR de la página del chat.pdf»), **Imprimir en A4** la imprime en la
+   tiene nombre): **Descargar PDF** la baja en PDF, **Imprimir en A4** la imprime en la
    impresora del aparato e **Imprimir en la impresora de tiques** la saca por la impresora de tiques del negocio, para
    el mostrador, la mesa o el escaparate.
-3. Al pie de la ventana, además, **Copiar enlace** y el QR en **PNG** o **SVG** («qr-chat-<negocio>.png»,
-   «chat-qr-…» en inglés), para ponerlo donde quieras.
+3. Al pie de la ventana, además, **Copiar enlace** y el QR en **PNG** o **SVG**, para ponerlo donde quieras.
 4. Quien escanea el QR o abre el enlace llega a la página del chat y escribe con su correo; si ese correo ya tiene
    conversación, la sigue con el enlace que le llega a ese correo (CHAT-F11).
 Entra: la dirección de la página del chat, que no cambia, y el nombre del negocio.
-Sale: la tarjeta del QR, impresa o en PDF, o su imagen. Nada más cambia en el Hub.
+Sale: la tarjeta del QR, impresa o en PDF («QR de la página del chat.pdf»), o su imagen («qr-chat-<negocio>.png» o
+«.svg», «chat-qr-…» en inglés). Nada más cambia en el Hub.
 Si falla: si el aparato no deja copiar, «No se pudo copiar el enlace: selecciónalo y cópialo a mano.» (en la ventana,
 «No se pudo copiar el enlace.»); si la imagen no llega, «No se ha podido descargar el QR.»; lo que falla al imprimir o
-al bajar el PDF, como en BASE-F141.
+al bajar el PDF lo dice la ventana con su motivo.
 Implicados: CHAT-F06, CHAT-F11, BASE-F141
 
 ### CHAT-F05 Enseñar u ocultar el botón en la web

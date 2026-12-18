@@ -349,7 +349,7 @@ customer's data was erased) says "This conversation no longer exists.".
 Involved: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F119
 
 ### CHAT-F04 Share the page: the link and the QR code
-<!-- from WORKBOOK.md sha256:d7ca509fab66 -->
+<!-- from WORKBOOK.md sha256:056c23f24445 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -358,17 +358,17 @@ Steps:
 1. In **Chat page**, press **Copy link**: "Link copied".
 2. **QR code of the chat page** (the QR icon, beside the title) opens the window of a QR card with the card "Scan to
    write to us", the QR code and the business's name ("Chat" if the business has no name yet): **Download
-   PDF** downloads it ("Chat page QR code.pdf"), **Print on A4** prints it on the device's printer and **Print on the
+   PDF** downloads it as a PDF, **Print on A4** prints it on the device's printer and **Print on the
    receipt printer** sends it to the business's receipt printer, for the counter, the table or the shop window.
-3. At the foot of the window, as well, **Copy link** and the QR code as **PNG** or **SVG** ("chat-qr-<business>.png",
-   "qr-chat-…" in Spanish), to put it wherever you like.
+3. At the foot of the window, as well, **Copy link** and the QR code as **PNG** or **SVG**, to put it wherever you like.
 4. Whoever scans the QR code or opens the link reaches the chat page and writes with their email; if that email already
    has a conversation, they continue it with the link that reaches that email (CHAT-F11).
 In: the chat page's address, which does not change, and the business's name.
-Out: the QR card, printed or as a PDF, or its image. Nothing else changes in the Hub.
+Out: the QR card, printed or as a PDF ("Chat page QR code.pdf"), or its image ("chat-qr-<business>.png" or ".svg",
+"qr-chat-…" in Spanish). Nothing else changes in the Hub.
 If it fails: if the device does not let you copy, "The link could not be copied: select it and copy it by hand." (in the
 window, "The link could not be copied."); if the image does not arrive, "The QR could not be downloaded."; what
-fails when printing or downloading the PDF, as in BASE-F141.
+fails when printing or downloading the PDF, the window says with its reason.
 Involved: CHAT-F06, CHAT-F11, BASE-F141
 
 ### CHAT-F05 Show or hide the button on the website
