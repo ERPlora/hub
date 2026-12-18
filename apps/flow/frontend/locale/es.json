@@ -1846,6 +1846,8 @@
       "tip__payout__add": "Pagar a alguien sus propinas",
       "chat__settings__get": "Leer los ajustes del chat",
       "chat__settings__update": "Cambiar los ajustes del chat",
+      "chat__page__cards": "Leer la tarjeta del código QR de la página del chat",
+      "chat__page__qr": "Leer el código QR de la página del chat",
       "chat__public__page": "Leer la página del chat",
       "chat__public__messages": "Leer los mensajes de una conversación del chat",
       "chat__public__send": "Enviar un mensaje desde la página del chat",

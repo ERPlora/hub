@@ -3,8 +3,8 @@
 // its own in the browser and printed or downloaded it its own way (`QrShare`, with the `qrcode` library), or shared it
 // in `ShareDialog` of `@erplora/ui`, and none of those QR had a PDF or the receipt printer.
 // The one QR the browser draws is a printed paper's, the ticket's (`lib/paper-qr.ts`). This guard reads every frontend
-// source of the Hub for an import of the `qrcode` library elsewhere, or of `ShareDialog`, and there may be none. Its
-// twin over the server is tests/test_guardrails_qr_cards.py.
+// source of the Hub for an import of a QR library elsewhere (`qrcode` or any other package named for the QR), or of
+// `ShareDialog`, and there may be none. Its twin over the server is tests/test_guardrails_qr_cards.py.
 import { relative } from 'node:path';
 
 import ts from 'typescript';
@@ -33,9 +33,14 @@ function importsTheDialog(node: ts.Node): boolean {
   return !!named && ts.isNamedImports(named) && named.elements.some((element) => (element.propertyName ?? element.name).text === OWN_DIALOG);
 }
 
+/** A package named for the QR (`qrcode`, `qr-code-styling`, `@scope/qrious`): a file of the Hub or `@erplora/ui` is none. */
+function isQrLibrary(module: string | null): boolean {
+  return !!module && !module.startsWith('.') && !module.startsWith('@erplora/') && /qr/i.test(module);
+}
+
 /** The lines of `text` (the file `name`) that draw a QR in the browser or share one in a dialog of its own. */
 export function ownQrLines(text: string, name: string): number[] {
-  return linesWhere(text, name, (node) => specifier(node) === 'qrcode' || importsTheDialog(node));
+  return linesWhere(text, name, (node) => isQrLibrary(specifier(node)) || importsTheDialog(node));
 }
 
 const ownQr = (text: string, file: string) => (relative(HUB, file) === PAPER_DRAWER ? [] : ownQrLines(text, file));
@@ -51,8 +56,11 @@ describe('guardrail: every QR the Hub shares opens in the platform’s QR window
       "import { CopyField, ShareDialog } from '@erplora/ui/components';",
       "import { ShareDialog as Share } from '@erplora/ui/components';",
       "export { toString } from 'qrcode';",
+      "import QRCodeStyling from 'qr-code-styling';",
+      "import QrcodeVue from 'qrcode.vue';",
+      "import QRious from '@scope/qrious';",
     ].join('\n');
-    expect(ownQrLines(code, 'share.ts')).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(ownQrLines(code, 'share.ts')).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     const piece = [
       "import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';",
       "import QrShareActions from '../../../../base/frontend/components/QrShareActions.vue';",
@@ -60,6 +68,8 @@ describe('guardrail: every QR the Hub shares opens in the platform’s QR window
       "import { CopyField, PaperQrImage } from '@erplora/ui/components';",
       "// drawn with 'qrcode' once, on the server",
       "const name = 'qrcode';",
+      "import { target } from './qr';",
+      "import { qrCardsAsked } from '../../../../base/frontend/lib/qr-cards';",
     ].join('\n');
     expect(ownQrLines(piece, 'share.ts')).toEqual([]);
   });
