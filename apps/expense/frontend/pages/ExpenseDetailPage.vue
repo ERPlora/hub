@@ -4,7 +4,7 @@ import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, us
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { InlineFeedback, useConfirm } from '@erplora/ui/components';
+import { CopyLinkButton, InlineFeedback, useConfirm } from '@erplora/ui/components';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { saveFile } from '../../../../base/frontend/lib/download';
@@ -224,18 +224,19 @@ function onEnter(event: KeyboardEvent): void {
     content-layout="detail-fill"
   >
     <template
-      v-if="current && canManage && !complete"
+      v-if="current && !complete"
       #actions
     >
+      <CopyLinkButton data-testid="expense-copy-link" />
       <TopbarButton
-        v-if="current.status === 'confirmed' && !editing"
+        v-if="canManage && current.status === 'confirmed' && !editing"
         icon="ion:create-outline"
         :label="$t('expense.review.edit')"
         data-testid="expense-edit"
         @press="editCurrent"
       />
       <TopbarButton
-        v-if="!current.paid && current.status !== 'reading'"
+        v-if="canManage && !current.paid && current.status !== 'reading'"
         icon="ion:card-outline"
         :label="$t('expense.review.markPaid')"
         :disabled="pending"
