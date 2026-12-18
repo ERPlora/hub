@@ -123,7 +123,8 @@ const { record, shown: editing, open: formOpen, show: openForm, create } = useRe
   rows: () => result.value?.rows ?? [],
   read: async (id) => listed(await client.api.call('service.package.get', { id })),
   readError: () => t('service.packages.loadError'),
-  allowed: () => canChange.value && !deletedView.value,
+  allowed: () => canChange.value,
+  readOnly: () => deletedView.value,
 });
 const salesOf = ref<PackageOut | null>(null);
 const salesOpen = ref(false);

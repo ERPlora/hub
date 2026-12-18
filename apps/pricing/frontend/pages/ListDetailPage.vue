@@ -130,7 +130,8 @@ const { record, shown: editingItem, open: itemFormOpen, show: openItemForm, crea
   rows: () => result.value?.rows ?? [],
   read: (id) => client.api.call('pricing.price_item.get', { id }),
   readError: () => t('pricing.items.loadError'),
-  allowed: () => canManage.value && list.value?.is_active !== false,
+  allowed: () => canManage.value,
+  readOnly: () => list.value?.is_active === false,
 });
 const removing = ref<PriceItemOut | null>(null);
 const removeOpen = ref(false);

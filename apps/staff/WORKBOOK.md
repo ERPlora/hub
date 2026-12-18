@@ -282,7 +282,8 @@ Si falla: los mismos rechazos que al dar de alta; «Ese miembro del personal no 
 negocio.» si ya no está (también si se dio de baja); poner **Inactivo** con ausencias pendientes o
 aprobadas sin terminar: «Ese miembro tiene ausencias pendientes o aprobadas que aún no han terminado.
 Resuélvelas primero.». El enlace de una ficha que ya no está (también una dada de baja) dice «Ese miembro del personal
-no existe en este negocio.» y deja la lista; quien no puede editar fichas ve la lista, sin la ventana.
+no existe en este negocio.» y deja la lista; quien no puede editar fichas ve la lista, sin la ventana, y el aviso
+«No tienes permiso para abrir esto.».
 Implicados: BASE-F119
 
 ### STAFF-F03 Vincular la ficha con una cuenta del negocio
@@ -327,7 +328,7 @@ concede permisos.
 Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas), debajo del nombre, que se quita en
 cuanto se corrige el nombre y vuelve si el siguiente intento también se rechaza; «Ese rol no existe en este negocio.»,
 también desde el enlace de un rol que ya no existe, que deja la lista; quien no puede gestionar los roles ve la lista,
-sin la ventana.
+sin la ventana, y el aviso «No tienes permiso para abrir esto.».
 Implicados: TIP-F08
 
 ### STAFF-F05 Desactivar a un profesional

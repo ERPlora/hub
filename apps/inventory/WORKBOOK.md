@@ -529,7 +529,7 @@ Una categoría no se desactiva: se crea, se edita o se elimina.
 Si falla: «Guardar» está apagado sin Nombre. Un rechazo sale dentro del panel, con su
 motivo. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 El enlace de una categoría que ya no existe dice «Esta categoría ya no existe.» y deja la lista; quien no puede cambiar
-categorías ve la lista, sin la ventana.
+categorías ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
 Implicados: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Eliminar una categoría

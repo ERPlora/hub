@@ -333,7 +333,8 @@ diga lo mismo. Un nombre repetido se rechaza; guardar una estación que otro
 dispositivo acaba de eliminar dice que ya no existe. Una impresora que el negocio no tiene se rechaza como al
 crearla, con las que hay; cambiar otra cosa de una estación cuya impresora ya no está en Impresión la guarda sin
 tocar su impresora. El enlace de una estación que ya no existe dice «Esa estación no existe en este negocio.» y deja la
-lista; quien no puede gestionar las estaciones ve la lista, sin la ventana.
+lista; quien no puede gestionar las estaciones ve la lista, sin la ventana, y el aviso
+«No tienes permiso para abrir esto.».
 Implicados: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 
 ### KITCHEN-F03 Eliminar una estación
