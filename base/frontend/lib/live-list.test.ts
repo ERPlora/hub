@@ -52,6 +52,12 @@ describe('useLiveList', () => {
     expect(s.list.data.value).toEqual({ rows: [row('c')], total: 51, limit: 50, offset: 50 });
   });
 
+  it('keeps what the first page says besides its rows (how many runs failed)', async () => {
+    const s = await setup([{ limit: 20, offset: 0 }]);
+    await s.result(OP, { ...page([row('a')], 1, 20, 0), failed: 2 });
+    expect(s.list.data.value).toEqual({ rows: [row('a')], total: 1, limit: 20, offset: 0, failed: 2 });
+  });
+
   it('past 100 rows follows one subscription per window and joins their rows in order', async () => {
     const s = await withTwoWindows();
     expect(s.params(OP)).toEqual([

@@ -5,8 +5,8 @@
 import { DataTable, type DataTableColumn, EmptyState, StatusPill } from '@erplora/ui/components';
 import { computed } from 'vue';
 
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, sessionsAndDays } from '../lib/format';
 import type { MovementKind, MovementOut } from '../operations/movements';

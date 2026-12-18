@@ -2,10 +2,18 @@
 // The schedules of one member (WORKBOOK «Pantallas · Horarios»; STAFF-F13–F15): the live
 // `staff.schedule.list` of that member — Schedule, Default, From, To, Active and Hours (the week at a
 // glance) —, the default first. A member has a handful: they come in one page of the server's cap (100)
-// and the table pages them itself. Whoever manages schedules adds, edits (a row or «Edit»), toggles at
-// once and deletes after confirming; a refused action is said above the table.
-import { ConfirmDialog, type DataTableAction, type DataTableColumn, DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+// and the table pages them itself. Whoever manages schedules adds, edits (a row or «Edit», in a window at an address of
+// its own that the table keeps), toggles at once and deletes after confirming; a refused action is said above the table.
+import {
+  ConfirmDialog,
+  type DataTableAction,
+  type DataTableColumn,
+  DataTable,
+  EmptyState,
+  InlineFeedback,
+  useRecordWindow,
+} from '@erplora/ui/components';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -54,8 +62,14 @@ const actions = computed<DataTableAction<ScheduleOut>[]>(() =>
     : [],
 );
 
-const editing = ref<ScheduleOut | null>(null);
-const formOpen = ref(false);
+const client = useLiveClient();
+/** The schedule open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show, create } = useRecordWindow<ScheduleOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('staff.schedule.detail', { id }),
+  readError: () => t('staff.schedules.loadError'),
+  allowed: () => canManage.value,
+});
 const deleting = ref<ScheduleOut | null>(null);
 const deleteOpen = ref(false);
 const activation = useCommand('staff.schedule.set_active');
@@ -64,10 +78,9 @@ const removal = useCommand('staff.schedule.delete');
 const failed = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure));
 
 function openForm(schedule: ScheduleOut | null): void {
-  if (!canManage.value) return;
   pageError.value = '';
-  editing.value = schedule;
-  formOpen.value = true;
+  if (schedule) show(schedule);
+  else create();
 }
 
 async function toggle(row: ScheduleOut): Promise<void> {
@@ -120,6 +133,7 @@ async function remove(): Promise<void> {
   </InlineFeedback>
   <DataTable
     v-if="!blocked"
+    v-model:record="record"
     testid="staff-schedules"
     fill
     :rows="result?.rows ?? []"
@@ -158,6 +172,7 @@ async function remove(): Promise<void> {
       :member-id="memberId"
       :schedule="editing"
       :propose-default="!hasDefault"
+      :copy-link="!!editing"
     />
     <ConfirmDialog
       v-model:open="deleteOpen"

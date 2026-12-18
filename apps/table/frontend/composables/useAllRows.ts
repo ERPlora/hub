@@ -1,15 +1,16 @@
 // `useAllRows(op, query)`: every row of a live list the screen shows whole (the floor plan paints every
 // table of its zone), read in windows of 100 — the server's cap on `limit` — through `useLiveList`: one
 // window first, then as many as the first answer's total asks. A new query starts again from one window.
+import type { OpName } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
-import { type ListOp, useLiveList } from './useLiveList';
-import type { ListWindow } from './useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import type { ListWindow } from '../../../../base/frontend/lib/server-table';
 
 /** The server's cap on a list's `limit` (`schemas.PageIn.limit`). */
 export const WINDOW = 100;
 
-export function useAllRows<Op extends ListOp>(op: Op, query: () => Record<string, unknown>) {
+export function useAllRows<Op extends OpName>(op: Op, query: () => Record<string, unknown>) {
   const total = ref(0);
   const windows = computed<ListWindow[]>(() => {
     const count = Math.max(1, Math.ceil(total.value / WINDOW));

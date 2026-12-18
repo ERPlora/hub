@@ -22,13 +22,14 @@ from base.models.access import Credential
 from base.models import Hub, Membership
 from base.models.profile import Profile
 from base.tenancy.context import use_hub
+from base.tests.roles import a_role, held_by
 from base.tests.test_auth_views import A, HOST, ON_HUB_A, callback
 
 pytestmark = ON_HUB_A
 
 
-def get(client):
-    response = client.get("/api/me/profile", HTTP_HOST=HOST)
+def get(client, path="/api/me/profile", language="en"):
+    response = client.get(path, HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE=language)
     assert response.status_code == 200, response.content
     return response.json()
 
@@ -58,7 +59,7 @@ def test_without_a_profile_it_is_the_account_s_name_and_the_business_s_preferenc
     answer = get(client)
     assert (answer["first_name"], answer["last_name"], answer["contact_email"]) == ("Ana", "", "")
     assert (answer["language"], answer["theme_mode"], answer["palette"], answer["avatar_url"]) == ("", "", "", "")
-    assert (answer["role"], answer["has_pin"], answer["pin_length"]) == ("hub_manager", False, 4)
+    assert (answer["role"], answer["has_pin"], answer["pin_length"]) == ("Manager", False, 4)
 
 
 def test_saving_my_data_names_me_so_in_this_hub(client, ana, hub_a):
@@ -225,3 +226,30 @@ def test_a_person_who_joins_with_an_account_without_a_name_is_not_named_by_their
     post(client, "/me/preferences", {"language": "en", "theme_mode": "", "palette": ""})
     with use_hub(hub_a):
         assert Profile.objects.get(username="saas:77").first_name == "nora.ruiz+bar"
+
+
+class TestTheRoleIsTheOneThatRulesHere:
+    """The role under the name and in «Role in this business» is the one that rules what the person may do here, named
+    as Employees › Personal and the session name it: the business's own by the name it gave it, else the invitation's
+    in the reader's language."""
+
+    def test_with_a_role_of_the_business_it_is_that_one_by_its_name(self, client, make_user, hub_a):
+        javi = make_user("saas:3", host=A, role=Membership.Role.EMPLOYEE, first_name="Javi")
+        with use_hub(hub_a):
+            held_by(javi, a_role("ZZA5-Camarero"))
+        client.force_login(javi)
+        assert get(client)["role"] == "ZZA5-Camarero"
+        assert get(client, language="es")["role"] == "ZZA5-Camarero"
+        assert get(client, path="/api/me")["role"] == "ZZA5-Camarero"
+
+    def test_without_one_it_is_the_invitations_in_the_readers_language(self, client, ana):
+        assert get(client, language="es")["role"] == "Encargado"
+        assert get(client, path="/api/me", language="es")["role"] == "Encargado"
+
+    def test_the_owner_keeps_the_one_of_the_invitation(self, client, make_user, hub_a):
+        olga = make_user("saas:2", host=A, role=Membership.Role.OWNER, first_name="Olga")
+        with use_hub(hub_a):
+            held_by(olga, a_role("Cashier"))
+        client.force_login(olga)
+        assert get(client)["role"] == "Owner"
+        assert get(client, path="/api/me")["role"] == "Owner"

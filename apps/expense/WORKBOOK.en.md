@@ -109,7 +109,7 @@ duplicate", and one whose reading found no invoice datum, "No invoice data". Tap
 after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:850d2b077f05 -->
+<!-- from WORKBOOK.md sha256:89ee38fb8a4a -->
 The document on one side and the form on the other (on a phone, or on the tablet with the assistant beside it, the
 document folded on top). Fields:
 Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
@@ -122,11 +122,17 @@ fill in by hand. If it may be a duplicate, the warning shows on top with the exp
 Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (if the assistant did not
 answer or the messages ran out) and opening the document. If the expense goes with a charge of the bank statement,
 "Payment seen in the statement" shows under the form with the charge's date and description.
+Each expense is a page of its own, with its address: a reload or its link, also in another tab, brings it back as it
+was. In the bar, **Copy link** (only the icon) copies that address and says "Link copied", also for whoever only sees
+the expenses; "All reviewed", at the end of the queue, is no expense and does not carry it.
 
 ### Suppliers
-<!-- from WORKBOOK.md sha256:76fb1fa5457f -->
+<!-- from WORKBOOK.md sha256:fd87ee9fd703 -->
 The list of suppliers (name, tax ID and how many expenses they have, each column sorting it) and their card, where the name and
-the tax ID are changed. A supplier is born when its first expense is confirmed.
+the tax ID are changed. A supplier is born when its first expense is confirmed. The card opens in a window over the
+list, with an address of its own: a reload or its link, also in another tab, brings it back open, and on a phone it
+fills the screen. On top, beside close, **Copy link** (only the icon) copies that address and says "Link copied". The
+browser's or the phone's back closes it and leaves the list as it was.
 
 ### Statements
 <!-- from WORKBOOK.md sha256:fa22baff51e9 -->
@@ -295,7 +301,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:e09aa608f69f -->
+<!-- from WORKBOOK.md sha256:c152922e1e52 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -303,7 +309,8 @@ Steps:
 1. In **Expenses**, tap an expense "To review": it opens with the document beside the form, or above it
    when the screen leaves no room for both (the phone, or the tablet with the assistant beside it). After
    uploading a single document it opens by itself (EXPENSE-F01), and the form fills in as soon as the
-   reading ends.
+   reading ends. That page has an address of its own: with **Copy link**, in the bar, it goes to another person, who
+   opens it as it is if they can see the expenses.
 2. Check what was proposed against the document and correct what is needed. In a VAT row, the VAT is
    worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand. The VAT rate and
    the withholding % are typed with a comma or a point ("5,2" is 5.2 %) and shown like the other figures
@@ -439,19 +446,21 @@ says so with "Retry", and the list stays.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F11 See and correct a supplier
-<!-- from WORKBOOK.md sha256:f179447692e8 -->
+<!-- from WORKBOOK.md sha256:87a349592ddb -->
 Status: done
 Actor: owner, administrator, manager; the accountant only sees it
 Screen: Suppliers
 Steps:
-1. Open **Suppliers** and tap one: its name, its tax ID and its expenses.
+1. Open **Suppliers** and tap one: its name, its tax ID and its expenses. That window has an address of its own: with
+   **Copy link** it goes to another person, who opens it as it is, and back closes it.
 2. Change the name or the tax ID and tap "Save".
 In: the supplier.
 Out: the changed supplier; Expenses announces it (`expense.supplier.updated`). The expenses already
 registered keep the name and tax ID of their document.
 If it fails: a tax ID another supplier already has, "There is already a supplier with that tax ID.",
 under the tax ID; an empty name shows under its field. Each reason goes as soon as its field is
-corrected.
+corrected. The link of a supplier that no longer exists says "This supplier no longer exists." and leaves the list;
+whoever only sees the suppliers (the accountant) sees the list, without the window.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses

@@ -832,13 +832,6 @@
         "saved": "PIN actualizado",
         "length": "El PIN debe tener {n} dígito. | El PIN debe tener {n} dígitos.",
         "mismatch": "Los dos PIN no coinciden."
-      },
-      "roles": {
-        "hub_owner": "Propietario",
-        "hub_admin": "Administrador",
-        "hub_manager": "Encargado",
-        "hub_employee": "Empleado",
-        "hub_accountant": "Gestoría"
       }
     },
     "device": {

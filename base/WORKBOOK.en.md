@@ -2253,13 +2253,17 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:245e20035419 -->
+<!-- from WORKBOOK.md sha256:4f2284f6d1e9 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
 Steps:
   1. They open the user card of the menu and tap "Profile". At the top, their face, their name and their role:
-     their identity and their personal preferences in this business.
+     their identity and their personal preferences in this business. The role is the one that rules what they may do
+     here, the same the "Role" column of Employees › Staff says: the business's own role, by the name it gave it, when
+     they hold one, and otherwise the one of their invitation; the owner and the accountancy firm, always the one of
+     their invitation. "Account details" repeats it: "Role in this business: Waiter". If they are given another role,
+     or theirs is renamed, while the screen is open, the screen says so at once, without reloading.
   2. In "Account details" they change "First name", "Last name" or "Email" ("Only to contact you: it is not the
      email you sign in with.") and tap "Save my details": "Profile saved", and the side menu already says the new name, without reloading.
      If their erplora.com account has no name, "First name" brings what goes before the @ of their email, never the

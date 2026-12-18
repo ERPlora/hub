@@ -8,27 +8,13 @@ import { columnHeaders, openRow, pressRowAction, rowCells } from '@erplora/ui/te
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { ScheduleOut } from '../operations/schedules';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
+import { schedule } from '../__tests__/rows';
 import MemberSchedules from './MemberSchedules.vue';
 import ScheduleFormModal from './ScheduleFormModal.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.schedule.list';
-const schedule = (id: string, over: Partial<ScheduleOut> = {}): ScheduleOut => ({
-  id,
-  member_id: 'm1',
-  name: 'Regular schedule',
-  is_default: true,
-  effective_from: null,
-  effective_until: null,
-  is_active: true,
-  days: [
-    { weekday: 0, start_time: '09:00:00', end_time: '18:00:00', break_start: '13:00:00', break_end: '14:00:00' },
-    { weekday: 2, start_time: '10:00:00', end_time: '16:00:00', break_start: null, break_end: null },
-  ],
-  ...over,
-});
 const ROWS = [schedule('s1'), schedule('s2', { name: 'Summer', is_default: false, effective_from: '2026-06-01', effective_until: '2026-09-15', is_active: false, days: [] })];
 
 async function setup(options: MountOptions = {}) {
