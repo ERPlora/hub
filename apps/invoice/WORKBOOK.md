@@ -906,7 +906,7 @@ cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva 
 formato con los que la serie daría los números de otra se rechazan bajo su campo, como al crearla. Dos
 series que ya compartían números de antes siguen emitiendo y se pueden cambiar en lo demás. El enlace de una serie que
 ya no existe dice «Esa serie de numeración no existe.» y deja la lista; quien no lleva las series ve la lista, sin la
-ventana.
+ventana, y el aviso «No tienes permiso para abrir esto.».
 Implicados: INVOICE-F23
 
 ### INVOICE-F14 Saber si la numeración del año está preparada

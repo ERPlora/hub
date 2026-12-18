@@ -444,7 +444,7 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, **Cr
 Involved: Inventory, Services, Customers
 
 ### PRICING-F11 Edit a rule
-<!-- from WORKBOOK.md sha256:5d9c4ff313b2 -->
+<!-- from WORKBOOK.md sha256:21cceda1e93e -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists (Discounts tab)
@@ -457,7 +457,8 @@ off ("the coffee discount") and offers to change it, without creating another on
 if it changes the tiers, its card says each new tier as when creating it (PRICING-F10).
 Out: the rule and `pricing.rule.updated` (without changes, nothing).
 If it fails: the same refusals as when creating. The link of a rule that no longer exists says "This discount rule
-does not exist." and leaves the list; whoever does not manage the price lists sees the list, without the window.
+does not exist." and leaves the list; whoever does not manage the price lists sees the list, without the window, and the
+notice "You do not have permission to open this.".
 Involved: Inventory, Services, Customers, Sales
 
 ### PRICING-F12 Deactivate or reactivate a rule

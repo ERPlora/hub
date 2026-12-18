@@ -163,7 +163,8 @@ const { record, shown: editing, open: formOpen, show: openForm, create } = useRe
   rows: () => result.value?.rows ?? [],
   read: async (id) => offered(await client.api.call('service.service.get', { id })),
   readError: () => t('service.services.loadError'),
-  allowed: () => canChange.value && !archivedView.value,
+  allowed: () => canChange.value,
+  readOnly: () => archivedView.value,
 });
 
 // Row actions

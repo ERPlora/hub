@@ -325,7 +325,7 @@ Involved: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (the ERPlora staff get back fr
 each by this same creation)
 
 ### SERVICE-F02 Edit a service
-<!-- from WORKBOOK.md sha256:d947f945eee8 -->
+<!-- from WORKBOOK.md sha256:0e8d896ec047 -->
 Status: done
 Actor: manager, assistant
 Screen: Services
@@ -340,7 +340,8 @@ already booked keep the name, the price and the duration they had; the vouchers 
 change.
 If it fails: the same reasons as when adding it, each under its field; a service that no longer exists,
 "That service does not exist in this business.", also from its link, which leaves the list; whoever cannot edit the
-services sees the list, without the window. A service whose category was deleted shows "No category" and saves without trouble.
+services sees the list, without the window, and the notice "You do not have permission to open this.". A service whose
+category was deleted shows "No category" and saves without trouble.
 Changing the internal cost belongs to whoever sees the costs: it is refused to someone who does not see them as an
 operation they may not run.
 Involved: SERVICE-F31, BASE-F119, APPOINTMENT-F02
@@ -424,7 +425,7 @@ brings up no card: the assistant asks which one.
 Involved: SERVICE-F01, SERVICE-F11
 
 ### SERVICE-F07 Create and edit categories
-<!-- from WORKBOOK.md sha256:6c42bb929300 -->
+<!-- from WORKBOOK.md sha256:fbd2c51173dd -->
 Status: done
 Actor: manager, assistant
 Screen: Categories
@@ -444,7 +445,8 @@ parent nor hang from one of its children: "A category cannot hang from itself or
 subcategories.". A deleted parent: "That parent category is not available: it does not exist in this
 business or it has been deleted.". The reason of a field goes as soon as that field is corrected, even if another one says the same.
 The link of a category that no longer exists says "That category does not exist in this business." and leaves the
-list; whoever cannot edit categories sees the list, without the window.
+list; whoever cannot edit categories sees the list, without the window, and the notice
+"You do not have permission to open this.".
 Involved: SERVICE-F01, SERVICE-F08, BASE-F114 (the ERPlora staff recover from a separate copy the categories the
 business no longer has, each by this same creation)
 
@@ -554,7 +556,7 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, the 
 Involved: SERVICE-F14, SERVICE-F22
 
 ### SERVICE-F13 Edit or delete a voucher
-<!-- from WORKBOOK.md sha256:4d1554db8169 -->
+<!-- from WORKBOOK.md sha256:49d6de38dc59 -->
 Status: done
 Actor: manager (edit), owner and administrator (delete)
 Screen: Packages
@@ -573,7 +575,8 @@ in no view.
 If it fails: when saving, inside the form, the reason ("That package does not exist in this business." if
 it was deleted in the meantime) or the same ones as when creating it, below their field; when deleting, the reason in
 the confirmation. The link of a voucher that no longer exists says "That package does not exist in this business."
-and leaves the list; whoever cannot edit the vouchers sees the list, without the window.
+and leaves the list; whoever cannot edit the vouchers sees the list, without the window, and the notice
+"You do not have permission to open this.".
 Involved: SERVICE-F12, SERVICE-F16
 
 ### SERVICE-F14 Sell a voucher to a customer

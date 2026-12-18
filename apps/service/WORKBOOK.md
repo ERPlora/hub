@@ -328,7 +328,8 @@ Sale: el servicio cambiado (`service.service.updated`); se cambia solo lo que se
 reservadas conservan el nombre, el precio y la duración que tenían; los bonos ya vendidos no cambian.
 Si falla: los mismos motivos que al darlo de alta, cada uno debajo de su campo; un servicio que ya no existe,
 «Ese servicio no existe en este negocio.», también desde su enlace, que deja la lista; quien no puede editar los
-servicios ve la lista, sin la ventana. Un servicio cuya categoría se eliminó sale «Sin categoría» y se guarda sin problema.
+servicios ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.». Un servicio cuya categoría se
+eliminó sale «Sin categoría» y se guarda sin problema.
 Cambiar el coste interno es de quien ve los costes: a quien no los ve se le rechaza como una operación sin permiso.
 Implicados: SERVICE-F31, BASE-F119, APPOINTMENT-F02
 
@@ -425,7 +426,7 @@ puede ser su propio padre ni colgar de una de sus hijas: «Una categoría no pue
 ni de una de sus subcategorías.». Un padre eliminado: «Esa categoría padre no está disponible: no
 existe en este negocio o se ha eliminado.». El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
 El enlace de una categoría que ya no existe dice «Esa categoría no existe en este negocio.» y deja la lista; quien no
-puede editar categorías ve la lista, sin la ventana.
+puede editar categorías ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
 Implicados: SERVICE-F01, SERVICE-F08, BASE-F114 (el personal de ERPlora recupera desde una copia aparte las categorías
 que el negocio ya no tiene, cada una por esta misma alta)
 
@@ -547,7 +548,7 @@ en ninguna vista.
 Si falla: al guardar, dentro del formulario, el motivo («Ese paquete no existe en este negocio.» si se
 eliminó entretanto) o los mismos que al crearlo, debajo de su campo; al eliminar, el motivo en la confirmación. El
 enlace de un bono que ya no existe dice «Ese paquete no existe en este negocio.» y deja la lista; quien no puede editar
-los bonos ve la lista, sin la ventana.
+los bonos ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
 Implicados: SERVICE-F12, SERVICE-F16
 
 ### SERVICE-F14 Vender un bono a una clienta

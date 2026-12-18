@@ -415,7 +415,7 @@ Si falla: los mismos motivos que al tomar una reserva a mano, y el primero, un t
 teléfono válido de su país: revisa las cifras o escríbelo con su prefijo internacional (+44…).», en el
 campo Teléfono, y no cambia nada; en otro estado: «Esta reserva ya no se puede cambiar: solo sus
 notas.». El enlace de una reserva que ya no existe dice «Esa reserva no existe en este negocio.» y deja la lista;
-quien no puede cambiar las reservas ve la lista, sin la ventana.
+quien no puede cambiar las reservas ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
 Implicados: TABLE-F26, RESERVATION-F06, RESERVATION-F18, BASE-F119
 
 ### RESERVATION-F09 Cancelar una reserva

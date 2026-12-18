@@ -326,7 +326,7 @@ station keeps the printer it is given. Whoever cannot manage stations does not s
 Involved: KITCHEN-F02, KITCHEN-F03, KITCHEN-F04, KITCHEN-F08, PRINTING-F04
 
 ### KITCHEN-F02 Edit, rename or switch off a station
-<!-- from WORKBOOK.md sha256:e847b97b7d47 -->
+<!-- from WORKBOOK.md sha256:1f0a9ddc68fe -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
@@ -345,7 +345,8 @@ one says the same. A repeated name is rejected; saving a station that another de
 deleted says it no longer exists. A printer the business does not have is rejected as when creating it,
 with the ones it has; changing something else of a station whose printer is no longer in Printing saves it without
 touching its printer. The link of a station that no longer exists says "That station does not exist in this
-business." and leaves the list; whoever cannot manage the stations sees the list, without the window.
+business." and leaves the list; whoever cannot manage the stations sees the list, without the window, and the notice
+"You do not have permission to open this.".
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 
 ### KITCHEN-F03 Delete a station
