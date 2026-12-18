@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
 import { useServerTable, windowsOf } from './server-table';
@@ -14,6 +14,18 @@ describe('useServerTable', () => {
     const { table } = setup({ sort: 'name' });
     expect(table.params.value).toEqual({ sort: 'name', limit: 50, offset: 0 });
     expect([table.sort.value, table.dir.value, table.page.value, table.filtered.value]).toEqual(['name', 'asc', 0, false]);
+  });
+
+  it('types the sort of its query as the list read takes it, and refuses a first sort the read does not take', () => {
+    type Sort = 'name' | '-name' | 'price' | '-price';
+    const scope = effectScope();
+    const typed = scope.run(() => useServerTable<Sort>({ sort: '-price' }))!;
+    expectTypeOf(typed.query.value.sort).toEqualTypeOf<Sort>();
+    expect(typed.query.value).toEqual({ sort: '-price' });
+    // @ts-expect-error «stock» is not a sort of this list read
+    scope.run(() => useServerTable<Sort>({ sort: 'stock' }));
+    const untyped = scope.run(() => useServerTable({ sort: 'name' }))!;
+    expectTypeOf(untyped.query.value.sort).toEqualTypeOf<string>();
   });
 
   it('takes the first page size it is given', () => {
@@ -209,11 +221,16 @@ describe('useServerTable: the page’s own filters', () => {
 });
 
 describe('windowsOf', () => {
-  it('cuts the rows asked into windows of at most `size`, 100 unless said, from the first row', () => {
+  it('cuts the rows from a start in windows of at most 100, what one list read takes', () => {
+    expect(windowsOf(0, 50)).toEqual([{ limit: 50, offset: 0 }]);
     expect(windowsOf(0, 150)).toEqual([
       { limit: 100, offset: 0 },
       { limit: 50, offset: 100 },
     ]);
+    expect(windowsOf(200, 100)).toEqual([{ limit: 100, offset: 200 }]);
+  });
+
+  it('cuts them in windows of `size` when it is said, for a list that grows a few rows at a time', () => {
     expect(windowsOf(40, 50, 20)).toEqual([
       { limit: 20, offset: 40 },
       { limit: 20, offset: 60 },

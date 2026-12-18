@@ -18,18 +18,19 @@ export interface ListWindow {
 
 export type SortForm = 'signed' | 'split';
 
-export interface ServerTableQuery {
+/** `S`: the sorts the list read takes, when the page names them; any text otherwise. */
+export interface ServerTableQuery<S extends string = string> {
   search?: string;
-  sort: string;
+  sort: S;
 }
 
-export interface SplitSortQuery extends ServerTableQuery {
+export interface SplitSortQuery<S extends string = string> extends ServerTableQuery<S> {
   dir: DataTableSortDir;
 }
 
-export interface ServerTableOptions<F extends SortForm = SortForm> {
+export interface ServerTableOptions<S extends string = string, F extends SortForm = SortForm> {
   /** The first sort: the column, with a leading «-» when descending. */
-  sort: string;
+  sort: NoInfer<S> | `-${NoInfer<S>}`;
   pageSize?: number;
   /** How the list read takes the sort: one value with its «-» (the default), or `sort` and `dir` apart. */
   sortForm?: F;
@@ -41,7 +42,7 @@ export interface ServerTableOptions<F extends SortForm = SortForm> {
   narrowed?: () => boolean;
 }
 
-type QueryOf<F extends SortForm> = F extends 'split' ? SplitSortQuery : ServerTableQuery;
+type QueryOf<F extends SortForm, S extends string> = F extends 'split' ? SplitSortQuery<S> : ServerTableQuery<S>;
 
 export function windowsOf(start: number, rows: number, size = MAX_LIMIT): ListWindow[] {
   const out: ListWindow[] = [];
@@ -51,7 +52,7 @@ export function windowsOf(start: number, rows: number, size = MAX_LIMIT): ListWi
   return out;
 }
 
-export function useServerTable<F extends SortForm = 'signed'>(options: ServerTableOptions<F>) {
+export function useServerTable<S extends string = string, F extends SortForm = 'signed'>(options: ServerTableOptions<S, F>) {
   const text = ref('');
   const page = ref(0);
   const pageSize = ref(options.pageSize ?? 50);
@@ -98,8 +99,8 @@ export function useServerTable<F extends SortForm = 'signed'>(options: ServerTab
   const query = computed(() => {
     const own = JSON.parse(pageFilters.value) as object;
     const search = text.value.trim().slice(0, options.maxSearch) || undefined;
-    if (options.sortForm === 'split') return { ...own, search, sort: sort.value, dir: dir.value } as QueryOf<F>;
-    return { ...own, search, sort: dir.value === 'desc' ? `-${sort.value}` : sort.value } as QueryOf<F>;
+    if (options.sortForm === 'split') return { ...own, search, sort: sort.value, dir: dir.value } as QueryOf<F, S>;
+    return { ...own, search, sort: dir.value === 'desc' ? `-${sort.value}` : sort.value } as QueryOf<F, S>;
   });
   const windows = computed(() => windowsOf(page.value * pageSize.value, pageSize.value * windowPages.value));
   const params = computed(() => ({ ...query.value, ...windows.value[0] }));
