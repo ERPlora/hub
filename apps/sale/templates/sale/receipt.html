@@ -1,0 +1,80 @@
+{% load i18n %}<!doctype html>
+{% comment %}
+  A sale's receipt as a PDF, in the order the receipt printer prints it: VeriFactu's QR opens it (the AEAT places it
+  before the rest, with its texts fixed in Spanish), then the business, the number and the date, the lines, the taxes
+  and the total, the payment, the address to ask for the full invoice (a link: the file has no second QR to scan) and
+  the footer. Every word and figure comes
+  written in the reader's language from queries.receipt_pdf, its look in receipt.css and its images in the page itself.
+{% endcomment %}
+<html lang="{{ language }}">
+<head>
+<meta charset="utf-8">
+<title>{% if invoice %}{% translate "Invoice" context "receipt" %}{% else %}{% translate "Receipt" context "receipt" %}{% endif %} {{ paper.receipt_id }}</title>
+</head>
+<body>
+<article class="receipt">
+  {% if qr_image %}
+  <div class="qr">
+    <div class="strong">{{ paper.qr_heading }}</div>
+    <img src="{{ qr_image }}" alt="">
+    <div class="strong">{{ paper.qr_legend }}</div>
+  </div>
+  {% endif %}
+  <div class="center">
+    <div class="business wrap">{{ paper.business_name }}</div>
+    {% for line in address %}<div class="wrap">{{ line }}</div>{% endfor %}
+    {% if paper.vat_number %}<div>{% translate "Tax ID:" context "receipt" %} {{ paper.vat_number }}</div>{% endif %}
+    {% if paper.duplicate %}<div class="strong">{% translate "DUPLICATE" context "receipt" %}</div>{% endif %}
+  </div>
+  <hr class="rule-strong">
+  {% if invoice %}<div class="center title">{% translate "INVOICE" context "receipt" %}</div>{% endif %}
+  <div>{% if invoice %}{% translate "Invoice:" context "receipt" %}{% else %}{% translate "Ticket:" context "receipt" %}{% endif %} <span class="number">{{ paper.receipt_id }}</span></div>
+  <div>{% translate "Date:" context "receipt" %} {{ paper.date }}</div>
+  {% if paper.cashier %}<div class="wrap">{% translate "Cashier:" context "receipt" %} {{ paper.cashier }}</div>{% endif %}
+  {% if paper.customer_name %}<div class="wrap">{% translate "Customer:" context "receipt" %} {{ paper.customer_name }}</div>{% endif %}
+  {% if invoice %}
+  <div>{% translate "Tax ID:" context "receipt" %} {{ paper.customer_tax_id }}</div>
+  {% if paper.customer_address %}<div class="wrap">{% translate "Address:" context "receipt" %} {{ paper.customer_address }}</div>{% endif %}
+  {% endif %}
+  <hr class="rule">
+  <table>
+    {% for item in items %}
+    <tr>
+      <td class="wrap">{{ item.name }}{% for detail in item.details %}<div class="detail">{{ detail }}</div>{% endfor %}</td>
+      <td class="num">{{ item.amount }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <hr class="rule">
+  {% if breakdown %}
+  <table>
+    <tr><td>{% translate "Rate" context "receipt" %}</td><td class="num">{% translate "Base" context "receipt" %}</td><td class="num">{% translate "Tax" context "receipt" %}</td></tr>
+    {% for row in breakdown %}<tr><td class="wrap">{{ row.label }}</td><td class="num">{{ row.base }}</td><td class="num">{{ row.tax }}</td></tr>{% endfor %}
+  </table>
+  <hr class="rule">
+  {% endif %}
+  <table>
+    <tr><td>{% translate "Subtotal" context "receipt" %}</td><td class="num">{{ subtotal }}</td></tr>
+    {% for tax in taxes %}<tr><td class="wrap">{{ tax.label }}</td><td class="num">{{ tax.amount }}</td></tr>{% endfor %}
+  </table>
+  <hr class="rule-strong">
+  <table><tr class="total"><td>{% translate "TOTAL" context "receipt" %}</td><td class="num">{{ total }}</td></tr></table>
+  <hr class="rule-strong">
+  <table>
+    {% for row in payment %}<tr><td class="wrap">{{ row.label }}</td><td class="num">{{ row.amount }}</td></tr>{% endfor %}
+    {% if change %}<tr><td>{% translate "Change" context "receipt" %}</td><td class="num">{{ change }}</td></tr>{% endif %}
+  </table>
+  {% if paper.claim_qr_data %}
+  <hr class="rule">
+  <div class="claim center">
+    <div>{% translate "Ask for your full invoice:" context "receipt" %}</div>
+    <a class="link wrap" href="{{ paper.claim_qr_data }}">{{ paper.claim_qr_data }}</a>
+    <div class="strong">{{ paper.claim_locator }}</div>
+  </div>
+  {% endif %}
+  <hr class="rule">
+  {% if paper.receipt_footer %}<div class="center footer wrap">{{ paper.receipt_footer }}</div>{% endif %}
+  <div class="center">{% translate "Thank you for your purchase" context "receipt" %}</div>
+</article>
+</body>
+</html>

@@ -55,7 +55,7 @@ def _handed(ctx: OperationContext, document, email: InvoiceEmail | None) -> dict
             logger.exception("invoice email %s: the copy of its PDF could not be read", email.id)
             raise OperationError(str(UNREADABLE), code="invoice.email_copy_unavailable", status=503) from failure
     return {
-        "filename": file_name(document),
+        "filename": file_name(document.number),
         "content_type": CONTENT_TYPE,
         "content_base64": base64.b64encode(content).decode("ascii"),
     }

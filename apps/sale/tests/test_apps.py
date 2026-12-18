@@ -140,7 +140,8 @@ def test_every_operation_is_described_for_the_assistant():
     # granted, a professional would count a session nobody spent), the note of a bill the device printed
     # (the assistant prints only through a printer), the steps of the charge sheet (its own layout: each step
     # writes through its own app), what an app that charges online asks for and the methods of the sales list's
-    # filter (the assistant reads the ones of the charge sheet), the lines of the sales (what sells most is asked in a
+    # filter (the assistant reads the ones of the charge sheet), the receipt as a PDF (the receipt's window shares or
+    # sends it; the assistant reprints the receipt), the lines of the sales (what sells most is asked in a
     # Reports notebook, over every line), the names of many checks at once (another app's page of checks; the model
     # names a check from its own reads), what a write takes by the words a person said, found as the write finds it
     # for its card and its check (hub#3364), the section and the quick note a link to their window reads by their id
@@ -175,6 +176,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.sale.customer",
         "sale.sale.invoice_source",
         "sale.sale.payment_methods",
+        "sale.sale.pdf",
         "sale.sale.record_invoice",
         "sale.sale.voucher_sold",
         "sale.sale.voucher_unsold",

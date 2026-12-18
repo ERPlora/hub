@@ -316,7 +316,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:28b9f0cc00ea -->
+<!-- from WORKBOOK.md sha256:decd682c4700 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -363,6 +363,8 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F41 | Mark the customer's allergy on a line | restaurant | done |
 | SALE-F42 | Choose the modifiers of a dish in a menu | restaurant | done |
 | SALE-F43 | Read what was sold line by line | common | done |
+| SALE-F44 | Share the receipt | common | not done |
+| SALE-F45 | Send the receipt by email | common | not done |
 
 ### SALE-F01 Sell and charge in cash
 <!-- from WORKBOOK.md sha256:4e7ab596ec4b -->
@@ -1274,7 +1276,7 @@ Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-
 INVOICE-F10, INVOICE-F44
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:5b477fe661b1 -->
+<!-- from WORKBOOK.md sha256:89350998d86e -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1338,7 +1340,7 @@ cannot be read, "Its VeriFactu record could not be read, and its paper never pri
 takes it but no device that is on prints its queue (none set up with it, or the one that has it, off), the ticket
 waits in that queue: the assistant says it waits in that printer's queue and will come out when a device set up to
 print it does, never that it has reprinted it.
-Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
+Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, SALE-F44, SALE-F45, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
 <!-- from WORKBOOK.md sha256:30bfea9045b8 -->
@@ -1465,7 +1467,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:d85e507bb4a9 -->
+<!-- from WORKBOOK.md sha256:eb2c7032b7ac -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1477,13 +1479,15 @@ Steps:
    a cashier may give alone, per discount (%)", "Allow parked tickets", "Prices include VAT", "Issue an
    invoice when the customer has a tax ID", "Default document" ("Ticket" or "Invoice"), "Receipt header"
    (added under the issuer's name, tax ID and address; without an issuer yet, the first line is the name
-   and the rest the address), "Receipt footer", "Footer image (URL)", "Promotional QR URL" and
-   "Promotional QR text".
+   and the rest the address), "Receipt footer", "Footer image (URL)", "Promotional QR URL", "Promotional QR
+   text", "Send the receipt by email" and "Share the receipt". These last two start off: turned on, the
+   receipt's window offers to send it by email and to share it, both as a PDF.
 3. Press **Save**: "Settings saved." shows.
 In: nothing from other apps.
 Out: the business's settings (one row). The server applies when charging "Allow cash / card / bank
 transfer", "Require a customer", "Allow discounts", the maximum discount and prices including VAT; the POS
-reads the rest when it opens.
+reads the rest when it opens, also "Send the receipt by email" and "Share the receipt", which hold for the whole
+business, not per device.
 If it fails: "Could not save settings." and, if the refusal is of a field, its reason under it. As in the
 form windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
@@ -1491,7 +1495,7 @@ try. Without permission, the fields are locked, there is no "Save" and "You do n
 change these settings. Ask an administrator if you need to." shows. If every payment method the POS
 offers is turned off, it goes back to accepting them all: "Online payment", which is not one of them, does not count as
 a method turned on.
-Involved: REDSYS-F05
+Involved: REDSYS-F05, SALE-F44, SALE-F45
 
 ### SALE-F35 Add and order the open-price sections
 <!-- from WORKBOOK.md sha256:8f1645ff6058 -->
@@ -1778,6 +1782,51 @@ If it fails: without the permission to see sales, nothing is read; a filter that
 field, as in the sales list.
 Involved: SALE-F28, REPORTS-F01
 
+### SALE-F44 Share the receipt
+<!-- from WORKBOOK.md sha256:8abbd0881ce8 -->
+Status: not done — the receipt window's "Share" button is missing; the setting (SALE-F34) and the receipt as a PDF (SALE-F29) already exist
+Vertical: common
+Actor: employee (of their sales), manager (of all)
+Screen: Sale document
+Steps:
+1. With "Share the receipt" turned on in **Settings**, the receipt's window (the one that opens by itself after
+   charging and the one a sale opens in **Sales**) carries an icon-only button next to the printer,
+   "Share"; turned off, the button does not show.
+2. When pressed, the receipt as a PDF opens in the device's share menu (WhatsApp, email…), named by its
+   number. Where the device does not share files, it is downloaded. The PDF is the receipt printer's paper, with the
+   same details in the same order: the fiscal QR on top ("QR tributario:" and "VERI*FACTU"), the business, the number,
+   the date, who charged, the lines, the taxes, the total, the payment and the footer; on an invoice, the customer with
+   their tax ID and address and the table of rates. It comes on an 80 mm strip cut under its last line. Instead of the
+   second QR, "Ask for your full invoice:" with the address as a link and the ticket's code under it. It comes with
+   "DUPLICATE" except for the first paper right after charging, as when printing.
+3. Closing the share menu without choosing anything is no error and says nothing.
+In: the receipt as a PDF.
+Out: nothing saved.
+If it fails: the PDF is not made with its fiscal document pending ("Its fiscal document is still pending: open the sale
+to issue it.") or without being able to read its VeriFactu record ("Its VeriFactu record could not be read, and its paper
+never prints without its QR."); if the server cannot make it, "The PDF cannot be made right now. Try again later.". The
+reason shows in a notice; if the fallback download fails, a notice says so.
+Involved: SALE-F29, SALE-F34
+
+### SALE-F45 Send the receipt by email
+<!-- from WORKBOOK.md sha256:e7fc0a4d8813 -->
+Status: not done — the action that sends the email with its record, and the receipt window's button and window, are missing; the setting (SALE-F34) and the receipt as a PDF (SALE-F29) already exist
+Vertical: common
+Actor: employee (of their sales), manager (of all)
+Screen: Sale document
+Steps:
+1. With "Send the receipt by email" turned on in **Settings**, the receipt's window (the one that opens by itself
+   after charging and the one a sale opens in **Sales**) carries an icon-only button next to the
+   printer, "Send by email"; turned off, the button does not show.
+2. When pressed, a small window asks for the address. It comes filled in with the one on the sale's customer card if
+   whoever charges can see the customers' contact details; if not, empty.
+3. On sending, the window says it is being sent and, then, that it has been sent. The email comes from
+   noreply@erplora.com with replies going to the business and carries the receipt as a PDF, the same one that is shared.
+In: the receipt as a PDF and the business's email.
+Out: the sending, noted with how it ended.
+If it fails: the reason in the window, also when the hourly email limit runs out.
+Involved: SALE-F29, SALE-F34
+
 ## What the verticals share
 <!-- from WORKBOOK.md sha256:a9b0896d68e4 -->
 
@@ -1819,7 +1868,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:5f75e9f39c68 -->
+<!-- from WORKBOOK.md sha256:56d04b211a1f -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1827,6 +1876,7 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total and who served the sale; with the sales list's filters, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
+| A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, it is no tool of the assistant (which reprints the receipt) | see sales | F29, F44, F45 | `sale.sale.pdf` |
 | The sale recorded with a charge attempt key | see sales | F06 | `sale.sale.by_idempotency_key` |
 | The figures of a period of business days, with the tax its sales were declared with (empty if they mix taxes) | see sales | F28 | `sale.sale.stats` |
 | What was sold today and today's tickets | see sales | F28 | `sale.sale.today` |
