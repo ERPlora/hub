@@ -2,7 +2,9 @@
 // the button and lets it go, and the layers end to end on the real document.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { type BackOutcome, installSystemBackButton, SHELL_BACK_EVENT } from './system-back';
+import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
+
+import { type BackOutcome, installSystemBackButton } from './system-back';
 import {
   type FakeMenu,
   type FakeOverlay,

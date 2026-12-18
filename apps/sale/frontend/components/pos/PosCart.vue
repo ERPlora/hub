@@ -9,10 +9,10 @@
 // check opens on offers it too (hub#1017); a send goes up (`send`, with its rush). With
 // the right to see Kitchen's tickets (`kitchenTickets`), «Tickets · N» rides beside the head of what was sent
 // (KITCHEN-F19, F20). Android's Back closes the open dropdown.
+import { useSystemBack } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
-import { useSystemBack } from '../../../../../base/frontend/lib/system-back-layers';
 import { useT } from '../../composables/useT';
 import type { PreviewOut } from '../../operations/checkout';
 import type { OrderLineOut, OrderOut, OrderRow } from '../../operations/orders';
