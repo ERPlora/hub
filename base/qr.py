@@ -58,6 +58,10 @@ QR_OPENAPI = {
 }
 
 
+class QrFileIn(Schema):
+    format: Literal["png", "svg"] = Field("png", description="png (to print) or svg (to scale).")
+
+
 class QrOut(Schema):
     format: Literal["png", "svg"]
     url: str = Field(description="The address the QR opens.")
