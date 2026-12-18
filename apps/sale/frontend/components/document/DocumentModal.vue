@@ -104,6 +104,7 @@ async function print(): Promise<void> {
       >
         <ion-button
           v-if="receiptsHere"
+          expand="block"
           :disabled="!paper || sending"
           :aria-label="$t('sale.document.print')"
           :title="$t('sale.document.print')"
@@ -123,6 +124,7 @@ async function print(): Promise<void> {
       </div>
       <InlineFeedback
         v-if="!receiptsHere"
+        class="sale-doc-modal__note"
         tone="info"
         icon="information-circle-outline"
         data-testid="sale-document-print-elsewhere"
@@ -150,6 +152,9 @@ ion-modal.sale-doc-modal .sale-receipt {
 }
 ion-modal.sale-doc-modal .sale-doc-modal__book-next {
   display: block;
+  margin-top: 8px;
+}
+ion-modal.sale-doc-modal .ep-paper-modal__actions:not(:empty) + .sale-doc-modal__note {
   margin-top: 8px;
 }
 </style>

@@ -30,6 +30,7 @@ function ask(): void {
 <template>
   <template v-if="offered">
     <ion-button
+      expand="block"
       fill="outline"
       :aria-label="$t('sale.document.email.send')"
       :title="$t('sale.document.email.send')"
