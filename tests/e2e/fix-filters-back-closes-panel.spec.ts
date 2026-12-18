@@ -7,7 +7,7 @@
 // press calls the listener the shell holds, as the app does.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { shot } from './captures';
+import { capture } from './captures';
 import { openFilters } from './list-tools-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { login, saveSessionForTheSweep } from './login';
@@ -57,7 +57,7 @@ for (const { label, viewport } of SIZES) {
       await pressBack(page);
       await stillOnTheList(page);
       await expect(hook(page, 'filters-panel')).toBeHidden();
-      await page.screenshot({ path: shot(`FIX-FILTERS-BACK-CLOSES-PANEL-${label}`) });
+      await capture(page, `FIX-FILTERS-BACK-CLOSES-PANEL-${label}`);
 
       // Nothing open now: the next Back is the shell's, the root of an app goes Home.
       await pressBack(page);
