@@ -4,18 +4,18 @@
 // every state of the screen, the «Updated» column (shared formatter) and, for whoever can manage,
 // the live figures above it.
 // Nothing here refetches: a write anywhere in this business re-runs the queries on the server and
-// the new results arrive through the stream. The table's state is the shared `useServerPage`: a phone grows one live
-// window from the first row at the end of the list, never past the server's longest page.
-import { DataTable, EmptyState, formatDateTime, InlineFeedback } from '@erplora/ui/components';
-import { type InputOf, type OutputOf, useLive } from '@erplora/ui/sdk';
+// the new results arrive through the stream. The table's state is the shared `useServerTable` and its rows
+// `useLiveList`: a phone grows the rows from the first one at the end of the list, one live window per 100.
+import { DataTable, type DataTableFilters, EmptyState, formatDateTime, InlineFeedback } from '@erplora/ui/components';
+import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonBadge } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ItemStats from '../components/ItemStats.vue';
-import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 
 type Row = OutputOf<'demo.item.list'>['rows'][number];
 type Sort = NonNullable<InputOf<'demo.item.list'>['sort']>;
@@ -26,31 +26,25 @@ const router = useRouter();
 const session = useSession();
 const canManage = computed(() => session.can('demo.manage'));
 
-const table = useServerPage<Sort>({ sort: 'updated_at', dir: 'desc' });
+const filters = ref<DataTableFilters>({});
 /** The status filter lives behind the table's funnel (the `status` column's filter); one the query does not know is
  *  «All». */
 const statusFilter = computed(() => {
-  const chosen = table.filters.value.status;
+  const chosen = filters.value.status;
   return chosen === 'open' || chosen === 'done' ? chosen : undefined;
 });
 const tableFilters = computed((): Record<string, string> => (statusFilter.value ? { status: statusFilter.value } : {}));
-const filtered = computed(() => table.words.value !== '' || statusFilter.value !== undefined);
 
-/** What the list is asked for, without its page: also the query the table's «Download» and «Analyze» read. */
-const query = computed((): Omit<InputOf<'demo.item.list'>, 'limit' | 'offset'> => ({
-  ...(table.words.value ? { search: table.words.value } : {}),
-  ...(statusFilter.value ? { status: statusFilter.value } : {}),
-  sort: table.sort.value,
-  dir: table.dir.value,
-}));
+const table = useServerTable<Sort, 'split'>({
+  sort: '-updated_at',
+  sortForm: 'split',
+  filters: () => tableFilters.value,
+  narrowed: () => statusFilter.value !== undefined,
+});
+const paging = tablePaging(table);
 
-const {
-  data: result,
-  status,
-  error,
-  refresh,
-} = useLive('demo.item.list', () => ({ ...query.value, ...table.window.value }));
-stepBackWhenEmptied(result, table.pageSize, table.goToPage);
+const { data: result, status, error, refresh } = useLiveList('demo.item.list', () => table.query.value, () => table.windows.value);
+table.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -84,19 +78,15 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
         v-model:search="table.search.value"
         testid="demo-items"
         server-side
-        :list-query="{ operation: 'demo.item.list', params: query }"
+        :list-query="{ operation: 'demo.item.list', params: { ...table.query.value } }"
         searchable
         fill
         :filters="tableFilters"
         row-clickable
         :rows="result?.rows ?? []"
         :total="result?.total ?? 0"
-        :page="table.page.value"
-        :page-size="table.pageSize.value"
+        v-bind="paging"
         :page-size-options="PAGE_SIZES"
-        :max-window="table.max"
-        :sort="table.sort.value"
-        :sort-dir="table.dir.value"
         :loading="status === 'loading'"
         :error="status === 'error' ? error?.message : undefined"
         :addable="canManage"
@@ -121,14 +111,10 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
           { key: 'updated_at', label: $t('demo.items.columns.updated'), cell: 'updated', sortable: true },
         ]"
         route-query
-        @page-change="table.goToPage"
-        @load-more="table.loadMore"
-        @page-size-change="table.setPageSize"
-        @sort-change="table.setSort"
         @row-click="open"
         @add="router.push('/demo/items/new')"
         @retry="refresh()"
-        @filters-change="table.setFilters"
+        @filters-change="filters = $event"
       >
         <template #name="{ row }">
           <span
@@ -154,9 +140,9 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
           <EmptyState
             data-testid="demo-items-empty"
             icon="cube-outline"
-            :heading="filtered ? $t('demo.items.noResultsHeading') : $t('demo.items.emptyHeading')"
+            :heading="table.filtered.value ? $t('demo.items.noResultsHeading') : $t('demo.items.emptyHeading')"
             :message="
-              filtered ? $t('demo.items.noResultsMessage') : canManage ? $t('demo.items.emptyMessage') : undefined
+              table.filtered.value ? $t('demo.items.noResultsMessage') : canManage ? $t('demo.items.emptyMessage') : undefined
             "
           />
         </template>

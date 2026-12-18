@@ -139,6 +139,9 @@ OPERATIONS = {
     "verifactu.record.list",
     "verifactu.record.get",
     "verifactu.record.by_invoice",
+    # The record a write takes by its invoice's number, and the invoice to seal by its number, read before its card.
+    "verifactu.record.find",
+    "verifactu.record.invoice",
     "verifactu.contingency.list",
     "verifactu.event.list",
     "verifactu.stats.compliance_summary",
@@ -173,7 +176,7 @@ OPERATIONS = {
 }
 #: High risk: sending to the AEAT, the queue, correcting and cancelling, the chain's recovery and the configuration.
 #: The reads that are no assistant tool.
-INTERNAL_READS = {"verifactu.config.check_go_live"}
+INTERNAL_READS = {"verifactu.config.check_go_live", "verifactu.record.find", "verifactu.record.invoice"}
 HIGH = {
     "verifactu.record.correct",
     "verifactu.record.cancel",

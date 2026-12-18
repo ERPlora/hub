@@ -23,11 +23,10 @@ import GroupFormModal from '../components/GroupFormModal.vue';
 import GroupSheet from '../components/GroupSheet.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { choiceRule } from '../lib/format';
 import type { GroupListIn, GroupOut, GroupSort } from '../operations';
-import { tablePaging } from '../../../../base/frontend/lib/server-page';
 
 const session = useSession();
 const t = useT();

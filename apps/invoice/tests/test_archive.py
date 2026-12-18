@@ -31,8 +31,8 @@ def printer(monkeypatch) -> dict[bytes, str]:
     """Each PDF WeasyPrint prints from now on, with the page it printed."""
     printed, render = {}, pdf.render_pdf
 
-    def spied(html: str) -> bytes:
-        made = render(html)
+    def spied(html: str, **sheets) -> bytes:
+        made = render(html, **sheets)
         printed[made] = html
         return made
 
@@ -106,7 +106,7 @@ def test_an_invoice_is_printed_in_its_own_language_else_in_the_business_one(issu
 def test_every_invoice_is_kept_in_the_order_it_was_issued_read_a_page_at_a_time(issuer, monkeypatch):
     made = [manual() for _ in range(3)]
     monkeypatch.setattr(fiscal_archive, "PAGE_ROWS", 2)
-    monkeypatch.setattr(pdf, "render_pdf", lambda html: b"%PDF-")
+    monkeypatch.setattr(pdf, "render_pdf", lambda html, **_: b"%PDF-")
 
     documents = kept()
 

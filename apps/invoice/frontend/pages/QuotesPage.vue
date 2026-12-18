@@ -20,8 +20,7 @@ import { useRouter } from 'vue-router';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging } from '../../../../base/frontend/lib/server-page';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import QuoteNumberingModal from '../components/QuoteNumberingModal.vue';
 import { useLocale, useT } from '../composables/useT';

@@ -134,6 +134,11 @@ async def sale_print(request, data: SalePrintIn):
     return await run_operation(request, services.printouts.print_sale, data)
 
 
+@bind(router, "sale.sale.pdf", "/sale/sales/pdf")
+async def sale_pdf(request, params: Query[SalePrintIn]):
+    return await run_operation(request, queries.receipt_pdf.sale_pdf, params)
+
+
 @bind(router, "sale.sale.refund", "/sale/sales/refund")
 async def sale_refund(request, data: RefundIn):
     return await run_operation(request, services.refunds.refund, data)

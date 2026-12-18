@@ -28,6 +28,8 @@ from . import (
     payment_methods as payment_methods,
     people as people,
     receipt_codes as receipt_codes,
+    receipt_paper as receipt_paper,
+    receipt_pdf as receipt_pdf,
     records as records,
     refunds as refunds,
     rows as rows,

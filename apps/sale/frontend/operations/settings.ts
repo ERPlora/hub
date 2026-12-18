@@ -21,6 +21,10 @@ export interface SettingsFields {
   receipt_footer_image: string;
   receipt_marketing_url: string;
   receipt_marketing_text: string;
+  /** The receipt's window offers to send it by email as a PDF. */
+  enable_receipt_email: boolean;
+  /** The receipt's window offers to share it as a PDF. */
+  enable_receipt_share: boolean;
 }
 
 export interface SettingsOut extends SettingsFields {

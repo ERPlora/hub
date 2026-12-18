@@ -2,29 +2,32 @@
 // Choose the customer (SALES_ORDER-F01): «Recent» (the three with the newest orders) and the customers by name, searched
 // by name or tax ID on the server, each with their town, their last order and what they owe (the overdue part in red).
 import { DataTable, EmptyState, formatMoney } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { CustomerRow } from '../operations';
 
 defineEmits<{ choose: [customer: CustomerRow] }>();
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
-const table = useServerPage<'name'>({ sort: 'name' });
+// The server orders the customers by name: the table has no sort of its own.
+const table = useServerTable({ sort: 'name' });
+const words = computed(() => table.query.value.search);
 
-const { data, status, error, refresh } = useLive('sales_order.order.customers', () => ({
-  ...(table.words.value ? { search: table.words.value } : {}),
-  ...table.window.value,
-}));
+const { data, status, error, refresh } = useLiveList(
+  'sales_order.order.customers',
+  () => (words.value ? { search: words.value } : {}),
+  () => table.windows.value,
+);
 
 const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 const day = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short' }).format(new Date(iso));
-const recent = computed(() => (table.words.value ? [] : (data.value?.recent ?? [])));
+const recent = computed(() => (words.value ? [] : (data.value?.recent ?? [])));
 const columns = computed(() => [
   { key: 'name', label: t('sales_order.customers.columns.customer'), cell: 'customer' },
   { key: 'last_order_at', label: t('sales_order.customers.columns.lastOrder'), cell: 'last', priority: 2 },
@@ -68,7 +71,6 @@ const columns = computed(() => [
       :total="data?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
-      :max-window="table.max"
       :loading="status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('sales_order.customers.search')"
@@ -107,8 +109,8 @@ const columns = computed(() => [
       <template #empty>
         <EmptyState
           icon="people-outline"
-          :heading="table.words.value ? $t('sales_order.customers.noResults', { query: table.words.value }) : $t('sales_order.customers.empty')"
-          :message="table.words.value ? undefined : $t('sales_order.customers.emptyMessage')"
+          :heading="words ? $t('sales_order.customers.noResults', { query: words }) : $t('sales_order.customers.empty')"
+          :message="words ? undefined : $t('sales_order.customers.emptyMessage')"
         />
       </template>
     </DataTable>

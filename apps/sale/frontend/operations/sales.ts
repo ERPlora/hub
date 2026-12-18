@@ -1,4 +1,5 @@
 // Types of apps/sale/schemas/sales.py for the SDK; what they follow, in ./fields.ts.
+import type { ServerFile } from '../../../../base/frontend/lib/server-file';
 import type { Page } from '../../../../frontend/sdk-types';
 import type { BreakdownOut, CompleteIn, FiscalStatus } from './checkout';
 import type { DocumentType, MethodType, PageIn, SaleStatus, SortDir } from './fields';
@@ -226,6 +227,8 @@ declare module '@erplora/ui/sdk' {
     'sale.sale.complete_over_limit': { input: CompleteIn; output: SaleOut };
     'sale.sale.void': { input: VoidIn; output: SaleOut };
     'sale.sale.print': { input: SalePrintIn; output: PaperOut };
+    /** The receipt as a PDF, the paper the receipt printer prints. */
+    'sale.sale.pdf': { input: SalePrintIn; output: ServerFile };
     'sale.sale.issue_documents': { input: SaleRefIn; output: SaleOut };
     'sale.letterhead.get': { input: { sale_id?: string }; output: LetterheadOut };
   }
