@@ -1,54 +1,64 @@
-// ChatPageCard (CHAT-F01, F04, F13): the chat page's switch «Open to customers», with its state said under it, and its
-// address and QR handed to the platform's `QrShare` with the chat's words: «Scan to write to us», the business's name
-// and logo. How `QrShare` copies, draws, prints and downloads is `base/frontend/components/QrShare.test.ts`'s.
+// ChatPageCard (CHAT-F01, F04, F13): the chat page's switch «Open to customers», with its state said under it, its
+// address to copy and «QR code of the chat page», its icon alone, which opens the window every QR of the Hub opens with
+// the page's card (`chat.page.cards`), its link to copy and its image as PNG or SVG.
 import { describe, expect, it } from 'vitest';
 
-import QrShare from '../../../../base/frontend/components/QrShare.vue';
-import { ionChecked, mountChat } from '../__tests__/mount-chat';
+import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
+import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
+import QrShareActions from '../../../../base/frontend/components/QrShareActions.vue';
+import { flush, ionChecked, mountChat } from '../__tests__/mount-chat';
 import ChatPageCard from './ChatPageCard.vue';
 
 const PAGE_URL = 'http://salon-aurora.localhost/chat';
-const PROPS = { open: true, url: PAGE_URL, businessName: 'Salón Aurora', logoUrl: '/media/logo.png' };
+const PROPS = { open: true, url: PAGE_URL };
 
 type Toggle = HTMLElement & { checked?: boolean };
 
 async function card(props: Partial<typeof PROPS> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountChat(ChatPageCard, { props: { ...PROPS, ...props }, locale, stubs: { QrShare: true } });
+  const m = await mountChat(ChatPageCard, { props: { ...PROPS, ...props }, locale });
   return {
     ...m,
     toggle: () => m.inDoc('chat-page-toggle') as Toggle,
     status: () => m.find('chat-page-status').text(),
-    share: () => m.wrapper.findComponent(QrShare),
+    part: (name: string) => m.find(`chat-page-${name}`),
+    qrWindow: () => m.wrapper.findComponent(QrCardsWindow),
   };
 }
 
 describe('ChatPageCard', () => {
-  it('says the page is open and shares its address with the chat’s words, the business’s name and its logo', async () => {
+  it('says the page is open, with its address to copy and the button of its QR, its icon alone', async () => {
     const s = await card();
-    expect(s.find('chat-page-card').find('h2').text()).toBe('Chat page');
+    expect(s.part('card').find('h2').text()).toBe('Chat page');
     expect([s.toggle().textContent?.trim(), s.toggle().checked]).toEqual(['Open to customers', true]);
     expect(s.status()).toBe('Open');
-    expect(s.share().props()).toEqual({
-      url: PAGE_URL,
-      scan: 'Scan to write to us',
-      label: 'Salón Aurora',
-      logo: '/media/logo.png',
-      paperTitle: 'Chat page',
-      alt: 'QR code of the chat page',
-      fileName: 'chat-qr.png',
-      testid: 'chat-page',
-      sheetTestid: 'chat-qr-sheet',
-    });
+    expect(s.part('url').text()).toBe(PAGE_URL);
+    expect(iconOnly(s.part('copy'))).toEqual(iconOnlyNamed('Copy link'));
+    expect(iconOnly(s.part('qr'))).toEqual(iconOnlyNamed('QR code of the chat page'));
+    expect(s.qrWindow().props('open')).toBe(false);
   });
 
-  it('prints no logo the business does not have', async () => {
-    expect((await card({ logoUrl: '' })).share().props('logo')).toBeUndefined();
+  it('opens the window of the page’s QR card, with its address to copy and its image', async () => {
+    const s = await card();
+    await s.part('qr').trigger('click');
+    await flush();
+    expect(s.qrWindow().props()).toMatchObject({
+      open: true,
+      source: 'chat.page.cards',
+      params: undefined,
+      title: 'QR code of the chat page',
+      testid: 'chat-page-qr',
+    });
+    expect(s.wrapper.findComponent(QrShareActions).props()).toEqual({
+      url: PAGE_URL,
+      qr: { png: '/api/chat/page/qr?format=png', svg: '/api/chat/page/qr?format=svg' },
+      testid: 'chat-page-qr',
+    });
   });
 
   it('says a closed page with words, and keeps its address, which does not change', async () => {
     const s = await card({ open: false });
     expect([s.toggle().checked, s.status()]).toEqual([false, 'Closed']);
-    expect(s.share().props('url')).toBe(PAGE_URL);
+    expect(s.part('url').text()).toBe(PAGE_URL);
   });
 
   it('tells the page when the switch moves', async () => {
@@ -59,12 +69,9 @@ describe('ChatPageCard', () => {
 
   it('speaks Spanish', async () => {
     const open = await card({}, 'es');
-    expect([open.toggle().textContent?.trim(), open.status(), open.share().props('scan'), open.share().props('fileName')]).toEqual([
-      'Abierta a los clientes',
-      'Abierta',
-      'Escanea para escribirnos',
-      'qr-chat.png',
-    ]);
+    expect([open.toggle().textContent?.trim(), open.status()]).toEqual(['Abierta a los clientes', 'Abierta']);
+    expect(iconOnly(open.part('qr'))).toEqual(iconOnlyNamed('Código QR de la página del chat'));
+    expect(iconOnly(open.part('copy'))).toEqual(iconOnlyNamed('Copiar enlace'));
     expect((await card({ open: false }, 'es')).status()).toBe('Cerrada');
   });
 });

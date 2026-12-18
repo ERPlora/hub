@@ -3703,6 +3703,10 @@
     "method": "post",
     "path": "/api/chat/settings/update"
   },
+  "chat.page.qr": {
+    "method": "get",
+    "path": "/api/chat/page/qr"
+  },
   "chat.conversation.list": {
     "method": "get",
     "path": "/api/chat/conversations"

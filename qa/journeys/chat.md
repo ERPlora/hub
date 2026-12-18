@@ -17,7 +17,7 @@ Para qué: abrir el chat del negocio a los clientes, que una clienta escriba des
 ## Recorrido
 
 1. CHAT-F01 — el propietario enciende el Chat; aún no ha cambiado nada en sus ajustes.
-2. CHAT-F04 — imprime la hoja del QR para el mostrador y copia el enlace para sus redes.
+2. CHAT-F04 — en la ventana del QR de la página, saca la tarjeta por la impresora de tiques para el mostrador, la baja en PDF y en PNG, y copia el enlace para sus redes.
 3. CHAT-F05, WEBSITE-F10, CHAT-F20 — enciende el botón y lo comprueba en la web publicada, desde el móvil y desde el ordenador: el chat se abre en una ventana encima de la web, una sola tarjeta con sus colores, sus letras y sus esquinas, con el nombre, «Chat» y el botón de cerrar en la misma fila, desde el botón y desde «Chat» en el menú de la barra; al cerrarla, con su botón o con Esc, sigue en el mismo sitio de la página.
 4. CHAT-F06, CHAT-F16 — la clienta escanea el QR del mostrador, llega a `<negocio>.erplora.com/chat`, con la barra y el pie de la web y «Chat» marcado, y la flecha para volver a la web en la cabecera de la tarjeta, y escribe con el correo de su ficha: con el teclado abierto, el cuadro para escribir sigue a la vista.
 5. CHAT-F14 — la empleada está cobrando en Vender y se entera sin dejar la venta.

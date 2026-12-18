@@ -5,7 +5,6 @@ import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import {
-  business,
   click,
   errorFrame,
   flush,
@@ -26,7 +25,7 @@ const REFUSED = { error: { code: 'permission_denied', message: 'You do not have 
 type Control = HTMLElement & { checked?: boolean; disabled?: boolean; value?: unknown };
 
 async function setup(options: { locale?: 'en' | 'es'; session?: SessionMe } = {}) {
-  const m = await mountChat(SettingsPage, { business: business({ name: 'Salón Aurora' }), ...options });
+  const m = await mountChat(SettingsPage, options);
   await m.live();
   const field = (name: string) => m.inDoc(`chat-${name}`) as Control | null;
   const show = (settings: SettingsOut, frame = 1) => m.result(OP, settings, {}, frame);
@@ -47,6 +46,7 @@ describe('SettingsPage', () => {
     expect(s.field('page-toggle')?.checked).toBe(true);
     expect(s.field('page-status')?.textContent?.trim()).toBe('Open');
     expect(s.field('page-url')?.textContent).toBe(PAGE_URL);
+    expect(s.field('page-qr')?.getAttribute('aria-label')).toBe('QR code of the chat page');
     expect(s.field('website-toggle')?.textContent?.trim()).toBe('Chat button on the website');
     expect(s.field('website-toggle')?.checked).toBe(true);
     expect(s.field('website-state')?.textContent?.trim()).toBe('Visible');

@@ -1846,6 +1846,8 @@
       "tip__payout__add": "Pay someone their tips",
       "chat__settings__get": "Read the chat's settings",
       "chat__settings__update": "Change the chat's settings",
+      "chat__page__cards": "Read the card of the chat page's QR code",
+      "chat__page__qr": "Read the QR code of the chat page",
       "chat__public__page": "Read the chat page",
       "chat__public__messages": "Read the messages of a chat conversation",
       "chat__public__send": "Send a message from the chat page",

@@ -13,6 +13,7 @@ from apps.chat import queries, services
 from apps.chat.schemas import ConversationRef, SettingsIn
 from apps.chat.schemas.conversations import ConversationListIn, NoticesIn, SendIn, SetStatusIn
 from apps.chat.schemas.messages import AttachmentIn, MessagesIn
+from base.qr import QR_OPENAPI, QrFileIn, served
 from base.request_body import accept_body_up_to
 
 router = Router(tags=["chat"])
@@ -29,6 +30,11 @@ async def settings_get(request):
 @bind(router, "chat.settings.update", "/chat/settings/update")
 async def settings_update(request, data: SettingsIn):
     return await run_operation(request, services.settings.settings_update, data)
+
+
+@bind(router, "chat.page.qr", "/chat/page/qr", openapi_extra=QR_OPENAPI)
+async def page_qr(request, params: Query[QrFileIn]):
+    return served(request, await run_operation(request, queries.page_qr.page_qr, params))
 
 
 # Conversations
