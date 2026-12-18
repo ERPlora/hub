@@ -1,7 +1,9 @@
 // Moving a block or a row without a mouse, as Atlassian's and dnd-kit's accessible drag do: Space (or Enter) on its
 // handle lifts it, the arrows move it one place, Space drops it and Escape puts it back where it was; leaving the
 // handle drops it where it stands (`release`), but not the moment its own move takes the focus away, until the handle
-// has it back. Each step is said in `announcement`, for a polite live region.
+// has it back. `held` is the item whose handle keeps the focus through its moves, also once Escape has put it back
+// and when it is painted anew on the other side of the sheet's table. Each step is said in `announcement`, for a
+// polite live region.
 import { nextTick, shallowRef } from 'vue';
 
 export interface KeyboardMoveOptions<K> {
@@ -24,23 +26,31 @@ function keyAction(key: string, holding: boolean): 'lift' | 'drop' | 'step' | 'c
   return key === 'Escape' ? 'cancel' : null;
 }
 
+/** A move takes the focus off its handle for a moment, until the row is painted again: `moving()` says so meanwhile. */
+function settling() {
+  let moving = false;
+  return {
+    settle(): void {
+      moving = true;
+      void nextTick(() => (moving = false));
+    },
+    moving: () => moving,
+  };
+}
+
 export function useKeyboardMove<K>(options: KeyboardMoveOptions<K>) {
   const lifted = shallowRef<K | null>(null);
+  const held = shallowRef<K | null>(null);
   const announcement = shallowRef('');
+  const { settle, moving } = settling();
   let origin = -1;
-  /** Its row is moving: the handle loses the focus for a moment and gets it back once the row is painted. */
-  let moving = false;
-
-  function settle(): void {
-    moving = true;
-    void nextTick(() => (moving = false));
-  }
 
   const where = (item: K) => ({ position: options.position(item) + 1, count: options.size() });
 
   function lift(item: K): void {
     drop();
     lifted.value = item;
+    held.value = item;
     origin = options.position(item);
     announcement.value = options.say('invoice.sheet.move.lifted', { name: options.name(item) });
   }
@@ -79,8 +89,10 @@ export function useKeyboardMove<K>(options: KeyboardMoveOptions<K>) {
 
   /** The handle lost the focus. */
   function release(): void {
-    if (!moving) drop();
+    if (moving()) return;
+    drop();
+    held.value = null;
   }
 
-  return { lifted, announcement, onKeydown, drop, release };
+  return { lifted, held, announcement, onKeydown, drop, release };
 }

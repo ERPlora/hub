@@ -20,11 +20,9 @@ Al registrarlos, cambiar a la vez `apps.py` (`icon` y `navigation`), y sus tests
 
 ## Piezas compartidas que viven copiadas en la app
 
-- **Tabla de servidor viva**: `frontend/composables/useServerTable.ts`, `useLiveList.ts`, `useT.ts` y
-  `frontend/components/PageNotices.vue`, copias de las de `apps/service` (como las de `inventory`,
-  `customer`, `sale`, `invoice`). Ya están pedidas en `apps/sale/UI-REQUESTS.md` e
-  `apps/invoice/UI-REQUESTS.md` («Tabla de servidor viva»; en el registro, `cart_checkout:`, `combo:`,
-  `tax:` y `kitchen:ui-live-server-table`).
+- **Tabla de servidor viva**: llegó como pieza común del Hub, `useServerTable` y `useLiveList`
+  (`base/frontend/lib/server-table.ts` y `live-list.ts`). Siguen copiados `frontend/composables/useT.ts` y
+  `frontend/components/PageNotices.vue`, de los de `apps/service`.
 - **Dinero**: llegó (hub#924, parte 2): «Nuevo pago» usa el `MoneyInput` de `@erplora/ui/components` y la
   página y la ventana leen con `parseMoney(text, { money })`; la copia de la app (`frontend/lib/money.ts` y
   `frontend/components/MoneyInput.vue`) se borró.

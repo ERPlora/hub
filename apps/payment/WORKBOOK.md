@@ -530,7 +530,7 @@ pago» y ata Pagos a Ventas sin motivo.
   menú que la persona puede abrir).
   La Fecha de Pagos filtra por rango (`daterange`: `payment_date_from` y `payment_date_to`, cada extremo
   por su lado).
-  Listas con `DataTable` de servidor (`useServerTable` + `useLiveList`, copias de las de `service`),
+  Listas con `DataTable` de servidor (`useServerTable` + `useLiveList` comunes del Hub, en `base/frontend/lib/`),
   formularios en `FormModal` (`PaymentFormModal`, `MethodFormModal`, `CancelPaymentModal`), importes
   con el `MoneyInput` de `@erplora/ui/components` y su `parseMoney` (hub#924).
 - Los importes agrupan los millares también con cuatro cifras (`1.234,56 €`; `useGrouping: 'always'` en

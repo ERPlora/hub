@@ -1,0 +1,85 @@
+// The state of a server-side DataTable whose list read takes the sort as one value, the column with a leading «-» for
+// descending (`name`, `-start_date`), while the table speaks column and direction. On a phone the end of the list grows
+// the rows from the page's first one; they are cut in windows of at most 100 rows, because the server refuses a bigger
+// `limit`, and each window is one live subscription (`useLiveList`).
+import type { DataTableSort, DataTableSortDir } from '@erplora/ui/components';
+import { computed, type Ref, ref } from 'vue';
+
+import { stepBackWhenEmptied } from './emptied-page';
+
+const MAX_LIMIT = 100;
+
+export interface ListWindow {
+  limit: number;
+  offset: number;
+}
+
+export interface ServerTableQuery {
+  search?: string;
+  sort: string;
+}
+
+export interface ServerTableOptions {
+  /** The first sort, as the list read takes it. */
+  sort: string;
+  pageSize?: number;
+}
+
+function windowsOf(start: number, rows: number): ListWindow[] {
+  const out: ListWindow[] = [];
+  for (let taken = 0; taken < rows; taken += MAX_LIMIT) {
+    out.push({ limit: Math.min(MAX_LIMIT, rows - taken), offset: start + taken });
+  }
+  return out;
+}
+
+export function useServerTable(options: ServerTableOptions) {
+  const text = ref('');
+  const page = ref(0);
+  const pageSize = ref(options.pageSize ?? 50);
+  /** Pages the rows hold from `page` on: 1 on a desk; each end of the list reached on a phone adds one. */
+  const windowPages = ref(1);
+  const sort = ref(options.sort.replace(/^-/, ''));
+  const dir = ref<DataTableSortDir>(options.sort.startsWith('-') ? 'desc' : 'asc');
+  const narrowed = ref(false);
+
+  function goToPage(n: number): void {
+    page.value = n;
+    windowPages.value = 1;
+  }
+  const search = computed({
+    get: () => text.value,
+    set: (value: string) => {
+      text.value = value;
+      goToPage(0);
+    },
+  });
+  function setPageSize(size: number): void {
+    pageSize.value = size;
+    goToPage(0);
+  }
+  function setSort(next: DataTableSort): void {
+    sort.value = next.sort;
+    dir.value = next.dir;
+    goToPage(0);
+  }
+  /** The page changed its own filters: from the first page again, saying whether they narrow the rows. */
+  function restart(state: { narrowed: boolean }): void {
+    narrowed.value = state.narrowed;
+    goToPage(0);
+  }
+  function loadMore(): void {
+    windowPages.value += 1;
+  }
+
+  const filtered = computed(() => text.value.trim() !== '' || narrowed.value);
+  const query = computed<ServerTableQuery>(() => ({
+    search: text.value.trim() || undefined,
+    sort: dir.value === 'desc' ? `-${sort.value}` : sort.value,
+  }));
+  const windows = computed(() => windowsOf(page.value * pageSize.value, pageSize.value * windowPages.value));
+  const params = computed(() => ({ ...query.value, ...windows.value[0] }));
+  const followResult = (result: Readonly<Ref<unknown>>): void => stepBackWhenEmptied(result, pageSize, goToPage);
+
+  return { search, page, pageSize, sort, dir, filtered, query, windows, params, goToPage, setPageSize, setSort, loadMore, restart, followResult };
+}
