@@ -3,22 +3,13 @@
 // that link (Android's has no download listener at all), the app's `save_download` (ERPlora/app HUB_APP-F30), which
 // writes it to Downloads and answers where — said on screen, because inside the app nothing else says the file
 // arrived. A refusal is said too, by its reason: a button that does nothing when pressed is the defect.
+import { tapStartedAnAction, toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { browserDownloads, insideTheAppSaving, keyText as t, outOfTheApp } from '../__tests__/app-download';
 import { saveCsv, saveFile, SAVE_DOWNLOAD_COMMAND } from './download';
 
-const mocks = vi.hoisted(() => ({
-  toastSuccess: vi.fn(async () => undefined),
-  toastError: vi.fn(async () => undefined),
-  tapStartedAnAction: vi.fn(),
-}));
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
-  toastSuccess: mocks.toastSuccess,
-  toastError: mocks.toastError,
-  tapStartedAnAction: mocks.tapStartedAnAction,
-}));
+vi.mock('@erplora/ui/shell', async (importOriginal) => (await import('../__tests__/toast-spies')).shellWithTapSpy(importOriginal));
 
 function decoded(base64: string): number[] {
   return [...atob(base64)].map((char) => char.charCodeAt(0));
@@ -27,9 +18,6 @@ function decoded(base64: string): number[] {
 afterEach(() => {
   outOfTheApp();
   vi.restoreAllMocks();
-  mocks.toastSuccess.mockClear();
-  mocks.toastError.mockClear();
-  mocks.tapStartedAnAction.mockClear();
 });
 
 describe('saveFile in a browser', () => {
@@ -41,8 +29,8 @@ describe('saveFile in a browser', () => {
 
     expect(saved).toEqual([{ name: 'anexo-i.pdf', href: 'blob:test/1', blob }]);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test/1');
-    expect(mocks.toastSuccess).not.toHaveBeenCalled();
-    expect(mocks.toastError).not.toHaveBeenCalled();
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(toastError).not.toHaveBeenCalled();
   });
 });
 
@@ -62,8 +50,8 @@ describe('saveFile inside the installed app', () => {
     expect(decoded(args.dataBase64)).toEqual([0x25, 0x50, 0x44, 0x46, 0x00, 0xff]);
     expect(saved).toEqual([]);
     expect(URL.createObjectURL).not.toHaveBeenCalled();
-    expect(mocks.toastSuccess).toHaveBeenCalledWith('base.download.savedTo {"path":"Download/anexo-i.pdf"}');
-    expect(mocks.toastError).not.toHaveBeenCalled();
+    expect(toastSuccess).toHaveBeenCalledWith('base.download.savedTo {"path":"Download/anexo-i.pdf"}');
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('carries a file of several hundred kilobytes whole (the base64 is built in slices)', async () => {
@@ -90,8 +78,8 @@ describe('saveFile inside the installed app', () => {
 
     await expect(saveFile('anexo-i.pdf', new Blob(['x']), t)).resolves.toBe(false);
 
-    expect(mocks.toastError).toHaveBeenCalledWith(sentence);
-    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledWith(sentence);
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(saved).toEqual([]);
     expect(console.error).toHaveBeenCalled();
   });
@@ -102,8 +90,8 @@ describe('saveFile inside the installed app', () => {
 
     await expect(saveFile('anexo-i.pdf', new Blob(['x']), t)).resolves.toBe(false);
 
-    expect(mocks.toastError).toHaveBeenCalledWith('base.download.refusal.failed');
-    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledWith('base.download.refusal.failed');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('says a failure when the bytes cannot be read', async () => {
@@ -114,7 +102,7 @@ describe('saveFile inside the installed app', () => {
     await expect(saveFile('x.pdf', unreadable, t)).resolves.toBe(false);
 
     expect(invoke).not.toHaveBeenCalled();
-    expect(mocks.toastError).toHaveBeenCalledWith('base.download.refusal.failed');
+    expect(toastError).toHaveBeenCalledWith('base.download.refusal.failed');
   });
 
   it('asks the bridge of the window it is given', async () => {
@@ -137,7 +125,7 @@ describe('a tablet repeating the tap on a button that saves a file', () => {
 
     void saveFile('openapi.json', new Blob(['{}']), t);
 
-    expect(mocks.tapStartedAnAction).toHaveBeenCalledOnce();
+    expect(tapStartedAnAction).toHaveBeenCalledOnce();
   });
 });
 

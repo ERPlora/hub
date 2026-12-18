@@ -1,22 +1,13 @@
 // A file the page holds, shared through the device's own share menu (WhatsApp, email…) where the browser can share
 // files; where it cannot (a computer's browser without the menu, the installed app's webview), saved like any download.
 // Closing the menu without choosing is the person's choice, not a failure.
+import { tapStartedAnAction, toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { browserDownloads, insideTheAppSaving, keyText as t, outOfTheApp } from '../__tests__/app-download';
 import { shareFile } from './share-file';
 
-const mocks = vi.hoisted(() => ({
-  toastSuccess: vi.fn(async () => undefined),
-  toastError: vi.fn(async () => undefined),
-  tapStartedAnAction: vi.fn(),
-}));
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
-  toastSuccess: mocks.toastSuccess,
-  toastError: mocks.toastError,
-  tapStartedAnAction: mocks.tapStartedAnAction,
-}));
+vi.mock('@erplora/ui/shell', async (importOriginal) => (await import('../__tests__/toast-spies')).shellWithTapSpy(importOriginal));
 
 type ShareData = { files?: File[] };
 
@@ -39,9 +30,6 @@ afterEach(() => {
   noShareMenu();
   outOfTheApp();
   vi.restoreAllMocks();
-  mocks.toastSuccess.mockClear();
-  mocks.toastError.mockClear();
-  mocks.tapStartedAnAction.mockClear();
 });
 
 describe('shareFile in a browser that shares files', () => {
@@ -57,7 +45,7 @@ describe('shareFile in a browser that shares files', () => {
     expect(await files[0].text()).toBe('%PDF-1.7 receipt');
     expect(menu.canShare.mock.calls[0][0].files?.[0]).toBe(files[0]);
     expect(saved).toEqual([]);
-    expect(mocks.toastError).not.toHaveBeenCalled();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it('closing the menu without choosing is not a failure: nothing is said and nothing is saved', async () => {
@@ -67,8 +55,8 @@ describe('shareFile in a browser that shares files', () => {
     await expect(shareFile('T-2026-0007.pdf', PDF(), t)).resolves.toBe(true);
 
     expect(saved).toEqual([]);
-    expect(mocks.toastError).not.toHaveBeenCalled();
-    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    expect(toastError).not.toHaveBeenCalled();
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('a menu the browser refuses to open (the tap’s moment passed while the file was made) saves the file instead', async () => {
@@ -85,8 +73,8 @@ describe('shareFile in a browser that shares files', () => {
 
     void shareFile('T-2026-0007.pdf', PDF(), t);
 
-    expect(mocks.tapStartedAnAction).toHaveBeenCalledOnce();
-    expect(mocks.tapStartedAnAction.mock.invocationCallOrder[0]).toBeLessThan(menu.share.mock.invocationCallOrder[0]);
+    expect(tapStartedAnAction).toHaveBeenCalledOnce();
+    expect(vi.mocked(tapStartedAnAction).mock.invocationCallOrder[0]).toBeLessThan(menu.share.mock.invocationCallOrder[0]);
   });
 });
 
@@ -118,7 +106,7 @@ describe('shareFile where files cannot be shared', () => {
 
     expect(menu.share).not.toHaveBeenCalled();
     expect(invoke).toHaveBeenCalledWith('save_download', expect.objectContaining({ name: 'T-2026-0007.pdf' }));
-    expect(mocks.toastSuccess).toHaveBeenCalledWith('base.download.savedTo {"path":"Download/T-2026-0007.pdf"}');
+    expect(toastSuccess).toHaveBeenCalledWith('base.download.savedTo {"path":"Download/T-2026-0007.pdf"}');
     expect(saved).toEqual([]);
   });
 
@@ -128,6 +116,6 @@ describe('shareFile where files cannot be shared', () => {
 
     await expect(shareFile('T-2026-0007.pdf', PDF(), t)).resolves.toBe(false);
 
-    expect(mocks.toastError).toHaveBeenCalledWith('base.download.refusal.unreachable');
+    expect(toastError).toHaveBeenCalledWith('base.download.refusal.unreachable');
   });
 });
