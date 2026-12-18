@@ -57,6 +57,8 @@ for (const size of FLEET_SIZES) {
     await homeInTheApp(page, size);
     await page.goto(SALES);
     await expect(shown(page).locator('[data-testid=topbar-back]')).toBeVisible();
+    // The list has arrived, with sales or with none: the captures show the screen, not its loading rows.
+    await expect(shown(page).locator('[data-testid=sales-table-row], [data-testid=sales-empty]').first()).toBeVisible();
     await openAssistant(page);
 
     await pressBack(page);
