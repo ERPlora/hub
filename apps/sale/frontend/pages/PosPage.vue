@@ -14,7 +14,7 @@
 // said in its place (`useLinkedCheck`). Nothing about money is decided here.
 import type { AllergenCode } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toast, toastError, toastSuccess, toastWarning, useSession } from '@erplora/ui/shell';
+import { AppPage, toast, toastError, toastSuccess, toastWarning, useSession, useSystemBack } from '@erplora/ui/shell';
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
 import CustomerSearch, { type CustomerSnapshot, snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
@@ -46,7 +46,6 @@ import { useCheckTable } from '../composables/pos/useCheckTable';
 import { useDrawerFocus } from '../composables/pos/useDrawerFocus';
 import { useLinkedCheck } from '../composables/pos/useLinkedCheck';
 import { useStaffNames } from '../composables/pos/useStaffNames';
-import { useSystemBack } from '../../../../base/frontend/lib/system-back-layers';
 import { type OpenLine, useTill, type WriteResult } from '../composables/pos/useTill';
 import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useWordsOf } from '../composables/pos/useWordsOf';

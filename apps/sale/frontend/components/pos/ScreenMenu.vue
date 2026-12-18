@@ -3,11 +3,10 @@
 // the browser's full screen, or takes it off (the whole page: the sheets live in the app's root). The label follows the real state (the toggle, Esc, F11),
 // never a local guess. Where the device cannot (an iPhone's Safari) there is no menu at all. Anchored
 // under its button; a tap anywhere else, Escape or Android's Back closes it.
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, useSystemBack } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonPopover } from '@ionic/vue';
 import { onBeforeUnmount, shallowRef } from 'vue';
 
-import { useSystemBack } from '../../../../../base/frontend/lib/system-back-layers';
 import { isActive, isCapable, onChange, toggle } from '../../lib/fullscreen';
 
 const open = shallowRef(false);
