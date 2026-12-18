@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The page of a saved automation (`/flow/automations/:id`, `?tab=`): follows it live
-// (`flow.flow.detail`) and opens the editor on the tab of the link. One that does not exist (or was
-// deleted) says so.
-import { InlineFeedback } from '@erplora/ui/components';
+// (`flow.flow.detail`) and opens the editor on the tab of the link, with «Copy link» in the bar. One that
+// does not exist (or was deleted) says so.
+import { CopyLinkButton, InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { computed, shallowRef, watch } from 'vue';
@@ -44,6 +44,12 @@ const title = computed(() => flow.value?.name || t('flow.unnamed'));
   <AppPage
     :title="title"
   >
+    <template
+      v-if="flow"
+      #actions
+    >
+      <CopyLinkButton data-testid="flow-editor-copy-link" />
+    </template>
     <PageNotices
       testid="flow-editor-page"
       :status="detail.status.value"

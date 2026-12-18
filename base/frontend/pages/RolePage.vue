@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «What it allows» of a role, a panel per app that is on, each permission with its phrase and what the role does with it.
 // Read only, save one the business made for who manages the roles, who adjusts it here unless it is the one they hold.
-import { InlineFeedback, StatusPill, type StatusPillTone } from '@erplora/ui/components';
+import { CopyLinkButton, InlineFeedback, StatusPill, type StatusPillTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ionic/vue';
@@ -37,6 +37,12 @@ const members = computed(() => new Intl.NumberFormat(locale.value).format(role.v
     back-href="/employees#roles"
     content-layout="detail"
   >
+    <template
+      v-if="role"
+      #actions
+    >
+      <CopyLinkButton data-testid="role-copy-link" />
+    </template>
     <p
       v-if="role === undefined && !failed"
       class="settings-card__note"

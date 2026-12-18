@@ -3,6 +3,7 @@
 // «Create card»; «Assigned to» (the team for whoever may assign, «Assign to me» for everyone); the
 // status buttons; the live thread with its notes and «View earlier»; the composer; «Erase this number's
 // data» for owner and admin, asked first. Opening it leaves it read.
+import { CopyLinkButton } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
@@ -176,6 +177,15 @@ describe('ConversationPanel: what it shows', () => {
     const s = await setup();
     await click(s.inDoc('whatsapp-inbox-detail-close'));
     expect(s.wrapper.emitted('close')).toHaveLength(1);
+  });
+
+  it('carries «Copy link» beside «Close», as plain as it: the conversation is at its own address', async () => {
+    const s = await setup();
+    type Button = { fill?: string; size?: string };
+    const look = (element: Element) => [(element as Button).fill, (element as Button).size];
+    const copy = s.wrapper.findComponent(CopyLinkButton);
+    expect(copy.attributes('data-testid')).toBe('whatsapp-inbox-detail-copy-link');
+    expect(look(copy.element)).toEqual(look(s.wrapper.get('[data-testid="whatsapp-inbox-detail-close"]').element));
   });
 });
 

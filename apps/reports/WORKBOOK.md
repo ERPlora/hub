@@ -83,7 +83,9 @@ Se abre con **Nuevo informe**, con **Analizar** desde una lista o al abrir un in
 informe («Informe sin nombre» hasta guardarlo), los datos con los que empieza si vino de una lista, con sus filtros como
 los enseña la lista («Ventas · Pago: Tarjeta»), y el periodo («Este mes»; si vino de una lista, sus fechas,
 «1–5 dic 2026», o «Todo»), que se cambia tocándolo. En la barra: **Guardar**; y en su «⋮», **Recalcular**, que calcula
-de nuevo todos los bloques, **Exportar como PDF** y **Exportar como Excel**.
+de nuevo todos los bloques, **Exportar como PDF** y **Exportar como Excel**. Un informe guardado tiene su propia
+dirección: en la barra, **Copiar enlace** (solo el icono; en el teléfono, dentro del «⋮») la copia y avisa «Enlace
+copiado»; un cuaderno sin guardar, que es solo de quien lo abrió, no lo lleva.
 
 Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen hasta
 tres preguntas sugeridas: las de los datos de partida si vino de una lista y, si no, las de todos los datos que puedes
@@ -308,6 +310,8 @@ Pasos:
 2. Cada bloque se calcula de nuevo con los datos de ese momento, el periodo del informe y los permisos de quien abre,
    cada uno con sus pasos: un «este mes» es el mes de hoy.
 3. **Recalcular** (en la barra) los calcula todos otra vez cuando quiera.
+4. El informe tiene su propia dirección: con **Copiar enlace**, en la barra, se manda a otra persona que ve Informes,
+   que lo abre tal cual, calculado con lo que ella puede ver.
 Entra: el informe guardado y los datos que la persona puede ver.
 Sale: los bloques con las cifras de ahora (`reports.block.calculated`). No llama al asistente ni gasta mensajes. Cada
 persona ve el último resultado que calculó ella, nunca el de otra, que pudo ver datos que ella no ve.

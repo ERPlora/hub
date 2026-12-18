@@ -1,3 +1,5 @@
+import { CopyLinkButton } from '@erplora/ui/components';
+import { AppPage } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountBase, OWNER, subId } from '../__tests__/mount-base';
@@ -159,5 +161,16 @@ describe('RolePage', () => {
     const reconnect = vi.spyOn(other.client.stream, 'reconnect');
     await other.wrapper.get('[data-testid="role-error"] ion-button').trigger('click');
     expect(reconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('the role carries «Copy link» in the bar once read: what it allows is at its own address', async () => {
+    const m = await open();
+    expect(m.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
+    await m.result(m.call, 'base.role.detail', employee());
+    expect(m.wrapper.findComponent(AppPage).findComponent(CopyLinkButton).attributes('data-testid')).toBe('role-copy-link');
+    const gone = await open();
+    gone.call.push(errorFrame(subId(gone.client, 'base.role.detail'), 'base.role_not_found'));
+    await flush();
+    expect(gone.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
   });
 });

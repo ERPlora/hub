@@ -81,12 +81,14 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:cecad4747baa -->
+<!-- from WORKBOOK.md sha256:0f6a6b7e1f9e -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
 list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
 "Dec 1 – 5, 2026", or "All"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
-calculates all the blocks again, **Export as PDF** and **Export as Excel**.
+calculates all the blocks again, **Export as PDF** and **Export as Excel**. A saved report has its own address: in the
+bar, **Copy link** (just the icon; on the phone, inside the "⋮") copies it and says "Link copied"; a notebook not saved
+yet, which is only its own person's, does not carry it.
 
 At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, up to
 three suggested questions come out above it: those for the starting data if it came from a list and, if not, those for
@@ -315,7 +317,7 @@ reason ("This report no longer exists.").
 Involved: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Open a saved report, calculated with the data of now
-<!-- from WORKBOOK.md sha256:14f2b8a9664a -->
+<!-- from WORKBOOK.md sha256:d2182ea66166 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -325,6 +327,8 @@ Steps:
 2. Each block is calculated again with the data of that moment, the report's period and the permissions of whoever
    opens, each with its steps: a "this month" is the month of today.
 3. **Recalculate** (in the bar) calculates them all again whenever they want.
+4. The report has its own address: with **Copy link**, in the bar, it is sent to another person who sees Reports, who
+   opens it as it is, calculated with what they can see.
 In: the saved report and the data the person can see.
 Out: the blocks with the figures of now (`reports.block.calculated`). It does not call the assistant nor spend messages.
 Each person sees the last result they calculated themselves, never someone else's, who may have seen data they do not
