@@ -11,7 +11,7 @@ from apps.whatsapp_inbox.models.templates import FILE_HEADERS, Template, Templat
 from apps.whatsapp_inbox.queries.reads import page
 from apps.whatsapp_inbox.queries.reasons import template_reason
 from apps.whatsapp_inbox.queries.template_samples import sample_out
-from apps.whatsapp_inbox.schemas.templates import TemplateListIn, TemplateNamedOut, TemplatePage, TemplateRefIn
+from apps.whatsapp_inbox.schemas.templates import TemplateListIn, TemplateNamedOut, TemplateOut, TemplatePage, TemplateRefIn
 from base.ordering import list_order
 from base.text_search import contains_text
 
@@ -168,6 +168,22 @@ def list_templates(ctx: OperationContext, params: TemplateListIn) -> dict:
         rows = rows.filter(_FILLABLE if params.fillable else ~_FILLABLE)
     order = list_order(*TEMPLATE_ORDER[params.sort], descending=params.dir == "desc")
     return page(rows.order_by(*order), params, template_out)
+
+
+# Not an assistant tool: a link to a template open in its window over Settings reads its row of the list by its id.
+@operation(
+    "whatsapp_inbox.template.detail",
+    kind="query",
+    permission="whatsapp_inbox.reply",
+    input=TemplateRefIn,
+    output=TemplateOut,
+    ai=INTERNAL,
+)
+def template_detail(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    row = listed_templates(ctx.scope).select_related("header_sample").filter(pk=data.id).first()
+    if row is None:
+        raise NotFound(str(TEMPLATE_GONE), code="whatsapp_inbox.template_not_found")
+    return template_out(row)
 
 
 # Not an assistant tool: what names a template on the card of its change, its deletion or its new hand-over to Meta

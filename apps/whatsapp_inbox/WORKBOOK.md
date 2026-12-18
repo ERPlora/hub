@@ -93,7 +93,9 @@ de hoy, «Ayer», o la fecha, en el reloj del negocio); buscador «Filtrar conta
 junto al buscador (en el móvil se abren en una hoja sobre la lista) y con **Aplicar**; 50 por página; primero la
 actividad más reciente. En el móvil la tabla deja a la vista el contacto y la hora del último mensaje; lo demás sale al
 abrir la fila con su flecha. Acción de fila **Abrir** (o tocar la fila): la conversación se abre en un panel encima
-de la lista, que se queda debajo. Quien no ve el contacto de los clientes atiende la bandeja igual (lee, contesta,
+de la lista, que se queda debajo. La conversación abierta tiene su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta; en el panel, **Copiar enlace** (solo el icono) copia esa dirección y avisa
+«Enlace copiado», y el atrás del navegador o del teléfono la cierra y deja la lista como estaba. Quien no ve el contacto de los clientes atiende la bandeja igual (lee, contesta,
 asigna y cambia el estado), pero sin el número: la tabla no tiene «Teléfono», el buscador dice «Filtrar contacto…» y
 solo mira los nombres, el panel no enseña el número y a quien escribió sin nombre lo ve por su número enmascarado, con
 las tres primeras cifras y las cuatro últimas («+346••••2333»), como lo enmascaran las bandejas compartidas. Nadie
@@ -159,7 +161,9 @@ aquí.».
 
 #### Plantilla (hoja)
 Se abre con **Añadir plantilla** («Nueva plantilla») o **Editar** («Editar plantilla — nombre»), encima
-de Ajustes. Campos: **Nombre** («Minúsculas, números y guiones bajos. No se puede cambiar después.»),
+de Ajustes. La que se edita tiene su propia dirección: al recargar o al abrir su enlace vuelve abierta, en el teléfono
+ocupa toda la pantalla y, junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace
+copiado»; el atrás la cierra. Campos: **Nombre** («Minúsculas, números y guiones bajos. No se puede cambiar después.»),
 **Idioma** y **Categoría** (Utilidad o Marketing), **Tipo de cabecera** (Texto, Foto, Vídeo o Documento) con
 **Cabecera (opcional)** si es de texto o, si lleva archivo, **Elegir archivo** (su nube; «Ningún archivo elegido»;
 elegido, su nombre y su peso con **Cambiar archivo**, la misma nube), lo que admite, p. ej. «JPEG o PNG, hasta 5 MB.», y «Meta revisa la
@@ -333,7 +337,8 @@ Pasos:
    adjunto enseña su tipo en el idioma de quien lo lee («Ubicación», «Respuesta de botón»…), y una
    reacción (👍) aparece sobre el mensaje al que responde, sin sumar en **Sin leer**.
 4. Al abrirla, **Sin leer** vuelve a «—»; un mensaje que llega con el hilo abierto también queda leído.
-5. **Cerrar** vuelve a la lista.
+5. **Cerrar**, o el atrás, vuelve a la lista. La conversación tiene su propia dirección: con **Copiar enlace**, en el
+   panel, se manda a otra persona del equipo, que la abre tal cual.
 Entra: la búsqueda, los filtros y la conversación elegida. Quien no ve el contacto de los clientes (BASE-F119) busca y
 nombra la conversación solo por el nombre del contacto o de su ficha, y la lee y la contesta sin ver el número: a quien
 escribió sin nombre lo ve por su número enmascarado («+346••••2333»).
@@ -913,7 +918,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes, Plantilla (hoja)
 Pasos:
-1. En **Ajustes → Plantillas de Meta**, pulsar **Editar** en la fila (o tocarla).
+1. En **Ajustes → Plantillas de Meta**, pulsar **Editar** en la fila (o tocarla). La hoja tiene su propia dirección:
+   con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Cambiar el texto, los ejemplos, la cabecera (también su archivo, que la hoja enseña con su miniatura, con
    **Cambiar archivo**), el pie o los botones (la categoría, solo si Meta la rechazó; el nombre y el idioma no cambian) y pulsar **Guardar y
    enviar a Meta**.
@@ -929,7 +935,9 @@ un momento.»); la que tiene algo que el Hub no sabe escribir, o está desactiva
 Manager, se cambia allí («Esta plantilla se cambia en WhatsApp Manager: el Hub no puede cambiarla.»);
 la categoría de una aprobada: «Meta solo deja cambiar la categoría de una plantilla que ha rechazado.».
 Si el cambio no llega a Meta, la fila dice «Cambios sin enviar: …» con **Volver a enviar a Meta**; lo
-demás, como al crearla.
+demás, como al crearla. El enlace de una plantilla que ya no se puede editar (en revisión, de WhatsApp Manager o
+borrándose) no abre la hoja y avisa «Esta plantilla no se puede editar ahora.»; el de una que ya no existe, «Esa
+plantilla ya no existe.».
 Implicados: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F31 Borrar una plantilla

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { AssistantWriting, EmptyState, FormModal, InlineFeedback, useConfirm, usePageAssistant } from '@erplora/ui/components';
+import {
+  AssistantWriting,
+  CopyLinkButton,
+  EmptyState,
+  FormModal,
+  InlineFeedback,
+  useConfirm,
+  usePageAssistant,
+} from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton, IonChip, IonFooter, IonInput, IonSkeletonText } from '@ionic/vue';
@@ -198,6 +206,11 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
     content-layout="detail-fill"
   >
     <template #actions>
+      <!-- A saved report is at its own address; a notebook not saved yet is only its own person's. -->
+      <CopyLinkButton
+        v-if="notebook.report.value?.saved"
+        data-testid="notebook-copy-link"
+      />
       <TopbarButton
         v-if="canManage"
         icon="ion:checkmark-outline"

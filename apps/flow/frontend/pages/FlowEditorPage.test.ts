@@ -1,5 +1,6 @@
 // The page of a saved automation (`/flow/automations/:id`): follows it live and opens the editor on the
 // tab of the link; one that does not exist says so.
+import { CopyLinkButton } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -55,4 +56,14 @@ describe('FlowEditorPage', () => {
     expect(s.find('flow-editor-missing').text()).toContain('That automation does not exist in this business.');
   });
 
+  it('the automation carries «Copy link» in the bar once it is read: it is at its own address', async () => {
+    const s = await setup();
+    expect(s.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
+    await s.result('flow.flow.detail', FLOW);
+    expect(s.wrapper.findComponent(AppPage).findComponent(CopyLinkButton).attributes('data-testid')).toBe('flow-editor-copy-link');
+    const missing = await setup('/flow/automations/f9');
+    missing.call.push(errorFrame(missing.subId('flow.flow.detail'), 'not_found'));
+    await settle();
+    expect(missing.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
+  });
 });

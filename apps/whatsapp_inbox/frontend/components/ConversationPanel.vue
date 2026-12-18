@@ -1,12 +1,21 @@
 <script setup lang="ts">
 // The open conversation, in a panel above the inbox as the product's «Abrir» opened it
-// (WHATSAPP_INBOX-F05, F07, F10, F35, F36, F37): who it is and their number, its status and «Close»; the
+// (WHATSAPP_INBOX-F05, F07, F10, F35, F36, F37): who it is and their number, its status, «Copy link» and «Close»; the
 // customer card it is joined to («View card», «Unlink») or Customers' own search to join one and
 // «Create card»; «Assigned to» (the team, for whoever may assign anybody) and «Assign to me», which never
 // takes it from somebody else; the status buttons Open / Pending / Closed; the live thread with its notes
 // («View earlier» follows 50 more); the composer; and «Erase this number's data» for owner and admin,
 // asked first naming the number. Opening it leaves it read, and so does a message arriving while open.
-import { type ComboOption, InboxAssignee, type InboxPerson, InboxStatusChoice, InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
+import {
+  type ComboOption,
+  CopyLinkButton,
+  InboxAssignee,
+  type InboxPerson,
+  InboxStatusChoice,
+  InlineFeedback,
+  StatusPill,
+  useConfirm,
+} from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -163,6 +172,11 @@ async function removeNote(note: NoteOut): Promise<void> {
         :label="t(`whatsapp_inbox.status.${conversation.status}`)"
       />
       <span class="wa-detail__spacer" />
+      <CopyLinkButton
+        size="small"
+        fill="clear"
+        data-testid="whatsapp-inbox-detail-copy-link"
+      />
       <ion-button
         size="small"
         fill="clear"

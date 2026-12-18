@@ -1,3 +1,5 @@
+import { CopyLinkButton } from '@erplora/ui/components';
+import { AppPage } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EMPLOYEE, errorFrame, flush, installedApp, leaveInstalledApp, mountBase, subId, tap } from '../__tests__/mount-base';
@@ -233,5 +235,16 @@ describe('PersonPage', () => {
     await m.result(m.net.lastStream(), 'base.person.detail', detail());
     expect(m.wrapper.find('[data-testid="person-error"]').exists()).toBe(false);
     expect(m.wrapper.find('[data-testid="person-data"]').exists()).toBe(true);
+  });
+
+  it('the person carries «Copy link» in the bar once read: the page is at its own address', async () => {
+    const m = await open();
+    expect(m.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
+    await m.result(m.call, 'base.person.detail', detail());
+    expect(m.wrapper.findComponent(AppPage).findComponent(CopyLinkButton).attributes('data-testid')).toBe('person-copy-link');
+    const gone = await open();
+    gone.call.push(errorFrame(subId(gone.client, 'base.person.detail'), 'base.person_not_found'));
+    await flush();
+    expect(gone.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
   });
 });
