@@ -7,7 +7,7 @@ interface Mounted {
   live: () => Promise<unknown>;
   reopen: () => Promise<unknown>;
   params: (operation: never) => Record<string, unknown>[];
-  result: (operation: never, data: unknown) => Promise<unknown>;
+  result: (operation: never, data: unknown, match: Record<string, unknown>) => Promise<unknown>;
 }
 
 export interface EmptiedPageScreen {
@@ -22,10 +22,12 @@ export function itStepsBackFromAnEmptiedPage(screen: EmptiedPageScreen): void {
   it('a page emptied by changes elsewhere steps back to the last page that has rows', async () => {
     const list = screen.list as never;
     const m = await screen.mount(`${screen.path}?page=3`);
+    // The table's windows are the subscriptions with an offset: a figure over the table may follow the same list.
+    const offsets = () => m.params(list).flatMap((params) => (params.offset === undefined ? [] : [params.offset]));
     await m.live();
-    expect(m.params(list).map((params) => params.offset)).toEqual([100]);
-    await m.result(list, { rows: [], total: 60, limit: 50, offset: 100 });
+    expect(offsets()).toEqual([100]);
+    await m.result(list, { rows: [], total: 60, limit: 50, offset: 100 }, { offset: 100 });
     await m.reopen();
-    expect(m.params(list).map((params) => params.offset)).toEqual([50]);
+    expect(offsets()).toEqual([50]);
   });
 }

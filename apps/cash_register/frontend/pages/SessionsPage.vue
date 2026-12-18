@@ -31,13 +31,14 @@ import CountModal from '../components/CountModal.vue';
 import MovementModal from '../components/MovementModal.vue';
 import OpenSessionModal from '../components/OpenSessionModal.vue';
 import UnassignedModal from '../components/UnassignedModal.vue';
-import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, formatMoney, formatSignedMoney, useBusinessMoney } from '../lib/money';
 import { AMOUNT_FILTERS, AMOUNT_RANGES, filterParams, filtersInUse, SESSION_STATUSES, SIGNED } from '../lib/sessionFilters';
 import type { CountType } from '../operations/fields';
-import type { SessionRow } from '../operations/sessions';
+import type { SessionListIn, SessionRow } from '../operations/sessions';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('cash_register');
 
@@ -55,15 +56,16 @@ const router = useRouter();
 const current = useLive('cash_register.session.current', {});
 /** The table's filters (its funnel), as typed: the amounts in the business's money. A filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
-const table = useServerTable('cash_register.session.list', {
-  sort: 'opened_at',
-  dir: 'desc',
+const table = useServerTable({
+  sort: '-opened_at',
+  sortForm: 'split',
   maxSearch: 24,
   filters: () => filterParams(filters.value, business.value),
   // Only the filters that really apply narrow the list (an amount it cannot read does not).
   narrowed: () => filtersInUse(filters.value, business.value) > 0,
 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, error, refresh } = useLiveList('cash_register.session.list', () => table.query.value as SessionListIn, () => table.windows.value);
+table.followResult(result);
 
 /** The failures that replace the list with a notice: the app is off here, or the person may not look. */
 const blocked = computed(() => (error.value?.code === 'app_inactive' || error.value?.code === 'permission_denied' ? error.value.code : null));
