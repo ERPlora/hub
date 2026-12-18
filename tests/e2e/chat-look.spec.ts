@@ -17,12 +17,13 @@
 //   - with reCAPTCHA on (its block and Google's script stood in for: the stack runs with it off), Google's words and
 //     links stand under the box, on the page and in the window, in place of its badge.
 // Each size is captured: the website, the chat page and the window over the website.
-import { type BrowserContext, expect, type FrameLocator, type Locator, type Page, test } from '@playwright/test';
+import { expect, type FrameLocator, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import {
   androidPhone,
   boxAboveTheKeyboard,
+  cardFills,
   composerBox,
   contrastOnScreen,
   emailField,
@@ -35,6 +36,7 @@ import {
   teamAt,
   visitorWrites,
   websiteChatSpec,
+  withRecaptcha,
   writeWithEmail,
 } from './chat-helpers';
 import { horizontalOverflow, THREE_SIZES } from './page-on-view';
@@ -213,32 +215,6 @@ test('CHAT-F06: a notice reads in the colours of the website’s mode, also when
   }
 });
 
-/** The chat page as served with reCAPTCHA on (the stack runs with it off): its door's block names a site key, and
- *  Google's script is a stand-in that answers at once. The block is rewritten once the HTML is parsed, before the
- *  page's module runs; a page handed over by `route.fulfill` would lose its right to reach Vite on the loopback. A
- *  script's text is a Trusted Types sink: the block becomes an element of its own with the same id, which the page
- *  reads alike. */
-async function withRecaptcha(context: BrowserContext): Promise<void> {
-  await context.addInitScript(() => {
-    document.addEventListener('readystatechange', () => {
-      const served = document.getElementById('public-door');
-      if (document.readyState !== 'interactive' || !served) return;
-      const recaptcha = { site_key: 'e2e-site-key', actions: { 'chat.public.send': 'chat_public_send' } };
-      const block = document.createElement('div');
-      block.id = 'public-door';
-      block.hidden = true;
-      block.textContent = JSON.stringify({ ...JSON.parse(served.textContent ?? '{}'), recaptcha });
-      served.replaceWith(block);
-    });
-  });
-  await context.route('https://www.google.com/recaptcha/**', (route) =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: 'window.grecaptcha = { enterprise: { ready: (done) => done(), execute: async () => "e2e-token" } };',
-    }),
-  );
-}
-
 test('CHAT-F06 CHAT-F20: with reCAPTCHA on, Google’s words stand under the box instead of its badge, on the page and in the window', async ({ browser }) => {
   forgetWebsiteAnswer('chat');
   const context = await browser.newContext({ locale: 'es-ES', viewport: PHONE });
@@ -250,6 +226,7 @@ test('CHAT-F06 CHAT-F20: with reCAPTCHA on, Google’s words stand under the box
     await expect(words).toHaveText(/protegido por reCAPTCHA.*Política de privacidad.*Condiciones del servicio de Google/);
     await expect(words.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute('href', 'https://policies.google.com/privacy');
     await expect(words.getByRole('link', { name: 'Condiciones del servicio' })).toHaveAttribute('href', 'https://policies.google.com/terms');
+    await expect(page.locator('.grecaptcha-badge'), 'Google’s badge, in the body, out of sight').toBeHidden();
     for (const size of THREE_SIZES) {
       await page.setViewportSize(size);
       await inSightUncovered(composerBox(page), `with reCAPTCHA, ${size.label}`);
@@ -257,10 +234,19 @@ test('CHAT-F06 CHAT-F20: with reCAPTCHA on, Google’s words stand under the box
       await capture(page, `chat-look-recaptcha-page-${size.label}`);
     }
     await page.goto(`${A}/`);
-    await page.locator('button[data-ep-chat]').click();
-    await expect(chatWindow(page)).toHaveClass(/\bshow\b/);
-    await expect(inWindow(page).getByTestId('chat-recaptcha')).toBeVisible();
-    await capture(page, `chat-look-recaptcha-window-${THREE_SIZES.at(-1)!.label}`);
+    for (const size of [THREE_SIZES[0], THREE_SIZES.at(-1)!]) {
+      await page.setViewportSize(size);
+      await page.locator('button[data-ep-chat]').click();
+      await expect(chatWindow(page)).toHaveClass(/\bshow\b/);
+      const chat = inWindow(page);
+      await expect(chat.getByTestId('chat-recaptcha')).toBeVisible();
+      await expect(chat.locator('.grecaptcha-badge')).toHaveCount(1);
+      const frame = (await chatWindow(page).locator('iframe').boundingBox())!;
+      await cardFills(chat.getByTestId('chat-door'), frame.height, `the window with Google’s badge, ${size.label}`);
+      await capture(page, `chat-look-recaptcha-window-${size.label}`);
+      await chat.getByTestId('chat-door-close').click();
+      await expect(chatWindow(page)).toBeHidden();
+    }
   } finally {
     await context.close();
   }

@@ -68,7 +68,8 @@ def test_inside_the_site_s_window_only_its_colours_and_letters(hub_a):
     assert HEAD in page and WEBSITE_JS not in page
     assert '<html lang="en" data-bs-theme="dark" data-ep-mode="dark">' in page
     assert re.search(r'<body class="ws-bold\b', page)
-    assert re.search(r'<main\b[^>]*\bdata-ep-page\b[^>]*></main>', page)
+    # The window's page fills it, whatever a script adds to the body after it (Google's badge).
+    assert re.search(r'<main\b[^>]*\bdata-ep-page="fill"[^>]*></main>', page)
 
 
 @pytest.mark.parametrize("template", sorted(TEMPLATES))

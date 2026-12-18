@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LOOK } from '../../../../base/frontend/__tests__/public-look';
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
-import { CLOSE_WINDOW } from '../../../../base/frontend/lib/public-window';
+import { CLOSE_WINDOW, PAGE_SHOWN } from '../../../../base/frontend/lib/public-window';
 import type { PublicLook } from '../../../../base/frontend/lib/public-look';
 import { type DoorAnswer, fakeDoor, mountPage, settle, startAsCarmen, writeMessage } from '../__tests__/mount-page';
 import { type ConversationLink, NO_LINK } from '../composables/useConversationKey';
@@ -100,6 +100,17 @@ describe('ChatPage', () => {
     vi.stubGlobal('frameElement', document.createElement('iframe'));
     await s.press('chat-door-close');
     expect(posted).toHaveBeenCalledWith(CLOSE_WINDOW, window.location.origin);
+  });
+
+  it('in the website’s window, tells the website once it shows, with its own close button; alone, tells nobody', async () => {
+    const posted = vi.spyOn(window.parent, 'postMessage');
+    vi.stubGlobal('frameElement', document.createElement('iframe'));
+    const s = await open({ 'chat.public.page': () => new Promise(() => undefined) }, { look: SITE, framed: true });
+    expect(s.find('chat-door-close').exists()).toBe(true);
+    expect(posted).toHaveBeenCalledWith(PAGE_SHOWN, window.location.origin);
+    posted.mockClear();
+    await open({ 'chat.public.page': PAGE });
+    expect(posted).not.toHaveBeenCalled();
   });
 
   it('in the website’s window, Escape asks it to close too', async () => {

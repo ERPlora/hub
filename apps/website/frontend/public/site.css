@@ -338,6 +338,16 @@ body:has(> .ws-chat) > footer > .container {
 /* The chat's window: one card, the chat page in a frame that fills the window's box and paints its one header, on the
    same page colour; the box's rounded corners clip it (`overflow-hidden`). From the tablet up, as tall as the page lets
    it (up to 45rem); on a phone, Bootstrap's full screen (`modal-fullscreen-sm-down`). */
+/* The window's own close button, over the frame's top right corner, where the page's own comes once it shows (chat.ts
+   hides this one then): a page that never comes (a slow network, a page that does not answer) still lets the visitor
+   out, also on a phone, where the window fills the screen. */
+.ws-chat-close {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 1rem;
+  z-index: 1;
+}
+
 .ws-chat-frame {
   flex: 1 1 auto;
   inline-size: 100%;

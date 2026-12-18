@@ -98,7 +98,7 @@ function shownAs(attachment: SupportChatAttachment): AttachmentKind {
           @click="emit('openAttachment', attachment, $event)"
         >
           <span
-            class="chat-icon chat-icon-file"
+            class="ws-icon chat-icon-file"
             aria-hidden="true"
           />
           <span class="text-truncate">{{ attachment.name }}</span>

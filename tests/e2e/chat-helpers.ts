@@ -225,6 +225,43 @@ export async function sentOnThePhone(scope: Page | Locator, page: Page, sent: { 
   expect(await page.evaluate(() => window.scrollY), 'the page at the top of its screen').toBe(0);
 }
 
+/** The chat page as served with reCAPTCHA on (the stack runs with it off): its door's block names a site key, and
+ *  Google's script is a stand-in that answers at once and, as Google's does, puts its badge in a box of its own at the
+ *  end of the body. The block is rewritten once the HTML is parsed, before the page's module runs; a page handed over
+ *  by `route.fulfill` would lose its right to reach Vite on the loopback. A script's text is a Trusted Types sink: the
+ *  block becomes an element of its own with the same id, which the page reads alike. */
+export async function withRecaptcha(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => {
+    document.addEventListener('readystatechange', () => {
+      const served = document.getElementById('public-door');
+      if (document.readyState !== 'interactive' || !served) return;
+      const recaptcha = { site_key: 'e2e-site-key', actions: { 'chat.public.send': 'chat_public_send' } };
+      const block = document.createElement('div');
+      block.id = 'public-door';
+      block.hidden = true;
+      block.textContent = JSON.stringify({ ...JSON.parse(served.textContent ?? '{}'), recaptcha });
+      served.replaceWith(block);
+    });
+  });
+  const google = [
+    'window.grecaptcha = { enterprise: { ready: (done) => done(), execute: async () => "e2e-token" } };',
+    'const holder = document.createElement("div");',
+    'const badge = document.createElement("div");',
+    'badge.className = "grecaptcha-badge";',
+    'badge.style.cssText = "width: 256px; height: 60px; position: fixed; bottom: 14px; right: 14px";',
+    'holder.append(badge);',
+    'document.body.append(holder);',
+  ].join('\n');
+  await context.route('https://www.google.com/recaptcha/**', (route) => route.fulfill({ contentType: 'text/javascript', body: google }));
+}
+
+/** The chat page's card takes the `height` it is given but for `room` (a page's own margins), whatever the body holds
+ *  after it. */
+export async function cardFills(card: Locator, height: number, where: string, room = 1): Promise<void> {
+  const box = (await card.boundingBox())!;
+  expect(box.height, `the card fills the page, ${where}`).toBeGreaterThanOrEqual(height - room);
+}
+
 /** WCAG contrast of `part`'s text (or icon) against what shows behind it: its ancestors' backgrounds, those that let
  *  the one under them show through laid over it. */
 export function contrastOnScreen(part: Locator): Promise<number> {

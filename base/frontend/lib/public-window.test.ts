@@ -1,8 +1,9 @@
 // A public page inside its business's website's own window (the chat's, a frame of the same host): it knows it is one,
-// and its close button and its Escape ask the website to close the window, to that same site only.
+// it tells the website once it shows (with its own close button), and its close button and its Escape ask the website
+// to close the window, to that same site only.
 import { describe, expect, it, vi } from 'vitest';
 
-import { CLOSE_WINDOW, closeTheWindow, inTheWindow } from './public-window';
+import { CLOSE_WINDOW, closeTheWindow, inTheWindow, PAGE_SHOWN, pageShown } from './public-window';
 
 function framed(frameElement: Element | null) {
   const postMessage = vi.fn();
@@ -26,6 +27,13 @@ describe('public window', () => {
   it('asks nothing outside the window', () => {
     const { win, postMessage } = framed(null);
     closeTheWindow(win);
+    pageShown(win);
     expect(postMessage).not.toHaveBeenCalled();
+  });
+
+  it('tells its own site’s window that it shows', () => {
+    const { win, postMessage } = framed(document.createElement('iframe'));
+    pageShown(win);
+    expect(postMessage).toHaveBeenCalledWith(PAGE_SHOWN, 'https://a.erplora.com');
   });
 });

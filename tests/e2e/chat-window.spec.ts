@@ -8,9 +8,11 @@
 // again their conversation is still there. On a phone the window fills the screen. «Chat» in the bar and in the footer
 // opens the same window, and closing it leaves the visitor where they were. In the window each answer of the team rings,
 // the tap on the website being enough for the browser to let it sound; closed, it rings nothing, then or when it opens
-// again. Captured open at the three sizes, in Spanish.
+// again. While the chat page loads, or when it does not answer, the window keeps a close button of its own, also on a
+// phone. Captured open at the three sizes, in Spanish.
 import { expect, type Frame, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { A } from './stack';
 import {
   atEachSize,
@@ -91,7 +93,8 @@ test('CHAT-F20: the website’s button opens the chat in a window over it, loade
     await expect(chatWindow(page)).toBeHidden();
     await openWindow(page);
     await expect(frame(page)).toHaveAttribute('title', `Escribir a ${BUSINESS}`);
-    await expect(chatWindow(page).locator('.modal-header, .btn-close'), 'the window has no header of its own').toHaveCount(0);
+    await expect(chatWindow(page).locator('.modal-header'), 'the window has no header of its own').toHaveCount(0);
+    await expect(chatWindow(page).locator('[data-ep-chat-close]'), 'nor its own close button, once the page shows').toBeHidden();
     const close = chat(page).getByTestId('chat-door-close');
     await expect(close).toHaveAttribute('aria-label', 'Cerrar');
     await expect(close).toHaveText('');
@@ -139,6 +142,50 @@ test('CHAT-F20: on a phone the window fills the screen, with its close button at
     expect(close!.y, 'the close button at the top').toBeLessThan(64);
     await closeWindow(page);
     await expect(button(page)).toBeVisible();
+  } finally {
+    await visitor.context.close();
+  }
+});
+
+test('CHAT-F20: on a phone, while the chat page loads or when it does not answer, the window has a close button of its own', async ({ browser }) => {
+  forgetWebsiteAnswer('chat');
+  const visitor = await customerBrowser(browser, PHONE);
+  const ownClose = (page: Page) => chatWindow(page).locator('[data-ep-chat-close]');
+  try {
+    const { page } = visitor;
+    let answer: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => (answer = resolve));
+    await page.route(/\/chat\?embed=1$/, async (route) => {
+      await answered;
+      await route.continue();
+    });
+    await page.goto(`${A}/`);
+    await openWindow(page);
+    await expect(ownClose(page), 'the window’s own, while the chat is on its way').toBeVisible();
+    await expect(ownClose(page)).toHaveAttribute('aria-label', 'Cerrar');
+    await capture(page, 'chat-window-loading-390');
+    await ownClose(page).click();
+    await expect(chatWindow(page)).toBeHidden();
+    answer();
+
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await page.route(/\/chat\?embed=1$/, (route) =>
+      route.fulfill({ status: 503, contentType: 'text/html', body: '<!doctype html><title>503</title><p>Service Unavailable</p>' }),
+    );
+    await page.reload();
+    await openWindow(page);
+    await expect(chat(page)).toContainText('Service Unavailable');
+    await expect(ownClose(page), 'the window’s own, when the page does not answer').toBeVisible();
+    await capture(page, 'chat-window-503-390');
+    await page.keyboard.press('Escape');
+    await expect(chatWindow(page), 'Escape closes it too').toBeHidden();
+
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await page.reload();
+    await openWindow(page);
+    await expect(chat(page).getByTestId('chat-door-close')).toBeVisible();
+    await expect(ownClose(page), 'once the page shows, one header and one close button').toBeHidden();
+    await closeWindow(page);
   } finally {
     await visitor.context.close();
   }

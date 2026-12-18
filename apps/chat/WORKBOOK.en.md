@@ -175,7 +175,7 @@ Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two car
 At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:381842eef2d5 -->
+<!-- from WORKBOOK.md sha256:01b815a87d7c -->
 Page `/chat` on the business's address (`<business>.erplora.com/chat`), for anyone, without signing in or seeing
 anything of the team; the link of an email opens it at `<business>.erplora.com/chat/<link>`, and the website's button,
 in a window over the website. It is a single card with a single header: at the top, the business's logo and name and
@@ -190,7 +190,7 @@ light or dark like the device. The website's window is the same card, with the w
 corners and a single background: in its header, in one row, the logo and the name of the website's bar, "Chat" and the
 close button, only with its icon ("Close" in its label), white or black depending on the website's theme; without the
 bar, the footer or the arrow. **Esc** closes it too, and on closing it the focus goes back to the button that opened
-it.
+it. While the chat page loads, or if it does not answer, the window carries its own close button in that same corner.
 
 1. **The first time**, the empty conversation, "How can we help you?", with **Email** above the box to write in. Below,
    who uses their data: "Your details will be used by <business> to answer you, and ERPlora will process them on behalf
@@ -703,7 +703,7 @@ box, the reason, with what was written and its files kept.
 Involved: CHAT-F07, CHAT-F08, CHAT-F10
 
 ### CHAT-F20 Open the chat in a window from the website
-<!-- from WORKBOOK.md sha256:35c72a6db0f7 -->
+<!-- from WORKBOOK.md sha256:925209ddf816 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -725,8 +725,9 @@ Steps:
    website on its own domain.
 In: the published website, the button visible and the chat open.
 Out: the same as on the chat page.
-If it fails: inside the window, the same notices as on the chat page; with the button hidden or the chat closed, the
-website carries neither the button nor "Chat".
+If it fails: inside the window, the same notices as on the chat page; if the chat page is slow or does not answer, the
+window carries its own close button and **Esc** closes it; with the button hidden or the chat closed, the website
+carries neither the button nor "Chat".
 Involved: CHAT-F05, CHAT-F06, CHAT-F24, WEBSITE-F10
 
 ### CHAT-F21 Open the chat from the Hub's top bar

@@ -620,12 +620,14 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   mientras su respuesta dice `website_button`. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no
   pinta el trazo de `chatbubbles-outline`. En la dirección del negocio (`render_site` sin `hub_address`) es un botón que
   abre una ventana de Bootstrap (`modal`, `modal-fullscreen-sm-down`) por sus atributos `data-bs-*`, sin script en la
-  página, sin cabecera propia: su caja (`modal-content`, `overflow-hidden` para que sus esquinas recorten el marco) solo
+  página, sin cabecera propia: su caja (`modal-content`, `overflow-hidden` para que sus esquinas recorten el marco)
   lleva un `iframe` con la dirección de la página tal como la viste la ventana (`/chat?embed=1`) en `data-src`, y la
-  página pinta la única cabecera, con su botón de cerrar. El paquete de la web (`frontend/website.ts`) importa el
-  `modal` de Bootstrap y `frontend/public/chat.ts`, que le pone la dirección al marco al acercar el puntero, tocar o
-  enfocar el botón o «Chat» o, como mucho, al abrirse (`show.bs.modal`), le da el foco al abrirse y cierra la ventana
-  cuando la página de su marco, de su mismo origen, se lo pide (`postMessage`). La CSP de la página no cambia: su
+  página pinta la única cabecera, con su botón de cerrar; hasta que dice que se ve, la caja enseña su propio
+  `btn-close` (`data-bs-dismiss`, «Cerrar»/«Close», `ws-chat-close`) sobre esa esquina. El paquete de la web
+  (`frontend/website.ts`) importa el `modal` de Bootstrap y `frontend/public/chat.ts`, que le pone la dirección al marco
+  al acercar el puntero, tocar o enfocar el botón o «Chat» o, como mucho, al abrirse (`show.bs.modal`), esconde el
+  cierre propio y le da el foco al marco cuando la página dice que se ve, y cierra la ventana cuando la página de su
+  marco, de su mismo origen, se lo pide (`postMessage`). La CSP de la página no cambia: su
   `default-src 'self'` ya deja enmarcar el mismo host. En el dominio propio es el enlace de siempre.
 - **La página de otra app con su propio paquete** (`wear.py`, `base.public_home.wear`): la del chat. La web la viste
   con su misma plantilla (`templates/website/wear.html`, que extiende la del diseño publicado y cambia sus bloques

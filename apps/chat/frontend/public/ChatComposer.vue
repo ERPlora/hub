@@ -188,7 +188,7 @@ function keydown(event: KeyboardEvent): void {
         @click="picker?.click()"
       >
         <span
-          class="chat-icon chat-icon-attach"
+          class="ws-icon chat-icon-attach"
           aria-hidden="true"
         />
       </button>
@@ -231,7 +231,7 @@ function keydown(event: KeyboardEvent): void {
         />
         <span
           v-else
-          class="chat-icon chat-icon-send"
+          class="ws-icon chat-icon-send"
           aria-hidden="true"
         />
       </button>

@@ -19,6 +19,7 @@ import {
   atEachSize,
   boxAboveTheKeyboard,
   BUSINESS,
+  cardFills,
   CHAT_PAGE,
   chatPage,
   chatSpec,
@@ -27,11 +28,13 @@ import {
   conversationOf,
   customerBrowser,
   customerMessageEmail,
+  DESK,
   draftFiles,
   emailField,
   emailLink,
   expectRoomInFrame,
   forgetChatLimits,
+  inSightUncovered,
   keptKey,
   messagesBy,
   openChat,
@@ -43,8 +46,10 @@ import {
   sentOnThePhone,
   startChat,
   teamAt,
+  withRecaptcha,
   writeWithEmail,
 } from './chat-helpers';
+import { THREE_SIZES } from './page-on-view';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -103,6 +108,27 @@ test('CHAT-F06: on an Android phone, without a website, the box to write in stay
     await sentOnThePhone(page, page, { email: `movil.${Date.now()}@cliente.example`, text: '¿A qué hora abrís mañana?' });
     await expect(page.getByTestId('chat-door-title')).toBeInViewport({ ratio: 1 });
     await capture(page, 'chat-phone-sent');
+  } finally {
+    await context.close();
+  }
+});
+
+test('CHAT-F06: with reCAPTCHA on, without a website, the card still fills the page and Google’s words stand under the box', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'es-ES', viewport: DESK });
+  try {
+    await withRecaptcha(context);
+    const page = await context.newPage();
+    await openChat(page);
+    await expect(chatPage(page).getByTestId('chat-recaptcha')).toBeVisible();
+    await expect(page.locator('.grecaptcha-badge')).toHaveCount(1);
+    await expect(page.locator('.grecaptcha-badge')).toBeHidden();
+    for (const size of THREE_SIZES) {
+      await page.setViewportSize(size);
+      // From the tablet up the page keeps 1.5rem around the card.
+      await cardFills(chatPage(page).getByTestId('chat-door'), size.height, `with Google’s badge, ${size.label}`, size.width >= 768 ? 49 : 1);
+      await inSightUncovered(composerBox(page), `with Google’s badge, ${size.label}`);
+      await capture(page, `chat-recaptcha-${size.label}`);
+    }
   } finally {
     await context.close();
   }

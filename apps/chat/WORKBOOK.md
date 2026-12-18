@@ -184,7 +184,8 @@ usa), y «Chat». Sin web publicada, la tarjeta lleva el aspecto propio del nave
 La ventana de la web es la misma tarjeta, con los colores, las letras y las esquinas redondeadas de la web y un solo
 fondo: en su cabecera, en una fila, el logo y el nombre de la barra de la web, «Chat» y el botón de cerrar, solo con su
 icono («Cerrar» en su etiqueta), blanco o negro según el tema de la web; sin la barra, el pie ni la flecha. **Esc** también
-la cierra, y al cerrarse se vuelve al botón que la abrió.
+la cierra, y al cerrarse se vuelve al botón que la abrió. Mientras la página del chat se carga, o si no contesta, la
+ventana lleva su propio botón de cerrar en esa misma esquina.
 
 1. **La primera vez**, la conversación vacía, «¿En qué podemos ayudarte?», con **Correo electrónico** encima del cuadro
    para escribir. Debajo, quién usa sus datos: «Tus datos los usará <negocio> para contestarte, y ERPlora los tratará
@@ -687,8 +688,9 @@ Pasos:
    dominio propio.
 Entra: la web publicada, el botón visible y el chat abierto.
 Sale: lo mismo que en la página del chat.
-Si falla: dentro de la ventana, los mismos avisos que en la página del chat; con el botón oculto o el chat cerrado, la
-web no lleva ni el botón ni «Chat».
+Si falla: dentro de la ventana, los mismos avisos que en la página del chat; si la página del chat tarda o no contesta,
+la ventana lleva su propio botón de cerrar y **Esc** la cierra; con el botón oculto o el chat cerrado, la web no lleva
+ni el botón ni «Chat».
 Implicados: CHAT-F05, CHAT-F06, CHAT-F24, WEBSITE-F10
 
 ### CHAT-F21 Abrir el chat desde la barra superior del Hub
@@ -1097,16 +1099,19 @@ Todas las claves son UUIDv7.
   el shell ni los componentes del Hub: la lógica son los mismos composables del Chat, y de `@erplora/ui` solo toma sus
   ficheros puros (`apps/chat/frontend/lib/ui-parts.ts`: el hilo por días, los límites de archivos, el `Chime`, las
   palabras de `supportChat`), porque las entradas del paquete arrastran Ionic y los estilos del Hub. La prueba
-  `frontend/chat-page.test.ts` recorre lo que importa y falla con Ionic, el shell, los componentes o la SPA. Baja unos
-  130 KB comprimidos (40 de ellos, Bootstrap y la hoja de la web, los mismos ficheros que la web ya bajó), frente a los
-  unos 780 KB de la SPA entera que bajaba antes.
+  `frontend/chat-page.test.ts` recorre lo que importa y falla con Ionic, el shell, los componentes o la SPA, y el
+  propio `pnpm build` falla si lo que sale para la página lo trae, o trae `vue-router`, que va en un trozo propio
+  (`hub:chat-page-light` y `hub:router-apart` de `vite.config.ts`). Baja unos 117 KB comprimidos (40 de ellos, Bootstrap
+  y la hoja de la web, los mismos ficheros que la web ya bajó), frente a los unos 780 KB de la SPA entera que bajaba
+  antes.
 - **El aspecto de la web.** Con la web publicada, la web viste la página (`base.public_home.wear`,
   `apps/website/wear.py`): su propia plantilla (`website/wear.html`) con su barra y su pie, sus colores, sus letras y su
   modo, y en lugar de sus secciones el `<main data-ep-page>` vacío que llena el paquete; los enlaces de las secciones
   llevan a `/#<sección>` y «Chat» es esta página, marcada, sin botón redondo. La tarjeta ocupa la pantalla bajo la barra
   con el alto de la página, no con unidades de pantalla (`ws-screen` de `site.css`), y el pie queda debajo. La vista
   pide `interactive-widget=resizes-content`, así que en Android el teclado deja a la página solo lo que hay encima y el
-  cuadro sigue a la vista. Sin web, la puerta sirve `base/public_page.html`, Bootstrap neutro que sigue el claro u
+  cuadro sigue a la vista. Un `<main data-ep-page="fill">` (la página sola y la de la ventana) ocupa toda la página
+  aunque un script añada algo al `body` después, como la insignia de Google. Sin web, la puerta sirve `base/public_page.html`, Bootstrap neutro que sigue el claro u
   oscuro del dispositivo.
 - **La ventana en la web.** En la dirección del negocio en erplora.com, el botón de la web
   (`apps/website/templates/website/_chat_button.html`) es una ventana de Bootstrap (`modal`, a pantalla completa en el
@@ -1115,9 +1120,12 @@ Todas las claves son UUIDv7.
   los colores y las letras de la web) y su cabecera, con el botón de cerrar (`btn-close` de Bootstrap, que se vuelve
   blanco con el tema oscuro). Cerrar o **Esc** dentro del marco mandan un `postMessage` a la web de su mismo origen
   (`base/frontend/lib/public-window.ts`), y la web (`apps/website/frontend/public/chat.ts`) cierra la ventana solo si
-  el mensaje viene de su marco y de su origen; Bootstrap devuelve el foco al botón. La web pone la dirección al marco
-  al acercar el puntero, tocar o enfocar el botón o «Chat» (`pointerenter`, `pointerdown`, `focus`) o, como mucho, al
-  abrirse (`show.bs.modal`), y le da el foco al abrirse. Es un `iframe` y no un script porque la web es HTML guardado
+  el mensaje viene de su marco y de su origen, también si llega mientras se abre (Bootstrap lo ignoraría); Bootstrap
+  devuelve el foco al botón. Hasta que la página dice que se ve (otro `postMessage`, al montarse), la ventana lleva su
+  propio `btn-close` (`data-ep-chat-close`, sobre la esquina del marco) y el foco, donde Esc la cierra: una página que
+  tarda, contesta 404 o 503 o no llega no deja atrapado a nadie; una carga del marco que no trae la página lo vuelve a
+  enseñar. La web pone la dirección al marco al acercar el puntero, tocar o enfocar el botón o «Chat» (`pointerenter`,
+  `pointerdown`, `focus`) o, como mucho, al abrirse (`show.bs.modal`), y le da el foco cuando la página ya se ve. Es un `iframe` y no un script porque la web es HTML guardado
   en la caché y compartido, sin cookie ni nonce, y las llamadas de la puerta piden la cookie de CSRF que deja la página
   del chat. El Chat declara su página en `public_framed`: la puerta deja que la enmarque solo su propio host
   (`frame-ancestors 'self'` y `X-Frame-Options: SAMEORIGIN`). La insignia de reCAPTCHA se esconde

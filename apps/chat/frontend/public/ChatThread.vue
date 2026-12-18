@@ -77,7 +77,7 @@ defineExpose({ stick });
         data-testid="support-chat-empty"
       >
         <span
-          class="chat-icon chat-icon-chat display-6 d-block mx-auto mb-2"
+          class="ws-icon ws-icon-chat display-6 d-block mx-auto mb-2"
           aria-hidden="true"
         />
         <p class="h5 text-body mb-0">

@@ -79,14 +79,10 @@ describe('the look of the website on a public page', () => {
     });
   });
 
-  it('the fields Ionic paints on its light colour (the box to write a message in) take the site’s surface, in each mode', () => {
-    expect(lookStyle(LOOK, false)).toMatchObject({
-      '--ion-color-light': '#f6ece2',
-      '--ion-color-light-rgb': '246, 236, 226',
-      '--ion-color-light-contrast': '#2a1d15',
-      '--ion-color-light-contrast-rgb': '42, 29, 21',
-    });
-    expect(lookStyle(LOOK, true)).toMatchObject({ '--ion-color-light': '#241912', '--ion-color-light-contrast': '#f5ebe2' });
+  it('leaves Ionic’s «light» colour as the theme’s: no page that wears the look paints a field in it', () => {
+    for (const dark of [false, true]) {
+      expect(Object.keys(lookStyle(LOOK, dark)).filter((name) => name.startsWith('--ion-color-light'))).toEqual([]);
+    }
   });
 
   it('a notice wears the theme’s colours of its tone in the mode the website shows, not in the device’s', () => {

@@ -59,6 +59,8 @@ def test_without_a_published_website_it_is_a_neutral_page_that_follows_the_devic
     worn_by(monkeypatch, lambda head, embed: None)
     page = client.get("/chat", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es").content.decode()
     assert re.search(r'<html lang="es" data-bs-theme="light" data-ep-mode="auto">', page)
+    # The page fills the screen, whatever a script adds to the body after it (Google's badge).
+    assert '<main data-ep-page="fill"></main>' in page
     assert '<meta name="color-scheme" content="light dark">' in page
     assert "<style" not in page
     # The Hub's own icons, as the SPA's: the browser asks nobody for /favicon.ico.

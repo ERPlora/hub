@@ -2,9 +2,7 @@
 // one: the site's bar (its logo and name back to the website, its links, the open page marked, behind «Menu» on a narrow
 // screen, and «Log in»), the page itself, and the site's footer (its name, its line, its links, «Log in» and the credit),
 // all in the site's colours and letters and with its template's character (Bold's bar and footer are always dark).
-// Without a published website it is the page alone, as the app paints it. A page that is a screen of its own (the chat)
-// takes the screen under the bar, with the footer below it; one inside the website's own window wears the site's
-// colours and letters without its bar and footer, which the website around it already shows.
+// Without a published website it is the page alone, as the app paints it.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 

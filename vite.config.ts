@@ -3,13 +3,14 @@
 // (`VITE_DEV_PORT` moves it)
 // and `…/static/spa/frontend/main.ts` (Vite applies `base` in dev too); in production Django reads
 // `frontend/dist/.vite/manifest.json` and links `/static/spa/assets/…` (WhiteNoise). A second entry,
-// `frontend/website.ts`, is the public website of a hub (`base/templatetags/hub_assets.py`).
-// `manage.py runserver` starts this dev server (`LIVE["vite"]`); `--novite` skips it.
+// `frontend/website.ts`, is the public website of a hub (`base/templatetags/hub_assets.py`), and a third,
+// `frontend/chat-page.ts`, the chat page's light bundle (base/public_page.py), which the build keeps free of Ionic, the
+// shell and the SPA. `manage.py runserver` starts this dev server (`LIVE["vite"]`); `--novite` skips it.
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { erploraVite } from '@erplora/ui/vite';
-import { defaultAllowedOrigins } from 'vite';
+import { defaultAllowedOrigins, type Plugin, type Rollup } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 import { loadScale } from './vitest.load';
@@ -22,6 +23,58 @@ if (!Number.isInteger(DEV_PORT) || DEV_PORT <= 0 || DEV_PORT >= 65536) {
   throw new Error(`VITE_DEV_PORT must be a TCP port, not ${process.env.VITE_DEV_PORT}.`);
 }
 
+const VUE_ROUTER = /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?vue-router\//;
+/** What the chat page's light bundle never brings: Ionic, vue-router, the shell's and the components' entries of
+ *  @erplora/ui (they bring Ionic and the Hub's styles) and the SPA. */
+const NOT_ON_THE_CHAT_PAGE =
+  /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:@ionic\/|vue-router\/)|\/packages\/ui\/src\/(?:shell|components)\/index\.ts$|\/frontend\/main\.ts$/;
+
+/** vue-router in a chunk of its own, after the shared plugins put it in `vendor-vue`, which the chat page shares: only
+ *  the SPA routes. */
+function routerApart(): Plugin {
+  return {
+    name: 'hub:router-apart',
+    config(current) {
+      const output = current.build?.rollupOptions?.output;
+      const grouped = output && !Array.isArray(output) ? output.manualChunks : undefined;
+      if (typeof grouped !== 'function') return undefined;
+      const apart: Rollup.GetManualChunk = (id, meta) => (VUE_ROUTER.test(id) ? 'vendor-router' : grouped(id, meta));
+      return { build: { rollupOptions: { output: { manualChunks: apart } } } };
+    },
+  };
+}
+
+/** Every module the chunk `entry` brings, through the chunks it imports. */
+function modulesOf(entry: Rollup.OutputChunk, bundle: Rollup.OutputBundle): string[] {
+  const seen = new Set<string>();
+  const queue = [entry];
+  const modules: string[] = [];
+  for (let chunk = queue.pop(); chunk; chunk = queue.pop()) {
+    if (seen.has(chunk.fileName)) continue;
+    seen.add(chunk.fileName);
+    modules.push(...Object.keys(chunk.modules));
+    for (const name of chunk.imports) {
+      const next = bundle[name];
+      if (next?.type === 'chunk') queue.push(next);
+    }
+  }
+  return modules;
+}
+
+/** The build fails if the chat page's bundle brings what it must not: what comes out of the build, not its sources. */
+function chatPageStaysLight(): Plugin {
+  return {
+    name: 'hub:chat-page-light',
+    generateBundle(_options, bundle) {
+      const entry = Object.values(bundle).find(
+        (item): item is Rollup.OutputChunk => item.type === 'chunk' && !!item.isEntry && !!item.facadeModuleId?.endsWith('/frontend/chat-page.ts'),
+      );
+      const brought = entry ? modulesOf(entry, bundle).filter((id) => NOT_ON_THE_CHAT_PAGE.test(id)) : [];
+      if (brought.length) this.error(`The chat page's light bundle brings what it must not: ${brought.join(', ')}`);
+    },
+  };
+}
+
 // How many times slower than idle the machine runs when the run starts: Vitest's budgets stretch by it (hub#765).
 const LOAD_SCALE = loadScale();
 
@@ -29,7 +82,7 @@ export default defineConfig({
   // From the string: under happy-dom (tests) the global `URL` is not Node's.
   root: dirname(fileURLToPath(import.meta.url)),
   base: '/static/spa/',
-  plugins: erploraVite(),
+  plugins: [...erploraVite(), routerApart(), chatPageStaysLight()],
   build: {
     outDir: 'frontend/dist',
     emptyOutDir: true,

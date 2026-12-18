@@ -12,7 +12,7 @@ import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { ownImageUrl } from '../../../../base/frontend/lib/own-image';
-import { closeTheWindow } from '../../../../base/frontend/lib/public-window';
+import { closeTheWindow, pageShown } from '../../../../base/frontend/lib/public-window';
 import type { ConversationLink } from '../composables/useConversationKey';
 import type { ChatDoor } from '../lib/door';
 import type { PublicPageOut } from '../operations';
@@ -63,7 +63,10 @@ watch(page, (loaded) => {
   if (loaded) document.title = t('chat.door.conversation', { business: business.value });
 });
 onMounted(() => {
-  if (props.framed) document.addEventListener('keydown', escape);
+  if (!props.framed) return;
+  document.addEventListener('keydown', escape);
+  // Its header, with the close button, is on screen: the website's window may drop its own.
+  pageShown();
 });
 onBeforeUnmount(() => document.removeEventListener('keydown', escape));
 
@@ -85,7 +88,7 @@ void load();
         :title="$t('chat.door.backToWebsite')"
       >
         <span
-          class="chat-icon chat-icon-back fs-4"
+          class="ws-icon chat-icon-back fs-4"
           aria-hidden="true"
         />
       </a>
@@ -174,7 +177,7 @@ void load();
         data-testid="chat-door-closed"
       >
         <span
-          class="chat-icon chat-icon-chat display-6 d-block mx-auto mb-2 text-body-secondary"
+          class="ws-icon ws-icon-chat display-6 d-block mx-auto mb-2 text-body-secondary"
           aria-hidden="true"
         />
         <p class="h5">

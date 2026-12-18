@@ -11,16 +11,17 @@
 }
 
 /* The page's main is a column the card fills: alone, the whole page; under the website's bar, the page under it
-   (site.css's ws-screen); in the website's window, the window. Measured by the page's own height, never by the
-   screen's units, which count the address bar. */
+   (site.css's ws-screen); in the website's window, the window. A main that fills the page says so (`fill`, in its
+   HTML): a script may add to the body after it, as Google's badge does. Measured by the page's own height, never by
+   the screen's units, which count the address bar. */
 main[data-ep-page] {
   display: flex;
   flex-direction: column;
 }
 
-html:has(> body > main[data-ep-page]:only-child),
-body:has(> main[data-ep-page]:only-child),
-body > main[data-ep-page]:only-child {
+html:has(> body > main[data-ep-page='fill']),
+body:has(> main[data-ep-page='fill']),
+main[data-ep-page='fill'] {
   block-size: 100%;
 }
 
@@ -42,7 +43,7 @@ body > main[data-ep-page]:only-child {
 }
 
 @media (min-width: 768px) {
-  body > main[data-ep-page]:only-child {
+  main[data-ep-page='fill']:has(> .chat-card--alone) {
     padding: 1.5rem;
   }
 
@@ -139,35 +140,21 @@ body > main[data-ep-page]:only-child {
   font-size: 0.6rem;
 }
 
-/* The icons: Ionicons (MIT), as `ionicons/icons` writes them, painted in the text's colour; an outline icon has its
-   classes written as the attributes they stand for, which a mask needs (icons.test.ts). */
-.chat-icon {
-  display: inline-block;
-  flex-shrink: 0;
-  inline-size: 1.15em;
-  block-size: 1.15em;
-  vertical-align: -0.15em;
-  background-color: currentColor;
-  -webkit-mask: var(--chat-icon) center / contain no-repeat;
-  mask: var(--chat-icon) center / contain no-repeat;
-}
-
+/* The icons: Ionicons (MIT), as `ionicons/icons` writes them, each the `--ws-icon` that site.css's own `ws-icon` paints
+   in the text's colour; an outline icon has its classes written as the attributes they stand for, which a mask needs
+   (icons.test.ts). */
 .chat-icon-attach {
-  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M216.08 192v143.85a40.08 40.08 0 0 0 80.15 0l.13-188.55a67.94 67.94 0 1 0-135.87 0v189.82a95.51 95.51 0 1 0 191 0V159.74' stroke-linecap='round' stroke-miterlimit='10' fill='none' stroke='black' stroke-width='32'/></svg>");
+  --ws-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M216.08 192v143.85a40.08 40.08 0 0 0 80.15 0l.13-188.55a67.94 67.94 0 1 0-135.87 0v189.82a95.51 95.51 0 1 0 191 0V159.74' stroke-linecap='round' stroke-miterlimit='10' fill='none' stroke='black' stroke-width='32'/></svg>");
 }
 
 .chat-icon-back {
-  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M244 400 100 256l144-144M120 256h292' stroke-linecap='round' stroke-linejoin='round' stroke-width='48px' fill='none' stroke='black'/></svg>");
-}
-
-.chat-icon-chat {
-  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M60.44 389.17c0 .07 0 .2-.08.38.03-.12.05-.25.08-.38M439.9 405.6a26.8 26.8 0 0 1-9.59-2l-56.78-20.13-.42-.17a9.9 9.9 0 0 0-3.91-.76 10.3 10.3 0 0 0-3.62.66c-1.38.52-13.81 5.19-26.85 8.77-7.07 1.94-31.68 8.27-51.43 8.27-50.48 0-97.68-19.4-132.89-54.63A183.38 183.38 0 0 1 100.3 215.1a176 176 0 0 1 4.06-37.58c8.79-40.62 32.07-77.57 65.55-104A194.76 194.76 0 0 1 290.3 32c52.21 0 100.86 20 137 56.18 34.16 34.27 52.88 79.33 52.73 126.87a177.86 177.86 0 0 1-30.3 99.15l-.19.28-.74 1c-.17.23-.34.45-.5.68l-.15.27a22 22 0 0 0-1.08 2.09l15.74 55.94a26.4 26.4 0 0 1 1.12 7.11 24 24 0 0 1-24.03 24.03'/><path d='M299.87 425.39a15.74 15.74 0 0 0-10.29-8.1c-5.78-1.53-12.52-1.27-17.67-1.65a201.78 201.78 0 0 1-128.82-58.75A199.2 199.2 0 0 1 86.4 244.16C85 234.42 85 232 85 232a16 16 0 0 0-28-10.58s-7.88 8.58-11.6 17.19a162.09 162.09 0 0 0 11 150.06C59 393 59 395 58.42 399.5c-2.73 14.11-7.51 39-10 51.91a24 24 0 0 0 8 22.92l.46.39A24.34 24.34 0 0 0 72 480a23.4 23.4 0 0 0 9-1.79l53.51-20.65a8.05 8.05 0 0 1 5.72 0c21.07 7.84 43 12 63.78 12a176 176 0 0 0 74.91-16.66c5.46-2.56 14-5.34 19-11.12a15 15 0 0 0 1.95-16.39'/></svg>");
+  --ws-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M244 400 100 256l144-144M120 256h292' stroke-linecap='round' stroke-linejoin='round' stroke-width='48px' fill='none' stroke='black'/></svg>");
 }
 
 .chat-icon-file {
-  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M428 224H288a48 48 0 0 1-48-48V36a4 4 0 0 0-4-4h-92a64 64 0 0 0-64 64v320a64 64 0 0 0 64 64h224a64 64 0 0 0 64-64V228a4 4 0 0 0-4-4'/><path d='M419.22 188.59 275.41 44.78a2 2 0 0 0-3.41 1.41V176a16 16 0 0 0 16 16h129.81a2 2 0 0 0 1.41-3.41'/></svg>");
+  --ws-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M428 224H288a48 48 0 0 1-48-48V36a4 4 0 0 0-4-4h-92a64 64 0 0 0-64 64v320a64 64 0 0 0 64 64h224a64 64 0 0 0 64-64V228a4 4 0 0 0-4-4'/><path d='M419.22 188.59 275.41 44.78a2 2 0 0 0-3.41 1.41V176a16 16 0 0 0 16 16h129.81a2 2 0 0 0 1.41-3.41'/></svg>");
 }
 
 .chat-icon-send {
-  --chat-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='m476.59 227.05-.16-.07L49.35 49.84A23.56 23.56 0 0 0 27.14 52 24.65 24.65 0 0 0 16 72.59v113.29a24 24 0 0 0 19.52 23.57l232.93 43.07a4 4 0 0 1 0 7.86L35.53 303.45A24 24 0 0 0 16 327v113.31A23.57 23.57 0 0 0 26.59 460a23.94 23.94 0 0 0 13.22 4 24.55 24.55 0 0 0 9.52-1.93L476.4 285.94l.19-.09a32 32 0 0 0 0-58.8'/></svg>");
+  --ws-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='m476.59 227.05-.16-.07L49.35 49.84A23.56 23.56 0 0 0 27.14 52 24.65 24.65 0 0 0 16 72.59v113.29a24 24 0 0 0 19.52 23.57l232.93 43.07a4 4 0 0 1 0 7.86L35.53 303.45A24 24 0 0 0 16 327v113.31A23.57 23.57 0 0 0 26.59 460a23.94 23.94 0 0 0 13.22 4 24.55 24.55 0 0 0 9.52-1.93L476.4 285.94l.19-.09a32 32 0 0 0 0-58.8'/></svg>");
 }

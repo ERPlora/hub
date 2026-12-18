@@ -5,7 +5,7 @@
 // window's one header: its close button and its Escape ask the window to close, from the frame of this same site only.
 import { describe, expect, it, vi } from 'vitest';
 
-import { CLOSE_WINDOW } from '../../../../base/frontend/lib/public-window';
+import { CLOSE_WINDOW, PAGE_SHOWN } from '../../../../base/frontend/lib/public-window';
 import { readyChatWindow } from './chat';
 
 const FRAME = '/chat?embed=1';
@@ -15,7 +15,10 @@ function page(withWindow = true): Document {
   doc.body.innerHTML = withWindow
     ? `<button type="button" data-bs-toggle="modal" data-bs-target="#ws-chat-window" data-ep-chat></button>
        <a href="/chat" role="button" data-bs-toggle="modal" data-bs-target="#ws-chat-window" data-ep-chat-link>Chat</a>
-       <div class="modal" id="ws-chat-window" data-ep-chat-window><iframe title="Write to us" data-src="${FRAME}"></iframe></div>`
+       <div class="modal" id="ws-chat-window" data-ep-chat-window>
+         <button type="button" class="btn-close" data-bs-dismiss="modal" data-ep-chat-close></button>
+         <iframe title="Write to us" data-src="${FRAME}"></iframe>
+       </div>`
     : `<a href="https://a.erplora.com/chat" data-ep-chat>Chat</a>`;
   return doc;
 }
@@ -100,12 +103,40 @@ describe('readyChatWindow', () => {
     expect(hide).not.toHaveBeenCalled();
   });
 
-  it('gives the frame the focus once the window is open, so the keyboard goes on inside the chat', () => {
+  it('gives the frame the focus once the window is open with the chat page shown, so the keyboard goes on inside it', () => {
+    const doc = page();
+    ready(doc);
+    const focus = vi.spyOn(frame(doc), 'focus');
+    window.dispatchEvent(new MessageEvent('message', { data: PAGE_SHOWN, origin: window.location.origin, source: frame(doc).contentWindow }));
+    dialog(doc).dispatchEvent(new Event('shown.bs.modal'));
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the focus in the window while the chat page has not shown, where Escape still closes it, and moves it in once it shows', () => {
     const doc = page();
     ready(doc);
     const focus = vi.spyOn(frame(doc), 'focus');
     dialog(doc).dispatchEvent(new Event('shown.bs.modal'));
+    expect(focus).not.toHaveBeenCalled();
+    dialog(doc).classList.add('show');
+    window.dispatchEvent(new MessageEvent('message', { data: PAGE_SHOWN, origin: window.location.origin, source: frame(doc).contentWindow }));
     expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the window’s own close button until the page in the frame shows, and shows it again if a load brings none', () => {
+    const doc = page();
+    ready(doc);
+    const close = doc.querySelector('[data-ep-chat-close]') as HTMLButtonElement;
+    const said = (data: string, change: Partial<MessageEventInit> = {}) =>
+      window.dispatchEvent(new MessageEvent('message', { data, origin: window.location.origin, source: frame(doc).contentWindow, ...change }));
+    expect(close.hidden).toBe(false);
+    said(PAGE_SHOWN, { origin: 'https://evil.example' });
+    expect(close.hidden).toBe(false);
+    said(PAGE_SHOWN);
+    frame(doc).dispatchEvent(new Event('load'));
+    expect(close.hidden, 'the page shows its own').toBe(true);
+    frame(doc).dispatchEvent(new Event('load'));
+    expect(close.hidden, 'a load without the page (a 503, no network)').toBe(false);
   });
 
   it('does nothing on a page whose button leads to the chat page (its own domain) or that has no chat', () => {
