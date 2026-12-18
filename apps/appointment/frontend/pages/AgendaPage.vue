@@ -34,7 +34,7 @@ import ToConfirmList from '../components/ToConfirmList.vue';
 import WeekBoard from '../components/WeekBoard.vue';
 import { useAgendaActions } from '../composables/useAgendaActions';
 import { useGridZoom } from '../composables/useGridZoom';
-import { useWholeList } from '../composables/useLiveWindows';
+import { useWholeList } from '../composables/useWholeList';
 import { useLocale, useT } from '../composables/useT';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import type { BlockPreset } from '../lib/blocks';
