@@ -68,7 +68,8 @@ pnpm e2e tests/e2e/demo-flows.spec.ts tests/e2e/two-tabs-live.spec.ts tests/e2e/
 - Un `tests/test_<fichero>.py` por fichero de la app; `test_services.py` incluye la concurrencia de
   `add_line` con dos sesiones reales.
 - `demo-flows.spec.ts` recorre los 6 flujos en 390, 834 y 1440, con su captura `APP-DEMO-<flujo>-<ancho>`, y la
-  lista con más de 100 elementos (el móvil pagina; llega tres veces seguidas al final de la lista dentro de esos 100).
+  lista con más de 100 elementos (el móvil sigue creciendo al llegar al final, hasta el último; y llega tres veces
+  seguidas al final de la lista a 25 por página).
 
 ## Qué queda fuera
 

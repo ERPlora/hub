@@ -11,15 +11,15 @@ import {
   StatusPill,
   type StatusPillTone,
 } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref, useTemplateRef } from 'vue';
 
 import { bytesToBase64 } from '../../../../base/frontend/lib/data';
-import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
 import BankChargeLinkModal from './BankChargeLinkModal.vue';
@@ -46,23 +46,16 @@ const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage_bank'));
-const table = useServerPage<ChargeSort>({ sort: 'date', dir: 'desc' });
-const paging = tablePaging(table);
 // It opens on the charges without invoice. The table keeps the search and the filters in the address.
-table.filters.value = { status: 'missing' };
+const filters = ref<DataTableFilters>({ status: 'missing' });
 /** The filters the table applied; a link with `status=all` (the charges of a statement) asks for every state. */
 function setFilters({ status, ...rest }: DataTableFilters): void {
-  table.setFilters(status && status !== 'all' ? { ...rest, status } : rest);
+  filters.value = status && status !== 'all' ? { ...rest, status } : rest;
 }
-/** The search, the filters and the order, without the page: also the table's list query. */
-const listParams = computed(() => ({
-  ...(table.words.value ? { search: table.words.value } : {}),
-  ...table.filters.value,
-  sort: table.sort.value,
-  dir: table.dir.value,
-}));
-const { data, status, error, refresh } = useLive('expense.charge.list', () => ({ ...listParams.value, ...table.window.value }));
-stepBackWhenEmptied(data, table.pageSize, table.goToPage);
+const table = useServerTable<ChargeSort, 'split'>({ sort: '-date', sortForm: 'split', filters: () => filters.value });
+const paging = tablePaging(table);
+const { data, status, error, refresh } = useLiveList('expense.charge.list', () => table.query.value, () => table.windows.value);
+table.followResult(data);
 const commands = {
   not_needed: useCommand('expense.charge.mark_not_needed'),
   needed: useCommand('expense.charge.mark_needed'),
@@ -100,12 +93,12 @@ const actions = computed<DataTableAction<BankCharge>[]>(() => (canManage.value ?
   { id: 'unmatch', label: t('expense.bank.unmatch'), icon: 'lucide:unlink', hidden: (row) => row.status !== 'matched' },
   { id: 'needed', label: t('expense.bank.markNeeded'), icon: 'ion:arrow-undo-outline', hidden: (row) => row.status !== 'not_needed' },
 ] : []));
-const filteredBeyondStart = computed(() => Boolean(table.words.value)
-  || Object.entries(table.filters.value).some(([key, value]) => value && key !== 'status' && key !== 'statement_id'));
+const filteredBeyondStart = computed(() => Boolean(table.query.value.search)
+  || Object.entries(filters.value).some(([key, value]) => value && key !== 'status' && key !== 'statement_id'));
 const emptyHeading = computed(() => {
   if (props.noStatements) return t('expense.bank.noStatements');
   if (filteredBeyondStart.value) return t('expense.list.noResultsHeading');
-  return table.filters.value.status === 'missing' ? t('expense.bank.noneMissing') : t('expense.bank.noCharges');
+  return filters.value.status === 'missing' ? t('expense.bank.noneMissing') : t('expense.bank.noCharges');
 });
 
 const amount = (value: number) => formatMoney(value, locale.value, money.value);
@@ -175,14 +168,14 @@ async function picked(event: Event): Promise<void> {
       v-model:search="table.search.value"
       testid="expense-bank-charges-table"
       server-side
-      :list-query="{ operation: 'expense.charge.list', params: listParams }"
+      :list-query="{ operation: 'expense.charge.list', params: { ...table.query.value } }"
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
       v-bind="paging"
       :columns="columns"
       :actions="actions"
-      :filters="table.filters.value"
+      :filters="filters"
       :filter-fields="filterFields"
       :file-drop="canManage"
       :loading="!data && status === 'loading'"

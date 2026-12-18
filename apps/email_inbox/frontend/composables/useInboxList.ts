@@ -3,9 +3,9 @@
 // page. The unread conversations of each view come with every page, whatever the search and the filters.
 import { computed, ref, watch } from 'vue';
 
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useTablePages } from '../../../../base/frontend/lib/server-table';
 import type { ConversationListIn, ListOrder, ViewName } from '../operations/conversations';
-import { useListWindows } from './useListWindows';
-import { useLiveList } from './useLiveList';
 
 /** The filters of the list, as the server takes them. */
 export type InboxFilters = Pick<ConversationListIn, 'status' | 'assigned' | 'unread' | 'customer_id' | 'awaiting_reply' | 'received_since'>;
@@ -19,9 +19,9 @@ export function useInboxList() {
   const search = ref('');
   const order = ref<ListOrder>('newest');
   const filters = ref<InboxFilters>({});
-  const windows = useListWindows();
+  const windows = useTablePages();
 
-  watch([accountId, view, search, order, filters], () => windows.restart(), { deep: true });
+  watch([accountId, view, search, order, filters], () => windows.goToPage(0), { deep: true });
 
   const query = computed<ConversationListIn>(() => {
     const text = search.value.trim().slice(0, MAX_SEARCH);

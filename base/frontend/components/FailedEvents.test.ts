@@ -74,7 +74,7 @@ describe('FailedEvents', () => {
     expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 50, offset: 0 }]);
     expect(m.prop('loading')).toBe(true);
     await m.result(m.call, OP, { items: [failed('d1'), failed('d2')], total: 130 });
-    expect([m.prop('serverSide'), m.prop('total'), m.prop('maxWindow')]).toEqual([true, 130, 100]);
+    expect([m.prop('serverSide'), m.prop('total'), m.prop('maxWindow')], 'a phone grows to the end: no longest window').toEqual([true, 130, undefined]);
     expect(m.prop<Array<{ sortable?: boolean }>>('columns').some((c) => c.sortable)).toBe(false);
     m.table().vm.$emit('pageChange', 2);
     await flush();
@@ -90,14 +90,17 @@ describe('FailedEvents', () => {
     expect(m.wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Failed events']);
   });
 
-  it('on a phone the rows grow at the end of the scroll, never past the 100 the server gives at once', async () => {
+  it('on a phone the rows grow at the end of the scroll past 100, in windows of the 100 the server gives at once', async () => {
     const m = await open();
     await m.result(m.call, OP, { items: [failed('d1')], total: 300 });
     for (let i = 0; i < 3; i++) {
       m.table().vm.$emit('loadMore');
       await flush();
     }
-    expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 100, offset: 0 }]);
+    expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([
+      { limit: 100, offset: 0 },
+      { limit: 100, offset: 100 },
+    ]);
   });
 
   it('with none: «All in order», and no «Resend all»', async () => {

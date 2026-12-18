@@ -261,9 +261,9 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
 const LIVE_REOPEN_MS = 45_000;
 
 // More items than one page of `demo.item.list` holds (100, `ItemListIn.limit`). On a phone the end of the list
-// grows the window only within those 100 (three in a row at 25 per page), and past them the list pages instead, so
-// the oldest row is reached without «The items could not be loaded» (the second growth at 50 per page asked for
-// 150 rows and the server refused it with a 422).
+// grows the rows (three in a row at 25 per page) and, past those 100, goes on growing in a live window of its own,
+// never in pages, so the oldest row is reached without «The items could not be loaded» (one query for 150 rows was
+// refused by the server with a 422).
 test('DEMO-F05 with more than 100 items, every row in reach at 390, 834 and 1440 wide', async ({ browser }) => {
   test.setTimeout(240_000);
   const run = Date.now().toString(36);
@@ -309,16 +309,17 @@ test('DEMO-F05 with more than 100 items, every row in reach at 390, 834 and 1440
     for (const other of outside) created.push((await createItem(context, A, other)).id);
     await listReady(page);
 
-    await test.step('390: past 100 rows the phone pages to the oldest row', async () => {
+    await test.step('390: past 100 rows the phone keeps growing at the end down to the oldest row', async () => {
       await page.setViewportSize(FLOW_VIEWPORTS[390]);
       await search(`LM${run}`, name('b', 30));
       const oldest = row(page, name('a', 1));
+      await expect(shown(page).locator('[data-testid=demo-items-page-next]'), 'no pager on a phone').toHaveCount(0);
       for (let step = 1; step <= 6 && !(await oldest.isVisible()); step += 1) {
-        const next = shown(page).locator('[data-testid=demo-items-page-next]');
-        await advance((await loadsMore(page)) ? () => scrollToEnd(page) : () => next.click(), `step ${step}`);
+        await advance(() => scrollToEnd(page), `step ${step}`);
       }
       await expect(oldest).toBeVisible();
-      expect(await loadsMore(page), 'nothing at the end that would ask past 100 rows').toBe(false);
+      await expect(shown(page).locator('[data-testid=demo-items-row]')).toHaveCount(130);
+      expect(await loadsMore(page), 'every row is shown').toBe(false);
       await snap(page, 'CLOSE-DEMO-more-than-100', '390');
     });
 

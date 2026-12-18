@@ -6,21 +6,23 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableActionEvent,
+  type DataTableFilters,
   EmptyState,
   formatDateTime,
   formatMoney,
   StatusPill,
   useConfirm,
 } from '@erplora/ui/components';
-import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
@@ -41,18 +43,19 @@ const { confirm } = useConfirm();
 const client = useLiveClient();
 const canManage = computed(() => session.can('sales_order.manage'));
 
-const table = useServerPage<Sort>({ sort: 'created_at', dir: 'desc' });
+const filters = ref<DataTableFilters>({});
 const statusFilter = computed(() => {
-  const chosen = table.filters.value.status;
+  const chosen = filters.value.status;
   return chosen === 'pending' || chosen === 'invoiced' || chosen === 'cancelled' ? (chosen as OrderStatus) : undefined;
 });
-const query = computed(() => ({
-  ...(table.words.value ? { search: table.words.value } : {}),
-  ...(statusFilter.value ? { status: statusFilter.value } : {}),
-  sort: table.sort.value,
-  dir: table.dir.value,
-}));
-const { data, status, error, refresh } = useLive('sales_order.order.list', () => ({ ...query.value, ...table.window.value }));
+const table = useServerTable<Sort, 'split'>({
+  sort: '-created_at',
+  sortForm: 'split',
+  filters: () => (statusFilter.value ? { status: statusFilter.value } : {}),
+  narrowed: () => statusFilter.value !== undefined,
+});
+const paging = tablePaging(table);
+const { data, status, error, refresh } = useLiveList('sales_order.order.list', () => table.query.value, () => table.windows.value);
 const columns = useOrderColumns();
 
 const viewing = ref<string | null>(null);
@@ -139,15 +142,11 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       searchable
       fill
       route-query
-      :list-query="{ operation: 'sales_order.order.list', params: query }"
+      :list-query="{ operation: 'sales_order.order.list', params: { ...table.query.value } }"
       :filters="statusFilter ? { status: statusFilter } : {}"
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :max-window="table.max"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :loading="status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('sales_order.orders.search')"
@@ -155,10 +154,7 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       :labels="{ loadError: $t('sales_order.orders.loadError'), retry: $t('sales_order.retry') }"
       :columns="columns"
       :actions="actions"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @sort-change="table.setSort"
-      @filters-change="table.setFilters"
+      @filters-change="filters = $event"
       @action="onAction"
       @retry="refresh()"
     >
@@ -188,8 +184,8 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       <template #empty>
         <EmptyState
           icon="document-text-outline"
-          :heading="table.words.value || statusFilter ? $t('sales_order.orders.noResults') : $t('sales_order.orders.empty')"
-          :message="table.words.value || statusFilter || !canManage ? undefined : $t('sales_order.orders.emptyMessage')"
+          :heading="table.filtered.value ? $t('sales_order.orders.noResults') : $t('sales_order.orders.empty')"
+          :message="table.filtered.value || !canManage ? undefined : $t('sales_order.orders.emptyMessage')"
         />
       </template>
     </DataTable>
