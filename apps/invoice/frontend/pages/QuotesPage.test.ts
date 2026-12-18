@@ -69,6 +69,7 @@ describe('QuotesPage', () => {
   it('paints its six columns, an expired quote saying so', async () => {
     const s = await setup();
     await s.show(PAGE);
+    expect(s.prop('total')).toBe(2);
     const columns = s.prop<Column[]>('columns');
     expect(columns.map((c) => [c.key, c.label])).toEqual([
       ['number', 'Number'],
@@ -137,6 +138,9 @@ describe('QuotesPage', () => {
     await s.fail(OP);
     expect(s.prop('error')).toBe('msg invoice.boom');
     expect(s.prop<Record<string, string>>('labels')).toMatchObject({ loadError: 'The quotes could not be loaded', retry: 'Retry' });
+    const reconnect = vi.spyOn(s.client.stream, 'reconnect');
+    await s.find('quote-list-retry').trigger('click');
+    expect(reconnect).toHaveBeenCalledOnce();
   });
 
   it('says it in Spanish', async () => {

@@ -2,7 +2,7 @@
 // followed live in windows of 100, up to a cap.
 import { describe, expect, it } from 'vitest';
 
-import { mountComposable } from '../__tests__/mount-appointment';
+import { errorFrame, mountComposable } from '../__tests__/mount-appointment';
 import { type WholeList, useWholeList } from './useWholeList';
 
 const OP = 'appointment.appointment.list';
@@ -59,5 +59,15 @@ describe('useWholeList: every row, up to a cap (the agenda’s range, the bookin
     await s.reopen();
     expect(s.params(OP)).toEqual([{ date_from: '2026-10-19', limit: 100, offset: 0 }]);
     expect(s.list().rows.value).toEqual([]);
+  });
+
+  it('says the error of a window and keeps the rows it has', async () => {
+    const s = await whole();
+    await s.result(OP, { rows: [row('a')], total: 1, limit: 100, offset: 0 });
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'app_inactive'));
+    await s.reopen();
+    expect(s.list().status.value).toBe('error');
+    expect(s.list().error.value?.code).toBe('app_inactive');
+    expect(s.list().rows.value).toEqual([row('a')]);
   });
 });
