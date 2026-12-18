@@ -289,6 +289,8 @@ check("a failing shard of Vitest cancels none of the others (fail-fast: false)",
 vitest_step, _, vitest_run = shard_command(vitest_job)
 check("Vitest runs through test-shard.sh with the job's index and total in the matrix", vitest_run[:5] == shard_of("vitest"))
 check("the shard of Vitest warns before the job's timeout, with room to add a shard", warns_in_time(vitest_job, vitest_run))
+check("nothing follows Vitest's shard in its step, so a red shard ends the job in red",
+      len(vitest_run) == 6 and len(str(vitest_step.get("run", "")).splitlines()) == 1)
 check("Vitest runs only through test-shard.sh, and no other job runs it",
       not any(name in job_runs for name in ("pnpm test", "vitest ") for job_runs in (
           frontend_runs, vitest_runs.replace(str(vitest_step.get("run")), ""))))
