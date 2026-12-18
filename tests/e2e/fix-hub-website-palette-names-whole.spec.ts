@@ -8,14 +8,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { login } from './login';
 import { horizontalOverflow } from './page-on-view';
 import { HUB_DIR } from './paths';
-import { A } from './stack';
 import { untilStill } from './still';
+import { ownerOnTheEditorIn } from './website-helpers';
 
 const KEY = 'FIX-HUB-WEBSITE-PALETTE-NAMES-WHOLE';
 /** Each width and how many palette cards go in a row there. */
@@ -35,20 +34,6 @@ function paletteNames(lang: (typeof LANGUAGES)[number]): Record<string, string> 
   const catalogue = JSON.parse(readFileSync(join(WEBSITE_DIR, 'frontend', 'locale', `${lang}.json`), 'utf8'));
   const names = catalogue.website.palette as Record<string, string>;
   return Object.fromEntries(PALETTE_IDS.map((id) => [id, names[id]]));
-}
-
-/** The owner on `a` with the Hub in `lang`, on the website's editor. */
-async function ownerIn(browser: Browser, lang: string): Promise<{ context: BrowserContext; page: Page }> {
-  const { width, height } = SIZES[0];
-  const context = await browser.newContext({ baseURL: A, viewport: { width, height }, locale: lang === 'es' ? 'es-ES' : 'en-GB' });
-  const page = await context.newPage();
-  await login(page, A, '/website');
-  await context.addCookies([{ name: 'django_language', value: lang, domain: new URL(A).hostname, path: '/' }]);
-  await page.goto(`${A}/website`);
-  await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${lang}`));
-  // The owner's session in this language for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`), when asked.
-  if (process.env.E2E_SAVE_STORAGE_STATE && lang === 'es') await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
-  return { context, page };
 }
 
 /** How each palette card draws its name: the words split over two lines, and how far the name runs past the card's
@@ -88,7 +73,7 @@ async function drawnNames(cards: Locator): Promise<{ id: string; name: string; s
 for (const lang of LANGUAGES) {
   test(`WEBSITE-F02 in ${lang}: every palette's name is read whole, at 375, 820 and 1440 px`, async ({ browser }) => {
     const names = paletteNames(lang);
-    const { context, page } = await ownerIn(browser, lang);
+    const { context, page } = await ownerOnTheEditorIn(browser, lang, { width: SIZES[0].width, height: SIZES[0].height });
     try {
       for (const size of SIZES) {
         await page.setViewportSize({ width: size.width, height: size.height });
