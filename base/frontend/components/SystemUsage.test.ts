@@ -21,7 +21,6 @@ import {
   open,
   PLAN_URL,
   TOP_PLAN,
-  WHATSAPP,
 } from '../__tests__/system-usage';
 
 freshEachTest();
@@ -99,7 +98,7 @@ describe('SystemUsage', () => {
   it('says it all in Spanish, with the flow’s words', async () => {
     embed({ name: 'Bar', plan_url: PLAN_URL });
     const m = await open(
-      figures({ plan_slug: 'free', files: NEAR_FILES, connections: FELL_SHORT, meters: [WHATSAPP], people: { used: 5, limit: 5 } }),
+      figures({ plan_slug: 'free', files: NEAR_FILES, connections: FELL_SHORT, people: { used: 5, limit: 5 } }),
       { locale: 'es' },
     );
     expect(m.wrapper.find('h2').text()).toBe('Plan Gratis');
@@ -116,7 +115,6 @@ describe('SystemUsage', () => {
     expect(m.row('devices').text()).toContain('Dispositivos');
     expect(m.row('assistant').text()).toContain('Asistente');
     expect(m.row('assistant').text()).toContain('120 de 300 al mes');
-    expect(m.row('whatsapp_inbox').text()).toContain('40 de 150 al mes');
     expect(m.row('capacity').text()).toContain('Capacidad');
     expect(m.row('capacity').text()).toContain('2 de 3 conexiones');
     expect(m.row('capacity').text()).toContain('Se quedó corta 4 veces esta semana');
@@ -140,8 +138,6 @@ describe('SystemUsage', () => {
     expect(await line(figures({ files: FULL_FILES }))).toContain('Tienes que ampliar: ya no caben más archivos');
     expect(await line(figures(), { ...MESSAGES, used: 240 })).toContain('Te conviene ampliar: casi no te quedan mensajes del asistente este mes');
     expect(await line(figures(), { ...MESSAGES, used: 300 })).toContain('Tienes que ampliar: se han acabado los mensajes del asistente de este mes');
-    expect(await line(figures({ meters: [{ ...WHATSAPP, used: 120 }] }))).toContain('Te conviene ampliar: casi no te quedan mensajes de WhatsApp este mes');
-    expect(await line(figures({ meters: [{ ...WHATSAPP, used: 150 }] }))).toContain('Tienes que ampliar: se han acabado los mensajes de WhatsApp de este mes');
     expect(await line(figures({ people: { used: 5, limit: 5 } }))).toContain('Personas al completo: para añadir más, amplía el plan.');
     expect(await line(figures({ people: { used: 5, limit: 5 }, apps: { used: 10, limit: 10 } }))).toContain(
       'Personas y Apps al completo: para añadir más, amplía el plan.',
@@ -154,9 +150,8 @@ describe('SystemUsage', () => {
     expect(top.row('assistant').text()).toContain('Tu plan no incluye asistente');
     top.wrapper.unmount();
 
-    const failed = await open(figures({ meters: [{ ...WHATSAPP, used: 0, limit: 0 }], requests: { this_month: 3, since: '2026-10-09' } }), { locale: 'es', assistant: 'failed' });
+    const failed = await open(figures({ requests: { this_month: 3, since: '2026-10-09' } }), { locale: 'es', assistant: 'failed' });
     expect(failed.row('assistant').text()).toContain('No disponible ahora');
-    expect(failed.row('whatsapp_inbox').text()).toContain('Tu plan no incluye WhatsApp');
     expect(failed.part('info-requests').text()).toContain('Desde el 9 oct 2026');
     failed.wrapper.unmount();
 

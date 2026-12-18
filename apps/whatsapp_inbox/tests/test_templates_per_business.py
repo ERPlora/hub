@@ -28,7 +28,7 @@ def photo(hub, version: int, templates: list | None, phone: str = "+34910000000"
     with use_hub(hub):
         system(
             "whatsapp_inbox.channel.sync",
-            {"version": version, "status": "connected", "phone_number": phone, "monthly_limit": 150, "templates": templates},
+            {"version": version, "status": "connected", "phone_number": phone, "templates": templates},
             scope,
         )
 

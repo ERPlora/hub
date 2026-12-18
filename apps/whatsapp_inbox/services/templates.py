@@ -66,7 +66,7 @@ def _header_file(ctx: OperationContext, data: TemplateWriteIn) -> None:
 
 def _no_template_without_a_number(ctx: OperationContext) -> None:
     blocked = send_blocked(channel(ctx.scope))
-    if blocked in ("not_connected", "unconfigured"):
+    if blocked:
         raise _blocked_error(blocked)
 
 

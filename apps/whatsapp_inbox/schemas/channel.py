@@ -55,15 +55,6 @@ class ChannelSyncIn(Schema):
         "", description="The business's number, E.164 (+34910000000), empty while not connected."
     )
     display_name: _text(200) = Field("", description="The name WhatsApp shows for it.")
-    monthly_limit: int = Field(
-        0, ge=0, description="Messages the plan includes each month; 0 = none (never «unlimited»)."
-    )
-    monthly_usage: int = Field(
-        0, ge=0, description="Messages sent this month, as erplora.com counts them."
-    )
-    usage_month: Annotated[
-        str, StringConstraints(pattern=r"^(\d{4}-(0[1-9]|1[0-2]))?$")
-    ] = Field("", description="The month that figure counts, YYYY-MM.")
     templates: list[SyncTemplateIn] | None = Field(
         None,
         max_length=1000,
@@ -88,23 +79,9 @@ class ChannelOut(Schema):
     )
     phone_number: str = Field(description="The business's number.")
     display_name: str = Field(description="The name WhatsApp shows for it.")
-    monthly_limit: int = Field(
-        description="Messages the plan includes each month; 0 = none (never «unlimited»)."
-    )
-    monthly_usage: int = Field(
-        description="Messages sent this month (0 when erplora.com has not counted this month yet)."
-    )
-    cap_reached: bool = Field(
-        description="Whether this month's messages are spent: always when the plan includes none (once "
-        "erplora.com said so)."
-    )
     synced_at: datetime | None = Field(description="When erplora.com last reported.")
     manage_url: str = Field(
         description="Where the number is connected and managed: erplora.com."
-    )
-    plans_url: str = Field(
-        description="Where the plan is upgraded for more WhatsApp messages: erplora.com's plans; empty when "
-        "this server is not linked to erplora.com and in ERPlora's own business, which has no plan."
     )
 
 

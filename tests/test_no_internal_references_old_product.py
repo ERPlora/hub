@@ -81,7 +81,7 @@ def test_the_scan_catches_a_flow_of_the_old_product(text):
     "text",
     [
         "BASE-F12: a flow of the Hub's WORKBOOK",
-        "CASH_REGISTER-F01 and WHATSAPP_INBOX-F13: flows of the apps' WORKBOOKs",
+        "CASH_REGISTER-F01 and WHATSAPP_INBOX-F09: flows of the apps' WORKBOOKs",
         "A business's own domain (HUBS-F17 of the SaaS) answers here",
         "the business suspended for an unpaid invoice (BILLING-F16 of the SaaS)",
         "the app's `save_download` (HUB_APP-F30), which writes them to the person's Downloads",

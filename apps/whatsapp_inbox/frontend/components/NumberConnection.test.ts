@@ -12,12 +12,8 @@ const CHANNEL: ChannelOut = {
   status: 'not_connected',
   phone_number: '',
   display_name: '',
-  monthly_limit: 150,
-  monthly_usage: 0,
-  cap_reached: false,
   synced_at: null,
   manage_url: 'http://localhost:8001',
-  plans_url: 'http://localhost:8001/store/plans',
 };
 const CONNECTED: ChannelOut = { ...CHANNEL, status: 'connected', phone_number: '+34910000000', display_name: 'Peluquería Ana' };
 const READY: ChannelPrepareOut = {
@@ -69,6 +65,19 @@ const back = (data: Record<string, unknown>) =>
   window.dispatchEvent(new MessageEvent('message', { origin: 'https://erplora.com', data: { type: 'erplora.whatsapp.signup', ...data } }));
 
 describe('NumberConnection: the number’s state', () => {
+  it('says, next to the state, that Meta charges the business and templates need a payment method at Meta', async () => {
+    for (const [locale, said] of [
+      ['en', 'Meta charges your business for its WhatsApp messages: to send templates, your Meta account needs a payment method.'],
+      ['es', 'Meta cobra a tu negocio sus mensajes de WhatsApp: para enviar plantillas, tu cuenta de Meta necesita un método de pago.'],
+    ] as const) {
+      for (const channel of [CHANNEL, CONNECTED]) {
+        const s = await setup(channel, { [PREPARE]: [200, READY] }, locale);
+        expect(s.find('whatsapp-inbox-number-billing').text(), `${locale} ${channel.status}`).toBe(said);
+        s.wrapper.unmount();
+      }
+    }
+  });
+
   it('connected: the number, its name and «Disconnect»; erplora.com is not asked how to open Meta’s window', async () => {
     const s = await setup(CONNECTED);
     expect(s.text()).toContain('Connected');

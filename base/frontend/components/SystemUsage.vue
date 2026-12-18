@@ -82,7 +82,7 @@ function motiveText(motive: Motive): string {
   const said = 'base.system.usage.motive';
   if (motive.kind === 'capacity') return t(`${said}.capacity`);
   const state = motive.tone === 'danger' ? 'Full' : 'Near';
-  return motive.kind === 'meter' ? t(`${said}.meter${state}`, { name: motive.label ?? '' }) : t(`${said}.${motive.kind}${state}`);
+  return t(`${said}.${motive.kind}${state}`);
 }
 
 const verdictLine = computed(() => {
@@ -101,40 +101,41 @@ const fullLine = computed(() => {
 });
 
 function rowName(row: UsageRow): string {
-  return row.kind === 'meter' ? (row.label ?? '') : t(`base.system.usage.rows.${row.kind}`);
+  return t(`base.system.usage.rows.${row.kind}`);
 }
 
 function figure(row: UsageRow, value: number): string {
   return row.kind === 'files' ? size(value) : number(value);
 }
 
+/** How much of the plan's limit a measured row uses. */
+function usedOfLimit(row: UsageRow): string {
+  const used = figure(row, row.used ?? 0);
+  const limit = figure(row, row.limit ?? 0);
+  if (row.kind === 'capacity') return t('base.system.usage.amount.connections', { used, limit, n: row.limit ?? 0 });
+  return t(`base.system.usage.amount.${row.kind === 'assistant' ? 'perMonth' : 'of'}`, { used, limit });
+}
+
 function rowAmount(row: UsageRow): string {
   const said = 'base.system.usage';
+  const used = row.used ?? 0;
   switch (row.state) {
     case 'loading':
       return t(`${said}.amount.loading`);
     case 'unavailable':
       return t(`${said}.amount.unavailable`);
     case 'notIncluded':
-      return row.kind === 'meter'
-        ? t(`${said}.amount.notIncluded`, { name: row.label ?? '' })
-        : t(`${said}.amount.notIncludedAssistant`);
+      return t(`${said}.amount.notIncludedAssistant`);
     case 'notMeasured':
-      if (row.kind === 'files') return t(`${said}.notMeasuredYet`);
-      return row.kind === 'capacity' ? t(`${said}.notMeasuredToday`) : t(`${said}.notMeasured`);
+      return t(row.kind === 'files' ? `${said}.notMeasuredYet` : `${said}.notMeasuredToday`);
     case 'plain':
       return row.kind === 'capacity'
-        ? t('base.system.usage.amount.connectionsOpen', { used: number(row.used ?? 0), n: row.used ?? 0 })
-        : figure(row, row.used ?? 0);
+        ? t('base.system.usage.amount.connectionsOpen', { used: number(used), n: used })
+        : figure(row, used);
     case 'noLimit':
-      return t(`${said}.amount.noLimit`, { used: figure(row, row.used ?? 0) });
-    default: {
-      const used = figure(row, row.used ?? 0);
-      const limit = figure(row, row.limit ?? 0);
-      if (row.kind === 'capacity') return t('base.system.usage.amount.connections', { used, limit, n: row.limit ?? 0 });
-      const perMonth = row.kind === 'assistant' || row.kind === 'meter';
-      return t(`${said}.amount.${perMonth ? 'perMonth' : 'of'}`, { used, limit });
-    }
+      return t(`${said}.amount.noLimit`, { used: figure(row, used) });
+    default:
+      return usedOfLimit(row);
   }
 }
 

@@ -145,15 +145,6 @@ class WhatsappInboxConfig(LiveAppConfig):
             action_label=_("See my conversations"),
         ),
     ]
-    # What the plan includes and the month has spent, for System › «Usage and plan» and the bell (BASE-F40): base reads no
-    # other app's tables. No figure until erplora.com sent the channel's (its 0 would say the plan includes none).
-    plan_meter = {
-        "operation": "whatsapp_inbox.channel.get",
-        "used": "monthly_usage",
-        "limit": "monthly_limit",
-        "measured": "synced_at",
-        "label": _("WhatsApp"),
-    }
     # The Home's health row, for who runs the business (base.E021 checks it at start): whether the number is connected.
     health = {
         "operation": "whatsapp_inbox.channel.health",

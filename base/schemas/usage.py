@@ -69,16 +69,6 @@ class ActivityUsageOut(Schema):
     day: dt.date | None = Field(description="The day (UTC) that night measured; None before the first night.")
 
 
-class PlanMeterOut(Schema):
-    """What an app on says its plan includes this month, such as WhatsApp's messages."""
-
-    key: str = Field(description="The app it is of.")
-    label: str = Field(description="What it is called, in the person's language.")
-    used: int | None = Field(description="How much of it is spent; None: not measured yet, or it could not be read.")
-    limit: int | None = Field(description="How much the plan includes; 0: the plan includes none; None: as above.")
-    available: bool = Field(description="False when its app could not be read now.")
-
-
 class PlanUsageOut(Schema):
     """``base.plan.usage``: the plan's limits (the SaaS's photo, ``plan``) against what the business uses. A figure not
     measured yet comes as None, never as a zero."""
@@ -97,7 +87,6 @@ class PlanUsageOut(Schema):
     connections: ConnectionsUsageOut
     requests: RequestsUsageOut
     activity: ActivityUsageOut
-    meters: list[PlanMeterOut]
 
 
 class UsageListIn(Schema):

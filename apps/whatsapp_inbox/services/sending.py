@@ -16,7 +16,6 @@ from apps.customer.models import Consent
 from apps.customer.phones import InvalidPhone
 from apps.whatsapp_inbox import clock, events, samples
 from apps.whatsapp_inbox.formatting import whatsapp_text
-from apps.whatsapp_inbox.models.channel import Channel
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.models.templates import Template, TemplateSample
 from apps.whatsapp_inbox.notify_schemas import NotifyIn
@@ -24,7 +23,7 @@ from apps.whatsapp_inbox.queries.channel import channel, send_blocked
 from apps.whatsapp_inbox.queries.conversations import find_conversation
 from apps.whatsapp_inbox.queries.messages import MESSAGE_NOT_FOUND, message_out
 from apps.whatsapp_inbox.queries.reads import e164, live_conversations, preview
-from apps.whatsapp_inbox.queries.reasons import CAP_REACHED, NOT_CONNECTED
+from apps.whatsapp_inbox.queries.reasons import NOT_CONNECTED
 from apps.whatsapp_inbox.queries.scheduled_pending import ON_ITS_WAY
 from apps.whatsapp_inbox.queries.templates import live_templates
 from apps.whatsapp_inbox.schemas.messages import MessageOut, MessageRefIn
@@ -49,8 +48,6 @@ WINDOW_CLOSED = _(
 SAAS_UNCONFIGURED = _(
     "This server cannot reach erplora.com, so nothing can be sent from it."
 )
-#: A plan that includes no WhatsApp messages (0): no month brings any, so not «until next month».
-NO_PLAN_MESSAGES = _("Your plan does not include WhatsApp messages: nothing can be sent until you upgrade the plan.")
 NOT_RETRYABLE = _("This message cannot be sent again: write a new one.")
 TEMPLATE_NOT_FOUND = _("There is no template called “%(name)s”.")
 TEMPLATE_LANGUAGE = _("That template exists in several languages: say which one.")
@@ -78,13 +75,9 @@ _VARIABLE = re.compile(r"\{\{\s*(\d+)\s*\}\}")
 _INTERNATIONAL = re.compile(r"\+[1-9]\d{6,14}")
 
 
-def _blocked_error(reason: str, row: Channel | None = None) -> OperationError:
+def _blocked_error(reason: str) -> OperationError:
     if reason == "unconfigured":
         return Conflict(str(SAAS_UNCONFIGURED), code="whatsapp_inbox.saas_unconfigured")
-    if reason == "cap_reached":
-        # The same published code either way; only the reason said differs.
-        spent = NO_PLAN_MESSAGES if row is not None and row.monthly_limit == 0 else CAP_REACHED
-        return Conflict(str(spent), code="whatsapp_inbox.cap_reached")
     return Conflict(str(NOT_CONNECTED), code="whatsapp_inbox.channel_not_connected")
 
 
@@ -195,7 +188,7 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     conversation, phone = _target(ctx, data)
     blocked = send_blocked(channel(ctx.scope))
     if blocked:
-        raise _blocked_error(blocked, channel(ctx.scope))
+        raise _blocked_error(blocked)
     now = clock.now()
     template = None
     if data.template is None:
@@ -391,10 +384,9 @@ def notify(ctx: OperationContext, data: NotifyIn) -> dict:
     if already is not None:
         return message_out(already)
     phone = _exact_number(data.phone, ctx)
-    row = channel(ctx.scope)
-    blocked = send_blocked(row)
+    blocked = send_blocked(channel(ctx.scope))
     if blocked:
-        raise _blocked_error(blocked, row)
+        raise _blocked_error(blocked)
     conversation = live_conversations().select_for_update().filter(phone=phone).first()
     if conversation is None:
         raise Conflict(str(NO_CONVERSATION % {"phone": phone}), code="whatsapp_inbox.no_conversation")

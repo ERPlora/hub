@@ -1,5 +1,5 @@
 // «Upgrade plan» with the pass (BASE-F11): the Hub's one link to erplora.com's plans. The menu's foot, People, System ›
-// «Usage and plan», the Apps store and the WhatsApp inbox place it; each decides where it shows (it sells: only on the
+// «Usage and plan» and the Apps store place it; each decides where it shows (it sells: only on the
 // web) and how it looks, and none keeps a copy of its click. It keeps the address it is given, so when the pass cannot
 // be signed, or the browser blocks the new tab, that address still opens.
 import { readdirSync, readFileSync } from 'node:fs';

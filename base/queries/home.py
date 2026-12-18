@@ -176,7 +176,7 @@ def bell_counters(ctx: OperationContext, data: BellCountersIn) -> dict:
             failed = EventDelivery.objects.filter(
                 status=EventDelivery.Status.DEAD, event__scope_kind=ctx.scope.kind
             ).count()
-            motives = _plan_motives(ctx, hub, modules)
+            motives = _plan_motives(hub)
             if motives:
                 counters.insert(0, bell.notice("base.plan_limits", bell.PLAN_LIMITS, {"count": motives}))
             if failed:
