@@ -24,6 +24,7 @@ from . import (
     platform_hub as platform_hub,
     profile as profile,
     provisioning as provisioning,
+    qr_cards as qr_cards,
     relay_runs as relay_runs,
     reset as reset,
     roles as roles,

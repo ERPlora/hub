@@ -279,7 +279,7 @@ export async function standInForThePrintDialog(context: BrowserContext): Promise
   });
 }
 
-/** The window of the tables' QR cards (`QrCardsWindow`), the page the server sent into its frame and its two buttons. */
+/** The window of the tables' QR cards (`QrCardsWindow`), the page the server sent into its frame and its three buttons. */
 export function qrWindow(page: Page) {
   const modal = page.locator('[data-testid=online-order-qr-window-modal]');
   const frame = '[data-testid=online-order-qr-window-page-frame]';

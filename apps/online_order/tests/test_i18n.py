@@ -48,7 +48,6 @@ def visible_texts() -> set[str]:
         delivery_order.NO_ADDRESS,
         delivery_order.DELIVERY_LINE,
         qr_cards.NO_QR_CODES,
-        qr_cards.PDF_UNAVAILABLE,
     ]
     with translation.override("en"):
         return {catalogue_key(text) for text in lazies}
@@ -91,7 +90,6 @@ def test_spanish_texts():
         assert str(ordering_ahead.DELIVERY_OFF) == "Este negocio no acepta encargos a domicilio ahora."
         assert str(delivery_order.NO_DELIVERY_ZONE) == "No llevamos pedidos a ese código postal."
         assert str(qr_cards.NO_QR_CODES) == "Ninguna de esas mesas tiene QR todavía: genéralo primero."
-        assert str(qr_cards.PDF_UNAVAILABLE) == "El PDF no se puede hacer ahora mismo. Inténtalo más tarde."
         minimum = delivery_order.BELOW_MINIMUM % {"amount": "15,00 €"}
         assert minimum == "El pedido mínimo a domicilio en tu zona es de 15,00 €: añade algo más."
         assert str(delivery_order.NO_ADDRESS) == "Este encargo ya no tiene dirección de entrega: recházalo."
