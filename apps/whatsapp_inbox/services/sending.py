@@ -45,6 +45,10 @@ WINDOW_CLOSED = _(
     "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to "
     "them with an approved template."
 )
+NEVER_WROTE = _(
+    "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved "
+    "template. Once they reply, you can write to them freely for 24 hours."
+)
 SAAS_UNCONFIGURED = _(
     "This server cannot reach erplora.com, so nothing can be sent from it."
 )
@@ -193,7 +197,7 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     template = None
     if data.template is None:
         if conversation is None or not conversation.window_open(now):
-            raise Conflict(str(WINDOW_CLOSED), code="whatsapp_inbox.window_closed")
+            raise _window_closed(conversation)
     else:
         template = _template_for(ctx, data)
         if template.category == Template.Category.MARKETING:
@@ -213,6 +217,12 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     conversation.needs_attention = False
     text = whatsapp_text(data.text)
     return _queue_message(ctx, conversation, text, template, variables, data.client_message_id, now, sample)
+
+
+def _window_closed(conversation: Conversation | None) -> Conflict:
+    """The refusal of free text outside Meta's 24 hours: they ran out, or the customer has not written yet."""
+    wrote = conversation is not None and conversation.last_inbound_at is not None
+    return Conflict(str(WINDOW_CLOSED if wrote else NEVER_WROTE), code="whatsapp_inbox.window_closed")
 
 
 def _file_to_send(ctx: OperationContext, template: Template, chosen: UUID | None) -> TemplateSample | None:
@@ -394,7 +404,7 @@ def notify(ctx: OperationContext, data: NotifyIn) -> dict:
     template = None
     if not data.text or not conversation.window_open(now):
         if data.template is None:
-            raise Conflict(str(WINDOW_CLOSED), code="whatsapp_inbox.window_closed")
+            raise _window_closed(conversation)
         template = _template_for(ctx, _in_language(ctx, data))
         if template.category == Template.Category.MARKETING and not _marketing_allowed(
             _live_card_id(conversation) or _only_card_of(phone)

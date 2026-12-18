@@ -399,6 +399,9 @@ msgstr "Esto no es un número de teléfono."
 msgid "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to them with an approved template."
 msgstr "Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja escribirle con una plantilla aprobada."
 
+msgid "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved template. Once they reply, you can write to them freely for 24 hours."
+msgstr "Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle primero con una plantilla aprobada. Cuando conteste podrás escribirle libremente durante 24 horas."
+
 msgid "WhatsApp is not connected. Connect the business's number in Settings to receive and send messages."
 msgstr "WhatsApp no está conectado. Conecta el número del negocio en Ajustes para recibir y enviar mensajes."
 

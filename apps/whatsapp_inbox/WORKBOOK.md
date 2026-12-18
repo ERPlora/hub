@@ -112,7 +112,10 @@ crece al escribir, hasta cuándo deja WhatsApp escribir libremente y una barra c
 borradores ni asistente: por WhatsApp el Hub solo envía texto o plantillas. **Descartar** y **Cancelar** lo pliegan en
 la línea «Escribe un mensaje…», con el icono de la nota interna al lado, que lo vuelven a abrir. Con la ventana de 24
 horas cerrada, el redactor lo dice encima («Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp
-solo deja escribirle con una plantilla aprobada.») y solo envía **Plantilla**: la respuesta queda en solo lectura, sin
+solo deja escribirle con una plantilla aprobada.») o, si el cliente no ha escrito nunca porque el negocio le escribió
+primero, desde el móvil o con una plantilla, «Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle
+primero con una plantilla aprobada. Cuando conteste podrás escribirle libremente durante 24 horas.». En los dos casos
+solo envía **Plantilla**: la respuesta queda en solo lectura, sin
 nada que invite a escribir, y lo que ya estaba escrito cuando la ventana se cerró sigue a la vista. Con el número sin
 conectar o por reconectar o sin erplora.com, lo mismo, y **Plantilla** también se
 apaga. La **Nota interna** se puede dejar siempre. Solo el propietario y el administrador ven **Borrar datos de este
@@ -393,6 +396,8 @@ Pasos:
 1. Contestar como siempre desde la app WhatsApp Business del móvil.
 2. La respuesta aparece en el hilo como mensaje del negocio, marcada «Desde el móvil».
 3. No suma en **Sin leer**.
+4. Al escribir desde el móvil a alguien que nunca ha escrito al negocio, su conversación aparece igual, y el redactor
+   dice «Este cliente todavía no te ha escrito…»: desde el Hub solo sale **Plantilla** hasta que conteste.
 Entra: el eco de lo que el dueño escribe en el móvil, que manda erplora.com.
 Sale: el mensaje guardado en su conversación; aviso `whatsapp_inbox.message.received`.
 Si falla: si no llega, el hilo no lo enseña; el móvil lo sigue teniendo.
@@ -928,7 +933,8 @@ respuesta automática (F21, F22, F24, F25): la negrita `**así**` como `*así*`,
 en vez de dos y un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente.
 Si falla: si no se puede ni guardar, el redactor conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.»,
 el motivo y **Reintentar**, que lo envía con la misma clave: han pasado más de 24 horas desde el último mensaje del
-cliente («Han pasado más de 24 horas…»), o el número no está conectado o el Hub no llega a
+cliente («Han pasado más de 24 horas…»), el cliente no ha escrito todavía («Este cliente todavía no te ha
+escrito…»), o el número no está conectado o el Hub no llega a
 erplora.com (el redactor lo dice antes de escribir).
 Si erplora.com lo rechaza (número bloqueado…), la burbuja dice «No entregado» y su motivo; si
 erplora.com no tiene conectado el número del negocio, lo dice el Hub con sus palabras («WhatsApp no está
@@ -1431,7 +1437,8 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   plantilla (`buttons[].type`) no tiene etiqueta: vive en el JSON de `Template.buttons`, sin campo de modelo que
   la dé, y la tarjeta dice los botones por cuántos son, nunca por su código.
 - La ventana de 24 h se cuenta desde el último mensaje **del cliente** (`last_inbound_at`), en el
-  servidor; fuera de ella, `message.send` con texto da 409 `whatsapp_inbox.window_closed`. Sin
+  servidor; fuera de ella, `message.send` con texto da 409 `whatsapp_inbox.window_closed`, con el mismo código y otras
+  palabras si el cliente no ha escrito nunca (`last_inbound_at` vacío), que es también lo que mira el redactor. Sin
   `SAAS_INTERNAL_URL` o sin número conectado no se guarda nada (409
   `whatsapp_inbox.saas_unconfigured`, `whatsapp_inbox.channel_not_connected`). Ningún tope cuenta los mensajes:
   los cobra Meta al negocio.

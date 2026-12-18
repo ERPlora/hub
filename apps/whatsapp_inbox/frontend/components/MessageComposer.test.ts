@@ -128,6 +128,23 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(false);
   });
 
+  it.each([
+    [
+      'en',
+      "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved template. Once they reply, you can write to them freely for 24 hours.",
+    ],
+    [
+      'es',
+      'Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle primero con una plantilla aprobada. Cuando conteste podrás escribirle libremente durante 24 horas.',
+    ],
+  ] as const)('a customer who never wrote is said as such (%s), never as 24 hours gone by; only a template is sent', async (locale, notice) => {
+    const s = await setup({ last_inbound_at: null, last_message_direction: 'outbound', window_open: false, window_expires_at: null }, locale);
+    expect(s.find('whatsapp-inbox-composer-closed').text()).toBe(notice);
+    expect(s.text()).toMatchObject({ readonly: true, placeholder: '' });
+    expect(s.send().disabled).toBe(true);
+    expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(false);
+  });
+
   it('a window that runs out on screen closes the reply: what was written stays in sight, read only, and is not sent', async () => {
     // Only the component's timer and its clock are faked: the harness still settles on real time.
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], shouldAdvanceTime: true });
