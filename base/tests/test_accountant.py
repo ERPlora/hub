@@ -40,10 +40,12 @@ GRANTS = {
 }
 
 #: The only commands its permissions reach beyond what every person does for themselves (``base.view_home``: their
-#: profile, their PIN, the assistant): printing a document and checking VeriFactu's chain, which write nothing of the
-#: business but the note that a check's bill was printed (the printer's or the device's).
+#: profile, their PIN, the assistant): printing a document, emailing a copy of a sale's receipt (reprinting's own
+#: permission) and checking VeriFactu's chain, which write nothing of the business but the note that a check's bill was
+#: printed (the printer's or the device's) and the log of the receipts' emails.
 READING_COMMANDS = {
     "invoice.invoice.print",
+    "sale.email.send",
     "sale.order.note_bill",
     "sale.order.print_bill",
     "sale.sale.print",

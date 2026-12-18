@@ -25,6 +25,7 @@ class SaleConfig(LiveAppConfig):
         "RefundPayment": "history",
         "RefundLine": "history",
         "VoucherSession": "history",
+        "ReceiptEmail": "history",
     }
     kind = "app"
     verbose_name = _("Sales & POS")
