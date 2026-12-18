@@ -87,6 +87,7 @@ function supplement(cents: number): string {
           class="pos-options__option"
           :class="{ 'pos-options__option--on': countOf(choice, option.id) > 0 }"
           :aria-pressed="countOf(choice, option.id) > 0 ? 'true' : 'false'"
+          :data-counts-taps="group.allow_repeat ? '' : undefined"
           :data-testid="`${hook.choice}-${option.id}`"
           @click="emit('tap', option.id)"
         >
