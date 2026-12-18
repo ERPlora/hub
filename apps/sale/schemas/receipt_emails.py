@@ -33,13 +33,13 @@ class ReceiptEmailListIn(SaleRefIn):
 
 
 class ReceiptEmailOut(Schema):
-    id: UUID
+    id: UUID = Field(description="Id of the email.")
     to: str | None = Field(
         description="The address it goes to; empty once the customer's personal data was erased.",
         json_schema_extra=CUSTOMER_CONTACT,
     )
     status: EmailStatus = Field(description="queued and sending: on its way; sent: the mail server took it; failed.")
-    requested_at: dt.datetime
+    requested_at: dt.datetime = Field(description="When it was asked for.")
     sent_at: dt.datetime | None = Field(description="When the mail server took it; none until then.")
     reason: str = Field(description="Why it was not sent, in the reader's language; empty otherwise.")
 
@@ -61,9 +61,9 @@ class ReceiptEmailRefIn(Schema):
 
 class ReceiptEmailClaimOut(Schema):
     claimed: bool = Field(description="False when it was taken already, or there is nothing left to send.")
-    sale_id: UUID | None = None
-    to: str = ""
-    duplicate: bool = True
+    sale_id: UUID | None = Field(None, description="The sale whose receipt it carries.")
+    to: str = Field("", description="The address it goes to.")
+    duplicate: bool = Field(True, description="Whether its PDF is marked «DUPLICATE».")
 
 
 class ReceiptEmailRecordIn(ReceiptEmailRefIn):
@@ -71,7 +71,7 @@ class ReceiptEmailRecordIn(ReceiptEmailRefIn):
 
 
 class ReceiptEmailRecordOut(Schema):
-    status: EmailStatus | None
+    status: EmailStatus | None = Field(description="How it ended; none when it was not on its way.")
 
 
 class ReceiptEmailResumeIn(Schema):
