@@ -240,6 +240,18 @@ class SaleConfig(LiveAppConfig):
         ),
     ]
 
+    # The worker hands over again the receipts' emails nobody took, and tells the ones that stopped half-way (cron in
+    # UTC), only when one is left stuck (its ``pending``).
+    scheduled_tasks = [
+        {
+            "name": "resume_receipt_emails",
+            "operation": "sale.email.resume",
+            "cron": "*/5 * * * *",
+            "catch_up": "collapse",
+            "pending": "sale.email.next_resume",
+        }
+    ]
+
     fiscal_archive_models = ("Sale", "SaleLine", "SalePayment", "Refund", "RefundLine", "RefundPayment")
 
     def fiscal_documents_kept(self) -> bool:
