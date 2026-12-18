@@ -6,7 +6,8 @@ each live query. ``sale.sale.completed`` and ``sale.sale.voided`` carry what Inv
 (``inventory.stock.apply_sale`` / ``restore_sale``) and Customers (``customer.purchase.record`` /
 ``void``) read from them (WORKBOOK «Lo que avisa»).
 
-Reactions: two customer cards merged move the absorbed card's sales to the one that stays; a document
+Reactions: two customer cards merged move the absorbed card's sales to the one that stays; a card whose personal data
+was erased leaves no address in the log of its receipts' emails; a document
 Invoicing issued later than the charge (no issuer yet at the till, INVOICE-F06) gives the sale its
 number. Each through an operation of this app run as the system, in its own transaction. The worker's outbox relay hands
 each delivered event to ``react``; the operation is idempotent.
@@ -43,6 +44,9 @@ DEPARTMENT_DELETED = "sale.department.deleted"
 QUICK_NOTE_CREATED = "sale.quick_note.created"
 QUICK_NOTE_UPDATED = "sale.quick_note.updated"
 QUICK_NOTE_DELETED = "sale.quick_note.deleted"
+RECEIPT_EMAIL_REQUESTED = "sale.email.requested"
+RECEIPT_EMAIL_SENT = "sale.email.sent"
+RECEIPT_EMAIL_FAILED = "sale.email.failed"
 
 ALL = [
     SALE_COMPLETED,
@@ -70,6 +74,9 @@ ALL = [
     QUICK_NOTE_CREATED,
     QUICK_NOTE_UPDATED,
     QUICK_NOTE_DELETED,
+    RECEIPT_EMAIL_REQUESTED,
+    RECEIPT_EMAIL_SENT,
+    RECEIPT_EMAIL_FAILED,
 ]
 
 #: The amounts its events bring (a charge's figures, a void's or a refund's total), in cents of the sale's currency:
@@ -93,8 +100,19 @@ ORDER_EVENTS = [
     SALE_COMPLETED,
 ]
 
+#: The events of the emails of a receipt: asked for, and how each ended.
+RECEIPT_EMAIL_EVENTS = [RECEIPT_EMAIL_REQUESTED, RECEIPT_EMAIL_SENT, RECEIPT_EMAIL_FAILED]
+
 # Customers' event (its WORKBOOK fixes the payload: ``{"id": survivor, "absorbed_id": absorbed}``).
 CUSTOMER_MERGED = "customer.customer.merged"
+# Customers' events of a card whose email may change what the receipt's window proposes (``{"id": card}``), one of
+# them a card whose personal data was erased (GDPR).
+CUSTOMER_UPDATED = "customer.customer.updated"
+CUSTOMER_DELETED = "customer.customer.deleted"
+CUSTOMER_RESTORED = "customer.customer.restored"
+CUSTOMER_ERASED = "customer.customer.erased"
+#: What changes the email the receipt's window proposes.
+CUSTOMER_CARD_EVENTS = [CUSTOMER_UPDATED, CUSTOMER_MERGED, CUSTOMER_DELETED, CUSTOMER_ERASED, CUSTOMER_RESTORED]
 # Invoicing's event (its WORKBOOK fixes the payload: ``invoice_id``, ``number``, ``invoice_type``,
 # ``source_type``, ``sale_id``…): a document issued later than the charge (INVOICE-F06).
 INVOICE_ISSUED = "invoice.invoice.issued"
@@ -104,6 +122,7 @@ ISSUER_UPDATED = "invoice.issuer.updated"
 #: Event of another app → the operation of this app that reacts to it.
 REACTIONS = {
     CUSTOMER_MERGED: "sale.customer.reassign",
+    CUSTOMER_ERASED: "sale.email.forget_customer",
     INVOICE_ISSUED: "sale.sale.record_invoice",
 }
 

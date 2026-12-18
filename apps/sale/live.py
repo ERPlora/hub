@@ -50,3 +50,5 @@ live(
 )
 live("sale.refund.options", on=[E.SALE_REFUNDED, E.SALE_VOIDED])
 live("sale.refund.list", on=[E.SALE_REFUNDED])
+# The receipt's emails as they end, and the address proposed, the one on the card of the sale's customer.
+live("sale.email.list", on=[*E.RECEIPT_EMAIL_EVENTS, *E.CUSTOMER_CARD_EVENTS])

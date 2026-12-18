@@ -317,7 +317,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:44bcfa6d6e07 -->
+<!-- from WORKBOOK.md sha256:870f60405335 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -365,7 +365,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F42 | Choose the modifiers of a dish in a menu | restaurant | done |
 | SALE-F43 | Read what was sold line by line | common | done |
 | SALE-F44 | Share the receipt | common | done |
-| SALE-F45 | Send the receipt by email | common | not done |
+| SALE-F45 | Send the receipt by email | common | done |
 
 ### SALE-F01 Sell and charge in cash
 <!-- from WORKBOOK.md sha256:4e7ab596ec4b -->
@@ -1815,23 +1815,40 @@ inside the app, the app's notice saying why it did not save it. The button can b
 Involved: SALE-F29, SALE-F34, BASE-F112
 
 ### SALE-F45 Send the receipt by email
-<!-- from WORKBOOK.md sha256:e7fc0a4d8813 -->
-Status: not done — the action that sends the email with its record, and the receipt window's button and window, are missing; the setting (SALE-F34) and the receipt as a PDF (SALE-F29) already exist
+<!-- from WORKBOOK.md sha256:e9839a90b33a -->
+Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
 Screen: Sale document
 Steps:
 1. With "Send the receipt by email" turned on in **Settings**, the receipt's window (the one that opens by itself
-   after charging and the one a sale opens in **Sales**) carries an icon-only button next to the
-   printer, "Send by email"; turned off, the button does not show.
-2. When pressed, a small window asks for the address. It comes filled in with the one on the sale's customer card if
-   whoever charges can see the customers' contact details; if not, empty.
-3. On sending, the window says it is being sent and, then, that it has been sent. The email comes from
-   noreply@erplora.com with replies going to the business and carries the receipt as a PDF, the same one that is shared.
-In: the receipt as a PDF and the business's email.
-Out: the sending, noted with how it ended.
-If it fails: the reason in the window, also when the hourly email limit runs out.
-Involved: SALE-F29, SALE-F34
+   after charging and the one a sale opens in **Sales**) carries next to the printer, in the same row, an icon-only
+   button, "Send the receipt by email"; turned off, the button does not show.
+2. Pressing it opens the window "Send the receipt by email" with the field "Customer's email". While it looks for the
+   address it says "Looking for the customer's email…"; it comes filled in with the one on the sale's customer card
+   if whoever charges can see the customers' contact details; if not, empty, and "Send" waits for one to be written
+   ("Write the email to send it to."). What was written is not overwritten by the address that arrives later.
+3. Press **Send**: the window says "Sending the receipt to ana@example.com…" and, once the mail server takes it,
+   "Receipt sent to ana@example.com.", with a single button, "Close". The email comes from noreply@erplora.com, with
+   replies going to the business owner's email, in the business's language: the subject "Receipt 2026-T-000123 from
+   Bar Ana", the date and the total, and the receipt as a PDF attached, the same one that is shared. After charging it
+   goes as the original; from **Sales**, marked "DUPLICATE", as when reprinting it.
+4. If it was not sent, the window says why and **Send** sends it again, as a new email. Pressing again after the
+   network failed does not send it twice.
+In: the receipt as a PDF and the business owner's email, where the replies go.
+Out: the sending, noted with how it ended and without changing anything of the sale. A sending left half-way (the
+process stopped) is picked up again by the server within a few minutes; one that stopped while it was being sent ends
+as not confirmed, never sent twice on its own. If the personal data of the customer's card is erased, its sendings lose
+the address.
+If it fails: the reason above the field, with nothing noted: with the 50 emails of the hour used up, "This business has
+sent all the receipts it can send by email in an hour. Try again later."; in a demo, "A demo does not send emails.";
+without the owner's email, "The owner's account has no email to receive the customer's replies. Add one on
+erplora.com to send receipts."; with its fiscal document pending, "Its fiscal document is still pending: open the sale
+to issue it."; without network, "The receipt could not be sent. Try again.". If the email does not leave, the window
+says so: "The receipt was not sent:" and the reason (the address does not accept the email, the mail server does not
+answer, the PDF could not be made, the VeriFactu record cannot be read or the sending could not be confirmed). If the
+address on the card cannot be read, the field says "The customer's email could not be read: write it.".
+Involved: SALE-F29, SALE-F34, CUSTOMER-F16
 
 ## What the verticals share
 <!-- from WORKBOOK.md sha256:a9b0896d68e4 -->
@@ -1874,7 +1891,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:56d04b211a1f -->
+<!-- from WORKBOOK.md sha256:4121ab43392d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1883,6 +1900,7 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
 | A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, it is no tool of the assistant (which reprints the receipt) | see sales | F29, F44, F45 | `sale.sale.pdf` |
+| The emails of a sale's receipt, the latest first: to whom (only for whoever sees the customers' contact details), when, whether it left and, if not, why; and the email on its customer's card, the one proposed | see sales | F45 | `sale.email.list` |
 | The sale recorded with a charge attempt key | see sales | F06 | `sale.sale.by_idempotency_key` |
 | The figures of a period of business days, with the tax its sales were declared with (empty if they mix taxes) | see sales | F28 | `sale.sale.stats` |
 | What was sold today and today's tickets | see sales | F28 | `sale.sale.today` |
@@ -1920,7 +1938,7 @@ The sales, the figures, the checks, the charge preview, the payment methods, the
 the quick notes and what is refundable can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:6c94ad6196e6 -->
+<!-- from WORKBOOK.md sha256:83cc3ec940e8 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1931,6 +1949,7 @@ the quick notes and what is refundable can be followed live.
 | Gives Invoicing, when it issues the ticket or the invoice of a sale or the corrective invoice of its void, the sale as it was charged (and, if it is voided, when and why) and what each line was worth at its own price before any discount (a comp or a line paid with a voucher, nothing). It changes nothing, but keeps the sale locked until the issue ends, as its void and its refund lock it | only the system | INVOICE-F01, INVOICE-F02, INVOICE-F06, INVOICE-F07 | `sale.sale.invoice_source` |
 | Gives Invoicing, when it issues the corrective invoice of a refund, the refund with what goes back (each line of the sale as it was charged) and what the sale had given back up to it. It changes nothing, but keeps the sale locked until the issue ends, as the refund itself locks it | only the system | INVOICE-F06, INVOICE-F09, INVOICE-F10 | `sale.refund.invoice_source` |
 | Prints a sale's ticket or invoice again, marked "DUPLICATE", on the receipt printer; if none takes it (or its fiscal document is pending, or its QR cannot be read), it fails and says why, and the screen prints it on the device | see sales | F29 | `sale.sale.print` |
+| Emails a sale's ticket or invoice, as a PDF, as the original or marked "DUPLICATE", to one address: it notes it and sends it once saved, with the replies to the business owner's email; up to 50 an hour per business; never in a demo, without the owner's email or with its fiscal document pending; asked again with the same key, it does not send it twice | see sales | F45 | `sale.email.send` |
 | Refunds money from a sale per payment, and the lines that go back (the ones paid with a voucher give back their session); with its corrective invoice in the same refund | refund | F31, F32 | `sale.sale.refund` |
 | Opens a check, with or without lines (articles, services —at their booked price or at the professional's— or open price) and with its origin (the POS, or an online order that opens it); that of an appointment that already has an open one returns that one (`already`) | build the check | F01, F17, F19, F26, F38 | `sale.order.open` |
 | Adds a catalog article to a check | build the check | F01, F10, F11, F40 | `sale.order.add_line` |
@@ -1964,7 +1983,7 @@ the quick notes and what is refundable can be followed live.
 | Creates, changes and deletes quick notes | settings | F36 | `sale.quick_note.create`, `.update`, `.delete` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:d898ff863395 -->
+<!-- from WORKBOOK.md sha256:49da67bde134 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -1986,14 +2005,16 @@ the quick notes and what is refundable can be followed live.
 | Line removed | Remove or void a line | The check and the line | `sale.order.line_removed` |
 | Line voided | Void a sent line | The check, the line and the reason | `sale.order.line_voided` |
 | Payment method, settings, section, quick note | Creating or changing them | Which one | `sale.payment_method.created`, `sale.settings.updated`, `sale.department.*`, `sale.quick_note.*` |
+| Receipt email asked for, sent or not sent | Sending the receipt by email, and when it ends | The email, the sale and its number (never the address) | `sale.email.requested`, `sale.email.sent`, `sale.email.failed` |
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:38cf6ee5d06b -->
+<!-- from WORKBOOK.md sha256:2bc55a86bd03 -->
 
 | Notice | From | What it does | Service |
 |---|---|---|---|
 | Records merged (`customer.customer.merged`) | Customers | Moves the sales of the absorbed record to the one that stays (F33) | `sale.customer.reassign` |
 | Document issued (`invoice.invoice.issued`) | Invoicing | Links by its source (`source = {type, sale_id, refund_id, void}`) a document that was left pending: a refund's corrective invoice goes back to that refund, a void's to the sale, the charge's ticket or invoice to the sale; the rest (manual invoice, F3 that replaces, corrective invoice of an invoice) belongs to Invoicing (F29) | `sale.sale.record_invoice` |
+| Personal data erased (`customer.customer.erased`) | Customers | Takes the address off the emails its sales' receipts were sent in (F45); the rest of the log stays | `sale.email.forget_customer` |
 
 ### What it needs from other apps
 <!-- from WORKBOOK.md sha256:91b2acf86490 -->
