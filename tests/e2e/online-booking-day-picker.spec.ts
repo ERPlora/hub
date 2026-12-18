@@ -10,7 +10,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { settled } from './still';
 import { aMonday } from './appointment-helpers';
-import { cutInPicker, dayIn, openPicker, pickDay, spin } from './date-time-fields';
+import { cutInPicker, dayIn, openPicker, pickDay, spin, wheelNamed } from './date-time-fields';
 import { cast, keepTheBusiness } from './online-booking-helpers';
 import { ownerPage } from './service-helpers';
 
@@ -164,7 +164,7 @@ test('moving through the months and the years takes no day until one is tapped, 
       await shownMonth.click();
       // A wheel tapped while it opens keeps the year it had.
       await settled(page);
-      await spin(picker, 'Select a year', String(year - 1));
+      await spin(picker, 'year', String(year - 1));
       await expect(picker).toBeVisible();
       await expect(value).toHaveValue(asShown(day, size));
       await shownMonth.click();
@@ -202,9 +202,9 @@ test('the wheel of years goes on past this year, and marks the year ahead of a d
       const shownMonth = picker.locator('.calendar-month-year-toggle');
       await shownMonth.click();
       await settled(page);
-      const held = picker.locator('ion-picker-column[aria-label="Select a year"] ion-picker-column-option.option-active[part~="active"]');
+      const held = picker.locator(`${wheelNamed('year')} ion-picker-column-option.option-active[part~="active"]`);
       await expect(held).toHaveText(String(next));
-      await spin(picker, 'Select a year', String(next + 1));
+      await spin(picker, 'year', String(next + 1));
       await shownMonth.click();
       // Only the year: on a busy machine Ionic's wheel of months can settle on the month before as it opens.
       await expect(shownMonth).toContainText(String(next + 1));
