@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useViewQuery, ViewTabs } from '@erplora/ui/components';
+import { FilePicker, useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -28,7 +28,7 @@ const views = computed(() => [
   { id: 'statements' as const, label: t('expense.bank.statements') },
 ]);
 const importer = useStatementImport();
-const picker = useTemplateRef<HTMLInputElement>('picker');
+const picker = useTemplateRef<{ open: () => void }>('picker');
 const statements = useLive('expense.statement.list', { limit: 100 });
 const statementOptions = computed(() => (statements.data.value?.rows ?? []).map((row) => ({ value: row.id, label: row.file_name })));
 const noStatements = computed(() => statements.data.value?.total === 0);
@@ -42,12 +42,6 @@ async function upload(files: File[]): Promise<void> {
     return;
   }
   if (await uploader.upload(file)) await show('statements');
-}
-
-function picked(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  void upload(Array.from(input.files ?? []));
-  input.value = '';
 }
 
 async function openStatement(id: string): Promise<void> {
@@ -68,16 +62,13 @@ async function openStatement(id: string): Promise<void> {
         :label="$t('expense.bank.views')"
         testid="bank-view"
       />
-      <input
+      <FilePicker
         ref="picker"
-        class="bank-page__input"
-        data-testid="bank-statement-input"
-        type="file"
+        :title="$t('expense.bank.upload')"
         accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/pdf,image/*"
-        tabindex="-1"
-        aria-hidden="true"
-        @change="picked"
-      >
+        testid="bank-statement-input"
+        @files="upload"
+      />
       <component
         :is="view === 'charges' ? BankChargeList : BankStatementList"
         :key="view"
@@ -93,7 +84,7 @@ async function openStatement(id: string): Promise<void> {
             data-testid="bank-upload"
             :aria-label="$t('expense.bank.upload')"
             :title="$t('expense.bank.upload')"
-            @click="picker?.click()"
+            @click="picker?.open()"
           >
             <HubIcon
               slot="icon-only"
@@ -112,13 +103,6 @@ async function openStatement(id: string): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-.bank-page__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
 }
 .bank-page__upload {
   min-width: 44px;

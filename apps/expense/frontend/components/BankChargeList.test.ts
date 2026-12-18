@@ -1,4 +1,4 @@
-import { DataTable, StatCard } from '@erplora/ui/components';
+import { DataTable, FilePicker, StatCard } from '@erplora/ui/components';
 import { columnHeaders, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import { type Component, h } from 'vue';
@@ -77,6 +77,12 @@ describe('BankChargeList', () => {
       ['/api/expense/bank/charges/unmatch', { id: 'c2' }],
       ['/api/expense/bank/charges/mark_needed', { id: 'c3' }],
     ]);
+  });
+
+  it('takes the invoice of a charge through the file picker, as a PDF or a photo', async () => {
+    const s = await setup();
+    const picker = s.wrapper.findComponent(FilePicker);
+    expect([picker.props('title'), picker.props('accept'), picker.props('multiple')]).toEqual(['Upload the invoice', 'application/pdf,image/*', false]);
   });
 
   it('uploads the invoice of a charge', async () => {

@@ -437,7 +437,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:edab27a0ebbd -->
+<!-- from WORKBOOK.md sha256:ff850fd12806 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -577,6 +577,7 @@ On the Employees screens and the API documentation:
 | BASE-F139 | See in the bell that there is a new version of the Google Play app and update it | partial — it has yet to be tried on a tablet with the app installed from Google Play |
 | BASE-F140 | Collapse and expand the side menu | done |
 | BASE-F141 | See, download and print a QR card | done |
+| BASE-F142 | Choose where a file comes from on Android | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -4056,6 +4057,38 @@ receipt printer: add one in Printing to print the QR."; in both cases nothing st
 in Printing gets its "You do not have permission". What the screen of the QR says (that a table has no QR yet, for
 example) comes out in its words.
 Involved: ONLINE_ORDER-F02, ONLINE_ORDER-F12, COMBO-F18, WEBSITE-F09, CHAT-F04, BASE-F112
+
+### BASE-F142 Choose where a file comes from on Android
+<!-- from WORKBOOK.md sha256:bf33f7764797 -->
+Status: done
+Actor: whoever attaches, uploads or imports a file on a screen of the Hub
+Screen: every button that attaches, uploads or imports a file, in the ERPlora app or in Chrome on Android
+Steps:
+  1. On pressing attach, upload or import, a sheet opens from the bottom with what the button does ("Attach", "Import")
+     and what that field takes, each option with its icon and its words: "Take photo" (the camera; not in the app,
+     because there it would open the photos), "Photos" (Android's photo picker), "Hub files" (what is already uploaded
+     to Files) and "Device files", which has under it "Opens full screen. Use Back to return without choosing.". A field
+     that takes no images (an Excel, a CSV, a certificate) offers no camera nor photos. "Hub files" only shows to
+     whoever may see the business's files, and never when uploading on the Files screen itself.
+  2. "Take photo", "Photos" and "Device files" open their Android screen in the same tap. "Device files" opens the file
+     explorer straight on every file (PDF, Excel, downloads, saved photos), without the camera and photos chooser
+     first. What is chosen reaches the field as always.
+  3. "Hub files" opens a window of the app with a search box, the business's folders and its newest files. Tapping a
+     folder opens it, with the path at the top to go back; the search box searches every folder by name. What the field
+     does not take shows dimmed and cannot be chosen. Tapping a file closes the window and the file is in the field as
+     if it came from the device.
+  4. The sheet closes with "Cancel", tapping outside or with Back, and the window, with its ✕, tapping outside or with
+     Back: it goes back to the same screen, without leaving it. If the field only has one option left, there is no
+     sheet: that one opens.
+  5. On a computer or an iPhone there is no sheet: the button opens the system's file picker, as always.
+In: what the field takes (its types and whether it takes several) and, in "Hub files", the business's files.
+Out: the file or files chosen, in the field that asked for them; nothing is uploaded or saved until the screen does it as
+always.
+If it fails: if the business's files cannot be loaded, the window says "The files could not be loaded" with "Retry";
+with none, "No files"; if the search finds nothing, "No file matches “invoice”."; if the chosen file cannot be brought,
+"“letter.pdf” could not be opened:" and the reason, and the window stays open; if the explorer does not give the file,
+"The file could not be opened. Try again.".
+Involved: BASE-F72, BASE-F73, BASE-F94
 
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:a0d41ca37d4c -->

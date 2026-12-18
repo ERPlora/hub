@@ -1,5 +1,6 @@
 // Files (BASE-F73): uploading into the open folder, by choosing the files or dropping them, making a new folder, and
 // who may do it.
+import { FilePicker } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -29,6 +30,25 @@ describe('FilesPage · upload and new folder', () => {
     Object.defineProperty(drop, 'dataTransfer', { value: { types: ['Files'], files } });
     m.wrapper.find('[data-testid="files-manager"]').element.dispatchEvent(drop);
   }
+
+  it('«Upload file» opens a file picker titled like the button, for several files and without the Hub’s own files', async () => {
+    const m = await open();
+    const picker = m.wrapper.findComponent(FilePicker);
+    expect([picker.props('title'), picker.props('accept'), picker.props('multiple'), picker.props('appSources'), picker.props('testid')]).toEqual([
+      'Upload file',
+      '',
+      true,
+      false,
+      'files-upload-input',
+    ]);
+    const opened = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      await m.wrapper.find('[data-testid="files-upload"]').trigger('click');
+      expect(opened.mock.contexts).toEqual([m.wrapper.find('[data-testid="files-upload-input"]').element]);
+    } finally {
+      opened.mockRestore();
+    }
+  });
 
   it('uploads each chosen file into the open folder, in base64, and says so', async () => {
     const m = await open({

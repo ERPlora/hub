@@ -1362,6 +1362,17 @@
         "generic": "Algo ha fallado. Inténtalo de nuevo."
       }
     },
+    "hubFiles": {
+      "title": "Archivos del Hub",
+      "close": "Cerrar",
+      "search": "Buscar archivos…",
+      "folders": "Carpetas",
+      "recent": "Recientes",
+      "crumbs": "Carpetas",
+      "loading": "Cargando archivos…",
+      "noMatch": "Ningún archivo coincide con «{search}».",
+      "openFailed": "No se pudo abrir «{name}»: {reason}"
+    },
     "help": {
       "open": "Ayuda",
       "title": "Ayuda · {app}",
