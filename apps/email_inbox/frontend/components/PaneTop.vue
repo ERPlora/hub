@@ -2,14 +2,16 @@
 // The top of what the inbox has open: its title and its own way out, Back to the list before the title when it takes
 // the whole page, «Close» at the end of its line when it sits beside the list. While it is open, Android's Back on the
 // installed app takes the same way out. While what is open is sending (`held`), there is no way out: the screen stays.
-// As it opens, the focus goes to its title, where a screen reader starts reading what opened.
+// As it opens, the focus goes to its title, where a screen reader starts reading what opened. What is open at an address
+// of its own (`copyLink`) carries «Copy link» after its title.
+import { CopyLinkButton } from '@erplora/ui/components';
 import { HubIcon, useSystemBack } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, onMounted, useTemplateRef } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
 
-const props = defineProps<{ title: string; wide: boolean; testid: string; held?: boolean }>();
+const props = defineProps<{ title: string; wide: boolean; testid: string; held?: boolean; copyLink?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
 const t = useT();
@@ -52,6 +54,12 @@ const way = computed(() =>
     >
       {{ title }}
     </h2>
+    <CopyLinkButton
+      v-if="copyLink"
+      fill="clear"
+      class="ei-pane-top__link"
+      :data-testid="`${testid}-copy-link`"
+    />
   </header>
 </template>
 
@@ -73,7 +81,8 @@ const way = computed(() =>
 .ei-pane-top__title:focus {
   outline: none;
 }
-.ei-pane-top__way {
+.ei-pane-top__way,
+.ei-pane-top__link {
   flex: none;
   min-height: var(--ep-touch-min);
   margin: 0;

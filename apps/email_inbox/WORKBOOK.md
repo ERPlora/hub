@@ -162,7 +162,9 @@ correo.», con **Ir a Ajustes** para quien puede configurar.
 
 #### Conversación
 Se abre junto a la lista o en la página entera (ver arriba), con el asunto arriba y su botón para cerrarla: **Cerrar**
-junto a la lista, **Volver a la lista** en la página entera. Enseña el contacto, su dirección (solo a quien ve el
+junto a la lista, **Volver a la lista** en la página entera. Tras el asunto, en cuanto ha cargado, **Copiar enlace**
+(solo el icono) copia la dirección de la conversación, con la lista como estaba, y avisa «Enlace copiado». Enseña el
+contacto, su dirección (solo a quien ve el
 contacto de los clientes), la cuenta y el estado; la ficha de Clientes unida (con enlace) o **Unir a una ficha** /
 **Crear ficha**; **Asignada a** con el selector del equipo y **Asignármela**; los botones de estado **Abierta /
 Pendiente / Cerrada**; **Más acciones** (los tres puntos) con **Mover a Otros** (o **Mover a Importantes**); y el
@@ -564,6 +566,8 @@ Pasos:
    para quien lo lea desde su programa de correo.
 5. **Cerrar** (junto a la lista) o **Volver a la lista** (en la página entera), o el atrás del navegador o del móvil,
    vuelven a la lista como estaba; tocar otra fila abre esa conversación en su lugar.
+6. La conversación tiene su propia dirección: con **Copiar enlace** se manda a otra persona del equipo, que la abre tal
+   cual, y su botón para cerrarla la deja en la lista.
 Entra: la cuenta, la vista y la conversación elegidas, o la dirección de la página (un enlace, el aviso de una
 conversación asignada). Quien no ve el contacto de los clientes la lee sin ver la
 dirección del otro lado (BASE-F119).

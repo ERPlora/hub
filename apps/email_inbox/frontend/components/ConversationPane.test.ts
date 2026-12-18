@@ -57,8 +57,9 @@ describe('ConversationPane', () => {
     const m = await mountPane({ wide: false });
     expect(m.find('email-inbox-conversation').element.tagName).toBe('SECTION');
     expect(m.find('email-inbox-conversation-loading').text()).toBe('Loading…');
+    expect(m.top().props('copyLink'), 'no link to copy before it loads').toBe(false);
     await m.result('email_inbox.conversation.detail', conversation());
-    expect(m.top().props()).toMatchObject({ title: 'Cambiar mi cita del viernes', wide: false, testid: 'email-inbox-conversation' });
+    expect(m.top().props()).toMatchObject({ title: 'Cambiar mi cita del viernes', wide: false, testid: 'email-inbox-conversation', copyLink: true });
     expect(m.find('email-inbox-conversation').attributes('aria-label')).toBe('Cambiar mi cita del viernes');
     expect(m.find('email-inbox-conversation-loading').exists()).toBe(false);
     m.top().vm.$emit('close');
@@ -84,6 +85,7 @@ describe('ConversationPane', () => {
     none.net.lastStream().push(errorFrame(none.subId('email_inbox.conversation.detail'), 'email_inbox.no_access'));
     await flush();
     expect(none.find('email-inbox-conversation-no-access').text()).toContain('You have no access to this email account.');
+    expect(none.top().props('copyLink'), 'no link to copy for whoever may not read it').toBe(false);
     const down = await mountPane();
     down.net.lastStream().push(errorFrame(down.subId('email_inbox.conversation.detail'), 'boom'));
     await flush();
