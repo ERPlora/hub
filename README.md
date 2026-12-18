@@ -157,10 +157,10 @@ el único nombre reservado que el Hub sirve como negocio (`base/platform_hub.py`
 salto del personal. Los demás reservados responden 404, también `erplora`, el que tuvo antes. Nadie lo crea ni lo reclama
 (`base.hub.register`: 422 `base.slug_invalid` por su nombre, 409 `base.platform_hub_kept` por su id), lo da de baja, lo
 restaura ni lo vacía (409 `base.platform_hub_kept` en `base.hub.cancel`, `base.hub.restore` y `base.hub.reset`). De la foto
-de erplora.com solo entran sus personas, con su versión: la fila guarda `members` y nada más, y el resto (estado, plan,
-apps, VeriFactu, WhatsApp, dominio) se ignora sin error (`base.services.platform_hub.people_only`), así que sus límites son
-los de plataforma (`limits.PLATFORM`). Esas personas entran en su dirección con el salto normal y su rol
-(`base/tests/test_platform_hub_people.py`). Su fila nace con
+de erplora.com solo entran sus personas y su número de WhatsApp, con su versión: la fila guarda `members` y `whatsapp` y
+nada más, y el resto (estado, plan, apps, VeriFactu, dominio) se ignora sin error
+(`base.services.platform_hub.people_and_whatsapp`), así que sus límites son los de plataforma (`limits.PLATFORM`). Esas
+personas entran en su dirección con el salto normal y su rol (`base/tests/test_platform_hub_people.py`). Su fila nace con
 `create_platform_hub --execute` y solo cambia de nombre con `create_platform_hub --rename --execute` (sin `--execute`, un
 ensayo), como cualquier cambio de dirección («Cambio de dirección web», abajo): su id y su BD siguen, van con él sus
 personas, quién entró y sus apps, y acaban las sesiones abiertas con el nombre anterior. Mientras la fila conserva el nombre anterior

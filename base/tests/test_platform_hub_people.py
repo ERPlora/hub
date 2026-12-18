@@ -1,8 +1,8 @@
-"""The people of ERPlora's own hub: erplora.com's photo says who they are and nothing else of that hub, and they come in
-at its address with the one-time code of the jump, as in any business.
+"""The people and the WhatsApp of ERPlora's own hub: erplora.com's photo says them and nothing else of that hub, and its
+people come in at its address with the one-time code of the jump, as in any business.
 
 Its photo is the one of any business (``PUT /internal/hubs/{id}/state``, signed, with its monotonic ``version``), but of
-it only ``members`` applies. A business (``hub_a``) gets the same photo whole, beside it.
+it only ``members`` and ``whatsapp`` apply. A business (``hub_a``) gets the same photo whole, beside it.
 """
 
 import json
@@ -14,6 +14,8 @@ from live.context import Scope
 
 from apps.verifactu.models.config import Config
 from apps.whatsapp_inbox.models.channel import Channel
+from apps.whatsapp_inbox.models.conversations import Message
+from apps.whatsapp_inbox.models.templates import Template
 from base import registry
 from base.models import Hub, HubUser, Membership
 from base.permissions import permissions_of_role
@@ -23,9 +25,10 @@ from base.services.photo import apply_kept_photo
 from base.tenancy import limits
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import A, HUB_DB
+from base.tests.activation_rows import given
 from base.tests.test_auth_views import callback, me
 from base.tests.test_internal import APPROVED, REGISTRY, code, signed
-from base.tests.test_internal_whatsapp import channel_state
+from base.tests.test_internal_whatsapp import INBOUND, channel_state, cold, message
 from base.tests.test_platform_hub_host import erp, named
 from base.tests.test_session_revoke import ANA, OLGA, REVOKE, alive, login
 
@@ -150,13 +153,62 @@ class TestItsPeople:
 
         assert list(people_in(erp)) == [ANA]
         with use_hub(erp):
-            assert not Config.objects.exists() and not Channel.objects.exists()
+            assert not Config.objects.exists()
+            assert Channel.objects.get().phone_number == "+34910000000"
+
+
+# ── Its WhatsApp, from the photo ──────────────────────────────────────────────────────────────────────────────────
+
+
+class TestItsWhatsApp:
+    def test_its_number_and_meta_s_verdict_on_a_template_reach_its_inbox(self, client, erp, hub_a):
+        approved = {"name": "recordatorio", "language": "es", "status": "APPROVED", "body": "Hola"}
+
+        answer = send(client, erp, 1, member(ANA, "hub_owner"), whatsapp=channel_state(templates=[approved]))
+
+        assert (answer.status_code, answer.json()) == (200, {"applied": True, "version": 1})
+        with use_hub(erp):
+            channel = Channel.objects.get()
+            assert (channel.status, channel.phone_number, channel.version) == ("connected", "+34910000000", 1)
+            assert [(row.name, row.status) for row in Template.objects.all()] == [("recordatorio", "APPROVED")]
+        with use_hub(hub_a):
+            assert not Channel.objects.exists() and not Template.objects.exists()
+
+    def test_a_number_meta_asks_to_connect_again_is_said_with_the_next_photo(self, client, erp):
+        send(client, erp, 1, whatsapp=channel_state())
+
+        send(client, erp, 2, whatsapp=channel_state(status="reconnect_needed"))
+
+        with use_hub(erp):
+            assert Channel.objects.get().status == "reconnect_needed"
+
+    def test_its_photo_waits_for_an_inbox_that_is_off(self, client, erp):
+        given(erp)
+        cold(erp.slug)
+        send(client, erp, 1, whatsapp=channel_state())
+        with use_hub(erp):
+            assert not Channel.objects.exists()
+
+        given(erp, customer="on", whatsapp_inbox="on*")
+        cold(erp.slug)
+        with use_hub(erp):
+            apply_kept_photo(Hub.objects.get(pk=erp.pk))
+            assert Channel.objects.get().phone_number == "+34910000000"
+
+    def test_what_a_customer_writes_reaches_its_inbox(self, client, erp, hub_a):
+        answer = signed(client, "post", INBOUND, message(hub="erp"))
+
+        assert answer.status_code == 200
+        with use_hub(erp):
+            assert Message.objects.count() == 1
+        with use_hub(hub_a):
+            assert not Message.objects.exists()
 
 
 # ── Nothing else of it, from the photo ────────────────────────────────────────────────────────────────────────────
 
 
-#: What erplora.com's photo of a business carries besides its people.
+#: What erplora.com's photo of a business carries besides its people; of ERPlora's own hub, only ``whatsapp`` applies.
 EVERYTHING_ELSE = {
     "status": "suspended",
     "suspends_on": "2026-11-30T00:00:00+00:00",
@@ -181,19 +233,23 @@ EVERYTHING_ELSE = {
 
 class TestNothingElseOfIt:
     @pytest.fixture
-    def both(self, client, erp, hub_a):
+    def both(self, client, erp, hub_a, monkeypatch):
         """ERPlora's own hub and a business, each with the same whole photo, and what its row said before."""
+        # A process keeps the limits of the newest photo it saw of each database: here, of none yet, whatever version
+        # another test left.
+        monkeypatch.setattr(limits, "_limiters", {})
         before = row(erp)
         people = [member(OLGA, "hub_owner"), member(ANA, "hub_employee")]
         for hub in (erp, hub_a):
             assert send(client, hub, 1, *people, **EVERYTHING_ELSE).json() == {"applied": True, "version": 1}
         return Hub.objects.get(pk=erp.pk), Hub.objects.get(pk=hub_a.pk), before
 
-    def test_its_row_keeps_its_people_and_a_business_s_the_whole_photo(self, both):
+    def test_its_row_keeps_its_people_and_its_whatsapp_and_a_business_s_the_whole_photo(self, both):
         own, business, before = both
         people = [member(OLGA, "hub_owner"), member(ANA, "hub_employee")]
 
-        assert row(own) == {**before, "state": {"members": people}, "state_version": 1}
+        kept = {"members": people, "whatsapp": EVERYTHING_ELSE["whatsapp"]}
+        assert row(own) == {**before, "state": kept, "state_version": 1}
         assert business.state == photo(business, 1, *people, **EVERYTHING_ELSE)
         assert business.custom_domain == "shop.example.com"
 
@@ -225,14 +281,14 @@ class TestNothingElseOfIt:
         assert client.get("/api/me", HTTP_HOST=ERP).status_code == 200
         assert client.get("/api/me", HTTP_HOST=A_HOST).status_code == 402
 
-    def test_nothing_is_told_to_its_apps(self, both):
+    def test_its_verifactu_is_told_nothing(self, both):
         own, business, _ = both
 
         told = []
         for hub in (own, business):
             with use_hub(hub):
-                told.append((Config.objects.count(), Channel.objects.count()))
-        assert told == [(0, 0), (1, 1)]
+                told.append(Config.objects.count())
+        assert told == [0, 1]
 
     def test_no_domain_is_its_website_s(self, both):
         _, business, _ = both
@@ -245,10 +301,11 @@ class TestNothingElseOfIt:
         answer = send(client, own, 2, member(OLGA, "hub_owner"), **{**EVERYTHING_ELSE, "status": "past_due"})
 
         assert answer.json() == {"applied": True, "version": 2}
-        assert row(own) == {**before, "state": {"members": [member(OLGA, "hub_owner")]}, "state_version": 2}
+        kept = {"members": [member(OLGA, "hub_owner")], "whatsapp": EVERYTHING_ELSE["whatsapp"]}
+        assert row(own) == {**before, "state": kept, "state_version": 2}
 
     def test_a_block_a_business_would_refuse_never_keeps_its_people_out(self, client, erp, hub_a):
-        unread = {"verifactu": {"representation": {"status": "maybe"}}, "whatsapp": {"status": "maybe"}}
+        unread = {"verifactu": {"representation": {"status": "maybe"}}}
 
         ours = send(client, erp, 1, member(ANA, "hub_employee"), **unread)
         theirs = send(client, hub_a, 1, member(ANA, "hub_employee"), **unread)
@@ -414,7 +471,7 @@ def test_the_photo_reaches_it_by_its_id_whatever_its_name(client, hub_b):
 
     send(client, hub, 1, member(ANA, "hub_owner"), **EVERYTHING_ELSE)
 
-    assert row(hub)["state"] == {"members": [member(ANA, "hub_owner")]}
+    assert row(hub)["state"] == {"members": [member(ANA, "hub_owner")], "whatsapp": EVERYTHING_ELSE["whatsapp"]}
     assert list(people_in(hub)) == [ANA]
 
 
