@@ -139,8 +139,8 @@ servidor, el mismo de su PDF: dice lo que dice la factura, con el logo y el colo
 cliente en cada correo se descarga de su línea de «Correo»). Va centrado, en papel blanco con el tema claro y con el
 oscuro, con el QR de VeriFactu arriba («QR tributario:» y «VERI*FACTU») si la factura tiene su registro; en una
 pantalla más estrecha que la hoja, el A4 entero se encoge al ancho, sin cortarse. En la barra, Atrás, «Factura
-{número}» y los botones de solo icono, que dicen su nombre al pasar el ratón: «Imprimir / PDF», «Descargar PDF» y, para
-quien emite facturas, «Enviar por correo» y «Marcar pagada» (este, solo en las que están «Emitida» o «Vencida» y no
+{número}» y los botones de solo icono, que dicen su nombre al pasar el ratón: «Copiar enlace», que copia la dirección
+de la ficha y avisa «Enlace copiado», «Imprimir / PDF», «Descargar PDF» y, para quien emite facturas, «Enviar por correo» y «Marcar pagada» (este, solo en las que están «Emitida» o «Vencida» y no
 son rectificativas); para quien rectifica, «Rectificar» (solo en las que no son rectificativas, no están canceladas
 ni sustituidas); y «Factura completa», con su texto, en un tique que no se ha sustituido. En una pantalla estrecha esas acciones
 van al «⋮» de la barra.
@@ -245,7 +245,8 @@ presupuestos» con «Reintentar».
 Una página completa que es el propio documento: lo que se ve es lo que sale en el PDF. La abre **+** en **Presupuestos**
 para uno nuevo (`/invoice/quotes/new`) o una fila para uno guardado (`/invoice/quotes/<id>`). En la barra, Atrás, el
 título («Nuevo presupuesto» o «Presupuesto {número}») y los botones de solo icono, que dicen su nombre al pasar el ratón:
-«Descargar PDF» y, para quien hace presupuestos, «Enviar por correo» (los dos, con el presupuesto ya guardado), «Marcar
+con el presupuesto ya guardado, «Copiar enlace», que copia la dirección de su hoja y avisa «Enlace copiado»; «Descargar
+PDF» y, para quien hace presupuestos, «Enviar por correo» (los dos, con el presupuesto ya guardado), «Marcar
 como enviado» (solo en borrador), «Marcar como aceptado» y «Marcar como rechazado» (en borrador o pendiente) y «Guardar»,
 con su texto, mientras se puede cambiar. Mientras se puede cambiar, también el modelo (INVOICE-F39): en escritorio, un
 botón con su nombre, que abre la lista de los modelos guardados con el de la hoja marcado, y el «⋮» («Más opciones de la
@@ -354,6 +355,10 @@ que da, como en la lista al elegirlo: «FACT-2026-000001»), «Nº actual», «A
 prefijo y el formato se ven al abrir la fila; en el teléfono, también lo que va después del nombre. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
 {código}» (INVOICE-F12, INVOICE-F13). Sin emisor, lo dice el mismo aviso «Todavía no puedes facturar» de la
 campana que en **Facturas**, una sola vez, y ninguno en la pantalla.
+«Editar serie {código}» se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y
+deja la lista como estaba. «Nueva serie de numeración» no tiene dirección propia.
 Vacía: «Aún no hay series. Se crean solas con tu primera venta; crea una solo para cambiar el prefijo o seguir
 la numeración de otro sistema.». Cargando: «Cargando series…».
 Error: «No se pudieron cargar las series» con «Reintentar».
@@ -880,7 +885,9 @@ Estado: hecho
 Actor: responsable, administrador
 Pantalla: Series
 Pasos:
-1. En **Series**, pulsa «Editar» en la fila (o la fila entera): se abre «Editar serie FACT».
+1. En **Series**, pulsa «Editar» en la fila (o la fila entera): se abre «Editar serie FACT». Esa ventana tiene su
+   propia dirección: con **Copiar enlace** se manda a otra persona que lleve las series, que la abre tal cual, y el
+   atrás la cierra.
 2. Cambia «Nombre», «Activa», «Serie predeterminada» y, mientras la serie no haya emitido nada,
    «Prefijo» (si se deja vacío, vuelve a ser el código), «Formato del número» y «Siguiente número». «Código», «Tipo de
    factura» y «Año» están bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
@@ -897,7 +904,9 @@ Si falla: con la serie ya usada, prefijo, formato y siguiente número están blo
 serie ya ha emitido facturas, así que su prefijo, su formato y su siguiente número ya no se pueden
 cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.». Un prefijo o un
 formato con los que la serie daría los números de otra se rechazan bajo su campo, como al crearla. Dos
-series que ya compartían números de antes siguen emitiendo y se pueden cambiar en lo demás.
+series que ya compartían números de antes siguen emitiendo y se pueden cambiar en lo demás. El enlace de una serie que
+ya no existe dice «Esa serie de numeración no existe.» y deja la lista; quien no lleva las series ve la lista, sin la
+ventana.
 Implicados: INVOICE-F23
 
 ### INVOICE-F14 Saber si la numeración del año está preparada
@@ -993,7 +1002,9 @@ Pasos:
    AEAT ya contestó y «Validar en la Agencia Tributaria ↗», que abre la página de la AEAT de ese registro (en la app
    instalada, en el navegador del dispositivo).
 4. «Presupuesto», «Rectifica a», «Sustituye a», «Sustituida por» y las rectificativas abren el documento enlazado.
-5. Atrás regresa a la lista.
+5. **Copiar enlace**, en la barra, copia la dirección de la ficha para mandarla a otra persona, que la abre tal cual si
+   puede ver esa factura.
+6. Atrás regresa a la lista.
 Entra: la factura y su A4 y, con VeriFactu, su registro.
 Sale: nada; solo se lee. La ficha se pone al día sola si mientras tanto se paga, se rectifica o la AEAT
 contesta, y el A4 se vuelve a cargar solo si su registro llega después de abrirla.
@@ -1378,7 +1389,8 @@ Actor: empleado, responsable, administrador, asistente
 Pantalla: Presupuestos, Hoja del presupuesto, asistente, API
 Pasos:
 1. Abre **Presupuestos** y pulsa uno para ver su hoja, o pide al asistente los presupuestos («¿qué presupuestos tenemos
-   pendientes?», «enséñame el presupuesto PRE-2026-000001») o pídelos por la API.
+   pendientes?», «enséñame el presupuesto PRE-2026-000001») o pídelos por la API. La hoja tiene su propia dirección:
+   **Copiar enlace**, en la barra, la copia para mandarla a otra persona, que la abre tal cual.
 2. La lista va de la fecha más reciente a la más antigua, busca por número o cliente, filtra por estado, ficha de cliente
    y fechas, se ordena por cualquier columna y va por páginas (hasta 100).
 3. El presupuesto dice su número, su cliente y «A la atención de», su fecha y su validez, sus filas con sus importes, sus

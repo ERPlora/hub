@@ -13,19 +13,18 @@
 // flow: SERVICE-F02, SERVICE-F13
 // flow: TABLE-F04, TABLE-F06
 // flow: PRICING-F06, PRICING-F08, PRICING-F11
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { capture } from './captures';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { createCard, e2eName, cleanUp as cleanCustomers } from './customer-helpers';
 import { api } from './hub-api';
 import { cleanInventory, createCategory, createProduct, stamp } from './inventory-helpers';
 import { cleanPricing, CODE, createProduct as createPricedProduct, newList, newRule } from './pricing-helpers';
 import { login } from './login';
-import { shown, THREE_SIZES } from './page-on-view';
+import { shown } from './page-on-view';
 import { psql } from './psql';
 import { cleanUp, named, post } from './service-helpers';
-import { allowsTheClipboard, copiesItsLink, entries, holds, modal, newTab, opensInItsWindow, rowOf } from './record-address-helpers';
+import { allowsTheClipboard, holds, modal, opensAsItsPage, opensInItsWindow, rowOf } from './record-address-helpers';
 import { A } from './stack';
 
 const MODIFIER_GROUP = 'E2E Rec';
@@ -44,48 +43,6 @@ test.afterAll(() => {
   cleanPricing();
   psql([`delete from table_table where zone_id in (${ZONES})`, `delete from table_zone where id in (${ZONES})`].join('; '));
 });
-
-/** A record that opens as its own page. */
-interface InItsPage {
-  list: string;
-  /** The address of the list, which the record's own Back leaves. */
-  listPath: RegExp;
-  recordPath: RegExp;
-  row: (tab: Page) => Locator;
-  shows: (tab: Page) => Locator;
-  /** Back from a link lands on the whole list, where the record's row is on its first page. */
-  listedAfterBack: boolean;
-  copy: string;
-  shot: string;
-}
-
-async function opensAsItsPage(page: Page, context: BrowserContext, record: InItsPage): Promise<void> {
-  for (const size of THREE_SIZES) {
-    await page.setViewportSize(size);
-    await page.goto(record.list);
-    await record.row(page).click();
-    await expect(page).toHaveURL(record.recordPath);
-    await expect(record.shows(page)).toBeVisible();
-
-    await page.reload();
-    await expect(record.shows(page)).toBeVisible();
-    await capture(page, `RECORD-ADDRESS-${record.shot}-${size.label}`);
-    await copiesItsLink(page, record.copy);
-
-    const shared = await newTab(context, page.url(), size);
-    await expect(record.shows(shared)).toBeVisible();
-    const before = await entries(shared);
-    await shown(shared).locator('[data-testid=topbar-back]').click();
-    await expect(shared).toHaveURL(record.listPath);
-    if (record.listedAfterBack) await expect(record.row(shared)).toBeVisible();
-    expect(await entries(shared)).toBe(before);
-    await shared.close();
-
-    await page.goBack();
-    await expect(page).toHaveURL(record.listPath);
-    await expect(record.row(page)).toBeVisible();
-  }
-}
 
 test('SERVICE-F07: a category opens in a window at its own address, comes back on a reload and from its link, and Back closes it', async ({ page, context }) => {
   await login(page, A, '/service/categories');

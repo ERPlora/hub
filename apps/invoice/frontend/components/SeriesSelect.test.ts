@@ -5,28 +5,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { flush, ionValue, mountInvoice } from '../__tests__/mount-invoice';
+import { series } from '../__tests__/series';
 import type { SeriesOut } from '../operations/series';
 import SeriesSelect from './SeriesSelect.vue';
 
 const OP = 'invoice.series.list';
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
 
-const series = (code: string, over: Partial<SeriesOut> = {}): SeriesOut => ({
-  id: code,
-  code,
-  name: code,
-  display_name: code,
-  invoice_type: 'F1',
-  year: 2026,
-  prefix: code,
-  format: '',
-  current_number: 0,
-  next_number: `${code}-2026-000001`,
-  format_locked: false,
-  is_active: true,
-  is_default: false,
-  ...over,
-});
 const page = (rows: SeriesOut[]) => ({ rows, total: rows.length, limit: 100, offset: 0 });
 
 async function setup(modelValue = '', locale: 'en' | 'es' = 'en', more: Record<string, unknown> = {}) {

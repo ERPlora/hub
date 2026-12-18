@@ -17,7 +17,7 @@ Para qué: deshacer un cobro equivocado y devolver parte de una cuenta, con su r
 ## Recorrido
 
 1. SALE-F28 — la venta de la mesa 4, en el historial.
-2. SALE-F29, PRINTING-F08 — se reimprime su tique.
+2. SALE-F29, PRINTING-F08 — se reimprime su tique, desde su ventana abierta con el enlace que se copió de ella.
 3. SALE-F30, BASE-F84 — el empleado cobra por error una ronda a la mesa equivocada y la anula, con el PIN del responsable.
 4. TABLE-F19 — la mesa deja de contar ese cobro, sin reabrir su cuenta.
 5. CASH_REGISTER-F14 — la caja compensa la anulación.

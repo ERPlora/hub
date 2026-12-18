@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // The page of an issued invoice (INVOICE-F17, F18, F25, F26, F19, F05, F08): the A4 the server prints, framed as it is
-// (the very page its PDF is printed from), centred on the desk. In the bar, what can be done with it: «Print / PDF»
-// (the business's printer, else the device prints that A4), «Download PDF», «Send by email» and, where they apply and
-// for whoever may, «Mark as paid», «Rectify» and «Full invoice». Above the A4, only what it does not say: its status,
-// the warning of a full invoice without the customer's tax ID, why the last email did not leave, a refusal, its
-// VeriFactu receipt (VERIFACTU-F19, asked for by name: Invoicing does not require VeriFactu), the documents it is
-// linked with (each opens), when it was paid and its emails. With VeriFactu on, the A4 waits for its record so that it
-// carries its QR, and is framed again once the record arrives; a record it cannot read shows no A4 and prints nothing.
+// (the very page its PDF is printed from), centred on the desk. In the bar, «Copy link» and what can be done with it:
+// «Print / PDF» (the business's printer, else the device prints that A4), «Download PDF», «Send by email» and, where
+// they apply and for whoever may, «Mark as paid», «Rectify» and «Full invoice». Above the A4, only what it does not
+// say: its status, the warning of a full invoice without the customer's tax ID, why the last email did not leave, a
+// refusal, its VeriFactu receipt (VERIFACTU-F19, asked for by name: Invoicing does not require VeriFactu), the
+// documents it is linked with (each opens), when it was paid and its emails. With VeriFactu on, the A4 waits for its
+// record so that it carries its QR, and is framed again once the record arrives; a record it cannot read shows no A4
+// and prints nothing.
 // It follows `invoice.invoice.get` live.
-import { InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { CopyLinkButton, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -119,6 +120,7 @@ function onSubstituted(full: InvoiceOut): void {
       v-if="invoice"
       #actions
     >
+      <CopyLinkButton data-testid="invoice-document-copy-link" />
       <TopbarButton
         icon="ion:receipt-outline"
         :label="$t('invoice.detail.print')"

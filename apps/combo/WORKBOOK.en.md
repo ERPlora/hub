@@ -111,8 +111,10 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:9db6fe9cc978 -->
-It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus.
+<!-- from WORKBOOK.md sha256:1000bdb0d48b -->
+It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus. It is the
+menu's own address: in the bar, **Copy link** (the icon alone; on a phone, inside the "⋮"), also for whoever only sees
+the menus, copies it and says "Link copied". A withdrawn menu does not offer it.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
 billed as goods: its price will be split across the components you add, one line each.". Below, if
@@ -298,12 +300,13 @@ what was said, nothing is withdrawn and the new card comes up.
 Involved: SALE-F12, COMBO-F15
 
 ### COMBO-F05 Set up the courses of a menu
-<!-- from WORKBOOK.md sha256:0b88b8cc1446 -->
+<!-- from WORKBOOK.md sha256:e79d5450792b -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
 Steps:
-1. Open the menu (tap its row) and go down to "Add a course".
+1. Open the menu (tap its row) and go down to "Add a course". The menu has its own address: with **Copy link**, in the
+   bar, it goes to someone else, who opens it as it is.
 2. Type the "Course name" (Starters, Mains, Dessert, Drink), the "Minimum picks" (1 or
    more makes the course compulsory; 0, optional) and the "Maximum picks" (0 is no limit). To begin
    with they come as 1 and 1.

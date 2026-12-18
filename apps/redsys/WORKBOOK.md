@@ -108,7 +108,10 @@ dice «Enciende Pedidos online para que las mesas puedan pagar.» a quien puede 
 Se abre al tocar la fila: la cuenta y lo que se pagó, línea a línea con su importe; el importe, el número de pedido y el
 código de autorización del banco; el entorno si es de pruebas; la venta, con su número, que abre su documento en Ventas a
 quien puede verlo; cada devolución con su importe, cuándo y cómo quedó, con **Reintentar** y **Dar por devuelta** en la
-que está por resolver; y, si lo decidió una persona, quién y cuándo.
+que está por resolver; y, si lo decidió una persona, quién y cuándo. Tiene su propia dirección: al recargar o al abrir
+su enlace, también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar,
+**Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
 
 ### Ajustes
 Aquí pones los datos del TPV virtual que te dio tu banco, eliges si se usa el de pruebas o el real y enciendes o apagas
@@ -339,11 +342,13 @@ Pasos:
    tique, del más reciente al más antiguo.
 2. Busca por la cuenta («mesa 4») o por el número de pedido que sale en el portal de Redsys, o filtra por estado.
 3. Toca un pago para ver su detalle: lo que se pagó, la autorización del banco, la venta, sus devoluciones y quién
-   decidió, si lo decidió una persona.
+   decidió, si lo decidió una persona. Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra
+   persona, que la abre tal cual, y el atrás la cierra.
 4. La venta también sale en Ventas, con «Pago online» como forma de pago.
 Entra: los pagos online y sus ventas.
 Sale: nada; solo se lee.
-Si falla: «No se han podido cargar los pagos online.» con **Reintentar**.
+Si falla: «No se han podido cargar los pagos online.» con **Reintentar**. El enlace de un pago que no existe dice «Ese
+pago no existe.» y deja la lista.
 Implicados: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decidir un pago sin confirmar

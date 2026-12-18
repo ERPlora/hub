@@ -35,6 +35,9 @@ AN_ID = str(uuid.uuid4())
         ("table.table.update", {"table": "4", "zone": "Terraza"}),
         ("customer.health.update", {"customer": "Lucía QA"}),
         ("sale.settings.update", {}),
+        # By its id or by the words that name it, as its read finds it.
+        ("sale.department.update", {"id": AN_ID}),
+        ("sale.quick_note.update", {"quick_note": "Sin sal"}),
     ],
 )
 def test_an_edit_that_names_only_its_record_changes_nothing(write, arguments):
@@ -57,8 +60,9 @@ def test_an_edit_that_names_only_its_record_changes_nothing(write, arguments):
         ("customer.customer.update", {"id": AN_ID, "email": None}),
         ("customer.customer.update", {"customer": "Lucía QA", "notes": ""}),
         # An edit with no read of its record goes on as it did: nothing says which of its data name it.
-        ("sale.department.update", {"id": AN_ID}),
-        ("sale.quick_note.update", {"quick_note": "Sin sal"}),
+        ("control.cluster.update", {"id": AN_ID}),
+        ("sale.department.update", {"id": AN_ID, "name": "Fruta"}),
+        ("sale.quick_note.update", {"quick_note": "Sin sal", "text": "Sin sal ni pimienta"}),
         # Not edits: a write that only names records still does something.
         ("customer.order.link", {"order_id": AN_ID, "customer": "Lucía QA"}),
         ("customer.customer.delete", {"id": AN_ID}),

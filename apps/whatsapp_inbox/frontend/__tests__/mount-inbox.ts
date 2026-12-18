@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { mountInShell, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { type Answers, mountInShell, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
 import customerEn from '../../../customer/frontend/locale/en.json';
 import customerEs from '../../../customer/frontend/locale/es.json';
 import en from '../locale/en.json';
@@ -62,6 +62,8 @@ export interface MountOptions {
   stubs?: Record<string, Component | boolean>;
   /** Answers the API calls from before the mount: what a component asks as it mounts gets it. */
   api?: (call: { url: string; init: RequestInit }) => Response;
+  /** The API's answers by path, from before the mount. */
+  answers?: Answers;
 }
 
 export async function mountInbox(component: Component, options: MountOptions = {}) {

@@ -80,6 +80,8 @@ const canDismiss = useUnsavedFormOnOpen('sale-quick-note-form', () => ({ text: t
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="sale-quick-note-form"
+    :copy-link="editing"
+    :phone-layout="editing ? 'fullscreen' : 'sheet'"
     :title="editing ? $t('sale.quickNotes.form.editTitle') : $t('sale.quickNotes.form.createTitle')"
     :submit-label="editing ? $t('sale.quickNotes.form.save') : $t('sale.quickNotes.form.add')"
     :pending="pending"

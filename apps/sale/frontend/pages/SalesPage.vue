@@ -6,7 +6,7 @@
 // with search, the filters behind the table's funnel (date, payment, status, total on their columns; a
 // date range replaces the period; an amount it cannot read, or a «to» day before its «from», is said
 // under its field and does not filter) and
-// 50 a page. A row opens its document; «Document» and «Reprint» for everyone («Reprint» only on a device that prints
+// 50 a page. A row opens its document, at an address of its own that the table keeps; «Document» and «Reprint» for everyone («Reprint» only on a device that prints
 // the receipt, PRINTING-F26); «Void» and
 // «Refund» for everyone too, only where they apply: whoever does them with a manager's approval hears so as they begin
 // (the windows ask for it on this very device: BASE-F84), whoever their role says no to is told and no window opens; a sale whose fiscal documents wait says «Document
@@ -21,6 +21,7 @@ import {
   formatDateTime,
   InlineFeedback,
   StatusPill,
+  useRecordWindow,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -227,17 +228,16 @@ const actions = computed<DataTableAction<SaleRow>[]>(() => [
   { id: 'refund', label: t('sale.sales.actions.refund'), icon: 'lucide:rotate-ccw', color: 'warning', hidden: (row: SaleRow) => !refundable(row) },
 ]);
 
-const docOpen = shallowRef(false);
-const docSaleId = shallowRef<string | null>(null);
+/** The sale whose document is open, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record: docRecord, shown: docSale, open: docOpen, show: openDocument } = useRecordWindow<{ id: string }>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('sale.sale.get', { sale_id: id }),
+  readError: () => t('sale.document.error'),
+});
 const voidOpen = shallowRef(false);
 const voiding = shallowRef<SaleRow | null>(null);
 const refundOpen = shallowRef(false);
 const refunding = shallowRef<SaleRow | null>(null);
-
-function openDocument(row: SaleRow): void {
-  docSaleId.value = row.id;
-  docOpen.value = true;
-}
 
 function onAction({ actionId, row }: { actionId: string; row: SaleRow }): void {
   if (actionId === 'document') openDocument(row);
@@ -319,6 +319,7 @@ function beginRefund(row: SaleRow): void {
       v-else
       v-model:search="table.search.value"
       v-model:filters="filters"
+      v-model:record="docRecord"
       testid="sales-table"
       fill
       server-side
@@ -374,9 +375,11 @@ function beginRefund(row: SaleRow): void {
         />
       </template>
     </DataTable>
+    <!-- `copy-link` reaches its paper window (`PaperModal`): only here does the document have an address. -->
     <DocumentModal
       v-model:open="docOpen"
-      :sale-id="docSaleId"
+      :sale-id="docSale?.id ?? null"
+      copy-link
     />
     <ReprintJob
       v-if="reprinting"

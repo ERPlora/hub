@@ -1,4 +1,4 @@
-import { type AssistantPageTool, AssistantMarkdown, EmptyState } from '@erplora/ui/components';
+import { type AssistantPageTool, AssistantMarkdown, CopyLinkButton, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { reactive, toValue } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -376,5 +376,12 @@ describe('NotebookPage', () => {
     m.wrapper.getComponent(ReportBlock).vm.$emit('change', { block: block(), request: 'Group by week' });
     await flush();
     expect(mocks.ask).toHaveBeenCalledWith('Group by week');
+  });
+
+  it('a saved report carries «Copy link» in the bar, at its own address; a notebook not saved yet, only its own person’s, does not', async () => {
+    const saved = await setup();
+    expect(saved.wrapper.getComponent(AppPage).findComponent(CopyLinkButton).attributes('data-testid')).toBe('notebook-copy-link');
+    const draft = await setup({ ...report(), saved: false });
+    expect(draft.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
   });
 });

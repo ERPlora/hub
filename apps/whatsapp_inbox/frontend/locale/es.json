@@ -148,6 +148,8 @@
       "empty": "Sin plantillas.",
       "emptyHint": "Crea una con «Añadir plantilla»: Meta la revisa. Las que se hacen en WhatsApp Manager también salen aquí.",
       "loadError": "No se pudieron cargar las plantillas.",
+      "readError": "No se pudo cargar la plantilla.",
+      "notEditableLink": "Esta plantilla no se puede editar ahora.",
       "rejectedReason": "Motivo de Meta: {reason}",
       "entity": {
         "one": "plantilla",

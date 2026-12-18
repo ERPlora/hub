@@ -4,9 +4,9 @@
 // section…», 50 a page sorted by position. «VAT charged» reads «Name · rate» with the rate the server
 // says the category charges today (`tax_rate_pct`). Whoever may change the till settings gets «+», «Edit»
 // (also a tap on the row) and «Delete» (confirmed with «Delete section»); anyone else sees the
-// list read-only. Changes arrive through the stream (no refetch).
-import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+// list read-only. A section open in its window has an address of its own. Changes arrive through the stream (no refetch).
+import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, useRecordWindow } from '@erplora/ui/components';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
@@ -51,8 +51,14 @@ const columns = computed<DataTableColumn<DepartmentOut>[]>(() => [
 ]);
 
 // ── Add, edit, delete ─────────────────────────────────────────────────────────────────────────────
-const formOpen = ref(false);
-const editing = ref<DepartmentOut | null>(null);
+const client = useLiveClient();
+/** The section open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const { record, shown: editing, open: formOpen, show, create } = useRecordWindow<DepartmentOut>({
+  rows: () => result.value?.rows ?? [],
+  read: (id) => client.api.call('sale.department.get', { id }),
+  readError: () => t('sale.departments.loadError'),
+  allowed: () => canManage.value,
+});
 const removal = useCommand('sale.department.delete');
 const removing = ref<string | null>(null);
 const refused = ref<ListRefusal | null>(null);
@@ -69,8 +75,8 @@ const actions = computed<DataTableAction<DepartmentOut>[]>(() =>
 function edit(department: DepartmentOut | null): void {
   if (!canManage.value) return;
   refused.value = null;
-  editing.value = department;
-  formOpen.value = true;
+  if (department) show(department);
+  else create();
 }
 
 async function remove(department: DepartmentOut): Promise<void> {
@@ -119,6 +125,7 @@ function onAction({ actionId, row }: { actionId: string; row: DepartmentOut }): 
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="sale-departments"
       fill
       server-side

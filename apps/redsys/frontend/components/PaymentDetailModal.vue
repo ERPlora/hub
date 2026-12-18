@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The window of one online payment: its facts, what was paid line by line, its sale (which opens its document of
-// Sales) and its refunds. What a person does here, the page does: this window only asks for it, so a decision made
+// The window of one online payment, at its own address with «Copy link»: its facts, what was paid line by line, its sale
+// (which opens its document of Sales) and its refunds. What a person does here, the page does: this window only asks for it, so a decision made
 // from a row or from here waits and is said the same way.
 import { FormModal, formatDateTime, formatMoney, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
@@ -55,6 +55,7 @@ function resolved(refund: PaymentRefundOut): string {
     readonly
     size="lg"
     phone-layout="fullscreen"
+    copy-link
     testid="redsys-payment-detail"
   >
     <InlineFeedback

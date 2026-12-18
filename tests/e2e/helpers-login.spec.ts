@@ -57,7 +57,8 @@ async function answerLate(context: BrowserContext, url: string): Promise<{ late:
   const took: number[] = [];
   await context.route(url, async (route) => {
     const since = Date.now();
-    await new Promise((resolve) => setTimeout(resolve, late));
+    // A timer can end a millisecond before Date.now() has moved as far (the two clocks round apart): held until it has.
+    for (let left = late; left > 0; left = late - (Date.now() - since)) await new Promise((resolve) => setTimeout(resolve, left));
     took.push(Date.now() - since);
     // The context may be gone by then, its page with it.
     await route.continue().catch(() => undefined);

@@ -227,6 +227,10 @@ el número que le dio Facturación —«Factura FACT-2026-000012», «Tique TICK
 él, el de la venta, fecha, líneas, una fila de IVA por clave fiscal, total, forma de pago, entregado y
 cambio, pie), la ✕ y la impresora. Toda impresión desde **Ventas** sale con «DUPLICADO». Error:
 «Error cargando el documento».
+Abierta desde **Ventas**, la ventana tiene su propia dirección: al recargar o al abrir su enlace, también en otra
+pestaña, vuelve abierta, también la de una venta de otro periodo. Junto a la ✕, **Copiar enlace** (solo el icono) copia
+esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y deja la lista como estaba.
+La que se abre sola al cobrar en **Vender** no tiene dirección propia.
 
 #### Devolver
 Ventana «Devolver la venta <número>», que abre «Devolver»: explicación, una tarjeta por forma de pago («Cobrado», «Ya
@@ -249,6 +253,10 @@ poner una nota a una línea en **Vender**, salen como botones y basta con tocarl
 Explicación, tabla (Nota, Posición) con buscador, **+** para añadir y, por fila, «Editar» y
 «Eliminar». Vacía: «Todavía no hay notas rápidas…»; cargando: «Cargando notas rápidas…». Quien no
 tiene el permiso de ajustes no la abre: por su dirección, «Sin acceso» (BASE-F118).
+Una nota se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
 
 ### Secciones
 Las secciones son los departamentos de la caja para cobrar algo que no está en el catálogo, a precio
@@ -259,6 +267,10 @@ salen. Al tocar **Precio libre** en **Vender**, eliges la sección y escribes el
 Explicación, tabla (Nombre, IVA que cobra, Posición), **+** y, por fila, «Editar» y «Eliminar». Vacía:
 «Todavía no hay secciones…»; cargando: «Cargando secciones…». Quien no tiene el permiso de
 ajustes no la abre: por su dirección, «Sin acceso» (BASE-F118).
+Una sección se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
 
 ### Ajustes
 Aquí se decide cómo cobra la caja: qué formas de pago acepta, si exige cliente en cada venta, si deja
@@ -1207,7 +1219,9 @@ Actor: empleado (de sus ventas), responsable (de todas)
 Pantalla: Documento de venta
 Pasos:
 1. En **Ventas**, toca la fila o la acción «Documento»; también se abre solo tras cobrar, la cuenta
-   entera o una parte.
+   entera o una parte. Abierta desde **Ventas**, esa ventana tiene su propia dirección: con **Copiar enlace** se manda
+   a otra persona, que la abre tal cual, y el atrás la cierra. El enlace de una venta que no existe dice «Esa venta no
+   existe.» y deja la lista.
 2. Se ve el tique («Tique», o «Factura» si se cobró como factura). Arriba, el negocio: nombre, domicilio
    y NIF del emisor, con el prefijo de su país si está inscrito en el ROI (un duplicado dice lo mismo que
    el original, aunque el emisor cambie después), con la
@@ -1427,7 +1441,8 @@ Pasos:
 1. Abre **Ventas / TPV → Secciones**.
 2. Pulsa **+**, escribe el Nombre («p. ej. Frutas y verduras»), elige «IVA que cobra» y la Posición.
 3. Pulsa «Añadir». Para cambiarlo, toca «Editar», corrige y pulsa «Guardar»; para quitarlo,
-   «Eliminar» y confirma.
+   «Eliminar» y confirma. La ventana de una sección tiene su propia dirección: con **Copiar enlace** se manda a otra
+   persona, que la abre tal cual, y el atrás la cierra.
 4. En **Vender**, la baldosa «Precio libre» ofrece estas secciones en ese orden, con su IVA al
    lado. Con la lista vacía ofrece las categorías de IVA tal cual.
 Entra: las categorías de IVA de Impuestos.
@@ -1435,7 +1450,8 @@ Sale: la sección (nombre, categoría de IVA, posición). Lo ya vendido conserva
 con que se cobró.
 Si falla: una categoría de IVA que no existe se rechaza junto a su campo. El motivo de un campo se quita
 en cuanto se corrige ese campo («IVA que cobra», al elegir otra categoría). Una sección que otro ya
-borró: «Esa sección ya no está en este negocio. Recarga la lista y vuelve a intentarlo.».
+borró: «Esa sección ya no está en este negocio. Recarga la lista y vuelve a intentarlo.», también desde el enlace de
+una sección que ya no está, que deja la lista.
 Por el asistente: su tarjeta de confirmación dice la sección por su nombre, nunca por un identificador (una que ya no está
 no sale en la tarjeta), y el IVA que cobra con su tipo de hoy, como la lista («Producto — general · 21 %») (BASE-F97).
 Implicados: TAX-F01, BASE-F97
@@ -1448,12 +1464,13 @@ Pantalla: Notas rápidas
 Pasos:
 1. Abre **Ventas / TPV → Notas rápidas**.
 2. Pulsa **+**, escribe la Nota (hasta 80 caracteres, p. ej. «sin sal») y la Posición.
-3. Pulsa «Añadir». Para cambiarla, «Editar»; para quitarla, «Eliminar» y confirma.
+3. Pulsa «Añadir». Para cambiarla, «Editar»; para quitarla, «Eliminar» y confirma. La ventana de una nota tiene su
+   propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 4. En **Vender**, la hoja de la nota de una línea enseña estas notas como botones, en ese orden.
 Entra: nada de otras apps.
 Sale: la nota rápida. Borrarla deja de ofrecerla; las notas ya escritas conservan su texto.
 Si falla: «No se ha podido guardar la nota rápida.»; una nota que ya no existe: «Esa nota rápida ya
-no está en este negocio. Recarga la lista y vuelve a intentarlo.». El rechazo de un campo sale bajo él y
+no está en este negocio. Recarga la lista y vuelve a intentarlo.», también desde su enlace, que deja la lista. El rechazo de un campo sale bajo él y
 se quita en cuanto se corrige ese campo.
 Implicados: ninguno
 
