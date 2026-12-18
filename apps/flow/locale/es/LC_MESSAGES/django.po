@@ -73,9 +73,6 @@ msgstr "versión"
 msgid "language"
 msgstr "idioma"
 
-msgid "search text"
-msgstr "texto de búsqueda"
-
 msgid "created by"
 msgstr "creado por"
 

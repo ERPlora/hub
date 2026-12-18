@@ -116,3 +116,19 @@ def test_a_question_opens_in_the_admin(hub_staff):
     question = Question.objects.create(run=run_, flow=flow, step_id="s1", title="Refund?", expires_at=run_.started_at)
     for path in ("/admin/flow/question/", f"/admin/flow/question/{question.pk}/change/"):
         assert hub_staff.get(path, HTTP_HOST=PLATFORM_HOST).status_code == 200, path
+
+
+@HUB_DB
+def test_the_admin_search_looks_in_the_name_the_event_and_the_steps(hub_staff):
+    make_flow("Welcome")
+    make_flow("Big sale", trigger_event="sale.sale.completed", steps=[], grants=[])
+
+    def found(term: str) -> list[str]:
+        page = hub_staff.get("/admin/flow/flow/", {"q": term}, HTTP_HOST=PLATFORM_HOST)
+        assert page.status_code == 200, page.status_code
+        return sorted(flow.name for flow in page.context["cl"].result_list)
+
+    assert found("task.task.create") == ["Welcome"]
+    assert found("sale.sale.completed") == ["Big sale"]
+    assert found("big") == ["Big sale"]
+    assert found("nothing.of.this") == []
