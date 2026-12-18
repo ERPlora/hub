@@ -1717,8 +1717,9 @@ Pasos:
    sale. En un dispositivo que deja el tique a la caja principal, el botón sigue ahí, sobre su aviso.
 2. Al pulsarlo, el botón espera mientras se hace el PDF y el tique en PDF se abre en el menú de compartir del
    dispositivo (WhatsApp, correo…), con el nombre de su número. Donde el navegador no comparte archivos o no abre ese
-   menú, se descarga. En la app de ERPlora, cuyo navegador interno no tiene ese menú, se guarda en Descargas y sale
-   «Guardado en» con su ruta.
+   menú, se descarga. En la app de ERPlora para Android y Windows se abre el menú de compartir del sistema, el mismo
+   que el de cualquier otra app; con una versión de la app anterior a ese menú, o en un sistema que no lo tiene, se
+   guarda en Descargas y sale «Guardado en» con su ruta.
 3. El PDF es el papel de la impresora de tiques, con los mismos datos y en el mismo orden: el QR fiscal arriba («QR
    tributario:» y «VERI*FACTU»), el negocio, el número, la fecha, quien cobró, las líneas, los impuestos, el total, el
    pago y el pie; en una factura, el cliente con su NIF y su domicilio y la tabla de tipos. Va en una tira de 80 mm
@@ -1730,9 +1731,11 @@ Sale: nada guardado.
 Si falla: «No se ha podido compartir el tique: » y el motivo. El PDF no se hace con su documento fiscal pendiente («Su
 documento fiscal sigue pendiente: abre la venta para emitirlo.») ni sin poder leer su registro de VeriFactu («No se pudo
 leer su registro de VeriFactu, y su papel nunca se imprime sin su QR.»); si el servidor no puede hacerlo, «El PDF no se
-puede hacer ahora mismo. Inténtalo más tarde.». Si la descarga de respaldo falla, el mismo aviso con su motivo y, dentro
-de la app, el aviso de la app que dice por qué no lo guardó. El botón se puede volver a pulsar.
-Implicados: SALE-F29, SALE-F34, BASE-F112
+puede hacer ahora mismo. Inténtalo más tarde.». Dentro de la app, si el menú de compartir del sistema no se abre, «No
+se ha podido compartir el tique: el menú de compartir del dispositivo no se abrió». Si la descarga de respaldo falla, el
+mismo aviso con su motivo y, dentro de la app, el aviso de la app que dice por qué no lo guardó. El botón se puede volver
+a pulsar.
+Implicados: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Enviar el tique por correo
 Estado: no hecho — faltan la acción que envía el correo con su registro y el botón y la ventana del tique; el ajuste (SALE-F34) y el tique en PDF (SALE-F29) ya existen
@@ -2037,8 +2040,10 @@ es una línea.
   `enable_receipt_email` y `enable_receipt_share` llegan al TPV con `sale.pos_settings.get`.
 - **Compartir el tique** (`components/document/ReceiptShareButton.vue`) pide `sale.sale.pdf` y se lo da a `useFileShare`
   de base (`base/frontend/lib/share-file.ts`): `navigator.share` con el archivo si `navigator.canShare` lo acepta y, si
-  no, `saveFile`. Dentro de la app nunca usa `navigator.share`: el WebView de Android no lo tiene y el WebView2 de
-  Windows lo tiene sin hacer nada antes de Windows 11 22H2.
+  no, `saveFile`. Dentro de la app nunca usa `navigator.share` (el WebView de Android no lo tiene y el WebView2 de
+  Windows lo tiene sin hacer nada antes de Windows 11 22H2): le da el archivo a la orden `share_file` de la app
+  (HUB_APP-F38 de ERPlora/app). `share_unavailable` o el rechazo de una app anterior a la orden (`isOlderAppRefusal`)
+  lo guardan con `saveFile`; `share_failed` es el aviso de error.
 - **Servicios no es requisito** (como Inventario): la línea de un servicio guarda una copia (id como
   UUID sin clave ajena, `service_id`, nombre, precio y categoría fiscal), leída con
   `service.service.get` al añadirla. Una línea pagada con bono guarda la sesión que la paga

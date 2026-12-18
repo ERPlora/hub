@@ -22,15 +22,15 @@ function shareMenuFor(file: File): ((data: { files: File[] }) => Promise<void>) 
 }
 
 /** Any answer is a menu that opened, whether the person chose or not; only `share_failed` is a menu that did not. */
-async function shareInTheApp(bridge: NativeBridge, filename: string, blob: Blob, t: Translate): Promise<boolean> {
+async function shareInTheApp(bridge: NativeBridge, file: File, t: Translate): Promise<boolean> {
   tapStartedAnAction();
   try {
-    const dataBase64 = bytesToBase64(new Uint8Array(await blob.arrayBuffer()));
-    await bridge.invoke(SHARE_FILE_COMMAND, { name: filename, dataBase64 });
+    const dataBase64 = bytesToBase64(new Uint8Array(await file.arrayBuffer()));
+    await bridge.invoke(SHARE_FILE_COMMAND, { name: file.name, dataBase64 });
     return true;
   } catch (error) {
     const said = error instanceof Error ? error.message : String(error);
-    if (!said.startsWith('share_failed')) return saveFile(filename, blob, t);
+    if (!said.startsWith('share_failed')) return saveFile(file.name, file, t);
     console.error('hub: share_file failed', error);
     throw new Error(t('base.share.menuNotOpened'));
   }
@@ -42,9 +42,9 @@ async function shareInTheApp(bridge: NativeBridge, filename: string, blob: Blob,
  * when the app could not open its menu.
  */
 export async function shareFile(filename: string, blob: Blob, t: Translate): Promise<boolean> {
-  const bridge = nativeBridge();
-  if (bridge) return shareInTheApp(bridge, filename, blob, t);
   const file = new File([blob], filename, { type: blob.type });
+  const bridge = nativeBridge();
+  if (bridge) return shareInTheApp(bridge, file, t);
   const share = shareMenuFor(file);
   if (!share) return saveFile(filename, blob, t);
   tapStartedAnAction();

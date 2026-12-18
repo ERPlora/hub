@@ -1784,7 +1784,7 @@ field, as in the sales list.
 Involved: SALE-F28, REPORTS-F01
 
 ### SALE-F44 Share the receipt
-<!-- from WORKBOOK.md sha256:3d60d638870b -->
+<!-- from WORKBOOK.md sha256:a024114005c7 -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -1796,8 +1796,9 @@ Steps:
    above its note.
 2. When pressed, the button waits while the PDF is made and the receipt as a PDF opens in the device's share menu
    (WhatsApp, email…), named by its number. Where the browser does not share files or does not open that menu, it is
-   downloaded. In the ERPlora app, whose built-in browser has no such menu, it is saved in Downloads and "Saved to"
-   shows with its path.
+   downloaded. In the ERPlora app for Android and Windows the system's share menu opens, the same as any other app's;
+   with a version of the app from before that menu, or on a system without one, it is saved in Downloads and "Saved
+   to" shows with its path.
 3. The PDF is the receipt printer's paper, with the same details in the same order: the fiscal QR on top ("QR
    tributario:" and "VERI*FACTU"), the business, the number, the date, who charged, the lines, the taxes, the total, the
    payment and the footer; on an invoice, the customer with their tax ID and address and the table of rates. It comes on
@@ -1810,9 +1811,10 @@ Out: nothing saved.
 If it fails: "Could not share the receipt: " and the reason. The PDF is not made with its fiscal document pending ("Its
 fiscal document is still pending: open the sale to issue it.") or without being able to read its VeriFactu record ("Its
 VeriFactu record could not be read, and its paper never prints without its QR."); if the server cannot make it, "The
-PDF cannot be made right now. Try again later.". If the fallback download fails, the same notice with its reason and,
-inside the app, the app's notice saying why it did not save it. The button can be pressed again.
-Involved: SALE-F29, SALE-F34, BASE-F112
+PDF cannot be made right now. Try again later.". Inside the app, if the system's share menu does not open, "Could not
+share the receipt: the device’s share menu did not open". If the fallback download fails, the same notice with its
+reason and, inside the app, the app's notice saying why it did not save it. The button can be pressed again.
+Involved: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Send the receipt by email
 <!-- from WORKBOOK.md sha256:e7fc0a4d8813 -->
