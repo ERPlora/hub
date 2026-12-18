@@ -114,8 +114,8 @@ a phone or with the assistant open beside it), an **Edit / Preview** tab switche
   width, and **Reload**. It reloads by itself after each save.
 
 #### Share and QR
-<!-- from WORKBOOK.md sha256:ea2030d8c03b -->
-The window of a QR's card, the one of every QR of the Hub (BASE-F141), with the card of the website's address: «Scan to
+<!-- from WORKBOOK.md sha256:b1bd25bb4b7e -->
+The window of a QR's card, the one of every QR of the Hub, with the card of the website's address: «Scan to
 visit our website», its QR and «Website». At the foot, **Download PDF**, **Print on A4** and **Print on the receipt
 printer**, which take the card out, and **Copy link** (its icon), **PNG** (to print) and **SVG** (to scale up without
 losing quality), which give the address and its QR's image. **Catalog QR** opens the same window with the catalog's
@@ -355,12 +355,12 @@ If it fails: «The website could not be taken offline» and the page stays onlin
 Involved: WEBSITE-F07, WEBSITE-F10
 
 ### WEBSITE-F09 Share the address and the QR
-<!-- from WORKBOOK.md sha256:9c78a5c46351 -->
+<!-- from WORKBOOK.md sha256:bf41e83ba897 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, manager, API
 Screen: Share and QR
 Steps:
-1. In **Website**, tap **Share and QR** (the QR icon): the window of a QR's card opens (BASE-F141) with the card «Scan to
+1. In **Website**, tap **Share and QR** (the QR icon): the window of a QR's card opens with the card «Scan to
    visit our website», its QR and «Website».
 2. **Download PDF** downloads the card («Website QR code.pdf»), **Print on A4** prints it on the device's printer and
    **Print on the receipt printer** sends it to the business's receipt printer. **Copy link** copies the address («Link
@@ -376,7 +376,7 @@ card («Catalog QR code.pdf») and its image («website-catalog-qr-<business>.pn
 source or with its app off, **Catalog QR** does not show. While the page is not online, the status at the top says so:
 the address still leads to the team's sign-in.
 If it fails: if it cannot be copied, «The link could not be copied.»; if the QR does not come, «The QR could not be
-downloaded.»; what fails when printing or downloading the PDF, as in BASE-F141.
+downloaded.»; what fails when printing or downloading the PDF, the window says with its reason.
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app), BASE-F141
 
 ### WEBSITE-F10 Visit the public page

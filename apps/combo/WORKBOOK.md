@@ -681,7 +681,7 @@ Pantalla: Constructor del menú
 Pasos:
 1. Abre un menú publicado: debajo del interruptor «Publicar en internet» sale la dirección de la página de
    los menús y, a su lado, el botón del código QR, «Compartir y QR».
-2. Tócalo: se abre la ventana de la tarjeta de un QR, la de todos los QR del Hub (BASE-F141), con la tarjeta de la página
+2. Tócalo: se abre la ventana de la tarjeta de un QR, la de todos los QR del Hub, con la tarjeta de la página
    de los menús: «Escanea para ver nuestros menús», su QR y «Menús».
 3. Al pie, **Descargar PDF** baja la tarjeta («QR de la página de los menús.pdf»), **Imprimir en A4** la imprime en la
    impresora del aparato e **Imprimir en la impresora de tiques** la saca por la impresora de tiques del negocio, para
@@ -692,7 +692,7 @@ Entra: nada; la dirección es la misma para todos los menús del negocio.
 Sale: la tarjeta impresa o en PDF, el enlace copiado o el archivo del QR, «qr-menus-<negocio>.png» o «.svg» («menu-qr-…»
 en inglés), en las descargas del navegador o, en la app instalada, en sus Descargas, que dice dónde lo ha guardado.
 Si falla: si el navegador no deja copiar, «No se pudo copiar el enlace.»; si el QR no llega, «No se ha podido descargar el
-QR.»; lo que falla al imprimir o al bajar el PDF, como en BASE-F141. Un menú sin publicar no tiene «Compartir y QR». El QR abre la página de los menús, que
+QR.»; lo que falla al imprimir o al bajar el PDF lo dice la ventana con su motivo. Un menú sin publicar no tiene «Compartir y QR». El QR abre la página de los menús, que
 enseña solo lo publicado y a la venta. El asistente no da el archivo del QR, como no lo da el de Página web:
 dice la dirección de la página cuando publica un menú y el QR se descarga desde la pantalla.
 Implicados: COMBO-F16, COMBO-F17, BASE-F141

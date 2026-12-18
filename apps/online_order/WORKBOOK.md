@@ -552,20 +552,20 @@ Pasos:
    web del negocio o en las redes. Es una sola para el negocio, distinta de las de las mesas, y no caduca ni cambia.
    El aviso «Enlace copiado» no tapa **Código QR de la dirección para encargar**, junto al título: se puede pulsar
    enseguida.
-4. **Código QR de la dirección para encargar** (el icono del QR, junto al título) abre la ventana de la tarjeta de un QR (BASE-F141) con
+4. **Código QR de la dirección para encargar** (el icono del QR, junto al título) abre la ventana de la tarjeta de un QR con
    la tarjeta «Escanea para pedir», el QR y «Para recoger»: **Descargar PDF** la baja («QR para encargar.pdf»),
    **Imprimir en A4** la imprime en la impresora del aparato e **Imprimir en la impresora de tiques** la saca por la
    impresora de tiques del negocio, para el escaparate o el mostrador. Al pie, además, **Copiar enlace** y el QR en
-   **PNG** o **SVG** («qr-encargos-<negocio>.png», «pickup-qr-…» en inglés).
+   **PNG** o **SVG**.
 Entra: los ajustes de la app y el horario del negocio (Horarios), que dice si su semana está confirmada.
 Sale: los ajustes guardados, con quién y cuándo, y su aviso; la dirección para encargar y la tarjeta de su QR, impresa o
-en PDF, o su imagen.
+en PDF, o su imagen («qr-encargos-<negocio>.png» o «.svg», «pickup-qr-…» en inglés).
 Si falla: no se guarda nada y el aviso dice el motivo. Quien no puede cambiar los ajustes no ve la pestaña («No tienes
 permiso» por la API). Con **Encargos para recoger** encendido y la semana de Horarios sin confirmar, avisa de que solo
 se podrá recoger en la semana de fábrica (de lunes a viernes, de 9:00 a 18:00), con **Ir a Horarios**. Si el aparato no
 deja copiar, «No se pudo copiar el enlace: selecciónalo y cópialo a mano.» (en la ventana, «No se pudo copiar el
-enlace.»); si la imagen no llega, «No se ha podido descargar el QR.»; lo que falla al imprimir o al bajar el PDF, como en
-BASE-F141.
+enlace.»); si la imagen no llega, «No se ha podido descargar el QR.»; lo que falla al imprimir o al bajar el PDF lo dice la
+ventana con su motivo.
 Implicados: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03, BASE-F141
 
 ### ONLINE_ORDER-F13 Encender los encargos a domicilio y sus zonas de reparto

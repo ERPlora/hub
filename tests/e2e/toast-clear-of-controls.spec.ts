@@ -234,12 +234,13 @@ test('ONLINE_ORDER-F12: right after «Copiar enlace», «Enlace copiado» leaves
       const apart = pill.y + pill.height <= button.y || button.y + button.height <= pill.y || pill.x + pill.width <= button.x || button.x + button.width <= pill.x;
       expect(apart, `«Enlace copiado» clear of the QR's button at ${size.label}`).toBe(true);
       await capture(page, `TOAST-CLEAR-online-order-qr-${size.label}`);
+      // Escape clears the notices and would close the window too: they go before it opens.
+      await dismissToasts(page);
       await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
       const qrWindow = page.locator('[data-testid=online-order-pickup-qr-modal]');
       await expect(qrWindow).toBeVisible();
       await qrWindow.locator('[data-testid=online-order-pickup-qr-close]').click();
       await expect(qrWindow).toBeHidden();
-      await dismissToasts(page);
     });
   }
 });

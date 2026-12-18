@@ -1188,6 +1188,7 @@
       "combo__option__update": "Change a choice of a set menu",
       "combo__public__menu": "Read the public menus page",
       "combo__qr__get": "Read the QR code of the menus page",
+      "combo__qr__cards": "Read the card of the menus page's QR code",
       "customer__activity__add": "Record something on a customer",
       "customer__activity__list": "Read a customer's activity",
       "customer__consent__grant": "Record a customer's consent",
@@ -1423,7 +1424,9 @@
       "online_order__public__payment": "Read how a card payment a phone started from its table is going",
       "online_order__public__send": "Send an online order",
       "online_order__qr_code__list": "Look for the tables' QR codes",
-      "online_order__qr_code__page": "Read the A4 page of the tables' QR codes",
+      "online_order__qr_code__cards": "Read the cards of the tables' QR codes",
+      "online_order__pickup__cards": "Read the card of the order-ahead address's QR code",
+      "online_order__pickup__qr": "Read the QR code of the order-ahead address",
       "online_order__qr_code__pdf": "Make the PDF of the tables' QR codes",
       "online_order__qr_code__print": "Print a table's QR on the receipt printer",
       "online_order__qr_code__table": "Find the table whose QR code is regenerated",
@@ -1807,6 +1810,7 @@
       "website__image__get": "Read an image of the website",
       "website__image__upload": "Upload an image to the website",
       "website__qr__get": "Read the website's QR code",
+      "website__qr__cards": "Read the cards of the website's QR codes",
       "website__site__get": "Read the website",
       "website__site__preview": "Preview the website",
       "website__site__publish": "Publish the website",
@@ -3551,7 +3555,8 @@
       "validity": "Validity",
       "last_error_text": "Last error, in words",
       "ticket_name": "Name on the ticket",
-      "who": "Who did it, in words"
+      "who": "Who did it, in words",
+      "cards": "Cards"
     },
     "fieldsOf": {
       "email_inbox__conversation": {

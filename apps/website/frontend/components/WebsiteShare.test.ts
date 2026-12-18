@@ -1,9 +1,9 @@
 // WebsiteShare (WEBSITE-F09): the button of one of the website's QR codes, which opens the window every QR of the Hub
 // opens with its card (`website.qr.cards`), its link to copy and its image as PNG or SVG. «Share and QR» is the
-// website's, its icon alone; «Catalog QR», the one that opens the website right at its catalog, says which it is.
+// website's, its icon alone; «Catalog QR», the one that opens the website right at its catalog, is its words alone.
 import { describe, expect, it } from 'vitest';
 
-import { accessibleName, flush } from '../../../../base/frontend/__tests__/mount-base';
+import { flush } from '../../../../base/frontend/__tests__/mount-base';
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
 import QrShareActions from '../../../../base/frontend/components/QrShareActions.vue';
@@ -43,13 +43,9 @@ describe('WebsiteShare', () => {
     });
   });
 
-  it('«Catalog QR» says which it is and opens the window of the catalog\'s card, its link and its image', async () => {
+  it('«Catalog QR» is its words alone and opens the window of the catalog\'s card, its link and its image', async () => {
     const s = await share('catalog');
-    expect([s.button().text(), accessibleName(s.button().element), s.button().attributes('title')]).toEqual([
-      'Catalog QR',
-      'Catalog QR',
-      'Catalog QR',
-    ]);
+    expect([s.button().text(), iconOnly(s.button()).slot]).toEqual(['Catalog QR', false]);
     await s.open();
     expect(s.qrWindow().props()).toMatchObject({
       open: true,
@@ -68,7 +64,7 @@ describe('WebsiteShare', () => {
   it('speaks Spanish', async () => {
     expect(iconOnly((await share('page', 'es')).button())).toEqual(iconOnlyNamed('Compartir y QR'));
     const catalog = await share('catalog', 'es');
-    expect([catalog.button().text(), accessibleName(catalog.button().element)]).toEqual(['QR del catálogo', 'QR del catálogo']);
+    expect(catalog.button().text()).toBe('QR del catálogo');
     await catalog.open();
     expect(catalog.qrWindow().props('title')).toBe('Código QR de tu catálogo');
   });

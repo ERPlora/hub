@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The button of one of the website's QR codes (WEBSITE-F09), the website's or its catalog's, and the window every QR of
 // the Hub opens with its card, its link and its image. The website's is its icon alone, «Share and QR»; the catalog's,
-// beside it, says which it is, since the same icon would not tell them apart.
+// beside it, is its words alone, since the same icon would not tell them apart.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
@@ -34,6 +34,7 @@ const qr = computed(() => ({
 
 <template>
   <ion-button
+    v-if="target === 'page'"
     fill="clear"
     :data-testid="shared.testid"
     :aria-label="t(shared.button)"
@@ -41,17 +42,17 @@ const qr = computed(() => ({
     @click="showing = true"
   >
     <HubIcon
-      v-if="target === 'page'"
       slot="icon-only"
       name="ion:qr-code-outline"
     />
-    <template v-else>
-      <HubIcon
-        slot="start"
-        name="ion:qr-code-outline"
-      />
-      {{ t(shared.button) }}
-    </template>
+  </ion-button>
+  <ion-button
+    v-else
+    fill="clear"
+    :data-testid="shared.testid"
+    @click="showing = true"
+  >
+    {{ t(shared.button) }}
   </ion-button>
   <QrCardsWindow
     v-model:open="showing"
