@@ -14,11 +14,13 @@ from django.test import Client
 from django.urls import resolve
 
 from apps.chat.keys import key_for
+from base import public_home
 from base.public_door import call, open_page, open_root_page
 from base.spa import spa
 from base.tenancy.tests.business import HOST, HUB_DB, A, B
 from base.tests.test_public_door import B_HOST, policy, turn_off
-from base.tests.test_spa import csp_nonce, json_block
+from base.tests.test_public_page import data_block
+from base.tests.test_spa import csp_nonce
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
@@ -31,16 +33,25 @@ def same_for_everyone(response) -> str:
     return response.content.decode().replace(csp_nonce(response), "<nonce>")
 
 
+def door_block(response) -> dict:
+    return data_block(response.content.decode(), "public-door")
+
+
 @pytest.mark.parametrize("path", ["/chat", "/chat/", f"/chat/{KEY}", f"/chat/{KEY}/", f"/chat/{KEY}?emails=off"])
-def test_the_chat_page_is_the_shell_for_a_visitor_without_a_session(client, path):
+def test_the_chat_page_is_its_light_page_for_a_visitor_without_a_session(client, path):
     response = client.get(path, HTTP_HOST=HOST, HTTP_ACCEPT="text/html")
     assert response.status_code == 200
-    _, me = json_block(response, "session-me")
-    assert (me["user"], me["permissions"]) == (None, [])
+    assert "assets/chat-page-abc123.js" in response.content.decode()
     # The address names no business: the page learns whose it is, and where its calls go, from the door's block.
-    _, door_block = json_block(response, "public-door")
-    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
+    assert door_block(response) == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
     assert "no-store" in response["Cache-Control"]
+
+
+@pytest.mark.parametrize("path", ["/chat", f"/chat/{KEY}"])
+def test_the_page_wears_the_look_of_the_business_s_published_website(client, monkeypatch, path):
+    look = {"template": "bold", "mode": "dark"}
+    monkeypatch.setattr(public_home, "look", lambda request: look if request.hub.slug == A.key else None)
+    assert door_block(client.get(path, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"))["look"] == look
 
 
 def test_the_page_is_the_same_html_whatever_its_key(client):
@@ -68,13 +79,11 @@ def test_a_signed_in_person_of_the_team_gets_the_customer_s_page_too(client, mak
     client.force_login(make_user("ana", host=A.key, role="hub_owner"))
     response = client.get("/chat", HTTP_HOST=HOST, HTTP_ACCEPT="text/html")
     assert response.status_code == 200
-    _, door_block = json_block(response, "public-door")
-    assert door_block["slug"] == A.key
+    assert door_block(response)["slug"] == A.key
 
 
 def test_each_business_s_host_opens_its_own_page(client):
-    _, door_block = json_block(client.get("/chat", HTTP_HOST=B_HOST), "public-door")
-    assert door_block["slug"] == B.key
+    assert door_block(client.get("/chat", HTTP_HOST=B_HOST))["slug"] == B.key
 
 
 @pytest.mark.parametrize("path", ["/chat", f"/chat/{KEY}"])
@@ -82,7 +91,7 @@ def test_a_business_that_turned_the_chat_off_has_no_page(client, hub_a, path):
     turn_off(hub_a, "chat")
     response = client.get(path, HTTP_HOST=HOST, HTTP_ACCEPT="text/html")
     assert response.status_code == 404
-    assert b"session-me" not in response.content
+    assert b"chat-page" not in response.content
 
 
 @pytest.mark.parametrize("path", ["/chat", f"/chat/{KEY}"])

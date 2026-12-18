@@ -123,10 +123,16 @@ puede ser un duplicado, el aviso sale arriba con los gastos con los que coincide
 se acabaron los mensajes) y abrir el documento.
 Si el gasto va con un cargo del extracto del banco, bajo el formulario sale «Pago visto en el extracto» con la fecha y
 el concepto del cargo.
+Cada gasto es su propia página, con su dirección: al recargar o al abrir su enlace, también en otra pestaña, vuelve tal
+cual. En la barra, **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado», también para quien solo
+ve los gastos; «Todo revisado», al acabar la cola, no es un gasto y no lo lleva.
 
 ### Proveedores
 La lista de los proveedores (nombre, NIF y cuántos gastos tienen, y cada columna la ordena) y su ficha, donde se cambian el nombre
-y el NIF. Un proveedor nace al confirmar su primer gasto.
+y el NIF. Un proveedor nace al confirmar su primer gasto. La ficha se abre en una ventana sobre la lista, con su propia
+dirección: al recargar o al abrir su enlace, también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la
+pantalla. Arriba, junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás
+del navegador o del teléfono la cierra y deja la lista como estaba.
 
 ### Extractos
 Dos listas que se eligen arriba, «Cargos» y «Extractos», con un botón de icono para **subir un extracto** (Excel,
@@ -293,7 +299,9 @@ Pantalla: Revisión del gasto
 Pasos:
 1. En **Gastos**, toca un gasto «Por revisar»: se abre con el documento junto al formulario, o encima de
    él cuando la pantalla no deja sitio a los dos (el teléfono, o la tableta con el asistente al lado). Tras
-   subir un solo documento se abre sola (EXPENSE-F01), y el formulario se rellena en cuanto termina la lectura.
+   subir un solo documento se abre sola (EXPENSE-F01), y el formulario se rellena en cuanto termina la lectura. Esa
+   página tiene su propia dirección: con **Copiar enlace**, en la barra, se manda a otra persona, que la abre tal cual si
+   puede ver los gastos.
 2. Comprueba lo propuesto contra el documento y corrige lo que haga falta. En una línea de IVA, el IVA
    se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano. El tipo de IVA y el
    % de retención se escriben con coma o con punto («5,2» es el 5,2 %) y se enseñan como el resto de
@@ -430,13 +438,16 @@ Estado: hecho
 Actor: propietario, administrador, responsable; la gestoría solo lo ve
 Pantalla: Proveedores
 Pasos:
-1. Abre **Proveedores** y toca uno: su nombre, su NIF y sus gastos.
+1. Abre **Proveedores** y toca uno: su nombre, su NIF y sus gastos. Esa ventana tiene su propia dirección: con **Copiar
+   enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Cambia el nombre o el NIF y pulsa «Guardar».
 Entra: el proveedor.
 Sale: el proveedor cambiado; Gastos avisa (`expense.supplier.updated`). Los gastos ya registrados
 conservan el nombre y el NIF de su documento.
 Si falla: un NIF que ya tiene otro proveedor, «Ya hay un proveedor con ese NIF.», debajo del NIF; un
-nombre vacío sale debajo de su campo. Cada motivo se quita en cuanto se corrige su campo.
+nombre vacío sale debajo de su campo. Cada motivo se quita en cuanto se corrige su campo. El enlace de un proveedor que
+ya no existe dice «Este proveedor ya no existe.» y deja la lista; quien solo ve los proveedores (la gestoría) ve la lista,
+sin la ventana.
 Implicados: EXPENSE-F04
 
 ### EXPENSE-F12 Ver el balance de ingresos y gastos

@@ -1,6 +1,7 @@
-// A person, a role and a time-off request as the staff lists give them, for the tests of their screens.
+// A person, a role, a time-off request and a schedule as the staff lists give them, for the tests of their screens.
 import type { MemberOut } from '../operations/members';
 import type { RoleOut } from '../operations/roles';
+import type { ScheduleOut } from '../operations/schedules';
 import type { TimeOffOut } from '../operations/time_off';
 
 export const member = (id: string, over: Partial<MemberOut> = {}): MemberOut => ({
@@ -46,5 +47,20 @@ export const timeOff = (id: string, over: Partial<TimeOffOut> = {}): TimeOffOut 
   status: 'pending',
   approved_by_id: null,
   approved_at: null,
+  ...over,
+});
+
+export const schedule = (id: string, over: Partial<ScheduleOut> = {}): ScheduleOut => ({
+  id,
+  member_id: 'm1',
+  name: 'Regular schedule',
+  is_default: true,
+  effective_from: null,
+  effective_until: null,
+  is_active: true,
+  days: [
+    { weekday: 0, start_time: '09:00:00', end_time: '18:00:00', break_start: '13:00:00', break_end: '14:00:00' },
+    { weekday: 2, start_time: '10:00:00', end_time: '16:00:00', break_start: null, break_end: null },
+  ],
   ...over,
 });

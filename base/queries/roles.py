@@ -133,14 +133,6 @@ def ruling_key(ctx: OperationContext) -> str | None:
     return str(held.own.pk) if held.own is not None else held.invitation
 
 
-def role_label(held: RoleHeld) -> str:
-    """How the role that rules is named: as the business wrote it, or the membership's one in the active language
-    (a basic role, or ERPlora's support)."""
-    if held.own is not None:
-        return held.own.name
-    return str(dict(Membership._meta.get_field("role").flatchoices)[held.invitation])
-
-
 def approvable_of(ctx: OperationContext, held: RoleHeld) -> list[str]:
     """What who asks may do only if a manager approves it with their PIN, of the apps that are on."""
     states = states_of(held, configs_on(ctx.scope))

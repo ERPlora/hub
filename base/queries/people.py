@@ -18,7 +18,7 @@ from base.models.access import Credential
 from base.models import Hub, HubUser, Membership
 from base.models.profile import Profile
 from base.models.roles import BusinessRole
-from base.permissions import ADMINISTER_HUB, INVITATION_ALONE, MANAGE_ROLES, VIEW_HOME, is_a_person
+from base.permissions import ADMINISTER_HUB, INVITATION_ALONE, MANAGE_ROLES, VIEW_HOME, RoleHeld, is_a_person, role_label
 from base.schemas.people import PersonDetailOut, PersonIn, PersonListIn, PersonListOut
 from base.schemas.sessions import HubUserGetIn, HubUserOut
 from base.text_search import named_as
@@ -144,8 +144,7 @@ def person_out(ctx: OperationContext, person: dict[str, Any]) -> dict[str, Any]:
 def role_name(person: dict[str, Any]) -> str:
     """The role that rules what ``person`` may do here, in words: the business's own by the name it gave it, else the
     one of their invitation in the reader's language."""
-    own = person["business_role"]
-    return own.name if own is not None else str(Membership.Role(person["role"]).label)
+    return role_label(RoleHeld(person["role"], person["business_role"]))
 
 
 def hub_user_of(ctx: OperationContext) -> HubUser | None:

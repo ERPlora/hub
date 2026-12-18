@@ -162,6 +162,14 @@ under it, never cut with "…"). Row actions: **Edit**, **Activate / deactivate*
 Default** and one row per weekday with **Start, End, Break start, Break end** (or "Off"), with the default
 working day of **Settings** already in place.
 
+#### Detail
+<!-- from WORKBOOK.md sha256:2531c2c5a485 -->
+The member chosen goes in the address: a reload or the link shows the same one, and with nobody chosen the first by
+name shows. A schedule opens in a window over the table, with an address of its own, which also names its member: a
+reload or its link, also in another tab, brings it back open, and on a phone it fills the screen. On top, beside close,
+**Copy link** (only the icon) copies that address and says "Link copied". The browser's or the phone's back closes it
+and leaves the table as it was. **New** has no address of its own.
+
 ### Commissions
 <!-- from WORKBOOK.md sha256:5e65cbd410a2 -->
 Here you see what each professional has sold in a period and what is due to them in commission: "Today" on entering,
@@ -472,12 +480,13 @@ picked), without saving again; the other days' reasons stay until those days cha
 Involved: none
 
 ### STAFF-F14 Edit a schedule
-<!-- from WORKBOOK.md sha256:4a4966d137bf -->
+<!-- from WORKBOOK.md sha256:a510581bd190 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Schedules
 Steps:
-1. Tap the schedule's row: **Edit · Regular schedule** opens with its week.
+1. Tap the schedule's row: **Edit · Regular schedule** opens with its week. That window has an address of its own:
+   with **Copy link** it goes to another person, who opens it as it is, and back closes it.
 2. Change the name, the validity, "Default" or the days; a day you untick becomes "Off". Save: **the whole
    week is replaced**; the rest you do not send stays as it was and an empty date removes that validity.
 In: the schedule and its whole week; a day without its hours takes those of the default working day, as
@@ -485,7 +494,9 @@ when creating it, and the assistant's card says the week the same way.
 Out: the changed schedule (`staff.schedule.updated`), with the same "Default" rule and the same rule of
 which schedule rules as when creating it.
 If it fails: the same refusals as when creating, which go away the same way when what was refused
-changes, or "That schedule does not exist in this business.".
+changes, or "That schedule does not exist in this business.", also from the link of a schedule that no longer exists,
+which leaves the table. The link of a member who is no longer there says "That staff member does not exist in this
+business." and shows the first by name; whoever does not manage the schedules sees the table, without the window.
 Involved: none
 
 ### STAFF-F15 Activate, deactivate or delete a schedule

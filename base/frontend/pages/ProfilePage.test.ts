@@ -18,7 +18,7 @@ const PROFILE: Profile = {
   language: '',
   theme_mode: '',
   palette: '',
-  role: 'hub_owner',
+  role: 'Owner',
   has_pin: true,
   pin_length: 4,
 };
@@ -77,9 +77,18 @@ describe('ProfilePage — who I am', () => {
     expect(wrapper.text(), 'what the page is for, the help says').not.toContain('Your identity and your personal preferences');
   });
 
-  it('names the accountancy firm’s role «Gestoría» in Spanish', async () => {
-    const { wrapper } = await profile({ ...PROFILE, role: 'hub_accountant' }, ok, 'es');
-    expect(wrapper.get('[data-testid="profile-summary"]').text()).toContain('Gestoría');
+  it('shows the role that rules here as the hub names it: a role of the business by its own name, never the invitation’s', async () => {
+    const { wrapper } = await profile({ ...PROFILE, role: 'ZZA5-Camarero' }, ok, 'es');
+    const summary = wrapper.get('[data-testid="profile-summary"]').text();
+    expect(summary).toContain('ZZA5-Camarero');
+    expect(summary).not.toContain('base.profile.roles');
+    expect(wrapper.text()).toContain('Rol en este negocio: ZZA5-Camarero');
+  });
+
+  it('without a role, says none', async () => {
+    const { wrapper } = await profile({ ...PROFILE, role: '' });
+    expect(wrapper.find('.profile__role').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Role in this business');
   });
 
   it('«Save my details» saves the name and the contact email', async () => {
@@ -283,7 +292,7 @@ describe('ProfilePage — my PIN', () => {
 
 describe('ProfilePage — Spanish', () => {
   it('names the summary and the cards in Spanish', async () => {
-    const { wrapper } = await profile(PROFILE, ok, 'es');
+    const { wrapper } = await profile({ ...PROFILE, role: 'Propietario' }, ok, 'es');
     expect(wrapper.get('[data-testid="profile-summary"]').attributes('aria-label')).toBe('Resumen de la cuenta');
     expect(wrapper.text()).toContain('Datos de la cuenta');
     expect(wrapper.text()).toContain('Preferencias');

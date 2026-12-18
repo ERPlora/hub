@@ -449,13 +449,12 @@ class TestTheRoles:
 
     @pytest.mark.parametrize("language", ["en", "es"])
     def test_a_role_has_one_name_whether_the_server_or_the_screen_says_it(self, language):
-        # «Role» of Staff is said by the server; the Roles tab, a person's page and «My profile» say it from the
+        # «Role» of Staff and «My profile» are said by the server; the Roles tab and a person's page say it from the
         # screen's catalogue.
         catalogue = json.loads((Path(__file__).parents[1] / "frontend" / "locale" / f"{language}.json").read_text())
         with override(language):
             server = {role.value: str(role.label) for role in Membership.Role}
         assert catalogue["base"]["people"]["roles"] == server
-        assert catalogue["base"]["profile"]["roles"] == server
 
 
 class TestPermissions:

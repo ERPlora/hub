@@ -42,7 +42,7 @@ from django.utils.translation.trans_real import parse_accept_lang_header
 from live.context import OperationContext, Scope
 from live.errors import AppInactive, NotFound
 
-from apps.website import app_pages, booking_link, chat_button, menu_link, queries, services
+from apps.website import app_pages, booking_link, chat_button, menu_link, queries, services, wear as worn
 from apps.website.csp import own_domain_policy, public_policy
 from apps.website.render import local_day, render_site
 from apps.website.schemas import NoIn
@@ -129,6 +129,12 @@ def look(request: HttpRequest) -> dict | None:
         return queries.look.public_look(ctx, NoIn()).model_dump(mode="json")
     except AppInactive, NotFound:
         return None
+
+
+def wear(request: HttpRequest, head: str, *, embed: bool) -> str | None:
+    """Another public page of the business with a bundle of its own, as the live publication wears it
+    (``apps.website.wear``); ``None`` if the site went offline since ``is_published`` said it was there."""
+    return worn.wear(request, head, embed=embed)
 
 
 def main_address(hub) -> str:

@@ -11,6 +11,8 @@ from django.utils import timezone, translation
 from config import testing
 
 ENTRY = "frontend/main.ts"
+#: The chat page's own bundle (``public_entries`` of the chat app).
+CHAT_ENTRY = "frontend/chat-page.ts"
 
 
 # Fails the test that leaves a database connection with a session setting changed (config/testing.py).
@@ -126,7 +128,7 @@ def hub_files(settings):
 
 @pytest.fixture
 def spa_manifest(settings, tmp_path):
-    """A Vite build manifest for the SPA entry, as `vite build` writes it."""
+    """A Vite build manifest for the SPA entry and the chat page's, as `vite build` writes it."""
     manifest = tmp_path / "manifest.json"
     manifest.write_text(
         json.dumps(
@@ -139,6 +141,13 @@ def spa_manifest(settings, tmp_path):
                     "imports": ["_vendor-789.js"],
                 },
                 "_vendor-789.js": {"file": "assets/vendor-789.js"},
+                CHAT_ENTRY: {
+                    "file": "assets/chat-page-abc123.js",
+                    "src": CHAT_ENTRY,
+                    "isEntry": True,
+                    "css": ["assets/chat-page-def456.css"],
+                    "imports": ["_vendor-789.js"],
+                },
             }
         )
     )
