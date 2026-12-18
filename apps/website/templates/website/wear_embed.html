@@ -1,0 +1,9 @@
+{% extends page %}{% comment %}Another public page of the business inside the published site's own window (the chat's):
+only the template's colours, letters and mode, around the page's script and its empty main; the window paints no bar nor
+footer, and the page its one header.{% endcomment %}
+{% block viewport %}, interactive-widget=resizes-content{% endblock %}
+{% block head_assets %}{{ head }}{% endblock %}
+{% block topbar %}{% endblock %}
+{% block main %}<main data-ep-page="fill"></main>{% endblock %}
+{% block footer %}{% endblock %}
+{% block chat_button %}{% endblock %}

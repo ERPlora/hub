@@ -5,7 +5,7 @@ import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick } from 'vue';
 
-import { type DoorAnswer, fakeDoor as door, keysIn } from '../__tests__/mount-chat';
+import { type DoorAnswer, fakeDoor as door, keysIn } from '../__tests__/mount-page';
 import { useConversation } from './useConversation';
 import { type ConversationLink, NO_LINK, useConversationKey } from './useConversationKey';
 import { useEmails } from './useEmails';

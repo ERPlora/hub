@@ -16,7 +16,7 @@ vi.mock('../apps/website/frontend/public/site.css', () => {
 });
 vi.mock('../apps/website/frontend/public/catalog', () => ({ hydrateCatalog: loaded.hydrate }));
 vi.mock('../apps/website/frontend/public/mode', () => ({ followColourMode: loaded.mode }));
-vi.mock('../apps/website/frontend/public/chat', () => ({ loadChatOnOpen: loaded.chat }));
+vi.mock('../apps/website/frontend/public/chat', () => ({ readyChatWindow: loaded.chat }));
 
 describe('frontend/website.ts', () => {
   it("brings Bootstrap 5's stylesheet and the templates' own, from the build", async () => {

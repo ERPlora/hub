@@ -1,0 +1,160 @@
+/* The chat page's own stylesheet (frontend/chat-page.ts). Bootstrap 5.3 paints the page with the website's palette,
+ * letters and mode (site.css and the page's <style>, while the business publishes its website): this only lays out the
+ * one card, its thread and its bubbles, and draws the icons. Nothing of ERPlora's own colours. */
+
+/* The page alone, without the website's palette: Bootstrap's own text on its main colour and the colour's hover, which
+   site.css's buttons and filled backgrounds read (the website's palette sets them on html[data-bs-theme], which wins). */
+:root {
+  --ws-on-primary: #fff;
+  --ws-primary-hover: #0b5ed7;
+  --ws-primary-active: #0a58ca;
+}
+
+/* The page's main is a column the card fills: alone, the whole page; under the website's bar, the page under it
+   (site.css's ws-screen); in the website's window, the window. A main that fills the page says so (`fill`, in its
+   HTML): a script may add to the body after it, as Google's badge does. Measured by the page's own height, never by
+   the screen's units, which count the address bar. */
+main[data-ep-page] {
+  display: flex;
+  flex-direction: column;
+}
+
+html:has(> body > main[data-ep-page='fill']),
+body:has(> main[data-ep-page='fill']),
+main[data-ep-page='fill'] {
+  block-size: 100%;
+}
+
+.chat-card {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+/* In the website's window the window's own box is the card's: its border, its radius and its shadow. */
+.chat-card--window {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Alone, the whole screen on a phone; from the tablet up, a reading column in the middle. */
+.chat-card--alone {
+  border: 0;
+  border-radius: 0;
+}
+
+@media (min-width: 768px) {
+  main[data-ep-page='fill']:has(> .chat-card--alone) {
+    padding: 1.5rem;
+  }
+
+  .chat-card--alone {
+    inline-size: 100%;
+    max-inline-size: 48rem;
+    margin-inline: auto;
+    border: var(--bs-card-border-width) solid var(--bs-card-border-color);
+    border-radius: var(--bs-card-border-radius);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+}
+
+/* Under the website's bar: a reading column, as the website's sections are. */
+.chat-card--site {
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  box-shadow: var(--bs-box-shadow-sm);
+}
+
+.chat-card__logo {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  object-fit: contain;
+}
+
+.chat-card__closed {
+  overflow-y: auto;
+}
+
+/* Google's words in place of its badge, which would cover the card's corner (Google lets a page hide the badge while
+   its words are in the flow of the form). */
+.chat-card__recaptcha {
+  font-size: 0.75rem;
+}
+
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
+/* The conversation takes what the card leaves and scrolls inside; the box stays at the bottom. */
+.chat-thread {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat-bubble {
+  max-inline-size: min(36rem, 85%);
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble__text {
+  white-space: pre-wrap;
+}
+
+.chat-bubble__media {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 16rem;
+}
+
+/* The box grows with what is written, up to a few lines, then scrolls. */
+.chat-box__field {
+  field-sizing: content;
+  min-block-size: calc(1.5em + 0.75rem + 2px);
+  max-block-size: 8rem;
+  resize: none;
+}
+
+.chat-box__button {
+  flex-shrink: 0;
+  inline-size: calc(1.5em + 0.75rem + 2px);
+  block-size: calc(1.5em + 0.75rem + 2px);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-box__file {
+  max-inline-size: 100%;
+}
+
+.chat-box__thumb {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  object-fit: cover;
+}
+
+.chat-box__remove {
+  font-size: 0.6rem;
+}
+
+/* The icons: Ionicons (MIT), as `ionicons/icons` writes them, each the `--ws-icon` that site.css's own `ws-icon` paints
+   in the text's colour; an outline icon has its classes written as the attributes they stand for, which a mask needs
+   (icons.test.ts). */
+.chat-icon-attach {
+  --ws-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M216.08 192v143.85a40.08 40.08 0 0 0 80.15 0l.13-188.55a67.94 67.94 0 1 0-135.87 0v189.82a95.51 95.51 0 1 0 191 0V159.74' stroke-linecap='round' stroke-miterlimit='10' fill='none' stroke='black' stroke-width='32'/></svg>");
+}
+
+.chat-icon-back {
+  --ws-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M244 400 100 256l144-144M120 256h292' stroke-linecap='round' stroke-linejoin='round' stroke-width='48px' fill='none' stroke='black'/></svg>");
+}
+
+.chat-icon-file {
+  --ws-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='M428 224H288a48 48 0 0 1-48-48V36a4 4 0 0 0-4-4h-92a64 64 0 0 0-64 64v320a64 64 0 0 0 64 64h224a64 64 0 0 0 64-64V228a4 4 0 0 0-4-4'/><path d='M419.22 188.59 275.41 44.78a2 2 0 0 0-3.41 1.41V176a16 16 0 0 0 16 16h129.81a2 2 0 0 0 1.41-3.41'/></svg>");
+}
+
+.chat-icon-send {
+  --ws-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='ionicon'><path d='m476.59 227.05-.16-.07L49.35 49.84A23.56 23.56 0 0 0 27.14 52 24.65 24.65 0 0 0 16 72.59v113.29a24 24 0 0 0 19.52 23.57l232.93 43.07a4 4 0 0 1 0 7.86L35.53 303.45A24 24 0 0 0 16 327v113.31A23.57 23.57 0 0 0 26.59 460a23.94 23.94 0 0 0 13.22 4 24.55 24.55 0 0 0 9.52-1.93L476.4 285.94l.19-.09a32 32 0 0 0 0-58.8'/></svg>");
+}

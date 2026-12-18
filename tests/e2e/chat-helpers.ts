@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
-import { type Browser, type BrowserContext, expect, type Frame, type Locator, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, devices, expect, type Frame, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { type Registration, registerBusinessIn, registrationOf } from './business';
@@ -141,30 +141,154 @@ export async function openChat(page: Page, link = ''): Promise<void> {
   await expect(page.getByTestId('chat-door-title')).toHaveText('Chat');
 }
 
+/** The customer's chat page, Bootstrap without Ionic: its main, which holds the one card. */
+export const chatPage = (page: Page): Locator => page.locator('main[data-ep-page]');
+
 export const composerBox = (scope: Page | Locator): Locator => inView(scope).locator('[data-testid=support-chat-input] textarea');
 export const sendButton = (scope: Page | Locator): Locator => inView(scope).getByTestId('support-chat-send');
 export const draftFiles = (scope: Page | Locator): Locator => inView(scope).getByTestId('support-chat-draft-file');
 export const sendFailed = (scope: Page | Locator): Locator => inView(scope).getByTestId('support-chat-send-failed');
-export const emailField = (page: Page): Locator => shown(page).getByTestId('chat-start-email');
+export const emailField = (page: Page): Locator => inView(page).getByTestId('chat-start-email');
 
 /** The messages of the conversation by whoever wrote them. */
 export const messagesBy = (scope: Page | Locator, author: 'customer' | 'agent'): Locator =>
   inView(scope).locator(`[data-testid=support-chat-message][data-author=${author}]`);
 
-/** What is on view of `scope`: the page without what the screens Ionic keeps underneath hold, or a window as it is. */
+/** What is on view of `scope`: the customer's chat page, the team's page without what the screens Ionic keeps underneath
+ *  hold, or a window as it is. */
 function inView(scope: Page | Locator): Locator {
-  return 'goto' in scope ? shown(scope) : scope;
+  return 'goto' in scope ? chatPage(scope).or(shown(scope)).first() : scope;
 }
 
-/** Each of `parts` keeps at least 8 px from the sides and the bottom of the chat page's frame: nothing touches its edge. */
+/** Each of `parts` keeps at least 8 px from the sides and the bottom of the chat page's card: nothing touches its edge. */
 export async function expectRoomInFrame(page: Page, parts: Locator[]): Promise<void> {
-  const frame = await shown(page).getByTestId('chat-column').locator('> *').first().boundingBox();
+  const frame = await chatPage(page).getByTestId('chat-door').boundingBox();
   for (const part of parts) {
     const box = await part.boundingBox();
     expect(frame && box, 'the frame and its part, laid out').toBeTruthy();
     const gaps = { left: box!.x - frame!.x, right: frame!.x + frame!.width - box!.x - box!.width, bottom: frame!.y + frame!.height - box!.y - box!.height };
     expect(Math.min(gaps.left, gaps.right, gaps.bottom), `${part}: ${JSON.stringify(gaps)} from the frame`).toBeGreaterThanOrEqual(8);
   }
+}
+
+/** A phone's screen, 390 px wide. */
+export const PHONE = { width: 390, height: 844 };
+/** A phone's keyboard, as tall as Android's. */
+export const KEYBOARD = 290;
+
+/** An Android phone without a session, in Spanish. */
+export async function androidPhone(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ ...devices['Pixel 7'], viewport: PHONE, locale: 'es-ES' });
+  return { context, page: await context.newPage() };
+}
+
+/** `box` is in the window and nothing covers its middle. */
+export async function inSightUncovered(box: Locator, where: string): Promise<void> {
+  await expect(box, `the box to write in, ${where}`).toBeInViewport({ ratio: 1 });
+  const covered = await box.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return !(top && (el.contains(top) || top.contains(el)));
+  });
+  expect(covered, `nothing over the box to write in, ${where}`).toBe(false);
+}
+
+/** The page's viewport says Chrome on Android to leave the page only what is above the keyboard
+ *  (`interactive-widget=resizes-content`); `scope` is a page, or the body of the frame of the website's window. */
+function viewportOf(scope: Page | Locator): Locator {
+  // From the frame's body, by its document's head (a chained XPath is relative to the body).
+  return 'goto' in scope ? scope.locator('meta[name=viewport]') : scope.locator('xpath=../head/meta[@name="viewport"]');
+}
+
+/** The box to write in of `scope` tapped on the phone, and the keyboard out: Chrome on Android leaves the page what is
+ *  above the keyboard, as the page's viewport asks, and the box is still in sight with nothing over it. */
+export async function boxAboveTheKeyboard(scope: Page | Locator, page: Page): Promise<void> {
+  await expect(viewportOf(scope)).toHaveAttribute('content', /interactive-widget=resizes-content/);
+  await inSightUncovered(composerBox(scope), 'before tapping it');
+  await composerBox(scope).tap();
+  await expect(composerBox(scope)).toBeFocused();
+  await page.setViewportSize({ width: PHONE.width, height: PHONE.height - KEYBOARD });
+  await inSightUncovered(composerBox(scope), 'with the keyboard out');
+}
+
+/** On the phone, `text` sent with `email` from the box above the keyboard: the keyboard gone, the page is where it was,
+ *  at the top of its screen, with the message just sent and the box in sight. */
+export async function sentOnThePhone(scope: Page | Locator, page: Page, sent: { email: string; text: string }): Promise<void> {
+  await inView(scope).getByTestId('chat-start-email').fill(sent.email);
+  await composerBox(scope).fill(sent.text);
+  await sendButton(scope).tap();
+  await expect(inView(scope).getByTestId('chat-start-email')).toHaveCount(0);
+  await expect(messagesBy(scope, 'customer')).toHaveCount(1);
+  await page.setViewportSize(PHONE);
+  await expect(messagesBy(scope, 'customer')).toBeInViewport({ ratio: 1 });
+  await inSightUncovered(composerBox(scope), 'after sending');
+  expect(await page.evaluate(() => window.scrollY), 'the page at the top of its screen').toBe(0);
+}
+
+/** The chat page as served with reCAPTCHA on (the stack runs with it off): its door's block names a site key, and
+ *  Google's script is a stand-in that answers at once and, as Google's does, puts its badge in a box of its own at the
+ *  end of the body. The block is rewritten once the HTML is parsed, before the page's module runs; a page handed over
+ *  by `route.fulfill` would lose its right to reach Vite on the loopback. A script's text is a Trusted Types sink: the
+ *  block becomes an element of its own with the same id, which the page reads alike. */
+export async function withRecaptcha(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => {
+    document.addEventListener('readystatechange', () => {
+      const served = document.getElementById('public-door');
+      if (document.readyState !== 'interactive' || !served) return;
+      const recaptcha = { site_key: 'e2e-site-key', actions: { 'chat.public.send': 'chat_public_send' } };
+      const block = document.createElement('div');
+      block.id = 'public-door';
+      block.hidden = true;
+      block.textContent = JSON.stringify({ ...JSON.parse(served.textContent ?? '{}'), recaptcha });
+      served.replaceWith(block);
+    });
+  });
+  const google = [
+    'window.grecaptcha = { enterprise: { ready: (done) => done(), execute: async () => "e2e-token" } };',
+    'const holder = document.createElement("div");',
+    'const badge = document.createElement("div");',
+    'badge.className = "grecaptcha-badge";',
+    'badge.style.cssText = "width: 256px; height: 60px; position: fixed; bottom: 14px; right: 14px";',
+    'holder.append(badge);',
+    'document.body.append(holder);',
+  ].join('\n');
+  await context.route('https://www.google.com/recaptcha/**', (route) => route.fulfill({ contentType: 'text/javascript', body: google }));
+}
+
+/** The chat page's card takes the `height` it is given but for `room` (a page's own margins), whatever the body holds
+ *  after it. */
+export async function cardFills(card: Locator, height: number, where: string, room = 1): Promise<void> {
+  const box = (await card.boundingBox())!;
+  expect(box.height, `the card fills the page, ${where}`).toBeGreaterThanOrEqual(height - room);
+}
+
+/** WCAG contrast of `part`'s text (or icon) against what shows behind it: its ancestors' backgrounds, those that let
+ *  the one under them show through laid over it. */
+export function contrastOnScreen(part: Locator): Promise<number> {
+  return part.evaluate((el) => {
+    const ink = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const rgba = (css: string): number[] => {
+      ink.clearRect(0, 0, 1, 1);
+      ink.fillStyle = css;
+      ink.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = ink.getImageData(0, 0, 1, 1).data;
+      return [r, g, b, a / 255];
+    };
+    const over = (top: number[], below: number[]) => top.slice(0, 3).map((value, i) => value * top[3] + below[i] * (1 - top[3]));
+    const layers: number[][] = [];
+    for (let node: Element | null = el; node; node = node.parentElement) {
+      const colour = rgba(getComputedStyle(node).backgroundColor);
+      if (colour[3] > 0) layers.push(colour);
+      if (colour[3] === 1) break;
+    }
+    const behind = layers.reduceRight<number[]>((below, layer) => [...over(layer, below), 1], [255, 255, 255, 1]);
+    const luminance = (rgb: number[]) => {
+      const [r, g, b] = rgb.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [fg, bg] = [luminance(over(rgba(getComputedStyle(el).color), behind)), luminance(behind)];
+    return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+  });
 }
 
 /** `text` written in the box and sent: it is the newest message of `author` on view. */
@@ -177,14 +301,14 @@ export async function sendText(scope: Page | Locator, text: string, author: 'cus
 
 /** A new conversation: `email` above the box and `text` sent with it, as a customer starts one. */
 export async function startChat(page: Page, email: string, text: string): Promise<void> {
-  await emailField(page).locator('input').fill(email);
+  await emailField(page).fill(email);
   await sendText(page, text);
   await expect(emailField(page)).toHaveCount(0);
 }
 
 /** `text` sent with `email` above the box, from a browser without the conversation's key. */
 export async function writeWithEmail(page: Page, email: string, text: string): Promise<void> {
-  await emailField(page).locator('input').fill(email);
+  await emailField(page).fill(email);
   await composerBox(page).fill(text);
   await sendButton(page).click();
 }

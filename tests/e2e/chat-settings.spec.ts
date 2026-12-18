@@ -19,6 +19,7 @@ import {
   atEachSize,
   BUSINESS,
   CHAT_PAGE,
+  chatPage,
   chatSettings,
   composerBox,
   conversationOf,
@@ -98,11 +99,11 @@ test('CHAT-F01, F13: closed, the customer’s message turns the page to say so a
 
   await composerBox(customer).fill('¿Y el martes?');
   await sendButton(customer).click();
-  const closed = shown(customer).getByTestId('chat-door-closed');
+  const closed = chatPage(customer).getByTestId('chat-door-closed');
   await expect(closed).toContainText(`El chat de ${BUSINESS} no está disponible`);
-  await expect(shown(customer).getByTestId('support-chat-input')).toHaveCount(0);
-  await atEachSize(customer, 'closed', () => expect(shown(customer).getByTestId('chat-door-to-website')).toBeVisible());
-  await shown(customer).getByTestId('chat-door-to-website').click();
+  await expect(chatPage(customer).getByTestId('support-chat-input')).toHaveCount(0);
+  await atEachSize(customer, 'closed', () => expect(chatPage(customer).getByTestId('chat-door-to-website')).toBeVisible());
+  await chatPage(customer).getByTestId('chat-door-to-website').click();
   await expect(customer).toHaveURL(`${A}/`);
   await expect(chatButton(customer)).toHaveCount(0);
 
@@ -130,17 +131,17 @@ test('CHAT-F13, F18: closed, an email’s link still stops the emails, without s
   await chatSettings(context, { open: false });
   const fromEmail = await customerBrowser(browser);
   try {
-    const ask = fromEmail.page.locator('ion-modal').filter({ hasText: '¿Dejar de recibir correos de esta conversación?' });
+    const ask = chatPage(fromEmail.page).getByTestId('chat-emails-ask');
     await openChat(fromEmail.page, `/${key}?emails=off`);
-    await expect(shown(fromEmail.page).getByTestId('chat-door-closed')).toContainText(`El chat de ${BUSINESS} no está disponible`);
-    await expect(ask).toBeVisible();
+    await expect(chatPage(fromEmail.page).getByTestId('chat-door-closed')).toContainText(`El chat de ${BUSINESS} no está disponible`);
+    await expect(ask).toContainText('¿Dejar de recibir correos de esta conversación?');
     await expect(fromEmail.page).toHaveURL(`${CHAT_PAGE}/${key}?emails=off`);
     await expect(fromEmail.page.getByTestId('support-chat')).toHaveCount(0);
     await atEachSize(fromEmail.page, 'closed-emails-ask', () => expect(ask).toBeVisible());
 
     await ask.getByTestId('chat-emails-ask-submit').click();
-    await expect(shown(fromEmail.page).getByTestId('chat-emails')).toContainText('No recibes correos de esta conversación.');
-    const resume = shown(fromEmail.page).getByTestId('chat-emails-resume');
+    await expect(chatPage(fromEmail.page).getByTestId('chat-emails')).toContainText('No recibes correos de esta conversación.');
+    const resume = chatPage(fromEmail.page).getByTestId('chat-emails-resume');
     await atEachSize(fromEmail.page, 'closed-emails-off', () => expect(resume).toBeVisible());
     await expect.poll(async () => (await conversationOf(context, ROSA))?.emails, { message: 'the team sees the emails stopped' }).toBe(false);
   } finally {
@@ -187,9 +188,8 @@ test('CHAT-F04: the link copied, the QR’s sheet printed and its PNG downloaded
     await scanned.page.goto(await url.innerText());
     await expect(emailField(scanned.page)).toBeVisible();
     // The business has its website published: the page leads back to it by its arrow alone.
-    const back = shown(scanned.page).getByTestId('chat-door-back');
-    // Ionic hands the host's aria-label to the link inside it: the name is read by its role.
-    await expect(shown(scanned.page).getByRole('link', { name: 'Volver a la web' })).toBeVisible();
+    const back = chatPage(scanned.page).getByTestId('chat-door-back');
+    await expect(chatPage(scanned.page).getByRole('link', { name: 'Volver a la web' })).toBeVisible();
     await expect(back).toHaveAttribute('title', 'Volver a la web');
     await expect(back).toHaveText('');
     await atEachSize(scanned.page, 'page-back', () => expect(back).toBeVisible());
@@ -208,8 +208,8 @@ test('CHAT-F04: the page’s address leaves the team’s screens their own, and 
   await page.goto(`${A}/chat/settings`);
   await expect(pageSwitch(page)).toBeVisible();
   await page.goto(CHAT_PAGE);
-  await expect(shown(page).getByTestId('chat-door-title')).toHaveText('Chat');
-  await expect(shown(page).getByTestId('chat-start-email')).toBeVisible();
+  await expect(chatPage(page).getByTestId('chat-door-title')).toHaveText('Chat');
+  await expect(chatPage(page).getByTestId('chat-start-email')).toBeVisible();
 });
 
 test('CHAT-F05: the website shows the round chat button while it is «Visible» and the chat open, and it opens the chat page', async ({ browser }) => {
@@ -231,7 +231,7 @@ test('CHAT-F05: the website shows the round chat button while it is «Visible» 
       expect(view.height - box.y - box.height, 'at the bottom').toBeLessThan(40);
     });
     await button.click();
-    await expect(site.locator('#ws-chat-window iframe')).toHaveAttribute('src', '/chat');
+    await expect(site.locator('#ws-chat-window iframe')).toHaveAttribute('src', '/chat?embed=1');
     await expect(site.frameLocator('#ws-chat-window iframe').getByTestId('chat-start-email')).toBeVisible();
   });
 

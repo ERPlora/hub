@@ -21,14 +21,18 @@ function deps(stored: Record<string, string> = {}) {
 }
 
 describe('the link in the page’s address', () => {
+  const at = (pathname: string, search = '') => linkOf({ pathname, search });
+
   it('is the key of `/chat/<key>`, and the link to stop the emails with `?emails=off`', () => {
-    expect(linkOf({ params: { key: KEY }, query: {} })).toEqual({ key: KEY, stopEmails: false });
-    expect(linkOf({ params: { key: KEY }, query: { emails: 'off' } })).toEqual({ key: KEY, stopEmails: true });
+    expect(at(`/chat/${KEY}`)).toEqual({ key: KEY, stopEmails: false });
+    expect(at(`/chat/${KEY}/`, '?emails=off')).toEqual({ key: KEY, stopEmails: true });
+    expect(at(`/chat/${KEY}`, '?embed=1&emails=off')).toEqual({ key: KEY, stopEmails: true });
   });
 
   it('is none at `/chat`, which asks nothing of the emails without a key', () => {
-    expect(linkOf({ params: {}, query: {} })).toEqual(NO_LINK);
-    expect(linkOf({ params: {}, query: { emails: 'off' } })).toEqual(NO_LINK);
+    expect(at('/chat')).toEqual(NO_LINK);
+    expect(at('/chat/', '?emails=off')).toEqual(NO_LINK);
+    expect(at('/chat', '?embed=1')).toEqual(NO_LINK);
   });
 });
 

@@ -7,6 +7,9 @@
 // the email's key only, whether the customer gets the team's answers by email. A message with an email that already has its conversation goes in
 // it, but the page gets nothing of it: its link goes to that email. A key the browser kept that opens nothing any more
 // (its email confirmed, or written without a key) says the link to continue is in the email.
+import { type ApiClient, ApiError } from '@erplora/ui/sdk';
+import { onScopeDispose, shallowRef, watch } from 'vue';
+
 import {
   type SupportChatDraft,
   type SupportChatMessage,
@@ -14,10 +17,7 @@ import {
   withEarlier,
   withNewest,
   withSent,
-} from '@erplora/ui/components';
-import { type ApiClient, ApiError } from '@erplora/ui/sdk';
-import { onScopeDispose, shallowRef, watch } from 'vue';
-
+} from '../lib/ui-parts';
 import type { PublicMessagesOut } from '../operations';
 import type { ConversationKey } from './useConversationKey';
 

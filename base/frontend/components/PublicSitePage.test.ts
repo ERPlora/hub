@@ -15,9 +15,15 @@ const HERE = '/p/casa-pepa/menu';
 
 /** A public page that wears the frame around its own content. */
 const Page = defineComponent({
-  props: { look: { type: Object as PropType<PublicLook | null>, default: null } },
+  props: {
+    look: { type: Object as PropType<PublicLook | null>, default: null },
+  },
   setup: (props) => () =>
-    h(PublicSitePage, { look: props.look, testid: 'door' }, { default: () => h('p', { 'data-testid': 'inside' }, 'The menus') }),
+    h(
+      PublicSitePage,
+      { look: props.look, testid: 'door' },
+      { default: () => h('p', { 'data-testid': 'inside' }, 'The menus') },
+    ),
 });
 
 function device(dark: boolean): void {
@@ -28,9 +34,9 @@ function device(dark: boolean): void {
   }));
 }
 
-async function open(look: PublicLook | null, { dark = false } = {}) {
+async function open(look: PublicLook | null, { dark = false, path = HERE } = {}) {
   device(dark);
-  return mountBase(Page, { props: { look }, routes: [HERE], path: HERE } as never);
+  return mountBase(Page, { props: { look }, routes: [HERE, path], path } as never);
 }
 
 const texts = (nodes: NodeListOf<Element> | undefined) => [...(nodes ?? [])].map((node) => node.textContent?.trim());

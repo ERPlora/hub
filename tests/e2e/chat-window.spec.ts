@@ -1,14 +1,18 @@
 // flow: CHAT-F20 CHAT-F24
 // The chat in a window over the business's published website, in a hidden Chrome (chat-helpers.ts): with the chat's
-// button on, the visitor's page asks nothing of the chat until its round button is tapped; then a window opens over the
-// website with the chat page in its frame, the visitor starts a conversation with their email and the team sees it at
-// once in the Hub; closed, the visitor is still on the website, and opened again their conversation is still there. On
-// a phone the window fills the screen. «Chat» in the bar and in the footer opens the same window, and closing it leaves
-// the visitor where they were. In the window each answer of the team rings, the tap on the website being enough for the
-// browser to let it sound; closed, it rings nothing, then or when it opens again. Captured open at the three sizes, in
-// Spanish.
+// button on, the visitor's page asks nothing of the chat until the pointer nears its round button, which loads the chat
+// page in the window's frame before it is pressed; pressed, a window opens over the website: one card, the chat page
+// with its one header (the name, «Chat» and the close button in a row) on the website's colours, without a header of the
+// window's own. The visitor starts a conversation with their email and the team sees it at once in the Hub; closed by
+// the card's button or by Escape, the visitor is still on the website with the keyboard on the round button, and opened
+// again their conversation is still there. On a phone the window fills the screen. «Chat» in the bar and in the footer
+// opens the same window, and closing it leaves the visitor where they were. In the window each answer of the team rings,
+// the tap on the website being enough for the browser to let it sound; closed, it rings nothing, then or when it opens
+// again. While the chat page loads, or when it does not answer, the window keeps a close button of its own, also on a
+// phone. Captured open at the three sizes, in Spanish.
 import { expect, type Frame, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { A } from './stack';
 import {
   atEachSize,
@@ -53,8 +57,9 @@ async function openWindow(page: Page): Promise<void> {
   await expect(chatWindow(page)).toHaveClass(/\bshow\b/);
 }
 
+/** The card's own close button, in the frame, asks the website to close the window. */
 async function closeWindow(page: Page): Promise<void> {
-  await chatWindow(page).locator('.btn-close').click();
+  await chat(page).getByTestId('chat-door-close').click();
   await expect(chatWindow(page)).toBeHidden();
 }
 
@@ -67,7 +72,7 @@ async function opensTheWindow(page: Page, link: Locator): Promise<void> {
   await expect(page).toHaveURL(`${A}/`);
 }
 
-test('CHAT-F20: the website’s button opens the chat in a window over it, loaded only then; what the visitor writes reaches the Hub', async ({ browser }) => {
+test('CHAT-F20: the website’s button opens the chat in a window over it, loaded as the pointer nears it; what the visitor writes reaches the Hub', async ({ browser }) => {
   const email = `ventana.${Date.now()}@cliente.example`;
   const text = 'Hola, ¿tenéis mesa para cuatro el viernes?';
   forgetWebsiteAnswer('chat');
@@ -83,13 +88,19 @@ test('CHAT-F20: the website’s button opens the chat in a window over it, loade
     await expect(frame(page)).not.toHaveAttribute('src', /./);
     expect(asked.filter((path) => path === '/chat' || path.startsWith('/p/a/')), 'nothing of the chat before the button').toEqual([]);
 
+    await button(page).hover();
+    await expect(frame(page), 'the pointer near the button loads the chat').toHaveAttribute('src', '/chat?embed=1');
+    await expect(chatWindow(page)).toBeHidden();
     await openWindow(page);
-    await expect(frame(page)).toHaveAttribute('src', '/chat');
     await expect(frame(page)).toHaveAttribute('title', `Escribir a ${BUSINESS}`);
-    await expect(chatWindow(page).locator('.btn-close')).toHaveAttribute('aria-label', 'Cerrar');
+    await expect(chatWindow(page).locator('.modal-header'), 'the window has no header of its own').toHaveCount(0);
+    await expect(chatWindow(page).locator('[data-ep-chat-close]'), 'nor its own close button, once the page shows').toBeHidden();
+    const close = chat(page).getByTestId('chat-door-close');
+    await expect(close).toHaveAttribute('aria-label', 'Cerrar');
+    await expect(close).toHaveText('');
     await expect(chat(page).getByTestId('chat-door-title')).toHaveText('Chat');
     await expect(chat(page).getByTestId('chat-door-back'), 'the window’s close button is the way back').toHaveCount(0);
-    await chat(page).getByTestId('chat-start-email').locator('input').fill(email);
+    await chat(page).getByTestId('chat-start-email').fill(email);
     await sendText(chat(page), text);
     await expect(chat(page).getByTestId('chat-start-email')).toHaveCount(0);
 
@@ -101,11 +112,16 @@ test('CHAT-F20: the website’s button opens the chat in a window over it, loade
 
     await closeWindow(page);
     await expect(page).toHaveURL(`${A}/`);
+    await expect(button(page), 'the keyboard back on the round button').toBeFocused();
     await openWindow(page);
     await expect(messagesBy(chat(page), 'customer')).toHaveCount(1);
     await expect(messagesBy(chat(page), 'customer')).toContainText(text);
     await expect(composerBox(chat(page))).toBeVisible();
     await atEachSize(page, 'website-window', () => expect(messagesBy(chat(page), 'customer')).toContainText(text));
+    await composerBox(chat(page)).click();
+    await page.keyboard.press('Escape');
+    await expect(chatWindow(page), 'Escape in the chat closes the window').toBeHidden();
+    await expect(button(page)).toBeFocused();
   } finally {
     await visitor.context.close();
   }
@@ -122,10 +138,54 @@ test('CHAT-F20: on a phone the window fills the screen, with its close button at
     await expect
       .poll(async () => chatWindow(page).locator('.modal-content').boundingBox(), { message: 'the window fills the phone' })
       .toEqual({ x: 0, y: 0, width: PHONE.width, height: PHONE.height });
-    const close = await chatWindow(page).locator('.btn-close').boundingBox();
+    const close = await chat(page).getByTestId('chat-door-close').boundingBox();
     expect(close!.y, 'the close button at the top').toBeLessThan(64);
     await closeWindow(page);
     await expect(button(page)).toBeVisible();
+  } finally {
+    await visitor.context.close();
+  }
+});
+
+test('CHAT-F20: on a phone, while the chat page loads or when it does not answer, the window has a close button of its own', async ({ browser }) => {
+  forgetWebsiteAnswer('chat');
+  const visitor = await customerBrowser(browser, PHONE);
+  const ownClose = (page: Page) => chatWindow(page).locator('[data-ep-chat-close]');
+  try {
+    const { page } = visitor;
+    let answer: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => (answer = resolve));
+    await page.route(/\/chat\?embed=1$/, async (route) => {
+      await answered;
+      await route.continue();
+    });
+    await page.goto(`${A}/`);
+    await openWindow(page);
+    await expect(ownClose(page), 'the window’s own, while the chat is on its way').toBeVisible();
+    await expect(ownClose(page)).toHaveAttribute('aria-label', 'Cerrar');
+    await capture(page, 'chat-window-loading-390');
+    await ownClose(page).click();
+    await expect(chatWindow(page)).toBeHidden();
+    answer();
+
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await page.route(/\/chat\?embed=1$/, (route) =>
+      route.fulfill({ status: 503, contentType: 'text/html', body: '<!doctype html><title>503</title><p>Service Unavailable</p>' }),
+    );
+    await page.reload();
+    await openWindow(page);
+    await expect(chat(page)).toContainText('Service Unavailable');
+    await expect(ownClose(page), 'the window’s own, when the page does not answer').toBeVisible();
+    await capture(page, 'chat-window-503-390');
+    await page.keyboard.press('Escape');
+    await expect(chatWindow(page), 'Escape closes it too').toBeHidden();
+
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await page.reload();
+    await openWindow(page);
+    await expect(chat(page).getByTestId('chat-door-close')).toBeVisible();
+    await expect(ownClose(page), 'once the page shows, one header and one close button').toBeHidden();
+    await closeWindow(page);
   } finally {
     await visitor.context.close();
   }
@@ -162,7 +222,7 @@ test('CHAT-F24: in the window each answer rings, a tap on the website being enou
     await countNotes(context);
     await page.goto(`${A}/`);
     await openWindow(page);
-    await chat(page).getByTestId('chat-start-email').locator('input').fill(email);
+    await chat(page).getByTestId('chat-start-email').fill(email);
     await sendText(chat(page), '¿Hacéis tartas por encargo?');
     const team = await teamAt(browser, '/');
     const { id } = (await conversationOf(team.context, email))!;

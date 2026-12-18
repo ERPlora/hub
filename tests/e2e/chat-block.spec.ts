@@ -8,9 +8,9 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { expectRowShows } from './opened-row';
-import { shown } from './page-on-view';
 import {
   atEachSize,
+  chatPage,
   chatSpec,
   composerBox,
   type Conversation,
@@ -18,7 +18,6 @@ import {
   conversationRow,
   conversationWindow,
   customerBrowser,
-  emailField,
   messagesBy,
   openChat,
   sendButton,
@@ -85,7 +84,7 @@ test('CHAT-F22: the team blocks the visitor from the conversation’s «⋮» on
 
 test('CHAT-F22: the blocked visitor can write neither in the conversation nor with their email from another browser', async ({ browser }) => {
   const { page: customer } = run.customer;
-  const why = shown(customer).getByTestId('chat-blocked');
+  const why = chatPage(customer).getByTestId('chat-blocked');
   // The page reads the conversation again every 10 s.
   await expect(why).toHaveText(CANNOT_WRITE, { timeout: 30_000 });
   await composerBox(customer).fill(WAITING);
@@ -99,10 +98,10 @@ test('CHAT-F22: the blocked visitor can write neither in the conversation nor wi
   try {
     await openChat(other.page);
     await writeWithEmail(other.page, VISITOR.toUpperCase(), 'Soy yo otra vez.');
-    await expect(emailField(other.page)).toContainText(CANNOT_WRITE);
+    await expect(chatPage(other.page).getByTestId('chat-start')).toContainText(CANNOT_WRITE);
     await expect(composerBox(other.page)).toHaveValue('Soy yo otra vez.');
     await expect(messagesBy(other.page, 'customer')).toHaveCount(0);
-    await atEachSize(other.page, 'blocked-start', () => expect(emailField(other.page)).toContainText(CANNOT_WRITE));
+    await atEachSize(other.page, 'blocked-start', () => expect(chatPage(other.page).getByTestId('chat-start')).toContainText(CANNOT_WRITE));
   } finally {
     await other.context.close();
   }
@@ -117,7 +116,7 @@ test('CHAT-F22: unblocked from the same conversation, the visitor writes again, 
   await blockedIs(context, false);
 
   const { page: customer } = run.customer;
-  await expect(shown(customer).getByTestId('chat-blocked')).toHaveCount(0, { timeout: 30_000 });
+  await expect(chatPage(customer).getByTestId('chat-blocked')).toHaveCount(0, { timeout: 30_000 });
   await expect(composerBox(customer)).toHaveValue(WAITING);
   await expect(sendButton(customer)).toHaveJSProperty('disabled', false);
   await sendButton(customer).click();
@@ -128,7 +127,7 @@ test('CHAT-F22: unblocked from the same conversation, the visitor writes again, 
   try {
     await openChat(other.page);
     await writeWithEmail(other.page, VISITOR.toUpperCase(), 'Ya puedo escribir.');
-    await expect(shown(other.page).getByTestId('chat-start-emailed')).toBeVisible();
+    await expect(chatPage(other.page).getByTestId('chat-start-emailed')).toBeVisible();
     await expect(messagesBy(window, 'customer').last()).toContainText('Ya puedo escribir.', { timeout: 30_000 });
   } finally {
     await other.context.close();

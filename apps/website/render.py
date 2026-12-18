@@ -76,7 +76,14 @@ def _day_names() -> dict[str, str]:
     return {day: str(label) for day, label in DAY_LABELS}
 
 
-def render_site(  # noqa: PLR0913
+def render_site(template: str, theme: dict, content: dict, lang: str, **options) -> str:
+    """The page of ``template`` (:func:`site_context` says what it takes), its chrome in ``lang``."""
+    context = site_context(template, theme, content, lang, **options)
+    with translation.override(lang):
+        return render_to_string(f"website/templates/{template}.html", context)
+
+
+def site_context(  # noqa: PLR0913
     template: str,
     theme: dict,
     content: dict,
@@ -91,9 +98,9 @@ def render_site(  # noqa: PLR0913
     hub_address: str = "",
     canonical: str = "",
     links: dict[str, str] | None = None,
-) -> str:
-    """The page of ``template`` with ``theme`` and ``content`` in ``lang``, of the business that goes by ``name`` when
-    its bar names nobody (the one Settings › Business shows, or its address's slug when it has none, as a demo).
+) -> dict:
+    """What the page of ``template`` paints with ``theme`` and ``content`` in ``lang``, of the business that goes by
+    ``name`` when its bar names nobody (the one Settings › Business shows, or its address's slug when it has none, as a demo).
 
     ``currency`` is the business's (ISO 4217), its catalog's prices'; ``catalog`` is the snapshot the catalog section paints; ``preview`` marks the editor's preview (not indexed,
     links inert, no refresh); ``today`` (``mon`` … ``sun``, :func:`local_day`) is marked in the opening hours;
@@ -136,7 +143,7 @@ def render_site(  # noqa: PLR0913
             "menus": menus_view(links.get("menus", "")),
             "book": book,
         }
-        return render_to_string(f"website/templates/{template}.html", context)
+    return context
 
 
 def section_links(content: dict, catalog: dict | None, currency: str, reviews: dict | None) -> list[dict[str, str]]:

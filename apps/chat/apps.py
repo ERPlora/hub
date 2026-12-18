@@ -50,6 +50,8 @@ class ChatConfig(LiveAppConfig):
     public_root_pages = {"chat": "[A-Za-z0-9_-]{43}"}
     # The business's website opens that page in a window, a frame of its own host.
     public_framed = {"chat"}
+    # A light page of its own, Bootstrap with the website's look and no Ionic nor shell: the bundle of that Vite entry.
+    public_entries = {"chat": "frontend/chat-page.ts"}
     # A message carries up to 20 MB of photos and files, a third bigger in base64.
     public_body_bytes = 28 * 1024 * 1024
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included).

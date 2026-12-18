@@ -36,7 +36,11 @@
       "conversation": "Chat with {business}",
       "emptyHeading": "How can we help you?",
       "businessFallback": "this business",
-      "blocked": "You cannot write in this chat."
+      "blocked": "You cannot write in this chat.",
+      "close": "Close",
+      "recaptcha": "This site is protected by reCAPTCHA and the Google {privacy} and {terms} apply.",
+      "recaptchaPrivacy": "Privacy Policy",
+      "recaptchaTerms": "Terms of Service"
     },
     "start": {
       "email": "Email",

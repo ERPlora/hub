@@ -214,7 +214,7 @@ def test_the_chat_s_button_leaves_the_domain_for_the_chat_page_on_the_business_s
     assert (chat_links(on_domain), chat_windows(on_domain)) == ([f"https://{HOST}/chat"], [])
     assert chat_nav(on_domain) == [f"https://{HOST}/chat"] * 2
     on_address = visit(client, host=SLUG_HOST).content.decode()
-    assert (chat_links(on_address), chat_windows(on_address)) == ([], ["/chat"])
+    assert (chat_links(on_address), chat_windows(on_address)) == ([], ["/chat?embed=1"])
     assert chat_nav(on_address) == ["/chat"] * 2
 
 

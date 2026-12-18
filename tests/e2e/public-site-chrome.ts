@@ -1,7 +1,8 @@
 // The bar and the footer of the business's website as a page paints them, measured the same way on the website itself
-// and on a public page that wears its look (PublicSitePage), so that a spec can say the two are the same: where each
-// starts and ends across the window, the colour it shows, the letters of the business's name and the links it carries.
-import type { Page } from '@playwright/test';
+// and on a public page that wears its look (PublicSitePage, or the website's own templates around the chat page), so
+// that a spec can say the two are the same: where each starts and ends across the window, the colour it shows, the
+// letters of the business's name and the links it carries.
+import { expect, type Page } from '@playwright/test';
 
 /** Where a page keeps each part of the website's bar and footer. */
 export interface ChromeParts {
@@ -15,7 +16,7 @@ export interface ChromeParts {
   footerLinks: string;
 }
 
-/** The website's own page (apps/website/templates/website/_topbar.html and _footer.html). */
+/** The website's own page (apps/website/templates/website/_topbar.html and _footer.html), and the chat page it wears. */
 export const WEBSITE_CHROME: ChromeParts = {
   bar: 'header[data-ep-section=topbar]',
   footer: 'footer[data-ep-section=footer]',
@@ -87,4 +88,32 @@ export function chromeOf(page: Page, parts: ChromeParts): Promise<Chrome> {
       toggle: toggle !== null && toggle.getBoundingClientRect().width > 0,
     };
   }, parts);
+}
+
+/** The website's four templates. */
+export const TEMPLATES = ['classic', 'modern', 'minimal', 'bold'] as const;
+
+/** Each template's letters (apps/website/look.py) as the browser writes them back: the text's, the headings'. */
+export const TEMPLATE_LETTERS: Record<(typeof TEMPLATES)[number], { text: RegExp; display: RegExp }> = {
+  classic: { text: /^"Avenir Next", Avenir,/, display: /^"Iowan Old Style", "Palatino Linotype",/ },
+  modern: { text: /^"Avenir Next", Avenir,/, display: /^"Avenir Next", Avenir,/ },
+  minimal: { text: /^Charter, "Bitstream Charter",/, display: /^"Avenir Next", Avenir,/ },
+  bold: { text: /^"Avenir Next", Avenir,/, display: /^"Avenir Next Condensed", "Bahnschrift SemiCondensed",/ },
+};
+
+/** The bar and the footer of the public page on `page`, found by `at.parts`, are those of the `website`, from edge to
+ *  edge of a window `width` wide: their edges, colours, the letters of the name, the links, «Log in» and «Menu». */
+export async function expectSameChrome(website: Page, page: Page, at: { parts: ChromeParts; where: string; width: number }): Promise<void> {
+  const { where, width } = at;
+  const own = await chromeOf(website, WEBSITE_CHROME);
+  const worn = await chromeOf(page, at.parts);
+  expect.soft(worn.bar, `bar, ${where}`).toEqual(own.bar);
+  expect.soft(worn.footer, `footer, ${where}`).toEqual(own.footer);
+  expect.soft([own.bar.left, own.bar.right, own.footer.left, own.footer.right], `edges, ${where}`).toEqual([0, width, 0, width]);
+  expect.soft(worn.name, `name, ${where}`).toEqual(own.name);
+  expect.soft(worn.footerName, `footer name, ${where}`).toEqual(own.footerName);
+  expect.soft(worn.links, `bar links, ${where}`).toEqual(own.links);
+  expect.soft(worn.linkStarts, `where the bar links start, ${where}`).toEqual(own.linkStarts);
+  expect.soft(worn.footerLinks, `footer links, ${where}`).toEqual(own.footerLinks);
+  expect.soft([worn.login, worn.toggle], `log in and menu, ${where}`).toEqual([own.login, own.toggle]);
 }
