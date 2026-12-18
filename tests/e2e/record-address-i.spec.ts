@@ -11,7 +11,7 @@ import { expect, test } from '@playwright/test';
 
 import { forgetExpenses, insertExpense } from './expense-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { allowsTheClipboard, holds, modal, opensAsItsPage, opensInItsWindow, rowOf } from './record-address-helpers';
@@ -39,6 +39,7 @@ const firstValue = (sql: string): string => psql(sql).trim().split('\n')[0];
 
 test('EXPENSE-F04: an expense opens as its own page, comes back on a reload and from its link, and Back leaves it for the list', async ({ page, context }) => {
   await login(page, A, '/expense/expenses');
+  await saveSessionForTheSweep(context);
   insertExpense(KEY, `F-${RUN}`, { supplier: SUPPLIER });
   const id = firstValue(`select id from expense_expense where file_key = 'e2e/${KEY}.pdf'`);
   await opensAsItsPage(page, context, {
