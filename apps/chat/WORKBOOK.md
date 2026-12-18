@@ -1106,7 +1106,10 @@ Todas las claves son UUIDv7.
   Chat de `apps/chat/frontend/public/` (`ChatPage`, `ChatConversation`, `ChatThread`, `ChatComposer`…), sin Ionic, sin
   el shell ni los componentes del Hub: la lógica son los mismos composables del Chat, y de `@erplora/ui` solo toma sus
   ficheros puros (`apps/chat/frontend/lib/ui-parts.ts`: el hilo por días, los límites de archivos, el `Chime`, las
-  palabras de `supportChat`), porque las entradas del paquete arrastran Ionic y los estilos del Hub. La prueba
+  palabras de `supportChat`, la guarda del doble toque), porque las entradas del paquete arrastran Ionic y los estilos
+  del Hub. Lo que el shell enciende en las demás pantallas lo enciende aquí `mountChatPage`: las Trusted Types y
+  `stopGhostClicks`, que para el segundo toque de un doble toque cuando cae en lo que se movió bajo el dedo (la × de
+  otro archivo elegido). La prueba
   `frontend/chat-page.test.ts` recorre lo que importa y falla con Ionic, el shell, los componentes o la SPA, y el
   propio `pnpm build` falla si lo que sale para la página lo trae, o trae `vue-router`, que va en un trozo propio
   (`hub:chat-page-light` y `hub:router-apart` de `vite.config.ts`). Baja unos 117 KB comprimidos (40 de ellos, Bootstrap

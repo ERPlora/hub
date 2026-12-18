@@ -37,6 +37,25 @@ function answering() {
 let mounted: (App | null)[] = [];
 const mount = () => mounted.push(mountChatPage());
 
+const all = (testid: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${testid}"]`)];
+
+/** Files chosen with «Attach files», waiting in the box to be sent. */
+async function choose(names: string[]): Promise<void> {
+  const [input] = all('support-chat-attach-input');
+  Object.defineProperty(input, 'files', { value: names.map((name) => new File(['x'], name)), configurable: true });
+  input.dispatchEvent(new Event('change'));
+  await settle();
+}
+
+/** A finger's tap on the same spot of the screen each time, `at` ms by when it touched, on what is there by then. */
+async function touch(el: HTMLElement, at: number): Promise<void> {
+  const click = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 40, clientY: 600 });
+  Object.defineProperty(click, 'pointerType', { value: 'touch' });
+  Object.defineProperty(click, 'timeStamp', { value: at });
+  el.dispatchEvent(click);
+  await settle();
+}
+
 beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
 });
@@ -72,6 +91,22 @@ describe('mountChatPage', () => {
     served({ slug: 'a', currency: 'EUR', currency_decimals: 2, recaptcha });
     mount();
     expect(trusted.mock.lastCall?.[2]).toEqual(expect.arrayContaining(['https://www.google.com/recaptcha/']));
+  });
+
+  it('a double tap on the ✕ of a file takes off that one, not the one that moves under the finger', async () => {
+    answering();
+    served({ slug: 'a', currency: 'EUR', currency_decimals: 2 });
+    mount();
+    await settle();
+    await choose(['1.pdf', '2.pdf', '3.pdf', '4.pdf', '5.pdf']);
+    const left = () => all('support-chat-draft-file').map((file) => file.textContent?.trim());
+
+    await touch(all('support-chat-draft-remove')[2], 1000);
+    await touch(all('support-chat-draft-remove')[0], 1150);
+    expect(left()).toEqual(['1.pdf', '2.pdf', '4.pdf', '5.pdf']);
+
+    await touch(all('support-chat-draft-remove')[0], 2000);
+    expect(left(), 'a later tap of its own takes off the next one').toEqual(['2.pdf', '4.pdf', '5.pdf']);
   });
 
   it('does nothing on a page without its main', () => {
