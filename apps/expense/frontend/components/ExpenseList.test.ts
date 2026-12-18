@@ -118,6 +118,8 @@ describe('ExpenseList', () => {
     const s = await setup({ path: '/expense/expenses?period=2026-Q2&date_from=2026-04-01&date_to=2026-06-30' });
     expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('Q2 2026');
     expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-04-01', date_to: '2026-06-30', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
+    s.table().vm.$emit('pageChange', 2);
+    await flush();
     await s.wrapper.get('[data-testid="expense-period-previous"]').trigger('click');
     await flush();
     expect(s.router.currentRoute.value.query).toMatchObject({ period: '2026-Q1', date_from: '2026-01-01', date_to: '2026-03-31' });
@@ -158,9 +160,23 @@ describe('ExpenseList', () => {
 
   it('searches on the server from the first page', async () => {
     const s = await setup();
+    s.table().vm.$emit('pageChange', 2);
+    await flush();
     await s.router.replace({ query: { search: '  Iberdrola  ' } });
     await flush();
     expect(s.params('expense.expense.list')).toContainEqual({ search: 'Iberdrola', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
+  });
+
+  it('on a phone the end of the list grows past 100 rows, in a live window per 100', async () => {
+    const s = await setup();
+    await showRows(s);
+    for (let n = 0; n < 3; n += 1) s.table().vm.$emit('loadMore');
+    await flush();
+    const period = { date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc' };
+    expect(s.params('expense.expense.list')).toEqual([
+      { ...period, limit: 100, offset: 0 },
+      { ...period, limit: 100, offset: 100 },
+    ]);
   });
 
   it('shows dashes rather than zero base or VAT while a document is being read', async () => {

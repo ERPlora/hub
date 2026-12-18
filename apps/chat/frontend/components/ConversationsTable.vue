@@ -7,18 +7,18 @@
 import {
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilters,
   DataTable,
   EmptyState,
   InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { listTime } from '../../../../base/frontend/lib/list-time';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations';
@@ -38,18 +38,24 @@ const session = useSession();
 const seesContact = computed(() => session.can('base.view_customer_contact'));
 const hook = props.inWindow ? 'chat-bar-conversations' : 'chat-conversations';
 
-const table = useServerPage({ sort: 'last_message_at', dir: 'desc' });
-/** What the list is asked for, without its page: also the query the table's «Download» reads. */
-const query = computed((): Omit<ConversationListIn, 'limit' | 'offset'> => {
-  const { status, unread } = table.filters.value;
+const filters = ref<DataTableFilters>({});
+/** The table's filters as the list read takes them. */
+const chosen = computed((): Pick<ConversationListIn, 'status' | 'unread'> => {
+  const { status, unread } = filters.value;
   return {
-    ...(table.words.value ? { search: table.words.value } : {}),
     ...(status === 'open' || status === 'closed' ? { status } : {}),
     ...(unread === 'true' || unread === 'false' ? { unread: unread === 'true' } : {}),
   };
 });
-const { data: result, status, error, refresh } = useLive('chat.conversation.list', () => ({ ...query.value, ...table.window.value }));
-stepBackWhenEmptied(result, table.pageSize, table.goToPage);
+// The server orders the conversations itself, the newest message first: the table has no sort of its own.
+const table = useServerTable({ sort: '-last_message_at', filters: () => chosen.value, narrowed: () => Object.keys(chosen.value).length > 0 });
+/** What the list is asked for, without its page: also the query the table's «Download» reads. */
+const query = computed((): Omit<ConversationListIn, 'limit' | 'offset'> => {
+  const { search } = table.query.value;
+  return { ...chosen.value, ...(search ? { search } : {}) };
+});
+const { data: result, status, error, refresh } = useLiveList('chat.conversation.list', () => query.value, () => table.windows.value);
+table.followResult(result);
 const blocked = computed(() => BLOCKING[error.value?.code ?? ''] ?? null);
 watch(blocked, (now) => emit('blocked', !!now));
 
@@ -114,12 +120,11 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     :searchable="!inWindow"
     row-clickable
     :list-query="inWindow ? undefined : { operation: 'chat.conversation.list', params: { ...query } }"
-    :filters="table.filters.value"
+    :filters="filters"
     :rows="result?.rows ?? []"
     :total="result?.total ?? 0"
     :page="table.page.value"
     :page-size="table.pageSize.value"
-    :max-window="table.max"
     :entity-label="{ one: $t('chat.conversations.entity.one'), many: $t('chat.conversations.entity.many') }"
     :loading="status === 'loading'"
     :error="status === 'error' ? $t('chat.conversations.loadError') : undefined"
@@ -128,7 +133,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     :actions="actions"
     :columns="columns"
     :route-query="!inWindow"
-    @filters-change="table.setFilters"
+    @filters-change="filters = $event"
     @page-change="table.goToPage"
     @load-more="table.loadMore"
     @page-size-change="table.setPageSize"

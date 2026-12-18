@@ -73,7 +73,7 @@ class RecordRefIn(Schema):
     """A record, by its id or by the number of its invoice (its latest record)."""
 
     record_id: UUID | None = Field(None, description=RECORD_ID, json_schema_extra=card_names.A_RECORD)
-    invoice_number: OptionalText(60) = Field(None, description=INVOICE_NUMBER, json_schema_extra={"name_of": "record_id"})
+    invoice_number: OptionalText(60) = Field(None, description=INVOICE_NUMBER, json_schema_extra=card_names.A_RECORD_SAID)
 
     @model_validator(mode="after")
     def _one_of_them(self):

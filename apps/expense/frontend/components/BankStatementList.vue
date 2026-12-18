@@ -9,13 +9,13 @@ import {
   type StatusPillTone,
   useConfirm,
 } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankStatement, StatementSort, StatementStatus } from '../operations/bank';
 
@@ -29,10 +29,10 @@ const { t, locale } = useBaseI18n();
 const session = useSession();
 const { confirm } = useConfirm();
 const canManage = computed(() => session.can('expense.manage_bank'));
-const table = useServerPage<StatementSort>({ sort: 'created_at', dir: 'desc' });
-const listParams = computed(() => ({ sort: table.sort.value, dir: table.dir.value }));
-const { data, status, error, refresh } = useLive('expense.statement.list', () => ({ ...listParams.value, ...table.window.value }));
-stepBackWhenEmptied(data, table.pageSize, table.goToPage);
+const table = useServerTable<StatementSort, 'split'>({ sort: '-created_at', sortForm: 'split' });
+const paging = tablePaging(table);
+const { data, status, error, refresh } = useLiveList('expense.statement.list', () => table.query.value, () => table.windows.value);
+table.followResult(data);
 const remove = useCommand('expense.statement.delete');
 
 const columns = computed<DataTableColumn<BankStatement>[]>(() => [
@@ -71,14 +71,10 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
     <DataTable
       testid="expense-bank-statements-table"
       server-side
-      :list-query="{ operation: 'expense.statement.list', params: listParams }"
+      :list-query="{ operation: 'expense.statement.list', params: { ...table.query.value } }"
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :max-window="table.max"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :columns="columns"
       :actions="actions"
       row-clickable
@@ -86,10 +82,6 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
       :error="status === 'error' ? error?.message : undefined"
       :labels="{ loadError: $t('expense.bank.statementsError'), retry: $t('expense.live.retry') }"
       route-query="statements"
-      @page-change="table.goToPage"
-      @page-size-change="table.setPageSize"
-      @load-more="table.loadMore"
-      @sort-change="table.setSort"
       @row-click="emit('open', $event.id)"
       @action="act"
       @retry="refresh()"

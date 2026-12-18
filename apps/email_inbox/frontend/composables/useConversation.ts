@@ -4,8 +4,8 @@
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import type { AssignIn, LinkCustomerIn, MoveIn, SetStatusIn } from '../operations/conversations';
-import { useLiveList } from './useLiveList';
 
 const PAGE = 50;
 
