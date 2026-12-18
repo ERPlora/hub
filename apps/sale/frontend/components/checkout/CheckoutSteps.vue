@@ -71,6 +71,11 @@ watch(
   { immediate: true },
 );
 
+/** The list's error as the sheet says it: any while nothing is read, and a refusal also over what was read, for the role
+ *  of whoever charges can lose «Take payments» with the sheet open. Another failure leaves what was read in place. */
+const refused = computed(() => read.error.value?.code === 'permission_denied');
+const listError = computed(() => (refused.value || !read.data.value ? read.error.value : null));
+
 /** The steps that have what they show. */
 const settled = reactive(new Set<string>());
 const listRead = computed(() => read.data.value !== undefined || !!read.error.value);
@@ -126,18 +131,19 @@ defineExpose({ afterCharge });
 
 <template>
   <div
-    v-if="steps.length || failures.length || (read.error.value && !read.data.value)"
+    v-if="steps.length || failures.length || listError"
     data-testid="sale-checkout-steps"
   >
     <InlineFeedback
-      v-if="read.error.value && !read.data.value"
+      v-if="listError"
+      class="ion-margin-bottom"
       tone="danger"
       data-testid="sale-checkout-steps-error"
     >
-      {{ read.error.value.message }}
+      {{ listError.message }}
       <template #actions>
         <ion-button
-          v-if="read.error.value.code !== 'permission_denied'"
+          v-if="!refused"
           fill="clear"
           size="small"
           data-testid="sale-checkout-steps-reload"

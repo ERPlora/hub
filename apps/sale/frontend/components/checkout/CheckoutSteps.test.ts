@@ -120,13 +120,25 @@ describe('CheckoutSteps: the steps of the apps on', () => {
 });
 
 describe('CheckoutSteps: a list refused for a permission', () => {
-  it('says the refusal in the server’s words, with no «Retry» that could not help', async () => {
-    const s = await setup(null);
+  it.each([
+    { when: 'before the list is read', steps: null },
+    { when: 'over a list already read: the role changed with the window open', steps: [TIP] },
+    { when: 'over a list read without steps', steps: [] },
+  ])('says the refusal in the server’s words, with no «Retry» that could not help, $when', async ({ steps }) => {
+    const s = await setup(steps);
     const refused = { code: 'permission_denied', message: "You don't have permission to “Take payments”." };
-    s.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id: s.subId(OP), error: refused })}\n\n`);
+    s.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id: s.subId(OP), error: refused, dropped: true })}\n\n`);
     await flush();
     expect(s.find('sale-checkout-steps-error').text()).toContain(refused.message);
     expect(s.find('sale-checkout-steps-reload').exists()).toBe(false);
+  });
+
+  it('another failure over a list already read is not said: what was read stays', async () => {
+    const s = await setup([TIP]);
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'sale.boom'));
+    await flush();
+    expect(s.find('sale-checkout-steps-error').exists()).toBe(false);
+    expect(s.find('step-Tip').exists()).toBe(true);
   });
 });
 

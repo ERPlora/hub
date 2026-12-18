@@ -93,6 +93,8 @@ test('SALE-F01 BASE-F130: the charge window open when the role loses «Take paym
   try {
     await shown(till.page).locator('[data-testid=pos-charge]').click();
     await expect(till.page.locator('[data-testid=sale-checkout-total]').filter({ visible: true })).toBeVisible();
+    // The tenders come once the window has read everything: the refusal arrives over what it already shows.
+    await expect(till.page.locator('[data-testid=sale-checkout-tendered]').filter({ visible: true })).toBeVisible();
     const refusal = till.page.locator('[data-testid=sale-checkout-steps-error]').filter({ visible: true });
 
     expect(await give(role)).toMatchObject({ status: 200, data: { role } });
