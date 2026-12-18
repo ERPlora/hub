@@ -1,0 +1,10 @@
+{% extends "base/gate.html" %}{% load i18n %}
+{% comment %}
+The page of an address that fails (400, 403, 404, 500): each says its heading and what to do; without them Django
+writes its own page, in English whatever the visitor's language.
+{% endcomment %}
+{% block content %}
+    <h1>{% block heading %}{% endblock %}</h1>
+    <p>{% block advice %}{% endblock %}</p>
+    <p><a href="/">{% translate "Go to the home page" %}</a></p>
+{% endblock %}

@@ -5371,7 +5371,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   como nadie (`actor=None`) y con ese permiso y ningún otro, también con una sesión abierta, con la entrada en el
   cuerpo JSON (nunca en la query) y la respuesta o el sobre de error del API, en el idioma del visitante; lleva el
   token CSRF del HTML. El negocio es el del Host: un `<slug>` que no es el suyo, una página que ninguna app da, una
-  operación fuera de la página o la app apagada en el negocio, 404. Tests: `base/tests/test_public_door.py` (otro
+  operación fuera de la página o la app apagada en el negocio, 404, con la página «Esta página no existe» de la
+  plataforma, en el idioma del navegador (`base/templates/404.html`; 400, 403 y 500 tienen la suya: sin ellas Django
+  escribe la suya en inglés; `base/tests/test_error_pages.py`). Tests: `base/tests/test_public_door.py` (otro
   negocio por slug y por host, app apagada, permiso ajeno, CSP, CSRF, el visitante por `X-Forwarded-For`, y el enlace
   personal: su HTML, el de otro negocio y el token de otro negocio, que da lo mismo que uno inventado) y el e2e
   `tests/e2e/online-booking-public-page.spec.ts`.
