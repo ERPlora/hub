@@ -21,7 +21,9 @@ const props = defineProps<{
   first: boolean;
   last: boolean;
   lifted: boolean;
-  /** Its place in the table: a lifted row's handle takes the focus back after each move. */
+  /** The keyboard is moving it: its handle keeps the focus. */
+  held?: boolean;
+  /** Its place in the table: a held row's handle takes the focus back after each move. */
   place: number;
   /** Its hooks, `sheet-row-<uid>` unless said. */
   testid?: string;
@@ -61,6 +63,7 @@ function set(field: 'description' | 'quantity' | 'price' | 'taxRate', event: Eve
       :first="first"
       :last="last"
       :lifted="lifted"
+      :held="held"
       :place="place"
       @act="emit('act', $event)"
       @keydown="emit('keydown', $event)"
