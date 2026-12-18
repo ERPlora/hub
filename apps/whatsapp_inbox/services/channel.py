@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
     output=ChannelSyncOut,
     ai={
         "description": "System only (erplora.com's /internal/whatsapp/channel and the state snapshot): the "
-        "number's state, the month's allowance and spend, and the templates Meta holds; an older version is ignored.",
+        "number's state and the templates Meta holds; an older version is ignored.",
         "risk": "normal",
     },
 )
@@ -55,9 +55,6 @@ def sync_channel(ctx: OperationContext, data: ChannelSyncIn) -> dict:
     row.status = data.status
     row.phone_number = data.phone_number
     row.display_name = data.display_name
-    row.monthly_limit = data.monthly_limit
-    row.monthly_usage = data.monthly_usage
-    row.usage_month = data.usage_month
     row.synced_at = now
     row.save()
     if data.templates is not None:

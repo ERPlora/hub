@@ -3,20 +3,16 @@
 // «Internal note» writes for the team. A reply is free text only within Meta's 24 hours from the customer's last
 // message (the server is the judge; Send also turns off when the window runs out on screen) and «Template» opens the
 // approved ones. WhatsApp sends only text or templates and the hub keeps no drafts of it: no «Attach», assistant,
-// clock or draft state. With the number not connected (or to reconnect: WHATSAPP_INBOX-F02), the month spent (or a
-// plan that includes none: WHATSAPP_INBOX-F13, with «Upgrade plan» for the owner) or no erplora.com, nothing is sent
-// and the reason is said. A refusal keeps the text with its reason, and sending it again carries the same key: never
-// sent twice. «Upgrade plan» sells, so only on the web (surface.ts), and goes with the pass (`PlanUpgradeLink`).
+// clock or draft state. With the number not connected (or to reconnect: WHATSAPP_INBOX-F02) or no erplora.com,
+// nothing is sent and the reason is said. A refusal keeps the text with its reason, and sending it again carries the
+// same key: never sent twice.
 import { formatDateTime, InboxComposer, type InboxComposerMode, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
-import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
-import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import { noAllowance } from '../lib/plan';
 import type { ChannelOut } from '../operations/channel';
 import type { ConversationDetailOut } from '../operations/conversations';
 import TemplateSendModal from './TemplateSendModal.vue';
@@ -24,7 +20,7 @@ import TemplateSendModal from './TemplateSendModal.vue';
 const props = withDefaults(
   defineProps<{
     conversation: ConversationDetailOut;
-    /** The business's number and its month: says which cap stops a send and where the plan is upgraded. */
+    /** The business's number: says whether it is to reconnect when nothing can be sent. */
     channel?: ChannelOut | null;
     /** «Now» for the 24-hour window; the device's clock unless a test pins it. */
     now?: Date;
@@ -76,16 +72,12 @@ watch(
 onBeforeUnmount(() => clearTimeout(timer));
 
 const blocked = computed(() => props.conversation.send_blocked);
-/** Why nothing can be sent, in words: a plan that includes none is not «spent until next month», and a number
- *  WhatsApp took the permission of is «to reconnect», as «Your number» says, not «not connected». */
+/** Why nothing can be sent, in words: a number WhatsApp took the permission of is «to reconnect», as «Your number»
+ *  says, not «not connected». */
 const blockedText = computed(() => {
-  if (blocked.value === 'cap_reached' && noAllowance(props.channel)) return t('whatsapp_inbox.composer.notIncluded');
   if (blocked.value === 'not_connected' && props.channel?.status === 'reconnect_needed') return t('whatsapp_inbox.composer.reconnectNeeded');
   return t(`whatsapp_inbox.composer.blocked.${blocked.value}`);
 });
-/** «Upgrade plan» at the cap, for the owner (who alone buys), with erplora.com to send them to, and only on the web. */
-const mayBuy = useMayBuy();
-const upgradeUrl = computed(() => (mayBuy.value && blocked.value === 'cap_reached' ? (props.channel?.plans_url ?? '') : ''));
 const windowOpen = computed(() => {
   const end = props.conversation.window_expires_at;
   return props.conversation.window_open && !!end && new Date(end).getTime() > clock.value;
@@ -200,18 +192,6 @@ watch(
           :data-code="blocked"
         >
           {{ blockedText }}
-          <template
-            v-if="upgradeUrl"
-            #actions
-          >
-            <PlanUpgradeLink
-              class="wa-composer__link"
-              data-testid="whatsapp-inbox-composer-upgrade"
-              :url="upgradeUrl"
-            >
-              {{ $t('whatsapp_inbox.upgradePlan') }}
-            </PlanUpgradeLink>
-          </template>
         </InlineFeedback>
         <InlineFeedback
           v-else
@@ -257,10 +237,6 @@ watch(
 .wa-composer__hint {
   color: var(--ep-text-muted);
   font-size: 0.75rem;
-}
-.wa-composer__link {
-  color: var(--ion-color-primary);
-  font-weight: 600;
 }
 .wa-composer ion-button {
   min-height: var(--ep-touch-min);

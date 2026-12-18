@@ -2,9 +2,9 @@
 // «Reply» writes to the customer within 24 hours of her last message and «Template» opens the approved ones; «Internal
 // note» writes for the team. WhatsApp sends only text or templates and keeps no drafts, so there is no «Attach», no
 // assistant, no clock and no draft state. Out of the window only «Template» sends, with the reason, and the reply is
-// read only; with the number not connected, the month spent or no erplora.com, nothing is offered and the reason is
-// said (the plan's messages: MessageComposer.plan.test.ts). A refusal keeps the text, and sending it again uses the
-// same key (never twice).
+// read only; with the number not connected or no erplora.com, nothing is offered and the reason is said (a number to
+// reconnect: MessageComposer.reconnect.test.ts). A refusal keeps the text, and sending it again uses the same key
+// (never twice).
 import { formatDateTime, InboxComposer, SendLaterButton } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -330,8 +330,8 @@ describe('MessageComposer: internal note (WHATSAPP_INBOX-F36)', () => {
     expect(s.find('whatsapp-inbox-composer-mode-note').find('ion-label').element.innerHTML).toBe('Internal note');
   });
 
-  it('writes a note for the team, also when nothing can be sent: out of the window or with the month spent', async () => {
-    for (const over of [{ window_open: false, window_expires_at: '2026-10-14T09:00:00Z' }, { can_send: false, send_blocked: 'cap_reached' as const }]) {
+  it('writes a note for the team, also when nothing can be sent: out of the window or with the number not connected', async () => {
+    for (const over of [{ window_open: false, window_expires_at: '2026-10-14T09:00:00Z' }, { can_send: false, send_blocked: 'not_connected' as const }]) {
       const s = await setup(over);
       const mode = s.inDoc('whatsapp-inbox-composer-mode') as Control;
       expect(mode.disabled, JSON.stringify(over)).toBe(false);

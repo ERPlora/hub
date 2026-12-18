@@ -610,8 +610,6 @@
           "filesNear": "casi no te quedan archivos",
           "assistantFull": "se han acabado los mensajes del asistente de este mes",
           "assistantNear": "casi no te quedan mensajes del asistente este mes",
-          "meterFull": "se han acabado los mensajes de {name} de este mes",
-          "meterNear": "casi no te quedan mensajes de {name} este mes",
           "capacity": "tu negocio se queda sin capacidad en los momentos de más trabajo"
         },
         "included": "Lo que incluye tu plan",
@@ -631,7 +629,6 @@
           "noLimit": "{used} · Sin límite",
           "connections": "{used} de {limit} conexión | {used} de {limit} conexiones",
           "connectionsOpen": "{used} conexión | {used} conexiones",
-          "notIncluded": "Tu plan no incluye {name}",
           "notIncludedAssistant": "Tu plan no incluye asistente",
           "unavailable": "No disponible ahora",
           "loading": "Consultando…"
@@ -642,7 +639,6 @@
         },
         "fellShort": "Se quedó corta 1 vez esta semana | Se quedó corta {count} veces esta semana",
         "topCapacity": "Ya tienes la capacidad máxima: cuéntanoslo en «Soporte».",
-        "notMeasured": "Todavía sin medir.",
         "notMeasuredToday": "Todavía sin medir hoy.",
         "notMeasuredYet": "Se mide cada noche: la primera cifra llega mañana.",
         "since": "Desde el {day}",

@@ -201,12 +201,12 @@ describe('unrestored', () => {
 
   it('wants the restore in the describe that seeds, and leaves alone a spec that does not seed', () => {
     const nested = `
-      test.describe('the month spent', () => {
-        test.beforeAll(() => { seedErplora({ used: 30 }); });
+      test.describe('the number to reconnect', () => {
+        test.beforeAll(() => { seedErplora(); });
         test.afterAll(() => cleanUp());
       });
       test.afterAll(() => { restorePhoto(); });`;
-    expect(unrestored('x.spec.ts', nested)).toEqual(['x.spec.ts › the month spent']);
+    expect(unrestored('x.spec.ts', nested)).toEqual(['x.spec.ts › the number to reconnect']);
     const inner = `
       test.beforeAll(() => { seedErplora(); });
       test.describe('one', () => { test.afterAll(() => restorePhoto()); });`;

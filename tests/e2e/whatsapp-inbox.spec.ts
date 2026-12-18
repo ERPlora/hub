@@ -1,4 +1,4 @@
-// flow: WHATSAPP_INBOX-F01 WHATSAPP_INBOX-F02 WHATSAPP_INBOX-F03 WHATSAPP_INBOX-F05 WHATSAPP_INBOX-F06 WHATSAPP_INBOX-F07 WHATSAPP_INBOX-F08 WHATSAPP_INBOX-F09 WHATSAPP_INBOX-F10 WHATSAPP_INBOX-F13 WHATSAPP_INBOX-F32 WHATSAPP_INBOX-F33 WHATSAPP_INBOX-F34 WHATSAPP_INBOX-F35 WHATSAPP_INBOX-F36 WHATSAPP_INBOX-F37 WHATSAPP_INBOX-F38
+// flow: WHATSAPP_INBOX-F01 WHATSAPP_INBOX-F02 WHATSAPP_INBOX-F03 WHATSAPP_INBOX-F05 WHATSAPP_INBOX-F06 WHATSAPP_INBOX-F07 WHATSAPP_INBOX-F08 WHATSAPP_INBOX-F09 WHATSAPP_INBOX-F10 WHATSAPP_INBOX-F32 WHATSAPP_INBOX-F33 WHATSAPP_INBOX-F34 WHATSAPP_INBOX-F35 WHATSAPP_INBOX-F36 WHATSAPP_INBOX-F37 WHATSAPP_INBOX-F38
 // The WhatsApp inbox in a hidden Chrome (apps/whatsapp_inbox/WORKBOOK.md): the owner of hub `a` opens
 // the inbox with the number not connected and reads why; a customer writes (erplora.com's push, run as
 // the system) and her conversation arrives live with its unread; opening it reads it and shows the thread;
@@ -9,8 +9,8 @@
 // (Meta's statuses through erplora.com: whatsapp-inbox-erplora.spec.ts); a template with its variable, handed over
 // the same way; a note, «Pending», «Assign to me»,
 // «Create card» joining a Customers card; «Erase this number's data» asked first. An attachment, the
-// echo of the owner's phone and an option tapped show in the thread; «Waiting for a reply» keeps whom the bell counts; the
-// month spent and a number to reconnect are said and go by themselves. An employee notes and takes a
+// echo of the owner's phone and an option tapped show in the thread; «Waiting for a reply» keeps whom the bell counts; a
+// number to reconnect is said and goes by itself, and Settings says Meta charges the messages. An employee notes and takes a
 // conversation but neither erases nor opens Settings. «Retry» on another business's reply, from an inbox shared
 // with it, hands it to erplora.com at once, for that business (WHATSAPP_INBOX-F34). Each flow's screen in three sizes
 // (`…-<flow>-390|834|1440`). What it creates is deleted after the file.
@@ -272,7 +272,7 @@ test('an attachment, the echo of the owner’s phone and an option tapped show i
   });
 });
 
-test('who waits, the month spent and a number to reconnect are said, and go by themselves', async ({ page }) => {
+test('who waits and a number to reconnect are said, and go by themselves', async ({ page }) => {
   const waiting = e2ePhone();
   const opened = e2ePhone();
   const answered = e2ePhone();
@@ -303,18 +303,12 @@ test('who waits, the month spent and a number to reconnect are said, and go by t
   await expect(rowOf(page, opened)).toHaveCount(0);
   await expect(rowOf(page, waiting)).toBeVisible();
 
-  // F13: the month spent is said above the list and in Settings; what customers write still arrives.
-  pushChannel({ status: 'connected', monthly_limit: 150, monthly_usage: 150 });
-  await expect(shown(page).locator('[data-testid=whatsapp-inbox-cap-reached]')).toContainText('You have used all the WhatsApp messages of your plan this month.');
-  receive(waiting, '¿Seguís ahí?', `${PREFIX}Dani`);
-  await expect(rowOf(page, waiting).locator('[data-testid=whatsapp-inbox-unread]')).toHaveText('2');
-  await flowShots(page, 'WHATSAPP_INBOX-F13', async (p) => {
-    await expect(shown(p).locator('[data-testid=whatsapp-inbox-cap-reached]')).toBeVisible();
-  });
+  // No plan counts the messages: nothing above the list says so, and Settings says Meta charges the business for them.
+  await expect(shown(page).locator('[data-testid=whatsapp-inbox-cap-reached]')).toHaveCount(0);
   await shown(page).locator('[data-testid=tab-settings]').click();
   await page.waitForURL(/\/whatsapp_inbox\/settings$/);
-  await expect(shown(page).locator('[data-testid=whatsapp-inbox-settings-month]')).toContainText('150 of 150 messages sent');
-  await page.screenshot({ path: shot('APP-WHATSAPP_INBOX-1-WHATSAPP_INBOX-F13-settings-1280') });
+  await expect(shown(page).locator('[data-testid=whatsapp-inbox-number-billing]')).toContainText('Meta charges your business for its WhatsApp messages');
+  await expect(shown(page).locator('[data-testid=whatsapp-inbox-settings-month]')).toHaveCount(0);
 
   // F02: WhatsApp took the permission back: «Reconnect» is said, and goes when the number is back.
   await shown(page).locator('[data-testid=tab-inbox]').click();
@@ -326,7 +320,6 @@ test('who waits, the month spent and a number to reconnect are said, and go by t
   });
   pushChannel({ status: 'connected' });
   await expect(shown(page).locator('[data-testid=whatsapp-inbox-reconnect]')).toBeHidden();
-  await expect(shown(page).locator('[data-testid=whatsapp-inbox-cap-reached]')).toBeHidden();
 });
 
 test('an employee notes and takes a conversation, but neither erases nor opens the settings', async ({ browser }) => {
@@ -386,16 +379,12 @@ print(json.dumps({"id": str(sent.id)}))
 
 /** `b`'s reply to `phone` (E.164) that never left (B_NOT_SENT): its id. */
 function notSentOfB(phone: string, contactName: string, text: string): string {
-  const month = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' }).slice(0, 7);
   const setup = {
     channel: {
       version: 900_000_000 + (Math.floor(Date.now() / 1000) % 1_000_000),
       status: 'connected',
       phone_number: '+34910000002',
       display_name: 'e2e. Barbería',
-      monthly_limit: 150,
-      monthly_usage: 0,
-      usage_month: month,
       templates: null,
     },
     inbound: {

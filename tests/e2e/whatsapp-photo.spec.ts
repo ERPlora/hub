@@ -41,7 +41,7 @@ test('the photo of a and its channel go back, plan and versions, to the ones bef
   expect(psql("select state->'plan'->>'slug' from base_hub where slug = 'a'")).not.toBe('');
   expect(channel()).not.toEqual(channelBefore);
 
-  // A second seed of the same spec (whatsapp-inbox-plan-cap seeds again) keeps the photo the first one found.
+  // A second seed of the same spec keeps the photo the first one found.
   expect(seedErplora()).toEqual({ delivered: true, hub_error: '' });
   restorePhoto();
   expect(photo()).toEqual(before);
@@ -78,7 +78,7 @@ test('hub#528 — a spec that never seeds keeps the photo first and gets it back
 
 test('a channel row there before the seed stays as it was', () => {
   // A row the spec finds (pushed above any photo's version: the seed's channel does not replace it).
-  pushChannel({ status: 'reconnect_needed', monthly_usage: 7 });
+  pushChannel({ status: 'reconnect_needed' });
   const channelBefore = channel();
   expect(channelBefore).toHaveLength(1);
   expect(seedErplora()).toEqual({ delivered: true, hub_error: '' });

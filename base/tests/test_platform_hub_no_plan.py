@@ -67,9 +67,6 @@ class TestNothingToBuy:
     def test_its_entrance_gets_no_address_of_a_plan(self, client):
         assert door(client, ERP)["plan_url"] == ""
 
-    def test_its_whatsapp_gets_no_address_of_a_plan(self, enter):
-        assert api(enter(ERP), "/api/whatsapp_inbox/channel", ERP)["plans_url"] == ""
-
     def test_no_pass_leads_to_a_plan_it_does_not_have(self, enter):
         refused = ask(enter(ERP), "plan", ERP)
 

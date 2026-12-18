@@ -855,7 +855,7 @@ knew: "Could not load notifications" with "Retry".
 Involved: BASE-F135, BASE-F40
 
 ### BASE-F11 Go to erplora.com to manage or upgrade the plan
-<!-- from WORKBOOK.md sha256:523d203421e1 -->
+<!-- from WORKBOOK.md sha256:27a1d934db64 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: The side menu, "Upgrade plan", "Manage on erplora.com"
@@ -866,7 +866,7 @@ Steps:
      does not have it.
   2. They tap it: this business's plan page on erplora.com opens in a new tab, already signed in with their
      account: they do not type the password again even if that browser did not have the erplora.com session open. The
-     same from any other "Upgrade plan" of the Hub: System, Employees, Apps, the assistant's panel and the WhatsApp Inbox.
+     same from any other "Upgrade plan" of the Hub: System, Employees, Apps and the assistant's panel.
   3. The owner, the administrator or the manager who came in with their account also has, at the foot of the menu
      (right below "Upgrade plan", if they have it), "Manage on erplora.com", with the external link icon (on the folded
      menu, only the icon).
@@ -885,7 +885,7 @@ account that no longer belongs to this business it says it does not (ACCOUNTS-F2
 a PIN or with the badge and the Google Play app do not have "Manage on erplora.com". Whoever is not the owner has no
 "Upgrade plan" anywhere in the Hub, nor erplora.com's Store: the administrator, the manager and the employee do not buy.
 In ERPlora's own business, which has no plan and buys nothing, its owner has neither; "Manage on erplora.com", yes.
-Involved: BASE-F40, BASE-F104, WHATSAPP_INBOX-F13, ACCOUNTS-F29, BASE-F132
+Involved: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
 
 ### BASE-F132 Open the Hub on a phone with the side menu's code
 <!-- from WORKBOOK.md sha256:f0ed6be5e1ae -->
@@ -1659,7 +1659,7 @@ of the tab goes on; a card that does not load is left out and the others show.
 Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
 
 ### BASE-F40 See what the business uses and whether to upgrade the plan
-<!-- from WORKBOOK.md sha256:dffc326725d3 -->
+<!-- from WORKBOOK.md sha256:48ddfc8c500f -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
@@ -1669,22 +1669,22 @@ Steps:
      administrator, in the installed app or where that link does not appear, with no button, "Plans are managed from
      your ERPlora account, on erplora.com.".
   2. Below, a line tells them whether to upgrade. In green, "Your plan is enough". In amber, "You should upgrade:" and
-     the motive, with the files or the month's messages from 80 %: "you are almost out of space for files", "the
-     assistant's messages are almost spent this month" or "WhatsApp messages are almost spent this month". In red, "You
-     have to upgrade:" and the motive: "no more files fit", "the assistant's messages are spent this month", "WhatsApp
-     messages are spent this month" or "your business runs out of capacity at its busiest moments". With several
+     the motive, with the files or the assistant's messages of the month from 80 %: "you are almost out of space for
+     files" or "the assistant's messages are almost spent this month". In red, "You have to upgrade:" and the motive:
+     "no more files fit", "the assistant's messages are spent this month" or "your business runs out of capacity at its
+     busiest moments". With several
      motives, the most serious wins and, among equals, the fullest. Green only comes when everything that applies could
      be read: with no motives, while something is answering, "Checking your plan…"; if something could not be read, "We
      could not check everything", with "Retry". A motive is said all the same, because it is still true, and what their
      plan does not include is not left to check.
   3. "What your plan includes", from the fullest down: "Files" ("1.2 GB of 5 GB", with "Measured on Nov 24, 2026"),
-     "Apps", "People" and "Devices" ("3 of 5"), and the assistant and, with its app on, "WhatsApp" ("120 of 500 a
-     month"), each with its bar, in the colour of the line at the top. From 80 %, the files and the messages say
-     "Close"; on reaching the limit, any of them says "Full".
+     "Apps", "People" and "Devices" ("3 of 5") and the assistant ("120 of 500 a month"), each with its bar, in the colour
+     of the line at the top. From 80 %, the files and the assistant's messages say "Close"; on reaching the limit, any
+     of them says "Full".
   4. People, devices and apps at their limit do not change the colour at the top: a Free business with 1 of 1 device is
      fine. Under the green line it reads "People at the limit: to add more, upgrade the plan.".
-  5. With a limit of 0, "3 · No limit", with no bar. Messages cannot be that: with 0, "Your plan does not include the
-     assistant" or "Your plan does not include WhatsApp", with no bar, and they are no motive for anything.
+  5. With a limit of 0, "3 · No limit", with no bar. The assistant's messages cannot be that: with 0, "Your plan does
+     not include the assistant", with no bar, and they are no motive for anything.
   6. At the end of the list, "Capacity": "2 of 5 connections", the highest measured today against what it
      really has (what its plan includes or, if that is less, what the service gives), with its bar. It never goes by
      percentage, because with a limit of 1 the first operation of the day is already 100 %, but by the times someone got
@@ -1699,7 +1699,7 @@ Steps:
      served since day 1; "Active now", the people with activity in the last 5 minutes; "Last 30 days" and "Database
      size", with "Measured on Nov 24, 2026". Neither CPU nor memory: they cannot be attributed to a business, so they do
      not appear, nor does any sentence in their place.
-  9. With motives the hub knows without asking erplora.com (the files, the capacity and WhatsApp), the bell of whoever
+  9. With motives the hub knows without asking erplora.com (the files and the capacity), the bell of whoever
      runs the business carries the notice "1 plan limit to review", which adds one per motive, with "Your business is
      reaching what its plan includes: some things may stop or slow down until you upgrade.", and "See the plan’s
      usage" opens "System" on "Usage and plan". Without them, the notice goes away.
@@ -1708,16 +1708,15 @@ Steps:
       the month.
 In: what is measured of this business: every night, what its files and its database take up and the people who had
 activity; during the day, its requests, its connections and who has activity. The plan's limits erplora.com passes to the
-hub, the apps it chose, the assistant's messages erplora.com counts and WhatsApp's.
+hub, the apps it chose and the assistant's messages erplora.com counts.
 Out: nothing saved by looking at the screen. What is measured stays per business and day, and erplora.com collects it
 every night so ERPlora's team sees the same (HUBS-F22).
 If it fails: "We could not read the system" — "The figures and the logs are not available right now. You can try again."
 with "Retry". What has not been measured yet says so, never with a zero: before the first night, "Measured every night:
 the first figure comes tomorrow."; with no measure of the capacity or the requests today, "Not measured today yet.";
-WhatsApp before erplora.com sends its figures, "Not measured yet."; if the requests or the times it fell short have been
-counted for less than their period, they say "Since Nov 24, 2026". The assistant is asked of erplora.com apart: if it
-does not answer, its row says "Not available right now", with no figure, and the screen goes on; the same if WhatsApp
-cannot be read. In a demo, instead of everything: "Use is not measured in a demo: its data is deleted when it ends.".
+if the requests or the times it fell short have been counted for less than their period, they say "Since Nov 24,
+2026". The assistant is asked of erplora.com apart: if it does not answer, its row says "Not available right now", with
+no figure, and the screen goes on. In a demo, instead of everything: "Use is not measured in a demo: its data is deleted when it ends.".
 While the hub does not know the plan: "We do not know this business's plan yet: it shows up as soon as erplora.com sends
 it." and, under "What you use", the figures with no limit, bar, pill or line at the top. ERPlora's own business will
 never have one: instead it says "This is ERPlora's own business: it has no plan.", with the same figures.
