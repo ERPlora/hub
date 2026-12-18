@@ -11,13 +11,13 @@ import {
   formatDateTime,
   formatMoney,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { computed, ref } from 'vue';
 
 import { recordMoney, useBusinessMoney } from '../lib/money';
 import { withDescending } from '../lib/listSort';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { PurchaseListIn, PurchaseRow } from '../operations/purchases';
 
@@ -42,7 +42,6 @@ const live = useLiveList(
   () => ({ customer_id: props.customerId, ...(filters.value.status ? { status: filters.value.status as Status } : {}), ...withDescending(list.query.value) }),
   () => list.windows.value,
 );
-list.followResult(live.data);
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;

@@ -2,10 +2,8 @@
 // rows; «Load more» opens the next window once the ones asked have answered, and a new query (another category, another
 // search) starts again from one window.
 import { type ApiError, type InputOf, type LiveStatus, type OpName, stableJson } from '@erplora/ui/sdk';
+import { MAX_LIMIT, useLiveList, windowsOf } from '@erplora/ui/components';
 import { computed, type ComputedRef, shallowRef, watch } from 'vue';
-
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { MAX_LIMIT, windowsOf } from '../../../../base/frontend/lib/server-table';
 
 interface Page<Row> {
   rows: Row[];

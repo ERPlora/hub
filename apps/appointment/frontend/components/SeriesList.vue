@@ -12,6 +12,9 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  tablePaging,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { toast, toastError } from '@erplora/ui/shell';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
@@ -23,8 +26,6 @@ import { formatShortDate, formatTime } from '../lib/clock';
 import { describeOutcome, describeUpdate, type OutcomeText, outcomeSentence, type SeriesChange } from '../lib/outcome';
 import type { Frequency, MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const props = withDefaults(
   defineProps<{
@@ -56,7 +57,6 @@ const table = useServerTable({
 });
 const paging = tablePaging(table);
 const list = useLiveList('appointment.recurring.list', () => table.query.value, () => table.windows.value);
-table.followResult(list.data);
 
 const activate = useCommand('appointment.recurring.activate');
 const deactivate = useCommand('appointment.recurring.deactivate');

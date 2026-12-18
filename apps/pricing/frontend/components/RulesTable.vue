@@ -14,15 +14,15 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useRowActivation } from '../composables/useRowActivation';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
@@ -63,7 +63,6 @@ function onFilters(now: DataTableFilters): void {
 
 const listParams = () => ({ ...query.value, ...table.query.value }) as RuleListIn;
 const { data: result, status, error, refresh } = useLiveList('pricing.rule.list', listParams, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<RuleOut>[]>(() => [

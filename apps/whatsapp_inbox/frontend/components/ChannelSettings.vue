@@ -19,7 +19,9 @@ import {
   EmptyState,
   InlineFeedback,
   UsageMeter,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
@@ -31,8 +33,6 @@ import AutoReplyCards from './AutoReplyCards.vue';
 import NumberConnection from './NumberConnection.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { nearCap, noAllowance } from '../lib/plan';
 import type { TemplateListIn, TemplateOut } from '../operations/templates';
@@ -54,7 +54,6 @@ const { data: templates, status, refresh } = useLiveList(
   () => table.query.value as TemplateListIn,
   () => table.windows.value,
 );
-table.followResult(templates);
 
 const columns = computed<DataTableColumn<TemplateOut>[]>(() => [
   { key: 'name', label: t('whatsapp_inbox.templates.columns.name'), sortable: true },

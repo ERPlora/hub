@@ -7,15 +7,16 @@ import {
   EmptyState,
   StatusPill,
   type StatusPillTone,
+  tablePaging,
   useConfirm,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankStatement, StatementSort, StatementStatus } from '../operations/bank';
 
@@ -32,7 +33,6 @@ const canManage = computed(() => session.can('expense.manage_bank'));
 const table = useServerTable<StatementSort, 'split'>({ sort: '-created_at', sortForm: 'split' });
 const paging = tablePaging(table);
 const { data, status, error, refresh } = useLiveList('expense.statement.list', () => table.query.value, () => table.windows.value);
-table.followResult(data);
 const remove = useCommand('expense.statement.delete');
 
 const columns = computed<DataTableColumn<BankStatement>[]>(() => [

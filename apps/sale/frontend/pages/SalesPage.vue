@@ -21,7 +21,9 @@ import {
   formatDateTime,
   InlineFeedback,
   StatusPill,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -45,8 +47,6 @@ import { refusal } from '../lib/refusal';
 import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
 import type { SaleListIn, SaleRow } from '../operations/sales';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 
 const tabs = useAppTabs('sale');
@@ -104,7 +104,6 @@ const table = useServerTable({
   narrowed: () => filtersInUse(filters.value, business.value) > 0,
 });
 const { data: result, status, error, refresh } = useLiveList('sale.sale.list', () => table.query.value as SaleListIn, () => table.windows.value);
-table.followResult(result);
 
 /** The failures that replace the list with a notice: the app is off here, or the person may not look. */
 const blocked = computed(() => (error.value?.code === 'app_inactive' || error.value?.code === 'permission_denied' ? error.value.code : null));

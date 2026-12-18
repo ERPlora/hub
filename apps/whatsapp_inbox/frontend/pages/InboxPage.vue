@@ -19,6 +19,8 @@ import {
   EmptyState,
   InlineFeedback,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -30,8 +32,6 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
 import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { formatMessageTime } from '../lib/format';
 import { nearCap, noAllowance } from '../lib/plan';
@@ -81,7 +81,6 @@ function onFilters(now: DataTableFilters): void {
 /** What the list is asked for, without its page: also the query the table's «Download» and «Analyze» read. */
 const listParams = computed(() => ({ ...query.value, ...table.query.value }) as ConversationListIn);
 const { data: result, status, error, refresh } = useLiveList('whatsapp_inbox.conversation.list', () => listParams.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const { data: channel } = useLive('whatsapp_inbox.channel.get', {});

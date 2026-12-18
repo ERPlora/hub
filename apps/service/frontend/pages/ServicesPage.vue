@@ -15,7 +15,9 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -23,8 +25,6 @@ import { computed, ref, watch } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { filterCents, formatMoney, useBusinessMoney } from '../lib/format';
 import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../operations/catalog';
@@ -89,7 +89,6 @@ watch([() => money.value?.currency, () => money.value?.decimals], () => {
 
 const listParams = () => ({ ...query.value, ...table.query.value });
 const { data: result, status, error, refresh } = useLiveList('service.service.list', listParams, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 // The category filter offers the business's categories (a salon has a handful).

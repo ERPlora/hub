@@ -9,6 +9,8 @@ import {
   EmptyState,
   InlineFeedback,
   StatusPill,
+  useLiveList,
+  useTablePages,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -17,9 +19,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { useTablePages } from '../../../../base/frontend/lib/server-table';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';

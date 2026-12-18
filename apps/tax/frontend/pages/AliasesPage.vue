@@ -3,7 +3,7 @@
 // Category, Origin («Shipped» or «Learned») and Active —, search, column filters behind the table's
 // funnel (Alias, Category, Origin) and sort by any column, 50 a page sorted by alias. «+» opens «New category alias» for whoever
 // can manage; the new row arrives through the stream.
-import { type DataTableColumn, type DataTableFilters, DataTable, EmptyState } from '@erplora/ui/components';
+import { type DataTableColumn, type DataTableFilters, DataTable, EmptyState, useLiveList, useServerTable } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
@@ -12,8 +12,6 @@ import AliasCreateModal from '../components/AliasCreateModal.vue';
 import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
 import { useListErrors } from '../composables/useListErrors';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { categoryFilter } from '../lib/pickers';
 import type { AliasListIn, AliasOut, AliasSource } from '../operations/aliases';
@@ -35,7 +33,6 @@ watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 })
 
 const listParams = () => ({ ...filters.value, ...table.query.value }) as AliasListIn;
 const { data: result, status, error, refresh } = useLiveList('tax.alias.list', listParams, () => table.windows.value);
-table.followResult(result);
 
 /** The Category filter searches the server: all the business's categories, not a first page. */
 const filterByCategory = categoryFilter(client);

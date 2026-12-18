@@ -8,7 +8,10 @@ import {
   EmptyState,
   FormModal,
   InlineFeedback,
+  tablePaging,
   useConfirm,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -18,8 +21,6 @@ import { useRouter } from 'vue-router';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { ReportRowOut, ReportSort } from '../operations';
 
@@ -33,7 +34,6 @@ const canManage = computed(() => session.can('reports.manage'));
 const list = useServerTable<ReportSort>({ sort: '-updated_at' });
 const paging = tablePaging(list);
 const { data, status, error, refresh } = useLiveList('reports.report.list', () => list.query.value, () => list.windows.value);
-list.followResult(data);
 const renaming = shallowRef<ReportRowOut | null>(null);
 const renameOpen = shallowRef(false);
 const renameTitle = shallowRef('');

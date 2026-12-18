@@ -14,7 +14,9 @@ import {
   InlineFeedback,
   StatusPill,
   useConfirm,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -23,9 +25,7 @@ import { computed, shallowRef } from 'vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
 import PaymentDetailModal from '../components/PaymentDetailModal.vue';
@@ -63,7 +63,6 @@ const table = useServerTable({
   narrowed: () => chosenStatus.value !== undefined,
 });
 const { data: result, status, error, refresh } = useLiveList('redsys.payment.list', () => table.query.value as PaymentListIn, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('redsys.payments.loadError')) : undefined));
 

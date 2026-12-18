@@ -14,6 +14,7 @@ import {
   formatMoney,
   InlineFeedback,
   useConfirm,
+  useLiveAllRows,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -23,7 +24,6 @@ import { orderSummary } from '../lib/order-summary';
 import type { WaitingOrderOut } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 

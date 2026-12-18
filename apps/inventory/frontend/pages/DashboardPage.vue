@@ -4,14 +4,12 @@
 // with a note when tracked articles have no cost) and «Low stock products», five a page, from the one
 // with less. Both follow the stream: a sale, a count or a new product anywhere re-runs them on the
 // server; nothing here refetches.
-import { type DataTableColumn, DataTable, InlineFeedback } from '@erplora/ui/components';
+import { type DataTableColumn, DataTable, InlineFeedback, useLiveList, useServerTable } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
 import KpiTile from '../components/KpiTile.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { formatCount, formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -29,7 +27,6 @@ const { data: summary, status: summaryStatus, error: summaryError, refresh } = u
 
 const table = useServerTable<NonNullable<InputOf<'inventory.product.list_low_stock'>['sort']>>({ sort: 'stock', pageSize: 5 });
 const { data: lowStock, status: lowStatus, error: lowError } = useLiveList('inventory.product.list_low_stock', () => table.query.value, () => table.windows.value);
-table.followResult(lowStock);
 
 const inactive = computed(() => summaryError.value?.code === 'app_inactive' || lowError.value?.code === 'app_inactive');
 const reconnecting = computed(() => summaryStatus.value === 'reconnecting' || lowStatus.value === 'reconnecting');

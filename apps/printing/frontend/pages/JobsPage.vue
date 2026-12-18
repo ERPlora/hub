@@ -15,6 +15,8 @@ import {
   formatDateTime,
   InlineFeedback,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -28,8 +30,6 @@ import { refusal } from '../lib/refusal';
 import type { JobStatus, Usage } from '../operations/fields';
 import type { JobListIn, JobOut } from '../operations/jobs';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('printing');
 
@@ -61,7 +61,6 @@ const table = useServerTable({
   narrowed: () => Object.keys(filters.value).length > 0,
 });
 const { data: result, status, error, refresh } = useLiveList('printing.job.list', () => table.query.value as JobListIn, () => table.windows.value);
-table.followResult(result);
 const printers = useLive('printing.printer.list', { limit: 100 });
 const retry = useCommand('printing.job.retry');
 
