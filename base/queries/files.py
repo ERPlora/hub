@@ -88,7 +88,7 @@ def file_list(ctx: OperationContext, data: FileListIn) -> dict:
     expose_api=True,
     ai=AI(
         description=(
-            "Finds the business's files in every folder at once: the newest first, or the ones whose name holds a word "
+            "Finds the business's files in every folder at once: the newest first, or those with a word in their name "
             "(«makro»), without minding capitals or accents; 50 at most, each with its whole path, size and date."
         ),
         asks={

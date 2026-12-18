@@ -11,6 +11,7 @@
     "base.event.list": {"entries[].level": ["error", "info", "warning"]},
     "base.file.list": {"files[].preview": ["audio", "image", "json", "pdf", "table", "text", "video"]},
     "base.file.read": {"preview": ["audio", "image", "json", "pdf", "table", "text", "video"]},
+    "base.file.recent": {"files[].preview": ["audio", "image", "json", "pdf", "table", "text", "video"]},
     "base.hub.dumps": {"reset.state": ["copying", "done", "emptying"], "dumps[].kind": ["offboarding", "reset"]},
     "base.import.detail": {"retry_blocked": ["complete", "file", "undone", "version_gone", "waiting"], "report.apps[].status": ["already", "applied", "empty", "inactive", "not_selected", "setup_failed", "unknown", "waiting"], "report.apps[].datasets[].status": ["already", "applied", "empty"]},
     "base.import.list": {"imports[].retry_blocked": ["complete", "file", "undone", "version_gone", "waiting"], "imports[].report.apps[].status": ["already", "applied", "empty", "inactive", "not_selected", "setup_failed", "unknown", "waiting"], "imports[].report.apps[].datasets[].status": ["already", "applied", "empty"], "unfinished.retry_blocked": ["complete", "file", "undone", "version_gone", "waiting"], "unfinished.report.apps[].status": ["already", "applied", "empty", "inactive", "not_selected", "setup_failed", "unknown", "waiting"], "unfinished.report.apps[].datasets[].status": ["already", "applied", "empty"]},
