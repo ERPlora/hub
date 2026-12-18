@@ -1,10 +1,9 @@
 // flow: WEBSITE-F02
 // In Página web › Colores, the «Page background» choice (Light, Dark and Auto) must sit whole inside its card on the
 // narrowest phone the market still supports (hub#3830). At 320 px the card leaves the strip 226 px, and Ionic's 70 px
-// minimum per option with its 13 px sides asked for 250: the options ran past the strip by 12 px on each side, so the
-// chosen «Automático» lost the end of its box at the card's right edge. The overflow fell inside the sides of the outer
-// options, which is why the measure of cut texts did not see it; here each option's box is measured against the strip
-// and the card. The owner of hub `a` opens Página web in Spanish and in English, drawn in Roboto as the tablets draw it,
+// minimum per option with its 13 px sides asked for 250: the options ran past both edges of the strip, which slid
+// sideways and left the first option out of reach. The overflow fell inside the sides of the outer options, which is
+// why the measure of cut texts did not see it; here each option's box is measured against the strip and the card. The owner of hub `a` opens Página web in Spanish and in English, drawn in Roboto as the tablets draw it,
 // and chooses Auto: at 320, 375, 820 and 1440 px the three options go in one row, each inside the strip and the card,
 // each label read whole, with no sideways scroll. Each language and width leaves its capture, and the site is put back
 // as it was found.
