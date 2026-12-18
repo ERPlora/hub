@@ -1,17 +1,20 @@
-// flow: CASH_REGISTER-F11, INVOICE-F16
+// flow: CASH_REGISTER-F11, INVOICE-F16, PRINTING-F27
 // Texts that reached a screen in English with the Hub in Spanish because they came as the server stored them or as
 // Ionic writes them. In Cash register › a session › Movements, a sale paid online said «Online payment», the name Sales
-// stores, where Sales says «Pago online». In a list's Filters panel, the button that clears a text box was named
-// «reset» for a screen reader. Both screens are read in Spanish at three sizes, with the master QA's check that nothing
-// on view is in the other language; what the file makes is deleted after it.
+// stores, where Sales says «Pago online». For a screen reader, the button that clears a text box of a list's Filters
+// panel was «reset», the arrows and the year toggle of a date's calendar «Previous month», «Next month» and «Show year
+// picker», and the eye of a password «Show password». Each screen is read in Spanish at three sizes, with the master
+// QA's check that nothing on view is in the other language; what the file makes is deleted after it.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { forgetSessions, freshSession } from './cash-session-helpers';
+import { openPicker } from './date-time-fields';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
+import { setUpOnWifi, wifiSetupApp } from './printing-helpers';
 import { psql } from './psql';
 import { cleanSales, stamp } from './sale-helpers';
 import { chargedOnline } from './sale-online-helpers';
@@ -22,7 +25,7 @@ import { untilStill } from './still';
 const SKU = `E2E-ENG-${stamp()}`;
 const opened = new Set<string>();
 
-appsOnForTheFile(['invoice']);
+appsOnForTheFile(['invoice', 'printing']);
 
 test.afterAll(() => {
   forgetSessions(opened);
@@ -75,6 +78,54 @@ test('INVOICE-F16: the button that clears a text box of the Filters panel is nam
     await expect(clear).toHaveAttribute('aria-label', 'Borrar');
     await expect(page.locator('[aria-label="reset"]')).toHaveCount(0);
     await inSpanishAtEachSize(page, 'INVOICE-F16-filters-clear-es', clear);
+  } finally {
+    await context.close();
+  }
+});
+
+test('INVOICE-F16: the calendar of a date filter names its arrows and its year toggle in Spanish', async ({ browser }) => {
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 761 }, '/invoice/invoices');
+  try {
+    const hook = (suffix: string): Locator => shown(page).locator(`[data-testid=invoice-list-${suffix}]`);
+    // Opened anew at each size: a calendar left open while the window changes size stays where it was drawn.
+    for (const size of THREE_SIZES) {
+      const where = `INVOICE-F16-calendar-years-es-${size.width}x${size.height}`;
+      await page.setViewportSize(size);
+      await page.goto('/invoice/invoices');
+      await hook('filters-toggle').click();
+      await expect(hook('filters-panel')).toBeVisible();
+      const calendar = await openPicker(page, hook('filter-issue_date_from'), 'date');
+      for (const name of ['Mes anterior', 'Mes siguiente', 'Mostrar el selector de año']) {
+        await expect(calendar.locator(`button[aria-label="${name}"]`), `${where}: ${name}`).toHaveCount(1);
+      }
+      await expectOneLanguage(page, 'es', `${where} calendar`);
+      await calendar.locator('.calendar-month-year-toggle').click();
+      await expect(calendar.locator('button[aria-label="Ocultar el selector de año"]')).toHaveCount(1);
+      await untilStill(page);
+      await expectOneLanguage(page, 'es', `${where} years`);
+      await capture(page, where);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+test('PRINTING-F27: the eye of the WiFi password says «Mostrar la contraseña» and «Ocultar la contraseña»', async ({ browser }) => {
+  const { context, page } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/printing/printers');
+  try {
+    await wifiSetupApp(context, {
+      brands: [{ id: 'iggual_wifi', name: 'Iggual WiFi', wifi: true }],
+      name: 'Iggual WiFi (192.168.77.180)',
+      address: '192.168.77.180',
+    });
+    await page.goto('/printing/printers');
+    const setup = await setUpOnWifi(page, 'Iggual WiFi');
+    const eye = setup.locator('[data-testid=printing-setup-password] ion-input-password-toggle');
+    await expect(eye.locator('button[aria-label="Mostrar la contraseña"]')).toHaveCount(1);
+    await expectOneLanguage(page, 'es', 'PRINTING-F27 password hidden');
+    await eye.locator('ion-button').click();
+    await expect(eye.locator('button[aria-label="Ocultar la contraseña"]')).toHaveCount(1);
+    await inSpanishAtEachSize(page, 'PRINTING-F27-password-eye-es', eye);
   } finally {
     await context.close();
   }
