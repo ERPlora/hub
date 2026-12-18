@@ -25,8 +25,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TicketDetailModal from '../components/TicketDetailModal.vue';
 import TicketFormModal from '../components/TicketFormModal.vue';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDateTime, formatMoney, useBusinessMoney } from '../lib/format';
 import type { OrderType, Priority, TicketStatus } from '../operations/fields';

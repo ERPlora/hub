@@ -19,21 +19,29 @@ app the business turned off serves none of its own.
 No permission: a visitor of the website sees its images, and the names are content hashes, written once and never
 changed, so the answer is cached for a year (``immutable``; a members' file only in that browser) and sets no cookie.
 A file opened by its URL on its own is sandboxed by its CSP (no script, no form), whatever it holds.
+
+With the store in a bucket (AWS), a public file's bytes never pass through the Hub: once the checks above pass, it
+answers a redirect to the file's link in the bucket (:func:`to_the_bucket`, signed for ``base.storage.LINK_SECONDS``),
+so a page with many photos never holds the web process. A members' file is still served here, after its session: a
+signed link works for whoever holds it.
 """
 
 import mimetypes
+import threading
 from dataclasses import dataclass
+from typing import Any
 
 from django.core import checks
-from django.core.files.storage import storages
-from django.http import FileResponse, Http404, HttpRequest
+from django.core.files.storage import Storage, storages
+from django.http import FileResponse, Http404, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.utils.csp import CSP
 from django.views.decorators.http import require_safe
 from live.context import Scope
 from live.meta import all_live_app_configs
+from storages.backends.s3 import S3Storage
 
 from base.activation import off_apps
-from base.storage import hub_prefix
+from base.storage import LINK_SECONDS, hub_prefix
 
 #: The longest key under a hub's prefix the Hub serves.
 MAX_NAME_LENGTH = 200
@@ -53,6 +61,13 @@ CACHE_CONTROL = "public, max-age=31536000, immutable"
 MEMBERS_CACHE_CONTROL = "private, max-age=31536000, immutable"
 #: The CSP of a file opened on its own: nothing runs, nothing loads, no form posts.
 FILE_CSP = {"default-src": [CSP.NONE], "sandbox": True}
+#: The redirect to a file's link in the bucket, kept for half the link's life: the link still works when followed.
+REDIRECT_CACHE_CONTROL = f"public, max-age={LINK_SECONDS // 2}"
+#: One S3 client per bucket signs every link. Django runs each request's view in a thread of its own, and the store
+#: keeps its connection per thread, so signing through it would build a boto3 session per photo (a third of a second of
+#: CPU that holds the whole process). A client is safe to share between threads.
+_signers: dict[tuple, Any] = {}
+_signers_lock = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -65,7 +80,7 @@ class Folder:
 
 
 @require_safe
-def media(request: HttpRequest, hub: str, name: str) -> FileResponse:
+def media(request: HttpRequest, hub: str, name: str) -> HttpResponse:
     own = getattr(request, "hub", None)
     if own is None or hub != own.id.hex or not _is_safe_name(name):
         raise Http404("No such file.")
@@ -74,15 +89,40 @@ def media(request: HttpRequest, hub: str, name: str) -> FileResponse:
         raise Http404("No such file.")
     if folder.app != "base" and folder.app in off_apps(Scope("host", own.slug)):
         raise Http404("No such file.")
+    store, key = storages["hub_files"], f"{hub_prefix(own.id)}/{name}"
+    content_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
+    if not folder.members and (sent := to_the_bucket(store, key, content_type)):
+        return sent
     try:
-        file = storages["hub_files"].open(f"{hub_prefix(own.id)}/{name}", "rb")
+        file = store.open(key, "rb")
     except NO_FILE:
         raise Http404("No such file.") from None
-    content_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
     response = FileResponse(file, content_type=content_type)
     response["Cache-Control"] = MEMBERS_CACHE_CONTROL if folder.members else CACHE_CONTROL
     response._csp_config = FILE_CSP
     return response
+
+
+def to_the_bucket(store: Storage, key: str, content_type: str) -> HttpResponse | None:
+    """With ``store`` a bucket, the redirect that sends the browser to ``key``'s link there, which answers it as
+    ``content_type`` and cached for a year; on disk (local development, the tests), None: the Hub serves the file."""
+    if not isinstance(store, S3Storage):
+        return None
+    params = {"Bucket": store.bucket_name, "Key": key}
+    params |= {"ResponseContentType": content_type, "ResponseCacheControl": CACHE_CONTROL}
+    link = _signer(store).generate_presigned_url("get_object", Params=params, ExpiresIn=store.querystring_expire)
+    response = HttpResponseRedirect(link)
+    response["Cache-Control"] = REDIRECT_CACHE_CONTROL
+    return response
+
+
+def _signer(store: S3Storage) -> Any:
+    """The S3 client that signs ``store``'s links in every thread: the first one asked for, kept by where it points."""
+    where = (store.bucket_name, store.region_name, store.endpoint_url)
+    with _signers_lock:
+        if where not in _signers:
+            _signers[where] = store.connection.meta.client
+        return _signers[where]
 
 
 def served_folders() -> list[Folder]:

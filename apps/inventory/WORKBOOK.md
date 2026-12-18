@@ -1797,9 +1797,10 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
     `base.files.space.refuse_past_the_space` → 409 `base.file_no_space` con su frase; borra el `file:` anterior) y,
     en `base`, `base.catalog_image.search` (consulta: título y `tags` del manifiesto en `es` y `en`; título en
     el idioma de quien pregunta, el de la petición). Reutilizan `inventory.product.updated`.
-  - Servir: `/p/catalog/<carpeta>/<nombre>.webp` lee del prefijo compartido del bucket de hubs
-    (`shared/catalog/…`, de solo lectura para los hubs) con caché inmutable, la misma vista genérica que
-    `base/media.py`; en local sin bucket, desde `blueprints/img/` (ruta configurable). Las propias, por
+  - Servir: `/p/catalog/<carpeta>/<nombre>.webp` comprueba que el manifiesto la nombra y redirige a su enlace
+    firmado en el prefijo compartido del bucket de hubs (`shared/catalog/…`, de solo lectura para los hubs), que
+    la da con caché inmutable: el proceso web no lee la foto (`base.media.to_the_bucket`, como `/p/media/`); en
+    local sin bucket, la sirve el Hub desde `blueprints/img/` (ruta configurable). Las propias, por
     `/p/media/<hub>/inventory/products/…`: inventory declara esa carpeta en `public_media`, porque la carta de la
     página web las enseña a sus visitantes, sin sesión (WEBSITE-F05).
   - TPV: `apps/sale/frontend/components/pos/ProductTile.vue`, `ServiceTile.vue` y `ComboTiles.vue` pintan la foto con

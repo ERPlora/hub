@@ -3,7 +3,7 @@ editor's preview the same, framed by the hub's own pages."""
 
 from django.utils.csp import CSP
 
-from apps.website.csp import preview_policy, public_policy
+from apps.website.csp import own_domain_policy, preview_policy, public_policy
 
 PUBLIC = {
     "default-src": [CSP.SELF],
@@ -48,3 +48,12 @@ def test_with_debug_the_vite_dev_server_serves_the_bundle(settings):
         assert "http://localhost:5173" in policy[directive], directive
     assert "ws://localhost:5173" in policy["connect-src"]
     assert preview_policy()["script-src"] == policy["script-src"]
+
+
+def test_with_a_bucket_the_page_shows_its_photos_from_that_bucket_s_address(settings):
+    # Its photos are redirects to their signed links in the bucket (base.media), on its host and on its own domain.
+    settings.DEBUG = False
+    settings.HUB_FILES_ORIGIN = "https://erplora-prod-hubs.s3.eu-west-1.amazonaws.com"
+    expected = [CSP.SELF, "data:", "https://erplora-prod-hubs.s3.eu-west-1.amazonaws.com"]
+    assert public_policy()["img-src"] == own_domain_policy()["img-src"] == expected
+    assert public_policy()["connect-src"] == [CSP.SELF]
