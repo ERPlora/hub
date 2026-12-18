@@ -100,7 +100,8 @@ describe('SessionLines', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup({ session_id: 's1' }, 'es');
-    await s.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
+    // The server says the payment method in the reader's language.
+    await s.result(OP, { rows: [line('sale-p1', { method_name: 'Efectivo' })], total: 1, limit: 50, offset: 0 });
     expect(s.cells('sale-p1').slice(1)).toEqual(['Venta', '+3,00 €', 'Efectivo', 'Tique 20261014-0007']);
   });
 });

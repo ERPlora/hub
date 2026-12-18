@@ -1,12 +1,12 @@
 // The tests a list of the Hub runs for the record it opens in a window over itself at an address of its own
 // (`open=<id>&modal=record`, kept by its DataTable): a tap on its row or its «Edit» opens it and names it to the table,
 // closing it takes it out of the address, a link to one that is not on the page of the list reads it by its id, who
-// may not open it from its row gets no window from a link either, and the window carries «Copy link» and fills a
-// phone, while «New» is the usual sheet, empty and without an address.
+// may not open it from its row gets no window from a link either and is told they may not, and the window carries
+// «Copy link» and fills a phone, while «New» is the usual sheet, empty and without an address.
 import { DataTable, FormModal } from '@erplora/ui/components';
-import type { SessionMe } from '@erplora/ui/shell';
+import { type SessionMe, toastError } from '@erplora/ui/shell';
 import type { VueWrapper } from '@vue/test-utils';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { type Answers, flush, type SentCall } from '../../base/frontend/__tests__/mount-in-shell';
@@ -94,10 +94,11 @@ export function itOpensItsRecordAtItsAddress<Row extends { id: string }>(screen:
 
   if (screen.reader) {
     const reader = screen.reader;
-    it('who may not open it from its row gets no window from a link, and nothing is read', async () => {
+    it('who may not open it from its row gets no window from a link, nothing is read, and a toast says they may not', async () => {
       const s = await opened(screen, { session: reader, path: screen.link(first.id) });
       await flush();
       expect([s.record(), s.said('open') ?? false, s.reads()]).toEqual([null, false, []]);
+      expect(vi.mocked(toastError).mock.calls).toEqual([['You do not have permission to open this.']]);
     });
   }
 

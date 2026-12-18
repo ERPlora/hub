@@ -16,7 +16,7 @@ import { OWNER } from './saas-sign-in';
 import { A } from './stack';
 import { painted, settled } from './still';
 import { dropPlanFromPhoto, restorePhotoFrom } from './business';
-import { dialog } from './inventory-helpers';
+import { dialog, pick } from './inventory-helpers';
 import { rowAction } from './service-helpers';
 
 /** What a screen says of a paper that waits in `printer`'s queue because no device prints that printer now. */
@@ -216,6 +216,18 @@ export async function signedIn(context: BrowserContext): Promise<boolean> {
 /** What a test reads and drives of the app `wifiSetupApp` answers with: what it was asked, a step and the end. */
 export type WithWifiApp = { e2eWifiApp: { asked: unknown[]; step: (step: string) => void; done: () => void } };
 
+
+/** From Printing › Printers already open inside the app (`wifiSetupApp`): «Set up a printer» with the WiFi printer
+ *  `brand` picked, its window filled in with the business's WiFi the app answers. */
+export async function setUpOnWifi(page: Page, brand: string): Promise<Locator> {
+  await printersReady(page);
+  await shown(page).locator('[data-testid=printing-printers-primary-action]').click();
+  await dialog(page, 'printing-discover').locator('[data-testid=printing-discover-set-up]').click();
+  const setup = dialog(page, 'printing-setup');
+  await pick(page, setup.locator('[data-testid=printing-setup-brand]'), brand);
+  await expect(setup.locator('[data-testid=printing-setup-ssid] input')).toHaveValue('e2e Bar WiFi');
+  return setup;
+}
 /** The app's set-up commands in the page, answered by the test (ERPlora/app `discovery::setup`): the brands it can set
  *  up, the device's WiFi and a WiFi set-up that refuses its first try with `refuseFirst` (when given), and then tells
  *  `connecting` and waits for the test's `step` and `done` (`window.e2eWifiApp`) to find the printer `name` at `address`.

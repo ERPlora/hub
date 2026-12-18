@@ -24,6 +24,7 @@ import { seededProvider } from './provider-helpers';
 import { chooseOwnLanguage, type SaasOwner, saasPost, signUpOnSaas } from './saas-owner';
 import { SAAS, STACK } from './stack';
 import { openApps, openAssistant } from './topbar';
+import { visibleTexts } from './screen-language';
 import { type Language, loadCatalog, normalText, rawKeys, wrongLanguage } from './translations';
 
 test.use({ actionTimeout: 30_000 });
@@ -65,37 +66,6 @@ async function businessTypeOf(context: BrowserContext, vertical: string): Promis
 }
 
 // ── The screen as a person sees it ──
-
-/**
- * Every text a person reads on the page: the visible text, in shadow roots too, and the names a control shows. Not
- * what the page writes as code (`<code>`, `<kbd>`, `<samp>`, `<pre>`): an identifier, such as an event's name in
- * System › Logs (BASE-F42), is the same in every language.
- */
-function visibleTexts(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const texts: string[] = [];
-    const shows = (el: Element) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    const code = (el: Element) => el.closest('code, kbd, samp, pre') !== null;
-    const visit = (root: Node) => {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
-      for (let node: Node | null = walker.currentNode; node; node = walker.nextNode()) {
-        if (node.nodeType === Node.TEXT_NODE) {
-          const parent = node.parentElement;
-          if (parent && node.textContent?.trim() && shows(parent) && !code(parent)) texts.push(node.textContent);
-        } else if (node instanceof Element) {
-          if (node.shadowRoot) visit(node.shadowRoot);
-          if (!shows(node)) continue;
-          for (const name of ['aria-label', 'placeholder', 'title', 'alt']) {
-            const value = node.getAttribute(name);
-            if (value?.trim()) texts.push(value);
-          }
-        }
-      }
-    };
-    visit(document.body);
-    return texts;
-  });
-}
 
 interface Watch {
   console: string[];

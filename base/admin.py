@@ -10,6 +10,7 @@ page shows it in a banner (``templates/admin/base_site.html`` through :func:`adm
 from django.contrib import admin, messages
 from django.http import Http404, HttpRequest, HttpResponseRedirect
 from django.urls import reverse
+from django.utils.functional import SimpleLazyObject
 from django.utils.translation import gettext, gettext_lazy, ngettext
 from live.context import OperationContext
 from live.errors import OperationError
@@ -172,10 +173,13 @@ def open_hub(request: HttpRequest, slug: str) -> HttpResponseRedirect:
     return HttpResponseRedirect(reverse("admin:index"))
 
 
-def admin_hub_context(request: HttpRequest) -> dict[str, str]:
-    """Context processor: ``admin_hub_label`` («Hub: a») when the admin session has chosen a hub."""
+def admin_hub_context(request: HttpRequest) -> dict[str, SimpleLazyObject]:
+    """Context processor: ``admin_hub_label`` («Hub: a») when the admin session has chosen a hub, empty otherwise. Read
+    only by a page that shows it: an error page answered to an unknown host never reads the session."""
+    return {"admin_hub_label": SimpleLazyObject(lambda: _admin_hub_label(request))}
+
+
+def _admin_hub_label(request: HttpRequest) -> str:
     session = getattr(request, "session", None)
     slug = session.get(ADMIN_HUB_SESSION_KEY) if session is not None else None
-    if not slug:
-        return {}
-    return {"admin_hub_label": gettext("Hub: %(slug)s") % {"slug": slug}}
+    return gettext("Hub: %(slug)s") % {"slug": slug} if slug else ""

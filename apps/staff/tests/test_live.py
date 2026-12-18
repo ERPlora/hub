@@ -1,7 +1,10 @@
 """Live queries of the staff app: which events re-run which query."""
 
+import json
 from pathlib import Path
 
+from django.utils import translation
+from live import stream_changes
 from live.live_registry import live_registry
 
 from apps.sale import events as sale_events
@@ -152,3 +155,19 @@ def test_a_pending_request_does_not_re_run_who_is_away_or_the_availability():
         "staff.member.stats",
         "staff.time_off.mine",
     } <= affected
+
+
+def test_a_period_of_the_report_that_ends_before_it_starts_says_only_why_in_the_person_s_language():
+    """Personal › Commissions › Custom reads the report live: with «To» before «From», the reason under «To» is the
+    report's own sentence, never prefixed by pydantic's «Value error,» (STAFF-F21)."""
+    item = {
+        "id": "report",
+        "op": "staff.commission.report",
+        "params": {"date_from": "2026-12-08", "date_to": "2026-12-02"},
+    }
+    with translation.override("es"):
+        subscription, frame = stream_changes.build(item)
+    data = next(line for line in frame.decode().splitlines() if line.startswith("data: "))
+    error = json.loads(data.removeprefix("data: "))["error"]
+    assert subscription is None
+    assert error["fields"] == {"date_to": "La fecha de fin no puede ser anterior a la de inicio."}

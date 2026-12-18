@@ -916,7 +916,7 @@ refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:947f1b635781 -->
+<!-- from WORKBOOK.md sha256:a02a0ea701ea -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -942,7 +942,7 @@ is part of the VeriFactu chain. Create a new series if you need others." says so
 the series would give another one's numbers is refused under its field, as when it is created. Two
 series that already shared numbers from before keep issuing and can change everything else. The link of a series that
 no longer exists says "This numbering series does not exist." and leaves the list; whoever does not keep the series
-sees the list, without the window.
+sees the list, without the window, and the notice "You do not have permission to open this.".
 Involved: INVOICE-F23
 
 ### INVOICE-F14 Know whether the year's numbering is ready

@@ -3316,3 +3316,35 @@ msgstr "notas"
 #: schemas/base64_files.py:11
 msgid "This file could not be read."
 msgstr "No se ha podido leer este archivo."
+
+#: templates/base/error_page.html:9
+msgid "Go to the home page"
+msgstr "Ir a la página de inicio"
+
+#: templates/400.html:2 templates/400.html:3
+msgid "The page could not be opened"
+msgstr "No se ha podido abrir la página"
+
+#: templates/400.html:4 templates/404.html:4
+msgid "Check that the address is spelled correctly."
+msgstr "Comprueba que la dirección está bien escrita."
+
+#: templates/403.html:2 templates/403.html:3
+msgid "You cannot open this page"
+msgstr "No puedes abrir esta página"
+
+#: templates/403.html:4
+msgid "Your account does not have access to it."
+msgstr "Tu cuenta no tiene acceso a ella."
+
+#: templates/404.html:2 templates/404.html:3
+msgid "This page does not exist"
+msgstr "Esta página no existe"
+
+#: templates/500.html:2 templates/500.html:3
+msgid "Something went wrong"
+msgstr "Algo ha fallado"
+
+#: templates/500.html:4
+msgid "The page could not be shown. Try again in a moment."
+msgstr "No se ha podido mostrar la página. Vuelve a intentarlo en un momento."
