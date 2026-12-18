@@ -9,10 +9,9 @@
 // written asks first. Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { capture } from './captures';
 import { allDelivered, customerWrites, deliver, eachSpecOwnsTheInbox, ownerAt, rawEmail, readMailboxes } from './email-inbox-helpers';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
-import { copiesItsLink, entries, newTab } from './record-address-helpers';
+import { opensUnderItsParameter } from './record-address-helpers';
 import { A } from './stack';
 import { capturedAtSizes } from './service-helpers';
 import { openAssistant, pressAssistant } from './topbar';
@@ -130,41 +129,16 @@ test('an open conversation keeps its address, copies its link, and Back or its o
   });
   const { context, page } = await ownerAt(browser);
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
-  const row = (tab: Page) => contact(tab, 'Marta Ruiz');
-  const opened = (tab: Page) => expect(conversation(tab).locator('[data-testid=email-inbox-conversation-title]')).toHaveText(subject);
-  const close = (tab: Page) => conversation(tab).locator('[data-testid=email-inbox-conversation-close]').click();
-  for (const size of FLOW_VIEWPORTS) {
-    await page.setViewportSize(size);
-    await page.goto(`${A}/email_inbox/inbox?search=${encodeURIComponent(subject)}`);
-    await row(page).click();
-    await opened(page);
-    await expect(page).toHaveURL(/[?&]conversation=[0-9a-f-]{36}$/);
-    await capture(page, `email-inbox-conversation-link-${size.label}`);
-    await copiesItsLink(page, 'email-inbox-conversation-copy-link');
-    const link = page.url();
-
-    // Opening it added a step in front of the searched list: Back lands on that list, which a replaced entry would not.
-    await page.goBack();
-    await expect(conversation(page)).toBeHidden();
-    await expect(page).not.toHaveURL(/conversation=/);
-    await expect(page).toHaveURL(/[?&]search=/);
-    await page.goForward();
-    await opened(page);
-    await close(page);
-    await expect(conversation(page)).toBeHidden();
-    await expect(page).not.toHaveURL(/conversation=/);
-
-    // Its link, opened in another tab without the list behind: its own button leaves the list in its place.
-    const shared = await newTab(context, link, size);
-    await opened(shared);
-    const behind = await entries(shared);
-    await close(shared);
-    await expect(conversation(shared)).toBeHidden();
-    await expect(shared).not.toHaveURL(/conversation=/);
-    await expect(row(shared)).toBeVisible();
-    expect(await entries(shared)).toBe(behind);
-    await shared.close();
-  }
+  await opensUnderItsParameter(page, context, {
+    list: `${A}/email_inbox/inbox?search=${encodeURIComponent(subject)}`,
+    param: 'conversation',
+    row: (tab) => contact(tab, 'Marta Ruiz'),
+    pane: conversation,
+    shows: (tab) => expect(conversation(tab).locator('[data-testid=email-inbox-conversation-title]')).toHaveText(subject),
+    copy: 'email-inbox-conversation-copy-link',
+    close: 'email-inbox-conversation-close',
+    shot: 'email-conversation',
+  });
 });
 
 test('«Escribir un correo» opens its page; the assistant opens beside it, and leaving keeps it in «Borradores»', async ({ browser }) => {
