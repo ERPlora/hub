@@ -463,3 +463,18 @@ msgstr "La cuenta de esta mesa está dividida: págala con el personal."
 #: services/table_payment.py:28
 msgid "The check has changed. Review it and pay again."
 msgstr "La cuenta ha cambiado. Revísala y vuelve a pagar."
+
+#: queries/pickup_qr.py
+msgctxt "QR card"
+msgid "Pickup"
+msgstr "Para recoger"
+
+#: queries/pickup_qr.py
+msgctxt "file name"
+msgid "Order-ahead QR code"
+msgstr "QR para encargar"
+
+#: queries/pickup_qr.py
+msgctxt "file name"
+msgid "pickup-qr"
+msgstr "qr-encargos"

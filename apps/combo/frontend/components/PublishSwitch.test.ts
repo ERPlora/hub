@@ -1,9 +1,12 @@
 // «Publish online» in the menu builder (COMBO-F16): a switch that saves on the spot. On, it says the address of the
-// menus' public page, which opens in another tab, with «Share and QR» beside it (COMBO-F18), and, while the till does
-// not offer the menu, that the page does not show it. A refusal puts the switch back and says why; without the right to
+// menus' public page, which opens in another tab, with «Share and QR» beside it, which opens the window every QR of the
+// Hub opens with the page's card, its link and its image (COMBO-F18), and, while the till does not offer the menu, that
+// the page does not show it. A refusal puts the switch back and says why; without the right to
 // manage menus it is seen and not moved.
 import { describe, expect, it, vi } from 'vitest';
 
+import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
+import QrShareActions from '../../../../base/frontend/components/QrShareActions.vue';
 import { MENU_VIEW } from '../__tests__/menu-view';
 import { EMPLOYEE, ionChecked, mountCombo, settle } from '../__tests__/mount-combo';
 import type { ComboViewOut } from '../operations-public';
@@ -84,7 +87,7 @@ describe('PublishSwitch', () => {
     expect(openExternalLink).toHaveBeenCalledWith(URL, expect.any(MouseEvent));
   });
 
-  it('published, «Share and QR» is its icon alone and opens the page’s address with its QR', async () => {
+  it('published, «Share and QR» is its icon alone and opens the window of the page’s QR card, its link and its image', async () => {
     const s = await setup({ is_published: true });
     const share = s.inDoc('combo-share') as HTMLElement;
     expect([share.textContent?.trim(), share.getAttribute('aria-label'), share.getAttribute('title')]).toEqual([
@@ -92,13 +95,22 @@ describe('PublishSwitch', () => {
       'Share and QR',
       'Share and QR',
     ]);
-    expect(s.inDoc('combo-share-url')).toBeNull();
+    const qrWindow = s.wrapper.findComponent(QrCardsWindow);
+    expect(qrWindow.props('open')).toBe(false);
     share.click();
     await settle();
-    expect(s.inDoc('combo-share-url')?.textContent?.trim()).toBe(URL);
-    expect(s.inDoc('combo-share-qr')?.getAttribute('src')).toBe('/api/combo/qr?format=svg');
-    expect(s.inDoc('combo-share-png')?.textContent?.trim()).toBe('Download PNG');
-    expect(s.inDoc('combo-share-svg')?.textContent?.trim()).toBe('Download SVG');
+    expect(qrWindow.props()).toMatchObject({
+      open: true,
+      source: 'combo.qr.cards',
+      params: undefined,
+      title: "QR code of your menus' page",
+      testid: 'combo-share',
+    });
+    expect(s.wrapper.findComponent(QrShareActions).props()).toEqual({
+      url: URL,
+      qr: { png: '/api/combo/qr?format=png', svg: '/api/combo/qr?format=svg' },
+      testid: 'combo-share',
+    });
   });
 
   it('a menu not published has nothing to share', async () => {

@@ -52,13 +52,14 @@ from apps.online_order.schemas import (
 from base.apps_on import active_apps
 from base.catalog_groups import every_row, product_groups
 from base.operations import business_name, call
-from base.qr import public_url
 from . import delivery_zones as delivery_zones
+from . import pickup_qr as pickup_qr
 from . import qr_cards as qr_cards
 from . import said as said
 from . import table_check as table_check
 from . import table_payment as table_payment
 from . import waiting_tables as waiting_tables
+from .addresses import page_url, pickup_url
 from .ordering_ahead import ahead_offer, ahead_time, current_settings, delivered_to, refuse_while_both_off
 
 PUBLIC = "online_order.public"
@@ -78,17 +79,6 @@ COMBO_PAGE = 50
 HOURS_READS = frozenset({"schedule.view"})
 #: What naming who ordered for pickup adds: reading their card in Customers.
 CUSTOMER_READS = frozenset({"customer.view"})
-
-
-def pickup_url(ctx: OperationContext) -> str:
-    """The address to order ahead for pickup: ``/p/<slug>/order`` on the hub's public address."""
-    slug = ctx.scope.key
-    return f"{public_url(slug, ctx.request)}p/{slug}/order"
-
-
-def page_url(ctx: OperationContext, code: str) -> str:
-    """The address of the table's page that ``code`` opens: ``/p/<slug>/order/<code>``."""
-    return f"{pickup_url(ctx)}/{code}"
 
 
 def code_row(ctx: OperationContext, table, code: TableCode | None) -> dict:

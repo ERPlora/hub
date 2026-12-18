@@ -198,11 +198,12 @@ que pide confirmación («¿Eliminar la zona Centro?»). Las dos abren la misma 
 («Separados por comas: 28001, 28002, 28012»), **Pedido mínimo** y **Envío**, en la moneda del negocio (vacíos o 0, sin
 mínimo y gratis), y **Guardar**, que espera hasta tener el nombre y algún código postal y dice qué falta. Con **Encargos
 a domicilio** encendido y sin ninguna zona, en lugar de la lista vacía un aviso dice «Sin zonas de reparto, nadie puede
-encargar a domicilio.» con **Añadir zona**. Debajo, **Dirección para encargar**: la dirección, con **Copiar** (el icono
-de copiar) al lado, su QR y, debajo, **Imprimir QR** (el icono del QR: una tarjeta con «Escanea para pedir», el QR y
-«Para recoger», para recortarla) y **Descargar QR** (el icono de descarga: la imagen PNG del QR, para la web, las redes o
-una imprenta). Es una sola para el negocio, para recoger y a domicilio, distinta de las de las mesas, y no cambia. Se
-actualiza sola si otra persona cambia los ajustes o las zonas, o si se confirma el horario.
+encargar a domicilio.» con **Añadir zona**. Debajo, **Dirección para encargar**: la dirección, con **Copiar enlace** (el
+icono de copiar) al lado, y junto al título **Código QR de la dirección para encargar** (el icono del QR), que abre la
+ventana de la tarjeta de un QR, la de todos los QR del Hub: la tarjeta «Escanea para pedir», el QR y «Para recoger», con **Descargar
+PDF**, **Imprimir en A4** e **Imprimir en la impresora de tiques**, y **Copiar enlace** y el QR en **PNG** o **SVG** (para
+la web, las redes o una imprenta). Es una sola para el negocio, para recoger y a domicilio, distinta de las de las mesas,
+y no cambia. Se actualiza sola si otra persona cambia los ajustes o las zonas, o si se confirma el horario.
 
 #### Página para encargar (el cliente, sin sesión)
 La que ve el cliente en su móvil al abrir la dirección para encargar del negocio: la misma carta que la de una mesa, con
@@ -231,7 +232,7 @@ debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil 
 | Pantalla | Cargando | Vacío | Error |
 |---|---|---|---|
 | Códigos QR | La lista en carga; **Imprimir hoja** y **Descargar los QR en PDF**, apagados hasta tener todas las mesas, y si ninguna mesa de las que deja la lista tiene QR; mientras se prepara el PDF, **Descargar los QR en PDF** espera; en la ventana de las tarjetas, la forma de una hoja mientras llega, y **Descargar PDF** e **Imprimir en A4** esperan; mientras van las tarjetas a la impresora de tiques, su botón espera | «Aún no hay mesas», con **Ir a Mesas** a quien puede añadirlas | El de la lista con «Reintentar»; el de generar o regenerar, en un aviso efímero con su motivo; «No se han podido imprimir los QR.», con el motivo cuando el aparato lo da; el de descargar el PDF, en un aviso efímero con su motivo («No se han podido descargar los QR: …»); si la hoja no llega a la ventana, «No se pudo cargar el documento», con el motivo del servidor y «Reintentar»; el de la impresora de tiques, en un aviso efímero con su motivo (Impresión apagada, sin impresora de tiques) |
-| Ajustes | «Cargando…»; las zonas, en carga; mientras se guarda, **Guardar** espera; mientras se dibuja el QR, **Imprimir QR** y **Descargar QR** esperan | Los ajustes, no aplica: hasta guardarlos, los de fábrica. Sin zonas, «Aún no hay zonas de reparto» con «Añade una por cada zona a la que llevas los encargos, con sus códigos postales.»; con **Encargos a domicilio** encendido, en su lugar, «Sin zonas de reparto, nadie puede encargar a domicilio.» con **Añadir zona** | «No se han podido cargar los ajustes.»; el de guardar, en un aviso sobre **Guardar** con su motivo; «No se han podido cargar las zonas de reparto.» con «Reintentar»; el de guardar una zona, en su ventana y debajo de su campo; el de eliminarla, en un aviso efímero; «No se pudo copiar el enlace: selecciónalo y cópialo a mano.»; «No se ha podido dibujar el QR.»; «No se ha podido imprimir el QR.» con su motivo; el de descargar, en un aviso efímero |
+| Ajustes | «Cargando…»; las zonas, en carga; mientras se guarda, **Guardar** espera; en la ventana del QR de la dirección para encargar, la forma de la tarjeta mientras llega, y **Descargar PDF** e **Imprimir en A4** esperan | Los ajustes, no aplica: hasta guardarlos, los de fábrica. Sin zonas, «Aún no hay zonas de reparto» con «Añade una por cada zona a la que llevas los encargos, con sus códigos postales.»; con **Encargos a domicilio** encendido, en su lugar, «Sin zonas de reparto, nadie puede encargar a domicilio.» con **Añadir zona** | «No se han podido cargar los ajustes.»; el de guardar, en un aviso sobre **Guardar** con su motivo; «No se han podido cargar las zonas de reparto.» con «Reintentar»; el de guardar una zona, en su ventana y debajo de su campo; el de eliminarla, en un aviso efímero; «No se pudo copiar el enlace: selecciónalo y cópialo a mano.»; en la ventana del QR, «No se pudo copiar el enlace.», «No se ha podido descargar el QR.» y lo que falla al imprimir o al bajar el PDF, con su motivo, en un aviso efímero |
 | Pedidos | La lista en carga; mientras se acepta o se rechaza un pedido, sus dos botones esperan | «No hay pedidos por aceptar», con «Los pedidos de las mesas sin cuenta abierta y los encargos aparecerán aquí.» | El de la lista con «Reintentar»; el de aceptar o rechazar, en un aviso efímero con su motivo |
 | Página para encargar | Los de la Página de la mesa | Los de la Página de la mesa | Los de la Página de la mesa, salvo el del QR, que aquí no hay; sin recoger ni llevar a domicilio, «Este negocio no acepta encargos para recoger ahora» (o «… a domicilio ahora», si solo llevaba a domicilio) con «Vuelve a intentarlo más tarde o llama al local.», solo con el nombre del negocio; un campo vacío del encargo, debajo del campo; un teléfono que no es válido, su motivo de Clientes; «Esa hora ya ha pasado: elige una más tarde.»; «A esa hora no se recoge: elige una hora dentro del horario de hoy.» («A esa hora no se entrega…», a domicilio); «No llevamos pedidos a ese código postal.», debajo de **Código postal**; el pedido mínimo de su zona, encima de **Enviar pedido**; si el negocio apaga una de las dos mientras se encarga, su motivo en el pedido, que se queda con la otra para enviarlo |
 | Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera; mientras se cancela un pedido, su **Cancelar pedido** espera; en **Tu cuenta**, «Cargando tu cuenta…» | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.»; fuera del horario, si el negocio solo deja pedir dentro de él, «Ahora no se aceptan pedidos» con «Pregunta al personal.»; si **Tus pedidos** o la cuenta no se pueden poner al día, «Reconectando…» y lo pintado se queda; la cuenta que no se puede leer, «No se ha podido cargar tu cuenta.» con «Reintentar»; el de cancelar un pedido, debajo de **Tus pedidos**: «Este pedido ya está decidido.» si el local lo decidió antes, con su estado de verdad en el pedido, y sin conexión, «Sin conexión. Compruébala y vuelve a intentarlo.» |
@@ -547,19 +548,25 @@ Pasos:
    carta ni enviar un encargo, tampoco por la API pública.
 2. Pulsa **Guardar**: vale desde el encargo siguiente. Los que ya esperan siguen esperando a que alguien los decida, y
    el móvil que los envió los sigue viendo en **Tus pedidos**, también si se vuelve a apagar.
-3. Debajo, en **Dirección para encargar**, **Copiar** copia la dirección («Enlace copiado») para ponerla en la web del
-   negocio o en las redes; **Imprimir QR** imprime su QR en una tarjeta para el escaparate o el mostrador, y
-   **Descargar QR** baja la imagen. Es una sola para el negocio, distinta de las de las mesas, y no caduca ni cambia.
-   El aviso «Enlace copiado» sale por encima de **Imprimir QR** y **Descargar QR**, sin taparlos: se pueden pulsar
+3. Debajo, en **Dirección para encargar**, **Copiar enlace** copia la dirección («Enlace copiado») para ponerla en la
+   web del negocio o en las redes. Es una sola para el negocio, distinta de las de las mesas, y no caduca ni cambia.
+   El aviso «Enlace copiado» no tapa **Código QR de la dirección para encargar**, junto al título: se puede pulsar
    enseguida.
+4. **Código QR de la dirección para encargar** (el icono del QR, junto al título) abre la ventana de la tarjeta de un QR con
+   la tarjeta «Escanea para pedir», el QR y «Para recoger»: **Descargar PDF** la baja («QR para encargar.pdf»),
+   **Imprimir en A4** la imprime en la impresora del aparato e **Imprimir en la impresora de tiques** la saca por la
+   impresora de tiques del negocio, para el escaparate o el mostrador. Al pie, además, **Copiar enlace** y el QR en
+   **PNG** o **SVG**.
 Entra: los ajustes de la app y el horario del negocio (Horarios), que dice si su semana está confirmada.
-Sale: los ajustes guardados, con quién y cuándo, y su aviso; la dirección para encargar y su QR.
+Sale: los ajustes guardados, con quién y cuándo, y su aviso; la dirección para encargar y la tarjeta de su QR, impresa o
+en PDF, o su imagen («qr-encargos-<negocio>.png» o «.svg», «pickup-qr-…» en inglés).
 Si falla: no se guarda nada y el aviso dice el motivo. Quien no puede cambiar los ajustes no ve la pestaña («No tienes
 permiso» por la API). Con **Encargos para recoger** encendido y la semana de Horarios sin confirmar, avisa de que solo
 se podrá recoger en la semana de fábrica (de lunes a viernes, de 9:00 a 18:00), con **Ir a Horarios**. Si el aparato no
-deja copiar, «No se pudo copiar el enlace: selecciónalo y cópialo a mano.»; si no imprime, «No se ha podido imprimir
-el QR.» con su motivo.
-Implicados: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03
+deja copiar, «No se pudo copiar el enlace: selecciónalo y cópialo a mano.» (en la ventana, «No se pudo copiar el
+enlace.»); si la imagen no llega, «No se ha podido descargar el QR.»; lo que falla al imprimir o al bajar el PDF lo dice la
+ventana con su motivo.
+Implicados: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03, BASE-F141
 
 ### ONLINE_ORDER-F13 Encender los encargos a domicilio y sus zonas de reparto
 Estado: hecho
@@ -750,6 +757,8 @@ zona.
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
 | La mesa dicha al regenerar su QR o al sacar su tarjeta por la impresora de tiques, tal como la encuentran las dos: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; unas palabras que valen para varias mesas o para ninguna no sacan tarjeta | regenerar los QR de las mesas (+ ver mesas); para la tarjeta de quien la saca por la impresora de tiques, ver los QR de las mesas | F01, F02 | `online_order.qr_code.table` |
 | Los ajustes: si los pedidos entran solos, si solo se pide dentro del horario, si se aceptan encargos para recoger, la dirección para encargar, si se aceptan encargos a domicilio y si la semana de Horarios está confirmada | cambiar los ajustes | F07, F12, F13 | `online_order.settings.get` |
+| La tarjeta del QR de la dirección para encargar, de la que la ventana de la tarjeta de un QR hace su página, su PDF y lo que saca por la impresora de tiques; no es herramienta del asistente ni tiene ruta propia | cambiar los ajustes | F12 | `online_order.pickup.cards` |
+| El QR de la dirección para encargar, en PNG o SVG (`format`), como el archivo que se descarga; no es herramienta del asistente | cambiar los ajustes | F12 | `online_order.pickup.qr` |
 | Las zonas de reparto, por su nombre, cada una con sus códigos postales, su pedido mínimo y su envío, en páginas (hasta 100) | cambiar los ajustes | F13 | `online_order.delivery_zone.list` |
 | Una zona de reparto por su id, con lo mismo que la lista | cambiar los ajustes | F13 | `online_order.delivery_zone.get` |
 
@@ -947,10 +956,12 @@ más.
   `online_order.public.send` dan el 409 `online_order.pickup_off` antes de mirar nada más, así que no se crea ninguna
   ficha de cliente. `online_order.public.orders` sigue leyendo los encargos que el móvil ya envió. La página de una mesa
   no lo mira. `online_order.settings.get` da la dirección (`pickup_url`, `/p/<negocio>/order` sobre la dirección pública
-  del negocio, la de `base.qr.public_url`), que no lleva código y no cambia. La pinta `QrShare` de la plataforma
-  (`base/frontend/components/QrShare.vue`): su QR se dibuja en el navegador (`useQrImages`) y se imprime en una
-  tarjeta para recortar (`QrSheet` con `printPaper`); la dirección se copia con
-  `CopyField` de `@erplora/ui`, como la de Página web.
+  del negocio, la de `base.qr.public_url`, en `queries/addresses.py`), que no lleva código y no cambia. La pinta
+  `components/PickupShare.vue`: la dirección se copia con `CopyField` de `@erplora/ui` y su QR se abre en la ventana
+  común de la plataforma (`QrCardsWindow`, BASE-F141) con la fuente `online_order.pickup.cards` (`queries/pickup_qr.py`,
+  `ai=INTERNAL`, sin ruta, con el permiso de los ajustes), que da su tarjeta en el idioma de quien la pide. Al pie,
+  `QrShareActions` de la plataforma copia la dirección y baja la imagen de `online_order.pickup.qr`
+  (`GET /api/online_order/pickup/qr?format=png|svg`, dibujada con `base.qr`).
 - **Las zonas de reparto** (ONLINE_ORDER-F13) son un modelo propio (`models_delivery.py`): `DeliveryZone` (UUIDv7: el
   nombre, el pedido mínimo `min_order` y el envío `delivery_fee`, en céntimos) y `DeliveryPostalCode`, una fila por
   código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas/`, hasta 10 caracteres) y
@@ -1074,8 +1085,9 @@ fines de semana de un restaurante, la misma razón por la que Reservas no la apl
 **Encender y compartir la recogida (2026-12-02).** Qamarero enciende su módulo de pedidos para recoger desde el TPV y
 Last.app da para llevar su propio QR, aparte de los de las mesas; Square y Toast dan su enlace de pedidos online con un
 QR para descargar o imprimir, que no cambia. Aquí, **Encargos para recoger**, apagado de fábrica para que nadie reciba
-encargos sin haberlo decidido, y la dirección para recoger con **Copiar**, **Imprimir QR** y **Descargar QR**, uno solo
-para el negocio, sin regenerarlo: a diferencia del de una mesa, está hecho para publicarse.
+encargos sin haberlo decidido, y la dirección para recoger con **Copiar enlace** y su QR en la ventana de todos los QR
+(PDF, A4, impresora de tiques, imagen), uno solo para el negocio, sin regenerarlo: a diferencia del de una mesa, está
+hecho para publicarse.
 
 **Para recoger (2026-12-02).**
 

@@ -254,46 +254,30 @@ export async function sentAs(phone: Page, status: string): Promise<Locator> {
   return sent;
 }
 
-/** What a page handed the browser to print: each QR card's words and whether its QR is a drawn image. */
-export interface PrintedQr {
-  count: number;
-  cards: { words: string; drawn: boolean }[];
+/** Each QR card of a page: its words and whether its QR is a drawn image. */
+export interface QrCardSeen {
+  words: string;
+  drawn: boolean;
 }
 
-/** The browser's print dialog of `context`'s pages, stood in for: it reads the QR cards handed to it, as the printer
- *  would, and counts each print (`printedQr`). */
-export async function standInForThePrintDialog(context: BrowserContext): Promise<void> {
-  await context.addInitScript(() => {
-    const state = window as unknown as { printed: PrintedQr };
-    state.printed = { count: 0, cards: [] };
-    window.print = () => {
-      const cards = [...document.querySelectorAll('body.ep-printing > .ep-print-root [data-testid=online-order-qr-sheet-card]')];
-      state.printed = {
-        count: state.printed.count + 1,
-        cards: cards.map((card) => ({
-          words: [...card.querySelectorAll('p')].map((line) => (line.textContent ?? '').trim()).join(' '),
-          drawn: (card.querySelector('img')?.getAttribute('src') ?? '').startsWith('data:image/png;base64,'),
-        })),
-      };
-    };
-  });
-}
-
-/** The window of the tables' QR cards (`QrCardsWindow`), the page the server sent into its frame and its three buttons. */
-export function qrWindow(page: Page) {
-  const modal = page.locator('[data-testid=online-order-qr-window-modal]');
-  const frame = '[data-testid=online-order-qr-window-page-frame]';
+/** The window of a screen's QR cards (`QrCardsWindow`), the tables' unless its `testid` says another, the page the server
+ *  sent into its frame and its buttons; `part` finds one a screen added (`-png`, `-copy`). */
+export function qrWindow(page: Page, testid = 'online-order-qr-window') {
+  const modal = page.locator(`[data-testid=${testid}-modal]`);
+  const frame = `[data-testid=${testid}-page-frame]`;
+  const part = (name: string) => modal.locator(`[data-testid=${testid}-${name}]`);
   return {
     modal,
+    part,
     sheet: modal.frameLocator(frame).locator('.qr-sheet'),
-    download: modal.locator('[data-testid=online-order-qr-window-download]'),
-    print: modal.locator('[data-testid=online-order-qr-window-print]'),
-    ticket: modal.locator('[data-testid=online-order-qr-window-ticket]'),
+    download: part('download'),
+    print: part('print'),
+    ticket: part('ticket'),
     /** Where the frame of the page sits, and where the window's paper does. */
     boxes: async () => ({ frame: await modal.locator(frame).boundingBox(), paper: await modal.locator('ion-content').boundingBox() }),
-    close: modal.locator('[data-testid=online-order-qr-window-close]'),
+    close: part('close'),
     /** Each card of the page: its words and whether its QR is drawn inside the page. */
-    cards: (): Promise<PrintedQr['cards']> =>
+    cards: (): Promise<QrCardSeen[]> =>
       modal
         .frameLocator(frame)
         .locator('.qr-card')
@@ -315,8 +299,17 @@ export function qrWindow(page: Page) {
   };
 }
 
-/** What `page` has printed so far, through the stand-in of `standInForThePrintDialog`. */
-export const printedQr = (page: Page) => page.evaluate(() => (window as unknown as { printed: PrintedQr }).printed);
+/** The QR window `qr` on view at each of the three sizes, its card drawn and nothing past the right edge, captured as
+ *  `<name>-<W>x<H>`; then back at the desk. */
+export async function qrWindowAtEachSize(page: Page, qr: ReturnType<typeof qrWindow>, name: string): Promise<void> {
+  for (const size of THREE_SIZES) {
+    const label = `${size.width}x${size.height}`;
+    await page.setViewportSize(size);
+    await expect(qr.sheet).toBeVisible();
+    await capturedFitting(page, `${name}-${label}`, label);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
 
 /** Orders ahead for pickup turned on or off in `a` (or at `origin`), saved in the settings as the owner does (ONLINE_ORDER-F12). */
 export async function pickupOrders(owner: BrowserContext, on: boolean, origin = A): Promise<void> {
