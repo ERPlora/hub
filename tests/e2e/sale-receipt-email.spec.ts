@@ -2,17 +2,18 @@
 // email: its button is its icon alone, beside the printer, at the three sizes; its window proposes the email of the
 // sale's customer and follows the email until the mail server takes it. The stack's mail backend is Django's console
 // one: no real email leaves.
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { cardDeletes } from './customer-helpers';
 import { api } from './hub-api';
-import { cleanInventory, createProduct } from './inventory-helpers';
-import { cleanInvoices, deliver, ensureIssuer, snapshotSeries } from './invoice-helpers';
+import { createProduct } from './inventory-helpers';
+import { deliver, ensureIssuer } from './invoice-helpers';
 import { login, saveSessionForTheSweep } from './login';
 import { THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
-import { chargeByApi, cleanSales, drawerOff, restoreDrawer, type SaleOut, stamp } from './sale-helpers';
+import { chargeByApi, drawerOff, type SaleOut, stamp } from './sale-helpers';
+import { cleanUpTheReceiptsAfterAll, receiptWindow } from './sale-receipt';
 import { A } from './stack';
 
 const RUN = stamp();
@@ -34,36 +35,16 @@ async function aChargedSale(context: BrowserContext): Promise<SaleOut> {
   return sale;
 }
 
-/** Sales with `sale`'s document window open at its own address; the receipt painted in it. */
-async function itsWindow(page: Page, sale: SaleOut): Promise<Locator> {
-  await page.goto(`${A}/sale/sales?search=${encodeURIComponent(sale.number)}&open=${sale.id}&modal=record`);
-  const window = page.locator('[data-testid=sale-document-modal]');
-  await expect(window.locator('[data-testid=sale-receipt]')).toBeVisible();
-  return window;
-}
-
-test.beforeAll(() => {
-  // The tickets take numbers of Invoicing's: the cleanup gives them back.
-  snapshotSeries();
-});
-
-test.afterAll(() => {
-  try {
-    cleanInvoices();
-  } finally {
-    cleanSales();
-    cleanInventory();
-    restoreDrawer();
-    psql('update sale_settings set enable_receipt_email = false');
-    psql(cardDeletes(`select id from customer_customer where name = '${CUSTOMER}'`).join('; '));
-  }
+cleanUpTheReceiptsAfterAll(() => {
+  psql('update sale_settings set enable_receipt_email = false');
+  psql(cardDeletes(`select id from customer_customer where name = '${CUSTOMER}'`).join('; '));
 });
 
 test('SALE-F45: the receipt goes by email to the customer of the sale, from its icon beside the printer', async ({ page, context }) => {
   await login(page, A, '/sale/sales');
   await saveSessionForTheSweep(context);
   const sale = await aChargedSale(context);
-  const window = await itsWindow(page, sale);
+  const window = await receiptWindow(page, sale);
   const button = window.locator('[data-testid=sale-document-email]');
 
   await expect(button).toHaveAccessibleName('Send the receipt by email');
@@ -103,7 +84,7 @@ test('SALE-F45: with the setting off there is no button', async ({ page, context
   await login(page, A, '/sale/sales');
   const sale = await aChargedSale(context);
   expect((await api(context, A, 'POST', '/sale/settings', { enable_receipt_email: false })).status).toBe(200);
-  const window = await itsWindow(page, sale);
+  const window = await receiptWindow(page, sale);
   await expect(window.locator('[data-testid=sale-document-print]')).toBeVisible();
   await expect(window.locator('[data-testid=sale-document-email]')).toHaveCount(0);
 });
