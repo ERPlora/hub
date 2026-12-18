@@ -7,7 +7,7 @@
 // A template with a photo, a video or a document at the top (FLOW-F32) goes with a file: its
 // own, or the one chosen here, kept at once in the business's files (`whatsapp_inbox.template_sample.upload`, checked
 // here first by type and size) and kept by the step as `template.header_sample`; a saved step's file is read by its id.
-import { InlineFeedback } from '@erplora/ui/components';
+import { FilePicker, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -75,7 +75,7 @@ const fileKind = computed(() => headerFileKind(known.value?.header_format));
 const stepFile = shallowRef<HeaderFile | null>(null);
 const stepFileState = ref<'idle' | 'reading' | 'gone' | 'failed'>('idle');
 const fileError = ref('');
-const picker = shallowRef<HTMLInputElement | null>(null);
+const picker = shallowRef<{ open: () => void } | null>(null);
 const uploading = computed(() => sampleUpload.pending.value);
 /** What goes at the top: the step's own choice, else the template's file. */
 const file = computed<HeaderFile | null>(() =>
@@ -104,10 +104,7 @@ async function readStepFile(): Promise<void> {
 
 watch(() => chosen.value?.header_sample, readStepFile, { immediate: true });
 
-async function onPick(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const picked = input.files?.[0];
-  input.value = ''; // choosing the same file again is a change too
+async function onPick([picked]: File[]): Promise<void> {
   const kind = fileKind.value;
   if (!picked || !kind || !chosen.value) return;
   fileError.value = '';
@@ -305,7 +302,7 @@ function setVariable(position: number, value: unknown): void {
             size="small"
             :disabled="uploading"
             :data-testid="`flow-message-file-choose-${id}`"
-            @click="picker?.click()"
+            @click="picker?.open()"
           >
             <IonSpinner
               v-if="uploading"
@@ -356,14 +353,13 @@ function setVariable(position: number, value: unknown): void {
         >
           {{ fileError }}
         </p>
-        <input
+        <FilePicker
           ref="picker"
-          type="file"
-          hidden
+          :title="$t(file ? 'flow.message.fileChange' : 'flow.message.fileChoose')"
           :accept="HEADER_FILE_RULES[fileKind].accept"
-          :data-testid="`flow-message-file-input-${id}`"
-          @change="onPick"
-        >
+          :testid="`flow-message-file-input-${id}`"
+          @files="onPick"
+        />
       </div>
       <ValueBox
         v-for="(value, position) in chosen.variables"

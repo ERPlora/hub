@@ -8,7 +8,7 @@
 // there is something to do. The taxpayer is Invoicing's issuer, read and never asked here; a self-employed business
 // signs itself, a company names its legal representative and proves it. Every file is a PDF of 5 MB at most and
 // travels in the body; the Hub keeps none of them. A refusal is said by its code.
-import { formatDateTime, InlineFeedback, type InlineFeedbackTone } from '@erplora/ui/components';
+import { FilePicker, formatDateTime, InlineFeedback, type InlineFeedbackTone } from '@erplora/ui/components';
 import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -115,29 +115,25 @@ function errorText(error: unknown): string {
   return refusal(error, t('verifactu.grant.failed'))?.message ?? t('verifactu.grant.failed');
 }
 
-function onPick(name: RepresentationDocument, event: Event): void {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0] ?? null;
+function onPick(name: RepresentationDocument, [file]: File[]): void {
   problem.value = null;
-  // The same file can be picked again (after it was removed).
-  input.value = '';
-  if (file && file.size > MAX_DOCUMENT_BYTES) {
+  if (file.size > MAX_DOCUMENT_BYTES) {
     problem.value = t('verifactu.grant.tooLarge');
     return;
   }
   files[name] = file;
 }
 
-/** Each document's hidden file input, opened by its «Attach…» button. */
-const inputs: Partial<Record<RepresentationDocument, HTMLInputElement>> = {};
+/** Each document's file picker, opened by its «Attach…» button. */
+const pickers: Partial<Record<RepresentationDocument, { open: () => void }>> = {};
 
-function keepInput(name: RepresentationDocument, el: unknown): void {
-  if (el instanceof HTMLInputElement) inputs[name] = el;
-  else delete inputs[name];
+function keepPicker(name: RepresentationDocument, picker: unknown): void {
+  if (picker) pickers[name] = picker as { open: () => void };
+  else delete pickers[name];
 }
 
 function choose(name: RepresentationDocument): void {
-  inputs[name]?.click();
+  pickers[name]?.open();
 }
 
 async function downloadModel(): Promise<void> {
@@ -465,14 +461,13 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
               />
             </ion-button>
           </span>
-          <input
-            :ref="(el) => keepInput(name, el)"
-            type="file"
+          <FilePicker
+            :ref="(picker) => keepPicker(name, picker)"
+            :title="$t(`verifactu.grant.choose.${name}`)"
             accept=".pdf,application/pdf"
-            hidden
-            :data-testid="`verifactu-grant-file-${name}`"
-            @change="onPick(name, $event)"
-          >
+            :testid="`verifactu-grant-file-${name}`"
+            @files="onPick(name, $event)"
+          />
         </div>
       </div>
       <InlineFeedback

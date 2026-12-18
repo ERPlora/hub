@@ -11,7 +11,7 @@
 // It is kept encrypted in the hub's database and never shown again.
 // Outside Spain VeriFactu is not for the business: «VeriFactu is only for businesses in Spain.» is the one reason said,
 // with no authorisation to sign and no certificate to upload, only the certificate's state.
-import { formatDateTime, InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
+import { FilePicker, formatDateTime, InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonSegment, IonSegmentButton, IonSpinner } from '@ionic/vue';
@@ -44,7 +44,7 @@ const remove = useCommand('verifactu.certificate.remove');
 const busy = computed(() => upload.pending.value || remove.pending.value);
 const outsideSpain = computed(() => !!config.value?.live_blockers.some((reason) => reason.code === 'outside_spain'));
 
-const fileInput = useTemplateRef<HTMLInputElement>('fileInput');
+const certPicker = useTemplateRef<{ open: () => void }>('certPicker');
 const picked = shallowRef<File | null>(null);
 const password = shallowRef('');
 const problem = shallowRef<string | null>(null);
@@ -68,11 +68,9 @@ const proofNotice = computed(() => {
   return { tone: 'info' as const, text: t('verifactu.config.proof.untestedNote') };
 });
 
-function onPick(): void {
-  picked.value = fileInput.value?.files?.[0] ?? null;
+function onPick([file]: File[]): void {
+  picked.value = file;
   problem.value = null;
-  // The same file can be picked again (after fixing its password).
-  if (fileInput.value) fileInput.value.value = '';
 }
 
 async function uploadCertificate(): Promise<void> {
@@ -286,7 +284,7 @@ async function removeCertificate(): Promise<void> {
               fill="outline"
               data-testid="verifactu-config-cert-choose"
               :disabled="busy"
-              @click="fileInput?.click()"
+              @click="certPicker?.open()"
             >
               <HubIcon
                 slot="start"
@@ -298,14 +296,13 @@ async function removeCertificate(): Promise<void> {
               v-if="picked"
               data-testid="verifactu-config-cert-picked"
             >{{ picked.name }}</span>
-            <input
-              ref="fileInput"
-              type="file"
+            <FilePicker
+              ref="certPicker"
+              :title="$t('verifactu.config.choose')"
               accept=".p12,.pfx"
-              hidden
-              data-testid="verifactu-config-cert-file"
-              @change="onPick"
-            >
+              testid="verifactu-config-cert-file"
+              @files="onPick"
+            />
           </div>
           <ion-input
             type="password"

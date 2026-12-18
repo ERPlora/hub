@@ -4,6 +4,7 @@
 // business's approved ones the inbox can fill, read live from the WhatsApp inbox, with their loading, empty and
 // error states. A template with a photo, a video or a document at the top goes with a file (FLOW-F32):
 // its own, or the one chosen in the step, kept at once in the business's files.
+import { FilePicker } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import type { Step } from '../operations/document';
@@ -148,6 +149,19 @@ describe('MessageStepPanel: a file at the top of the template (FLOW-F32)', () =>
     await pickFile(s, video());
     expect(s.sent().at(-1)).toMatchObject({ method: 'POST', path: UPLOAD, body: { header_format: 'VIDEO', name: 'promo.mp4', content_base64: 'AAAAAAAAAAA=' } });
     expect(s.emitted().at(-1)!.params.template).toEqual({ name: 'promo_video', language: 'es', variables: [''], header_sample: 'f9' });
+  });
+
+  it('the file is chosen through a file picker named by its button, which opens it', async () => {
+    const s = await withFiles(chosenStep({ name: 'promo_video', language: 'es', variables: [''] }));
+    const picker = s.wrapper.getComponent(FilePicker);
+    expect([picker.props('title'), picker.props('accept'), picker.props('testid')]).toEqual(['Choose file', 'video/mp4', 'flow-message-file-input-s2']);
+    let opened = false;
+    s.find('flow-message-file-input-s2').element.addEventListener('click', () => { opened = true; });
+    await s.find('flow-message-file-choose-s2').trigger('click');
+    expect(opened).toBe(true);
+
+    const own = await withFiles(chosenStep({ name: 'carta_foto', language: 'es', variables: [] }));
+    expect(own.wrapper.getComponent(FilePicker).props('title')).toBe('Change file');
   });
 
   it('the file a step keeps is read by its id and named; changing the template lets it go', async () => {

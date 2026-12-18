@@ -10,7 +10,7 @@ from base import files
 from base.apps_on import active_apps
 from base.models import Hub
 from base.operations import answer_if_on, hub_id
-from base.schemas.files import FileListIn, FileListOut, FileOut, FileReadIn
+from base.schemas.files import FileListIn, FileListOut, FileOut, FileReadIn, FileRecentIn, FileRecentOut
 
 
 # ── Files ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -77,6 +77,38 @@ def file_list(ctx: OperationContext, data: FileListIn) -> dict:
         "can": can,
         "app_folders": shown,
     }
+
+
+@operation(
+    "base.file.recent",
+    kind="query",
+    permission=VIEW_FILES,
+    input=FileRecentIn,
+    output=FileRecentOut,
+    expose_api=True,
+    ai=AI(
+        description=(
+            "Finds the business's files in every folder at once: the newest first, or those with a word in their name "
+            "(«makro»), without minding capitals or accents; 50 at most, each with its whole path, size and date."
+        ),
+        asks={
+            "en": (
+                "which files did we upload lately?",
+                "look for the makro file in every folder",
+                "find the newest documents we keep",
+            ),
+            "es": (
+                "¿qué archivos hemos subido últimamente?",
+                "busca el archivo de makro en todas las carpetas",
+                "dame los documentos más recientes que guardamos",
+            ),
+        },
+    ),
+)
+def file_recent(ctx: OperationContext, data: FileRecentIn) -> dict:
+    """The newest files of every folder of the business's own files, or the ones whose name holds ``data.search``."""
+    with translation.override(ctx.language):
+        return {"files": files.listing.recent(storages["hub_files"], hub_id(ctx.scope), data.search)}
 
 
 @operation(

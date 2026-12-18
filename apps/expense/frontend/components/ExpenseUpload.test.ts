@@ -1,3 +1,4 @@
+import { FilePicker } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -16,6 +17,28 @@ describe('ExpenseUpload', () => {
       expect(s.wrapper.get('[data-testid="expense-file-input"]').attributes('multiple')).toBe('');
       expect(s.wrapper.get('[data-testid="expense-camera-input"]').attributes('capture')).toBe('environment');
     });
+  });
+
+  it('takes the documents and the camera photo through two file pickers named by their buttons', async () => {
+    const s = await mountExpense(ExpenseUpload);
+    const pickers = s.wrapper.findAllComponents(FilePicker).map((picker) => [
+      picker.props('title'), picker.props('accept'), picker.props('multiple'), picker.props('capture'), picker.props('testid'),
+    ]);
+    expect(pickers).toEqual([
+      ['Upload documents', 'application/pdf,image/*', true, undefined, 'expense-file-input'],
+      ['Take a photo', 'image/*', false, 'environment', 'expense-camera-input'],
+    ]);
+  });
+
+  it('opens the picker of each button', async () => {
+    const s = await mountExpense(ExpenseUpload);
+    const clicks: string[] = [];
+    for (const id of ['expense-file-input', 'expense-camera-input']) {
+      s.wrapper.get(`[data-testid="${id}"]`).element.addEventListener('click', () => clicks.push(id));
+    }
+    await s.wrapper.get('[data-testid="expense-upload"]').trigger('click');
+    await s.wrapper.get('[data-testid="expense-camera"]').trigger('click');
+    expect(clicks).toEqual(['expense-file-input', 'expense-camera-input']);
   });
 
   it('emits every picked file and clears the picker so another photo can follow', async () => {

@@ -1362,6 +1362,17 @@
         "generic": "Something went wrong. Try again."
       }
     },
+    "hubFiles": {
+      "title": "Hub files",
+      "close": "Close",
+      "search": "Search files…",
+      "folders": "Folders",
+      "recent": "Recent",
+      "crumbs": "Folders",
+      "loading": "Loading files…",
+      "noMatch": "No file matches “{search}”.",
+      "openFailed": "“{name}” could not be opened: {reason}"
+    },
     "help": {
       "open": "Help",
       "title": "Help · {app}",

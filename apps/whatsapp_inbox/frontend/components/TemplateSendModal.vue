@@ -7,10 +7,10 @@
 // (`whatsapp_inbox.template_sample.upload`, checked here first by type and size), shown with its thumbnail (`HeaderFilePreview`). «Send» goes through erplora.com (`whatsapp_inbox.message.send`) with a key
 // of its own, so pressing it again never sends twice; the dialog closes only when it was sent, and a
 // refusal (marketing without consent, erplora.com down) stays on top of it.
-import { FormModal } from '@erplora/ui/components';
+import { FilePicker, FormModal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonItem, IonLabel, IonRadio, IonRadioGroup, IonSpinner } from '@ionic/vue';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -35,7 +35,7 @@ const FILE_HEADERS: readonly string[] = ['IMAGE', 'VIDEO', 'DOCUMENT'];
 const MB = 1024 * 1024;
 const sample = ref<TemplateSampleOut | null>(null);
 const fileError = ref('');
-const picker = shallowRef<HTMLInputElement | null>(null);
+const picker = useTemplateRef<{ open: () => void }>('picker');
 
 const chosenId = ref('');
 const values = ref<string[]>([]);
@@ -69,10 +69,7 @@ function choose(id: unknown): void {
   fileError.value = '';
 }
 
-async function onPick(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = ''; // choosing the same file again is a change too
+async function onPick([file]: File[]): Promise<void> {
   const kind = fileKind.value;
   if (!file || !kind) return;
   fileError.value = '';
@@ -207,7 +204,7 @@ const canDismiss = useUnsavedFormOnOpen(
               size="small"
               :disabled="uploading"
               data-testid="whatsapp-inbox-template-file-choose"
-              @click="picker?.click()"
+              @click="picker?.open()"
             >
               <ion-spinner
                 v-if="uploading"
@@ -232,14 +229,13 @@ const canDismiss = useUnsavedFormOnOpen(
           >
             {{ fileError }}
           </p>
-          <input
+          <FilePicker
             ref="picker"
-            type="file"
-            hidden
+            :title="sample ? $t('whatsapp_inbox.templates.editor.changeFile') : $t('whatsapp_inbox.templates.editor.chooseFile')"
             :accept="SAMPLE_RULES[fileKind].accept"
-            data-testid="whatsapp-inbox-template-file-input"
-            @change="onPick"
-          >
+            testid="whatsapp-inbox-template-file-input"
+            @files="onPick"
+          />
         </div>
         <ion-input
           v-for="(value, index) in values"

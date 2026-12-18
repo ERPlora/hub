@@ -1,4 +1,4 @@
-import { DataTable } from '@erplora/ui/components';
+import { DataTable, FilePicker } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -57,6 +57,24 @@ describe('BankPage', () => {
     const label = (testid: string) => s.inDoc(testid)?.querySelector('ion-label')?.innerHTML;
     expect(label('bank-view-charges')).toBe('Charges');
     expect(label('bank-view-statements')).toBe('Statements');
+  });
+
+  it('takes the statement through a file picker named by the upload button, as a spreadsheet, a PDF or a photo', async () => {
+    const s = await setup();
+    const picker = s.wrapper.findAllComponents(FilePicker).find((one) => one.props('testid') === 'bank-statement-input');
+    expect([picker?.props('title'), picker?.props('accept'), picker?.props('multiple')]).toEqual([
+      'Upload a statement',
+      '.csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/pdf,image/*',
+      false,
+    ]);
+  });
+
+  it('opens the statement picker from the upload button', async () => {
+    const s = await setup();
+    let opened = false;
+    s.wrapper.get('[data-testid="bank-statement-input"]').element.addEventListener('click', () => { opened = true; });
+    await s.wrapper.get('[data-testid="bank-upload"]').trigger('click');
+    expect(opened).toBe(true);
   });
 
   it('reads a statement picked and asks to check its columns', async () => {
