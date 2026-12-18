@@ -11,6 +11,7 @@ from apps.cash_register.queries.sessions import find_session, hides_expected, li
 from apps.cash_register.queries.settings import current_settings
 from apps.cash_register.queries.unassigned import unassigned_lines
 from apps.cash_register.schemas.movements import MovementListIn, MovementPage
+from apps.sale.queries.payment_methods import method_display_name
 from base.system import app_name
 
 
@@ -22,7 +23,7 @@ def line_row(line: Line) -> dict:
         "amount": line.amount,
         "signed_amount": line.signed_amount,
         "method_type": line.method_type,
-        "method_name": line.method_name,
+        "method_name": method_display_name(line.method_name),
         "description": line.description,
         "app": line.app,
         "app_name": app_name(line.app),

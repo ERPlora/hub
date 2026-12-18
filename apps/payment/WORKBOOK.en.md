@@ -330,7 +330,7 @@ starts anything in another. This app listens to no other.
 Involved: FLOW-F21
 
 ### PAYMENT-F08 Edit, deactivate and reactivate a payment method
-<!-- from WORKBOOK.md sha256:a5a8baab5309 -->
+<!-- from WORKBOOK.md sha256:e2056cb3ebfd -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: Methods
@@ -353,7 +353,8 @@ If it fails: a name that another method already has is refused under Name. Deact
 one or activating an active one changes nothing and says why. A method is never deleted. Through the
 assistant, a name that matches several methods or none draws no card: the assistant says which ones fit
 and asks which one. The link of a method that no longer exists says "That payment method does not exist in this
-business." and leaves the list; whoever cannot change the methods sees the list, without the window.
+business." and leaves the list; whoever cannot change the methods sees the list, without the window, and the notice
+"You do not have permission to open this.".
 Involved: FLOW-F11, FLOW-F21
 
 ## Payments: what goes in and what comes out

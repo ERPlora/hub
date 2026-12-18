@@ -440,7 +440,8 @@ Entra: solo lo cambiado; el asistente nombra la regla por su código o su nombre
 tramos, su tarjeta dice cada tramo nuevo como al crearla (PRICING-F10).
 Sale: la regla y `pricing.rule.updated` (sin cambios, nada).
 Si falla: los mismos rechazos que al crear. El enlace de una regla que ya no existe dice «Esta regla de descuento no
-existe.» y deja la lista; quien no gestiona las tarifas ve la lista, sin la ventana.
+existe.» y deja la lista; quien no gestiona las tarifas ve la lista, sin la ventana, y el aviso
+«No tienes permiso para abrir esto.».
 Implicados: Inventario, Servicios, Clientes, Ventas
 
 ### PRICING-F12 Desactivar o reactivar una regla
@@ -869,7 +870,8 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
   tabla y el detalle; al borrar, el detalle vuelve a la lista. Las de la regla (desactivar, borrar), en `RulesTable`.
 - Las tres tablas llevan sus filtros detrás del embudo (el `filter` de cada columna), y
   las de tarifas y reglas abren con «Activas» elegido: su opción vacía («Todos») pide todas.
-- Listas en vivo con `useLiveList` (ventanas de 100 filas, cada una su suscripción) y `useServerTable`;
+- Listas en vivo con `useLiveList` (ventanas de 100 filas, cada una su suscripción) y `useServerTable`, los comunes
+  del Hub (`base/frontend/lib/`);
   escrituras con `useCommand`; formularios con `FormModal`, confirmaciones con `ConfirmDialog` y
   buscadores con `Combo` (productos y categorías de Inventario, servicios de Servicios, grupos de
   Clientes, por sus consultas).

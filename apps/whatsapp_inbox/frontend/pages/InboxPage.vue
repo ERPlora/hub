@@ -30,8 +30,8 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
 import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { formatMessageTime } from '../lib/format';
 import { nearCap, noAllowance } from '../lib/plan';
@@ -54,7 +54,7 @@ const locale = useLocale();
 const zone = useBusinessZone();
 const router = useRouter();
 
-const table = useServerTable({ sort: 'last_message_at', dir: 'desc' });
+const table = useServerTable({ sort: '-last_message_at', sortForm: 'split', maxSearch: 120 });
 const filters = ref<DataTableFilters>({});
 
 /** The table's filters as the query takes them: «unread» is a yes/no. */

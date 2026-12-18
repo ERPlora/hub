@@ -654,7 +654,8 @@ Pasos:
 3. Con más de un menú publicado, debajo hay una pestaña por menú, con su nombre y en el orden de la lista de menús, y se
    ve solo el elegido: al abrir, el primero. La dirección recuerda el menú abierto: al recargarla, al compartirla o
    desde un QR hecho con ella se abre ese mismo menú, y una que nombra un menú que ya no está publicado
-   abre el primero. Con un solo menú publicado no hay pestañas.
+   abre el primero. Con un solo menú publicado no hay pestañas. Si las pestañas no caben a lo ancho (en un móvil, con
+   varios menús), la fila empieza en la primera y se desliza de lado entera, y la del menú abierto se ve al abrir.
 4. Del menú que se ve: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y cada plato
    («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si lo tiene
    («+2,00 €») y sus alérgenos («Alérgenos: Gluten, Leche»).
@@ -1103,7 +1104,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   su HTML; cada menú es `components/PublicMenuCard.vue`, con `AllergenRow` de `@erplora/ui`. El interruptor del
   constructor es `components/PublishSwitch.vue`, con «Compartir y QR» (`combo-share`), que abre `QrCardsWindow` de la
   plataforma con la fuente `combo.qr.cards` y, al pie, `QrShareActions` con la dirección y las URLs de su imagen.
-- Lista en vivo con `useLiveList` + `useServerTable` (orden `sort` + `dir`), filtros de columna de
+- Lista en vivo con `useLiveList` + `useServerTable` comunes del Hub (`base/frontend/lib/`; orden `sort` + `dir`),
+  filtros de columna de
   `DataTable`; el constructor sigue `combo.combo.get` en vivo; escrituras con `useCommand`.
 - Formularios: `FormModal` para el menú; el plato y la elección se editan dentro del constructor.
   Confirmaciones con `ConfirmDialog`. Buscador de producto con `Combo`
@@ -1161,5 +1163,4 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 - Una bebida refrescante con azúcar añadido va al 21 % para llevar y al 10 % en el local, pero Impuestos
   no tiene una categoría de fábrica que lo distinga (`restaurant.drink` va igual en los dos): no se mapea.
   Si hace falta, Impuestos tendrá que crear la pareja y añadirse aquí a `TAKEAWAY_CATEGORY`.
-- `useServerTable`, `useLiveList` y `useT` están copiados en cada app; ya pedido en `UI-REQUESTS.md` que suban a
-  `@erplora/ui`.
+- `useT` está copiado en cada app; ya pedido en `UI-REQUESTS.md` que suba a `@erplora/ui`.

@@ -278,7 +278,7 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, Save
 Involved: BASE-F97, BASE-F119
 
 ### STAFF-F02 Edit a professional's record
-<!-- from WORKBOOK.md sha256:d5519edcae29 -->
+<!-- from WORKBOOK.md sha256:ae71285b6a5a -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
@@ -301,7 +301,8 @@ If it fails: the same refusals as when adding; "That staff member does not exist
 is no longer there (also if it was terminated); setting **Inactive** with pending or approved time off not
 yet ended: "That staff member has pending or approved time off that has not ended yet. Resolve it
 first.". The link of a record that is no longer there (also a terminated one) says "That staff member does not exist
-in this business." and leaves the list; whoever cannot edit records sees the list, without the window.
+in this business." and leaves the list; whoever cannot edit records sees the list, without the window, and the notice
+"You do not have permission to open this.".
 Involved: BASE-F119
 
 ### STAFF-F03 Link the record to an account of the business
@@ -329,7 +330,7 @@ link it at the same time; "That Hub user has no access to this business.".
 Involved: ATTENDANCE-F01, TASK-F03, BASE-F55
 
 ### STAFF-F04 Create, edit and retire a role
-<!-- from WORKBOOK.md sha256:a5fec112e865 -->
+<!-- from WORKBOOK.md sha256:b21fa581f3f4 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Roles
@@ -346,7 +347,7 @@ no permissions.
 If it fails: "A role with that name already exists." (case-insensitive), under the name, which goes as soon as
 the name is corrected and comes back if the next try is refused too; "That role does not exist in this business.",
 also from the link of a role that no longer exists, which leaves the list; whoever cannot manage the roles sees the
-list, without the window.
+list, without the window, and the notice "You do not have permission to open this.".
 Involved: TIP-F08
 
 ### STAFF-F05 Deactivate a professional

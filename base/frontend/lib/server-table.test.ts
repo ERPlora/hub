@@ -36,6 +36,27 @@ describe('useServerTable', () => {
     expect(table.params.value.sort).toBe('email');
   });
 
+  it('sends the column and its direction apart to a list read that takes them so', () => {
+    const { table } = setup({ sort: '-booked_at', sortForm: 'split' });
+    expect([table.sort.value, table.dir.value]).toEqual(['booked_at', 'desc']);
+    expect(table.params.value).toEqual({ sort: 'booked_at', dir: 'desc', limit: 50, offset: 0 });
+    table.goToPage(1);
+    table.search.value = 'ana';
+    table.setSort({ sort: 'name', dir: 'asc' });
+    expect(table.params.value).toEqual({ search: 'ana', sort: 'name', dir: 'asc', limit: 50, offset: 0 });
+    expect(table.query.value).toEqual({ search: 'ana', sort: 'name', dir: 'asc' });
+  });
+
+  it('cuts the search to the longest the list read takes; with no such limit it sends it whole', () => {
+    const cut = setup({ sort: 'name', maxSearch: 120 }).table;
+    cut.search.value = ` ${'x'.repeat(200)} `;
+    expect(cut.params.value.search).toBe('x'.repeat(120));
+    expect(cut.query.value.search).toBe('x'.repeat(120));
+    const whole = setup({ sort: 'name' }).table;
+    whole.search.value = 'x'.repeat(200);
+    expect(whole.params.value.search).toBe('x'.repeat(200));
+  });
+
   it('pages on the server; a new page size goes back to the first page', () => {
     const { table } = setup();
     table.goToPage(2);

@@ -246,7 +246,8 @@ solapan (o uno cruza la medianoche sobre otro); ajusta las horas para que no se 
 tramos por día.». El motivo se quita en cuanto se cambia una hora de los tramos o se añade o se quita una
 línea, sin volver a pulsar «Guardar día», y vuelve si el siguiente intento también se rechaza. Una línea a
 medias no se envía: «Indica la hora de apertura y cierre, o márcalo como cerrado».
-Quien no puede cambiar el horario ve la tabla, sin la ventana, también desde un enlace.
+Quien no puede cambiar el horario ve la tabla, sin la ventana, también desde un enlace, que avisa
+«No tienes permiso para abrir esto.».
 Implicados: Citas y Reservas (leen el horario en la reserva siguiente)
 
 ### SCHEDULE-F03 Confirmar la semana por defecto
@@ -463,7 +464,7 @@ Guardar sin cambiar nada no avisa.
 Si falla: los mismos rechazos que al crearlo (la fecha de otro día especial, el rango de otro cambio) y, si
 otra persona lo borró mientras tanto, «Ese día especial no existe en este negocio.» o «Ese cambio temporal no
 existe en este negocio.», que dice también el enlace de uno que ya no existe, y deja la lista; quien no puede
-cambiar el horario ve la lista, sin la ventana.
+cambiar el horario ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
 Por el asistente, un nombre o una fecha que valen para varios o para ninguno no sacan la
 tarjeta: te dice cuáles encajan, o que no existe, y te pregunta cuál.
 Implicados: Citas, Reservas
@@ -697,7 +698,8 @@ horario» de «Termina de configurar tu negocio» (SCHEDULE-F03).
   pestañas son las entradas del `navigation` de `apps.py` que la persona puede abrir (`useAppTabs`).
 - Horario lee `schedule.week.get` (la semana ya plegada y girada por el servidor) y edita con
   `schedule.week.set_day`; Días especiales, `schedule.special_day.list` y `schedule.override.list` con
-  `useLiveList` (ventanas de 100) y `useServerTable`; las escrituras, con `useCommand`.
+  `useLiveList` (ventanas de 100) y `useServerTable`, los comunes del Hub (`base/frontend/lib/`); las escrituras, con
+  `useCommand`.
 - Cada vista enseña una sola tabla con `fill`, que llega hasta la barra de pestañas. Días especiales separa sus dos
   listas con `ViewTabs` de `@erplora/ui` y la pestaña en la dirección (`useViewQuery`, `?view=overrides`), no con
   una entrada más en el menú de la app: cada palabra del menú nombra también la app para el asistente. Cada lista

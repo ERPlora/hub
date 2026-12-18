@@ -455,7 +455,7 @@ clock is not on: the distribution comes from the clocked working days.".
 Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day
-<!-- from WORKBOOK.md sha256:8d961799e67a -->
+<!-- from WORKBOOK.md sha256:d63908eb6cac -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
@@ -467,7 +467,12 @@ Steps:
 3. To correct something of an approved day, press "Reopen": "Distribution reopened." shows; correct it and approve it
    again.
 In: the day's tips, declarations, sales and clocked working days of the whole team, even when whoever approves cannot
-see every sale or working day, and the current rules. The day runs from 00:00 to 24:00 in the business's time.
+see every sale or working day, and the current rules. A working day that runs past midnight belongs wholly to the day
+it began on, as in Time clock (ATTENDANCE-F01), and so do the tips recorded while it lasts: those of its person and, if
+the tip's person has no open working day or the tip is the pool's, those recorded while some working day of the team
+begun the day before is still open (a forgotten one, pending review, no longer counts). The others belong to the day
+they are recorded on, from 00:00 to 24:00 in the business's time. The Report, the list of tips and My tips count each
+tip on the day it is recorded.
 Out: each person's share, fixed (announces: `tip.pool.settled`, `tip.pool.reopened`): their tips, what they declared,
 what they put in, what they receive and what they are left with; changing the rules later does not touch it, and it goes
 into the pending payouts (TIP-F12). While the day is approved, its tips are not recorded, adjusted or voided, nor is
@@ -482,7 +487,7 @@ on: the distribution comes from the clocked working days."; approving a day up t
 distribution rules (they belonged to whoever served), "That day already has tips paid out."; reopening a day not
 approved, "That day is not distributed."; reopening a day where someone of its distribution has already been paid, "That
 day already has tips paid out.".
-Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
+Involved: TIP-F10, TIP-F12, ATTENDANCE-F01, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
 <!-- from WORKBOOK.md sha256:fd0118bf1308 -->

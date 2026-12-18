@@ -523,7 +523,7 @@ If it fails: the refusals of the product's edit form.
 Involved: SALE-F01, TAX-F01
 
 ### INVENTORY-F06 Create and edit a category
-<!-- from WORKBOOK.md sha256:3cff6567701c -->
+<!-- from WORKBOOK.md sha256:8ffbf5f80a54 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -545,7 +545,7 @@ reads it for the till's category strip, and Kitchen to choose what it sends to e
 category is not turned off: it is created, edited or deleted.
 If it fails: "Save" is off without a Name. A refusal shows inside the panel, with its reason. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 The link of a category that no longer exists says "This category no longer exists." and leaves the list; whoever
-cannot change categories sees the list, without the window.
+cannot change categories sees the list, without the window, and the notice "You do not have permission to open this.".
 Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Delete a category

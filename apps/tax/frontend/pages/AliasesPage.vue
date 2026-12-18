@@ -12,8 +12,8 @@ import AliasCreateModal from '../components/AliasCreateModal.vue';
 import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
 import { useListErrors } from '../composables/useListErrors';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { categoryFilter } from '../lib/pickers';
 import type { AliasListIn, AliasOut, AliasSource } from '../operations/aliases';
@@ -28,7 +28,7 @@ const canManage = computed(() => session.can('tax.manage'));
 const t = useT();
 const client = useLiveClient();
 
-const table = useServerTable({ sort: 'alias' });
+const table = useServerTable({ sort: 'alias', sortForm: 'split', maxSearch: 120 });
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));

@@ -2,8 +2,12 @@
 // DateTimeField) as a person does: a tap on the field opens Ionic's calendar or time wheel in the middle of the screen;
 // the person moves to the month and taps the day, or takes the hour, the minute and AM/PM and presses Done; Clear empties
 // a field that is not required. The field then shows the value in the app's language.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { HUB_DIR } from './paths';
 import { settled } from './still';
 
 /** Opens the picker of `field`: the ion-datetime of the popover it presents (Ionic hides the inline popovers that are
@@ -93,13 +97,33 @@ export async function pickDay(page: Page, field: Locator, day: string): Promise<
   await expect(picker).toBeHidden();
 }
 
+/** A wheel of Ionic's picker, by what it holds. */
+type Wheel = 'year' | 'hour' | 'minute' | 'dayPeriod';
+
+/** The English name Ionic gives each wheel; the shell renames it in the page's language (`ionicLabels`). */
+const IONIC_WHEEL_NAMES: Record<Wheel, string> = {
+  year: 'Select a year',
+  hour: 'Select an hour',
+  minute: 'Select a minute',
+  dayPeriod: 'Select a day period',
+};
+
+const shellNames = (language: 'en' | 'es'): Record<Wheel, string> =>
+  JSON.parse(readFileSync(join(HUB_DIR, 'packages', 'ui', 'src', 'shell', 'locales', `${language}.json`), 'utf8')).ionicLabels;
+
+/** A selector of the wheel `column` of a picker, whatever language names it. */
+export function wheelNamed(column: Wheel): string {
+  const names = new Set([IONIC_WHEEL_NAMES[column], shellNames('en')[column], shellNames('es')[column]]);
+  return `:is(${[...names].map((name) => `ion-picker-column[aria-label="${name}"]`).join(', ')})`;
+}
+
 /** Taps the option of the wheel `column` that reads `text` until the wheel holds it: in its middle (`option-active`) and
  *  taken as its value (the `active` part). The first alone is not enough: an option let go keeps it a moment longer.
  *  A quarter of a second after a wheel last scrolls it takes the option then in its middle, undoing a tap made
  *  meanwhile: AM or PM redraws the hours and scrolls their wheel, so the hour tapped right after it is lost, and is
  *  tapped again as a person would. */
-export async function spin(picker: Locator, column: string, text: string): Promise<void> {
-  const wheel = picker.locator(`ion-picker-column[aria-label="${column}"]`);
+export async function spin(picker: Locator, column: Wheel, text: string): Promise<void> {
+  const wheel = picker.locator(wheelNamed(column));
   const option = wheel.locator('ion-picker-column-option').filter({ hasText: new RegExp(`^${text}$`) });
   const held = wheel.locator('ion-picker-column-option.option-active[part~="active"]');
   await expect(async () => {
@@ -114,10 +138,10 @@ export async function spin(picker: Locator, column: string, text: string): Promi
 export async function pickTime(page: Page, field: Locator, time: string): Promise<void> {
   const picker = await openPicker(page, field, 'time');
   const [hours, minutes] = time.split(':').map(Number);
-  const halves = (await picker.locator('ion-picker-column[aria-label="Select a day period"]').count()) > 0;
-  if (halves) await spin(picker, 'Select a day period', hours < 12 ? 'AM' : 'PM');
-  await spin(picker, 'Select an hour', halves ? String(hours % 12 || 12) : String(hours).padStart(2, '0'));
-  await spin(picker, 'Select a minute', String(minutes).padStart(2, '0'));
+  const halves = (await picker.locator(wheelNamed('dayPeriod')).count()) > 0;
+  if (halves) await spin(picker, 'dayPeriod', hours < 12 ? 'AM' : 'PM');
+  await spin(picker, 'hour', halves ? String(hours % 12 || 12) : String(hours).padStart(2, '0'));
+  await spin(picker, 'minute', String(minutes).padStart(2, '0'));
   await confirm(picker);
   const locale = halves ? 'en-US' : ((await page.locator('html').getAttribute('lang')) ?? 'en-US');
   await expect(field.locator('input')).toHaveValue(timeAsShown(time, locale));
