@@ -14,8 +14,8 @@ llega por `/internal` (el contrato está en «Para quien lo mantiene» del WORKB
 
 ## Qué hace hoy
 
-- **El número** (F01, F02, F13): conectarlo con la ventana de Meta, volver a conectarlo o desconectarlo desde
-  Ajustes, y ver el consumo del mes con su aviso desde el 80 % y el tope que corta los envíos.
+- **El número** (F01, F02): conectarlo con la ventana de Meta, volver a conectarlo o desconectarlo desde
+  Ajustes, que recuerdan que los mensajes los cobra Meta al negocio.
 - **La bandeja** (F03–F09, F32–F38): recibir, leer, ver adjuntos, contestar con texto o plantilla, saber si llegó y
   se leyó, asignar, cambiar el estado, dejar notas internas, unir la conversación a una ficha o crearla, y ver quién
   espera respuesta (la campana y los avisos del dispositivo). Lo que se contesta desde el móvil también se ve.

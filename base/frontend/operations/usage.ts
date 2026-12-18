@@ -64,20 +64,6 @@ export interface ActivityUsage {
   day: string | null;
 }
 
-/** `base.PlanMeterOut`: what an app on says its plan includes this month (`base.home.plan_meters`). */
-export interface PlanMeter {
-  /** The app it is of. */
-  key: string;
-  /** What it is called, in the person's language. */
-  label: string;
-  /** How much of it is spent; null: not measured yet, or it could not be read. */
-  used: number | null;
-  /** How much the plan includes; 0: the plan includes none; null: as above. */
-  limit: number | null;
-  /** False when its app could not be read now. */
-  available: boolean;
-}
-
 /** `base.PlanUsageOut`: System › «Usage and plan». A figure not measured yet is null, never a zero. */
 export interface PlanUsage {
   /** Whether the Hub has the business's plan from erplora.com yet. */
@@ -96,7 +82,6 @@ export interface PlanUsage {
   connections: ConnectionsUsage;
   requests: RequestsUsage;
   activity: ActivityUsage;
-  meters: PlanMeter[];
 }
 
 /** `base.AssistantUsageOut`: this month's messages of the assistant, as erplora.com counts them. */

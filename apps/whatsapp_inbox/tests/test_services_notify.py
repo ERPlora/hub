@@ -19,7 +19,6 @@ from live.models import OutboxEvent
 from live.operations import get
 
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
-from apps.whatsapp_inbox.services.sending import NO_PLAN_MESSAGES
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, NOW, A, connect, ctx_for, receive, run, system, template
 from base.sensitive import DATA_PERMISSIONS
 from base.tenancy.context import current_alias
@@ -155,22 +154,12 @@ def test_an_erased_conversation_is_no_conversation():
     assert refused.value.code == "whatsapp_inbox.no_conversation"
 
 
-def test_the_month_spent_sends_nothing():
-    ready(monthly_limit=150, monthly_usage=150)
-    with pytest.raises(Conflict) as refused:
-        notify({"phone": ANA, "text": TEXT})
-    assert refused.value.code == "whatsapp_inbox.cap_reached"
-    assert not Message.objects.filter(direction="outbound").exists()
-
-
-def test_a_plan_without_messages_says_so_instead_of_until_next_month():
-    """hub#158: with a plan of 0 messages the refusal names the plan, as the inbox's own send does."""
-    ready(monthly_limit=0, monthly_usage=0)
-    with pytest.raises(Conflict) as refused:
-        notify({"phone": ANA, "text": TEXT})
-    assert refused.value.code == "whatsapp_inbox.cap_reached"
-    assert refused.value.message == str(NO_PLAN_MESSAGES)
-    assert not Message.objects.filter(direction="outbound").exists()
+def test_a_photo_that_still_names_a_plan_without_messages_sends_all_the_same():
+    """Meta charges the business for its messages: whatever erplora.com of before says of the plan, it is sent."""
+    ready(monthly_limit=0, monthly_usage=0, usage_month="2026-10")
+    out = notify({"phone": ANA, "text": TEXT})
+    assert out.status == "queued"
+    assert Message.objects.filter(direction="outbound").count() == 1
 
 
 def test_a_number_not_connected_sends_nothing():
@@ -188,7 +177,7 @@ def test_another_business_goes_by_its_own_number(hub_a, hub_b):
     with use_hub(hub_a):
         system(
             "whatsapp_inbox.channel.sync",
-            {"version": 1, "status": "connected", "phone_number": "+34910000000", "monthly_limit": 150,
+            {"version": 1, "status": "connected", "phone_number": "+34910000000",
              "templates": [template("recordatorio"), template("promo", category="MARKETING", variables=0, body="¡Oferta!")]},
             Scope("host", hub_a.slug),
         )

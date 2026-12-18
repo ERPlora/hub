@@ -185,10 +185,10 @@ def test_the_status_body_moves_through_meta_s_four_statuses():
 
 def test_the_channel_body_carries_a_version_and_maybe_the_templates():
     body = ChannelSyncIn.model_validate({"version": 3, "status": "connected"})
-    assert (body.templates, body.monthly_limit, body.usage_month) == (None, 0, "")
-    assert "usage_month" in errors(
-        ChannelSyncIn, {"version": 1, "status": "connected", "usage_month": "10/2026"}
-    )
+    assert body.templates is None
+    # What erplora.com of before still sends of the plan's messages is no field, whatever it says.
+    old = ChannelSyncIn.model_validate({"version": 3, "status": "connected", "monthly_limit": 0, "usage_month": "10/2026"})
+    assert not {"monthly_limit", "monthly_usage", "usage_month"} & set(old.model_dump())
     assert "version" in errors(ChannelSyncIn, {"version": -1, "status": "connected"})
     assert "templates.0.category" in errors(
         ChannelSyncIn,

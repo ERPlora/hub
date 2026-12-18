@@ -1,5 +1,5 @@
-"""The business's number as erplora.com syncs it (WHATSAPP_INBOX-F13, F27, F28): its status, its version, its month
-and its templates, each business in its own database.
+"""The business's number as erplora.com syncs it (WHATSAPP_INBOX-F27, F28): its status, its version and its
+templates, each business in its own database.
 """
 
 from apps.whatsapp_inbox.models.channel import Channel
@@ -10,25 +10,13 @@ from base.tenancy.context import use_hub
 pytestmark = HUB_DB
 
 
-# ── WHATSAPP_INBOX-F13, F27, F28 The channel and its templates ─────────────────────────────────
+# ── WHATSAPP_INBOX-F27, F28 The channel and its templates ──────────────────────────────────────
 
 
 def test_the_channel_follows_erplora_s_newest_version():
     assert connect(version=2).applied is True
     channel = Channel.objects.get()
-    assert (
-        channel.status,
-        channel.phone_number,
-        channel.monthly_limit,
-        channel.monthly_usage,
-        channel.version,
-    ) == (
-        "connected",
-        "+34910000000",
-        150,
-        10,
-        2,
-    )
+    assert (channel.status, channel.phone_number, channel.version) == ("connected", "+34910000000", 2)
     assert channel.synced_at == NOW
     stale = connect(version=2, status="reconnect_needed")
     assert stale.model_dump() == {"applied": False, "version": 2}
@@ -37,6 +25,15 @@ def test_the_channel_follows_erplora_s_newest_version():
     assert connect(version=3, status="reconnect_needed").applied is True
     assert Channel.objects.get().status == "reconnect_needed"
     assert len(events("whatsapp_inbox.channel.synced")) == 2
+
+
+def test_a_photo_that_still_carries_the_plan_s_message_figures_is_applied_without_them():
+    """erplora.com of before still sends how many messages the plan includes and has spent: the Hub takes the rest of
+    the photo and keeps nothing of them, since nobody counts WhatsApp messages any more."""
+    assert connect(version=1, monthly_limit=0, monthly_usage=0, usage_month="2026-10").applied is True
+    channel = Channel.objects.get()
+    assert (channel.status, channel.phone_number, channel.version) == ("connected", "+34910000000", 1)
+    assert not {"monthly_limit", "monthly_usage", "usage_month"} & {field.name for field in Channel._meta.get_fields()}
 
 
 def channel_of(scope):
@@ -48,8 +45,8 @@ def test_each_business_keeps_its_own_number_and_its_own_version(hub_a, hub_b):
     from live.context import Scope
 
     with use_hub(hub_a):
-        assert system("whatsapp_inbox.channel.sync", {"version": 50, "status": "connected", "phone_number": "+34910000000", "monthly_limit": 150}, Scope("host", hub_a.slug)).applied is True
-        assert system("whatsapp_inbox.channel.sync", {"version": 60, "status": "reconnect_needed", "phone_number": "+34910000000", "monthly_limit": 150}, Scope("host", hub_a.slug)).applied is True
+        assert system("whatsapp_inbox.channel.sync", {"version": 50, "status": "connected", "phone_number": "+34910000000"}, Scope("host", hub_a.slug)).applied is True
+        assert system("whatsapp_inbox.channel.sync", {"version": 60, "status": "reconnect_needed", "phone_number": "+34910000000"}, Scope("host", hub_a.slug)).applied is True
     with use_hub(hub_b):
         b = {"version": 120, "status": "not_connected", "phone_number": "", "display_name": ""}
         assert system("whatsapp_inbox.channel.sync", b, Scope("host", hub_b.slug)).applied is True
@@ -58,26 +55,25 @@ def test_each_business_keeps_its_own_number_and_its_own_version(hub_a, hub_b):
 
     with use_hub(hub_a):
         a_now = channel_of(Scope("host", hub_a.slug))
-        assert (a_now.status, a_now.phone_number, a_now.monthly_limit) == ("reconnect_needed", "+34910000000", 150)
+        assert (a_now.status, a_now.phone_number) == ("reconnect_needed", "+34910000000")
     with use_hub(hub_b):
         b_now = channel_of(Scope("host", hub_b.slug))
-        assert (b_now.status, b_now.phone_number, b_now.monthly_limit) == ("not_connected", "", 0)
+        assert (b_now.status, b_now.phone_number) == ("not_connected", "")
 
 
 @HUB_DB
-def test_only_the_business_with_its_number_connected_may_send_and_its_month_is_its_own(hub_a, hub_b):
+def test_only_the_business_with_its_number_connected_may_send(hub_a, hub_b):
     from live.context import Scope
 
     with use_hub(hub_a):
         system(
             "whatsapp_inbox.channel.sync",
-            {"version": 1, "status": "connected", "phone_number": "+34910000000", "monthly_limit": 150, "monthly_usage": 150, "usage_month": "2026-10"},
+            {"version": 1, "status": "connected", "phone_number": "+34910000000"},
             Scope("host", hub_a.slug),
         )
         conversation = receive("wamid.1", "34600111222", scope=Scope("host", hub_a.slug))
         ref = {"id": str(conversation.conversation_id)}
         a = run("whatsapp_inbox.conversation.detail", ref, ctx_for(scope=Scope("host", hub_a.slug)))
-        a_month = run("whatsapp_inbox.conversation.summary", {}, ctx_for(scope=Scope("host", hub_a.slug)))
     with use_hub(hub_b):
         other = receive("wamid.2", "34600222111", scope=Scope("host", hub_b.slug))
         b = run(
@@ -85,9 +81,8 @@ def test_only_the_business_with_its_number_connected_may_send_and_its_month_is_i
             {"id": str(other.conversation_id)},
             ctx_for(scope=Scope("host", hub_b.slug)),
         )
-        b_month = run("whatsapp_inbox.conversation.summary", {}, ctx_for(scope=Scope("host", hub_b.slug)))
-    assert (a.send_blocked, b.send_blocked) == ("cap_reached", "not_connected")
-    assert (a_month.cap_reached, b_month.cap_reached) == (True, False)
+    assert (a.can_send, a.send_blocked) == (True, None)
+    assert (b.can_send, b.send_blocked) == (False, "not_connected")
 
 
 @HUB_DB

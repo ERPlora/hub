@@ -142,11 +142,10 @@ def test_the_detail_says_whether_the_window_is_open_and_whether_it_can_send(thre
         run("whatsapp_inbox.conversation.detail", {"conversation": "Ana"}).can_send
         is True
     )
+    # However many messages went this month and whatever plan erplora.com of before still names, it sends.
     connect(version=2, monthly_limit=10, monthly_usage=10, usage_month="2026-10")
-    assert (
-        run("whatsapp_inbox.conversation.detail", {"conversation": "Ana"}).send_blocked
-        == "cap_reached"
-    )
+    detail = run("whatsapp_inbox.conversation.detail", {"conversation": "Ana"})
+    assert (detail.can_send, detail.send_blocked) == (True, None)
 
 
 def test_the_detail_says_when_there_is_no_saas_to_send_through(three, settings):
@@ -222,7 +221,6 @@ def test_the_summary_counts_who_waits(three):
         "open": 2,
         "unread_conversations": 2,
         "awaiting_reply": 2,
-        "cap_reached": False,
     }
 
 
@@ -347,19 +345,18 @@ def test_templates_sort_by_the_column_asked_both_ways():
 
 def test_the_channel_before_erplora_speaks_and_after():
     empty = run("whatsapp_inbox.channel.get", {}, ctx_for("hub_employee"))
-    assert (empty.status, empty.monthly_limit, empty.cap_reached, empty.synced_at) == (
-        "not_connected",
-        0,
-        False,
-        None,
-    )
+    assert (empty.status, empty.phone_number, empty.synced_at) == ("not_connected", "", None)
     assert empty.manage_url
-    connect(version=1, monthly_limit=150, monthly_usage=150, usage_month="2026-09")
-    september = run("whatsapp_inbox.channel.get", {})
-    # Last month's figure is nothing spent this month.
-    assert (september.monthly_usage, september.cap_reached) == (0, False)
-    connect(version=2, monthly_limit=150, monthly_usage=150, usage_month="2026-10")
-    assert run("whatsapp_inbox.channel.get", {}).cap_reached is True
+    connect(version=1)
+    connected = run("whatsapp_inbox.channel.get", {})
+    # Meta charges the business for its messages: the number says nothing of a plan's messages.
+    assert connected.model_dump() == {
+        "status": "connected",
+        "phone_number": "+34910000000",
+        "display_name": "Peluquería Ana",
+        "synced_at": NOW,
+        "manage_url": "https://erplora.com",
+    }
 
 
 def test_the_team_is_the_people_of_this_business(make_user):

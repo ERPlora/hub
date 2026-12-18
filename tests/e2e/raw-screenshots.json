@@ -163,8 +163,7 @@
   "whatsapp-inbox-connect.spec.ts": 1,
   "whatsapp-inbox-erplora.spec.ts": 2,
   "whatsapp-inbox-media.spec.ts": 1,
-  "whatsapp-inbox-plan-cap.spec.ts": 5,
   "whatsapp-inbox-templates.spec.ts": 1,
-  "whatsapp-inbox.spec.ts": 2,
+  "whatsapp-inbox.spec.ts": 1,
   "whatsapp-internal.spec.ts": 1
 }

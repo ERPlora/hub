@@ -74,9 +74,7 @@ RECIPES = [
                 "Checks that exactly that number has a WhatsApp conversation with your business."
             ),
             "appointment.appointment.get": _("Reads the appointment, for its day, time, service and professional."),
-            "whatsapp_inbox.message.notify": _(
-                "Sends the customer the WhatsApp, only in their own conversation and within your plan's messages."
-            ),
+            "whatsapp_inbox.message.notify": _("Sends the customer the WhatsApp, only in their own conversation."),
         },
     },
     {
@@ -133,9 +131,7 @@ RECIPES = [
             "whatsapp_inbox.conversation.by_phone": _(
                 "Checks that exactly that number has a WhatsApp conversation with your business."
             ),
-            "whatsapp_inbox.message.notify": _(
-                "Sends the guest the WhatsApp, only in their own conversation and within your plan's messages."
-            ),
+            "whatsapp_inbox.message.notify": _("Sends the guest the WhatsApp, only in their own conversation."),
         },
     },
 ]
@@ -157,7 +153,7 @@ RECIPES = [
 # change it: each app takes that card before any name, and refuses a booking that is not theirs.
 
 #: Sends to exactly the customer who wrote, in her own conversation (FLOW-F31).
-_SEND_REASON = _("Sends the customer the WhatsApp, only in her own conversation and within your plan's messages.")
+_SEND_REASON = _("Sends the customer the WhatsApp, only in her own conversation.")
 _READ_REASON = _("Reads the message the customer wrote, the number of her conversation and what to call her.")
 _FLAG_REASON = _(
     "Marks her conversation “Needs attention” when it cannot answer her, so somebody of your team does."

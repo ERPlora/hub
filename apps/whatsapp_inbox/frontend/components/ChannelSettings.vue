@@ -1,16 +1,14 @@
 <script setup lang="ts">
-// The body of «Channel settings» (WHATSAPP_INBOX-F01, F02, F13, F27…F31), mounted only for whoever
+// The body of «Channel settings» (WHATSAPP_INBOX-F01, F02, F27…F31), mounted only for whoever
 // configures. The number lives in erplora.com (the WhatsApp Business account and Meta's permission): «Your
 // number» shows what it reports — connected with the number and the name, not connected or to reconnect — and
-// connects, reconnects or disconnects it through erplora.com (NumberConnection); «This month» — messages sent against the plan's,
-// the cap when reached, that the plan includes none (0), or that erplora.com has not said it yet, and
-// «Upgrade plan» (erplora.com's plans) at the cap —; «Meta templates» — the live `whatsapp_inbox.template.list` with
+// connects, reconnects or disconnects it through erplora.com (NumberConnection); «Meta templates» — the live
+// `whatsapp_inbox.template.list` with
 // Name, Language, Category, Status in Meta (Meta's reason, where it is on its way to Meta, and that one made in
 // WhatsApp Manager the Hub cannot fill is not sent nor edited here) and Text;
 // «Add template» and a row open the form (F29, F30), a template at its own address over the list, Delete asks first
-// (F31), «Send to Meta again» hands over again what did not get there. Between the month and the templates, «What do you use it for?» (AutoReplyCards,
-// F14–F18), only for a business with Citas or Reservas on. «Upgrade plan» sells, so only to the owner and on the web
-// (`useMayBuy`), and goes with the pass (`PlanUpgradeLink`).
+// (F31), «Send to Meta again» hands over again what did not get there. Between the number and the templates, «What do
+// you use it for?» (AutoReplyCards, F14–F18), only for a business with Citas or Reservas on.
 import {
   ConfirmDialog,
   type DataTableAction,
@@ -18,15 +16,12 @@ import {
   DataTable,
   EmptyState,
   InlineFeedback,
-  UsageMeter,
   useRecordWindow,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
-import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
-import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
 import AutoReplyCards from './AutoReplyCards.vue';
 import NumberConnection from './NumberConnection.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
@@ -34,15 +29,11 @@ import TemplateFormModal from './TemplateFormModal.vue';
 import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../../../../base/frontend/lib/translate';
-import { nearCap, noAllowance } from '../lib/plan';
 import type { TemplateListIn, TemplateOut } from '../operations/templates';
 
 const t = useT();
 const session = useSession();
-const mayBuy = useMayBuy();
 const { data: channel, error: channelError } = useLive('whatsapp_inbox.channel.get', {});
-// From 80 % of the month's messages, how many are left (WHATSAPP_INBOX-F13).
-const left = computed(() => nearCap(channel.value));
 const canBook = computed(() =>
   (session.me.value?.apps ?? []).some((app) => ['appointment', 'reservation'].includes(app.label) && app.state === 'on'),
 );
@@ -181,55 +172,6 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
       </p>
     </section>
 
-    <section
-      v-if="channel"
-      class="wa-settings__block"
-      data-testid="whatsapp-inbox-settings-month"
-    >
-      <h2>{{ $t('whatsapp_inbox.settings.month') }}</h2>
-      <p
-        v-if="channel.synced_at === null"
-        class="wa-settings__hint"
-      >
-        {{ $t('whatsapp_inbox.settings.notReported') }}
-      </p>
-      <p
-        v-else-if="noAllowance(channel)"
-        class="wa-settings__warning"
-      >
-        {{ $t('whatsapp_inbox.settings.notIncluded') }}
-      </p>
-      <template v-else>
-        <UsageMeter
-          :label="t('whatsapp_inbox.settings.sent')"
-          :value="channel.monthly_usage"
-          :max="channel.monthly_limit"
-          :hint="t('whatsapp_inbox.settings.usage', { used: channel.monthly_usage, count: channel.monthly_limit })"
-        />
-        <p
-          v-if="channel.cap_reached"
-          class="wa-settings__warning"
-        >
-          {{ $t('whatsapp_inbox.settings.capReached') }}
-        </p>
-        <p
-          v-else-if="left"
-          class="wa-settings__warning"
-          data-testid="whatsapp-inbox-settings-near-cap"
-        >
-          {{ $t('whatsapp_inbox.settings.nearCap', { left: left.left, limit: left.limit }, left.left) }}
-        </p>
-      </template>
-      <PlanUpgradeLink
-        v-if="mayBuy && (channel.cap_reached || left) && channel.plans_url"
-        class="wa-settings__upgrade"
-        data-testid="whatsapp-inbox-settings-upgrade"
-        :url="channel.plans_url"
-      >
-        {{ $t('whatsapp_inbox.upgradePlan') }}
-      </PlanUpgradeLink>
-    </section>
-
     <!-- «What do you use it for?» (F14–F18): only where an answer can book, so nobody else asks Automatizaciones. -->
     <AutoReplyCards v-if="canBook" />
 
@@ -326,15 +268,5 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
 .wa-settings__hint {
   color: var(--ion-color-medium-shade);
   margin: 0 0 0.5rem;
-}
-.wa-settings__warning {
-  color: var(--ion-color-warning-shade);
-  font-weight: 600;
-}
-.wa-settings__upgrade {
-  display: inline-block;
-  margin-top: 0.25rem;
-  color: var(--ion-color-primary);
-  font-weight: 600;
 }
 </style>

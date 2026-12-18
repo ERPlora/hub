@@ -46,7 +46,6 @@ from . import (
     device_notices as device_notices,
     mandatory_apps as mandatory_apps,
     module_hooks as module_hooks,
-    plan_meters as plan_meters,
     setup_steps as setup_steps,
     shown_modules as shown_modules,
     step_conditions as step_conditions,

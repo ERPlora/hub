@@ -77,7 +77,7 @@ describe('inErplora, a cold Python process of erplora.com', () => {
 
   it("runs Python in erplora.com's checkout, on the run's database, with this Hub as its Hub", () => {
     processesSee(inATestOf(180_000));
-    inErplora(['manage.py', 'shell', '-c', 'print("{}")'], { WA_LIMIT: '0' });
+    inErplora(['manage.py', 'shell', '-c', 'print("{}")'], { E2E_FLAG: '1' });
     expect(execFileSync).toHaveBeenCalledWith('uv', ['run', 'python', 'manage.py', 'shell', '-c', 'print("{}")'], {
       cwd: resolve('erplora-checkout'),
       encoding: 'utf8',
@@ -85,7 +85,7 @@ describe('inErplora, a cold Python process of erplora.com', () => {
         DEBUG: 'True',
         DB_NAME: 'saas_e2e_checkout',
         HUB_INTERNAL_URL: `http://127.0.0.1:${STACK.hubPort}`,
-        WA_LIMIT: '0',
+        E2E_FLAG: '1',
       }),
     });
   });
@@ -153,8 +153,8 @@ const ERPLORA_PROCESSES: Record<string, number> = {
 };
 
 describe("the e2e starts erplora.com's Python through inErplora", () => {
-  it('there are helpers and specs to look at, the shared helper and the spec of the plan among them', () => {
-    expect(helpersAndSpecs()).toEqual(expect.arrayContaining(['whatsapp-helpers.ts', 'whatsapp-inbox-plan-cap.spec.ts', 'qa/assistant-battery.spec.ts']));
+  it('there are helpers and specs to look at, the shared helper and the assistant battery among them', () => {
+    expect(helpersAndSpecs()).toEqual(expect.arrayContaining(['whatsapp-helpers.ts', 'qa/assistant-battery.spec.ts']));
   });
 
   it('no spec or helper starts a process in erplora.com’s checkout of its own', () => {
@@ -170,13 +170,13 @@ describe("the e2e starts erplora.com's Python through inErplora", () => {
 
   it('the check counts a process started in erplora.com’s checkout, and none elsewhere', () => {
     const inErploraDir = [
-      "execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '-c', SET_PLAN], { cwd: SAAS_DIR, encoding: 'utf8' });",
+      "execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '-c', SCRIPT], { cwd: SAAS_DIR, encoding: 'utf8' });",
       "const out = execFileSync('uv', ['run', 'python', script], {\n  cwd: saasDir,\n  env: { ...process.env },\n});",
       "spawnSync('uv', ['run', 'python', 'manage.py', 'index_docs'], { cwd: join(REPO_DIR, 'saas') });",
     ];
     const elsewhere = [
       "execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', RUN], { cwd: HUB_DIR, encoding: 'utf8' });",
-      "inErplora(['manage.py', 'shell', '-c', SET_PLAN], { WA_LIMIT: '0' });",
+      "inErplora(['manage.py', 'shell', '-c', SCRIPT], { E2E_FLAG: '1' });",
       "execFileSync('docker', ['compose', 'exec'], { cwd: REPO_DIR, env: { DB_NAME: SAAS_DB } });",
     ];
     expect(inErploraDir.map(erploraProcesses)).toEqual([1, 1, 1]);
@@ -196,13 +196,13 @@ describe("the e2e reads the inbox's tables as the Hub keeps them, without the bu
 
   it('the check reads the shapes that picked by it, and the same statements without it as none', () => {
     const picking = [
-      `allowance = Number(psql("select monthly_limit from whatsapp_inbox_channel where host = 'a'"));`,
+      `version = Number(psql("select version from whatsapp_inbox_channel where host = 'a'"));`,
       `"select coalesce(json_agg(c), '[]') as channel from whatsapp_inbox_channel c where c.host = 'a'",`,
       `"delete from whatsapp_inbox_channel where host = 'a'",`,
       `psql("select id from whatsapp_inbox_template where host in ('a', 'b')");`,
     ].join('\n');
     const without = [
-      `allowance = Number(psql('select monthly_limit from whatsapp_inbox_channel'));`,
+      `version = Number(psql('select version from whatsapp_inbox_channel'));`,
       `"select coalesce(json_agg(c), '[]') as channel from whatsapp_inbox_channel c",`,
       `psql("select slug || '=' || id from base_hub where slug in ('a', 'b') order by slug")`,
       `psql("select host from base_membership where host = 'a'")`,

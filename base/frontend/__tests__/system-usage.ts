@@ -4,7 +4,7 @@ import { afterEach } from 'vitest';
 
 import { flush, mountBase } from './mount-base';
 import SystemUsage from '../components/SystemUsage.vue';
-import type { AssistantUsage, PlanMeter, PlanUsage } from '../operations/usage';
+import type { AssistantUsage, PlanUsage } from '../operations/usage';
 
 export const OP = 'base.plan.usage';
 export const GB = 1024 ** 3;
@@ -22,9 +22,7 @@ export const FIGURES: PlanUsage = {
   connections: { peak_today: 2, limit: 3, busy_last_7_days: 0, busy_since: null, bigger_plan_gives_more: true },
   requests: { this_month: 18420, since: null },
   activity: { active_now: 2, last_30_days: 6, day: '2026-10-30' },
-  meters: [],
 };
-export const WHATSAPP: PlanMeter = { key: 'whatsapp_inbox', label: 'WhatsApp', used: 40, limit: 150, available: true };
 export const MESSAGES: AssistantUsage = { used: 120, limit: 300, resets_at: null, demo: false };
 
 export const figures = (parts: Partial<PlanUsage> = {}): PlanUsage => ({ ...FIGURES, ...parts });

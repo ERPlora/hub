@@ -325,11 +325,6 @@
       "count": 1
     }
   },
-  "base/frontend/components/SystemUsage.vue": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "base/frontend/components/WidgetPanel.vue": {
     "vue/max-lines-per-block": {
       "count": 1
@@ -389,11 +384,6 @@
   "base/frontend/lib/office.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "base/frontend/lib/plan-usage.ts": {
-    "max-params": {
-      "count": 2
     }
   },
   "base/frontend/pages/FilesPage.vue": {

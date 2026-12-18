@@ -113,9 +113,6 @@ class ChannelAdmin(admin.ModelAdmin):
         "phone_number",
         "display_name",
         "status",
-        "monthly_usage",
-        "monthly_limit",
-        "usage_month",
         "version",
     )
     search_fields = ("phone_number", "display_name")

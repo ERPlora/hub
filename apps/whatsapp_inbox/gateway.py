@@ -11,7 +11,7 @@ never sends the same key twice, so a retry is safe. ``httpx`` (maintained since 
 contributors): 5 s to connect, 15 s to read. How a call ended is the reply's ``kind``:
 
 - ``sent``: 200 with Meta's ``wa_message_id``;
-- ``refused``: 409 with erplora.com's code and reason (no number, allowance spent, window closed…);
+- ``refused``: 409 with erplora.com's code and reason (no number, window closed…);
 - ``unreachable``: nothing left: no connection, or erplora.com refused to read it (a 4xx other than
   409);
 - ``unknown``: the request left and no usable answer came back (a 5xx, a read timeout, a 200 without

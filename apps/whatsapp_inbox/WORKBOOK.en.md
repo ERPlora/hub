@@ -73,16 +73,15 @@ create the templates takes them out of the app for something they do every day.
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Inbox
-<!-- from WORKBOOK.md sha256:3c134a11dd62 -->
+<!-- from WORKBOOK.md sha256:a26bf3f9f987 -->
 Here are the conversations with your customers, the most recent activity first, with their status, who they are
 assigned to and how many messages are unread. Search by contact or phone (by phone, only whoever sees the customers'
 contact details), or filter by status, assignment or unread.
 When you open one, its thread shows in a panel on top of the list: from there you answer, send a template, assign
-it, change its status or leave an internal note. Above the list, the warnings about the number and the plan's
-messages.
+it, change its status or leave an internal note. Above the list, the warnings about the number.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:4292b2cd6f02 -->
+<!-- from WORKBOOK.md sha256:24efae8be204 -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
 name, or the WhatsApp one, or the number), **Phone**, **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
@@ -111,41 +110,34 @@ templates. **Discard** and **Cancel** fold it into the line "Write a message…"
 it, which open it again. With the 24-hour window closed, the composer says so above ("More than 24 hours have passed
 since the customer's last message: WhatsApp only lets you write to them with an approved template.") and only
 **Template** sends: the reply is read only, with nothing inviting you to write, and what was already written when the
-window closed stays in sight. With the number not connected or to reconnect, the plan's messages spent or without
+window closed stays in sight. With the number not connected or to reconnect or without
 erplora.com, the same, and **Template** is off too. An **Internal note** can always be left. Only the owner and the
 administrator see **Erase this number's data**.
 
 Notices above the list: "Reconnecting…" while the live connection comes back; the number not connected ("WhatsApp is
 not connected. Connect the business’s number in Settings to receive and send messages.") or to be reconnected
 ("WhatsApp asks to reconnect the number in Settings: until then nothing can be sent."), both with **Go to Settings**
-for whoever can configure; from 80 % of the month's messages, the ones left ("You have 30 of 150 WhatsApp messages
-of your plan left this month."); the plan's messages spent this month ("You have used all the WhatsApp messages of
-your plan this month. Messages keep arriving here, but nothing can be sent until next month or until you upgrade the
-plan.") or a plan that includes none ("Your plan does not include WhatsApp messages. Messages keep arriving here, but
-nothing can be sent until you upgrade the plan."), all three with **Upgrade plan** for the owner, in the
-browser (it is not in the installed app: what sells is only on the web, and on erplora.com only the owner buys).
+for whoever can configure.
 Empty: "No conversations.", in view below the search box on the phone too; with a search or a filter: "No results";
 loading: an indicator; list error: the reason with **Retry**; panel error: the reason the Hub gives or "Could not load
 the conversation"; a photo or a voice note that does not load: "The image could not be loaded." or "The voice note
 could not be loaded.", with **Open the attachment**.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:2677dfc12bd6 -->
+<!-- from WORKBOOK.md sha256:f0b4f4392e15 -->
 For the owner and the administrator only. In **Your number** you connect, reconnect or disconnect the business's
-WhatsApp; in **This month** you see the messages sent against your plan's; in **What do you use it for?** (with
+WhatsApp and see that Meta charges you for the messages; in **What do you use it for?** (with
 Appointments or Reservations) you turn on the automatic answers that book appointments or tables; and in **Meta
 templates** you create, edit and delete the templates and see what Meta says about each one.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8521ab1192ea -->
-Menu **WhatsApp inbox → Settings** (title "Channel settings"), owner and administrator only. Three blocks: **Your
-number** ("Connected" with the number and the business's name, "Not connected" or "Needs reconnecting"; not
-connected or to be reconnected, "Checking with erplora.com…" and then **Connect WhatsApp** or **Reconnect**, or the
-reason it cannot be done yet; connected or to be reconnected, **Disconnect**, which asks first); **This month** (the
-messages sent against the plan's; from 80 %, "You have 30 of 150 messages of your plan left this month.", and at the
-cap "You have used all the messages of your plan this month."; if the plan includes none, "Your plan does not include
-WhatsApp messages."; before erplora.com speaks, "erplora.com has not reported this month’s messages yet."; from 80 %
-and at the cap, **Upgrade plan**, which opens erplora.com's plans, only for the owner and in the browser); and **Meta templates**: a
+<!-- from WORKBOOK.md sha256:bc9c92af782a -->
+Menu **WhatsApp inbox → Settings** (title "Channel settings"), owner and administrator only. Two blocks: **Your
+number** ("Connected" with the number and the business's name, "Not connected" or "Needs reconnecting"; underneath,
+always, "Meta charges your business for its WhatsApp messages: to send templates, your Meta account needs a payment
+method."; not connected or to be reconnected, "Checking with erplora.com…" and then **Connect WhatsApp** or
+**Reconnect**, or the reason it cannot be done yet; connected or to be reconnected, **Disconnect**, which asks first);
+and **Meta templates**: a
 table with **Name**, **Language**, **Category** (Utility, Marketing, Authentication), **Status in Meta** (Not sent to
 Meta, Approved, In review, Rejected, Paused by Meta, Disabled by Meta, Deleted in WhatsApp Manager; underneath, when
 it applies, "Sending to Meta…", "Not accepted: …", "Changes not sent: …" or "Being deleted at Meta") and **Text**,
@@ -189,7 +181,7 @@ something typed or chosen has not been saved: "Keep editing" keeps it and "Disca
 without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:3fd117f53f68 -->
+<!-- from WORKBOOK.md sha256:2ab7336f0aaa -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -205,7 +197,6 @@ without saving. With the window as it opened, Back closes it without asking (BAS
 | WHATSAPP_INBOX-F10 | Erase the data of a number with no card | done | common |
 | WHATSAPP_INBOX-F11 | Erase a customer's data from their card | done | common |
 | WHATSAPP_INBOX-F12 | Merge two cards of the same customer | done | common |
-| WHATSAPP_INBOX-F13 | See the month's usage and reach the cap | done | common |
 | WHATSAPP_INBOX-F14 | Turn on "Book appointments" | done | hair salon |
 | WHATSAPP_INBOX-F15 | Turn on "Book a table" | done | restaurant |
 | WHATSAPP_INBOX-F16 | Decide whether WhatsApp bookings confirm by themselves | done | common |
@@ -283,7 +274,7 @@ not go out ("The number needs reconnecting in Settings to send.") and a message 
 Involved: erplora.com
 
 ### WHATSAPP_INBOX-F03 Receive a message in the inbox
-<!-- from WORKBOOK.md sha256:f412247d031e -->
+<!-- from WORKBOOK.md sha256:25314b005403 -->
 Status: done
 Actor: customer, system
 Screen: Inbox
@@ -296,7 +287,6 @@ Steps:
    **Unread**; if one arrived empty (a history photo announced too early) and later arrives complete, it is
    completed in its place.
 5. If the conversation was pending or closed, it goes back to **Open**.
-6. With the plan's messages spent, the message arrives all the same: the cap only limits what is sent.
 In: each message erplora.com receives from Meta for this business.
 Out: one conversation per number and the message saved; notice `whatsapp_inbox.message.received`.
 If it fails: if the Hub does not answer, erplora.com keeps the message and delivers it again; a number that is not a
@@ -493,40 +483,6 @@ Out: the conversations, on the card that stays.
 If it fails: the notice is retried; repeating it changes nothing.
 Involved: Customers
 
-### WHATSAPP_INBOX-F13 See the month's usage and reach the cap
-<!-- from WORKBOOK.md sha256:f06d59d641f2 -->
-Status: done
-Actor: everyone (notice), owner and administrator (Settings)
-Screen: Inbox, Settings
-Steps:
-1. **Settings → This month** shows the messages sent this month against the plan's; both numbers come from
-   erplora.com. If the plan does not include WhatsApp messages, it says so ("Your plan does not include WhatsApp
-   messages."), never that it has no limit; from 80 % of the plan's, for example, "You have 30 of 150 messages of
-   your plan left this month." with **Upgrade plan** (for the owner, in the browser; it is not in the installed app); at the cap,
-   "You have used all the messages of your plan this month."; before erplora.com speaks, "erplora.com has not
-   reported this month’s messages yet.".
-2. From 80 % of the month's messages, the inbox warns above the list, for example, "You have 30 of 150 WhatsApp
-   messages of your plan left this month."; the owner sees, in the browser, **Upgrade plan**, which opens
-   erplora.com's plans, already signed in with their account. Below 80 %, nothing. The count moves by itself,
-   without reloading.
-3. At the cap (with a plan that includes none, from the first message), the inbox warns above the list and **Send**
-   explains it instead of sending ("Your plan does not include WhatsApp messages: nothing can be sent." when the plan
-   includes none); the owner sees, in the browser, **Upgrade plan**, which opens erplora.com's plans,
-   already signed in with their account.
-4. What the customers write is still saved.
-5. When the month changes (erplora.com's, which counts the messages in UTC: in Spain, at 1:00 or 2:00 on the 1st) the
-   notice goes away even if erplora.com has not spoken yet; if
-   the plan includes no messages, it stays.
-In: the month's usage and cap that erplora.com sends (0: the plan includes none).
-Out: the notice in the inbox and in Settings; nothing is saved.
-If it fails: if erplora.com refuses a send because of the cap (the Hub's figures were behind), the message does not
-reach Meta nor is it counted, it stays "Not delivered" and says so with "This month's WhatsApp messages of your plan
-are spent: nothing can be sent until next month.", never as Meta's reason; if it asks to go slower, it is not the
-cap: the message stays "Not sent" with **Retry**. If the pass of **Upgrade plan** does not arrive (an error, 8 seconds
-without an answer or a session opened without the account), the usual address opens: erplora.com asks to sign in with
-the account and goes on to the plans.
-Involved: erplora.com, BASE-F11, BASE-F104
-
 ### WHATSAPP_INBOX-F14 Turn on "Book appointments"
 <!-- from WORKBOOK.md sha256:27543b1f8112 -->
 Status: done
@@ -675,7 +631,7 @@ offered to them again.
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the assistant cannot answer
-<!-- from WORKBOOK.md sha256:67824fb1a277 -->
+<!-- from WORKBOOK.md sha256:6a652942fbc3 -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox
@@ -685,18 +641,18 @@ Steps:
 2. Their conversation is marked "Needs attention", which shows next to their name in the inbox, and the bell counts
    it among the customers waiting for an answer.
 3. Nothing else is sent to them in that turn.
-4. The mark is only set in that case and when the automatic answer does not answer because the plan's messages for
-   the month were spent or the number is not connected; when it is the assistant itself that answers that
-   someone from the business will reply, the conversation is not marked.
+4. The mark is only set in that case (also when the assistant does not answer because its messages of the plan for
+   this month are spent) and when the automatic answer does not answer because the number is not connected; when it
+   is the assistant itself that answers that someone from the business will reply, the conversation is not marked.
 5. The mark is removed as soon as someone from the business answers them (from the inbox or from the phone) or
    leaves it pending or closed.
 In: what the assistant answered in that turn.
 Out: an apology and the attention mark (`whatsapp_inbox.conversation.flagged`).
 If it fails: if the mark cannot be set, the apology goes out all the same and the message stays unread in the inbox.
-Involved: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F13, WHATSAPP_INBOX-F24
+Involved: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F24, BASE-F104
 
 ### WHATSAPP_INBOX-F21 The customer asks for an appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:cd6e25206104 -->
+<!-- from WORKBOOK.md sha256:cd5e0536c21b -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -719,14 +675,12 @@ answer** and, after the yes, an appointment confirmed or pending (Appointments, 
 with WhatsApp as its source and an answer by WhatsApp; never on someone else's card even if the message names it: the
 card is set by the automation and the assistant cannot change it. The services and their length come from the Services
 catalogue; the free times, from Appointments, those of a customer (the minimum notice counts and nothing overlaps).
-If it fails: F20; with no slot, she is told why and offered others. With the plan's messages for the month spent she
-gets nothing (no acknowledgement, no answer, no appointment) and her message stays in the inbox with "Needs
-attention" (F13).
+If it fails: F20; with no slot, she is told why and offered others.
 Involved: APPOINTMENT-F02, APPOINTMENT-F18, CUSTOMER-F10, CUSTOMER-F26, FLOW-F37, FLOW-F38, WHATSAPP_INBOX-F16,
 WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F22 The customer cancels or moves her appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:0321258f4598 -->
+<!-- from WORKBOOK.md sha256:915a7a10e9e6 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -742,12 +696,11 @@ Steps:
 In: the message and that customer's latest appointment.
 Out: the appointment cancelled or moved in Appointments as if she cancelled or moved it herself
 (`appointment.appointment.cancelled`, `appointment.appointment.rescheduled`); never someone else's.
-If it fails: F20; if Appointments refuses it, it is explained to her. With the plan's messages for the month spent,
-nothing is cancelled or moved, she gets no answer and the conversation is left with "Needs attention" (F13).
+If it fails: F20; if Appointments refuses it, it is explained to her.
 Involved: APPOINTMENT-F04, APPOINTMENT-F06, FLOW-F28, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F23 The customer gets the notice when the salon confirms
-<!-- from WORKBOOK.md sha256:094e81974886 -->
+<!-- from WORKBOOK.md sha256:0fc4ea3c2099 -->
 Status: done
 Actor: owner, manager, customer
 Screen: Automations; WhatsApp: the customer's chat
@@ -774,13 +727,13 @@ Out: a WhatsApp to the customer, which shows in her conversation in the inbox (`
 same notice never goes out twice.
 If it fails: the reason stays in the automation's history and nothing shows in the Agenda. With no phone on the card
 or no conversation with that number, the automation stops at its step, without an error; outside the 24 hours without
-the approved template, with the number not connected or with the month's messages spent, it stops with the reason.
+the approved template or with the number not connected, it stops with the reason.
 What Meta refuses later shows in the conversation ("Not delivered").
 Involved: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WHATSAPP_INBOX-F14,
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F24 The guest asks for a table on WhatsApp
-<!-- from WORKBOOK.md sha256:03606fb83cd0 -->
+<!-- from WORKBOOK.md sha256:07d1b6cbbea6 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -804,14 +757,12 @@ give none, their WhatsApp one), linked to their card or, if their phone has none
 source (Customers), and an answer by WhatsApp; never on someone else's card even if the message names it, nor with
 another phone even if the message gives it: the card and the phone are set by the automation and the assistant
 cannot change them.
-If it fails: F20; with no places or with too many guests, it is explained to them. With the plan's messages for the
-month spent they get nothing (no acknowledgement, no answer, no reservation) and their message stays in the inbox
-with "Needs attention" (F13).
+If it fails: F20; with no places or with too many guests, it is explained to them.
 Involved: RESERVATION-F05, RESERVATION-F14, RESERVATION-F17, CUSTOMER-F10, FLOW-F37, FLOW-F38,
 WHATSAPP_INBOX-F16, WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F25 The guest cancels or changes their table on WhatsApp
-<!-- from WORKBOOK.md sha256:5631909743e5 -->
+<!-- from WORKBOOK.md sha256:aaaf654186b7 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -830,12 +781,11 @@ Out: the reservation changed (`reservation.reservation.updated`) or cancelled
 change and the cancellation always go on behalf of the card of their number, which the automation sets and the
 assistant cannot change or remove, so Reservations refuses that of a reservation that is not theirs even if it is
 approved, and the card in **Waiting for your answer** says whose reservation it is before your **Approve**.
-If it fails: F20; if Reservations refuses it, it is explained to them. With the plan's messages for the month spent,
-nothing is changed or cancelled, they get no answer and the conversation is left with "Needs attention" (F13).
+If it fails: F20; if Reservations refuses it, it is explained to them.
 Involved: RESERVATION-F09, RESERVATION-F18, FLOW-F28, FLOW-F38, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F24
 
 ### WHATSAPP_INBOX-F26 The guest gets the notice when the restaurant confirms
-<!-- from WORKBOOK.md sha256:ac9c9e0326ce -->
+<!-- from WORKBOOK.md sha256:4ecb72a4a6f1 -->
 Status: done
 Actor: owner, manager, customer
 Screen: Automations; Reservations; WhatsApp: the customer's chat
@@ -861,7 +811,7 @@ Out: a WhatsApp to the guest, which shows in their conversation in the inbox (`w
 same notice never goes out twice.
 If it fails: the reason stays in the automation's history and nothing shows in Reservations. With no phone on the
 reservation or no conversation with that number, the automation stops at its step, without an error; outside the
-24 hours without the approved template, with the number not connected or with the month's messages spent, it stops
+24 hours without the approved template or with the number not connected, it stops
 with the reason. What Meta refuses later shows in the conversation ("Not delivered"). A business without Reservations
 does not see this automation.
 Involved: RESERVATION-F07, RESERVATION-F19, FLOW-F31, FLOW-F33, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F29,
@@ -902,7 +852,7 @@ If it fails: it never overwrites a Hub template still on its way to Meta nor bri
 Involved: erplora.com, WhatsApp Manager
 
 ### WHATSAPP_INBOX-F29 Create a template and send it for review
-<!-- from WORKBOOK.md sha256:60eed9269d30 -->
+<!-- from WORKBOOK.md sha256:0e3cc7d05088 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings, Template (sheet)
@@ -938,8 +888,7 @@ accepted: The header's file is no longer in the business's files: choose it agai
 accept it or asks to wait, the list says "Not accepted: …" with Meta's reason ("Meta did not answer. Try again in a
 few minutes." when Meta does not answer: it never blames ERPlora) and it is corrected with **Edit** or repeated with
 **Send to Meta again**. If erplora.com does not answer, the list says so and **Send to Meta again** hands it over
-again with the same key (also by itself, a few minutes later, while erplora.com does not answer): it is never registered twice. With the month spent it can
-be created all the same.
+again with the same key (also by itself, a few minutes later, while erplora.com does not answer): it is never registered twice.
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F30 Edit a template
@@ -988,7 +937,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:1efbe23397d6 -->
+<!-- from WORKBOOK.md sha256:c8822b308248 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1008,9 +957,9 @@ F22, F24, F25): the bold `**like this**` as `*like this*`, the strikethrough wit
 and a heading as a bold line. The bubble shows the text as the customer gets it.
 If it fails: if it cannot even be saved, the composer keeps the text with "Couldn’t send. What you wrote is still
 here.", the reason and **Retry**, which sends it with the same key: more than 24 hours have passed since the
-customer's last message ("More than 24 hours have passed…"), or the number is not connected, the month is spent or
-the Hub does not reach erplora.com (the composer says so before you write). If erplora.com refuses it (number blocked,
-the month's cap…), the bubble says "Not delivered" and its reason; if erplora.com does not have the business's number
+customer's last message ("More than 24 hours have passed…"), or the number is not connected or
+the Hub does not reach erplora.com (the composer says so before you write). If erplora.com refuses it (number
+blocked…), the bubble says "Not delivered" and its reason; if erplora.com does not have the business's number
 connected, the Hub says so in its own words ("WhatsApp is not connected: connect the number in Settings to send."),
 never as Meta's reason. If erplora.com does not answer, does not confirm or asks to go slower, the bubble says "Not
 sent" with **Retry**, which hands it over again with the same key: it never goes out twice. It always goes out
@@ -1139,7 +1088,7 @@ If it fails: if it answers a message this Hub did not send (or quotes one of its
 Involved: erplora.com; the appointment the reminder names (APPOINTMENT-F30), the reminder with Confirm and Cancel (WHATSAPP_INBOX-F39)
 
 ### WHATSAPP_INBOX-F39 The appointment reminder goes out by WhatsApp with Confirm and Cancel
-<!-- from WORKBOOK.md sha256:27cf79db2e3f -->
+<!-- from WORKBOOK.md sha256:f27284dd2ed6 -->
 Status: not done — the factory recipe, the template with buttons that opens a conversation and the reply to the buttons
 are missing (hub#2859)
 Actor: owner, manager, customer
@@ -1174,10 +1123,10 @@ same reminder never goes out twice; the «Confirmed by the customer» mark (`app
 or the customer's cancellation (`appointment.appointment.cancelled`) (APPOINTMENT-F30) and the reply in their
 conversation.
 If it fails: the reason stays in the automation's history and nothing shows in the Agenda. With no phone on the card,
-without the approved template, with the number not connected or with the month's messages spent (F13), it stops with
+without the approved template or with the number not connected, it stops with
 the reason. What Meta refuses later shows in the conversation ("Not delivered").
 Involved: APPOINTMENT-F03, APPOINTMENT-F06, APPOINTMENT-F30, CUSTOMER-F11, FLOW-F31, FLOW-F33,
-WHATSAPP_INBOX-F13, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
+WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
 WHATSAPP_INBOX-F38
 
 ## Services: what goes in and what comes out
@@ -1192,14 +1141,14 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 (FLOW-F12), so its notices and answers by WhatsApp keep reading the number.
 
 ### What it offers: reads (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:a425245c4658 -->
+<!-- from WORKBOOK.md sha256:763b3b989912 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
 | `whatsapp_inbox.conversation.list` | Conversations, with search by contact or phone and filters by status, assignment, unread, who is waiting for an answer and card | F05, F09 |
 | `whatsapp_inbox.conversation.detail` | A conversation (by id, number or name) with its card, its assignment and whether the 24 h window is open | F05 |
 | `whatsapp_inbox.conversation.by_phone` | The conversation of an exact number (international format), or none: to notify from another app | F23, F26 |
-| `whatsapp_inbox.conversation.summary` | Open, unread and waiting for an answer, and whether the month's cap is spent | F09, F13 |
+| `whatsapp_inbox.conversation.summary` | Open, unread and waiting for an answer | F09 |
 | `whatsapp_inbox.conversation.count_awaiting_reply` | How many customers are waiting for an answer (open with the customer's last message or marked "Needs attention"): the bell counts it | F09 |
 | `whatsapp_inbox.conversation.notices` | The customers waiting for an answer in a conversation unassigned or assigned to whoever asks (with no person behind, such as an API key or an automation, all of them), from the newest to the oldest, with who, what they last wrote and when: the device's notifications | F09 |
 | `whatsapp_inbox.conversation.count_assigned` | How many conversations assigned to whoever asks by someone else are waiting for an answer: the bell counts it; it is no tool of the assistant and has no route | F07 |
@@ -1211,7 +1160,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.template_sample.detail` | A header's file by its id, as it was returned when saved (name, photo, video or document and size); only the asking business's | F29, F30 |
 | `whatsapp_inbox.note.get` | An internal note by its id, with its text: what the assistant's card reads to name it (BASE-F97); no tool of the assistant and no route in the API | F36 |
 | `whatsapp_inbox.template.get` | A template of the business by its id with its name and its language ("recordatorio (es)"), also one deleted here that Meta still has: what the assistant's card reads to name it (BASE-F97); no tool of the assistant and no route in the API | F30, F31 |
-| `whatsapp_inbox.channel.get` | The number's status and the month's usage | F01, F02, F13 |
+| `whatsapp_inbox.channel.get` | The number's status, the number and its name | F01, F02 |
 | `whatsapp_inbox.channel.health` | Whether the number is connected (`ok`), WhatsApp asks to reconnect it (`no_signal`) or there is no number (`not_configured`): what the Home's row of how the business is working reads, with "Connect WhatsApp" towards the settings (`WhatsappInboxConfig.health`); it is not a tool of the assistant and has no route in the API | BASE-F02 |
 | `whatsapp_inbox.agent.list` | The business's people a conversation can be assigned to | F07 |
 

@@ -126,19 +126,10 @@ def test_without_a_conversation_of_exactly_that_number_nothing_leaves_and_the_hi
     assert not outbound() and door.call_count == 0
 
 
-def test_with_the_month_spent_nothing_leaves_and_the_history_says_why(tick, door):
-    confirm(salon(monthly_limit=150, monthly_usage=150))
-    tick()
-    run_row = FlowRun.objects.get()
-    assert (run_row.status, run_row.error_code) == ("failed", "whatsapp_inbox.cap_reached")
-    assert not outbound() and door.call_count == 0
-
-
 def test_another_business_tells_its_customer_through_its_own_number(tick, door, hub_b):
     salon()
     with use_hub(hub_b):
-        # A plan with messages: since hub#158 a limit of 0 means the plan includes none, not «no cap».
-        confirm(salon(scope=B, phone_number="+34910000001", monthly_limit=150, monthly_usage=0), scope=B)
+        confirm(salon(scope=B, phone_number="+34910000001"), scope=B)
     tick()
     assert not outbound()
     with use_hub(hub_b):
@@ -356,7 +347,7 @@ def test_another_restaurant_tells_its_guest_through_its_own_number(restaurant_cl
     restaurant()
     book()
     with use_hub(hub_b):
-        restaurant(scope=B, phone_number="+34910000001", monthly_limit=150, monthly_usage=0)
+        restaurant(scope=B, phone_number="+34910000001")
         act("reservation.reservation.confirm", book(scope=B).id, scope=B)
     tick()
     assert not outbound()

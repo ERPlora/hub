@@ -84,7 +84,7 @@ def approved_with_photo(delivered, scope=None) -> Template:
     else:
         system(
             "whatsapp_inbox.channel.sync",
-            {"version": 1, "status": "connected", "phone_number": "+34910000000", "monthly_limit": 150},
+            {"version": 1, "status": "connected", "phone_number": "+34910000000"},
             scope,
         )
     registering()
@@ -402,7 +402,7 @@ def test_a_file_header_needs_its_file_of_its_kind_and_of_its_business(hub_a, hub
     with use_hub(hub_a):
         system(
             "whatsapp_inbox.channel.sync",
-            {"version": 1, "status": "connected", "phone_number": "+34910000000", "monthly_limit": 150},
+            {"version": 1, "status": "connected", "phone_number": "+34910000000"},
             Scope("host", hub_a.slug),
         )
         route = registering()
