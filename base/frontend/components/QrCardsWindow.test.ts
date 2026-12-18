@@ -124,11 +124,11 @@ describe('QrCardsWindow', () => {
   });
 
   it('the cards go to the receipt printer at once and the notice names its printer, or says they wait there', async () => {
-    const s = await qrWindow({ params: {}, sheet: true });
+    const s = await qrWindow({ params: { table_ids: ['t4', 't10'] }, sheet: true });
     s.answerBy({ [TICKET]: [200, { jobs: ['j1', 'j2'], printer: 'Till', waits_for_device: false }] });
     await s.part('ticket').trigger('click');
     await flush();
-    expect(s.sent().find(({ path }) => path === TICKET)?.body).toEqual({ source: SOURCE, params: '{}' });
+    expect(s.sent().find(({ path }) => path === TICKET)?.body).toEqual({ source: SOURCE, params: '{"table_ids":["t4","t10"]}' });
     expect(toastSuccess).toHaveBeenCalledWith('Sent to Till.');
     s.answerBy({ [TICKET]: [200, { jobs: ['j3'], printer: 'Till', waits_for_device: true }] });
     await s.part('ticket').trigger('click');
