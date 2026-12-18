@@ -278,4 +278,17 @@ describe('SettingsForm: Spanish', () => {
     await r.show(SETTINGS);
     expect(r.text('sale-settings-read-only')).toBe('No tienes permiso para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.');
   });
+
+  it('names the two ways the receipt leaves the till without paper, both off, and says what each does', async () => {
+    const s = await setup(true, 'es');
+    await s.show(SETTINGS);
+    const said = (key: string) => {
+      const row = s.wrapper.findAllComponents(SettingsField).find((field) => field.props('field').key === key);
+      return [s.control(key).getAttribute('aria-label'), s.control(key).checked, row?.find('p').text()];
+    };
+    expect([said('enable_receipt_email'), said('enable_receipt_share')]).toEqual([
+      ['Enviar el tique por correo', false, 'La ventana del tique ofrece enviárselo al cliente por correo en PDF.'],
+      ['Compartir el tique', false, 'La ventana del tique ofrece compartirlo en PDF, por ejemplo por WhatsApp.'],
+    ]);
+  });
 });

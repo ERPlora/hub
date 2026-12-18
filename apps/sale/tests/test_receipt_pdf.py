@@ -12,9 +12,9 @@ from decimal import Decimal
 import pypdfium2.raw as pdfium
 import pytest
 import zxingcpp
-from django.utils import translation
 from live import assistant as shared
 from live.errors import Conflict, NotFound, PermissionDenied
+from live.operations import get
 
 from apps.invoice.tests.printed import opened, qr_urls, sizes, text, words
 from apps.printing.models import PrintJob
@@ -133,9 +133,7 @@ def test_a_full_invoice_names_both_parties_and_each_rate(bar):
 
 
 def test_it_is_written_in_the_language_of_who_asks(bar):
-    sale = charge()
-    with translation.override("es"):
-        out = pdf(sale, ctx_for(language="es"))
+    out = pdf(charge(), ctx_for(language="es"))
     assert {"duplicado", "tique:", "cambio"} <= set(words(text(out)))
 
 
@@ -155,6 +153,10 @@ def test_a_ticket_whose_record_cannot_be_read_has_no_pdf_never_one_without_its_q
     with pytest.raises(Conflict) as refused:
         pdf(sale, blind)
     assert refused.value.code == "sale.record_unreadable"
+
+
+def test_it_asks_the_permission_reprinting_asks():
+    assert get("sale.sale.pdf").permission == get("sale.sale.print").permission == "sale.view_sale"
 
 
 def test_who_may_not_see_sales_does_not_get_it(bar):
