@@ -1267,7 +1267,7 @@ Pasos:
    impuestos, el total, el pago y el pie; en una factura, el cliente con su NIF y su domicilio y la tabla de tipos. Va
    en una tira de 80 mm cortada bajo su última línea. En lugar del segundo QR, «Pide tu factura completa:» con la
    dirección como enlace y el código del tique debajo. Sale con «DUPLICADO», salvo que se pida el original. Es también
-   el archivo que comparten y envían por correo SALE-F44 y SALE-F45.
+   el archivo que se comparte y se envía por correo desde la ventana del tique.
 Entra: la venta, con el número de su documento fiscal (que Facturación le dio en el mismo cobro), y el
 emisor de Facturación, que se lee por nombre y como la plataforma: quien vende imprime esos datos aunque
 no pueda leer Facturación. El papel no toca el documento ni su registro fiscal.
@@ -1430,7 +1430,7 @@ Pasos:
    y el domicilio del emisor; sin emisor todavía, la primera línea es el nombre y el resto la
    dirección), «Pie del recibo», «Imagen de pie (URL)», «URL del QR promocional», «Texto del QR
    promocional», «Enviar el tique por correo» y «Compartir el tique». Estos dos últimos están apagados de inicio:
-   encendidos, la ventana del tique ofrece enviarlo por correo (SALE-F45) y compartirlo (SALE-F44), los dos en PDF.
+   encendidos, la ventana del tique ofrece enviarlo por correo y compartirlo, los dos en PDF.
 3. Pulsa **Guardar**: sale «Ajustes guardados.».
 Entra: nada de otras apps.
 Sale: los ajustes del negocio (una fila). El servidor aplica al cobrar «Permitir efectivo / tarjeta /
@@ -1722,10 +1722,10 @@ Vertical: común
 Actor: empleado (de sus ventas), responsable (de todas)
 Pantalla: Documento de venta
 Pasos:
-1. Con «Compartir el tique» encendido en **Ajustes** (SALE-F34), la ventana del tique (la que se abre sola tras cobrar
-   y la que abre una venta en **Ventas**, SALE-F29) lleva junto a la impresora un botón de solo icono, «Compartir»;
+1. Con «Compartir el tique» encendido en **Ajustes**, la ventana del tique (la que se abre sola tras cobrar y la que
+   abre una venta en **Ventas**) lleva junto a la impresora un botón de solo icono, «Compartir»;
    apagado, el botón no sale.
-2. Al pulsarlo, el tique en PDF (SALE-F29) se abre en el menú de compartir del dispositivo (WhatsApp, correo…), con el
+2. Al pulsarlo, el tique en PDF se abre en el menú de compartir del dispositivo (WhatsApp, correo…), con el
    nombre de su número. Donde el dispositivo no comparte archivos, se descarga.
 3. Cerrar el menú de compartir sin elegir nada no es un error y no avisa de nada.
 Entra: el tique en PDF.
@@ -1740,13 +1740,13 @@ Vertical: común
 Actor: empleado (de sus ventas), responsable (de todas)
 Pantalla: Documento de venta
 Pasos:
-1. Con «Enviar el tique por correo» encendido en **Ajustes** (SALE-F34), la ventana del tique (la que se abre sola tras
-   cobrar y la que abre una venta en **Ventas**, SALE-F29) lleva junto a la impresora un botón de solo icono, «Enviar
+1. Con «Enviar el tique por correo» encendido en **Ajustes**, la ventana del tique (la que se abre sola tras cobrar y
+   la que abre una venta en **Ventas**) lleva junto a la impresora un botón de solo icono, «Enviar
    por correo»; apagado, el botón no sale.
 2. Al pulsarlo, una ventana pequeña pide la dirección. Viene escrita la de la ficha del cliente de la venta si quien
    cobra puede ver los datos de contacto de los clientes; si no, vacía.
 3. Al enviar, la ventana dice que se está enviando y, después, que se ha enviado. El correo sale de
-   noreply@erplora.com con las respuestas al negocio y lleva el tique en PDF (SALE-F29).
+   noreply@erplora.com con las respuestas al negocio y lleva el tique en PDF.
 Entra: el tique en PDF y el correo del negocio.
 Sale: el envío, apuntado con cómo acabó.
 Si falla: el motivo en la ventana, también cuando se agota el tope de correos por hora.

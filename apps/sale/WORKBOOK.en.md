@@ -1276,7 +1276,7 @@ Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-
 INVOICE-F10, INVOICE-F44
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:9fccb4ff7bcb -->
+<!-- from WORKBOOK.md sha256:75a089662462 -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1327,7 +1327,7 @@ Steps:
    lines, the taxes, the total, the payment and the footer; on an invoice, the customer with their tax ID and address
    and the table of rates. It comes on an 80 mm strip cut under its last line. Instead of the second QR, "Ask for your
    full invoice:" with the address as a link and the ticket's code under it. It comes with "DUPLICATE", unless the
-   original is asked for. It is also the file that SALE-F44 and SALE-F45 share and send by email.
+   original is asked for. It is also the file the receipt's window shares and sends by email.
 In: the sale, with the number of its fiscal document (which Invoicing gave it in the same charge), and
 Invoicing's issuer, read by name and as the platform: whoever sells prints those details even if they
 cannot read Invoicing. The paper does not touch the document or its fiscal record.
@@ -1477,7 +1477,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:d770657e44fc -->
+<!-- from WORKBOOK.md sha256:eb2c7032b7ac -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1491,7 +1491,7 @@ Steps:
    (added under the issuer's name, tax ID and address; without an issuer yet, the first line is the name
    and the rest the address), "Receipt footer", "Footer image (URL)", "Promotional QR URL", "Promotional QR
    text", "Send the receipt by email" and "Share the receipt". These last two start off: turned on, the
-   receipt's window offers to send it by email (SALE-F45) and to share it (SALE-F44), both as a PDF.
+   receipt's window offers to send it by email and to share it, both as a PDF.
 3. Press **Save**: "Settings saved." shows.
 In: nothing from other apps.
 Out: the business's settings (one row). The server applies when charging "Allow cash / card / bank
@@ -1793,16 +1793,16 @@ field, as in the sales list.
 Involved: SALE-F28, REPORTS-F01
 
 ### SALE-F44 Share the receipt
-<!-- from WORKBOOK.md sha256:bdc6c60b9152 -->
+<!-- from WORKBOOK.md sha256:6f892c69b86d -->
 Status: not done — the receipt window's "Share" button is missing; the setting (SALE-F34) and the receipt as a PDF (SALE-F29) already exist
 Vertical: common
 Actor: employee (of their sales), manager (of all)
 Screen: Sale document
 Steps:
-1. With "Share the receipt" turned on in **Settings** (SALE-F34), the receipt's window (the one that opens by itself
-   after charging and the one a sale opens in **Sales**, SALE-F29) carries an icon-only button next to the printer,
+1. With "Share the receipt" turned on in **Settings**, the receipt's window (the one that opens by itself after
+   charging and the one a sale opens in **Sales**) carries an icon-only button next to the printer,
    "Share"; turned off, the button does not show.
-2. When pressed, the receipt as a PDF (SALE-F29) opens in the device's share menu (WhatsApp, email…), named by its
+2. When pressed, the receipt as a PDF opens in the device's share menu (WhatsApp, email…), named by its
    number. Where the device does not share files, it is downloaded.
 3. Closing the share menu without choosing anything is no error and says nothing.
 In: the receipt as a PDF.
@@ -1812,19 +1812,19 @@ read); if the fallback download fails, a notice says so.
 Involved: SALE-F29, SALE-F34
 
 ### SALE-F45 Send the receipt by email
-<!-- from WORKBOOK.md sha256:5907f16d3973 -->
+<!-- from WORKBOOK.md sha256:ab9433b5a02b -->
 Status: not done — the action that sends the email with its record, and the receipt window's button and window, are missing; the setting (SALE-F34) and the receipt as a PDF (SALE-F29) already exist
 Vertical: common
 Actor: employee (of their sales), manager (of all)
 Screen: Sale document
 Steps:
-1. With "Send the receipt by email" turned on in **Settings** (SALE-F34), the receipt's window (the one that opens by
-   itself after charging and the one a sale opens in **Sales**, SALE-F29) carries an icon-only button next to the
+1. With "Send the receipt by email" turned on in **Settings**, the receipt's window (the one that opens by itself
+   after charging and the one a sale opens in **Sales**) carries an icon-only button next to the
    printer, "Send by email"; turned off, the button does not show.
 2. When pressed, a small window asks for the address. It comes filled in with the one on the sale's customer card if
    whoever charges can see the customers' contact details; if not, empty.
 3. On sending, the window says it is being sent and, then, that it has been sent. The email comes from
-   noreply@erplora.com with replies going to the business and carries the receipt as a PDF (SALE-F29).
+   noreply@erplora.com with replies going to the business and carries the receipt as a PDF.
 In: the receipt as a PDF and the business's email.
 Out: the sending, noted with how it ended.
 If it fails: the reason in the window, also when the hourly email limit runs out.
