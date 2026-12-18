@@ -3,6 +3,7 @@
 // on a reload. Seen in Spanish in a phone, a tablet and a desk. Its automations are named «E2E FlowOrder …».
 import { expect, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { choose, deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
@@ -24,7 +25,7 @@ for (const viewport of THREE_SIZES) {
     const name = `${TAG} ${viewport.label} ${Date.now().toString(36)}`;
     const step = { id: 's1', kind: 'ask', title: `${name}?` };
     const { context, page } = await signedInSpanish(browser, viewport, '/flow/automations');
-    const nameHeader = shown(page).locator('[data-testid=flow-list] th[data-column=name]');
+    const nameHeader = shown(page).locator('[data-testid=flow-list-section]').getByRole('columnheader', { name: 'Nombre' });
     try {
       await manualFlow(context, `${name} A`, [step], []);
       await manualFlow(context, `${name} B`, [step], []);
@@ -34,13 +35,13 @@ for (const viewport of THREE_SIZES) {
       await choose(page, 'flow-list-sort', 'Nombre');
       await rowsAre(page, [`${name} A`, `${name} B`]);
       await expect(page).toHaveURL(/[?&]sort=name&dir=asc(&|$)/);
-      await page.reload();
+      await openWhenFree(page, page.url());
       await expect(shown(page).locator('[data-testid=flow-list-sort]')).toContainText('Nombre');
       await rowsAre(page, [`${name} A`, `${name} B`]);
 
-      await nameHeader.locator('button').click();
+      await nameHeader.getByRole('button').click();
       await rowsAre(page, [`${name} B`, `${name} A`]);
-      await page.reload();
+      await openWhenFree(page, page.url());
       await expect(nameHeader).toHaveAttribute('aria-sort', 'descending');
       await expect(shown(page).locator('[data-testid=flow-list-sort]')).toContainText('Nombre');
       await rowsAre(page, [`${name} B`, `${name} A`]);
