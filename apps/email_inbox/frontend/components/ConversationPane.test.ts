@@ -92,6 +92,16 @@ describe('ConversationPane', () => {
     expect(down.find('email-inbox-conversation-error').text()).toContain('The conversation could not be loaded');
   });
 
+  it('takes «Copy link» away once the person loses access to the account of the conversation open', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    expect(m.top().props('copyLink')).toBe(true);
+    m.net.lastStream().push(errorFrame(m.subId('email_inbox.conversation.detail'), 'email_inbox.no_access'));
+    await flush();
+    expect(m.find('email-inbox-conversation-no-access').exists()).toBe(true);
+    expect(m.top().props('copyLink')).toBe(false);
+  });
+
   it('keeps its composer, with what is written, when reading the conversation fails for a moment', async () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
