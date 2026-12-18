@@ -2162,7 +2162,11 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Mi perfil
 Pasos:
   1. Abre la tarjeta de usuario del menú y pulsa «Perfil». Arriba, su cara, su nombre y su rol: su identidad
-     y sus preferencias personales en este negocio.
+     y sus preferencias personales en este negocio. El rol es el que manda en lo que puede hacer aquí, el mismo que
+     dice la columna «Rol» de Empleados › Personal: el rol propio del negocio, con el nombre que le dio, cuando lo
+     tiene, y si no, el de su invitación; el propietario y la gestoría, siempre el de su invitación. «Datos de la
+     cuenta» lo repite: «Rol en este negocio: Camarero». Si le dan otro rol o se lo renombran con la pantalla
+     abierta, la pantalla lo dice al momento, sin recargar.
   2. En «Datos de la cuenta» cambia «Nombre», «Apellidos» o «Correo electrónico» («Solo para contactarte: no es el
      correo con el que entras.») y pulsa «Guardar mis datos»: «Perfil guardado», y el menú lateral ya dice el nombre nuevo, sin recargar.
      Si su cuenta de erplora.com no tiene nombre, «Nombre» trae lo que va antes de la @ de su correo, nunca el correo

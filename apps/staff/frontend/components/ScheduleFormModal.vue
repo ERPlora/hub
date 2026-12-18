@@ -39,6 +39,8 @@ const props = withDefaults(
     schedule: ScheduleOut | null;
     /** A new one starts as «Default»: only when the member has no default schedule yet. */
     proposeDefault?: boolean;
+    /** The schedule is open at its own address: «Copy link», and the whole screen on a phone. */
+    copyLink?: boolean;
   }>(),
   { proposeDefault: true },
 );
@@ -136,6 +138,8 @@ const HOURS = [
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="staff-schedule-form"
+    :copy-link="copyLink"
+    :phone-layout="copyLink ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="schedule ? $t('staff.save') : $t('staff.schedules.form.create')"
     :pending="pending"

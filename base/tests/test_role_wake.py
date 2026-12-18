@@ -102,7 +102,7 @@ def test_a_role_that_is_not_given_wakes_nobody(ctx, cashier, listening):
 
 def test_a_role_given_that_is_rolled_back_wakes_nobody(ctx, cashier, eva, listening, monkeypatch):
     here = listening(A)
-    monkeypatch.setattr("base.queries.roles.role_label", lambda held: 1 / 0)
+    monkeypatch.setattr("base.services.roles.role_label", lambda held: 1 / 0)
 
     with pytest.raises(ZeroDivisionError):
         run(ctx, "base.role.assign", person="saas:3", role=str(cashier.pk))
