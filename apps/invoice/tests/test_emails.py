@@ -74,7 +74,7 @@ def test_the_customer_gets_the_invoice_with_its_pdf_and_replies_to_the_business(
     message = only_mail()
     assert (message.from_email, message.to, message.reply_to) == ("ERPlora <noreply@erplora.com>", [ANA], [OWNER])
     attached = Attached(message)
-    assert (attached.name, attached.kind) == (file_name(stored(invoice)), "application/pdf")
+    assert (attached.name, attached.kind) == (file_name(stored(invoice).number), "application/pdf")
     downloaded = run("invoice.invoice.pdf", {"invoice_id": str(invoice.id)})
     assert attached.words() == words(text(downloaded))
     assert (kept(out).status, kept(out).to_address, kept(out).requested_by) == ("sent", ANA, "tester")

@@ -107,7 +107,7 @@ def _message(said: dict, document, content: bytes) -> Message:
     ``business``) of ``document``, with its PDF, in the active language."""
     subject = str(SUBJECT) % {"document": said["document"], "number": said["number"], "business": said["business"]}
     body = render_to_string("invoice/email.txt", said)
-    return Message(subject=subject, body=body, filename=file_name(document), content=content)
+    return Message(subject=subject, body=body, filename=file_name(document.number), content=content)
 
 
 def message_of(ctx: OperationContext, invoice_id) -> Message:

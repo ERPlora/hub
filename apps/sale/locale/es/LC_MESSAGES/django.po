@@ -158,6 +158,12 @@ msgstr "URL del QR promocional"
 msgid "promotional QR text"
 msgstr "texto del QR promocional"
 
+msgid "send the receipt by email"
+msgstr "enviar el tique por correo"
+
+msgid "share the receipt"
+msgstr "compartir el tique"
+
 msgid "updated by"
 msgstr "actualizado por"
 
@@ -1130,3 +1136,75 @@ msgstr "No se pudo leer su registro de VeriFactu, y su papel nunca se imprime si
 
 msgid "Open price departments"
 msgstr "Secciones de precio libre"
+
+msgctxt "receipt"
+msgid "Invoice"
+msgstr "Factura"
+
+msgctxt "receipt"
+msgid "Receipt"
+msgstr "Tique"
+
+msgctxt "receipt"
+msgid "Tax ID:"
+msgstr "NIF:"
+
+msgctxt "receipt"
+msgid "DUPLICATE"
+msgstr "DUPLICADO"
+
+msgctxt "receipt"
+msgid "INVOICE"
+msgstr "FACTURA"
+
+msgctxt "receipt"
+msgid "Invoice:"
+msgstr "Factura:"
+
+msgctxt "receipt"
+msgid "Ticket:"
+msgstr "Tique:"
+
+msgctxt "receipt"
+msgid "Date:"
+msgstr "Fecha:"
+
+msgctxt "receipt"
+msgid "Cashier:"
+msgstr "Cajero:"
+
+msgctxt "receipt"
+msgid "Customer:"
+msgstr "Cliente:"
+
+msgctxt "receipt"
+msgid "Address:"
+msgstr "Domicilio:"
+
+msgctxt "receipt"
+msgid "Rate"
+msgstr "Tipo"
+
+msgctxt "receipt"
+msgid "Base"
+msgstr "Base"
+
+msgctxt "receipt"
+msgid "Tax"
+msgstr "Cuota"
+
+msgctxt "receipt"
+msgid "Subtotal"
+msgstr "Subtotal"
+
+msgctxt "receipt"
+msgid "TOTAL"
+msgstr "TOTAL"
+
+msgctxt "receipt"
+msgid "Change"
+msgstr "Cambio"
+
+msgctxt "receipt"
+msgid "Thank you for your purchase"
+msgstr "Gracias por su compra"

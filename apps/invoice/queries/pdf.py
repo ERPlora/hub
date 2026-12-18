@@ -38,9 +38,10 @@ def pdf_of(ctx: OperationContext, page: str) -> bytes:
             raise OperationError(str(PDF_UNAVAILABLE), code="invoice.pdf_unavailable", status=503) from missing
 
 
-def file_name(document) -> str:
-    """The number of an invoice or a quote, with a dash for what no file can be called."""
-    return f"{_REFUSED.sub('-', document.number).strip('-. ')}.pdf"
+def file_name(number: str) -> str:
+    """The file of a document numbered ``number``: an invoice, a quote or a sale's receipt, with a dash for what no
+    file can be called."""
+    return f"{_REFUSED.sub('-', number).strip('-. ')}.pdf"
 
 
 @operation(
@@ -71,7 +72,7 @@ def invoice_pdf(ctx: OperationContext, params: DocumentIn) -> dict:
     invoice = find_invoice(ctx, params.invoice_id, params.number)
     content = printed(ctx, invoice, duplicate=params.duplicate)
     return {
-        "filename": file_name(invoice),
+        "filename": file_name(invoice.number),
         "content_type": CONTENT_TYPE,
         "content_base64": base64.b64encode(content).decode("ascii"),
     }
