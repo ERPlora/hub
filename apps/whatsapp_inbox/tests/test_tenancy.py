@@ -35,7 +35,6 @@ def test_two_businesses_keep_their_number_and_same_named_template_in_two_real_da
                     "version": 1,
                     "status": "connected",
                     "phone_number": phone,
-                    "monthly_limit": 150,
                     "templates": [template("recordatorio", body=body)],
                 },
                 scope(hub),

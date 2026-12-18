@@ -63,7 +63,7 @@ def test_the_scan_catches_each_kind_of_reference(text):
         "fixed by hub#781",
         "New number template; empty = PREFIX-YYYY-NNNNNN.",
         "BASE-F12: a flow of the Hub's WORKBOOK",
-        "CASH_REGISTER-F01 and WHATSAPP_INBOX-F13: flows of the apps' WORKBOOKs",
+        "CASH_REGISTER-F01 and WHATSAPP_INBOX-F09: flows of the apps' WORKBOOKs",
         "the subscription schedule's next phase",
         "the plan's price for 2026",
         "docs/api/openapi.json",

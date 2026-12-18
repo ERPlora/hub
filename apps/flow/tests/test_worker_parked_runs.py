@@ -48,7 +48,7 @@ NOTIFY = "whatsapp_inbox.message.notify"
 QUOTA = {"used": 1, "limit": 30, "resets_at": "2026-11-01T00:00:00Z", "demo": False}
 THEN_A_TASK = TASK_STEP | {"id": "s2"}
 #: What erplora.com says of a business's connected number, room left in its month.
-CONNECTED = {"version": 1, "status": "connected", "phone_number": "+34910000000", "monthly_limit": 150, "monthly_usage": 10}
+CONNECTED = {"version": 1, "status": "connected", "phone_number": "+34910000000"}
 #: The most a test waits for the worker's own thread to end a step.
 THREAD_WAIT_SECONDS = 10
 
@@ -193,7 +193,7 @@ def test_what_the_assistant_answers_reaches_the_customer_past_the_minute(gateway
     ``whatsapp_inbox.channel_not_connected``, because the turn went on as the platform hub, which has no number."""
     scope = scope_of(hub_b)
     with use_hub(hub_b):
-        system("whatsapp_inbox.channel.sync", CONNECTED | {"usage_month": timezone.now().strftime("%Y-%m")}, scope)
+        system("whatsapp_inbox.channel.sync", CONNECTED, scope)
         system("whatsapp_inbox.message.receive", inbound("wamid.IN", "34600111222", sent_at=timezone.now().isoformat()), scope)
     gateway.reply(CHAT, json=said("Table for four at nine"))
     gateway.reply(SEND, json={"wa_message_id": "wamid.OUT0"})

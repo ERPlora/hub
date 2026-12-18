@@ -60,7 +60,7 @@ def from_manager(scope=None):
         return a_conversation()
     system(
         "whatsapp_inbox.channel.sync",
-        {"version": 1, "status": "connected", "phone_number": "+34910000000", "monthly_limit": 150,
+        {"version": 1, "status": "connected", "phone_number": "+34910000000",
          "templates": [template(MANAGER_PHOTO, header_format="IMAGE", body="¡Hola {{1}}!", variables=1)]},
         scope,
     )

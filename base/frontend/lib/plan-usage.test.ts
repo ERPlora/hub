@@ -2,7 +2,7 @@
 // business whether to upgrade, and its rows, the fullest first. Pure functions: the screen only paints them.
 import { describe, expect, it } from 'vitest';
 
-import type { AssistantUsage, PlanMeter, PlanUsage } from '../operations/usage';
+import type { AssistantUsage, PlanUsage } from '../operations/usage';
 import { NEAR_PERCENT, usageRows, verdictOf } from './plan-usage';
 
 const GB = 1024 ** 3;
@@ -19,16 +19,8 @@ const USAGE: PlanUsage = {
   connections: { peak_today: 1, limit: 3, busy_last_7_days: 0, busy_since: null, bigger_plan_gives_more: true },
   requests: { this_month: 100, since: null },
   activity: { active_now: 1, last_30_days: 2, day: '2026-10-30' },
-  meters: [],
 };
 
-const whatsapp = (used: number | null, limit: number | null, available = true): PlanMeter => ({
-  key: 'whatsapp_inbox',
-  label: 'WhatsApp',
-  used,
-  limit,
-  available,
-});
 const assistant = (used: number, limit: number): AssistantUsage => ({ used, limit, resets_at: null, demo: false });
 /** The assistant's messages read, with room: nothing left to check about them. */
 const READ = assistant(10, 300);
@@ -45,7 +37,6 @@ describe('verdictOf', () => {
     ['full files', figures({ files: filesAt(100, 'full') }), null, 'files', 100],
     ['past the space', figures({ files: filesAt(130, 'full') }), null, 'files', 130],
     ['the assistant spent', USAGE, assistant(300, 300), 'assistant', 100],
-    ['WhatsApp spent', figures({ meters: [whatsapp(150, 150)] }), null, 'whatsapp_inbox', 100],
     ['capacity that fell short when a bigger plan helps', figures({ connections: shortBy(1) }), null, 'capacity', 100],
   ] as const)('is red with %s', (_, usage, messages, key, fullness) => {
     const verdict = verdictOf(usage, messages);
@@ -56,8 +47,7 @@ describe('verdictOf', () => {
   it.each([
     ['files at 80 %', figures({ files: filesAt(80, 'near') }), null, 'files', 80],
     ['the assistant at 80 %', USAGE, assistant(240, 300), 'assistant', 80],
-    ['WhatsApp at 80 %', figures({ meters: [whatsapp(120, 150)] }), null, 'whatsapp_inbox', 80],
-    ['WhatsApp at 99 %', figures({ meters: [whatsapp(149, 150)] }), null, 'whatsapp_inbox', (149 / 150) * 100],
+    ['the assistant at 99 %', USAGE, assistant(299, 300), 'assistant', (299 / 300) * 100],
   ] as const)('is amber with %s', (_, usage, messages, key, fullness) => {
     const verdict = verdictOf(usage, messages);
     expect(verdict.tone).toBe('warning');
@@ -67,7 +57,6 @@ describe('verdictOf', () => {
   it.each([
     ['files just below', figures({ files: filesAt(79, 'within') }), READ],
     ['the assistant just below', USAGE, assistant(239, 300)],
-    ['WhatsApp just below', figures({ meters: [whatsapp(119, 150)] }), READ],
   ] as const)('stays green with %s 80 %%', (_, usage, messages) => {
     expect(verdictOf(usage, messages).tone).toBe('success');
   });
@@ -77,10 +66,10 @@ describe('verdictOf', () => {
   });
 
   it('the most serious motive wins, and among equals the fullest', () => {
-    const redBeatsAFullerAmber = verdictOf(figures({ meters: [whatsapp(150, 150)], files: filesAt(99, 'near') }), assistant(299, 300));
-    expect(redBeatsAFullerAmber.motive?.key).toBe('whatsapp_inbox');
-    const fullestAmber = verdictOf(figures({ files: filesAt(85, 'near'), meters: [whatsapp(135, 150)] }), assistant(240, 300));
-    expect(fullestAmber).toMatchObject({ tone: 'warning', motive: { key: 'whatsapp_inbox' } });
+    const redBeatsTheAmbers = verdictOf(figures({ connections: shortBy(1), files: filesAt(99, 'near') }), assistant(299, 300));
+    expect(redBeatsTheAmbers.motive?.key).toBe('capacity');
+    const fullestAmber = verdictOf(figures({ files: filesAt(85, 'near') }), assistant(270, 300));
+    expect(fullestAmber).toMatchObject({ tone: 'warning', motive: { key: 'assistant' } });
     const fullestRed = verdictOf(figures({ files: filesAt(130, 'full'), connections: shortBy(3) }), assistant(300, 300));
     expect(fullestRed).toMatchObject({ tone: 'danger', motive: { key: 'files' } });
   });
@@ -105,12 +94,11 @@ describe('verdictOf', () => {
   });
 
   it('what the plan does not include is no motive', () => {
-    expect(verdictOf(figures({ meters: [whatsapp(0, 0)] }), assistant(0, 0)).tone).toBe('success');
+    expect(verdictOf(USAGE, assistant(0, 0)).tone).toBe('success');
   });
 
   it('what was not measured yet is no motive and does not hold the green: a business on its first day is fine', () => {
     const usage = figures({
-      meters: [whatsapp(null, null)],
       files: { bytes: null, day: null, limit: 5 * GB, percent: null, status: null },
       connections: { ...USAGE.connections, peak_today: null, busy_last_7_days: null },
     });
@@ -128,35 +116,18 @@ describe('verdictOf, when it could not read everything', () => {
     expect(verdictOf(USAGE, 'failed')).toEqual({ tone: 'neutral', motive: null, full: [], neutral: 'incomplete' });
   });
 
-  it('with an app that could not be read and no motive: neutral, not everything checked', () => {
-    const usage = figures({ meters: [whatsapp(null, null, false)] });
-    expect(verdictOf(usage, READ)).toEqual({ tone: 'neutral', motive: null, full: [], neutral: 'incomplete' });
-  });
-
-  it('checking wins over failed while something can still change it', () => {
-    const usage = figures({ meters: [whatsapp(null, null, false)] });
-    expect(verdictOf(usage, null).neutral).toBe('checking');
-  });
-
   it.each([
     ['still answering', null],
     ['failed', 'failed'],
   ] as const)('a motive is still true with the assistant %s: it is said', (_, read) => {
     const red = verdictOf(figures({ files: filesAt(100, 'full') }), read);
     expect(red).toMatchObject({ tone: 'danger', motive: { key: 'files' }, neutral: null });
-    const amber = verdictOf(figures({ meters: [whatsapp(120, 150)] }), read);
-    expect(amber).toMatchObject({ tone: 'warning', motive: { key: 'whatsapp_inbox' }, neutral: null });
-  });
-
-  it('a motive is still true with an app that could not be read', () => {
-    const usage = figures({ files: filesAt(85, 'near'), meters: [whatsapp(null, null, false)] });
-    expect(verdictOf(usage, READ)).toMatchObject({ tone: 'warning', neutral: null });
+    const amber = verdictOf(figures({ files: filesAt(85, 'near') }), read);
+    expect(amber).toMatchObject({ tone: 'warning', motive: { key: 'files' }, neutral: null });
   });
 
   it('what the plan does not include is nothing to check', () => {
     expect(verdictOf(USAGE, assistant(0, 0))).toMatchObject({ tone: 'success', neutral: null });
-    expect(verdictOf(figures({ meters: [whatsapp(0, 0)] }), READ)).toMatchObject({ tone: 'success', neutral: null });
-    expect(verdictOf(figures({ meters: [] }), READ)).toMatchObject({ tone: 'success', neutral: null });
   });
 
   it('people, devices and apps at their limit are still told apart, whatever the line says', () => {
@@ -193,8 +164,6 @@ describe('verdictOf, with all the capacity the service gives and still falling s
   it('it says nothing about upgrading until everything was read: that could still be a motive', () => {
     expect(verdictOf(top(4), null)).toMatchObject({ tone: 'neutral', neutral: 'checking' });
     expect(verdictOf(top(4), 'failed')).toMatchObject({ tone: 'neutral', neutral: 'incomplete' });
-    const appDown = figures({ connections: shortBy(4, false), meters: [whatsapp(null, null, false)] });
-    expect(verdictOf(appDown, READ)).toMatchObject({ tone: 'neutral', neutral: 'incomplete' });
   });
 
   it('with a bigger plan that would help it is still the red motive', () => {
@@ -213,9 +182,8 @@ describe('usageRows', () => {
       people: { used: 3, limit: 5 },
       devices: { used: 1, limit: 3 },
       connections: { ...USAGE.connections, peak_today: 3, limit: 3 },
-      meters: [whatsapp(40, 150)],
     });
-    expect(ids(usage, assistant(120, 300))).toEqual(['files', 'apps', 'people', 'assistant', 'devices', 'whatsapp_inbox', 'capacity']);
+    expect(ids(usage, assistant(120, 300))).toEqual(['files', 'apps', 'people', 'assistant', 'devices', 'capacity']);
   });
 
   it('capacity that fell short and would be helped by a bigger plan goes first', () => {
@@ -223,8 +191,8 @@ describe('usageRows', () => {
   });
 
   it('what has no bar goes after what has one, and capacity last', () => {
-    const usage = figures({ people: { used: 3, limit: null }, meters: [whatsapp(0, 0)] });
-    expect(ids(usage).slice(-3)).toEqual(['people', 'whatsapp_inbox', 'capacity']);
+    const usage = figures({ people: { used: 3, limit: null } });
+    expect(ids(usage, assistant(0, 0)).slice(-3)).toEqual(['people', 'assistant', 'capacity']);
   });
 
   it('each row says how full, in the tone of the line at the top', () => {
@@ -233,16 +201,14 @@ describe('usageRows', () => {
         files: filesAt(85, 'near'),
         people: { used: 5, limit: 5 },
         connections: shortBy(2),
-        meters: [whatsapp(150, 150)],
       }),
-      assistant(10, 300),
+      assistant(300, 300),
     );
     const of = (id: string) => rows.find((row) => row.id === id);
     expect(of('files')).toMatchObject({ percent: 85, tone: 'warning', pill: 'near', state: 'measured' });
-    expect(of('whatsapp_inbox')).toMatchObject({ percent: 100, tone: 'danger', pill: 'full', state: 'measured' });
+    expect(of('assistant')).toMatchObject({ percent: 100, tone: 'danger', pill: 'full', state: 'measured' });
     // At its limit, «Full», and still green: a Free business with its one device in use is fine.
     expect(of('people')).toMatchObject({ percent: 100, tone: 'success', pill: 'full', state: 'measured' });
-    expect(of('assistant')).toMatchObject({ tone: 'success', pill: null, state: 'measured' });
     expect(of('capacity')).toMatchObject({ tone: 'danger', pill: null, state: 'measured' });
   });
 
@@ -257,7 +223,6 @@ describe('usageRows', () => {
         people: { used: 3, limit: null },
         files: { bytes: null, day: null, limit: 5 * GB, percent: null, status: null },
         connections: { ...USAGE.connections, peak_today: null },
-        meters: [whatsapp(0, 0)],
       }),
       'failed',
     );
@@ -265,7 +230,6 @@ describe('usageRows', () => {
     expect(state('people')).toBe('noLimit');
     expect(state('files')).toBe('notMeasured');
     expect(state('capacity')).toBe('notMeasured');
-    expect(state('whatsapp_inbox')).toBe('notIncluded');
     expect(state('assistant')).toBe('unavailable');
   });
 
@@ -280,14 +244,7 @@ describe('usageRows', () => {
     expect(rows.find((row) => row.id === 'files')).toMatchObject({ state: 'noLimit', used: GB, percent: null });
   });
 
-  it('an app that could not be read is unavailable, and one not measured yet says so', () => {
-    const rows = usageRows(figures({ meters: [whatsapp(null, null, false)] }), null);
-    expect(rows.find((row) => row.id === 'whatsapp_inbox')?.state).toBe('unavailable');
-    const waiting = usageRows(figures({ meters: [whatsapp(null, null)] }), null);
-    expect(waiting.find((row) => row.id === 'whatsapp_inbox')?.state).toBe('notMeasured');
-  });
-
-  it('without the plan: what is in use, with no limit, bar, pill, assistant or apps’ messages', () => {
+  it('without the plan: what is in use, with no limit, bar, pill or assistant', () => {
     const rows = usageRows(
       figures({
         known: false,
@@ -297,7 +254,6 @@ describe('usageRows', () => {
         apps: { used: 2, limit: null },
         files: { ...USAGE.files, limit: null, percent: null, status: null },
         connections: { ...USAGE.connections, limit: null, bigger_plan_gives_more: false },
-        meters: [whatsapp(1, 150)],
       }),
       assistant(1, 300),
     );

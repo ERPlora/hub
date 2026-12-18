@@ -184,11 +184,6 @@ def test_without_erplora_com_no_template_is_kept(settings):
     assert not Template.objects.exists()
 
 
-def test_the_month_spent_does_not_stop_making_templates():
-    connect(monthly_limit=150, monthly_usage=150)
-    assert create().status == "DRAFT"
-
-
 @pytest.mark.parametrize(
     ("fields", "field"),
     [

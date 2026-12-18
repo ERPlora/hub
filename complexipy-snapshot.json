@@ -784,16 +784,6 @@
     ]
   },
   {
-    "path": "base/home/plan_meters.py",
-    "file_name": "plan_meters.py",
-    "functions": [
-      {
-        "name": "plan_meter_errors",
-        "complexity": 17
-      }
-    ]
-  },
-  {
     "path": "base/home/setup_steps.py",
     "file_name": "setup_steps.py",
     "functions": [

@@ -24,7 +24,7 @@ describe('whatsapp_inbox catalogues (en source + es)', () => {
     for (const state of ['APPROVED', 'PENDING', 'REJECTED', 'PAUSED', 'DISABLED', 'DELETED']) {
       expect(EN.has(`whatsapp_inbox.templates.statuses.${state}`), state).toBe(true);
     }
-    for (const blocked of ['not_connected', 'cap_reached', 'unconfigured']) {
+    for (const blocked of ['not_connected', 'unconfigured']) {
       expect(EN.has(`whatsapp_inbox.composer.blocked.${blocked}`), blocked).toBe(true);
     }
   });

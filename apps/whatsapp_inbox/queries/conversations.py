@@ -359,18 +359,13 @@ def conversation_by_phone(ctx: OperationContext, data: ByPhoneIn) -> dict:
                 "¿cuántos chats hay abiertos, sin leer o esperándonos?",
             ),
         },
-        "description": "How the WhatsApp inbox stands: open conversations, those with unread messages, those "
-        "waiting for an answer from the business, and whether this month's messages of the plan are spent."
+        "description": "How the WhatsApp inbox stands: open conversations, those with unread messages and those "
+        "waiting for an answer from the business."
     },
 )
 def conversation_summary(ctx: OperationContext, data: SummaryIn) -> dict:
-    counts = live_conversations().aggregate(
+    return live_conversations().aggregate(
         open=Count("id", filter=Q(status=Conversation.Status.OPEN)),
         unread_conversations=Count("id", filter=Q(unread_count__gt=0)),
         awaiting_reply=Count("id", filter=AWAITING_REPLY),
     )
-    row = channel(ctx.scope)
-    return {
-        **counts,
-        "cap_reached": bool(row and row.cap_reached(clock.allowance_month())),
-    }

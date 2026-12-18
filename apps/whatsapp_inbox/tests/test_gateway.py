@@ -87,16 +87,16 @@ def test_a_409_is_a_refusal_with_erplora_s_code_and_reason():
             409,
             json={
                 "error": {
-                    "code": "whatsapp.cap_reached",
-                    "message": "Monthly allowance spent.",
+                    "code": "whatsapp.recipient_blocked",
+                    "message": "The customer blocked the business.",
                 }
             },
         )
     )
     assert send_text() == gateway.Reply(
         kind=gateway.REFUSED,
-        code="whatsapp.cap_reached",
-        message="Monthly allowance spent.",
+        code="whatsapp.recipient_blocked",
+        message="The customer blocked the business.",
     )
 
 

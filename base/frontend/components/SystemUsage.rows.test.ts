@@ -15,7 +15,6 @@ import {
   open,
   PLAN_URL,
   TOP_PLAN,
-  WHATSAPP,
 } from '../__tests__/system-usage';
 
 freshEachTest();
@@ -23,16 +22,14 @@ freshEachTest();
 describe('SystemUsage', () => {
   describe('what the plan includes', () => {
     it('goes from the fullest down, with capacity last', async () => {
-      const m = await open(figures({ files: NEAR_FILES, meters: [WHATSAPP] }));
+      const m = await open(figures({ files: NEAR_FILES }));
       expect(m.part('included-heading').text()).toBe('What your plan includes');
       const order = m.wrapper.findAll('[data-testid^="system-usage-row-"]').map((row) => row.attributes('data-testid'));
-      expect(order).toEqual(
-        ['files', 'apps', 'people', 'assistant', 'devices', 'whatsapp_inbox', 'capacity'].map((id) => `system-usage-row-${id}`),
-      );
+      expect(order).toEqual(['files', 'apps', 'people', 'assistant', 'devices', 'capacity'].map((id) => `system-usage-row-${id}`));
     });
 
     it('says each figure, with a bar in the line’s colour and its pill', async () => {
-      const m = await open(figures({ files: NEAR_FILES, meters: [WHATSAPP] }));
+      const m = await open(figures({ files: NEAR_FILES }));
       expect(m.row('files').text()).toContain('Files');
       expect(m.row('files').text()).toContain('4.2 GB of 5 GB');
       expect(m.row('files').text()).toContain('Close');
@@ -43,8 +40,6 @@ describe('SystemUsage', () => {
       expect(m.row('people').text()).toContain('3 of 5');
       expect(m.row('devices').text()).toContain('1 of 3');
       expect(m.row('assistant').text()).toContain('120 of 300 a month');
-      expect(m.row('whatsapp_inbox').text()).toContain('WhatsApp');
-      expect(m.row('whatsapp_inbox').text()).toContain('40 of 150 a month');
     });
 
     it('below 80 % the bar stays green, whatever the meter would say by itself at 79 %', async () => {
@@ -99,17 +94,6 @@ describe('SystemUsage', () => {
       await m.result(m.call, OP, figures({ people: { used: 4, limit: 5 } }));
       await flush();
       expect(m.asked).toEqual(['/api/assistant/usage']);
-    });
-
-    it('an app whose plan includes none, one that failed and one not measured yet', async () => {
-      const none = await open(figures({ meters: [{ ...WHATSAPP, used: 0, limit: 0 }] }));
-      expect(none.row('whatsapp_inbox').text()).toContain('Your plan does not include WhatsApp');
-      none.wrapper.unmount();
-      const failed = await open(figures({ meters: [{ ...WHATSAPP, used: null, limit: null, available: false }] }));
-      expect(failed.row('whatsapp_inbox').text()).toContain('Not available right now');
-      failed.wrapper.unmount();
-      const waiting = await open(figures({ meters: [{ ...WHATSAPP, used: null, limit: null }] }));
-      expect(waiting.row('whatsapp_inbox').text()).toContain('Not measured yet.');
     });
   });
 

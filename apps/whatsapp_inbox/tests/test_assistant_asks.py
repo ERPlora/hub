@@ -57,7 +57,7 @@ BY_GROUP = [
 #: group) took ``channel.prepare`` and ``message.get`` past the tenth.
 OWN_WORDS = [
     ("whatsapp_inbox.agent.list", "¿quién atiende hoy los WhatsApp?"),
-    ("whatsapp_inbox.channel.get", "¿cuánto cupo nos queda este mes?"),
+    ("whatsapp_inbox.channel.get", "¿está enganchado el WhatsApp a nuestro número?"),
     ("whatsapp_inbox.channel.connect", "toma el código que me ha dado Meta y termina la conexión"),
     ("whatsapp_inbox.channel.disconnect", "desconéctanos de WhatsApp unos días"),
     ("whatsapp_inbox.channel.prepare", "¿qué hace falta para la conexión con Meta?"),
@@ -178,7 +178,7 @@ OWN_WORDS_EN = [
     ("whatsapp_inbox.agent.list", "who among us answers WhatsApp today?"),
     ("whatsapp_inbox.channel.connect", "Meta gave me 482913, finish the link"),
     ("whatsapp_inbox.channel.disconnect", "we're pausing WhatsApp in the Hub for now, unlink it"),
-    ("whatsapp_inbox.channel.get", "how much of the allowance is left?"),
+    ("whatsapp_inbox.channel.get", "is WhatsApp hooked up to our number?"),
     ("whatsapp_inbox.channel.prepare", "are we ready to hook WhatsApp up? what's missing?"),
     ("whatsapp_inbox.conversation.assign", "unassign Marcos's"),
     ("whatsapp_inbox.conversation.by_phone", "has +44 7700 900123 written to us?"),
