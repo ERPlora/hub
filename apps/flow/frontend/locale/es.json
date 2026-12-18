@@ -1423,7 +1423,7 @@
       "online_order__public__payment": "Leer cómo va un pago con tarjeta que un móvil ha empezado desde su mesa",
       "online_order__public__send": "Enviar un pedido online",
       "online_order__qr_code__list": "Buscar los códigos QR de las mesas",
-      "online_order__qr_code__page": "Leer el A4 de los QR de las mesas",
+      "online_order__qr_code__cards": "Leer las tarjetas de los QR de las mesas",
       "online_order__qr_code__pdf": "Hacer el PDF de los QR de las mesas",
       "online_order__qr_code__print": "Imprimir el QR de una mesa en la impresora de tiques",
       "online_order__qr_code__table": "Buscar la mesa cuyo código QR se regenera",
@@ -3551,7 +3551,8 @@
       "validity": "Vigencia",
       "last_error_text": "Último error, en palabras",
       "ticket_name": "Nombre en la comanda",
-      "who": "Quién lo hizo, en palabras"
+      "who": "Quién lo hizo, en palabras",
+      "cards": "Tarjetas"
     },
     "fieldsOf": {
       "email_inbox__conversation": {

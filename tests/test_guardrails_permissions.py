@@ -114,6 +114,15 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "The download of a list (BASE-F138) asks the permission of the list it reads, by calling that list with the "
         "caller's context; a name that is no list is refused before anything is read.",
     ),
+    **{
+        name: (
+            CHECKED_INSIDE,
+            "The common QR piece (BASE-F141) asks the permission of the source whose cards it shows or downloads, by "
+            "calling that source with the caller's context; a name that is no source of cards is refused before "
+            "anything is read.",
+        )
+        for name in ("base.qr_card.page", "base.qr_card.pdf")
+    },
     "base.session.me": (
         OWN_SESSION,
         "The SPA's own session, read at start: an anonymous visitor gets no user and no permission (the login).",

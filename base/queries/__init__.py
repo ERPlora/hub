@@ -23,6 +23,7 @@ from . import (
     ownership as ownership,
     people as people,
     profile as profile,
+    qr_cards as qr_cards,
     release_notes as release_notes,
     roles as roles,
     sessions as sessions,
