@@ -9,6 +9,7 @@ import { uniqueName } from './business';
 import { capture } from './captures';
 import { spanishPerson } from './home-helpers';
 import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
 import { horizontalOverflow, shown, testid } from './page-on-view';
 import { collectProblems } from './problems';
 import { psql } from './psql';
@@ -32,6 +33,7 @@ async function namesTheRole(page: Page, name: string): Promise<void> {
 
 test('BASE-F64: the employee’s «My profile» names the role of the business they hold, never their invitation’s', async ({ browser }) => {
   const employee = await spanishPerson(browser, SIZES[2], EMPLOYEE);
+  await saveSessionForTheSweep(employee.context);
   const owner = await spanishPerson(browser, SIZES[2]);
   const problems = await collectProblems(employee.page);
   const name = uniqueName('Camarero');
