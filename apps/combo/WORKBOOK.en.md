@@ -697,14 +697,14 @@ published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16, WEBSITE-F02, WEBSITE-F07, WEBSITE-F10
 
 ### COMBO-F18 Share the menus page: its link and its QR code
-<!-- from WORKBOOK.md sha256:072816da12bc -->
+<!-- from WORKBOOK.md sha256:8ad53077bb27 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Menu builder
 Steps:
 1. Open a published menu: under the "Publish online" switch is the address of the menus page and, beside
    it, the QR code button, "Share and QR".
-2. Tap it: the window of a QR's card opens, the one of every QR of the Hub (BASE-F141), with the card of the menus page:
+2. Tap it: the window of a QR's card opens, the one of every QR of the Hub, with the card of the menus page:
    "Scan to see our menus", its QR and "Menus".
 3. At the foot, **Download PDF** downloads the card ("Menus page QR code.pdf"), **Print on A4** prints it on the
    device's printer and **Print on the receipt printer** sends it to the business's receipt printer, to put it on the
@@ -715,7 +715,7 @@ In: nothing; the address is the same for every menu of the business.
 Out: the card printed or as a PDF, the link copied or the QR's file, "menu-qr-<business>.png" or ".svg" ("qr-menus-…" in
 Spanish), in the browser's downloads or, in the installed app, in its Downloads, which says where it saved it.
 If it fails: if the browser does not allow copying, "The link could not be copied."; if the QR does not come, "The QR
-could not be downloaded."; what fails when printing or downloading the PDF, as in BASE-F141. A menu not published has no
+could not be downloaded."; what fails when printing or downloading the PDF, the window says with its reason. A menu not published has no
 "Share and QR". The QR opens the menus page,
 which shows only what is published and on sale. The assistant does not give the QR's file, as it does not
 give the Website's: it says the page's address when it publishes a menu and the QR is downloaded from the screen.

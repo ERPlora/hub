@@ -119,7 +119,7 @@ entre los dos.
   **Ordenador** o de **Móvil**, y **Recargar la vista previa**. Se recarga sola tras cada guardado.
 
 #### Compartir y QR
-La ventana de la tarjeta de un QR, la de todos los QR del Hub (BASE-F141), con la tarjeta de la dirección de la página
+La ventana de la tarjeta de un QR, la de todos los QR del Hub, con la tarjeta de la dirección de la página
 web: «Escanea para visitar nuestra web», su QR y «Página web». Al pie, **Descargar PDF**, **Imprimir en A4** e
 **Imprimir en la impresora de tiques**, que sacan la tarjeta, y **Copiar enlace** (su icono), **PNG** (para imprimir) y
 **SVG** (para ampliar sin perder calidad), que dan la dirección y la imagen de su QR. **QR del catálogo** abre la misma
@@ -355,7 +355,7 @@ Estado: hecho (servidor, pantalla y e2e)
 Actor: propietario, administrador, responsable, API
 Pantalla: Compartir y QR
 Pasos:
-1. En **Página web**, pulsa **Compartir y QR** (el icono del QR): se abre la ventana de la tarjeta de un QR (BASE-F141)
+1. En **Página web**, pulsa **Compartir y QR** (el icono del QR): se abre la ventana de la tarjeta de un QR
    con la tarjeta «Escanea para visitar nuestra web», su QR y «Página web».
 2. **Descargar PDF** baja la tarjeta («QR de la página web.pdf»), **Imprimir en A4** la imprime en la impresora del
    aparato e **Imprimir en la impresora de tiques** la saca por la impresora de tiques del negocio. **Copiar enlace**
@@ -372,7 +372,7 @@ negocio, con su dirección), con su tarjeta («QR del catálogo.pdf») y su imag
 catálogo oculto, sin fuente o con su app apagada, **QR del catálogo** no sale. Mientras la página no está en línea, el
 estado de arriba lo dice: la dirección aún lleva al acceso del equipo.
 Si falla: si no se puede copiar, «No se pudo copiar el enlace.»; si el QR no llega, «No se ha podido descargar el QR.»;
-lo que falla al imprimir o al bajar el PDF, como en BASE-F141.
+lo que falla al imprimir o al bajar el PDF lo dice la ventana con su motivo.
 Implicados: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (dentro de la app), BASE-F141
 
 ### WEBSITE-F10 Visitar la página pública

@@ -574,7 +574,7 @@ If it fails: without a connection, "Reconnecting…" and what is painted stays u
 Involved: ONLINE_ORDER-F06, ONLINE_ORDER-F09, ONLINE_ORDER-F10, ONLINE_ORDER-F16
 
 ### ONLINE_ORDER-F12 Turn on pickup orders and share their address
-<!-- from WORKBOOK.md sha256:5d4fea5071c0 -->
+<!-- from WORKBOOK.md sha256:c280d0190e91 -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of who speaks
 Screen: Settings
@@ -588,20 +588,19 @@ Steps:
    website or social media. It is a single one for the business, different from the tables', and it neither expires nor
    changes. The "Link copied" notice does not cover **QR code of the order-ahead address**, by the title: it can be tapped
    right away.
-4. **QR code of the order-ahead address** (the QR icon, by the title) opens the window of a QR's card (BASE-F141) with the card "Scan
+4. **QR code of the order-ahead address** (the QR icon, by the title) opens the window of a QR's card with the card "Scan
    to order", the QR and "Pickup": **Download PDF** downloads it ("Order-ahead QR code.pdf"), **Print on A4** prints it on
    the device's printer and **Print on the receipt printer** sends it to the business's receipt printer, for the shop
-   window or the counter. At the foot, also, **Copy link** and the QR as **PNG** or **SVG** ("pickup-qr-<business>.png",
-   "qr-encargos-…" in Spanish).
+   window or the counter. At the foot, also, **Copy link** and the QR as **PNG** or **SVG**.
 In: the app's settings and the business's hours (Schedules), which says whether its week is confirmed.
 Out: the saved settings, with who and when, and their notice; the order-ahead address and its QR's card, printed or as a
-PDF, or its image.
+PDF, or its image ("pickup-qr-<business>.png" or ".svg", "qr-encargos-…" in Spanish).
 If it fails: nothing is saved and the notice says why. Whoever cannot change the settings does not see the tab ("You do
 not have permission" through the API). With **Orders ahead for pickup** on and the Schedules week unconfirmed, it warns
 that pickup will only be possible in the factory week (Monday to Friday, 9:00 to 18:00), with **Go to Schedules**. If the
 device does not let it copy, "The link could not be copied: select it and copy it by hand." (in the window, "The link
 could not be copied."); if the image does not come, "The QR could not be downloaded."; what fails when printing or
-downloading the PDF, as in BASE-F141.
+downloading the PDF, the window says with its reason.
 Involved: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03, BASE-F141
 
 ### ONLINE_ORDER-F13 Turn on delivery orders and their delivery zones
