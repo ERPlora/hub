@@ -4,18 +4,15 @@ invoice and VeriFactu's QR), on a strip of paper as wide as the printer's. Read 
 know nothing of how it was made. Whoever may reprint the receipt may have its PDF, and nobody else; a sale of another
 business, or one the person does not see, does not exist here."""
 
-import base64
 import dataclasses
-import json
 from decimal import Decimal
 
 import pypdfium2.raw as pdfium
 import pytest
 import zxingcpp
 from django.utils import translation
-from live import assistant as shared
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import get
+from live.operations import INTERNAL, get
 
 from apps.invoice.tests.printed import opened, qr_urls, sizes, text, words
 from apps.printing.models import PrintJob
@@ -186,16 +183,6 @@ def test_a_sale_of_another_business_does_not_exist_in_this_one(bar, hub_b):
     assert pdf(sale).filename.endswith(".pdf")
 
 
-def test_the_assistant_hands_the_person_the_file_and_the_model_hears_only_its_name(bar):
-    sale = charge()
-    call = {"call_id": "c1", "name": shared.tool_name("sale.sale.pdf"), "arguments": json.dumps({"sale_id": str(sale.id)})}
-    function = {"name": call["name"], "arguments": call["arguments"]}
-    asking = {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": function}]}
-    data = {"messages": [{"role": "user", "content": "give me that ticket as a PDF"}, asking], "pending": [call]}
-
-    plan = run("base.assistant.turn", data).model_dump(mode="json")
-
-    [ran] = plan["executed"]
-    assert (ran["name"], ran["outcome"]) == ("sale.sale.pdf", "ok")
-    assert base64.b64decode(ran["file"]["content"]).startswith(b"%PDF-")
-    assert ran["file"]["content"] not in json.dumps(plan["append"]) + json.dumps(plan["messages"])
+def test_it_is_the_receipt_window_s_and_no_tool_of_the_assistant_which_reprints_the_receipt_instead():
+    assert get("sale.sale.pdf").ai is INTERNAL
+    assert get("sale.sale.print").ai is not INTERNAL
