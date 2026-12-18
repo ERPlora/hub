@@ -1,16 +1,14 @@
 // The files of a conversation, which the chat page (through the public door) and the team's window (through the team's
 // own read) bring from the business's file store: the photos and videos as soon as their message is on screen, shown
-// once they came; any other file when it is opened.
-import type { SupportChatAttachment, SupportChatMessage } from '@erplora/ui/components';
+// once they came; any other file when it is opened, as the page opens one (the team's window in the installed app too,
+// the customer's page in a browser), and what failed is said where the page says it.
 import { ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
+import type { SupportChatAttachment, SupportChatMessage } from '../lib/ui-parts';
 import type { AttachmentOut } from '../operations';
 import { useAttachments } from './useAttachments';
-
-const toastError = vi.hoisted(() => vi.fn());
-vi.mock('@erplora/ui/shell', async (original) => ({ ...(await original<object>()), toastError }));
 
 const PHOTO = { id: 'a1', name: 'color.jpg', content_type: 'image/jpeg', size: 1200 };
 const VIDEO = { id: 'a2', name: 'pelo.mp4', content_type: 'video/mp4', size: 9000 };
@@ -34,12 +32,14 @@ function setup(answer: (id: string) => Promise<unknown>) {
   });
   const messages = shallowRef<SupportChatMessage[]>([]);
   const scope = effectScope();
-  const tab = { location: { href: '' }, close: vi.fn() };
-  const win = { open: vi.fn(() => tab) };
-  const files = scope.run(() =>
-    useAttachments({ fetch, messages: () => messages.value }, { t: (key) => key, win }),
-  )!;
-  return { files, messages, asked, scope, tab, win };
+  const opened: string[] = [];
+  const openFile = vi.fn(async (attachment: SupportChatAttachment, fetchIt: () => Promise<AttachmentOut>) => {
+    await fetchIt();
+    opened.push(attachment.id);
+  });
+  const failed = vi.fn();
+  const files = scope.run(() => useAttachments({ fetch, messages: () => messages.value }, { openFile, failed }))!;
+  return { files, messages, asked, scope, opened, failed };
 }
 
 const file = (id: string) => Promise.resolve({ filename: `${id}.bin`, content_type: 'image/jpeg', content_base64: 'AAEC' });
@@ -49,7 +49,6 @@ beforeEach(() => {
   made = 0;
   vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:hub/${++made}`);
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-  toastError.mockReset();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -86,7 +85,7 @@ describe('useAttachments', () => {
     await flush();
     expect(event.defaultPrevented).toBe(true);
     expect(s.asked).toEqual(['a1', 'a1']);
-    expect(toastError).toHaveBeenCalledWith(GONE.message);
+    expect(s.failed).toHaveBeenCalledWith(GONE.message);
   });
 
   it('brings any other file when it is opened, and lets the browser open what already came', async () => {
@@ -99,8 +98,8 @@ describe('useAttachments', () => {
     await flush();
     expect(opening.defaultPrevented).toBe(true);
     expect(s.asked).toEqual(['a2', 'a3']);
-    expect(s.win.open).toHaveBeenCalledWith('', '_blank');
-    expect(s.tab.location.href).toBe('blob:hub/2');
+    expect(s.opened).toEqual(['a3']);
+    expect(s.failed).not.toHaveBeenCalled();
     const shown = new MouseEvent('click', { cancelable: true });
     s.files.open(VIDEO, shown);
     expect(shown.defaultPrevented).toBe(false);

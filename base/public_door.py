@@ -17,7 +17,9 @@ business is never read from the address, so another's slug is not found.
   business's slug, where its calls go, and its money (``public-door``) for its prices: a visitor has no session to ask
   for it; and, while the business publishes its website, the website's look (``base.public_home.look``), which the page
   may wear. ``GET /p/<slug>/<page>/<key>`` is the same HTML, for a route of the page that reads the key (a customer's
-  personal link): the door never reads it, so the HTML is the same whether the key opens anything or not.
+  personal link): the door never reads it, so the HTML is the same whether the key opens anything or not. A page whose
+  app names a bundle of its own in ``public_entries`` gets that bundle's light HTML instead (``base.public_page``),
+  with the same block.
 - ``GET /<page>`` and ``GET /<page>/<key>`` of a page at the root: the same HTML, which tells the next site nothing of
   where the visitor comes from (``Referrer-Policy: no-referrer``) and which search engines do not index (``noindex`` in
   its headers and its head). The key is in the path, which the log never writes (``base.link_keys``).
@@ -53,7 +55,7 @@ from live.operations import Operation, registry
 from ninja import NinjaAPI, Schema
 from ninja.errors import ValidationError
 
-from base import business, public_home, public_recaptcha, spa
+from base import business, public_home, public_page, public_recaptcha, spa
 from base.activation import off_apps
 from base.link_keys import PUBLIC_ROOT_PAGES, root_pages
 from base.request_body import take_body
@@ -84,6 +86,8 @@ class Entry:
     framed: bool = False
     #: The pattern of the key of a page at the root of the business's address; empty for a page under ``/p/<slug>/``.
     root_key: str = ""
+    #: The Vite entry of a page with a bundle of its own (``base.public_page``); empty for a page of the SPA.
+    bundle: str = ""
 
 
 def pages() -> dict[str, Entry]:
@@ -103,6 +107,7 @@ def _entry(config, path: str, permission: str) -> Entry:
         getattr(config, PUBLIC_BODY_BYTES, None),
         path in getattr(config, PUBLIC_FRAMED, ()),
         getattr(config, PUBLIC_ROOT_PAGES, {}).get(path, ""),
+        getattr(config, public_page.PUBLIC_ENTRIES, {}).get(path, ""),
     )
 
 
@@ -206,10 +211,14 @@ def _served(request: HttpRequest, entry: Entry) -> HttpResponse:
     if look is not None:
         door["look"] = look
     sends = public_recaptcha.page_block(entry.permission)
-    if not sends:
-        page = spa.shell(request, blocks={DOOR_BLOCK_ID: door})
+    if sends:
+        door["recaptcha"] = sends
+    if entry.bundle:
+        page = public_page.served(request, entry.bundle, {DOOR_BLOCK_ID: door})
     else:
-        page = public_recaptcha.admit_google(spa.shell(request, blocks={DOOR_BLOCK_ID: {**door, "recaptcha": sends}}))
+        page = spa.shell(request, blocks={DOOR_BLOCK_ID: door})
+    if sends:
+        page = public_recaptcha.admit_google(page)
     return framed_by_its_host(page) if entry.framed else page
 
 

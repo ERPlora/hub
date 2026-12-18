@@ -18,6 +18,7 @@ const props = defineProps<{ look: PublicLook | null; testid: string }>();
 
 const { t } = useBaseI18n();
 const style = usePublicLook(() => props.look);
+const pageClass = computed(() => (props.look ? ['public-site', `public-site--${props.look.template}`] : []));
 const route = useRoute();
 const logo = computed(() => ownImageUrl(props.look?.logo_url ?? ''));
 const barStyle = computed(() => (props.look ? lookPartStyle(props.look, 'bar') : {}));
@@ -28,6 +29,7 @@ const year = new Date().getFullYear();
 /** The credit's link, opened as every link out of the Hub (in the installed app, in the system browser). */
 const ERPLORA = 'https://erplora.com';
 
+/** The link of the open page. */
 function current(href: string): 'page' | undefined {
   return href === route.path ? 'page' : undefined;
 }
@@ -35,7 +37,7 @@ function current(href: string): 'page' | undefined {
 
 <template>
   <ion-page
-    :class="look ? ['public-site', `public-site--${look.template}`] : []"
+    :class="pageClass"
     :style="style"
     :data-testid="testid"
   >

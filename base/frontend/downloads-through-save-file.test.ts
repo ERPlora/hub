@@ -1,7 +1,8 @@
 // A button that saves a file stays on while it saves it, and a tablet often repeats a tap: the shell's guard takes the
 // repeat for the same tap because `saveFile` (and `fetchFile` of the library) tell it that the tap started an action.
 // A page that hands the browser a file by its own link, or asks the app's `save_download` itself, would save it twice
-// on a double tap: this guard reads every frontend source of the Hub for such a download outside `lib/download.ts`.
+// on a double tap: this guard reads every frontend source of the Hub for such a download outside `lib/download.ts` and
+// its browser half, `lib/browser-file.ts` (no shell in it: the chat page's light bundle opens a file by it too).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const THE_ONE_WAY = 'base/frontend/lib/download.ts';
+const THE_ONE_WAY = ['base/frontend/lib/download.ts', 'base/frontend/lib/browser-file.ts'];
 
 /** A link given a file name to save (`link.download = …`, `download="…"`, `:download="…"`), or the app's command. */
 const OWN_DOWNLOAD = [/\.download\s*=[^=]/, /(^|[\s:])download="/m, /['"]save_download['"]/];
@@ -51,7 +52,7 @@ describe('guardrail: every file the Hub saves goes through saveFile (downloads-t
   it('no frontend source of the Hub saves a file by itself', () => {
     const found = frontends()
       .flatMap(sources)
-      .filter((file) => relative(HUB, file) !== THE_ONE_WAY)
+      .filter((file) => !THE_ONE_WAY.includes(relative(HUB, file)))
       .flatMap((file) => ownDownloads(readFileSync(file, 'utf8')).map((line) => `${relative(HUB, file)}: ${line.trim()}`));
     expect(found).toEqual([]);
   });

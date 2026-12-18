@@ -3,8 +3,6 @@
 // sent with the message. What it lacks is said under it. The hidden field is the one a person leaves empty and a robot
 // fills. A personal link that opens nothing is said above, with what it takes to start another conversation; so is where
 // the link of an email's conversation went, after a message with an email that already has its conversation.
-import { InlineFeedback } from '@erplora/ui/components';
-import { IonInput } from '@ionic/vue';
 import { useId } from 'vue';
 
 defineProps<{
@@ -17,55 +15,60 @@ defineProps<{
 }>();
 const email = defineModel<string>('email', { required: true });
 const website = defineModel<string>('website', { required: true });
+const emailId = useId();
+const errorId = useId();
 const trapId = useId();
-
-function typed(value: unknown): void {
-  email.value = value === null || value === undefined ? '' : String(value);
-}
 </script>
 
 <template>
   <div
-    class="chat-start"
+    class="mb-2"
     data-testid="chat-start"
   >
-    <InlineFeedback
+    <p
       v-if="lost"
-      tone="warning"
+      class="alert alert-warning small py-2 mb-2"
       role="alert"
       data-testid="chat-start-lost"
     >
       {{ lost }}
-    </InlineFeedback>
-    <InlineFeedback
+    </p>
+    <p
       v-if="emailed"
-      tone="success"
+      class="alert alert-success small py-2 mb-2"
       role="status"
       data-testid="chat-start-emailed"
     >
       {{ $t('chat.start.emailed', { email: emailed }) }}
-    </InlineFeedback>
-    <ion-input
-      data-testid="chat-start-email"
-      type="email"
-      autocomplete="email"
-      inputmode="email"
-      label-placement="floating"
-      fill="outline"
-      mode="md"
-      name="email"
-      :value="email"
-      :label="$t('chat.start.email')"
-      :maxlength="254"
-      :error-text="error"
-      :class="{ 'ion-invalid': !!error, 'ion-touched': !!error }"
-      @ion-input="typed($event.detail.value)"
-    />
+    </p>
+    <div class="form-floating">
+      <input
+        :id="emailId"
+        v-model="email"
+        :class="['form-control', { 'is-invalid': !!error }]"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        name="email"
+        placeholder=" "
+        maxlength="254"
+        data-testid="chat-start-email"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="error ? errorId : undefined"
+      >
+      <label :for="emailId">{{ $t('chat.start.email') }}</label>
+      <div
+        v-if="error"
+        :id="errorId"
+        class="invalid-feedback"
+      >
+        {{ error }}
+      </div>
+    </div>
     <div
-      class="chat-start__trap"
-      data-testid="chat-start-trap"
+      class="visually-hidden"
       aria-hidden="true"
-      hidden
+      data-testid="chat-start-trap"
     >
       <label :for="trapId">{{ $t('chat.start.website') }}</label>
       <input
@@ -74,25 +77,9 @@ function typed(value: unknown): void {
         data-testid="chat-start-trap-input"
         name="website"
         type="text"
-        :tabindex="-1"
+        tabindex="-1"
         autocomplete="off"
       >
     </div>
   </div>
 </template>
-
-<style scoped>
-.chat-start {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.chat-start__trap {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-</style>

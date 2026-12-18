@@ -1,0 +1,7 @@
+{% extends page %}{% comment %}Another public page of the business (the chat's) as the published site wears it: the template's
+document, bar and footer, with the page's own script in the head and its empty main, which that script fills; the bar's
+«Chat» is this page, and there is no round chat button. The page takes the screen under the bar.{% endcomment %}
+{% block viewport %}, interactive-widget=resizes-content{% endblock %}
+{% block head_assets %}{{ head }}{% endblock %}
+{% block main %}<main class="container py-3 ws-screen" data-ep-page></main>{% endblock %}
+{% block chat_button %}{% endblock %}
