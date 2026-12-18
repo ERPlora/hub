@@ -175,7 +175,7 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       testid="tip-list"
       fill
       server-side
-      :list-query="{ operation: 'tip.tip.list', params: table.query.value }"
+      :list-query="{ operation: 'tip.tip.list', params: { ...table.query.value } }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

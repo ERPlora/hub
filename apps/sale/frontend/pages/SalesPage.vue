@@ -325,7 +325,7 @@ function beginRefund(row: SaleRow): void {
       testid="sales-table"
       fill
       server-side
-      :list-query="{ operation: 'sale.sale.list', params: table.query.value }"
+      :list-query="{ operation: 'sale.sale.list', params: { ...table.query.value } }"
       searchable
       :filter-errors="filterErrors"
       row-clickable

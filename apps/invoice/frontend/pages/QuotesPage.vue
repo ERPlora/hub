@@ -124,15 +124,15 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
     <DataTable
       v-if="!blocked"
       v-bind="paging"
+      v-model:search="table.search.value"
+      v-model:filters="filters"
       server-side
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :loading="status === 'loading'"
-      v-model:search="table.search.value"
-      v-model:filters="filters"
       testid="quote-list"
       fill
-      :list-query="{ operation: 'invoice.quote.list', params: table.query.value }"
+      :list-query="{ operation: 'invoice.quote.list', params: { ...table.query.value } }"
       searchable
       row-clickable
       :entity-label="{ one: $t('invoice.quotes.list.entity.one'), many: $t('invoice.quotes.list.entity.many') }"

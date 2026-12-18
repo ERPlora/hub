@@ -9,14 +9,6 @@
       "count": 1
     }
   },
-  "apps/appointment/frontend/composables/useLiveWindows.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
   "apps/appointment/frontend/lib/outcome.ts": {
     "max-params": {
       "count": 1
@@ -49,11 +41,6 @@
   },
   "apps/cash_register/frontend/components/CloseSessionForm.vue": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "apps/cash_register/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -118,19 +105,6 @@
       "count": 1
     }
   },
-  "apps/invoice/frontend/composables/useLiveWindows.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
-  "apps/invoice/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/invoice/frontend/lib/format.ts": {
     "complexity": {
       "count": 1
@@ -161,11 +135,6 @@
   },
   "apps/printing/frontend/components/PrinterModal.vue": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "apps/printing/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -210,19 +179,6 @@
     }
   },
   "apps/sale/frontend/composables/checkout/useCheckout.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/sale/frontend/composables/useLiveWindows.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
-  "apps/sale/frontend/composables/useServerTable.ts": {
     "max-lines-per-function": {
       "count": 1
     }

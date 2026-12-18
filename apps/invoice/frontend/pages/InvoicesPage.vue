@@ -199,15 +199,15 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
     <DataTable
       v-if="!blocked"
       v-bind="paging"
+      v-model:search="table.search.value"
+      v-model:filters="filters"
       server-side
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :loading="status === 'loading'"
-      v-model:search="table.search.value"
-      v-model:filters="filters"
       testid="invoice-list"
       fill
-      :list-query="{ operation: 'invoice.invoice.list', params: table.query.value }"
+      :list-query="{ operation: 'invoice.invoice.list', params: { ...table.query.value } }"
       searchable
       :filter-fields="filterFields"
       :filter-errors="filterErrors"

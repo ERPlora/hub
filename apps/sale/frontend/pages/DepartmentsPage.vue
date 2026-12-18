@@ -131,7 +131,7 @@ function onAction({ actionId, row }: { actionId: string; row: DepartmentOut }): 
       testid="sale-departments"
       fill
       server-side
-      :list-query="{ operation: 'sale.department.list', params: table.query.value }"
+      :list-query="{ operation: 'sale.department.list', params: { ...table.query.value } }"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"

@@ -36,10 +36,6 @@ Lo que piden Notas rápidas, Secciones y Ajustes (`frontend/components/backoffic
 
 - `ion:save-outline` — botón **Guardar** de Ajustes, el icono del producto actual. Hoy: `lucide:save`
   (el mismo disquete, de otro juego).
-- **Tabla de servidor viva** (`useServerTable`: búsqueda, orden, páginas y «Cargar más» en ventanas de
-  100 como máximo, una suscripción por ventana) en `@erplora/ui`: hoy cada app lleva su copia (`tax`,
-  `inventory`, `customer`, `sale`); la de `sale`, en `frontend/composables/useServerTable.ts`, recibe el
-  tope de la búsqueda de cada lista (`maxSearch`).
 - **Selector con búsqueda en el servidor** (campo + `ion-modal` + `ion-searchbar` + lista) en
   `@erplora/ui/components`, el mismo que pide `tax` (`SearchSelect`): hoy «IVA que cobra» es
   `components/TaxCategoryPicker.vue`.
@@ -64,10 +60,6 @@ Lo que piden Ventas, el documento de venta, Anular y Devolver (`pages/SalesPage.
   texto solo engañaría. Tampoco pinta la imagen del pie (`receipt_footer_image`).
 - **Selector de cantidad** (el `ok-qty-stepper` de antes, − n +) en `@erplora/ui/components`: «Unidades
   que vuelven» de Devolver. Hoy: un `ion-input` numérico (1…lo que queda).
-- **Tabla de servidor viva con filtros de la página**: la de `frontend/composables/useServerTable.ts` no
-  admite filtros propios (periodo, estado, pago, total) ni reiniciar en la primera página al cambiarlos;
-  Ventas lleva la suya en `components/sales/useServerTable.ts` + `useLiveList.ts` (ventanas de 100 como
-  máximo). Se unen cuando llegue la de `@erplora/ui`.
 - **Selector con búsqueda en el servidor**: «Devolver por» usa `components/sales/PaymentMethodPicker.vue`
   (busca en `sale.payment_method.list`, 20 por página). El filtro «Pago» de Ventas ya es el `lookup` del
   embudo de `DataTable`.
@@ -109,8 +101,8 @@ Lo que pide la pantalla **Vender** (`pages/PosPage.vue`, `frontend/components/po
   `components/pos/PosSheet.vue`.
 - **Teclado numérico** (1…9, separador decimal del idioma, 0 y borrar) en `@erplora/ui/components`:
   hoy `components/pos/PosNumpad.vue` (Cobro lleva el suyo, `PayKeypad`).
-- **Lista viva en ventanas** (`useLiveWindows`: ventanas de 100 como máximo, una suscripción por
-  ventana, «Cargar más») en `@erplora/ui`: hoy `composables/pos/useLiveWindows.ts`.
+- **Lista viva que crece con «Cargar más»** (las del TPV) en `@erplora/ui`: hoy `composables/useLoadMoreList.ts`,
+  sobre la lista viva común del Hub (`base/frontend/lib/live-list.ts`).
 - **Escalón de la cantidad en la línea de la cuenta**: `OrderLineOut` no trae el incremento congelado
   de la unidad, así que el selector sube y baja de uno en uno y una cantidad que no encaja la rechaza el
   servidor («La cantidad no encaja con el escalón del producto (…).»). Es de la propia Ventas

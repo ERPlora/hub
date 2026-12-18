@@ -262,7 +262,7 @@ function onCounted(count: { type: CountType; total: number }): void {
       testid="cash-register-sessions"
       fill
       server-side
-      :list-query="{ operation: 'cash_register.session.list', params: table.query.value }"
+      :list-query="{ operation: 'cash_register.session.list', params: { ...table.query.value } }"
       searchable
       :filter-errors="filterErrors"
       row-clickable

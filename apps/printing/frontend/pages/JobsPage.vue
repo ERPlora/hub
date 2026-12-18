@@ -189,7 +189,7 @@ function onAction({ actionId, row }: { actionId: string; row: JobOut }): void {
       testid="printing-jobs"
       fill
       server-side
-      :list-query="{ operation: 'printing.job.list', params: table.query.value }"
+      :list-query="{ operation: 'printing.job.list', params: { ...table.query.value } }"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
