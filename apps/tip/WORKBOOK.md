@@ -443,7 +443,12 @@ Pasos:
    aprobó.
 3. Para corregir algo de un día aprobado, pulsa «Reabrir»: sale «Reparto reabierto.»; corrige y vuelve a aprobar.
 Entra: las propinas, lo declarado, las ventas y las jornadas fichadas del día de todo el equipo, aunque quien aprueba no
-pueda ver todas las ventas o jornadas, y las reglas de ahora. El día va de las 00:00 a las 24:00 en la hora del negocio.
+pueda ver todas las ventas o jornadas, y las reglas de ahora. Una jornada que pasa de medianoche es entera del día en que
+empezó, como en Control horario (ATTENDANCE-F01), y con ella las propinas que se anotan mientras dura: las de su persona
+y, si la persona de la propina no tiene una jornada abierta o la propina es del bote, las que se anotan mientras sigue
+abierta alguna del equipo empezada el día anterior (una olvidada, por revisar, ya no cuenta). Las demás son del día en
+que se anotan, de 00:00 a 24:00 en la hora del negocio. El Informe, la lista de propinas y Mis propinas cuentan cada
+propina el día en que se anota.
 Sale: lo de cada persona, fijado (avisa: `tip.pool.settled`, `tip.pool.reopened`): sus propinas, lo declarado, lo que
 aporta, lo que recibe y lo que le queda; cambiar después las reglas no lo toca, y entra en lo pendiente de pagar (TIP-F12).
 Mientras el día está aprobado, sus propinas no se anotan, ni se ajustan ni se anulan, ni se declara en sus jornadas: «Ese
@@ -457,7 +462,7 @@ corrígelas en Control horario antes de aprobar.»; con Control horario apagado,
 reparto sale de las jornadas fichadas.»; aprobar un día hasta el que ya se pagaron propinas sin reglas de reparto (eran
 de quien atendió), «Ese día ya tiene propinas pagadas.»; reabrir un día sin aprobar, «Ese día no está repartido.»;
 reabrir un día en el que ya se pagó a alguien de su reparto, «Ese día ya tiene propinas pagadas.».
-Implicados: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
+Implicados: TIP-F10, TIP-F12, ATTENDANCE-F01, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pagar las propinas
 Estado: hecho

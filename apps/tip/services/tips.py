@@ -21,6 +21,7 @@ from apps.tip.queries import changeable_tip, tip_row
 from apps.tip.queries.days import business_today
 from apps.tip.queries.pools import TO_ADD, refuse_on_settled
 from apps.tip.queries.said import tipped_sale
+from apps.tip.queries.shift_day import shift_day
 from apps.tip.schemas import TipAddIn, TipOut, TipPatchIn, TipVoidIn
 from apps.tip.services import drawer
 
@@ -87,12 +88,15 @@ def add_tip(ctx: OperationContext, data: TipAddIn) -> dict:
     done = _attempted(data.attempt_key)
     if done is not None:
         return tip_row(_the_same(done, data))
-    refuse_on_settled(business_today(), TO_ADD)
     sale = _sale(data)
+    member = _member(data.member_id, sale)
+    working_day = shift_day(ctx, member.id if member else None)
+    refuse_on_settled(working_day or business_today(), TO_ADD)
     method = find_method(None, PaymentMethod.Type.CASH) if data.pool else find_method(data.method_id, data.method)
     tip = Tip(
         sale=sale,
-        member=_member(data.member_id, sale),
+        member=member,
+        shift_day=working_day,
         method=method,
         method_name=method.name,
         method_type=method.type,
