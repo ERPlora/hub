@@ -34,8 +34,7 @@ import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/inv
 import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging } from '../../../../base/frontend/lib/server-page';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
+import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('invoice');
 

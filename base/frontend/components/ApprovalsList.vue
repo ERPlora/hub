@@ -7,31 +7,34 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableFilterOption,
+  type DataTableFilters,
   formatDateTime,
   StatusPill,
 } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
-import { stepBackWhenEmptied } from '../lib/emptied-page';
 import { useBaseI18n } from '../lib/i18n';
-import { useServerPage } from '../lib/server-page';
+import { liveListOf } from '../lib/live-list';
+import { tablePaging, useServerTable } from '../lib/server-table';
 import type { ApprovalListQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
 
 const { t, locale } = useBaseI18n();
-const list = useServerPage<ApprovalSort>({ sort: 'at', dir: 'desc', pageSize: 20 });
+const filters = ref<DataTableFilters>({});
+const list = useServerTable<ApprovalSort, 'split'>({
+  sort: '-at',
+  sortForm: 'split',
+  pageSize: 20,
+  filters: () => filters.value,
+  narrowed: () => Object.values(filters.value).some((value) => value !== ''),
+});
+const paging = tablePaging(list);
 
 // What the person has on screen, without the page: the search, the active filters (the table drops the empty ones) and
 // the order. Also the query the table's «Download» and «Analyze» read.
-const query = computed<ApprovalListQuery>(() => ({
-  ...(list.words.value ? { search: list.words.value } : {}),
-  ...list.filters.value,
-  sort: list.sort.value,
-  dir: list.dir.value,
-}));
-const { data, status, refresh } = useLive('base.approval.list', () => ({ ...query.value, ...list.window.value }));
-const shown = computed(() => data.value && { rows: data.value.approvals, total: data.value.total, offset: list.window.value.offset });
-stepBackWhenEmptied(shown, list.pageSize, list.goToPage);
+const query = computed(() => list.query.value as ApprovalListQuery);
+const { data, status, refresh } = liveListOf('approvals')('base.approval.list', () => query.value, () => list.windows.value);
+const shown = computed(() => data.value && { rows: data.value.approvals, total: data.value.total, offset: list.windows.value[0].offset });
+list.followResult(shown);
 
 const rows = computed<ApprovalRow[]>(() => data.value?.approvals ?? []);
 const failed = computed(() => status.value === 'error' && data.value === undefined);
@@ -97,25 +100,18 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
       server-side
       :list-query="{ operation: 'base.approval.list', params: { ...query } }"
       searchable
-      :filters="list.filters.value"
+      :filters="filters"
       :columns="columns"
       :rows="rows"
       :total="data?.total ?? 0"
-      :page="list.page.value"
-      :page-size="list.pageSize.value"
+      v-bind="paging"
       :page-size-options="[]"
-      :max-window="list.max"
-      :sort="list.sort.value"
-      :sort-dir="list.dir.value"
       :search-placeholder="t('base.approvals.search')"
       :empty-message="list.filtered.value ? t('base.approvals.noMatches') : t('base.approvals.empty')"
       :loading="data === undefined && !failed"
       :error="failed ? t('base.approvals.error') : undefined"
       route-query="approvals"
-      @update:filters="list.setFilters"
-      @page-change="list.goToPage"
-      @load-more="list.loadMore"
-      @sort-change="list.setSort"
+      @update:filters="filters = $event"
       @retry="refresh()"
     >
       <template #used="{ row }">

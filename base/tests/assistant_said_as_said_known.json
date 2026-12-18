@@ -1,8 +1,1 @@
-{
-  "verifactu.contingency.retry": ["invoice_number"],
-  "verifactu.record.cancel": ["invoice_number"],
-  "verifactu.record.correct": ["invoice_number"],
-  "verifactu.record.create": ["number"],
-  "verifactu.record.reconcile": ["invoice_number"],
-  "verifactu.record.transmit": ["invoice_number"]
-}
+{}

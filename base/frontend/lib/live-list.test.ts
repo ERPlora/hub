@@ -4,7 +4,7 @@ import { defineComponent, h, ref, type VNode } from 'vue';
 
 import { OWNER } from '../__tests__/mount-base';
 import { BYE, errorFrame, flush, mountInShell, page } from '../__tests__/mount-in-shell';
-import { useLiveList } from './live-list';
+import { liveListOf, useLiveList } from './live-list';
 import type { ListWindow } from './server-table';
 
 const OP = 'demo.item.list';
@@ -14,18 +14,23 @@ type List = ReturnType<typeof useLiveList<'demo.item.list'>>;
 
 const ids = (list: List): VNode => h('p', ((list.data.value?.rows ?? []) as { id: string }[]).map((r) => r.id).join(','));
 
-async function setup(initial: ListWindow[], paint: (list: List) => VNode = ids) {
-  const windows = ref(initial);
-  const exposed: { list?: List } = {};
+async function mountFollowing<T>(follow: () => T, paint: (list: T) => VNode) {
+  const exposed: { list?: T } = {};
   const Host = defineComponent({
     setup() {
-      exposed.list = useLiveList(OP, () => ({ sort: 'name' as const }), () => windows.value);
+      exposed.list = follow();
       return () => paint(exposed.list!);
     },
   });
   const m = await mountInShell(Host, {}, { path: '/', session: OWNER, messages: { en: {}, es: {} } });
   await m.live();
-  return { ...m, windows, list: exposed.list! };
+  return { ...m, list: exposed.list! };
+}
+
+async function setup(initial: ListWindow[], paint: (list: List) => VNode = ids) {
+  const windows = ref(initial);
+  const s = await mountFollowing(() => useLiveList(OP, () => ({ sort: 'name' as const }), () => windows.value), paint);
+  return { ...s, windows };
 }
 
 async function withTwoWindows(paint?: (list: List) => VNode) {
@@ -158,5 +163,29 @@ describe('useLiveList', () => {
     await flush();
     await s.clock.advance(2500);
     expect(s.params(OP)).toEqual([]);
+  });
+});
+
+const FAILED = 'base.failed_event.list';
+const useItems = liveListOf('items');
+
+// The failed events and the approvals name their rows otherwise (`items`, `approvals`): their windows join the same way.
+describe('liveListOf', () => {
+  it('joins the windows of a list read that names its rows otherwise, keeping the rest of its first page', async () => {
+    const m = await mountFollowing(
+      () =>
+        useItems(FAILED, () => ({}), () => [
+          { limit: 100, offset: 0 },
+          { limit: 50, offset: 100 },
+        ]),
+      () => h('p'),
+    );
+    expect(m.params(FAILED)).toEqual([
+      { limit: 100, offset: 0 },
+      { limit: 50, offset: 100 },
+    ]);
+    await m.result(FAILED, { items: [row('a')], total: 150 }, { offset: 0 });
+    await m.result(FAILED, { items: [row('z')], total: 150 }, { offset: 100 });
+    expect(m.list.data.value).toEqual({ items: [row('a'), row('z')], total: 150, limit: 150 });
   });
 });

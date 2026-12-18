@@ -1770,6 +1770,7 @@
       "verifactu__record__by_invoice": "Buscar el registro fiscal de una factura",
       "verifactu__record__create": "Crear un registro fiscal",
       "verifactu__record__get": "Leer un registro fiscal",
+      "verifactu__record__invoice": "Buscar por su número la factura que se registra",
       "verifactu__record__list": "Buscar registros fiscales",
       "verifactu__representation__model": "Leer el modelo de representación",
       "verifactu__stats__compliance_summary": "Leer el resumen de cumplimiento de VeriFactu",
