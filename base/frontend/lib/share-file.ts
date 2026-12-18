@@ -10,8 +10,8 @@ import { saveFile } from './download';
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 /** The browser's share menu, when it can take `file`. */
-function shareMenuFor(file: File, win: object): ((data: { files: File[] }) => Promise<void>) | null {
-  if (nativeBridge(win)) return null;
+function shareMenuFor(file: File): ((data: { files: File[] }) => Promise<void>) | null {
+  if (nativeBridge()) return null;
   const nav = navigator as Navigator & { canShare?: (data: { files: File[] }) => boolean };
   if (typeof nav.share !== 'function' || !nav.canShare?.({ files: [file] })) return null;
   return (data) => nav.share(data);
@@ -21,16 +21,16 @@ function shareMenuFor(file: File, win: object): ((data: { files: File[] }) => Pr
  * Shares `blob` as `filename` through the device's menu, or saves it where it cannot. Resolves `false` only when the
  * installed app could not save it (a toast says why), like `saveFile`.
  */
-export async function shareFile(filename: string, blob: Blob, t: Translate, win: object = window): Promise<boolean> {
+export async function shareFile(filename: string, blob: Blob, t: Translate): Promise<boolean> {
   const file = new File([blob], filename, { type: blob.type });
-  const share = shareMenuFor(file, win);
-  if (!share) return saveFile(filename, blob, t, win);
+  const share = shareMenuFor(file);
+  if (!share) return saveFile(filename, blob, t);
   tapStartedAnAction();
   try {
     await share({ files: [file] });
     return true;
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return true;
-    return saveFile(filename, blob, t, win);
+    return saveFile(filename, blob, t);
   }
 }

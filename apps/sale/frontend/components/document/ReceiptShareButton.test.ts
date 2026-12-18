@@ -13,7 +13,7 @@ const PDF = { filename: 'T-2026-0007.pdf', content_type: 'application/pdf', cont
 type ShareData = { files: File[] };
 
 function aShareMenu() {
-  const share = vi.fn(async (_data: ShareData) => undefined);
+  const share = vi.fn<(data: ShareData) => Promise<void>>(async () => undefined);
   Object.defineProperty(navigator, 'share', { configurable: true, value: share });
   Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
   return share;

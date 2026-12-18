@@ -81,7 +81,7 @@ describe('useFileShare', () => {
 
   it('hands the file the server made to the device’s share menu, under its own name', async () => {
     const file = await setup('en', useFileShare);
-    const share = vi.fn(async (_data: { files: File[] }) => undefined);
+    const share = vi.fn<(data: { files: File[] }) => Promise<void>>(async () => undefined);
     Object.defineProperty(navigator, 'share', { configurable: true, value: share });
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
 
