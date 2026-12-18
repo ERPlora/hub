@@ -71,6 +71,7 @@ def process_queue(ctx: OperationContext, data: NoInput) -> TransmitOut:
         "description": "Put a record of the VeriFactu queue (by its id or its invoice's number) out with the next pass, "
         "with the earlier ones of its chain; its attempts are kept.",
         "risk": "high",
+        "check": "verifactu.record.find",
         "asks": {
             "en": (
                 "retry VeriFactu entry 12 on the next round",
