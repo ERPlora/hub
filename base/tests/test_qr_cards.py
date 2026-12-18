@@ -156,15 +156,18 @@ def test_the_page_the_pdf_and_the_print_are_the_screens_own_and_never_assistant_
     assert {registry[name].ai for name in ("base.qr_card.page", "base.qr_card.pdf", "base.qr_card.print")} == {INTERNAL}
 
 
+#: The piece's routes: the page and the PDF are reads, the receipt printer a command.
+QR_CARD_ROUTES = {
+    ("GET", "/qr_cards/page", "base.qr_card.page"),
+    ("GET", "/qr_cards/pdf", "base.qr_card.pdf"),
+    ("POST", "/qr_cards/print", "base.qr_card.print"),
+}
+
+
 def test_base_binds_the_page_and_the_pdf_as_reads_and_the_print_as_a_command_and_the_spa_s_map_names_them():
-    assert_bound("GET", "/qr_cards/page", "base.qr_card.page")
-    assert_bound("GET", "/qr_cards/pdf", "base.qr_card.pdf")
-    assert_bound("POST", "/qr_cards/print", "base.qr_card.print")
-    assert spa_routes("base.qr_card.") == {
-        ("GET", "/qr_cards/page", "base.qr_card.page"),
-        ("GET", "/qr_cards/pdf", "base.qr_card.pdf"),
-        ("POST", "/qr_cards/print", "base.qr_card.print"),
-    }
+    for route in QR_CARD_ROUTES:
+        assert_bound(*route)
+    assert spa_routes("base.qr_card.") == QR_CARD_ROUTES
 
 
 def test_the_page_s_route_answers_the_page_framed_only_by_the_hub(client: Client, make_user, monkeypatch):
