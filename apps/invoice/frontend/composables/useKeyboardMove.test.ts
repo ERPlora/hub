@@ -92,4 +92,18 @@ describe('useKeyboardMove', () => {
     s.press('d', 'Escape');
     expect(s.list()).toEqual(['b', 'a', 'c', 'd']);
   });
+
+  it('stays on the item it moves while its handle has the focus, after Escape too, and lets go when the focus leaves', async () => {
+    const s = setup();
+    s.press('b', ' ');
+    expect(s.move.held.value).toBe('b');
+    s.press('b', 'ArrowDown');
+    s.move.release();
+    s.press('b', 'Escape');
+    expect(s.move.lifted.value).toBeNull();
+    expect(s.move.held.value).toBe('b');
+    await nextTick();
+    s.move.release();
+    expect(s.move.held.value).toBeNull();
+  });
 });
