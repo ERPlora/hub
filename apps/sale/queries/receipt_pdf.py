@@ -3,7 +3,11 @@ receipt's window to share it or send it by email. Every datum is ``receipt_paper
 them out (``templates/sale/receipt.html``) in the language of who asks, and Invoicing prints the page as its own PDFs."""
 
 import base64
+import io
 from decimal import Decimal
+
+import pypdfium2
+import pypdfium2.raw as pdfium
 
 from django.template.loader import render_to_string
 from django.utils import translation
@@ -15,6 +19,10 @@ from apps.sale.queries.receipt_paper import receipt_paper
 from apps.sale.queries.sales import sale_detail, visible_sale
 from apps.sale.schemas.sales import SaleOut, SalePdfOut, SalePrintIn
 from base.business import currency_decimals, money_text, quantity_text, quantity_with_unit
+
+
+#: What is left of the strip under its last line when it is cut, in points: 4 mm, as the paper's own margin.
+UNDER_THE_LAST_LINE = 4 / 25.4 * 72
 
 
 class _Money:
@@ -81,6 +89,20 @@ def receipt_page(ctx: OperationContext, kind: str, document: dict, record: dict 
         )
 
 
+def cut(content: bytes) -> bytes:
+    """The strip cut under its last line, as the receipt printer cuts its paper: the page (``@page``) has room for any
+    receipt, and a longer one goes on to the next."""
+    document = pypdfium2.PdfDocument(content)
+    last = document[len(document) - 1]
+    shown = last.get_objects(filter=[pdfium.FPDF_PAGEOBJ_TEXT, pdfium.FPDF_PAGEOBJ_IMAGE])
+    left, bottom, right, top = last.get_mediabox()
+    lowest = min((each.get_bounds()[1] for each in shown), default=bottom)
+    last.set_mediabox(left, max(lowest - UNDER_THE_LAST_LINE, bottom), right, top)
+    cut_out = io.BytesIO()
+    document.save(cut_out)
+    return cut_out.getvalue()
+
+
 @operation(
     "sale.sale.pdf",
     kind="query",
@@ -112,7 +134,7 @@ def sale_pdf(ctx: OperationContext, data: SalePrintIn) -> dict:
     with translation.override(ctx.language):
         detail = SaleOut.model_validate(sale_detail(sale))
     kind, document, record = receipt_paper(ctx, detail, duplicate=data.duplicate)
-    content = pdf_of(ctx, receipt_page(ctx, kind, document, record, detail.currency))
+    content = cut(pdf_of(ctx, receipt_page(ctx, kind, document, record, detail.currency)))
     return {
         "filename": file_name(document["receipt_id"]),
         "content_type": CONTENT_TYPE,

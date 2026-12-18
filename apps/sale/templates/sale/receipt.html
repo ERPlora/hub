@@ -2,7 +2,8 @@
 {% comment %}
   A sale's receipt as a PDF, in the order the receipt printer prints it: VeriFactu's QR opens it (the AEAT places it
   before the rest, with its texts fixed in Spanish), then the business, the number and the date, the lines, the taxes
-  and the total, the payment, the address to ask for the full invoice and the footer. Every word and figure comes
+  and the total, the payment, the address to ask for the full invoice (a link: the file has no second QR to scan) and
+  the footer. Every word and figure comes
   written in the reader's language from queries.receipt_pdf; the page carries its look and its images in itself.
 {% endcomment %}
 <html lang="{{ language }}">
@@ -10,7 +11,7 @@
 <meta charset="utf-8">
 <title>{% if invoice %}{% translate "Invoice" context "receipt" %}{% else %}{% translate "Receipt" context "receipt" %}{% endif %} {{ paper.receipt_id }}</title>
 <style>
-  @page { size: 80mm 297mm; margin: 0; }
+  @page { size: 80mm 1000mm; margin: 0; }
   body { margin: 0; background: #fff; }
   .receipt { box-sizing: border-box; width: 80mm; padding: 4mm 4mm 6mm; color: #000;
     font-family: 'DejaVu Sans Mono', monospace; font-size: 8pt; line-height: 1.4; }
@@ -91,7 +92,7 @@
   {% if paper.claim_qr_data %}
   <hr class="rule">
   <div class="claim center">
-    <div>{{ paper.claim_note }}</div>
+    <div>{% translate "Ask for your full invoice:" context "receipt" %}</div>
     <a class="link wrap" href="{{ paper.claim_qr_data }}">{{ paper.claim_qr_data }}</a>
     <div class="strong">{{ paper.claim_locator }}</div>
   </div>

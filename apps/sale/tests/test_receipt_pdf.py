@@ -9,6 +9,7 @@ import dataclasses
 import json
 from decimal import Decimal
 
+import pypdfium2.raw as pdfium
 import pytest
 import zxingcpp
 from django.utils import translation
@@ -65,7 +66,7 @@ def said_on_paper(paper: dict) -> list[str]:
     texts = [paper[key] for key in ("business_name", "vat_number", "receipt_id", "date", "payment_method") if paper.get(key)]
     texts += paper["business_address"].split("\n") + paper["receipt_footer"].split("\n")
     texts += [paper[key] for key in ("cashier", "customer_name", "customer_tax_id", "customer_address") if paper.get(key)]
-    texts += [paper[key] for key in ("qr_heading", "qr_legend", "claim_note", "claim_locator") if paper.get(key)]
+    texts += [paper[key] for key in ("qr_heading", "qr_legend", "claim_locator") if paper.get(key)]
     texts += [item["name"] for item in paper["items"]]
     texts += [_money(paper[key]) for key in ("subtotal", "total", "paid", "change") if paper[key]]
     texts += [_money(item["total"]) for item in paper["items"]]
@@ -86,6 +87,7 @@ def test_the_pdf_says_everything_the_printed_receipt_says(bar):
     assert said_on_paper(paper) and missing(said_on_paper(paper), out) == []
     # The address to ask for the full invoice, which may break anywhere to fit the paper.
     assert "".join(paper["claim_qr_data"].split()) in "".join(text(out).split())
+    assert "ask for your full invoice:" in " ".join(text(out).casefold().split())
     assert (out.content_type, out.filename) == ("application/pdf", f"{paper['receipt_id']}.pdf")
 
 
@@ -101,6 +103,13 @@ def test_its_fiscal_qr_is_the_one_verifactu_gave_the_sale_the_size_the_aeat_asks
 
 def test_it_is_a_strip_of_the_receipt_printer_s_paper(bar):
     assert {width for width, _ in sizes(pdf(charge()))} == {PAPER_WIDTH}
+
+
+def test_the_strip_is_cut_under_its_last_line_as_the_printer_cuts_its_paper(bar):
+    page = opened(pdf(charge()))[0]
+    bottom = page.get_mediabox()[1]
+    lowest = min(shown.get_bounds()[1] for shown in page.get_objects(filter=[pdfium.FPDF_PAGEOBJ_TEXT, pdfium.FPDF_PAGEOBJ_IMAGE]))
+    assert 0 <= (lowest - bottom) * MM_PER_POINT <= 6
 
 
 def test_a_copy_says_so_and_the_original_does_not(bar):

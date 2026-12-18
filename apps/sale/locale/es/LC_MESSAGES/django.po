@@ -1208,3 +1208,7 @@ msgstr "Cambio"
 msgctxt "receipt"
 msgid "Thank you for your purchase"
 msgstr "Gracias por su compra"
+
+msgctxt "receipt"
+msgid "Ask for your full invoice:"
+msgstr "Pide tu factura completa:"
