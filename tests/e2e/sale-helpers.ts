@@ -481,6 +481,7 @@ export function cleanSales(): void {
       'delete from sale_orderline where order_id in (select id from e2e_orders)',
       'delete from sale_salepayment where sale_id in (select id from e2e_sales)',
       'delete from sale_saleline where sale_id in (select id from e2e_sales)',
+      'delete from sale_receiptemail where sale_id in (select id from e2e_sales)',
       'delete from sale_sale where id in (select id from e2e_sales)',
       'delete from sale_order where id in (select id from e2e_orders)',
       "delete from sale_department where name like 'e2e %'",
