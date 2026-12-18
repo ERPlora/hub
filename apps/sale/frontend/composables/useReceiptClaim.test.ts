@@ -6,7 +6,8 @@ import QRCode from 'qrcode';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, type Ref, ref } from 'vue';
 
-import { type ReceiptClaim, RECEIPT_QR_OPTIONS, receiptClaim, receiptClaimUrl, useReceiptClaim } from './useReceiptClaim';
+import { PAPER_QR_OPTIONS } from '../../../../base/frontend/lib/paper-qr';
+import { type ReceiptClaim, receiptClaim, receiptClaimUrl, useReceiptClaim } from './useReceiptClaim';
 
 const CODE = '20261014-0007-K7Q2M9XD3FPA';
 const BAR = { origin: 'https://bar-pepe.erplora.com', hostname: 'bar-pepe.erplora.com' };
@@ -40,7 +41,7 @@ describe('receiptClaimUrl', () => {
 describe('receiptClaim', () => {
   it('draws the QR of a code at once, for a paper printed without waiting on a screen', async () => {
     const url = receiptClaimUrl(BAR, CODE);
-    expect(await receiptClaim(CODE, BAR)).toEqual({ code: CODE, url, image: await QRCode.toDataURL(url, { ...RECEIPT_QR_OPTIONS }) });
+    expect(await receiptClaim(CODE, BAR)).toEqual({ code: CODE, url, image: await QRCode.toDataURL(url, { ...PAPER_QR_OPTIONS }) });
   });
 
   it('a QR that cannot be drawn leaves the address to type', async () => {
@@ -58,7 +59,7 @@ describe('useReceiptClaim', () => {
     code.value = CODE;
     const url = receiptClaimUrl(BAR, CODE);
     const drawn = await vi.waitFor(() => claim() ?? Promise.reject(new Error('not drawn yet')));
-    expect(drawn).toEqual({ code: CODE, url, image: await QRCode.toDataURL(url, { ...RECEIPT_QR_OPTIONS }) });
+    expect(drawn).toEqual({ code: CODE, url, image: await QRCode.toDataURL(url, { ...PAPER_QR_OPTIONS }) });
     expect(drawn.image).toMatch(/^data:image\/png;base64,/);
   });
 

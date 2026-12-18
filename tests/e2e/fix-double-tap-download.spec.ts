@@ -1,7 +1,7 @@
 // A tablet often repeats a tap, about 0.15 s after the first. A button that saves a file stays on while it saves, so
 // that second tap saved the file again: inside the app, two files in Downloads and two notices «Saved to Download/…»,
 // seen on Files › a file's preview › «Download», API documentation › «Download the OpenAPI file» and Website › «Share
-// and QR» › «Download PNG». Each case runs inside the app, as the QA's tablet held sideways: a double tap saves one file
+// and QR» › «PNG». Each case runs inside the app, as the QA's tablet held sideways: a double tap saves one file
 // and says it once.
 // flow: BASE-F74 BASE-F90 WEBSITE-F09
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
@@ -88,13 +88,12 @@ test('BASE-F90: a double tap on «Download the OpenAPI file» saves it once', as
   }
 });
 
-test('WEBSITE-F09: a double tap on «Download PNG» of «Share and QR» saves the QR once', async ({ browser }) => {
+test('WEBSITE-F09: a double tap on «PNG» of the website\'s QR window saves the QR once', async ({ browser }) => {
   const { page, close } = await inTheAppOnTablet(browser, '/website');
   try {
     await expect(page.getByTestId('website-editor')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('website-share').click();
-    const qr = page.getByTestId('website-share-qr');
-    await expect.poll(() => qr.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect(page.getByTestId('website-share-modal')).toBeVisible();
 
     await savesOnce(page, page.getByTestId('website-share-png'), /\.png$/);
   } finally {

@@ -4,17 +4,17 @@
 // closed and saved, a message the customer was sending turns the page to say the chat is not available, with «Go to the
 // website», while the team still answers the conversations it had; open again, the customer writes again; closed, an
 // email's link (`/chat/<key>?emails=off`) still stops the emails without showing the conversation; the link
-// copied, the QR's sheet printed (the browser's print dialog stood in for) and its PNG downloaded, and the page it leads
-// to goes back to the website by its arrow; `/chat/conversations` and `/chat/settings` stay the team's screens while
+// copied, the QR's card in the window every QR of the Hub opens, downloaded as a PDF and as its PNG, and the page it
+// leads to goes back to the website by its arrow; `/chat/conversations` and `/chat/settings` stay the team's screens while
 // `/chat` is the customer's page for anyone, a person of the team too; and the website shows
 // its round button while it is «Visible» and the chat open, which opens the chat page in a window, and hides it otherwise. Each
 // screen captured in the three sizes, in Spanish.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { capture } from './captures';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { toastSaying } from './toast-helpers';
+import { qrWindow, qrWindowAtEachSize } from './online-order-helpers';
+import { dismissToasts, toastSaying } from './toast-helpers';
 import {
   atEachSize,
   BUSINESS,
@@ -74,7 +74,7 @@ test('CHAT-F01, F05: the Chat just turned on is open to customers with its link 
   await expect(pageSwitch(page)).toHaveJSProperty('checked', true);
   await expect(pageState(page)).toHaveText('Abierta');
   await expect(shown(page).getByTestId('chat-page-url')).toHaveText(CHAT_PAGE);
-  await expect(shown(page).getByTestId('chat-page-qr')).toHaveAttribute('src', /^data:image\/png;base64,/);
+  await expect(shown(page).getByTestId('chat-page-qr')).toHaveAttribute('title', 'Código QR de la página del chat');
   await expect(websiteSwitch(page)).toHaveJSProperty('checked', false);
   await expect(websiteState(page)).toHaveText('Oculto');
   await expect(shown(page).getByTestId('chat-settings-save')).toHaveJSProperty('disabled', true);
@@ -150,17 +150,9 @@ test('CHAT-F13, F18: closed, an email’s link still stops the emails, without s
   }
 });
 
-test('CHAT-F04: the link copied, the QR’s sheet printed and its PNG downloaded; the link leads to the chat page', async ({ browser }) => {
+test('CHAT-F04: the link copied; the QR opens in the common window, as a PDF and its PNG; the link leads to the chat page', async ({ browser }) => {
   const { context, page } = await teamAt(browser, '/chat/settings');
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
-  await context.addInitScript(() => {
-    const counted = window as unknown as { printed: number };
-    counted.printed = 0;
-    window.print = () => {
-      counted.printed += 1;
-    };
-  });
-  await page.reload();
   const url = shown(page).getByTestId('chat-page-url');
   await expect(url).toHaveText(CHAT_PAGE);
 
@@ -168,20 +160,22 @@ test('CHAT-F04: the link copied, the QR’s sheet printed and its PNG downloaded
   await expect(toastSaying(page, 'Enlace copiado')).toBeVisible();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(CHAT_PAGE);
 
-  await shown(page).getByTestId('chat-page-print').click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
-  const sheet = page.locator('body > .ep-print-root [data-testid=chat-qr-sheet-card]');
-  await expect(sheet).toContainText('Escanea para escribirnos');
-  await expect(sheet).toContainText(BUSINESS);
-  await expect(sheet.locator('img[src^="data:image/png;base64,"]')).toHaveCount(1);
-  await page.emulateMedia({ media: 'print' });
-  await capture(page, 'chat-qr-sheet');
-  await page.emulateMedia({ media: 'screen' });
-  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-
-  const download = page.waitForEvent('download');
-  await shown(page).getByTestId('chat-page-download').click();
-  expect((await download).suggestedFilename()).toBe('qr-chat.png');
+  // Pressing Escape to clear the notices would close a window already open: they go first.
+  await dismissToasts(page);
+  const qr = qrWindow(page, 'chat-page-qr');
+  await shown(page).getByTestId('chat-page-qr').click();
+  await expect(qr.sheet).toBeVisible();
+  expect(await qr.cards()).toEqual([{ words: `Escanea para escribirnos ${BUSINESS}`, drawn: true }]);
+  await qrWindowAtEachSize(page, qr, 'chat-page-qr');
+  await expect(qr.download).toHaveJSProperty('disabled', false);
+  const pdf = page.waitForEvent('download');
+  await qr.download.click();
+  expect((await pdf).suggestedFilename()).toBe('QR de la página del chat.pdf');
+  const png = page.waitForEvent('download');
+  await qr.part('png').click();
+  expect((await png).suggestedFilename()).toBe('qr-chat-a.png');
+  await qr.close.click();
+  await expect(qr.modal).toBeHidden();
 
   const scanned = await customerBrowser(browser);
   try {

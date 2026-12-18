@@ -6,6 +6,7 @@ from . import blocking as blocking
 from . import conversations as conversations
 from . import erasure as erasure
 from . import messages as messages
+from . import page_qr as page_qr
 from . import public as public
 from . import reply_emails as reply_emails
 from . import settings as settings

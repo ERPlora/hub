@@ -15,9 +15,7 @@
       "title": "Chat page",
       "open": "Open",
       "closed": "Closed",
-      "scan": "Scan to write to us",
-      "qrAlt": "QR code of the chat page",
-      "qrFile": "chat-qr",
+      "qr": "QR code of the chat page",
       "switch": "Open to customers"
     },
     "website": {

@@ -32,7 +32,7 @@ describe('chat catalogues (en source + es)', () => {
     expect(ES.get('chat.page.switch')).toBe('Abierta a los clientes');
     expect(ES.get('chat.page.open')).toBe('Abierta');
     expect(ES.get('chat.page.closed')).toBe('Cerrada');
-    expect(ES.get('chat.page.scan')).toBe('Escanea para escribirnos');
+    expect(ES.get('chat.page.qr')).toBe('Código QR de la página del chat');
     expect(ES.get('chat.website.title')).toBe('Botón del chat en la web');
     expect(ES.get('chat.website.visible')).toBe('Visible');
     expect(ES.get('chat.website.hidden')).toBe('Oculto');

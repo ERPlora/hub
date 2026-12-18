@@ -9,5 +9,6 @@ from . import (
     editor as editor,
     public as public,
     look as look,
+    qr_cards as qr_cards,
     catalog as catalog,
 )

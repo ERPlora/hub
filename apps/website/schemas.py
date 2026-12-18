@@ -404,11 +404,19 @@ class CategoryIn(Schema):
     id: UUID = Field(description="A category of Inventory's products or of Services' services.")
 
 
+QrTarget = Literal["page", "catalog"]
+QR_TARGET = "page (the website's address) or catalog (that address, right at its catalog)."
+
+
 class QrIn(Schema):
     format: Literal["png", "svg"] = Field("png", description="png (to print) or svg (to scale).")
-    target: Literal["page", "catalog"] = Field(
-        "page", description="page (the website's address) or catalog (that address, right at its catalog)."
-    )
+    target: QrTarget = Field("page", description=QR_TARGET)
+
+
+class QrCardsIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    target: QrTarget = Field("page", description=QR_TARGET)
 
 
 # Outputs

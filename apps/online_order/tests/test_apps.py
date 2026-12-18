@@ -85,6 +85,8 @@ def test_the_operations_of_the_app():
         "online_order.order.reject": ("command", "online_order.change_order"),
         "online_order.settings.get": ("query", "online_order.manage_settings"),
         "online_order.settings.update": ("command", "online_order.manage_settings"),
+        "online_order.pickup.cards": ("query", "online_order.manage_settings"),
+        "online_order.pickup.qr": ("query", "online_order.manage_settings"),
         "online_order.delivery_zone.list": ("query", "online_order.manage_settings"),
         "online_order.delivery_zone.get": ("query", "online_order.manage_settings"),
         "online_order.delivery_zone.create": ("command", "online_order.manage_settings"),
