@@ -10,7 +10,9 @@ from django.test import RequestFactory
 from django.utils import translation
 from live.errors import PermissionDenied
 
+from apps.printing.models import PrintJob
 from base.tenancy.context import use_hub
+from base.tests.qr_card_source import card_of, till
 from base.tests.test_qr import expected_dark, png_dark, svg_dark
 
 from .conftest import HOST, HUB_DB, A, B, ctx_for, run
@@ -79,3 +81,10 @@ def test_the_common_piece_prints_it_as_a_source():
 def test_only_who_may_see_the_menus_gets_their_card():
     with pytest.raises(PermissionDenied):
         run(SOURCE, {}, reached(ctx_for(permissions={"combo.public"})))
+
+
+def test_the_card_sent_by_the_window_waits_in_the_queue_in_the_name_of_menus():
+    till()
+    run("base.qr_card.print", {"source": SOURCE}, reached(ctx_for()))
+    [job] = PrintJob.objects.all()
+    assert (job.source_app, card_of(job)) == ("combo", {"title": "Menus", "scan": "Scan to see our menus", "qr_data": PAGE})

@@ -10,6 +10,8 @@ from django.test import RequestFactory
 from django.utils import translation
 from live.errors import PermissionDenied
 
+from apps.printing.models import PrintJob
+from base.tests.qr_card_source import card_of, till
 from base.tests.test_qr import expected_dark, png_dark, svg_dark
 
 from .conftest import HOST, HUB_DB, A, ctx_for, run
@@ -42,6 +44,13 @@ def test_the_common_piece_prints_it_as_a_source():
     page = run("base.qr_card.page", {"source": SOURCE, "params": json.dumps({})}, reached()).html
     assert "Scan to order" in page
     assert "<title>Order-ahead QR code</title>" in page
+
+
+def test_the_card_sent_by_the_window_waits_in_the_queue_in_the_name_of_online_orders():
+    till()
+    run("base.qr_card.print", {"source": SOURCE}, reached())
+    [job] = PrintJob.objects.all()
+    assert (job.source_app, card_of(job)) == ("online_order", {"title": "Pickup", "scan": "Scan to order", "qr_data": ADDRESS})
 
 
 @pytest.mark.parametrize("name", [SOURCE, "online_order.pickup.qr"])
