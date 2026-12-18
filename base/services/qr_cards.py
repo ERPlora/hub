@@ -53,7 +53,7 @@ def send_cards(ctx: OperationContext, cards: list[QrCard], app: str) -> dict:
     "base.qr_card.print",
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
-    permission=None,  # The source's read and Printing's job ask for their permissions.
+    permission="printing.print",  # And the source's read asks for its own.
     input=QrCardsIn,
     output=QrCardsPrintOut,
     expose_api=True,

@@ -39,7 +39,7 @@ class QrCardsOut(Schema):
 class QrCardsIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    source: str = Field(max_length=100, description="The read that gives the cards, by its name.")
+    source: str = Field("", max_length=100, description="The read that gives the cards, by its name.")
     params: str = Field("{}", max_length=10_000, description="Its params, as a JSON object.")
     _params: dict[str, Any] = PrivateAttr(default_factory=dict)
 
