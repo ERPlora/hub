@@ -15,9 +15,9 @@ import {
 } from '@erplora/ui/components';
 import { computed, ref, shallowRef, watch } from 'vue';
 
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useTablePages } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import { useListWindows } from '../composables/useListWindows';
-import { useLiveList } from '../composables/useLiveList';
 import { useScheduledSend } from '../composables/useScheduledSend';
 import { listTime } from '../lib/time';
 import type { DraftRowOut } from '../operations/drafts';
@@ -30,9 +30,9 @@ const locale = useLocale();
 const later = props.folder === 'scheduled';
 const scheduling = useScheduledSend(() => props.zone);
 const search = ref('');
-const windows = useListWindows();
+const windows = useTablePages();
 const query = computed(() => ({ ...(later ? { scheduled: true } : {}), ...(search.value.trim() ? { search: search.value.trim().slice(0, 120) } : {}) }));
-watch(query, () => windows.restart(), { deep: true });
+watch(query, () => windows.goToPage(0), { deep: true });
 const live = useLiveList('email_inbox.draft.list', () => query.value, () => windows.windows.value);
 windows.followResult(live.data);
 

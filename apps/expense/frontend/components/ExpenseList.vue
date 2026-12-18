@@ -10,14 +10,16 @@ import {
   InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useTablePages } from '../../../../base/frontend/lib/server-table';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
@@ -27,7 +29,6 @@ import ExpenseListFigures from './ExpenseListFigures.vue';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
-const PAGE_MAX = 100;
 const LIST_PATH = '/expense/expenses';
 const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'no_data'];
 const PERIOD_KEYS = ['period', 'date_from', 'date_to'];
@@ -42,9 +43,7 @@ const session = useSession();
 const client = useLiveClient();
 const canManage = computed(() => session.can('expense.manage'));
 const supplierNames = reactive<Record<string, string>>({});
-const page = ref(0);
-const pageSize = ref(50);
-const windowPages = ref(1);
+const pages = useTablePages();
 const sort = ref<ExpenseSort>('created_at');
 const dir = ref<'asc' | 'desc'>('desc');
 
@@ -52,8 +51,7 @@ const dir = ref<'asc' | 'desc'>('desc');
 function setSort(next: DataTableSort): void {
   sort.value = next.sort as ExpenseSort;
   dir.value = next.dir;
-  page.value = 0;
-  windowPages.value = 1;
+  pages.goToPage(0);
 }
 
 function query(name: string): string {
@@ -80,12 +78,7 @@ const filterParams = computed(() => ({
 }));
 /** What narrows and orders the list, without its page: also the table's list query. */
 const listParams = computed(() => ({ ...filterParams.value, sort: sort.value, dir: dir.value }));
-const input = computed(() => ({
-  ...listParams.value,
-  limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
-  offset: page.value * pageSize.value,
-}));
-const { data: result, status: liveStatus, error, refresh } = useLive('expense.expense.list', input);
+const { data: result, status: liveStatus, error, refresh } = useLiveList('expense.expense.list', () => listParams.value, () => pages.windows.value);
 const liveRows = computed(() => result.value?.rows ?? []);
 const open = (id: string) => router.push(`/expense/expenses/${id}`);
 
@@ -103,10 +96,7 @@ const paidCommand = useCommand('expense.expense.mark_paid');
 
 // New search, filters or period: from the first page again. The table keeps its page in the address too, so a change of
 // page alone is no reason.
-watch(() => JSON.stringify(listParams.value), () => {
-  page.value = 0;
-  windowPages.value = 1;
-});
+watch(() => JSON.stringify(listParams.value), () => pages.goToPage(0));
 
 const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   {
@@ -254,9 +244,8 @@ async function send(files: File[]): Promise<void> {
         :filter-fields="filterFields"
         :rows="rows"
         :total="(result?.total ?? 0) + uploads.rows.value.length"
-        :page="page"
-        :page-size="pageSize"
-        :max-window="PAGE_MAX"
+        :page="pages.page.value"
+        :page-size="pages.pageSize.value"
         :sort="sort"
         :sort-dir="dir"
         :loading="!result && liveStatus === 'loading'"
@@ -267,10 +256,10 @@ async function send(files: File[]): Promise<void> {
         :file-drop="canManage"
         :labels="{ loadError: $t('expense.list.loadError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.upload.drop'), fileDropHint: $t('expense.upload.formats') }"
         route-query
-        @page-change="page = $event; windowPages = 1"
-        @load-more="windowPages += 1"
+        @page-change="pages.goToPage"
+        @load-more="pages.loadMore"
         @sort-change="setSort"
-        @page-size-change="pageSize = $event; page = 0"
+        @page-size-change="pages.setPageSize"
         @row-click="open($event.id)"
         @action="onAction"
         @retry="refresh()"
