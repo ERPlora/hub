@@ -2028,6 +2028,7 @@ es una línea.
   porque quien vende puede no ver los costes y la línea lo guarda igual para valorar lo invitado; lo mismo con el
   servicio de Servicios (`service.service.get`). Inventario apagado → `sale.catalog_unavailable`;
   el precio libre sigue.
+  El equipo de Personal y la cita son UUID opacos (`staff_id`, `appointment_id`).
 - **El tique es un solo documento** (`queries/receipt_paper.py`): la impresora de tiques (`services/printouts.py`) y el
   PDF (`queries/receipt_pdf.py`, `sale.sale.pdf`) lo componen con la misma función, `receipt_paper`: el documento de
   `paper.receipt`, quién cobró, el código de la factura completa y el registro de VeriFactu, cuyo `qr_svg` pinta el PDF.
@@ -2038,7 +2039,6 @@ es una línea.
   de base (`base/frontend/lib/share-file.ts`): `navigator.share` con el archivo si `navigator.canShare` lo acepta y, si
   no, `saveFile`. Dentro de la app nunca usa `navigator.share`: el WebView de Android no lo tiene y el WebView2 de
   Windows lo tiene sin hacer nada antes de Windows 11 22H2.
-  El equipo de Personal y la cita son UUID opacos (`staff_id`, `appointment_id`).
 - **Servicios no es requisito** (como Inventario): la línea de un servicio guarda una copia (id como
   UUID sin clave ajena, `service_id`, nombre, precio y categoría fiscal), leída con
   `service.service.get` al añadirla. Una línea pagada con bono guarda la sesión que la paga
