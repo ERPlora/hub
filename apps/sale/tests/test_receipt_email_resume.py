@@ -71,6 +71,14 @@ def test_one_that_stopped_while_it_was_sent_ends_not_confirmed_once_and_is_never
     assert OutboxEvent.objects.filter(name=events.RECEIPT_EMAIL_FAILED).count() == 1
 
 
+def test_a_delivery_that_comes_back_after_the_sweep_ended_its_email_changes_nothing(resume):
+    out = left("sending", 11)
+    resume()
+    assert run("sale.email.record", {"id": str(out.id)}, system_context(A)).status is None
+    assert (kept(out).status, kept(out).error_code) == ("failed", "sale.email_unconfirmed")
+    assert not OutboxEvent.objects.filter(name=events.RECEIPT_EMAIL_SENT).exists()
+
+
 def test_the_worker_looks_for_them_only_when_one_is_left_stuck_and_at_most_every_five_minutes():
     [task] = [task for task in SaleConfig.scheduled_tasks if task["operation"] == "sale.email.resume"]
     assert (task["cron"], task["catch_up"], task["pending"]) == ("*/5 * * * *", "collapse", "sale.email.next_resume")

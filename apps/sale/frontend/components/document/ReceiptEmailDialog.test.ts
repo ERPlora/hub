@@ -37,6 +37,15 @@ async function setup(options: { locale?: 'en' | 'es'; duplicate?: boolean } = {}
   return { ...m, list, address, submit, state, type, sends };
 }
 
+/** Ana's address proposed and «Send» pressed: her email is asked for and on its way. */
+async function asked(options: Parameters<typeof setup>[0] = {}) {
+  const s = await setup(options);
+  await s.list({ customer_email: 'ana@example.com', emails: [] });
+  s.answer(200, QUEUED);
+  await click(s.submit());
+  return s;
+}
+
 describe('ReceiptEmailDialog', () => {
   it('proposes the email of the sale’s customer', async () => {
     const s = await setup();
@@ -81,10 +90,7 @@ describe('ReceiptEmailDialog', () => {
   });
 
   it('sends the receipt as the window’s paper is, and follows it until it is sent', async () => {
-    const s = await setup({ duplicate: false });
-    await s.list({ customer_email: 'ana@example.com', emails: [] });
-    s.answer(200, QUEUED);
-    await click(s.submit());
+    const s = await asked({ duplicate: false });
     const [request] = s.sends();
     expect(request).toMatchObject({ method: 'POST', path: '/api/sale/sales/email' });
     expect(request.body).toEqual({
@@ -106,10 +112,7 @@ describe('ReceiptEmailDialog', () => {
   });
 
   it('says why it was not sent, and sending again is another email', async () => {
-    const s = await setup();
-    await s.list({ customer_email: 'ana@example.com', emails: [] });
-    s.answer(200, QUEUED);
-    await click(s.submit());
+    const s = await asked();
     await s.list({ customer_email: 'ana@example.com', emails: [FAILED] });
     expect(s.state()?.textContent?.trim()).toBe(`The receipt was not sent: ${REFUSED}`);
     expect(s.state()?.querySelector('[role]')?.getAttribute('role')).toBe('alert');
@@ -143,10 +146,7 @@ describe('ReceiptEmailDialog', () => {
   });
 
   it('opened again, it starts over with a new key', async () => {
-    const s = await setup();
-    await s.list({ customer_email: 'ana@example.com', emails: [] });
-    s.answer(200, QUEUED);
-    await click(s.submit());
+    const s = await asked();
     await s.list({ customer_email: 'ana@example.com', emails: [SENT] });
     await s.wrapper.setProps({ open: false });
     await s.wrapper.setProps({ open: true });

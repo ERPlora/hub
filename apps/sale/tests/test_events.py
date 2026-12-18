@@ -14,7 +14,7 @@ from apps.sale import events
 from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import HUB_DB, A, run
 
-PAST_FACT = re.compile(r"^sale\.[a-z_]+\.([a-z_]*(ed|sent)|[a-z_]+_from_appointment)$")
+PAST_FACT = re.compile(r"^sale\.[a-z_]+\.([a-z_]+(ed|_from_appointment)|sent)$")
 
 
 def declared():
