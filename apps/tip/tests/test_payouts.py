@@ -190,7 +190,6 @@ def computer_clock(monkeypatch):
     return lambda: monkeypatch.setattr(timezone, "datetime", _computer_clock_at("2026-12-17T23:00:01"))
 
 
-@pytest.mark.usefixtures("computer_clock")
 def test_the_days_after_the_last_payout_without_rules_wait_for_their_approval(computer_clock, team):
     """The team clocked in before midnight in Madrid and the body runs after it, as in a run of the merge queue: the
     tests read the clock they are given, never the computer's, so the day approved is still the one of the team."""

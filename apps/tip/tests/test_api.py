@@ -17,7 +17,7 @@ from apps.tip.api import router
 from base.tests.routes import bound_routes, spa_routes
 from config.api import api
 
-from .conftest import CARD, HUB_DB, charge, run
+from .conftest import AT_BOTH_INSTANTS, CARD, HUB_DB, charge, run
 
 ROUTES = {
     ("GET", "/tip/settings", "tip.settings.get"),
@@ -164,6 +164,7 @@ def test_an_employee_without_a_working_day_is_told_so_over_http(employee_client)
 
 
 @HUB_DB
+@AT_BOTH_INSTANTS
 def test_a_day_is_approved_and_its_tips_paid_over_http_by_whoever_manages(clock, coffee, employee_client, admin_client):
     """At 23:30 UTC the business, on Madrid's clock (UTC+1 in December), is already in the next day: the day approved
     is the business's, never the UTC date of the tip's ``created_at``."""

@@ -40,16 +40,17 @@ __all__ = [
 
 CARD = [{"method": "card"}]
 
-#: Where Django's clock starts in every test: noon in Madrid, and half past midnight there while UTC is still on the
-#: day before.
+#: Where Django's clock starts: noon in Madrid, and half past midnight there while UTC is still on the day before.
 INSTANTS = {"noon": "2026-12-02T11:00", "past-midnight-local": "2026-12-02T23:30"}
+#: A test about where a business day begins runs at both instants; every other one at noon.
+AT_BOTH_INSTANTS = pytest.mark.parametrize("clock", list(INSTANTS.values()), ids=list(INSTANTS), indirect=True)
 
 
-@pytest.fixture(autouse=True, params=list(INSTANTS.values()), ids=list(INSTANTS))
+@pytest.fixture(autouse=True)
 def clock(request, monkeypatch) -> dt.datetime:
     """Django's clock, set before the test's other fixtures and running on from there: a test reads one business day
     from its fixtures to its end, whatever the time on the computer, and what it does later is still later."""
-    start = dt.datetime.fromisoformat(request.param).replace(tzinfo=dt.UTC)
+    start = dt.datetime.fromisoformat(getattr(request, "param", INSTANTS["noon"])).replace(tzinfo=dt.UTC)
     started = time.monotonic()
     monkeypatch.setattr(timezone, "now", lambda: start + dt.timedelta(seconds=time.monotonic() - started))
     return start
