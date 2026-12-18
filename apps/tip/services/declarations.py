@@ -14,8 +14,9 @@ from apps.tip import events
 from apps.tip.models import Declaration
 from apps.tip.queries import CURRENT_MEMBER, MEMBER_NOT_LINKED
 from apps.tip.queries.days import business_today
-from apps.tip.queries.policy import SHIFTS, attendance_off
+from apps.tip.queries.policy import attendance_off
 from apps.tip.queries.pools import TO_ADD, refuse_on_settled
+from apps.tip.queries.shift_day import SHIFTS
 from apps.tip.schemas.split import DeclarationIn, DeclarationOut
 from base.operations import call
 

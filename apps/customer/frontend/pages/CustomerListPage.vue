@@ -30,9 +30,10 @@ import { amountFilterErrors, useBusinessMoney } from '../lib/money';
 import { formatPhone } from '../lib/phoneDisplay';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useCustomerImport } from '../lib/useCustomerImport';
-import { type SortDir, useListState } from '../lib/useListState';
-import { useLiveList } from '../lib/useLiveList';
-import type { CustomerListIn, CustomerRow, CustomerSort } from '../operations/cards';
+import { withDescending } from '../lib/listSort';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
+import type { CustomerListIn, CustomerRow } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('customer');
@@ -45,7 +46,7 @@ const canDelete = computed(() => session.can('customer.delete'));
 const canContact = computed(() => session.can('base.view_customer_contact'));
 const { t, locale } = useCustomerI18n();
 
-const list = useListState({ sort: 'name' });
+const list = useServerTable({ sort: 'name', sortForm: 'split' });
 /** The business's currency (its country's): «Spent» is painted and typed in it (customer-business-currency). */
 const money = useBusinessMoney();
 /** The table's filters (its funnel), as typed: «Spent» in the business's money. A filter not in use is absent. */
@@ -57,8 +58,8 @@ watch([filters, () => money.value?.currency, () => money.value?.decimals], () =>
 );
 
 /** The search, sort and filters of every window of the list (≤ 100 rows each: `useLiveList`). */
-const query = computed(() => ({ ...filterParams(filters.value, money.value), ...list.base.value }) as CustomerListIn);
-const { data: result, status, error, refresh } = useLiveList('customer.customer.list', () => query.value, list.windows);
+const query = computed(() => ({ ...filterParams(filters.value, money.value), ...withDescending(list.query.value) }) as CustomerListIn);
+const { data: result, status, error, refresh } = useLiveList('customer.customer.list', () => query.value, () => list.windows.value);
 list.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -132,10 +133,6 @@ const open = (row: CustomerRow) => router.push(`/customer/customers/${row.id}`);
 function onAction(event: { actionId: string; row: CustomerRow }): void {
   if (event.actionId === 'open') void open(event.row);
   if (event.actionId === 'delete') deleting.value = { id: event.row.id, name: event.row.name };
-}
-
-function onSort(next: { sort: string; dir: SortDir }): void {
-  list.setSort({ sort: next.sort as CustomerSort, dir: next.dir });
 }
 </script>
 
@@ -217,7 +214,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
         @page-change="list.goToPage"
         @load-more="list.loadMore"
         @page-size-change="list.setPageSize"
-        @sort-change="onSort"
+        @sort-change="list.setSort"
         @row-click="open"
         @action="onAction"
         @add="creating = true"

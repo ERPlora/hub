@@ -15,24 +15,18 @@ from live.context import OperationContext, system_context
 from live.errors import Conflict, NotFound
 from live.operations import operation
 
-from apps.sale.models.sales import Sale
-from apps.sale.queries.ownership import SALES
 from apps.sale.schemas.fields import EmptyIn
 from apps.staff.models import Member
 from apps.tip.models import Declaration, Rule, RuleRole, RuleTipOut
-from apps.tip.queries.days import business_today, tips_of_split
+from apps.tip.queries.days import business_today, sales_of_split, tips_of_split
+from apps.tip.queries.shift_day import working_days_around
 from apps.tip.queries.split import Handover, Person, Pool, split
 from apps.tip.schemas.split import PolicyOut, PreviewIn, PreviewOut, RuleOut, RuleRefIn
-from base.operations import call
 
 RULE_NOT_FOUND = _("That rule no longer exists.")
 ATTENDANCE_OFF = _("Time clock is not on: the distribution comes from the clocked working days.")
 DAY_WITHOUT_TIPS = _("That day has no tips.")
 
-#: Time clock's working days, asked by name: Time clock is no requirement of Tips.
-SHIFTS = "attendance.record.list"
-#: How many working days each read of Time clock brings (its page's top).
-SHIFTS_PAGE = 100
 #: A working day Time clock shows closed: neither open nor waiting for review.
 CLOSED = "closed"
 
@@ -135,19 +129,23 @@ def _sum_by(rows: QuerySet, key: str, field: str) -> dict:
     return {row[key]: row["total"] for row in rows.values(key).annotate(total=Sum(field)).order_by()}
 
 
-def _worked(platform: OperationContext, day: dt.date) -> tuple[dict[UUID, int], bool]:
-    """Seconds each person clocked in the working days of ``day``, and whether any of them is still open or waiting
-    for review."""
-    worked, offset, unclosed = defaultdict(int), 0, False
-    while True:
-        asked = {"date_from": day, "date_to": day, "limit": SHIFTS_PAGE, "offset": offset, "sort": "clock_in_at"}
-        page = call(platform, SHIFTS, asked, unavailable=attendance_off())
-        for shift in page.rows:
+def _around(platform: OperationContext, day: dt.date) -> list:
+    """The working days around ``day`` its split reads. 409 ``tip.attendance_off`` with Time clock off."""
+    working = working_days_around(platform, day)
+    if working is None:
+        raise attendance_off()
+    return working
+
+
+def _worked(working: list, day: dt.date) -> tuple[dict[UUID, int], bool]:
+    """Seconds each person clocked in the working days begun on ``day``, and whether any of them is still open or
+    waiting for review."""
+    worked, unclosed = defaultdict(int), False
+    for shift in working:
+        if shift.work_date == day:
             worked[shift.member_id] += shift.worked_seconds or 0
             unclosed = unclosed or shift.status != CLOSED
-        offset += len(page.rows)
-        if not page.rows or offset >= page.total:
-            return worked, unclosed
+    return worked, unclosed
 
 
 def _pools(found: list[Rule]) -> list[Pool]:
@@ -228,9 +226,9 @@ def day_split(ctx: OperationContext, day: dt.date) -> tuple[dict, bool]:
         raise Conflict(str(DAY_WITHOUT_TIPS), code="tip.day_without_tips")
     found = list(rules())
     platform = system_context(ctx.scope)
-    worked, unclosed = _worked(platform, day) if found else (None, False)
-    completed = SALES.counted(platform).filter(business_day=day, status=Sale.Status.COMPLETED, staff_id__isnull=False)
-    figures["sales"] = _sum_by(completed, "staff_id", "subtotal")
+    working = _around(platform, day) if found else []
+    worked, unclosed = _worked(working, day) if found else (None, False)
+    figures["sales"] = sales_of_split(platform, day, working)
     ids = {*figures["tips"], *figures["declared"], *(worked or {})}
     members = sorted(
         Member.objects.filter(pk__in=ids).select_related("role"), key=lambda one: (one.full_name.casefold(), str(one.id))

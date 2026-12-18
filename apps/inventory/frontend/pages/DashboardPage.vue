@@ -10,8 +10,8 @@ import { AppPage } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
 import KpiTile from '../components/KpiTile.vue';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { formatCount, formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -28,7 +28,7 @@ const tabs = useAppTabs('inventory');
 const { data: summary, status: summaryStatus, error: summaryError, refresh } = useLive('inventory.stock.get_summary', {});
 
 const table = useServerTable<NonNullable<InputOf<'inventory.product.list_low_stock'>['sort']>>({ sort: 'stock', pageSize: 5 });
-const { data: lowStock, status: lowStatus, error: lowError } = useLiveList('inventory.product.list_low_stock', () => table.params.value, table.windows);
+const { data: lowStock, status: lowStatus, error: lowError } = useLiveList('inventory.product.list_low_stock', () => table.query.value, () => table.windows.value);
 table.followResult(lowStock);
 
 const inactive = computed(() => summaryError.value?.code === 'app_inactive' || lowError.value?.code === 'app_inactive');
@@ -157,8 +157,8 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
           :total="lowStock?.total ?? 0"
           :page="table.page.value"
           :page-size="table.pageSize.value"
-          :sort="table.sortKey.value"
-          :sort-dir="table.sortDir.value"
+          :sort="table.sort.value"
+          :sort-dir="table.dir.value"
           :columns="columns"
           :loading="lowStatus === 'loading'"
           :error="lowStatus === 'error' ? lowError?.message : undefined"
