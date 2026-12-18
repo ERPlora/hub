@@ -19,7 +19,7 @@ from apps.sale.schemas.fields import EmptyIn
 from apps.staff.models import Member
 from apps.staff.queries.reads import live_members
 from apps.tip.models import Settings, Tip
-from apps.tip.queries.days import active_tips, business_today, day_of, day_start
+from apps.tip.queries.days import active_tips, business_today, day_start, split_day
 from apps.tip.queries.policy import SHIFTS, SHIFTS_PAGE
 from apps.tip.queries.pools import TO_CHANGE, refuse_on_settled
 from apps.tip.schemas import (
@@ -200,7 +200,7 @@ def changeable_tip(ref: TipRefIn, *, lock: bool = False) -> Tip:
     tip = find_tip(ref, lock=lock)
     if tip.status == Tip.Status.VOIDED:
         raise Conflict(str(TIP_VOIDED), code="tip.tip_voided")
-    refuse_on_settled(day_of(tip.created_at), TO_CHANGE)
+    refuse_on_settled(split_day(tip), TO_CHANGE)
     return tip
 
 

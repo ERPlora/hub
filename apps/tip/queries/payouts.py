@@ -9,15 +9,13 @@ from collections import defaultdict
 from uuid import UUID
 
 from django.db.models import F, Max, QuerySet, Sum
-from django.db.models.functions import TruncDate
 from live.context import OperationContext
 from live.operations import operation
 
 from apps.staff.models import Member
 from apps.tip.models import Payout, Pool, PoolShare, Rule, Tip
-from apps.tip.queries.days import day_of
+from apps.tip.queries.days import day_of, split_day_expression
 from apps.tip.schemas.pools import PendingIn, PendingOut
-from base.business import business_zone
 
 
 def _of(rows: QuerySet, member_id: UUID | None) -> QuerySet:
@@ -47,7 +45,7 @@ def day_paid(day: dt.date, pool: Pool | None) -> bool:
 def _own_tips_not_approved(member_id: UUID | None) -> dict[UUID, int]:
     """Each one's active tips of the days not approved on which they were theirs."""
     tips = _of(Tip.objects.filter(status=Tip.Status.ACTIVE, member__isnull=False), member_id)
-    on_days = tips.annotate(day=TruncDate("created_at", tzinfo=business_zone()))
+    on_days = tips.annotate(day=split_day_expression())
     if Rule.objects.exists():
         through = paid_as_their_own_through()
         if through is None:
