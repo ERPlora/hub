@@ -1786,13 +1786,6 @@
       "svg": "Download the QR as SVG",
       "imageFailed": "The QR could not be downloaded."
     },
-    "qrCards": {
-      "download": "Download PDF",
-      "print": "Print on A4",
-      "ticket": "Print on the receipt printer",
-      "downloadFailed": "The QR codes could not be downloaded: {reason}",
-      "printFailed": "The QR codes could not be printed."
-    },
     "publicHeader": {
       "logoAlt": "{business} logo",
       "businessFallback": "the business"
