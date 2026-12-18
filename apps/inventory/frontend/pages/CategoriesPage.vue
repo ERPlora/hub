@@ -24,8 +24,8 @@ import { computed, ref } from 'vue';
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import CategoryReorderModal from '../components/CategoryReorderModal.vue';
 import ImportReportModal from '../components/ImportReportModal.vue';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { CATEGORY_IMPORT_ALIASES, guessMapping, mapRow } from '../lib/import-mapping';
 import { addReport, chunk, emptyReport, failRows, type ImportReport } from '../lib/import-report';
@@ -45,7 +45,7 @@ const canChange = computed(() => session.can('inventory.change_category'));
 const canDelete = computed(() => session.can('inventory.delete_category'));
 
 const table = useServerTable<NonNullable<InputOf<'inventory.category.list'>['sort']>>({ sort: 'order', pageSize: 25 });
-const { data: result, status, error, refresh } = useLiveList('inventory.category.list', () => table.params.value, table.windows);
+const { data: result, status, error, refresh } = useLiveList('inventory.category.list', () => table.query.value, () => table.windows.value);
 table.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -160,7 +160,7 @@ async function importFile(file: File): Promise<void> {
       v-model:search="table.search.value"
       v-model:record="record"
       testid="inventory-categories"
-      :list-query="{ operation: 'inventory.category.list', params: { ...table.params.value } }"
+      :list-query="{ operation: 'inventory.category.list', params: { ...table.query.value } }"
       :importable="canAdd"
       :importing="busy"
       fill
@@ -171,8 +171,8 @@ async function importFile(file: File): Promise<void> {
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
-      :sort="table.sortKey.value"
-      :sort-dir="table.sortDir.value"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
       :columns="columns"
       :actions="actions"
       :addable="canAdd"

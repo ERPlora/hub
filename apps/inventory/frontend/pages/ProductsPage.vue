@@ -32,9 +32,9 @@ import ProductDetailModal from '../components/ProductDetailModal.vue';
 import ProductFormModal from '../components/ProductFormModal.vue';
 import StockModal, { type StockAction } from '../components/StockModal.vue';
 import { useFlagActions } from '../composables/useFlagActions';
-import { useLiveList } from '../composables/useLiveList';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useProductImport } from '../composables/useProductImport';
-import { useServerTable } from '../composables/useServerTable';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { useUnits } from '../composables/useUnits';
 import { amountFilterErrors, formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
@@ -70,8 +70,8 @@ table.restart({ narrowed: filtersInUse(filters.value, business.value) > 0 });
 watch(filters, (now) => table.restart({ narrowed: filtersInUse(now, business.value) > 0 }));
 
 /** The search, filters and sort of every window of the list; its export and «Analyze» take them too. */
-const listQuery = () => ({ ...filterParams(filters.value, business.value), ...table.params.value });
-const { data: result, status: listStatus, error, refresh } = useLiveList('inventory.product.list', listQuery, table.windows);
+const listQuery = () => ({ ...filterParams(filters.value, business.value), ...table.query.value });
+const { data: result, status: listStatus, error, refresh } = useLiveList('inventory.product.list', listQuery, () => table.windows.value);
 table.followResult(result);
 const rows = computed(() => result.value?.rows ?? []);
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -311,8 +311,8 @@ async function importFile(file: File): Promise<void> {
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
-      :sort="table.sortKey.value"
-      :sort-dir="table.sortDir.value"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
       :columns="columns"
       :actions="actions"
       :addable="canAdd"

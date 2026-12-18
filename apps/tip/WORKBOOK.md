@@ -409,7 +409,11 @@ Pasos:
 1. En la ventana de una regla (nueva o «Editar»), pulsa «Añadir reparto a otro puesto».
 2. Elige el puesto que da (camarero), el que recibe (cocina o barra) y qué da: un % de sus ventas del día, sin IVA, o
    de sus propinas del día. Pulsa «Guardar».
-Entra: las ventas cobradas y las propinas del día de cada persona del puesto que da.
+Entra: las ventas cobradas y las propinas del día de cada persona del puesto que da. Como sus propinas (TIP-F11), una
+venta cobrada durante una jornada que pasa de medianoche cuenta en el día en que empezó esa jornada: la de su persona o,
+si su persona no estaba fichada al cobrarla, la del equipo empezada el día anterior que seguía en curso (una olvidada,
+por revisar, no cuenta hasta que se corrige en Control horario). La venta conserva su propio día, el de su numeración y
+su registro fiscal: solo el reparto la cuenta así.
 Sale: la regla con su reparto a otro puesto. Cada persona del puesto que da entrega su parte antes del bote, nunca más de
 las propinas que tiene ese día, y su parte se reparte entre las personas del puesto que recibe que ficharon ese día, como
 dice la regla (por horas o a partes iguales). Sin nadie de ese puesto fichado ese día, no da nada.
@@ -448,7 +452,7 @@ empezó, como en Control horario (ATTENDANCE-F01), y con ella las propinas que s
 y, si la persona de la propina no tiene una jornada abierta o la propina es del bote, las que se anotan mientras sigue
 abierta alguna del equipo empezada el día anterior (una olvidada, por revisar, ya no cuenta). Las demás son del día en
 que se anotan, de 00:00 a 24:00 en la hora del negocio. El Informe, la lista de propinas y Mis propinas cuentan cada
-propina el día en que se anota.
+propina el día en que se anota. Las ventas de un reparto a otro puesto van con la misma jornada (TIP-F09).
 Sale: lo de cada persona, fijado (avisa: `tip.pool.settled`, `tip.pool.reopened`): sus propinas, lo declarado, lo que
 aporta, lo que recibe y lo que le queda; cambiar después las reglas no lo toca, y entra en lo pendiente de pagar (TIP-F12).
 Mientras el día está aprobado, sus propinas no se anotan, ni se ajustan ni se anulan, ni se declara en sus jornadas: «Ese

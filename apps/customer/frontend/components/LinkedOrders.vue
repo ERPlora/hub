@@ -5,16 +5,16 @@ import { DataTable, type DataTableColumn, EmptyState, formatDateTime } from '@er
 import { computed } from 'vue';
 
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import { useListState } from '../lib/useListState';
-import { useLiveList } from '../lib/useLiveList';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { OrderRow } from '../operations/orders';
 
 const props = defineProps<{ customerId: string }>();
 
 const { t, locale } = useCustomerI18n();
 
-const list = useListState({ sort: 'linked_at', descending: true });
-const live = useLiveList('customer.order.list', () => ({ customer_id: props.customerId }), list.windows);
+const list = useServerTable({ sort: '-linked_at' });
+const live = useLiveList('customer.order.list', () => ({ customer_id: props.customerId }), () => list.windows.value);
 list.followResult(live.data);
 
 const columns = computed<DataTableColumn<OrderRow>[]>(() => [

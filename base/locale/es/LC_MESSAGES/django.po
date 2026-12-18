@@ -3317,22 +3317,6 @@ msgstr "notas"
 msgid "This file could not be read."
 msgstr "No se ha podido leer este archivo."
 
-#: base/queries/qr_cards.py
-msgid "These are not QR codes that can be printed."
-msgstr "Estos no son unos QR que se puedan imprimir."
-
-#: base/queries/qr_cards.py
-msgid "The PDF cannot be made right now. Try again later."
-msgstr "El PDF no se puede hacer ahora mismo. Inténtalo más tarde."
-
-#: base/services/qr_cards.py
-msgid "Printing is off: turn it on in Apps to print on the receipt printer."
-msgstr "Impresión está apagada: actívala en Apps para imprimir en la impresora de tiques."
-
-#: base/services/qr_cards.py
-msgid "There is no receipt printer: add one in Printing to print the QR."
-msgstr "No hay ninguna impresora de tiques: añade una en Impresión para imprimir el QR."
-
 #: templates/base/error_page.html:9
 msgid "Go to the home page"
 msgstr "Ir a la página de inicio"
@@ -3364,3 +3348,19 @@ msgstr "Algo ha fallado"
 #: templates/500.html:4
 msgid "The page could not be shown. Try again in a moment."
 msgstr "No se ha podido mostrar la página. Vuelve a intentarlo en un momento."
+
+#: base/queries/qr_cards.py
+msgid "These are not QR codes that can be printed."
+msgstr "Estos no son unos QR que se puedan imprimir."
+
+#: base/queries/qr_cards.py
+msgid "The PDF cannot be made right now. Try again later."
+msgstr "El PDF no se puede hacer ahora mismo. Inténtalo más tarde."
+
+#: base/services/qr_cards.py
+msgid "Printing is off: turn it on in Apps to print on the receipt printer."
+msgstr "Impresión está apagada: actívala en Apps para imprimir en la impresora de tiques."
+
+#: base/services/qr_cards.py
+msgid "There is no receipt printer: add one in Printing to print the QR."
+msgstr "No hay ninguna impresora de tiques: añade una en Impresión para imprimir el QR."
