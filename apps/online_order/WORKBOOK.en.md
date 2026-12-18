@@ -192,7 +192,7 @@ ahead for pickup and for delivery; you add the delivery zones and you have the o
 it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:396420b04d6b -->
+<!-- from WORKBOOK.md sha256:3e2121c3a732 -->
 Menu **Online orders → Settings**. Four switches, each with what it does below it: **Accept orders automatically**
 ("Every order goes into the table's check and on to the kitchen without anyone accepting it, the first one of a table
 without an open check too."), **Order only within opening hours** ("Outside the opening hours of Schedules, the
@@ -211,8 +211,8 @@ which asks for confirmation ("Delete the Centre zone?"). Both open the same wind
 (empty or 0, no minimum and free), and **Save**, which waits until it has the name and some postal code and says what
 is missing. With **Orders ahead for delivery** on and no zone, instead of the empty list a notice says "Without
 delivery zones, nobody can order for delivery." with **Add zone**. Below, **Order-ahead address**: the address, with
-**Copy link** (the copy icon) beside it, and under it **QR code of the order-ahead address** (the QR icon), which opens
-the window of a QR's card, the one of every QR of the Hub: the card "Scan to order", the QR and "Pickup", with **Download
+**Copy link** (the copy icon) beside it, and by the title **QR code of the order-ahead address** (the QR icon), which
+opens the window of a QR's card, the one of every QR of the Hub: the card "Scan to order", the QR and "Pickup", with **Download
 PDF**, **Print on A4** and **Print on the receipt printer**, and **Copy link** and the QR as **PNG** or **SVG** (for the
 website, social media or a print shop). It is one for the business, for pickup and for delivery, different from the
 tables', and it does not change. It updates on its own if another person changes the settings or the zones, or the hours
@@ -574,7 +574,7 @@ If it fails: without a connection, "Reconnecting…" and what is painted stays u
 Involved: ONLINE_ORDER-F06, ONLINE_ORDER-F09, ONLINE_ORDER-F10, ONLINE_ORDER-F16
 
 ### ONLINE_ORDER-F12 Turn on pickup orders and share their address
-<!-- from WORKBOOK.md sha256:c3c8eece1045 -->
+<!-- from WORKBOOK.md sha256:5d4fea5071c0 -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of who speaks
 Screen: Settings
@@ -586,9 +586,9 @@ Steps:
    and the phone that sent them keeps seeing them under **Your orders**, also if it is turned off again.
 3. Below, in **Order-ahead address**, **Copy link** copies the address ("Link copied") to put it on the business's
    website or social media. It is a single one for the business, different from the tables', and it neither expires nor
-   changes. The "Link copied" notice shows above **QR code of the order-ahead address**, without covering it: it can be
-   tapped right away.
-4. **QR code of the order-ahead address** (the QR icon) opens the window of a QR's card (BASE-F141) with the card "Scan
+   changes. The "Link copied" notice does not cover **QR code of the order-ahead address**, by the title: it can be tapped
+   right away.
+4. **QR code of the order-ahead address** (the QR icon, by the title) opens the window of a QR's card (BASE-F141) with the card "Scan
    to order", the QR and "Pickup": **Download PDF** downloads it ("Order-ahead QR code.pdf"), **Print on A4** prints it on
    the device's printer and **Print on the receipt printer** sends it to the business's receipt printer, for the shop
    window or the counter. At the foot, also, **Copy link** and the QR as **PNG** or **SVG** ("pickup-qr-<business>.png",

@@ -199,8 +199,8 @@ que pide confirmación («¿Eliminar la zona Centro?»). Las dos abren la misma 
 mínimo y gratis), y **Guardar**, que espera hasta tener el nombre y algún código postal y dice qué falta. Con **Encargos
 a domicilio** encendido y sin ninguna zona, en lugar de la lista vacía un aviso dice «Sin zonas de reparto, nadie puede
 encargar a domicilio.» con **Añadir zona**. Debajo, **Dirección para encargar**: la dirección, con **Copiar enlace** (el
-icono de copiar) al lado, y debajo **Código QR de la dirección para encargar** (el icono del QR), que abre la ventana de
-la tarjeta de un QR, la de todos los QR del Hub: la tarjeta «Escanea para pedir», el QR y «Para recoger», con **Descargar
+icono de copiar) al lado, y junto al título **Código QR de la dirección para encargar** (el icono del QR), que abre la
+ventana de la tarjeta de un QR, la de todos los QR del Hub: la tarjeta «Escanea para pedir», el QR y «Para recoger», con **Descargar
 PDF**, **Imprimir en A4** e **Imprimir en la impresora de tiques**, y **Copiar enlace** y el QR en **PNG** o **SVG** (para
 la web, las redes o una imprenta). Es una sola para el negocio, para recoger y a domicilio, distinta de las de las mesas,
 y no cambia. Se actualiza sola si otra persona cambia los ajustes o las zonas, o si se confirma el horario.
@@ -550,9 +550,9 @@ Pasos:
    el móvil que los envió los sigue viendo en **Tus pedidos**, también si se vuelve a apagar.
 3. Debajo, en **Dirección para encargar**, **Copiar enlace** copia la dirección («Enlace copiado») para ponerla en la
    web del negocio o en las redes. Es una sola para el negocio, distinta de las de las mesas, y no caduca ni cambia.
-   El aviso «Enlace copiado» sale por encima de **Código QR de la dirección para encargar**, sin taparlo: se puede pulsar
+   El aviso «Enlace copiado» no tapa **Código QR de la dirección para encargar**, junto al título: se puede pulsar
    enseguida.
-4. **Código QR de la dirección para encargar** (el icono del QR) abre la ventana de la tarjeta de un QR (BASE-F141) con
+4. **Código QR de la dirección para encargar** (el icono del QR, junto al título) abre la ventana de la tarjeta de un QR (BASE-F141) con
    la tarjeta «Escanea para pedir», el QR y «Para recoger»: **Descargar PDF** la baja («QR para encargar.pdf»),
    **Imprimir en A4** la imprime en la impresora del aparato e **Imprimir en la impresora de tiques** la saca por la
    impresora de tiques del negocio, para el escaparate o el mostrador. Al pie, además, **Copiar enlace** y el QR en

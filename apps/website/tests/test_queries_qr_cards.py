@@ -55,5 +55,6 @@ def test_the_common_piece_prints_it_as_a_source():
 
 
 def test_only_who_may_see_the_website_gets_its_cards():
+    everything_but_seeing_it = ctx_for("hub_admin").permissions - {"website.view"}
     with pytest.raises(PermissionDenied):
-        run(SOURCE, {}, reached(permissions=frozenset()))
+        run(SOURCE, {}, reached(permissions=everything_but_seeing_it))

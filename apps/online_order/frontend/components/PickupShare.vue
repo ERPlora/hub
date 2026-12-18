@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // PickupShare (ONLINE_ORDER-F12, F13): the order-ahead address, for pickup and delivery, one for the business and never
-// changing, to copy as it is; its QR opens in the window every QR of the Hub opens.
+// changing, to copy as it is; its QR, by the card's title, opens in the window every QR of the Hub opens.
 import { CopyField } from '@erplora/ui/components';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -20,12 +20,26 @@ const showing = shallowRef(false);
     class="settings-card"
     data-testid="online-order-pickup"
   >
-    <h2
-      class="settings-card__title"
-      data-testid="online-order-pickup-title"
-    >
-      {{ $t('online_order.share.title') }}
-    </h2>
+    <div class="ion-display-flex ion-align-items-center ion-justify-content-between">
+      <h2
+        class="settings-card__title"
+        data-testid="online-order-pickup-title"
+      >
+        {{ $t('online_order.share.title') }}
+      </h2>
+      <ion-button
+        fill="clear"
+        data-testid="online-order-pickup-qr"
+        :aria-label="$t('online_order.share.qr')"
+        :title="$t('online_order.share.qr')"
+        @click="showing = true"
+      >
+        <HubIcon
+          slot="icon-only"
+          name="ion:qr-code-outline"
+        />
+      </ion-button>
+    </div>
     <p class="settings-card__help">
       {{ $t('online_order.share.hint') }}
     </p>
@@ -34,19 +48,6 @@ const showing = shallowRef(false);
       testid="online-order-pickup"
       @copied="toastSuccess"
     />
-    <ion-button
-      class="ion-margin-top"
-      fill="outline"
-      data-testid="online-order-pickup-qr"
-      :aria-label="$t('online_order.share.qr')"
-      :title="$t('online_order.share.qr')"
-      @click="showing = true"
-    >
-      <HubIcon
-        slot="icon-only"
-        name="ion:qr-code-outline"
-      />
-    </ion-button>
     <QrCardsWindow
       v-model:open="showing"
       source="online_order.pickup.cards"
