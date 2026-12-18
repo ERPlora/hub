@@ -9,6 +9,7 @@ from live.errors import Conflict, NotFound, PermissionDenied
 
 from apps.printing.models import PrintJob
 from base.tenancy.context import use_hub
+from base.tests.qr_card_source import card_of, till
 
 from .conftest import HUB_DB, B, ctx_for, make_table, make_zone, run
 
@@ -17,16 +18,6 @@ pytestmark = HUB_DB
 
 def regenerate(table, ctx=None) -> str:
     return run("online_order.qr_code.regenerate", {"id": str(table.id)}, ctx).url
-
-
-def till(name: str = "Till", ctx=None, **more):
-    data = {"name": name, "kind": "network", "address": "192.168.1.50", "usage": "receipt", **more}
-    return run("printing.printer.create", data, ctx)
-
-
-def card_of(job) -> dict:
-    """The card's own fields of a queued job: Printing adds its own (the currency, the language) to every paper."""
-    return {key: job.document[key] for key in ("title", "detail", "scan", "qr_data") if key in job.document}
 
 
 def refused(data: dict, ctx=None) -> Conflict:

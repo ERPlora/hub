@@ -15,24 +15,14 @@ from live.operations import INTERNAL, get, registry
 from base.qr import qr_image
 from base.queries import qr_cards
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
-from base.tests.qr_card_source import SEE, SOURCE, asked, owner, url_of, with_sample
+from base.tests.qr_card_source import SEE, SOURCE, asked, owner, qr_source, run, url_of
 from base.tests.routes import assert_bound, spa_routes
 
-__all__ = ["in_business_a"]
+__all__ = ["in_business_a", "qr_source"]
 
-pytestmark = HUB_DB
+pytestmark = [HUB_DB, pytest.mark.usefixtures("qr_source")]
 
 CARD = re.compile(r'<article class="qr-card">(.*?)</article>', re.S)
-
-
-@pytest.fixture(autouse=True)
-def sample(monkeypatch):
-    with_sample(monkeypatch)
-
-
-def run(name: str, data: dict, ctx=None):
-    op = get(name)
-    return op(ctx or owner(), op.input.model_validate(data))
 
 
 def text_of(card: str, part: str) -> str | None:

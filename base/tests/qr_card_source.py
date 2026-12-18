@@ -1,11 +1,13 @@
 """A source of QR cards for the tests of the common QR piece: a read that answers its cards as any app's does
-(``QrCardsOut``), registered only while a test runs, with a permission of its own and a refusal of its own."""
+(``QrCardsOut``), registered only while a test runs (``qr_source``), with a permission of its own and a refusal of its
+own; and what the tests of the receipt printer's cards share: a receipt printer and the card a queued job carries."""
 
 import json
 
+import pytest
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, Operation, registry
+from live.operations import INTERNAL, Operation, get, registry
 from ninja import Schema
 from pydantic import ConfigDict
 
@@ -51,8 +53,26 @@ SAMPLE = Operation(
 )
 
 
-def with_sample(monkeypatch) -> None:
+@pytest.fixture
+def qr_source(monkeypatch):
     monkeypatch.setitem(registry, SOURCE, SAMPLE)
+
+
+def run(name: str, data: dict | None = None, ctx: OperationContext | None = None):
+    """Runs the operation ``name`` with ``data`` as its input, validated as a route would, for ``ctx`` or ``owner()``."""
+    op = get(name)
+    return op(ctx or owner(), op.input.model_validate(data or {}))
+
+
+def till(name: str = "Till", ctx: OperationContext | None = None, **more):
+    """A receipt printer of the business, «Till» unless named."""
+    data = {"name": name, "kind": "network", "address": "192.168.1.50", "usage": "receipt", **more}
+    return run("printing.printer.create", data, ctx)
+
+
+def card_of(job) -> dict:
+    """The card's own fields of a queued job: Printing adds its own (the currency, the language) to every paper."""
+    return {key: job.document[key] for key in ("title", "detail", "scan", "qr_data") if key in job.document}
 
 
 def owner(language: str = "en", scope=A, without: frozenset = frozenset()) -> OperationContext:

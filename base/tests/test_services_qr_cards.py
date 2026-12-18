@@ -7,36 +7,16 @@ import dataclasses
 
 import pytest
 from live.errors import AppInactive, Conflict, PermissionDenied
-from live.operations import get, registry
+from live.operations import registry
 
 from apps.printing.models import PrintJob
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HUB_DB, B, in_business_a
-from base.tests.qr_card_source import SEE, asked, owner, url_of, with_sample
+from base.tests.qr_card_source import SEE, asked, card_of, owner, qr_source, run, till, url_of
 
-__all__ = ["in_business_a"]
+__all__ = ["in_business_a", "qr_source"]
 
-pytestmark = HUB_DB
-
-
-@pytest.fixture(autouse=True)
-def sample(monkeypatch):
-    with_sample(monkeypatch)
-
-
-def run(name: str, data: dict, ctx=None):
-    op = get(name)
-    return op(ctx or owner(), op.input.model_validate(data))
-
-
-def till(name: str = "Till", ctx=None, **more):
-    data = {"name": name, "kind": "network", "address": "192.168.1.50", "usage": "receipt", **more}
-    return run("printing.printer.create", data, ctx)
-
-
-def card_of(job) -> dict:
-    """The card's own fields of a queued job: Printing adds its own (the currency, the language) to every paper."""
-    return {key: job.document[key] for key in ("title", "detail", "scan", "qr_data") if key in job.document}
+pytestmark = [HUB_DB, pytest.mark.usefixtures("qr_source")]
 
 
 def refused(data: dict, ctx=None, refusal=Conflict):
