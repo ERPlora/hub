@@ -2,9 +2,7 @@
 // that shares files, the device's share menu gets the PDF named by the receipt's number (Playwright cannot drive the
 // system's menu: a stand-in in its place takes what the page hands it); in one that does not, the PDF downloads. The
 // button is its icon alone, named «Share», beside the printer, at the three sizes; on a device that leaves the receipt
-// to the main till (Printing's PRINTING-F26), it is still there, above the note that says so. Inside the installed app
-// the PDF goes to the app's own share menu (`share_file`, played here by a stand-in bridge), and an app from before
-// that menu saves it in Downloads.
+// to the main till (Printing's PRINTING-F26), it is still there, above the note that says so.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';

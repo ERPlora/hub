@@ -2040,10 +2040,10 @@ es una línea.
   `enable_receipt_email` y `enable_receipt_share` llegan al TPV con `sale.pos_settings.get`.
 - **Compartir el tique** (`components/document/ReceiptShareButton.vue`) pide `sale.sale.pdf` y se lo da a `useFileShare`
   de base (`base/frontend/lib/share-file.ts`): `navigator.share` con el archivo si `navigator.canShare` lo acepta y, si
-  no, `saveFile`. Dentro de la app nunca usa `navigator.share` (el WebView de Android no lo tiene y el WebView2 de
-  Windows lo tiene sin hacer nada antes de Windows 11 22H2): le da el archivo a la orden `share_file` de la app
-  (HUB_APP-F38 de ERPlora/app). `share_unavailable` o el rechazo de una app anterior a la orden (`isOlderAppRefusal`)
-  lo guardan con `saveFile`; `share_failed` es el aviso de error.
+  no, `saveFile`. Dentro de la app se lo da a la orden `share_file` de la app (HUB_APP-F38 de ERPlora/app), y lo guarda
+  con `saveFile` si contesta `share_unavailable` o es una app anterior a la orden (`isOlderAppRefusal`); `share_failed`
+  es el aviso de error. Allí nunca usa `navigator.share`: el WebView de Android no lo tiene y el WebView2 de
+  Windows lo tiene sin hacer nada antes de Windows 11 22H2.
 - **Servicios no es requisito** (como Inventario): la línea de un servicio guarda una copia (id como
   UUID sin clave ajena, `service_id`, nombre, precio y categoría fiscal), leída con
   `service.service.get` al añadirla. Una línea pagada con bono guarda la sesión que la paga
