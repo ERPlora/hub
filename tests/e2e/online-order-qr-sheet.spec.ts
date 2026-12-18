@@ -148,7 +148,6 @@ test('ONLINE_ORDER-F01, F02: the missing QR codes at once, the sheet printed, on
   await expect.poll(prints).toBe(1);
   // The sheet on the receipt printer: one card per table.
   const queuedBefore = await queuedOnTheTill();
-  await dismissToasts(page);
   await qr.ticket.click();
   await expect(toasts(page).last()).toContainText(TILL);
   await expect.poll(queuedOnTheTill).toBe(queuedBefore + tables.length);
