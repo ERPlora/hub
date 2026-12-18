@@ -21,7 +21,6 @@ from live.models import OutboxEvent
 from live.operations import Operation, registry
 from ninja import Field, Schema
 
-from apps.cart_checkout.tests.conftest import make_cart
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.values import words_for
 from apps.task.models import Task
@@ -36,7 +35,6 @@ MADRID = ZoneInfo("Europe/Madrid")
 NOON = dt.datetime(2026, 10, 15, 12, 0, tzinfo=MADRID)
 NOTIFY = "whatsapp_inbox.message.notify"
 PREVIEW = "sale.checkout.preview"
-ADD = "cart_checkout.item.add"
 #: What a run brings: a yes or no, an instant, a day, an hour, an undeclared number and a phone.
 INPUT = {
     "name": "Ana",
@@ -247,19 +245,27 @@ def test_a_whatsapp_to_a_customer_says_a_charge_s_legal_limit_in_euros_in_a_busi
     assert said == ["1.000,00\xa0€", "1.250\xa0JPY"]
 
 
-def test_a_whatsapp_to_a_customer_says_the_amounts_inside_a_cart_s_line_in_its_cart_s_currency(chatting):
-    # hub#941: the line a step adds to a cart and the cart after it carry their amounts inside (``item``, ``cart``):
-    # they reached the customer as «2500»; in a business in yen, a cart in dollars says them in dollars.
+class QuotedLine(Schema):
+    name: str
+    total: int = Field(description="What the line costs.", json_schema_extra=MONEY)
+    currency: str = Field(description="Its currency (ISO 4217).")
+
+
+class LinedQuoteOut(Schema):
+    line: QuotedLine
+
+
+def test_a_whatsapp_to_a_customer_says_the_amounts_inside_a_datum_in_that_datum_s_currency(chatting, monkeypatch):
+    # hub#941: a datum a step leaves carries its amounts inside (``line``): they reached the customer as «2500»; in a
+    # business in yen, a line in dollars says them in dollars.
     Hub.objects.filter(slug=A.key).update(country="JP")
-    cart = make_cart("sess_941", currency="USD")
-    line = {"cart_id": str(cart.id), "product_ref": "p-1", "product_name": "Champú", "quantity": "2", "unit_price": 1250}
-    add = {"id": "s0", "kind": "command", "operation": ADD, "params": line}
-    text = "{{steps.s0.item.product_name}}: {{steps.s0.item.line_total}}. Cart: {{steps.s0.cart.total_amount}}."
+    quoting(monkeypatch, LinedQuoteOut, {"line": {"name": "Champú", "total": 2500, "currency": "USD"}})
+    text = "{{steps.s0.line.name}}: {{steps.s0.line.total}}."
     notify = {"id": "s1", "kind": "command", "operation": NOTIFY, "params": {"phone": "input.phone", "text": text}}
-    flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[add, notify], grants=[ADD, NOTIFY], language="es")
+    flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[QUOTE_STEP, notify], grants=[QUOTE.name, NOTIFY], language="es")
     done = run("flow.flow.run", {"id": str(flow.id), "input": INPUT})
     assert done.status == FlowRun.Status.SUCCEEDED, (done.error_code, done.error_message)
-    assert Message.objects.get(direction="outbound").body == "Champú: 25,00\xa0US$. Cart: 25,00\xa0US$."
+    assert Message.objects.get(direction="outbound").body == "Champú: 25,00\xa0US$."
 
 
 def test_trying_a_whatsapp_says_it_as_it_will_go():

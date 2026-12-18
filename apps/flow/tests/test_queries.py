@@ -122,16 +122,13 @@ def test_the_catalog_offers_the_actions_and_reads_a_person_can_be_granted():
 
 def test_the_catalog_offers_what_a_step_leaves_inside_an_object_never_inside_a_list():
     """FLOW-F11, hub#963: «Insert a datum» offers, besides a step's first level, what it leaves inside an object of it,
-    by the path the engine resolves (``step_data``): the price and total of the line a step adds to a cart and the
-    cart's total after it, the number and total of a sale's invoice; never a datum inside a list, which no path
-    names."""
+    by the path the engine resolves (``step_data``): the number and total of a sale's invoice and of the invoice it
+    rectifies; never a datum inside a list, which no path names."""
     actions = {action.name: action for action in run("flow.catalog.read").actions}
-    added = actions["cart_checkout.item.add"].outputs
-    assert {"item", "removed", "cart", "item.unit_price", "item.line_total", "cart.total_amount"} <= set(added)
-    # An object comes before what it holds: the picker reads «Item», then «Item › Unit price».
-    assert added.index("item") < added.index("item.unit_price") < added.index("removed")
     invoice = actions["invoice.invoice.by_source"].outputs
     assert {"found", "count", "invoice", "invoice.number", "invoice.total_amount", "invoice.rectifies.total_amount"} <= set(invoice)
+    # An object comes before what it holds: the picker reads «Invoice», then «Invoice › Number».
+    assert invoice.index("invoice") < invoice.index("invoice.number") < invoice.index("sale_number")
     assert "invoice.lines" in invoice
     assert not [path for path in invoice if path.startswith(("invoice.lines.", "invoice.tax_breakdown."))]
     # The same paths the engine resolves, for every action and read: nothing walked twice.
@@ -143,11 +140,11 @@ def test_the_catalog_offers_what_a_step_leaves_inside_an_object_never_inside_a_l
 def test_what_a_step_leaves_is_read_from_one_build_of_its_schema(monkeypatch):
     """The catalog walks some 500 operations on every read: what a step leaves, inside its objects too, comes from a
     single build of its output's schema (a second one per operation cost the editor half a second more)."""
-    op = queries.catalog.ask_first_catalog(A)["cart_checkout.item.add"]
+    op = queries.catalog.ask_first_catalog(A)["invoice.invoice.by_source"]
     built = []
     schema = op.output.model_json_schema
     monkeypatch.setattr(op.output, "model_json_schema", lambda *args, **kwargs: built.append(1) or schema(*args, **kwargs))
-    assert "item.unit_price" in queries.catalog.action_outputs(op)
+    assert "invoice.total_amount" in queries.catalog.action_outputs(op)
     assert len(built) == 1
 
 

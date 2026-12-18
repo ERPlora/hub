@@ -1,22 +1,20 @@
 """hub#498 (FLOW-F28, F31): an amount a step leaves (``{{steps.<id>.<field>}}``) is money in a text a person reads
 when the schema of that step's answer marks it so (``json_schema_extra={"money": True}``), as the assistant's card
 reads an amount (BASE-F97). Automations knew one only by its words — a name in ``_cents``, «in cents» in its
-description —, so the amount of a payment a step records («in minor units of its currency») reached «Waiting for your
-answer» as «1250». Every amount a step leaves that says cents in its name or its description now carries its mark (the
+description —, so an amount «in minor units of its currency» reached «Waiting for your answer» as «1250». Every amount a step leaves that says cents in its name or its description now carries its mark (the
 ratchet below), and nothing Automations said as money by its words stops being so. hub#923: the amounts whose words
 say nothing (a service's or a menu's price, an invoice's total, a check's provisional total, a voucher's amount, a
 cash movement's signed amount) carry it too, and the ratchet's net is the schemas themselves, not only those words.
-hub#915: a cart's line, a price of a list and a rule's amount per unit carry it as well, beside the currency each is in.
+hub#915: a price of a list and a rule's amount per unit carry it as well, beside the currency each is in.
 hub#926: a charge preview's legal limits carry it too, in the euros the law writes them in whatever the business charges
 in: their mark names the datum beside them that says so (``currency_in``: ``limits_currency``), and the ratchet is zero.
-hub#941: an amount a step leaves inside another datum (``{{steps.<id>.item.unit_price}}``: the line a step adds to a
-cart, the cart after it, the invoice of a sale) is money too, in the currency that same datum answers, else its step's,
+hub#941: an amount a step leaves inside another datum (``{{steps.<id>.invoice.total_amount}}``: the invoice of a sale,
+a till session's figures) is money too, in the currency that same datum answers, else its step's,
 else the business's; and the ratchet looks inside every datum a path names.
 """
 
 import datetime as dt
 import re
-from decimal import Decimal
 from types import SimpleNamespace
 from typing import Annotated
 from uuid import uuid7
@@ -27,13 +25,10 @@ from live.context import system_context
 from live.operations import Operation, registry
 from ninja import Field, Schema
 
-from apps.cart_checkout.tests.conftest import make_cart
-from apps.cart_checkout.tests.conftest import make_item as make_cart_line
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.catalog import step_data, step_fields
 from apps.flow.queries.values import CURRENCY_IN, _currency_data, _money_paths, words_for
 from apps.invoice.tests.conftest import ISSUER
-from apps.payment.tests.conftest import make_method
 from apps.pricing.tests.conftest import make_item as make_price
 from apps.pricing.tests.conftest import make_list, make_rule
 from apps.service.tests.conftest import make_tax
@@ -45,39 +40,6 @@ pytestmark = HUB_DB
 
 MADRID = ZoneInfo("Europe/Madrid")
 NOON = dt.datetime(2026, 10, 15, 12, 0, tzinfo=MADRID)
-RECORD = "payment.payment.create"
-
-
-def paid(currency: str | None = None) -> Question:
-    """«Ask someone first» after a step that records a payment of 12.50 (in ``currency``, else the business's)."""
-    method = make_method()
-    payment = {
-        "method_id": str(method.id),
-        "payment_date": "2026-10-15",
-        "amount": 1250,
-        "beneficiary_name": "Proveedor Norte SL",
-        **({"currency": currency} if currency else {}),
-    }
-    steps = [
-        {"id": "s1", "kind": "command", "operation": RECORD, "params": payment},
-        {"id": "s2", "kind": "ask", "title": "Paid {{steps.s1.amount}} to {{steps.s1.beneficiary_name}}?"},
-    ]
-    flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=steps, grants=[RECORD], language="es")
-    ran = run("flow.flow.run", {"id": str(flow.id), "input": {}})
-    assert ran.status == FlowRun.Status.ASKING, ran
-    return Question.objects.get(run_id=ran.id)
-
-
-def test_a_step_that_records_a_payment_leaves_its_amount_as_money():
-    assert _money_paths([{"id": "s1", "kind": "command", "operation": RECORD}]) == {"steps.s1.amount"}
-
-
-@pytest.mark.parametrize(
-    ("currency", "said"), [(None, "12,50\xa0€"), ("USD", "12,50\xa0US$")], ids=["the business's", "dollars"]
-)
-def test_the_question_after_a_payment_says_its_amount_in_its_currency(clock, currency, said):
-    clock(NOON)
-    assert paid(currency).title == f"Paid {said} to Proveedor Norte SL?"
 
 
 #: The amounts of hub#923 a step leaves, by the operation that leaves them: their words never said cents.
@@ -124,11 +86,8 @@ def test_the_question_after_a_step_that_creates_a_service_says_its_price_as_mone
 
 
 #: The amounts of hub#915 a step leaves, by the operation that leaves them, and the currency it answers beside them:
-#: a cart's line in its cart's, a price in its list's, a rule's amount per unit in the business's (a rule belongs to
-#: no list). Marked without it, an amount in another currency would be said in the business's.
+#: a price in its list's, a rule's amount per unit in the business's (a rule belongs to no list). Marked without it, an amount in another currency would be said in the business's.
 AMOUNTS_IN_THEIR_CURRENCY = {
-    "cart_checkout.item.get": {"unit_price", "line_total"},
-    "cart_checkout.item.list": {"unit_price", "line_total"},
     "pricing.price_item.add": {"base_price", "price"},
     "pricing.price_item.update": {"base_price", "price"},
     "pricing.price_item.list": {"base_price", "price"},
@@ -136,13 +95,13 @@ AMOUNTS_IN_THEIR_CURRENCY = {
 }
 
 
-def test_a_cart_line_and_a_price_list_rule_leave_their_amounts_as_money():
-    """hub#915, its «How to reproduce»: a read of a cart's line and of a rule left no amount as money."""
+def test_a_price_of_a_list_and_a_rule_leave_their_amounts_as_money():
+    """hub#915, its «How to reproduce»: a read of a price of a list and of a rule left no amount as money."""
     steps = [
-        {"id": "s1", "kind": "query", "operation": "cart_checkout.item.get"},
+        {"id": "s1", "kind": "query", "operation": "pricing.price_item.list"},
         {"id": "s2", "kind": "query", "operation": "pricing.rule.get"},
     ]
-    assert _money_paths(steps) == {"steps.s1.unit_price", "steps.s1.line_total", "steps.s2.amount"}
+    assert _money_paths(steps) == {"steps.s1.base_price", "steps.s1.price", "steps.s2.amount"}
 
 
 @pytest.mark.parametrize("operation", sorted(AMOUNTS_IN_THEIR_CURRENCY))
@@ -164,19 +123,6 @@ def asked_after(read: str, params: dict, title: str, kind: str = "query") -> str
     ran = run("flow.flow.run", {"id": str(flow.id), "input": {}})
     assert ran.status == FlowRun.Status.ASKING, (ran.error_code, ran.error_message)
     return Question.objects.get(run_id=ran.id).title
-
-
-@pytest.mark.parametrize(
-    ("currency", "said"),
-    [("EUR", ("12,50\xa0€", "25,00\xa0€")), ("USD", ("12,50\xa0US$", "25,00\xa0US$"))],
-    ids=["the business's", "dollars"],
-)
-def test_the_question_after_a_cart_s_line_says_its_amounts_in_its_cart_s_currency(clock, currency, said):
-    clock(NOON)
-    line = make_cart_line(make_cart("sess_915", currency=currency), unit_price=1250, quantity=Decimal("2"))
-    said_line = "{{steps.s1.unit_price}} × 2 = {{steps.s1.line_total}}?"
-    title = asked_after("cart_checkout.item.get", {"item_id": str(line.id)}, said_line)
-    assert title == f"{said[0]} × 2 = {said[1]}?"
 
 
 def test_the_question_after_a_price_of_a_list_in_dollars_says_it_in_dollars(clock):
@@ -252,52 +198,21 @@ def test_an_amount_whose_own_currency_its_step_did_not_leave_is_said_as_its_figu
     assert (say("steps.s1.cash_limit", 100000), say("steps.s1.total", 1250)) == ("100000", "12,50\xa0€")
 
 
-# ── An amount a step leaves inside another datum: a cart's line, the cart, an invoice (hub#941) ─────────────────────
+# ── An amount a step leaves inside another datum: an invoice, a till session's figures (hub#941) ─────────────────────
 
-ADD = "cart_checkout.item.add"
 INVOICE_SALE = "invoice.invoice.create_from_sale"
 
 
 def test_a_step_leaves_the_amounts_inside_its_data_as_money():
-    """hub#941, its «How to reproduce»: the line a step adds to a cart (``item``), the cart after it (``cart``) and
-    the invoice of a sale (``invoice``) carry their marked amounts inside, and none was an amount to Automations."""
-    steps = [
-        {"id": "s1", "kind": "command", "operation": ADD},
-        {"id": "s2", "kind": "command", "operation": INVOICE_SALE},
-    ]
+    """hub#941, its «How to reproduce»: the invoice of a sale (``invoice``) carries its marked amounts inside, and none
+    was an amount to Automations."""
+    steps = [{"id": "s1", "kind": "command", "operation": INVOICE_SALE}]
     assert {
-        "steps.s1.item.unit_price",
-        "steps.s1.item.line_total",
-        "steps.s1.cart.total_amount",
-        "steps.s2.invoice.base_amount",
-        "steps.s2.invoice.tax_amount",
-        "steps.s2.invoice.total_amount",
-        "steps.s2.invoice.remaining",
+        "steps.s1.invoice.base_amount",
+        "steps.s1.invoice.tax_amount",
+        "steps.s1.invoice.total_amount",
+        "steps.s1.invoice.remaining",
     } <= _money_paths(steps)
-
-
-def added_to_a_cart(currency: str, title: str) -> str:
-    """The question after a step that adds two units at 12.50 (in the cart's minor unit) to a cart in ``currency``."""
-    cart = make_cart("sess_941", currency=currency)
-    line = {"cart_id": str(cart.id), "product_ref": "p-1", "product_name": "Champú", "quantity": "2", "unit_price": 1250}
-    return asked_after(ADD, line, title, kind="command")
-
-
-LINE_AND_CART = "{{steps.s1.item.unit_price}} / {{steps.s1.item.line_total}} / {{steps.s1.cart.total_amount}}?"
-
-
-def test_the_question_after_adding_a_line_to_a_cart_says_its_amounts_as_money(clock):
-    """hub#941, its «How to reproduce»: «1250 / 2500 / 2500?»."""
-    clock(NOON)
-    assert added_to_a_cart("EUR", LINE_AND_CART) == "12,50\xa0€ / 25,00\xa0€ / 25,00\xa0€?"
-
-
-def test_an_amount_inside_a_datum_is_said_in_that_datum_s_currency_in_a_business_in_yen(clock):
-    """A cart in dollars of a business that charges in yen: its line and its total are dollars, the currency the cart
-    answers beside them — never the business's («1.250 JPY»)."""
-    clock(NOON)
-    Hub.objects.filter(slug=A.key).update(country="JP")
-    assert added_to_a_cart("USD", LINE_AND_CART) == "12,50\xa0US$ / 25,00\xa0US$ / 25,00\xa0US$?"
 
 
 def test_the_question_after_reading_a_sale_s_invoice_says_its_total_as_money(clock):
@@ -319,18 +234,16 @@ def test_the_question_after_reading_a_sale_s_invoice_says_its_total_as_money(clo
 
 
 def test_an_amount_inside_a_datum_takes_its_currency_from_that_datum_else_from_its_step_else_the_business_s():
-    """The currency of an amount inside a datum is the one that same datum answers (a line in dollars); a datum that
-    answers none is in its step's, and a step that answers none in the business's — here, yen."""
+    """The currency of an amount inside a datum is the one that same datum answers (an invoice in dollars); a datum
+    that answers none is in its step's, and a step that answers none in the business's — here, yen."""
     Hub.objects.filter(slug=A.key).update(country="JP")
-    add = [{"id": "s1", "kind": "command", "operation": ADD}]
-    both = {"currency": "EUR", "item": {"currency": "USD", "unit_price": 1250}, "cart": {"total_amount": 2500}}
-    say = words_for(add, "es", A, {"steps": {"s1": both}})
-    assert (say("steps.s1.item.unit_price", 1250), say("steps.s1.cart.total_amount", 2500)) == (
-        "12,50\xa0US$",
-        "25,00\xa0€",
-    )
-    say = words_for(add, "es", A, {"steps": {"s1": {"cart": {"total_amount": 2500}}}})
-    assert say("steps.s1.cart.total_amount", 2500) == "2.500\xa0JPY"
+    read = [{"id": "s1", "kind": "query", "operation": "invoice.invoice.by_source"}]
+    say = words_for(read, "es", A, {"steps": {"s1": {"currency": "EUR", "invoice": {"currency": "USD"}}}})
+    assert say("steps.s1.invoice.total_amount", 1250) == "12,50\xa0US$"
+    say = words_for(read, "es", A, {"steps": {"s1": {"currency": "EUR", "invoice": {}}}})
+    assert say("steps.s1.invoice.total_amount", 2500) == "25,00\xa0€"
+    say = words_for(read, "es", A, {"steps": {"s1": {"invoice": {}}}})
+    assert say("steps.s1.invoice.total_amount", 2500) == "2.500\xa0JPY"
 
 
 def test_the_currency_of_an_amount_is_looked_for_from_its_own_datum_outwards():
@@ -349,8 +262,6 @@ def test_the_currency_of_an_amount_is_looked_for_from_its_own_datum_outwards():
 #: The amounts a step leaves inside another datum, by the operation that leaves them (hub#941): marked on their
 #: object's schema, so Automations says them as money in that object's currency.
 AMOUNTS_INSIDE = {
-    "cart_checkout.item.add": {"item.unit_price", "item.line_total", "cart.total_amount"},
-    "cart_checkout.item.update": {"item.unit_price", "item.line_total", "cart.total_amount"},
     "invoice.invoice.by_source": {
         "invoice.total_amount",
         "invoice.remaining",

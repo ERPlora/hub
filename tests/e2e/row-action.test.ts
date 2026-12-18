@@ -68,7 +68,7 @@ describe('the e2e has one rowAction, the one of service-helpers.ts', () => {
       'let rowAction: (page: Page, id: string, action: string) => Promise<void>;',
       '  rowAction = async (page: Page, id: string, action: string): Promise<void> => {',
       'export { clickRow as rowAction };',
-      "import { clickRow as rowAction } from './cart-checkout-helpers';",
+      "import { clickRow as rowAction } from './task-helpers';",
     ];
     const uses = [
       "  await rowAction(page, 'inventory-products', product.id, 'edit');",
