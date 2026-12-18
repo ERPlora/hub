@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «Share» in the footer of a sale's document window (SALE-F44), only while Sales' «Share the receipt» setting is on:
 // the receipt as a PDF (`sale.sale.pdf`) to the device's share menu, or downloaded where it cannot share files
-// (`useFileShare`). Mount it only while the window is open: it follows the settings as long as it lives.
+// (`useFileShare`). It follows the settings as long as it lives: the window mounts it only while open.
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';

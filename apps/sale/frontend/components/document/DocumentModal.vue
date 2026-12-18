@@ -114,7 +114,7 @@ async function print(): Promise<void> {
           />
         </ion-button>
         <ReceiptShareButton
-          v-if="open && saleId"
+          v-if="saleId"
           :sale-id="saleId"
           :duplicate="duplicate"
         />
