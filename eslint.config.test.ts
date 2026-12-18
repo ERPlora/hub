@@ -75,9 +75,9 @@ const uses = (name: string) => `export const x = ${name};\n`;
 const SCRIPT_SETUP = `<script setup lang="ts">\nconst items = fetch('/api/demo/items');\n</script>\n<template><div>{{ items }}</div></template>\n`;
 const slottedIn = (tag: string) => `<template><ion-button><${tag} slot="start" /></ion-button></template>\n`;
 const BOUND_CLASS = 'vue/no-restricted-v-bind';
-const modalWith = (attributes: string) =>
-  `<script setup lang="ts">\ndefineProps<{ wide: boolean }>();\n</script>\n<template><ion-modal ${attributes}><p :class="{ wide }" /></ion-modal></template>\n`;
-const BOUND_MODAL = modalWith(':class="{ wide }"');
+const modalWith = (attributes: string, tag = 'ion-modal') =>
+  `<script setup lang="ts">\ndefineProps<{ wide: boolean }>();\n</script>\n<template><${tag} ${attributes}><p :class="{ wide }" /></${tag}></template>\n`;
+const BOUND_MODALS = ['ion-modal', 'IonModal'].map((tag) => modalWith(':class="{ wide }"', tag));
 const FIXED_MODAL = modalWith('class="sheet" :data-wide="wide"');
 const APP_TEST = 'apps/demo/frontend/pages/ItemListPage.test.ts';
 const E2E_HELPER = 'tests/e2e/probe.ts';
@@ -145,7 +145,7 @@ const LINTS: readonly Lint[] = [
   [FORCED_IN_TEMPLATE, VUE_PAGE],
   [cuts('slice'), WALL_CLOCK],
   ...['ion-icon', 'HubIcon', 'ok-icon'].map((tag): Lint => [slottedIn(tag), PROBE]),
-  [BOUND_MODAL, PROBE],
+  ...BOUND_MODALS.map((code): Lint => [code, PROBE]),
   [FIXED_MODAL, PROBE],
   [AT_CAPS, PROBE],
   [PAST_CAPS, PROBE],
@@ -253,9 +253,11 @@ describe('eslint config', () => {
   });
 
   it('forbids a bound class on an ion-modal, which takes away the classes Ionic keeps on it; a fixed one passes', () => {
-    const message = said(BOUND_MODAL, PROBE, BOUND_CLASS);
-    expect(message).toHaveLength(1);
-    expect(message[0]).toContain('overlay-hidden');
+    for (const code of BOUND_MODALS) {
+      const message = said(code, PROBE, BOUND_CLASS);
+      expect(message, code).toHaveLength(1);
+      expect(message[0]).toContain('overlay-hidden');
+    }
     expect(said(FIXED_MODAL, PROBE, BOUND_CLASS)).toEqual([]);
   });
 

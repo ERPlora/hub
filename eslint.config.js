@@ -58,7 +58,7 @@ export default [
         'error',
         {
           argument: 'class',
-          element: 'ion-modal',
+          element: '/^(ion-modal|IonModal)$/',
           message: "A bound class takes Ionic's own (overlay-hidden) off an ion-modal: use a fixed class and a bound data-* attribute.",
         },
       ],
