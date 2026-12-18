@@ -302,11 +302,12 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:8ce6d0f48f6d -->
-On top, the folder's path, with ⋮ beside it to rename, move or delete that folder; "Space", with what is used and the
-plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first and then
-the files, each with its icon, its name, its size (in the list, also when it changed) and its ⋮: "Open", "Download",
-"Rename", "Move to…" and "Delete". In the list, each name takes one line: what does not fit is cut with "…" and the
+<!-- from WORKBOOK.md sha256:77433d65cfcc -->
+On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
+used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
+and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
+person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete". A folder they can do none of that
+with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
 extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
 the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 

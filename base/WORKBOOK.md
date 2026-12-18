@@ -291,10 +291,11 @@ para quien administra el negocio, «Nueva carpeta» y «Subir archivo» (solo su
 un archivo lo abre.
 
 #### La carpeta abierta
-Arriba, la ruta de la carpeta, con ⋮ al lado para renombrar, mover o eliminar esa carpeta; «Espacio», con lo usado y
-el límite del plan («{used} de {limit}») o «{used} en uso · Sin límite»; y lo que hay en la carpeta: primero las
-carpetas y luego los archivos, cada uno con su icono, su nombre, su tamaño (en la lista, también cuándo cambió) y su ⋮:
-«Abrir», «Descargar», «Renombrar», «Mover a…» y «Eliminar». En la lista, cada nombre ocupa una línea: lo que no cabe se
+Arriba, la ruta de la carpeta, con ⋮ al lado si la persona puede renombrar, mover o eliminar esa carpeta; «Espacio», con
+lo usado y el límite del plan («{used} de {limit}») o «{used} en uso · Sin límite»; y lo que hay en la carpeta: primero las
+carpetas y luego los archivos, cada uno con su icono, su nombre, su tamaño (en la lista, también cuándo cambió) y un ⋮ con
+lo que la persona puede hacer: «Abrir» y «Descargar», solo en los archivos, «Renombrar», «Mover a…» y «Eliminar». Una
+carpeta con la que no puede hacer nada de eso no lleva ⋮. En la lista, cada nombre ocupa una línea: lo que no cabe se
 corta con «…» y la extensión se ve siempre entera; en el móvil, el tamaño y la fecha van debajo del nombre, en gris.
 Pulsar un archivo lo abre en el visor, con su nombre, «Descargar» y «Cerrar» («Ampliar» y «Reducir» en imágenes y PDF).
 
