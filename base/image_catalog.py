@@ -18,7 +18,9 @@ mtime: a stat per call); in the bucket only the time renews it (an ETag would co
 :meth:`Library.search` finds an image by what a product is called: accents, case and plurals aside, in either
 language whoever asks (a product is named in the business's language), the exact title first, then a title that holds
 the words, then a search word, then most of the words. :func:`catalog_image` serves ``/p/catalog/<folder>/<name>.webp``
-to anyone, cached for a year: the library is nobody's data, and only what its manifest names is served. No ORM here.
+to anyone, cached for a year: the library is nobody's data, and only what its manifest names is served. In the bucket,
+it answers a redirect to the image's link there (``base.media.to_the_bucket``) and never reads the image itself. No
+ORM here.
 """
 
 import json
@@ -33,10 +35,10 @@ from typing import IO, Any
 from botocore.exceptions import BotoCoreError, ClientError
 from django.conf import settings
 from django.core.files.storage import Storage, storages
-from django.http import FileResponse, Http404, HttpRequest
+from django.http import FileResponse, Http404, HttpRequest, HttpResponse
 from django.views.decorators.http import require_safe
 
-from base.media import CACHE_CONTROL, FILE_CSP
+from base.media import CACHE_CONTROL, FILE_CSP, to_the_bucket
 
 logger = logging.getLogger(__name__)
 
@@ -219,6 +221,10 @@ class _Folder:
     def open(self, folder: str, name: str) -> IO[bytes]:
         return (self.root / folder / f"{name}.{EXTENSION}").open("rb")
 
+    def redirect(self, folder: str, name: str) -> None:
+        """On disk the Hub serves the image itself."""
+        return None
+
 
 class _Store:
     """The library in the hub file store, under :data:`PREFIX`.
@@ -247,11 +253,19 @@ class _Store:
             return file.read()
 
     def open(self, folder: str, name: str) -> IO[bytes]:
-        key = f"{PREFIX}{folder}/{name}.{EXTENSION}"
+        key = _key(folder, name)
         # S3 opens lazily and fails on the first read, in the middle of the answer: asked first, it is a 404.
         if not self.store.exists(key):
             raise FileNotFoundError(key)
         return self.store.open(key, "rb")
+
+    def redirect(self, folder: str, name: str) -> HttpResponse | None:
+        """In a bucket, the redirect to the image's link there; in another store, None: the Hub serves it."""
+        return to_the_bucket(self.store, _key(folder, name), CONTENT_TYPE)
+
+
+def _key(folder: str, name: str) -> str:
+    return f"{PREFIX}{folder}/{name}.{EXTENSION}"
 
 
 #: The last read of each place: (its stamp, when it was read, the library).
@@ -335,7 +349,7 @@ def _image(entry: Any) -> CatalogImage | None:
 
 
 @require_safe
-def catalog_image(request: HttpRequest, folder: str, name: str) -> FileResponse:
+def catalog_image(request: HttpRequest, folder: str, name: str) -> HttpResponse:
     """An image of the library, to anyone, cached for a year; what its manifest does not name is not found."""
     stem, dot, extension = name.rpartition(".")
     if not dot or extension != EXTENSION:
@@ -346,6 +360,8 @@ def catalog_image(request: HttpRequest, folder: str, name: str) -> FileResponse:
         raise Http404("No such image.") from None
     if image is None:
         raise Http404("No such image.")
+    if sent := _source().redirect(image.folder, image.name):
+        return sent
     try:
         file = open_image(image)
     except (OSError, BotoCoreError, ClientError):
