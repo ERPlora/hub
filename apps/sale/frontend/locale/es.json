@@ -407,6 +407,8 @@
       "bookNext": "Reservar la próxima cita",
       "print": "Imprimir",
       "printFailed": "No se pudo imprimir",
+      "share": "Compartir",
+      "shareFailed": "No se ha podido compartir el tique: {reason}",
       "printElsewhere": "Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.",
       "receipt": "Tique",
       "invoice": "Factura",

@@ -12,6 +12,7 @@ Para qué: abrir la caja, llevar la agenda del día (citas que llegan, se mueven
   la responsable y Bea, la empleada.
 - VeriFactu encendido en pruebas (`verifactu-setup.md`).
 - La caja configurada y algunas citas ya reservadas para esta semana.
+- En los ajustes de Ventas, «Compartir el tique» encendido.
 
 ## Recorrido
 
@@ -28,7 +29,7 @@ Para qué: abrir la caja, llevar la agenda del día (citas que llegan, se mueven
 11. APPOINTMENT-F08 — la cita, completada.
 12. APPOINTMENT-F17, SALE-F26 — se cobra en el TPV desde la agenda.
 13. SALE-F38, SERVICE-F09 — antes de cobrar se añade un tratamiento que no estaba en la cita.
-14. SALE-F02 — paga con tarjeta.
+14. SALE-F02, SALE-F44 — paga con tarjeta y quiere el tique en el móvil: se lo comparte desde la ventana del tique.
 15. APPOINTMENT-F09 — la clienta de las 12:00 no se presenta.
 16. APPOINTMENT-F05 — otra cancela por teléfono.
 17. APPOINTMENT-F10 — el historial de una cita.
