@@ -116,7 +116,8 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
   });
 
   it('after 24 hours only a template is sent: the reply is read only, with nothing inviting to write, and it says why', async () => {
-    const s = await setup({ window_open: false, window_expires_at: '2026-10-14T09:00:00Z' });
+    // The business wrote last: what counts is that the customer did write, however long ago.
+    const s = await setup({ last_message_direction: 'outbound', window_open: false, window_expires_at: '2026-10-14T09:00:00Z' });
     expect(s.find('whatsapp-inbox-composer-closed').text()).toContain('More than 24 hours have passed');
     expect(s.find('whatsapp-inbox-composer-window').exists()).toBe(false);
     expect(s.text()).toMatchObject({ readonly: true, placeholder: '' });

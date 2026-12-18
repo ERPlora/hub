@@ -118,6 +118,7 @@ def test_after_the_24_hours_without_a_template_nothing_leaves():
     with pytest.raises(Conflict) as refused:
         notify({"phone": ANA, "text": TEXT})
     assert refused.value.code == "whatsapp_inbox.window_closed"
+    assert refused.value.message.startswith("More than 24 hours have passed")
     assert not Message.objects.filter(direction="outbound").exists()
 
 

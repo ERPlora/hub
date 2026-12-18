@@ -120,6 +120,15 @@ def test_after_24_hours_text_is_refused_and_nothing_is_kept():
     assert not Message.objects.filter(direction="outbound").exists()
 
 
+def test_a_customer_who_wrote_days_ago_is_told_as_24_hours_gone_by_although_the_business_wrote_last():
+    c = ready(sent_at=(NOW - dt.timedelta(days=3)).isoformat())
+    receive("wamid.ECHO", direction="outbound", text="Hola", contact_name="")
+    with pytest.raises(Conflict) as excinfo:
+        send({"id": str(c.id), "text": "¿Te viene bien el jueves?"})
+    assert excinfo.value.code == "whatsapp_inbox.window_closed"
+    assert excinfo.value.message.startswith("More than 24 hours have passed")
+
+
 def test_text_to_a_customer_who_never_wrote_is_refused_saying_so():
     """The business wrote first from its phone (WHATSAPP_INBOX-F08): no 24 hours have gone by since anything she said."""
     connect()
