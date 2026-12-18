@@ -15,10 +15,11 @@ import {
 import { computed, ref } from 'vue';
 
 import { recordMoney, useBusinessMoney } from '../lib/money';
-import { useListState } from '../lib/useListState';
-import { useLiveList } from '../lib/useLiveList';
+import { withDescending } from '../lib/listSort';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { PurchaseRow } from '../operations/purchases';
+import type { PurchaseListIn, PurchaseRow } from '../operations/purchases';
 
 const props = defineProps<{ customerId: string }>();
 
@@ -34,12 +35,12 @@ const LOOK: Record<Status, { label: string; tone: 'success' | 'neutral' | 'warni
   refunded: { label: 'customer.purchases.refunded', tone: 'warning' },
 };
 
-const list = useListState({ sort: 'recorded_at', descending: true });
+const list = useServerTable<NonNullable<PurchaseListIn['sort']>, 'split'>({ sort: '-recorded_at', sortForm: 'split' });
 const filters = ref<DataTableFilters>({});
 const live = useLiveList(
   'customer.purchase.list',
-  () => ({ customer_id: props.customerId, ...(filters.value.status ? { status: filters.value.status as Status } : {}), ...list.base.value }),
-  list.windows,
+  () => ({ customer_id: props.customerId, ...(filters.value.status ? { status: filters.value.status as Status } : {}), ...withDescending(list.query.value) }),
+  () => list.windows.value,
 );
 list.followResult(live.data);
 

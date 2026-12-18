@@ -9,8 +9,8 @@ import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { formatQuantity, formatShortDateTime, formatSignedQuantity } from '../lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -33,10 +33,10 @@ const listParams = () => {
   return {
     ...(type ? { movement_type: type as MovementType } : {}),
     ...(reference?.trim() ? { reference: reference.trim() } : {}),
-    ...table.params.value,
+    ...table.query.value,
   };
 };
-const { data: result, status, error, refresh } = useLiveList('inventory.movement.list', listParams, table.windows);
+const { data: result, status, error, refresh } = useLiveList('inventory.movement.list', listParams, () => table.windows.value);
 table.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -138,8 +138,8 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
-      :sort="table.sortKey.value"
-      :sort-dir="table.sortDir.value"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
       :columns="columns"
       :loading="status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"
