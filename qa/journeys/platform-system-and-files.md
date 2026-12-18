@@ -9,9 +9,10 @@ Para qué: lo que mira el dueño de vez en cuando: el uso del plan, la versión 
 ## Punto de partida
 
 - Un negocio con unas semanas de uso y algún evento entre apps que no se entregó.
-- Para el paso 18, una factura del plan sin pagar en erplora.com.
-- Para el paso 21, alguien del equipo de ERPlora que conteste desde su correo.
-- Para el paso 23, la app de ERPlora en una tableta Android, en un negocio con Cocina o Citas, con «Ahora no» a «Deja
+- Para el paso 19, una factura del plan sin pagar en erplora.com.
+- Para el paso 22, alguien del equipo de ERPlora que conteste desde su correo.
+- Para el paso 15, la app de ERPlora en una tableta Android, con el asistente.
+- Para el paso 24, la app de ERPlora en una tableta Android, en un negocio con Cocina o Citas, con «Ahora no» a «Deja
   que te avisemos».
 
 ## Recorrido
@@ -30,12 +31,13 @@ Para qué: lo que mira el dueño de vez en cuando: el uso del plan, la versión 
 12. BASE-F72 — los archivos del negocio.
 13. BASE-F73 — la carpeta «Facturas de proveedores» y dos archivos dentro.
 14. BASE-F74 — un archivo, previsualizado y descargado.
-15. BASE-F112 — en la app de ERPlora, el archivo descargado se guarda dentro de la app, también el CSV que da el asistente.
-16. BASE-F75 — un archivo, renombrado y movido.
-17. BASE-F76 — una carpeta, borrada.
-18. BASE-F117 — en la campana, la factura del plan sin pagar.
-19. BASE-F115 — la ayuda de la pantalla de un módulo, y la de Ajustes › Datos y copias al volver atrás desde Empleados.
-20. BASE-F108 — un problema, reportado a soporte.
-21. BASE-F135 — una duda para soporte con una foto, su respuesta en la campana y leída en la conversación.
-22. BASE-F111 — durante una actualización, la base de datos se corta un momento.
-23. BASE-F133 — en la app de ERPlora en Android, los avisos negados de este dispositivo, vueltos a activar desde Sistema.
+15. BASE-F142 — en la app de ERPlora en Android, una factura de «Facturas de proveedores» adjuntada al asistente desde «Archivos del Hub», y otra desde «Archivos del dispositivo»; la hoja cerrada con Atrás.
+16. BASE-F112 — en la app de ERPlora, el archivo descargado se guarda dentro de la app, también el CSV que da el asistente.
+17. BASE-F75 — un archivo, renombrado y movido.
+18. BASE-F76 — una carpeta, borrada.
+19. BASE-F117 — en la campana, la factura del plan sin pagar.
+20. BASE-F115 — la ayuda de la pantalla de un módulo, y la de Ajustes › Datos y copias al volver atrás desde Empleados.
+21. BASE-F108 — un problema, reportado a soporte.
+22. BASE-F135 — una duda para soporte con una foto, su respuesta en la campana y leída en la conversación.
+23. BASE-F111 — durante una actualización, la base de datos se corta un momento.
+24. BASE-F133 — en la app de ERPlora en Android, los avisos negados de este dispositivo, vueltos a activar desde Sistema.

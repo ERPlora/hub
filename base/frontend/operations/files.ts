@@ -38,6 +38,7 @@ export interface FilesListing {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.file.list': { input: { folder?: string; shown_by?: string }; output: FilesListing };
+    'base.file.recent': { input: { search?: string }; output: { files: FileItem[] } };
     'base.file.read': {
       input: { path: string; inline?: boolean };
       output: { path: string; name: string; size: number; content_type: string; preview: FilePreview };

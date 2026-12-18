@@ -8,8 +8,9 @@
 // a JPG, PNG or WebP says why next to «Photo» and changes nothing, as the server would. Hooks (`testid`): the root,
 // `-label`, `-preview`, `-none`, `-library`, `-upload`, `-change`, `-remove`, `-rules`, `-error`, `-file`, and the
 // library's under `-library-modal`.
+import { FilePicker } from '@erplora/ui/components';
 import { IonButton, IonNote } from '@ionic/vue';
-import { ref, shallowRef } from 'vue';
+import { ref, useTemplateRef } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
 import { type ImageDraft, readPhoto } from '../lib/item-image';
@@ -34,7 +35,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: ImageDraft] }>();
 
 const { t } = useBaseI18n();
 
-const picker = shallowRef<HTMLInputElement | null>(null);
+const picker = useTemplateRef<{ open: () => void }>('picker');
 const libraryOpen = ref(false);
 const reading = ref(false);
 const error = ref('');
@@ -47,10 +48,10 @@ function openLibrary(): void {
   libraryOpen.value = true;
 }
 
-/** The device's picker; the library's «Upload photo» comes here too, inside the person's tap. */
+/** The file picker; the library's «Upload photo» comes here too, inside the person's tap. */
 function choose(): void {
   if (locked()) return;
-  picker.value?.click();
+  picker.value?.open();
 }
 
 function pick(image: CatalogImage): void {
@@ -64,11 +65,7 @@ function remove(): void {
   emit('update:modelValue', { reference: '', url: '', data: null });
 }
 
-async function onFile(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  // Ready for the next choice, the same file included.
-  input.value = '';
+async function onFile([file]: File[]): Promise<void> {
   if (!file || locked()) return;
   error.value = '';
   reading.value = true;
@@ -167,16 +164,13 @@ async function onFile(event: Event): Promise<void> {
         </ion-note>
       </div>
     </div>
-    <input
+    <FilePicker
       ref="picker"
-      class="image-field__file"
-      type="file"
+      :title="t('base.imageField.upload')"
       accept="image/*"
-      tabindex="-1"
-      aria-hidden="true"
-      :data-testid="tid('file')"
-      @change="onFile"
-    >
+      :testid="tid('file')"
+      @files="onFile"
+    />
     <ImageLibraryModal
       v-model:open="libraryOpen"
       :query="name"
@@ -229,8 +223,5 @@ async function onFile(event: Event): Promise<void> {
 .image-field__rules,
 .image-field__error {
   font-size: 0.8rem;
-}
-.image-field__file {
-  display: none;
 }
 </style>

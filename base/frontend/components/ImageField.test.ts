@@ -3,6 +3,7 @@
 // «Change» and «Remove photo» once it has one. The library hands back an image of it; «Upload photo» opens the device's
 // picker and a JPG, PNG or WebP of up to 2 MB shows at once, read on the device (nothing is sent until the form saves).
 // A bigger file or one that is not a photo says why next to «Photo» and changes nothing.
+import { FilePicker } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ImageDraft } from '../lib/item-image';
@@ -106,6 +107,17 @@ describe('ImageField', () => {
     const click = vi.spyOn(input, 'click');
     s.el('upload')!.click();
     expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it('its picker is a file picker titled like «Upload photo», for one photo', async () => {
+    const s = await setup();
+    const picker = s.wrapper.findComponent(FilePicker);
+    expect([picker.props('title'), picker.props('accept'), picker.props('multiple'), picker.props('testid')]).toEqual([
+      'Subir foto',
+      'image/*',
+      false,
+      'f-file',
+    ]);
   });
 
   it('the library’s «Upload photo» opens the device’s picker as well', async () => {

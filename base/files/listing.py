@@ -1,7 +1,9 @@
-"""The listing of a folder: the tree of folders, its crumbs, and the files right in it."""
+"""The listings of the business's files: a folder's (the tree of folders, its crumbs and the files right in it), and
+the newest files of every folder."""
 
 import posixpath
 import uuid
+from collections.abc import Iterable
 
 from django.core.files.storage import Storage
 from django.utils.translation import gettext
@@ -9,9 +11,13 @@ from live.errors import NotFound
 from storages.backends.s3 import S3Storage
 
 from base.files.index import _index
-from base.files.names import MARKER, _is_name, _key, clean_path, served
+from base.files.names import MARKER, _base, _is_name, _key, clean_path, served
 from base.files.space import _apps_bytes
-from base.files.store import NOT_A_FOLDER, Stored, _modified, _store
+from base.files.store import NOT_A_FOLDER, Stored, _modified, _store, scan
+from base.text_search import plain_text
+
+#: The most files ``recent`` gives: a picker's first screen, never the whole store.
+MOST_RECENT = 50
 
 
 def listing(store: Storage, hub: uuid.UUID, folder: str) -> dict:
@@ -25,23 +31,51 @@ def listing(store: Storage, hub: uuid.UUID, folder: str) -> dict:
     for item in _folder_files(store, hub, folder):
         if item.key == MARKER or not _is_name(item.key):
             continue  # a key the manager would not have written (another tool's): never shown
-        content_type, preview = served(item.key)
-        here.append(
-            {
-                "path": f"{folder}/{item.key}" if folder else item.key,
-                "name": item.key,
-                "size": item.size,
-                "modified": item.modified,
-                "content_type": content_type,
-                "preview": preview,
-            }
-        )
+        here.append(_file(f"{folder}/{item.key}" if folder else item.key, item.key, item))
     return {
         "folder": folder,
         "crumbs": _crumbs(folder),
         "folders": _tree(set(index.folders), ""),
         "files": sorted(here, key=lambda item: _order(item["name"])),
         "used_bytes": index.files_bytes + _apps_bytes(store, hub),
+    }
+
+
+def recent(store: Storage, hub: uuid.UUID, search: str) -> list[dict]:
+    """The newest files of every folder of ``hub``'s own files, or the ones whose name holds ``search`` (``newest``),
+    from one walk of its files' root: never what the apps keep beside it."""
+    return newest(scan(store, _base(hub)), search)
+
+
+def newest(stored: Iterable[Stored], search: str = "") -> list[dict]:
+    """The files among ``stored`` (keys under a files' root) whose name holds ``search`` without minding capitals or
+    accents, newest first (those without a time last, a tie by name), ``MOST_RECENT`` at most."""
+    wanted = plain_text(search)
+    found = []
+    for item in stored:
+        parts = item.key.split("/")
+        if not all(_is_name(part) for part in parts):
+            continue  # the folder marker, or a key the manager would not have written (another tool's): never shown
+        if wanted in plain_text(parts[-1]):
+            found.append((parts[-1], item))
+    found.sort(key=lambda named: (*_order(named[0]), named[1].key))
+    found.sort(key=lambda named: _newest_first(named[1]), reverse=True)  # stable: a tie keeps the order by name
+    return [_file(item.key, name, item) for name, item in found[:MOST_RECENT]]
+
+
+def _newest_first(item: Stored) -> tuple[bool, float]:
+    return item.modified is not None, item.modified.timestamp() if item.modified else 0.0
+
+
+def _file(path: str, name: str, item: Stored) -> dict:
+    content_type, preview = served(name)
+    return {
+        "path": path,
+        "name": name,
+        "size": item.size,
+        "modified": item.modified,
+        "content_type": content_type,
+        "preview": preview,
     }
 
 

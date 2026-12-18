@@ -7,6 +7,7 @@ import {
   type DataTableFilterField,
   type DataTableFilters,
   EmptyState,
+  FilePicker,
   InlineFeedback,
   StatusPill,
   type StatusPillTone,
@@ -69,7 +70,7 @@ const commands = {
   unmatch: useCommand('expense.charge.unmatch'),
 };
 const uploadCommand = useCommand('expense.charge.upload_invoice');
-const picker = useTemplateRef<HTMLInputElement>('picker');
+const picker = useTemplateRef<{ open: () => void }>('picker');
 const uploadingFor = ref<string>();
 const linking = ref<BankCharge | null>(null);
 
@@ -119,7 +120,7 @@ const difference = (row: BankCharge) => (row.expense && row.expense.total !== ro
 async function act(event: DataTableActionEvent<BankCharge>): Promise<void> {
   if (event.actionId === 'upload_invoice') {
     uploadingFor.value = event.row.id;
-    picker.value?.click();
+    picker.value?.open();
     return;
   }
   if (event.actionId === 'link') {
@@ -133,10 +134,7 @@ async function act(event: DataTableActionEvent<BankCharge>): Promise<void> {
   }
 }
 
-async function picked(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const [file] = Array.from(input.files ?? []);
-  input.value = '';
+async function picked([file]: File[]): Promise<void> {
   const id = uploadingFor.value;
   if (!file || !id) return;
   try {
@@ -153,16 +151,13 @@ async function picked(event: Event): Promise<void> {
 
 <template>
   <section data-testid="expense-bank-charges">
-    <input
+    <FilePicker
       ref="picker"
-      class="bank-charges__input"
-      data-testid="bank-invoice-input"
-      type="file"
+      :title="$t('expense.bank.uploadInvoice')"
       accept="application/pdf,image/*"
-      tabindex="-1"
-      aria-hidden="true"
-      @change="picked"
-    >
+      testid="bank-invoice-input"
+      @files="picked"
+    />
     <InlineFeedback
       v-if="error?.code === 'app_inactive'"
       tone="warning"
@@ -249,13 +244,6 @@ async function picked(event: Event): Promise<void> {
 </template>
 
 <style scoped>
-.bank-charges__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
-}
 .bank-charges__money {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { FilePicker } from '@erplora/ui/components';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { load, summary, template, waitingLoad } from '../../__tests__/data-fixtures';
 import { accessibleName, EMPLOYEE, flush, mountBase } from '../../__tests__/mount-base';
@@ -88,6 +89,24 @@ describe('ImportPanel', () => {
     // The upload icon alone: «Upload from file» is its name and its tooltip.
     expect([upload.text(), accessibleName(upload.element), upload.attributes('title')]).toEqual(['', 'Upload from file', 'Upload from file']);
     expect(m.wrapper.find('[data-testid="templates-row"]').exists()).toBe(true);
+  });
+
+  it('«Upload from file» opens a file picker titled like the button, for one copy', async () => {
+    const m = await panel();
+    const picker = m.wrapper.findComponent(FilePicker);
+    expect([picker.props('title'), picker.props('accept'), picker.props('multiple'), picker.props('testid')]).toEqual([
+      'Upload from file',
+      `${BLUEPRINT_FILE.extension},${BLUEPRINT_FILE.mime}`,
+      false,
+      'import-file',
+    ]);
+    const opened = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      await press(m, 'import-upload');
+      expect(opened.mock.contexts).toEqual([m.wrapper.get('[data-testid="import-file"]').element]);
+    } finally {
+      opened.mockRestore();
+    }
   });
 
   it('a template: reviews it, imports the apps ticked and shows the report', async () => {

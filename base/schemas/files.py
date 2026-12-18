@@ -112,6 +112,22 @@ class FileListOut(Schema):
     app_folders: list[AppFolderOut] = []
 
 
+class FileRecentIn(Schema):
+    search: str = Field(
+        "",
+        max_length=200,
+        description="Part of the file's name, in any folder, without minding capitals or accents («makro»); empty: the "
+        "newest files.",
+    )
+
+
+class FileRecentOut(Schema):
+    """``base.file.recent``: the newest files of every folder of the business, or the ones whose name holds the
+    search, 50 at most."""
+
+    files: list[FileItemOut]
+
+
 class FileReadIn(Schema):
     path: str = Field(max_length=1000, description="The file's path, «Facturas/marzo.pdf».")
     #: Shown in the page (``inline``) rather than downloaded, when its type is safe to show.

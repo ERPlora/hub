@@ -85,6 +85,8 @@ const LABELLED_BUTTONS: Readonly<Record<string, string>> = {
   'base/frontend/components/AppStateCell.vue#`apps-row-${row.id}-retry`': RETRY,
   'base/frontend/components/HomeHealthRow.vue#home-health-system': NAVIGATION,
   'base/frontend/components/HomeMyApps.vue#home-my-apps-all': 'a tile of «My apps», not an action button',
+  'base/frontend/components/HubFilesWindow.vue#`hub-files-folder-${node.path}`': `${DATUM}: the name of a folder of the business's files`,
+  'base/frontend/components/HubFilesWindow.vue#`hub-files-file-${at}`': `${DATUM}: the name, the type, the size and the date of a file`,
   'base/frontend/components/settings/BusinessPanel.vue#business-change': `${NAVIGATION} (erplora.com)`,
   'base/frontend/pages/FilesPage.vue#files-item-main': `${DATUM}: the name of the file or folder it opens`,
   'base/frontend/pages/FilesPage.vue#files-new-folder': 'a folder alone names the folders, and no icon of the Hub says «New folder»',
