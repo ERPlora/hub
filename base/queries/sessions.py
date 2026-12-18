@@ -9,12 +9,12 @@ from live.operations import INTERNAL, operation
 
 from base import activation, entitlement, home
 from base.models import Hub, HubUser
-from base.permissions import VIEW_HOME
+from base.permissions import VIEW_HOME, role_label
 from base.schemas.sessions import SessionAccessIn, SessionAccessOut, SessionMeIn, SessionMeOut
 
 from .apps import _can_see, _may_use, open_entries
 from .people import hub_user_of, person_label, staff_names
-from .roles import approvable_of, role_label, signed_in_role_held
+from .roles import approvable_of, signed_in_role_held
 
 
 # Not an assistant tool: the SPA's own session, read at start.

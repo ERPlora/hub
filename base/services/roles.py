@@ -18,7 +18,9 @@ from base import people as people_rules
 from base.models import HubUser
 from base.approvals import approvable_permissions
 from base.models.roles import NAME_UNIQUE, BusinessRole
-from base.permissions import MANAGE_ROLES, OWNER_ONLY, RoleHeld, grantable, permissions_of_role, refused_outright
+from base.permissions import (
+    MANAGE_ROLES, OWNER_ONLY, RoleHeld, grantable, permissions_of_role, refused_outright, role_label,
+)
 from base.schemas.roles import RoleAssignIn, RoleAssignOut, RoleCreateIn, RoleDeleteOut, RoleIn, RoleRowOut, RoleUpdateIn
 from base.services.sessions import _account_id, _wake_open_apps
 
@@ -272,7 +274,7 @@ def role_assign(ctx: OperationContext, data: RoleAssignIn) -> dict:
             "person": person["id"],
             "name": person["name"],
             "role": str(held.own.pk) if held.own else held.invitation,
-            "label": queries.roles.role_label(held),
+            "label": role_label(held),
         }
 
 
