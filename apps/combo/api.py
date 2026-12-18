@@ -18,8 +18,7 @@ from apps.combo.schemas.menus import ComboIn, ComboListIn, ComboPatchIn
 from apps.combo.schemas.references import ComboRefIn, GroupRefIn, OptionRefIn
 from apps.combo.schemas.till import ForSaleIn, ResolveIn
 from apps.combo.schemas.on_sale import ComboOnSaleIn
-from apps.combo.schemas.publishing import ComboQrIn
-from base.qr import QR_OPENAPI, served
+from base.qr import QR_OPENAPI, QrFileIn, served
 from base.request_body import accept_body_up_to
 
 router = Router(tags=["combo"])
@@ -87,7 +86,7 @@ async def combo_renew(request, data: MenuRenewIn):
 
 
 @bind(router, "combo.qr.get", "/combo/qr", openapi_extra=QR_OPENAPI)
-async def qr_get(request, params: Query[ComboQrIn]):
+async def qr_get(request, params: Query[QrFileIn]):
     return served(request, await run_operation(request, queries.qr.get_qr, params))
 
 

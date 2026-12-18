@@ -4027,11 +4027,12 @@ and the button is ready again.
 Involved: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10, BASE-F85
 
 ### BASE-F141 See, download and print a QR card
-<!-- from WORKBOOK.md sha256:82c2d0c2e425 -->
+<!-- from WORKBOOK.md sha256:77492d4a55a3 -->
 Status: done
 Actor: whoever may see that QR on its screen; to send it to the receipt printer, also whoever may print in Printing
-Screen: the window of a QR card, which each QR of the business opens from its screen; today, the tables' ones in Online
-orders › QR codes ("View QR" of a table and "Print sheet", ONLINE_ORDER-F02)
+Screen: the window of a QR card, which each QR of the business opens from its screen: the tables' ones in Online orders
+› QR codes ("View QR" of a table and "Print sheet", ONLINE_ORDER-F02), the order-ahead address's (ONLINE_ORDER-F12), the
+menus page's (COMBO-F18), the website's (WEBSITE-F09) and the chat page's (CHAT-F04)
 Steps:
   1. From the screen of a QR, open its window: it shows the card as it comes out on paper, with what scanning it does
      ("Scan to order"), the QR, its title ("Table 4") and, if it has one, a line under it (the zone). One card shows
@@ -4055,7 +4056,7 @@ turn it on in Apps to print on the receipt printer.", and with no printer with t
 receipt printer: add one in Printing to print the QR."; in both cases nothing stays in the queue. Whoever may not print
 in Printing gets its "You do not have permission". What the screen of the QR says (that a table has no QR yet, for
 example) comes out in its words.
-Involved: ONLINE_ORDER-F02, BASE-F112
+Involved: ONLINE_ORDER-F02, ONLINE_ORDER-F12, COMBO-F18, WEBSITE-F09, CHAT-F04, BASE-F112
 
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:a0d41ca37d4c -->

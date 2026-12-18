@@ -153,8 +153,8 @@ describe('guardrail: a file the Hub saves is named with words of the catalogue, 
       "const other = 'pickup-qr.png';",
       '</script>',
       '<template>',
-      '  <QrShare file-name="pickup-qr.png" />',
-      '  <QrShare :file-name="`chat-qr-${slug}.png`" />',
+      '  <FileButton file-name="pickup-qr.png" />',
+      '  <FileButton :file-name="`chat-qr-${slug}.png`" />',
       '  <a :href="url" download="notes.txt">x</a>',
       '</template>',
     ].join('\n');
@@ -176,7 +176,7 @@ describe('guardrail: a file the Hub saves is named with words of the catalogue, 
       'await saveFile(handed, blob, t);',
     ].join('\n');
     expect(fixedNames(code, 'report.ts')).toEqual([]);
-    const page = ['<template>', '  <QrShare :file-name="`${t(\'chat.page.qrFile\')}.png`" />', '</template>'].join('\n');
+    const page = ['<template>', '  <FileButton :file-name="`${t(\'chat.page.qrFile\')}.png`" />', '</template>'].join('\n');
     expect(fixedNames(page, 'Share.vue')).toEqual([]);
   });
 

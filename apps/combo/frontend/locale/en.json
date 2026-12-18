@@ -162,7 +162,6 @@
     },
     "share": {
       "action": "Share and QR",
-      "url": "The address of your menus' page",
       "qr": "QR code of your menus' page"
     },
     "door": {

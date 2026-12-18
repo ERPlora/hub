@@ -52,19 +52,20 @@ content and the design are kept apart.
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Website
-<!-- from WORKBOOK.md sha256:0494820c87db -->
+<!-- from WORKBOOK.md sha256:515e4f188915 -->
 Here you prepare and publish the business's website. At the top you see whether it is online and at what address,
-with **Save**, **Publish**, **Take offline** and **Share and QR**. Below, the editor (design, colours, background and
+with **Save**, **Publish**, **Take offline**, **Share and QR** and, with the catalog on show, **Catalog QR**. Below, the editor (design, colours, background and
 each section) and the preview as your customers will see it; when the screen has no room for both (on a tablet, on a
 phone or with the assistant open beside it), the **Edit / Preview** tab switches between the two. What you change is kept in a draft, and your customers do not see it until you tap
 **Publish**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:2cbb4d7c7180 -->
+<!-- from WORKBOOK.md sha256:4cd49435c1de -->
 At the top, the status: «Your website is not online yet…» (never published), «Your website is offline…» (taken
 offline) or «Your website is online at …» (with the address), and «You have changes that are not published yet.»
 when the draft has changed since the last publication. Next to it, **Save**, **Publish**, **Take offline** (only when
-online) and **Share and QR**, and whether everything is saved or not.
+online), **Share and QR** (the QR icon) and, if the draft shows the catalog, **Catalog QR**, and whether everything is
+saved or not.
 
 Below, the editor and the preview. On a computer, side by side; when the screen has no room for both (on a tablet, on
 a phone or with the assistant open beside it), an **Edit / Preview** tab switches between the two.
@@ -113,13 +114,13 @@ a phone or with the assistant open beside it), an **Edit / Preview** tab switche
   width, and **Reload**. It reloads by itself after each save.
 
 #### Share and QR
-<!-- from WORKBOOK.md sha256:1ca773a751ec -->
-The website's address with **Copy link** (its icon, beside it), its QR code and **Download PNG** (to print) and **Download SVG** (to scale up
-without losing quality). It warns that, on the device where you signed in, the address opens the app (to see the
-page: your phone or a private window) and, if the page is not online, that the address still leads to the team's
-sign-in. If the draft shows the catalog, below it, after a line, «Your catalog's address»: the same address, which
-opens the page right at the catalog, with its **Copy link**, its QR and its **Download PNG** and **Download SVG**, and
-the note «Opens your website right at the catalog: print its QR for your tables or your counter.».
+<!-- from WORKBOOK.md sha256:b1bd25bb4b7e -->
+The window of a QR's card, the one of every QR of the Hub, with the card of the website's address: «Scan to
+visit our website», its QR and «Website». At the foot, **Download PDF**, **Print on A4** and **Print on the receipt
+printer**, which take the card out, and **Copy link** (its icon), **PNG** (to print) and **SVG** (to scale up without
+losing quality), which give the address and its QR's image. **Catalog QR** opens the same window with the catalog's
+card: «Scan to see our catalog», its QR and «Catalog»; its address is the page's ending in `#catalog`, which opens it
+right at the catalog: it is the QR for the tables or the counter.
 
 #### The public page
 <!-- from WORKBOOK.md sha256:4061471344dc -->
@@ -161,7 +162,7 @@ the page's texts (Log in, the days, the default headings) come out in the browse
 what the owner writes, as written.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:a2a0aca722dc -->
+<!-- from WORKBOOK.md sha256:6fbc8ef3ab65 -->
 
 | State | What the person sees |
 |---|---|
@@ -173,7 +174,7 @@ what the owner writes, as written.
 | Empty | Without Inventory or Services on, Catalog says «Turn on Inventory or Services to show your products or services here.»; the gallery without photos, «No photos yet: add the first one. They show in this order.»; without a Google link, «Paste the link to show your rating and reviews from Google.» |
 | Error | On loading: «The website could not be loaded» with the reason. On saving: «The website could not be saved» and the message under each field, without losing what was typed. On publishing or taking offline: a notice. A preview that does not arrive: «The website could not be loaded» with **Reload the preview**. A catalog whose categories cannot be read: «The categories could not be loaded» under the selector. |
 | App inactive | «This app is not active in this business». |
-| No permission | Without the permission to see it: «Only the owner or an admin can change the website.» With the one to see it (manager): the status, **Share and QR** and that same notice, without the editor. |
+| No permission | Without the permission to see it: «Only the owner or an admin can change the website.» With the one to see it (manager): the status, **Share and QR**, **Catalog QR** if the page shows it and that same notice, without the editor. |
 
 ## Flows
 <!-- from WORKBOOK.md sha256:4af1a06fea47 -->
@@ -354,25 +355,29 @@ If it fails: «The website could not be taken offline» and the page stays onlin
 Involved: WEBSITE-F07, WEBSITE-F10
 
 ### WEBSITE-F09 Share the address and the QR
-<!-- from WORKBOOK.md sha256:4d9fe920de0f -->
+<!-- from WORKBOOK.md sha256:bf41e83ba897 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, manager, API
 Screen: Share and QR
 Steps:
-1. In **Website**, tap **Share and QR**.
-2. **Copy link**, the icon beside the address, copies it («Link copied»); **Download PNG** gets the QR to print it and **Download SVG** to
-   enlarge it without losing quality.
-3. If the draft shows the catalog, below is «Your catalog's address», with its own **Copy link**,
-   **Download PNG** and **Download SVG**: it is the QR to print and leave on the tables.
-4. **Close** goes back to the editor.
+1. In **Website**, tap **Share and QR** (the QR icon): the window of a QR's card opens with the card «Scan to
+   visit our website», its QR and «Website».
+2. **Download PDF** downloads the card («Website QR code.pdf»), **Print on A4** prints it on the device's printer and
+   **Print on the receipt printer** sends it to the business's receipt printer. **Copy link** copies the address («Link
+   copied»); **PNG** gets the QR to print it and **SVG** to enlarge it without losing quality.
+3. If the draft shows the catalog, next to **Share and QR** is **Catalog QR**, which opens the same window with the card
+   «Scan to see our catalog», its QR and «Catalog», and the same buttons: it is the QR to print and leave on the tables.
+4. The X or tapping outside goes back to the editor.
 In: nothing: the address is the business's.
-Out: the business's public address, its own on erplora.com as the browser sees it, and its QR; with the catalog on
-show, the catalog's too, the same address ending in `#catalog`, which opens the page right at it (on the business's own
-domain too, with its address), and its QR. With the catalog hidden, without a source or with its app off, that block
-does not show. It warns that on that device the address opens the app (to see the page: the phone or a private window)
-and, if the page is not online, that it still leads to the team's sign-in.
-If it fails: if it cannot be copied, «The link could not be copied: select it and copy it by hand.».
-Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
+Out: the business's public address, its own on erplora.com as the browser sees it, and its QR's card, printed or as a
+PDF, or its image («website-qr-<business>.png» or «.svg»); with the catalog on show, the catalog's too, the same address
+ending in `#catalog`, which opens the page right at it (on the business's own domain too, with its address), with its
+card («Catalog QR code.pdf») and its image («website-catalog-qr-<business>.png»). With the catalog hidden, without a
+source or with its app off, **Catalog QR** does not show. While the page is not online, the status at the top says so:
+the address still leads to the team's sign-in.
+If it fails: if it cannot be copied, «The link could not be copied.»; if the QR does not come, «The QR could not be
+downloaded.»; what fails when printing or downloading the PDF, the window says with its reason.
+Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app), BASE-F141
 
 ### WEBSITE-F10 Visit the public page
 <!-- from WORKBOOK.md sha256:92de0c18eba3 -->
@@ -492,7 +497,7 @@ Everything can be asked for through the screens, the assistant (by voice or by t
 speaks) and the API, with the same rules and the same permissions.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:1275433dd314 -->
+<!-- from WORKBOOK.md sha256:f7f37f407d07 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -502,6 +507,7 @@ speaks) and the API, with the same rules and the same permissions.
 | An uploaded image by the name of its file: what the assistant's card reads to name it (BASE-F97) | view | F04, F11 | `website.image.get` |
 | A category of Inventory or Services by its name: what the assistant's card reads to name it (BASE-F97) | manage | F05 | `website.category.get` |
 | The QR of the public address or of the catalog (`target`: `page` or `catalog`, the same address with `#catalog`), in PNG or SVG | view | F09 | `website.qr.get` |
+| The card of the QR of the public address or of the catalog (`target`), of which the window of a QR's card makes its page, its PDF and what it sends to the receipt printer; no assistant tool and no route of its own | view | F09 | `website.qr.cards` |
 | What is published, without the hidden sections (no session) | anyone | F10 | `website.public.site` |
 | The published catalog, read at that moment: each product with its photo, its description and its allergens, and the prices and the allergens' names in the asker's language and in the business's currency (no session) | anyone | F05, F10 | `website.public.catalog` |
 | The Google reviews kept for the published site, with their texts in the asker's language (no session; never asks Google) | anyone | F10, F12 | `website.public.reviews` |
@@ -520,7 +526,7 @@ The three public ones answer only with the page online (otherwise, 404 `website.
 | Uploads an image (base64, up to 5 MB) | manage | F04 | `website.image.upload` |
 
 ### Assistant
-<!-- from WORKBOOK.md sha256:160f12803d39 -->
+<!-- from WORKBOOK.md sha256:453d7302beb1 -->
 The assistant (by voice or by text) uses, with the session and permissions of whoever speaks, `website.site.get`,
 `website.site.save`, `website.site.publish`, `website.site.unpublish` and `website.catalog.categories`. Every field of
 the draft carries its description (name, tagline, about text, gallery, Google reviews link, contact, opening hours,
@@ -533,7 +539,8 @@ the file it was uploaded with, or its format and size if it was uploaded before 
 la web, pon la foto de la caña la primera» → it reads the draft, finds the photo whose file says «caña»
 (`cerveza_cana.jpg`) and sends it back first in `gallery.images`. The server writes that name on every read and never
 keeps it: what is sent in `name` is no change. Not assistant tools, on purpose: the preview (`website.site.preview`, an HTML page), the image upload (`website.image.upload`, a
-file in base64 up to 5 MB) and the QR (`website.qr.get`, an image in base64), which are used from the screen, nor the
+file in base64 up to 5 MB), the QR (`website.qr.get`, an image in base64) and its card (`website.qr.cards`, the source
+of the common QR window), which are used from the screen, nor the
 visitors' three public reads (`website.public.*`), nor the two with which its card names an image or a category
 (`website.image.get` and `website.category.get`).
 

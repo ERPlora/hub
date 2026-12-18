@@ -47,7 +47,6 @@
     },
     "sheet": {
       "title": "Códigos QR de las mesas",
-      "scan": "Escanea para pedir",
       "table": "Mesa {number}"
     },
     "menu": {
@@ -210,8 +209,7 @@
     "share": {
       "title": "Dirección para encargar",
       "hint": "Ponla en tu web, en las redes o en el escaparate: no cambia nunca.",
-      "alt": "Código QR de la dirección para encargar",
-      "file": "qr-encargos"
+      "qr": "Código QR de la dirección para encargar"
     },
     "zones": {
       "title": "Zonas de reparto",

@@ -1647,6 +1647,10 @@
     "method": "post",
     "path": "/api/online_order/orders/reject"
   },
+  "online_order.pickup.qr": {
+    "method": "get",
+    "path": "/api/online_order/pickup/qr"
+  },
   "online_order.qr_code.list": {
     "method": "get",
     "path": "/api/online_order/qr_codes"
@@ -3698,6 +3702,10 @@
   "chat.settings.update": {
     "method": "post",
     "path": "/api/chat/settings/update"
+  },
+  "chat.page.qr": {
+    "method": "get",
+    "path": "/api/chat/page/qr"
   },
   "chat.conversation.list": {
     "method": "get",

@@ -681,20 +681,21 @@ Pantalla: Constructor del menú
 Pasos:
 1. Abre un menú publicado: debajo del interruptor «Publicar en internet» sale la dirección de la página de
    los menús y, a su lado, el botón del código QR, «Compartir y QR».
-2. Tócalo: se abre «Compartir y QR» con «La dirección de la página de tus menús», el botón de copiarla y el código QR
-   de esa dirección.
-3. Toca el botón de copiar para llevarte el enlace («Enlace copiado»), o «Descargar PNG» (para imprimir y ponerlo en la
-   puerta o en las mesas) o «Descargar SVG» (para que no pierda calidad a cualquier tamaño).
+2. Tócalo: se abre la ventana de la tarjeta de un QR, la de todos los QR del Hub, con la tarjeta de la página
+   de los menús: «Escanea para ver nuestros menús», su QR y «Menús».
+3. Al pie, **Descargar PDF** baja la tarjeta («QR de la página de los menús.pdf»), **Imprimir en A4** la imprime en la
+   impresora del aparato e **Imprimir en la impresora de tiques** la saca por la impresora de tiques del negocio, para
+   ponerla en la puerta o en las mesas. **Copiar enlace** copia la dirección («Enlace copiado»), y **PNG** (para imprimir)
+   o **SVG** (para que no pierda calidad a cualquier tamaño) bajan la imagen del QR.
 4. Cierra la ventana con la X o tocando fuera.
 Entra: nada; la dirección es la misma para todos los menús del negocio.
-Sale: el enlace copiado o el archivo del QR, «qr-menus-<negocio>.png» o «.svg» («menu-qr-…» en inglés), en las
-descargas del navegador o, en la
-app instalada, en sus Descargas, que dice dónde lo ha guardado.
-Si falla: si el navegador no deja copiar, debajo del enlace se dice cómo copiarlo a mano; si el QR no llega, «No se ha
-podido descargar el archivo.». Un menú sin publicar no tiene «Compartir y QR». El QR abre la página de los menús, que
+Sale: la tarjeta impresa o en PDF, el enlace copiado o el archivo del QR, «qr-menus-<negocio>.png» o «.svg» («menu-qr-…»
+en inglés), en las descargas del navegador o, en la app instalada, en sus Descargas, que dice dónde lo ha guardado.
+Si falla: si el navegador no deja copiar, «No se pudo copiar el enlace.»; si el QR no llega, «No se ha podido descargar el
+QR.»; lo que falla al imprimir o al bajar el PDF lo dice la ventana con su motivo. Un menú sin publicar no tiene «Compartir y QR». El QR abre la página de los menús, que
 enseña solo lo publicado y a la venta. El asistente no da el archivo del QR, como no lo da el de Página web:
 dice la dirección de la página cuando publica un menú y el QR se descarga desde la pantalla.
-Implicados: COMBO-F16, COMBO-F17
+Implicados: COMBO-F16, COMBO-F17, BASE-F141
 
 ### COMBO-F19 Marcar una elección como siempre en el menú
 Estado: hecho
@@ -804,6 +805,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Hasta cinco imágenes de la librería para la foto de un menú, por su nombre; no pone ninguna | ver | F14 | `combo.combo.suggest_image` |
 | La página de los menús: el nombre y el logo del negocio y los menús publicados que el TPV ofrece, con sus platos y sus elecciones disponibles; sin ningún menú publicado, 404 como una página que no existe. No es herramienta del asistente ni tiene ruta en la API: la pide la página, por la puerta pública | cualquiera, sin sesión | F17 | `combo.public.menu` |
 | El código QR de la página de los menús, en PNG o SVG (`format`), como el archivo que se descarga; no es herramienta del asistente | ver | F18 | `combo.qr.get` |
+| La tarjeta del QR de la página de los menús, de la que la ventana de la tarjeta de un QR hace su página, su PDF y lo que saca por la impresora de tiques; no es herramienta del asistente ni tiene ruta propia | ver | F18 | `combo.qr.cards` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -1081,9 +1083,10 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   publicar. Pruebas: `tests/test_publishing.py`, `tests/test_queries_page.py`, `tests/test_queries_public.py`,
   `tests/test_schemas_public.py` y, en el navegador,
   `tests/e2e/combo-public-menu.spec.ts`.
-- **Compartir y QR** (F18): `combo.qr.get` (`queries/qr.py`, `ai=INTERNAL`) dibuja el QR de `page_url` con `base.qr`
-  (`qr_file`, el mismo dibujo que el de Página web) y su ruta, `/api/combo/qr`, lo sirve como la imagen que es
-  (`base.qr.served`; JSON solo a quien pide solo JSON). Pruebas: `tests/test_queries_qr.py` y `tests/test_api.py`.
+- **Compartir y QR** (F18): `combo.qr.cards` (`queries/qr.py`, `ai=INTERNAL`, sin ruta) es la fuente de la ventana común
+  del QR (BASE-F141): la tarjeta de `page_url` en el idioma de quien la pide. `combo.qr.get` dibuja el QR de `page_url`
+  con `base.qr` (`qr_file`, el mismo dibujo que el de Página web) y su ruta, `/api/combo/qr`, lo sirve como la imagen que
+  es (`base.qr.served`; JSON solo a quien pide solo JSON). Pruebas: `tests/test_queries_qr.py` y `tests/test_api.py`.
 - El admin de Django del Hub tiene **CRUD completo** sobre los tres modelos (PLAN §17); una
   escritura cruda del admin no deja aviso.
 - Tenencia: el ámbito es la primera parte del Host y cada negocio tiene su propia BD: los datos de `a` no se ven en `b`.
@@ -1099,8 +1102,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   menú, sin pestañas. La página de los menús, `/p/:slug/menu` (`pages/PublicMenuPage.vue`, sin sesión ni marco de la
   app), llama por la puerta pública (`base/frontend/lib/public-door.ts`) y escribe los importes con la moneda que trae
   su HTML; cada menú es `components/PublicMenuCard.vue`, con `AllergenRow` de `@erplora/ui`. El interruptor del
-  constructor es `components/PublishSwitch.vue`, con «Compartir y QR» (`combo-share`), el `ShareDialog` de
-  `@erplora/ui`, que recibe de `lib/share.ts` la dirección, las URLs de su QR y cómo se guarda el archivo.
+  constructor es `components/PublishSwitch.vue`, con «Compartir y QR» (`combo-share`), que abre `QrCardsWindow` de la
+  plataforma con la fuente `combo.qr.cards` y, al pie, `QrShareActions` con la dirección y las URLs de su imagen.
 - Lista en vivo con `useLiveList` + `useServerTable` comunes del Hub (`base/frontend/lib/`; orden `sort` + `dir`),
   filtros de columna de
   `DataTable`; el constructor sigue `combo.combo.get` en vivo; escrituras con `useCommand`.
