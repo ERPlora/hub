@@ -74,7 +74,7 @@ def test_the_customer_gets_the_invoice_with_its_pdf_and_replies_to_the_business(
     message = only_mail()
     assert (message.from_email, message.to, message.reply_to) == ("ERPlora <noreply@erplora.com>", [ANA], [OWNER])
     attached = Attached(message)
-    assert (attached.name, attached.kind) == (file_name(stored(invoice)), "application/pdf")
+    assert (attached.name, attached.kind) == (file_name(stored(invoice).number), "application/pdf")
     downloaded = run("invoice.invoice.pdf", {"invoice_id": str(invoice.id)})
     assert attached.words() == words(text(downloaded))
     assert (kept(out).status, kept(out).to_address, kept(out).requested_by) == ("sent", ANA, "tester")
@@ -88,7 +88,7 @@ def test_its_pdf_carries_the_qr_of_its_verifactu_record(send):
 
 
 def test_nothing_is_printed_nor_sent_until_the_request_is_committed(monkeypatch):
-    monkeypatch.setattr(pdf, "render_pdf", lambda html: pytest.fail("printed inside the transaction"))
+    monkeypatch.setattr(pdf, "render_pdf", lambda html, **_: pytest.fail("printed inside the transaction"))
     out = asked(manual(), to=ANA)
     assert (out.status, mail.outbox) == ("queued", [])
 
@@ -383,7 +383,7 @@ def test_after_a_failure_it_can_be_sent_again(monkeypatch, send):
 
 
 def test_without_its_pdf_nothing_leaves(monkeypatch, send):
-    def missing(html):
+    def missing(html, **_):
         raise OSError("no pango")
 
     monkeypatch.setattr(pdf, "render_pdf", missing)

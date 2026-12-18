@@ -140,8 +140,8 @@ def printing(monkeypatch) -> list[tuple[str, bytes]]:
     page printed twice is not the same file: what went to the archive is told by what was printed."""
     printed, render = [], pdf.render_pdf
 
-    def spied(html: str) -> bytes:
-        printed.append((html, render(html)))
+    def spied(html: str, **sheets) -> bytes:
+        printed.append((html, render(html, **sheets)))
         return printed[-1][1]
 
     monkeypatch.setattr(pdf, "render_pdf", spied)
@@ -456,7 +456,7 @@ def test_the_lease_is_renewed_after_each_page_of_the_pdfs_already_up(
     hub = business(left_days_ago=91)
     with use_hub(hub):
         invoice(1)
-    monkeypatch.setattr(pdf, "render_pdf", lambda html: b"%PDF-")
+    monkeypatch.setattr(pdf, "render_pdf", lambda html, **_: b"%PDF-")
     monkeypatch.setattr(fiscal_archive, "LISTED_AT_ONCE", 1)
     copied(hub)
     renewed = renewals(monkeypatch)

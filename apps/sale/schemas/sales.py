@@ -9,6 +9,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import model_validator
 
+from apps.invoice.schemas.pdf import DocumentPdfOut
 from apps.sale.schemas.checkout import BreakdownOut, FiscalStatus
 from apps.sale.schemas.fields import (
     A_CATEGORY,
@@ -243,6 +244,10 @@ class SalePrintIn(SaleRefIn):
         description="Print it marked «DUPLICATE»: every print from Sales is a copy; only the till's first paper right "
         "after charging, when nothing printed it at checkout, is the original.",
     )
+
+
+class SalePdfOut(DocumentPdfOut):
+    """The PDF of a sale's receipt (or its full invoice), named by its number."""
 
 
 class SaleByKeyIn(Closed):

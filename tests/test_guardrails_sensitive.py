@@ -64,6 +64,7 @@ UNMARKED: dict[str, str] = {
     "apps.online_booking.schemas.settings.SettingsOut.require_email": ABOUT_THE_DATA,
     "apps.reservation.schemas.settings.SettingsOut.require_email": ABOUT_THE_DATA,
     "apps.reservation.schemas.settings.SettingsOut.require_phone": ABOUT_THE_DATA,
+    "apps.sale.schemas.settings.SettingsOut.enable_receipt_email": ABOUT_THE_DATA,
     "apps.staff.schemas.commissions.CommissionOut.commission_rate": COMPENSATION_ONLY,
     "apps.staff.schemas.commissions.CommissionReportOut.total_commission": OWN_LINE,
     "apps.staff.schemas.commissions.CommissionReportRow.commission": OWN_LINE,
