@@ -31,8 +31,8 @@ import AutoReplyCards from './AutoReplyCards.vue';
 import NumberConnection from './NumberConnection.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
 
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { nearCap, noAllowance } from '../lib/plan';
 import type { TemplateListIn, TemplateOut } from '../operations/templates';
@@ -48,7 +48,7 @@ const canBook = computed(() =>
 );
 
 // The templates list takes a search, a sort (by name at first) and a page, all the server's.
-const table = useServerTable({ sort: 'name' });
+const table = useServerTable({ sort: 'name', sortForm: 'split', maxSearch: 120 });
 const { data: templates, status, refresh } = useLiveList(
   'whatsapp_inbox.template.list',
   () => table.query.value as TemplateListIn,

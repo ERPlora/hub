@@ -105,6 +105,13 @@ describe('MenusPage', () => {
     expect(s.cells(0)[1]).toBe('zł 13.50');
   });
 
+  it('searches at most the 120 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    expect(s.list()).toEqual([expect.objectContaining({ search: 'x'.repeat(120) })]);
+  });
+
   it('none at all says how to start; the filters narrow it on the server', async () => {
     const s = await setup();
     await s.show(page([]));

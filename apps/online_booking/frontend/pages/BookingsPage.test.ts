@@ -158,6 +158,13 @@ describe('BookingsPage', () => {
     expect(s.list()).toEqual([{ search: 'lucia', sort: 'start', dir: 'asc', limit: 50, offset: 0 }]);
   });
 
+  it('searches at most the 100 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(150));
+    await flush();
+    expect(s.list()).toEqual([{ search: 'x'.repeat(100), sort: 'booked_at', dir: 'desc', limit: 50, offset: 0 }]);
+  });
+
   it('says there are no online bookings yet, or that none matches', async () => {
     const s = await setup();
     await s.show(page([]));

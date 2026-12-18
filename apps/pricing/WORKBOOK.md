@@ -870,7 +870,8 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
   tabla y el detalle; al borrar, el detalle vuelve a la lista. Las de la regla (desactivar, borrar), en `RulesTable`.
 - Las tres tablas llevan sus filtros detrás del embudo (el `filter` de cada columna), y
   las de tarifas y reglas abren con «Activas» elegido: su opción vacía («Todos») pide todas.
-- Listas en vivo con `useLiveList` (ventanas de 100 filas, cada una su suscripción) y `useServerTable`;
+- Listas en vivo con `useLiveList` (ventanas de 100 filas, cada una su suscripción) y `useServerTable`, los comunes
+  del Hub (`base/frontend/lib/`);
   escrituras con `useCommand`; formularios con `FormModal`, confirmaciones con `ConfirmDialog` y
   buscadores con `Combo` (productos y categorías de Inventario, servicios de Servicios, grupos de
   Clientes, por sus consultas).

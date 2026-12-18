@@ -1101,7 +1101,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   su HTML; cada menú es `components/PublicMenuCard.vue`, con `AllergenRow` de `@erplora/ui`. El interruptor del
   constructor es `components/PublishSwitch.vue`, con «Compartir y QR» (`combo-share`), el `ShareDialog` de
   `@erplora/ui`, que recibe de `lib/share.ts` la dirección, las URLs de su QR y cómo se guarda el archivo.
-- Lista en vivo con `useLiveList` + `useServerTable` (orden `sort` + `dir`), filtros de columna de
+- Lista en vivo con `useLiveList` + `useServerTable` comunes del Hub (`base/frontend/lib/`; orden `sort` + `dir`),
+  filtros de columna de
   `DataTable`; el constructor sigue `combo.combo.get` en vivo; escrituras con `useCommand`.
 - Formularios: `FormModal` para el menú; el plato y la elección se editan dentro del constructor.
   Confirmaciones con `ConfirmDialog`. Buscador de producto con `Combo`
@@ -1159,5 +1160,4 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 - Una bebida refrescante con azúcar añadido va al 21 % para llevar y al 10 % en el local, pero Impuestos
   no tiene una categoría de fábrica que lo distinga (`restaurant.drink` va igual en los dos): no se mapea.
   Si hace falta, Impuestos tendrá que crear la pareja y añadirse aquí a `TAKEAWAY_CATEGORY`.
-- `useServerTable`, `useLiveList` y `useT` están copiados en cada app; ya pedido en `UI-REQUESTS.md` que suban a
-  `@erplora/ui`.
+- `useT` está copiado en cada app; ya pedido en `UI-REQUESTS.md` que suba a `@erplora/ui`.

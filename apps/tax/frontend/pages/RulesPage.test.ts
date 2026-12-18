@@ -164,6 +164,13 @@ describe('RulesPage: the live list', () => {
     expect(s.params()).toEqual([{ status: 'active', sort: 'rate_pct', dir: 'desc', limit: 50, offset: 0 }]);
   });
 
+  it('searches at most the 120 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    expect(s.params()).toEqual([expect.objectContaining({ search: 'x'.repeat(120) })]);
+  });
+
   it('searches on the server; an empty answer says «No results», no rule at all «No tax rules.»', async () => {
     const s = await setup();
     await s.show(EMPTY);

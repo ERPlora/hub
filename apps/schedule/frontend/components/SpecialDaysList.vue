@@ -15,9 +15,9 @@ import {
 } from '@erplora/ui/components';
 import { computed, ref, watch } from 'vue';
 
-import { useLiveList } from '../composables/useLiveList';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useRowEditing } from '../composables/useRowEditing';
-import { useServerTable } from '../composables/useServerTable';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
 import { hoursSummary } from '../lib/intervals';
@@ -30,7 +30,7 @@ const locale = useLocale();
 const { canAdd, canChange, canDelete, actions, record, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
   useRowEditing('special_day', () => result.value?.rows ?? []);
 
-const table = useServerTable({ sort: 'date' });
+const table = useServerTable({ sort: 'date', sortForm: 'split', maxSearch: 200 });
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));

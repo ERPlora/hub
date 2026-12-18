@@ -23,8 +23,8 @@ import SetupNotice from '../components/SetupNotice.vue';
 import StatusSelect from '../components/StatusSelect.vue';
 import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatPercent } from '../lib/format';
 import { chargesNoTax } from '../lib/rules';
@@ -39,7 +39,7 @@ const canManage = computed(() => session.can('tax.manage'));
 const t = useT();
 const locale = useLocale();
 
-const table = useServerTable({ sort: 'key' });
+const table = useServerTable({ sort: 'key', sortForm: 'split', maxSearch: 120 });
 const categoryStatus = ref<StatusFilter>('active');
 /** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});

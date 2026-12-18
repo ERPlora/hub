@@ -1,7 +1,7 @@
-// The state of a server-side DataTable whose list read takes the sort as one value, the column with a leading «-» for
-// descending (`name`, `-start_date`), while the table speaks column and direction. On a phone the end of the list grows
-// the rows from the page's first one; they are cut in windows of at most 100 rows, because the server refuses a bigger
-// `limit`, and each window is one live subscription (`useLiveList`).
+// The state of a server-side DataTable, while the table speaks column and direction. The list read takes the sort as one
+// value, the column with a leading «-» for descending (`name`, `-start_date`), or, with `sortForm: 'split'`, as `sort` and
+// `dir` apart. On a phone the end of the list grows the rows from the page's first one; they are cut in windows of at
+// most 100 rows, because the server refuses a bigger `limit`, and each window is one live subscription (`useLiveList`).
 import type { DataTableSort, DataTableSortDir } from '@erplora/ui/components';
 import { computed, type Ref, ref } from 'vue';
 
@@ -14,16 +14,28 @@ export interface ListWindow {
   offset: number;
 }
 
+export type SortForm = 'signed' | 'split';
+
 export interface ServerTableQuery {
   search?: string;
   sort: string;
 }
 
-export interface ServerTableOptions {
-  /** The first sort, as the list read takes it. */
+export interface SplitSortQuery extends ServerTableQuery {
+  dir: DataTableSortDir;
+}
+
+export interface ServerTableOptions<F extends SortForm = SortForm> {
+  /** The first sort: the column, with a leading «-» when descending. */
   sort: string;
   pageSize?: number;
+  /** How the list read takes the sort: one value with its «-» (the default), or `sort` and `dir` apart. */
+  sortForm?: F;
+  /** The longest search the list read takes: a longer one is cut to it. */
+  maxSearch?: number;
 }
+
+type QueryOf<F extends SortForm> = F extends 'split' ? SplitSortQuery : ServerTableQuery;
 
 function windowsOf(start: number, rows: number): ListWindow[] {
   const out: ListWindow[] = [];
@@ -33,7 +45,7 @@ function windowsOf(start: number, rows: number): ListWindow[] {
   return out;
 }
 
-export function useServerTable(options: ServerTableOptions) {
+export function useServerTable<F extends SortForm = 'signed'>(options: ServerTableOptions<F>) {
   const text = ref('');
   const page = ref(0);
   const pageSize = ref(options.pageSize ?? 50);
@@ -73,10 +85,11 @@ export function useServerTable(options: ServerTableOptions) {
   }
 
   const filtered = computed(() => text.value.trim() !== '' || narrowed.value);
-  const query = computed<ServerTableQuery>(() => ({
-    search: text.value.trim() || undefined,
-    sort: dir.value === 'desc' ? `-${sort.value}` : sort.value,
-  }));
+  const query = computed(() => {
+    const search = text.value.trim().slice(0, options.maxSearch) || undefined;
+    if (options.sortForm === 'split') return { search, sort: sort.value, dir: dir.value } as QueryOf<F>;
+    return { search, sort: dir.value === 'desc' ? `-${sort.value}` : sort.value } as QueryOf<F>;
+  });
   const windows = computed(() => windowsOf(page.value * pageSize.value, pageSize.value * windowPages.value));
   const params = computed(() => ({ ...query.value, ...windows.value[0] }));
   const followResult = (result: Readonly<Ref<unknown>>): void => stepBackWhenEmptied(result, pageSize, goToPage);

@@ -23,8 +23,8 @@ puntero.
 - **Lector de importes**: llegó (hub#924, parte 2): `MenuFormModal` y `CourseCard` usan el `MoneyInput` de
   `@erplora/ui/components` (el suplemento, con la prop `signed` y su botón ±) y leen con
   `parseMoney(text, { money, signed })`; la copia de la app (`lib/money.ts` + `components/MoneyInput.vue`) se borró.
-- **`useLiveList` / `useServerTable` / `useT`**: copias de las de Impuestos, como en el resto de apps;
-  mismo destino (`@erplora/ui/sdk`).
+- **`useT`**: copia de la de Impuestos, como en el resto de apps; mismo destino (`@erplora/ui/sdk`). La tabla de
+  servidor viva ya no es copia: `useServerTable` y `useLiveList` son los comunes del Hub (`base/frontend/lib/`).
 - **Nombre de un buscador suelto** (`useSearchbarName`, la misma petición que `sale`): Ionic 8 anuncia el campo de
   todo `ion-searchbar` como «search text», en inglés. Hoy el buscador de «Añadir varios»
   (`components/BulkAddModal.vue`) llama a `syncSearchbarInputName` de `@erplora/ui/components` con su propio

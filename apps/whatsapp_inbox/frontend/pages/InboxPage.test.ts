@@ -214,6 +214,14 @@ describe('InboxPage: the live list', () => {
     expect(s.params(LIST)).toEqual([{ search: '600 111', sort: 'last_message_at', dir: 'desc', limit: 50, offset: 0 }]);
   });
 
+  it('searches at most the 120 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    await s.reopen();
+    expect(s.params(LIST)).toEqual([expect.objectContaining({ search: 'x'.repeat(120) })]);
+  });
+
   it('empty, no results and a failure with Retry', async () => {
     const s = await setup();
     await s.result(LIST, { rows: [], total: 0, limit: 50, offset: 0 });

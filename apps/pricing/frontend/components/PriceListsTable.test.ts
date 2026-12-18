@@ -90,6 +90,13 @@ describe('PriceListsTable', () => {
     expect(s.shownFor(orphan)).toEqual(['open', 'edit', 'deactivate', 'delete']);
   });
 
+  it('searches at most the 120 characters the server takes', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'x'.repeat(250));
+    await flush();
+    expect(s.params(OP)).toEqual([expect.objectContaining({ search: 'x'.repeat(120) })]);
+  });
+
   it('filters by column and searches and sorts on the server', async () => {
     const s = await setup();
     s.table().vm.$emit('filtersChange', { code: 'vi', currency: 'eu', customer_group_id: 'g1', tax_basis: 'business', status: 'all' });

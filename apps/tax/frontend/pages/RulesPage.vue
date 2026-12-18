@@ -27,8 +27,8 @@ import RuleEndModal from '../components/RuleEndModal.vue';
 import StatusSelect from '../components/StatusSelect.vue';
 import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useLiveList } from '../../../../base/frontend/lib/live-list';
+import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
 import { formatPercent } from '../lib/format';
@@ -47,7 +47,7 @@ const locale = useLocale();
 const client = useLiveClient();
 
 // ── The list ───────────────────────────────────────────────────────────────────────────────────
-const table = useServerTable({ sort: 'tax_category_key' });
+const table = useServerTable({ sort: 'tax_category_key', sortForm: 'split', maxSearch: 120 });
 const ruleStatus = ref<StatusFilter>('active');
 /** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
