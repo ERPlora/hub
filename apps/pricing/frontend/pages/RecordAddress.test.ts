@@ -5,8 +5,8 @@
 // it out of the address. Only who manages prices opens one, as a tap on its row. The window carries «Copy link» and
 // fills a phone's screen; «New rule» and «Add price» are the usual sheet, empty and without an address.
 import { CopyLinkButton, DataTable } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
-import { afterEach, describe, expect, it } from 'vitest';
+import { AppPage, toastError } from '@erplora/ui/shell';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { business, priceItem, priceList, rule } from '../__tests__/fixtures';
@@ -83,7 +83,7 @@ describe('ListDetailPage: the price list at its own address', () => {
 });
 
 describe('ListDetailPage: a deactivated list keeps its prices as they are', () => {
-  it('a link to one of its prices opens no window once the list is known to be deactivated', async () => {
+  it('a link to one of its prices opens no window once the list is known to be deactivated, and says nothing', async () => {
     const m = await mountPricing(ListDetailPage, { path: '/pricing/lists/l1?open=i1&modal=record', props: { id: 'l1' } });
     await m.live();
     await m.result('pricing.price_list.get', priceList({ is_active: false }));
@@ -92,5 +92,6 @@ describe('ListDetailPage: a deactivated list keeps its prices as they are', () =
     table.vm.$emit('update:record', 'i1');
     await flush();
     expect([(table.props() as Record<string, unknown>).record, m.wrapper.findComponent(PriceItemFormModal).props('open')]).toEqual([null, false]);
+    expect(vi.mocked(toastError)).not.toHaveBeenCalled();
   });
 });

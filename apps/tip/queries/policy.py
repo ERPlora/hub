@@ -20,7 +20,7 @@ from apps.sale.queries.ownership import SALES
 from apps.sale.schemas.fields import EmptyIn
 from apps.staff.models import Member
 from apps.tip.models import Declaration, Rule, RuleRole, RuleTipOut
-from apps.tip.queries.days import active_tips, business_today
+from apps.tip.queries.days import business_today, tips_of_split
 from apps.tip.queries.split import Handover, Person, Pool, split
 from apps.tip.schemas.split import PolicyOut, PreviewIn, PreviewOut, RuleOut, RuleRefIn
 from base.operations import call
@@ -218,7 +218,7 @@ def preview(ctx: OperationContext, params: PreviewIn) -> dict:
 def day_split(ctx: OperationContext, day: dt.date) -> tuple[dict, bool]:
     """The split of ``day`` under the rules of now, as the preview answers it, and whether any working day of that day is
     still open or waiting for review. 409 ``tip.day_without_tips`` without tips nor declared cash."""
-    tips = active_tips(day, day)
+    tips = tips_of_split(day)
     figures = {
         "tips": _sum_by(tips.filter(member__isnull=False), "member_id", "amount"),
         "declared": _sum_by(Declaration.objects.filter(day=day), "member_id", "amount"),

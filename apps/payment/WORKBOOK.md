@@ -340,7 +340,7 @@ Si falla: un nombre que ya tiene otro método se rechaza debajo de Nombre. Desac
 o activar uno activo no cambia nada y dice por qué. Un método no se borra nunca. Por el asistente,
 un nombre que encaja con varios métodos o con ninguno no saca tarjeta: el asistente dice cuáles encajan y
 pregunta cuál. El enlace de un método que ya no existe dice «Ese método de pago no existe en este negocio.» y deja la
-lista; quien no puede cambiar los métodos ve la lista, sin la ventana.
+lista; quien no puede cambiar los métodos ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
 Implicados: FLOW-F11, FLOW-F21
 
 ## Pagos: lo que entra y lo que sale

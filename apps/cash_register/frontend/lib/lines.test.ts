@@ -1,8 +1,8 @@
 // How a line of a shift reads: its type (the app that recorded it, for another app's line: Tips, CASH_REGISTER-F18)
 // and payment method in the reader's language and its concept —
 // a sale is named by its document («Ticket 20261014-0007», «Invoice …»), a void «Void of …» and a refund
-// «Refund of …»; a line written by hand shows what was typed. A factory payment method (Sales keeps
-// «Cash» and «Card» in English) is translated; one the owner named is shown as she named it.
+// «Refund of …»; a line written by hand shows what was typed. The payment method is the name the server says, already
+// in the reader's language; a line without one (cash written by hand) says its kind.
 import { describe, expect, it } from 'vitest';
 
 import { conceptOf, methodOf, typeOf } from './lines';
@@ -22,11 +22,11 @@ describe('conceptOf', () => {
 });
 
 describe('methodOf', () => {
-  it('translates the factory methods and a line written by hand, and keeps an owner’s name', () => {
-    expect(methodOf({ method_type: 'cash', method_name: 'Cash' }, t)).toBe('cash_register.methods.cash');
-    expect(methodOf({ method_type: 'card', method_name: 'Card' }, t)).toBe('cash_register.methods.card');
-    expect(methodOf({ method_type: 'cash', method_name: '' }, t)).toBe('cash_register.methods.cash');
+  it('shows the name the server says, whatever its kind, and names a line without one by its kind', () => {
+    expect(methodOf({ method_type: 'other', method_name: 'Pago online' }, t)).toBe('Pago online');
+    expect(methodOf({ method_type: 'cash', method_name: 'Cash' }, t)).toBe('Cash');
     expect(methodOf({ method_type: 'other', method_name: 'Bizum' }, t)).toBe('Bizum');
+    expect(methodOf({ method_type: 'cash', method_name: '' }, t)).toBe('cash_register.methods.cash');
   });
 });
 

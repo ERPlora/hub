@@ -440,7 +440,8 @@ Entra: solo lo cambiado; el asistente nombra la regla por su código o su nombre
 tramos, su tarjeta dice cada tramo nuevo como al crearla (PRICING-F10).
 Sale: la regla y `pricing.rule.updated` (sin cambios, nada).
 Si falla: los mismos rechazos que al crear. El enlace de una regla que ya no existe dice «Esta regla de descuento no
-existe.» y deja la lista; quien no gestiona las tarifas ve la lista, sin la ventana.
+existe.» y deja la lista; quien no gestiona las tarifas ve la lista, sin la ventana, y el aviso
+«No tienes permiso para abrir esto.».
 Implicados: Inventario, Servicios, Clientes, Ventas
 
 ### PRICING-F12 Desactivar o reactivar una regla
