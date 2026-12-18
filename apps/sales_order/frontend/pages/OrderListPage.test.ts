@@ -90,6 +90,16 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     expect(s.sent().find((call) => call.path === '/api/sales_order/orders/deliver')?.body).toMatchObject({ id: 'o142', payment: 'credit', days: 15 });
   });
 
+  it('filters by state on the server, from the first page', async () => {
+    const s = await setup();
+    s.table().vm.$emit('pageChange', 2);
+    await flush();
+    s.table().vm.$emit('filtersChange', { status: 'pending' });
+    await flush();
+    expect(s.params('sales_order.order.list')).toEqual([{ status: 'pending', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
+    expect(s.prop('filters')).toEqual({ status: 'pending' });
+  });
+
   it('says there are no orders yet, and offers nothing to whoever only sees them', async () => {
     const s = await setup({ session: VIEWER });
     await s.result('sales_order.order.list', page([]));

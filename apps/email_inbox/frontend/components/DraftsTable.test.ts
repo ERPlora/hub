@@ -68,6 +68,8 @@ describe('DraftsTable', () => {
 
   it('searches with what is typed', async () => {
     const m = await mountTable();
+    m.table().vm.$emit('pageChange', 2);
+    await flush();
     m.table().vm.$emit('update:search', 'citricos');
     await flush();
     await m.reopen();
