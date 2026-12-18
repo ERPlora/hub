@@ -795,6 +795,14 @@
     "method": "get",
     "path": "/api/sale/sales/pdf"
   },
+  "sale.email.send": {
+    "method": "post",
+    "path": "/api/sale/sales/email"
+  },
+  "sale.email.list": {
+    "method": "get",
+    "path": "/api/sale/sales/emails"
+  },
   "sale.sale.refund": {
     "method": "post",
     "path": "/api/sale/sales/refund"

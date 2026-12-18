@@ -6,7 +6,6 @@ The lookups by attempt key and the business day are not live: they are asked onc
 from live.live_registry import live
 from live.meta import module_configs
 
-from apps.customer import events as customer
 from apps.sale import events as E
 from apps.tax.events import RULE_EVENTS
 from apps.tax.events import SETTINGS_UPDATED as TAX_SETTINGS_UPDATED
@@ -52,14 +51,4 @@ live(
 live("sale.refund.options", on=[E.SALE_REFUNDED, E.SALE_VOIDED])
 live("sale.refund.list", on=[E.SALE_REFUNDED])
 # The receipt's emails as they end, and the address proposed, the one on the card of the sale's customer.
-live(
-    "sale.email.list",
-    on=[
-        *E.RECEIPT_EMAIL_EVENTS,
-        customer.CUSTOMER_UPDATED,
-        customer.CUSTOMER_MERGED,
-        customer.CUSTOMER_DELETED,
-        customer.CUSTOMER_ERASED,
-        customer.CUSTOMER_RESTORED,
-    ],
-)
+live("sale.email.list", on=[*E.RECEIPT_EMAIL_EVENTS, *E.CUSTOMER_CARD_EVENTS])

@@ -105,8 +105,14 @@ RECEIPT_EMAIL_EVENTS = [RECEIPT_EMAIL_REQUESTED, RECEIPT_EMAIL_SENT, RECEIPT_EMA
 
 # Customers' event (its WORKBOOK fixes the payload: ``{"id": survivor, "absorbed_id": absorbed}``).
 CUSTOMER_MERGED = "customer.customer.merged"
-# Customers' event of a card whose personal data was erased (GDPR): ``{"id": card}``.
+# Customers' events of a card whose email may change what the receipt's window proposes (``{"id": card}``), one of
+# them a card whose personal data was erased (GDPR).
+CUSTOMER_UPDATED = "customer.customer.updated"
+CUSTOMER_DELETED = "customer.customer.deleted"
+CUSTOMER_RESTORED = "customer.customer.restored"
 CUSTOMER_ERASED = "customer.customer.erased"
+#: What changes the email the receipt's window proposes.
+CUSTOMER_CARD_EVENTS = [CUSTOMER_UPDATED, CUSTOMER_MERGED, CUSTOMER_DELETED, CUSTOMER_ERASED, CUSTOMER_RESTORED]
 # Invoicing's event (its WORKBOOK fixes the payload: ``invoice_id``, ``number``, ``invoice_type``,
 # ``source_type``, ``sale_id``…): a document issued later than the charge (INVOICE-F06).
 INVOICE_ISSUED = "invoice.invoice.issued"

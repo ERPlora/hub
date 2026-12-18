@@ -90,8 +90,11 @@ def _tell(ctx: OperationContext, step: str, email: ReceiptEmail) -> None:
     input=SendReceiptEmailIn,
     output=ReceiptEmailOut,
     expose_api=True,
-    # Not an assistant tool: the button of the receipt's window, which says how it ended.
-    ai=INTERNAL,
+    ai={
+        "description": "Not an assistant tool: the button of the receipt's window, which follows how it ends. What "
+        "leaves cannot be called back, and no automation sends it alone.",
+        "risk": "high",
+    },
 )
 def send_email(ctx: OperationContext, data: SendReceiptEmailIn) -> dict:
     sale = visible_sale(ctx, data.sale_id, data.sale)
