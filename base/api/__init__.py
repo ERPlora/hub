@@ -15,6 +15,7 @@ from . import (
     list_export,
     locations,
     people,
+    qr_cards,
     support,
     system,
 )
@@ -33,6 +34,7 @@ ROUTERS = (
     catalog_images.router,
     support.router,
     list_export.router,
+    qr_cards.router,
 )
 
 # The areas' routers name no tags: ninja adds a child router's tags to its parent's, and base's routes would carry two.

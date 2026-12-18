@@ -1303,13 +1303,14 @@ Campos del documento que lee la impresora (los demás se ignoran):
 - `cash_session_report`: `receipt_id` (la sesión), `date`, `cashier`, `opening_balance`, `closing_balance`,
   `transactions` (`label`, `amount`).
 - `delivery_note`: `receipt_id`, `customer_name`, `delivery_address`, `items` (`name`, `quantity`).
-- `qr_card`, la tarjeta del QR de una mesa: `title` (la mesa, «Mesa 4»), `detail` (su zona), `scan` (lo que hace
-  escanear, «Escanea para pedir») y `qr_data` (la dirección de la página de la mesa, que abre su QR). Exige `qr_data`
+- `qr_card`, la tarjeta de un QR: `title` (lo que nombra, «Mesa 4»), `detail` (una línea debajo, su zona), `scan`
+  (lo que hace escanear, «Escanea para pedir») y `qr_data` (la dirección que abre su QR). Exige `qr_data`
   (422 si falta). La app del dispositivo la pinta de arriba abajo, con el QR a unos 35 mm (HUB_PERIPHERALS-F17 de
   ERPlora/app). Una app del dispositivo anterior a este papel rechaza el trabajo (`unknown_document_type`): vuelve a
   la cola hasta 5 entregas y queda fallido con «Este dispositivo no ha podido preparar el documento. Actualiza la app
-  de ERPlora.». La pide Pedidos online desde la ventana del QR de una mesa (`online_order.qr_code.print`,
-  ONLINE_ORDER-F02), con la función Recibo.
+  de ERPlora.». La pide la tarjeta de un QR de la plataforma (`base.qr_card.print`, BASE-F141), una por
+  tarjeta, con la función Recibo: hoy, desde los QR de las mesas de Pedidos online y su orden del asistente
+  (`online_order.qr_code.print`, ONLINE_ORDER-F02).
 - `generic`: `title` y cualquier par clave–valor.
 
 **Lo que hace `base` con `/ws/print`.** El protocolo: `hello` con la sesión en el primer mensaje y el `deviceId`, `ready`, `claim`, `job`,

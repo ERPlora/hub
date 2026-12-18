@@ -1779,6 +1779,13 @@
       "drawFailed": "No se ha podido dibujar el QR.",
       "printFailed": "No se ha podido imprimir el QR."
     },
+    "qrCards": {
+      "download": "Descargar PDF",
+      "print": "Imprimir en A4",
+      "ticket": "Imprimir en la impresora de tiques",
+      "downloadFailed": "No se han podido descargar los QR: {reason}",
+      "printFailed": "No se han podido imprimir los QR."
+    },
     "publicHeader": {
       "logoAlt": "Logo de {business}",
       "businessFallback": "este negocio"

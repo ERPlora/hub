@@ -4,7 +4,7 @@
 import { defineComponent } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SHELL_BACK_EVENT } from '../../../../../base/frontend/lib/system-back';
+import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
 import { click, mountSale } from '../../__tests__/mount-sale';
 import ScreenMenu from './ScreenMenu.vue';
 import source from './ScreenMenu.vue?raw';

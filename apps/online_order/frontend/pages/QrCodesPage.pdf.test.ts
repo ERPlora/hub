@@ -1,5 +1,6 @@
 // Online orders → Table QR codes (ONLINE_ORDER-F02): «Download the QR codes as PDF» saves one A4 PDF with the cards of
-// the tables as the list stands: the selected ones, or those its zone filter keeps, or every one; the server makes it.
+// the tables as the list stands: the selected ones, or those its zone filter keeps, or every one; the common QR piece
+// makes it.
 import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -9,7 +10,7 @@ import { codeRow, flush, type MountOptions, mountListPage, VIEWER } from '../__t
 import QrCodesPage from './QrCodesPage.vue';
 
 const OP = 'online_order.qr_code.list';
-const PDF = '/api/online_order/qr_codes/pdf';
+const PDF = '/api/qr_cards/pdf';
 const FILE = { filename: 'Table QR codes.pdf', content_type: 'application/pdf', content_base64: btoa('%PDF-1.7 cards') };
 const FOUR = codeRow({ number: '4' });
 const TEN = codeRow({ number: '10', zone_name: 'Hall' });
@@ -25,8 +26,15 @@ async function setup(options: MountOptions = {}) {
     await button().trigger('click');
     await flush();
   };
-  /** The tables each PDF asked the server for, by id (none: every table). */
-  const asked = () => m.net.api.filter(({ url }) => url.includes(PDF)).map(({ url }) => new URL(url, 'http://a.localhost').searchParams.getAll('table_ids'));
+  /** The tables each PDF asked the common QR piece for, by id, from the tables' cards (none: every table). */
+  const asked = () =>
+    m.net.api
+      .filter(({ url }) => url.includes(PDF))
+      .map(({ url }) => new URL(url, 'http://a.localhost').searchParams)
+      .map((query) => {
+        expect(query.get('source')).toBe('online_order.qr_code.cards');
+        return (JSON.parse(query.get('params') ?? '{}') as { table_ids?: string[] }).table_ids ?? [];
+      });
   return { ...m, button, enabled, press, asked };
 }
 
@@ -93,7 +101,7 @@ describe('QrCodesPage: the QR codes as one PDF', () => {
   it('a PDF the server could not make says why, and can be asked again', async () => {
     const s = await setup();
     await s.show([FOUR]);
-    s.answer(503, { error: { code: 'online_order.pdf_unavailable', message: 'The PDF cannot be made right now. Try again later.' } });
+    s.answer(503, { error: { code: 'base.pdf_unavailable', message: 'The PDF cannot be made right now. Try again later.' } });
     await s.press();
     expect(toastError).toHaveBeenCalledWith('The QR codes could not be downloaded: The PDF cannot be made right now. Try again later.');
     expect(s.enabled()).toBe(true);

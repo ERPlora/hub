@@ -80,11 +80,6 @@
       "count": 1
     }
   },
-  "apps/customer/frontend/lib/useListState.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/flow/frontend/components/StepNode.vue": {
     "vue/max-lines-per-block": {
       "count": 1
@@ -110,11 +105,6 @@
       "count": 1
     },
     "max-params": {
-      "count": 1
-    }
-  },
-  "apps/inventory/frontend/composables/useServerTable.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },

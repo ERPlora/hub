@@ -32,10 +32,8 @@
 // APP CONTRACT — `erplora:back`. An app may draw a sheet of its own (not an Ionic overlay) that the shell cannot see
 // nor close. On every Back the shell dispatches a cancelable `erplora:back` on `window`. An app with something open
 // closes its TOPMOST layer synchronously and calls `event.preventDefault()`: the shell then keeps the screen. An app
-// with nothing open ignores it.
-import { nativeBridge } from '@erplora/ui/shell';
-
-export const SHELL_BACK_EVENT = 'erplora:back';
+// with nothing open ignores it. A layer answers it with `useSystemBack` of @erplora/ui.
+import { nativeBridge, SHELL_BACK_EVENT } from '@erplora/ui/shell';
 
 /** `closed`: a layer was dismissed · `held`: one refuses to close · `none`: nothing was open. */
 export type BackOutcome = 'closed' | 'held' | 'none';
