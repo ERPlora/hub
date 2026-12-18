@@ -407,6 +407,8 @@
       "bookNext": "Book next appointment",
       "print": "Print",
       "printFailed": "Could not print",
+      "share": "Share",
+      "shareFailed": "Could not share the receipt: {reason}",
       "printElsewhere": "This device does not print the bill or the receipt: they are printed at the main till.",
       "email": {
         "send": "Send the receipt by email",

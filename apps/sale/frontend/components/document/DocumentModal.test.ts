@@ -162,18 +162,20 @@ describe('DocumentModal', () => {
     expect(s.params('sale.sale.get')).toEqual([]);
   });
 
-  it('offers sending the receipt by email beside printing only while its setting is on (SALE-F45)', async () => {
+  it('offers sharing and sending the receipt by email beside printing, in one row, each only while its setting is on (SALE-F44, SALE-F45)', async () => {
     const off = await setup();
     await off.load();
+    expect(off.find('sale-document-share').exists()).toBe(false);
     expect(off.find('sale-document-email').exists()).toBe(false);
     const s = await setup({ duplicate: false });
     await s.result('sale.sale.get', saleOut());
-    await s.result('sale.pos_settings.get', settings({ enable_receipt_email: true }));
+    await s.result('sale.pos_settings.get', settings({ enable_receipt_email: true, enable_receipt_share: true }));
     await s.result('sale.letterhead.get', LETTERHEAD);
     const row = s.find('sale-document-actions');
     expect(row.classes()).toContain('ep-paper-modal__actions');
     expect(row.findAll('[data-testid]').map((button) => button.attributes('data-testid'))).toEqual([
       'sale-document-print',
+      'sale-document-share',
       'sale-document-email',
     ]);
     expect(s.wrapper.findComponent(ReceiptEmail).props()).toEqual({ saleId: 's1', duplicate: false });

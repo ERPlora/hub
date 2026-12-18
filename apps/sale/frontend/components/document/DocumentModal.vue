@@ -3,7 +3,9 @@
 // «Document») and by the till right after charging:
 //   <DocumentModal v-model:open="showing" :sale-id="saleId" :duplicate="false" />
 // The window is the library's paper window (`PaperModal`): no header, the paper on a light background, a floating ✕
-// and here its buttons in a row in the footer. The paper is only there while the window is open: nothing is
+// and here, in one row of the footer, the print button and, while Sales' settings ask for them, «Share»
+// (`ReceiptShareButton`, SALE-F44) and «Send the receipt by email» (`ReceiptEmail`, SALE-F45). The paper is only there
+// while the window is open: nothing is
 // subscribed while it is closed. Every print from Sales is a «DUPLICATE» (the default); the till passes
 // `false` for the first paper after charging. «Print» asks the printing queue first (`sale.sale.print`,
 // PRINTING-F08): queued, a toast names the printer; not queued (Printing off, no receipt printer, a fiscal
@@ -13,8 +15,7 @@
 // button but a note that they print at the main till, and Printing's refusal, if a print still gets there, is said as
 // it is: the device prints nothing.
 // The till passes the appointment the sale comes from (`appointmentId`): then the footer also offers to book the
-// next appointment, while Appointments' settings ask for it (`useRebooking`); Sales' windows pass none. Beside print,
-// in the same row, «Send the receipt by email» while Sales' settings have it on (SALE-F45).
+// next appointment, while Appointments' settings ask for it (`useRebooking`); Sales' windows pass none.
 import { InlineFeedback, PaperModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon, toastError } from '@erplora/ui/shell';
@@ -28,6 +29,7 @@ import { queuedForPrinting } from '../../lib/print-queue';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import ReceiptEmail from './ReceiptEmail.vue';
+import ReceiptShareButton from './ReceiptShareButton.vue';
 import SaleDocument from './SaleDocument.vue';
 
 const props = withDefaults(
@@ -116,6 +118,11 @@ async function print(): Promise<void> {
             name="ion:receipt-outline"
           />
         </ion-button>
+        <ReceiptShareButton
+          v-if="saleId"
+          :sale-id="saleId"
+          :duplicate="duplicate"
+        />
         <ReceiptEmail
           v-if="saleId"
           :sale-id="saleId"
