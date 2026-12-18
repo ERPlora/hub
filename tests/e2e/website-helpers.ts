@@ -8,7 +8,7 @@ import { type Browser, type BrowserContext, expect, type Locator, type Page, tes
 import { dropPlanFromPhoto, registerBusinessIn, type Registration, registrationOf, restorePhotoFrom } from './business';
 import { capture } from './captures';
 import { api } from './hub-api';
-import { hostPage } from './login';
+import { hostPage, login } from './login';
 import { horizontalOverflow, scrolledTo, THREE_SIZES } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
@@ -83,6 +83,23 @@ export async function ownerOfTheSite(
   const site = await api<Site>(owner.context, A, 'GET', '/website/site');
   expect(site.status).toBe(200);
   return { owner, found: site.data };
+}
+
+/** The owner of `a` on the website's editor at `viewport`, with the Hub in `lang`. */
+export async function ownerOnTheEditorIn(
+  browser: Browser,
+  lang: 'es' | 'en',
+  viewport: { width: number; height: number },
+): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ baseURL: A, viewport, locale: lang === 'es' ? 'es-ES' : 'en-GB' });
+  const page = await context.newPage();
+  await login(page, A, '/website');
+  await context.addCookies([{ name: 'django_language', value: lang, domain: new URL(A).hostname, path: '/' }]);
+  await page.goto(`${A}/website`);
+  await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${lang}`));
+  // The owner's session in this language for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`), when asked.
+  if (process.env.E2E_SAVE_STORAGE_STATE && lang === 'es') await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
+  return { context, page };
 }
 
 /** The three sizes the public page is seen at: a small phone, a tall tablet and a computer. */

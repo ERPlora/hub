@@ -2,7 +2,7 @@
 // out of sight. What was there when the conversation opened, the customer's own messages and the earlier ones brought
 // by «See earlier messages» ring nothing; what comes back after a cut rings once. Inside the website's window, closed,
 // the page stays silent and what arrives meanwhile does not ring later, also in a browser without `checkVisibility`.
-import type { SupportChatMessage, SupportChatThread } from '@erplora/ui/components';
+import type { SupportChatMessage, SupportChatThread } from '../lib/ui-parts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 

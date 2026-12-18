@@ -6,7 +6,6 @@
 // stop the emails is the same with `?emails=off`.
 import type { ApiClient } from '@erplora/ui/sdk';
 import { readonly, type Ref, ref } from 'vue';
-import type { RouteLocationNormalizedLoaded } from 'vue-router';
 
 /** What the page's address brings: an email's key, and whether it is the link to stop the emails. */
 export interface ConversationLink {
@@ -16,10 +15,10 @@ export interface ConversationLink {
 
 export const NO_LINK: ConversationLink = { key: '', stopEmails: false };
 
-/** The link of the page's route: `/chat/<key>`, with `?emails=off` on the link to stop the emails. */
-export function linkOf(route: Pick<RouteLocationNormalizedLoaded, 'params' | 'query'>): ConversationLink {
-  const key = typeof route.params.key === 'string' ? route.params.key : '';
-  return { key, stopEmails: key !== '' && route.query.emails === 'off' };
+/** The link of the page's address: `/chat/<key>`, with `?emails=off` on the link to stop the emails. */
+export function linkOf(address: Pick<Location, 'pathname' | 'search'>): ConversationLink {
+  const key = /^\/chat\/([^/]+)\/?$/.exec(address.pathname)?.[1] ?? '';
+  return { key, stopEmails: key !== '' && new URLSearchParams(address.search).get('emails') === 'off' };
 }
 
 export interface KeyDeps {

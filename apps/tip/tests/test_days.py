@@ -8,9 +8,9 @@ from apps.tip.models import Tip
 from apps.tip.queries.days import active_tips, business_today, day_of, day_start
 from base.business import business_zone
 
-from .conftest import HUB_DB, run, with_cash
+from .conftest import AT_BOTH_INSTANTS, HUB_DB, run, with_cash
 
-pytestmark = HUB_DB
+pytestmark = [HUB_DB, AT_BOTH_INSTANTS]
 
 
 def test_today_and_its_first_instant_are_on_the_business_s_clock():

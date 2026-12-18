@@ -26,6 +26,8 @@ import TeamConversation from './TeamConversation.vue';
 import source from './TeamConversation.vue?raw';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/confirm-spy')).componentsWithConfirmSpy(importOriginal));
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<object>()), toastError }));
 
 const GET = 'chat.conversation.get';
 const MESSAGES = 'chat.message.list';
@@ -107,6 +109,16 @@ describe('TeamConversation', () => {
       expect.objectContaining({ conversation_id: CONVERSATION, text: 'Sí, a las 10', attachments: [] }),
     ]);
     expect(s.wrapper.findComponent(SupportChat).props('messages').map((m: { id: string }) => m.id)).toEqual(['m1', 'm9']);
+  });
+
+  it('a file of the thread that cannot be brought says why in a toast', async () => {
+    const s = await setup();
+    const zip = { id: 'a9', name: 'fotos.zip', content_type: 'application/zip', size: 2048 };
+    const opening = new MouseEvent('click', { cancelable: true });
+    s.wrapper.findComponent(SupportChat).vm.$emit('openAttachment', zip, opening);
+    await settle();
+    expect(opening.defaultPrevented).toBe(true);
+    expect(toastError).toHaveBeenCalledTimes(1);
   });
 
   it('with no answer left, says so above the box and sends nothing, keeping what was written', async () => {

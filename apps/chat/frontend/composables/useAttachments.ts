@@ -2,16 +2,13 @@
 // the chat page through the public door (`chat.public.attachment`), the team through its own read
 // (`chat.attachment.get`). The photos and videos the chat shows in their place are brought as soon as their message is
 // on screen and appear once they came; one that cannot come is shown as a file. Any other file is brought when it is
-// opened.
-import { attachmentKind, type SupportChatAttachment, type SupportChatMessage } from '@erplora/ui/components';
-import { toastError } from '@erplora/ui/shell';
+// opened, as the page opens one (the team's window, also in the installed app; the customer's page, in a browser), and
+// what failed is said where the page says it.
 import { computed, onScopeDispose, reactive, watch } from 'vue';
 
-import { openAttachment } from '../../../../base/frontend/lib/attachments';
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
+import { attachmentKind, type SupportChatAttachment, type SupportChatMessage } from '../lib/ui-parts';
 import type { AttachmentOut } from '../operations';
-
-type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 export interface AttachmentSource {
   /** Brings a file of the conversation. */
@@ -20,9 +17,10 @@ export interface AttachmentSource {
 }
 
 export interface AttachmentDeps {
-  /** Base's translator, for what saving a file says. */
-  t: Translate;
-  win?: object;
+  /** Brings a file with `fetchIt` and opens or saves it; rejects with what to say when it cannot. */
+  openFile: (attachment: SupportChatAttachment, fetchIt: () => Promise<AttachmentOut>) => Promise<void>;
+  /** Says that a file could not be opened. */
+  failed: (message: string) => void;
 }
 
 const inPlace = (attachment: SupportChatAttachment): boolean => attachmentKind(attachment.content_type) !== 'file';
@@ -66,9 +64,7 @@ export function useAttachments(source: AttachmentSource, deps: AttachmentDeps) {
   function open(attachment: SupportChatAttachment, event: MouseEvent): void {
     if (urls.get(attachment.id)) return;
     event.preventDefault();
-    openAttachment(attachment, () => source.fetch(attachment), { t: deps.t, win: deps.win }).catch((error: Error) =>
-      toastError(error.message),
-    );
+    deps.openFile(attachment, () => source.fetch(attachment)).catch((error: Error) => deps.failed(error.message));
   }
 
   onScopeDispose(() => {

@@ -5,12 +5,12 @@
 // the business blocked the conversation. A message with an email that already has its conversation keeps nothing of it.
 // A personal link confirms its email before its first use; a kept key that opens nothing any more says the link to
 // continue is in the email.
-import type { SupportChatMessage } from '@erplora/ui/components';
+import type { SupportChatMessage } from '../lib/ui-parts';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick } from 'vue';
 
-import { fakeDoor as door, keysIn } from '../__tests__/mount-chat';
+import { fakeDoor as door, keysIn } from '../__tests__/mount-page';
 import { useConversation } from './useConversation';
 import { type ConversationLink, NO_LINK, useConversationKey } from './useConversationKey';
 

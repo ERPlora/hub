@@ -2,14 +2,14 @@
 <html lang="{{ lang }}" data-bs-theme="{{ theme.first_paint }}" data-ep-mode="{{ theme.mode }}"{% if static %} data-ep-static{% endif %}>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1{% block viewport %}{% endblock %}">
 <meta name="color-scheme" content="{{ theme.color_scheme }}">
 <title>{{ site_name }}{% if content.hero.tagline %} · {{ content.hero.tagline }}{% endif %}</title>
 <link rel="icon" href="{{ icon }}">
 {% if canonical %}<link rel="canonical" href="{{ canonical }}">
 {% endif %}{% if content.hero.tagline %}<meta name="description" content="{{ content.hero.tagline }}">
 {% endif %}{% if preview %}<meta name="robots" content="noindex">
-{% endif %}{% hub_assets "frontend/website.ts" %}
+{% endif %}{% block head_assets %}{% hub_assets "frontend/website.ts" %}{% endblock %}
 <style>{{ theme.css }}</style>
 </head>
 {% block body %}{% endblock %}

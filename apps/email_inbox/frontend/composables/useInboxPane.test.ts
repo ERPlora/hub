@@ -3,10 +3,11 @@
 // its step, and closing it with its own button goes back, or puts the list's address in its place when the list is not
 // behind it (a link, a reload with other filters).
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
-import { createMemoryHistory, createRouter, createWebHistory, type Router } from 'vue-router';
+import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 
+import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
 import { paneOf, useInboxPane } from './useInboxPane';
 
 const blank = { template: '<div />' };
@@ -22,15 +23,6 @@ async function routerAt(address: string): Promise<Router> {
   await router.push(address);
   await router.isReady();
   return router;
-}
-
-/** The browser's own history with these entries, the last one on view, as after a reload there; Back is held. */
-async function browserAt(...addresses: string[]): Promise<{ router: Router; back: MockInstance }> {
-  window.history.replaceState(null, '', '/');
-  const router = createRouter({ history: createWebHistory(), routes: [{ path: '/:any(.*)*', component: blank }] });
-  for (const address of addresses) await router.push(address);
-  await router.isReady();
-  return { router, back: vi.spyOn(router, 'back').mockImplementation(() => undefined) };
 }
 
 function inbox(router: Router) {

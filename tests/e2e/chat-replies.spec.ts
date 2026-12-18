@@ -15,6 +15,7 @@ import { shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import {
   atEachSize,
+  chatPage,
   chatSpec,
   composerBox,
   type Conversation,
@@ -163,10 +164,11 @@ test('CHAT-F18: the email’s link asks before stopping the emails, the team see
   const key = emailLink(CARMEN.email);
   const fromEmail = await customerBrowser(browser);
   try {
-    const ask = fromEmail.page.locator('ion-modal').filter({ hasText: '¿Dejar de recibir correos de esta conversación?' });
-    const emails = shown(fromEmail.page).getByTestId('chat-emails');
+    const ask = chatPage(fromEmail.page).getByTestId('chat-emails-ask');
+    const emails = chatPage(fromEmail.page).getByTestId('chat-emails');
     await openChat(fromEmail.page, `/${key}?emails=off`);
-    await expect(ask).toBeVisible();
+    await expect(ask).toContainText('¿Dejar de recibir correos de esta conversación?');
+    await expect(ask.getByTestId('chat-emails-ask-submit')).toBeFocused();
     await expect(messagesBy(fromEmail.page, 'customer').first()).toContainText(QUESTION);
     await atEachSize(fromEmail.page, 'emails-ask', () => expect(ask).toBeVisible());
     await ask.getByTestId('chat-emails-ask-cancel').click();
