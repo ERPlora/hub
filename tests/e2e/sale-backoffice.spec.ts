@@ -7,7 +7,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { api } from './hub-api';
-import { hostPage, login } from './login';
+import { hostPage, login, saveSessionForTheSweep } from './login';
 import { shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
@@ -15,7 +15,13 @@ import { A } from './stack';
 import { rowAction } from './service-helpers';
 import { shots } from './sale-helpers';
 
-const CLEANUP = ["delete from sale_quicknote where text like 'e2e %'", "delete from sale_department where name like 'e2e %'"].join('; ');
+const CLEANUP = [
+  "delete from sale_quicknote where text like 'e2e %'",
+  "delete from sale_department where name like 'e2e %'",
+  'update sale_settings set enable_receipt_email = false, enable_receipt_share = false',
+].join('; ');
+/** The two ways the receipt leaves the till without paper: off until the owner turns them on. */
+const RECEIPT_SWITCHES = ['enable_receipt_email', 'enable_receipt_share'] as const;
 
 let headerBefore: string | null = null;
 
@@ -107,6 +113,30 @@ test('SALE-F34: the owner saves the till settings', async ({ page, context }) =>
   );
   await threeShots(page, 'sale-settings', async (p) => {
     await shown(p).locator('[data-testid=sale-settings-form]').waitFor();
+  });
+});
+
+test('SALE-F34: the owner turns on sending and sharing the receipt, off until then, and the till reads them on', async ({ page, context }) => {
+  await login(page, A, '/sale/settings');
+  await saveSessionForTheSweep(context);
+  await expect(shown(page).locator('[data-testid=sale-settings-form]')).toBeVisible();
+  for (const key of RECEIPT_SWITCHES) {
+    const toggle = shown(page).locator(`[data-testid=sale-settings-field-${key}]`);
+    await toggle.scrollIntoViewIfNeeded();
+    await expect(toggle).toHaveJSProperty('checked', false);
+    await toggle.click();
+    await expect(toggle).toHaveJSProperty('checked', true);
+  }
+  await shown(page).locator('[data-testid=sale-settings-save]').click();
+  const read = async () => (await api<Record<(typeof RECEIPT_SWITCHES)[number], boolean>>(context, A, 'GET', '/sale/pos_settings')).data;
+  await expect
+    .poll(async () => {
+      const data = await read();
+      return RECEIPT_SWITCHES.map((key) => data[key]);
+    })
+    .toEqual([true, true]);
+  await threeShots(page, 'sale-settings-receipt', async (p) => {
+    await shown(p).locator('[data-testid=sale-settings-field-enable_receipt_share]').scrollIntoViewIfNeeded();
   });
 });
 
