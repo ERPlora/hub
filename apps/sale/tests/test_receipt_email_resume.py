@@ -106,5 +106,10 @@ def test_an_erased_customer_leaves_no_address_in_the_log_of_their_receipts(custo
     assert kept(someone_else_s).to_address == "luis@example.com"
 
 
-def test_erasing_a_customer_reaches_the_log_of_their_receipts():
-    assert events.REACTIONS["customer.customer.erased"] == "sale.email.forget_customer"
+def test_erasing_a_customer_reaches_the_log_of_their_receipts(customer, send):
+    card = customer("Ana López", email=ANA)
+    theirs = send(charge(customer_id=str(card.id)))
+    run("customer.customer.erase", {"id": str(card.id), "reason": "GDPR request"}, system_context(A))
+    [erased] = OutboxEvent.objects.filter(name="customer.customer.erased").values_list("payload", flat=True)
+    assert events.react(A, "customer.customer.erased", erased).forgotten == 1
+    assert kept(theirs).to_address == ""
