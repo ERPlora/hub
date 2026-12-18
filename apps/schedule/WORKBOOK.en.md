@@ -229,7 +229,7 @@ like a business without hours.
 Involved: none
 
 ### SCHEDULE-F02 Set a day's hours
-<!-- from WORKBOOK.md sha256:b3999eb8d266 -->
+<!-- from WORKBOOK.md sha256:0560fb336d86 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Hours
@@ -251,7 +251,7 @@ intervals overlap (or one runs past midnight into another); adjust the times so 
 most 12 intervals a day.". The reason goes as soon as a time of the intervals changes or a line is added or
 removed, without tapping "Save day" again, and comes back if the next try is refused too. A half-filled line is
 not sent: "Enter opening and closing times, or mark it as closed". Whoever cannot change the hours sees the table,
-without the window, also from a link.
+without the window, also from a link, which says "You do not have permission to open this.".
 Involved: Appointments and Reservations (they read the hours on the next booking)
 
 ### SCHEDULE-F03 Confirm the default week
@@ -462,7 +462,7 @@ If it fails: there is no screen; if there were no week, Appointments would see `
 Involved: none
 
 ### SCHEDULE-F13 Correct a special day or a temporary change
-<!-- from WORKBOOK.md sha256:ef98b10b00fa -->
+<!-- from WORKBOOK.md sha256:5e72180a0e28 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Special days
@@ -479,7 +479,8 @@ without changing anything announces nothing.
 If it fails: the same refusals as when creating it (another special day's date, another change's range) and, if
 someone else deleted it meanwhile, "That special day does not exist in this business." or "That temporary change
 does not exist in this business.", which the link of one that no longer exists also says, leaving the list;
-whoever cannot change the schedule sees the list, without the window.
+whoever cannot change the schedule sees the list, without the window, and the notice
+"You do not have permission to open this.".
 Through the assistant, a name or a date that fits several or none brings up no
 card: it tells you which ones fit, or that it does not exist, and asks you which one.
 Involved: Appointments, Reservations

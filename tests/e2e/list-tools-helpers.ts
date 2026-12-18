@@ -1,6 +1,10 @@
-// The tools of a list's toolbar as a person uses them: «Download» in a format and «Import» of a file. On a phone (or a
-// toolbar with no room) the tools fold into «List actions», whose menu lists them.
+// The tools of a list's toolbar as a person uses them: the funnel that opens the filters panel, «Download» in a format
+// and «Import» of a file. On a phone (or a toolbar with no room) «Download» and «Import» fold into «List actions», whose
+// menu lists them.
 import { type Download, expect, type Page } from '@playwright/test';
+
+import { shown } from './page-on-view';
+import { untilStill } from './still';
 
 export type ListFormat = 'xlsx' | 'pdf' | 'csv';
 
@@ -8,6 +12,14 @@ export type ListFormat = 'xlsx' | 'pdf' | 'csv';
 export const LIST_FILES = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-hub-shots';
 export const DESK = { width: 1280, height: 900 };
 export const LIST_SIZES = [{ width: 390, height: 844 }, { width: 820, height: 1180 }, DESK] as const;
+
+/** The filters panel of the list whose table is `table`, open from its funnel (if it was not) and still. */
+export async function openFilters(page: Page, table: string): Promise<void> {
+  const panel = shown(page).locator(`[data-testid=${table}-filters-panel]`);
+  if (!(await panel.isVisible())) await shown(page).locator(`[data-testid=${table}-filters-toggle]`).click();
+  await expect(panel).toBeVisible();
+  await untilStill(page);
+}
 
 /** «Download» of the list whose table is `table` in `format`, and the file the browser receives. */
 export async function downloadFrom(page: Page, table: string, format: ListFormat): Promise<Download> {

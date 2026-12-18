@@ -30,6 +30,7 @@ import {
   flowShots,
   forgetDevices,
   printersReady,
+  setUpOnWifi,
   wifiSetupApp,
   type WithWifiApp,
 } from './printing-helpers';
@@ -103,13 +104,7 @@ async function byName(context: BrowserContext, name: string): Promise<Printer> {
 /** The WiFi set-up of «Search printers», inside the app, with `brand` chosen: it offers the business's WiFi. */
 async function wifiSetUp(page: Page, brand: string): Promise<Locator> {
   await login(page, A, '/printing/printers');
-  await printersReady(page);
-  await shown(page).locator('[data-testid=printing-printers-primary-action]').click();
-  await dialog(page, 'printing-discover').locator('[data-testid=printing-discover-set-up]').click();
-  const setup = dialog(page, 'printing-setup');
-  await pick(page, setup.locator('[data-testid=printing-setup-brand]'), brand);
-  await expect(setup.locator('[data-testid=printing-setup-ssid] input')).toHaveValue('e2e Bar WiFi');
-  return setup;
+  return setUpOnWifi(page, brand);
 }
 
 async function printsOn(context: BrowserContext, usage: string): Promise<string | null> {

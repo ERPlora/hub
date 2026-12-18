@@ -59,18 +59,19 @@ describe.each(SCREENS)('$name: the record open in its window has its own address
 });
 
 // The archived services and the deleted packages are views of the same lists whose row opens no form: a link there
-// opens none either.
+// opens none either, and says nothing, since whoever opened it may change them.
 describe.each([
   { name: 'an archived service', page: ServicesPage, path: '/service/services?status=archived', list: 'service.service.list', row: SERVICES[0], window: ServiceFormModal },
   { name: 'a deleted package', page: PackagesPage, path: '/service/packages?status=deleted', list: 'service.package.list', row: PACKAGES[0], window: PackageFormModal },
 ] as const)('a link to $name, in its view, opens no form', (screen) => {
-  it('leaves the list as it is and reads nothing', async () => {
+  it('leaves the list as it is, reads nothing and says nothing', async () => {
     const m = await mountService(screen.page, { path: `${screen.path}&open=${screen.row.id}&modal=record` });
     await m.live();
     await m.result(screen.list as never, page([screen.row]));
     await flush();
     expect((m.wrapper.findComponent(screen.window as Component).props() as Record<string, unknown>).open).toBe(false);
     expect(m.sent().filter((call) => call.path.endsWith('/detail'))).toEqual([]);
+    expect(vi.mocked(toastError)).not.toHaveBeenCalled();
   });
 });
 

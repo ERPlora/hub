@@ -9,10 +9,10 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { openFilters } from './list-tools-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
-import { untilStill } from './still';
 
 const KEY = 'FIX-UI-DATATABLE-FILTERS-REFUSED-REAPPLIED';
 const TABLET_SIDEWAYS = { width: 1280, height: 761 };
@@ -28,11 +28,7 @@ const hook = (page: Page, suffix: string): Locator => shown(page).locator(`[data
 const field = (page: Page): Locator => hook(page, `filter-${END}`);
 const box = (page: Page): Locator => field(page).locator('input');
 
-async function openPanel(page: Page): Promise<void> {
-  if (!(await hook(page, 'filters-panel').isVisible())) await hook(page, 'filters-toggle').click();
-  await expect(hook(page, 'filters-panel')).toBeVisible();
-  await untilStill(page);
-}
+const openPanel = (page: Page): Promise<void> => openFilters(page, TABLE);
 
 async function closingPanel(page: Page, button: 'apply' | 'close'): Promise<void> {
   await hook(page, `filters-${button}`).click();

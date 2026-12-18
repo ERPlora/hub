@@ -13,7 +13,7 @@ from apps.attendance.models import Record
 from apps.cash_register.models import Movement
 from apps.sale.models.sales import Sale
 from apps.tip.models import Declaration, Rule, RuleRole, RuleTipOut, Tip
-from apps.tip.queries.days import business_today
+from apps.tip.queries.days import business_today, day_of
 from base import activation
 from base.tenancy.context import use_hub
 
@@ -35,14 +35,13 @@ def lines(shown) -> list[tuple]:
 
 
 def clocked(person, hours: int, day: dt.date | None = None):
-    """``person``'s closed working day of ``hours`` hours, on ``day`` (today unless said), made by Time clock."""
+    """``person``'s closed working day of ``hours`` hours, made by Time clock: ending a minute ago, moved back to ``day``
+    when said, and dated as Time clock dates one, by the day of its clock-in."""
     record = run("attendance.record.clock_in", {"member_id": str(person.id)})
     run("attendance.record.clock_out", {"member_id": str(person.id)})
-    end = timezone.now() - dt.timedelta(minutes=1)
-    moved = {"clock_in_at": end - dt.timedelta(hours=hours), "clock_out_at": end}
-    if day is not None:
-        moved = {key: value - (business_today() - day) for key, value in moved.items()} | {"work_date": day}
-    Record.objects.filter(pk=record.id).update(**moved)
+    end = timezone.now() - dt.timedelta(minutes=1) - (business_today() - (day or business_today()))
+    start = end - dt.timedelta(hours=hours)
+    Record.objects.filter(pk=record.id).update(clock_in_at=start, clock_out_at=end, work_date=day_of(start))
     return record
 
 

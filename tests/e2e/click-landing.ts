@@ -1,8 +1,8 @@
 // Where a click lands: for a helper that presses whichever of two things a folding bar or row shows when the click goes
 // through (`rowAction` of service-helpers.ts, `pressAssistant` of topbar.ts), never the one it saw a moment before; and
 // a tablet's repeated tap, the second one on the same spot of the screen whatever is there by then (`tapTwice` once the
-// server answered the first, `doubleTap` as a busy tablet attends a touch 0.15 s after the first, `doubleTapSaving` on a
-// button that saves a file).
+// server answered the first, `touchTwice` 0.15 s after the first, `doubleTap` as a busy tablet attends that touch,
+// `doubleTapSaving` on a button that saves a file).
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
 
 import { settled } from './still';
@@ -92,8 +92,9 @@ async function attendLate(button: Locator): Promise<() => Promise<void>> {
     });
 }
 
-/** Two touches on the middle of `button`, the second `gapMs` after the first. */
-async function touchTwice(page: Page, button: Locator, gapMs: number): Promise<void> {
+/** Two touches on the middle of `button`, the second `gapMs` after the first: 0.15 s, as the QA's tablet repeats a tap.
+ *  Needs a context with `hasTouch`. */
+export async function touchTwice(page: Page, button: Locator, gapMs = 150): Promise<void> {
   // Where the button rests: a dialog still sliding in would put it below the screen.
   await button.click({ trial: true });
   const box = (await button.boundingBox())!;

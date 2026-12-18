@@ -97,6 +97,9 @@ msgstr "importe"
 msgid "status"
 msgstr "estado"
 
+msgid "day of the working day"
+msgstr "día de la jornada"
+
 msgid "cash session"
 msgstr "sesión de caja"
 
