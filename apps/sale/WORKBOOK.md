@@ -1288,10 +1288,10 @@ Vertical: común
 Actor: responsable; cajero, con la aprobación de un responsable
 Pantalla: Ventas, Anular venta, Hace falta una aprobación
 Pasos:
-1. En **Ventas**, en una venta Completada sin devoluciones, pulsa «Anular». Antes de empezar se sabe si se podrá: si
-   tu rol lo hace «Con aprobación», sale «Un encargado tendrá que aprobar esta anulación.»; si tu rol propio dice «No»,
-   sale «Tu rol no permite anular una venta. Pídeselo a un encargado.» y no se abre nada.
-2. Se abre «Anular la venta 20261121-0007». Escribe el «Motivo (obligatorio)» y pulsa «Anular», o
+1. En **Ventas**, en una venta Completada sin devoluciones, pulsa «Anular». Si tu rol propio dice «No», sale «Tu rol no
+   permite anular una venta. Pídeselo a un encargado.» y no se abre nada.
+2. Se abre «Anular la venta 20261121-0007». Si tu rol anula «Con aprobación», la ventana lo dice mientras está abierta:
+   «Un encargado tendrá que aprobar esta anulación.». Escribe el «Motivo (obligatorio)» y pulsa «Anular», o
    «Cancelar».
 3. Si tu rol anula «Con aprobación», sale encima «Hace falta una aprobación» con «Se aprueba: Anular
    una venta»: un responsable toca su cara y teclea su PIN (o pasa su placa) en ese mismo dispositivo.
@@ -1324,10 +1324,10 @@ Vertical: común
 Actor: responsable; cajero, con la aprobación de un responsable
 Pantalla: Devolver, Hace falta una aprobación
 Pasos:
-1. En **Ventas**, en una venta Completada (también con factura), pulsa «Devolver». Antes de empezar se sabe si se podrá:
-   si tu rol lo hace «Con aprobación», sale «Un encargado tendrá que aprobar esta devolución.»; si tu rol propio dice
-   «No», sale «Tu rol no permite devolver una venta. Pídeselo a un encargado.» y no se abre nada.
-2. «Devolver la venta 20261121-0007» enseña una tarjeta por cada forma en que se pagó: «Cobrado», «Ya
+1. En **Ventas**, en una venta Completada (también con factura), pulsa «Devolver». Si tu rol propio dice «No», sale «Tu
+   rol no permite devolver una venta. Pídeselo a un encargado.» y no se abre nada.
+2. Si tu rol devuelve «Con aprobación», la ventana lo dice mientras está abierta: «Un encargado tendrá que aprobar esta
+   devolución.». «Devolver la venta 20261121-0007» enseña una tarjeta por cada forma en que se pagó: «Cobrado», «Ya
    devuelto» y «Devolvible», con una propuesta de devolución total ya repartida («Devolver todo» la
    repone).
 3. Si el cliente devuelve artículos, márcalos en «Qué se devuelve»: el importe se propone solo (la
