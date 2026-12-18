@@ -1212,3 +1212,88 @@ msgstr "Gracias por su compra"
 msgctxt "receipt"
 msgid "Ask for your full invoice:"
 msgstr "Pide tu factura completa:"
+
+msgid "Send to"
+msgstr "Enviar a"
+
+msgctxt "receipt email"
+msgid "Date"
+msgstr "Fecha"
+
+msgctxt "receipt email"
+msgid "Total"
+msgstr "Total"
+
+msgid ""
+"The owner's account has no email to receive the customer's replies. Add one "
+"on erplora.com to send receipts."
+msgstr ""
+"La cuenta del propietario no tiene un correo para recibir las respuestas del "
+"cliente. Añade uno en erplora.com para enviar los tiques."
+
+msgid ""
+"This business has sent all the receipts it can send by email in an hour. Try "
+"again later."
+msgstr ""
+"Este negocio ya ha enviado todos los tiques que puede enviar por correo en una "
+"hora. Inténtalo más tarde."
+
+msgid "email of a receipt"
+msgstr "correo de un tique"
+
+msgid "emails of receipts"
+msgstr "correos de tiques"
+
+msgctxt "receipt email"
+msgid "to"
+msgstr "para"
+
+msgctxt "receipt email"
+msgid "sent as a copy"
+msgstr "enviado como copia"
+
+msgctxt "receipt email"
+msgid "status"
+msgstr "estado"
+
+msgctxt "receipt email"
+msgid "status since"
+msgstr "estado desde"
+
+msgctxt "receipt email"
+msgid "sent at"
+msgstr "enviado el"
+
+msgctxt "receipt email"
+msgid "error code"
+msgstr "código de error"
+
+msgctxt "receipt email"
+msgid "request key"
+msgstr "clave de la petición"
+
+msgctxt "receipt email"
+msgid "requested at"
+msgstr "pedido el"
+
+msgctxt "receipt email"
+msgid "requested by"
+msgstr "pedido por"
+
+msgid "The email could not be sent right now. Try again in a few minutes."
+msgstr ""
+"El correo no se ha podido enviar ahora mismo. Vuelve a intentarlo en unos "
+"minutos."
+
+msgid "That address does not accept the email. Check it and send it again."
+msgstr "Esa dirección no acepta el correo. Revísala y vuelve a enviarlo."
+
+msgid ""
+"We could not confirm that the email was sent. Ask the customer before "
+"sending it again."
+msgstr ""
+"No hemos podido confirmar que el correo se haya enviado. Pregunta al cliente "
+"antes de volver a enviarlo."
+
+msgid "The PDF cannot be made right now. Try again later."
+msgstr "El PDF no se puede hacer ahora mismo. Inténtalo más tarde."

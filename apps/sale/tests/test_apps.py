@@ -145,18 +145,26 @@ def test_every_operation_is_described_for_the_assistant():
     # Reports notebook, over every line), the names of many checks at once (another app's page of checks; the model
     # names a check from its own reads), what a write takes by the words a person said, found as the write finds it
     # for its card and its check (hub#3364), the section and the quick note a link to their window reads by their id
-    # (the model finds them in their list), and a write says how risky it is (high: money moves or a sale is
-    # corrected); a read never asks to confirm.
+    # (the model finds them in their list), the receipt's email (the button of its window, which follows how it ends,
+    # and the delivery and the sweep the system runs), and a write says how risky it is (high: money moves or a sale
+    # is corrected); a read never asks to confirm.
     from live.operations import AI, INTERNAL, registry
 
     ops = {name: op for name, op in registry.items() if name.startswith("sale.")}
     assert ops
-    internal = {name for name, op in ops.items() if op.ai is INTERNAL}
+    internal = {name for name, op in ops.items() if op.ai_spec() is INTERNAL}
     assert internal == {
         "sale.checkout.steps",
         "sale.customer.reassign",
         "sale.department.find",
         "sale.department.get",
+        "sale.email.claim",
+        "sale.email.forget_customer",
+        "sale.email.list",
+        "sale.email.next_resume",
+        "sale.email.record",
+        "sale.email.resume",
+        "sale.email.send",
         "sale.order.check_void",
         "sale.order.names",
         "sale.order.note_bill",
