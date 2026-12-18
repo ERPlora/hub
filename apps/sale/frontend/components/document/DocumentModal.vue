@@ -3,8 +3,9 @@
 // «Document») and by the till right after charging:
 //   <DocumentModal v-model:open="showing" :sale-id="saleId" :duplicate="false" />
 // The window is the library's paper window (`PaperModal`): no header, the paper on a light background, a floating ✕
-// and here, in one row of the footer, the print button and, while Sales' setting asks for it, «Share»
-// (`ReceiptShareButton`, SALE-F44). The paper is only there while the window is open: nothing is
+// and here, in one row of the footer, the print button and, while Sales' settings ask for them, «Share»
+// (`ReceiptShareButton`, SALE-F44) and «Send the receipt by email» (`ReceiptEmail`, SALE-F45). The paper is only there
+// while the window is open: nothing is
 // subscribed while it is closed. Every print from Sales is a «DUPLICATE» (the default); the till passes
 // `false` for the first paper after charging. «Print» asks the printing queue first (`sale.sale.print`,
 // PRINTING-F08): queued, a toast names the printer; not queued (Printing off, no receipt printer, a fiscal
@@ -27,6 +28,7 @@ import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceipt
 import { queuedForPrinting } from '../../lib/print-queue';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
+import ReceiptEmail from './ReceiptEmail.vue';
 import ReceiptShareButton from './ReceiptShareButton.vue';
 import SaleDocument from './SaleDocument.vue';
 
@@ -98,7 +100,10 @@ async function print(): Promise<void> {
       @failed="paper = null"
     />
     <template #footer>
-      <div class="ep-paper-modal__actions">
+      <div
+        class="ep-paper-modal__actions"
+        data-testid="sale-document-actions"
+      >
         <ion-button
           v-if="receiptsHere"
           expand="block"
@@ -114,6 +119,11 @@ async function print(): Promise<void> {
           />
         </ion-button>
         <ReceiptShareButton
+          v-if="saleId"
+          :sale-id="saleId"
+          :duplicate="duplicate"
+        />
+        <ReceiptEmail
           v-if="saleId"
           :sale-id="saleId"
           :duplicate="duplicate"

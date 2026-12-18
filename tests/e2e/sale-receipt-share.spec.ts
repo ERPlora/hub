@@ -3,16 +3,17 @@
 // system's menu: a stand-in in its place takes what the page hands it); in one that does not, the PDF downloads. The
 // button is its icon alone, named «Share», beside the printer, at the three sizes; on a device that leaves the receipt
 // to the main till (Printing's PRINTING-F26), it is still there, above the note that says so.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
-import { cleanInventory, createProduct } from './inventory-helpers';
-import { cleanInvoices, deliver, ensureIssuer, snapshotSeries } from './invoice-helpers';
+import { createProduct } from './inventory-helpers';
+import { deliver, ensureIssuer } from './invoice-helpers';
 import { login, saveSessionForTheSweep } from './login';
 import { THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
-import { chargeByApi, cleanSales, drawerOff, restoreDrawer, type SaleOut } from './sale-helpers';
+import { chargeByApi, drawerOff, type SaleOut } from './sale-helpers';
+import { cleanUpTheReceiptsAfterAll, receiptWindow } from './sale-receipt';
 import { A } from './stack';
 
 const stamp = (): string => Date.now().toString(36).toUpperCase();
@@ -61,30 +62,10 @@ async function aChargedSale(context: BrowserContext): Promise<{ sale: SaleOut; t
   return { sale, ticket };
 }
 
-/** Sales with `sale`'s document window open at its own address; the receipt painted in it. */
-async function itsWindow(page: Page, sale: SaleOut) {
-  await page.goto(`${A}/sale/sales?search=${encodeURIComponent(sale.number)}&open=${sale.id}&modal=record`);
-  const window = page.locator('[data-testid=sale-document-modal]');
-  await expect(window.locator('[data-testid=sale-receipt]')).toBeVisible();
-  return window;
-}
-
-test.beforeAll(() => {
-  // The tickets take numbers of Invoicing's: the cleanup gives them back.
-  snapshotSeries();
-});
-
-test.afterAll(() => {
-  try {
-    cleanInvoices();
-  } finally {
-    cleanSales();
-    cleanInventory();
-    restoreDrawer();
-      psql('update sale_settings set enable_receipt_share = false');
-    psql(`update printing_settings set any_device_prints_receipts = ${receiptsAnywhere ?? true}`);
-    psql(`delete from printing_printer where name = '${TILL}'`);
-  }
+cleanUpTheReceiptsAfterAll(() => {
+  psql('update sale_settings set enable_receipt_share = false');
+  psql(`update printing_settings set any_device_prints_receipts = ${receiptsAnywhere ?? true}`);
+  psql(`delete from printing_printer where name = '${TILL}'`);
 });
 
 test('SALE-F44: the share menu gets the receipt as a PDF named by its number, from its icon beside the printer', async ({ page, context }) => {
@@ -92,7 +73,7 @@ test('SALE-F44: the share menu gets the receipt as a PDF named by its number, fr
   await login(page, A, '/sale/sales');
   await saveSessionForTheSweep(context);
   const { sale, ticket } = await aChargedSale(context);
-  const window = await itsWindow(page, sale);
+  const window = await receiptWindow(page, sale);
   const share = window.locator('[data-testid=sale-document-share]');
 
   await expect(share).toHaveAccessibleName('Share');
@@ -116,7 +97,7 @@ test('SALE-F44: where the browser has no share menu, the receipt downloads as it
   await noShareMenu(context);
   await login(page, A, '/sale/sales');
   const { sale, ticket } = await aChargedSale(context);
-  const window = await itsWindow(page, sale);
+  const window = await receiptWindow(page, sale);
 
   const download = page.waitForEvent('download');
   await window.locator('[data-testid=sale-document-share]').click();
@@ -131,7 +112,7 @@ test('SALE-F44: on a device that leaves the receipt to the main till, Share is s
   receiptsAnywhere = (await api<{ any_device_prints_receipts: boolean }>(context, A, 'GET', '/printing/settings')).data.any_device_prints_receipts;
   expect((await api(context, A, 'POST', '/printing/settings', { any_device_prints_receipts: false })).status).toBe(200);
   const { sale } = await aChargedSale(context);
-  const window = await itsWindow(page, sale);
+  const window = await receiptWindow(page, sale);
   const share = window.locator('[data-testid=sale-document-share]');
   const note = window.locator('[data-testid=sale-document-print-elsewhere]');
 

@@ -217,6 +217,35 @@ export interface VoidIn extends SaleRefIn {
   reason: string;
 }
 
+export type ReceiptEmailStatus = 'queued' | 'sending' | 'sent' | 'failed';
+
+export interface SendReceiptEmailIn {
+  sale_id: string;
+  to: string;
+  /** The paper the window shows: the till's first one after charging is the original. */
+  duplicate: boolean;
+  /** One per email, the same on a retry: asking again with it never sends twice. */
+  attempt_key: string;
+}
+
+export interface ReceiptEmailOut {
+  id: string;
+  /** Null for whoever may not see the customers' contact details. */
+  to: string | null;
+  status: ReceiptEmailStatus;
+  requested_at: string;
+  sent_at: string | null;
+  /** Why it was not sent, in the reader's language; empty otherwise. */
+  reason: string;
+}
+
+export interface ReceiptEmailListOut {
+  /** The email on the card of the sale's customer; null for whoever may not see it. */
+  customer_email: string | null;
+  /** The newest first. */
+  emails: ReceiptEmailOut[];
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'sale.sale.list': { input: SaleListIn; output: Page<SaleRow> };
@@ -230,6 +259,8 @@ declare module '@erplora/ui/sdk' {
     /** The receipt as a PDF, the paper the receipt printer prints. */
     'sale.sale.pdf': { input: SalePrintIn; output: ServerFile };
     'sale.sale.issue_documents': { input: SaleRefIn; output: SaleOut };
+    'sale.email.send': { input: SendReceiptEmailIn; output: ReceiptEmailOut };
+    'sale.email.list': { input: { sale_id: string }; output: ReceiptEmailListOut };
     'sale.letterhead.get': { input: { sale_id?: string }; output: LetterheadOut };
   }
 }
