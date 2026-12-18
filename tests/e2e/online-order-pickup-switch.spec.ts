@@ -1,8 +1,8 @@
 // Turning orders ahead for pickup on and sharing their address end to end in a browser: from the factory the pickup
 // address says, under the business's name, that it is not taking pickup orders, with no menu. On the Settings screen,
-// at each size, the owner finds the pickup address with its QR drawn: copies it (the clipboard holds it), prints its card
-// (the browser's print dialog is stood in for) and downloads its PNG; then turns the switch on and saves, and the same
-// address shows the menu. The switch is off again after the run, and the run's dish and zone removed.
+// at each size, the owner finds the pickup address and copies it (the clipboard holds it); its QR opens in the window
+// every QR of the Hub opens, with its card, which downloads as a PDF, and its PNG; then turns the switch on and saves,
+// and the same address shows the menu. The switch is off again after the run, and the run's dish and zone removed.
 // flow: ONLINE_ORDER-F12
 import { expect, test } from '@playwright/test';
 
@@ -13,13 +13,13 @@ import {
   endPhoneRun,
   type PhoneRun,
   pickupOrders,
-  printedQr,
-  standInForThePrintDialog,
+  qrWindow,
+  qrWindowAtEachSize,
   startPhoneRun,
 } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { capturedAtEachSize } from './screen';
-import { toasts } from './toast-helpers';
+import { dismissToasts, toasts } from './toast-helpers';
 
 const RUN = stamp();
 
@@ -29,7 +29,6 @@ test.beforeAll(async ({ browser }) => {
   started = await startPhoneRun(browser, `e2e Mostrador ${RUN}`, { name: `e2e Tortilla ${RUN}`, sku: `E2E-SWITCH-${RUN}`, price: 650 });
   await pickupOrders(started.owner, false);
   await started.owner.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
-  await standInForThePrintDialog(started.owner);
 });
 
 test.afterAll(async () => {
@@ -52,21 +51,28 @@ test('ONLINE_ORDER-F12: the owner shares the pickup address and turns orders ahe
   await page.goto(`${A}/online_order/settings`);
   const address = shown(page).locator('[data-testid=online-order-pickup-url]');
   await expect(address).toHaveText(/^https?:\/\/.+\/p\/a\/order$/);
-  await expect(shown(page).locator('[data-testid=online-order-pickup-qr]')).toHaveAttribute('src', /^data:image\/png;base64,/);
   await capturedAtEachSize(page, 'ONLINE-ORDER-PICKUP-SHARE', 'online-order-pickup');
 
   await shown(page).locator('[data-testid=online-order-pickup-copy]').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await address.textContent());
-  // «Link copied» stays on screen above the buttons: printing right after copying takes no wait.
   await expect(toasts(page)).toHaveCount(1);
 
-  await shown(page).locator('[data-testid=online-order-pickup-print]').click();
-  await expect.poll(async () => (await printedQr(page)).count).toBe(1);
-  expect((await printedQr(page)).cards).toEqual([{ words: 'Scan to order Pickup', drawn: true }]);
-
-  const download = page.waitForEvent('download');
-  await shown(page).locator('[data-testid=online-order-pickup-download]').click();
-  expect((await download).suggestedFilename()).toBe('pickup-qr.png');
+  // Pressing Escape to clear the notices would close a window already open: they go first.
+  await dismissToasts(page);
+  const qr = qrWindow(page, 'online-order-pickup-qr');
+  await shown(page).locator('[data-testid=online-order-pickup-qr]').click();
+  await expect(qr.sheet).toBeVisible();
+  expect(await qr.cards()).toEqual([{ words: 'Scan to order Pickup', drawn: true }]);
+  await qrWindowAtEachSize(page, qr, 'ONLINE-ORDER-PICKUP-QR');
+  await expect(qr.download).toHaveJSProperty('disabled', false);
+  const pdf = page.waitForEvent('download');
+  await qr.download.click();
+  expect((await pdf).suggestedFilename()).toBe('Order-ahead QR code.pdf');
+  const png = page.waitForEvent('download');
+  await qr.part('png').click();
+  expect((await png).suggestedFilename()).toBe(`pickup-qr-a.png`);
+  await qr.close.click();
+  await expect(qr.modal).toBeHidden();
 
   await shown(page).locator('[data-testid=online-order-settings-pickup_orders]').click();
   await shown(page).locator('[data-testid=online-order-settings-save]').click();
