@@ -395,7 +395,7 @@ that does not fit the step of its unit is not saved ("The quantity does not fit 
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10, SALE-F42
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:008a01128302 -->
+<!-- from WORKBOOK.md sha256:173eed2a0dab -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders; Sales › Sell, "Choose table"
@@ -411,7 +411,8 @@ Steps:
    "Accept orders automatically" on it does not wait: it opens the table's check on its own, as when it is accepted,
    with no waiter.
 3. Tap **Accept**, in Orders or in the table's window in Sell: the table's check opens, as when seating someone in Tables, the lines go in at Sales' prices and are
-   sent to the kitchen; the order leaves the list.
+   sent to the kitchen; the order leaves the list. From Sell, that check is also left at the POS, to keep serving the
+   table.
 4. Or tap **Reject** and confirm: the order leaves the list, the table's check does not change and the table is back
    to what it was (Available or Reserved), unless another order of it waits.
 5. Once the check is charged or voided, that table's next order waits again.

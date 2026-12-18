@@ -84,7 +84,7 @@ def test_accepting_opens_the_table_s_check_with_its_lines_and_fires_them(table_c
     accepted = accept(sent.id)
     order = Order.objects.get()
     check = open_check(table_of(table_code))
-    assert (accepted.id, accepted.status) == (order.id, "accepted")
+    assert (accepted.id, accepted.status, accepted.sale_order_id) == (order.id, "accepted", check.id)
     assert (order.status, order.decided_by, order.decided_at is not None) == ("accepted", "tester", True)
     assert lines_of(check) == [("Croquettes", 2, "No salt", 1, True), ("Menu of the day", 1, "", 1, True)]
     assert check.lines.get(name="Croquettes").unit_price == 750 + 50
@@ -120,6 +120,13 @@ def test_a_table_with_an_open_check_takes_the_order_straight_in_with_what_the_wa
     assert events("online_order.order.accepted") == [
         {"order_id": str(order.id), "table_id": str(table_id), "sale_order_id": str(check_id), "total": 500}
     ]
+
+
+def test_accepting_a_second_waiting_order_answers_the_check_the_table_already_has(table_code, dishes):
+    first, second = send(table_code, dish(dishes["cola"])), send(table_code, dish(dishes["croquettes"]))
+    check_id = accept(first.id).sale_order_id
+    assert accept(second.id).sale_order_id == check_id
+    assert [name for name, *_ in lines_of(open_check(table_of(table_code)))] == ["Cola", "Croquettes"]
 
 
 def test_the_check_an_accepted_order_opens_says_it_is_an_online_order(table_code, dishes):
@@ -162,12 +169,8 @@ def test_rejecting_leaves_the_room_as_it_was(table_code, dishes):
     OutboxEvent.objects.all().delete()
     rejected = reject(sent.id)
     order = Order.objects.get()
-    assert (rejected.status, order.status, order.decided_by, order.decided_at is not None) == (
-        "rejected",
-        "rejected",
-        "tester",
-        True,
-    )
+    assert (rejected.status, rejected.sale_order_id) == ("rejected", None)
+    assert (order.status, order.decided_by, order.decided_at is not None) == ("rejected", "tester", True)
     assert (open_check(order.table_id), Check.objects.count()) == (None, 0)
     assert events("online_order.order.rejected") == [
         {"order_id": str(order.id), "table_id": str(order.table_id), "total": 250}
