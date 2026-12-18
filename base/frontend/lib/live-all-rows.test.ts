@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { OWNER } from '../__tests__/mount-base';
-import { flush, mountInShell, page } from '../__tests__/mount-in-shell';
+import { errorFrame, flush, mountInShell, page } from '../__tests__/mount-in-shell';
 import { useLiveAllRows } from './live-all-rows';
 
 const OP = 'demo.item.list';
@@ -88,6 +88,31 @@ describe('useLiveAllRows', () => {
     await s.clock.advance(RELEASE_GRACE_MS);
     await s.reopen();
     expect(s.params(OP)).toEqual([]);
+  });
+
+  it('follows a thousand rows at most', async () => {
+    const s = await withTotal(5000);
+    expect(s.params(OP).map((params) => params.offset)).toEqual([0, 100, 200, 300, 400, 500, 600, 700, 800, 900]);
+    for (let offset = 0; offset < 1000; offset += 100) {
+      await s.result(OP, page([row(String(offset))], 5000, 100, offset), { offset });
+    }
+    expect(s.all.complete.value).toBe(true);
+  });
+
+  it('loads until the last window answers, and keeps the rows it has meanwhile', async () => {
+    const s = await withTotal(101);
+    await s.result(OP, page([row('1')], 101, 100, 0), { offset: 0 });
+    expect([s.all.status.value, s.wrapper.text()]).toEqual(['loading', '1']);
+    await s.result(OP, page([row('101')], 101, 100, 100), { offset: 100 });
+    expect([s.all.status.value, s.wrapper.text()]).toEqual(['live', '1,101']);
+  });
+
+  it('says the error of a window and keeps the rows it has', async () => {
+    const s = await setup();
+    await s.result(OP, page([row('1')], 1, 100, 0));
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'app_inactive'));
+    await s.reopen();
+    expect([s.all.status.value, s.all.error.value?.code, s.wrapper.text()]).toEqual(['error', 'app_inactive', '1']);
   });
 
   it('follows its query in every window', async () => {

@@ -1026,11 +1026,12 @@ más.
   el menú de una app y lo que dicen sus herramientas la nombran para el asistente, y «aceptar» o «pedido» traían estas
   herramientas antes que las de Citas («acepta lo que pidió Lola»), Ventas («¿aceptamos el cheque gourmet?», «cuentas
   aparcadas») y Personal («las ausencias que he pedido»).
-- La pantalla de los QR lee todas las mesas de una vez, en ventanas de 100 (`base/frontend/lib/live-all-rows.ts`), porque la
-  hoja las imprime todas. El QR se dibuja en el navegador con `qrcode` (como el QR de la factura del tique) desde la
-  dirección que da `online_order.qr_code.list`, así que no hace falta otra lectura; la hoja se imprime con
-  `base/frontend/lib/print.ts`, que en la app instalada la manda a su pantalla de imprimir. «Generar los QR que
-  faltan» llama a `online_order.qr_code.regenerate` una vez por mesa, en orden.
+- La pantalla de los QR lee todas las mesas de una vez, hasta 1000, en ventanas de 100
+  (`base/frontend/lib/live-all-rows.ts`), porque la hoja las imprime todas. El QR se dibuja en el navegador con
+  `qrcode` (como el QR de la factura del tique) desde la dirección que da `online_order.qr_code.list`, así que no hace
+  falta otra lectura; la hoja se imprime con `base/frontend/lib/print.ts`, que en la app instalada la manda a su
+  pantalla de imprimir. «Generar los QR que faltan» llama a `online_order.qr_code.regenerate` una vez por mesa, en
+  orden.
 
 ## Lo que queda fuera
 
