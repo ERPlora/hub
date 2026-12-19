@@ -36,13 +36,15 @@ class PricingConfig(LiveAppConfig):
     # names no rule. What the business charges for something at an amount («la caña la cobro a 2,50») is its price, not
     # what it charges to a table («se la cobro a la mesa 4»). A phrase matches whole words in a row and an amount is read
     # by its whole part («2,50» as «2»), so each amount up to 999 is a phrase of its own. «I charge» is not one, because
-    # it also charges a check («should I charge again?»).
+    # it also charges a check («should I charge again?»). The «unidades» a price holds from («desde una unidad», «a
+    # partir de diez unidades») are its quantity (``min_quantity``).
     assistant_synonyms = (
         (
             "regla", "rule", "el descuento de", "los descuentos de", "el descuento en", "los descuentos en",
             "the discount on", "the discounts on",
         ),
         ("precio", "price", *(f"{charged} a {amount}" for charged in ("cobro", "cobramos") for amount in range(1000))),
+        ("unidades", "cantidad", "quantity"),
     )
     permissions = {
         "pricing.view": _("View price lists, prices and rules"),

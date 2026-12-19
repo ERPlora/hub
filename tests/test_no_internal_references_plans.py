@@ -36,7 +36,7 @@ from test_no_internal_references import (
         "CLOSE" + "-ACCOUNTS-F06",
         "MIG" + "-HUB-12",
         "Cash register's hooks of the Home (FIX" + "-CASH_REGISTER-SETUP-HOOKS)",
-        "Captures: `APP" + "-CART_CHECKOUT-CART_CHECKOUT-F12-employee-<width>`",
+        "Captures: `APP" + "-SALE-SALE-F12-employee-<width>`",
         "each flow's screen (APP" + "-WHATSAPP_INBOX-1-<flow>-390)",
         "the sparkles of the Hub (BASE" + "-G132)",
         "Plan" + " 2026-10-22, decision 3",

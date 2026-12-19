@@ -85,7 +85,7 @@ def test_the_scan_catches_a_flow_of_the_old_product(text):
         "A business's own domain (HUBS-F17 of the SaaS) answers here",
         "the business suspended for an unpaid invoice (BILLING-F16 of the SaaS)",
         "the app's `save_download` (HUB_APP-F30), which writes them to the person's Downloads",
-        "the capture `APP" + "-CART_CHECKOUT-CART_CHECKOUT-F12-employee-<width>`",
+        "the capture `APP" + "-SALE-SALE-F12-employee-<width>`",
         "BASE-F114-RECOVER-1440, the capture of a recovery",
         "a hex digit, [0-9a-f], and the colour #a-f0",
         "the Wi-Fi network of the shop",

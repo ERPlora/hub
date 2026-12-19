@@ -103,7 +103,7 @@ describe('the e2e has one rowAction, the one of service-helpers.ts', () => {
     ];
     const others = [
       '    await expect(sessions.locator(`[data-testid=table-sessions-row-${check.id}-detail], [data-testid=table-sessions-row-${check.id}-menu]`)).toHaveCount(0);',
-      '        await expect(page.locator(`[data-testid^=cart-checkout-orders-row-${paid.id}-]:not([data-testid$=-menu])`)).toHaveCount(0);',
+      '        await expect(page.locator(`[data-testid^=sale-sales-row-${paid.id}-]:not([data-testid$=-menu])`)).toHaveCount(0);',
       "    await rowAction(page, 'combo-menus', id, 'edit');",
       "      control('book-row-r1-menu', '⋮', () => {",
       '  // The row’s «⋮» (`${table}-row-${id}-menu`) is rowAction’s to open.',

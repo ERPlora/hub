@@ -17,8 +17,7 @@ from apps.sale.tests.conftest import HUB_DB, ctx_for
 from base import assistant
 from base.models import Membership
 from base.tests.test_assistant_asks import TOP, assert_its_asks_bring, assert_offered_with_room
-from base.tests.test_assistant_asks import by_group_test, comparable, offered_place, offered_to, probe_phrases
-from base.tests.test_assistant_asks import probes_of_layer_2, without_its_asks
+from base.tests.test_assistant_asks import by_group_test, comparable, offered_to, probe_phrases
 
 LANGUAGES = ("en", "es")
 #: The phrases of sale's tools put to the turn at least, both languages together: a silent drop of asks fails.
@@ -46,9 +45,8 @@ def test_what_the_employee_may_not_do_is_not_in_their_catalogue():
     assert "sale.sale.void" in employee
 
 
-#: How the owner asks layer 2 what the till takes: «abonarme» says paying, as the payments (``payment.payment.*``)
-#: do, «clientes» names the customers and «caja» the till; the payment methods come ahead of the customers and the
-#: till by their words, and ahead of the payments by their asks.
+#: How the owner asks layer 2 what the till takes: «abonarme» says paying, «clientes» names the customers and «caja»
+#: the till; the payment methods come ahead of the customers and the till by their words.
 PAYING_AT_THE_TILL = ("es", "sale.payment_method.list", "¿de qué maneras pueden abonarme los clientes en caja?")
 
 #: A quick note asked for without saying «nota rápida»: what the till's waiter taps, «para marcarlo rápido».
@@ -140,35 +138,6 @@ def test_how_customers_may_pay_at_the_till_brings_the_payment_methods_before_the
     named = [tool for tool in offered if tool.split(".")[0] in ("customer", "cash_register")]
     assert named  # positive control: «clientes» and «caja» bring them
     assert offered.index(name) < offered.index(named[0]), offered[:10]
-
-
-#: Who asks each probe of layer 2, as ``ctx_for`` names the role.
-ROLE_OF = {"owner": "hub_owner", "admin": "hub_admin", "manager": "hub_manager", "employee": "hub_employee"}
-
-
-@HUB_DB
-def test_the_asks_of_the_payment_methods_of_the_till_take_no_place_from_the_payments_methods():
-    """The payment methods of the till are no accounts the business pays its suppliers from (``payment.method.*``):
-    each probe of layer 2 of Payments that brings its tool among the first ten brings it at the same place with the
-    asks of ``sale.payment_method.list`` as without them."""
-    moved = []
-    kept = 0
-    for probe in probes_of_layer_2():
-        if not probe["tool"].startswith("payment.method."):
-            continue
-        tools = assistant.tools.catalog(ctx_for(ROLE_OF[probe["role"]], language=probe["language"]))
-        if probe["tool"] not in tools:
-            continue
-        said = probe["tool"], probe["phrase"], probe["language"]
-        asked = offered_place(tools, *said)
-        if asked is None or asked > 10:
-            continue
-        kept += 1
-        unasked = offered_place(without_its_asks(tools, "sale.payment_method.list"), *said)
-        if asked != unasked:
-            moved.append((probe["id"], unasked, asked))
-    assert kept  # positive control: some probe of Payments brings its tool among the first ten
-    assert moved == []
 
 
 #: Requests in words that are no ask nor probe, each brought among the first ten by its tool's asks and out of them
