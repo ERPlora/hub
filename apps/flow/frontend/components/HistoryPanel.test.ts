@@ -43,7 +43,7 @@ const run = (id: string, over: Partial<RunOut> = {}): RunOut => ({
   ...over,
 });
 
-const NOT_ALLOWED = 'It tried to do something you have not allowed it to do (“Create a task”), so it stopped.';
+const NOT_ALLOWED = 'It tried to do something you have not allowed it to do (“Create a task”).';
 const ADVICE = 'Open Permissions and allow what it needs.';
 const FAILED = run('r2', {
   status: 'failed',
@@ -195,7 +195,7 @@ describe('HistoryPanel', () => {
 
   it('a call that failed says once what it called and why, never the id of its step (hub#2586)', async () => {
     const call: Step = { id: 's4', kind: 'http', method: 'POST', url: 'https://qa.invalid/notice', headers: {}, body: '', timeout: 5 };
-    const why = 'It could not reach “qa.invalid”, so it stopped.';
+    const why = 'It could not reach “qa.invalid”.';
     const at = '2026-10-15T10:00:00+02:00';
     const failed = run('r4', {
       status: 'failed',

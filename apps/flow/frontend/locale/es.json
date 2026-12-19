@@ -522,7 +522,9 @@
         "flow__http_timeout": "Prueba más tarde, o dale al paso más segundos de espera.",
         "flow__secret_not_found": "Vuelve a guardar el secreto en el paso, con el mismo nombre.",
         "flow__secret_unreadable": "Vuelve a guardar el secreto en el paso: se selló con otra clave.",
-        "flow__secrets_key_missing": "Este servidor todavía no tiene la clave de cifrado de los secretos; mándanos la referencia."
+        "flow__secrets_key_missing": "Este servidor todavía no tiene la clave de cifrado de los secretos; mándanos la referencia.",
+        "flow__assistant_unavailable": "Reanúdala dentro de un rato.",
+        "flow__assistant_unreachable": "Reanúdala dentro de un rato."
       },
       "stopped": "{n} ejecución se paró por un problema | {n} ejecuciones se pararon por un problema",
       "retry": "Reanudar desde el paso que falló",

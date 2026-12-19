@@ -15,6 +15,8 @@ import {
   type DataTableFilters,
   DataTable,
   EmptyState,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -27,8 +29,6 @@ import RuleEndModal from '../components/RuleEndModal.vue';
 import StatusSelect from '../components/StatusSelect.vue';
 import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
 import { formatPercent } from '../lib/format';
@@ -55,7 +55,6 @@ watch([filters, ruleStatus], ([now, state]) => table.restart({ narrowed: Object.
 
 const listParams = () => ({ ...filters.value, status: ruleStatus.value, ...table.query.value }) as RuleListIn;
 const { data: result, status, error, refresh } = useLiveList('tax.rule.list', listParams, () => table.windows.value);
-table.followResult(result);
 
 /** The countries the business has rules for (a filter only narrows what is there): the server's. */
 const { data: countriesInUse } = useLive('tax.rule.countries', {});

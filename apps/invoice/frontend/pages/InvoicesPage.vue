@@ -18,6 +18,9 @@ import {
   DataTable,
   EmptyState,
   StatusPill,
+  tablePaging,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, shallowRef } from 'vue';
@@ -33,8 +36,6 @@ import { shownStatus, SOURCE_CODES, STATUS_FILTERS, statusTone, TYPE_CODES } fro
 import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/invoiceFilters';
 import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('invoice');
 
@@ -61,7 +62,6 @@ const table = useServerTable({
   narrowed: () => filtersInUse(filters.value, money.value) > 0,
 });
 const { data: result, status, error, refresh } = useLiveList('invoice.invoice.list', () => table.query.value as InvoiceListIn, () => table.windows.value);
-table.followResult(result);
 const paging = tablePaging(table);
 /** What the list keeps whatever its order or its page: its filters and its search, added up over the table. */
 const filterParams = computed(() => ({ ...pageFilters.value, search: table.query.value.search }));

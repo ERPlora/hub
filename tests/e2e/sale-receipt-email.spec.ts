@@ -10,7 +10,7 @@ import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
 import { deliver, ensureIssuer } from './invoice-helpers';
 import { login, saveSessionForTheSweep } from './login';
-import { THREE_SIZES } from './page-on-view';
+import { FLEET_SIZES, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { chargeByApi, drawerOff, type SaleOut, stamp } from './sale-helpers';
 import { cleanUpTheReceiptsAfterAll, receiptWindow } from './sale-receipt';
@@ -78,6 +78,37 @@ test('SALE-F45: the receipt goes by email to the customer of the sale, from its 
   }
   const kept = psql(`select status || ' ' || to_address from sale_receiptemail where sale_id = '${sale.id}'`);
   expect(kept).toBe(`sent ${ADDRESS}`);
+});
+
+test('SALE-F45: while the receipt is being sent, the window says only that', async ({ page, context }) => {
+  await login(page, A, '/sale/sales');
+  const sale = await aChargedSale(context);
+  const window = await receiptWindow(page, sale);
+  // The server takes the email and nothing sends it, so the window stays on «Sending…».
+  await page.route('**/api/sale/sales/email', (route) =>
+    route.fulfill({
+      json: { id: crypto.randomUUID(), to: ADDRESS, status: 'queued', requested_at: new Date().toISOString(), sent_at: null, reason: '' },
+    }),
+  );
+  await window.locator('[data-testid=sale-document-email]').click();
+  const dialog = page.locator('ion-modal[data-testid=sale-receipt-email]');
+  const hint = dialog.locator('[data-testid=sale-receipt-email-hint]');
+  const field = dialog.locator('[data-testid=sale-receipt-email-to] input');
+  await expect(field).toHaveValue(ADDRESS);
+  await field.fill('');
+  await expect(hint).toHaveText('Write the email to send it to.');
+  await field.fill(ADDRESS);
+  await expect(hint).toHaveCount(0);
+
+  await dialog.locator('[data-testid=sale-receipt-email-submit]').click();
+  const state = dialog.locator('[data-testid=sale-receipt-email-state]');
+  await expect(state).toHaveText(`Sending the receipt to ${ADDRESS}…`);
+  for (const size of FLEET_SIZES) {
+    await page.setViewportSize(size);
+    await expect(state).toBeInViewport();
+    await expect(hint).toHaveCount(0);
+    await capture(page, `SALE-EMAIL-SENDING-${size.width}x${size.height}`);
+  }
 });
 
 test('SALE-F45: with the setting off there is no button', async ({ page, context }) => {

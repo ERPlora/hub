@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { effectScope } from 'vue';
+import { useServerTable } from '@erplora/ui/components';
 
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { withDescending } from './listSort';
 
 function table(sort: string) {

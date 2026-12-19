@@ -522,7 +522,9 @@
         "flow__http_timeout": "Try again later, or give the step more seconds to wait.",
         "flow__secret_not_found": "Save the secret again in the step, with the same name.",
         "flow__secret_unreadable": "Save the secret again in the step: it was sealed with another key.",
-        "flow__secrets_key_missing": "This server has no encryption key for secrets yet; send us the reference."
+        "flow__secrets_key_missing": "This server has no encryption key for secrets yet; send us the reference.",
+        "flow__assistant_unavailable": "Resume it in a while.",
+        "flow__assistant_unreachable": "Resume it in a while."
       },
       "stopped": "{n} run stopped by a problem | {n} runs stopped by a problem",
       "retry": "Resume from the step that failed",

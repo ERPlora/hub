@@ -2,12 +2,10 @@
 // SERVICE-F16 «Ver quién ha comprado un bono»: «Sold vouchers — {package}» lists `service.grant.list` live in a
 // server-side table, the most recent first. Spend a session (SERVICE-F21), Adjust (SERVICE-F18) and Void (SERVICE-F17)
 // are the row's actions where they apply and for whoever may; each opens its dialog.
-import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, StatusPill } from '@erplora/ui/components';
+import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, StatusPill, useLiveList, useServerTable } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, sessionsAndDays, useBusinessMoney } from '../lib/format';
 import type { GrantOut, GrantSort, ListedGrantOut } from '../operations/grants';
@@ -31,7 +29,6 @@ const { data: result, status, error, refresh } = useLiveList(
   () => ({ package_id: props.pkg.id, sort: table.query.value.sort as GrantSort }),
   () => table.windows.value,
 );
-table.followResult(result);
 
 const day = (value: string | null) => formatDate(value, locale.value);
 

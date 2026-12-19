@@ -639,7 +639,7 @@ with unsaved changes it is disabled: "Save it first: "Run now" runs what is save
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
-<!-- from WORKBOOK.md sha256:d2da625c2eed -->
+<!-- from WORKBOOK.md sha256:59b2cc213774 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -657,7 +657,7 @@ Steps:
    its format, as in its panel: tables, lists and quotes.
 4. One stopped by an error says what happened and, under it and only once, what to do, in your language even
    if the automation was saved in another ("It tried to do something you have not allowed it to do ("Create
-   a task"), so it stopped." and "Open Permissions and allow what it needs."), with the action named as in
+   a task")." and "Open Permissions and allow what it needs."), with the action named as in
    Permissions and in Try it; if the error is from the app that did the action, its sentence
    comes out as it is, in the automation's language, with the technical text folded.
 In: that automation's runs of the last 90 days, and all those still waiting.
@@ -861,7 +861,7 @@ the free texts of their history.
 Involved: FLOW-F12, FLOW-F15, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F25 "Only if…" and "If it fails, it carries on" on each step
-<!-- from WORKBOOK.md sha256:0407bf55891e -->
+<!-- from WORKBOOK.md sha256:42adced1c861 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -878,8 +878,9 @@ Steps:
 In: the conditions and the box of each step.
 Out: the step with its options, on **Save**. When it runs, a step whose "Only if…" does not hold is not done
 and the history says "Skipped: its "Only if…" did not hold (…)"; one that fails with "If it fails, it
-carries on" leaves "…: the reason. It carried on with the next steps." and the run finishes well if the rest
-goes well. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
+carries on" leaves "…: the reason. It carried on with the next steps." ("Call api.example.com: "api.example.com"
+answered 403. It carried on with the next steps.") and the run finishes well if the rest goes well. The reason says
+only what failed, never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
 fails stops the run, as always.
 If it fails: an "Only if…" that reads data no previous step leaves, with a comparison that does not exist,
 or an "If it fails" on a wait or on an "Only continue if…", is not saved. An "Only if…" that can no longer be
@@ -1282,7 +1283,7 @@ step, like the request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:3031ef981ae2 -->
+<!-- from WORKBOOK.md sha256:09f0b5593982 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1337,10 +1338,10 @@ that it says so and answers without it (FLOW-F39). If a fixed piece of data is l
 card was not found), that query or action is not done nor waits for a yes: the assistant knows, to tell it,
 and the history says "The assistant tried
 "…", but "…", fixed by this step, was empty: it was not done.". If it reaches the limit of turns without
-finishing, it stops: "The assistant took its … turns without finishing, so it stopped.". If erplora.com does
+finishing, it stops: "The assistant took its … turns without finishing.". If erplora.com does
 not answer or fails, it tries three times in total (after one second and after three seconds) without
 repeating anything of the business and, if it stays the same, it stops with the reason ("The assistant could
-not answer now…", "It could not reach the assistant on erplora.com…"); the month's messages used up, or a
+not answer now.", "It could not reach the assistant on erplora.com.") and, under it, "Resume it in a while."; the month's messages used up, or a
 business that does not work, are not retried ("The assistant's messages of this month are spent…"). All of
 them can be resumed (FLOW-F24) or carry on with "If it fails, it carries on" (FLOW-F25). If the process falls
 over while it thinks, it asks again after 5 minutes, from what it had already done. If someone says yes when

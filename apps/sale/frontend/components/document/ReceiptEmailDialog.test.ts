@@ -28,13 +28,14 @@ async function setup(options: { locale?: 'en' | 'es'; duplicate?: boolean } = {}
   const address = () => m.inDoc('sale-receipt-email-to') as Field;
   const submit = () => m.inDoc('sale-receipt-email-submit') as (HTMLElement & { disabled?: boolean }) | null;
   const state = () => m.inDoc('sale-receipt-email-state');
+  const hint = () => m.inDoc('sale-receipt-email-hint');
   const type = async (value: string) => {
     address().dispatchEvent(new Event('input', { bubbles: true }));
     await ionValue(address(), value, 'ionInput');
   };
   const sends = () => m.sent().filter((request) => request.path === '/api/sale/sales/email');
   await m.live();
-  return { ...m, list, address, submit, state, type, sends };
+  return { ...m, list, address, submit, state, hint, type, sends };
 }
 
 /** Ana's address proposed and «Send» pressed: her email is asked for and on its way. */
@@ -73,11 +74,39 @@ describe('ReceiptEmailDialog', () => {
     await s.list({ customer_email: null, emails: [] });
     expect(s.address().value).toBe('');
     expect(s.submit()?.disabled).toBe(true);
-    expect(s.inDoc('sale-receipt-email-hint')?.textContent?.trim()).toBe('Write the email to send it to.');
+    expect(s.hint()?.textContent?.trim()).toBe('Write the email to send it to.');
     await s.type('   ');
     expect(s.submit()?.disabled).toBe(true);
+    expect(s.hint()?.textContent?.trim()).toBe('Write the email to send it to.');
     await s.type('luis@example.com');
     expect(s.submit()?.disabled).toBe(false);
+    expect(s.hint()).toBeNull();
+  });
+
+  it('while it sends, «Send» waits without asking for an email already written', async () => {
+    const s = await asked();
+    expect(s.submit()?.disabled).toBe(true);
+    expect(s.hint()).toBeNull();
+    await s.list({ customer_email: 'ana@example.com', emails: [{ ...QUEUED, status: 'sending' }] });
+    expect(s.submit()?.disabled).toBe(true);
+    expect(s.hint()).toBeNull();
+    await s.type('');
+    expect(s.submit()?.disabled).toBe(true);
+    expect(s.hint()).toBeNull();
+  });
+
+  it('sent again after a failure, it does not ask for the email either; with the field emptied it does', async () => {
+    const s = await asked();
+    await s.list({ customer_email: 'ana@example.com', emails: [FAILED] });
+    expect(s.hint()).toBeNull();
+    await s.type('');
+    expect(s.hint()?.textContent?.trim()).toBe('Write the email to send it to.');
+    await s.type('ana@example.com');
+    s.answer(200, { ...QUEUED, id: 'e2' });
+    await click(s.submit());
+    expect(s.state()?.textContent?.trim()).toBe('Sending the receipt to ana@example.com…');
+    expect(s.submit()?.disabled).toBe(true);
+    expect(s.hint()).toBeNull();
   });
 
   it('if the customer’s email cannot be read, it can still be written', async () => {

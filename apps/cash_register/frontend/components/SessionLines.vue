@@ -3,15 +3,13 @@
 // the lines that fell in no session (F17) — in a server-side DataTable, newest first, 50 a page: When, Type (the
 // app, for a line another app recorded), Amount with its sign, Method and Concept (the document a sale line is).
 // The sale lines are Sales' own, read by the server; they re-run by themselves on a sale, a movement or a close.
-import { type DataTableColumn, DataTable, EmptyState, formatDateTime } from '@erplora/ui/components';
+import { type DataTableColumn, DataTable, EmptyState, formatDateTime, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { conceptOf, methodOf, typeOf } from '../lib/lines';
 import { formatSignedMoney, useBusinessMoney } from '../lib/money';
 import type { MovementListIn, MovementRow } from '../operations/movements';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const props = defineProps<{
   /** Which lines: `{ session_id }` of a session, or `{ unassigned: true }`. */
@@ -37,7 +35,6 @@ const table = useServerTable({
   filters: () => props.query,
 });
 const { data: result, status, error, refresh } = useLiveList('cash_register.movement.list', () => table.query.value as MovementListIn, () => table.windows.value);
-table.followResult(result);
 
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('cash_register.detail.loadError')) : undefined));
 const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value);

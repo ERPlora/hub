@@ -16,14 +16,14 @@ import {
   EmptyState,
   InlineFeedback,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { choiceRule, formatDelta, useBusinessMoney } from '../lib/format';
 import type { GroupOut, OptionOut, OptionSort } from '../operations';
@@ -57,7 +57,6 @@ const options = useLiveList(
   () => ({ group_id: props.group.id, sort: optionTable.query.value.sort as OptionSort }),
   () => optionTable.windows.value,
 );
-optionTable.followResult(options.data);
 const optionTotal = computed(() => options.data.value?.total ?? 0);
 
 const rule = computed(() => choiceRule(group.value, t));

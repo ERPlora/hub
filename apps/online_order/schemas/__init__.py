@@ -368,6 +368,7 @@ class OrderDecidedOut(Schema):
     status: Literal["accepted", "rejected"] = Field(
         description="accepted: it is in its table's check and the kitchen has it; rejected: nothing of it is."
     )
+    sale_order_id: UUID | None = Field(None, description="The check it went into, in Sales; none when rejected.")
 
 
 class NoIn(Schema):

@@ -13,7 +13,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  tablePaging,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -22,8 +25,6 @@ import { computed, ref } from 'vue';
 import GroupFormModal from '../components/GroupFormModal.vue';
 import GroupSheet from '../components/GroupSheet.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { choiceRule } from '../lib/format';
 import type { GroupListIn, GroupOut, GroupSort } from '../operations';
@@ -52,7 +53,6 @@ function onFilters(now: DataTableFilters): void {
 
 const listParams = () => ({ ...query.value, ...table.query.value, sort: table.query.value.sort as GroupSort });
 const { data: result, status, error, refresh } = useLiveList('modifier.group.list', listParams, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<GroupOut>[]>(() => [

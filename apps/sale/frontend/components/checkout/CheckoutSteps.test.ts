@@ -4,7 +4,7 @@
 // with «Retry» and «Close». Each stays hidden until it has what
 // it shows, and the steps say they are ready once all have: the sheet paints its tenders with them, so neither moves.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { shallowRef } from 'vue';
+import { defineComponent, h, shallowRef } from 'vue';
 
 import { appComponent, type ComponentLoader } from '../../../../../base/frontend/lib/app-components';
 import { click, errorFrame, flush, mountSale } from '../../__tests__/mount-sale';
@@ -120,13 +120,46 @@ describe('CheckoutSteps: the steps of the apps on', () => {
 });
 
 describe('CheckoutSteps: a list refused for a permission', () => {
-  it('says the refusal in the server’s words, with no «Retry» that could not help', async () => {
-    const s = await setup(null);
+  it.each([
+    { when: 'before the list is read', steps: null },
+    { when: 'over a list already read: the role changed with the window open', steps: [TIP] },
+    { when: 'over a list read without steps', steps: [] },
+  ])('says the refusal in the server’s words, with no «Retry» that could not help, $when', async ({ steps }) => {
+    const s = await setup(steps);
     const refused = { code: 'permission_denied', message: "You don't have permission to “Take payments”." };
-    s.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id: s.subId(OP), error: refused })}\n\n`);
+    s.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id: s.subId(OP), error: refused, dropped: true })}\n\n`);
     await flush();
     expect(s.find('sale-checkout-steps-error').text()).toContain(refused.message);
     expect(s.find('sale-checkout-steps-reload').exists()).toBe(false);
+  });
+
+  it('a window opened again asks for the list again, and the notice goes once the permission is back', async () => {
+    vi.mocked(appComponent).mockImplementation((_app, name) => LOADERS[name]);
+    const open = shallowRef(true);
+    const props = { total: 900, discount: 100, method: CARD, tendered: 0, payment: 1, staffId: null, locked: false };
+    const m = await mountSale(defineComponent(() => () => (open.value ? h(CheckoutSteps, props) : null)));
+    await m.live();
+    await m.result(OP, { steps: [TIP] });
+    const refused = { code: 'permission_denied', message: "You don't have permission to “Take payments”." };
+    m.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id: m.subId(OP), error: refused, dropped: true })}\n\n`);
+    await flush();
+    expect(m.find('sale-checkout-steps-error').exists()).toBe(true);
+
+    open.value = false;
+    await flush();
+    open.value = true;
+    await m.reopen();
+    expect(m.net.changes.map((change) => change.add.map((sub) => sub.op))).toEqual([[OP]]);
+    await m.result(OP, { steps: [TIP] });
+    expect(m.find('sale-checkout-steps-error').exists()).toBe(false);
+  });
+
+  it('another failure over a list already read is not said: what was read stays', async () => {
+    const s = await setup([TIP]);
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'sale.boom'));
+    await flush();
+    expect(s.find('sale-checkout-steps-error').exists()).toBe(false);
+    expect(s.find('step-Tip').exists()).toBe(true);
   });
 });
 

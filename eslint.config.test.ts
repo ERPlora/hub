@@ -74,6 +74,11 @@ const PROBE = 'apps/demo/frontend/pages/Probe.vue';
 const uses = (name: string) => `export const x = ${name};\n`;
 const SCRIPT_SETUP = `<script setup lang="ts">\nconst items = fetch('/api/demo/items');\n</script>\n<template><div>{{ items }}</div></template>\n`;
 const slottedIn = (tag: string) => `<template><ion-button><${tag} slot="start" /></ion-button></template>\n`;
+const BOUND_CLASS = 'vue/no-restricted-v-bind';
+const modalWith = (attributes: string, tag = 'ion-modal') =>
+  `<script setup lang="ts">\ndefineProps<{ wide: boolean }>();\n</script>\n<template><${tag} ${attributes}><p :class="{ wide }" /></${tag}></template>\n`;
+const BOUND_MODALS = ['ion-modal', 'IonModal'].map((tag) => modalWith(':class="{ wide }"', tag));
+const FIXED_MODAL = modalWith('class="sheet" :data-wide="wide"');
 const APP_TEST = 'apps/demo/frontend/pages/ItemListPage.test.ts';
 const E2E_HELPER = 'tests/e2e/probe.ts';
 const CUT_TIME = 'no-restricted-syntax';
@@ -140,6 +145,8 @@ const LINTS: readonly Lint[] = [
   [FORCED_IN_TEMPLATE, VUE_PAGE],
   [cuts('slice'), WALL_CLOCK],
   ...['ion-icon', 'HubIcon', 'ok-icon'].map((tag): Lint => [slottedIn(tag), PROBE]),
+  ...BOUND_MODALS.map((code): Lint => [code, PROBE]),
+  [FIXED_MODAL, PROBE],
   [AT_CAPS, PROBE],
   [PAST_CAPS, PROBE],
   ...[branchy(14), branchy(15), nested(4), nested(5), taking(3), taking(4), long(50), long(51)].flatMap((code): Lint[] => [
@@ -153,7 +160,7 @@ const LINTS: readonly Lint[] = [
  *  and the shell scripts' tests. */
 const IGNORED = [
   'frontend/dist/assets/main-abc.js',
-  '.github/scripts/pytest-shard.test.sh',
+  '.github/scripts/test-shard.test.sh',
   'staticfiles/admin/js/core.js',
   '.venv/lib/python3.14/site-packages/django/contrib/admin/static/admin/js/core.js',
   'reports_runner/.venv/lib/python3.14/site-packages/matplotlib/backends/web_backend/js/mpl.js',
@@ -243,6 +250,15 @@ describe('eslint config', () => {
     expect(slotted('ion-icon')).toBe(0);
     expect(slotted('HubIcon')).toBe(0);
     expect(slotted('ok-icon')).toBe(1); // OutfitKit is gone: no exception left for it
+  });
+
+  it('forbids a bound class on an ion-modal, which takes away the classes Ionic keeps on it; a fixed one passes', () => {
+    for (const code of BOUND_MODALS) {
+      const message = said(code, PROBE, BOUND_CLASS);
+      expect(message, code).toHaveLength(1);
+      expect(message[0]).toContain('overlay-hidden');
+    }
+    expect(said(FIXED_MODAL, PROBE, BOUND_CLASS)).toEqual([]);
   });
 
   it('caps the complexity of a function at 15, in tests too', () => {

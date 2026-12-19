@@ -98,6 +98,10 @@ def test_spanish_texts():
             "Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja escribirle "
             "con una plantilla aprobada."
         )
+        assert str(services.sending.NEVER_WROTE) == (
+            "Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle primero con una plantilla aprobada. "
+            "Cuando conteste podrás escribirle libremente durante 24 horas."
+        )
         assert str(queries.reasons.RECONNECT_NEEDED) == "El permiso de WhatsApp para tu número caducó: vuelve a conectarlo."
 
 

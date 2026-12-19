@@ -4,14 +4,12 @@
 // and re-runs on `customer.note.added`). The activity keeps keys, never sentences: a kind with a text
 // in the app's catalogue is shown with it; another app's entry shows its own title. An amount is in the currency its
 // entry carries, one without, in the business's (customer-business-currency).
-import { formatDateTime, formatMoney, useFormRefusal } from '@erplora/ui/components';
+import { formatDateTime, formatMoney, useFormRefusal, useLiveList, windowsOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { windowsOf } from '../../../../base/frontend/lib/server-table';
 import { recordMoney, useBusinessMoney } from '../lib/money';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { ActivityRow } from '../operations/activity';

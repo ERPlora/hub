@@ -69,10 +69,11 @@ const onScreen = (cell: Locator, parts: string) =>
       .map((part) => ({ text: (part.textContent ?? '').trim(), inside: part.getBoundingClientRect().right <= box.right + 1 && part.scrollWidth <= part.clientWidth + 1 }));
   }, parts);
 
-/** Whether the column `key` of `row` gave way, as the window narrows from `from` to `to` px ten at a time: what leaves
- *  and what stays depends on the fonts of the machine, so the widths are walked and not named. Nowhere is it cut. */
-async function givesWay(page: Page, row: Locator, key: string, [from, to]: readonly [number, number]): Promise<Set<boolean>> {
-  const seen = new Set<boolean>();
+/** What the column `key` of `row` says on screen as the window narrows from `from` to `to` px ten at a time, each text with
+ *  whether something gave way for it: what leaves and what stays depends on the fonts of the machine and on the side menu,
+ *  folded or whole, so the widths are walked and not named. Nowhere is it cut. */
+async function givesWay(page: Page, row: Locator, key: string, [from, to]: readonly [number, number]): Promise<Map<string, boolean>> {
+  const seen = new Map<string, boolean>();
   for (let width = from; width >= to; width -= 10) {
     await page.setViewportSize({ width, height: SIZES[0].height });
     await settled(page);
@@ -81,10 +82,12 @@ async function givesWay(page: Page, row: Locator, key: string, [from, to]: reado
     const state = await cell.evaluate((el) => {
       const right = el.getBoundingClientRect().right;
       const parts = [...el.querySelectorAll('.data-table__figure, .data-table__short, .data-table__secondary')].filter((part) => !part.classList.contains('data-table__gave-way'));
-      return { gave: el.querySelector('.data-table__gave-way') !== null, inside: parts.every((part) => part.getBoundingClientRect().right <= right + 1) };
+      const said = el.querySelector('.data-table__text')!.cloneNode(true) as HTMLElement;
+      said.querySelectorAll('.data-table__gave-way').forEach((part) => part.remove());
+      return { says: (said.textContent ?? '').trim(), gave: el.querySelector('.data-table__gave-way') !== null, inside: parts.every((part) => part.getBoundingClientRect().right <= right + 1) };
     });
     expect(state.inside, `${key} is whole at ${width}`).toBe(true);
-    seen.add(state.gave);
+    seen.set(state.says, state.gave);
   }
   return seen;
 }
@@ -130,7 +133,8 @@ test('REDSYS-F08 — what was given back stands under the amount, and the amount
       await capture(page, `LIST-CELLS-amount-${size.width}`);
     }
     const row = shown(page).locator(`[data-testid="redsys-payments-row"][data-id="${id}"]`);
-    expect(await givesWay(page, row, 'amount', [700, 480]), 'the second figure leaves in a narrow column and comes back').toEqual(new Set([true, false]));
+    const amounts = await givesWay(page, row, 'amount', [700, 480]);
+    expect(new Set(amounts.values()), 'the second figure leaves in a narrow column and comes back').toEqual(new Set([true, false]));
   } finally {
     await close();
   }
@@ -154,7 +158,8 @@ test('EXPENSE-F04 — the date of an expense is long or in figures, the same in 
       expect([['1 may 2026', '30 nov 2026'], ['1/5/26', '30/11/26']], `one way of writing the day at ${size.width}`).toContainEqual(days.sort());
       await capture(page, `LIST-CELLS-date-${size.width}`);
     }
-    expect(await givesWay(page, rows.first(), 'issue_date', [1280, 1180]), 'the day goes short in a narrow column and long again').toEqual(new Set([true, false]));
+    const day = await givesWay(page, rows.first(), 'issue_date', [1280, 1000]);
+    expect(Object.fromEntries(day), 'the day goes short in a narrow column, in figures, and long again').toEqual({ '1 may 2026': false, '1/5/26': true });
     await at(page, SIZES[0]);
     await rows.first().locator('ion-button button').first().focus();
     await page.keyboard.press('Enter');

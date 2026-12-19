@@ -6,7 +6,7 @@
 // text folded, for support), and copies its reference. A run stopped by an error at a step that can
 // still be resumed offers «Resume from the step that failed» (FLOW-F24; `flow.run.retry`), after a
 // confirmation: it does things for real. What the assistant answered is painted with its format, as in its panel.
-import { InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
+import { InlineFeedback, StatusPill, useConfirm, useLiveList } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -14,7 +14,6 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import HelpMarkdown from '../../../../base/frontend/components/HelpMarkdown.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { usePhrasing } from '../composables/usePhrasing';
 import { advice } from '../lib/advice';
 import { wording } from '../lib/refusal';

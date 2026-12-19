@@ -291,10 +291,11 @@ para quien administra el negocio, «Nueva carpeta» y «Subir archivo» (solo su
 un archivo lo abre.
 
 #### La carpeta abierta
-Arriba, la ruta de la carpeta, con ⋮ al lado para renombrar, mover o eliminar esa carpeta; «Espacio», con lo usado y
-el límite del plan («{used} de {limit}») o «{used} en uso · Sin límite»; y lo que hay en la carpeta: primero las
-carpetas y luego los archivos, cada uno con su icono, su nombre, su tamaño (en la lista, también cuándo cambió) y su ⋮:
-«Abrir», «Descargar», «Renombrar», «Mover a…» y «Eliminar». En la lista, cada nombre ocupa una línea: lo que no cabe se
+Arriba, la ruta de la carpeta, con ⋮ al lado si la persona puede renombrar, mover o eliminar esa carpeta; «Espacio», con
+lo usado y el límite del plan («{used} de {limit}») o «{used} en uso · Sin límite»; y lo que hay en la carpeta: primero las
+carpetas y luego los archivos, cada uno con su icono, su nombre, su tamaño (en la lista, también cuándo cambió) y un ⋮ con
+lo que la persona puede hacer: «Abrir» y «Descargar», solo en los archivos, «Renombrar», «Mover a…» y «Eliminar». Una
+carpeta con la que no puede hacer nada de eso no lleva ⋮. En la lista, cada nombre ocupa una línea: lo que no cabe se
 corta con «…» y la extensión se ve siempre entera; en el móvil, el tamaño y la fecha van debajo del nombre, en gris.
 Pulsar un archivo lo abre en el visor, con su nombre, «Descargar» y «Cerrar» («Ampliar» y «Reducir» en imágenes y PDF).
 
@@ -680,7 +681,7 @@ Pasos:
      página, con su título y su «×» a la vista, también en el Chrome de una tableta o de un móvil con la barra de
      direcciones y con el tamaño de la interfaz al 120 %; las apps que no caben se desplazan dentro de la hoja.
   6. En la aplicación de Android, el botón atrás del móvil cierra primero lo que haya abierto encima (una ventana, una
-     hoja o el menú); una ventana que no se puede cerrar así se queda, y una de alta, de edición o de anulación con algo
+     hoja, el menú o el panel del asistente); una ventana que no se puede cerrar así se queda, y una de alta, de edición o de anulación con algo
      escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando», o atrás otra vez, la deja como
      estaba, y «Descartar cambios» la cierra. Esas mismas ventanas hacen la misma pregunta al pulsar «Cancelar»,
      «Cerrar», la «×» o Escape y al tocar fuera, en el móvil y en el ordenador, y sin nada escrito se cierran sin
@@ -699,7 +700,7 @@ trae la versión nueva; nunca se queda el toque sin hacer nada. Si el servidor n
 inestable), la persona se queda donde estaba y un aviso dice «No se ha podido abrir Reservas. Comprueba la conexión e
 inténtalo de nuevo.» («esa página» si la pantalla no es de una app), con «Reintentar», que vuelve a probar y la abre
 en cuanto el servidor responde.
-Implicados: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46
+Implicados: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 Ver los paneles de las apps en Inicio
 Estado: hecho
@@ -2381,6 +2382,9 @@ Pasos:
      aquí.»).
   6. La carpeta se pone al día sola cuando alguien del equipo sube, mueve, renombra o elimina algo, desde cualquier
      dispositivo.
+  7. Cada archivo lleva un ⋮ con lo que la persona puede hacer con él. Una carpeta solo lo lleva si la persona puede
+     renombrarla, moverla o eliminarla: quien solo ve los archivos la abre pulsándola, sin ⋮, igual que las carpetas
+     de una app.
 Entra: los archivos y las carpetas de este negocio, nunca los de otro. Las carpetas que usan las apps para lo suyo
 (las imágenes de la web) no salen aquí, salvo la que una app enseña de solo lectura (BASE-F136).
 Sale: nada guardado.
@@ -2454,7 +2458,7 @@ dispositivo.»; una hoja o un documento de más de 10 MB (o que al abrirlo ocupa
 «Demasiado grande para la vista previa» con «La vista previa abre archivos de hasta 10 MB. Descárgalo para abrirlo
 con una aplicación de tu dispositivo.». «Descargar» sigue siempre arriba. Si no se pudo descargar, «No se pudo
 descargar «carta.pdf»:» y el motivo.
-Implicados: BASE-F112 (dentro de la app)
+Implicados: CHAT-F03, BASE-F112 (dentro de la app)
 
 ### BASE-F75 Mover y renombrar un archivo o una carpeta
 Estado: hecho
@@ -3030,7 +3034,9 @@ Pasos:
   3. Se cierra con la × «Cerrar», con la tecla Esc (esté donde esté el cursor), tocando el velo en el móvil, volviendo
      a pulsar los destellos o con «Ir a …» en una respuesta (BASE-F96). Esc cierra primero lo que está encima del
      panel: con un menú (como «⋮») o una ventana abiertos, aunque el menú aún se esté abriendo, cierra solo eso y el
-     panel sigue abierto; el siguiente Esc cierra el panel.
+     panel sigue abierto; el siguiente Esc cierra el panel. En la aplicación de Android también lo cierra el botón atrás
+     del móvil, con el mismo orden, y la pantalla se queda como estaba; el siguiente atrás, ya sin panel, hace lo de
+     siempre (BASE-F05).
   4. Si se deja abierto, sigue abierto al cambiar de pantalla y al recargar: el dispositivo recuerda solo si estaba
      abierto o cerrado.
 Entra: la sesión.
@@ -3039,7 +3045,7 @@ lo que falta por configurar, para sus atajos (BASE-F103); cerrarlo no pide nada.
 Si falla: no tiene fallo propio. Sin sesión (la entrada, el PIN) no hay destellos. Cerrar el panel no corta una
 respuesta que ya viene: sigue escribiéndose y, si pide confirmación, la tarjeta sale encima de la pantalla que haya
 (BASE-F97).
-Implicados: BASE-F93, BASE-F97, BASE-F103, BASE-F104
+Implicados: BASE-F05, BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Preguntar al asistente y leer cómo escribe
 Estado: hecho

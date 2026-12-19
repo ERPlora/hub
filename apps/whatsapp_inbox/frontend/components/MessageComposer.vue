@@ -82,6 +82,11 @@ const windowOpen = computed(() => {
   const end = props.conversation.window_expires_at;
   return props.conversation.window_open && !!end && new Date(end).getTime() > clock.value;
 });
+/** Why only a template can be sent: a conversation the business started, from its phone or with a template, has no
+ *  24 hours to have run out until the customer writes. */
+const closedText = computed(() =>
+  t(props.conversation.last_inbound_at ? 'whatsapp_inbox.conversation.windowClosed' : 'whatsapp_inbox.conversation.neverWrote'),
+);
 const writable = computed(() => !blocked.value && windowOpen.value);
 const until = computed(() => formatDateTime(props.conversation.window_expires_at, locale.value, { timeZone: zone.value }));
 
@@ -198,7 +203,7 @@ watch(
           tone="info"
           data-testid="whatsapp-inbox-composer-closed"
         >
-          {{ $t('whatsapp_inbox.conversation.windowClosed') }}
+          {{ closedText }}
         </InlineFeedback>
       </template>
       <template

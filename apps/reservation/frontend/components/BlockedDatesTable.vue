@@ -1,12 +1,10 @@
 <script setup lang="ts">
 // Availability › Blocked dates: the live `reservation.blocked_date.list` — Date, Reason and Hours (the whole day or
 // from–to); «Add blocked date» and «Remove» (asks first) for whoever may change them.
-import { ConfirmDialog, DataTable, type DataTableColumn, type DataTableFilters, EmptyState } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableColumn, type DataTableFilters, EmptyState, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed, ref } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useRowRemoval } from '../composables/useRowRemoval';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
 import type { BlockedDateOut } from '../operations/blocked_dates';
@@ -31,7 +29,6 @@ const dates = useLiveList(
   }),
   () => table.windows.value,
 );
-table.followResult(dates.data);
 const blocked = computed(() => blockingError(dates.error.value));
 function onFilters(next: DataTableFilters): void {
   filters.value = next;

@@ -5,15 +5,13 @@
 // Active —, «Search station…», «Add station»; per row Edit (also a tap on the row; its window, at an address of its own
 // that the table keeps, chooses what the station receives) and Delete (asks first; a refusal shows in the dialog). The actions only for whoever runs the
 // stations (`kitchen.manage_station`).
-import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, useRecordWindow } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import StationFormModal from '../components/StationFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { joinList } from '../lib/format';
 import type { StationOut } from '../operations/stations';
@@ -28,7 +26,6 @@ const canManage = computed(() => session.can('kitchen.manage_station'));
 
 const table = useServerTable({ sort: 'sort_order' });
 const { data: result, status, error, refresh } = useLiveList('kitchen.station.list', () => table.query.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 /** Its categories by name and how many single products, as one list («Fish, Burgers and 1 product»); «—» for none. */

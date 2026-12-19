@@ -12,7 +12,9 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -21,8 +23,6 @@ import { computed, ref } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ZoneDeleteDialog from '../components/ZoneDeleteDialog.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import type { ZoneColor, ZoneListIn, ZoneOut } from '../operations/zones';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -56,7 +56,6 @@ function onFilters(now: DataTableFilters): void {
 /** What the list is asked with now: its filters, its search and its order, never its page. */
 const listParams = computed(() => ({ ...query.value, ...table.query.value }));
 const { data: result, status, error, refresh } = useLiveList('table.zone.list', () => listParams.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ZoneOut>[]>(() => [

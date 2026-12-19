@@ -13,6 +13,8 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -22,8 +24,6 @@ import { dayOf, formatShortDate, formatTime, timeOf } from '../../../appointment
 import { STATUS_TONE } from '../../../appointment/frontend/lib/states';
 import CancelDialog from '../components/CancelDialog.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { allowed, type InboxAction, inboxActions } from '../lib/actions';
 import type { BookingListIn, BookingRow, BookingSort, BookingStatus } from '../operations';
@@ -74,7 +74,6 @@ const { data: result, status, error, refresh } = useLiveList(
   () => ({ ...query.value, ...table.query.value, sort: table.query.value.sort as BookingSort }),
   () => table.windows.value,
 );
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const customer = (row: BookingRow): string => row.customer_name || t('online_booking.bookings.erasedCustomer');

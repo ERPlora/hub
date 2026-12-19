@@ -6,7 +6,7 @@
 // what was typed and not saved) and Delete, asked first; the project's tasks in a server-side table, the most recent
 // first, and «Add task», which creates it inside the project. The project and its tasks are followed live; a refusal is
 // painted inside the sheet, which stays open. The sheet is at its project's address, which «Copy link» copies.
-import { ConfirmDialog, CopyLinkButton, DataTable, type DataTableColumn, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { ConfirmDialog, CopyLinkButton, DataTable, type DataTableColumn, EmptyState, InlineFeedback, StatusPill, useLiveList, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
@@ -14,8 +14,6 @@ import { computed, ref, watch } from 'vue';
 
 import { useSheetWaysOut, useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/format';
 import type { ProjectPatchIn, TaskOut, TaskSort } from '../operations';
@@ -31,7 +29,6 @@ const canAdd = computed(() => session.can('task.add'));
 const detail = useLive('task.project.detail', () => ({ id: props.projectId }));
 const table = useServerTable({ sort: '-created_at' });
 const tasks = useLiveList('task.task.list', () => ({ project_id: props.projectId, sort: table.query.value.sort as TaskSort }), () => table.windows.value);
-table.followResult(tasks.data);
 const project = computed(() => (detail.data.value?.id === props.projectId ? detail.data.value : undefined));
 const gone = computed(() => detail.error.value?.code === 'not_found');
 
