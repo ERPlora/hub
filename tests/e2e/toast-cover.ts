@@ -116,14 +116,15 @@ function coverInPage({ controls, notice, own, holders, seeThrough, room, edge, g
       if (reached && stack.contains(reached)) (reached.closest('ion-button') ? takenByButton : stolen).add(name(control));
     }
   }
-  // Rows read from the pill's edge inward, as far as a stack may move: a run clear of controls as high as it fits it,
-  // measured from its first row to its last, the height it surely spans.
+  // Rows read every pixel from the pill's edge inward, as far as a stack may move: a run clear of controls as high as it
+  // fits it, measured from its first row to its last, the height it surely spans. Rows a few pixels apart would leave up
+  // to a step of the room the shell finds unread.
   const hasRoom = (): boolean => {
     const box = room ? stack.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
     const middle = (box.top + box.bottom) / 2;
     const ys: number[] = [];
-    if (edge === 'bottom') for (let y = pill.bottom - 1; y >= Math.max(middle, pill.bottom - stretch - pill.height); y -= 4) ys.push(y);
-    else for (let y = pill.top + 1; y <= Math.min(middle, pill.top + stretch + pill.height); y += 4) ys.push(y);
+    if (edge === 'bottom') for (let y = pill.bottom - 1; y >= Math.max(middle, pill.bottom - stretch - pill.height); y -= 1) ys.push(y);
+    else for (let y = pill.top + 1; y <= Math.min(middle, pill.top + stretch + pill.height); y += 1) ys.push(y);
     let from: number | undefined;
     return ys.some((y) => {
       from = xs.some((x) => beneath(x, y)) ? undefined : (from ?? y);

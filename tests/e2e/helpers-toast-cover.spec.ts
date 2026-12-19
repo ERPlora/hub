@@ -5,7 +5,8 @@
 // so a gap 66 px high between two buttons, under a toast of 56 px that keeps 12 px from them, read as room. These pages
 // stand in for the two screens where it was seen, a stack at each edge with one toast that lets taps through: under the
 // bottom one a button and another above it; under the top one a bar's button and a field just below, and nothing more
-// within its stretch. A gap 1 or 2 px short of the 68 px the toast needs is no room; one 2 or 3 px over them is room.
+// within its stretch. A gap 1 or 2 px short of the 68 px the toast needs is no room; one of 68 px is room where the shell
+// finds it, at the end of the stretch, and one of 69 px between two buttons, whose edges the run is read from inside.
 import { expect, test } from '@playwright/test';
 
 import { coverOf, type Edge } from './toast-cover';
@@ -45,9 +46,9 @@ const BAR_BUTTON = { top: 10, left: 560, width: 40, height: 40 };
 
 const CASES = [
   { what: 'a gap of 66 px between two buttons under the toast at the bottom', size: PHONE, edge: 'bottom', pill: BOTTOM_PILL, buttons: [UNDER_IT, { top: 414, left: 16, width: 343, height: 44 }], room: false },
-  { what: 'a gap of 70 px between two buttons under the toast at the bottom', size: PHONE, edge: 'bottom', pill: BOTTOM_PILL, buttons: [UNDER_IT, { top: 410, left: 16, width: 343, height: 44 }], room: true },
+  { what: 'a gap of 69 px between two buttons under the toast at the bottom', size: PHONE, edge: 'bottom', pill: BOTTOM_PILL, buttons: [UNDER_IT, { top: 411, left: 16, width: 343, height: 44 }], room: true },
   { what: '67 px from a field to the end of the stretch of the toast at the top', size: TABLET, edge: 'top', pill: TOP_PILL, buttons: [BAR_BUTTON, { top: 65, left: 19, width: 441, height: 56 }], room: false },
-  { what: '71 px from a field to the end of the stretch of the toast at the top', size: TABLET, edge: 'top', pill: TOP_PILL, buttons: [BAR_BUTTON, { top: 65, left: 19, width: 441, height: 52 }], room: true },
+  { what: '68 px from a field to the end of the stretch of the toast at the top', size: TABLET, edge: 'top', pill: TOP_PILL, buttons: [BAR_BUTTON, { top: 65, left: 19, width: 441, height: 55 }], room: true },
 ] as const;
 
 for (const { what, size, edge, pill, buttons, room } of CASES) {
