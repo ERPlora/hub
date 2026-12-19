@@ -169,6 +169,44 @@ def test_an_app_the_code_no_longer_knows_stays_in_schema_apps(new_database, make
     assert hub.schema_apps["gone"] == "0009_later"
 
 
+RETIRED = ("payment", "cart_checkout")
+#: What an older code left in the business's database: a table of each app, with a row, and its migration applied.
+LEFT_BEHIND = {"payment": "payment_payment", "cart_checkout": "cart_checkout_order"}
+
+
+def left_by_an_older_code(database: str) -> None:
+    with hubs._maintenance(database) as conn:
+        for app, table in LEFT_BEHIND.items():
+            conn.execute(f"CREATE TABLE {table} (id bigserial PRIMARY KEY, reference text NOT NULL)")
+            conn.execute(f"INSERT INTO {table} (reference) VALUES ('kept')")
+            conn.execute("INSERT INTO django_migrations (app, name, applied) VALUES (%s, '0001_initial', now())", [app])
+
+
+def kept_rows(database: str) -> dict[str, list[str]]:
+    with hubs._maintenance(database) as conn:
+        return {
+            app: [row[0] for row in conn.execute(f"SELECT reference FROM {table}")]
+            for app, table in LEFT_BEHIND.items()
+        }
+
+
+def test_a_migration_keeps_the_tables_and_rows_of_an_app_the_code_no_longer_has(new_database, make_hub):
+    hub = make_hub(new_database)
+    schema.ensure_schema(hub)
+    left_by_an_older_code(new_database)
+    noted = {app: "0001_initial" for app in RETIRED}
+    Hub.objects.filter(pk=hub.pk).update(schema_apps=hub.schema_apps | noted, schema_state=Hub.SchemaState.BEHIND)
+    hub.refresh_from_db()
+
+    schema.ensure_schema(hub)
+
+    hub.refresh_from_db()
+    assert hub.schema_state == Hub.SchemaState.CURRENT
+    assert noted.items() <= hub.schema_apps.items()
+    assert set(LEFT_BEHIND.values()) <= hubs.table_names(new_database)
+    assert kept_rows(new_database) == {app: ["kept"] for app in RETIRED}
+
+
 def test_a_database_control_s_row_does_not_name_yet_never_changes_that_row(new_database, make_hub):
     """Control's row learns what a database has only once it names that database: a cut migrates a business's database
     before its last step names it (``base.hub.cut_finish`` records its schema then, in one transaction), so a cut that
