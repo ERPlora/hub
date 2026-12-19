@@ -1,10 +1,11 @@
-// A file the page holds, shared through the device's own share menu (WhatsApp, email…) where the browser can share
-// files; where it cannot (a computer's browser without the menu, the installed app's webview), saved like any download.
-// Closing the menu without choosing is the person's choice, not a failure.
+// A file the page holds, shared through the device's own share menu (WhatsApp, email…): the browser's where it can
+// share files, the installed app's (`share_file`) inside the app; where neither can (a computer's browser without the
+// menu, an app older than the command or on a system without one), saved like any download. Closing the menu without
+// choosing is the person's choice, not a failure.
 import { tapStartedAnAction, toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { browserDownloads, insideTheAppSaving, keyText as t, outOfTheApp } from '../__tests__/app-download';
+import { browserDownloads, insideTheAppAnswering, keyText as t, outOfTheApp } from '../__tests__/app-download';
 import { shareFile } from './share-file';
 
 vi.mock('@erplora/ui/shell', async (importOriginal) => (await import('../__tests__/toast-spies')).shellWithTapSpy(importOriginal));
@@ -97,25 +98,76 @@ describe('shareFile where files cannot be shared', () => {
     expect(saved.map((one) => one.name)).toEqual(['T-2026-0007.pdf']);
   });
 
-  it('inside the installed app the app saves it in Downloads and says where, even if its webview has a share menu', async () => {
+  it.each([
+    ['a system with no share menu the app opens (Linux, macOS)', 'share_unavailable'],
+    ['an app older than the command, by its ACL', 'share_file not allowed'],
+    ['an app older than the command, by its commands', 'Command share_file not found'],
+  ])('inside the installed app, %s saves it in Downloads and says where', async (_, refusal) => {
     const saved = browserDownloads();
     const menu = aShareMenu(async () => undefined);
-    const invoke = insideTheAppSaving({ path: 'Download/T-2026-0007.pdf' });
+    const invoke = insideTheAppAnswering({ share_file: refusal, save_download: { path: 'Download/T-2026-0007.pdf' } });
 
     await expect(shareFile('T-2026-0007.pdf', PDF(), t)).resolves.toBe(true);
 
     expect(menu.share).not.toHaveBeenCalled();
-    expect(invoke).toHaveBeenCalledWith('save_download', expect.objectContaining({ name: 'T-2026-0007.pdf' }));
-    expect(toastSuccess).toHaveBeenCalledWith('base.download.savedTo {"path":"Download/T-2026-0007.pdf"}');
+    expect(invoke.mock.calls.map(([command]) => command)).toEqual(['share_file', 'save_download']);
+    expect(invoke).toHaveBeenLastCalledWith('save_download', { name: 'T-2026-0007.pdf', dataBase64: btoa('%PDF-1.7 receipt') });
+    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('base.download.savedTo {"path":"Download/T-2026-0007.pdf"}');
+    expect(toastError).not.toHaveBeenCalled();
     expect(saved).toEqual([]);
   });
 
   it('inside the installed app, a refused save says why and resolves false', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    insideTheAppSaving('downloads_unreachable');
+    insideTheAppAnswering({ share_file: 'share_unavailable', save_download: 'downloads_unreachable' });
 
     await expect(shareFile('T-2026-0007.pdf', PDF(), t)).resolves.toBe(false);
 
-    expect(toastError).toHaveBeenCalledWith('base.download.refusal.unreachable');
+    expect(toastError).toHaveBeenCalledExactlyOnceWith('base.download.refusal.unreachable');
+  });
+});
+
+describe('shareFile inside the installed app that shares files', () => {
+  it('opens the system’s share menu through the app with the file’s name and bytes, never the webview’s', async () => {
+    const saved = browserDownloads();
+    const menu = aShareMenu(async () => undefined);
+    const invoke = insideTheAppAnswering({ share_file: { outcome: 'shared' } });
+
+    await expect(shareFile('T-2026-0007.pdf', PDF(), t)).resolves.toBe(true);
+
+    expect(invoke).toHaveBeenCalledExactlyOnceWith('share_file', { name: 'T-2026-0007.pdf', dataBase64: btoa('%PDF-1.7 receipt') });
+    expect(menu.share).not.toHaveBeenCalled();
+    expect(saved).toEqual([]);
+  });
+
+  it.each(['shared', 'dismissed', 'opened'])('the menu closing as «%s» is done: nothing is said and nothing is saved', async (outcome) => {
+    const invoke = insideTheAppAnswering({ share_file: { outcome } });
+
+    await expect(shareFile('T-2026-0007.pdf', PDF(), t)).resolves.toBe(true);
+
+    expect(invoke.mock.calls.map(([command]) => command)).toEqual(['share_file']);
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it('a menu the app could not open fails with why in the person’s words, and saves nothing', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const invoke = insideTheAppAnswering({ share_file: 'share_failed: no activity handles ACTION_SEND' });
+
+    await expect(shareFile('T-2026-0007.pdf', PDF(), t)).rejects.toThrow(new Error('base.share.menuNotOpened'));
+
+    expect(invoke.mock.calls.map(([command]) => command)).toEqual(['share_file']);
+    expect(logged).toHaveBeenCalledWith('hub: share_file failed', 'share_failed: no activity handles ACTION_SEND');
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it('tells the shell’s guard that the tap started an action, before the app is asked', async () => {
+    const invoke = insideTheAppAnswering({ share_file: { outcome: 'shared' } });
+
+    const shared = shareFile('T-2026-0007.pdf', PDF(), t);
+    expect(tapStartedAnAction).toHaveBeenCalledOnce();
+    await shared;
+
+    expect(vi.mocked(tapStartedAnAction).mock.invocationCallOrder[0]).toBeLessThan(invoke.mock.invocationCallOrder[0]);
   });
 });

@@ -9,7 +9,7 @@ import { doorScriptOrigins } from '../../../../base/frontend/lib/public-door';
 import { inTheWindow } from '../../../../base/frontend/lib/public-window';
 import { linkOf } from '../composables/useConversationKey';
 import { openDoor } from '../lib/door';
-import { installTrustedTypesPolicy } from '../lib/ui-parts';
+import { installTrustedTypesPolicy, stopGhostClicks } from '../lib/ui-parts';
 import ChatPage from './ChatPage.vue';
 import { chatPageI18n } from './i18n';
 
@@ -18,6 +18,8 @@ export function mountChatPage(): App | null {
   const main = document.querySelector<HTMLElement>('[data-ep-page]');
   if (!main) return null;
   installTrustedTypesPolicy(window, import.meta.env.DEV, doorScriptOrigins(document));
+  // The Hub's shell does this for every other screen; this page mounts without it.
+  stopGhostClicks(document);
   const config = readSpaConfig(document);
   const app = createApp(ChatPage, { door: openDoor(config), link: linkOf(window.location), framed: inTheWindow() });
   app.use(chatPageI18n(config.lang)).mount(main);

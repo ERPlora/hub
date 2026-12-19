@@ -638,8 +638,11 @@ msgstr "erplora.com no ha confirmado la conexión. En un momento «Tu número» 
 msgid "erplora.com did not confirm the disconnection. In a moment “Your number” will say it; if it is still connected, try again."
 msgstr "erplora.com no ha confirmado la desconexión. En un momento «Tu número» lo dirá; si sigue conectado, inténtalo de nuevo."
 
-msgid "erplora.com does not know this business: a demo cannot connect a WhatsApp number."
-msgstr "erplora.com no conoce este negocio: una demo no puede conectar un número de WhatsApp."
+msgid "A demo connects no WhatsApp number."
+msgstr "Una demo no puede conectar ningún número de WhatsApp."
+
+msgid "ERPlora does not recognise this business: contact ERPlora's support"
+msgstr "ERPlora no reconoce este negocio: contacta con el soporte de ERPlora"
 
 #, python-format
 msgid "Meta did not accept the connection: %(reason)s"

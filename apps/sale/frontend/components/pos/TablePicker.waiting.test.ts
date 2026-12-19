@@ -3,7 +3,7 @@
 // with nothing seated; the order reads Online orders' list by its name, so Sales does not require that app.
 import { describe, expect, it } from 'vitest';
 
-import { click } from '../../__tests__/mount-sale';
+import { click, settle } from '../../__tests__/mount-sale';
 import { setup, table, WAITER } from './__tests__/table-picker';
 import { DECIDER, ORDERS, orderPage, waitingOrder } from './__tests__/waiting-orders';
 import TableOrderSheet from './TableOrderSheet.vue';
@@ -40,6 +40,16 @@ describe('TablePicker: a table’s order from its QR', () => {
     expect(sheet().props('orders')).toEqual([m.order]);
     expect(m.tile().findComponent(WaitingMark).props()).toMatchObject({ blink: false, waiting: true });
     expect(m.open.value).toBe(true);
+  });
+
+  it('its order accepted, «Choose table» closes and hands the table’s check to the till', async () => {
+    const m = await withAnOrder();
+    await click(m.tile().element);
+    m.wrapper.findComponent(TableOrderSheet).vm.$emit('accepted', 'o7');
+    await settle();
+    expect(m.open.value).toBe(false);
+    expect(m.picker().emitted('accepted')).toEqual([['o7']]);
+    expect(m.picker().emitted('seated')).toBeUndefined();
   });
 
   it('stays one window at its root, with the order’s window inside: closing the picker takes its open window off the screen', async () => {

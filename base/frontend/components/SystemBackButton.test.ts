@@ -1,10 +1,12 @@
 // BASE-F05: base takes the installed app's Back button beside the pane (`chrome.background`) while a
 // person is signed in. Its layers are pinned in `lib/system-back.test.ts`; here, the wiring: on the root of an app a
 // press goes Home the way the menu's «Home» does, on Home it leaves the app, and the button is let go when the person
-// signs out (the component goes); in a browser nothing is registered.
+// signs out (the component goes); in a browser nothing is registered. With the assistant's panel open a press only
+// closes it: the panel is no Ionic overlay, so nothing else would (BASE-F92).
+import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { flush, mountBase } from '../__tests__/mount-base';
+import { flush, memoryStorage, mountBase } from '../__tests__/mount-base';
 import BackgroundChrome from './BackgroundChrome.vue';
 import SystemBackButton from './SystemBackButton.vue';
 
@@ -13,6 +15,7 @@ type BackHandler = (payload: unknown) => Promise<void>;
 
 afterEach(() => {
   delete (window as TauriWindow).__TAURI__;
+  installAssistant(undefined);
   document.body.innerHTML = '';
 });
 
@@ -52,6 +55,46 @@ describe('SystemBackButton (the installed app\'s Back button)', () => {
 
     expect(app.invoke).toHaveBeenCalledWith('plugin:erplora-android|leave_app');
     expect(m.ionRouter.handleNavigate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { screen: 'Home', path: '/', next: 'leaves the app' },
+    { screen: 'the root of an app', path: '/demo/items', next: 'goes Home' },
+  ])('on $screen with the assistant\'s panel open a press only closes it; the next one $next', async ({ path }) => {
+    installAssistant(createAssistant({ storage: memoryStorage(), openStorage: memoryStorage(), post: async () => undefined }));
+    const app = installedApp();
+    const m = await mountBase(SystemBackButton, { path, routes: ['/demo/items'] });
+    useAssistant().setOpen(true);
+    await flush();
+
+    await app.state.handler!({ canGoBack: false });
+    await flush();
+
+    expect(useAssistant().state.open).toBe(false);
+    expect(m.router.currentRoute.value.path).toBe(path);
+    expect(m.ionRouter.handleNavigate).not.toHaveBeenCalled();
+    expect(app.invoke).not.toHaveBeenCalledWith('plugin:erplora-android|leave_app');
+
+    await app.state.handler!({ canGoBack: false });
+    await flush();
+
+    if (path === '/') expect(app.invoke).toHaveBeenCalledWith('plugin:erplora-android|leave_app');
+    else expect(m.ionRouter.handleNavigate).toHaveBeenCalledWith('/', 'push', 'root', undefined);
+  });
+
+  it('the panel this device left open closes with the first press after a reload', async () => {
+    const openStorage = memoryStorage();
+    const left = createAssistant({ storage: memoryStorage(), openStorage, post: async () => undefined });
+    left.setOpen(true);
+    installAssistant(createAssistant({ storage: memoryStorage(), openStorage, post: async () => undefined }));
+    const app = installedApp();
+    await mountBase(SystemBackButton, { path: '/' });
+    await flush();
+
+    await app.state.handler!({ canGoBack: false });
+
+    expect(useAssistant().state.open).toBe(false);
+    expect(app.invoke).not.toHaveBeenCalledWith('plugin:erplora-android|leave_app');
   });
 
   it('lets go of the button when it goes (the person signs out)', async () => {

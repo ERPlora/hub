@@ -48,7 +48,7 @@ pantalla **y** el motor que las ejecuta. Sirve igual a la peluquería y al resta
 | Tareas programadas | `fire_due`, `resume_due` y `expire_questions` (`* * * * *`) y `prune` (`17 * * * *`), `collapse`, todas por demanda (`pending`: `flow.schedule.next_fire`, `flow.run.next_resume`, `flow.question.next_expiry` y `flow.run.next_prune`); las corre el worker, en cada negocio y con su ámbito |
 | Eventos | 18 propios (`flow.flow.*`, `flow.run.*`, `flow.draft.*`, `flow.secret.*` y `flow.question.*`; `events.py`); reacciona a los avisos de todas las apps activas (FLOW-F21) y a su propio `flow.run.parked` (FLOW-F27) |
 | De otras apps | el paso «Enviar un mensaje» usa las plantillas, los archivos de cabecera y el envío estrecho de la Bandeja de WhatsApp (`whatsapp_inbox.*`, por nombre) |
-| Migraciones | `0001_initial` … `0006_flowrun_error_reason` |
+| Migraciones | `0001_initial` … `0011_flow_without_search_text` |
 | Admin | Django admin en `hubs.erplora.com`: automatizaciones, ejecuciones, borradores, preguntas y secretos (sin su valor) |
 
 Las decisiones de diseño (una columna sin bifurcaciones, permisos por automatización releídos en cada paso, lo que

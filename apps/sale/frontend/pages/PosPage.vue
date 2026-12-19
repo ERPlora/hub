@@ -8,10 +8,9 @@
 // on the check), the sheets, the pre-bill, the checkout sheet and the sale's document after a whole charge, which offers
 // the next appointment (Appointments' operations only). With Services on (SALE-F38) the catalogue sells its services: a
 // fixed price goes straight to the check, any other asks its amount (ServicePriceSheet). With Tables on (SALE-F19) the
-// check's bar has «Choose table» and the heading the check's table, both through Tables' operations only (Sales does not
-// require Tables). `/sale/pos?order=<id>` (Appointments' «Charge», APPOINTMENT-F17) puts that check on the till as «Open
-// checks» does; until it is there with its customer the till only says it is opening it, and one that cannot be opened is
-// said in its place (`useLinkedCheck`). Nothing about money is decided here.
+// check's bar has «Choose table» and the heading the check's table, through Tables' operations only. `/sale/pos?order=<id>`
+// (Appointments' «Charge», APPOINTMENT-F17) puts that check on the till as «Open checks» does; until it is there with its
+// customer the till only says it is opening it, or why it cannot (`useLinkedCheck`). Nothing about money is decided here.
 import type { AllergenCode } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toast, toastError, toastSuccess, toastWarning, useSession, useSystemBack } from '@erplora/ui/shell';
@@ -766,6 +765,7 @@ onMounted(() => {
         :seat="seatOfCheck"
         :parked="parkedOfCheck"
         @seated="onSeated"
+        @accepted="resume({ id: $event })"
       />
       <PrebillModal
         v-if="prebillOpen && order"

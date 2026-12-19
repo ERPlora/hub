@@ -1,12 +1,10 @@
 <script setup lang="ts">
 // «Linked orders» of a card (CUSTOMER-F19): a server-side table of the orders the till linked to this customer (the
 // open check, the cart), the latest first, each as Sales names it and when it was linked; live.
-import { DataTable, type DataTableColumn, EmptyState, formatDateTime } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, EmptyState, formatDateTime, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { OrderRow } from '../operations/orders';
 
 const props = defineProps<{ customerId: string }>();
@@ -15,7 +13,6 @@ const { t, locale } = useCustomerI18n();
 
 const list = useServerTable({ sort: '-linked_at' });
 const live = useLiveList('customer.order.list', () => ({ customer_id: props.customerId }), () => list.windows.value);
-list.followResult(live.data);
 
 const columns = computed<DataTableColumn<OrderRow>[]>(() => [
   { key: 'name', label: t('customer.orders.columns.order'), format: (_, row) => row.name ?? '—' },

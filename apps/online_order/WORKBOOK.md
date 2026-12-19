@@ -386,7 +386,8 @@ Pasos:
    sin salir de Vender, con los mismos **Aceptar** y **Rechazar**. Con «Aceptar los pedidos automáticamente» encendido
    no espera: abre la cuenta de la mesa él solo, como al aceptarlo, sin camarero.
 3. Pulsa **Aceptar**, en Pedidos o en la ventana de la mesa en Vender: se abre la cuenta de la mesa, como al sentar a alguien en Mesas, entran las líneas con los
-   precios de Ventas y se mandan a cocina; el pedido sale de la lista.
+   precios de Ventas y se mandan a cocina; el pedido sale de la lista. Desde Vender, esa cuenta queda además en el TPV,
+   para seguir atendiendo la mesa.
 4. O pulsa **Rechazar** y confirma: el pedido sale de la lista, la cuenta de la mesa no cambia y la mesa vuelve a como
    estaba (Disponible o Reservada), si no espera otro pedido suyo.
 5. Cobrada o anulada la cuenta, el siguiente pedido de esa mesa vuelve a esperar.
@@ -919,7 +920,7 @@ más.
 - **Decidir el pedido desde la mesa en Vender** es de Ventas, que tampoco requiere esta app: mientras está activa y la
   persona puede ver sus pedidos, «Elegir mesa» y el botón de mesa leen `online_order.order.list` por su nombre (los de
   canal `dine_in`), y la ventana de la mesa llama a `online_order.order.accept` y `.reject` con la sesión de quien
-  atiende. Que una mesa ya se ha tocado en ese dispositivo (deja de parpadear) vive en la pestaña, no en el servidor.
+  atiende; al aceptar, el TPV pone en pantalla la cuenta que devuelve (`sale_order_id`). Que una mesa ya se ha tocado en ese dispositivo (deja de parpadear) vive en la pestaña, no en el servidor.
 - Con «Aceptar los pedidos automáticamente» encendido, el envío mete el pedido en la cuenta de la mesa por el mismo
   `into_check`, y si no la hay la abre `table.session.open` con `order_caller(ctx)` más `table.add_session` y
   `sale.add_sale`. La mesa se abre sin camarero (`actor` vacío solo para abrirla): nadie del personal la ha sentado, y
@@ -1039,7 +1040,7 @@ más.
   herramientas antes que las de Citas («acepta lo que pidió Lola»), Ventas («¿aceptamos el cheque gourmet?», «cuentas
   aparcadas») y Personal («las ausencias que he pedido»).
 - La pantalla de los QR lee todas las mesas de una vez, hasta 1000, en ventanas de 100
-  (`base/frontend/lib/live-all-rows.ts`), porque la hoja las imprime todas. El QR se dibuja en el navegador con
+  (`useLiveAllRows` de `@erplora/ui/components`), porque la hoja las imprime todas. El QR se dibuja en el navegador con
   `qrcode` (como el QR de la factura del tique) desde la dirección que da `online_order.qr_code.list`, así que no hace
   falta otra lectura; la hoja se imprime con `base/frontend/lib/print.ts`, que en la app instalada la manda a su
   pantalla de imprimir. «Generar los QR que faltan» llama a `online_order.qr_code.regenerate` una vez por mesa, en

@@ -3,25 +3,21 @@
 // «An approval is needed» lets a manager approve it with their PIN on this very device, and the command is repeated
 // once. Where an ordinary door comes first (a discount within the maximum, an empty check), `throughManager` tries it
 // and, refused with the code of the manager's action, takes the manager's door: directly for whoever holds the
-// permission, through the approval for anybody else. `mayBegin` tells it before an action begins.
+// permission, through the approval for anybody else. `mayBegin` stops an action the role says no to before it begins.
 import { ApiError } from '@erplora/ui/sdk';
-import { toastError, toastInfo } from '@erplora/ui/shell';
+import { toastError } from '@erplora/ui/shell';
 
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import type { Access } from '../../../../base/frontend/lib/use-access';
 
 export { withApproval };
 
-/** Whether an action begins for whoever asks for it, said first: what their role says no to does not, and what it
- *  leaves to a manager begins knowing that one will have to approve it. */
-export function mayBegin(access: Access, words: { no: string; approval: string }): boolean {
-  if (access === 'no') {
-    toastError(words.no);
-    return false;
-  }
-  // At the top edge: the window that opens has its button at the bottom one.
-  if (access === 'approval') toastInfo(words.approval, { position: 'top' });
-  return true;
+/** Whether an action begins for whoever asks for it: what their role says no to does not, and `refusal` is said. What
+ *  it leaves to a manager begins, and the window that opens says so for as long as it is open. */
+export function mayBegin(access: Access, refusal: string): boolean {
+  if (access !== 'no') return true;
+  toastError(refusal);
+  return false;
 }
 
 export async function throughManager<T>(

@@ -2,9 +2,9 @@
 // notes, live; opening it leaves it read, and so does an email arriving while it is open; each change it asks for keeps
 // its refusal, which the window says.
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
+import { useLiveList } from '@erplora/ui/components';
 import { computed, ref, watch } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import type { AssignIn, LinkCustomerIn, MoveIn, SetStatusIn } from '../operations/conversations';
 
 const PAGE = 50;

@@ -21,6 +21,7 @@ import {
   writeMessage,
 } from '../__tests__/mount-chat';
 import { BLOCK, CONVERSATION, conversationRow, message, UNBLOCK } from '../__tests__/team';
+import FilePreview from '../../../../base/frontend/components/FilePreview.vue';
 import type { ConversationOut } from '../operations';
 import TeamConversation from './TeamConversation.vue';
 import source from './TeamConversation.vue?raw';
@@ -28,11 +29,14 @@ import source from './TeamConversation.vue?raw';
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/confirm-spy')).componentsWithConfirmSpy(importOriginal));
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<object>()), toastError }));
+const saveFile = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('../../../../base/frontend/lib/download', async (importOriginal) => ({ ...(await importOriginal<object>()), saveFile }));
 
 const GET = 'chat.conversation.get';
 const MESSAGES = 'chat.message.list';
 const SEND = '/api/chat/messages/send';
 const STATUS = '/api/chat/conversations/set_status';
+const FILE = '/api/chat/attachments';
 const ANSWER = message('m9', { author: 'agent', author_name: 'Marta', text: 'Sí, a las 10' });
 
 async function setup(row: ConversationOut = conversationRow(), options: BusinessMountOptions = {}) {
@@ -119,6 +123,63 @@ describe('TeamConversation', () => {
     await settle();
     expect(opening.defaultPrevented).toBe(true);
     expect(toastError).toHaveBeenCalledTimes(1);
+  });
+
+  describe('a photo of the thread', () => {
+    const PHOTO = { id: 'a1', name: 'color.jpg', content_type: 'image/jpeg', size: 1200 };
+    const CAME: [number, unknown] = [200, { filename: 'color.jpg', content_type: 'image/jpeg', content_base64: 'AAEC' }];
+
+    async function withPhoto() {
+      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:hub/1');
+      const s = await setup();
+      s.answerBy({ [FILE]: CAME });
+      await s.result(MESSAGES, { messages: [message('m2', { attachments: [PHOTO] })], has_more: false }, {}, 2);
+      await settle();
+      const viewer = () => s.wrapper.findComponent(FilePreview);
+      const pressed = new MouseEvent('click', { bubbles: true, cancelable: true });
+      s.find('support-chat-image').element.dispatchEvent(pressed);
+      await settle();
+      return { ...s, viewer, pressed };
+    }
+
+    it('opens in the viewer over the page, which its link never leaves', async () => {
+      const s = await withPhoto();
+      expect(s.pressed.defaultPrevented).toBe(true);
+      expect(s.viewer().props()).toMatchObject({ open: true, url: 'blob:hub/1', file: { name: 'color.jpg', preview: 'image' } });
+      s.viewer().vm.$emit('close');
+      await settle();
+      expect(s.viewer().props('open')).toBe(false);
+      expect(s.find('support-chat').exists()).toBe(true);
+    });
+
+    it('and a video the thread could not play opens there as a video', async () => {
+      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:hub/2');
+      const s = await setup();
+      const video = { id: 'a2', name: 'pelo.mp4', content_type: 'video/mp4', size: 9000 };
+      s.answerBy({ [FILE]: [200, { filename: 'pelo.mp4', content_type: 'video/mp4', content_base64: 'AAEC' }] });
+      await s.result(MESSAGES, { messages: [message('m2', { attachments: [video] })], has_more: false }, {}, 2);
+      await settle();
+      s.wrapper.findComponent(SupportChat).vm.$emit('openAttachment', video, new MouseEvent('click', { cancelable: true }));
+      await settle();
+      expect(s.wrapper.findComponent(FilePreview).props()).toMatchObject({ open: true, url: 'blob:hub/2', file: { preview: 'video' } });
+    });
+
+    it('is saved from the viewer with its name', async () => {
+      const s = await withPhoto();
+      s.viewer().vm.$emit('download');
+      await settle();
+      expect(saveFile).toHaveBeenCalledTimes(1);
+      expect(saveFile.mock.calls[0].slice(0, 2)).toEqual(['color.jpg', expect.any(Blob)]);
+    });
+
+    it('that cannot be saved says why in a toast', async () => {
+      const s = await withPhoto();
+      toastError.mockClear();
+      s.answerBy({ [FILE]: [404, { code: 'chat.attachment_gone', message: 'This file is no longer available.' }] });
+      s.viewer().vm.$emit('download');
+      await settle();
+      expect(toastError).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('with no answer left, says so above the box and sends nothing, keeping what was written', async () => {

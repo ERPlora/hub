@@ -1490,7 +1490,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   `tests/test_integration_apps.py` (Clientes, Ventas y Tareas de verdad) y `tests/test_concurrency.py`.
 - **Modelos**: `Flow` (nombre, encendida, disparador aplanado —`trigger_kind`, `trigger_event`,
   `trigger_filter`, `schedule`, `run_at`, `next_fire_at`—, `steps`, `grants`, `version`, `language`,
-  `search_text`, borrado lógico `deleted_at`), `FlowRun` (versión y copia de los pasos con que empezó,
+  borrado lógico `deleted_at`), `FlowRun` (versión y copia de los pasos con que empezó,
   `trigger_key` único por automatización, `input`, `status`, `step_index`, `log`, `outputs`, `read_ids`,
   error, `resume_at`, `chain`), `Draft`, `Secret` (nombre único y valor sellado, FLOW-F26) y `Question` (FLOW-F28:
   ejecución y paso únicos, texto ya rellenado, `role`, `on_no`, `on_timeout`, `expires_at`, `status`, quién
@@ -1885,7 +1885,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
 - `frontend/routes.ts`: `/flow/automations` (lista, borradores y galería; `?template=` abre una
   tarjeta), `/flow/automations/new` (`?draft=` carga un borrador), `/flow/automations/:id` (`?tab=`) y
   `/flow/automations/guide` (la guía cuelga de la entrada del menú, como toda pantalla de una app).
-- La lista es `DataTable` en servidor con `useLiveList`/`useServerTable` comunes del Hub (`base/frontend/lib/`), casillas
+- La lista es `DataTable` en servidor con `useLiveList`/`useServerTable` de `@erplora/ui/components`, casillas
   y acciones de fila;
   `AutomationsPage` la monta siempre y la oculta (`v-show`) sin automatizaciones, para que su suscripción vaya
   en el único flujo vivo de la página: montada al llegar el recuento, el SDK cerraría el flujo y abriría otro

@@ -20,8 +20,8 @@ Al registrarlos, cambiar a la vez `apps.py` (`icon` y `navigation`), y sus tests
 
 ## Piezas compartidas que viven copiadas en la app
 
-- **Tabla de servidor viva**: llegó como pieza común del Hub, `useServerTable` y `useLiveList`
-  (`base/frontend/lib/server-table.ts` y `live-list.ts`). Siguen copiados `frontend/composables/useT.ts` y
+- **Tabla de servidor viva**: llegó como pieza común, `useServerTable` y `useLiveList` de
+  `@erplora/ui/components`. Siguen copiados `frontend/composables/useT.ts` y
   `frontend/components/PageNotices.vue`, de los de `apps/service`.
 - **Dinero**: llegó (hub#924, parte 2): «Nuevo pago» usa el `MoneyInput` de `@erplora/ui/components` y la
   página y la ventana leen con `parseMoney(text, { money })`; la copia de la app (`frontend/lib/money.ts` y
