@@ -16,6 +16,7 @@ import {
   formatDateTime,
   InlineFeedback,
   useConfirm,
+  useLiveAllRows,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
@@ -27,7 +28,6 @@ import type { TableCodeOut } from '../operations';
 import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { qrCardsAsked, useQrCardsPdf } from '../../../../base/frontend/lib/qr-cards';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
@@ -132,24 +132,25 @@ function downloadPdf(): void {
   void pdf.download(qrCardsAsked(CARDS, cardsOf(listedIds())));
 }
 
-/** The window of the cards: which tables it shows (null: every one) and its name; none while it is closed. */
-const cardsWindow = ref<{ tableIds: string[] | null; title: string } | null>(null);
-const windowParams = computed(() => cardsOf(cardsWindow.value?.tableIds ?? null));
+const windowOpen = ref(false);
+/** The cards in the window: their tables (null: every one) and its name. They stay as it closes, still on view while
+ *  it leaves. */
+const windowCards = ref<{ tableIds: string[] | null; title: string }>({ tableIds: null, title: '' });
+const windowParams = computed(() => cardsOf(windowCards.value.tableIds));
 /** One table's card shows alone; several, on their sheet. */
-const windowSheet = computed(() => cardsWindow.value?.tableIds?.length !== 1);
-const windowOpen = computed({
-  get: () => cardsWindow.value !== null,
-  set: (open: boolean) => {
-    if (!open) cardsWindow.value = null;
-  },
-});
+const windowSheet = computed(() => windowCards.value.tableIds?.length !== 1);
+
+function openWindow(tableIds: string[] | null, title: string): void {
+  windowCards.value = { tableIds, title };
+  windowOpen.value = true;
+}
 
 function printSheet(): void {
-  cardsWindow.value = { tableIds: listedIds(), title: t('online_order.sheet.title') };
+  openWindow(listedIds(), t('online_order.sheet.title'));
 }
 
 function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
-  if (actionId === 'view') cardsWindow.value = { tableIds: [row.table_id], title: t('online_order.qrCodes.window.table', { number: row.number }) };
+  if (actionId === 'view') openWindow([row.table_id], t('online_order.qrCodes.window.table', { number: row.number }));
   else void regenerate(row);
 }
 </script>
@@ -247,7 +248,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
       v-model:open="windowOpen"
       :source="CARDS"
       :params="windowParams"
-      :title="cardsWindow?.title ?? ''"
+      :title="windowCards.title"
       testid="online-order-qr-window"
       :sheet="windowSheet"
     />

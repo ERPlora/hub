@@ -19,7 +19,7 @@ from apps.flow.queries.recipe_flows import built_flow, recipe_flow
 from apps.flow.schemas.flows import CreateIn, FlowOut
 from apps.flow.schemas.recipe_flows import BuiltRecipeIn, RecipeEnabledOut, RecipeRefIn
 
-from .flow_document import _apply_trigger, _next_fire, refresh_search_text
+from .flow_document import _apply_trigger, _next_fire
 from .flows import _switch
 from .writes import _actor, beyond_caller
 
@@ -47,7 +47,6 @@ def _apply_recipe(ctx: OperationContext, flow: Flow, recipe: recipes.Recipe, now
     flow.next_fire_at = _next_fire(flow, now)
     flow.language = ctx.language
     flow.updated_by = _actor(ctx)
-    refresh_search_text(flow)
     return before != (flow.trigger_kind, flow.trigger_event, flow.trigger_filter, flow.schedule, flow.run_at, flow.steps)
 
 

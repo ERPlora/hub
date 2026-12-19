@@ -2,9 +2,8 @@
 // the filters and the order, in pages of 50; anything that changes which rows there are starts again from the first
 // page. The unread conversations of each view come with every page, whatever the search and the filters.
 import { computed, ref, watch } from 'vue';
+import { useLiveList, useTablePages } from '@erplora/ui/components';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useTablePages } from '../../../../base/frontend/lib/server-table';
 import type { ConversationListIn, ListOrder, ViewName } from '../operations/conversations';
 
 /** The filters of the list, as the server takes them. */
@@ -35,7 +34,6 @@ export function useInboxList() {
   });
 
   const live = useLiveList('email_inbox.conversation.list', () => query.value, () => windows.windows.value);
-  windows.followResult(live.data);
 
   const filtered = computed(() => search.value.trim() !== '' || Object.keys(filters.value).length > 0);
 

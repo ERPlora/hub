@@ -5,7 +5,7 @@
 // says the category charges today (`tax_rate_pct`). Whoever may change the till settings gets «+», «Edit»
 // (also a tap on the row) and «Delete» (confirmed with «Delete section»); anyone else sees the
 // list read-only. A section open in its window has an address of its own. Changes arrive through the stream (no refetch).
-import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, useRecordWindow } from '@erplora/ui/components';
+import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
@@ -18,8 +18,6 @@ import { useTaxName } from '../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../composables/useT';
 import type { DepartmentListIn, DepartmentOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('sale');
 
@@ -34,7 +32,6 @@ const { confirm } = useConfirm();
 // `search` of DepartmentListIn takes 60 characters.
 const table = useServerTable({ sort: 'sort_order', sortForm: 'split', maxSearch: 60 });
 const { data: result, status, error, refresh } = useLiveList('sale.department.list', () => table.query.value as DepartmentListIn, () => table.windows.value);
-table.followResult(result);
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));

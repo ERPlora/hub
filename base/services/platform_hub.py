@@ -47,11 +47,16 @@ def platform_hub_rename(ctx: OperationContext, data: HubGetIn) -> dict:
     return hub_answer(hub)
 
 
-def people_only(data: HubStateIn) -> HubStateIn:
-    """erplora.com's photo of ERPlora's own hub with nothing but its people and its version: that hub has no plan nor
-    anything to pay there, so nothing else of a photo is kept or applied, whatever it says."""
-    kept = {"members": data.photo["members"]} if "members" in data.photo else {}
-    return HubStateIn(id=data.id, version=data.version, members=data.members, photo=kept)
+#: What erplora.com says of ERPlora's own hub. It has no plan nor anything to pay there, so the rest of a photo is not
+#: its own.
+SAID_OF_PLATFORM_HUB = ("members", "whatsapp")
+
+
+def people_and_whatsapp(data: HubStateIn) -> HubStateIn:
+    """erplora.com's photo of ERPlora's own hub with nothing but its people, its WhatsApp number and its version: nothing
+    else of a photo is kept or applied, whatever it says."""
+    kept = {name: data.photo[name] for name in SAID_OF_PLATFORM_HUB if name in data.photo}
+    return HubStateIn(id=data.id, version=data.version, members=data.members, whatsapp=data.whatsapp, photo=kept)
 
 
 def refuse_platform_hub(hub: Hub) -> None:

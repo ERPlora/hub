@@ -234,6 +234,7 @@ def preview(ctx: OperationContext, params: PreviewIn) -> dict:
                 "tax_amount": out.tax_amount,
                 "line_total": out.line_total,
                 "modifiers": [] if is_child(line) else folded_names(line),
+                "notes": line.notes,
                 "is_child": is_child(line),
                 "combo_name": combo_name(line),
                 "components": [dish_name(dish) for dish in dishes_of(line) if getattr(line, "dish", None) is None],

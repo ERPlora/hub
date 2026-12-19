@@ -68,7 +68,8 @@
       "eraseError": "Could not erase the data of this number",
       "actionError": "Could not save the change",
       "windowOpenUntil": "You can write freely until {time}.",
-      "windowClosed": "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to them with an approved template."
+      "windowClosed": "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to them with an approved template.",
+      "neverWrote": "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved template. Once they reply, you can write to them freely for 24 hours."
     },
     "thread": {
       "label": "Messages",

@@ -50,6 +50,15 @@ export const topbarMore = (page: Page): Locator => shown(page).locator('[data-te
 export const topbarMoreMenu = (page: Page): Locator =>
   page.locator('ion-popover:not(.overlay-hidden) [data-testid=topbar-more-menu]');
 
+/** Home's rows of «⋮» on a narrow page, in order: «My apps», the assistant, the help and the chat, which `a` has on. */
+export const HOME_ROWS_OF_MORE = ['topbar-more-apps', 'assistant-button', 'help-button', 'chat-bar-button'];
+
+/** The rows of the open «⋮», in order, as `data-testid`s. */
+export const rowsOfOpenMore = (page: Page): Promise<(string | null)[]> =>
+  topbarMoreMenu(page)
+    .locator('ion-button')
+    .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-testid')));
+
 /** What opens «My apps» on the bar of the screen on view: its ⠿ button, or «⋮» on a narrow page. */
 export const appsDoor = (page: Page): Locator => topbar(page).locator(MY_APPS_DOOR);
 

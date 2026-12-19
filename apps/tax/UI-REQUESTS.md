@@ -4,7 +4,7 @@ Lo que las páginas de Impuestos necesitan de `@erplora/ui` y todavía no está.
 más parecido que ya existe (dicho en cada punto); se cambia en cuanto llegue.
 
 Queda abierta una petición, la de los formateadores de porcentaje y de fecha (`tax:ui-percent-date-format`); su
-sustituto funciona y ningún flujo está roto. La tabla de servidor viva ya no se pide: es la común del Hub (abajo).
+sustituto funciona y ningún flujo está roto. La tabla de servidor viva ya no se pide: es la común de `@erplora/ui` (abajo).
 
 ## Formateadores de porcentaje y de fecha
 
@@ -20,7 +20,7 @@ sustituto funciona y ningún flujo está roto. La tabla de servidor viva ya no s
   `ion:arrow-undo-outline`: los llevan las pestañas, el menú y las acciones de Reglas.
 - `Combo` (el `ok-combo` del producto actual): el País y la Categoría de las altas de regla y de alias;
   el `SearchSelect` propio se ha borrado.
-- La tabla de servidor viva, `useServerTable` y `useLiveList`: son los comunes del Hub (`base/frontend/lib/`), y
+- La tabla de servidor viva, `useServerTable` y `useLiveList`: son los de `@erplora/ui/components`, y
   las copias de la app se han borrado.
 - Los filtros de columna en el embudo del `DataTable` (hub#27) y la tabla a altura completa (`fill`,
   hub#24): el `FilterPanel` propio se ha borrado; el selector Estado de Reglas sigue fuera del embudo

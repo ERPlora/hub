@@ -68,7 +68,8 @@
       "eraseError": "No se pudieron borrar los datos de este número",
       "actionError": "No se pudo guardar el cambio",
       "windowOpenUntil": "Puedes escribir libremente hasta el {time}.",
-      "windowClosed": "Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja escribirle con una plantilla aprobada."
+      "windowClosed": "Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja escribirle con una plantilla aprobada.",
+      "neverWrote": "Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle primero con una plantilla aprobada. Cuando conteste podrás escribirle libremente durante 24 horas."
     },
     "thread": {
       "label": "Mensajes",

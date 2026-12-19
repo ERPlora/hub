@@ -3,14 +3,12 @@
 // (`kitchen.log.list`): what happened in the kitchen, newest first — Action, Ticket (its number), Dish, Who
 // («System» for what the platform did: the kitchen by itself, an automation, a recovery), Notes (a reason) and When (the business's date and time) —,
 // «Search ticket or notes…» and a filter by action, 50 a page.
-import { DataTable, type DataTableColumn, type DataTableFilters, EmptyState } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, type DataTableFilters, EmptyState, useLiveList, useServerTable } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDateTime } from '../lib/format';
 import type { LogAction } from '../operations/fields';
@@ -56,7 +54,6 @@ const listParams = computed(() => ({
   sort: table.query.value.sort as LogSort,
 }));
 const { data: result, status, error, refresh } = useLiveList('kitchen.log.list', () => listParams.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<LogOut>[]>(() => [

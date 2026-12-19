@@ -11,12 +11,11 @@
 // flow: WHATSAPP_INBOX-F05, WHATSAPP_INBOX-F30
 import { expect, type Page, test } from '@playwright/test';
 
-import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
-import { shown, THREE_SIZES } from './page-on-view';
+import { shown } from './page-on-view';
 import { psql } from './psql';
-import { allowsTheClipboard, copiesItsLink, entries, modal, newTab, opensAsItsPage, opensInItsWindow, rowOf } from './record-address-helpers';
+import { allowsTheClipboard, modal, opensAsItsPage, opensInItsWindow, opensUnderItsParameter, rowOf } from './record-address-helpers';
 import { A } from './stack';
 import { cleanUp as cleanWhatsApp, e2ePhone, keepPhoto, pushChannel, receive, restorePhoto, template } from './whatsapp-helpers';
 
@@ -133,39 +132,16 @@ test('WHATSAPP_INBOX-F05: an open conversation keeps its address, copies its lin
   const contact = `${TAG} ${stamp()}`;
   const { conversation_id: id } = receive(e2ePhone(), 'Hola', contact);
   await login(page, A, '/whatsapp_inbox/inbox');
-  const panel = (tab: Page) => shown(tab).locator('[data-testid=whatsapp-inbox-detail]');
-  const opened = (tab: Page) => expect(panel(tab).locator('[data-testid=whatsapp-inbox-detail-name]')).toHaveText(contact);
-  const close = (tab: Page) => panel(tab).locator('[data-testid=whatsapp-inbox-detail-close]').click();
-  const row = rowOf('whatsapp-inbox', id);
-  for (const size of THREE_SIZES) {
-    await page.setViewportSize(size);
-    await page.goto(`${A}/whatsapp_inbox/inbox?search=${encodeURIComponent(contact)}`);
-    await row(page).click();
-    await opened(page);
-    await expect(page).toHaveURL(new RegExp(`[?&]conversation=${id}$`));
-    await capture(page, `RECORD-ADDRESS-conversation-${size.label}`);
-    await copiesItsLink(page, 'whatsapp-inbox-detail-copy-link');
-    const link = page.url();
-
-    // Opening it added a step in front of the searched list: Back lands on that list, which a replaced entry would not.
-    await page.goBack();
-    await expect(panel(page)).toBeHidden();
-    await expect(page).not.toHaveURL(/conversation=/);
-    await expect(page).toHaveURL(/[?&]search=/);
-    await page.goForward();
-    await opened(page);
-    await close(page);
-    await expect(panel(page)).toBeHidden();
-    await expect(page).not.toHaveURL(/conversation=/);
-
-    const shared = await newTab(context, link, size);
-    await opened(shared);
-    const behind = await entries(shared);
-    await close(shared);
-    await expect(panel(shared)).toBeHidden();
-    await expect(shared).not.toHaveURL(/conversation=/);
-    await expect(row(shared)).toBeVisible();
-    expect(await entries(shared)).toBe(behind);
-    await shared.close();
-  }
+  const pane = (tab: Page) => shown(tab).locator('[data-testid=whatsapp-inbox-detail]');
+  await opensUnderItsParameter(page, context, {
+    list: `${A}/whatsapp_inbox/inbox?search=${encodeURIComponent(contact)}`,
+    param: 'conversation',
+    id,
+    row: rowOf('whatsapp-inbox', id),
+    pane,
+    shows: (tab) => expect(pane(tab).locator('[data-testid=whatsapp-inbox-detail-name]')).toHaveText(contact),
+    copy: 'whatsapp-inbox-detail-copy-link',
+    close: 'whatsapp-inbox-detail-close',
+    shot: 'conversation',
+  });
 });

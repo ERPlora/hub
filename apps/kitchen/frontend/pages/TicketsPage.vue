@@ -12,7 +12,9 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -25,8 +27,6 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TicketDetailModal from '../components/TicketDetailModal.vue';
 import TicketFormModal from '../components/TicketFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDateTime, formatMoney, useBusinessMoney } from '../lib/format';
 import type { OrderType, Priority, TicketStatus } from '../operations/fields';
@@ -73,7 +73,6 @@ function onFilters(now: DataTableFilters): void {
 /** What the list is asked with now: its search, its order and its filters, never its page. */
 const listParams = computed(() => ({ ...table.query.value, ...query.value }));
 const { data: result, status, error, refresh } = useLiveList('kitchen.ticket.list', () => listParams.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const options = (values: readonly string[], prefix: string) => values.map((value) => ({ value, label: t(`${prefix}.${value}`) }));

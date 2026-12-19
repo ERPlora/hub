@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Images, audio and video load from the hub's own address (`/api/files/raw`, with the session), never from the bucket.
+// Images, audio and video load from the hub's own address (`/api/files/raw`, with the session), never from the bucket;
+// a page that already holds one (a conversation's photo) gives its address instead (`url`).
 // Other previewable files are fetched through the SDK and drawn here, never painted as HTML: a PDF with pdf.js (its
 // first 30 pages), a text as text, a CSV or each sheet of a spreadsheet as a table, a JSON as a tree that folds and a
 // Word document as its formatted text. A spreadsheet or document over `OFFICE_PREVIEW_MAX_BYTES` is never fetched.
@@ -33,11 +34,18 @@ import FileDocument from './FileDocument.vue';
 import FileJsonTree from './FileJsonTree.vue';
 import FileSheets from './FileSheets.vue';
 
-const props = defineProps<{ file: FileItem | null; open: boolean }>();
+const props = defineProps<{
+  file: PreviewedFile | null;
+  open: boolean;
+  /** Where the page already holds the image, audio or video, in place of Files' address. */
+  url?: string;
+}>();
 const emit = defineEmits<{ close: []; download: [] }>();
 
 const { t, locale } = useBaseI18n();
 
+/** What the viewer needs of a file: one of Files, or one a page holds. */
+type PreviewedFile = Pick<FileItem, 'path' | 'name' | 'size' | 'content_type' | 'preview'>;
 /** `error`: the file did not arrive; `damaged`: it arrived and could not be read; `tooLarge`: not read, too big. */
 type State = 'loading' | 'ready' | 'error' | 'damaged' | 'tooLarge';
 /** What the preview fetches and draws itself (the rest loads from its address, or is not shown). */
@@ -63,10 +71,10 @@ let loading = 0;
 
 const kind = computed(() => (props.file ? viewerOf(props.file) : ''));
 const maxOffice = computed(() => formatSize(OFFICE_PREVIEW_MAX_BYTES, locale.value));
-const inlineUrl = computed(() => (props.file ? rawUrl(props.file.path, true) : ''));
+const inlineUrl = computed(() => props.url || (props.file ? rawUrl(props.file.path, true) : ''));
 const zoomable = computed(() => kind.value === 'image' || kind.value === 'pdf');
 
-async function load(file: FileItem): Promise<void> {
+async function load(file: PreviewedFile): Promise<void> {
   const mine = ++loading;
   state.value = 'loading';
   text.value = '';
@@ -108,7 +116,7 @@ async function load(file: FileItem): Promise<void> {
 }
 
 /** Reads `blob` as `viewer` shows it, unless a later file took over (`mine`). */
-async function draw(viewer: string, file: FileItem, blob: Blob, mine: number): Promise<void> {
+async function draw(viewer: string, file: PreviewedFile, blob: Blob, mine: number): Promise<void> {
   if (viewer === 'pdf' || OFFICE.includes(viewer)) {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     if (viewer === 'pdf') {
@@ -380,6 +388,13 @@ function mediaFailed(): void {
 .file-preview {
   --width: min(1100px, 94vw);
   --height: min(860px, 92%);
+}
+
+/* Over another window (a conversation) too, as FormModal: Ionic drops the backdrop and the shadow of a modal opened over
+   another one, and what is behind would show around this one as if it were part of it. */
+ion-modal.modal-default.show-modal ~ .file-preview.modal-default {
+  --backdrop-opacity: var(--ion-backdrop-opacity, 0.4);
+  --box-shadow: var(--ep-shadow-modal);
 }
 
 .file-preview-head {

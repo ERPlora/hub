@@ -419,10 +419,15 @@ test('the employee opens and downloads, and changes nothing', async ({ browser }
     if (process.env.E2E_SAVE_STORAGE_STATE) await owner.context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
     await upload(owner.page, [{ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from(NOTE) }]);
     await expect(item(owner.page, 'notes.txt')).toBeVisible();
+    expect((await api(owner.context, A, 'POST', '/files/folder', { parent: '', name: 'Invoices' })).status).toBe(200);
+    await expect(item(owner.page, 'Invoices').locator('[data-testid="files-item-actions"]')).toBeVisible();
 
     const page = employee.page;
     await page.goto(`${A}/files`);
     await expect(item(page, 'notes.txt')).toBeVisible();
+    // Nothing to do with a folder but open it: no «⋮», which would open an empty menu.
+    await expect(item(page, 'Invoices')).toBeVisible();
+    await expect(item(page, 'Invoices').locator('[data-testid="files-item-actions"]')).toHaveCount(0);
     await expect(testid(page, 'files-upload')).toHaveCount(0);
     await expect(testid(page, 'files-new-folder')).toHaveCount(0);
     await item(page, 'notes.txt').locator('[data-testid="files-item-actions"]').click();

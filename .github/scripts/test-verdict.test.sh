@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests of how test.yml lets a branch skip the frontend job, the browser smoke and the text walk: they wait for the job
-# select and run only when it says the branch reaches them (scripts/affected_tests.py, its outputs frontend and
+# Tests of how test.yml lets a branch skip the jobs frontend and vitest, the browser smoke and the text walk: they wait
+# for the job select and run only when it says the branch reaches them (scripts/affected_tests.py, its outputs frontend and
 # screens), and the check main requires, "test / test", passes with them skipped only then. Any other skipped, failed or
 # cancelled job turns it red.
 # The verdict is the step "Every test job passed" of test.yml, run here as GitHub runs it, with bash.
@@ -30,16 +30,16 @@ def check(name, ok):
     failures += not ok
 
 
-for name in ("frontend", "smoke"):
+for name in ("frontend", "vitest", "smoke"):
     job = jobs.get(name, {})
     check(f"{name} waits for select and runs only when select says the branch reaches it",
           job.get("needs") in ("select", ["select"]) and job.get("if") == "${{ needs.select.outputs.frontend == 'true' }}")
 check("select hands on whether the branch reaches the frontend",
       (jobs.get("select", {}).get("outputs") or {}).get("frontend") == "${{ steps.affected.outputs.frontend }}")
 verdict = next((step for step in jobs.get("test", {}).get("steps", []) if step.get("name") == "Every test job passed"), {})
-check("test lets through only the skips of select, frontend's, smoke's and screens'",
+check("test lets through only the skips of select, frontend's, vitest's, smoke's and screens'",
       (verdict.get("env") or {}).get("SKIPPED_BY_SELECTION")
-      == "${{ format('{0} {1}', needs.select.outputs.frontend == 'false' && 'frontend smoke' || '', "
+      == "${{ format('{0} {1}', needs.select.outputs.frontend == 'false' && 'frontend vitest smoke' || '', "
       "needs.select.outputs.screens == '[]' && 'screens' || '') }}")
 pathlib.Path(sys.argv[2]).write_text(str(verdict.get("run", "exit 1")))
 sys.exit(1 if failures else 0)
@@ -66,30 +66,35 @@ fails() {
 
 names_the_failure() {  # a red verdict says which job did not pass
   local said
-  said="$(SKIPPED_BY_SELECTION="frontend smoke" RESULTS="${all/smoke=success/smoke=failure}" bash "$step" 2>&1 || true)"
+  said="$(SKIPPED_BY_SELECTION="frontend vitest smoke" RESULTS="${all/smoke=success/smoke=failure}" bash "$step" 2>&1 || true)"
   [[ "$said" == *"::error::"*"smoke=failure"* ]]
 }
 
-all="select=success python=success frontend=success scripts=success smoke=success screens=success reports_runner=success"
+all="select=success python=success frontend=success vitest=success scripts=success smoke=success screens=success reports_runner=success"
 server_only="${all/frontend=success/frontend=skipped}"
+server_only="${server_only/vitest=success/vitest=skipped}"
 server_only="${server_only/smoke=success/smoke=skipped}"
 
 check "every job passed: green" passes " " "$all"
 check "screens skipped because the branch changes no interface: green" passes " screens" "${all/screens=success/screens=skipped}"
-check "screens skipped, but select did not skip it: red" fails "frontend smoke " "${all/screens=success/screens=skipped}"
-check "screens failed: red, also when select skipped it" fails "frontend smoke screens" "${all/screens=success/screens=failure}"
-check "frontend and smoke skipped because the branch changes only the server: green" passes "frontend smoke" "$server_only"
-check "frontend and smoke skipped, but select did not skip them: red" fails "" "$server_only"
+check "screens skipped, but select did not skip it: red" fails "frontend vitest smoke " "${all/screens=success/screens=skipped}"
+check "screens failed: red, also when select skipped it" fails "frontend vitest smoke screens" "${all/screens=success/screens=failure}"
+check "frontend, vitest and smoke skipped because the branch changes only the server: green" passes "frontend vitest smoke" "$server_only"
+check "frontend, vitest and smoke skipped, but select did not skip them: red" fails "" "$server_only"
 check "python skipped: red, also when select skipped frontend and smoke" \
-  fails "frontend smoke" "${server_only/python=success/python=skipped}"
+  fails "frontend vitest smoke" "${server_only/python=success/python=skipped}"
 check "smoke failed: red, also when select skipped frontend and smoke" \
-  fails "frontend smoke" "${all/smoke=success/smoke=failure}"
-check "smoke cancelled: red" fails "frontend smoke" "${all/smoke=success/smoke=cancelled}"
+  fails "frontend vitest smoke" "${all/smoke=success/smoke=failure}"
+check "smoke cancelled: red" fails "frontend vitest smoke" "${all/smoke=success/smoke=cancelled}"
 check "frontend failed: red, also when select skipped frontend and smoke" \
-  fails "frontend smoke" "${all/frontend=success/frontend=failure}"
-check "frontend cancelled: red" fails "frontend smoke" "${all/frontend=success/frontend=cancelled}"
+  fails "frontend vitest smoke" "${all/frontend=success/frontend=failure}"
+check "a shard of vitest failed: red, also when select skipped it" \
+  fails "frontend vitest smoke" "${all/vitest=success/vitest=failure}"
+check "a shard of vitest cancelled by its timeout: red" fails " " "${all/vitest=success/vitest=cancelled}"
+check "vitest skipped, but select did not skip it: red" fails " " "${all/vitest=success/vitest=skipped}"
+check "frontend cancelled: red" fails "frontend vitest smoke" "${all/frontend=success/frontend=cancelled}"
 check "select failed, so every job after it was skipped: red" \
-  fails " " "select=failure python=skipped frontend=skipped scripts=success smoke=skipped screens=skipped reports_runner=success"
+  fails " " "select=failure python=skipped frontend=skipped vitest=skipped scripts=success smoke=skipped screens=skipped reports_runner=success"
 check "a red verdict names the job that failed" names_the_failure
 
 echo

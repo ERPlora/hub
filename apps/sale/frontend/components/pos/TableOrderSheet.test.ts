@@ -31,7 +31,9 @@ async function setup(orders: WaitingOrder[], options: { session?: SessionMe; loc
     session: options.session ?? DECIDER,
     business: business({ timezone: options.timezone ?? 'Europe/Madrid' }),
   });
-  return { ...m, shown };
+  /** The checks the window handed to the till. */
+  const taken = () => (m.wrapper.findComponent(TableOrderSheet).emitted('accepted') ?? []).map(([check]) => check);
+  return { ...m, shown, taken };
 }
 
 describe('TableOrderSheet: the order', () => {
@@ -76,11 +78,59 @@ describe('TableOrderSheet: deciding it', () => {
   it('«Accept» lets it through by Online orders’ operation and closes the sheet', async () => {
     const order = waitingOrder();
     const m = await setup([order]);
-    m.answer(200, { id: order.id, status: 'accepted' });
+    m.answer(200, { id: order.id, status: 'accepted', sale_order_id: 'o7' });
     await click(m.find(`pos-table-order-${order.id}-accept`).element);
     expect(m.posts()).toEqual([['/api/online_order/orders/accept', { id: order.id }]]);
     expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Pedido de la mesa 4 aceptado.');
     expect(m.open.value).toBe(false);
+    expect(m.taken()).toEqual(['o7']);
+  });
+
+  it('the list that drops the accepted order before the server answers does not lose the table’s check', async () => {
+    const order = waitingOrder();
+    const m = await setup([order]);
+    let answer!: (response: Response) => void;
+    m.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
+    await click(m.find(`pos-table-order-${order.id}-accept`).element);
+    m.shown.value = [];
+    await settle();
+    expect([m.open.value, m.taken()]).toEqual([false, []]);
+    answer(Response.json({ id: order.id, status: 'accepted', sale_order_id: 'o7' }));
+    await settle();
+    expect(m.taken()).toEqual(['o7']);
+  });
+
+  it('with another order of the table waiting, the window stays for it and hands the check over once it is decided too', async () => {
+    const [first, second] = [waitingOrder(), waitingOrder()];
+    const m = await setup([first, second]);
+    m.answer(200, { id: first.id, status: 'accepted', sale_order_id: 'o7' });
+    await click(m.find(`pos-table-order-${first.id}-accept`).element);
+    expect([m.open.value, m.taken()]).toEqual([true, []]);
+    const disabled = (id: string) => (m.find(`pos-table-order-${id}-accept`).element as HTMLButtonElement).disabled;
+    expect([disabled(first.id), disabled(second.id)]).toEqual([true, false]);
+
+    mocks.confirm.mockResolvedValueOnce(true);
+    m.answer(200, { id: second.id, status: 'rejected', sale_order_id: null });
+    await click(m.find(`pos-table-order-${second.id}-reject`).element);
+    await settle();
+    expect([m.open.value, m.taken()]).toEqual([false, ['o7']]);
+  });
+
+  it('a window closed by hand forgets the check it accepted: another table’s rejection brings none', async () => {
+    const [first, second, other] = [waitingOrder(), waitingOrder(), waitingOrder({ table_id: 't2', number: '5' })];
+    const m = await setup([first, second]);
+    m.answer(200, { id: first.id, status: 'accepted', sale_order_id: 'o7' });
+    await click(m.find(`pos-table-order-${first.id}-accept`).element);
+    m.open.value = false;
+    await settle();
+    m.shown.value = [other];
+    m.open.value = true;
+    await settle();
+    mocks.confirm.mockResolvedValueOnce(true);
+    m.answer(200, { id: other.id, status: 'rejected', sale_order_id: null });
+    await click(m.find(`pos-table-order-${other.id}-reject`).element);
+    await settle();
+    expect([m.open.value, m.taken()]).toEqual([false, []]);
   });
 
   it('«Reject» asks first and rejects it only once confirmed', async () => {
@@ -96,12 +146,13 @@ describe('TableOrderSheet: deciding it', () => {
     });
     expect(m.posts()).toEqual([]);
     mocks.confirm.mockResolvedValueOnce(true);
-    m.answer(200, { id: order.id, status: 'rejected' });
+    m.answer(200, { id: order.id, status: 'rejected', sale_order_id: null });
     await click(m.find(`pos-table-order-${order.id}-reject`).element);
     await settle();
     expect(m.posts()).toEqual([['/api/online_order/orders/reject', { id: order.id }]]);
     expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Pedido de la mesa 4 rechazado.');
     expect(m.open.value).toBe(false);
+    expect(m.taken()).toEqual([]);
   });
 
   it('a refusal stays in the sheet in the server’s words, one it did not word says the screen’s, until it opens again', async () => {
