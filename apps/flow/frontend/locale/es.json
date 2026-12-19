@@ -3205,7 +3205,6 @@
       "printed": "Impresión del tique",
       "purchased_at": "Fecha de la compra",
       "substitutes_id": "Sustituye a",
-      "carts": "Carritos",
       "orders": "Pedidos",
       "queued": "En la cola de impresión",
       "waits_for_device": "Esperando a un dispositivo que lo imprima",

@@ -3205,7 +3205,6 @@
       "printed": "Receipt printing",
       "purchased_at": "Purchased at",
       "substitutes_id": "Replaces",
-      "carts": "Carts",
       "orders": "Orders",
       "queued": "In the print queue",
       "waits_for_device": "Waiting for a device to print it",
