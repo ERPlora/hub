@@ -990,7 +990,6 @@ cifras del negocio (Facturación).
 - Del banco: la conexión directa con el banco, los ingresos del extracto y su comparación con las facturas
   emitidas, la Norma 43 y el `.xls` antiguo, los pagos parciales, las reglas para los cargos que se repiten y varias
   cuentas por separado.
-- No enlaza con Pagos: el gasto lleva su propio «pagada» o «pendiente».
 - No comprueba el NIF contra ninguna lista: se guarda como está en el documento.
 - No borra un gasto confirmado: se corrige.
 - El envío a la gestoría lleva el listado, no los documentos: la gestoría los ve y los descarga con su
