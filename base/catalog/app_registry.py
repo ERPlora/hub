@@ -55,6 +55,7 @@ class AppEntry:
     listed: bool
     docs: dict[str, str] = field(default_factory=dict)
     videos: dict[str, str] = field(default_factory=dict)
+    flow_videos: dict[str, dict[str, list[str]]] = field(default_factory=dict)
 
 
 def load_app_icons() -> dict[str, str] | None:
@@ -170,8 +171,18 @@ def _documents(config) -> tuple[dict[str, str], list[str]]:
 
 
 def _videos(config) -> dict[str, str]:
-    """The video that presents the app, by language; the ones of its tasks only show in its help."""
+    """The video that presents the app, by language."""
     return dict(config.help.videos) if config.help else {}
+
+
+def _flow_videos(config) -> dict[str, dict[str, list[str]]]:
+    """The short videos of each of its tasks, by flow and language, as its help shows them next to each one."""
+    if not config.help:
+        return {}
+    return {
+        flow: {language: list(videos) for language, videos in by_language.items()}
+        for flow, by_language in config.help.flow_videos.items()
+    }
 
 
 def _image_files(app: Path) -> Iterator[tuple[PurePosixPath, str | None]]:
@@ -249,6 +260,7 @@ def _module(config, icons: dict[str, str]) -> tuple[list[str], AppEntry | None]:
         listed=bool(config.listed),
         docs=docs,
         videos=_videos(config),
+        flow_videos=_flow_videos(config),
     )
 
 

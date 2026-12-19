@@ -79,6 +79,7 @@ def test_the_columns_are_the_saas_s_one_by_one():
         ("hub_version", "CharField", 64, False),
         ("registered_at", "DateTimeField", None, False),
         ("videos", "JSONField", None, False),
+        ("flow_videos", "JSONField", None, False),
     ]
     assert columns(AppDoc) == [
         ("id", "UUIDField", 32, False),
