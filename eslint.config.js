@@ -50,6 +50,21 @@ export default [
     rules: { 'vue/no-deprecated-slot-attribute': ['error', { ignore: ['/^ion-/', 'HubIcon'] }] },
   },
   {
+    // Vue writes the whole `class` again when a bound one changes, over the classes Ionic keeps on its modal: without
+    // `overlay-hidden`, a closed one stays over the screen taking the touches.
+    files: ['**/*.vue'],
+    rules: {
+      'vue/no-restricted-v-bind': [
+        'error',
+        {
+          argument: 'class',
+          element: '/^(ion-modal|IonModal)$/',
+          message: "A bound class takes Ionic's own (overlay-hidden) off an ion-modal: use a fixed class and a bound data-* attribute.",
+        },
+      ],
+    },
+  },
+  {
     files: SCREENS,
     rules: { 'no-restricted-globals': ['error', ...restricted] },
   },

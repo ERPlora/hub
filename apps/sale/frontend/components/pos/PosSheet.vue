@@ -21,7 +21,7 @@ function onDidDismiss(): void {
 <template>
   <ion-modal
     class="pos-sheet"
-    :class="{ 'pos-sheet--wide': wide }"
+    :data-wide="wide || undefined"
     :is-open="open"
     :aria-label="title"
     :data-testid="testid"
@@ -78,7 +78,7 @@ ion-modal.pos-sheet {
   --box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
   --backdrop-opacity: 0.6;
 }
-ion-modal.pos-sheet.pos-sheet--wide {
+ion-modal.pos-sheet[data-wide] {
   --width: min(94vw, 34rem);
 }
 /* As tall as its content up to the window's cap: Ionic's own column (`.ion-page`), which the content shrinks into. */
@@ -216,7 +216,7 @@ ion-modal.pos-sheet .pos-sheet-text {
 /* Phone: a sheet from the bottom, with the top corners rounded. */
 @media (max-width: 820px) {
   ion-modal.pos-sheet,
-  ion-modal.pos-sheet.pos-sheet--wide {
+  ion-modal.pos-sheet[data-wide] {
     --width: 100%;
     --max-width: 100%;
     --border-radius: 18px 18px 0 0;
