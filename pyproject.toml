@@ -48,7 +48,7 @@ dev = [
     "moto[s3]>=5.2",
     "flask>=3.1",
     "flask-cors>=6",
-    # The CI runs the suite in shards (.github/scripts/pytest-shard.sh, hub#1185).
+    # The CI runs the suite in shards (.github/scripts/test-shard.sh, hub#1185).
     "pytest-split>=0.11",
     "ruff>=0.17.5",
     "import-linter>=2.16",
