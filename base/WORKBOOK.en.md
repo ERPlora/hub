@@ -302,11 +302,12 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:8ce6d0f48f6d -->
-On top, the folder's path, with ⋮ beside it to rename, move or delete that folder; "Space", with what is used and the
-plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first and then
-the files, each with its icon, its name, its size (in the list, also when it changed) and its ⋮: "Open", "Download",
-"Rename", "Move to…" and "Delete". In the list, each name takes one line: what does not fit is cut with "…" and the
+<!-- from WORKBOOK.md sha256:77433d65cfcc -->
+On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
+used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
+and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
+person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete". A folder they can do none of that
+with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
 extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
 the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 
@@ -2462,7 +2463,7 @@ If it fails: "Could not remove the unused devices. Check the connection and try 
 Involved: BASE-F70, BASE-F98
 
 ### BASE-F72 See the business's files
-<!-- from WORKBOOK.md sha256:4daa32721895 -->
+<!-- from WORKBOOK.md sha256:3821799218c5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2479,6 +2480,8 @@ Steps:
   5. An empty folder says "No files" (to whoever administers the business, also "Upload a file or drag it here.").
   6. The folder brings itself up to date when someone on the team uploads, moves, renames or deletes something, from
      any device.
+  7. Each file has a ⋮ with what the person can do with it. A folder only has one if the person can rename, move or
+     delete it: whoever only sees the files opens it by tapping it, with no ⋮, as with an app's folders.
 In: the files and folders of this business, never another's. The folders the apps use for their own things (the
 website's images) do not show here, but the one an app shows read only (BASE-F136).
 Out: nothing saved.
