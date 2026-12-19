@@ -30,7 +30,7 @@ const { t, locale } = useBaseI18n();
 const session = useSession();
 const { confirm } = useConfirm();
 const canManage = computed(() => session.can('expense.manage_bank'));
-const table = useServerTable<StatementSort, 'split'>({ sort: '-created_at', sortForm: 'split' });
+const table = useServerTable<StatementSort, 'split'>({ operation: 'expense.statement.list', sort: '-created_at', sortForm: 'split' });
 const paging = tablePaging(table);
 const { data, status, error, refresh } = useLiveList('expense.statement.list', () => table.query.value, () => table.windows.value);
 const remove = useCommand('expense.statement.delete');
@@ -71,7 +71,7 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
     <DataTable
       testid="expense-bank-statements-table"
       server-side
-      :list-query="{ operation: 'expense.statement.list', params: { ...table.query.value } }"
+      :table="table"
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
       v-bind="paging"

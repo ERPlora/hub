@@ -11,7 +11,7 @@ import { flatten } from './__tests__/app-catalogues';
 import { type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
 import { frontendSources, HUB, hubFrontends, scriptBlocks } from './__tests__/frontend-sources';
 import { rowFields } from './__tests__/row-types';
-import { elements, INTERPOLATION, templateRoot, type TemplateNode } from './__tests__/template-ast';
+import { elements, gives, INTERPOLATION, templateRoot, type TemplateNode } from './__tests__/template-ast';
 import { NO_CLOCK } from '../../vitest.load';
 import { readTexts } from '../../vitest.offload';
 
@@ -115,7 +115,11 @@ function holes(text: string, path: string, fields: ReadonlySet<string>, words: S
   });
 }
 
-const DOWNLOADS = /<DataTable(?=[\s/>])[\s\S]*?:list-query=/;
+/** Whether a DataTable of `text` (the component `path`) is linked to its table, so it downloads. */
+function downloads(text: string, path: string): boolean {
+  const root = text.includes('<DataTable') ? templateRoot(text, path) : undefined;
+  return [...(root ? elements(root) : [])].some((node) => node.tag === 'DataTable' && (node.props ?? []).some((prop) => gives(prop, 'table')));
+}
 
 describe('guardrail: the file of a list says in each cell what its table shows', () => {
   const page = [
@@ -167,7 +171,7 @@ describe('guardrail: the file of a list says in each cell what its table shows',
     const listed = await Promise.all(frontends.map(async ({ app, dir }) => ({ app, files: await frontendSources(dir).catch(() => []) })));
     const all = listed.flatMap(({ app, files }) => files.filter((file) => file.endsWith('.vue')).map((file) => ({ app, file })));
     const read = await readTexts(all.map(({ file }) => file));
-    const tables = all.map((one, index) => ({ ...one, text: read[index] })).filter(({ text }) => DOWNLOADS.test(text));
+    const tables = all.map((one, index) => ({ ...one, text: read[index] })).filter(({ file, text }) => downloads(text, file));
     const fields = rowFields(new Map(tables.map(({ file, text }) => [file, text])));
     const catalogues = new Map(
       await Promise.all(

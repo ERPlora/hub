@@ -20,6 +20,7 @@ import TagFormModal from '../components/TagFormModal.vue';
 import { useConfigRows } from '../lib/useConfigRows';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { withDescending } from '../lib/listSort';
+import { listLink } from '../../../../base/frontend/lib/list-link';
 import { isThemeColor, THEME_COLORS } from '../lib/colors';
 import type { TagListIn, TagRow } from '../operations/tags';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -44,6 +45,7 @@ const query = computed(
       ...withDescending(list.query.value),
     }) as TagListIn,
 );
+const tableLink = listLink('customer.tag.list', () => query.value);
 const { data: result, status, error, refresh } = useLiveList('customer.tag.list', () => query.value, () => list.windows.value);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -116,7 +118,7 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
       testid="customer-tags"
       fill
       server-side
-      :list-query="{ operation: 'customer.tag.list', params: { ...query } }"
+      :table="tableLink"
       searchable
       :row-clickable="canConfigure"
       :rows="result?.rows ?? []"

@@ -54,7 +54,6 @@ const timezone = computed(() => settings.value?.timezone ?? 'Europe/Madrid');
 // The Total in the business's currency (its country's, with the server's decimals); a dash until it answers.
 const money = useBusinessMoney();
 
-const table = useServerTable({ sort: '-received_at' });
 const filters = ref<DataTableFilters>({});
 const query = computed<Partial<TicketListIn>>(() => {
   const f = filters.value;
@@ -64,15 +63,14 @@ const query = computed<Partial<TicketListIn>>(() => {
     ...(f.priority ? { priority: f.priority as Priority } : {}),
   };
 });
+const table = useServerTable({ operation: 'kitchen.ticket.list', sort: '-received_at', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-/** What the list is asked with now: its search, its order and its filters, never its page. */
-const listParams = computed(() => ({ ...table.query.value, ...query.value }));
-const { data: result, status, error, refresh } = useLiveList('kitchen.ticket.list', () => listParams.value, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('kitchen.ticket.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const options = (values: readonly string[], prefix: string) => values.map((value) => ({ value, label: t(`${prefix}.${value}`) }));
@@ -228,7 +226,7 @@ async function confirmCancel(): Promise<void> {
       testid="kitchen-tickets"
       fill
       server-side
-      :list-query="{ operation: 'kitchen.ticket.list', params: listParams }"
+      :table="table"
       searchable
       row-clickable
       :filters="filters"

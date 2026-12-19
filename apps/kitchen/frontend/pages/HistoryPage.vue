@@ -3,7 +3,7 @@
 // (`kitchen.log.list`): what happened in the kitchen, newest first — Action, Ticket (its number), Dish, Who
 // («System» for what the platform did: the kitchen by itself, an automation, a recovery), Notes (a reason) and When (the business's date and time) —,
 // «Search ticket or notes…» and a filter by action, 50 a page.
-import { DataTable, type DataTableColumn, type DataTableFilters, EmptyState, useLiveList, useServerTable } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, type DataTableFilters, EmptyState, tablePaging, useLiveList, useServerTable } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
@@ -39,21 +39,20 @@ const locale = useLocale();
 const { data: settings } = useLive('kitchen.settings.get', {});
 const timezone = computed(() => settings.value?.timezone ?? 'Europe/Madrid');
 
-const table = useServerTable({ sort: '-created_at' });
 const filters = ref<DataTableFilters>({});
+const table = useServerTable<LogSort>({
+  operation: 'kitchen.log.list',
+  sort: '-created_at',
+  filters: () => (filters.value.action ? { action: filters.value.action as LogAction } : {}),
+});
+const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-/** What the list is asked with now: its search, its action and its order, never its page. */
-const listParams = computed(() => ({
-  ...(table.query.value.search ? { search: table.query.value.search } : {}),
-  ...(filters.value.action ? { action: filters.value.action as LogAction } : {}),
-  sort: table.query.value.sort as LogSort,
-}));
-const { data: result, status, error, refresh } = useLiveList('kitchen.log.list', () => listParams.value, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('kitchen.log.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<LogOut>[]>(() => [
@@ -110,15 +109,12 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
       testid="kitchen-history"
       fill
       server-side
-      :list-query="{ operation: 'kitchen.log.list', params: listParams }"
+      :table="table"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('kitchen.history.entity.one'), many: $t('kitchen.history.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('kitchen.history.loadError') : undefined"
@@ -127,10 +123,6 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
       :columns="columns"
       route-query
       @filters-change="onFilters"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @retry="refresh()"
     >
       <template #empty>

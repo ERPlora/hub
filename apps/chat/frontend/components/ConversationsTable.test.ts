@@ -4,6 +4,7 @@
 // searched, filtered, downloaded and kept in the address (ConversationsPage.test.ts); in the topbar's window, over any
 // screen, it is the plain list, which leaves the address of the screen under it alone.
 import { EmptyState } from '@erplora/ui/components';
+import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 
 import { type BusinessMountOptions, errorFrame, flush } from '../__tests__/mount-chat';
@@ -27,7 +28,7 @@ describe('ConversationsTable in the topbar’s window', () => {
     await s.result(LIST, PAGE);
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: false, rowClickable: true, fill: true, total: 2 });
     expect(s.prop('routeQuery')).toBe(false);
-    expect(s.prop('listQuery')).toBeUndefined();
+    expect(listQueryOf(s.wrapper)).toBeUndefined();
     expect(s.prop<Column[]>('columns').map((column) => column.label)).toEqual(['Customer', 'Last message', 'Time', 'Status', 'Unread']);
     expect(s.prop<Column[]>('columns').filter((column) => column.filter)).toEqual([]);
     expect(s.prop('testid')).toBe('chat-bar-conversations');

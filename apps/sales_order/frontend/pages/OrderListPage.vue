@@ -50,6 +50,7 @@ const statusFilter = computed(() => {
   return chosen === 'pending' || chosen === 'invoiced' || chosen === 'cancelled' ? (chosen as OrderStatus) : undefined;
 });
 const table = useServerTable<Sort, 'split'>({
+  operation: 'sales_order.order.list',
   sort: '-created_at',
   sortForm: 'split',
   filters: () => (statusFilter.value ? { status: statusFilter.value } : {}),
@@ -143,7 +144,7 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       searchable
       fill
       route-query
-      :list-query="{ operation: 'sales_order.order.list', params: { ...table.query.value } }"
+      :table="table"
       :filters="statusFilter ? { status: statusFilter } : {}"
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"

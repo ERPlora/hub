@@ -39,7 +39,6 @@ const canManage = computed(() => session.can('tax.manage'));
 const t = useT();
 const locale = useLocale();
 
-const table = useServerTable({ sort: 'key', sortForm: 'split', maxSearch: 120 });
 const categoryStatus = ref<StatusFilter>('active');
 /** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
@@ -53,8 +52,14 @@ function filterParams(values: DataTableFilters): Partial<CategoryListIn> {
 
 /** Status goes to the server only when it is not the active ones, which the server lists without it. */
 const statusParam = (): Partial<CategoryListIn> => (categoryStatus.value === 'active' ? {} : { status: categoryStatus.value });
-const listParams = () => ({ ...filterParams(filters.value), ...statusParam(), ...table.query.value }) as CategoryListIn;
-const { data: result, status, error, refresh } = useLiveList('tax.category.list', listParams, () => table.windows.value);
+const table = useServerTable({
+  operation: 'tax.category.list',
+  sort: 'key',
+  sortForm: 'split',
+  maxSearch: 120,
+  filters: () => ({ ...filterParams(filters.value), ...statusParam() }),
+});
+const { data: result, status, error, refresh } = useLiveList('tax.category.list', () => table.query.value as CategoryListIn, () => table.windows.value);
 
 const { blocked, filterErrors, tableError } = useListErrors(error, status);
 
@@ -174,7 +179,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryRowOut }):
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="tax-categories"
-      :list-query="{ operation: 'tax.category.list', params: { ...listParams() } }"
+      :table="table"
       fill
       server-side
       searchable

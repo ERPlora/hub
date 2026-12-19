@@ -1,6 +1,7 @@
 // The products' list hands its table the query it reads with (BASE-F138, REPORTS-F09): the table's «Download» and the
 // pieces of its toolbar («Analyze») read the whole list with the search, the filters and the order it has set, never
 // the page on screen.
+import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 
 import { flush, MANAGER, page } from '../__tests__/mount-inventory';
@@ -15,7 +16,7 @@ describe('ProductsPage: the query of the list', () => {
     s.table().vm.$emit('update:search', ' caf ');
     await flush();
     await s.filter({ sku: 'CAF', price_min: '2,20', status: 'needs_tax_setup' });
-    expect(s.prop('listQuery')).toEqual({
+    expect(listQueryOf(s.wrapper)).toEqual({
       operation: 'inventory.product.list',
       params: { sku: 'CAF', price_min: 220, status: 'needs_tax_setup', search: 'caf', sort: '-price' },
     });

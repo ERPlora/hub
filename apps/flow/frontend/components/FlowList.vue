@@ -37,9 +37,16 @@ const phrasing = usePhrasing();
 const { confirm } = useConfirm();
 
 type Order = 'updated' | 'name';
-const table = useServerTable({ sort: '-updated_at' });
-const paging = tablePaging(table);
 const filters = ref<DataTableFilters>({});
+const table = useServerTable<NonNullable<FlowListIn['sort']>>({
+  operation: 'flow.flow.list',
+  sort: '-updated_at',
+  filters: () => ({
+    ...(filters.value.state ? { enabled: filters.value.state === 'active' } : {}),
+    ...(filters.value.trigger_kind ? { trigger_kind: filters.value.trigger_kind as TriggerKind } : {}),
+  }),
+});
+const paging = tablePaging(table);
 // The table holds the sort, so it goes to the address: «Order» picks it, and so does the «Name» header, either way.
 const order = computed<Order>(() => (table.sort.value === 'name' ? 'name' : 'updated'));
 function chooseOrder(next: Order): void {
@@ -73,13 +80,7 @@ const filterFields = computed<DataTableFilterField[]>(() => {
   ];
 });
 
-const query = computed<Omit<FlowListIn, 'limit' | 'offset'>>(() => ({
-  ...table.query.value,
-  sort: table.query.value.sort as FlowListIn['sort'],
-  ...(filters.value.state ? { enabled: filters.value.state === 'active' } : {}),
-  ...(filters.value.trigger_kind ? { trigger_kind: filters.value.trigger_kind as TriggerKind } : {}),
-}));
-const { data: result, status, error: listError, refresh } = useLiveList('flow.flow.list', () => query.value, () => table.windows.value);
+const { data: result, status, error: listError, refresh } = useLiveList('flow.flow.list', () => table.query.value, () => table.windows.value);
 // Its first page (or failure) is painted: the page opens a linked card of the gallery below only then.
 useFirstAnswer({ data: result, error: listError }, () => emit('ready'));
 
@@ -198,7 +199,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       v-model:search="table.search.value"
       v-model:selected="selected"
       testid="flow-list"
-      :list-query="{ operation: 'flow.flow.list', params: query }"
+      :table="table"
       server-side
       searchable
       selectable

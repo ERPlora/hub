@@ -44,7 +44,11 @@ const canAdd = computed(() => session.can('inventory.add_category'));
 const canChange = computed(() => session.can('inventory.change_category'));
 const canDelete = computed(() => session.can('inventory.delete_category'));
 
-const table = useServerTable<NonNullable<InputOf<'inventory.category.list'>['sort']>>({ sort: 'order', pageSize: 25 });
+const table = useServerTable<NonNullable<InputOf<'inventory.category.list'>['sort']>>({
+  operation: 'inventory.category.list',
+  sort: 'order',
+  pageSize: 25,
+});
 const { data: result, status, error, refresh } = useLiveList('inventory.category.list', () => table.query.value, () => table.windows.value);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -159,7 +163,7 @@ async function importFile(file: File): Promise<void> {
       v-model:search="table.search.value"
       v-model:record="record"
       testid="inventory-categories"
-      :list-query="{ operation: 'inventory.category.list', params: { ...table.query.value } }"
+      :table="table"
       :importable="canAdd"
       :importing="busy"
       fill

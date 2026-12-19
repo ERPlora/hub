@@ -39,6 +39,7 @@ const locale = useLocale();
 
 const filters = ref<DataTableFilters>({});
 const table = useServerTable({
+  operation: 'invoice.quote.list',
   sort: '-date',
   sortForm: 'split',
   maxSearch: 120,
@@ -131,7 +132,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
       :loading="status === 'loading'"
       testid="quote-list"
       fill
-      :list-query="{ operation: 'invoice.quote.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       row-clickable
       :entity-label="{ one: $t('invoice.quotes.list.entity.one'), many: $t('invoice.quotes.list.entity.many') }"

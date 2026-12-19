@@ -50,21 +50,20 @@ const canDelete = computed(() => session.can('service.delete_package'));
 const canSeeSales = computed(() => session.can('service.view_package_balance'));
 const canSeeOrphans = computed(() => session.can('service.view_orphan_grant'));
 
-const table = useServerTable({ sort: 'sort_order' });
 const filters = ref<DataTableFilters>({});
 const deletedView = computed(() => filters.value.status === 'deleted');
 const query = computed<Partial<PackageListIn>>(() => ({
   ...(filters.value.status ? { status: filters.value.status as PackageStatus } : {}),
   ...(filters.value.name ? { name: filters.value.name } : {}),
 }));
+const table = useServerTable({ operation: 'service.package.list', sort: 'sort_order', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const listParams = () => ({ ...query.value, ...table.query.value });
-const { data: result, status, error, refresh } = useLiveList('service.package.list', listParams, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('service.package.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 function discount(row: PackageOut): string {
@@ -202,7 +201,7 @@ function onRowClick(row: PackageOut): void {
       v-model:search="table.search.value"
       v-model:record="record"
       testid="service-packages"
-      :list-query="{ operation: 'service.package.list', params: listParams() }"
+      :table="table"
       fill
       server-side
       searchable

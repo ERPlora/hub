@@ -261,7 +261,7 @@ async function continueManually(): Promise<void> {
         testid="verifactu-recovery-aeat"
         :title="$t('verifactu.recovery.aeatTitle')"
         server-side
-        :list-query="{ operation: 'verifactu.aeat_record.list', params: aeatTable.query.value }"
+        :table="{ listQuery: computed(() => ({ operation: 'verifactu.aeat_record.list', params: aeatTable.query.value })) }"
         searchable
         :filter-errors="aeatFilterErrors"
         :rows="aeat?.rows ?? []"

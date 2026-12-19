@@ -31,7 +31,7 @@ const session = useSession();
 const client = useLiveClient();
 const { confirm } = useConfirm();
 const canManage = computed(() => session.can('reports.manage'));
-const list = useServerTable<ReportSort>({ sort: '-updated_at' });
+const list = useServerTable<ReportSort>({ operation: 'reports.report.list', sort: '-updated_at' });
 const paging = tablePaging(list);
 const { data, status, error, refresh } = useLiveList('reports.report.list', () => list.query.value, () => list.windows.value);
 const renaming = shallowRef<ReportRowOut | null>(null);
@@ -156,7 +156,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       testid="reports-list"
       fill
       server-side
-      :list-query="{ operation: 'reports.report.list', params: { ...list.query.value } }"
+      :table="list"
       searchable
       hide-toolbar-when-empty
       row-clickable
