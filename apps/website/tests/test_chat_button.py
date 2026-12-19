@@ -187,6 +187,10 @@ def test_the_bar_and_the_footer_link_to_the_chat_opening_the_same_window(templat
     assert html.count('id="ws-chat-window"') == 1
     bar = html[html.index('data-ep-section="topbar"') : html.index('data-ep-section="hero"')]
     assert bar.index("data-ep-chat-link") < bar.index('href="#about"')
+    # On the website itself «Chat» is not the page on view: it reads like the links beside it, in the bar and the footer.
+    in_bar, in_footer = (classes(attributes) for attributes, _ in NAV.findall(html))
+    assert "nav-link" in in_bar and "active" not in in_bar
+    assert "text-body-secondary" in in_footer and not {"text-body-emphasis", "fw-semibold"} & in_footer
 
 
 @pytest.mark.usefixtures("website_manifest")
