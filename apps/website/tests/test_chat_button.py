@@ -116,12 +116,22 @@ def test_every_template_paints_a_round_button_at_the_bottom_right_with_the_chat_
     assert 'type="button"' in attributes
     assert 'aria-label="Write to Pepe&#x27;s Bistro"' in attributes
     assert 'title="Write to Pepe&#x27;s Bistro"' in attributes
-    assert {"btn", "btn-primary", "rounded-circle", "position-fixed", "bottom-0", "end-0", "ws-chat"} <= classes(attributes)
+    assert {"btn", "btn-primary", "rounded-circle", "pe-auto", "ws-chat"} <= classes(attributes)
+    assert docked(html, BUTTON)
     # Bootstrap's ``shadow`` is !important: it would hide the button's focus ring (ws-chat draws both).
     assert "shadow" not in classes(attributes)
     assert re.fullmatch(r'\s*<span class="ws-icon ws-icon-chat[^"]*" aria-hidden="true"></span>\s*', inside)
     # Over everything else, as the page's last element.
     assert BUTTON.search(html).start() > html.index('data-ep-section="footer"')
+
+
+def docked(html: str, button: re.Pattern) -> bool:
+    """The button sits at the end of a strip fixed across the bottom of the screen that lets touches through: Bootstrap
+    pads such a strip by the scrollbar its window hides (only one as wide as the page), so the button stays put."""
+    found = re.search(r'<div class="([^"]*)">\s*$', html[: button.search(html).start()])
+    return bool(found) and {"fixed-bottom", "d-flex", "justify-content-end", "pe-none", "ws-chat-dock"} <= set(
+        found.group(1).split()
+    )
 
 
 @pytest.mark.usefixtures("website_manifest")
@@ -177,6 +187,10 @@ def test_the_bar_and_the_footer_link_to_the_chat_opening_the_same_window(templat
     assert html.count('id="ws-chat-window"') == 1
     bar = html[html.index('data-ep-section="topbar"') : html.index('data-ep-section="hero"')]
     assert bar.index("data-ep-chat-link") < bar.index('href="#about"')
+    # On the website itself «Chat» is not the page on view: it reads like the links beside it, in the bar and the footer.
+    in_bar, in_footer = (classes(attributes) for attributes, _ in NAV.findall(html))
+    assert "nav-link" in in_bar and "active" not in in_bar
+    assert "text-body-secondary" in in_footer and not {"text-body-emphasis", "fw-semibold"} & in_footer
 
 
 @pytest.mark.usefixtures("website_manifest")
@@ -213,7 +227,8 @@ def test_on_its_own_domain_the_button_leads_to_the_chat_page_on_its_address_with
     [(attributes, inside)] = LINK.findall(html)
     assert f'href="{OWN_ADDRESS}chat"' in attributes
     assert 'aria-label="Write to Pepe&#x27;s Bistro"' in attributes
-    assert {"btn", "rounded-circle", "position-fixed", "ws-chat"} <= classes(attributes)
+    assert {"btn", "rounded-circle", "pe-auto", "ws-chat"} <= classes(attributes)
+    assert docked(html, LINK)
     assert re.fullmatch(r'\s*<span class="ws-icon ws-icon-chat[^"]*" aria-hidden="true"></span>\s*', inside)
     assert (BUTTON.findall(html), WINDOW.findall(html), "<iframe" in html) == ([], [], False)
     own = f"{OWN_ADDRESS}chat"

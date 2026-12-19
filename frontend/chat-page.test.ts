@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it, vi } from 'vitest';
 
-const loaded = vi.hoisted(() => ({ css: [] as string[], mode: vi.fn(), mount: vi.fn() }));
+const loaded = vi.hoisted(() => ({ css: [] as string[], mode: vi.fn(), screen: vi.fn(), mount: vi.fn() }));
 
 const sheet = (name: string) => () => {
   loaded.css.push(name);
@@ -18,6 +18,7 @@ vi.mock('bootstrap/dist/css/bootstrap.min.css', () => sheet('bootstrap')());
 vi.mock('../apps/website/frontend/public/site.css', () => sheet('site')());
 vi.mock('../apps/chat/frontend/public/chat-page.css', () => sheet('chat')());
 vi.mock('../apps/website/frontend/public/mode', () => ({ followColourMode: loaded.mode }));
+vi.mock('../apps/website/frontend/public/screen', () => ({ holdScreenUnderMenu: loaded.screen }));
 vi.mock('../apps/chat/frontend/public/mount', () => ({ mountChatPage: loaded.mount }));
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -64,9 +65,9 @@ describe('frontend/chat-page.ts', () => {
     expect(loaded.css).toEqual(['bootstrap', 'site', 'chat']);
   });
 
-  it('follows the device’s light or dark, then mounts the page', async () => {
+  it('follows the device’s light or dark, holds the screen under the website’s menu, then mounts the page', async () => {
     await import('./chat-page');
-    expect([loaded.mode.mock.calls.length, loaded.mount.mock.calls.length]).toEqual([1, 1]);
+    expect([loaded.mode.mock.calls.length, loaded.screen.mock.calls.length, loaded.mount.mock.calls.length]).toEqual([1, 1, 1]);
   });
 
   it('brings nothing of Ionic nor of the Hub’s shell, components or SPA, however deep', () => {
