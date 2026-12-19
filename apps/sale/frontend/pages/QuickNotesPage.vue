@@ -4,7 +4,7 @@
 // sorted by position. Whoever may change the till settings gets «+», «Edit» (also a tap on the row) and
 // «Delete» (confirmed with the old «Delete quick note»); anyone else sees the list read-only. A note open in its window
 // has an address of its own. New, changed and deleted notes arrive through the stream (no refetch).
-import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
+import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, tablePaging, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
@@ -25,6 +25,7 @@ const { confirm } = useConfirm();
 
 // `search` of QuickNoteListIn takes 80 characters.
 const table = useServerTable({ operation: 'sale.quick_note.list', sort: 'sort_order', sortForm: 'split', maxSearch: 80 });
+const paging = tablePaging(table);
 const { data: result, status, error, refresh } = useLiveList('sale.quick_note.list', () => table.query.value as QuickNoteListIn, () => table.windows.value);
 
 const blocked = computed(() => blockingError(error.value));
@@ -118,10 +119,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('sale.quickNotes.entity.one'), many: $t('sale.quickNotes.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"
@@ -137,10 +135,6 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
       }"
       :columns="columns"
       route-query
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @add="edit(null)"
       @row-click="edit"
       @action="onAction"

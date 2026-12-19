@@ -14,6 +14,7 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  tablePaging,
   useLiveList,
   useServerTable,
 } from '@erplora/ui/components';
@@ -69,6 +70,7 @@ const query = computed<Partial<SessionListIn>>(() => {
   };
 });
 const table = useServerTable({ operation: 'table.session.list', sort: '-opened_at', filters: () => query.value });
+const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -256,10 +258,7 @@ async function confirmDelete(): Promise<void> {
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('table.sessions.entity.one'), many: $t('table.sessions.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('table.sessions.loadError') : undefined"
@@ -269,10 +268,6 @@ async function confirmDelete(): Promise<void> {
       :columns="columns"
       route-query
       @filters-change="onFilters"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @action="onAction"
       @retry="refresh()"
     >

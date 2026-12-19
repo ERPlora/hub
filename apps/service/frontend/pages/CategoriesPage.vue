@@ -5,7 +5,7 @@
 // may add) and a row or its Edit (whoever may edit) open the form; Delete (owner and admin) asks
 // first, with how many services will be left without a category. Changes come back through the stream.
 // A category opens in a window over the list with an address of its own, which the table keeps.
-import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, tablePaging, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
@@ -25,6 +25,7 @@ const canChange = computed(() => session.can('service.change_category'));
 const canDelete = computed(() => session.can('service.delete_category'));
 
 const table = useServerTable({ operation: 'service.category.list', sort: 'sort_order' });
+const paging = tablePaging(table);
 const { data: result, status, error, refresh } = useLiveList('service.category.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
@@ -107,10 +108,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('service.categories.entity.one'), many: $t('service.categories.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('service.categories.loadError') : undefined"
@@ -121,10 +119,6 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
       :labels="{ add: $t('service.categories.new'), loadError: $t('service.categories.loadError'), retry: $t('service.live.retry') }"
       :columns="columns"
       route-query
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @row-click="(row: CategoryOut) => canChange && openForm(row)"
       @add="create()"
       @action="onAction"

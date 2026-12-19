@@ -13,6 +13,7 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  tablePaging,
   useLiveList,
   useRecordWindow,
   useServerTable,
@@ -59,6 +60,7 @@ const query = computed<Partial<TableListIn>>(() => {
   return out;
 });
 const table = useServerTable({ operation: 'table.table.list', sort: 'number', filters: () => query.value });
+const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -163,10 +165,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('table.tables.entity.one'), many: $t('table.tables.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('table.tables.loadError') : undefined"
@@ -179,10 +178,6 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       :columns="columns"
       route-query
       @filters-change="onFilters"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @row-click="(row: TableOut) => canChange && openForm(row)"
       @add="create()"
       @action="onAction"

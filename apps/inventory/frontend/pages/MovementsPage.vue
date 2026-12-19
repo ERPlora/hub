@@ -4,7 +4,7 @@
 // Name, SKU, Type, Quantity with its sign, Balance, Reason and Reference —, most recent first, 50 a
 // page, search, the table's filters by Type and Reference and sort by Date, Type, Quantity or Balance.
 // Every movement made anywhere (a reception, a count, a sale) re-runs the query on the server.
-import { type DataTableColumn, type DataTableFilters, DataTable, InlineFeedback, useLiveList, useServerTable } from '@erplora/ui/components';
+import { type DataTableColumn, type DataTableFilters, DataTable, InlineFeedback, tablePaging, useLiveList, useServerTable } from '@erplora/ui/components';
 import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
@@ -31,6 +31,7 @@ const table = useServerTable<NonNullable<InputOf<'inventory.movement.list'>['sor
     return { ...(type ? { movement_type: type as MovementType } : {}), ...(reference?.trim() ? { reference: reference.trim() } : {}) };
   },
 });
+const paging = tablePaging(table);
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
 const { data: result, status, error, refresh } = useLiveList('inventory.movement.list', () => table.query.value, () => table.windows.value);
@@ -132,10 +133,7 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :columns="columns"
       :loading="status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"
@@ -143,10 +141,6 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       :empty-message="table.filtered.value ? $t('inventory.movements.noMatches') : $t('inventory.movements.empty')"
       :labels="{ loadError: $t('inventory.movements.loadError'), retry: $t('inventory.live.retry') }"
       route-query
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @retry="refresh()"
     >
       <template #type="{ row }">
