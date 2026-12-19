@@ -9,13 +9,14 @@ import {
   type DataTableFilterOption,
   type DataTableFilters,
   formatDateTime,
+  liveListOf,
   StatusPill,
+  tablePaging,
+  useServerTable,
 } from '@erplora/ui/components';
 import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
-import { liveListOf } from '../lib/live-list';
-import { tablePaging, useServerTable } from '../lib/server-table';
 import type { ApprovalListQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
 
 const { t, locale } = useBaseI18n();
@@ -33,8 +34,6 @@ const paging = tablePaging(list);
 // the order. Also the query the table's «Download» and «Analyze» read.
 const query = computed(() => list.query.value as ApprovalListQuery);
 const { data, status, refresh } = liveListOf('approvals')('base.approval.list', () => query.value, () => list.windows.value);
-const shown = computed(() => data.value && { rows: data.value.approvals, total: data.value.total, offset: list.windows.value[0].offset });
-list.followResult(shown);
 
 const rows = computed<ApprovalRow[]>(() => data.value?.approvals ?? []);
 const failed = computed(() => status.value === 'error' && data.value === undefined);

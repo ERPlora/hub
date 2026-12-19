@@ -5,15 +5,13 @@
 // may add) and a row or its Edit (whoever may edit) open the form; Delete (owner and admin) asks
 // first, with how many services will be left without a category. Changes come back through the stream.
 // A category opens in a window over the list with an address of its own, which the table keeps.
-import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, useRecordWindow } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import type { CategoryOut } from '../operations/categories';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -28,7 +26,6 @@ const canDelete = computed(() => session.can('service.delete_category'));
 
 const table = useServerTable({ sort: 'sort_order' });
 const { data: result, status, error, refresh } = useLiveList('service.category.list', () => table.query.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<CategoryOut>[]>(() => [

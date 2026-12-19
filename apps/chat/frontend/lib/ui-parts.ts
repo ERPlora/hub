@@ -5,6 +5,7 @@ import en from '../../../../packages/ui/src/components/SupportChat/locales/en.js
 import es from '../../../../packages/ui/src/components/SupportChat/locales/es.json';
 
 export { Chime, type ChimeOptions } from '../../../../packages/ui/src/shell/chime';
+export { stopGhostClicks } from '../../../../packages/ui/src/shell/boot/ghost-clicks';
 export { installTrustedTypesPolicy } from '../../../../packages/ui/src/shell/boot/trusted-types.boot';
 export { createShellI18n } from '../../../../packages/ui/src/shell/i18n';
 export {

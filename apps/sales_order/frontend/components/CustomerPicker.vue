@@ -1,14 +1,12 @@
 <script setup lang="ts">
 // Choose the customer (SALES_ORDER-F01): «Recent» (the three with the newest orders) and the customers by name, searched
 // by name or tax ID on the server, each with their town, their last order and what they owe (the overdue part in red).
-import { DataTable, EmptyState, formatMoney } from '@erplora/ui/components';
+import { DataTable, EmptyState, formatMoney, useLiveList, useServerTable } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { CustomerRow } from '../operations';
 
 defineEmits<{ choose: [customer: CustomerRow] }>();

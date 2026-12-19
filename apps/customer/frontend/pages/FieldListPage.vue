@@ -9,6 +9,8 @@ import {
   DataTable,
   EmptyState,
   InlineFeedback,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
@@ -18,8 +20,6 @@ import FieldFormModal from '../components/FieldFormModal.vue';
 import { useConfigRows } from '../lib/useConfigRows';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { withDescending } from '../lib/listSort';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { FieldListIn, FieldRow } from '../operations/custom_fields';
 import type { CustomFieldType } from '../operations/fields';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -47,7 +47,6 @@ const query = computed(
     }) as FieldListIn,
 );
 const { data: result, status, error, refresh } = useLiveList('customer.field.list', () => query.value, () => list.windows.value);
-list.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<FieldRow>[]>(() => [

@@ -2,15 +2,13 @@
 // System › Failed events: the events between apps that the relay gave up on, the most recent first, in a server-side
 // table. The list is read again whenever the relay gives one up or one is resent or discarded, so the bell and this
 // list never disagree. A failed read is never shown as «All in order», because a lost event may be fiscal.
-import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, useConfirm } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, liveListOf, useConfirm, useTablePages } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonTextarea } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
-import { liveListOf } from '../lib/live-list';
-import { useTablePages } from '../lib/server-table';
 import { failureKey } from '../lib/system';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FailedEvent } from '../operations/failed_events';
@@ -20,9 +18,6 @@ const { confirm } = useConfirm();
 
 const list = useTablePages();
 const { data, status, refresh } = liveListOf('items')('base.failed_event.list', () => ({}), () => list.windows.value);
-list.followResult(
-  computed(() => (data.value ? { rows: data.value.items, total: data.value.total, offset: list.windows.value[0].offset } : undefined)),
-);
 const retry = useCommand('base.failed_event.retry');
 const retryAll = useCommand('base.failed_event.retry_all');
 const discard = useCommand('base.failed_event.discard');

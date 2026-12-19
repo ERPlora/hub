@@ -1,14 +1,15 @@
 // The files of a conversation, which the chat page (through the public door) and the team's window (through the team's
 // own read) bring from the business's file store: the photos and videos as soon as their message is on screen, shown
 // once they came; any other file when it is opened, as the page opens one (the team's window in the installed app too,
-// the customer's page in a browser), and what failed is said where the page says it.
+// the customer's page in a browser), and what failed is said where the page says it. What already came opens where the
+// page shows it, if it does, and through its link in the browser if not.
 import { ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
 import type { SupportChatAttachment, SupportChatMessage } from '../lib/ui-parts';
 import type { AttachmentOut } from '../operations';
-import { useAttachments } from './useAttachments';
+import { type AttachmentDeps, useAttachments } from './useAttachments';
 
 const PHOTO = { id: 'a1', name: 'color.jpg', content_type: 'image/jpeg', size: 1200 };
 const VIDEO = { id: 'a2', name: 'pelo.mp4', content_type: 'video/mp4', size: 9000 };
@@ -24,7 +25,7 @@ const flush = async () => {
   await nextTick();
 };
 
-function setup(answer: (id: string) => Promise<unknown>) {
+function setup(answer: (id: string) => Promise<unknown>, show?: AttachmentDeps['show']) {
   const asked: string[] = [];
   const fetch = vi.fn(async (attachment: SupportChatAttachment) => {
     asked.push(attachment.id);
@@ -38,7 +39,7 @@ function setup(answer: (id: string) => Promise<unknown>) {
     opened.push(attachment.id);
   });
   const failed = vi.fn();
-  const files = scope.run(() => useAttachments({ fetch, messages: () => messages.value }, { openFile, failed }))!;
+  const files = scope.run(() => useAttachments({ fetch, messages: () => messages.value }, { openFile, failed, show }))!;
   return { files, messages, asked, scope, opened, failed };
 }
 
@@ -104,5 +105,28 @@ describe('useAttachments', () => {
     s.files.open(VIDEO, shown);
     expect(shown.defaultPrevented).toBe(false);
     s.scope.stop();
+  });
+
+  it('hands what already came to the page that shows it, and its link leads nowhere', async () => {
+    const show = vi.fn();
+    const s = setup((id) => file(id), show);
+    s.messages.value = [message('m1', [PHOTO])];
+    await flush();
+    const pressed = new MouseEvent('click', { cancelable: true });
+    s.files.open(PHOTO, pressed);
+    expect(pressed.defaultPrevented).toBe(true);
+    expect(show).toHaveBeenCalledWith(PHOTO, 'blob:hub/1');
+    expect([s.asked, s.opened]).toEqual([['a1'], []]);
+  });
+
+  it('a photo that could not come is asked again, not shown', async () => {
+    const show = vi.fn();
+    const s = setup((id) => (id === 'a1' ? Promise.reject(GONE) : file(id)), show);
+    s.messages.value = [message('m1', [PHOTO])];
+    await flush();
+    s.files.open(PHOTO, new MouseEvent('click', { cancelable: true }));
+    await flush();
+    expect(show).not.toHaveBeenCalled();
+    expect(s.asked).toEqual(['a1', 'a1']);
   });
 });

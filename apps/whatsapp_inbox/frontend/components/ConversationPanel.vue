@@ -15,6 +15,7 @@ import {
   InlineFeedback,
   StatusPill,
   useConfirm,
+  useLiveList,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
@@ -23,7 +24,6 @@ import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';

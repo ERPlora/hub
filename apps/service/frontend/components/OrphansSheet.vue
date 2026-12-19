@@ -2,11 +2,9 @@
 // SERVICE-F30 «Rescatar los bonos sin cliente»: «Vouchers with no customer» lists `service.grant.list_orphans` live in
 // a server-side table, the most recent first: what is left, the voucher, the amount (in the business's currency), when
 // the card was deleted, «Expired» if it is, and the customer's reference — no name, email or phone.
-import { DataTable, type DataTableColumn, EmptyState, StatusPill } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, EmptyState, StatusPill, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, useBusinessMoney } from '../lib/format';
 import type { OrphanOut } from '../operations/grants';
@@ -20,7 +18,6 @@ const money = useBusinessMoney();
 
 const table = useServerTable({ sort: '-customer_deleted_at' });
 const { data: result, status, error, refresh } = useLiveList('service.grant.list_orphans', () => ({}), () => table.windows.value);
-table.followResult(result);
 
 function left(orphan: OrphanOut): string {
   if (orphan.remaining === null) return t('service.orphans.unlimited');

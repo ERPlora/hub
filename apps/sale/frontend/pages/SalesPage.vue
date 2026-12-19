@@ -8,8 +8,8 @@
 // under its field and does not filter) and
 // 50 a page. A row opens its document, at an address of its own that the table keeps; «Document» and «Reprint» for everyone («Reprint» only on a device that prints
 // the receipt, PRINTING-F26); «Void» and
-// «Refund» for everyone too, only where they apply: whoever does them with a manager's approval hears so as they begin
-// (the windows ask for it on this very device: BASE-F84), whoever their role says no to is told and no window opens; a sale whose fiscal documents wait says «Document
+// «Refund» for everyone too, only where they apply: whoever does them with a manager's approval reads so in their window
+// (which asks for it on this very device: BASE-F84), whoever their role says no to is told and no window opens; a sale whose fiscal documents wait says «Document
 // pending» under its status and offers «Issue now» (`sale.sale.issue_documents`) to whoever charges. Charges, voids and refunds come back through the
 // stream by themselves: nothing here refetches. Everything the screen shows is the server's.
 import {
@@ -21,7 +21,9 @@ import {
   formatDateTime,
   InlineFeedback,
   StatusPill,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -45,8 +47,6 @@ import { refusal } from '../lib/refusal';
 import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
 import type { SaleListIn, SaleRow } from '../operations/sales';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 
 const tabs = useAppTabs('sale');
@@ -104,7 +104,6 @@ const table = useServerTable({
   narrowed: () => filtersInUse(filters.value, business.value) > 0,
 });
 const { data: result, status, error, refresh } = useLiveList('sale.sale.list', () => table.query.value as SaleListIn, () => table.windows.value);
-table.followResult(result);
 
 /** The failures that replace the list with a notice: the app is off here, or the person may not look. */
 const blocked = computed(() => (error.value?.code === 'app_inactive' || error.value?.code === 'permission_denied' ? error.value.code : null));
@@ -250,13 +249,13 @@ function onAction({ actionId, row }: { actionId: string; row: SaleRow }): void {
 }
 
 function beginVoid(row: SaleRow): void {
-  if (!mayBegin(voidAccess.value, { no: t('sale.void.notAllowed'), approval: t('sale.void.withApproval') })) return;
+  if (!mayBegin(voidAccess.value, t('sale.void.notAllowed'))) return;
   voiding.value = row;
   voidOpen.value = true;
 }
 
 function beginRefund(row: SaleRow): void {
-  if (!mayBegin(refundAccess.value, { no: t('sale.refund.notAllowed'), approval: t('sale.refund.withApproval') })) return;
+  if (!mayBegin(refundAccess.value, t('sale.refund.notAllowed'))) return;
   refunding.value = row;
   refundOpen.value = true;
 }

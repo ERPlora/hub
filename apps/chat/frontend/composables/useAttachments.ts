@@ -3,7 +3,9 @@
 // (`chat.attachment.get`). The photos and videos the chat shows in their place are brought as soon as their message is
 // on screen and appear once they came; one that cannot come is shown as a file. Any other file is brought when it is
 // opened, as the page opens one (the team's window, also in the installed app; the customer's page, in a browser), and
-// what failed is said where the page says it.
+// what failed is said where the page says it. Pressed, a photo that came is shown by the page itself (`show`, the
+// team's window) or opened by its link in a new tab (the customer's page): the installed app has one window, and a link
+// to a `blob:` address would take it off the Hub.
 import { computed, onScopeDispose, reactive, watch } from 'vue';
 
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
@@ -21,6 +23,8 @@ export interface AttachmentDeps {
   openFile: (attachment: SupportChatAttachment, fetchIt: () => Promise<AttachmentOut>) => Promise<void>;
   /** Says that a file could not be opened. */
   failed: (message: string) => void;
+  /** Shows over the page a photo or video that came, at its address in the browser; without it, its link opens it. */
+  show?: (attachment: SupportChatAttachment, url: string) => void;
 }
 
 const inPlace = (attachment: SupportChatAttachment): boolean => attachmentKind(attachment.content_type) !== 'file';
@@ -60,11 +64,14 @@ export function useAttachments(source: AttachmentSource, deps: AttachmentDeps) {
 
   const attachmentUrl = (attachment: SupportChatAttachment): string => urls.get(attachment.id) ?? '';
 
-  /** A file pressed: the browser opens what already came; anything else is brought now and opened or saved. */
+  /** A file pressed: what already came is shown by the page or opened by its link; anything else is brought now and
+   *  opened or saved. */
   function open(attachment: SupportChatAttachment, event: MouseEvent): void {
-    if (urls.get(attachment.id)) return;
+    const url = urls.get(attachment.id);
+    if (url && !deps.show) return;
     event.preventDefault();
-    deps.openFile(attachment, () => source.fetch(attachment)).catch((error: Error) => deps.failed(error.message));
+    if (url) deps.show?.(attachment, url);
+    else deps.openFile(attachment, () => source.fetch(attachment)).catch((error: Error) => deps.failed(error.message));
   }
 
   onScopeDispose(() => {

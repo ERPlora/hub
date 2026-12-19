@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EmptyState, FloorCards, FloorSkeleton, FloorSummary, FloorZoneTabs, InlineFeedback, zoneColor } from '@erplora/ui/components';
+import { EmptyState, FloorCards, FloorSkeleton, FloorSummary, FloorZoneTabs, InlineFeedback, useLiveAllRows, zoneColor } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
@@ -12,7 +12,6 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TableFormModal from '../components/TableFormModal.vue';
 import TableSheet from '../components/TableSheet.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
-import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useFloorViews } from '../composables/useFloorViews';
 import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';

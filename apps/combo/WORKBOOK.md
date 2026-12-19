@@ -1104,7 +1104,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   su HTML; cada menú es `components/PublicMenuCard.vue`, con `AllergenRow` de `@erplora/ui`. El interruptor del
   constructor es `components/PublishSwitch.vue`, con «Compartir y QR» (`combo-share`), que abre `QrCardsWindow` de la
   plataforma con la fuente `combo.qr.cards` y, al pie, `QrShareActions` con la dirección y las URLs de su imagen.
-- Lista en vivo con `useLiveList` + `useServerTable` comunes del Hub (`base/frontend/lib/`; orden `sort` + `dir`),
+- Lista en vivo con `useLiveList` + `useServerTable` de `@erplora/ui/components` (orden `sort` + `dir`),
   filtros de columna de
   `DataTable`; el constructor sigue `combo.combo.get` en vivo; escrituras con `useCommand`.
 - Formularios: `FormModal` para el menú; el plato y la elección se editan dentro del constructor.

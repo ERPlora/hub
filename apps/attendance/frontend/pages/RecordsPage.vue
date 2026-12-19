@@ -17,6 +17,8 @@ import {
   EmptyState,
   StatusPill,
   type StatusPillTone,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -29,9 +31,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import PresenceCard from '../components/PresenceCard.vue';
 import { useClock } from '../composables/useClock';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useServerNow } from '../composables/useServerNow';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatHm, liveSeconds, monthBounds, monthLabel, monthOf, recentMonths, timeOfDay } from '../lib/time';
 import type { RecordListIn, RecordOut, RecordStatus } from '../operations';
@@ -98,7 +98,6 @@ const { data: result, status, error, refresh } = useLiveList(
   () => ({ ...query.value, ...table.query.value }),
   () => table.windows.value,
 );
-table.followResult(result);
 // The server's clock (the rows' `as_of`), ticking by the minute: never the device's own.
 const now = useServerNow(() => result.value?.rows[0]?.as_of, 60_000);
 const blocked = computed(() => blockingError(error.value));

@@ -1,7 +1,8 @@
 // What the e2e of a record opened from a list at an address of its own share: «Copy link» and what it copies, a new
 // tab on a link, and the whole round of a record that opens in a window over its list (`open=<id>&modal=record`, with
 // the prefix of the second table of a screen): opened from its row, back after a reload, copied, closed with its own
-// button and with Back, and opened from its link in another tab, at 390, 834 and 1440.
+// button and with Back, and opened from its link in another tab, at 390, 834 and 1440. The same round for a record
+// that opens over its list under a parameter of its own, as the inboxes' conversations do (`?conversation=<id>`).
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { openWhenFree } from './busy-page';
@@ -38,6 +39,40 @@ export async function newTab(context: BrowserContext, url: string, size: { width
 
 export const entries = (page: Page): Promise<number> => page.evaluate(() => window.history.length);
 
+type Size = (typeof THREE_SIZES)[number];
+
+/** A record opened from its row over its list. */
+interface FromItsRow {
+  list: string;
+  row: (tab: Page) => Locator;
+  /** Waits until the record shows. */
+  shows: (tab: Page) => Promise<void>;
+}
+
+async function openFromItsRow(page: Page, record: FromItsRow, size: Size): Promise<void> {
+  await page.setViewportSize(size);
+  await page.goto(record.list);
+  await record.row(page).click();
+  await record.shows(page);
+}
+
+/** Its link in another tab, without the list behind: its own button puts the list in that entry's place. */
+async function closesFromItsLink(
+  context: BrowserContext,
+  at: { link: string; size: Size },
+  record: FromItsRow & { shown: (tab: Page) => Locator; close: (tab: Page) => Promise<void>; named: RegExp },
+): Promise<void> {
+  const shared = await newTab(context, at.link, at.size);
+  await record.shows(shared);
+  const before = await entries(shared);
+  await record.close(shared);
+  await expect(record.shown(shared)).toBeHidden();
+  await expect(shared).not.toHaveURL(record.named);
+  await expect(record.row(shared)).toBeVisible();
+  expect(await entries(shared)).toBe(before);
+  await shared.close();
+}
+
 /** A record that opens in a window over its list. */
 export interface InAWindow {
   /** The prefix its table writes its parameters with (`rules.` for the second table of a screen). */
@@ -62,10 +97,7 @@ export async function opensInItsWindow(page: Page, context: BrowserContext, reco
     if (record.list.includes('search=')) await expect(tab).toHaveURL(new RegExp(`[?&]${prefix}search=`));
   };
   for (const size of THREE_SIZES) {
-    await page.setViewportSize(size);
-    await page.goto(record.list);
-    await record.row(page).click();
-    await record.shows(page);
+    await openFromItsRow(page, record, size);
     await expect(page).toHaveURL(new RegExp(`[?&]${prefix}open=${record.id}&${prefix}modal=record$`));
     await kept(page);
 
@@ -85,15 +117,7 @@ export async function opensInItsWindow(page: Page, context: BrowserContext, reco
     await expect(page).toHaveURL(link);
     await record.shows(page);
 
-    const shared = await newTab(context, link, size);
-    await record.shows(shared);
-    const before = await entries(shared);
-    await close(shared);
-    await expect(record.window(shared)).toBeHidden();
-    await expect(shared).not.toHaveURL(/open=|modal=/);
-    await expect(record.row(shared)).toBeVisible();
-    expect(await entries(shared)).toBe(before);
-    await shared.close();
+    await closesFromItsLink(context, { link, size }, { ...record, shown: record.window, close, named: /open=|modal=/ });
 
     await page.goBack();
     await expect(record.window(page)).toBeHidden();
@@ -147,5 +171,47 @@ export async function opensAsItsPage(page: Page, context: BrowserContext, record
     await page.goBack();
     await expect(page).toHaveURL(record.listPath);
     await expect(record.row(page)).toBeVisible();
+  }
+}
+
+/** A record that opens over its searched list under a parameter of its own (`?conversation=<id>`). */
+export interface UnderItsParameter {
+  /** Its list, searched down to it. */
+  list: string;
+  param: string;
+  /** Its id, when the spec knows it. */
+  id?: string;
+  row: (tab: Page) => Locator;
+  /** What shows the record, gone once it is closed. */
+  pane: (tab: Page) => Locator;
+  /** Waits until it shows the record. */
+  shows: (tab: Page) => Promise<void>;
+  copy: string;
+  close: string;
+  shot: string;
+}
+
+export async function opensUnderItsParameter(page: Page, context: BrowserContext, record: UnderItsParameter): Promise<void> {
+  const close = (tab: Page) => record.pane(tab).locator(`[data-testid=${record.close}]`).click();
+  const named = new RegExp(`${record.param}=`);
+  for (const size of THREE_SIZES) {
+    await openFromItsRow(page, record, size);
+    await expect(page).toHaveURL(new RegExp(`[?&]${record.param}=${record.id ?? '[^&#]+'}$`));
+    await capture(page, `RECORD-ADDRESS-${record.shot}-${size.label}`);
+    await copiesItsLink(page, record.copy);
+    const link = page.url();
+
+    // Opening it added a step in front of the searched list: Back lands on that list, which a replaced entry would not.
+    await page.goBack();
+    await expect(record.pane(page)).toBeHidden();
+    await expect(page).not.toHaveURL(named);
+    await expect(page).toHaveURL(/[?&]search=/);
+    await page.goForward();
+    await record.shows(page);
+    await close(page);
+    await expect(record.pane(page)).toBeHidden();
+    await expect(page).not.toHaveURL(named);
+
+    await closesFromItsLink(context, { link, size }, { ...record, shown: record.pane, close, named });
   }
 }
