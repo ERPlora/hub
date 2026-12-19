@@ -319,9 +319,10 @@ a:focus-visible > .ws-zoom img {
 
 /* The chat's button: round, over the page at the bottom right, bigger than a fingertip (3.5rem), with its shadow and,
  * from the keyboard, Bootstrap's focus ring too; the footer leaves room under its last line so the end of the page
- * scrolls clear of it. Its motion is Bootstrap's button's, none for who asks for less. */
+ * scrolls clear of it. Its motion is Bootstrap's button's, none for who asks for less. It sits at the end of a strip
+ * fixed across the page (`ws-chat-dock`, `fixed-bottom`), which Bootstrap pads by the scrollbar its window hides, so
+ * the button does not jump when the window opens. */
 .ws-chat {
-  z-index: 1030;
   inline-size: 3.5rem;
   block-size: 3.5rem;
   box-shadow: var(--bs-box-shadow);
@@ -331,7 +332,7 @@ a:focus-visible > .ws-zoom img {
   box-shadow: var(--bs-btn-focus-box-shadow), var(--bs-box-shadow);
 }
 
-body:has(> .ws-chat) > footer > .container {
+body:has(> .ws-chat-dock) > footer > .container {
   padding-block-end: 4.5rem;
 }
 
@@ -367,14 +368,15 @@ body:has(> .ws-chat) > footer > .container {
 
 /* Another page of the business worn by the site (the chat's, templates/website/wear.html): it takes the screen under
    the sticky bar, measured by the page's own height (never by the screen's units, which count the address bar), and the
-   footer comes below it, reached by scrolling: the body's last row has no height, and the footer overflows it. */
+   footer comes below it, reached by scrolling: the body's last row has no height, and the footer overflows it. Its row
+   is at least as tall as the page asks (screen.ts holds it while the bar's menu is open on a phone). */
 html:has(.ws-screen) {
   block-size: 100%;
 }
 
 body:has(> .ws-screen) {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) 0;
+  grid-template-rows: auto minmax(auto, 1fr) 0;
   block-size: 100%;
 }
 

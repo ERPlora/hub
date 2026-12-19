@@ -174,7 +174,7 @@ Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two car
 At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:01b815a87d7c -->
+<!-- from WORKBOOK.md sha256:63c90f92bb3c -->
 Page `/chat` on the business's address (`<business>.erplora.com/chat`), for anyone, without signing in or seeing
 anything of the team; the link of an email opens it at `<business>.erplora.com/chat/<link>`, and the website's button,
 in a window over the website. It is a single card with a single header: at the top, the business's logo and name and
@@ -182,14 +182,17 @@ in a window over the website. It is a single card with a single header: at the t
 
 If the business has its website published, the page wears its look, like its menus' page: its design, its palette
 (light, dark or the device's, like the website), its background and its letters, with the website's bar at the top,
-which says whose it is, and its footer below, the website's own, with the same links, "Chat" marked and "Log in". The
+which says whose it is, and its footer below, the website's own, with the same links, "Chat" marked in the bar and in
+the footer, and "Log in". The
 card's header has an arrow, only with its icon ("Back to the website" in its label), which leads to the website (to its
 own domain if the website uses it), and "Chat". Without a published website, the card wears the browser's own look,
 light or dark like the device. The website's window is the same card, with the website's colours, letters and rounded
 corners and a single background: in its header, in one row, the logo and the name of the website's bar, "Chat" and the
 close button, only with its icon ("Close" in its label), white or black depending on the website's theme; without the
 bar, the footer or the arrow. **Esc** closes it too, and on closing it the focus goes back to the button that opened
-it. While the chat page loads, or if it does not answer, the window carries its own close button in that same corner.
+it. On a phone it fills the whole screen, without a border; on a computer, the round button stays where it was as it
+opens and as it closes. While the chat page loads, or if it does not answer, the window carries its own close button in
+that same corner.
 
 1. **The first time**, the empty conversation, "How can we help you?", with **Email** above the box to write in. Below,
    who uses their data: "Your details will be used by <business> to answer you, and ERPlora will process them on behalf
@@ -210,8 +213,9 @@ it. While the chat page loads, or if it does not answer, the window carries its 
 5. **On coming back** in the same browser, their conversation opens, with what the team answered meanwhile.
 
 On a mobile it fills the whole screen; on a computer, a centred reading column. With the website's bar, the
-conversation fills the screen under it and the footer is further down, on scrolling down the page; on a phone, on
-tapping the box to write in, the page keeps what the keyboard leaves in sight and the box stays above the keyboard,
+conversation fills the screen under it and the footer is further down, on scrolling down the page; on a phone, with
+the bar's menu open, the conversation keeps its height under the menu and the page scrolls down to the rest; on tapping
+the box to write in, the page keeps what the keyboard leaves in sight and the box stays above the keyboard,
 with nothing covering it; when the keyboard closes, the page is still at the top, with the bar and the conversation in
 sight.
 

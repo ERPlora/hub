@@ -635,12 +635,17 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   al acercar el puntero, tocar o enfocar el botón o «Chat» o, como mucho, al abrirse (`show.bs.modal`), esconde el
   cierre propio y le da el foco al marco cuando la página dice que se ve, y cierra la ventana cuando la página de su
   marco, de su mismo origen, se lo pide (`postMessage`). La CSP de la página no cambia: su
-  `default-src 'self'` ya deja enmarcar el mismo host. En el dominio propio es el enlace de siempre.
+  `default-src 'self'` ya deja enmarcar el mismo host. En el dominio propio es el enlace de siempre. El botón (o el
+  enlace) va al final de una franja fija a lo ancho de la pantalla (`fixed-bottom`, `ws-chat-dock`) que deja pasar los
+  toques (`pe-none`, el botón `pe-auto`): Bootstrap solo compensa con un relleno la barra de desplazamiento que esconde
+  al abrir su ventana en los elementos fijos que ocupan todo el ancho, así que el botón no salta al abrirla.
 - **La página de otra app con su propio paquete** (`wear.py`, `base.public_home.wear`): la del chat. La web la viste
   con su misma plantilla (`templates/website/wear.html`, que extiende la del diseño publicado y cambia sus bloques
   `head_assets`, `main` y `chat_button`), con su barra y su pie, cuyas secciones llevan a `/#<sección>` (`home`) y cuyo
-  «Chat» es esa página, marcada (`here`), y un `<main data-ep-page>` vacío que ocupa la pantalla bajo la barra
-  (`ws-screen`); dentro de su ventana (`?embed=1`, `wear_embed.html`), sin barra ni pie. No se guarda: lleva el nonce
+  «Chat» es esa página, marcada (`here`: `active` en la barra y, en el pie, el color del texto en seminegrita, que
+  `_chat_link.html` recibe como `here_class`), y un `<main data-ep-page>` vacío que ocupa la pantalla bajo la barra
+  (`ws-screen`), que guarda su alto mientras el menú de la barra está abierto en el teléfono
+  (`frontend/public/screen.ts`); dentro de su ventana (`?embed=1`, `wear_embed.html`), sin barra ni pie. No se guarda: lleva el nonce
   de la respuesta.
 - **El enlace a los menús** (`menu_link`): la página `menu` de Menús y combos mientras `combo.public.menu` contesta, es
   decir, mientras hay algún menú publicado (sin ninguno, contesta que no existe). Va el primero de la barra y del pie

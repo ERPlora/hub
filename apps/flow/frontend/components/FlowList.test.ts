@@ -53,8 +53,8 @@ const flow = (id: string, over: Partial<FlowOut> = {}): FlowOut =>
     ...over,
   }) as FlowOut;
 
-async function setup(rows: FlowOut[] = [flow('f1'), flow('f2', { enabled: false, name: 'Weekly', trigger: { kind: 'schedule', every: 'day', time: '09:00' }, last_run: { id: 'r1', status: 'failed', started_at: '2026-10-15T09:00:00+02:00' } })], answers: Record<string, [number, unknown]> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountFlow(FlowList, { props: { catalog: CATALOG, allTotal: rows.length }, answers, locale });
+async function setup(rows: FlowOut[] = [flow('f1'), flow('f2', { enabled: false, name: 'Weekly', trigger: { kind: 'schedule', every: 'day', time: '09:00' }, last_run: { id: 'r1', status: 'failed', started_at: '2026-10-15T09:00:00+02:00' } })], answers: Record<string, [number, unknown]> = {}, { locale = 'en', path }: { locale?: 'en' | 'es'; path?: string } = {}) {
+  const m = await mountFlow(FlowList, { props: { catalog: CATALOG, allTotal: rows.length }, answers, locale, path });
   await m.live();
   await m.result(OP, page(rows, rows.length));
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
@@ -184,6 +184,40 @@ describe('FlowList', () => {
     expect(s.find('flow-list-count').text()).toBe('Showing 2 of 2');
   });
 
+  it('the order chosen goes to the address; «Last touched first», the one it opens with, is not written (FLOW-F02)', async () => {
+    const s = await setup(undefined, {}, { path: '/flow/automations?search=cumple' });
+    await ionValue(s.find('flow-list-sort').element, 'name');
+    await settle();
+    expect(s.router.currentRoute.value.query).toEqual({ search: 'cumple', sort: 'name', dir: 'asc' });
+    await ionValue(s.find('flow-list-sort').element, 'updated');
+    await settle();
+    expect(s.router.currentRoute.value.query).toEqual({ search: 'cumple' });
+  });
+
+  it('a reload or a link with the order in its address opens the list in that order (FLOW-F02)', async () => {
+    const s = await setup(undefined, {}, { path: '/flow/automations?search=cumple&trigger_kind=schedule&sort=name&dir=asc' });
+    await s.reopen();
+    expect(s.params(OP)).toEqual([{ search: 'cumple', sort: 'name', trigger_kind: 'schedule', limit: 50, offset: 0 }]);
+    expect((s.find('flow-list-sort').element as HTMLElement & { value?: string }).value).toBe('name');
+    expect(s.router.currentRoute.value.query).toEqual({ search: 'cumple', trigger_kind: 'schedule', sort: 'name', dir: 'asc' });
+  });
+
+  it('the «Name» header orders by name too, one way and the other, and «Order» follows it (FLOW-F02)', async () => {
+    const s = await setup();
+    const nameHeader = () => s.wrapper.find('th[data-column="name"]');
+    expect(nameHeader().find('button').exists()).toBe(true);
+    await click(nameHeader().find('button').element);
+    await s.reopen();
+    expect(s.params(OP)).toEqual([{ sort: 'name', limit: 50, offset: 0 }]);
+    expect(nameHeader().attributes('aria-sort')).toBe('ascending');
+    expect((s.find('flow-list-sort').element as HTMLElement & { value?: string }).value).toBe('name');
+    await click(nameHeader().find('button').element);
+    await s.reopen();
+    expect(s.params(OP)).toEqual([{ sort: '-name', limit: 50, offset: 0 }]);
+    expect(nameHeader().attributes('aria-sort')).toBe('descending');
+    expect(s.router.currentRoute.value.query).toEqual({ sort: 'name' });
+  });
+
   it('each switch says which automation it turns on or off', async () => {
     const s = await setup();
     expect(s.find('flow-list-toggle-f1').attributes('aria-label')).toBe('Turn “Flow f1” on or off');
@@ -218,7 +252,7 @@ describe('FlowList', () => {
     { locale: 'es' as const, ids: ['f1'], enable: 'Encenderla', pause: 'Ponerla en pausa' },
     { locale: 'es' as const, ids: ['f1', 'f2'], enable: 'Encenderlas', pause: 'Ponerlas en pausa' },
   ])('bulk actions: $enable / $pause ($locale, FLOW-F03)', async ({ locale, ids, enable, pause }) => {
-    const s = await setup(undefined, {}, locale);
+    const s = await setup(undefined, {}, { locale });
     s.table().vm.$emit('update:selected', ids);
     await flush();
     expect(s.find('flow-list-bulk-enable').text()).toBe(enable);

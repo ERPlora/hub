@@ -233,7 +233,7 @@ your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
 
 ### FLOW-F02 See, search and sort the automations
-<!-- from WORKBOOK.md sha256:f5239b66b0a7 -->
+<!-- from WORKBOOK.md sha256:9d49f1581619 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -243,9 +243,11 @@ Steps:
    the three sizes it takes the lines it needs in its row, broken between words, and it also shows when
    resting the pointer on it.
 2. Type in the search box (name, the notice that starts it or the actions it does) or, with the filters
-   button, filter by **Showing** and **Starts with**; sort by **Last touched** or **Name**. On a desk the
-   search box, the order and the filters button fit on one line; on a phone the search box takes its own
-   line and the rest goes below.
+   button, filter by **Showing** and **Starts with**; sort by **Last touched** or **Name**, or tap the
+   **Name** header, which sorts from A to Z and, once more, the other way round. On a desk the search box,
+   the order and the filters button fit on one line; on a phone the search box takes its own line and the
+   rest goes below. What is searched, filtered and sorted goes in the address: on a reload, going back or
+   opening the link, the list comes out the same.
 3. With no results: "Nothing here matches that." and **Show them all again**.
 4. Tap a row to open it in the editor. The automation has its own address: with **Copy link**, in the bar, it is sent
    to another person, who opens it as it is.
