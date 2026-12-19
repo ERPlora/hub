@@ -74,8 +74,8 @@ def _read(ctx: OperationContext, label: str) -> dict:
 def _sharing(ctx: OperationContext, label: str, on: set[str], said: set[str]) -> list[dict]:
     """The apps ``on`` whose name, or a section of their menu the person may open, has the whole of app ``label``'s
     name, which ``said`` says whole: as ``base.app.get`` reads each, named as the first that has it. Not one whose
-    longer name ``said`` says whole («reservas online»), nor one that has only a part of ``label``'s («carrito y pago»
-    is not «Pagos»; «bandeja de correo» is not «Bandeja de WhatsApp»)."""
+    longer name ``said`` says whole («reservas online»), nor one that has only a part of ``label``'s («reservas online»
+    is not «Reservas»; «bandeja de correo» is not «Bandeja de WhatsApp»)."""
     name = _names(label, ctx.language)
     if not name <= said:
         return []

@@ -20,7 +20,7 @@ __all__ = ["catalog_of"]
 #: tenth.
 BY_GROUP = [
     ("email_inbox.account.list", "¿sigue conectada la cuenta de correo de info?", "cuenta de correo"),
-    ("email_inbox.account.list", "¿cuántas cuentas de correo hay conectadas?", "cuentas de correo"),
+    ("email_inbox.account.list", "¿hay cuentas de correo sin conectar?", "cuentas de correo"),
 ]
 
 

@@ -1050,6 +1050,9 @@ msgstr "Líneas a cobrar"
 msgid "Check version"
 msgstr "Versión de la cuenta"
 
+msgid "Payments"
+msgstr "Pagos"
+
 msgid "Print as duplicate"
 msgstr "Imprimir como duplicado"
 

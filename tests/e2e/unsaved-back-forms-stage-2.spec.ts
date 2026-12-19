@@ -6,12 +6,10 @@ import { test } from '@playwright/test';
 import { expectBackAsksOnDirtyForm, expectWaysOutAskOnDirtyForm, type UnsavedFormCase } from './unsaved-back-helpers';
 
 const CASES: UnsavedFormCase[] = [
-  { app: 'cart_checkout', flow: 'CART_CHECKOUT-F01', route: '/cart_checkout/carts', add: 'cart-checkout-carts-add', form: 'cart-checkout-cart-form', field: 'cart-checkout-cart-form-name' },
   { app: 'cash_register', flow: 'CASH_REGISTER-F02', route: '/cash_register/settings', add: 'cash-register-registers-add', form: 'cash-register-register', field: 'cash-register-register-name' },
   { app: 'combo', flow: 'COMBO-F02', route: '/combo/menus', add: 'combo-menus-add', form: 'combo-menu-form', field: 'combo-menu-form-name' },
   { app: 'inventory', flow: 'INVENTORY-F06', route: '/inventory/categories', add: 'inventory-categories-add', form: 'inventory-category-form', field: 'inventory-category-name' },
   { app: 'modifier', flow: 'MODIFIER-F02', route: '/modifier/groups', add: 'modifier-groups-add', form: 'modifier-group-form', field: 'modifier-group-form-name' },
-  { app: 'payment', flow: 'PAYMENT-F01', route: '/payment/methods', add: 'payment-methods-add', form: 'payment-method-form', field: 'payment-method-form-name' },
   { app: 'pricing', flow: 'PRICING-F02', route: '/pricing/lists', add: 'pricing-lists-add', form: 'pricing-list-form', field: 'pricing-list-form-name' },
 ];
 

@@ -68,7 +68,7 @@ IDS = ["reservas", "cita", "reservations", "appointment", "hours", "online-booki
 #: A restaurant with what it uses every day on, and Reservations, Appointments, Price Lists and the rest off.
 RESTAURANT = {
     label: "on"
-    for label in ("sale", "table", "kitchen", "inventory", "cash_register", "payment", "invoice", "verifactu",
+    for label in ("sale", "table", "kitchen", "inventory", "cash_register", "invoice", "verifactu",
                   "customer", "tax", "printing", "modifier", "staff", "schedule")
 }
 #: What a business asks every day of the apps it has on: no app off is named nor any switch offered. The prices are of
@@ -340,7 +340,7 @@ def test_a_name_an_app_on_shares_asks_which_one_naming_both(make_user, role):
         (BOOKING_ON, "quiero ver las reservas online de hoy"),  # the whole name of the app on says which
         (SALON, "quiero gestionar reservas"),  # both off: each is named as such
         (SALON, "apunta una cita"),  # no app on shares «Citas»
-        ({**SALON, "payment": "on*"}, "quiero activar el carrito y pago de la tienda"),  # «Pagos» is shorter
+        ({**SALON, "reservation": "on*"}, "quiero activar las reservas online de la web"),  # «Reservas» is shorter
         ({**SALON, "whatsapp_inbox": "on*"}, "quiero leer la bandeja de correo"),  # only «bandeja» is in both names
     ],
     ids=["whole-name-on", "both-off", "no-app-on-shares-it", "shorter-name-on", "one-word-of-the-name-on"],

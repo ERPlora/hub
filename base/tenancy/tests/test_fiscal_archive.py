@@ -602,9 +602,7 @@ NOT_ARCHIVED = {
     "sale": {"Department", "Order", "OrderLine", "PaymentMethod", "QuickNote", "ReceiptEmail", "SaleCounter", "Settings", "VoucherSession"},
     "invoice": {"DocumentTemplate", "InvoiceEmail", "Quote", "QuoteLine", "QuoteLineInvoicing", "QuoteSeries"},
     "verifactu": {"AeatRecord", "Config", "OwnCertificate", "SendControl"},
-    "payment": {"PaymentCounter"},
     "cash_register": {"SessionCounter", "Settings"},
-    "cart_checkout": {"OrderCounter"},
     "customer": {
         "Activity",
         "Consent",

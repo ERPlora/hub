@@ -44,16 +44,10 @@ KNOWN_FILE = Path(__file__).with_name("assistant_said_as_said_known.json")
 #: The texts a rule above would count whose card does not say the words for a record, by tool and path, and why.
 NOT_COUNTED = {
     "base.file.create_folder:parent": "a path of the business's files, made where it is missing",
-    "cart_checkout.cart.create:session_token": "the code of the new cart's visit",
-    "cart_checkout.checkout.initiate:payment_method": "how the customer pays, a free text",
-    "cart_checkout.checkout.initiate:shipping_method": "how it is shipped, a free text",
     "cash_register.movement.add:app": "the registry name of the app that records the line, a code",
     "combo.combo.renew:courses[].group": "the card's own summary names each course the menu has by that name",
     "expense.expense.update:number": "the supplier's invoice number, as the invoice writes it",
     "inventory.stock.receive:reference": "the delivery note's number",
-    "invoice.invoice.create:payment_method": "how the invoice is paid, as its customer reads it",
-    "invoice.payment_details.update:payment_method": "how a manual invoice is paid, as its customer reads it",
-    "invoice.quote.convert:payment_method": "how the invoice is paid, as its customer reads it",
     "printing.job.create:source_app": "the registry name of the app that asks for the print, a code",
     "table.table.create:number": "the new table's own number",
     "table.table.update:number": "the table's new number",

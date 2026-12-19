@@ -1,5 +1,5 @@
 // flow: BASE-F138
-// «Download» of the lists of Sections (Sales), Payments, Orders (cart and checkout) and Tips against the stack: each list
+// «Download» of the lists of Sections (Sales) and Tips against the stack: each list
 // searched down to the row this spec made, downloaded in Excel, PDF and CSV, the Excel read back with its headings, its
 // statuses and its tax in the person's language, never an internal key. The files stay in DT_TOOLBAR_SHOTS
 // (`/tmp/dt-toolbar-hub-shots` by default) to be opened.
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
-import { post } from './cart-checkout-helpers';
+import { post } from './signed-in';
 import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
 import { testid } from './page-on-view';
@@ -22,7 +22,7 @@ import { A } from './stack';
 const SHOTS = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-hub-shots';
 const DESK = { width: 1280, height: 900 } as const;
 
-appsOnForTheFile(['sale', 'payment', 'cart_checkout', 'tip']);
+appsOnForTheFile(['sale', 'tip']);
 test.beforeAll(() => mkdirSync(SHOTS, { recursive: true }));
 
 /** The list `table` at `path`, searched by `search` down to one row. */
@@ -58,38 +58,6 @@ test('BASE-F138 — Sections downloads its list with the tax by its name', async
     expect(heading).toEqual(['Nombre', expect.stringMatching(/ que cobra$/), 'Posición']);
     expect(row.slice(0, 2)).toEqual([name, listed.data.rows[0].tax_category_name]);
     expect(row[1]).not.toBe('product.generic');
-  } finally {
-    await context.close();
-  }
-});
-
-test('BASE-F138 — Payments downloads its list with the status in words', async ({ browser }) => {
-  const { context, page } = await localOwner(browser, DESK, { language: 'es' });
-  try {
-    const run = stamp();
-    const method = await post<{ id: string }>(context, '/payment/methods', { name: `E2E Banco ${run}`, bank_account_ref: '' }, 201);
-    const asked = { method_id: method.id, payment_date: '2026-12-01', amount: 12550, beneficiary_name: `E2E Proveedor ${run}` };
-    const payment = await post<{ reference: string }>(context, '/payment/payments', asked, 201);
-    await searched(page, '/payment/payments', 'payment-payments', payment.reference);
-    const [heading, row] = await downloaded(page, 'payment-payments', 'pagos');
-    expect(heading).toEqual(['Referencia', 'Fecha', 'Beneficiario', 'Importe', 'Estado', 'Método']);
-    expect([row[0], row[2], row[3], row[4], row[5]]).toEqual([payment.reference, `E2E Proveedor ${run}`, 125.5, 'Borrador', `E2E Banco ${run}`]);
-  } finally {
-    await context.close();
-  }
-});
-
-test('BASE-F138 — Orders downloads its list with the status in words', async ({ browser }) => {
-  const { context, page } = await localOwner(browser, DESK, { language: 'es' });
-  try {
-    const session = `e2e-dl-${stamp().toLowerCase()}`;
-    await post(context, '/cart_checkout/carts', { session_token: session, customer_email: 'ana@example.com' }, 201);
-    await post(context, '/cart_checkout/items', { session_token: session, product_ref: 'p-1', product_name: 'Champú', quantity: '2', unit_price: 1250 }, 201);
-    const order = await post<{ order_number: string }>(context, '/cart_checkout/checkout/initiate', { session_token: session }, 201);
-    await searched(page, '/cart_checkout/orders', 'cart-checkout-orders', order.order_number);
-    const [heading, row] = await downloaded(page, 'cart-checkout-orders', 'pedidos');
-    expect(heading).toEqual(['Pedido', 'Email', 'Estado', 'Pago', 'Total']);
-    expect([row[0], row[1], row[2], row[4]]).toEqual([order.order_number, 'ana@example.com', 'Iniciado', 25]);
   } finally {
     await context.close();
   }

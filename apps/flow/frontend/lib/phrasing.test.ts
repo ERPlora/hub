@@ -45,7 +45,6 @@ const CATALOG = {
 describe('events and actions in words', () => {
   it('every event and action of the Hub today has its phrase in Spanish, never English words', () => {
     const p = phrasing('es');
-    expect(eventLabel('cart_checkout.cart.abandoned', CATALOG, p)).toBe('se abandona un carrito');
     expect(eventLabel('kitchen.ticket.ready', CATALOG, p)).toBe('una comanda está lista');
     expect(actionLabel('table.session.open', CATALOG, p)).toBe('Abrir una mesa');
     expect(actionLabel('reservation.waitlist.convert', CATALOG, phrasing())).toBe('Give a table to somebody on the waiting list');
@@ -132,9 +131,9 @@ describe('events and actions in words', () => {
   });
 
   it('a datum a step leaves inside another says the object it is in, in both languages (FLOW-F11, hub#963)', () => {
-    const steps: Step[] = [{ id: 's1', kind: 'command', operation: 'cart_checkout.item.add', params: {} }];
-    expect(pathLabel('steps.s1.item.unit_price', { steps, catalog: CATALOG, p: phrasing() })).toBe('1. Add something to a cart › Item › Unit price');
-    expect(pathLabel('steps.s1.cart.total_amount', { steps, catalog: CATALOG, p: phrasing('es') })).toBe('1. Añadir algo a un carrito › Carrito › Importe total');
+    const steps: Step[] = [{ id: 's1', kind: 'query', operation: 'invoice.invoice.by_source', params: {}, result: 'first' }];
+    expect(pathLabel('steps.s1.invoice.total_amount', { steps, catalog: CATALOG, p: phrasing() })).toBe('1. Find the invoice of a sale › Invoice › Total amount');
+    expect(pathLabel('steps.s1.invoice.number', { steps, catalog: CATALOG, p: phrasing('es') })).toBe('1. Buscar la factura de una venta › Factura › Número');
     // A table's reservation of today, the object its data sit in, is a noun: never «to hold» («Retener»).
     const table: Step[] = [{ id: 's1', kind: 'query', operation: 'table.table.get', params: {}, result: 'first' }];
     expect(pathLabel('steps.s1.hold.erased', { steps: table, catalog: CATALOG, p: phrasing('es') })).toBe('1. Leer una mesa › Reserva › Cliente borrado');

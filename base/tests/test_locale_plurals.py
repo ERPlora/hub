@@ -190,7 +190,7 @@ def code_messages() -> dict[str, list[str]]:
 def test_the_catalogues_read_are_the_platforms_and_every_apps():
     read = {path.relative_to(settings.BASE_DIR).parts[:2] for path in hub_catalogues()}
     assert {("control", "locale"), ("base", "locale"), ("packages", "live")} <= read
-    assert {("apps", "service"), ("apps", "cart_checkout")} <= read
+    assert {("apps", "service"), ("apps", "appointment")} <= read
     assert len(read) > 20
 
 
@@ -248,7 +248,7 @@ def test_the_english_plurals_of_every_catalogue_are_read():
     """Positive control: the plurals of the platform's catalogues and of the apps' are found beside their ``.mo``."""
     read = {path.parents[3].name: english_plurals(path) for path in hub_catalogues()}  # <module>/locale/es/LC_MESSAGES
     found = {module for module, plurals in read.items() if plurals}
-    assert {"control", "base", "live", "verifactu", "cart_checkout"} <= found
+    assert {"control", "base", "live", "verifactu", "appointment"} <= found
     assert sum(len(plurals) for plurals in read.values()) > 20
 
 
@@ -301,7 +301,7 @@ def test_the_server_code_of_the_platform_and_the_apps_is_read():
     them, and ``live``'s validation messages every form shares (hub#1318)."""
     said = code_plurals()
     found = {label for label, pairs in said.items() if pairs}
-    assert {"control", "base", "live", "verifactu", "cart_checkout"} <= found
+    assert {"control", "base", "live", "verifactu", "appointment"} <= found
     assert sum(len(pairs) for pairs in said.values()) > 20
 
 

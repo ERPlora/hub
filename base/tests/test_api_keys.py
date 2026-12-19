@@ -84,7 +84,7 @@ def admin_on_a(client, hub_a):
     return client
 
 
-CARTS = "/cart_checkout/carts"
+TASKS = "/task/tasks"
 TAX_CATEGORIES = "/tax/categories"
 CATEGORIES = "/inventory/categories"
 #: What each action's call of Inventory's categories answers when it opens.
@@ -118,7 +118,7 @@ class TestWithoutItsOwnDatabase:
 
     @pytest.mark.django_db
     def test_no_token_gets_in(self, client):
-        response = get(client, "a.localhost:8000", CARTS, **bearer("erpk_live_" + "x" * 43))
+        response = get(client, "a.localhost:8000", TASKS, **bearer("erpk_live_" + "x" * 43))
         assert (response.status_code, code(response)) == (503, "base.hub_maintenance")
 
 
@@ -167,18 +167,18 @@ class TestCreate:
             ({"rate_per_minute": 0}, "rate_per_minute"),
             ({"rate_per_minute": 10_001}, "rate_per_minute"),
             ({"scopes": {}}, "scopes"),
-            ({"scopes": {"cart_checkout": []}}, "scopes"),
+            ({"scopes": {"task": []}}, "scopes"),
             ({"scopes": {"nope": ["read"]}}, "scopes"),
             # Customers publishes only what it reads: no key creates a customer.
             ({"scopes": {"customer": ["create"]}}, "scopes"),
-            ({"scopes": {"cart_checkout": ["write"]}}, "scopes"),
+            ({"scopes": {"task": ["write"]}}, "scopes"),
         ],
     )
     def test_what_is_wrong_is_said_on_its_field(self, admin_on_a, hub_a, fields, field):
         body = {"name": "Gestoría", "rate_per_minute": 60, "scopes": {"*": ["read"]}, **fields}
         response = post(admin_on_a, host(hub_a), "/keys", body)
         assert response.status_code == 422, response.content
-        # Said on its field: the field itself, or a path inside it (``scopes.cart_checkout.0``).
+        # Said on its field: the field itself, or a path inside it (``scopes.task.0``).
         assert any(key.split(".")[0] == field for key in response.json()["error"]["fields"])
 
     @pytest.mark.parametrize(
@@ -210,28 +210,28 @@ class TestUse:
     def test_a_read_key_reads_and_does_not_write(self, admin_on_a, client, hub_a):
         token = create(admin_on_a, hub_a, scopes={"*": [READ]})["token"]
         client.logout()
-        assert get(client, host(hub_a), CARTS, **bearer(token)).status_code == 200
-        refused = post(client, host(hub_a), CARTS, {"session_token": "sess_api001"}, **bearer(token))
+        assert get(client, host(hub_a), TASKS, **bearer(token)).status_code == 200
+        refused = post(client, host(hub_a), TASKS, {"title": "API task 001"}, **bearer(token))
         assert (refused.status_code, code(refused)) == (403, "base.api_key_scope")
 
     def test_a_key_that_creates_updates_and_deletes_writes_and_does_not_read(self, admin_on_a, client, hub_a):
         token = create(admin_on_a, hub_a, scopes={"*": [CREATE, UPDATE, DELETE]})["token"]
         client.logout()
-        created = post(client, host(hub_a), CARTS, {"session_token": "sess_api002"}, **bearer(token))
+        created = post(client, host(hub_a), TASKS, {"title": "API task 002"}, **bearer(token))
         assert created.status_code == 201, created.content
-        assert code(get(client, host(hub_a), CARTS, **bearer(token))) == "base.api_key_scope"
+        assert code(get(client, host(hub_a), TASKS, **bearer(token))) == "base.api_key_scope"
 
     def test_a_key_per_app_reaches_its_apps_only(self, admin_on_a, client, hub_a):
-        token = create(admin_on_a, hub_a, scopes={"cart_checkout": [READ]})["token"]
+        token = create(admin_on_a, hub_a, scopes={"task": [READ]})["token"]
         client.logout()
-        assert get(client, host(hub_a), CARTS, **bearer(token)).status_code == 200
+        assert get(client, host(hub_a), TASKS, **bearer(token)).status_code == 200
         assert code(get(client, host(hub_a), TAX_CATEGORIES, **bearer(token))) == "base.api_key_scope"
 
     def test_a_full_key_does_both(self, admin_on_a, client, hub_a):
         token = create(admin_on_a, hub_a)["token"]
         client.logout()
         assert get(client, host(hub_a), TAX_CATEGORIES, **bearer(token)).status_code == 200
-        assert post(client, host(hub_a), CARTS, {"session_token": "sess_api003"}, **bearer(token)).status_code == 201
+        assert post(client, host(hub_a), TASKS, {"title": "API task 003"}, **bearer(token)).status_code == 201
 
     @pytest.mark.parametrize("action", ACTIONS)
     def test_each_action_opens_its_own_calls_only(self, admin_on_a, client, hub_a, action):
@@ -252,7 +252,7 @@ class TestUse:
         assert [row["name"] for row in get(client, host(hub_a), CATEGORIES, **key).json()["rows"]] == ["Postres"]
         changed = post(client, host(hub_a), f"{CATEGORIES}/update", {"id": made.json()["id"], "name": "Dulces"}, **key)
         gone = post(client, host(hub_a), f"{CATEGORIES}/delete", {"id": made.json()["id"]}, **key)
-        elsewhere = get(client, host(hub_a), CARTS, **key)
+        elsewhere = get(client, host(hub_a), TASKS, **key)
         assert {code(changed), code(gone), code(elsewhere)} == {"base.api_key_scope"}
 
     def test_what_no_app_publishes_never_opens_to_a_key(self, admin_on_a, client, hub_a):
@@ -289,14 +289,14 @@ class TestUse:
     def test_its_last_use_is_kept(self, admin_on_a, client, hub_a):
         token = create(admin_on_a, hub_a)["token"]
         assert get(admin_on_a, host(hub_a), "/keys").json()["keys"][0]["last_used_at"] is None
-        get(client, host(hub_a), CARTS, **bearer(token))
+        get(client, host(hub_a), TASKS, **bearer(token))
         client.force_login(member(hub_a.slug))
         assert get(client, host(hub_a), "/keys").json()["keys"][0]["last_used_at"] is not None
 
     def test_a_token_nobody_issued_is_401_and_too_many_from_one_address_wait(self, client, hub_a):
         for _ in range(api_keys.KEY_ADDRESS_LIMIT.attempts):
-            assert get(client, host(hub_a), CARTS, **bearer("erpk_live_" + "n" * 43)).status_code == 401
-        waiting = get(client, host(hub_a), CARTS, **bearer("erpk_live_" + "n" * 43))
+            assert get(client, host(hub_a), TASKS, **bearer("erpk_live_" + "n" * 43)).status_code == 401
+        waiting = get(client, host(hub_a), TASKS, **bearer("erpk_live_" + "n" * 43))
         assert (waiting.status_code, code(waiting)) == (429, "base.too_many_api_key_tries")
 
     def test_its_pace_is_its_requests_a_minute(self, admin_on_a, client, hub_a, pace_clock):
@@ -304,18 +304,18 @@ class TestUse:
         request now and then fell in the next minute and went through (the CI of hub#377)."""
         token = create(admin_on_a, hub_a, rate_per_minute=2)["token"]
         client.logout()
-        assert [get(client, host(hub_a), CARTS, **bearer(token)).status_code for _ in range(2)] == [200, 200]
-        third = get(client, host(hub_a), CARTS, **bearer(token))
+        assert [get(client, host(hub_a), TASKS, **bearer(token)).status_code for _ in range(2)] == [200, 200]
+        third = get(client, host(hub_a), TASKS, **bearer(token))
         assert (third.status_code, code(third)) == (429, "base.api_key_rate_limited")
         pace_clock.now += 0.2  # the next minute counts again
-        assert get(client, host(hub_a), CARTS, **bearer(token)).status_code == 200
+        assert get(client, host(hub_a), TASKS, **bearer(token)).status_code == 200
 
     def test_a_key_of_one_business_never_opens_another(self, admin_on_a, client, hub_a, hub_b):
         """The frontier is the database: the key of A does not exist in B's."""
         token = create(admin_on_a, hub_a)["token"]
         client.logout()
-        assert get(client, host(hub_a), CARTS, **bearer(token)).status_code == 200
-        assert get(client, host(hub_b), CARTS, **bearer(token)).status_code == 401
+        assert get(client, host(hub_a), TASKS, **bearer(token)).status_code == 200
+        assert get(client, host(hub_b), TASKS, **bearer(token)).status_code == 401
         with use_hub(hub_b):
             assert ApiKey.objects.count() == 0
 
@@ -331,8 +331,8 @@ class TestRotateAndRevoke:
         assert rotated.status_code == 200, rotated.content
         new = rotated.json()["token"]
         assert new != made["token"] and rotated.json()["key"]["prefix"] == new[: api_keys.PREFIX_LENGTH]
-        assert get(client, host(hub_a), CARTS, **bearer(made["token"])).status_code == 401
-        assert get(client, host(hub_a), CARTS, **bearer(new)).status_code == 200
+        assert get(client, host(hub_a), TASKS, **bearer(made["token"])).status_code == 401
+        assert get(client, host(hub_a), TASKS, **bearer(new)).status_code == 200
         with use_hub(hub_a):
             assert OutboxEvent.objects.filter(name="base.api_key.rotated").count() == 1
 
@@ -342,7 +342,7 @@ class TestRotateAndRevoke:
         revoked = post(admin_on_a, host(hub_a), "/keys/revoke", {"id": made["key"]["id"]})
         assert revoked.status_code == 200, revoked.content
         assert revoked.json()["key"]["revoked_at"] is not None
-        assert get(client, host(hub_a), CARTS, **bearer(made["token"])).status_code == 401
+        assert get(client, host(hub_a), TASKS, **bearer(made["token"])).status_code == 401
         again = post(admin_on_a, host(hub_a), "/keys/revoke", {"id": made["key"]["id"]})
         assert (again.status_code, code(again)) == (409, "base.api_key_revoked")
         rotate = post(admin_on_a, host(hub_a), "/keys/rotate", {"id": made["key"]["id"]})
@@ -360,11 +360,11 @@ class TestTheList:
 
     def test_each_key_and_what_it_may_do(self, admin_on_a, hub_a):
         create(admin_on_a, hub_a, name="Read", scopes={"*": [READ]}, rate_per_minute=30)
-        create(admin_on_a, hub_a, name="Carts", scopes={"cart_checkout": [DELETE, READ, DELETE]})
+        create(admin_on_a, hub_a, name="Tasks", scopes={"task": [DELETE, READ, DELETE]})
         keys = {key["name"]: key for key in get(admin_on_a, host(hub_a), "/keys").json()["keys"]}
         assert (keys["Read"]["scopes"], keys["Read"]["rate_per_minute"]) == ({"*": [READ]}, 30)
-        assert keys["Carts"]["scopes"] == {"cart_checkout": [READ, DELETE]}
-        assert keys["Carts"]["revoked_at"] is None and "mode" not in keys["Carts"]
+        assert keys["Tasks"]["scopes"] == {"task": [READ, DELETE]}
+        assert keys["Tasks"]["revoked_at"] is None and "mode" not in keys["Tasks"]
 
     def test_a_key_left_in_the_old_shape_lists_only_its_actions(self, admin_on_a, hub_a):
         """While a deploy migrates, the code of before still writes a key per app with «write»: the list shows what it
@@ -377,7 +377,7 @@ class TestTheList:
 
     def test_the_apps_that_publish_their_api_with_what_each_publishes(self, admin_on_a, hub_a):
         apps = {app["id"]: app for app in get(admin_on_a, host(hub_a), "/keys").json()["apps"]}
-        assert apps["cart_checkout"]["actions"] == list(ACTIONS)
+        assert apps["task"]["actions"] == list(ACTIONS)
         assert apps["tax"]["actions"] == [READ, UPDATE]
         assert apps["customer"]["actions"] == [READ]
         assert "base" not in apps and all(app["name"] for app in apps.values())
@@ -421,7 +421,7 @@ class TestNeverMoreThanItsMaker:
         assert apps["inventory"]["actions"] == list(ACTIONS)
         assert listed["grantable"]["inventory"] == [READ, CREATE, UPDATE]
         assert listed["grantable"]["*"] == [READ, CREATE, UPDATE]
-        assert listed["grantable"]["cart_checkout"] == list(ACTIONS)
+        assert listed["grantable"]["task"] == list(ACTIONS)
 
 
 KEY_ROUTES = {

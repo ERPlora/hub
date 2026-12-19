@@ -67,7 +67,7 @@ describe('guardrail: every amount filter of the Hub is read as the money field r
     const lists = await findingsByApp(hubFrontends({ ui: false }), amountRanges);
     const files = [...new Set(Object.values(lists).flat().map((where) => where.replace(/:\d+$/, '')))];
     // The guard sees the lists it is about (one in each app that filters an amount).
-    expect(files.length).toBeGreaterThanOrEqual(8);
+    expect(files.length).toBeGreaterThanOrEqual(6);
     const missing = files.filter((file) => !runsTheTable(`${HUB}/${file}`));
     expect(missing, RUN_THE_TABLE).toEqual([]);
   }, NO_CLOCK);

@@ -76,10 +76,10 @@ def test_a_customers_orders_bring_the_tool_of_customers_with_room_to_spare(catal
 #: A customer's orders in words that are no ask nor probe and that only their tool's asks bring among the first ten,
 #: one per tool and language: the phrases above come by name too (without ``customer.order.customer``'s asks, the
 #: Spanish and the English one still come 7th or before), so a change to the asks is seen here (hub#1135). With its
-#: asks, each is 4th to 5th for the owner and the manager; without them, 12th to 28th.
+#: asks, each is 4th to 7th for the owner and the manager; without them, 12th or further down.
 OWN_WORDS = [
     ("en", "customer.order.list", "what has Ana ordered so far?"),
-    ("es", "customer.order.list", "¿qué pedidos ha hecho Ana?"),
+    ("es", "customer.order.list", "¿qué ha encargado la clienta Ana?"),
     ("en", "customer.order.customer", "tell me whose order this is"),
     ("es", "customer.order.customer", "¿a nombre de quién va este pedido?"),
 ]

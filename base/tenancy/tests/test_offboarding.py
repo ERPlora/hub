@@ -192,36 +192,11 @@ def one_record():
     )
 
 
-def one_payment():
-    from apps.payment.models import Payment, PaymentMethod
-
-    Payment.objects.create(
-        reference="PAY-20261014-0001",
-        method=PaymentMethod.objects.create(name="Transfer"),
-        payment_date=DAY,
-        amount=100,
-        currency="EUR",
-        beneficiary_name="Supplier SL",
-    )
-
-
 def one_cash_movement():
     from apps.cash_register.models import Movement, Session
 
     session = Session.objects.create(number="S-261014-0001", business_day=DAY, sequence=1, opening_balance=100)
     Movement.objects.create(session=session, type=Movement.Type.OUT, amount=100)
-
-
-def one_shop_order():
-    from apps.cart_checkout.models import Cart, Order
-
-    Order.objects.create(
-        cart=Cart.objects.create(session_token="s-1", currency="EUR"),
-        order_number="OS-20261014-0001",
-        customer_email="ana@example.com",
-        total_amount=2500,
-        currency="EUR",
-    )
 
 
 def one_card_sale():
@@ -233,12 +208,10 @@ def one_card_sale():
 @pytest.mark.parametrize(
     ("write", "apps"),
     [
-        (one_shop_order, "cart_checkout"),
         (one_card_sale, "customer"),
         (one_sale, "sale"),
         (one_invoice, "invoice"),
         (one_record, "invoice, verifactu"),
-        (one_payment, "payment"),
         (one_cash_movement, "cash_register"),
     ],
 )
@@ -300,7 +273,7 @@ NO_FISCAL_DOCUMENTS = {
     "website",
     "whatsapp_inbox",
 }
-KEEP_FISCAL_DOCUMENTS = {"cart_checkout", "cash_register", "customer", "invoice", "payment", "sale", "verifactu"}
+KEEP_FISCAL_DOCUMENTS = {"cash_register", "customer", "invoice", "sale", "verifactu"}
 
 
 def test_every_app_is_on_one_side_of_the_fiscal_gate():

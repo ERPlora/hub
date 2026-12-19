@@ -2,9 +2,8 @@
 the hub it belongs to, never on the worker's fixed scope (``WORKER_SCOPE_SLUG``, the platform hub in production).
 
 In a hub with its own database the worker runs its tasks in that database and on its scope (``base.hub_visits``,
-hub#471): a schedule of Flows firing at its time, or the carts Cart and checkout expires
-(CART_CHECKOUT-F07), is told to that hub's live queries and to no other's (its History or its list of carts open on a
-screen re-runs without reloading). Real databases: the session's ``hub_a`` and ``hub_b``, committed
+hub#471): a schedule of Flows firing at its time, or the table holds Tables expires (TABLE-F29), is told to that
+hub's live queries and to no other's (its History or its floor open on a screen re-runs without reloading). Real databases: the session's ``hub_a`` and ``hub_b``, committed
 (``transaction=True``).
 """
 
@@ -66,22 +65,22 @@ def test_a_flow_schedule_fired_by_the_worker_is_told_on_its_hubs_channel(hub_a, 
     assert settings.WORKER_SCOPE_SLUG not in {key for key, _ in told}
 
 
-def test_carts_expired_by_the_worker_are_told_on_their_hubs_channel_and_no_other(hub_a, hub_b, told, worker_visits):
-    # CART_CHECKOUT-F07: the list open in that business re-runs at once; the other's hears nothing.
-    from apps.cart_checkout.events import CART_EXPIRED
-    from apps.cart_checkout.models import Cart
-
-    now = timezone.now()
-    with use_hub(hub_b):
-        overdue = Cart.objects.create(session_token="sess_overdue", expires_at=now - dt.timedelta(days=1))
-    with use_hub(hub_a):
-        still_on = Cart.objects.create(session_token="sess_still_on", expires_at=now + dt.timedelta(days=1))
-
-    tasks_run_by_the_worker(worker_visits, now)
+def test_holds_expired_by_the_worker_are_told_on_their_hubs_channel_and_no_other(hub_a, hub_b, told, worker_visits):
+    # TABLE-F29: the floor open in that business re-runs at once; the other's hears nothing.
+    from apps.table.events import TABLE_HOLD_RELEASED
+    from apps.table.models import Hold
+    from apps.table.tests.conftest import make_hold, make_table
 
     with use_hub(hub_b):
-        assert Cart.objects.get(pk=overdue.pk).status == Cart.Status.EXPIRED
+        overdue = make_hold(make_table(), starts_in=-180, lasts=60)
     with use_hub(hub_a):
-        assert Cart.objects.get(pk=still_on.pk).status == Cart.Status.ACTIVE
-    assert told_to(told, CART_EXPIRED) == {hub_b.slug}
-    assert "cart_checkout.cart.list" in live_registry.affected([CART_EXPIRED])
+        still_on = make_hold(make_table(), starts_in=30, lasts=120)
+
+    tasks_run_by_the_worker(worker_visits, timezone.now())
+
+    with use_hub(hub_b):
+        assert Hold.objects.get(pk=overdue.pk).status == Hold.Status.EXPIRED
+    with use_hub(hub_a):
+        assert Hold.objects.get(pk=still_on.pk).status == Hold.Status.HELD
+    assert told_to(told, TABLE_HOLD_RELEASED) == {hub_b.slug}
+    assert "table.table.list" in live_registry.affected([TABLE_HOLD_RELEASED])

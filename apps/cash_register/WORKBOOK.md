@@ -923,7 +923,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   y fechas de solo lectura. Lo que guarda no pasa por las operaciones ni deja aviso.
 - **Quién actúa** (abre, cierra, cuenta, apunta un movimiento, da de alta un cajón o cambia los ajustes) se guarda
   como lo lee un compañero, no como el identificador interno del usuario: `actor` (`queries/people.py`) nombra con
-  `actor_name` de `base.queries.people`, la misma pieza que Mesas, Cocina, Pagos y Carritos: el nombre de Mi perfil o
+  `actor_name` de `base.queries.people`, la misma pieza que Mesas y Cocina: el nombre de Mi perfil o
   el de la cuenta o, sin ninguno, lo que va antes de la @ de su correo, porque el correo de un compañero solo llega a
   quien ve el contacto del equipo (BASE-F119). Lo guardado antes con un correo lo limpió una vez la migración
   `0004_actors_without_address`, en la base de datos de cada negocio.

@@ -640,17 +640,6 @@
       "provides": []
     },
     {
-      "tool": "payment.method.create",
-      "arguments": {
-        "name": "Banco QA",
-        "method_type": "transfer",
-        "bank_account_ref": "ES91 2100 0418 4502 0005 1332"
-      },
-      "provides": [
-        "Banco QA"
-      ]
-    },
-    {
       "tool": "cash_register.register.create",
       "arguments": {
         "name": "Barra QA"
@@ -736,29 +725,6 @@
       "arguments": {
         "country_code": "ES",
         "tax_category_key": "product.qa"
-      },
-      "provides": []
-    },
-    {
-      "tool": "cart_checkout.cart.create",
-      "arguments": {
-        "session_token": "QA-WEB-1",
-        "customer_name": "Web QA",
-        "customer_email": "web.qa@example.com"
-      },
-      "provides": [
-        "QA-WEB-1"
-      ]
-    },
-    {
-      "tool": "cart_checkout.item.add",
-      "arguments": {
-        "session_token": "QA-WEB-1",
-        "product_ref": "QA-CAFE",
-        "product_name": "Café",
-        "sku": "QA-CAFE",
-        "quantity": 1,
-        "unit_price": 180
       },
       "provides": []
     },

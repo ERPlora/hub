@@ -18,7 +18,6 @@ from live.context import system_context
 from live.meta import module_configs
 from live.models import OutboxEvent
 
-from apps.cart_checkout.tests.conftest import make_cart
 from apps.flow.models import FlowRun, Question
 from apps.flow.queries.catalog import event_amounts
 from apps.pricing.tests.conftest import make_list, make_product
@@ -130,13 +129,6 @@ def test_a_price_put_in_a_list_in_dollars_is_said_in_dollars(clock):
     make_product("Shampoo", "SH-1")
     price = {"price_list": "VIP", "product": "SH-1", "price": 1250}
     assert asked_when("pricing.price_item.added", "New: {{input.price}}", "pricing.price_item.add", price) == "New: 12,50\xa0US$"
-
-
-def test_a_line_added_to_a_cart_in_dollars_is_said_in_dollars(clock):
-    clock(NOON)
-    cart = make_cart("sess_668", currency="USD")
-    line = {"cart_id": str(cart.id), "product_ref": "p-1", "product_name": "Champú", "quantity": "2", "unit_price": 1250}
-    assert asked_when("cart_checkout.item.added", "Line: {{input.line_total}}", "cart_checkout.item.add", line) == "Line: 25,00\xa0US$"
 
 
 def test_an_amount_one_app_declares_is_no_amount_in_another_s_event():

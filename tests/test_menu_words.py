@@ -13,8 +13,6 @@ from live.meta import module_configs
 WORDS = [
     ("/attendance/clock", "Clock in", "Fichar"),
     ("/attendance/records", "Records", "Registros"),
-    ("/cart_checkout/carts", "Carts", "Carritos"),
-    ("/cart_checkout/orders", "Orders", "Pedidos"),
     ("/inventory/dashboard", "Dashboard", "Panel"),
     ("/inventory/products", "Products", "Productos"),
     ("/inventory/movements", "Movements", "Movimientos"),
@@ -28,7 +26,6 @@ WORDS = [
     ("/kitchen/stations", "Stations", "Estaciones"),
     ("/kitchen/history", "History", "Historial"),
     ("/online_booking/bookings", "Bookings", "Reservas"),
-    ("/payment/payments", "Payments", "Pagos"),
     ("/reservation/reservations", "Reservations", "Reservas"),
     ("/reservation/waitlist", "Waitlist", "Lista de espera"),
     ("/reservation/availability", "Availability", "Disponibilidad"),
