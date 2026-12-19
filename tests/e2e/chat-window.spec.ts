@@ -57,10 +57,12 @@ async function openWindow(page: Page): Promise<void> {
   await expect(chatWindow(page)).toHaveClass(/\bshow\b/);
 }
 
-/** The card's own close button, in the frame, asks the website to close the window. */
+/** The card's own close button, in the frame, asks the website to close the window. It is closed once its backdrop has
+ *  faded away too: until then the backdrop covers the page, and Playwright scrolls the page to reach a link under it. */
 async function closeWindow(page: Page): Promise<void> {
   await chat(page).getByTestId('chat-door-close').click();
   await expect(chatWindow(page)).toBeHidden();
+  await expect(page.locator('.modal-backdrop')).toHaveCount(0);
 }
 
 /** `link` opens the chat page in the window over the website, and closing it leaves the visitor on the website. */
