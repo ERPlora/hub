@@ -180,7 +180,7 @@ empleado (con el PIN de un responsable). Un campo se abre, como un grupo, en su 
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva | «Esta app no está activa en este negocio». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
-| Ficha que ya no está | «Este cliente ya no está disponible.» (eliminada, unida a otra o con los datos borrados). |
+| Ficha que ya no está | «Este cliente ya no está disponible.» (eliminada, unida a otra o con los datos borrados en otro sitio). La que se elimina o se borra desde la propia ficha vuelve a la lista sin este aviso. |
 
 ## Cambios sin guardar en Android
 

@@ -174,7 +174,7 @@ employee (with a manager's PIN). A field opens, as a group does, in its window w
 link**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:15512b6ed01c -->
+<!-- from WORKBOOK.md sha256:ef47b29a8c38 -->
 
 | State | What the person sees |
 |---|---|
@@ -184,7 +184,7 @@ link**.
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not appear; if they come in by another door, "You do not have permission". |
-| Card that is no longer there | "This customer is no longer available." (deleted, merged into another or with its data erased). |
+| Card that is no longer there | "This customer is no longer available." (deleted, merged into another or with its data erased elsewhere). The one deleted or erased from the card itself goes back to the list without this notice. |
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:8bbcfe6718c8 -->
