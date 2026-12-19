@@ -13,7 +13,10 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  tablePaging,
   useConfirm,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { toastError, toastInfo, toastSuccess } from '@erplora/ui/shell';
@@ -21,10 +24,8 @@ import { IonButton, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useFirstAnswer } from '../composables/useFirstAnswer';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { describeTrigger, runStatusPill, statePill } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { TriggerKind } from '../operations/fields';
@@ -79,7 +80,6 @@ const query = computed<Omit<FlowListIn, 'limit' | 'offset'>>(() => ({
   ...(filters.value.trigger_kind ? { trigger_kind: filters.value.trigger_kind as TriggerKind } : {}),
 }));
 const { data: result, status, error: listError, refresh } = useLiveList('flow.flow.list', () => query.value, () => table.windows.value);
-table.followResult(result);
 // Its first page (or failure) is painted: the page opens a linked card of the gallery below only then.
 useFirstAnswer({ data: result, error: listError }, () => emit('ready'));
 

@@ -16,6 +16,8 @@ import {
   EmptyState,
   StatusPill,
   useConfirm,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -23,8 +25,6 @@ import { computed, ref, watch } from 'vue';
 
 import CartFormModal from '../components/CartFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import {
   amountFilterErrors,
@@ -98,7 +98,6 @@ const { data: result, status, error, refresh } = useLiveList(
   () => listParams.value,
   () => table.windows.value,
 );
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<CartOut>[]>(() => [

@@ -9,14 +9,20 @@ import { saveFile } from './download';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
-export async function openAttachment(
-  file: { name: string; content_type: string },
-  fetchIt: () => Promise<FetchedFile>,
-  { t, win = window }: { t: Translate; win?: object },
-): Promise<void> {
+type MessageFile = { name: string; content_type: string };
+type Where = { t: Translate; win?: object };
+
+export async function openAttachment(file: MessageFile, fetchIt: () => Promise<FetchedFile>, { t, win = window }: Where): Promise<void> {
+  if (nativeBridge(win) !== null) return saveAttachment(file, fetchIt, { t, win });
   // Nothing turns off while the file comes: the repeat of this tap must not bring it again.
   tapStartedAnAction();
-  if (nativeBridge(win) === null) return openInBrowser(file, fetchIt, win as Opener);
+  return openInBrowser(file, fetchIt, win as Opener);
+}
+
+/** Brings `file` and saves it under its name, in a browser or in the installed app; a failure to bring it rejects. */
+export async function saveAttachment(file: MessageFile, fetchIt: () => Promise<FetchedFile>, { t, win = window }: Where): Promise<void> {
+  // As above: the repeat of this tap must not bring it again.
+  tapStartedAnAction();
   const fetched = await fetchIt();
   await saveFile(fetched.filename || file.name, base64ToBlob(fetched.content_base64, fetched.content_type || file.content_type), t, win);
 }

@@ -41,7 +41,7 @@ from base.schemas.hub_registry import (
 )
 from base.services.address_change import address_changed, forget_address
 from base.services.photo import _sync_verifactu, _sync_whatsapp
-from base.services.platform_hub import people_only, refuse_platform_hub
+from base.services.platform_hub import people_and_whatsapp, refuse_platform_hub
 from base.services.provisioning import holds_hub_lease, offboarding_due
 from base.services.sessions import _apply_members, _sync_hub_users, _wake_open_apps
 from base.tenancy import names as database_names
@@ -194,12 +194,12 @@ def hub_state_apply(ctx: OperationContext, data: HubStateIn) -> dict:
     (:func:`apply_kept_photo`: the SaaS sends it right after the registration). Its modules and plan are read where they are kept: the right
     to a paid app (``base.entitlement``) and «Usage and plan» (``base.plan.usage``) follow this photo. Its
     ``custom_domain`` is kept on the row whether it names one or not, as the photo is whole (HUBS-F17). Of ERPlora's own
-    hub's, only its people (``base.services.platform_hub.people_only``).
+    hub's, only its people and its WhatsApp (``base.services.platform_hub.people_and_whatsapp``).
     """
     internal_only(ctx)
     hub = _locked_hub(data.id)
     if hub.is_platform:
-        data = people_only(data)
+        data = people_and_whatsapp(data)
     if hub.status in registry.DROPPED_STATUSES or data.version <= hub.state_version:
         # A late photo of a business whose database went: a tombstone keeps nothing of it (no error: the SaaS sent it
         # before it heard).

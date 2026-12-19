@@ -1,11 +1,11 @@
 name: test
 
 # The tests of every push (ci.yml on any branch but main and pre, and on each entry of the merge queue;
-# deploy.yml on main and pre before it deploys), in six jobs that run side by side: python (pytest over Postgres, in a matrix of shards,
-# each spread over its runner's CPUs with pytest-xdist, on the tests the job select chose), frontend (the SPA's lint, typecheck, Vitest and build),
-# scripts (workflow and script lints and the script tests), smoke (the browser smoke), screens (the text walk over the
+# deploy.yml on main and pre before it deploys), in seven jobs that run side by side: python (pytest over Postgres, in a matrix of shards,
+# each spread over its runner's CPUs with pytest-xdist, on the tests the job select chose), frontend (the SPA's lint, typecheck and build),
+# vitest (the SPA's tests, in a matrix of shards), scripts (workflow and script lints and the script tests), smoke (the browser smoke), screens (the text walk over the
 # screens of the apps whose interface a working branch changes) and reports_runner (the tests of the reports runner,
-# reports_runner/). frontend and smoke wait for select too, which skips both on a working branch that changes only the
+# reports_runner/). frontend, vitest and smoke wait for select too, which skips them on a working branch that changes only the
 # server's own files, and screens on one that changes no interface, as on main, pre and the merge queue. The job `test`
 # waits for them all: called as the job `test`, its check is "test / test", the one main and pre require.
 
@@ -35,8 +35,8 @@ jobs:
   # WORKBOOKs), the tests of those apps and of the apps that depend on them, those test modules and the tests that read
   # those files, in the whole suite's shards (no more than the test files chosen). Anything it cannot work out runs the
   # whole suite, with a warning in the log.
-  # And whether frontend and smoke run: not on a branch that changes only the server's own files, which the frontend never
-  # reads; the merge queue, main and pre give no base, so they run both. And the groups of apps whose screens the text
+  # And whether frontend, vitest and smoke run: not on a branch that changes only the server's own files, which the frontend
+  # never reads; the merge queue, main and pre give no base, so they run them. And the groups of apps whose screens the text
   # walk measures (scripts/affected_screens.py): none without a base.
   select:
     runs-on: ubuntu-24.04
@@ -67,7 +67,7 @@ jobs:
 
   # pytest in shards (hub#1185): the suite grows every day and GitHub's runners take from 18 to 29 min over the same
   # commit, so a single job of 30 minutes was cut without a failing test, PRs and main's deploy with it. Each job of
-  # the matrix runs its share of the tests select chose (.github/scripts/pytest-shard.sh, from the job's index and the
+  # the matrix runs its share of the tests select chose (.github/scripts/test-shard.sh, from the job's index and the
   # matrix's size, so the shards always cover all of them) and warns past 20 minutes: then the whole suite needs
   # another shard (select's --shards). A failing shard cancels none of the others, so every failure shows; "test / test"
   # needs them all.
@@ -174,7 +174,7 @@ jobs:
           PYTEST_PATHS: ${{ needs.select.outputs.paths }}
         run: |
           read -ra paths <<< "$PYTEST_PATHS"
-          bash .github/scripts/pytest-shard.sh "$SHARD_INDEX" "$SHARD_TOTAL" 20 -q -n 4 --durations=20 "${paths[@]}"
+          bash .github/scripts/test-shard.sh pytest "$SHARD_INDEX" "$SHARD_TOTAL" 20 -q -n 4 --durations=20 "${paths[@]}"
 
   frontend:
     needs: [select]
@@ -184,20 +184,53 @@ jobs:
     permissions:
       contents: read
     steps:
+      # packages/ui is part of the pnpm workspace.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: 10.34.7 # the Dockerfile's PNPM_VERSION and package.json's packageManager
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+
+  # Vitest in shards, as python: the suite grows every week and GitHub's runners take from 13 to 25 min over the same
+  # tests, so beside lint, typecheck and the build in a single job of 30 minutes it was cut without a failing test. Each
+  # job runs its share of the test files (.github/scripts/test-shard.sh) and warns past 20 minutes: then the matrix
+  # needs another shard.
+  vitest:
+    needs: [select]
+    if: ${{ needs.select.outputs.frontend == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    permissions:
+      contents: read
+    steps:
       # packages/ui is part of the pnpm workspace; packages/live, of the uv project.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           persist-credentials: false
-      # tests/e2e/fernet-keys.test.ts (Vitest) asks the Hub's settings through `uv run python`.
+      # tests/e2e/fernet-keys.test.ts asks the Hub's settings through `uv run python`.
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - run: uv sync --locked
-      # tests/e2e/saas-names.ts (Vitest) checks the scripts the e2e runs inside the SaaS, as the real-provider seed,
-      # against the SaaS of main, cloned beside the Hub (../saas) as in the erplora-next tree: with its live submodule,
-      # the .env of a new checkout and its dependencies.
+      # tests/e2e/saas-names.ts checks the scripts the e2e runs inside the SaaS, as the real-provider seed, against the
+      # SaaS of main, cloned beside the Hub (../saas) as in the erplora-next tree: with its live submodule, the .env of a
+      # new checkout and its dependencies.
       - name: The SaaS beside the Hub
         env:
           SSH_KEY: ${{ secrets.SAAS_READ_KEY }}
@@ -216,10 +249,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+      - name: Vitest, this job's shard of the suite
+        env:
+          SHARD_INDEX: ${{ strategy.job-index }}
+          SHARD_TOTAL: ${{ strategy.job-total }}
+        run: bash .github/scripts/test-shard.sh vitest "$SHARD_INDEX" "$SHARD_TOTAL" 20
 
   scripts:
     runs-on: ubuntu-24.04
@@ -380,11 +414,12 @@ jobs:
         working-directory: reports_runner
         run: uv run --locked pytest -q
 
-  # The check main and pre require ("test / test"): green only when every job is, but frontend, smoke and screens when
-  # select skipped them. It runs even when one fails or is skipped, so the check never ends up skipped (which counts as passed).
+  # The check main and pre require ("test / test"): green only when every job is, but frontend, vitest, smoke and
+  # screens when select skipped them. It runs even when one fails or is skipped, so the check never ends up skipped
+  # (which counts as passed).
   # Not in a cancelled run (a newer push to the branch replaces it): it would wait for a runner and hold the new run.
   test:
-    needs: [select, python, frontend, scripts, smoke, screens, reports_runner]
+    needs: [select, python, frontend, vitest, scripts, smoke, screens, reports_runner]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -395,11 +430,11 @@ jobs:
         env:
           RESULTS: >-
             select=${{ needs.select.result }} python=${{ needs.python.result }} frontend=${{ needs.frontend.result }}
-            scripts=${{ needs.scripts.result }} smoke=${{ needs.smoke.result }} screens=${{ needs.screens.result }}
-            reports_runner=${{ needs.reports_runner.result }}
+            vitest=${{ needs.vitest.result }} scripts=${{ needs.scripts.result }} smoke=${{ needs.smoke.result }}
+            screens=${{ needs.screens.result }} reports_runner=${{ needs.reports_runner.result }}
           # Only once select has passed and said the branch changes only the server's own files, or no interface.
           SKIPPED_BY_SELECTION: >-
-            ${{ format('{0} {1}', needs.select.outputs.frontend == 'false' && 'frontend smoke' || '',
+            ${{ format('{0} {1}', needs.select.outputs.frontend == 'false' && 'frontend vitest smoke' || '',
             needs.select.outputs.screens == '[]' && 'screens' || '') }}
         run: |
           read -ra skipped <<< "$SKIPPED_BY_SELECTION"

@@ -27,12 +27,12 @@ const NAMES = catalogNames(CATALOG);
 
 describe('internal codes on a screen of Automations', () => {
   it('finds the name an operation or an event has inside the Hub', () => {
-    expect(internalCodesIn('It tried to do «task.task.create», so it stopped.', NAMES)).toEqual(['task.task.create']);
+    expect(internalCodesIn('It tried to do «task.task.create».', NAMES)).toEqual(['task.task.create']);
     expect(internalCodesIn('When sale.sale.completed', NAMES)).toEqual(['sale.sale.completed']);
   });
 
   it('finds the id of a step, a name in snake case and the name of a permission to call', () => {
-    expect(internalCodesIn('s4: It could not reach “qa.invalid”, so it stopped.', NAMES)).toEqual(['s4']);
+    expect(internalCodesIn('s4: It could not reach “qa.invalid”.', NAMES)).toEqual(['s4']);
     expect(internalCodesIn('Whatsapp inbox · whatsapp_inbox.conversation.list', NAMES)).toEqual(['whatsapp_inbox.conversation.list']);
     expect(internalCodesIn('Status in_progress', NAMES)).toEqual(['in_progress']);
     expect(internalCodesIn('Allow http:https://api.example.com', NAMES)).toEqual(['http:https://']);

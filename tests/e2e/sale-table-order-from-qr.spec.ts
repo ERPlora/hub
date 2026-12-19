@@ -1,8 +1,9 @@
 // A table whose order from its QR waits, decided from the till in a browser, with the real Tables, Sales and Online
 // orders: the phone at a free table sends its order while the till is open, and without reloading the table button
 // carries the waiting signal and «Choose table» shows the table Occupied, tappable and blinking with the QR mark. A tap
-// stops the blinking and opens the order on the till, its total, when it arrived and its dish; «Accept» opens the
-// table's check, and «Reject», once confirmed, leaves the table free. With reduced motion nothing blinks and the mark
+// stops the blinking and opens the order on the till, its total, when it arrived and its dish; «Accept» closes both
+// windows and leaves the table's check on the till, which goes on selling (a bar check with lines is asked about
+// first), and «Reject», once confirmed, leaves the table free. With reduced motion nothing blinks and the mark
 // stays. An order decided elsewhere while its window is open closes the window. The run's tables, zone, dish and checks
 // are removed after it.
 // flow: SALE-F19, ONLINE_ORDER-F05
@@ -14,7 +15,7 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { stamp, tillReady } from './sale-helpers';
+import { addToTill, openTillCart, stamp, tillReady } from './sale-helpers';
 import { toastSaying } from './toast-helpers';
 import {
   atEachSize,
@@ -30,10 +31,11 @@ import {
 const RUN = stamp();
 const ZONE = `e2e Patio ${RUN}`;
 const DISH = `e2e Croquettes ${RUN}`;
+const SKU = `E2E-QRTABLE-${RUN}`;
 let started: PhoneRun;
 
 test.beforeAll(async ({ browser }) => {
-  started = await startPhoneRun(browser, ZONE, { name: DISH, sku: `E2E-QRTABLE-${RUN}`, price: 750 });
+  started = await startPhoneRun(browser, ZONE, { name: DISH, sku: SKU, price: 750 });
 });
 
 test.afterAll(async () => {
@@ -51,6 +53,20 @@ async function tableWithAnOrder(number: string): Promise<{ tableId: string; orde
   const orderId = orderOf(tableId);
   expect(statusOf(orderId)).toBe('pending');
   return { tableId, orderId };
+}
+
+/** How many lines the open check of the table has. */
+const linesAt = (tableId: string) =>
+  psql(`select count(*) from sale_orderline l join table_tablesession s on s.order_id = l.order_id
+        where s.table_id = '${tableId}' and s.status = 'open'`);
+
+/** Both windows of «Choose table» are gone and the till has the table's check, which an online order opened. */
+async function expectTheTablesCheck(page: Page, number: string): Promise<void> {
+  await expect(page.locator('ion-modal[data-testid=pos-table-order]')).toBeHidden();
+  await expect(page.locator('ion-modal[data-testid=pos-table]')).toBeHidden();
+  const heading = shown(page).locator('.pos-heading');
+  await expect(heading.locator('[data-testid=pos-table-chip]')).toHaveText(`Table ${number}`);
+  await expect(heading.locator('[data-testid=pos-online-chip]')).toHaveText('Online order');
 }
 
 /** The till on screen with «Choose table» open on the table numbered `number`: its tile. */
@@ -102,16 +118,43 @@ test('SALE-F19: the table where an order from its QR waits blinks on the till, a
     await expect(order.locator(`[data-testid=pos-table-order-${orderId}-accept]`)).toBeVisible();
   });
 
-  // «Accept» opens the table's check: the table is a check's, out of reach, and nothing waits any longer.
+  // «Accept» opens the table's check and leaves it on the till, with both windows closed.
   await order.locator(`[data-testid=pos-table-order-${orderId}-accept]`).click();
-  await expect(order).toBeHidden();
   await expect(toastSaying(page, `Table ${number}'s order accepted.`)).toBeVisible();
   expect(statusOf(orderId)).toBe('accepted');
   expect(psql(`select count(*) from table_tablesession where table_id = '${tableId}' and status = 'open'`)).toBe('1');
-  await expect(tile).toBeDisabled();
-  await expect(tile.locator('[data-testid=pos-waiting-mark]')).toHaveCount(0);
-  await page.locator('ion-modal[data-testid=pos-table] [data-testid=pos-table-close]').click();
-  await expect(trigger).toHaveAttribute('title', 'Assign table');
+  await expectTheTablesCheck(page, number);
+  await atEachSize(page, 'sale-table-order-accepted', async () => {
+    await openTillCart(page);
+    await expect(shown(page).locator('[data-testid=pos-table-chip]')).toBeVisible();
+  });
+
+  // The till takes taps again, and what it adds goes into the table's check.
+  await addToTill(page, { id: started.run.productId, sku: SKU });
+  await expect.poll(() => linesAt(tableId)).toBe('2');
+});
+
+test('SALE-F19: with a bar check half done, accepting a table’s order asks about it before its check takes the till', async () => {
+  const { page } = started;
+  const number = `${RUN}B`;
+  await page.setViewportSize(TILL_SIZES[0]);
+  await login(page, A, '/sale/pos');
+  await tillReady(page);
+  const { tableId, orderId } = await tableWithAnOrder(number);
+  // The till forgets the table's check another test left on it: what it adds now opens a bar check.
+  await page.evaluate(() => localStorage.removeItem('erplora.sale.pos.currentCheck'));
+  await page.reload();
+  await tillReady(page);
+  await addToTill(page, { id: started.run.productId, sku: SKU });
+
+  await (await pickerOn(page, number, tableId)).click();
+  await page.locator(`[data-testid=pos-table-order-${orderId}-accept]`).click();
+  const dirty = page.locator('ion-modal[data-testid=pos-dirty]');
+  await expect(dirty.locator('[data-testid=pos-dirty-body]')).toBeVisible();
+  await expect(page.locator('ion-modal[data-testid=pos-table]')).toBeHidden();
+  await dirty.locator('[data-testid=pos-dirty-park]').click();
+  await expect(dirty).toBeHidden();
+  await expectTheTablesCheck(page, number);
 });
 
 test('SALE-F19: with reduced motion the mark stays fixed, and the order is rejected from its table once confirmed', async () => {

@@ -4,7 +4,7 @@
 // sorted by position. Whoever may change the till settings gets «+», «Edit» (also a tap on the row) and
 // «Delete» (confirmed with the old «Delete quick note»); anyone else sees the list read-only. A note open in its window
 // has an address of its own. New, changed and deleted notes arrive through the stream (no refetch).
-import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, useRecordWindow } from '@erplora/ui/components';
+import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
@@ -15,8 +15,6 @@ import { refusal } from '../lib/refusal';
 import { useT } from '../composables/useT';
 import type { QuickNoteListIn, QuickNoteOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('sale');
 
@@ -28,7 +26,6 @@ const { confirm } = useConfirm();
 // `search` of QuickNoteListIn takes 80 characters.
 const table = useServerTable({ sort: 'sort_order', sortForm: 'split', maxSearch: 80 });
 const { data: result, status, error, refresh } = useLiveList('sale.quick_note.list', () => table.query.value as QuickNoteListIn, () => table.windows.value);
-table.followResult(result);
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));

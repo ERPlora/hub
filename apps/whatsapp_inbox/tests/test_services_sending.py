@@ -38,6 +38,12 @@ from base.tenancy.context import current_alias
 
 pytestmark = HUB_DB
 
+#: What the Hub answers to a free text for a customer who has not written yet.
+NEVER_WROTE = (
+    "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved template. "
+    "Once they reply, you can write to them freely for 24 hours."
+)
+
 
 # ── WHATSAPP_INBOX-F32 Reply from the inbox: kept first, handed to erplora.com after the COMMIT ──
 
@@ -106,8 +112,30 @@ def test_after_24_hours_text_is_refused_and_nothing_is_kept():
     with pytest.raises(Conflict) as excinfo:
         send({"id": str(c.id), "text": "Hola"})
     assert excinfo.value.code == "whatsapp_inbox.window_closed"
+    assert excinfo.value.message == (
+        "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to them with "
+        "an approved template."
+    )
     assert route.call_count == 0
     assert not Message.objects.filter(direction="outbound").exists()
+
+
+def test_a_customer_who_wrote_days_ago_is_told_as_24_hours_gone_by_although_the_business_wrote_last():
+    c = ready(sent_at=(NOW - dt.timedelta(days=3)).isoformat())
+    receive("wamid.ECHO", direction="outbound", text="Hola", contact_name="")
+    with pytest.raises(Conflict) as excinfo:
+        send({"id": str(c.id), "text": "¿Te viene bien el jueves?"})
+    assert excinfo.value.code == "whatsapp_inbox.window_closed"
+    assert excinfo.value.message.startswith("More than 24 hours have passed")
+
+
+def test_text_to_a_customer_who_never_wrote_is_refused_saying_so():
+    """The business wrote first from its phone (WHATSAPP_INBOX-F08): no 24 hours have gone by since anything she said."""
+    connect()
+    receive("wamid.ECHO", direction="outbound", text="Hola", contact_name="")
+    with pytest.raises(Conflict) as excinfo:
+        send({"id": str(conv().id), "text": "¿Te viene bien el jueves?"})
+    assert (excinfo.value.code, excinfo.value.message) == ("whatsapp_inbox.window_closed", NEVER_WROTE)
 
 
 @respx.mock
@@ -404,7 +432,7 @@ def test_a_template_to_a_number_that_never_wrote_opens_its_conversation():
     assert (out.conversation_id, c.status, c.unread_count, c.last_inbound_at) == (c.id, "open", 0, None)
     with pytest.raises(Conflict) as excinfo:
         send({"to": "600 444 555", "text": "Hola"})
-    assert excinfo.value.code == "whatsapp_inbox.window_closed"
+    assert (excinfo.value.code, excinfo.value.message) == ("whatsapp_inbox.window_closed", NEVER_WROTE)
     assert not Conversation.objects.filter(phone="+34600444555").exists()
 
 

@@ -653,7 +653,7 @@ Pasos:
    lee con su formato, como en su panel: tablas, listas y citas.
 4. Una parada por error dice qué pasó y, debajo y una sola vez, qué hacer, en tu idioma aunque la
    automatización se guardara en otro («Ha intentado hacer algo que no le has permitido («Crear una
-   tarea»), así que ha parado.» y «Abre Permisos y concédele lo que necesita.»), con la acción nombrada
+   tarea»).» y «Abre Permisos y concédele lo que necesita.»), con la acción nombrada
    como en Permisos y en Probar; si el error es de la app que hizo la acción, sale su frase tal cual, en el
    idioma de la automatización, con el texto técnico plegado.
 Entra: las ejecuciones de esa automatización de los últimos 90 días, y todas las que siguen esperando.
@@ -869,7 +869,9 @@ Pasos:
 Entra: las condiciones y la casilla de cada paso.
 Sale: el paso con sus opciones, al **Guardar**. Al ejecutarse, un paso cuyo «Solo si…» no se cumple no se
 hace y el historial dice «Se saltó: no se cumplía su «Solo si…» (…)»; uno que falla con «Si falla, sigue»
-deja «…: el motivo. Siguió con los pasos siguientes.» y la ejecución termina bien si el resto va bien.
+deja «…: el motivo. Siguió con los pasos siguientes.» («Llamar a api.example.com: «api.example.com» respondió 403.
+Siguió con los pasos siguientes.») y la ejecución termina bien si el resto va bien. El motivo dice solo qué falló, nunca
+si la ejecución se paró o siguió: eso lo dicen su estado y esa frase.
 **Probar** dice «Se saltaría: no se cumple su «Solo si…»». Sin opciones, un paso que falla para la
 ejecución, como siempre.
 Si falla: un «Solo si…» que lee un dato que no deja ningún paso anterior, con una comparación que no
@@ -1308,10 +1310,10 @@ ello (FLOW-F39). Si un dato
 fijo queda vacío en esa ejecución (no se encontró la ficha), esa consulta o acción no se hace ni espera un sí: el
 asistente lo sabe, para contarlo, y el historial dice «El asistente ha intentado «…», pero «…», que fija este paso,
 estaba vacío: no se ha hecho.». Si llega
-al tope de vueltas sin terminar, se para: «El asistente ha usado sus … vueltas sin terminar, así que ha parado.».
+al tope de vueltas sin terminar, se para: «El asistente ha usado sus … vueltas sin terminar.».
 Si erplora.com no contesta o falla, lo intenta tres veces en total (al segundo y a los tres segundos) sin
-repetir nada del negocio y, si sigue igual, se para con el motivo («El asistente no ha podido contestar ahora…»,
-«No ha podido llegar al asistente de erplora.com…»); los mensajes del mes acabados, o un negocio que no
+repetir nada del negocio y, si sigue igual, se para con el motivo («El asistente no ha podido contestar ahora.»,
+«No ha podido llegar al asistente de erplora.com.») y, debajo, «Reanúdala dentro de un rato.»; los mensajes del mes acabados, o un negocio que no
 funciona, no se reintentan («Los mensajes del asistente de este mes se han acabado…»). Todas se pueden reanudar
 (FLOW-F24) o seguir con «Si falla, sigue» (FLOW-F25). Si el proceso se cae mientras piensa, se lo vuelve a pedir a
 los 5 minutos, desde lo que ya había hecho. Si alguien dice que sí cuando la acción ya no está concedida, no se
@@ -1492,7 +1494,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   `tests/test_integration_apps.py` (Clientes, Ventas y Tareas de verdad) y `tests/test_concurrency.py`.
 - **Modelos**: `Flow` (nombre, encendida, disparador aplanado —`trigger_kind`, `trigger_event`,
   `trigger_filter`, `schedule`, `run_at`, `next_fire_at`—, `steps`, `grants`, `version`, `language`,
-  `search_text`, borrado lógico `deleted_at`), `FlowRun` (versión y copia de los pasos con que empezó,
+  borrado lógico `deleted_at`), `FlowRun` (versión y copia de los pasos con que empezó,
   `trigger_key` único por automatización, `input`, `status`, `step_index`, `log`, `outputs`, `read_ids`,
   error, `resume_at`, `chain`), `Draft`, `Secret` (nombre único y valor sellado, FLOW-F26) y `Question` (FLOW-F28:
   ejecución y paso únicos, texto ya rellenado, `role`, `on_no`, `on_timeout`, `expires_at`, `status`, quién
@@ -1887,7 +1889,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
 - `frontend/routes.ts`: `/flow/automations` (lista, borradores y galería; `?template=` abre una
   tarjeta), `/flow/automations/new` (`?draft=` carga un borrador), `/flow/automations/:id` (`?tab=`) y
   `/flow/automations/guide` (la guía cuelga de la entrada del menú, como toda pantalla de una app).
-- La lista es `DataTable` en servidor con `useLiveList`/`useServerTable` comunes del Hub (`base/frontend/lib/`), casillas
+- La lista es `DataTable` en servidor con `useLiveList`/`useServerTable` de `@erplora/ui/components`, casillas
   y acciones de fila;
   `AutomationsPage` la monta siempre y la oculta (`v-show`) sin automatizaciones, para que su suscripción vaya
   en el único flujo vivo de la página: montada al llegar el recuento, el SDK cerraría el flujo y abriría otro

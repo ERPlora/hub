@@ -196,6 +196,19 @@ def test_the_bill_of_a_check_lists_what_is_owed_without_number_or_payment(bar):
     assert not {"receipt_id", "payment_method", "paid", "change", "qr_data"} & set(document)
 
 
+def test_the_bill_prints_the_note_of_each_line_as_its_ticket_does(bar):
+    lines = [{"product": "COF", "quantity": "2", "notes": "One decaf"}, {"product": "TAP", "quantity": "1"}]
+    order = run("sale.order.open", {"lines": lines, "label": "Table 4"})
+    valued = run("sale.checkout.preview", {"order_id": str(order.id)})
+    bill = paper.bill(valued, label="Table 4", letterhead=LETTERHEAD, decimals=2)
+    _kind, ticket = paper.receipt(charged(lines=lines), letterhead=LETTERHEAD, footer="", duplicate=False)
+    assert documents.problems("prebill", bill) is None
+    assert bill["items"] == ticket["items"] == [
+        {"name": "Coffee", "quantity": 2.0, "total": 3.0, "notes": "One decaf"},
+        {"name": "Tapa", "quantity": 1.0, "total": 4.5},
+    ]
+
+
 def test_a_discount_in_a_currency_written_in_letters_keeps_the_code_off_the_figure(bar):
     # flow: money-text — the paper writes the amount as the screen does: «PLN 0.75» (no-break space), never «PLN0.75».
     Hub.objects.filter(slug=A.key).update(country="PL")

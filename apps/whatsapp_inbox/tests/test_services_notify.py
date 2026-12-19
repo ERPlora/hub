@@ -118,7 +118,20 @@ def test_after_the_24_hours_without_a_template_nothing_leaves():
     with pytest.raises(Conflict) as refused:
         notify({"phone": ANA, "text": TEXT})
     assert refused.value.code == "whatsapp_inbox.window_closed"
+    assert refused.value.message.startswith("More than 24 hours have passed")
     assert not Message.objects.filter(direction="outbound").exists()
+
+
+def test_a_customer_who_never_wrote_is_not_told_as_24_hours_gone_by():
+    connect()
+    receive("wamid.ECHO", direction="outbound", text="Hola", contact_name="")
+    with pytest.raises(Conflict) as refused:
+        notify({"phone": ANA, "text": TEXT})
+    assert (refused.value.code, refused.value.message) == (
+        "whatsapp_inbox.window_closed",
+        "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved "
+        "template. Once they reply, you can write to them freely for 24 hours.",
+    )
 
 
 def test_it_says_something_or_nothing_is_sent():

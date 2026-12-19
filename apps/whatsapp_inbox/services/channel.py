@@ -30,6 +30,7 @@ from apps.whatsapp_inbox.schemas.channel import (
     ChannelSyncIn,
     ChannelSyncOut,
 )
+from base.operations import is_demo_hub
 
 logger = logging.getLogger(__name__)
 
@@ -142,7 +143,8 @@ DISCONNECT_UNKNOWN = _(
     "erplora.com did not confirm the disconnection. In a moment “Your number” will say it; if it is still "
     "connected, try again."
 )
-HUB_UNKNOWN = _("erplora.com does not know this business: a demo cannot connect a WhatsApp number.")
+DEMO = _("A demo connects no WhatsApp number.")
+HUB_UNKNOWN = _("ERPlora does not recognise this business: contact ERPlora's support")
 CONNECT_REJECTED = _("Meta did not accept the connection: %(reason)s")
 NUMBER_NOT_IN_ACCOUNT = _("Meta did not share any WhatsApp number with ERPlora: nothing was connected. Try again.")
 CONNECT_META_UNREACHABLE = _("Meta did not answer: nothing was connected. Try again.")
@@ -162,11 +164,14 @@ DOOR_REFUSALS = {
 }
 
 
-def _ask_saas(door, unknown=None, **args) -> dict:
-    """erplora.com's 200 body at ``door``, or the refusal the screen shows. ``unknown``: the message when the request
-    left and no answer came back (by default, as nothing left)."""
+def _ask_saas(ctx: OperationContext, door, unknown=None, **args) -> dict:
+    """erplora.com's 200 body at ``door`` for this business, or the refusal the screen shows. ``unknown``: the message
+    when the request left and no answer came back (by default, as nothing left). A demo is refused before asking:
+    erplora.com keeps no demo, so its answer would read as a business it does not recognise."""
+    if is_demo_hub(ctx.scope):
+        raise Conflict(str(DEMO), code="whatsapp_inbox.demo")
     try:
-        reply = door(**args)
+        reply = door(hub=ctx.scope.key, **args)
     except gateway.NotConfigured:
         raise Conflict(str(CONNECT_UNCONFIGURED), code="whatsapp_inbox.saas_unconfigured") from None
     if reply.kind == gateway.ACCEPTED:
@@ -232,7 +237,7 @@ def _return_page(value) -> str:
 )
 def prepare_connect(ctx: OperationContext, data: ChannelPrepareIn) -> dict:
     """What Settings opens Meta's window with (erplora.com's door 10), and why it cannot be opened yet."""
-    answer = _ask_saas(gateway.config, hub=ctx.scope.key)
+    answer = _ask_saas(ctx, gateway.config)
     if not isinstance(answer.get("configured"), bool):
         raise _not_understood("config")
     if not answer["configured"]:
@@ -279,7 +284,7 @@ def connect_number(ctx: OperationContext, data: ChannelConnectIn) -> dict:
     """Connect the number Meta's window chose (erplora.com's door 11), with the window's one-time code; the business's
     row says it at once."""
     answer = _ask_saas(
-        gateway.connect, unknown=("whatsapp_inbox.connect_unknown", CONNECT_UNKNOWN), hub=ctx.scope.key, **data.model_dump()
+        ctx, gateway.connect, unknown=("whatsapp_inbox.connect_unknown", CONNECT_UNKNOWN), **data.model_dump()
     )
     out = _connected(answer)
     if out is None:
@@ -331,7 +336,7 @@ def _connected(answer: dict) -> ChannelConnectOut | None:
 def disconnect_number(ctx: OperationContext, data: ChannelDisconnectIn) -> dict:
     """Disconnect the business's number (erplora.com's door 12). Its answer, whether there was a number or not,
     leaves the business without one at once; the month's figures and the conversations stay."""
-    answer = _ask_saas(gateway.disconnect, unknown=("whatsapp_inbox.disconnect_unknown", DISCONNECT_UNKNOWN), hub=ctx.scope.key)
+    answer = _ask_saas(ctx, gateway.disconnect, unknown=("whatsapp_inbox.disconnect_unknown", DISCONNECT_UNKNOWN))
     if not isinstance(answer.get("disconnected"), bool):
         logger.error("whatsapp_inbox.door.not_understood door=disconnect")
         raise OperationError(str(DISCONNECT_UNKNOWN), code="whatsapp_inbox.disconnect_unknown", status=503)

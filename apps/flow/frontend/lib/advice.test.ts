@@ -11,6 +11,13 @@ describe('advice', () => {
     expect(advice('flow.not_allowed', phrasingIn('es'))).toBe('Abre Permisos y concédele lo que necesita.');
   });
 
+  it('says to resume a run the assistant did not answer, which its reason does not say (hub#3892)', () => {
+    for (const code of ['flow.assistant_unavailable', 'flow.assistant_unreachable']) {
+      expect(advice(code, EN), code).toBe('Resume it in a while.');
+      expect(advice(code, phrasingIn('es')), code).toBe('Reanúdala dentro de un rato.');
+    }
+  });
+
   it('says nothing for a reason with nothing to add, or none', () => {
     expect(advice('flow.deleted', EN)).toBe('');
     expect(advice('', EN)).toBe('');

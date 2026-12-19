@@ -85,6 +85,13 @@ async function tab(page: Page, id: string): Promise<void> {
   await expect(testid(page, `tab-${id}`)).toHaveClass(/segment-button-checked/);
 }
 
+// «Staff» lists who has entered the hub and whoever erplora.com says belongs to it. The stack's erplora.com may not have
+// said it yet, so the employee enters here and no other file is needed for them to be listed.
+test.beforeAll(async ({ browser }) => {
+  const { context } = await signedIn(browser, VIEWPORTS[1440], '/', true);
+  await context.close();
+});
+
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   const width = Number(label);
 

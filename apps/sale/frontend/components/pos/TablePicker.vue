@@ -6,7 +6,7 @@
 // available green, occupied blue, reserved yellow, blocked grey — with the number, the zone, the seats,
 // the status and the reservation's name and time. Only a free or reserved table can be tapped, or one where an order
 // from its QR waits (ONLINE_ORDER-F05, with Online orders on): its QR mark blinks until it is tapped here, and the tap
-// opens that order to accept or reject it, without leaving the till. Any other tap
+// opens that order to accept or reject it, without leaving the till; once accepted, its check takes the till. Any other tap
 // seats the check on screen there (`table.session.open` with its `order_id`, TABLE-F12); with no check
 // yet, Tables opens one titled with the table (TABLE-F10) and the page puts it on the till; a check whose
 // table was taken away is seated again (`table.session.restore`, TABLE-F24). The guests are not asked:
@@ -42,7 +42,7 @@ const props = defineProps<{
   parked: TableCheck | null;
 }>();
 const open = defineModel<boolean>('open', { default: false });
-const emit = defineEmits<{ seated: [check: Seated] }>();
+const emit = defineEmits<{ seated: [check: Seated]; accepted: [checkId: string] }>();
 
 const t = useT();
 const locale = useLocale();
@@ -168,6 +168,12 @@ function tap(row: TableRow): void {
   waiting.see(orders);
   decidingAt.value = row.id;
   decidingOpen.value = true;
+}
+
+/** The table's check, opened by its order, takes the till. */
+function onAccepted(checkId: string): void {
+  open.value = false;
+  emit('accepted', checkId);
 }
 
 function seatAt(row: TableRow): void {
@@ -300,6 +306,7 @@ function remove(): void {
     <TableOrderSheet
       v-model:open="decidingOpen"
       :orders="deciding"
+      @accepted="onAccepted"
     />
     <template
       v-if="canRemove || failure"

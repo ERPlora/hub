@@ -3,19 +3,22 @@
 // topbar's, keyed by the conversation): above, what the window puts first (the topbar's «Back»), the customer's email,
 // their card for whoever opens the customers, whether they get the answers by email, whether they are blocked, Open /
 // Closed and the «⋮» that blocks or unblocks them; below, the thread and the box from the team's side, and above the
-// box how many answers the team may still send until the customer writes again.
-import { InlineFeedback, StatusPill, SupportChat } from '@erplora/ui/components';
+// box how many answers the team may still send until the customer writes again. A photo of the thread opens over it, in
+// the viewer of Files.
+import { InlineFeedback, StatusPill, SupportChat, type SupportChatAttachment } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { IonLabel, IonNote, IonSegment, IonSegmentButton } from '@ionic/vue';
-import { computed, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
-import { openAttachment } from '../../../../base/frontend/lib/attachments';
+import FilePreview from '../../../../base/frontend/components/FilePreview.vue';
+import { openAttachment, saveAttachment } from '../../../../base/frontend/lib/attachments';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useAttachments } from '../composables/useAttachments';
 import { useBlocking } from '../composables/useBlocking';
 import { useTeamConversation } from '../composables/useTeamConversation';
+import { attachmentKind } from '../lib/ui-parts';
 import type { ConversationStatus } from '../operations';
 import ConversationMenu from './ConversationMenu.vue';
 
@@ -35,13 +38,33 @@ const team = useTeamConversation(props.conversationId);
 const { conversation, thread, loading, failed, gone, statusPending, statusError } = team;
 const blocking = useBlocking(props.conversationId);
 const { pending: blockPending, error: blockError } = blocking;
+const bring = (attachment: SupportChatAttachment) =>
+  api.call('chat.attachment.get', { conversation_id: props.conversationId, attachment_id: attachment.id });
+/** The photo or video in the viewer, which keeps it while it closes. */
+const viewed = shallowRef<{ attachment: SupportChatAttachment; url: string } | null>(null);
+const viewing = ref(false);
 const { shown, attachmentUrl, open } = useAttachments(
+  { fetch: bring, messages: () => thread.value.messages },
   {
-    fetch: (attachment) => api.call('chat.attachment.get', { conversation_id: props.conversationId, attachment_id: attachment.id }),
-    messages: () => thread.value.messages,
+    openFile: (attachment, fetchIt) => openAttachment(attachment, fetchIt, { t: base.t }),
+    failed: toastError,
+    show: (attachment, url) => {
+      viewed.value = { attachment, url };
+      viewing.value = true;
+    },
   },
-  { openFile: (attachment, fetchIt) => openAttachment(attachment, fetchIt, { t: base.t }), failed: toastError },
 );
+const viewedFile = computed(() => {
+  if (!viewed.value) return null;
+  const { name, size, content_type } = viewed.value.attachment;
+  return { path: '', name, size, content_type, preview: attachmentKind(content_type) === 'video' ? ('video' as const) : ('image' as const) };
+});
+
+function saveViewed(): void {
+  if (!viewed.value) return;
+  const { attachment } = viewed.value;
+  saveAttachment(attachment, () => bring(attachment), { t: base.t }).catch((error: Error) => toastError(error.message));
+}
 
 const name = computed(() => conversation.value?.display_name ?? '');
 watch(name, (said) => said && emit('named', said));
@@ -194,6 +217,13 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
           </ion-note>
         </template>
       </SupportChat>
+      <FilePreview
+        :file="viewedFile"
+        :url="viewed?.url"
+        :open="viewing"
+        @close="viewing = false"
+        @download="saveViewed"
+      />
     </template>
   </section>
 </template>

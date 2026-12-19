@@ -8,20 +8,20 @@
 // on the check), the sheets, the pre-bill, the checkout sheet and the sale's document after a whole charge, which offers
 // the next appointment (Appointments' operations only). With Services on (SALE-F38) the catalogue sells its services: a
 // fixed price goes straight to the check, any other asks its amount (ServicePriceSheet). With Tables on (SALE-F19) the
-// check's bar has «Choose table» and the heading the check's table, both through Tables' operations only (Sales does not
-// require Tables). `/sale/pos?order=<id>` (Appointments' «Charge», APPOINTMENT-F17) puts that check on the till as «Open
-// checks» does; until it is there with its customer the till only says it is opening it, and one that cannot be opened is
-// said in its place (`useLinkedCheck`). Nothing about money is decided here.
+// check's bar has «Choose table» and the heading the check's table, through Tables' operations only. `/sale/pos?order=<id>`
+// (Appointments' «Charge», APPOINTMENT-F17) puts that check on the till as «Open checks» does; until it is there with its
+// customer the till only says it is opening it, or why it cannot (`useLinkedCheck`). Nothing about money is decided here.
 import type { AllergenCode } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toast, toastError, toastSuccess, toastWarning, useSession, useSystemBack } from '@erplora/ui/shell';
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
-import CustomerSearch, { type CustomerSnapshot, snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
+import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
 import CheckoutSheet from '../components/checkout/CheckoutSheet.vue';
 import DocumentModal from '../components/document/DocumentModal.vue';
 import CartFab from '../components/pos/CartFab.vue';
 import CheckFollower from '../components/pos/CheckFollower.vue';
+import CustomerFollower from '../components/pos/CustomerFollower.vue';
 import ComboSheet from '../components/pos/ComboSheet.vue';
 import DirtyCheckDialog from '../components/pos/DirtyCheckDialog.vue';
 import DiscountSheet from '../components/pos/DiscountSheet.vue';
@@ -41,6 +41,7 @@ import TablePicker from '../components/pos/TablePicker.vue';
 import { shortTime } from '../components/pos/till';
 import VoidLineSheet from '../components/pos/VoidLineSheet.vue';
 import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
+import { useCheckCustomer } from '../composables/pos/useCheckCustomer';
 import { useCheckStaff } from '../composables/pos/useCheckStaff';
 import { useCheckTable } from '../composables/pos/useCheckTable';
 import { useDrawerFocus } from '../composables/pos/useDrawerFocus';
@@ -79,9 +80,6 @@ const loadError = computed(() => {
 });
 
 // ── The check ────────────────────────────────────────────────────────────────────────────────────
-const customer = shallowRef<CustomerSnapshot | null>(null);
-/** The check whose customer was read back (or found to have none). */
-const customerRead = shallowRef<string | null>(null);
 const choosingCustomer = shallowRef(false);
 const marks = shallowRef<string[]>([]);
 const preview = shallowRef<PreviewOut | undefined>();
@@ -101,6 +99,9 @@ const till = useTill({
     void loadCustomer(id);
   },
   opening: () => serving.opening(),
+});
+const { customer, customerRead, followsCustomer, linkCustomer, onCustomer, loadCustomer, onLinked, clear: clearCustomer } = useCheckCustomer({
+  orderId: till.orderId,
 });
 const { staff, ...serving } = useCheckStaff(till);
 const order = computed(() => till.order.value);
@@ -144,45 +145,13 @@ watch(charging, (now) => {
 
 /** The screen starts afresh: no check, no customer, «me» serving, nothing marked. */
 function clearScreen(): void {
-  customer.value = null;
-  customerRead.value = null;
+  clearCustomer();
   serving.clear();
   marks.value = [];
 }
 
 // ── The customer (the Customers app's search) ─────────────────────────────────────────────────────
-const link = useCommand('customer.order.link');
-const linkOf = useCommand('customer.order.customer');
-const cardOf = useCommand('customer.customer.detail');
-
 const wordsOf = useWordsOf();
-
-async function linkCustomer(orderId: string, snapshot: CustomerSnapshot | null): Promise<void> {
-  try {
-    await link.run({ order_id: orderId, customer_id: snapshot?.customer_id ?? null });
-  } catch (error) {
-    toastError(wordsOf(error, 'sale.pos.customerLinkFailed'));
-  }
-}
-
-function onCustomer(next: CustomerSnapshot | null): void {
-  customer.value = next;
-  if (till.orderId.value) void linkCustomer(till.orderId.value, next);
-}
-
-/** A resumed (or reloaded) check gets its customer back from the card linked to it. */
-async function loadCustomer(orderId: string): Promise<void> {
-  try {
-    const linked = await linkOf.run({ order_id: orderId });
-    if (!linked.customer_id || till.orderId.value !== orderId) return;
-    const card = await cardOf.run({ id: linked.customer_id });
-    if (till.orderId.value === orderId) customer.value = snapshotOf(card, locale.value);
-  } catch (error) {
-    toastError(wordsOf(error, 'sale.pos.customerLoadFailed'));
-  } finally {
-    if (till.orderId.value === orderId) customerRead.value = orderId;
-  }
-}
 
 function askCustomer(): void {
   toastWarning(t('sale.pos.customerRequiredCharge'));
@@ -671,6 +640,12 @@ onMounted(() => {
           @preview-error="previewError = $event"
           @gone="till.gone()"
         />
+        <CustomerFollower
+          v-if="followsCustomer && till.orderId.value"
+          :key="`customer-${till.orderId.value}`"
+          :order-id="till.orderId.value"
+          @linked="onLinked"
+        />
         <TableFollower
           v-if="followsTable && till.orderId.value"
           :key="`table-${till.orderId.value}`"
@@ -766,6 +741,7 @@ onMounted(() => {
         :seat="seatOfCheck"
         :parked="parkedOfCheck"
         @seated="onSeated"
+        @accepted="resume({ id: $event })"
       />
       <PrebillModal
         v-if="prebillOpen && order"

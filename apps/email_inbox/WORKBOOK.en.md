@@ -157,9 +157,11 @@ access.". With accounts connected but none the viewer has access to: "You have n
 **Go to Settings** for whoever can configure.
 
 #### Conversation
-<!-- from WORKBOOK.md sha256:b0b7ea0cc848 -->
+<!-- from WORKBOOK.md sha256:f62bcdb1c335 -->
 It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
-**Close** beside the list, **Back to the list** on the whole page. It shows the contact, their address (only to whoever
+**Close** beside the list, **Back to the list** on the whole page. After the subject, once it has loaded, **Copy
+link** (just the icon) copies the conversation's address, with the list as it was, and says "Link copied". It shows
+the contact, their address (only to whoever
 sees customers' contact details), the account and the status; the linked Customers record (with a link) or **Link to a
 record** / **Create record**; **Assigned to** with the team selector and **Assign to me**; the status buttons **Open /
 Pending / Closed**; **More actions** (the three dots) with **Move to Other** (or **Move to Important**); and the
@@ -559,7 +561,7 @@ If it fails: if two records have the same address, it is linked to neither and t
 Involved: Customers, CUSTOMER-F33
 
 ### EMAIL_INBOX-F09 Read a conversation
-<!-- from WORKBOOK.md sha256:31baac4b4208 -->
+<!-- from WORKBOOK.md sha256:588290e83068 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -576,6 +578,8 @@ Steps:
    it was for whoever reads it from their email program.
 5. **Close** (beside the list) or **Back to the list** (on the whole page), or the browser's or the phone's back, go
    back to the list as it was; tapping another row opens that conversation in its place.
+6. The conversation has its own address: with **Copy link** it is sent to someone else on the team, who opens it just
+   as it is, and its button to close it leaves them on the list.
 In: the chosen account, view and conversation, or the page's address (a link, the notice of a conversation assigned to
 you). Whoever does not see customers' contact details reads it without seeing
 the other side's address (BASE-F119).

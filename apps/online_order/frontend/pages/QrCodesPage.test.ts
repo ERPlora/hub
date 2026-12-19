@@ -158,14 +158,16 @@ describe('QrCodesPage: the window of the cards', () => {
     expect(s.shown()).toEqual({ open: true, source: 'online_order.qr_code.cards', tableIds: ['t10'], title: 'QR of table 10', sheet: false });
   });
 
-  it('the window closes', async () => {
+  // The window is still on view while it leaves: the card must not turn into a sheet under the person's eyes.
+  it('the window closes as it was: the same table, name and width', async () => {
     const s = await setup();
-    await s.show([FOUR]);
-    await pressRowAction(s.wrapper, 't4', 'view');
+    await s.show([FOUR, TEN]);
+    await pressRowAction(s.wrapper, 't10', 'view');
     await flush();
+    const open = s.shown();
     s.wrapper.findComponent(QrCardsWindow).vm.$emit('update:open', false);
     await flush();
-    expect(s.shown().open).toBe(false);
+    expect(s.shown()).toEqual({ ...open, open: false });
   });
 
   it('says which tables are not on the sheet', async () => {

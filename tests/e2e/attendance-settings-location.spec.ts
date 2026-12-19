@@ -4,10 +4,12 @@
 // (sale-speak-microphone.spec.ts, SALE-F01).
 // The Hub and its SaaS are the real ones. Tauri does not run in Playwright: the app's bridge is simulated at the
 // edge (`window.__TAURI__`). The location is refused by Chrome itself (no permission granted to the hub), in a
-// file of its own: attendance-flows.spec.ts grants it for F04. Nothing is saved: what was typed stays on screen.
+// file of its own: attendance-flows.spec.ts grants it for F04. It starts with no workplace saved and saves nothing: what
+// was typed stays on screen.
 // flow: ATTENDANCE-F04
 import { expect, type Page, test } from '@playwright/test';
 
+import { noSettingsForTheFile } from './attendance-helpers';
 import { shot } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -16,6 +18,8 @@ import { untilStill } from './still';
 import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 
 const KEY = 'FIX-HUB-ATTENDANCE-SETTINGS-LOCATION-DENIED-SAYS-BROWSER-INSIDE-THE-APP';
+
+noSettingsForTheFile();
 
 /** Settings, a latitude typed and a tap on «Use my current location»: the notice says how to allow it, and the
  *  latitude stays, written in the page's decimal mark (`kept`). */

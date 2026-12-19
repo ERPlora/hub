@@ -14,7 +14,9 @@ import {
   DataTable,
   EmptyState,
   StatusPill,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -25,8 +27,6 @@ import AwayToday from '../components/AwayToday.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TimeOffDetailModal from '../components/TimeOffDetailModal.vue';
 import TimeOffFormModal from '../components/TimeOffFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { LEAVE_TYPES, REQUEST_STATUSES, requestStatusTone } from '../lib/enums';
 import { dayOfTimeOff, formatDate } from '../lib/format';
@@ -76,7 +76,6 @@ const current = computed(() => (view.value === 'mine' ? mineList : all));
 const result = computed(() => current.value.data.value as { rows: TimeOffOut[]; total: number; offset: number } | undefined);
 const status = computed(() => current.value.status.value);
 const error = computed(() => current.value.error.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 const ownId = computed(() => mine.value?.member?.id ?? null);
 

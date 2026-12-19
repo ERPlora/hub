@@ -1,12 +1,10 @@
 <script setup lang="ts">
 // Availability › Time slots: the live `reservation.time_slot.list` — Day («Thursday · 8:00 PM»), To, Max and Max guests;
 // «Add slot» and «Remove» (asks first) for whoever may change them.
-import { ConfirmDialog, DataTable, type DataTableColumn, type DataTableFilters, EmptyState } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableColumn, type DataTableFilters, EmptyState, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed, ref } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useRowRemoval } from '../composables/useRowRemoval';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatTime } from '../lib/clock';
 import { WEEKDAYS, weekdayKey } from '../lib/weekdays';
@@ -31,7 +29,6 @@ const slots = useLiveList(
   }),
   () => table.windows.value,
 );
-table.followResult(slots.data);
 const blocked = computed(() => blockingError(slots.error.value));
 function onFilters(next: DataTableFilters): void {
   filters.value = next;

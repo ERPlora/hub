@@ -13,7 +13,9 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -21,8 +23,6 @@ import { computed, ref } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TableFormModal from '../components/TableFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/floor';
 import type { TableStatus } from '../operations/fields';
@@ -68,7 +68,6 @@ function onFilters(now: DataTableFilters): void {
 /** What the list is asked with now: its filters, its search and its order, never its page. */
 const listParams = computed(() => ({ ...query.value, ...table.query.value }));
 const { data: result, status, error, refresh } = useLiveList('table.table.list', () => listParams.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 // The zones of the filter and of the form (a room has a handful).

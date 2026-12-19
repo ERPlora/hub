@@ -205,19 +205,19 @@ async function expectThePanel(page: Page, size: (typeof SIZES)[number], shotOf: 
   await expectFocusOnTheBell(page);
 }
 
-/** On a phone, «⋮» and the bell at the end of the bar and the title whole; «⋮» lists «Mis apps», «Asistente» and «Ayuda»,
- *  and each one opens. From a tablet, «Mis apps», the sparkles, the help and the bell, all on the bar, and the title
- *  centred. */
+/** On a phone, «⋮» and the bell at the end of the bar and the title whole; «⋮» lists «Mis apps», «Asistente», «Ayuda» and
+ *  «Chat», and the first two open from it. From a tablet, «Mis apps», the sparkles, the help, the chat and the bell, all
+ *  on the bar, and the title centred. */
 async function expectTheBar(page: Page, size: (typeof SIZES)[number], shotOf: (state: string) => Promise<void>): Promise<void> {
   if (!(await compactBar(page))) {
     await expectTitleCentred(page, size.label);
-    expect(await endOfTheBar(page)).toEqual(['topbar-apps', 'assistant-button', 'help-button', 'action-bell']);
+    expect(await endOfTheBar(page)).toEqual(['topbar-apps', 'assistant-button', 'help-button', 'chat-bar-button', 'action-bell']);
     return;
   }
   await expectTitleWhole(page, size.label);
   expect(await endOfTheBar(page)).toEqual(['topbar-more', 'action-bell']);
   await topbarMore(page).click();
-  await expect(topbarMoreMenu(page).locator('ion-button')).toHaveText(['Mis apps', 'Asistente', 'Ayuda']);
+  await expect(topbarMoreMenu(page).locator('ion-button')).toHaveText(['Mis apps', 'Asistente', 'Ayuda', 'Chat']);
   await shotOf('bar-more');
   await page.keyboard.press('Escape');
   await expect(topbarMoreMenu(page)).toHaveCount(0);

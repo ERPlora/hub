@@ -10,7 +10,9 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -19,8 +21,6 @@ import { computed, ref } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ProjectFormModal from '../components/ProjectFormModal.vue';
 import ProjectSheet from '../components/ProjectSheet.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import type { ProjectListIn, ProjectOut, ProjectSort } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -52,7 +52,6 @@ function onFilters(now: DataTableFilters): void {
 /** What the list is asked with now: its filters, its search and its order, never its page. */
 const listParams = computed(() => ({ ...query.value, ...(table.query.value as { search?: string; sort: ProjectSort }) }));
 const { data: result, status, error, refresh } = useLiveList('task.project.list', () => listParams.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ProjectOut>[]>(() => [

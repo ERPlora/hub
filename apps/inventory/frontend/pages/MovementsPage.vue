@@ -4,13 +4,11 @@
 // Name, SKU, Type, Quantity with its sign, Balance, Reason and Reference —, most recent first, 50 a
 // page, search, the table's filters by Type and Reference and sort by Date, Type, Quantity or Balance.
 // Every movement made anywhere (a reception, a count, a sale) re-runs the query on the server.
-import { type DataTableColumn, type DataTableFilters, DataTable, InlineFeedback } from '@erplora/ui/components';
+import { type DataTableColumn, type DataTableFilters, DataTable, InlineFeedback, useLiveList, useServerTable } from '@erplora/ui/components';
 import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { formatQuantity, formatShortDateTime, formatSignedQuantity } from '../lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -37,7 +35,6 @@ const listParams = () => {
   };
 };
 const { data: result, status, error, refresh } = useLiveList('inventory.movement.list', listParams, () => table.windows.value);
-table.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 

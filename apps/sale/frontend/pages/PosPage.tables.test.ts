@@ -131,13 +131,35 @@ describe('PosPage: the table of the check (SALE-F19)', () => {
     expect(s.writes()).toEqual([['/api/sale/orders', { lines: [{ product_id: 'p1' }] }]]);
   });
 
+  /** «Choose table» open on the till, and the order waiting at a table accepted into the check `id`. */
+  async function acceptedAt(s: Awaited<ReturnType<typeof setup>>, id: string): Promise<void> {
+    await click(s.find('pos-table-trigger').element);
+    s.wrapper.findComponent(TablePicker).vm.$emit('accepted', id);
+  }
+
+  it('with no check on screen, a table’s order accepted in «Choose table» puts that table’s check on the till', async () => {
+    const s = await setup({ session: WITH_TABLES });
+    s.wrapper.findComponent({ name: 'CustomerSearch' }).vm.$emit('update:modelValue', LUCIA);
+    await settle();
+    s.answerBy({ '/api/customer/orders/customer': [200, { customer_id: null }] });
+    await acceptedAt(s, 'o7');
+    await settle();
+    await s.reopen();
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o7');
+    expect(s.params('sale.order.get')).toEqual([{ order_id: 'o7' }]);
+    expect(s.params('table.session.by_order')).toEqual([{ order_id: 'o7' }]);
+    // The table's check is its customers': the one chosen for a new check does not go with it.
+    expect(s.writes()).toEqual([]);
+    expect(s.wrapper.findComponent(CartHeading).props('customerName')).toBeNull();
+  });
+
   type Rows = ReturnType<typeof seatOf>[];
   const O7 = order({ id: 'o7', label: 'Table 7', lines: [line({ id: 'l7' })] });
 
   /** A check with lines on the till (`o1`) whose table the till last heard is `heard` (`'unheard'`: it has heard
    *  nothing yet, as on a till just opened), and then another table's check (`o7`) is asked for: by the floor plan's
-   *  address (TABLE-F11) or from «Open checks». Asked again where `o1` sits, Tables answers `now`. */
-  async function anotherCheckWhileOn(heard: Rows | 'unheard', from: 'floor plan' | 'open checks', now: Rows | 'refused' = []) {
+   *  address (TABLE-F11), from «Open checks» or accepting the table's order in «Choose table». Asked again where `o1` sits, Tables answers `now`. */
+  async function anotherCheckWhileOn(heard: Rows | 'unheard', from: 'floor plan' | 'open checks' | 'its order', now: Rows | 'refused' = []) {
     const s = await setup({ session: WITH_TABLES });
     await s.addProduct();
     if (heard !== 'unheard') await s.result('table.session.by_order', { rows: heard });
@@ -147,6 +169,7 @@ describe('PosPage: the table of the check (SALE-F19)', () => {
       '/api/customer/orders/customer': [200, { customer_id: null }],
     });
     if (from === 'floor plan') await s.router.push('/sale/pos?order=o7');
+    else if (from === 'its order') await acceptedAt(s, 'o7');
     else s.wrapper.findComponent(PosCart).vm.$emit('resume', { id: 'o7', label: 'Table 7' });
     await settle();
     await settle();
@@ -156,7 +179,7 @@ describe('PosPage: the table of the check (SALE-F19)', () => {
   const tablesAsked = (s: Awaited<ReturnType<typeof setup>>) =>
     s.sent().filter((call) => call.path === '/api/table/sessions/by_order').map((call) => call.query);
 
-  it.each(['floor plan', 'open checks'] as const)(
+  it.each(['floor plan', 'open checks', 'its order'] as const)(
     'a check seated at its table gives way to another check at once, from the %s: it stays on its table, nothing is asked',
     async (from) => {
       const s = await anotherCheckWhileOn([seatOf()], from);
@@ -214,6 +237,15 @@ describe('PosPage: the table of the check (SALE-F19)', () => {
     await settle();
     expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(asks);
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe(asks ? 'o1' : 'o7');
+  });
+
+  it('a bar check with lines asks before the table’s accepted order takes the till, and «Cancel» keeps it', async () => {
+    const s = await anotherCheckWhileOn([], 'its order');
+    const dialog = s.wrapper.findComponent(DirtyCheckDialog);
+    expect([dialog.props('open'), localStorage.getItem(CURRENT_CHECK_KEY)]).toEqual([true, 'o1']);
+    dialog.vm.$emit('update:open', false);
+    await settle();
+    expect([dialog.props('open'), localStorage.getItem(CURRENT_CHECK_KEY)]).toEqual([false, 'o1']);
   });
 
   it('without the right to see the table checks, a check with lines asks before another opens, and Tables is not read', async () => {

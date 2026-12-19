@@ -64,6 +64,7 @@ def test_it_opens_its_own_check_with_the_customer_and_sends_it_to_the_kitchen(ah
     accepted = accept(sent.id)
     order, check = Order.objects.get(), Check.objects.get()
     assert (accepted.status, order.status, order.decided_by) == ("accepted", "accepted", "tester")
+    assert accepted.sale_order_id == check.id
     assert (check.status, check.source, check.label) == ("open", "online", "Ana García · 13:30")
     assert linked_customer(check) == order.customer_id
     [fired] = events("sale.order.fired")

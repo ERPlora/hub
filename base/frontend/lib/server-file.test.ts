@@ -5,7 +5,7 @@ import { toastError } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { browserDownloads, outOfTheAppAfterEach } from '../__tests__/app-download';
+import { browserDownloads, insideTheAppAnswering, outOfTheAppAfterEach } from '../__tests__/app-download';
 import { OWNER } from '../__tests__/mount-base';
 import { mountInShell, overBase } from '../__tests__/mount-in-shell';
 import { downloadable, type FileDownload, type ServerFile, useFileDownload, useFileShare } from './server-file';
@@ -90,6 +90,20 @@ describe('useFileShare', () => {
     expect(share.mock.calls.map(([data]) => data.files.map((one) => [one.name, one.type]))).toEqual([
       [['FACT-2026-000001.pdf', 'application/pdf']],
     ]);
+    expect(file().preparing.value).toBe(false);
+  });
+
+  it.each([
+    ['en', 'Could not download it: the device’s share menu did not open'],
+    ['es', 'No se ha podido descargar: el menú de compartir del dispositivo no se abrió'],
+  ] as const)('inside the app, says in the caller’s words (%s) that the share menu did not open', async (locale, said) => {
+    const file = await setup(locale, useFileShare);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    insideTheAppAnswering({ share_file: 'share_failed: no activity handles ACTION_SEND' });
+
+    await file().download(async () => FILE);
+
+    expect(toastError).toHaveBeenCalledExactlyOnceWith(said);
     expect(file().preparing.value).toBe(false);
   });
 
