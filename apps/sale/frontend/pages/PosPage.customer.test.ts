@@ -4,7 +4,7 @@
 import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { click, EMPLOYEE, settle } from '../__tests__/mount-sale';
+import { click, EMPLOYEE, MANAGER, settle } from '../__tests__/mount-sale';
 import { freshEachTest, LUCIA, setup } from '../__tests__/pos-page';
 import CartHeading from '../components/pos/CartHeading.vue';
 
@@ -41,6 +41,12 @@ describe('PosPage: the customer of the check, followed live', () => {
     expect(s.params('customer.order.customer')).toEqual([]);
     await s.addProduct();
     expect(s.params('customer.order.customer')).toEqual([{ order_id: 'o1' }]);
+  });
+
+  it('without the right to read customers, the customer of the check is not followed', async () => {
+    const s = await setup({ session: { ...MANAGER, permissions: MANAGER.permissions.filter((p) => p !== 'customer.view') } });
+    await s.addProduct();
+    expect(s.params('customer.order.customer')).toEqual([]);
   });
 
   it('a customer put on the check elsewhere shows on the till at once, and «Charge» brings her (hub#3870)', async () => {

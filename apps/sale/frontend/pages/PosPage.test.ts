@@ -252,6 +252,7 @@ describe('PosPage: a check joined with another one (TABLE-F16, SALE-F24)', () =>
     expect(toastInfo).toHaveBeenCalledWith('That check was joined with another one: the screen shows the joined check.');
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o2');
     expect(s.params('sale.order.get')).toEqual([{ order_id: 'o2' }]);
+    expect(s.params('customer.order.customer')).toEqual([{ order_id: 'o2' }]);
     expect(s.sent().some((c) => c.path === '/api/customer/orders/customer' && c.query.order_id === 'o2')).toBe(true);
     // The absorbed check's customer does not carry over to the one that stays.
     expect(s.wrapper.findComponent(CartHeading).props('customerName')).toBeNull();
