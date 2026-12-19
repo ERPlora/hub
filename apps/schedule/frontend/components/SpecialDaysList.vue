@@ -12,12 +12,12 @@ import {
   type DataTableLabels,
   DataTable,
   EmptyState,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { computed, ref, watch } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useRowEditing } from '../composables/useRowEditing';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
 import { hoursSummary } from '../lib/intervals';
@@ -51,7 +51,6 @@ const {
   error,
   refresh,
 } = useLiveList('schedule.special_day.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as SpecialDayListIn, () => table.windows.value);
-table.followResult(result);
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message : undefined));

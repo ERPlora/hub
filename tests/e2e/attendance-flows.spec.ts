@@ -18,7 +18,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { type Credentials, EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { clockIn } from './attendance-helpers';
+import { clockIn, noSettingsForTheFile } from './attendance-helpers';
 import { dayAsShown, pickDayTime, timeAsShown } from './date-time-fields';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { offersRowAction, rowAction } from './service-helpers';
@@ -33,8 +33,6 @@ type Settings = { require_location: boolean; geofence_radius_m: number; workplac
 const TAG = 'E2EAtt';
 const ZONE = 'Europe/Madrid';
 const RECORDS = `select id from attendance_record where member_id in (select id from staff_member where first_name like '${TAG}%')`;
-const SETTINGS_ROWS =
-  "select format('insert into attendance_attendancesettings (id, slot, require_location, geofence_radius_m, workplace_lat, workplace_lng, auto_close_after_hours, updated_at) values (%L, %s, %L, %s, %L, %L, %s, %L)', id, slot, require_location, geofence_radius_m, workplace_lat, workplace_lng, auto_close_after_hours, updated_at) from attendance_attendancesettings";
 
 function cleanup(): void {
   psql(
@@ -47,16 +45,10 @@ function cleanup(): void {
   );
 }
 
-// The settings the hub had are put back after the file; each test starts without the spec's people.
-let savedSettings: string[] = [];
-test.beforeAll(() => {
-  savedSettings = psql(SETTINGS_ROWS).split('\n').filter(Boolean);
-});
+// Each test starts without the spec's people.
+noSettingsForTheFile();
 test.beforeEach(cleanup);
-test.afterAll(() => {
-  cleanup();
-  psql(['delete from attendance_attendancesettings', ...savedSettings].join('; '));
-});
+test.afterAll(cleanup);
 
 async function signedIn(browser: Browser, next: string, viewport: { width: number; height: number }, credentials?: Credentials) {
   const context = await browser.newContext({ baseURL: A, viewport, locale: 'en-US', timezoneId: ZONE, acceptDownloads: true });

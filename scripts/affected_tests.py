@@ -11,12 +11,13 @@ sweep every app's operations, models, routes or files. Any other change runs the
 changes cannot be worked out, with a warning that says why. main, pre and the merge queue run the whole suite: they give
 no base.
 
-The frontend job (lint, typecheck, Vitest and the build) and the browser smoke run on every branch but one that changes
-only the server's own files (SERVER_ONLY), none of which the frontend reads (FRONTEND_READS); the merge queue runs both.
+The frontend jobs (lint, typecheck and the build in one, Vitest in shards) and the browser smoke run on every branch but
+one that changes only the server's own files (SERVER_ONLY), none of which the frontend reads (FRONTEND_READS); the merge
+queue runs them all.
 
 It writes the selection job's outputs to stdout: ``paths``, the apps' folders and the test files pytest runs (empty for
 the whole suite), ``shards``, the JSON list of the python job's matrix: the whole suite's shards, but never more than the
-test files selected, and ``frontend``, true when the frontend job and the smoke run. What it decided goes to the run's
+test files selected, and ``frontend``, true when the frontend jobs and the smoke run. What it decided goes to the run's
 log as annotations.
 """
 
@@ -71,8 +72,8 @@ READ_BY = (
 )
 #: The server's own files besides its Python where pytest looks for tests: Django's catalogs and the WORKBOOKs.
 SERVER_ONLY = re.compile(r"(?:.+/)?locale/.+\.(?:po|mo)|(?:base|apps/\w+)/WORKBOOK(?:\.[a-z]{2})?\.md")
-#: The server's files the frontend job reads all the same, by a pattern of their path, with the Vitest tests that read
-#: them: a change to one runs the frontend job and the smoke.
+#: The server's files the frontend jobs read all the same, by a pattern of their path, with the Vitest tests that read
+#: them: a change to one runs the frontend jobs and the smoke.
 FRONTEND_READS = (
     # The menu and the icons each app names.
     (re.compile(r"apps/\w+/apps\.py"), ("frontend/icons.test.ts", "base/frontend/__tests__/app-menu.test.ts")),
@@ -316,14 +317,14 @@ def narrowed(root: Path, changed: list[str], graph: Graph) -> tuple[set[str], se
 def branch_changes(root: Path, base: str) -> list[str] | None:
     """Every file the branch changed since it left base; None, and it says why, without a base or when git fails."""
     if not base:
-        say("notice", "no base to compare the branch with: pytest runs the whole suite, and the frontend job and the "
+        say("notice", "no base to compare the branch with: pytest runs the whole suite, and the frontend jobs and the "
                       "browser smoke run")
         return None
     try:
         return changed_files(root, base)
     except (RuntimeError, OSError) as error:
         say("warning", f"what the branch changed since {base} could not be worked out ({error}): pytest runs the whole "
-                       "suite, and the frontend job and the browser smoke run")
+                       "suite, and the frontend jobs and the browser smoke run")
         return None
 
 
@@ -356,20 +357,20 @@ def server_only(path: str, roots: tuple[str, ...]) -> bool:
 
 
 def reaches_frontend(root: Path, changed: list[str] | None) -> bool:
-    """Whether the frontend job and the browser smoke run: always, but on a branch that changes only the server's own
+    """Whether the frontend jobs and the browser smoke run: always, but on a branch that changes only the server's own
     files; it says why."""
     if changed is None:
         return True
     if not changed:
-        say("notice", "nothing changed: the frontend job and the browser smoke run", FRONTEND_TITLE)
+        say("notice", "nothing changed: the frontend jobs and the browser smoke run", FRONTEND_TITLE)
         return True
     roots = testpaths(root)
     reaching = next((path for path in changed if not server_only(path, roots)), None)
     if reaching:
-        say("notice", f"{reaching} is not one of the server's own files: the frontend job and the browser smoke run",
+        say("notice", f"{reaching} is not one of the server's own files: the frontend jobs and the browser smoke run",
             FRONTEND_TITLE)
         return True
-    say("notice", "the branch changes only the server's own files: the frontend job and the browser smoke do not run "
+    say("notice", "the branch changes only the server's own files: the frontend jobs and the browser smoke do not run "
                   "here, and the merge queue runs them", FRONTEND_TITLE)
     return False
 

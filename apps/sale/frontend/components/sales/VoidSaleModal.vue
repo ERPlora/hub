@@ -4,9 +4,10 @@
 // runs `sale.sale.void`, says «Sale voided» and closes (the row turns Voided and «Voided» goes up by
 // themselves, live). A refusal (a full invoice, a sale with refunds, voided elsewhere at the same time)
 // is read inside the window, in the server's words (a failure it did not word: «The sale could not be
-// voided»), and the window stays open. Whoever may not void is asked for a manager's approval (BASE-F84):
-// approved with the manager's PIN, the very same void goes once; «Cancel» leaves its refusal here.
-import { FormModal, type FormModalError } from '@erplora/ui/components';
+// voided»), and the window stays open. Whoever voids with a manager's approval (BASE-F84) reads so while the window is
+// open and is asked for it on «Void»: approved with the manager's PIN, the very same void goes once; «Cancel» leaves its
+// refusal here.
+import { FormModal, type FormModalError, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonTextarea } from '@ionic/vue';
@@ -14,6 +15,7 @@ import { computed } from 'vue';
 
 import { useRequiredReason } from '../../../../../base/frontend/lib/required-reason';
 import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
+import { useAccess } from '../../../../../base/frontend/lib/use-access';
 
 import { useT } from '../../composables/useT';
 import { withApproval } from '../../lib/approval';
@@ -27,6 +29,7 @@ const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ voided: [] }>();
 
 const t = useT();
+const access = useAccess('sale.void_sale');
 const command = useCommand('sale.sale.void');
 const { reason, judgement, take } = useRequiredReason(() => t('sale.void.reasonRequired'), { open, command });
 
@@ -72,6 +75,13 @@ const canDismiss = useUnsavedFormOnOpen('sale-void', () => reason.value, open);
       >
         {{ $t('sale.void.explain') }}
       </p>
+      <InlineFeedback
+        v-if="access === 'approval'"
+        class="sale-void__approval"
+        data-testid="void-approval"
+      >
+        {{ $t('sale.void.withApproval') }}
+      </InlineFeedback>
       <ion-textarea
         data-testid="sale-void-reason"
         name="reason"
@@ -95,5 +105,8 @@ const canDismiss = useUnsavedFormOnOpen('sale-void', () => reason.value, open);
   margin: 0 0 0.85rem;
   color: var(--ion-color-medium-shade, #5f5f5f);
   font-size: 0.9rem;
+}
+.sale-void__approval {
+  margin-bottom: 0.85rem;
 }
 </style>

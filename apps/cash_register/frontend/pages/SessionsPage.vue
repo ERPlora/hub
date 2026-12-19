@@ -18,6 +18,8 @@ import {
   EmptyState,
   formatDateTime,
   InlineFeedback,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -37,8 +39,6 @@ import { AMOUNT_FILTERS, AMOUNT_RANGES, filterParams, filtersInUse, SESSION_STAT
 import type { CountType } from '../operations/fields';
 import type { SessionListIn, SessionRow } from '../operations/sessions';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('cash_register');
 
@@ -65,7 +65,6 @@ const table = useServerTable({
   narrowed: () => filtersInUse(filters.value, business.value) > 0,
 });
 const { data: result, status, error, refresh } = useLiveList('cash_register.session.list', () => table.query.value as SessionListIn, () => table.windows.value);
-table.followResult(result);
 
 /** The failures that replace the list with a notice: the app is off here, or the person may not look. */
 const blocked = computed(() => (error.value?.code === 'app_inactive' || error.value?.code === 'permission_denied' ? error.value.code : null));

@@ -901,7 +901,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:b4e3c1dfdd4f -->
+<!-- from WORKBOOK.md sha256:8b23c76c6f93 -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -930,10 +930,13 @@ Steps:
 3. Tap a table with an order from its QR that waits: it stops blinking and, without leaving Sell, a
    window opens with the table and its zone ("Table 4 · Terrace") and each order that waits, as an order
    ticket: its total, when it arrived ("Arrived at 9:05 PM") and its dishes with their options and their
-   note. With the permission to accept or reject the tables' orders, **Accept** opens the table's check
-   and sends the dishes to the kitchen, and **Reject** asks first, as it cannot be undone; once done,
-   "Table 4's order accepted." (or rejected) and the window closes. If another device decides it first,
-   the window closes on its own. Nothing is seated by tapping it.
+   note. With the permission to accept or reject the tables' orders, **Accept** opens the table's check,
+   sends the dishes to the kitchen, closes both windows and leaves that table's check at the POS, as when
+   resuming it in **Open checks**: if the one on screen has lines and is not at a table, it first asks
+   what to do with it. **Reject** asks first, as it cannot be undone, and goes back to
+   "Choose table". Once done, "Table 4's order accepted." (or rejected). If several orders wait at the
+   table, its window stays open until the last one is decided. If another device decides it first, the
+   window closes on its own. Nothing is seated by tapping it.
 4. The check's header shows its table ("Table 4") and the button is painted in colour. The check that the order a
    customer sent from their phone opened also carries "Online order".
 5. "Remove from table", in the same window, releases the table without charging: the table is left free
@@ -1013,7 +1016,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:9bb97f92687e -->
+<!-- from WORKBOOK.md sha256:c0843b1389a7 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1028,7 +1031,8 @@ Steps:
    says what it takes off (the same amount as the check's footer): with prices including VAT, the lines
    minus the discount give the total.
 3. Press the printer at the top: with **Printing** and an active ticket printer, the bill comes out on
-   it, with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
+   it, with each line's note under it, as on the receipt (on a delivery order, the delivery's: the address and the
+   phone), and with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
    dialog with the bill alone: the browser's or, in the installed app, its print screen (the system's
    dialog, with the printer or "Save as PDF"). With "Devices without their own printer can print the bill and the receipt"
    off in **Printing → Settings**, on a device without a receipt printer of its own there is no printer to press:
@@ -1344,16 +1348,16 @@ print it does, never that it has reprinted it.
 Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, SALE-F44, SALE-F45, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
-<!-- from WORKBOOK.md sha256:30bfea9045b8 -->
+<!-- from WORKBOOK.md sha256:dcd4e34d2c89 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
 Screen: Sales, Void sale, An approval is needed
 Steps:
-1. In **Sales**, on a Completed sale with no refunds, press "Void". Before starting one knows whether it will be
-   possible: if your role does it "With approval", "A manager will have to approve this void." shows; if your own role
-   says "No", "Your role does not let you void a sale. Ask a manager to do it." shows and nothing opens.
-2. "Void sale 20261121-0007" opens. Write the "Reason (required)" and press "Void", or "Cancel".
+1. In **Sales**, on a Completed sale with no refunds, press "Void". If your own role says "No", "Your role does not let
+   you void a sale. Ask a manager to do it." shows and nothing opens.
+2. "Void sale 20261121-0007" opens. If your role voids "With approval", the window says so while it is open: "A manager
+   will have to approve this void.". Write the "Reason (required)" and press "Void", or "Cancel".
 3. If your role voids "With approval", "An approval is needed" opens on top with "Approving: Void
    a sale": a manager taps their face and types their PIN (or swipes their badge) on that same device.
    Whoever has the permission does not see this question, nor does whoever their role says "No" to: no PIN lets them
@@ -1379,16 +1383,16 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:f3d645e515b0 -->
+<!-- from WORKBOOK.md sha256:d1610c88cd03 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
 Screen: Refund, An approval is needed
 Steps:
-1. In **Sales**, on a Completed sale (also with an invoice), press "Refund". Before starting one knows whether it will be
-   possible: if your role does it "With approval", "A manager will have to approve this refund." shows; if your own role
-   says "No", "Your role does not let you refund a sale. Ask a manager to do it." shows and nothing opens.
-2. "Refund sale 20261121-0007" shows one card for each way it was paid: "Charged", "Already refunded" and
+1. In **Sales**, on a Completed sale (also with an invoice), press "Refund". If your own role says "No", "Your role does
+   not let you refund a sale. Ask a manager to do it." shows and nothing opens.
+2. If your role refunds "With approval", the window says so while it is open: "A manager will have to approve this
+   refund.". "Refund sale 20261121-0007" shows one card for each way it was paid: "Charged", "Already refunded" and
    "Refundable", with a proposal for a full refund already shared out ("Refund everything" puts it back).
 3. If the customer returns articles, mark them in "What goes back": the amount is proposed by itself (the
    share of each marked line, without going over what is left). With two or more units to refund, "Units
@@ -1784,7 +1788,7 @@ field, as in the sales list.
 Involved: SALE-F28, REPORTS-F01
 
 ### SALE-F44 Share the receipt
-<!-- from WORKBOOK.md sha256:3d60d638870b -->
+<!-- from WORKBOOK.md sha256:a024114005c7 -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -1796,8 +1800,9 @@ Steps:
    above its note.
 2. When pressed, the button waits while the PDF is made and the receipt as a PDF opens in the device's share menu
    (WhatsApp, email…), named by its number. Where the browser does not share files or does not open that menu, it is
-   downloaded. In the ERPlora app, whose built-in browser has no such menu, it is saved in Downloads and "Saved to"
-   shows with its path.
+   downloaded. In the ERPlora app for Android and Windows the system's share menu opens, the same as any other app's;
+   with a version of the app from before that menu, or on a system without one, it is saved in Downloads and "Saved
+   to" shows with its path.
 3. The PDF is the receipt printer's paper, with the same details in the same order: the fiscal QR on top ("QR
    tributario:" and "VERI*FACTU"), the business, the number, the date, who charged, the lines, the taxes, the total, the
    payment and the footer; on an invoice, the customer with their tax ID and address and the table of rates. It comes on
@@ -1810,9 +1815,10 @@ Out: nothing saved.
 If it fails: "Could not share the receipt: " and the reason. The PDF is not made with its fiscal document pending ("Its
 fiscal document is still pending: open the sale to issue it.") or without being able to read its VeriFactu record ("Its
 VeriFactu record could not be read, and its paper never prints without its QR."); if the server cannot make it, "The
-PDF cannot be made right now. Try again later.". If the fallback download fails, the same notice with its reason and,
-inside the app, the app's notice saying why it did not save it. The button can be pressed again.
-Involved: SALE-F29, SALE-F34, BASE-F112
+PDF cannot be made right now. Try again later.". Inside the app, if the system's share menu does not open, "Could not
+share the receipt: the device’s share menu did not open". If the fallback download fails, the same notice with its
+reason and, inside the app, the app's notice saying why it did not save it. The button can be pressed again.
+Involved: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Send the receipt by email
 <!-- from WORKBOOK.md sha256:e9839a90b33a -->

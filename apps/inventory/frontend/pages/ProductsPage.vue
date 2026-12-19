@@ -17,7 +17,9 @@ import {
   EmptyState,
   InlineFeedback,
   useConfirm,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -32,9 +34,7 @@ import ProductDetailModal from '../components/ProductDetailModal.vue';
 import ProductFormModal from '../components/ProductFormModal.vue';
 import StockModal, { type StockAction } from '../components/StockModal.vue';
 import { useFlagActions } from '../composables/useFlagActions';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useProductImport } from '../composables/useProductImport';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { useUnits } from '../composables/useUnits';
 import { amountFilterErrors, formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
@@ -72,7 +72,6 @@ watch(filters, (now) => table.restart({ narrowed: filtersInUse(now, business.val
 /** The search, filters and sort of every window of the list; its export and «Analyze» take them too. */
 const listQuery = () => ({ ...filterParams(filters.value, business.value), ...table.query.value });
 const { data: result, status: listStatus, error, refresh } = useLiveList('inventory.product.list', listQuery, () => table.windows.value);
-table.followResult(result);
 const rows = computed(() => result.value?.rows ?? []);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 

@@ -231,6 +231,51 @@ describe('CustomerDetailPage: the buttons the profile allows', () => {
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/customer/customers');
   });
+
+  // The live notice that the card is gone can arrive before the answer to the removal made here.
+  async function goneBeforeTheAnswer(open: string, submit: string) {
+    const s = await setup();
+    await s.show(DETAIL);
+    await s.click(open);
+    let answer!: (r: Response) => void;
+    s.net.onApi(() => new Promise<Response>((r) => (answer = r)));
+    (document.querySelector(`[data-testid="${submit}"]`) as HTMLElement).click();
+    await flush();
+    s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
+    await flush();
+    const goneShown = s.testid('customer-detail-gone').exists();
+    answer(json({}));
+    await flush();
+    return { s, goneShown };
+  }
+
+  it('erased here, the card goes back to the list even when the live notice arrives first, and never says it is gone', async () => {
+    const { s, goneShown } = await goneBeforeTheAnswer('customer-detail-erase', 'customer-erase-submit');
+    expect(goneShown).toBe(false);
+    expect(s.router.currentRoute.value.path).toBe('/customer/customers');
+    expect(s.testid('customer-detail-gone').exists()).toBe(false);
+    expect(toastSuccess).toHaveBeenCalledWith('Personal data erased.');
+  });
+
+  it('deleted here, the same: back to the list without saying it is gone', async () => {
+    const { s, goneShown } = await goneBeforeTheAnswer('customer-detail-delete', 'customer-delete-confirm-submit');
+    expect(goneShown).toBe(false);
+    expect(s.router.currentRoute.value.path).toBe('/customer/customers');
+    expect(s.testid('customer-detail-gone').exists()).toBe(false);
+  });
+
+  it('while erasing is open here, a card gone elsewhere is not said until the panel is cancelled; its blocks stop', async () => {
+    const s = await setup();
+    await s.show(DETAIL);
+    await s.click('customer-detail-erase');
+    s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
+    await flush();
+    expect(s.testid('customer-detail-gone').exists()).toBe(false);
+    expect(s.wrapper.findComponent(ErasePanel).exists()).toBe(true);
+    expect(s.testid('customer-detail-blocks').exists()).toBe(false);
+    await s.click('customer-erase-cancel');
+    expect(s.testid('customer-detail-gone').exists()).toBe(true);
+  });
 });
 
 describe('CustomerDetailPage: «Edit» (F04)', () => {

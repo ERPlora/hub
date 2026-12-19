@@ -58,6 +58,43 @@ describe('FilesPage · open and download', () => {
   });
 });
 
+describe('FilesPage · a «⋮» only where it has something to offer', () => {
+  const NOTHING = { upload: false, delete: false };
+  const IN_INVOICES = { path: '/files?folder=Facturas' };
+  const actionsOf = (m: Awaited<ReturnType<typeof open>>) =>
+    m.wrapper.findAll('[data-testid="files-item-actions"]').map((button) => button.element.closest('[data-item]')?.getAttribute('data-item'));
+  const offered = () => [...document.querySelectorAll<HTMLElement>('[data-testid^="files-action-"]')].map((item) => item.dataset.testid);
+
+  it.each(['files-view-grid', 'files-view-list'])('who can only look gets it on the files, never on a folder (%s)', async (view) => {
+    const m = await open({}, listing({ can: NOTHING }));
+    await m.wrapper.find(`[data-testid="${view}"]`).trigger('click');
+    expect(actionsOf(m)).toEqual(['marzo.pdf', 'foto.png']);
+    await menu(m, 'marzo.pdf', 'none');
+    expect(offered()).toEqual(['files-action-open', 'files-action-download']);
+  });
+
+  it('the folder open has none either for who can only look', async () => {
+    const m = await open(IN_INVOICES, listing({ folder: 'Facturas', can: NOTHING }));
+    expect(m.wrapper.find('[data-testid="files-folder-actions"]').exists()).toBe(false);
+  });
+
+  it.each([
+    [{ upload: true, delete: false }, ['files-action-rename']],
+    [{ upload: false, delete: true }, ['files-action-delete']],
+    [{ upload: true, delete: true }, ['files-action-rename', 'files-action-move', 'files-action-delete']],
+  ])('with %j a folder has it, in the list and open, with what that allows', async (can, actions) => {
+    const inList = await open({}, listing({ can }));
+    expect(actionsOf(inList)).toEqual(['Contratos', 'Facturas', 'marzo.pdf', 'foto.png']);
+    await menu(inList, 'Facturas', 'none');
+    expect(offered()).toEqual(actions);
+    inList.wrapper.unmount();
+
+    const opened = await open(IN_INVOICES, listing({ folder: 'Facturas', can }));
+    await menu(opened, null, 'none');
+    expect(offered()).toEqual(actions);
+  });
+});
+
 describe('FilesPage · rename and move', () => {
   it('renames with the current name written in, and says so', async () => {
     const m = await open({ onApi: () => reply(200, { path: 'abril.pdf', name: 'abril.pdf' }) });

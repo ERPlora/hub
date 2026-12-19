@@ -14,7 +14,9 @@ import {
   EmptyState,
   InlineFeedback,
   useConfirm,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, useSession } from '@erplora/ui/shell';
@@ -24,8 +26,6 @@ import { computed, ref } from 'vue';
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import CategoryReorderModal from '../components/CategoryReorderModal.vue';
 import ImportReportModal from '../components/ImportReportModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import { CATEGORY_IMPORT_ALIASES, guessMapping, mapRow } from '../lib/import-mapping';
 import { addReport, chunk, emptyReport, failRows, type ImportReport } from '../lib/import-report';
@@ -46,7 +46,6 @@ const canDelete = computed(() => session.can('inventory.delete_category'));
 
 const table = useServerTable<NonNullable<InputOf<'inventory.category.list'>['sort']>>({ sort: 'order', pageSize: 25 });
 const { data: result, status, error, refresh } = useLiveList('inventory.category.list', () => table.query.value, () => table.windows.value);
-table.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 /** A refused row action or import: no dialog is open, so it is said above the table. */

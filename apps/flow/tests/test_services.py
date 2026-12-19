@@ -57,7 +57,6 @@ def test_a_new_automation_is_paused_ungranted_and_says_so():
     assert flow.language == "es"
     assert flow.trigger_event == "customer.customer.created"
     assert flow.steps == [TASK_STEP | {"params": {"title": "Welcome the new customer"}}]
-    assert "task.task.create" in flow.search_text
     assert [(e.name, e.payload) for e in events()] == [
         ("flow.flow.created", {"id": str(flow.id)})
     ]

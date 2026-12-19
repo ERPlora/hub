@@ -5,7 +5,7 @@
 // «+» opens «New numbering series» and «Edit»
 // (or the row) «Edit series <code>», for whoever keeps the series, at an address of its own; anyone else only looks.
 // A new series starts on the business's year (`invoice.numbering.status`). Changes come back through the stream.
-import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useRecordWindow } from '@erplora/ui/components';
+import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
@@ -16,8 +16,6 @@ import { useT } from '../composables/useT';
 import { firstNumber } from '../lib/numberFormats';
 import type { SeriesListIn, SeriesOut } from '../operations/series';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 
 const tabs = useAppTabs('invoice');
 
@@ -27,7 +25,6 @@ const t = useT();
 
 const table = useServerTable({ sort: '-year', sortForm: 'split', maxSearch: 120 });
 const { data: result, status, error, refresh } = useLiveList('invoice.series.list', () => table.query.value as SeriesListIn, () => table.windows.value);
-table.followResult(result);
 const numbering = useLive('invoice.numbering.status', () => ({}));
 
 const blocked = computed(() => blockingError(error.value));

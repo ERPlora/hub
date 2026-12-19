@@ -12,13 +12,13 @@ import {
   EmptyState,
   InlineFeedback,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import { listTime } from '../../../../base/frontend/lib/list-time';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations';
@@ -55,7 +55,6 @@ const query = computed((): Omit<ConversationListIn, 'limit' | 'offset'> => {
   return { ...chosen.value, ...(search ? { search } : {}) };
 });
 const { data: result, status, error, refresh } = useLiveList('chat.conversation.list', () => query.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => BLOCKING[error.value?.code ?? ''] ?? null);
 watch(blocked, (now) => emit('blocked', !!now));
 

@@ -102,7 +102,7 @@ Lo que pide la pantalla **Vender** (`pages/PosPage.vue`, `frontend/components/po
 - **Teclado numérico** (1…9, separador decimal del idioma, 0 y borrar) en `@erplora/ui/components`:
   hoy `components/pos/PosNumpad.vue` (Cobro lleva el suyo, `PayKeypad`).
 - **Lista viva que crece con «Cargar más»** (las del TPV) en `@erplora/ui`: hoy `composables/useLoadMoreList.ts`,
-  sobre la lista viva común del Hub (`base/frontend/lib/live-list.ts`).
+  sobre la lista viva común (`useLiveList` de `@erplora/ui/components`).
 - **Escalón de la cantidad en la línea de la cuenta**: `OrderLineOut` no trae el incremento congelado
   de la unidad, así que el selector sube y baja de uno en uno y una cantidad que no encaja la rechaza el
   servidor («La cantidad no encaja con el escalón del producto (…).»). Es de la propia Ventas

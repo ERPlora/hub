@@ -27,5 +27,4 @@ Al registrarlo, cambiar a la vez `apps.py` (`icon` y `navigation`), y sus tests
 ## Piezas compartidas que viven copiadas en la app
 
 `frontend/composables/useT.ts` y `frontend/components/PageNotices.vue` son copias de las de `apps/payment`. La
-tabla de servidor viva ya no es copia: `useServerTable` y `useLiveList` son los comunes del Hub
-(`base/frontend/lib/server-table.ts` y `live-list.ts`).
+tabla de servidor viva ya no es copia: `useServerTable` y `useLiveList` son los de `@erplora/ui/components`.

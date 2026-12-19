@@ -13,7 +13,6 @@ from live.ninja import ensure_api_parity
 
 from apps.flow.api import router
 from apps.flow.models import Flow
-from apps.flow.services.flow_document import refresh_search_text
 from apps.task.models import Task
 from base.tenancy.context import use_hub
 from base.tests.routes import spa_routes
@@ -222,9 +221,7 @@ def test_try_reads_its_document_as_json_text(owner_client):
 
 @HUB_DB
 def test_the_list_finds_by_the_words_the_screen_says_in_the_readers_language(owner_client):
-    flow = make_flow("Booking", trigger_event="whatsapp_inbox.message.received", steps=[], grants=[])
-    refresh_search_text(flow)
-    flow.save(update_fields=["search_text"])
+    make_flow("Booking", trigger_event="whatsapp_inbox.message.received", steps=[], grants=[])
 
     def total(search: str, language: str) -> int:
         page = owner_client.get("/api/flow/flows", {"search": search}, HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE=language)

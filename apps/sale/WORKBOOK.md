@@ -885,10 +885,13 @@ Pasos:
 3. Toca una mesa con un pedido del QR que espera: deja de parpadear y se abre, sin salir de Vender, una
    ventana con la mesa y su zona («Mesa 4 · Terraza») y cada pedido que espera, como una comanda: su
    total, cuándo llegó («Llegó a las 21:05») y sus platos con sus opciones y su nota. Con permiso de
-   aceptar o rechazar los pedidos de las mesas, **Aceptar** abre la cuenta de la mesa y manda los platos
-   a cocina, y **Rechazar** pregunta antes, porque no se puede deshacer; hecho, «Pedido de la mesa 4
-   aceptado.» (o rechazado) y la ventana se cierra. Si otro dispositivo lo decide antes, la ventana se
-   cierra sola. Nada se sienta al tocarla.
+   aceptar o rechazar los pedidos de las mesas, **Aceptar** abre la cuenta de la mesa, manda los platos
+   a cocina, cierra las dos ventanas y deja en el TPV la cuenta de esa mesa, como al retomarla en
+   **Cuentas abiertas**: si la que estaba en pantalla tiene líneas y no está en una mesa, antes pregunta
+   qué hacer con ella. **Rechazar** pregunta antes, porque no se puede deshacer, y vuelve a
+   «Elegir mesa». Hecho, «Pedido de la mesa 4 aceptado.» (o rechazado). Si en la mesa esperan varios
+   pedidos, su ventana sigue abierta hasta decidir el último. Si otro dispositivo lo decide antes, la
+   ventana se cierra sola. Nada se sienta al tocarla.
 4. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
    pedido que un cliente mandó desde su móvil lleva además «Pedido online».
 5. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
@@ -977,7 +980,8 @@ Pasos:
    fiscal se entrega al cobrar.». Con descuento en la cuenta, la fila «Descuento» dice lo que quita (el
    mismo importe que el pie de la cuenta): con precios con IVA, las líneas menos el descuento dan el total.
 3. Pulsa la impresora de arriba: con **Impresión** y una impresora de tiques activa, la cuenta sale por
-   ella, con el impuesto en una sola línea («IVA», «IGIC» o «IPSI»), y se lee «Enviado a Barra.»; si no, sale por
+   ella, con la nota de cada línea debajo, como en el tique (en un encargo a domicilio, la del envío: la dirección y
+   el teléfono), y con el impuesto en una sola línea («IVA», «IGIC» o «IPSI»), y se lee «Enviado a Barra.»; si no, sale por
    el diálogo de impresión del dispositivo con la cuenta sola: el del navegador o, en la app instalada, su pantalla de impresión (el
    diálogo del sistema, con la impresora o «Guardar como PDF»). Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
    apagado en **Impresión → Ajustes**, en un dispositivo sin impresora de tiques propia no hay impresora que pulsar:
@@ -1288,10 +1292,10 @@ Vertical: común
 Actor: responsable; cajero, con la aprobación de un responsable
 Pantalla: Ventas, Anular venta, Hace falta una aprobación
 Pasos:
-1. En **Ventas**, en una venta Completada sin devoluciones, pulsa «Anular». Antes de empezar se sabe si se podrá: si
-   tu rol lo hace «Con aprobación», sale «Un encargado tendrá que aprobar esta anulación.»; si tu rol propio dice «No»,
-   sale «Tu rol no permite anular una venta. Pídeselo a un encargado.» y no se abre nada.
-2. Se abre «Anular la venta 20261121-0007». Escribe el «Motivo (obligatorio)» y pulsa «Anular», o
+1. En **Ventas**, en una venta Completada sin devoluciones, pulsa «Anular». Si tu rol propio dice «No», sale «Tu rol no
+   permite anular una venta. Pídeselo a un encargado.» y no se abre nada.
+2. Se abre «Anular la venta 20261121-0007». Si tu rol anula «Con aprobación», la ventana lo dice mientras está abierta:
+   «Un encargado tendrá que aprobar esta anulación.». Escribe el «Motivo (obligatorio)» y pulsa «Anular», o
    «Cancelar».
 3. Si tu rol anula «Con aprobación», sale encima «Hace falta una aprobación» con «Se aprueba: Anular
    una venta»: un responsable toca su cara y teclea su PIN (o pasa su placa) en ese mismo dispositivo.
@@ -1324,10 +1328,10 @@ Vertical: común
 Actor: responsable; cajero, con la aprobación de un responsable
 Pantalla: Devolver, Hace falta una aprobación
 Pasos:
-1. En **Ventas**, en una venta Completada (también con factura), pulsa «Devolver». Antes de empezar se sabe si se podrá:
-   si tu rol lo hace «Con aprobación», sale «Un encargado tendrá que aprobar esta devolución.»; si tu rol propio dice
-   «No», sale «Tu rol no permite devolver una venta. Pídeselo a un encargado.» y no se abre nada.
-2. «Devolver la venta 20261121-0007» enseña una tarjeta por cada forma en que se pagó: «Cobrado», «Ya
+1. En **Ventas**, en una venta Completada (también con factura), pulsa «Devolver». Si tu rol propio dice «No», sale «Tu
+   rol no permite devolver una venta. Pídeselo a un encargado.» y no se abre nada.
+2. Si tu rol devuelve «Con aprobación», la ventana lo dice mientras está abierta: «Un encargado tendrá que aprobar esta
+   devolución.». «Devolver la venta 20261121-0007» enseña una tarjeta por cada forma en que se pagó: «Cobrado», «Ya
    devuelto» y «Devolvible», con una propuesta de devolución total ya repartida («Devolver todo» la
    repone).
 3. Si el cliente devuelve artículos, márcalos en «Qué se devuelve»: el importe se propone solo (la
@@ -1717,8 +1721,9 @@ Pasos:
    sale. En un dispositivo que deja el tique a la caja principal, el botón sigue ahí, sobre su aviso.
 2. Al pulsarlo, el botón espera mientras se hace el PDF y el tique en PDF se abre en el menú de compartir del
    dispositivo (WhatsApp, correo…), con el nombre de su número. Donde el navegador no comparte archivos o no abre ese
-   menú, se descarga. En la app de ERPlora, cuyo navegador interno no tiene ese menú, se guarda en Descargas y sale
-   «Guardado en» con su ruta.
+   menú, se descarga. En la app de ERPlora para Android y Windows se abre el menú de compartir del sistema, el mismo
+   que el de cualquier otra app; con una versión de la app anterior a ese menú, o en un sistema que no lo tiene, se
+   guarda en Descargas y sale «Guardado en» con su ruta.
 3. El PDF es el papel de la impresora de tiques, con los mismos datos y en el mismo orden: el QR fiscal arriba («QR
    tributario:» y «VERI*FACTU»), el negocio, el número, la fecha, quien cobró, las líneas, los impuestos, el total, el
    pago y el pie; en una factura, el cliente con su NIF y su domicilio y la tabla de tipos. Va en una tira de 80 mm
@@ -1730,9 +1735,11 @@ Sale: nada guardado.
 Si falla: «No se ha podido compartir el tique: » y el motivo. El PDF no se hace con su documento fiscal pendiente («Su
 documento fiscal sigue pendiente: abre la venta para emitirlo.») ni sin poder leer su registro de VeriFactu («No se pudo
 leer su registro de VeriFactu, y su papel nunca se imprime sin su QR.»); si el servidor no puede hacerlo, «El PDF no se
-puede hacer ahora mismo. Inténtalo más tarde.». Si la descarga de respaldo falla, el mismo aviso con su motivo y, dentro
-de la app, el aviso de la app que dice por qué no lo guardó. El botón se puede volver a pulsar.
-Implicados: SALE-F29, SALE-F34, BASE-F112
+puede hacer ahora mismo. Inténtalo más tarde.». Dentro de la app, si el menú de compartir del sistema no se abre, «No
+se ha podido compartir el tique: el menú de compartir del dispositivo no se abrió». Si la descarga de respaldo falla, el
+mismo aviso con su motivo y, dentro de la app, el aviso de la app que dice por qué no lo guardó. El botón se puede volver
+a pulsar.
+Implicados: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Enviar el tique por correo
 Estado: hecho
@@ -2058,8 +2065,10 @@ es una línea.
   `enable_receipt_email` y `enable_receipt_share` llegan al TPV con `sale.pos_settings.get`.
 - **Compartir el tique** (`components/document/ReceiptShareButton.vue`) pide `sale.sale.pdf` y se lo da a `useFileShare`
   de base (`base/frontend/lib/share-file.ts`): `navigator.share` con el archivo si `navigator.canShare` lo acepta y, si
-  no, `saveFile`. Dentro de la app nunca usa `navigator.share`: el WebView de Android no lo tiene y el WebView2 de
-  Windows lo tiene sin hacer nada antes de Windows 11 22H2.
+  no, `saveFile`. Dentro de la app se lo da a la orden `share_file` de la app (HUB_APP-F38 de ERPlora/app):
+  `share_failed` es el aviso de error, y con cualquier otro rechazo (`share_unavailable`, una app anterior a la orden o
+  vinculada a otro negocio) lo guarda con `saveFile`, que dice dónde o por qué no. Allí nunca usa `navigator.share`: el
+  WebView de Android no lo tiene y el WebView2 de Windows lo tiene sin hacer nada antes de Windows 11 22H2.
 - **El correo del tique** (`services/receipt_emails.py`, F45) sigue el camino del de una factura: la petición se guarda
   en `ReceiptEmail` en una transacción corta, con su evento; tras el COMMIT, `base.outbound` pinta el PDF con
   `sale.sale.pdf` y lo entrega con `base.business_mail.send`, y cómo acabó se guarda en otra (`sale.email.claim` y

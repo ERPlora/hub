@@ -2,9 +2,9 @@
 // the name of its list while that app is on and the person may see its orders: Sales does not require it. An order
 // blinks until its table is tapped on this device, on «Choose table»; the tapped orders are the till's, kept for the tab.
 import type { OutputOf } from '@erplora/ui/sdk';
+import { useLiveAllRows } from '@erplora/ui/components';
 import { computed, shallowRef } from 'vue';
 
-import { useLiveAllRows } from '../../../../../base/frontend/lib/live-all-rows';
 import { useAppOn } from '../../../../../base/frontend/lib/use-app-on';
 
 export type WaitingOrder = OutputOf<'online_order.order.list'>['rows'][number];

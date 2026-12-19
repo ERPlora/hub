@@ -15,7 +15,10 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  tablePaging,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
   useViewQuery,
   ViewTabs,
 } from '@erplora/ui/components';
@@ -27,8 +30,6 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TaskFormModal from '../components/TaskFormModal.vue';
 import TaskSheet from '../components/TaskSheet.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { dueTone as dueToneOn, formatDay, isClosed, PRIORITY_TONE, STATUS_TONE } from '../lib/format';
 import { keepCompletedInPlace } from '../lib/mine';
@@ -82,7 +83,6 @@ function onFilters(now: DataTableFilters): void {
 /** What «All» is asked with now: its filters, its search and its order, never its page. */
 const listParams = computed(() => ({ ...query.value, ...(table.query.value as { search?: string; sort: TaskSort }) }));
 const all = useLiveList('task.task.list', () => listParams.value, () => table.windows.value);
-table.followResult(all.data);
 
 // «My tasks»: its own pages and search; the order is the server's (dated first).
 const mineTable = useServerTable({ sort: 'due_date' });
@@ -91,7 +91,6 @@ const mine = useLiveList(
   () => (mineTable.query.value.search ? { search: mineTable.query.value.search } : {}),
   () => mineTable.windows.value,
 );
-mineTable.followResult(mine.data);
 /** The tasks completed from «My tasks» during this visit to the tab. */
 let keptDone = new Map<string, TaskOut>();
 const mineRows = ref<TaskOut[]>([]);

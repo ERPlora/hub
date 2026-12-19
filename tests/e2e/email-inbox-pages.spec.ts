@@ -3,13 +3,16 @@
 // (email-inbox-helpers.ts), with the worker's reading of the mailboxes played by the spec: a conversation opened from
 // the list goes in the address, so a reload (a link, the notice of a conversation assigned) opens it again; on a desk it
 // sits beside the list, on a tablet and a phone it takes the whole page and its own Back returns to the list; the email
-// that answers an earlier one than the email before it says «En respuesta a…»; «Escribir un correo» opens the new email
-// in the page and, with the assistant open beside it, what was written stays and can still be written; closing it with
-// something written asks first. Each screen captured in the three sizes, in Spanish.
+// that answers an earlier one than the email before it says «En respuesta a…»; an open conversation's link is copied and
+// opens it in another tab, and Back or its own button closes it; «Escribir un correo» opens the new email in the page
+// and, with the assistant open beside it, what was written stays and can still be written; closing it with something
+// written asks first. Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { allDelivered, deliver, eachSpecOwnsTheInbox, ownerAt, rawEmail, readMailboxes } from './email-inbox-helpers';
+import { allDelivered, customerWrites, deliver, eachSpecOwnsTheInbox, ownerAt, rawEmail, readMailboxes } from './email-inbox-helpers';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { opensUnderItsParameter } from './record-address-helpers';
+import { A } from './stack';
 import { capturedAtSizes } from './service-helpers';
 import { openAssistant, pressAssistant } from './topbar';
 
@@ -114,6 +117,28 @@ test('a conversation goes in the address: beside the list on a desk, the whole p
   await expect(opened).toBeHidden();
   await expect(page).not.toHaveURL(/conversation=/);
   await expect(contact(page, 'Lucía')).toBeVisible();
+});
+
+test('an open conversation keeps its address, copies its link, and Back or its own button closes it', async ({ browser }) => {
+  const subject = `Reserva para el sábado ${Date.now()}`;
+  await customerWrites(ACCOUNT, {
+    from: 'Marta Ruiz <marta.ruiz@example.com>',
+    subject,
+    messageId: `reserva-${Date.now()}@example.com`,
+    text: '¿Tenéis mesa para cuatro el sábado a las 14:00?',
+  });
+  const { context, page } = await ownerAt(browser);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
+  await opensUnderItsParameter(page, context, {
+    list: `${A}/email_inbox/inbox?search=${encodeURIComponent(subject)}`,
+    param: 'conversation',
+    row: (tab) => contact(tab, 'Marta Ruiz'),
+    pane: conversation,
+    shows: (tab) => expect(conversation(tab).locator('[data-testid=email-inbox-conversation-title]')).toHaveText(subject),
+    copy: 'email-inbox-conversation-copy-link',
+    close: 'email-inbox-conversation-close',
+    shot: 'email-conversation',
+  });
 });
 
 test('«Escribir un correo» opens its page; the assistant opens beside it, and leaving keeps it in «Borradores»', async ({ browser }) => {
