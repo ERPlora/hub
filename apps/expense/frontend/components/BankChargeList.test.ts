@@ -1,5 +1,5 @@
 import { DataTable, FilePicker, StatCard } from '@erplora/ui/components';
-import { columnHeaders, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import { type Component, h } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
@@ -129,6 +129,14 @@ describe('BankChargeList', () => {
       { statement_id: 's9', search: 'pepe', sort: 'date', dir: 'desc', limit: 50, offset: 0 },
     ]);
     expect(s.filters()).toEqual({ statement_id: 's9' });
+  });
+
+  it('downloads the charges of the statement, the state and the search on screen, never the page', async () => {
+    const s = await setup('/expense/bank?statement_id=s9&status=matched&search=pepe');
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: 'expense.charge.list',
+      params: { statement_id: 's9', status: 'matched', search: 'pepe', sort: 'date', dir: 'desc' },
+    });
   });
 
   it('keeps its filters and its search in the address, and a cleared state filter too', async () => {
