@@ -116,15 +116,19 @@ function coverInPage({ controls, notice, own, holders, seeThrough, room, edge, g
       if (reached && stack.contains(reached)) (reached.closest('ion-button') ? takenByButton : stolen).add(name(control));
     }
   }
-  // Rows read from the pill's edge inward, as far as a stack may move: a run clear of controls as high as it fits it.
+  // Rows read from the pill's edge inward, as far as a stack may move: a run clear of controls as high as it fits it,
+  // measured from its first row to its last, the height it surely spans.
   const hasRoom = (): boolean => {
     const box = room ? stack.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
     const middle = (box.top + box.bottom) / 2;
     const ys: number[] = [];
     if (edge === 'bottom') for (let y = pill.bottom - 1; y >= Math.max(middle, pill.bottom - stretch - pill.height); y -= 4) ys.push(y);
     else for (let y = pill.top + 1; y <= Math.min(middle, pill.top + stretch + pill.height); y += 4) ys.push(y);
-    let clear = 0;
-    return ys.some((y) => (clear = xs.some((x) => beneath(x, y)) ? 0 : clear + 4) >= pill.height + gap);
+    let from: number | undefined;
+    return ys.some((y) => {
+      from = xs.some((x) => beneath(x, y)) ? undefined : (from ?? y);
+      return from !== undefined && Math.abs(y - from) >= pill.height + gap;
+    });
   };
   const clear = covered.size === 0 || hasRoom();
   const through = document.querySelector(seeThrough) !== null;

@@ -93,10 +93,13 @@ export async function pick(page: Page, testid: string, query: string, text: stri
  * had folded meanwhile until the test's time ran out (service-helpers.spec.ts). It is the one every spec of the
  * e2e takes, with its table's hook prefix (`inventory-products`, `tax-rules`, `members`…): nineteen copies of the old
  * one hung the same way, and row-action.test.ts keeps a second one from coming back. A table inside a sheet
- * passes the sheet as `within`: the page on screen does not hold its overlays.
+ * passes the sheet as `within`: the page on screen does not hold its overlays. It starts once the «⋮» of an action
+ * before has closed: Ionic keeps a closing menu on screen, its entries out of reach, and they would pass for the ones of
+ * the menu the next «⋮» opens.
  */
 export async function rowAction(page: Page, table: string, id: string, action: string, within: Locator = shown(page)): Promise<void> {
   const { hook, menuHook } = rowHooks(table, id, action);
+  await expect(page.locator('ion-popover.data-table__row-menu:visible')).toHaveCount(0);
   const landed = await clickLanding(page, within.locator(`[data-testid="${hook}"]`).or(within.locator(`[data-testid="${menuHook}"]`)).first());
   if (landed === hook) return;
   if (landed !== menuHook) throw new Error(`rowAction ${hook}: the click landed on ${landed ?? 'nothing'}, neither the button nor «⋮»`);
