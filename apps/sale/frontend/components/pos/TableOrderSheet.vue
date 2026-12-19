@@ -3,7 +3,7 @@
 // without leaving the till: each one a comanda with its total, when it came in and its dishes. «Accept» and «Reject»
 // call Online orders by the name of its operations, the ones of its list and of the assistant, with the server's own
 // session; «Reject» asks first, as it cannot be undone. A refusal stays in the sheet in the server's words. The sheet
-// closes once the table has nothing waiting.
+// closes once the table has nothing waiting, and hands up the table's check if one of its orders was accepted here.
 import { formatDateTime, orderTicketQuantity, useConfirm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -19,6 +19,7 @@ import PosSheet from './PosSheet.vue';
 
 const props = defineProps<{ orders: WaitingOrder[] }>();
 const open = defineModel<boolean>('open', { default: false });
+const emit = defineEmits<{ accepted: [checkId: string] }>();
 
 const t = useT();
 const locale = useLocale();
@@ -37,13 +38,24 @@ const title = computed(() => {
     : t('sale.pos.table.chip', { number: order.number });
 });
 
-watch(
-  () => props.orders.length,
-  (count) => {
-    if (!count) open.value = false;
-  },
-);
-watch(open, () => (failure.value = null));
+/** The orders decided here: the list may still show them for a moment. */
+const decided = shallowRef<readonly string[]>([]);
+const waiting = computed(() => props.orders.filter((order) => !decided.value.includes(order.id)).length);
+/** The table's check, once one of its orders was accepted here. */
+let check: string | null = null;
+
+/** With nothing of the table waiting any longer, the sheet closes and the till takes the table's check. */
+function finish(): void {
+  if (waiting.value) return;
+  open.value = false;
+  if (check) emit('accepted', check);
+  check = null;
+}
+watch(waiting, finish);
+watch(open, () => {
+  failure.value = null;
+  check = null;
+});
 
 const arrived = (order: WaitingOrder) =>
   t('sale.pos.table.order.arrived', { time: formatDateTime(order.created_at, locale.value, { timeZone: zone.value, only: 'time' }) });
@@ -69,9 +81,11 @@ async function decide(order: WaitingOrder, accepting: boolean): Promise<void> {
   }
   deciding.value = { id: order.id, accepting };
   try {
-    await (accepting ? accept : reject).run({ id: order.id });
+    const done = await (accepting ? accept : reject).run({ id: order.id });
     toastSuccess(t(`sale.pos.table.order.${accepting ? 'accepted' : 'rejected'}`, { number: order.number }));
-    open.value = false;
+    check = done.sale_order_id ?? check;
+    decided.value = [...decided.value, order.id];
+    finish();
   } catch (error) {
     const fallback = t('sale.pos.table.order.failed');
     failure.value = refusal(error, fallback)?.message ?? fallback;
@@ -154,7 +168,7 @@ async function decide(order: WaitingOrder, accepting: boolean): Promise<void> {
             class="ep-order-ticket__step"
             :fill="accepting ? 'solid' : 'outline'"
             :color="accepting ? 'success' : 'danger'"
-            :disabled="!!deciding"
+            :disabled="!!deciding || decided.includes(order.id)"
             :data-testid="`pos-table-order-${order.id}-${accepting ? 'accept' : 'reject'}`"
             @click="decide(order, accepting)"
           >

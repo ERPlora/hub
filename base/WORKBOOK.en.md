@@ -302,11 +302,12 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:8ce6d0f48f6d -->
-On top, the folder's path, with ⋮ beside it to rename, move or delete that folder; "Space", with what is used and the
-plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first and then
-the files, each with its icon, its name, its size (in the list, also when it changed) and its ⋮: "Open", "Download",
-"Rename", "Move to…" and "Delete". In the list, each name takes one line: what does not fit is cut with "…" and the
+<!-- from WORKBOOK.md sha256:77433d65cfcc -->
+On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
+used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
+and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
+person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete". A folder they can do none of that
+with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
 extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
 the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 
@@ -437,7 +438,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:edab27a0ebbd -->
+<!-- from WORKBOOK.md sha256:ff850fd12806 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -577,6 +578,7 @@ On the Employees screens and the API documentation:
 | BASE-F139 | See in the bell that there is a new version of the Google Play app and update it | partial — it has yet to be tried on a tablet with the app installed from Google Play |
 | BASE-F140 | Collapse and expand the side menu | done |
 | BASE-F141 | See, download and print a QR card | done |
+| BASE-F142 | Choose where a file comes from on Android | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -684,7 +686,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:092776fc6f32 -->
+<!-- from WORKBOOK.md sha256:9e37dd77b97a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -716,8 +718,8 @@ Steps:
      there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
      page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
      with the interface size at 120 %; the apps that do not fit scroll inside the sheet.
-  6. In the Android app, the phone's back button first closes whatever is open on top (a window, a sheet or the menu); a
-     window that cannot be closed that way stays, and one that creates, edits or cancels something, with something typed
+  6. In the Android app, the phone's back button first closes whatever is open on top (a window, a sheet, the menu or
+     the assistant's panel); a window that cannot be closed that way stays, and one that creates, edits or cancels something, with something typed
      and not saved, asks first "Discard changes?": "Keep editing", or back again, leaves it as it was, and "Discard
      changes" closes it. Those same windows ask the same question when "Cancel", "Close", the "×" or Escape is pressed
      and on a tap outside, on the phone and on the computer, and with nothing typed they close without asking. With
@@ -734,7 +736,7 @@ any button), in a fresh load of the page, which already brings the new version; 
 the server does not answer (offline or on a flaky network), the person stays where they were and a notice says
 "Could not open Reservations. Check the connection and try again." ("that page" when the screen is not an app's), with
 "Retry", which tries again and opens it as soon as the server answers.
-Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CART_CHECKOUT-F01, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PAYMENT-F01, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PAYMENT-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46
+Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CART_CHECKOUT-F01, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PAYMENT-F01, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PAYMENT-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 See the apps' panels on the Home
 <!-- from WORKBOOK.md sha256:07e35cd5e05a -->
@@ -2461,7 +2463,7 @@ If it fails: "Could not remove the unused devices. Check the connection and try 
 Involved: BASE-F70, BASE-F98
 
 ### BASE-F72 See the business's files
-<!-- from WORKBOOK.md sha256:4daa32721895 -->
+<!-- from WORKBOOK.md sha256:3821799218c5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2478,6 +2480,8 @@ Steps:
   5. An empty folder says "No files" (to whoever administers the business, also "Upload a file or drag it here.").
   6. The folder brings itself up to date when someone on the team uploads, moves, renames or deletes something, from
      any device.
+  7. Each file has a ⋮ with what the person can do with it. A folder only has one if the person can rename, move or
+     delete it: whoever only sees the files opens it by tapping it, with no ⋮, as with an app's folders.
 In: the files and folders of this business, never another's. The folders the apps use for their own things (the
 website's images) do not show here, but the one an app shows read only (BASE-F136).
 Out: nothing saved.
@@ -2515,7 +2519,7 @@ an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
 ### BASE-F74 Preview and download a file
-<!-- from WORKBOOK.md sha256:9fba0b1d1a58 -->
+<!-- from WORKBOOK.md sha256:d585c7272dda -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2550,7 +2554,7 @@ could not be read" with "It may be damaged or saved in another format. Download 
 device."; a sheet or a document over 10 MB (or one that would take too much once opened) is not even fetched: "Too
 large to preview" with "The preview opens files of up to 10 MB. Download it to open it with an app on your device.".
 "Download" is always at the top. If it could not be downloaded, "Could not download “menu.pdf”:" and the reason.
-Involved: BASE-F112 (inside the app)
+Involved: CHAT-F03, BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
 <!-- from WORKBOOK.md sha256:2f18051a71dd -->
@@ -3133,7 +3137,7 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:99f3df71ed87 -->
+<!-- from WORKBOOK.md sha256:7e6098ed98f6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3149,7 +3153,8 @@ Steps:
   3. It closes with the "Close" ×, with the Esc key (wherever the cursor is), by tapping the veil on a phone, by
      tapping the sparkles again or with "Go to …" in an answer (BASE-F96). Esc first closes what is over the panel:
      with a menu (such as "⋮") or a window open, even while the menu is still opening, it closes only that and the
-     panel stays open; the next Esc closes the panel.
+     panel stays open; the next Esc closes the panel. In the Android app the phone's back button closes it too, in the
+     same order, and the screen stays as it was; the next back, with no panel, does what it always does (BASE-F05).
   4. If it is left open, it stays open on changing screen and on reloading: the device only remembers whether it was
      open or closed.
 In: the session.
@@ -3158,7 +3163,7 @@ list of what is left to set up, for its shortcuts (BASE-F103); closing it asks f
 If it fails: it has no failure of its own. Without a session (the way in, the PIN) there are no sparkles. Closing the
 panel does not cut an answer already on its way: it keeps being written and, if it asks for a confirmation, the card
 shows over whatever screen is there (BASE-F97).
-Involved: BASE-F93, BASE-F97, BASE-F103, BASE-F104
+Involved: BASE-F05, BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
 <!-- from WORKBOOK.md sha256:911842a2b2ea -->
@@ -4056,6 +4061,38 @@ receipt printer: add one in Printing to print the QR."; in both cases nothing st
 in Printing gets its "You do not have permission". What the screen of the QR says (that a table has no QR yet, for
 example) comes out in its words.
 Involved: ONLINE_ORDER-F02, ONLINE_ORDER-F12, COMBO-F18, WEBSITE-F09, CHAT-F04, BASE-F112
+
+### BASE-F142 Choose where a file comes from on Android
+<!-- from WORKBOOK.md sha256:bf33f7764797 -->
+Status: done
+Actor: whoever attaches, uploads or imports a file on a screen of the Hub
+Screen: every button that attaches, uploads or imports a file, in the ERPlora app or in Chrome on Android
+Steps:
+  1. On pressing attach, upload or import, a sheet opens from the bottom with what the button does ("Attach", "Import")
+     and what that field takes, each option with its icon and its words: "Take photo" (the camera; not in the app,
+     because there it would open the photos), "Photos" (Android's photo picker), "Hub files" (what is already uploaded
+     to Files) and "Device files", which has under it "Opens full screen. Use Back to return without choosing.". A field
+     that takes no images (an Excel, a CSV, a certificate) offers no camera nor photos. "Hub files" only shows to
+     whoever may see the business's files, and never when uploading on the Files screen itself.
+  2. "Take photo", "Photos" and "Device files" open their Android screen in the same tap. "Device files" opens the file
+     explorer straight on every file (PDF, Excel, downloads, saved photos), without the camera and photos chooser
+     first. What is chosen reaches the field as always.
+  3. "Hub files" opens a window of the app with a search box, the business's folders and its newest files. Tapping a
+     folder opens it, with the path at the top to go back; the search box searches every folder by name. What the field
+     does not take shows dimmed and cannot be chosen. Tapping a file closes the window and the file is in the field as
+     if it came from the device.
+  4. The sheet closes with "Cancel", tapping outside or with Back, and the window, with its ✕, tapping outside or with
+     Back: it goes back to the same screen, without leaving it. If the field only has one option left, there is no
+     sheet: that one opens.
+  5. On a computer or an iPhone there is no sheet: the button opens the system's file picker, as always.
+In: what the field takes (its types and whether it takes several) and, in "Hub files", the business's files.
+Out: the file or files chosen, in the field that asked for them; nothing is uploaded or saved until the screen does it as
+always.
+If it fails: if the business's files cannot be loaded, the window says "The files could not be loaded" with "Retry";
+with none, "No files"; if the search finds nothing, "No file matches “invoice”."; if the chosen file cannot be brought,
+"“letter.pdf” could not be opened:" and the reason, and the window stays open; if the explorer does not give the file,
+"The file could not be opened. Try again.".
+Involved: BASE-F72, BASE-F73, BASE-F94
 
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:a0d41ca37d4c -->

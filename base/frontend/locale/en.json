@@ -1362,6 +1362,17 @@
         "generic": "Something went wrong. Try again."
       }
     },
+    "hubFiles": {
+      "title": "Hub files",
+      "close": "Close",
+      "search": "Search files…",
+      "folders": "Folders",
+      "recent": "Recent",
+      "crumbs": "Folders",
+      "loading": "Loading files…",
+      "noMatch": "No file matches “{search}”.",
+      "openFailed": "“{name}” could not be opened: {reason}"
+    },
     "help": {
       "open": "Help",
       "title": "Help · {app}",
@@ -1752,6 +1763,9 @@
         "outdated": "This version of the ERPlora app cannot save files. Update it to download.",
         "failed": "The file could not be downloaded."
       }
+    },
+    "share": {
+      "menuNotOpened": "the device’s share menu did not open"
     },
     "print": {
       "queued": "Sent to {printer}.",

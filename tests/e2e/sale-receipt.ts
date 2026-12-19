@@ -1,5 +1,35 @@
-// A sale's receipt paper as laid out on screen (`ReceiptPaper.vue`): where its number and its date and time sit.
-import type { Locator } from '@playwright/test';
+// A sale's receipt paper as laid out on screen (`ReceiptPaper.vue`): where its number and its date and time sit; and
+// its window in Sales, open at its own address, with the clean-up of what a spec of the window's buttons charges.
+import { expect, type Locator, type Page, test } from '@playwright/test';
+
+import { cleanInventory } from './inventory-helpers';
+import { cleanInvoices, snapshotSeries } from './invoice-helpers';
+import { cleanSales, restoreDrawer, type SaleOut } from './sale-helpers';
+import { A } from './stack';
+
+/** Sales with `sale`'s document window open at its own address; the receipt painted in it. */
+export async function receiptWindow(page: Page, sale: SaleOut): Promise<Locator> {
+  await page.goto(`${A}/sale/sales?search=${encodeURIComponent(sale.number)}&open=${sale.id}&modal=record`);
+  const window = page.locator('[data-testid=sale-document-modal]');
+  await expect(window.locator('[data-testid=sale-receipt]')).toBeVisible();
+  return window;
+}
+
+/** The file's sales leave nothing behind: before its first test, the numbers of Invoicing's series (the tickets take
+ *  them); after its last, its tickets, sales and products, the drawer as it was and what `alsoUndo` puts back. */
+export function cleanUpTheReceiptsAfterAll(alsoUndo: () => void): void {
+  test.beforeAll(() => snapshotSeries());
+  test.afterAll(() => {
+    try {
+      cleanInvoices();
+    } finally {
+      cleanSales();
+      cleanInventory();
+      restoreDrawer();
+      alsoUndo();
+    }
+  });
+}
 
 /** Where the number and the date and time sit on `paper`: how many lines each takes, whether the date shares the
  *  number's line (after it) or starts right under it, and how far any of them runs past the paper's printable width. */

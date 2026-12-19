@@ -234,8 +234,9 @@ export interface WaitingOrderPage {
 
 export interface OrderDecidedOut {
   id: string;
-  /** `accepted` or `rejected`. */
-  status: string;
+  status: 'accepted' | 'rejected';
+  /** The check it went into, in Sales; none when rejected. */
+  sale_order_id: string | null;
 }
 
 /** «Accept orders automatically», «Order only within opening hours» and «Orders ahead for pickup», with the pickup

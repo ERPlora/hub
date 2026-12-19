@@ -157,10 +157,10 @@ el único nombre reservado que el Hub sirve como negocio (`base/platform_hub.py`
 salto del personal. Los demás reservados responden 404, también `erplora`, el que tuvo antes. Nadie lo crea ni lo reclama
 (`base.hub.register`: 422 `base.slug_invalid` por su nombre, 409 `base.platform_hub_kept` por su id), lo da de baja, lo
 restaura ni lo vacía (409 `base.platform_hub_kept` en `base.hub.cancel`, `base.hub.restore` y `base.hub.reset`). De la foto
-de erplora.com solo entran sus personas, con su versión: la fila guarda `members` y nada más, y el resto (estado, plan,
-apps, VeriFactu, WhatsApp, dominio) se ignora sin error (`base.services.platform_hub.people_only`), así que sus límites son
-los de plataforma (`limits.PLATFORM`). Esas personas entran en su dirección con el salto normal y su rol
-(`base/tests/test_platform_hub_people.py`). Su fila nace con
+de erplora.com solo entran sus personas y su número de WhatsApp, con su versión: la fila guarda `members` y `whatsapp` y
+nada más, y el resto (estado, plan, apps, VeriFactu, dominio) se ignora sin error
+(`base.services.platform_hub.people_and_whatsapp`), así que sus límites son los de plataforma (`limits.PLATFORM`). Esas
+personas entran en su dirección con el salto normal y su rol (`base/tests/test_platform_hub_people.py`). Su fila nace con
 `create_platform_hub --execute` y solo cambia de nombre con `create_platform_hub --rename --execute` (sin `--execute`, un
 ensayo), como cualquier cambio de dirección («Cambio de dirección web», abajo): su id y su BD siguen, van con él sus
 personas, quién entró y sus apps, y acaban las sesiones abiertas con el nombre anterior. Mientras la fila conserva el nombre anterior
@@ -600,11 +600,12 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    ellas mismas o con una función o una clase que importan de una carpeta de pruebas), en los mismos trozos que la
    suite entera (seis), o uno por fichero de prueba si elige menos; cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
-   `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos, Vitest y el build) y el
-   humo de navegador: no corren en una rama que solo cambia ficheros propios del servidor (su Python, los
-   catálogos `.po` de Django y los `WORKBOOK`), salvo los que lee Vitest (los `apps.py`, el Python de `base/`,
-   `config/` y los módulos que leen las claves del `.env` de la e2e). El check sale verde con esos dos saltados
-   solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de textos (los tests `@screens`
+   `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos y el build en el job `frontend`,
+   y Vitest repartido en tres trozos en el job `vitest`) y el humo de navegador: no corren en una rama que solo cambia
+   ficheros propios del servidor (su Python, los catálogos `.po` de Django y los `WORKBOOK`), salvo los que lee Vitest
+   (los `apps.py`, el Python de `base/`, `config/` y los módulos que leen las claves del `.env` de la e2e). El check
+   sale verde con ellos saltados solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de
+   textos (los tests `@screens`
    de `screens-text-fits.spec.ts`, en el job `screens`; `scripts/affected_screens.py`): las de las apps cuya interfaz
    cambia la rama (su `frontend/`, sus plantillas y estáticos, su `apps.py`) y las de las apps cuyo frontend importa el
    suyo; las de todas si cambia lo que comparten todas las pantallas (el `frontend/`, las plantillas y los estáticos de

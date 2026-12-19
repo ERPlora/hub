@@ -6,6 +6,7 @@
 import {
   EmptyState,
   FileDropOverlay,
+  FilePicker,
   FormModal,
   InlineFeedback,
   UsageMeter,
@@ -89,6 +90,7 @@ const failed = computed(() => status.value === 'error');
 const loading = computed(() => !listing.value && !failed.value);
 const can = computed(() => listing.value?.can ?? { upload: false, delete: false });
 const canMove = computed(() => can.value.upload && can.value.delete);
+const canChange = computed(() => can.value.upload || can.value.delete);
 const tree = computed(() => listing.value?.folders ?? []);
 const flat = computed(() => flatFolders(tree.value));
 
@@ -164,7 +166,7 @@ const toolbar = useTemplateRef<HTMLElement>('toolbar');
 watch([toolbar, locale], ([root]) => syncSearchbarInputName(root, () => t('base.files.search')), { flush: 'post' });
 
 // ── Upload ──
-const picker = useTemplateRef<HTMLInputElement>('picker');
+const picker = useTemplateRef<{ open: () => void }>('picker');
 const { progress, add: addUploads } = useFileUploads({
   send: (body) => upload.run(body),
   refused: (file, failure) => t('base.files.uploadFailed', { name: file.name, reason: reasonOf(failure, file.name) }),
@@ -181,13 +183,6 @@ const { progress, add: addUploads } = useFileUploads({
   },
 });
 const uploadAll = (chosen: File[]) => addUploads(chosen, folder.value);
-
-function picked(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  const chosen = Array.from(input.files ?? []);
-  input.value = '';
-  uploadAll(chosen);
-}
 
 const { dropping } = useFileDrop(useTemplateRef<HTMLElement>('manager'), {
   enabled: () => can.value.upload,
@@ -560,7 +555,7 @@ async function askDelete(entry: Entry): Promise<void> {
                 size="small"
                 data-testid="files-upload"
                 v-bind="{ 'aria-label': t('base.files.upload'), title: t('base.files.upload') }"
-                @click="picker?.click()"
+                @click="picker?.open()"
               >
                 <HubIcon
                   slot="icon-only"
@@ -568,16 +563,14 @@ async function askDelete(entry: Entry): Promise<void> {
                 />
               </ion-button>
             </div>
-            <input
+            <FilePicker
               ref="picker"
-              class="files-picker"
-              type="file"
+              :title="t('base.files.upload')"
               multiple
-              tabindex="-1"
-              aria-hidden="true"
-              data-testid="files-upload-input"
-              @change="picked($event)"
-            >
+              :app-sources="false"
+              testid="files-upload-input"
+              @files="uploadAll"
+            />
           </header>
           <nav
             class="files-crumbs"
@@ -622,7 +615,7 @@ async function askDelete(entry: Entry): Promise<void> {
               </button>
             </template>
             <ion-button
-              v-if="folder && listing && (can.upload || can.delete)"
+              v-if="folder && listing && canChange"
               fill="clear"
               size="small"
               data-testid="files-folder-actions"
@@ -735,6 +728,7 @@ async function askDelete(entry: Entry): Promise<void> {
                   </span>
                 </button>
                 <ion-button
+                  v-if="entry.file || canChange"
                   fill="clear"
                   size="small"
                   class="files-item-actions"
@@ -1027,10 +1021,6 @@ async function askDelete(entry: Entry): Promise<void> {
 
 .files-view-on {
   --background: var(--ion-color-light, #f4f5f8);
-}
-
-.files-picker {
-  display: none;
 }
 
 .files-crumbs {

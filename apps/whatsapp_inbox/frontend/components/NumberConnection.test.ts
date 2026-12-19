@@ -125,8 +125,8 @@ describe('NumberConnection: the number’s state', () => {
   });
 
   it('a demo hears that it cannot connect a number', async () => {
-    const message = 'erplora.com does not know this business: a demo cannot connect a WhatsApp number.';
-    const s = await setup(CHANNEL, { [PREPARE]: [409, { error: { code: 'whatsapp_inbox.hub_unknown', message } }] });
+    const message = 'A demo connects no WhatsApp number.';
+    const s = await setup(CHANNEL, { [PREPARE]: [409, { error: { code: 'whatsapp_inbox.demo', message } }] });
     expect(s.find('whatsapp-inbox-number-error').text()).toContain(message);
   });
 });

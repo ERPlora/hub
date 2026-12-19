@@ -13,6 +13,7 @@ import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
+import { noSettingsForTheFile } from './attendance-helpers';
 import { psql } from './psql';
 import { A } from './stack';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
@@ -27,8 +28,6 @@ const WORKPLACE = { latitude: 40.4168, longitude: -3.7038 }; // Puerta del Sol
 const NEAR = { latitude: 40.4173, longitude: -3.7038, accuracy: 9 }; // 55.5 m north
 const FAR = { latitude: 40.4245, longitude: -3.7038, accuracy: 9 }; // 855 m north
 const RECORDS = `select id from attendance_record where member_id in (select id from staff_member where first_name like '${TAG}%')`;
-const SETTINGS_ROWS =
-  "select format('insert into attendance_attendancesettings (id, slot, require_location, geofence_radius_m, workplace_lat, workplace_lng, auto_close_after_hours, updated_at) values (%L, %s, %L, %s, %L, %L, %s, %L)', id, slot, require_location, geofence_radius_m, workplace_lat, workplace_lng, auto_close_after_hours, updated_at) from attendance_attendancesettings";
 
 function cleanup(): void {
   psql(
@@ -41,16 +40,10 @@ function cleanup(): void {
   );
 }
 
-// The settings the hub had are put back after the file; each test starts without the spec's people.
-let savedSettings: string[] = [];
-test.beforeAll(() => {
-  savedSettings = psql(SETTINGS_ROWS).split('\n').filter(Boolean);
-});
+// Each test starts without the spec's people.
+noSettingsForTheFile();
 test.beforeEach(cleanup);
-test.afterAll(() => {
-  cleanup();
-  psql(['delete from attendance_attendancesettings', ...savedSettings].join('; '));
-});
+test.afterAll(cleanup);
 
 /** The day of `memberId` as `source,coordinates kept,within the radius at clock-in,status`. */
 function dayOf(memberId: string): string {

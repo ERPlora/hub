@@ -942,7 +942,9 @@ Pantalla: Plano de sala (Servicio)
 Pasos:
 1. Al sentar, o en la ventana de una mesa ocupada (mantenla pulsada en el plano), pulsa «Asignar
    cliente» y busca la ficha por nombre o teléfono (el buscador de Clientes, el mismo del TPV).
-2. La cuenta de la mesa queda con esa ficha: Ventas la recupera al cobrar. «Quitar cliente» la suelta.
+2. La cuenta de la mesa queda con esa ficha: si está abierta en Vender, en este dispositivo o en otro, sale
+   allí su nombre al momento, sin recargar, y al cobrar con «Factura» viene ya relleno. «Quitar cliente» la
+   suelta, también de Vender.
 3. El asistente también puede sentar con cliente: «sienta a Ana García en la mesa 4, somos 3».
 4. Si en Clientes se elimina la ficha, la cuenta deja de decir su nombre; si el personal de ERPlora la recupera
    desde la copia aparte, lo vuelve a decir al momento, también en el plano y la sala que estén abiertos.

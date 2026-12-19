@@ -112,7 +112,10 @@ crece al escribir, hasta cuándo deja WhatsApp escribir libremente y una barra c
 borradores ni asistente: por WhatsApp el Hub solo envía texto o plantillas. **Descartar** y **Cancelar** lo pliegan en
 la línea «Escribe un mensaje…», con el icono de la nota interna al lado, que lo vuelven a abrir. Con la ventana de 24
 horas cerrada, el redactor lo dice encima («Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp
-solo deja escribirle con una plantilla aprobada.») y solo envía **Plantilla**: la respuesta queda en solo lectura, sin
+solo deja escribirle con una plantilla aprobada.») o, si el cliente no ha escrito nunca porque el negocio le escribió
+primero, desde el móvil o con una plantilla, «Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle
+primero con una plantilla aprobada. Cuando conteste podrás escribirle libremente durante 24 horas.». En los dos casos
+solo envía **Plantilla**: la respuesta queda en solo lectura, sin
 nada que invite a escribir, y lo que ya estaba escrito cuando la ventana se cerró sigue a la vista. Con el número sin
 conectar o por reconectar o sin erplora.com, lo mismo, y **Plantilla** también se
 apaga. La **Nota interna** se puede dejar siempre. Solo el propietario y el administrador ven **Borrar datos de este
@@ -245,9 +248,9 @@ Si falla: si erplora.com no contesta, **Tu número** lo dice con **Reintentar**;
 disponible en ERPlora, lo dice y no ofrece conectar. Si el navegador no deja abrir la ventana, pide permitir
 las ventanas emergentes; si la ventana se cierra antes de terminar o Meta no termina, no se conecta nada y
 se dice por qué. Si Meta rechaza el código (caduca a los 30 segundos) o no ha compartido ninguna cuenta con
-un número, se dice y no se conecta nada; una demo no puede
-conectar ningún número. Si erplora.com no confirma, en un momento **Tu número** dice si quedó conectado y, si
-lo está, el aviso se quita solo.
+un número, se dice y no se conecta nada. Una demo no puede conectar ningún número, y lo dice; a un negocio que
+erplora.com no reconoce se le pide que contacte con el soporte de ERPlora. Si erplora.com no confirma, en un momento
+**Tu número** dice si quedó conectado y, si lo está, el aviso se quita solo.
 Implicados: erplora.com (la cuenta de WhatsApp Business del negocio), Meta
 
 ### WHATSAPP_INBOX-F02 Desconectar o volver a conectar el número
@@ -393,6 +396,8 @@ Pasos:
 1. Contestar como siempre desde la app WhatsApp Business del móvil.
 2. La respuesta aparece en el hilo como mensaje del negocio, marcada «Desde el móvil».
 3. No suma en **Sin leer**.
+4. Al escribir desde el móvil a alguien que nunca ha escrito al negocio, su conversación aparece igual, y el redactor
+   dice «Este cliente todavía no te ha escrito…»: desde el Hub solo sale **Plantilla** hasta que conteste.
 Entra: el eco de lo que el dueño escribe en el móvil, que manda erplora.com.
 Sale: el mensaje guardado en su conversación; aviso `whatsapp_inbox.message.received`.
 Si falla: si no llega, el hilo no lo enseña; el móvil lo sigue teniendo.
@@ -928,7 +933,8 @@ respuesta automática (F21, F22, F24, F25): la negrita `**así**` como `*así*`,
 en vez de dos y un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente.
 Si falla: si no se puede ni guardar, el redactor conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.»,
 el motivo y **Reintentar**, que lo envía con la misma clave: han pasado más de 24 horas desde el último mensaje del
-cliente («Han pasado más de 24 horas…»), o el número no está conectado o el Hub no llega a
+cliente («Han pasado más de 24 horas…»), el cliente no ha escrito todavía («Este cliente todavía no te ha
+escrito…»), o el número no está conectado o el Hub no llega a
 erplora.com (el redactor lo dice antes de escribir).
 Si erplora.com lo rechaza (número bloqueado…), la burbuja dice «No entregado» y su motivo; si
 erplora.com no tiene conectado el número del negocio, lo dice el Hub con sus palabras («WhatsApp no está
@@ -1431,7 +1437,8 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   plantilla (`buttons[].type`) no tiene etiqueta: vive en el JSON de `Template.buttons`, sin campo de modelo que
   la dé, y la tarjeta dice los botones por cuántos son, nunca por su código.
 - La ventana de 24 h se cuenta desde el último mensaje **del cliente** (`last_inbound_at`), en el
-  servidor; fuera de ella, `message.send` con texto da 409 `whatsapp_inbox.window_closed`. Sin
+  servidor; fuera de ella, `message.send` con texto da 409 `whatsapp_inbox.window_closed`, con el mismo código y otras
+  palabras si el cliente no ha escrito nunca (`last_inbound_at` vacío), que es también lo que mira el redactor. Sin
   `SAAS_INTERNAL_URL` o sin número conectado no se guarda nada (409
   `whatsapp_inbox.saas_unconfigured`, `whatsapp_inbox.channel_not_connected`). Ningún tope cuenta los mensajes:
   los cobra Meta al negocio.
@@ -1644,7 +1651,7 @@ erplora.com, con su webhook de Meta (`saas/whatsapp/internal.py`; su WORKBOOK,
 Las tres de **conectar el número desde Ajustes** (F01, F02; `whatsapp_inbox.channel.prepare`, `.connect` y
 `.disconnect`, en la petición de la persona y sin transacción abierta). En las tres, el sobre de errores de
 erplora.com con cualquier estado es un rechazo: no se hizo nada y se dice su motivo (`hub_unknown` → 409
-`whatsapp_inbox.hub_unknown`, «una demo no puede conectar»; `whatsapp.meta_rejected` → 409
+`whatsapp_inbox.hub_unknown`, «ERPlora no reconoce este negocio»; `whatsapp.meta_rejected` → 409
 `whatsapp_inbox.meta_rejected` con las palabras de Meta; `whatsapp.number_not_in_account` → 409 con el suyo
 (Meta no compartió ninguna cuenta con un número); `whatsapp.meta_rate_limited` → 409; `whatsapp.meta_unreachable`
 y `whatsapp.meta_no_token` → 503 `whatsapp_inbox.meta_unreachable`; `whatsapp.not_configured` → 409
@@ -1652,7 +1659,9 @@ y `whatsapp.meta_no_token` → 503 `whatsapp_inbox.meta_unreachable`; `whatsapp.
 4xx sin sobre o sin conexión → 503 `whatsapp_inbox.saas_unreachable` (no salió nada); un 5xx sin sobre, sin
 respuesta o un 200 que no es el de la puerta → 503 `whatsapp_inbox.connect_unknown` /
 `whatsapp_inbox.disconnect_unknown` (no se sabe: la foto lo dirá). Sin `SAAS_INTERNAL_URL`, 409
-`whatsapp_inbox.saas_unconfigured`.
+`whatsapp_inbox.saas_unconfigured`. Una demo se rechaza antes de llamar: 409 `whatsapp_inbox.demo`. El negocio propio de
+ERPlora (`erp`) conecta como cualquier otro, y de su foto entra la clave `whatsapp`
+(`base.services.platform_hub.people_and_whatsapp`).
 
 10. `POST {SAAS_INTERNAL_URL}/internal/whatsapp/config` `{"hub": "a"}` → 200 `{"configured": true, "app_id":
     "1234567890", "config_id": "9876543210", "graph_version": "v25.0", "redirect_uri":
@@ -1691,8 +1700,8 @@ para quien no recibe la sesión. **La vuelta en
 erplora.com** (`PLAN-SAAS.md` §19, «Alta embebida sin el SDK de Facebook»):
 `GET /whatsapp/return`, pública, sin sesión ni BD, con COOP `unsafe-none` solo en esa vista, que hace
 `window.opener.postMessage({"type": "erplora.whatsapp.signup", "state", "code" | "error", "error_description"},
-"https://<slug>.erplora.com")` con el `slug` del `state` (ni reservados ni demos) y se cierra; y el canje del código
-en la puerta 11 con ese mismo `redirect_uri` (Meta lo exige: error 100/36008). El Hub solo acepta la vuelta del origen de `redirect_uri` con el
+"https://<slug>.erplora.com")` con el `slug` del `state` (ni demos ni reservados, salvo `erp`, el del negocio propio de
+ERPlora) y se cierra; y el canje del código en la puerta 11 con ese mismo `redirect_uri` (Meta lo exige: error 100/36008). El Hub solo acepta la vuelta del origen de `redirect_uri` con el
 `state` de ese intento.
 
 ### Contrato con `base`

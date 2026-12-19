@@ -174,7 +174,7 @@ employee (with a manager's PIN). A field opens, as a group does, in its window w
 link**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:15512b6ed01c -->
+<!-- from WORKBOOK.md sha256:ef47b29a8c38 -->
 
 | State | What the person sees |
 |---|---|
@@ -184,7 +184,7 @@ link**.
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not appear; if they come in by another door, "You do not have permission". |
-| Card that is no longer there | "This customer is no longer available." (deleted, merged into another or with its data erased). |
+| Card that is no longer there | "This customer is no longer available." (deleted, merged into another or with its data erased elsewhere). The one deleted or erased from the card itself goes back to the list without this notice. |
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:8bbcfe6718c8 -->
@@ -620,7 +620,7 @@ manage cards sees the status without buttons.
 Involved: none
 
 ### CUSTOMER-F16 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:48ca39c65459 -->
+<!-- from WORKBOOK.md sha256:e7cef60ef6c8 -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -646,11 +646,12 @@ cancels the runs that could still
 go on with her data (waiting, asking or resumable) and makes them forget what they read: none sends her
 anything any more; and every run that names her card, also one that has already ended, forgets the free
 texts of its history that may carry her name (FLOW-F16). Sales & POS and Invoicing keep their tax copy (it
-is a tax document); Invoicing takes the address off the emails it sent their invoices in (INVOICE-F26).
+is a tax document); Invoicing takes the address off the emails it sent their invoices in (INVOICE-F26), and Sales &
+POS, off the emails it sent their receipts in (SALE-F45).
 If it fails: "This customer is no longer available." if it does not exist. Repeating it does not change
 the data or duplicate the audit, but notifies again.
 Involved: RESERVATION-F22, SERVICE-F29, WHATSAPP_INBOX-F11, EMAIL_INBOX-F21, CHAT-F17, APPOINTMENT-F24,
-ONLINE_BOOKING-F12, TABLE-F31, ONLINE_ORDER-F17, SALES_ORDER-F14, FLOW-F16, FLOW-F23, FLOW-F24, INVOICE-F26
+ONLINE_BOOKING-F12, TABLE-F31, ONLINE_ORDER-F17, SALES_ORDER-F14, FLOW-F16, FLOW-F23, FLOW-F24, INVOICE-F26, SALE-F45
 
 ### CUSTOMER-F17 Assign a customer to the sale at the till
 <!-- from WORKBOOK.md sha256:4c936d0dc73c -->

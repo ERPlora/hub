@@ -80,7 +80,7 @@ def _item(line, decimals: int) -> dict:
     # A dish of a split menu is a line of its own (it has its product), its options already under it.
     if line.components and getattr(line, "product_id", None) is None:
         item["components"] = [_dish(dish) for dish in line.components]
-    notes = [(line.notes or "").strip()] if hasattr(line, "notes") else []
+    notes = [line.notes.strip()]
     if line.paid_by_voucher:
         notes.append(gettext("Already paid · %(name)s") % {"name": line.voucher_name})
     if any(notes):

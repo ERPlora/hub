@@ -2,11 +2,11 @@
 // Only for whoever administers the hub. It opens with the last import that did not go in whole, when there is one.
 // Choosing a template or a file reads it without writing anything (`base.blueprint.inspect`), then it is reviewed and
 // imported; the report follows the load live, so what waited for an app being set up comes in by itself.
-import { EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { EmptyState, FilePicker, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { sessionChanged } from '../../lib/access';
 import { BLUEPRINT_FILE, bytesToBase64, MAX_FILE_BYTES, somethingPending } from '../../lib/data';
@@ -36,7 +36,7 @@ const reading = ref('');
 const readError = ref('');
 const importError = ref('');
 const retryError = ref('');
-const fileInput = ref<HTMLInputElement | null>(null);
+const picker = useTemplateRef<{ open: () => void }>('picker');
 
 const unfinished = computed(() =>
   step.value.kind === 'choose' && !pastUnfinished.value ? (imports?.data.value?.unfinished ?? null) : null,
@@ -82,11 +82,7 @@ function useTemplate(template: Template): void {
   void open({ template: template.key }, template.key);
 }
 
-async function onFile(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  // Emptied at once, so the same file can be chosen again after an error.
-  input.value = '';
+async function onFile([file]: File[]): Promise<void> {
   if (!file) return;
   if (file.size > MAX_FILE_BYTES) {
     readError.value = t('base.data.import.fileTooBig');
@@ -195,7 +191,7 @@ function toCatalogue(): void {
         :disabled="reading !== ''"
         :aria-label="t('base.data.import.upload')"
         :title="t('base.data.import.upload')"
-        @click="fileInput?.click()"
+        @click="picker?.open()"
       >
         <ion-spinner
           v-if="reading === 'file'"
@@ -208,15 +204,13 @@ function toCatalogue(): void {
           name="ion:cloud-upload-outline"
         />
       </ion-button>
-      <input
-        ref="fileInput"
-        class="import-file"
-        type="file"
+      <FilePicker
+        ref="picker"
+        :title="t('base.data.import.upload')"
         :accept="`${BLUEPRINT_FILE.extension},${BLUEPRINT_FILE.mime}`"
-        data-testid="import-file"
-        :aria-label="t('base.data.import.upload')"
-        @change="onFile"
-      >
+        testid="import-file"
+        @files="onFile"
+      />
     </div>
     <InlineFeedback
       v-if="readError"
@@ -231,9 +225,3 @@ function toCatalogue(): void {
     />
   </div>
 </template>
-
-<style scoped>
-.import-file {
-  display: none;
-}
-</style>

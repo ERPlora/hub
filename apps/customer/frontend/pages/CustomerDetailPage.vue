@@ -56,22 +56,30 @@ const views = computed(() => [
 
 const { data: card, status, error } = useLive('customer.customer.detail', () => ({ id: props.id }));
 
-const gone = computed(() => error.value?.code === 'customer.customer_unavailable' || error.value?.code === 'not_found');
+// ── The panels on the card: one at a time ────────────────────────────────────────────────────────
+type Panel = 'merge' | 'erase' | null;
+const panel = ref<Panel>(null);
+const deleting = ref<{ id: string; name: string } | null>(null);
+const leaving = ref(false);
+/**
+ * Erasing or deleting from this screen: the live notice that the card is gone may arrive before the answer, and it is
+ * that removal, not news. The panel or dialog stays to finish it and the page goes back to the list.
+ */
+const removingHere = computed(() => leaving.value || panel.value === 'erase' || deleting.value !== null);
+
+function backToList(): void {
+  leaving.value = true;
+  void router.replace(LIST);
+}
+
+const unavailable = computed(() => error.value?.code === 'customer.customer_unavailable' || error.value?.code === 'not_found');
+const gone = computed(() => unavailable.value && !removingHere.value);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 /** The card to show: none once it is gone. */
 const customer = computed(() => (gone.value || inactive.value ? undefined : card.value));
 const who = computed(() => (customer.value ? { id: customer.value.id, name: customer.value.name } : null));
 /** The blocks follow the card's id from the start, so the page opens one stream, not one per result. */
-const failed = computed(() => gone.value || inactive.value || (status.value === 'error' && !card.value));
-
-// ── The panels on the card: one at a time ────────────────────────────────────────────────────────
-type Panel = 'merge' | 'erase' | null;
-const panel = ref<Panel>(null);
-const deleting = ref<{ id: string; name: string } | null>(null);
-
-function backToList(): void {
-  void router.replace(LIST);
-}
+const failed = computed(() => unavailable.value || inactive.value || (status.value === 'error' && !card.value));
 
 // ── Edit (F04): the form starts from the card as saved and never follows later results ─────────
 const editing = ref(false);
@@ -139,6 +147,12 @@ async function save(): Promise<void> {
     >
       <CopyLinkButton data-testid="customer-detail-copy-link" />
     </template>
+    <!-- First: Ionic moves a presented dialog out to ion-app, and Vue cannot insert what appears before it. -->
+    <CustomerDeleteDialog
+      v-if="canDelete"
+      v-model:customer="deleting"
+      @deleted="backToList"
+    />
     <InlineFeedback
       v-if="status === 'reconnecting'"
       tone="warning"
@@ -350,12 +364,6 @@ async function save(): Promise<void> {
         :customer-id="id"
       />
     </div>
-
-    <CustomerDeleteDialog
-      v-if="canDelete"
-      v-model:customer="deleting"
-      @deleted="backToList"
-    />
   </AppPage>
 </template>
 

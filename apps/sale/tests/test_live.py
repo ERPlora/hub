@@ -43,6 +43,7 @@ def test_the_live_queries():
         "sale.quick_note.list",
         "sale.refund.options",
         "sale.refund.list",
+        "sale.email.list",
     }
 
 

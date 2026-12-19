@@ -7,13 +7,15 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
-import { cleanInventory, createProduct } from './inventory-helpers';
-import { cleanInvoices, deliver, ensureIssuer, snapshotSeries } from './invoice-helpers';
+import { createProduct } from './inventory-helpers';
+import { deliver, ensureIssuer } from './invoice-helpers';
 import { login, saveSessionForTheSweep } from './login';
-import { THREE_SIZES } from './page-on-view';
+import { FLEET_SIZES, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
-import { chargeByApi, cleanSales, drawerOff, restoreDrawer, type SaleOut } from './sale-helpers';
+import { chargeByApi, drawerOff, type SaleOut } from './sale-helpers';
+import { cleanUpTheReceiptsAfterAll, receiptWindow } from './sale-receipt';
 import { A } from './stack';
+import { toastSaying } from './toast-helpers';
 
 const stamp = (): string => Date.now().toString(36).toUpperCase();
 /** The business's receipt printer, at the main till, while the last test runs. */
@@ -39,6 +41,28 @@ async function standInForTheShareMenu(context: BrowserContext): Promise<void> {
   });
 }
 
+/** What the installed app was handed: the command, the file's name and its first bytes. */
+type AskedTheApp = { command: string; name: string; head: string };
+
+/** Every page of `context` inside the installed app, whose bridge answers `share_file` with `answer` (a refusal when it
+ *  is a string) and `save_download` with where it saved the file, and keeps in `window.__askedTheApp` what each got. */
+async function insideTheApp(context: BrowserContext, answer: { outcome: string } | string): Promise<void> {
+  await context.addInitScript((answered) => {
+    const asked: { command: string; name: string; head: string }[] = [];
+    const invoke = async (command: string, args?: { name?: string; dataBase64?: string }) => {
+      if (command !== 'share_file' && command !== 'save_download') return null;
+      asked.push({ command, name: args?.name ?? '', head: atob(args?.dataBase64 ?? '').slice(0, 5) });
+      if (command === 'save_download') return { path: `Download/${args?.name}` };
+      if (typeof answered === 'string') throw answered;
+      return answered;
+    };
+    Object.assign(window, { __askedTheApp: asked, __TAURI__: { core: { invoke } } });
+  }, answer);
+}
+
+const askedTheApp = (page: Page): Promise<AskedTheApp[]> =>
+  page.evaluate(() => (window as unknown as { __askedTheApp: AskedTheApp[] }).__askedTheApp);
+
 /** A browser with no share menu (Chrome on a computer without one). */
 async function noShareMenu(context: BrowserContext): Promise<void> {
   await context.addInitScript(() => {
@@ -61,30 +85,10 @@ async function aChargedSale(context: BrowserContext): Promise<{ sale: SaleOut; t
   return { sale, ticket };
 }
 
-/** Sales with `sale`'s document window open at its own address; the receipt painted in it. */
-async function itsWindow(page: Page, sale: SaleOut) {
-  await page.goto(`${A}/sale/sales?search=${encodeURIComponent(sale.number)}&open=${sale.id}&modal=record`);
-  const window = page.locator('[data-testid=sale-document-modal]');
-  await expect(window.locator('[data-testid=sale-receipt]')).toBeVisible();
-  return window;
-}
-
-test.beforeAll(() => {
-  // The tickets take numbers of Invoicing's: the cleanup gives them back.
-  snapshotSeries();
-});
-
-test.afterAll(() => {
-  try {
-    cleanInvoices();
-  } finally {
-    cleanSales();
-    cleanInventory();
-    restoreDrawer();
-      psql('update sale_settings set enable_receipt_share = false');
-    psql(`update printing_settings set any_device_prints_receipts = ${receiptsAnywhere ?? true}`);
-    psql(`delete from printing_printer where name = '${TILL}'`);
-  }
+cleanUpTheReceiptsAfterAll(() => {
+  psql('update sale_settings set enable_receipt_share = false');
+  psql(`update printing_settings set any_device_prints_receipts = ${receiptsAnywhere ?? true}`);
+  psql(`delete from printing_printer where name = '${TILL}'`);
 });
 
 test('SALE-F44: the share menu gets the receipt as a PDF named by its number, from its icon beside the printer', async ({ page, context }) => {
@@ -92,7 +96,7 @@ test('SALE-F44: the share menu gets the receipt as a PDF named by its number, fr
   await login(page, A, '/sale/sales');
   await saveSessionForTheSweep(context);
   const { sale, ticket } = await aChargedSale(context);
-  const window = await itsWindow(page, sale);
+  const window = await receiptWindow(page, sale);
   const share = window.locator('[data-testid=sale-document-share]');
 
   await expect(share).toHaveAccessibleName('Share');
@@ -116,7 +120,7 @@ test('SALE-F44: where the browser has no share menu, the receipt downloads as it
   await noShareMenu(context);
   await login(page, A, '/sale/sales');
   const { sale, ticket } = await aChargedSale(context);
-  const window = await itsWindow(page, sale);
+  const window = await receiptWindow(page, sale);
 
   const download = page.waitForEvent('download');
   await window.locator('[data-testid=sale-document-share]').click();
@@ -131,7 +135,7 @@ test('SALE-F44: on a device that leaves the receipt to the main till, Share is s
   receiptsAnywhere = (await api<{ any_device_prints_receipts: boolean }>(context, A, 'GET', '/printing/settings')).data.any_device_prints_receipts;
   expect((await api(context, A, 'POST', '/printing/settings', { any_device_prints_receipts: false })).status).toBe(200);
   const { sale } = await aChargedSale(context);
-  const window = await itsWindow(page, sale);
+  const window = await receiptWindow(page, sale);
   const share = window.locator('[data-testid=sale-document-share]');
   const note = window.locator('[data-testid=sale-document-print-elsewhere]');
 
@@ -145,4 +149,54 @@ test('SALE-F44: on a device that leaves the receipt to the main till, Share is s
     expect(below!.y - (button!.y + button!.height), 'the note keeps its distance under the button').toBeGreaterThanOrEqual(8);
     await capture(page, `SALE-SHARE-MAIN-TILL-${size.label}`);
   }
+});
+
+test('SALE-F44: inside the app, its share menu gets the receipt as a PDF named by its number, and nothing is saved', async ({ page, context }) => {
+  await insideTheApp(context, { outcome: 'shared' });
+  await login(page, A, '/sale/sales');
+  const { sale, ticket } = await aChargedSale(context);
+  const window = await receiptWindow(page, sale);
+  const share = window.locator('[data-testid=sale-document-share]');
+
+  await share.click();
+
+  await expect.poll(() => askedTheApp(page)).toEqual([{ command: 'share_file', name: `${ticket}.pdf`, head: '%PDF-' }]);
+  await expect(share).toBeEnabled();
+  await expect(toastSaying(page, /Saved to|could not/i)).toHaveCount(0);
+});
+
+test('SALE-F44: an app from before its share menu saves the receipt in Downloads and says where', async ({ page, context }) => {
+  // What Tauri answers for a command the app does not have.
+  await insideTheApp(context, 'Command share_file not found');
+  await login(page, A, '/sale/sales');
+  const { sale, ticket } = await aChargedSale(context);
+  const window = await receiptWindow(page, sale);
+
+  await window.locator('[data-testid=sale-document-share]').click();
+
+  await expect(toastSaying(page, `Saved to Download/${ticket}.pdf`)).toBeVisible();
+  expect(await askedTheApp(page)).toEqual([
+    { command: 'share_file', name: `${ticket}.pdf`, head: '%PDF-' },
+    { command: 'save_download', name: `${ticket}.pdf`, head: '%PDF-' },
+  ]);
+});
+
+test('SALE-F44: inside the app, a share menu that does not open says so, in Spanish, at the three sizes', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: A, locale: 'es-ES' });
+  await insideTheApp(context, 'share_failed: no activity handles ACTION_SEND');
+  const page = await context.newPage();
+  await login(page, A, '/sale/sales');
+  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  const { sale, ticket } = await aChargedSale(context);
+
+  for (const size of FLEET_SIZES) {
+    await page.setViewportSize(size);
+    const share = (await receiptWindow(page, sale)).locator('[data-testid=sale-document-share]');
+    await share.click();
+    await expect(toastSaying(page, 'No se ha podido compartir el tique: el menú de compartir del dispositivo no se abrió')).toBeVisible();
+    await expect(share).toBeEnabled();
+    expect(await askedTheApp(page)).toEqual([{ command: 'share_file', name: `${ticket}.pdf`, head: '%PDF-' }]);
+    await capture(page, `SALE-SHARE-APP-NOT-OPENED-${size.width}x${size.height}`);
+  }
+  await context.close();
 });

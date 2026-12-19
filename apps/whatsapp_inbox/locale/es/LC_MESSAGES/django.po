@@ -399,6 +399,9 @@ msgstr "Esto no es un número de teléfono."
 msgid "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to them with an approved template."
 msgstr "Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja escribirle con una plantilla aprobada."
 
+msgid "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved template. Once they reply, you can write to them freely for 24 hours."
+msgstr "Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle primero con una plantilla aprobada. Cuando conteste podrás escribirle libremente durante 24 horas."
+
 msgid "WhatsApp is not connected. Connect the business's number in Settings to receive and send messages."
 msgstr "WhatsApp no está conectado. Conecta el número del negocio en Ajustes para recibir y enviar mensajes."
 
@@ -635,8 +638,11 @@ msgstr "erplora.com no ha confirmado la conexión. En un momento «Tu número» 
 msgid "erplora.com did not confirm the disconnection. In a moment “Your number” will say it; if it is still connected, try again."
 msgstr "erplora.com no ha confirmado la desconexión. En un momento «Tu número» lo dirá; si sigue conectado, inténtalo de nuevo."
 
-msgid "erplora.com does not know this business: a demo cannot connect a WhatsApp number."
-msgstr "erplora.com no conoce este negocio: una demo no puede conectar un número de WhatsApp."
+msgid "A demo connects no WhatsApp number."
+msgstr "Una demo no puede conectar ningún número de WhatsApp."
+
+msgid "ERPlora does not recognise this business: contact ERPlora's support"
+msgstr "ERPlora no reconoce este negocio: contacta con el soporte de ERPlora"
 
 #, python-format
 msgid "Meta did not accept the connection: %(reason)s"

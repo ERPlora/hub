@@ -522,7 +522,9 @@
         "flow__http_timeout": "Prueba más tarde, o dale al paso más segundos de espera.",
         "flow__secret_not_found": "Vuelve a guardar el secreto en el paso, con el mismo nombre.",
         "flow__secret_unreadable": "Vuelve a guardar el secreto en el paso: se selló con otra clave.",
-        "flow__secrets_key_missing": "Este servidor todavía no tiene la clave de cifrado de los secretos; mándanos la referencia."
+        "flow__secrets_key_missing": "Este servidor todavía no tiene la clave de cifrado de los secretos; mándanos la referencia.",
+        "flow__assistant_unavailable": "Reanúdala dentro de un rato.",
+        "flow__assistant_unreachable": "Reanúdala dentro de un rato."
       },
       "stopped": "{n} ejecución se paró por un problema | {n} ejecuciones se pararon por un problema",
       "retry": "Reanudar desde el paso que falló",
@@ -621,6 +623,9 @@
       "sale__sale__completed": "se cobra una venta",
       "sale__sale__voided": "se anula una venta",
       "sale__sale__refunded": "se devuelve una venta",
+      "sale__email__requested": "se pide enviar el tique de una venta por correo",
+      "sale__email__sent": "se envía el tique de una venta por correo",
+      "sale__email__failed": "no se puede enviar el tique de una venta por correo",
       "sale__order__opened": "se abre una cuenta",
       "staff__member__created": "alguien entra en el equipo",
       "staff__member__terminated": "alguien deja el equipo",
@@ -1581,6 +1586,7 @@
       "sale__sale__today": "Leer las ventas de hoy",
       "sale__sale__print": "Reimprimir el tique de una venta",
       "sale__sale__pdf": "Hacer el PDF del tique de una venta",
+      "sale__email__list": "Leer los correos del tique de una venta",
       "sale__sale__voucher_sold": "Quitar un bono vendido de la producción de quien lo vendió",
       "sale__sale__voucher_unsold": "Volver a contar un bono anulado en la producción de quien lo vendió",
       "sale__sale_line__list": "Buscar las líneas de las ventas",

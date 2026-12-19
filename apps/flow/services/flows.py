@@ -19,7 +19,7 @@ from apps.flow.schemas.flows import CreateIn, EnabledIn, FlowOut, FlowRefIn, Gra
 
 from .drafts import _decide_draft
 from .engine import _finish, _own
-from .flow_document import _apply_trigger, _check, _next_fire, _record_switch, refresh_search_text, _taken_off
+from .flow_document import _apply_trigger, _check, _next_fire, _record_switch, _taken_off
 from .writes import _actor, beyond_caller
 
 COPY_OF = _("Copy of %(name)s")
@@ -71,7 +71,6 @@ def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
     )
     _apply_trigger(flow, data.trigger)
     flow.next_fire_at = _next_fire(flow, now)
-    refresh_search_text(flow)
     flow.save()
     record_event(ctx, events.FLOW_CREATED, {"id": str(flow.id)})
     if data.draft_id is not None:
@@ -151,7 +150,6 @@ def update_flow(ctx: OperationContext, data: UpdateIn) -> dict:
         flow.next_fire_at = _next_fire(flow, now)
     flow.language = ctx.language
     flow.updated_by = _actor(ctx)
-    refresh_search_text(flow)
     flow.save()
     if changed_document or data.name is not None:
         record_event(
@@ -251,7 +249,6 @@ def duplicate_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
         created_by=_actor(ctx),
         updated_by=_actor(ctx),
     )
-    refresh_search_text(copy)
     copy.save()
     record_event(ctx, events.FLOW_CREATED, {"id": str(copy.id)})
     return flow_row(copy)

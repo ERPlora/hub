@@ -522,7 +522,9 @@
         "flow__http_timeout": "Try again later, or give the step more seconds to wait.",
         "flow__secret_not_found": "Save the secret again in the step, with the same name.",
         "flow__secret_unreadable": "Save the secret again in the step: it was sealed with another key.",
-        "flow__secrets_key_missing": "This server has no encryption key for secrets yet; send us the reference."
+        "flow__secrets_key_missing": "This server has no encryption key for secrets yet; send us the reference.",
+        "flow__assistant_unavailable": "Resume it in a while.",
+        "flow__assistant_unreachable": "Resume it in a while."
       },
       "stopped": "{n} run stopped by a problem | {n} runs stopped by a problem",
       "retry": "Resume from the step that failed",
@@ -621,6 +623,9 @@
       "sale__sale__completed": "a sale is charged",
       "sale__sale__voided": "a sale is voided",
       "sale__sale__refunded": "a sale is refunded",
+      "sale__email__requested": "a sale's receipt is asked to be emailed",
+      "sale__email__sent": "a sale's receipt is emailed",
+      "sale__email__failed": "a sale's receipt cannot be emailed",
       "sale__order__opened": "a check is opened",
       "staff__member__created": "somebody joins the team",
       "staff__member__terminated": "somebody leaves the team",
@@ -1581,6 +1586,7 @@
       "sale__sale__today": "Read today's sales",
       "sale__sale__print": "Print a sale's receipt again",
       "sale__sale__pdf": "Make the PDF of a sale's receipt",
+      "sale__email__list": "Read the emails of a sale's receipt",
       "sale__sale__voucher_sold": "Take a voucher sold off its seller's production",
       "sale__sale__voucher_unsold": "Count a voided voucher in its seller's production again",
       "sale__sale_line__list": "Look for the lines of the sales",
