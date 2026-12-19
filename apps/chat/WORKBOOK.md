@@ -179,14 +179,15 @@ el idioma del navegador (inglés o español).
 
 Si el negocio tiene su web publicada, la página lleva su aspecto, como la de sus menús: su diseño, su paleta (clara,
 oscura o la del dispositivo, como la web), su fondo y sus letras, con la barra de la web arriba, que dice de quién es, y
-su pie debajo, los de la propia web, con sus mismos enlaces, «Chat» marcado y «Entrar». La cabecera de la tarjeta tiene
-una flecha, solo con su icono («Volver a la web» en su etiqueta), que lleva a la web (a su dominio propio si la web lo
-usa), y «Chat». Sin web publicada, la tarjeta lleva el aspecto propio del navegador, claro u oscuro como el dispositivo.
+su pie debajo, los de la propia web, con sus mismos enlaces, «Chat» marcado en la barra y en el pie, y «Entrar». La
+cabecera de la tarjeta tiene una flecha, solo con su icono («Volver a la web» en su etiqueta), que lleva a la web (a su
+dominio propio si la web lo usa), y «Chat». Sin web publicada, la tarjeta lleva el aspecto propio del navegador, claro u oscuro como el dispositivo.
 La ventana de la web es la misma tarjeta, con los colores, las letras y las esquinas redondeadas de la web y un solo
 fondo: en su cabecera, en una fila, el logo y el nombre de la barra de la web, «Chat» y el botón de cerrar, solo con su
 icono («Cerrar» en su etiqueta), blanco o negro según el tema de la web; sin la barra, el pie ni la flecha. **Esc** también
-la cierra, y al cerrarse se vuelve al botón que la abrió. Mientras la página del chat se carga, o si no contesta, la
-ventana lleva su propio botón de cerrar en esa misma esquina.
+la cierra, y al cerrarse se vuelve al botón que la abrió. En el teléfono ocupa la pantalla entera, sin borde; en el
+ordenador, el botón redondo se queda donde estaba al abrirla y al cerrarla. Mientras la página del chat se carga, o si
+no contesta, la ventana lleva su propio botón de cerrar en esa misma esquina.
 
 1. **La primera vez**, la conversación vacía, «¿En qué podemos ayudarte?», con **Correo electrónico** encima del cuadro
    para escribir. Debajo, quién usa sus datos: «Tus datos los usará <negocio> para contestarte, y ERPlora los tratará
@@ -207,7 +208,8 @@ ventana lleva su propio botón de cerrar en esa misma esquina.
 5. **Al volver** en el mismo navegador, se abre su conversación, con lo que el equipo contestó mientras tanto.
 
 En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada. Con la barra de la web, la
-conversación ocupa la pantalla debajo de ella y el pie queda más abajo, al bajar por la página; en el teléfono, al tocar
+conversación ocupa la pantalla debajo de ella y el pie queda más abajo, al bajar por la página; en el teléfono, con el
+menú de la barra abierto, la conversación conserva su alto debajo del menú y la página baja hasta el resto; al tocar
 el cuadro para escribir, la página se queda con lo que el teclado deja a la vista y el cuadro sigue encima del teclado,
 sin que nada lo tape; al cerrarse el teclado, la página sigue arriba, con la barra y la conversación a la vista.
 
@@ -1111,12 +1113,18 @@ Todas las claves son UUIDv7.
   propio `pnpm build` falla si lo que sale para la página lo trae, o trae `vue-router`, que va en un trozo propio
   (`hub:chat-page-light` y `hub:router-apart` de `vite.config.ts`). Baja unos 117 KB comprimidos (40 de ellos, Bootstrap
   y la hoja de la web, los mismos ficheros que la web ya bajó), frente a los unos 780 KB de la SPA entera que bajaba
-  antes.
+  antes. Bootstrap y `site.css` salen en un trozo que comparte con la web y `chat-page.css` en el suyo; la página
+  enlaza primero el compartido (`live.spa.ViteManifest`, en el orden de los `import`, como el servidor de desarrollo),
+  así que las reglas de `chat-page.css` ganan sus empates con las de Bootstrap también en producción.
 - **El aspecto de la web.** Con la web publicada, la web viste la página (`base.public_home.wear`,
   `apps/website/wear.py`): su propia plantilla (`website/wear.html`) con su barra y su pie, sus colores, sus letras y su
   modo, y en lugar de sus secciones el `<main data-ep-page>` vacío que llena el paquete; los enlaces de las secciones
   llevan a `/#<sección>` y «Chat» es esta página, marcada, sin botón redondo. La tarjeta ocupa la pantalla bajo la barra
-  con el alto de la página, no con unidades de pantalla (`ws-screen` de `site.css`), y el pie queda debajo. La vista
+  con el alto de la página, no con unidades de pantalla (`ws-screen` de `site.css`), y el pie queda debajo. El menú de
+  la barra, abierto en el teléfono, crece dentro de la barra: mientras está abierto, la pantalla bajo la barra guarda
+  el alto que tenía (`apps/website/frontend/public/screen.ts`, con los eventos `show.bs.collapse` y `hidden.bs.collapse`
+  de Bootstrap) y la página baja hasta el resto. En el pie, «Chat» lleva el color del texto en seminegrita, donde los
+  demás enlaces van en el secundario, porque Bootstrap no pinta `active` fuera de la barra. La vista
   pide `interactive-widget=resizes-content`, así que en Android el teclado deja a la página solo lo que hay encima y el
   cuadro sigue a la vista. Un `<main data-ep-page="fill">` (la página sola y la de la ventana) ocupa toda la página
   aunque un script añada algo al `body` después, como la insignia de Google. Sin web, la puerta sirve `base/public_page.html`, Bootstrap neutro que sigue el claro u
