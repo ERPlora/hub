@@ -5,24 +5,12 @@ import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { flush, ionValue, mountSale } from '../../__tests__/mount-sale';
+import { REFUND_OPTIONS } from '../../__tests__/refund-options';
 import type { SaleRow } from '../../operations/sales';
 import RefundForm from './RefundForm.vue';
 import RefundModal from './RefundModal.vue';
 
 const SALE = { id: 's1', number: '20261014-0007' } as SaleRow;
-const REFUND_OPTIONS = {
-  sale_id: 's1',
-  number: '20261014-0007',
-  status: 'completed',
-  currency: 'EUR',
-  currency_decimals: 2,
-  total: 100,
-  refunded_total: 0,
-  refundable_total: 100,
-  tenders: [{ payment_id: 'p1', position: 1, method_id: 'm1', method_name: 'Cash', method_type: 'cash', charged: 100, refunded: 0, remaining: 100, refundable: true, reason: '' }],
-  lines: [],
-  also_returned: [],
-};
 
 async function setup(open = true, locale: 'en' | 'es' = 'en') {
   const m = await mountSale(RefundModal, { props: { open, sale: SALE }, locale });

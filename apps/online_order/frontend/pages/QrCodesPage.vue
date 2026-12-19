@@ -16,6 +16,7 @@ import {
   formatDateTime,
   InlineFeedback,
   useConfirm,
+  useLiveAllRows,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
@@ -27,7 +28,6 @@ import type { TableCodeOut } from '../operations';
 import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { qrCardsAsked, useQrCardsPdf } from '../../../../base/frontend/lib/qr-cards';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 

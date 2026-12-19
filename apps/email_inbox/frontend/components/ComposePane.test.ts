@@ -34,7 +34,7 @@ describe('ComposePane', () => {
   it('is a part of the page titled «New email», with its own way out', async () => {
     const m = await mountCompose({ wide: false });
     expect(m.find('email-inbox-compose').element.tagName).toBe('SECTION');
-    expect(m.wrapper.findComponent(PaneTop).props()).toMatchObject({ title: 'New email', wide: false, testid: 'email-inbox-compose' });
+    expect(m.wrapper.findComponent(PaneTop).props()).toMatchObject({ title: 'New email', wide: false, testid: 'email-inbox-compose', copyLink: false });
     m.wrapper.findComponent(PaneTop).vm.$emit('close');
     expect(m.wrapper.emitted('close')).toHaveLength(1);
   });

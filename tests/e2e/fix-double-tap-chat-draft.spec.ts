@@ -5,9 +5,8 @@
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { chatSpec, draftFiles, openChat, photo, startChat } from './chat-helpers';
+import { chatPage, chatSpec, draftFiles, openChat, photo, startChat } from './chat-helpers';
 import { touchTwice } from './click-landing';
-import { shown } from './page-on-view';
 import { settled } from './still';
 
 chatSpec();
@@ -21,7 +20,7 @@ test('CHAT-F07: a double tap on ✕ of a file chosen takes off that one, not the
     await openChat(page);
     await startChat(page, `dedo.${Date.now()}@cliente.example`, 'Os mando unas fotos del color.');
     const names = [1, 2, 3, 4, 5].map((n) => `tono-${n}.png`);
-    await shown(page).getByTestId('support-chat-attach-input').setInputFiles(await Promise.all(names.map((name) => photo(page, name))));
+    await chatPage(page).getByTestId('support-chat-attach-input').setInputFiles(await Promise.all(names.map((name) => photo(page, name))));
     await expect(draftFiles(page)).toHaveCount(5);
 
     await touchTwice(page, draftFiles(page).nth(2).getByTestId('support-chat-draft-remove'));

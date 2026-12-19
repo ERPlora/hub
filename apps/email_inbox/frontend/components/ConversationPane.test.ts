@@ -57,8 +57,9 @@ describe('ConversationPane', () => {
     const m = await mountPane({ wide: false });
     expect(m.find('email-inbox-conversation').element.tagName).toBe('SECTION');
     expect(m.find('email-inbox-conversation-loading').text()).toBe('Loading…');
+    expect(m.top().props('copyLink'), 'no link to copy before it loads').toBe(false);
     await m.result('email_inbox.conversation.detail', conversation());
-    expect(m.top().props()).toMatchObject({ title: 'Cambiar mi cita del viernes', wide: false, testid: 'email-inbox-conversation' });
+    expect(m.top().props()).toMatchObject({ title: 'Cambiar mi cita del viernes', wide: false, testid: 'email-inbox-conversation', copyLink: true });
     expect(m.find('email-inbox-conversation').attributes('aria-label')).toBe('Cambiar mi cita del viernes');
     expect(m.find('email-inbox-conversation-loading').exists()).toBe(false);
     m.top().vm.$emit('close');
@@ -84,10 +85,21 @@ describe('ConversationPane', () => {
     none.net.lastStream().push(errorFrame(none.subId('email_inbox.conversation.detail'), 'email_inbox.no_access'));
     await flush();
     expect(none.find('email-inbox-conversation-no-access').text()).toContain('You have no access to this email account.');
+    expect(none.top().props('copyLink'), 'no link to copy for whoever may not read it').toBe(false);
     const down = await mountPane();
     down.net.lastStream().push(errorFrame(down.subId('email_inbox.conversation.detail'), 'boom'));
     await flush();
     expect(down.find('email-inbox-conversation-error').text()).toContain('The conversation could not be loaded');
+  });
+
+  it('takes «Copy link» away once the person loses access to the account of the conversation open', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    expect(m.top().props('copyLink')).toBe(true);
+    m.net.lastStream().push(errorFrame(m.subId('email_inbox.conversation.detail'), 'email_inbox.no_access'));
+    await flush();
+    expect(m.find('email-inbox-conversation-no-access').exists()).toBe(true);
+    expect(m.top().props('copyLink')).toBe(false);
   });
 
   it('keeps its composer, with what is written, when reading the conversation fails for a moment', async () => {

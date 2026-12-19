@@ -14,6 +14,8 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -21,8 +23,6 @@ import { computed, ref, watch } from 'vue';
 
 import FailOrderModal from '../components/FailOrderModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, filterCents, formatMoney, ORDER_TONE, recordMoney, TOTAL_BOUNDS, useBusinessMoney } from '../lib/format';
 import type { OrderListIn, OrderOut, OrderStatus } from '../operations';
@@ -85,7 +85,6 @@ const { data: result, status, error, refresh } = useLiveList(
   () => listParams.value,
   () => table.windows.value,
 );
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<OrderOut>[]>(() => [

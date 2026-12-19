@@ -2,11 +2,9 @@
 // SERVICE-F19 «Ver los movimientos de un bono»: «Voucher movements — {package}» lists `service.movement.list` live in
 // a server-side table, the most recent first: each session with its step and its service, and each courtesy and
 // correction with what moved, who and why.
-import { DataTable, type DataTableColumn, EmptyState, StatusPill } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, EmptyState, StatusPill, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed } from 'vue';
 
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, sessionsAndDays } from '../lib/format';
 import type { MovementKind, MovementOut } from '../operations/movements';
@@ -33,7 +31,6 @@ const locale = useLocale();
 
 const table = useServerTable({ sort: '-at' });
 const { data: result, status, error, refresh } = useLiveList('service.movement.list', () => ({ package_id: props.pkg.id }), () => table.windows.value);
-table.followResult(result);
 
 function what(movement: MovementOut): string {
   if (SESSION.includes(movement.kind)) return movement.service_name ?? t('service.movements.noService');

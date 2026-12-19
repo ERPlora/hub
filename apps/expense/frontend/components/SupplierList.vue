@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { DataTable, type DataTableColumn, EmptyState, InlineFeedback, useRecordWindow } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, EmptyState, InlineFeedback, tablePaging, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { Supplier, SupplierSort } from '../operations/expense';
 import SupplierFormModal from './SupplierFormModal.vue';
 
@@ -16,7 +14,6 @@ const canManage = computed(() => session.can('expense.manage'));
 const table = useServerTable<SupplierSort, 'split'>({ sort: 'name', sortForm: 'split' });
 const paging = tablePaging(table);
 const { data, status, error, refresh } = useLiveList('expense.supplier.list', () => table.query.value, () => table.windows.value);
-table.followResult(data);
 const client = useLiveClient();
 /** The supplier open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
 const { record, shown: editing, open, show } = useRecordWindow<Supplier>({

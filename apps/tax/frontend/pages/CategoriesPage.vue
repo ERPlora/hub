@@ -12,6 +12,8 @@ import {
   type DataTableFilters,
   DataTable,
   EmptyState,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
@@ -23,8 +25,6 @@ import SetupNotice from '../components/SetupNotice.vue';
 import StatusSelect from '../components/StatusSelect.vue';
 import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatPercent } from '../lib/format';
 import { chargesNoTax } from '../lib/rules';
@@ -55,7 +55,6 @@ function filterParams(values: DataTableFilters): Partial<CategoryListIn> {
 const statusParam = (): Partial<CategoryListIn> => (categoryStatus.value === 'active' ? {} : { status: categoryStatus.value });
 const listParams = () => ({ ...filterParams(filters.value), ...statusParam(), ...table.query.value }) as CategoryListIn;
 const { data: result, status, error, refresh } = useLiveList('tax.category.list', listParams, () => table.windows.value);
-table.followResult(result);
 
 const { blocked, filterErrors, tableError } = useListErrors(error, status);
 

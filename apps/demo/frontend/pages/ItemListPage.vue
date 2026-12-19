@@ -6,7 +6,7 @@
 // Nothing here refetches: a write anywhere in this business re-runs the queries on the server and
 // the new results arrive through the stream. The table's state is the shared `useServerTable` and its rows
 // `useLiveList`: a phone grows the rows from the first one at the end of the list, one live window per 100.
-import { DataTable, type DataTableFilters, EmptyState, formatDateTime, InlineFeedback } from '@erplora/ui/components';
+import { DataTable, type DataTableFilters, EmptyState, formatDateTime, InlineFeedback, tablePaging, useLiveList, useServerTable } from '@erplora/ui/components';
 import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonBadge } from '@ionic/vue';
@@ -14,8 +14,6 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ItemStats from '../components/ItemStats.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 
 type Row = OutputOf<'demo.item.list'>['rows'][number];
 type Sort = NonNullable<InputOf<'demo.item.list'>['sort']>;
@@ -44,7 +42,6 @@ const table = useServerTable<Sort, 'split'>({
 const paging = tablePaging(table);
 
 const { data: result, status, error, refresh } = useLiveList('demo.item.list', () => table.query.value, () => table.windows.value);
-table.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 

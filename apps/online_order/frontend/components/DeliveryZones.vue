@@ -10,6 +10,7 @@ import {
   formatMoney,
   InlineFeedback,
   useConfirm,
+  useLiveAllRows,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
@@ -18,7 +19,6 @@ import { computed, ref } from 'vue';
 
 import type { DeliveryZoneOut } from '../operations';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import DeliveryZoneFormModal from './DeliveryZoneFormModal.vue';
 
