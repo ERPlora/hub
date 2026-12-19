@@ -219,7 +219,7 @@ describe('the data a step can insert', () => {
   it('what a step leaves inside an object, by its path, each right after its object (FLOW-F11, hub#963)', () => {
     // The catalog answers the paths the engine resolves (`step_data`), a list's insides never among them.
     const find = { name: 'invoice.invoice.by_source', kind: 'query', app: 'invoice', app_name: 'Invoicing', description: '', fields: [], outputs: ['found', 'invoice', 'invoice.number', 'invoice.total_amount', 'sale_number'] };
-    const steps: Step[] = [{ id: 's1', kind: 'query', operation: 'invoice.invoice.by_source', params: {} }];
+    const steps: Step[] = [{ id: 's1', kind: 'query', operation: 'invoice.invoice.by_source', params: {}, result: 'first' }];
     expect(dataChoices(steps, 1, null, { off_apps: [], events: [], actions: [find] } as CatalogOut)).toEqual([
       { path: 'steps.s1.found', group: 's1', example: undefined },
       { path: 'steps.s1.invoice', group: 's1', example: undefined },

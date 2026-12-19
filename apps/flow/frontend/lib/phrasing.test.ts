@@ -131,7 +131,7 @@ describe('events and actions in words', () => {
   });
 
   it('a datum a step leaves inside another says the object it is in, in both languages (FLOW-F11, hub#963)', () => {
-    const steps: Step[] = [{ id: 's1', kind: 'query', operation: 'invoice.invoice.by_source', params: {} }];
+    const steps: Step[] = [{ id: 's1', kind: 'query', operation: 'invoice.invoice.by_source', params: {}, result: 'first' }];
     expect(pathLabel('steps.s1.invoice.total_amount', { steps, catalog: CATALOG, p: phrasing() })).toBe('1. Find the invoice of a sale › Invoice › Total amount');
     expect(pathLabel('steps.s1.invoice.number', { steps, catalog: CATALOG, p: phrasing('es') })).toBe('1. Buscar la factura de una venta › Factura › Número');
     // A table's reservation of today, the object its data sit in, is a noun: never «to hold» («Retener»).
