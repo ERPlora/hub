@@ -457,26 +457,14 @@ def test_the_guardrail_catches_a_write_whose_verb_nobody_names():
 
 
 def test_a_write_whose_actions_verb_does_not_say_what_it_does_is_named_by_its_own():
-    """Emptying a cart (``cart_checkout.cart.clear``) said
-    «Quitar», the verb of taking one of its lines out, which Kitchen's ``clear`` (taking a product's route away) does
-    say; a cash count (``cash_register.count.add``) said «Añadir», as if it put money in. Their own verb goes first;
-    their action's still names the rest."""
+    """A cash count (``cash_register.count.add``) said «Añadir», as if it put money in. Its own verb goes first; its
+    action's still names the rest, as Kitchen's ``clear`` (taking a product's route away) says «Quitar»."""
     verbs = named_actions()
-    names = (
-        "cart_checkout.cart.clear",
-        "cart_checkout.item.remove",
-        "kitchen.routing.clear",
-        "cash_register.count.add",
-        "cash_register.movement.add",
-        "cart_checkout.item.add",
-    )
+    names = ("kitchen.routing.clear", "cash_register.count.add", "cash_register.movement.add")
     assert {name: (verb(get(name), verbs["es"], "es"), verb(get(name), verbs["en"])) for name in names} == {
-        "cart_checkout.cart.clear": ("Vaciar", "Clear"),
-        "cart_checkout.item.remove": ("Quitar", "Remove"),
         "kitchen.routing.clear": ("Quitar", "Clear"),
         "cash_register.count.add": ("Registrar arqueo", "Register count"),
         "cash_register.movement.add": ("Registrar movimiento", "Register movement"),
-        "cart_checkout.item.add": ("Añadir", "Add"),
     }
 
 
@@ -495,13 +483,12 @@ def test_removing_a_pin_and_adding_to_the_waitlist_say_what_is_done_in_the_words
 
 def test_marking_an_expense_paid_says_a_payment_not_a_charge():
     """hub#3421: marking an expense paid said «Registrar el cobro en Gastos», but the business pays an expense, it
-    does not charge it. It says what the button of Expenses says; an issued invoice and an order are still charged."""
+    does not charge it. It says what the button of Expenses says; an issued invoice is still charged."""
     verbs = named_actions()
-    names = ("expense.expense.mark_paid", "invoice.invoice.mark_paid", "cart_checkout.order.mark_paid")
+    names = ("expense.expense.mark_paid", "invoice.invoice.mark_paid")
     assert {name: (verb(get(name), verbs["es"], "es"), verb(get(name), verbs["en"])) for name in names} == {
         "expense.expense.mark_paid": ("Marcar como pagada", "Mark as paid"),
         "invoice.invoice.mark_paid": ("Registrar el cobro", "Record the payment"),
-        "cart_checkout.order.mark_paid": ("Registrar el cobro", "Record the payment"),
     }
 
 
@@ -511,16 +498,16 @@ def test_each_verb_of_its_own_names_a_write_the_assistant_may_call_in_english_an
 
 def test_the_guardrail_catches_a_verb_of_its_own_that_would_never_be_said():
     verbs = {
-        "en": {"cart_checkout.cart.clear": "Clear", "cart_checkout.cart.clean": "Clear", "cart_checkout.cart.list": "List"},
-        "es": {"cart_checkout.cart.clear": " ", "cart_checkout.cart.clean": "Vaciar"},
+        "en": {"kitchen.routing.clear": "Clear", "kitchen.routing.clean": "Clear", "task.task.list": "List"},
+        "es": {"kitchen.routing.clear": " ", "kitchen.routing.clean": "Quitar"},
     }
     # A typo, a read (which shows no card) and one with no words in Spanish.
     assert misnamed(verbs) == [
-        "en: cart_checkout.cart.clean",
-        "en: cart_checkout.cart.list",
-        "es: cart_checkout.cart.clean",
-        "es: cart_checkout.cart.clear",
-        "es: cart_checkout.cart.list",
+        "en: kitchen.routing.clean",
+        "en: task.task.list",
+        "es: kitchen.routing.clean",
+        "es: kitchen.routing.clear",
+        "es: task.task.list",
     ]
     # A write's own verb names it even where its action has none.
     assert unnamed([FROBNICATE], {"en": {"demo.item.frobnicate": "Frobnicate"}, "es": {}}) == ["es: demo.item.frobnicate"]

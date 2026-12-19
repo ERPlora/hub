@@ -353,7 +353,6 @@ def test_a_customer_save_refused_as_read_only_goes_in_once(boss, hub_a):
 APP_SAVES = [
     ("appointment", "/api/appointment/settings", {"cancellation_notice_hours": 48}, "appointment.settings.updated"),
     ("attendance", "/api/attendance/settings", {"auto_close_after_hours": 12}, "attendance.settings.updated"),
-    ("cart_checkout", "/api/cart_checkout/carts", {"session_token": "once"}, "cart_checkout.cart.created"),
     ("cash_register", "/api/cash_register/registers", {"name": "Once"}, "cash_register.register.created"),
     (
         "combo",
@@ -373,7 +372,6 @@ APP_SAVES = [
     ("kitchen", "/api/kitchen/stations", {"name": "Once", "destination": "display"}, "kitchen.station.created"),
     ("modifier", "/api/modifier/groups", {"name": "Once"}, "modifier.group.created"),
     ("online_booking", "/api/online_booking/settings", {"page_title": "Once"}, "online_booking.settings.updated"),
-    ("payment", "/api/payment/methods", {"name": "Once"}, "payment.method.created"),
     ("pricing", "/api/pricing/price_lists", {"code": "ONCE", "name": "Once"}, "pricing.price_list.created"),
     (
         "printing",
@@ -538,7 +536,6 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "base.support.read",
         "base.support.report",
         "base.support.send",
-        "cart_checkout.checkout.initiate",
         "cash_register.session.open",
         "chat.message.send",
         "combo.combo.upload_image",
@@ -588,7 +585,6 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "kitchen.ticket.set_rush",
         "kitchen.ticket.start",
         "online_booking.public.book",
-        "payment.payment.create",
         "printing.printer.read_sheet",
         "redsys.payment.mark_paid",
         "redsys.payment.print_receipt",
@@ -642,12 +638,10 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
 #: may repeat never reaches one of them before its COMMIT (BASE-F111).
 NOT_UNDONE_BY_A_ROLLBACK = {
     "apps.appointment.services.writes._next_number": "numbers an appointment",
-    "apps.cart_checkout.services.orders._number": "numbers an order",
     "apps.cash_register.services.sessions._number": "numbers a till session",
     "apps.invoice.services.numbering._take_number": "numbers an invoice",
     "apps.invoice.services.quote_numbering.take_quote_number": "numbers a quote",
     "apps.kitchen.services.writes.take_number": "numbers a kitchen ticket",
-    "apps.payment.services.payments._number": "numbers a payment",
     "apps.sale.services.checkout._number": "numbers a sale",
     "apps.sales_order.services.orders._number": "numbers a sales order",
     "apps.table.services.tables._next_number": "numbers a table",

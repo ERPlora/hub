@@ -29,7 +29,7 @@ MAKER = "saas:1"
 CONFIG = "/inventory/config"
 PRODUCTS = "/inventory/products"
 SALES = "/sale/sales"
-CARTS = "/cart_checkout/carts"
+TASKS = "/task/tasks"
 MEMBERS = "/staff/members"
 
 
@@ -142,7 +142,7 @@ class TestAMakerWhoLeft:
     def test_the_key_opens_nothing_and_says_so(self, made, client, hub_a, leave):
         leave(hub_a)
 
-        refused = get(client, host(hub_a), CARTS, **made)
+        refused = get(client, host(hub_a), TASKS, **made)
 
         assert (refused.status_code, code(refused)) == (403, "base.api_key_owner_gone")
         with use_hub(hub_a):

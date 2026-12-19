@@ -1,6 +1,6 @@
 // flow: BASE-F05 (base/WORKBOOK.md)
 // «My apps» lists the apps a person's role opens and no other. In `a`, with Sales & POS, Cash register, Taxes,
-// Schedules and Payments on, the employee has Sales & POS and Cash register, and not the three that set the business
+// Schedules and Price Lists on, the employee has Sales & POS and Cash register, and not the three that set the business
 // up (the till still reads the taxes); the owner has all five. The topbar's sheet at the three sizes, captured.
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -14,7 +14,7 @@ import { untilStill } from './still';
 import { openApps } from './topbar';
 
 const FLOOR = ['Sales & POS', 'Cash register'];
-const SETUP = ['Taxes', 'Schedules', 'Payments'];
+const SETUP = ['Taxes', 'Schedules', 'Price Lists'];
 const turnedOn: string[] = [];
 
 test.describe.configure({ mode: 'serial' });
@@ -25,7 +25,7 @@ async function ownerContext(browser: Browser) {
 
 test.beforeAll(async ({ browser }) => {
   const context = await ownerContext(browser);
-  await turnOnMissing(context, A, ['tax', 'customer', 'sale', 'cash_register', 'schedule', 'payment'], turnedOn);
+  await turnOnMissing(context, A, ['tax', 'customer', 'sale', 'cash_register', 'schedule', 'pricing'], turnedOn);
   await context.close();
 });
 

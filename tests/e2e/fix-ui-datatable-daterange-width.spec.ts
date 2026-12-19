@@ -1,8 +1,8 @@
-// flow: UI DataTable date filter — in Payments › Payments the Date column filters by a range of two DateFields of
-// @erplora/ui, each with its calendar icon apart from the date (PAYMENT-F06). As in the market (Shopify, Odoo, Square)
+// flow: UI DataTable date filter — in Invoicing › Invoices the Date column filters by a range of two DateFields of
+// @erplora/ui, each with its calendar icon apart from the date (INVOICE-F16). As in the market (Shopify, Odoo, Square)
 // each end shows its whole picked date, never cut by its box nor under its icon, in the panel behind the funnel (1440,
 // 834) and in the sheet at 390, with the Hub in Spanish and in English, and nothing runs past the panel or the sheet,
-// the Amount range included.
+// the Total range included.
 //
 // How it is measured: a DateField is a read-only text field, so a date cut by its box makes the field's `scrollWidth`
 // pass its `clientWidth`; and the date, drawn in the field's font, ends at least MIN_GAP px before the icon starts.
@@ -17,10 +17,10 @@ import { untilStill } from './still';
 import { dayAsShown, pickDay } from './date-time-fields';
 
 const KEY = 'FIX-UI-DATATABLE-DATERANGE-ICON-CLIPS-PLACEHOLDER';
-const TABLE = 'payment-payments';
-const DATE_ENDS = ['payment_date_from', 'payment_date_to'];
-const AMOUNT_ENDS = ['amount_from', 'amount_to'];
-const LIST = '/payment/payments';
+const TABLE = 'invoice-list';
+const DATE_ENDS = ['issue_date_from', 'issue_date_to'];
+const AMOUNT_ENDS = ['total_amount_from', 'total_amount_to'];
+const LIST = '/invoice/invoices';
 /** The Hub's language gives a DateField its format: «28/11/2026» or «11/28/2026». */
 const LANGUAGES = ['es', 'en'] as const;
 type Language = (typeof LANGUAGES)[number];
@@ -47,7 +47,7 @@ interface Fit {
   gap: number;
 }
 
-/** The owner on the list of payments, with the Hub in `language`. */
+/** The owner on the list of invoices, with the Hub in `language`. */
 async function signedIn(browser: Browser, language: Language, size: { width: number; height: number }): Promise<{ context: BrowserContext; page: Page }> {
   const viewport = { width: size.width, height: size.height };
   if (language === 'es') return signedInSpanish(browser, viewport, LIST);
@@ -89,7 +89,7 @@ async function fit(end: Locator): Promise<Fit> {
 }
 
 for (const size of CASES) {
-  test(`UI DataTable filtro de fechas at ${size.label}: each end of the Date range shows its whole date, the calendar icon apart, inside the panel with Amount`, async ({
+  test(`UI DataTable filtro de fechas at ${size.label}: each end of the Date range shows its whole date, the calendar icon apart, inside the panel with Total`, async ({
     browser,
   }) => {
     const day = dayOfThisMonth();

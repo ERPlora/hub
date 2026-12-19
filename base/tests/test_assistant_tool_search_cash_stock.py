@@ -30,12 +30,6 @@ OFFERED = [
     ),
     pytest.param(
         "es",
-        "registra que el pago del pedido de QA-WEB-1 falló porque el banco lo rechazó",
-        ("cart_checkout.order.fail",),
-        id="live-120-failed-payment",
-    ),
-    pytest.param(
-        "es",
         "registra que Luis no se presentó a su reserva",
         ("online_booking.booking.no_show", "reservation.reservation.no_show"),
         id="live-120-no-show",

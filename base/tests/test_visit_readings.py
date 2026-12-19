@@ -84,7 +84,7 @@ def test_the_apps_that_failed_and_those_still_making_their_tables_are_read(hub_a
     waiting(hub_a, "website", activation.CREATING, now - 11 * MINUTE)
     waiting(hub_a, "printing", activation.CREATING, now - 9 * MINUTE)
     waiting(hub_a, "flow", activation.FAILED, now - MINUTE)
-    waiting(hub_a, "payment", activation.ON, now - 60 * MINUTE)
+    waiting(hub_a, "reports", activation.ON, now - 60 * MINUTE)
     waiting(hub_a, "table", activation.OFF, now - 60 * MINUTE)
     with use_hub(hub_a):
         AppActivation.objects.create(host=hub_a.slug, app="gone_app", state=activation.FAILED, chosen=True)
