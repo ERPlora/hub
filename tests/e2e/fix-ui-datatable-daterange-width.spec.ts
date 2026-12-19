@@ -1,5 +1,5 @@
-// flow: UI DataTable date filter — in Invoicing › Invoices the Date column filters by a range of two DateFields of
-// @erplora/ui, each with its calendar icon apart from the date (INVOICE-F16). As in the market (Shopify, Odoo, Square)
+// flow: UI DataTable date filter — in Sales › Sales the Date column filters by a range of two DateFields of
+// @erplora/ui, each with its calendar icon apart from the date (SALE-F28). As in the market (Shopify, Odoo, Square)
 // each end shows its whole picked date, never cut by its box nor under its icon, in the panel behind the funnel (1440,
 // 834) and in the sheet at 390, with the Hub in Spanish and in English, and nothing runs past the panel or the sheet,
 // the Total range included.
@@ -17,10 +17,12 @@ import { untilStill } from './still';
 import { dayAsShown, pickDay } from './date-time-fields';
 
 const KEY = 'FIX-UI-DATATABLE-DATERANGE-ICON-CLIPS-PLACEHOLDER';
-const TABLE = 'invoice-list';
-const DATE_ENDS = ['issue_date_from', 'issue_date_to'];
-const AMOUNT_ENDS = ['total_amount_from', 'total_amount_to'];
-const LIST = '/invoice/invoices';
+const TABLE = 'sales-table';
+const DATE_ENDS = ['date_from', 'date_to'];
+const AMOUNT_ENDS = ['total_min', 'total_max'];
+const LIST = '/sale/sales';
+/** The list has loaded: a row, or the page's own «no sales» in its place. */
+const LOADED = `[data-testid=sales-empty], [data-testid=${TABLE}-row]`;
 /** The Hub's language gives a DateField its format: «28/11/2026» or «11/28/2026». */
 const LANGUAGES = ['es', 'en'] as const;
 type Language = (typeof LANGUAGES)[number];
@@ -47,7 +49,7 @@ interface Fit {
   gap: number;
 }
 
-/** The owner on the list of invoices, with the Hub in `language`. */
+/** The owner on the list of sales, with the Hub in `language`. */
 async function signedIn(browser: Browser, language: Language, size: { width: number; height: number }): Promise<{ context: BrowserContext; page: Page }> {
   const viewport = { width: size.width, height: size.height };
   if (language === 'es') return signedInSpanish(browser, viewport, LIST);
@@ -96,7 +98,7 @@ for (const size of CASES) {
     for (const language of LANGUAGES) {
       const { context, page } = await signedIn(browser, language, size);
       try {
-        await shown(page).locator(`[data-testid=${TABLE}-empty], [data-testid=${TABLE}-row]`).first().waitFor({ state: 'visible' });
+        await shown(page).locator(LOADED).first().waitFor({ state: 'visible' });
         const scope = await filtersPanel(page);
         const end = (name: string) => scope.locator(`[data-testid=${TABLE}-filter-${name}]`);
         for (const name of DATE_ENDS) await pickDay(page, end(name), day);
@@ -133,7 +135,7 @@ for (const size of CASES) {
 // The search box's example text was once cut short with no sign at 820 and 834 px, where the box shrank beside the
 // toolbar. Up to 1024 px the box now has a line of its own, and on a desk 22rem: as in the market (Shopify, Square,
 // Gmail) the example text fits whole where it has room and ends in «…» where it has none. Measured with the page in
-// English and in Spanish («Buscar referencia…», the `django_language` the account would pick).
+// English and in Spanish («Buscar número o cliente…», the `django_language` the account would pick).
 const SEARCH_SIZES = [
   { label: '820', width: 820, height: 1180 },
   { label: '834', width: 834, height: 1112 },
@@ -159,9 +161,9 @@ for (const size of SEARCH_SIZES) {
     for (const language of ['en', 'es'] as const) {
       const { context, page } = await signedIn(browser, language, size);
       try {
-        await shown(page).locator(`[data-testid=${TABLE}-empty], [data-testid=${TABLE}-row]`).first().waitFor({ state: 'visible' });
+        await shown(page).locator(LOADED).first().waitFor({ state: 'visible' });
         const input = shown(page).locator(`[data-testid=${TABLE}-search] input`);
-        await expect(input).toHaveAttribute('placeholder', language === 'es' ? 'Buscar referencia…' : 'Search reference…');
+        await expect(input).toHaveAttribute('placeholder', language === 'es' ? 'Buscar número o cliente…' : 'Search no. or customer…');
         const own: SearchFit = await input.evaluate((field: HTMLInputElement) => {
           const style = getComputedStyle(field);
           const pen = document.createElement('canvas').getContext('2d')!;
