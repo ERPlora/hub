@@ -225,7 +225,7 @@ without saving. With the window as it opened, Back closes it without asking (BAS
 | WHATSAPP_INBOX-F39 | The appointment reminder goes out by WhatsApp with Confirm and Cancel | not done | hair salon |
 
 ### WHATSAPP_INBOX-F01 Connect the business's WhatsApp number
-<!-- from WORKBOOK.md sha256:2a23a3f3e128 -->
+<!-- from WORKBOOK.md sha256:25eb050951bc -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -246,7 +246,8 @@ If it fails: if erplora.com does not answer, **Your number** says so with **Retr
 ERPlora yet, it says so and does not offer to connect. If the browser does not let the window open, it asks you to
 allow pop-ups; if the window closes before finishing or Meta does not finish, nothing is connected and it says why.
 If Meta refuses the code (it expires after 30 seconds) or shared no account with a number, it says so and nothing is
-connected; a demo cannot connect any number. If erplora.com
+connected. A demo cannot connect any number, and says so; a business erplora.com does not recognise is asked to
+contact ERPlora's support. If erplora.com
 does not confirm, in a moment **Your number** says whether it ended up connected and, if it is, the notice goes away
 by itself.
 Involved: erplora.com (the business's WhatsApp Business account), Meta

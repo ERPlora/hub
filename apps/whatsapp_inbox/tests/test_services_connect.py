@@ -17,6 +17,8 @@ from live.models import OutboxEvent
 
 from apps.whatsapp_inbox.models.channel import Channel
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, HUB_DB_COMMITTED, connect, ctx_for, run, system
+from base.models import Hub
+from base.tenancy.tests.business import A
 
 pytestmark = HUB_DB
 
@@ -185,11 +187,30 @@ def test_erplora_out_of_reach_is_said_with_the_old_hub_s_words():
 
 
 @respx.mock
-def test_a_demo_or_a_business_erplora_does_not_know_cannot_connect_a_number():
-    # A demo connected a number it could never send from.
+def test_a_business_erplora_does_not_know_is_told_so_and_never_that_it_is_a_demo():
     respx.post(CONFIG).mock(return_value=envelope(404, "hub_unknown", "No such business."))
     error = refusal("whatsapp_inbox.channel.prepare")
     assert (error.status, error.code) == (409, "whatsapp_inbox.hub_unknown")
+    assert error.message == "ERPlora does not recognise this business: contact ERPlora's support"
+
+
+@pytest.mark.parametrize(
+    ("operation", "payload"),
+    [
+        ("whatsapp_inbox.channel.prepare", None),
+        ("whatsapp_inbox.channel.connect", WINDOW),
+        ("whatsapp_inbox.channel.disconnect", None),
+    ],
+)
+@respx.mock
+def test_a_demo_connects_no_number_and_erplora_is_never_asked(operation, payload):
+    # A demo connected a number it could never send from.
+    Hub.objects.filter(slug=A.key).update(is_demo=True)
+    error = refusal(operation, payload)
+    assert (error.status, error.code, error.message) == (
+        409, "whatsapp_inbox.demo", "A demo connects no WhatsApp number."
+    )
+    assert not respx.calls and not Channel.objects.exists()
 
 
 def test_a_server_without_erplora_s_address_says_so(settings):
@@ -277,7 +298,7 @@ def test_erplora_s_next_photo_still_wins_over_its_answer():
             envelope(404, "hub_unknown"),
             409,
             "whatsapp_inbox.hub_unknown",
-            "erplora.com does not know this business: a demo cannot connect a WhatsApp number.",
+            "ERPlora does not recognise this business: contact ERPlora's support",
         ),
         (
             envelope(401, "unauthorized"),
