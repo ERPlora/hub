@@ -7,6 +7,7 @@ language, the one its steps write in. A run kept before the name was (only its w
 in the reader's language, and one with values as it was kept.
 """
 
+import re
 import uuid
 
 import pytest
@@ -24,8 +25,8 @@ pytestmark = HUB_DB
 
 # The action by the words Permissions and Try give it; what to do about it is the History's advice, said once.
 NOT_ALLOWED = {
-    "en": "It tried to do something you have not allowed it to do (“Create a task”), so it stopped.",
-    "es": "Ha intentado hacer algo que no le has permitido («Crear una tarea»), así que ha parado.",
+    "en": "It tried to do something you have not allowed it to do (“Create a task”).",
+    "es": "Ha intentado hacer algo que no le has permitido («Crear una tarea»).",
 }
 DELETED = {"en": "Cancelled: the automation was deleted.", "es": "Cancelada: la automatización se borró."}
 OTHER = {"en": "es", "es": "en"}
@@ -116,7 +117,7 @@ def test_a_chain_too_long_says_how_long_in_the_reader_s_language():
     [row] = history(first, "en")
     assert (row.error_code, row.error_message) == (
         "flow.loop_stopped",
-        "A chain of 9 automations started it, more than the 8 allowed, so it stopped before doing anything.",
+        "A chain of 9 automations started it, more than the 8 allowed, so it did nothing.",
     )
 
 
@@ -128,9 +129,36 @@ def test_a_call_that_answered_an_error_is_said_in_the_reader_s_language(django_c
         ran = run("flow.flow.run", {"id": str(flow.id), "input": {}})
     system = ctx_for(permissions={"flow.system"})
     run("flow.run.record_call", {"id": str(ran.id), "kind": "status", "status": 503, "body": {}}, system)
-    assert FlowRun.objects.get().error_message == "«api.example.com» respondió 503, así que se ha parado."
+    assert FlowRun.objects.get().error_message == "«api.example.com» respondió 503."
     [row] = history(flow, "en")
-    assert (row.error_code, row.error_message) == ("flow.http_status", "“api.example.com” answered 503, so it stopped.")
+    assert (row.error_code, row.error_message) == ("flow.http_status", "“api.example.com” answered 503.")
+
+
+def test_a_call_that_failed_and_let_the_run_go_on_says_only_why_it_failed(django_capture_on_commit_callbacks):
+    origin = "https://api.example.com"
+    call = {"id": "s1", "kind": "http", "method": "POST", "url": f"{origin}/orders", "timeout": 5, "on_error": "continue"}
+    grants = [f"http:{origin}", "task.task.create"]
+    flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[call, TASK_STEP | {"id": "s2"}], grants=grants)
+    with django_capture_on_commit_callbacks(using=current_alias(), execute=False):
+        ran = run("flow.flow.run", {"id": str(flow.id), "input": {}})
+    system = ctx_for(permissions={"flow.system"})
+    run("flow.run.record_call", {"id": str(ran.id), "kind": "status", "status": 403, "body": {}}, system)
+    [row] = history(flow, "es")
+    failed = next(entry for entry in row.log if entry["outcome"] == "failed")
+    assert (row.status, failed["continued"]) == ("succeeded", True)
+    assert failed["error"]["message"] == "«api.example.com» respondió 403."
+
+
+def test_a_run_kept_with_what_it_did_in_its_reason_says_only_the_reason():
+    flow = make_flow(language="es")
+    kept = {
+        "code": "flow.http_status",
+        "message": "«api.example.com» respondió 403, así que se ha parado.",
+        "reason": {"key": "flow.http_status", "values": {"host": "api.example.com", "status": 403, "seconds": 10}},
+    }
+    make_run(flow, log=[{"step": "s1", "kind": "http", "outcome": "failed", "continued": True, "error": kept}])
+    assert history(flow, "es")[0].log[0]["error"]["message"] == "«api.example.com» respondió 403."
+    assert history(flow, "en")[0].log[0]["error"]["message"] == "“api.example.com” answered 403."
 
 
 def test_a_run_kept_before_its_reason_had_a_name_still_says_something():
@@ -154,20 +182,20 @@ def test_a_run_kept_before_its_reason_had_a_name_still_says_something():
 # Each reason the engine gives when it stops an action's step, with ``{}`` where it names the action.
 AT_AN_ACTION = {
     "flow.not_allowed": {
-        "en": "It tried to do something you have not allowed it to do ({}), so it stopped.",
-        "es": "Ha intentado hacer algo que no le has permitido ({}), así que ha parado.",
+        "en": "It tried to do something you have not allowed it to do ({}).",
+        "es": "Ha intentado hacer algo que no le has permitido ({}).",
     },
     "flow.action_unavailable": {
-        "en": "{} is not available in this business any more (its app is off), so it stopped.",
-        "es": "{} ya no está disponible en este negocio (su app está apagada), así que ha parado.",
+        "en": "{} is not available in this business any more (its app is off).",
+        "es": "{} ya no está disponible en este negocio (su app está apagada).",
     },
     "flow.invalid_params": {
-        "en": "{} did not accept the data it was given, so it stopped.",
-        "es": "{} no ha aceptado los datos que le ha dado, así que ha parado.",
+        "en": "{} did not accept the data it was given.",
+        "es": "{} no ha aceptado los datos que le ha dado.",
     },
     "flow.step_crashed": {
-        "en": "Something went wrong while doing {}, so it stopped. Nothing of that step was kept.",
-        "es": "Algo ha fallado al hacer {}, así que ha parado. No se ha guardado nada de ese paso.",
+        "en": "Something went wrong while doing {}. Nothing of that step was kept.",
+        "es": "Algo ha fallado al hacer {}. No se ha guardado nada de ese paso.",
     },
     "flow.high_risk": {
         "en": "{} needs a person in front: an automation cannot do it.",
@@ -192,25 +220,28 @@ def test_a_stop_at_an_action_names_it_as_permissions_and_try_name_it(key, langua
 def test_a_call_it_was_not_allowed_to_make_names_its_address():
     with translation.override("es"):
         said = queries.reasons.say({"key": "flow.not_allowed", "values": {"name": "api.example.com"}})
-    assert said == "Ha intentado hacer algo que no le has permitido («api.example.com»), así que ha parado."
+    assert said == "Ha intentado hacer algo que no le has permitido («api.example.com»)."
+
+
+#: What any reason of the engine may name.
+VALUES = {
+    "name": "task.task.create",
+    "operation": "task.task.create",
+    "host": "api.example.com",
+    "status": 503,
+    "seconds": 5,
+    "n": 6,
+    "who": "Ana",
+    "title": "Refund?",
+    "count": 9,
+    "max": 8,
+}
 
 
 def test_every_reason_of_the_engine_is_said_in_english_and_in_spanish():
-    values = {
-        "name": "task.task.create",
-        "operation": "task.task.create",
-        "host": "api.example.com",
-        "status": 503,
-        "seconds": 5,
-        "n": 6,
-        "who": "Ana",
-        "title": "Refund?",
-        "count": 9,
-        "max": 8,
-    }
     assert len(queries.reasons.REASONS) >= 25  # positive control: the engine's reasons are all named
     for key in queries.reasons.REASONS:
-        reason = {"key": key, "values": values}
+        reason = {"key": key, "values": VALUES}
         with translation.override("en"):
             english = queries.reasons.say(reason)
         with translation.override("es"):
@@ -218,16 +249,60 @@ def test_every_reason_of_the_engine_is_said_in_english_and_in_spanish():
         assert english and spanish and english != spanish, key
 
 
+#: Words that say whether the run stopped or went on, or that ask to resume it, outside what a reason quotes.
+WHAT_THE_RUN_DID = {
+    "en": re.compile(r"\b(stop\w*|resum\w*|continu\w*|(went|go|goes|going|carr(y|ies|ied)) on)\b", re.IGNORECASE),
+    "es": re.compile(
+        r"\b(se par[ae]|par(ó|ad[oa]s?|aron|arse)|detuv\w*|deten\w*|sig(ue|uen|uió|uieron)|seguid[oa]|continu\w*|reanud\w*)\b",
+        re.IGNORECASE,
+    ),
+}
+QUOTED = re.compile(r"“[^”]*”|«[^»]*»")
+
+
+def says_what_the_run_did(said: str, language: str) -> bool:
+    return WHAT_THE_RUN_DID[language].search(QUOTED.sub("", said)) is not None
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+@pytest.mark.parametrize("key", sorted(queries.reasons.REASONS))
+def test_no_reason_says_whether_the_run_stopped_or_went_on(key, language):
+    """The same reason is said of a step that stopped the run and of one with «If it fails, carry on»: which of the
+    two happened is said by the History, the only one that knows it."""
+    for amount in (1, 6):
+        values = VALUES | {"seconds": amount, "n": amount, "count": amount}
+        with translation.override(language):
+            said = say({"key": key, "values": values})
+        assert said and not says_what_the_run_did(said, language), said
+
+
+@pytest.mark.parametrize(
+    ("language", "said"),
+    [
+        ("en", "“api.example.com” answered 403, so it stopped."),
+        ("en", "Its “Only when…” can no longer be read, so it did not go on."),
+        ("en", "The assistant could not answer now: resume the run in a while."),
+        ("en", "It carried on with the next steps."),
+        ("es", "«api.example.com» respondió 403, así que se ha parado."),
+        ("es", "El asistente no ha podido contestar ahora, así que ha parado: reanuda la ejecución dentro de un rato."),
+        ("es", "Ya no se puede leer su «Solo cuando…», así que no ha seguido."),
+        ("es", "Siguió con los pasos siguientes."),
+    ],
+)
+def test_a_reason_that_said_what_the_run_did_would_be_caught(language, said):
+    assert says_what_the_run_did(said, language)
+
+
 @pytest.mark.parametrize(
     ("key", "values", "language", "said"),
     [
-        ("flow.http_timeout", {"host": "api.example.com", "seconds": 1}, "en", "“api.example.com” did not answer within 1 second, so it stopped."),
-        ("flow.http_timeout", {"host": "api.example.com", "seconds": 1}, "es", "«api.example.com» no respondió en 1 segundo, así que se ha parado."),
-        ("flow.http_timeout", {"host": "api.example.com", "seconds": 5}, "es", "«api.example.com» no respondió en 5 segundos, así que se ha parado."),
-        ("flow.assistant_too_many_rounds", {"n": 1}, "en", "The assistant took its 1 turn without finishing, so it stopped."),
-        ("flow.assistant_too_many_rounds", {"n": 1}, "es", "El asistente ha usado su 1 vuelta sin terminar, así que ha parado."),
-        ("flow.assistant_too_many_rounds", {"n": 8}, "es", "El asistente ha usado sus 8 vueltas sin terminar, así que ha parado."),
-        ("flow.chain_too_long", {"count": 9, "max": 8}, "es", "La arrancó una cadena de 9 automatizaciones, más de las 8 permitidas, así que ha parado antes de hacer nada."),
+        ("flow.http_timeout", {"host": "api.example.com", "seconds": 1}, "en", "“api.example.com” did not answer within 1 second."),
+        ("flow.http_timeout", {"host": "api.example.com", "seconds": 1}, "es", "«api.example.com» no respondió en 1 segundo."),
+        ("flow.http_timeout", {"host": "api.example.com", "seconds": 5}, "es", "«api.example.com» no respondió en 5 segundos."),
+        ("flow.assistant_too_many_rounds", {"n": 1}, "en", "The assistant took its 1 turn without finishing."),
+        ("flow.assistant_too_many_rounds", {"n": 1}, "es", "El asistente ha usado su 1 vuelta sin terminar."),
+        ("flow.assistant_too_many_rounds", {"n": 8}, "es", "El asistente ha usado sus 8 vueltas sin terminar."),
+        ("flow.chain_too_long", {"count": 9, "max": 8}, "es", "La arrancó una cadena de 9 automatizaciones, más de las 8 permitidas, así que no ha hecho nada."),
     ],
 )
 def test_a_reason_with_a_count_says_it_in_the_singular_or_the_plural(key, values, language, said):

@@ -22,9 +22,9 @@ const KEY = 'FIX-HUB-FLOW-RESUME-CALL-NOTICE';
 const TAG = 'E2E FlowResumeCall';
 const ORIGIN = 'https://qa-resume.invalid';
 const CALLING = 'Resumed: it is calling another system. See how it goes here.';
-const WHY = 'It could not reach “qa-resume.invalid”, so it stopped.';
+const WHY = 'It could not reach “qa-resume.invalid”.';
 const AGAIN = `It was resumed and stopped by an error again: ${WHY}`;
-const WHY_ES = 'No ha podido llegar a «qa-resume.invalid», así que se ha parado.';
+const WHY_ES = 'No ha podido llegar a «qa-resume.invalid».';
 const CALLING_ES = 'Reanudada: está llamando a otro sistema. Mira aquí cómo sigue.';
 const AGAIN_ES = `Se reanudó y volvió a pararse por un error: ${WHY_ES}`;
 

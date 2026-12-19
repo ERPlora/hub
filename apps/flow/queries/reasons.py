@@ -1,6 +1,5 @@
-"""Why a run stopped, said when it is read, in the reader's language (FLOW-F16), and an action as the
-History names it (``flow.operation.get``)."""
-
+"""Why a step failed or a run ended, said when it is read, in the reader's language (FLOW-F16), and an action as
+the History names it (``flow.operation.get``)."""
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -15,72 +14,60 @@ from apps.flow.schemas.catalog import OperationNameOut, OperationRefIn
 from .problems import HIGH_RISK, HIGH_RISK_CODE, UNKNOWN_ACTION
 from .reads import VIEW
 
-NOT_ALLOWED = _("It tried to do something you have not allowed it to do (“%(name)s”), so it stopped.")
-UNAVAILABLE = _(
-    "“%(name)s” is not available in this business any more (its app is off), so it stopped."
-)
-INVALID_PARAMS = _("“%(name)s” did not accept the data it was given, so it stopped.")
-CRASHED = _(
-    "Something went wrong while doing “%(name)s”, so it stopped. Nothing of that step was kept."
-)
-LOOP = _(
-    "It was started by something its own steps did, so it stopped before doing anything."
-)
+NOT_ALLOWED = _("It tried to do something you have not allowed it to do (“%(name)s”).")
+UNAVAILABLE = _("“%(name)s” is not available in this business any more (its app is off).")
+INVALID_PARAMS = _("“%(name)s” did not accept the data it was given.")
+CRASHED = _("Something went wrong while doing “%(name)s”. Nothing of that step was kept.")
+LOOP = _("It was started by something its own steps did, so it did nothing.")
 CHAIN_TOO_LONG = ngettext_lazy(
-    "A chain of %(count)s automation started it, more than the %(max)s allowed, so it stopped before doing "
-    "anything.",
-    "A chain of %(count)s automations started it, more than the %(max)s allowed, so it stopped before doing "
-    "anything.",
+    "A chain of %(count)s automation started it, more than the %(max)s allowed, so it did nothing.",
+    "A chain of %(count)s automations started it, more than the %(max)s allowed, so it did nothing.",
     "count",
 )
 FILTER_UNREADABLE = _(
-    "Its “Only when…” can no longer be read, so it did not go on. Open it, check “Only when…” and save it "
-    "again."
+    "Its “Only when…” can no longer be read, so it did nothing. Open it, check “Only when…” and save it again."
 )
 CONDITION_UNREADABLE = _(
-    "This “Only continue if…” can no longer be read, so it stopped. Open the automation, check this step "
-    "and save it again."
+    "This “Only continue if…” can no longer be read. Open the automation, check this step and save it "
+    "again."
 )
 RUN_IF_UNREADABLE = _(
-    "The “Only if…” of this step can no longer be read, so it stopped. Open the automation, check this step "
-    "and save it again."
+    "The “Only if…” of this step can no longer be read. Open the automation, check this step and save it "
+    "again."
 )
-HTTP_STATUS = _("“%(host)s” answered %(status)s, so it stopped.")
+HTTP_STATUS = _("“%(host)s” answered %(status)s.")
 HTTP_BLOCKED = _("“%(host)s” is inside a private network, so it was not called.")
-HTTP_FAILED = _("It could not reach “%(host)s”, so it stopped.")
+HTTP_FAILED = _("It could not reach “%(host)s”.")
 HTTP_TIMEOUT = ngettext_lazy(
-    "“%(host)s” did not answer within %(seconds)s second, so it stopped.",
-    "“%(host)s” did not answer within %(seconds)s seconds, so it stopped.",
+    "“%(host)s” did not answer within %(seconds)s second.",
+    "“%(host)s” did not answer within %(seconds)s seconds.",
     "seconds",
 )
 HTTP_INVALID = _("The address of this step is not a plain https address, so it was not called.")
 SECRET_GONE = _(
-    "The secret “%(name)s” no longer exists, so it stopped before calling. Save it again in this step."
+    "The secret “%(name)s” no longer exists, so the call was not made. Save it again in this step."
 )
 SECRET_UNREADABLE = _(
-    "The secret “%(name)s” cannot be opened with this server's key, so it stopped before calling. Save it "
+    "The secret “%(name)s” cannot be opened with this server's key, so the call was not made. Save it "
     "again in this step."
 )
-SECRETS_KEY_GONE = _(
-    "This server cannot use secrets (its encryption key is missing), so it stopped before calling."
-)
+SECRETS_KEY_GONE = _("This server cannot use secrets (its encryption key is missing), so the call was not made.")
 CANCELLED_PAUSED = _("Cancelled: the automation was paused while it waited.")
 CANCELLED_DELETED = _("Cancelled: the automation was deleted.")
 CANCELLED_ERASED = _("Cancelled: the customer's personal data were erased.")
 ANSWERED_NO = _("Cancelled: %(who)s answered no to “%(title)s”.")
 NOBODY_ANSWERED = _("Cancelled: nobody answered “%(title)s” in time.")
 ASSISTANT_ROUNDS = ngettext_lazy(
-    "The assistant took its %(n)s turn without finishing, so it stopped.",
-    "The assistant took its %(n)s turns without finishing, so it stopped.",
+    "The assistant took its %(n)s turn without finishing.",
+    "The assistant took its %(n)s turns without finishing.",
     "n",
 )
 ASSISTANT_QUOTA = _(
-    "The assistant's messages of this month are spent, so it stopped. They come back on the 1st; for more, "
-    "upgrade the plan."
+    "The assistant's messages of this month are spent. They come back on the 1st; for more, upgrade the plan."
 )
-ASSISTANT_UNAVAILABLE = _("The assistant could not answer now, so it stopped: resume the run in a while.")
-ASSISTANT_UNREACHABLE = _("It could not reach the assistant on erplora.com, so it stopped: resume the run in a while.")
-ASSISTANT_REFUSED = _("erplora.com's assistant did not take the task, so it stopped.")
+ASSISTANT_UNAVAILABLE = _("The assistant could not answer now.")
+ASSISTANT_UNREACHABLE = _("It could not reach the assistant on erplora.com.")
+ASSISTANT_REFUSED = _("erplora.com's assistant did not take the task.")
 ASSISTANT_GONE = _("“%(name)s” is no longer allowed or available, so the assistant's change was not made.")
 ASSISTANT_GONE_UNNAMED = _("That action is no longer allowed or available, so the assistant's change was not made.")
 
@@ -101,7 +88,8 @@ NAMED_BY_ITS_ACTION = {
 }
 #: The engine's own reasons, by name (the code, but where one code says different things): a run and the entry of
 #: the step that failed keep the name and its values, and the reason is said when it is read, in the reader's
-#: language (FLOW-F16). A name never equals a code it does not say whole: a run kept with its words alone
+#: language (FLOW-F16). None says that the run stopped or went on, nor asks to resume it: the same reason is said of a
+#: step with «If it fails, carry on», and only the History knows which happened. A name never equals a code it does not say whole: a run kept with its words alone
 #: (before names were kept) is said by its code (``say``).
 REASONS = {
     HIGH_RISK_CODE: HIGH_RISK,
@@ -151,7 +139,7 @@ def operation_name(ctx: OperationContext, data: OperationRefIn) -> dict:
 
 
 def say(reason: dict, said: str = "") -> str:
-    """Why a run (or its step) stopped, in the active language: the engine's own words for a reason it named
+    """Why a step failed or a run ended, in the active language: the engine's own words for a reason it named
     (``{"key", "values"}``); ``said`` — what an action of another app answered, as it answered, or a reason kept
     before its values were — for anything else."""
     key = reason.get("key")
