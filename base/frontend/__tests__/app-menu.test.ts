@@ -83,7 +83,7 @@ describe('openMenu', () => {
   });
 
   it("opens every entry to the superuser's wildcard", () => {
-    expect(openMenu('payment', ['*'])[0].items.map((item) => item.path)).toEqual(['/payment/payments', '/payment/methods']);
+    expect(openMenu('task', ['*'])[0].items.map((item) => item.path)).toEqual(['/task/tasks', '/task/projects']);
   });
 
   it('has no section for an app none of whose entries the person opens, as the server leaves it out', () => {

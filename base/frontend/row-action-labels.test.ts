@@ -14,8 +14,6 @@ import { NO_CLOCK } from '../../vitest.load';
 
 /** `<path from the hub>#<action id, or the i18n key of its label>` → why its icon does not say it alone. */
 const PAINTED_LABELS: Readonly<Record<string, string>> = {
-  'apps/payment/frontend/pages/PaymentsPage.vue#advance':
-    'the next step changes with the payment (Approve, Mark as sent, Mark as completed): one icon cannot say which',
   'apps/printing/frontend/pages/JobsPage.vue#retry': '«Try again» has no icon of its own (a refresh arrow reloads)',
   'apps/email_inbox/frontend/components/DraftsTable.vue#retry':
     '«Retry» sends again a scheduled email that was not sent: a refresh arrow alone reads as reloading the list',

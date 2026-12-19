@@ -27,20 +27,20 @@ function key(fields: Partial<ApiKeyRow> = {}): ApiKeyRow {
 
 const ALL = ['read', 'create', 'update', 'delete'] as const;
 const APPS: ApiKeyList['apps'] = [
-  { id: 'cart_checkout', name: 'Online shop', actions: [...ALL] },
+  { id: 'reservation', name: 'Reservations', actions: [...ALL] },
   { id: 'invoice', name: 'Invoices', actions: ['read'] },
   { id: 'tax', name: 'Taxes', actions: ['read', 'update'] },
 ];
-/** Who asks may give everything but deleting in the online shop, only reading the taxes, and nothing on the invoices. */
+/** Who asks may give everything but deleting in the reservations, only reading the taxes, and nothing on the invoices. */
 const GRANTABLE: ApiKeyList['grantable'] = {
   '*': ['read', 'create', 'update'],
-  cart_checkout: ['read', 'create', 'update'],
+  reservation: ['read', 'create', 'update'],
   tax: ['read'],
 };
 const LIST: ApiKeyList = {
   keys: [
     key(),
-    key({ id: '0199aaaa-0000-7000-8000-000000000002', name: 'Tienda', scopes: { cart_checkout: ALL }, created_by: '', last_used_at: '2026-10-23T10:00:00Z' }),
+    key({ id: '0199aaaa-0000-7000-8000-000000000002', name: 'Tienda', scopes: { reservation: ALL }, created_by: '', last_used_at: '2026-10-23T10:00:00Z' }),
     key({ id: '0199aaaa-0000-7000-8000-000000000003', name: 'Vieja', scopes: { '*': ALL }, revoked_at: '2026-10-22T10:00:00Z' }),
   ],
   apps: APPS,
@@ -147,7 +147,7 @@ describe('ApiKeysPanel', () => {
     expect(rows[0].text()).toContain('Activa');
     expect(rows[0].text()).toContain('Nunca');
     expect(rows[0].text()).toContain('60/min');
-    expect(rows[1].find('[data-testid="api-keys-scopes"]').text()).toBe('Online shop L/C/M/B');
+    expect(rows[1].find('[data-testid="api-keys-scopes"]').text()).toBe('Reservations L/C/M/B');
     expect(rows[2].text()).toContain('Revocada');
     expect(rows[2].text()).toContain('Acceso total');
   });
@@ -203,13 +203,13 @@ describe('ApiKeysPanel', () => {
     expect(submitOff()).toBe(true);
     await named('Tienda');
     expect(submitOff()).toBe(true);
-    await tick('cart_checkout', 'create');
-    await tick('cart_checkout', 'read');
+    await tick('reservation', 'create');
+    await tick('reservation', 'read');
     await tick('tax', 'read');
     expect(submitOff()).toBe(false);
     await tick('tax', 'read', false);
     await create();
-    expect(posted(m)).toEqual([['/api/keys', { name: 'Tienda', rate_per_minute: 60, scopes: { cart_checkout: ['read', 'create'] } }]]);
+    expect(posted(m)).toEqual([['/api/keys', { name: 'Tienda', rate_per_minute: 60, scopes: { reservation: ['read', 'create'] } }]]);
   });
 
   it('«Requests per minute» is a text box with the number keyboard: «1,5» stays, marked, and no key is created with 15', async () => {
@@ -227,7 +227,7 @@ describe('ApiKeysPanel', () => {
 
   it('a box ticked with no name, or with a name of only spaces, is not enough for «Create key»', async () => {
     await newKeyForm();
-    await tick('cart_checkout', 'read');
+    await tick('reservation', 'read');
     expect(submitOff()).toBe(true);
     await named('   ');
     expect(submitOff()).toBe(true);
@@ -235,10 +235,10 @@ describe('ApiKeysPanel', () => {
 
   it('a box is there only for what who asks may give, and an app they may give nothing on is not listed', async () => {
     await newKeyForm();
-    expect(offered('cart_checkout')).toEqual(['read', 'create', 'update']);
+    expect(offered('reservation')).toEqual(['read', 'create', 'update']);
     expect(offered('tax')).toEqual(['read']);
     expect([...document.querySelectorAll('[data-testid="api-key-form-apps"] tbody th')].map((th) => th.textContent?.trim())).toEqual([
-      'Online shop',
+      'Reservations',
       'Taxes',
     ]);
   });
@@ -247,7 +247,7 @@ describe('ApiKeysPanel', () => {
     await newKeyForm({ locale: 'es' });
     const heads = [...document.querySelectorAll('[data-testid="api-key-form-apps"] thead th')].map((th) => th.textContent?.trim());
     expect(heads).toEqual(['App', 'Leer', 'Crear', 'Modificar', 'Borrar']);
-    expect(byTestId('api-key-form-cart_checkout-update')?.getAttribute('aria-label')).toBe('Online shop · Modificar');
+    expect(byTestId('api-key-form-reservation-update')?.getAttribute('aria-label')).toBe('Reservations · Modificar');
     await where('all');
     expect(byTestId('api-key-form-*-read')?.getAttribute('aria-label')).toBe('Todas las apps · Leer');
   });
@@ -255,10 +255,10 @@ describe('ApiKeysPanel', () => {
   it('«All apps»: the same boxes once, for every app, also the ones added later', async () => {
     const m = await newKeyForm({ onApi: () => Response.json({ key: key(), token: TOKEN }) });
     await named('Gestoría');
-    await tick('cart_checkout', 'update');
+    await tick('reservation', 'update');
     await where('all');
     expect(byTestId('api-key-form')?.textContent).toContain('also the ones you add later');
-    expect([offered('*'), offered('cart_checkout')]).toEqual([['read', 'create', 'update'], []]);
+    expect([offered('*'), offered('reservation')]).toEqual([['read', 'create', 'update'], []]);
     expect(submitOff()).toBe(true);
     await tick('*', 'create');
     await tick('*', 'read');
@@ -294,14 +294,14 @@ describe('ApiKeysPanel', () => {
   it('what who asks may no longer give, while the form is open, is neither offered nor given', async () => {
     const m = await newKeyForm({ onApi: () => Response.json({ key: key(), token: TOKEN }) });
     await named('Tienda');
-    await tick('cart_checkout', 'create');
-    await tick('cart_checkout', 'read');
+    await tick('reservation', 'create');
+    await tick('reservation', 'read');
     await m.result(m.call, 'base.api_key.list', { ...LIST, grantable: { tax: ['read'] } });
     expect(submitOff()).toBe(true);
-    await m.result(m.call, 'base.api_key.list', { ...LIST, grantable: { cart_checkout: ['read'] } });
-    expect(offered('cart_checkout')).toEqual(['read']);
+    await m.result(m.call, 'base.api_key.list', { ...LIST, grantable: { reservation: ['read'] } });
+    expect(offered('reservation')).toEqual(['read']);
     await create();
-    expect(posted(m)).toEqual([['/api/keys', { name: 'Tienda', rate_per_minute: 60, scopes: { cart_checkout: ['read'] } }]]);
+    expect(posted(m)).toEqual([['/api/keys', { name: 'Tienda', rate_per_minute: 60, scopes: { reservation: ['read'] } }]]);
   });
 
   it('who may no longer give anything on every app, with «All apps» chosen, is back on the apps', async () => {
@@ -382,7 +382,7 @@ describe('ApiKeysPanel', () => {
       onApi: () => Response.json({ error: { code: 'base.api_key_scope_unknown', message: reason, fields: { scopes: reason } } }, { status: 422 }),
     });
     await named('Tienda');
-    await tick('cart_checkout', 'read');
+    await tick('reservation', 'read');
     await create();
     expect(byTestId('api-key-form-error')?.textContent?.trim()).toBe(reason);
   });
@@ -422,8 +422,8 @@ describe('ApiKeysPanel: Android Back with unsaved changes in «New API key» (hu
     await expectUnsavedFormAsksBeforeClosing({ overlay, change: () => named('Tienda'), restore: () => named('') });
     await expectUnsavedFormAsksBeforeClosing({
       overlay,
-      change: () => tick('cart_checkout', 'read'),
-      restore: () => tick('cart_checkout', 'read', false),
+      change: () => tick('reservation', 'read'),
+      restore: () => tick('reservation', 'read', false),
     });
     await expectUnsavedFormAsksBeforeClosing({ overlay, change: () => where('all'), restore: () => where('apps') });
   });

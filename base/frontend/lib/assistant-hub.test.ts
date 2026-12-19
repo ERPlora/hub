@@ -226,20 +226,17 @@ describe("the verb of a write (base's catalogue)", () => {
     expect(actionKey('toString')).toBe('base.assistant.card.actions.other');
   });
 
-  it('an operation its action’s verb does not say has its own: emptying a cart is «Vaciar», removing one of its lines «Quitar»', () => {
-    // By its action alone, emptying a cart (`cart_checkout.cart.clear`) would read «Quitar», the verb of taking one
-    // line out, and a cash count (`cash_register.count.add`) «Añadir», as if it put money in. The verb goes by the
-    // whole operation first, then by its action.
+  it('an operation its action’s verb does not say has its own: a cash count is «Registrar arqueo», never «Añadir»', () => {
+    // By its action alone, a cash count (`cash_register.count.add`) would read «Añadir», as if it put money in. The verb
+    // goes by the whole operation first, then by its action.
     const verb = (operation: string): [string, string] => [said(es)(actionKey(operation)), said(en)(actionKey(operation))];
-    expect(verb('cart_checkout.cart.clear')).toEqual(['Vaciar', 'Clear']);
-    expect(verb('cart_checkout.item.remove')).toEqual(['Quitar', 'Remove']);
     // Kitchen's `clear` takes a product's or a category's route away: its action's verb still says it.
     expect(verb('kitchen.routing.clear')).toEqual(['Quitar', 'Clear']);
     // A count of the drawer and a cash in or out, as «Cash register» names them («Registrar arqueo», «Registrar»).
     expect(verb('cash_register.count.add')).toEqual(['Registrar arqueo', 'Register count']);
     expect(verb('cash_register.movement.add')).toEqual(['Registrar movimiento', 'Register movement']);
-    // Adding a line to a cart is adding: its action's verb.
-    expect(verb('cart_checkout.item.add')).toEqual(['Añadir', 'Add']);
+    // Adding a line to a check is adding: its action's verb.
+    expect(verb('sale.order.add_line')).toEqual(['Añadir', 'Add']);
     // VeriFactu's live test, as the buttons of its Settings say it, never «Ejecutar» or «Crear» (hub#2183).
     expect(verb('verifactu.diagnostic.run')).toEqual(['Probar la conexión', 'Test the connection']);
     expect(verb('verifactu.test_invoice.create')).toEqual(['Crear factura de prueba', 'Create test invoice']);
@@ -249,11 +246,11 @@ describe("the verb of a write (base's catalogue)", () => {
   });
 
   it('an operation the catalogue does not name goes by its action, a word of JavaScript’s included', () => {
-    expect(actionKey('cart_checkout.cart.create')).toBe('base.assistant.card.actions.create');
-    expect(actionKey('cart_checkout.cart.toString')).toBe('base.assistant.card.actions.other');
+    expect(actionKey('task.task.create')).toBe('base.assistant.card.actions.create');
+    expect(actionKey('task.task.toString')).toBe('base.assistant.card.actions.other');
     expect(actionKey('toString.name.length')).toBe('base.assistant.card.actions.other');
-    expect(actionKey('cart_checkout.constructor.name')).toBe('base.assistant.card.actions.other');
-    expect(actionKey('cart_checkout.constructor.clear')).toBe('base.assistant.card.actions.clear');
+    expect(actionKey('task.constructor.name')).toBe('base.assistant.card.actions.other');
+    expect(actionKey('task.constructor.clear')).toBe('base.assistant.card.actions.clear');
   });
 });
 
