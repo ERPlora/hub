@@ -13,6 +13,8 @@ import {
   EmptyState,
   formatDateTime,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -22,9 +24,7 @@ import ListNotices, { blockingError } from '../../../sale/frontend/components/ba
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import PeriodSelect from '../components/PeriodSelect.vue';
 import TipAdjustModal from '../components/TipAdjustModal.vue';
@@ -70,7 +70,6 @@ const table = useServerTable({
   narrowed: () => Object.keys(filterQuery.value).length > 0,
 });
 const { data: result, status, error, refresh } = useLiveList('tip.tip.list', () => table.query.value as TipListIn, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 

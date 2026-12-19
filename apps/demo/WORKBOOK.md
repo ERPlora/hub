@@ -322,8 +322,8 @@ papel en ningún negocio.
   `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca. El estado, la única lista cerrada de
   sus escrituras, sale con las etiquetas de `Item.Status` en cada idioma.
 - Ninguna consulta de la lista pide más de 100 filas (el `le=100` de `ItemListIn`): al llegar al final en el móvil,
-  la lista crece con una ventana viva más por cada 100 filas (`useServerTable` y `useLiveList`, los comunes del Hub
-  en `base/frontend/lib/`) y nunca pasa a páginas.
+  la lista crece con una ventana viva más por cada 100 filas (`useServerTable` y `useLiveList`, los de
+  `@erplora/ui/components`) y nunca pasa a páginas.
 - El administrador de Django tiene CRUD sobre los elementos y sus líneas (en línea), como el de las
   demás apps (PLAN §17 y PLAN-HUB §3.2): es la vía de soporte para reparar una fila, por el
   ORM, sin aviso ni las reglas de `services.py` (ni elemento cerrado ni posición siguiente); las

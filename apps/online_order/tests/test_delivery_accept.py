@@ -15,9 +15,11 @@ from live.errors import Conflict
 from apps.customer.models import OrderLink
 from apps.flow.tests.test_api import post
 from apps.online_order.models import Order
+from apps.printing.models import PrintJob
 from apps.sale.models.orders import Order as Check
 from base.models import Hub
 from base.models.approvals import Approval
+from base.tests.qr_card_source import till
 
 from .conftest import (
     ADDRESS,
@@ -66,6 +68,17 @@ def test_its_dishes_and_then_the_delivery_line_go_in_and_all_of_it_to_the_kitche
     ]
     [fired] = events("sale.order.fired")
     assert [item["product_name"] for item in fired["items"]] == ["Croquettes", "Delivery"]
+
+
+def test_the_printed_bill_tells_whoever_delivers_it_where_to_go_and_whom_to_call(open_all_day, dishes, centre):
+    till(ctx=ctx_for("hub_owner"))
+    accept(deliver(dish(dishes["croquettes"], 2)).id)
+    run("sale.order.print_bill", {"order_id": str(Check.objects.get().id)}, employee())
+    bill = PrintJob.objects.get(document_type="prebill").document
+    assert [(item["name"], item.get("notes")) for item in bill["items"]] == [
+        ("Croquettes", None),
+        ("Delivery", f"{WHERE} · +34600111222"),
+    ]
 
 
 def test_a_free_delivery_still_carries_where_it_goes(open_all_day, dishes):

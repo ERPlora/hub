@@ -12,7 +12,7 @@
 // (`?rebook=<id>`, APPOINTMENT-F17). «By professional · Day» zooms in and out, at the size this device keeps (F29).
 // Whoever may block time (F16) has «Block time», chooses at a free slot between booking and blocking it, and opens a
 // painted block to change or remove it.
-import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
+import { ConfirmDialog, InlineFeedback, useLiveAllRows } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -35,7 +35,6 @@ import WeekBoard from '../components/WeekBoard.vue';
 import { useAgendaActions } from '../composables/useAgendaActions';
 import { useGridZoom } from '../composables/useGridZoom';
 import { useLocale, useT } from '../composables/useT';
-import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import type { BlockPreset } from '../lib/blocks';
 import { formatTime, todayIn, wallInput, weekDays } from '../lib/clock';

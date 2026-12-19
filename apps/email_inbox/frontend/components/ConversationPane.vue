@@ -138,6 +138,7 @@ defineExpose({ flush });
       :wide="wide"
       :testid="TESTID"
       :held="sending"
+      :copy-link="!!conversation && !noAccess"
       @close="emit('close')"
     />
     <p

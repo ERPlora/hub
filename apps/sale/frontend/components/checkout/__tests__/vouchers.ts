@@ -40,6 +40,7 @@ export const previewLine = (id: string, over: Partial<PreviewLineOut> = {}): Pre
   tax_amount: 434,
   line_total: 2500,
   modifiers: [],
+  notes: '',
   is_child: false,
   combo_name: '',
   components: [],

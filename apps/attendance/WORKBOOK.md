@@ -627,7 +627,7 @@ Los avisos nunca llevan la posición ni el motivo de una corrección (datos pers
   (el modo de este dispositivo, que decide si se lee la posición); el reloj, el tiempo
   desde la entrada y los totales de hoy corren con un temporizador de un segundo sobre el `as_of` del
   servidor.
-- Registros: `useLiveList` + `useServerTable` comunes del Hub (`base/frontend/lib/`; ventanas de hasta 100 filas,
+- Registros: `useLiveList` + `useServerTable` de `@erplora/ui/components` (ventanas de hasta 100 filas,
   orden `columna`/`-columna`),
   la persona con `Combo` (busca en `attendance.person.list`), el mes y el estado como filtros; las
   escrituras con `useCommand`. Anchos mínimos de la lista: «Persona» `10rem` y «Estado» `7.5rem`

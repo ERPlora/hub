@@ -16,7 +16,9 @@ import {
   DataTable,
   EmptyState,
   StatusPill,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, useSession } from '@erplora/ui/shell';
@@ -28,8 +30,6 @@ import MyRecordModal from '../components/MyRecordModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import StaffFigures from '../components/StaffFigures.vue';
 import TerminateDialog from '../components/TerminateDialog.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { MEMBER_STATUSES, memberStatusTone } from '../lib/enums';
 import { formatMoney, useBusinessMoney } from '../lib/format';
@@ -80,7 +80,6 @@ const {
   () => ({ ...filterParams(filters.value), ...table.query.value }),
   () => table.windows.value,
 );
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 /** The pay of exactly the rows on screen (the Rate/h column): the same query, sort and windows as the

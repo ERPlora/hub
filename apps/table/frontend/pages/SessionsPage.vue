@@ -14,6 +14,8 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -23,9 +25,7 @@ import { computed, ref } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import RestoreModal from '../components/RestoreModal.vue';
 import SessionDetailModal from '../components/SessionDetailModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { useNow } from '../composables/useNow';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { clockTime, durationMinutes, durationTone, formatMoney, recordMoney } from '../lib/format';
 import type { SessionListIn, SessionOut, SessionStatus } from '../operations/sessions';
@@ -85,7 +85,6 @@ function onSegment(event: CustomEvent<{ value?: string | number }>): void {
 /** What the list is asked with now: its tab, its filters, its search and its order, never its page. */
 const listParams = computed(() => ({ ...query.value, ...table.query.value }));
 const { data: result, status, error, refresh } = useLiveList('table.session.list', () => listParams.value, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const minutesOf = (row: SessionOut) => durationMinutes(row.opened_at, row.closed_at, now.value);

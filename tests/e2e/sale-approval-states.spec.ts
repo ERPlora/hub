@@ -3,10 +3,10 @@
 // flow: BASE-F84
 // A cashier without voids (apps/sale/WORKBOOK.md SALE-F30 and F31; base/WORKBOOK.md BASE-F84): the owner gives the
 // employee a role of the business that says no to voids and leaves refunds to approval. «Void» is refused before it
-// begins, with no window and no PIN, and the hub refuses it too; «Refund» says a manager will have to approve it and the
-// owner approves it with their PIN. The role changes with the screen open and the till follows it without a reload: with
-// approval, the window opens and asks; back to no, the window already open is refused and asks nobody. Screenshots of
-// both notices in the three viewports.
+// begins, with no window and no PIN, and the hub refuses it too; the «Refund» window says a manager will have to approve
+// it, for as long as it is open, and the owner approves it with their PIN. The role changes with the screen open and the
+// till follows it without a reload: with approval, the window opens and says so; back to no, the window already open is
+// refused and asks nobody. Screenshots of the notices in the three viewports.
 import { expect, type Page, test } from '@playwright/test';
 
 import { uniqueName, usernameOf } from './business';
@@ -21,7 +21,7 @@ import { cleanInventory, createProduct } from './inventory-helpers';
 import { findSale, leaveTheTill, ownerAtSales, refundAll, saleRow } from './sale-approval-helpers';
 import { cashiersTill, chargeByApi, cleanSales, restoreDrawer, type SaleOut, stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
-import { toastSaying } from './toast-helpers';
+import { toasts, toastSaying } from './toast-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
 const SKU = `E2E-STA-${stamp()}`;
@@ -54,6 +54,7 @@ const says = (state: 'on' | 'approval' | 'off') => ownerPosts('/roles/update', {
 const statusOf = async (sale: SaleOut): Promise<string> =>
   (await api<{ status: string }>(opened(owner).context, A, 'GET', `/sale/sales/detail?sale_id=${sale.id}`)).data.status;
 const voidWindow = (page: Page) => page.locator('ion-modal[data-testid=sale-void]');
+const refundWindow = (page: Page) => page.locator('ion-modal[data-testid=sale-refund]');
 
 test.beforeAll(async ({ browser }) => {
   forgetThePinAndTheApprovals('sale');
@@ -100,15 +101,17 @@ test('SALE-F30: the role says no to voids: the till tells it before it begins, a
   expect(await statusOf(toVoid)).toBe('completed');
 });
 
-test('SALE-F31: the role refunds with approval: the till says so as it begins, and the owner approves it', async () => {
+test('SALE-F31: the role refunds with approval: the window says so while it is open, and the owner approves it', async () => {
   const { page } = opened(cashier);
   await findSale(page, toRefund);
-  const modal = page.locator('ion-modal[data-testid=sale-refund]');
+  const modal = refundWindow(page);
+  const notice = modal.getByTestId('refund-approval');
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
     await rowAction(page, 'sales-table', toRefund.id, 'refund');
-    await expect(toastSaying(page, REFUND_WITH_APPROVAL)).toBeVisible();
     await expect(modal.locator('[data-testid=refund-propose-all]')).toBeVisible();
+    await expect(notice).toHaveText(REFUND_WITH_APPROVAL);
+    await expect(notice).toBeInViewport({ ratio: 1 });
     await capture(page, `sale-approval-states-approval-${size.label}`);
     if (size.label === THREE_SIZES[THREE_SIZES.length - 1].label) break;
     await modal.locator('[data-testid=sale-refund-close]').click();
@@ -133,10 +136,21 @@ test('BASE-F84: the till follows the role with the screen open, and an open wind
     await rowAction(page, 'sales-table', toVoid.id, 'void');
     await expect(voidWindow(page)).toBeVisible({ timeout: 2000 });
   }).toPass();
-  await expect(toastSaying(page, VOID_WITH_APPROVAL)).toBeVisible();
+  const notice = voidWindow(page).getByTestId('void-approval');
+  // «Void» pressed while the role still said no left its refusal on screen: gone, the captures show the window whole.
+  await expect(toasts(page)).toHaveCount(0);
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await expect(notice).toHaveText(VOID_WITH_APPROVAL);
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    await capture(page, `sale-approval-states-void-${size.label}`);
+  }
+  await page.setViewportSize({ width: 1280, height: 860 });
   await voidWindow(page).locator('[data-testid=sale-void-reason] textarea').fill('e2e role changed');
+  await expect(notice).toBeVisible();
 
   await says('off');
+  await expect(notice).toHaveCount(0);
   await voidWindow(page).locator('[data-testid=sale-void-submit]').click();
   await expect(voidWindow(page).getByTestId('sale-void-error')).toBeVisible();
   await expect(approvalDialog(page)).toHaveCount(0);

@@ -11,6 +11,9 @@ import {
   InlineFeedback,
   StatusPill,
   type StatusPillTone,
+  tablePaging,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -18,9 +21,7 @@ import { computed, ref, useTemplateRef } from 'vue';
 
 import { bytesToBase64 } from '../../../../base/frontend/lib/data';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
 import BankChargeLinkModal from './BankChargeLinkModal.vue';
@@ -56,7 +57,6 @@ function setFilters({ status, ...rest }: DataTableFilters): void {
 const table = useServerTable<ChargeSort, 'split'>({ sort: '-date', sortForm: 'split', filters: () => filters.value });
 const paging = tablePaging(table);
 const { data, status, error, refresh } = useLiveList('expense.charge.list', () => table.query.value, () => table.windows.value);
-table.followResult(data);
 const commands = {
   not_needed: useCommand('expense.charge.mark_not_needed'),
   needed: useCommand('expense.charge.mark_needed'),

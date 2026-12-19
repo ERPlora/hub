@@ -1276,7 +1276,7 @@ cada flujo hecho con pantalla, su título, sus pasos y «Si falla», sin nombres
   son los botones de duración, `BookingNotes.vue` y `FoldedSection.vue` pliegan las notas y el historial,
   `BookingSummary.vue` es el resumen del pie y `lib/booking.ts` dice lo que se envía.
 - Datos solo por `useLive`/`useCommand`; la agenda y las citas por confirmar se leen enteras, hasta 1000, en ventanas
-  de 100 (`useLiveAllRows` de `base/frontend/lib/live-all-rows.ts`, la lista entera común del Hub).
+  de 100 (`useLiveAllRows` de `@erplora/ui/components`, la lista entera común).
 
 ## Lo que queda fuera
 

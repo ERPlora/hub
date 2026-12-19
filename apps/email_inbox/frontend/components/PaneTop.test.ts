@@ -1,9 +1,12 @@
 // The top of what the inbox has open (EMAIL_INBOX-F09, F13): its title and its own way out. On the whole page, Back to
 // the list before the title; beside the list, «Close» at the end of its line. Each is its icon alone, named. Android's
-// Back on the installed app takes the same way out while it is open.
+// Back on the installed app takes the same way out while it is open. What is open at an address of its own carries
+// «Copy link» after its title.
 import { describe, expect, it } from 'vitest';
 
+import { CopyLinkButton } from '@erplora/ui/components';
 import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
+import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { click, mountInbox } from '../__tests__/mount-inbox';
 import PaneTop from './PaneTop.vue';
 
@@ -32,6 +35,25 @@ describe('PaneTop', () => {
     expect(wrapper.find('header').classes()).toContain('ei-pane-top--beside');
     await click(close.element);
     expect(wrapper.emitted('close')).toHaveLength(1);
+  });
+
+  it('carries «Copy link», its icon alone, after its title when what is open has an address of its own', async () => {
+    for (const wide of [false, true]) {
+      const { find, wrapper } = await mountInbox(PaneTop, {
+        props: { title: 'Cambiar mi cita del viernes', wide, testid: 'email-inbox-conversation', copyLink: true },
+      });
+      const copy = find('email-inbox-conversation-copy-link');
+      expect(wrapper.findComponent(CopyLinkButton).element, `at wide=${wide}`).toBe(copy.element);
+      expect(iconOnly(copy)).toEqual(iconOnlyNamed('Copy link'));
+      expect(find('email-inbox-conversation-title').element.nextElementSibling).toBe(copy.element);
+      wrapper.unmount();
+    }
+  });
+
+  it('carries no «Copy link» when what is open has no address of its own yet', async () => {
+    const { wrapper } = await mountInbox(PaneTop, { props: { title: 'Correo nuevo', wide: false, testid: 'email-inbox-compose' } });
+    expect(wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
+    wrapper.unmount();
   });
 
   it('takes Android’s Back while it is open, and leaves it once it is gone', async () => {

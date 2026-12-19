@@ -35,7 +35,7 @@ Al registrarlos, cambiar a la vez `apps.py` (`icon` y `navigation`), y sus tests
 
 - `useT`/`useLocale` y `useNow` son copias de los de Mesas (que a su vez copió Impuestos): deberían vivir una
   sola vez en `@erplora/ui/sdk` o `@erplora/ui/components`. Hasta entonces, cada app lleva la suya con sus
-  tests. `useServerTable` y `useLiveList` ya son los comunes del Hub (`base/frontend/lib/`).
+  tests. `useServerTable` y `useLiveList` ya son los de `@erplora/ui/components`.
 - Un selector de color con paleta (`ColorPicker`): el formulario de estación usa un `ion-select` con la
   paleta del módulo viejo y conserva un color propio que viniera de la API.
 
