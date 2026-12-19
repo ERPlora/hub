@@ -10,7 +10,11 @@ import { MANAGER, mountSale, settle } from './mount-sale';
 
 vi.mock('../components/checkout/CheckoutSheet.vue', async () => (await import('./pos-page-stubs')).CHECKOUT_SHEET);
 vi.mock('../components/document/DocumentModal.vue', async () => (await import('./pos-page-stubs')).DOCUMENT_MODAL);
-vi.mock('../../../customer/frontend/components/CustomerSearch.vue', async () => (await import('./pos-page-stubs')).CUSTOMER_SEARCH);
+// Only the search is replaced: the till reads a linked card with the module's own `snapshotOf`.
+vi.mock('../../../customer/frontend/components/CustomerSearch.vue', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import('./pos-page-stubs')).CUSTOMER_SEARCH,
+}));
 
 /** Every test starts on a device that keeps nothing, and the globals a test stubs go with it. */
 export function freshEachTest(): void {
@@ -46,5 +50,11 @@ export async function setup(
     await settle();
     await m.reopen();
   }
-  return { ...m, component, writes, reply, addProduct };
+  /** `customer` (Lucía unless a test says another) chosen in Customers' search, her link to the check answered. */
+  async function chooseCustomer(customer: typeof LUCIA = LUCIA) {
+    reply({ order_id: 'o1', customer_id: customer.customer_id });
+    m.wrapper.findComponent({ name: 'CustomerSearch' }).vm.$emit('update:modelValue', customer);
+    await settle();
+  }
+  return { ...m, component, writes, reply, addProduct, chooseCustomer };
 }

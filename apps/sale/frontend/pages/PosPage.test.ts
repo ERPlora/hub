@@ -120,9 +120,7 @@ describe('PosPage: selling', () => {
   it('a customer chosen with a check open is linked to it', async () => {
     const s = await setup();
     await s.addProduct();
-    s.reply({ order_id: 'o1', customer_id: 'c1' });
-    s.wrapper.findComponent({ name: 'CustomerSearch' }).vm.$emit('update:modelValue', LUCIA);
-    await settle();
+    await s.chooseCustomer();
     expect(s.writes().at(-1)).toEqual(['/api/customer/orders/link', { order_id: 'o1', customer_id: 'c1' }]);
     expect(s.wrapper.findComponent(CartHeading).props('customerName')).toBe('Lucía');
   });
@@ -130,10 +128,8 @@ describe('PosPage: selling', () => {
   it('the till shows the person; the charge keeps the fiscal recipient (the company)', async () => {
     const s = await setup();
     await s.addProduct();
-    s.reply({ order_id: 'o1', customer_id: 'c1' });
     const company = { ...LUCIA, customer_name: 'Ruiz Peluqueros SL', display_name: 'Lucía' };
-    s.wrapper.findComponent({ name: 'CustomerSearch' }).vm.$emit('update:modelValue', company);
-    await settle();
+    await s.chooseCustomer(company);
     expect(s.wrapper.findComponent(CartHeading).props('customerName')).toBe('Lucía');
     s.wrapper.findComponent(PosCart).vm.$emit('prebill');
     await settle();
@@ -144,8 +140,7 @@ describe('PosPage: selling', () => {
 
   it('a customer chosen before the first line is linked when the check opens', async () => {
     const s = await setup();
-    s.wrapper.findComponent({ name: 'CustomerSearch' }).vm.$emit('update:modelValue', LUCIA);
-    await settle();
+    await s.chooseCustomer();
     expect(s.writes()).toEqual([]);
     await s.addProduct();
     expect(s.writes().map((w) => w[0])).toEqual(['/api/sale/orders', '/api/customer/orders/link']);
@@ -244,9 +239,7 @@ describe('PosPage: a check joined with another one (TABLE-F16, SALE-F24)', () =>
   it('the check on screen joined from Tables (on this device or another) is not «closed on another device»: the till shows the one that stays, with its customer (hub#459)', async () => {
     const s = await setup();
     await s.addProduct();
-    s.reply({ order_id: 'o1', customer_id: 'c1' });
-    s.wrapper.findComponent({ name: 'CustomerSearch' }).vm.$emit('update:modelValue', LUCIA);
-    await settle();
+    await s.chooseCustomer();
     expect(s.wrapper.findComponent(CartHeading).props('customerName')).toBe('Lucía');
     // The check that stays has no customer of its own.
     s.reply({ order_id: 'o2', customer_id: null });
@@ -259,6 +252,7 @@ describe('PosPage: a check joined with another one (TABLE-F16, SALE-F24)', () =>
     expect(toastInfo).toHaveBeenCalledWith('That check was joined with another one: the screen shows the joined check.');
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o2');
     expect(s.params('sale.order.get')).toEqual([{ order_id: 'o2' }]);
+    expect(s.params('customer.order.customer')).toEqual([{ order_id: 'o2' }]);
     expect(s.sent().some((c) => c.path === '/api/customer/orders/customer' && c.query.order_id === 'o2')).toBe(true);
     // The absorbed check's customer does not carry over to the one that stays.
     expect(s.wrapper.findComponent(CartHeading).props('customerName')).toBeNull();

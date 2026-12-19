@@ -988,7 +988,7 @@ If it fails: repeating it changes nothing; a notice without an id does not touch
 Involved: CUSTOMER-F16, CUSTOMER-F13, RESERVATION-F22
 
 ### TABLE-F32 Put or remove the customer of a table
-<!-- from WORKBOOK.md sha256:13e40a94e7b1 -->
+<!-- from WORKBOOK.md sha256:c855de847526 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -996,8 +996,9 @@ Steps:
 1. When seating, or in the window of an occupied table (press and hold it on the plan), tap "Assign
    customer" and search the card by name or phone (the search box of Customers, the same one as the
    till's).
-2. The check of the table stays with that card: Sales gets it back when charging. "Remove customer" lets
-   it go.
+2. The check of the table stays with that card: if it is open in Sell, on this device or another one, her
+   name shows there at once, without reloading, and charging with "Invoice" comes already filled in.
+   "Remove customer" lets it go, also from Sell.
 3. The assistant can also seat with a customer: "seat Ana García at table 4, there are 3 of us".
 4. If the card is deleted in Customers, the check stops saying her name; if ERPlora's staff recover it from the
    separate copy, it says it again at once, also on the floor plan and the room that are open.

@@ -821,10 +821,13 @@ Pasos:
    «Aparcarla y abrir», «Eliminarla y abrir» o «Cancelar». La cuenta de una mesa no pregunta nada: sigue
    en su mesa y se abre la otra.
 5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta.
-Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19).
+Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19); mientras está en pantalla, el cliente que
+se le pone o se le quita desde otro sitio (la ventana de su mesa en el plano de sala, otro dispositivo) cambia
+en ella al momento (TABLE-F32).
 Sale: la cuenta sigue abierta con su título; aparcar nunca la anula.
 Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir tiques aparcados»
-apagado no hay botón de aparcar en ningún sitio.
+apagado no hay botón de aparcar en ningún sitio. Si no se puede leer la ficha de su cliente, «No se ha podido
+leer el cliente de la cuenta. Vuelve a elegirlo si la venta lo necesita.» y la cuenta sigue como estaba.
 Implicados: CUSTOMER-F19, TABLE-F11, TABLE-F33
 
 ### SALE-F18 Eliminar una cuenta abierta

@@ -8,19 +8,18 @@
 // «E2E FSW <stamp>», its tables, their checks and kitchen tickets, its product and its customer — is deleted after it.
 import { expect, type Page, test } from '@playwright/test';
 
-import { cleanUp as cleanCustomers, createCard, e2eName, spanishMobile } from './customer-helpers';
+import { createCard, e2eName, spanishMobile } from './customer-helpers';
+import { cleanFloorRun, customerOnTable, floorPlanFromMyApps as fromMyApps, floorPlanOn, setUpFloorRun } from './floor-run-helpers';
 import { api } from './hub-api';
+import type { Product } from './inventory-helpers';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
-import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { addToTill, cleanRoom, cleanSales, linesOf, sendRound, shots, stamp, tillReady } from './sale-helpers';
-import { ownerPage, post, rowAction } from './service-helpers';
+import { addToTill, linesOf, sendRound, shots, stamp, tillReady } from './sale-helpers';
+import { ownerPage, rowAction } from './service-helpers';
 import { A } from './stack';
-import { openApps } from './topbar';
 
 const RUN = stamp();
 const TAG = 'E2E FSW';
-const ZONE = `${TAG} ${RUN}`;
 const CURRENT_CHECK_KEY = 'erplora.sale.pos.currentCheck';
 
 interface Seated {
@@ -47,47 +46,25 @@ const tables = {
   g: { id: '', number: `${RUN}G`, check: '' },
 };
 
-function cleanUp(): void {
-  cleanCustomers();
-  cleanSales();
-  cleanRoom(TAG);
-  cleanInventory();
-}
-
 test.use({ locale: 'en-US' });
 
 test.beforeAll(async ({ browser }) => {
-  cleanUp();
+  cleanFloorRun(TAG);
   const { context } = await ownerPage(browser, '/table/floor-plan');
-  dish = await createProduct(context, { name: `E2E FSW bravas ${RUN}`, sku: `E2E-FSW-${RUN}`, price: 550, tax_category_key: 'restaurant.food' });
-  zoneId = (await post<{ id: string }>(context, '/table/zones', { name: ZONE })).id;
-  for (const table of Object.values(tables)) {
-    table.id = (await post<{ id: string }>(context, '/table/tables', { zone_id: zoneId, number: table.number, capacity: 4 })).id;
-  }
-  for (const table of [tables.a, tables.b, tables.c, tables.d, tables.f, tables.g]) {
-    table.check = (await post<Seated>(context, '/table/sessions/open', { table_id: table.id, guests_count: 2 })).order_id;
-    await post(context, '/sale/orders/add_line', { order_id: table.check, product_id: dish.id, quantity: '1' }, 200);
-  }
+  const seated = [tables.a, tables.b, tables.c, tables.d, tables.f, tables.g];
+  ({ dish, zoneId } = await setUpFloorRun(context, { tag: TAG, stamp: RUN, tables: Object.values(tables), seated }));
   await context.close();
 });
 
 test.afterAll(() => {
-  cleanUp();
+  cleanFloorRun(TAG);
 });
 
 /** The floor plan in service, on the run's zone. */
-async function floorPlan(page: Page): Promise<void> {
-  const floor = shown(page);
-  await floor.locator('[data-testid=table-floor-mode-service]').click();
-  await floor.locator(`[data-testid=table-floor-zone-tab-${zoneId}]`).click();
-}
+const floorPlan = (page: Page) => floorPlanOn(page, zoneId);
 
 /** To the floor plan from «My apps», as a waiter does: the till stays mounted behind it (Ionic keeps the stack). */
-async function floorPlanFromMyApps(page: Page): Promise<void> {
-  const apps = await openApps(page);
-  await apps.locator('[data-testid=apps-launcher-app]', { hasText: 'Tables' }).click();
-  await floorPlan(page);
-}
+const floorPlanFromMyApps = (page: Page) => fromMyApps(page, zoneId);
 
 /** The table tapped on the floor plan, and the till showing its check, with nothing asked about the one it had. */
 async function tapAndSee(page: Page, table: { id: string; number: string; check: string }): Promise<void> {
@@ -155,14 +132,7 @@ test('TABLE-F13, TABLE-F24, SALE-F17: a check taken off its table and seated aga
     await floorPlanFromMyApps(page);
     const card = await createCard(context, { name: e2eName('FSW'), phone: spanishMobile() });
     const seat = await api<{ rows: Seated[] }>(context, A, 'GET', `/table/sessions/by_order?order_id=${tables.c.check}`);
-    await shown(page).locator(`[data-testid=table-floor-tile-${tables.c.id}]`).click({ button: 'right' });
-    const sheet = page.locator('ion-modal[data-testid=table-sheet]');
-    // The till behind has its own customer search: the one of the window is the one nested in it.
-    await sheet.locator('[data-testid=customer-search-trigger]').click();
-    const search = page.locator('ion-modal[data-testid=customer-search-modal][data-parent-ion-modal]');
-    await search.locator('[data-testid=customer-picker-search] input').fill(card.name);
-    await search.locator(`[data-testid=customer-picker-result-${card.id}]`).click();
-    await expect(search).toBeHidden();
+    const sheet = await customerOnTable(page, tables.c.id, card);
     await sheet.locator('[data-testid=table-sheet-action-park]').click();
     await expect(sheet).toBeHidden();
     await shown(page).locator('[data-testid=tab-sessions]').click();
