@@ -138,7 +138,7 @@ OWN_WORDS_ES = [
     ("printing.job.summary", "¿se ha atascado alguna?"),
     ("printing.job.summary", "¿se están imprimiendo bien las comandas?"),
     ("printing.printer.create", "tenemos otra llamada Barra 3 en el puerto 9100"),
-    ("printing.printer.create", "quiero dar de alta otra para la caja"),
+    ("printing.printer.create", "quiero dar de alta otra de tickets"),
     ("printing.printer.create", "conecta una de etiquetas con la IP 192.168.1.60"),
     ("printing.printer.get", "háblame de Barra 3, ¿cómo está?"),
     ("printing.printer.get", "¿qué papel usa Barra 3?"),
