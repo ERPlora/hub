@@ -132,7 +132,6 @@ const OWN_RETRIES_LEFT: Record<string, number> = {
   'cash-register-flows.spec.ts': 1,
   'customer-flows.spec.ts': 2,
   'fix-whatsapp-inbox-template-header-media.spec.ts': 1,
-  'payment-flow.spec.ts': 1,
   'staff-commissions.spec.ts': 2,
   'staff-flows.spec.ts': 1,
   'tax-helpers.ts': 1,
