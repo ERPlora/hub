@@ -89,8 +89,8 @@ NAMED_BY_ITS_ACTION = {
 #: The engine's own reasons, by name (the code, but where one code says different things): a run and the entry of
 #: the step that failed keep the name and its values, and the reason is said when it is read, in the reader's
 #: language (FLOW-F16). None says that the run stopped or went on, nor asks to resume it: the same reason is said of a
-#: step with «If it fails, carry on», and only the History knows which happened. A name never equals a code it does not say whole: a run kept with its words alone
-#: (before names were kept) is said by its code (``say``).
+#: step with «If it fails, carry on», and only the History knows which happened. A name never equals a code it does
+#: not say whole: a run kept with its words alone (before names were kept) is said by its code (``say``).
 REASONS = {
     HIGH_RISK_CODE: HIGH_RISK,
     "flow.not_allowed": NOT_ALLOWED,
