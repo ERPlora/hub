@@ -885,10 +885,13 @@ Pasos:
 3. Toca una mesa con un pedido del QR que espera: deja de parpadear y se abre, sin salir de Vender, una
    ventana con la mesa y su zona («Mesa 4 · Terraza») y cada pedido que espera, como una comanda: su
    total, cuándo llegó («Llegó a las 21:05») y sus platos con sus opciones y su nota. Con permiso de
-   aceptar o rechazar los pedidos de las mesas, **Aceptar** abre la cuenta de la mesa y manda los platos
-   a cocina, y **Rechazar** pregunta antes, porque no se puede deshacer; hecho, «Pedido de la mesa 4
-   aceptado.» (o rechazado) y la ventana se cierra. Si otro dispositivo lo decide antes, la ventana se
-   cierra sola. Nada se sienta al tocarla.
+   aceptar o rechazar los pedidos de las mesas, **Aceptar** abre la cuenta de la mesa, manda los platos
+   a cocina, cierra las dos ventanas y deja en el TPV la cuenta de esa mesa, como al retomarla en
+   **Cuentas abiertas**: si la que estaba en pantalla tiene líneas y no está en una mesa, antes pregunta
+   qué hacer con ella. **Rechazar** pregunta antes, porque no se puede deshacer, y vuelve a
+   «Elegir mesa». Hecho, «Pedido de la mesa 4 aceptado.» (o rechazado). Si en la mesa esperan varios
+   pedidos, su ventana sigue abierta hasta decidir el último. Si otro dispositivo lo decide antes, la
+   ventana se cierra sola. Nada se sienta al tocarla.
 4. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
    pedido que un cliente mandó desde su móvil lleva además «Pedido online».
 5. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta

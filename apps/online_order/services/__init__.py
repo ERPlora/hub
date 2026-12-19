@@ -352,7 +352,7 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
         open_checks = [check.order_id for check in table.checks if check.order_id]
         check_id = into_check(ctx, order, list(order.lines.all()), open_checks[0] if open_checks else None)
     _accepted(ctx, order, check_id, decided_by=_who(ctx))
-    return {"id": order.id, "status": order.status}
+    return {"id": order.id, "status": order.status, "sale_order_id": check_id}
 
 
 @operation(

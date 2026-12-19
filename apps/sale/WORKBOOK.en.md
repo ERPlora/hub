@@ -901,7 +901,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:b4e3c1dfdd4f -->
+<!-- from WORKBOOK.md sha256:8b23c76c6f93 -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -930,10 +930,13 @@ Steps:
 3. Tap a table with an order from its QR that waits: it stops blinking and, without leaving Sell, a
    window opens with the table and its zone ("Table 4 · Terrace") and each order that waits, as an order
    ticket: its total, when it arrived ("Arrived at 9:05 PM") and its dishes with their options and their
-   note. With the permission to accept or reject the tables' orders, **Accept** opens the table's check
-   and sends the dishes to the kitchen, and **Reject** asks first, as it cannot be undone; once done,
-   "Table 4's order accepted." (or rejected) and the window closes. If another device decides it first,
-   the window closes on its own. Nothing is seated by tapping it.
+   note. With the permission to accept or reject the tables' orders, **Accept** opens the table's check,
+   sends the dishes to the kitchen, closes both windows and leaves that table's check at the POS, as when
+   resuming it in **Open checks**: if the one on screen has lines and is not at a table, it first asks
+   what to do with it. **Reject** asks first, as it cannot be undone, and goes back to
+   "Choose table". Once done, "Table 4's order accepted." (or rejected). If several orders wait at the
+   table, its window stays open until the last one is decided. If another device decides it first, the
+   window closes on its own. Nothing is seated by tapping it.
 4. The check's header shows its table ("Table 4") and the button is painted in colour. The check that the order a
    customer sent from their phone opened also carries "Online order".
 5. "Remove from table", in the same window, releases the table without charging: the table is left free
