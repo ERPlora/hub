@@ -90,6 +90,9 @@ describe('ReceiptEmailDialog', () => {
     await s.list({ customer_email: 'ana@example.com', emails: [{ ...QUEUED, status: 'sending' }] });
     expect(s.submit()?.disabled).toBe(true);
     expect(s.hint()).toBeNull();
+    await s.type('');
+    expect(s.submit()?.disabled).toBe(true);
+    expect(s.hint()).toBeNull();
   });
 
   it('sent again after a failure, it does not ask for the email either; with the field emptied it does', async () => {
