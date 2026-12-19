@@ -12,6 +12,9 @@ import {
   DataTable,
   EmptyState,
   StatusPill,
+  tablePaging,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -19,8 +22,6 @@ import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { tablePaging, useServerTable } from '../../../../base/frontend/lib/server-table';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import QuoteNumberingModal from '../components/QuoteNumberingModal.vue';
 import { useLocale, useT } from '../composables/useT';
@@ -45,7 +46,6 @@ const table = useServerTable({
   narrowed: () => Object.keys(quoteFilterQuery(filters.value)).length > 0,
 });
 const { data: result, status, error, refresh } = useLiveList('invoice.quote.list', () => table.query.value as QuoteListIn, () => table.windows.value);
-table.followResult(result);
 const paging = tablePaging(table);
 
 const blocked = computed(() => blockingError(error.value));

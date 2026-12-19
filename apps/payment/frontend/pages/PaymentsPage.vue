@@ -15,6 +15,8 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
@@ -23,8 +25,6 @@ import { computed, ref } from 'vue';
 import CancelPaymentModal from '../components/CancelPaymentModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import PaymentFormModal from '../components/PaymentFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { filterCents, formatDay, formatMoney, paymentMoney, STATUS_TONE, useBusinessMoney } from '../lib/format';
 import type { PaymentListIn, PaymentOut, PaymentStatus } from '../operations';
@@ -85,7 +85,6 @@ const { data: result, status, error, refresh } = useLiveList(
   () => listParams.value,
   () => table.windows.value,
 );
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<PaymentOut>[]>(() => [

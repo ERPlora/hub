@@ -31,4 +31,4 @@ sustituto en la misma PR del puntero.
   la copia de la app (`lib/money.ts` + `components/MoneyInput.vue`) se borró. Servicios, Inventario y Menús lo
   adoptan en la parte 2.
 - **`useT`** (`frontend/composables/`): copia de la de Impuestos, como en el resto de apps; mismo destino
-  (`@erplora/ui/sdk`). `useLiveList` y `useServerTable` ya son los comunes del Hub (`base/frontend/lib/`).
+  (`@erplora/ui/sdk`). `useLiveList` y `useServerTable` ya son los de `@erplora/ui/components`.

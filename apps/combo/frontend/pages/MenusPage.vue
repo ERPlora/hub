@@ -11,6 +11,8 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -19,8 +21,6 @@ import { useRouter } from 'vue-router';
 
 import MenuFormModal from '../components/MenuFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import type { ComboListIn, ComboOut, SupplyKind } from '../operations';
@@ -50,7 +50,6 @@ function onFilters(now: DataTableFilters): void {
 
 const listParams = () => ({ ...query.value, ...table.query.value }) as ComboListIn;
 const { data: result, status, error, refresh } = useLiveList('combo.combo.list', listParams, () => table.windows.value);
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const yesNo = computed(() => [

@@ -1,11 +1,10 @@
 <script setup lang="ts">
 // The bookings still waiting for confirmation, of every day and soonest first (APPOINTMENT-F03): the query that counts
 // them for «N to confirm» and the bell lists them too, so the figure and the rows never disagree.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useLiveAllRows } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
-import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useT } from '../composables/useT';
 import type { AppointmentRow } from '../operations/appointments';
 import AppointmentList from './AppointmentList.vue';

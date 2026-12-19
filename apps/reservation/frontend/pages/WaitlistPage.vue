@@ -14,6 +14,8 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -21,8 +23,6 @@ import { computed, ref, shallowRef } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import WaitlistFormModal from '../components/WaitlistFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatDayInSentence, formatShortDate, formatTime, todayIn } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
@@ -63,7 +63,6 @@ const { data: result, status, error, refresh } = useLiveList(
   () => ({ ...query.value, ...table.query.value }),
   () => table.windows.value,
 );
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const guestOf = (row: { guest_name: string }): string => row.guest_name || t('reservation.erasedCustomer');

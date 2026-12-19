@@ -15,6 +15,8 @@ import {
   EmptyState,
   formatMoney,
   InlineFeedback,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
@@ -31,8 +33,6 @@ import { formatPhone } from '../lib/phoneDisplay';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useCustomerImport } from '../lib/useCustomerImport';
 import { withDescending } from '../lib/listSort';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import type { CustomerListIn, CustomerRow } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -60,7 +60,6 @@ watch([filters, () => money.value?.currency, () => money.value?.decimals], () =>
 /** The search, sort and filters of every window of the list (≤ 100 rows each: `useLiveList`). */
 const query = computed(() => ({ ...filterParams(filters.value, money.value), ...withDescending(list.query.value) }) as CustomerListIn);
 const { data: result, status, error, refresh } = useLiveList('customer.customer.list', () => query.value, () => list.windows.value);
-list.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 

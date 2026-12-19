@@ -11,7 +11,9 @@ import {
   DataTable,
   EmptyState,
   StatusPill,
+  useLiveList,
   useRecordWindow,
+  useServerTable,
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -19,8 +21,6 @@ import { computed, ref, watch } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import RoleFormModal from '../components/RoleFormModal.vue';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { useT } from '../composables/useT';
 import type { RoleListIn, RoleOut } from '../operations/roles';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -60,7 +60,6 @@ const {
   () => ({ ...filterParams(filters.value), ...table.query.value }),
   () => table.windows.value,
 );
-table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 /** The filters with no column of their own, after Members from–to (on its column). */

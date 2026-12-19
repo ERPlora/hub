@@ -9,6 +9,8 @@ import {
   DataTable,
   EmptyState,
   InlineFeedback,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
@@ -18,8 +20,6 @@ import TagFormModal from '../components/TagFormModal.vue';
 import { useConfigRows } from '../lib/useConfigRows';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { withDescending } from '../lib/listSort';
-import { useLiveList } from '../../../../base/frontend/lib/live-list';
-import { useServerTable } from '../../../../base/frontend/lib/server-table';
 import { isThemeColor, THEME_COLORS } from '../lib/colors';
 import type { TagListIn, TagRow } from '../operations/tags';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -45,7 +45,6 @@ const query = computed(
     }) as TagListIn,
 );
 const { data: result, status, error, refresh } = useLiveList('customer.tag.list', () => query.value, () => list.windows.value);
-list.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<TagRow>[]>(() => [
