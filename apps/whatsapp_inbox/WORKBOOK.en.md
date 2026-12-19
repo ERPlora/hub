@@ -81,7 +81,7 @@ When you open one, its thread shows in a panel on top of the list: from there yo
 it, change its status or leave an internal note. Above the list, the warnings about the number.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:24efae8be204 -->
+<!-- from WORKBOOK.md sha256:31665e18843d -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
 name, or the WhatsApp one, or the number), **Phone**, **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
@@ -108,7 +108,10 @@ freely and a bar with **Template**, **Discard** and **Send**, these two only wit
 (**Cancel** and **Add note**). It has no attachments, drafts or assistant: over WhatsApp the Hub only sends text or
 templates. **Discard** and **Cancel** fold it into the line "Write a message…", with the internal note's icon beside
 it, which open it again. With the 24-hour window closed, the composer says so above ("More than 24 hours have passed
-since the customer's last message: WhatsApp only lets you write to them with an approved template.") and only
+since the customer's last message: WhatsApp only lets you write to them with an approved template.") or, if the
+customer has never written because the business wrote to them first, from the phone or with a template, "This customer
+hasn't written to you yet: WhatsApp only lets you write to them first with an approved template. Once they reply, you
+can write to them freely for 24 hours.". In both cases only
 **Template** sends: the reply is read only, with nothing inviting you to write, and what was already written when the
 window closed stays in sight. With the number not connected or to reconnect or without
 erplora.com, the same, and **Template** is off too. An **Internal note** can always be left. Only the owner and the
@@ -393,7 +396,7 @@ Involved: the business's team (the people with access to the inbox), the bell in
 notifications, BASE-F113
 
 ### WHATSAPP_INBOX-F08 Answer from the WhatsApp Business app on the phone
-<!-- from WORKBOOK.md sha256:bdafdefa0bd4 -->
+<!-- from WORKBOOK.md sha256:24ae0e946e98 -->
 Status: done
 Actor: owner
 Screen: Inbox
@@ -401,6 +404,9 @@ Steps:
 1. Answer as always from the WhatsApp Business app on the phone.
 2. The answer shows in the thread as a message from the business, marked "From the phone".
 3. It does not count in **Unread**.
+4. When you write from the phone to someone who has never written to the business, their conversation shows all the same,
+   and the composer says "This customer hasn't written to you yet…": from the Hub only **Template** sends until they
+   reply.
 In: the echo of what the owner writes on the phone, which erplora.com sends.
 Out: the message saved in its conversation; notice `whatsapp_inbox.message.received`.
 If it fails: if it does not arrive, the thread does not show it; the phone still has it.
@@ -938,7 +944,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:c8822b308248 -->
+<!-- from WORKBOOK.md sha256:f49de6e9defe -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -958,7 +964,8 @@ F22, F24, F25): the bold `**like this**` as `*like this*`, the strikethrough wit
 and a heading as a bold line. The bubble shows the text as the customer gets it.
 If it fails: if it cannot even be saved, the composer keeps the text with "Couldn’t send. What you wrote is still
 here.", the reason and **Retry**, which sends it with the same key: more than 24 hours have passed since the
-customer's last message ("More than 24 hours have passed…"), or the number is not connected or
+customer's last message ("More than 24 hours have passed…"), the customer has not written yet ("This customer hasn't
+written to you yet…"), or the number is not connected or
 the Hub does not reach erplora.com (the composer says so before you write). If erplora.com refuses it (number
 blocked…), the bubble says "Not delivered" and its reason; if erplora.com does not have the business's number
 connected, the Hub says so in its own words ("WhatsApp is not connected: connect the number in Settings to send."),

@@ -116,7 +116,8 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
   });
 
   it('after 24 hours only a template is sent: the reply is read only, with nothing inviting to write, and it says why', async () => {
-    const s = await setup({ window_open: false, window_expires_at: '2026-10-14T09:00:00Z' });
+    // The business wrote last: what counts is that the customer did write, however long ago.
+    const s = await setup({ last_message_direction: 'outbound', window_open: false, window_expires_at: '2026-10-14T09:00:00Z' });
     expect(s.find('whatsapp-inbox-composer-closed').text()).toContain('More than 24 hours have passed');
     expect(s.find('whatsapp-inbox-composer-window').exists()).toBe(false);
     expect(s.text()).toMatchObject({ readonly: true, placeholder: '' });
@@ -125,6 +126,23 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     s.text().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
     await flush();
     expect(s.sent()).toEqual([]);
+    expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(false);
+  });
+
+  it.each([
+    [
+      'en',
+      "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved template. Once they reply, you can write to them freely for 24 hours.",
+    ],
+    [
+      'es',
+      'Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle primero con una plantilla aprobada. Cuando conteste podrás escribirle libremente durante 24 horas.',
+    ],
+  ] as const)('a customer who never wrote is said as such (%s), never as 24 hours gone by; only a template is sent', async (locale, notice) => {
+    const s = await setup({ last_inbound_at: null, last_message_direction: 'outbound', window_open: false, window_expires_at: null }, locale);
+    expect(s.find('whatsapp-inbox-composer-closed').text()).toBe(notice);
+    expect(s.text()).toMatchObject({ readonly: true, placeholder: '' });
+    expect(s.send().disabled).toBe(true);
     expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(false);
   });
 
