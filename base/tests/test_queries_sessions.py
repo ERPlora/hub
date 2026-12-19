@@ -23,7 +23,7 @@ __all__ = ["in_business_a"]
 pytestmark = HUB_DB
 
 #: The apps that set the business up: whoever manages them opens them, never an employee.
-SETUP_APPS = {"tax", "pricing", "modifier", "combo", "payment", "schedule", "printing", "website"}
+SETUP_APPS = {"tax", "pricing", "modifier", "combo", "schedule", "printing", "website"}
 FLOOR_APPS = {
     "sale", "cash_register", "table", "kitchen", "reservation", "appointment", "customer", "attendance", "verifactu"
 }
@@ -59,7 +59,6 @@ def test_an_employee_s_menu_has_only_the_screens_of_its_work(make_user):
     assert menu["online_booking"] == ["/online_booking/bookings"]
     assert menu["whatsapp_inbox"] == ["/whatsapp_inbox/inbox"]
     assert menu["task"] == ["/task/tasks", "/task/projects"]
-    assert menu["cart_checkout"] == ["/cart_checkout/carts", "/cart_checkout/orders"]
     assert menu["verifactu"] == [
         "/verifactu/records", "/verifactu/contingency", "/verifactu/events", "/verifactu/recovery"
     ]

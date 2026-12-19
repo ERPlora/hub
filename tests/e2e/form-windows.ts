@@ -18,9 +18,6 @@ export const openNewMenu = (page: Page): Promise<Locator> => pressFor(page, 'com
 /** «New table» (TABLE-F02), from the list of tables. */
 export const openNewTable = (page: Page): Promise<Locator> => pressFor(page, 'table-tables-add', 'table-form');
 
-/** «New payment» (PAYMENT-F02), from the list of payments. */
-export const openNewPayment = (page: Page): Promise<Locator> => pressFor(page, 'payment-payments-add', 'payment-form');
-
 /** «Rectify» (INVOICE-F08), from the invoice on the screen. */
 export const openRectify = (page: Page): Promise<Locator> =>
   presentedDialog(page, 'invoice-rectify', () => pressBarAction(page, 'invoice-document-rectify'));

@@ -493,7 +493,7 @@ class TestTheRepository:
     def test_the_operations_written_short_are_read_whole(self):
         names = {name for operations in qa_assistant.cited_operations(REPO).values() for name in operations}
         assert not [name for name in names if name.startswith(".")]
-        assert {"payment.method.activate", "customer.tag.delete", "table.hold.release"} <= names & registry.keys()
+        assert {"appointment.appointment.complete", "customer.tag.delete", "table.hold.release"} <= names & registry.keys()
 
     def test_the_command_counts_the_flows_it_lists(self, capsys, repo_flows):
         call_command("qa_coverage", assistant=True)

@@ -155,7 +155,7 @@ def test_a_door_a_read_checks_inside_is_never_lent():
 
 
 def test_the_reads_of_a_card_are_its_check_its_preview_and_those_its_marks_name_of_its_own_app():
-    assert [read.name for read in card_reads(registry["payment.method.deactivate"])] == ["payment.method.get"]
+    assert [read.name for read in card_reads(registry["pricing.price_list.deactivate"])] == ["pricing.price_list.get"]
     assert [read.name for read in card_reads(registry["invoice.email.send"])] == [
         "invoice.email.list",
         "invoice.invoice.find",
@@ -164,10 +164,10 @@ def test_the_reads_of_a_card_are_its_check_its_preview_and_those_its_marks_name_
 
 
 def test_whoever_may_not_do_the_write_reads_for_its_card_with_their_own_permissions():
-    """One waiting for a manager's approval, or one who may only approve payments: the card reads as them."""
-    write, read = registry["payment.method.deactivate"], registry["payment.method.get"]
-    approver = dataclasses.replace(only_the_write_s(write), permissions=frozenset({VIEW_HOME, "payment.approve_payment"}))
-    assert for_the_card(approver, write, read) is approver
+    """One waiting for a manager's approval, or one who may only see the prices: the card reads as them."""
+    write, read = registry["pricing.price_list.deactivate"], registry["pricing.price_list.get"]
+    viewer = dataclasses.replace(only_the_write_s(write), permissions=frozenset({VIEW_HOME, "pricing.view"}))
+    assert for_the_card(viewer, write, read) is viewer
 
 
 def test_a_read_of_another_app_asks_for_its_own_permission():
@@ -176,9 +176,9 @@ def test_a_read_of_another_app_asks_for_its_own_permission():
 
 
 def test_a_write_that_names_no_permission_lends_none():
-    write, read = registry["payment.method.deactivate"], registry["payment.method.get"]
+    write, read = registry["pricing.price_list.deactivate"], registry["pricing.price_list.get"]
     nameless = dataclasses.replace(write, permission=None)
-    assert not for_the_card(only_the_write_s(write), nameless, read).has("payment.view_payment")
+    assert not for_the_card(only_the_write_s(write), nameless, read).has("pricing.view")
 
 
 def test_a_card_of_verifactu_lends_nothing():
@@ -198,6 +198,6 @@ def test_a_read_lends_none_of_its_permission_to_another():
 
 
 def test_whoever_may_do_the_write_reads_for_its_card_with_the_write_s_permission():
-    write, read = registry["payment.method.deactivate"], registry["payment.method.get"]
+    write, read = registry["pricing.price_list.deactivate"], registry["pricing.price_list.get"]
     ctx = for_the_card(only_the_write_s(write), write, read)
-    assert ctx.permissions == {VIEW_HOME, "payment.add_payment", "payment.view_payment"}
+    assert ctx.permissions == {VIEW_HOME, "pricing.manage", "pricing.view"}

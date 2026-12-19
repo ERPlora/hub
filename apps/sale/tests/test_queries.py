@@ -643,7 +643,7 @@ CHECKOUT_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / 
 def test_the_typed_preview_declares_its_schema_fields(interface, schema):
     # The till and the checkout read the preview through these TypeScript types (vue-tsc checks them): a field
     # the schema answers and the type does not declare is invisible to them, as the limits' currency was
-    # (hub#1122, as hub#942 in Cart and checkout and Pricing).
+    # (hub#1122, as hub#942 in Pricing).
     assert ts_fields(interface, CHECKOUT_TS) == set(schema.model_fields)
 
 

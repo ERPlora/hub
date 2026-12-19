@@ -1620,11 +1620,6 @@
               "start": "Empezar la pausa"
             }
           },
-          "cart_checkout": {
-            "cart": {
-              "clear": "Vaciar"
-            }
-          },
           "combo": {
             "combo": {
               "renew": "Cambiar los platos"

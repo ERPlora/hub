@@ -156,7 +156,7 @@ def test_a_translation_with_a_dangling_anchor_is_not_written(tmp_path, installed
     assert not en_file(config).exists()
 
 
-# ── date patterns: `OS-AAAAMMDD-NNNN` came back untouched from inline code (cart_checkout, kitchen, task) ──
+# ── date patterns: `OS-AAAAMMDD-NNNN` came back untouched from inline code (kitchen, task) ──
 
 
 @pytest.mark.parametrize("language", ["en", "de"])

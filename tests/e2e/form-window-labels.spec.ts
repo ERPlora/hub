@@ -1,7 +1,7 @@
-// flow: EXPENSE-F11, COMBO-F02, INVOICE-F08, TABLE-F02, PAYMENT-F02, KITCHEN-F22, SERVICE-F21, CUSTOMER-F16, CUSTOMER-F32, BASE-F127
+// flow: EXPENSE-F11, COMBO-F02, INVOICE-F08, TABLE-F02, KITCHEN-F22, SERVICE-F21, CUSTOMER-F16, CUSTOMER-F32, BASE-F127
 // hub#3366 — in a form no field's raised label is covered by, or glued to, what sits above it. An outlined field draws
 // its label over its top edge: in «Edit supplier» of Expenses the label of «Tax ID» sat under the edge of «Name», and
-// the same kind of fault showed earlier in «New payment», «Spend a session», «Erase personal data», «Health and
+// the same kind of fault showed earlier in «Spend a session», «Erase personal data», «Health and
 // allergies» and the window that cancels a kitchen ticket. Measured in Chrome at 390, 834 and 1440, against hub `a`, in
 // those forms and in the windows the other form specs open («New menu», «Rectify», «New table»); «New role», whose
 // first field already keeps a margin of its own, is a control. Every form opens as the spec of its flow opens it
@@ -21,7 +21,7 @@ import { cleanUp as cleanServices, named, post } from './service-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
 
-const APPS = ['tax', 'customer', 'invoice', 'expense', 'inventory', 'combo', 'sale', 'table', 'kitchen', 'payment', 'staff', 'service'];
+const APPS = ['tax', 'customer', 'invoice', 'expense', 'inventory', 'combo', 'sale', 'table', 'kitchen', 'staff', 'service'];
 const SUPPLIER = { name: 'E2E Labels Ferretería Pérez', taxId: 'ZZL3366' };
 const TICKET = 'e2e labels ticket';
 const turnedOn: string[] = [];
@@ -46,7 +46,6 @@ const FORMS: readonly FormUnderTest[] = [
   { key: 'combo-new-menu', path: () => '/combo/menus', open: forms.openNewMenu },
   { key: 'invoice-rectify', path: () => `/invoice/invoices/${made.invoice}`, open: forms.openRectify },
   { key: 'table-new', path: () => '/table/tables', open: forms.openNewTable },
-  { key: 'payment-new', path: () => '/payment/payments', open: forms.openNewPayment },
   {
     key: 'kitchen-ticket-cancel',
     path: () => '/kitchen/tickets',

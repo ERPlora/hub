@@ -35,7 +35,7 @@ def test_each_mode_becomes_what_it_let_a_key_do(database):
     key(old, alias, "Full", mode="full", scopes={})
     key(old, alias, "Read", mode="read", scopes={})
     key(old, alias, "Write", mode="write", scopes={})
-    key(old, alias, "Shop", mode="per_app", scopes={"cart_checkout": ["read", "write"], "tax": ["read"]})
+    key(old, alias, "Shop", mode="per_app", scopes={"customer": ["read", "write"], "tax": ["read"]})
     key(old, alias, "Orders", mode="per_app", scopes={"sale": ["write"], "tax": []})
 
     new = migrate(database, AFTER)
@@ -43,7 +43,7 @@ def test_each_mode_becomes_what_it_let_a_key_do(database):
         "Full": {"*": EVERYTHING},
         "Read": {"*": ["read"]},
         "Write": {"*": WRITING},
-        "Shop": {"cart_checkout": EVERYTHING, "tax": ["read"]},
+        "Shop": {"customer": EVERYTHING, "tax": ["read"]},
         "Orders": {"sale": WRITING},
     }
 
@@ -66,7 +66,7 @@ def test_going_back_gives_every_key_a_mode_and_never_more_than_it_could_do(datab
     key(new, alias, "Write", scopes={"*": WRITING})
     key(new, alias, "Reads and adds", scopes={"*": ["read", "create"]})
     key(new, alias, "Adds", scopes={"*": ["create"]})
-    key(new, alias, "Shop", scopes={"cart_checkout": EVERYTHING, "tax": ["read", "update"], "sale": ["delete"]})
+    key(new, alias, "Shop", scopes={"customer": EVERYTHING, "tax": ["read", "update"], "sale": ["delete"]})
 
     old = migrate(database, BEFORE)
     kept = {row.name: (row.mode, row.scopes) for row in old.get_model("base", "ApiKey").objects.using(alias).all()}
@@ -76,5 +76,5 @@ def test_going_back_gives_every_key_a_mode_and_never_more_than_it_could_do(datab
         "Write": ("write", {}),
         "Reads and adds": ("read", {}),
         "Adds": ("per_app", {}),
-        "Shop": ("per_app", {"cart_checkout": ["read", "write"], "tax": ["read"]}),
+        "Shop": ("per_app", {"customer": ["read", "write"], "tax": ["read"]}),
     }

@@ -58,7 +58,7 @@ def test_every_app_and_language_is_read():
 
 
 def test_the_readme_of_each_app_is_read_too():
-    assert {"apps/reservation/README.md", "apps/cart_checkout/README.md"} <= set(manuals())
+    assert {"apps/reservation/README.md", "apps/table/README.md"} <= set(manuals())
 
 
 @pytest.mark.parametrize("manual", sorted(set(manuals()) - SAYS_WHAT_IT_STAYS_FOR))

@@ -218,15 +218,14 @@ describe('the data a step can insert', () => {
 
   it('what a step leaves inside an object, by its path, each right after its object (FLOW-F11, hub#963)', () => {
     // The catalog answers the paths the engine resolves (`step_data`), a list's insides never among them.
-    const add = { name: 'cart_checkout.item.add', kind: 'command', app: 'cart_checkout', app_name: 'Cart', description: '', fields: [], outputs: ['item', 'item.unit_price', 'item.line_total', 'removed', 'cart', 'cart.total_amount'] };
-    const steps: Step[] = [{ id: 's1', kind: 'command', operation: 'cart_checkout.item.add', params: {} }];
-    expect(dataChoices(steps, 1, null, { off_apps: [], events: [], actions: [add] } as CatalogOut)).toEqual([
-      { path: 'steps.s1.item', group: 's1', example: undefined },
-      { path: 'steps.s1.item.unit_price', group: 's1', example: undefined },
-      { path: 'steps.s1.item.line_total', group: 's1', example: undefined },
-      { path: 'steps.s1.removed', group: 's1', example: undefined },
-      { path: 'steps.s1.cart', group: 's1', example: undefined },
-      { path: 'steps.s1.cart.total_amount', group: 's1', example: undefined },
+    const find = { name: 'invoice.invoice.by_source', kind: 'query', app: 'invoice', app_name: 'Invoicing', description: '', fields: [], outputs: ['found', 'invoice', 'invoice.number', 'invoice.total_amount', 'sale_number'] };
+    const steps: Step[] = [{ id: 's1', kind: 'query', operation: 'invoice.invoice.by_source', params: {}, result: 'first' }];
+    expect(dataChoices(steps, 1, null, { off_apps: [], events: [], actions: [find] } as CatalogOut)).toEqual([
+      { path: 'steps.s1.found', group: 's1', example: undefined },
+      { path: 'steps.s1.invoice', group: 's1', example: undefined },
+      { path: 'steps.s1.invoice.number', group: 's1', example: undefined },
+      { path: 'steps.s1.invoice.total_amount', group: 's1', example: undefined },
+      { path: 'steps.s1.sale_number', group: 's1', example: undefined },
     ]);
   });
 

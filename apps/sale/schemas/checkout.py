@@ -161,6 +161,7 @@ class CompleteIn(ChargeLinesIn):
     payments: list[PaymentIn] = Field(
         default_factory=list,
         max_length=MAX_PAYMENTS,
+        title=gettext_noop("Payments"),
         description="The tenders; none = all in cash, exact amount.",
     )
     document_type: DocumentType | None = Field(

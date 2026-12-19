@@ -100,14 +100,14 @@ class TestTheDocument:
         published = {name for name, op in operation_registry.items() if op.expose_api}
         assert {op["operationId"] for op in operations} <= published
         assert not any(path.startswith(("/api/keys", "/api/approvals", "/api/api-docs", "/api/people")) for path in document["paths"])
-        assert "/api/cart_checkout/carts" in document["paths"]
+        assert "/api/task/tasks" in document["paths"]
         assert document["components"]["securitySchemes"] == {"ApiKey": {"type": "http", "scheme": "bearer"}}
         assert document["security"] == [{"ApiKey": []}]
         assert all("security" not in op for op in operations)
         assert set(answer) == {"document", "apps"}
         assert {app["id"] for app in answer["apps"]} == {tag for op in operations for tag in op["tags"]}
-        carts = document["paths"]["/api/cart_checkout/carts"]["get"]
-        assert carts["description"] == operation_registry["cart_checkout.cart.list"].ai["description"]
+        tasks = document["paths"]["/api/task/tasks"]["get"]
+        assert tasks["description"] == operation_registry["task.task.list"].ai["description"]
 
     def test_only_the_schemas_its_routes_use(self, client, olga):
         document = self.document(client)["document"]
@@ -119,9 +119,9 @@ class TestTheDocument:
         assert "#/components/schemas/" in text
 
     def test_an_app_the_plan_does_not_give_is_not_in_it(self, client, olga, monkeypatch):
-        monkeypatch.setattr(entitlement, "blocked_apps", lambda scope: frozenset({"cart_checkout"}))
+        monkeypatch.setattr(entitlement, "blocked_apps", lambda scope: frozenset({"task"}))
         document = self.document(client)["document"]
-        assert not any(path.startswith("/api/cart_checkout/") for path in document["paths"])
+        assert not any(path.startswith("/api/task/") for path in document["paths"])
         assert any(path.startswith("/api/tax/") for path in document["paths"])
 
 

@@ -686,7 +686,7 @@ pago del papel (SALE-F39), fuera del bloque fiscal.
   el TPV (ERPlora no habla con el datáfono).
 - No ajusta la autorización de la tarjeta antes del cierre del lote, no retiene la comisión de la tarjeta sobre la
   propina y no paga a una tarjeta del empleado.
-- No pone propina en los pedidos en línea (`cart_checkout` no cobra en línea).
+- No pone propina en los pedidos en línea.
 - No cobra un cargo de servicio obligatorio (es precio con IVA, ver arriba).
 - No reparte por categoría de producto ni por el puesto fichado ese día: manda el rol de la ficha de Personal.
 - No reparte por servicio (comida, cena) ni por tique: el reparto es del día del negocio, como el bote de toda la vida.

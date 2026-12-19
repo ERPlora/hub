@@ -46,7 +46,7 @@ def test_a_query_is_read_whatever_its_verb():
         ("customer.customer.delete", DELETE),
         ("pricing.price_item.remove", DELETE),
         ("appointment.appointment.bulk_delete", DELETE),
-        ("cart_checkout.customer.erase", DELETE),
+        ("customer.customer.erase", DELETE),
     ],
 )
 def test_a_command_is_what_its_verb_says(name, action):

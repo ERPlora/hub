@@ -49,7 +49,6 @@ def test_a_break_and_every_write_that_takes_no_data_say_what_they_do():
         "base.device.prune": ("Quitar los dispositivos sin usar", "Remove the unused devices"),
         "base.failed_event.retry_all": ("Reintentar todos los eventos caídos", "Retry all failed events"),
         "base.profile.avatar_remove": ("Quitar la foto del perfil", "Remove the profile photo"),
-        "cart_checkout.cart.cleanup_expired": ("Limpiar los carritos caducados", "Clean up the expired carts"),
         "cash_register.session.auto_close": (
             "Cerrar las sesiones que debían cerrarse solas",
             "Close the sessions due to close by themselves",
@@ -87,4 +86,4 @@ def test_the_guardrail_catches_a_write_with_no_data_that_says_a_shared_verb():
     assert said_alone([bare], {"en": {}, "es": {}}) == ["en: demo.item.remove", "es: demo.item.remove"]
     assert said_alone([bare], {"en": {"demo.item.remove": "Remove it"}, "es": {"demo.item.remove": "Quitarlo"}}) == []
     # A write that takes data names what it acts on in its line: it may say a shared verb.
-    assert said_alone([get("cart_checkout.item.remove")], {"en": {}, "es": {}}) == []
+    assert said_alone([get("pricing.price_item.remove")], {"en": {}, "es": {}}) == []

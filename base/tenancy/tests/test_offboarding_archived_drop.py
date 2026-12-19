@@ -24,10 +24,8 @@ from base.tenancy.tests.test_offboarding import (
     fresh,
     one_card_sale,
     one_cash_movement,
-    one_payment,
     one_record,
     one_sale,
-    one_shop_order,
     run_pass,
 )
 from control.models.dumps import HubDump
@@ -51,9 +49,7 @@ def archived(endpoint: str, bucket: str) -> dict:
 def every_document():
     one_sale()
     one_record()
-    one_payment()
     one_cash_movement()
-    one_shop_order()
     one_card_sale()
 
 

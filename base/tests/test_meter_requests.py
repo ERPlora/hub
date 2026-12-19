@@ -23,7 +23,7 @@ from base.tenancy import connections as tenancy_connections
 from base.tenancy import identity, limits
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
-from base.tests.test_api_keys import CARTS, bearer, create, get, host
+from base.tests.test_api_keys import TASKS, bearer, create, get, host
 from base.tests.test_internal import signed
 from control.models.hubs import Hub
 
@@ -308,7 +308,7 @@ def test_an_api_key_is_no_person(client, hub_a):
     monkeypatched_seen = dict(meter._seen)
     meter._seen.clear()
 
-    answered = get(client, host(hub_a), CARTS, **bearer(token))
+    answered = get(client, host(hub_a), TASKS, **bearer(token))
 
     assert answered.status_code == 200
     assert monkeypatched_seen  # the admin who made it, seen

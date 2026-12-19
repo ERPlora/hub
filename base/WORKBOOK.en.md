@@ -686,7 +686,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:9e37dd77b97a -->
+<!-- from WORKBOOK.md sha256:3ef1e840617e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -694,9 +694,9 @@ Steps:
   1. In "My apps", one tile per app this person can open, with its icon and its name (if it does not
      fit, the whole name shows on hover). An app shows if their role lets them open at least one of its screens. An
      employee has the ones of their daily work: Sales & POS, Cash register, Tables, Kitchen, Reservations, Online
-     booking, Appointments, Customers, Inventory, Invoicing, VeriFactu, Services, Staff, Time clock, Tasks, Cart &
-     Checkout and the WhatsApp inbox, and Automations to answer what an automation asks them. The ones that set up the
-     business (Taxes, Price Lists, Modifiers, Menus and combos, Payments, Schedules, Printing and Website) belong to
+     booking, Appointments, Customers, Inventory, Invoicing, VeriFactu, Services, Staff, Time clock, Tasks and the
+     WhatsApp inbox, and Automations to answer what an automation asks them. The ones that set up the
+     business (Taxes, Price Lists, Modifiers, Menus and combos, Schedules, Printing and Website) belong to
      whoever manages them: the employee does not have them, even though the till and the assistant keep using what
      they read from them.
   2. The ones opened most in this browser go first.
@@ -736,7 +736,7 @@ any button), in a fresh load of the page, which already brings the new version; 
 the server does not answer (offline or on a flaky network), the person stays where they were and a notice says
 "Could not open Reservations. Check the connection and try again." ("that page" when the screen is not an app's), with
 "Retry", which tries again and opens it as soon as the server answers.
-Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CART_CHECKOUT-F01, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PAYMENT-F01, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PAYMENT-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
+Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 See the apps' panels on the Home
 <!-- from WORKBOOK.md sha256:07e35cd5e05a -->
@@ -3304,7 +3304,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:38cd10ea530c -->
+<!-- from WORKBOOK.md sha256:2546fe6685a7 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3344,12 +3344,12 @@ Steps:
      said), and a colour shows with its code and its swatch beside it, as in its form ("Colour: #800080 ●"). A text
      that is the internal code of a record never shows: if the card cannot name it, it leaves it out; nor does the
      reference the assistant makes up to ask for the same thing again (when setting a table aside). If
-     the action names its own currency, the amount shows in it and with its decimals, as in Stripe or Square: a
-     payment in dollars says "$15.00", and in yen, without decimals; a currency that does not exist is not made up:
+     the action names its own currency, the amount shows in it and with its decimals, as in Stripe or Square: an
+     amount in dollars says "$15.00", and in yen, without decimals; a currency that does not exist is not made up:
      if the action no longer takes it in its data, no card shows (see "If it fails"); otherwise the amount shows as
      written and the action refuses it when it runs. If the action is done on something that has
-     its own currency, the amount shows in that one: adding a line to a cart in dollars says "$12.50", and setting a
-     price on a price list in yen, "¥1,500"; if that cannot be read (it does not exist or whoever asks cannot see it),
+     its own currency, the amount shows in that one: setting a price on a price list in dollars says "$12.50", and on
+     one in yen, "¥1,500"; if that cannot be read (it does not exist or whoever asks cannot see it),
      the amount shows as written and the action decides. Every amount of a card is written the same way, on top or
      inside a datum that groups others: "$1.50" in both, never "US$1.50" beside it. One of "What will happen" that its app gives
      in another currency shows in its own: rectifying an invoice issued in euros says "Total: -€121.00" even though the business now charges in złoty, and
@@ -3422,8 +3422,8 @@ Steps:
      ("Rectifying invoice: other causes (R4)", not "R4"); and a record, by its name when its app lets whoever asks read it ("Person: Eva
      Gil"): otherwise the card leaves it out, never by its code. Whoever may do the action reads what the card looks up
      in that action's app even when their role does not let them see its list, as whoever may change a record sees it
-     on its page: with a role that records payments without seeing them, "deactivate the bbva account" shows
-     "Deactivate in Payments: Cuenta BBVA 4821"; what belongs to another app is read with what that app lets them, or
+     on its page: with a role that changes price lists without seeing them, "deactivate the Mayorista price list" shows
+     "Deactivate in Price Lists: Mayorista"; what belongs to another app is read with what that app lets them, or
      with the permission the action takes it with. Only an action that changes data lends its permission, never a list
      or a query, and VeriFactu's cards always read with the person's own permissions. What the action also does
      inside is not lent either: converting a quote issues its invoice, so a role that only makes quotes gets no card.
@@ -3442,8 +3442,7 @@ Steps:
      same one its app calls it by, never a technical name. An action of the platform itself is named by the screen where
      it is done, for example "Change in Settings" or "Delete in Files". Each action shows with its own verb, never a
      generic one: rectifying an invoice says "Rectify in Invoicing". Two actions with the same name in two apps each
-     say what they do: emptying a cart says "Clear in Cart & Checkout", removing one of its lines "Remove in Cart &
-     Checkout" and taking a product's route away in the kitchen "Clear in Kitchen"; a cash count says "Register count
+     say what they do: taking a product's route away in the kitchen says "Clear in Kitchen"; a cash count says "Register count
      in Cash register" and cash brought in or taken out "Register movement in Cash register", as their screens do,
      never "Add"; and VeriFactu's live test, as its buttons do, "Test the connection in VeriFactu" and "Create test
      invoice in VeriFactu", never "Run" or "Create". An action that carries no datum to show says only its action and
@@ -3856,15 +3855,15 @@ told of at its time is told again, and the same answer never counts twice.
 Involved: BASE-F10, BASE-F40, BASE-F108, BASE-F112, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
 
 ### BASE-F109 Delete a deleted business after its 90 days
-<!-- from WORKBOOK.md sha256:26b54f38b699 -->
+<!-- from WORKBOOK.md sha256:c3a05a293544 -->
 Status: done
 Actor: nobody: the Hub does it by itself, nobody presses anything
 Screen: None; the business's address goes on saying "This hub is no longer available."
 Steps:
   1. A business deleted on erplora.com (HUBS-F18, HUBS-F20) reaches its 90 days. Until then its database stays intact
      and it can be restored.
-  2. The Hub checks whether it keeps documents: sales, invoices, VeriFactu records, payments, cash movements, shop
-     orders or a customer's purchases, in any status and even with the app turned off. If it keeps any and they cannot
+  2. The Hub checks whether it keeps documents: sales, invoices, VeriFactu records, cash movements or a customer's
+     purchases, in any status and even with the app turned off. If it keeps any and they cannot
      be archived yet (there is no fiscal archive, or a VeriFactu record awaits the AEAT's answer), it stops: the
      business stays deleted, with its database, and is checked again the next day.
   3. It makes the final copy of its data, kept for 90 days in the copies store; if it already has one less than a day

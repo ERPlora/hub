@@ -30,8 +30,7 @@ import { useSaasPass } from './saas-pass';
 /** The verb of each action a card or a receipt names, base's catalogue; another one is «Do this». */
 const ACTIONS: Readonly<Record<string, string>> = en.base.assistant.card.actions;
 
-/** The verb of a write whose action's verb does not say what it does: emptying a cart (`cart_checkout.cart.clear`) is
- *  not taking a route away, Kitchen's `clear`, nor a cash count adding anything. */
+/** The verb of a write whose action's verb does not say what it does: a cash count adds nothing. */
 const OPERATIONS: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>> =
   en.base.assistant.card.operations;
 

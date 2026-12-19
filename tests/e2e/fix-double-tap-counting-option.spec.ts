@@ -4,7 +4,7 @@
 // as two taps on a product of the till or on the «+» of a quantity do. By touch, a double tap on it counts two.
 import { expect, test } from '@playwright/test';
 
-import { post } from './cart-checkout-helpers';
+import { post } from './signed-in';
 import { touchTwice } from './click-landing';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { hostPage, login } from './login';

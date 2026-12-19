@@ -270,14 +270,16 @@ export function workerCalls(flowId: string): void {
   });
 }
 
-/** The first step of an automation that adds a line to a cart of its own (`<prefix>-<stamp>`, made here): two of a
- *  product at 12.50, so the line's total and the cart's after it are 25.00 (`cart_checkout.item.add`). */
-export async function addToANewCart(context: BrowserContext, prefix: string): Promise<{ id: string; kind: 'command'; operation: string; params: Record<string, unknown> }> {
-  const session = `${prefix}-${Date.now().toString(36)}`;
-  const cart = await api<{ id: string }>(context, A, 'POST', '/cart_checkout/carts', { session_token: session });
-  expect(cart.status, JSON.stringify(cart.data)).toBe(201);
-  const line = { session_token: session, product_ref: 'p-1', product_name: 'Champú', quantity: '2', unit_price: 1250 };
-  return { id: 's1', kind: 'command', operation: 'cart_checkout.item.add', params: line };
+/** The first step of an automation that finds a sale charged here by its key (`<prefix>-<stamp>`, charged now): two
+ *  of a product at 12.50, so the sale's total is 25.00 (`sale.sale.by_idempotency_key`). The product is named
+ *  «E2E FlowSale …»: a charged sale keeps it. */
+export async function findAChargedSale(context: BrowserContext, prefix: string): Promise<{ id: string; kind: 'query'; operation: string; params: Record<string, unknown> }> {
+  const key = `${prefix}-${Date.now().toString(36)}`;
+  const product = await api<{ sku: string }>(context, A, 'POST', '/inventory/products', { name: `E2E FlowSale ${key}`, sku: key.toUpperCase(), price: 1250, tax_category_key: 'product.generic' });
+  expect(product.status, JSON.stringify(product.data)).toBe(201);
+  const sale = await api(context, A, 'POST', '/sale/sales', { idempotency_key: key, lines: [{ product: product.data.sku, quantity: '2' }], payments: [{ method: 'card' }] });
+  expect(sale.status, JSON.stringify(sale.data)).toBe(201);
+  return { id: 's1', kind: 'query', operation: 'sale.sale.by_idempotency_key', params: { idempotency_key: key } };
 }
 
 /** On the editor of a saved automation: everything its steps need granted at once, then switched on and saved. */

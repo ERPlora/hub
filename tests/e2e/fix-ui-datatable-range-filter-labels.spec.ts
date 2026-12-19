@@ -1,11 +1,11 @@
 // flow: UI DataTable range labels — the two ends of a range filter say which column they filter (hub#110): «From» /
-// «To» («Desde» / «Hasta») alone would not tell two ranges of one list apart (Payments: Date and Amount). A date
+// «To» («Desde» / «Hasta») alone would not tell two ranges of one list apart (Invoices: Total and Date). A date
 // range's ends are the app's day fields, picked in its calendar: read-only boxes that say «From» / «To» as their
 // label, not as an example text. As in the market (Shopify, Odoo),
 // a range filter carries the name of its field, in English and in Spanish. Behind the funnel (a `filterable` list
 // such as Invoices, and every list on a phone) each range has its column as a title, said once, «From» / «To» below
 // it. The ends keep their widths and nothing runs past the row, the panel or the sheet.
-// Payments and Orders are `filterable`: their ranges are measured in their panels at every size. No list with a range
+// Invoices is `filterable`: its ranges are measured in its panel at every size. No list with a range
 // keeps the filter row on a desk: the column heading a range in the row and the ends' widths there are covered by
 // ui's Vitest (`DataTable.filters.test.ts` and `DataTable.visual.test.ts`); this spec measures the panel and the sheet.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -32,20 +32,6 @@ interface List {
   table: string;
   ranges: Range[];
 }
-const ORDERS: List = {
-  path: '/cart_checkout/orders',
-  table: 'cart-checkout-orders',
-  ranges: [{ column: { en: 'Total', es: 'Total' }, ends: ['total_amount_from', 'total_amount_to'], field: 'text' }],
-};
-// Two ranges in one list: a date range and an amount, behind the funnel as in the old list.
-const PAYMENTS: List = {
-  path: '/payment/payments',
-  table: 'payment-payments',
-  ranges: [
-    { column: { en: 'Date', es: 'Fecha' }, ends: ['payment_date_from', 'payment_date_to'], field: 'day' },
-    { column: { en: 'Amount', es: 'Importe' }, ends: ['amount_from', 'amount_to'], field: 'text' },
-  ],
-};
 const INVOICES: List = {
   path: '/invoice/invoices',
   table: 'invoice-list',
@@ -150,7 +136,7 @@ for (const size of SIZES) {
     for (const language of ['en', 'es'] as const) {
       const { context, page } = await signedIn(browser, size, language);
       try {
-        for (const list of [ORDERS, PAYMENTS, INVOICES]) {
+        for (const list of [INVOICES]) {
           await page.goto(`${A}${list.path}`);
           await expect(page.locator('html')).toHaveAttribute('lang', language === 'es' ? /^es/ : /^en/);
           const scope = await filters(page, list);
@@ -178,7 +164,7 @@ for (const size of SIZES) {
           const headings = Object.values(measured).map((own) => own.heading);
           expect(new Set(headings).size, `${language} ${list.path}: one heading per range`).toBe(headings.length);
           record(`${KEY}-${size.label}-${language}-${list.table}`, { area: { x: area.x, width: area.width }, measured });
-          const name = list === PAYMENTS && language === 'en' ? `${KEY}-${size.label}` : `${KEY}-${size.label}-${language}-${list.table}`;
+          const name = language === 'en' ? `${KEY}-${size.label}` : `${KEY}-${size.label}-${language}-${list.table}`;
           await page.screenshot({ path: shot(name) });
         }
       } finally {

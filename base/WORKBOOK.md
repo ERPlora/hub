@@ -654,9 +654,9 @@ Pasos:
   1. En «Mis apps», una baldosa por app que esta persona puede abrir, con su icono y su nombre (si no
      cabe, el nombre entero sale al pasar por encima). Una app sale si su rol le deja abrir al menos una de sus
      pantallas. Un empleado tiene las de su trabajo diario: Ventas / TPV, Caja, Mesas, Cocina, Reservas, Reservas
-     online, Citas, Clientes, Inventario, Facturación, VeriFactu, Servicios, Personal, Control horario, Tareas,
-     Carrito y pago y la Bandeja de WhatsApp, y Automatizaciones para contestar lo que le pregunta una automatización.
-     Las que configuran el negocio (Impuestos, Tarifas, Suplementos, Menús y combos, Pagos, Horarios, Impresión y
+     online, Citas, Clientes, Inventario, Facturación, VeriFactu, Servicios, Personal, Control horario, Tareas
+     y la Bandeja de WhatsApp, y Automatizaciones para contestar lo que le pregunta una automatización.
+     Las que configuran el negocio (Impuestos, Tarifas, Suplementos, Menús y combos, Horarios, Impresión y
      Página web) son de quien las gestiona: el empleado no las tiene, aunque el TPV y el asistente sigan usando lo que
      leen de ellas.
   2. Las más abiertas en este navegador van primero.
@@ -700,7 +700,7 @@ trae la versión nueva; nunca se queda el toque sin hacer nada. Si el servidor n
 inestable), la persona se queda donde estaba y un aviso dice «No se ha podido abrir Reservas. Comprueba la conexión e
 inténtalo de nuevo.» («esa página» si la pantalla no es de una app), con «Reintentar», que vuelve a probar y la abre
 en cuanto el servidor responde.
-Implicados: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CART_CHECKOUT-F01, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PAYMENT-F01, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PAYMENT-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
+Implicados: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 Ver los paneles de las apps en Inicio
 Estado: hecho
@@ -3223,11 +3223,11 @@ Pasos:
      su muestra al lado, como en su formulario («Color: #800080 ●»). Un texto que es un código interno de un registro
      nunca sale: si la tarjeta no puede nombrarlo, lo deja fuera; tampoco la referencia que el asistente inventa para
      pedir otra vez lo mismo (al apartar una mesa). Si la
-     acción nombra su propia moneda, sale en ella y con sus decimales, como en Stripe o Square: un pago en dólares dice
+     acción nombra su propia moneda, sale en ella y con sus decimales, como en Stripe o Square: un importe en dólares dice
      «15,00 $», y en yenes, sin decimales; una moneda que no existe no se inventa: si la acción ya no la acepta en sus
      datos, no sale tarjeta (ver «Si falla»); si no, el importe sale tal como se escribió y la acción la rechaza al
      ejecutarse. Si la acción se hace sobre algo que tiene su propia moneda, sale en
-     la de eso: añadir una línea a un carrito en dólares dice «12,50 $», y poner un precio en una tarifa en yenes,
+     la de eso: poner un precio en una tarifa en dólares dice «12,50 $», y en una en yenes,
      «1.500 ¥»; si eso no se puede leer (no existe o quien pregunta no puede verlo), el importe sale tal como se
      escribió y lo decide la acción. Todos los importes de una tarjeta se escriben igual, arriba o dentro de un dato
      que agrupa otros: «1,50 $» en los dos, nunca «1,50 US$» al lado. Uno de «Lo que va a pasar» que su app da en otra moneda sale en la
@@ -3307,7 +3307,7 @@ Pasos:
      un registro, por su nombre cuando su app deja leerlo a quien pregunta («Persona: Eva Gil»): si no, la tarjeta
      no lo pone, nunca por su código. Quien puede hacer la acción lee lo que la tarjeta busca en la app de esa acción
      aunque su rol no le deje ver su lista, como quien puede cambiar un registro lo ve en su ficha: con un rol que
-     registra pagos sin verlos, «desactiva la cuenta bbva» saca «Desactivar en Pagos: Cuenta BBVA 4821»; lo de otra
+     cambia tarifas sin verlas, «desactiva la tarifa Mayorista» saca «Desactivar en Tarifas: Mayorista»; lo de otra
      app lo lee con lo que esa app le deje o con el permiso con que la acción lo toma. Solo presta su permiso una
      acción que cambia datos, nunca una lista ni una consulta, y las tarjetas de VeriFactu leen siempre con los
      permisos de la persona. Lo que la acción hace además por dentro tampoco se presta: convertir un presupuesto emite
@@ -3325,8 +3325,7 @@ Pasos:
      técnico. Una acción de la propia plataforma se nombra por la pantalla donde se hace, por ejemplo «Cambiar en
      Ajustes» o «Borrar en Archivos». Cada acción sale con su propio verbo, nunca con uno genérico: rectificar una
      factura dice «Rectificar en Facturación». Dos acciones que se llaman igual en dos apps dicen cada una lo que
-     hace: vaciar un carrito dice «Vaciar en Carrito y pago», quitar una de sus líneas «Quitar en Carrito y pago» y
-     quitar la ruta de un producto en la cocina «Quitar en Cocina»; un arqueo dice «Registrar arqueo en Caja» y una
+     hace: quitar la ruta de un producto en la cocina dice «Quitar en Cocina»; un arqueo dice «Registrar arqueo en Caja» y una
      entrada o salida de efectivo «Registrar movimiento en Caja», como sus pantallas, nunca «Añadir»; y la prueba en
      vivo de VeriFactu, como sus botones, «Probar la conexión en VeriFactu» y «Crear factura de prueba en VeriFactu»,
      nunca «Ejecutar» ni «Crear». Una acción que no lleva ningún dato que enseñar dice solo su acción y su app, acabada
@@ -3731,8 +3730,8 @@ Pantalla: Ninguna; la dirección del negocio sigue diciendo «Este hub ya no est
 Pasos:
   1. Un negocio eliminado en erplora.com (HUBS-F18, HUBS-F20) cumple 90 días. Hasta ese momento su base de datos se
      queda intacta y se puede recuperar.
-  2. El Hub mira si guarda documentos: ventas, facturas, registros de VeriFactu, cobros, movimientos de caja, pedidos
-     de la tienda o compras de un cliente, en cualquier estado y aunque la app esté apagada. Si guarda alguno y aún no
+  2. El Hub mira si guarda documentos: ventas, facturas, registros de VeriFactu, movimientos de caja o compras de un
+     cliente, en cualquier estado y aunque la app esté apagada. Si guarda alguno y aún no
      se pueden archivar (no hay archivo fiscal, o un registro de VeriFactu espera la respuesta de la AEAT), se detiene:
      el negocio sigue eliminado, con su base de datos, y lo vuelve a mirar al día siguiente.
   3. Hace la copia final de sus datos, que se guarda 90 días en el almacén de copias; si ya tiene una de menos de un
@@ -4789,7 +4788,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Qué abre cada rol (skill `market-decision`, 2026-11-21): una entrada de trabajo diario se abre con el permiso que
   usa quien atiende (vender, cobrar, la caja, las mesas, la cocina, las reservas, la agenda, los clientes, fichar);
   una de configurar (ajustes, catálogos de estaciones, zonas, mesas, grupos, etiquetas y campos, series y emisor,
-  franjas de reservas) y las apps de configurar el negocio (Impuestos, Tarifas, Suplementos, Menús y combos, Pagos,
+  franjas de reservas) y las apps de configurar el negocio (Impuestos, Tarifas, Suplementos, Menús y combos,
   Horarios, VeriFactu, Impresión y Página web) se abren con el permiso que las cambia, no con el de leer que necesita
   el TPV. Automatizaciones se abre con `flow.answer`: ahí contesta cada persona lo que le pregunta una automatización
   (FLOW-F29).
@@ -5167,7 +5166,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   la lectura de la Bandeja de correo; test: `base/tests/test_paced_by_use.py`. Hoy son por demanda todas
   las del Hub: la cola de VeriFactu y las tres de cada minuto de Automatizaciones, las de cada 5 minutos de Caja (el
   cierre automático), del correo de las facturas y de la bandeja de WhatsApp, las de cada 15 minutos de Control
-  horario (las jornadas olvidadas), Carritos (la caducidad) y Reservas (las pendientes que nadie confirmó), y las de
+  horario (las jornadas olvidadas) y Reservas (las pendientes que nadie confirmó), y las de
   cada hora de Automatizaciones (la poda del historial), Impresión (la de la cola), Servicios (las sesiones reservadas
   sin cobrar) y Mesas (las retenciones vencidas); la respuesta de su `pending` es
   `base.schemas.scheduler.PendingOut`. La
@@ -5237,9 +5236,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   El símbolo solo, para el papel que compone la app del dispositivo, lo da `base.business.currency_symbol(currency,
   language)`: el de CLDR en ese idioma («€»; «$» y «£» en inglés; «US$» en español; el código cuando CLDR no tiene
   otro), que Impresión pone en cada documento que imprime (hub#2920).
-  Ventas, Facturación, Inventario, Tarifas, Impresión, Pagos y
-  Carrito y pago la leen con `base.operations.business_currency(ctx.scope)`, sin copia propia (las `business_currency(ctx)`
-  de `apps/sale/queries/business.py` y `apps/cart_checkout/queries/reads.py` solo la llaman); en pantalla, Pagos, Carrito y pago,
+  Ventas, Facturación, Inventario, Tarifas e
+  Impresión la leen con `base.operations.business_currency(ctx.scope)`, sin copia propia (la `business_currency(ctx)`
+  de `apps/sale/queries/business.py` solo la llama); en pantalla,
   Clientes, Menús y combos, Citas y la vista previa de Reserva online la leen con `useBusinessMoney` (ninguna fija
   una moneda; la ficha de prueba de `base.business.get` es `base/frontend/__tests__/business.ts`). Pantallas: `SettingsPage.vue` (pestañas por hash `#business`, `#tickets`,
   `#data`; `#tax` abre Negocio; `lib/settings-tabs.ts`) y `components/settings/{BusinessPanel,TicketsPanel,SettingsRow}.vue`.
@@ -5520,9 +5519,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   exacta; sin clave, «Do this»): una app con una acción nueva añade ahí su verbo en los dos idiomas, y lo comprueba
   `test_every_write_the_assistant_may_call_names_its_action_in_english_and_spanish`; antes que el de su acción va el
   verbo de la operación entera, `base.assistant.card.operations.<app>.<entidad>.<acción>`, para la que el de su acción
-  no dice lo que hace (`cart_checkout.cart.clear` vacía
-  el carrito, «Vaciar», mientras `kitchen.routing.clear` quita una ruta, «Quitar»; `cash_register.count.add` y
-  `cash_register.movement.add` registran un arqueo y un movimiento, no añaden nada): lo comprueban
+  no dice lo que hace (`cash_register.count.add` y `cash_register.movement.add` registran un arqueo y un movimiento,
+  no añaden nada, mientras `kitchen.routing.clear` sigue con el de su acción, «Quitar»): lo comprueban
   `test_a_write_whose_actions_verb_does_not_say_what_it_does_is_named_by_its_own` y
   `test_each_verb_of_its_own_names_a_write_the_assistant_may_call_in_english_and_spanish` (una clave que no nombra una
   escritura del asistente, o sin palabras en un idioma, caería en silencio al verbo de su acción); un dato secreto, el que su
@@ -5565,11 +5563,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`test_every_amount_a_tool_answers_is_marked`, con la misma detección; hoy vacío), con
   `test_an_amount_is_marked_only_on_a_whole_number`; la moneda de esos importes, la que nombra el dato de su
   escritura que su esquema marca `json_schema_extra={"currency": True}` (`CURRENCY`, siempre sobre un texto; vale
-  para los importes de su mismo objeto y de lo que cuelga de él; hoy `currency` de `payment.payment.create`) o, sobre
+  para los importes de su mismo objeto y de lo que cuelga de él; hoy no lo lleva ninguna escritura del Hub) o, sobre
   el dato que nombra un registro con moneda propia, la lectura de su app que la da
   (`base.schemas.assistant.in_currency_of("<query>", by="<su entrada>", code="<el dato de su respuesta>")`, que es
-  `{"currency": {"read", "by", "code"}}`; hoy `cart_id`, `session_token` y `customer` de las escrituras de Carrito y
-  pago, con `cart_checkout.cart.get`; `price_list_id` y `price_list` de `pricing.price_item.add`, con
+  `{"currency": {"read", "by", "code"}}`; hoy `price_list_id` y `price_list` de `pricing.price_item.add`, con
   `pricing.price_list.get`, e `id` de `pricing.price_item.update`, con `pricing.price_item.get`), corrida como la persona (`_run`, como el nombre de un registro) solo si el objeto lleva
   algún importe (`_sends_amount`) y del primer dato marcado que venga relleno; tomada como la toman las escrituras
   (sin espacios, en mayúsculas, un código ISO 4217 que `pycountry` conoce) y con los decimales de esa moneda
@@ -5585,7 +5582,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `test_without_the_person_a_records_currency_is_never_read`,
   `test_a_record_is_read_only_for_its_amounts_and_one_not_named_leaves_the_businesss`,
   `test_a_currency_mark_is_checked_at_start`, `test_the_model_is_told_an_amount_on_a_record_is_in_that_records_currency`,
-  los de Carrito y pago y Tarifas en su `tests/test_integration_assistant.py` (un carrito y una tarifa en dólares y en
+  el de Tarifas en su `tests/test_integration_assistant.py` (una tarifa en dólares y en
   yenes, de verdad), el trinquete
   `test_every_amount_on_a_record_in_a_currency_of_its_own_says_how_to_read_it_but_the_known_ones`
   (`UNPRICED_RECORD_AMOUNTS`, que solo baja: un importe de una escritura cuya descripción dice «<x>'s currency», salvo
@@ -5937,9 +5934,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `useSavedSwitch` (`base/frontend/lib/saved-switch.ts`), que lo vuelve a pintar en lo guardado si falla.
 - Ventanas que preguntan «¿Descartar los cambios?» antes de cerrarse con algo escrito sin guardar (BASE-F05; hub#1015,
   hub#1020, hub#1023, hub#1031, hub#1046, hub#1156): el alta y la edición de producto de Inventario y las ventanas de alta
-  y edición de Ventas, Mesas, Cocina, Clientes, Reservas, Citas, Personal, Servicios, Control horario, Carrito y pago,
-  Caja, Menús, Suplementos, Pagos, Tarifas, Facturación, Impresión, Horarios, Tareas, Impuestos y la Bandeja de WhatsApp;
-  las de categoría y stock de Inventario; «Nueva API key»; las anulaciones con motivo de Reservas online, Pagos,
+  y edición de Ventas, Mesas, Cocina, Clientes, Reservas, Citas, Personal, Servicios, Control horario,
+  Caja, Menús, Suplementos, Tarifas, Facturación, Impresión, Horarios, Tareas, Impuestos y la Bandeja de WhatsApp;
+  las de categoría y stock de Inventario; «Nueva API key»; las anulaciones con motivo de Reservas online,
   Impresión, Reservas, Servicios, VeriFactu y Cocina (cancelar una comanda); el motivo de «Descartar» un evento caído;
   «Nueva carpeta» y «Renombrar» de Archivos; los pasos de importar productos; las fichas de Tarea y Proyecto y el alta
   rápida de cliente del TPV (hub#1233), y las de abrir el turno, entrada o salida, contar y cerrar de Caja (hub#1234).
