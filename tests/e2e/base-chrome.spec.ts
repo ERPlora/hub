@@ -24,7 +24,7 @@ import { EMPLOYEE } from './saas-sign-in';
 import { untilStill } from './still';
 import { decodeSubs } from './live-subscriptions';
 import { A, STACK } from './stack';
-import { PINNED_MENU_MIN, topbarMore, topbarMoreMenu, unfoldPinnedMenu } from './topbar';
+import { HOME_ROWS_OF_MORE, PINNED_MENU_MIN, rowsOfOpenMore, topbarMore, unfoldPinnedMenu } from './topbar';
 
 /** The rail's width (polish.css: `ion-split-pane.rail`). */
 const RAIL = 68;
@@ -233,20 +233,14 @@ test('BASE-F11 — «Manage on erplora.com», right below «Upgrade plan», open
   for (const vp of VIEWPORTS) {
     await homeAt(page, vp);
     if (vp.width < 768) {
-      // On a phone «⋮» folds «My apps», the assistant and the help of Home, and nothing else: the bell stays on the bar.
+      // On a phone «⋮» folds «My apps», the assistant, the help and the chat, and nothing else: the bell stays on the bar.
       await expect(actionBell(page)).toBeVisible();
       const presented = page.evaluate(
         () => new Promise<void>((resolve) => document.addEventListener('ionPopoverDidPresent', () => resolve(), { once: true })),
       );
       await topbarMore(page).click();
       await presented;
-      const rows = topbarMoreMenu(page).locator('ion-button');
-      await expect(rows).toHaveCount(3);
-      expect(await rows.evaluateAll((items) => items.map((item) => item.getAttribute('data-testid')))).toEqual([
-        'topbar-more-apps',
-        'assistant-button',
-        'help-button',
-      ]);
+      await expect.poll(() => rowsOfOpenMore(page)).toEqual(HOME_ROWS_OF_MORE);
       expect(await linksOutsideMenu(page, address), `«⋮» leads nowhere near erplora.com at ${vp.label}`).toBe(0);
       const dismissed = page.evaluate(
         () => new Promise<void>((resolve) => document.addEventListener('ionPopoverDidDismiss', () => resolve(), { once: true })),

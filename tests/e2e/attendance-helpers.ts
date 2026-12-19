@@ -1,10 +1,28 @@
-// What the e2e of Attendance share: clocking in from the clock screen, correcting a working day's clock-in and removing
-// the people a spec made.
-import { expect, type Locator, type Page } from '@playwright/test';
+// What the e2e of Attendance share: the time clock without settings saved, clocking in from the clock screen, correcting a
+// working day's clock-in and removing the people a spec made.
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { pickDayTime } from './date-time-fields';
 import { psql } from './psql';
 import { toastSaying } from './toast-helpers';
+
+/** One `insert` per row of the settings saved in the business. */
+const SETTINGS_ROWS =
+  "select format('insert into attendance_attendancesettings (id, slot, require_location, geofence_radius_m, workplace_lat, workplace_lng, auto_close_after_hours, updated_at) values (%L, %s, %L, %s, %L, %L, %s, %L)', id, slot, require_location, geofence_radius_m, workplace_lat, workplace_lng, auto_close_after_hours, updated_at) from attendance_attendancesettings";
+
+/** Registers the hooks of a spec file that needs the time clock as a new business has it: with no settings saved when it
+ *  starts. The ones found are put back after it. They may be another file's: when a test runs out of time, its file's
+ *  `afterAll` may not finish, and what that file saved stays. */
+export function noSettingsForTheFile(): void {
+  let found: string[] = [];
+  test.beforeAll(() => {
+    found = psql(SETTINGS_ROWS).split('\n').filter(Boolean);
+    psql('delete from attendance_attendancesettings');
+  });
+  test.afterAll(() => {
+    psql(['delete from attendance_attendancesettings', ...found].join('; '));
+  });
+}
 
 /** Removes the working days, with their breaks and corrections, and the staff records of the people whose first name
  *  starts with `tag`. */
