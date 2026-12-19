@@ -1344,16 +1344,16 @@ print it does, never that it has reprinted it.
 Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, SALE-F44, SALE-F45, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
-<!-- from WORKBOOK.md sha256:30bfea9045b8 -->
+<!-- from WORKBOOK.md sha256:dcd4e34d2c89 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
 Screen: Sales, Void sale, An approval is needed
 Steps:
-1. In **Sales**, on a Completed sale with no refunds, press "Void". Before starting one knows whether it will be
-   possible: if your role does it "With approval", "A manager will have to approve this void." shows; if your own role
-   says "No", "Your role does not let you void a sale. Ask a manager to do it." shows and nothing opens.
-2. "Void sale 20261121-0007" opens. Write the "Reason (required)" and press "Void", or "Cancel".
+1. In **Sales**, on a Completed sale with no refunds, press "Void". If your own role says "No", "Your role does not let
+   you void a sale. Ask a manager to do it." shows and nothing opens.
+2. "Void sale 20261121-0007" opens. If your role voids "With approval", the window says so while it is open: "A manager
+   will have to approve this void.". Write the "Reason (required)" and press "Void", or "Cancel".
 3. If your role voids "With approval", "An approval is needed" opens on top with "Approving: Void
    a sale": a manager taps their face and types their PIN (or swipes their badge) on that same device.
    Whoever has the permission does not see this question, nor does whoever their role says "No" to: no PIN lets them
@@ -1379,16 +1379,16 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:f3d645e515b0 -->
+<!-- from WORKBOOK.md sha256:d1610c88cd03 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
 Screen: Refund, An approval is needed
 Steps:
-1. In **Sales**, on a Completed sale (also with an invoice), press "Refund". Before starting one knows whether it will be
-   possible: if your role does it "With approval", "A manager will have to approve this refund." shows; if your own role
-   says "No", "Your role does not let you refund a sale. Ask a manager to do it." shows and nothing opens.
-2. "Refund sale 20261121-0007" shows one card for each way it was paid: "Charged", "Already refunded" and
+1. In **Sales**, on a Completed sale (also with an invoice), press "Refund". If your own role says "No", "Your role does
+   not let you refund a sale. Ask a manager to do it." shows and nothing opens.
+2. If your role refunds "With approval", the window says so while it is open: "A manager will have to approve this
+   refund.". "Refund sale 20261121-0007" shows one card for each way it was paid: "Charged", "Already refunded" and
    "Refundable", with a proposal for a full refund already shared out ("Refund everything" puts it back).
 3. If the customer returns articles, mark them in "What goes back": the amount is proposed by itself (the
    share of each marked line, without going over what is left). With two or more units to refund, "Units

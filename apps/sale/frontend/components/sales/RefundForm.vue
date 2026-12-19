@@ -7,8 +7,9 @@
 // when the window opened and kept on a retry, so a lost answer never refunds twice; a refusal is read
 // inside the window, which stays open. `sale.sale.refund` decides it all again. A line a voucher paid
 // (SALE-F32) gives its session back when it is marked, also with no money at all: a sale paid whole with a
-// voucher (0,00 €) opens with its sessions to mark. Whoever may not refund is asked for a manager's approval
-// (BASE-F84): approved with the manager's PIN, the very same attempt goes once; «Cancel» leaves its refusal here.
+// voucher (0,00 €) opens with its sessions to mark. Whoever refunds with a manager's approval (BASE-F84) reads so
+// while the window is open and is asked for it on «Refund»: approved with the manager's PIN, the very same attempt goes
+// once; «Cancel» leaves its refusal here.
 // A refund that leaves nothing to refund also gives back what other apps keep with the sale (its tip, TIP-F06): the
 // total and the button add it, and a line says it, so what the person hands over is what the drawer takes out.
 import { InlineFeedback } from '@erplora/ui/components';
@@ -16,6 +17,8 @@ import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
+
+import { useAccess } from '../../../../../base/frontend/lib/use-access';
 
 import { useLocale, useT } from '../../composables/useT';
 import { withApproval } from '../../lib/approval';
@@ -44,6 +47,7 @@ const emit = defineEmits<{ refunded: [] }>();
 
 const t = useT();
 const locale = useLocale();
+const access = useAccess('sale.refund_sale');
 const { data, error: loadError, refresh } = useLive('sale.refund.options', () => ({ sale_id: props.saleId }));
 /** The sale's own currency: what it charged is what goes back (flow business-currency). */
 const saleMoney = computed(() => (data.value ? moneyOf(data.value) : undefined));
@@ -204,6 +208,12 @@ defineExpose({ confirm, unsaved });
       >
         {{ $t('sale.refund.explain') }}
       </p>
+      <InlineFeedback
+        v-if="access === 'approval'"
+        data-testid="refund-approval"
+      >
+        {{ $t('sale.refund.withApproval') }}
+      </InlineFeedback>
       <RefundLines
         v-if="data.lines.length"
         v-model:held="unitsHeld"
