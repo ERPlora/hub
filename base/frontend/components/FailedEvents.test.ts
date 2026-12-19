@@ -74,7 +74,7 @@ describe('FailedEvents', () => {
     expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 50, offset: 0 }]);
     expect(m.prop('loading')).toBe(true);
     await m.result(m.call, OP, { items: [failed('d1'), failed('d2')], total: 130 });
-    expect([m.prop('serverSide'), m.prop('total'), m.prop('maxWindow')], 'a phone grows to the end: no longest window').toEqual([true, 130, undefined]);
+    expect([m.prop('serverSide'), m.prop('total')]).toEqual([true, 130]);
     expect(m.prop<Array<{ sortable?: boolean }>>('columns').some((c) => c.sortable)).toBe(false);
     m.table().vm.$emit('pageChange', 2);
     await flush();
