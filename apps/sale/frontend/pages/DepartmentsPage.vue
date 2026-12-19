@@ -30,7 +30,7 @@ const locale = useLocale();
 const { confirm } = useConfirm();
 
 // `search` of DepartmentListIn takes 60 characters.
-const table = useServerTable({ sort: 'sort_order', sortForm: 'split', maxSearch: 60 });
+const table = useServerTable({ operation: 'sale.department.list', sort: 'sort_order', sortForm: 'split', maxSearch: 60 });
 const { data: result, status, error, refresh } = useLiveList('sale.department.list', () => table.query.value as DepartmentListIn, () => table.windows.value);
 
 const blocked = computed(() => blockingError(error.value));
@@ -128,7 +128,7 @@ function onAction({ actionId, row }: { actionId: string; row: DepartmentOut }): 
       testid="sale-departments"
       fill
       server-side
-      :list-query="{ operation: 'sale.department.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"

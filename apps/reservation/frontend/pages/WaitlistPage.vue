@@ -40,7 +40,6 @@ const locale = useLocale();
 const canChange = computed(() => session.can('reservation.change_waitlistentry'));
 const seesContact = computed(() => session.can(CUSTOMER_CONTACT));
 
-const table = useServerTable({ sort: 'position' });
 const filters = ref<DataTableFilters>({});
 const query = computed(() => {
   const f = filters.value;
@@ -52,6 +51,7 @@ const query = computed(() => {
     ...(f.is_converted ? { is_converted: f.is_converted === 'true' } : {}),
   };
 });
+const table = useServerTable({ operation: 'reservation.waitlist.list', sort: 'position', filters: () => query.value });
 
 function onFilters(next: DataTableFilters): void {
   filters.value = next;
@@ -60,7 +60,7 @@ function onFilters(next: DataTableFilters): void {
 
 const { data: result, status, error, refresh } = useLiveList(
   'reservation.waitlist.list',
-  () => ({ ...query.value, ...table.query.value }),
+  () => table.query.value,
   () => table.windows.value,
 );
 const blocked = computed(() => blockingError(error.value));
@@ -218,7 +218,7 @@ async function confirmRemove(): Promise<void> {
       v-model:search="table.search.value"
       testid="reservation-waitlist"
       server-side
-      :list-query="{ operation: 'reservation.waitlist.list', params: { ...query, ...table.query.value } }"
+      :table="table"
       searchable
       fill
       :filters="filters"

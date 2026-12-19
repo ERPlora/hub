@@ -20,6 +20,7 @@ import FieldFormModal from '../components/FieldFormModal.vue';
 import { useConfigRows } from '../lib/useConfigRows';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { withDescending } from '../lib/listSort';
+import { listLink } from '../../../../base/frontend/lib/list-link';
 import type { FieldListIn, FieldRow } from '../operations/custom_fields';
 import type { CustomFieldType } from '../operations/fields';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -46,6 +47,7 @@ const query = computed(
       ...withDescending(list.query.value),
     }) as FieldListIn,
 );
+const tableLink = listLink('customer.field.list', () => query.value);
 const { data: result, status, error, refresh } = useLiveList('customer.field.list', () => query.value, () => list.windows.value);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -113,7 +115,7 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
       testid="customer-fields"
       fill
       server-side
-      :list-query="{ operation: 'customer.field.list', params: { ...query } }"
+      :table="tableLink"
       searchable
       :row-clickable="canConfigure"
       :rows="result?.rows ?? []"

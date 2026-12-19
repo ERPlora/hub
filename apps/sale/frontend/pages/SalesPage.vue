@@ -96,6 +96,7 @@ function pickPeriod(event: CustomEvent<{ value?: unknown }>): void {
 
 // ── The list: the period and the filters travel with every window (at most 100 rows each) ─────────
 const table = useServerTable({
+  operation: 'sale.sale.list',
   sort: '-created_at',
   sortForm: 'split',
   maxSearch: 200,
@@ -324,7 +325,7 @@ function beginRefund(row: SaleRow): void {
       testid="sales-table"
       fill
       server-side
-      :list-query="{ operation: 'sale.sale.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :filter-errors="filterErrors"
       row-clickable

@@ -5,7 +5,7 @@
 // window. Whoever cannot change categories sees the list only. A refused row action is said in a toast.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage, toastError } from '@erplora/ui/shell';
-import { columnHeaders } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -285,7 +285,7 @@ describe('CategoriesPage: import and the query of the list', () => {
     const s = await setup();
     await s.show(LIST);
     await s.search('dri');
-    expect(s.prop('listQuery')).toEqual({ operation: 'inventory.category.list', params: { search: 'dri', sort: 'order' } });
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'inventory.category.list', params: { search: 'dri', sort: 'order' } });
     expect([s.prop('importable'), s.prop('importing')]).toEqual([true, false]);
   });
 

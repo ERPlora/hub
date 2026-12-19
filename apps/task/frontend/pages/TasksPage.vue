@@ -57,8 +57,6 @@ const views = computed<View[]>(() => (hasRecord.value ? ['all', 'mine'] : ['all'
 const { view } = useViewQuery(views);
 const viewTabs = computed(() => views.value.map((id) => ({ id, label: t(`task.views.${id}`) })));
 
-const table = useServerTable({ sort: '-created_at' });
-const paging = tablePaging(table);
 const filters = ref<DataTableFilters>({});
 
 /** The table's filters as the query takes them: a due day is a range of one day. */
@@ -74,15 +72,15 @@ const query = computed<Partial<TaskListIn>>(() => {
     ...(f.project_id ? { project_id: f.project_id } : {}),
   };
 });
+const table = useServerTable<TaskSort>({ operation: 'task.task.list', sort: '-created_at', filters: () => query.value });
+const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-/** What «All» is asked with now: its filters, its search and its order, never its page. */
-const listParams = computed(() => ({ ...query.value, ...(table.query.value as { search?: string; sort: TaskSort }) }));
-const all = useLiveList('task.task.list', () => listParams.value, () => table.windows.value);
+const all = useLiveList('task.task.list', () => table.query.value, () => table.windows.value);
 
 // «My tasks»: its own pages and search; the order is the server's (dated first).
 const mineTable = useServerTable({ sort: 'due_date' });
@@ -247,7 +245,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       testid="task-tasks"
       fill
       server-side
-      :list-query="{ operation: 'task.task.list', params: listParams }"
+      :table="table"
       searchable
       :filters="filters"
       :rows="all.data.value?.rows ?? []"

@@ -63,6 +63,7 @@ const filterQuery = computed<Partial<TipListIn>>(() => {
 });
 
 const table = useServerTable({
+  operation: 'tip.tip.list',
   sort: '-created_at',
   sortForm: 'split',
   maxSearch: MAX_SEARCH,
@@ -174,7 +175,7 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       testid="tip-list"
       fill
       server-side
-      :list-query="{ operation: 'tip.tip.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

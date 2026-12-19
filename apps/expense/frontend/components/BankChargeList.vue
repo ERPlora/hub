@@ -54,7 +54,12 @@ const filters = ref<DataTableFilters>({ status: 'missing' });
 function setFilters({ status, ...rest }: DataTableFilters): void {
   filters.value = status && status !== 'all' ? { ...rest, status } : rest;
 }
-const table = useServerTable<ChargeSort, 'split'>({ sort: '-date', sortForm: 'split', filters: () => filters.value });
+const table = useServerTable<ChargeSort, 'split'>({
+  operation: 'expense.charge.list',
+  sort: '-date',
+  sortForm: 'split',
+  filters: () => filters.value,
+});
 const paging = tablePaging(table);
 const { data, status, error, refresh } = useLiveList('expense.charge.list', () => table.query.value, () => table.windows.value);
 const commands = {
@@ -163,7 +168,7 @@ async function picked([file]: File[]): Promise<void> {
       v-model:search="table.search.value"
       testid="expense-bank-charges-table"
       server-side
-      :list-query="{ operation: 'expense.charge.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"

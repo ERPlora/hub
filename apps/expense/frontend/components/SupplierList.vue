@@ -11,7 +11,7 @@ import SupplierFormModal from './SupplierFormModal.vue';
 const { t } = useBaseI18n();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage'));
-const table = useServerTable<SupplierSort, 'split'>({ sort: 'name', sortForm: 'split' });
+const table = useServerTable<SupplierSort, 'split'>({ operation: 'expense.supplier.list', sort: 'name', sortForm: 'split' });
 const paging = tablePaging(table);
 const { data, status, error, refresh } = useLiveList('expense.supplier.list', () => table.query.value, () => table.windows.value);
 const client = useLiveClient();
@@ -45,7 +45,7 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
       v-model:record="record"
       testid="expense-suppliers-table"
       server-side
-      :list-query="{ operation: 'expense.supplier.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"

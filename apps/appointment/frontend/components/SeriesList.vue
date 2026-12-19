@@ -51,6 +51,7 @@ function filterParams({ frequency, is_active: active }: DataTableFilters): Parti
 
 const filters = ref<DataTableFilters>({});
 const table = useServerTable({
+  operation: 'appointment.recurring.list',
   sort: 'customer_name',
   filters: () => filterParams(filters.value),
   narrowed: () => Object.keys(filterParams(filters.value)).length > 0,
@@ -216,7 +217,7 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       fill
       searchable
       server-side
-      :list-query="{ operation: 'appointment.recurring.list', params: { ...table.query.value } }"
+      :table="table"
       :filters="filters"
       :rows="list.data.value?.rows ?? []"
       :total="list.data.value?.total ?? 0"

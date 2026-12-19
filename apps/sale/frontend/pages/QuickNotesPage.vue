@@ -24,7 +24,7 @@ const t = useT();
 const { confirm } = useConfirm();
 
 // `search` of QuickNoteListIn takes 80 characters.
-const table = useServerTable({ sort: 'sort_order', sortForm: 'split', maxSearch: 80 });
+const table = useServerTable({ operation: 'sale.quick_note.list', sort: 'sort_order', sortForm: 'split', maxSearch: 80 });
 const { data: result, status, error, refresh } = useLiveList('sale.quick_note.list', () => table.query.value as QuickNoteListIn, () => table.windows.value);
 
 const blocked = computed(() => blockingError(error.value));
@@ -114,7 +114,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
       testid="sale-quick-notes"
       fill
       server-side
-      :list-query="{ operation: 'sale.quick_note.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"

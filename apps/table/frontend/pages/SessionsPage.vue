@@ -58,7 +58,6 @@ const { data: zoneList } = useLive('table.zone.list', { limit: 100 });
 const { data: waiterList } = useLive('table.waiter.list', { limit: 100 });
 
 const segment = ref<Segment>('open');
-const table = useServerTable({ sort: '-opened_at' });
 const filters = ref<DataTableFilters>({});
 const query = computed<Partial<SessionListIn>>(() => {
   const f = filters.value;
@@ -69,6 +68,7 @@ const query = computed<Partial<SessionListIn>>(() => {
     ...(f.waiter_id ? { waiter_id: f.waiter_id } : {}),
   };
 });
+const table = useServerTable({ operation: 'table.session.list', sort: '-opened_at', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -82,9 +82,7 @@ function onSegment(event: CustomEvent<{ value?: string | number }>): void {
   table.restart({ narrowed: Object.keys(filters.value).length > 0 });
 }
 
-/** What the list is asked with now: its tab, its filters, its search and its order, never its page. */
-const listParams = computed(() => ({ ...query.value, ...table.query.value }));
-const { data: result, status, error, refresh } = useLiveList('table.session.list', () => listParams.value, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('table.session.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const minutesOf = (row: SessionOut) => durationMinutes(row.opened_at, row.closed_at, now.value);
@@ -253,7 +251,7 @@ async function confirmDelete(): Promise<void> {
       testid="table-sessions"
       fill
       server-side
-      :list-query="{ operation: 'table.session.list', params: listParams }"
+      :table="table"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

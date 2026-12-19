@@ -41,7 +41,6 @@ const canAdd = computed(() => session.can('table.add_table'));
 const canChange = computed(() => session.can('table.change_table'));
 const canDelete = computed(() => session.can('table.delete_table'));
 
-const table = useServerTable({ sort: 'number' });
 const filters = ref<DataTableFilters>({});
 /** Under an end of a whole-number filter that holds none, what it cannot be read as (it is not asked for). */
 const filterErrors = computed(() => wholeFilterErrors(filters.value, ['capacity_from', 'capacity_to'], t));
@@ -59,15 +58,14 @@ const query = computed<Partial<TableListIn>>(() => {
   if (max !== undefined) out.capacity_max = max;
   return out;
 });
+const table = useServerTable({ operation: 'table.table.list', sort: 'number', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-/** What the list is asked with now: its filters, its search and its order, never its page. */
-const listParams = computed(() => ({ ...query.value, ...table.query.value }));
-const { data: result, status, error, refresh } = useLiveList('table.table.list', () => listParams.value, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('table.table.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 // The zones of the filter and of the form (a room has a handful).
@@ -160,7 +158,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       testid="table-tables"
       fill
       server-side
-      :list-query="{ operation: 'table.table.list', params: listParams }"
+      :table="table"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

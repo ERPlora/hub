@@ -6179,6 +6179,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Un formato que la app escribe ella misma se declara en su `LiveAppConfig`, `list_exports = {"<lista>": {"<formato>":
   "<su exportación>"}}`, y sale de esa exportación para quien puede ejecutarla, con los filtros de la lista que toma;
   quien puede leer la lista pero no exportarla recibe el común.
+- Cada tabla que descarga está enlazada a la tabla de servidor que enseña (`:table`): `useServerTable({ operation })` de
+  `@erplora/ui` lleva su consulta de lista, la operación con su búsqueda, sus filtros y su orden, sin la página, y los
+  parámetros propios de la pantalla (el periodo, un estado aparte) van en su opción `filters`. Una lista que se lee de
+  otro modo (una lectura que toma `descending`, los eventos caídos, los borradores del correo) se enlaza con `listLink`
+  (`base/frontend/lib/list-link.ts`). Lo exige `base/frontend/datatable-list-query.test.ts`.
 
 - Las piezas que una app pone en la barra de toda tabla con su consulta de lista se declaran en su `LiveAppConfig`
   como sus paneles de Inicio: `table_tools = [TableTool(component="<Componente>", permission="<permiso>")]`

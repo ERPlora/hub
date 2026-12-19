@@ -6,7 +6,7 @@
 // a row opens the card; «Delete» on a row (owner, admin) asks first. Every state of the screen.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPTY, LIST, PAGE, setup } from '../__tests__/customer-list';
@@ -183,7 +183,7 @@ describe('CustomerListPage: the screen', () => {
     await s.show(PAGE);
     await s.search('ana');
     await s.filter({ is_active: 'true', spent_to: '20' });
-    expect(s.prop('listQuery')).toEqual({
+    expect(listQueryOf(s.wrapper)).toEqual({
       operation: 'customer.customer.list',
       params: { search: 'ana', is_active: true, spent_max: 2000, sort: 'name', descending: false },
     });

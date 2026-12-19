@@ -34,6 +34,7 @@ const statusFilter = computed(() => {
 const tableFilters = computed((): Record<string, string> => (statusFilter.value ? { status: statusFilter.value } : {}));
 
 const table = useServerTable<Sort, 'split'>({
+  operation: 'demo.item.list',
   sort: '-updated_at',
   sortForm: 'split',
   filters: () => tableFilters.value,
@@ -75,7 +76,7 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
         v-model:search="table.search.value"
         testid="demo-items"
         server-side
-        :list-query="{ operation: 'demo.item.list', params: { ...table.query.value } }"
+        :table="table"
         searchable
         fill
         :filters="tableFilters"

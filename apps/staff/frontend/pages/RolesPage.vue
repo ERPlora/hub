@@ -32,9 +32,9 @@ const session = useSession();
 const t = useT();
 const canManage = computed(() => session.can('staff.manage_settings'));
 
-const table = useServerTable({ sort: 'name' });
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
+const table = useServerTable({ operation: 'staff.role.list', sort: 'name', filters: () => filterParams(filters.value) });
 const filterErrors = computed(() => wholeFilterErrors(filters.value, ['member_count_min', 'member_count_max'], t));
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
@@ -57,7 +57,7 @@ const {
   refresh,
 } = useLiveList(
   'staff.role.list',
-  () => ({ ...filterParams(filters.value), ...table.query.value }),
+  () => table.query.value,
   () => table.windows.value,
 );
 const blocked = computed(() => blockingError(error.value));
@@ -133,7 +133,7 @@ function openForm(role: RoleOut): void {
       testid="staff-roles"
       fill
       server-side
-      :list-query="{ operation: 'staff.role.list', params: { ...filterParams(filters), ...table.query.value } }"
+      :table="table"
       searchable
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"

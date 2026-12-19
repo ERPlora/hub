@@ -53,9 +53,9 @@ const { data: mine } = useLive('staff.member.mine', {});
 /** The view the person picked; until then, «My time off» for whoever reads only their own reasons. */
 const chosen = ref<View | null>(null);
 const view = computed<View>(() => chosen.value ?? (mine.value?.member && !readsEveryReason.value ? 'mine' : 'all'));
-const table = useServerTable({ sort: '-start_date' });
 /** The table's filters (its funnel, «All» only): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
+const table = useServerTable({ operation: 'staff.time_off.list', sort: '-start_date', filters: () => filterParams(filters.value) });
 watch([filters, view], ([now, which]) => table.restart({ narrowed: which === 'all' && Object.keys(now).length > 0 }));
 
 /** The filters as the query takes them: Full day is a yes/no. */
@@ -66,7 +66,7 @@ function filterParams(values: DataTableFilters): Partial<TimeOffListIn> {
 
 const all = useLiveList(
   'staff.time_off.list',
-  () => ({ ...filterParams(filters.value), ...table.query.value }),
+  () => table.query.value,
   () => table.windows.value,
 );
 /** One's own requests, with their reason (STAFF-F08). */
@@ -273,7 +273,7 @@ function add(): void {
       testid="staff-time-off"
       fill
       server-side
-      :list-query="view === 'all' ? { operation: 'staff.time_off.list', params: { ...filterParams(filters), ...table.query.value } } : undefined"
+      :table="view === 'all' ? table : undefined"
       :searchable="view === 'all'"
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"

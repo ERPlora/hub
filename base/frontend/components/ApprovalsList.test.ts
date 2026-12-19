@@ -1,5 +1,5 @@
 import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
@@ -183,13 +183,12 @@ describe('ApprovalsList', () => {
     const m = await open();
     await m.result(m.call, 'base.approval.list', page([approval()]));
     const table = m.wrapper.getComponent(DataTable);
-    const listQuery = () => (table.props() as Record<string, unknown>).listQuery;
     expect(table.find('[data-testid="approvals-export"]').exists(), 'no button of its own: it is the table’s «Download»').toBe(false);
-    expect(listQuery()).toEqual({ operation: 'base.approval.list', params: { sort: 'at', dir: 'desc' } });
+    expect(listQueryOf(m.wrapper)).toEqual({ operation: 'base.approval.list', params: { sort: 'at', dir: 'desc' } });
     table.vm.$emit('update:search', ' eva ');
     table.vm.$emit('update:filters', { at_from: '2026-10-01', way: 'pin', used: 'false' });
     await flush();
-    expect(listQuery()).toEqual({
+    expect(listQueryOf(m.wrapper)).toEqual({
       operation: 'base.approval.list',
       params: { search: 'eva', at_from: '2026-10-01', way: 'pin', used: 'false', sort: 'at', dir: 'desc' },
     });

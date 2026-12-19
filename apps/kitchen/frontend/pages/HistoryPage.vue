@@ -39,21 +39,19 @@ const locale = useLocale();
 const { data: settings } = useLive('kitchen.settings.get', {});
 const timezone = computed(() => settings.value?.timezone ?? 'Europe/Madrid');
 
-const table = useServerTable({ sort: '-created_at' });
 const filters = ref<DataTableFilters>({});
+const table = useServerTable<LogSort>({
+  operation: 'kitchen.log.list',
+  sort: '-created_at',
+  filters: () => (filters.value.action ? { action: filters.value.action as LogAction } : {}),
+});
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-/** What the list is asked with now: its search, its action and its order, never its page. */
-const listParams = computed(() => ({
-  ...(table.query.value.search ? { search: table.query.value.search } : {}),
-  ...(filters.value.action ? { action: filters.value.action as LogAction } : {}),
-  sort: table.query.value.sort as LogSort,
-}));
-const { data: result, status, error, refresh } = useLiveList('kitchen.log.list', () => listParams.value, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('kitchen.log.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<LogOut>[]>(() => [
@@ -110,7 +108,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
       testid="kitchen-history"
       fill
       server-side
-      :list-query="{ operation: 'kitchen.log.list', params: listParams }"
+      :table="table"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

@@ -24,7 +24,7 @@ const canAdd = computed(() => session.can('service.add_category'));
 const canChange = computed(() => session.can('service.change_category'));
 const canDelete = computed(() => session.can('service.delete_category'));
 
-const table = useServerTable({ sort: 'sort_order' });
+const table = useServerTable({ operation: 'service.category.list', sort: 'sort_order' });
 const { data: result, status, error, refresh } = useLiveList('service.category.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
@@ -101,7 +101,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
       v-model:search="table.search.value"
       v-model:record="record"
       testid="service-categories"
-      :list-query="{ operation: 'service.category.list', params: { ...table.query.value } }"
+      :table="table"
       fill
       server-side
       searchable

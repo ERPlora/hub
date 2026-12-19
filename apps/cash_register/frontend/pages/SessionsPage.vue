@@ -57,6 +57,7 @@ const current = useLive('cash_register.session.current', {});
 /** The table's filters (its funnel), as typed: the amounts in the business's money. A filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 const table = useServerTable({
+  operation: 'cash_register.session.list',
   sort: '-opened_at',
   sortForm: 'split',
   maxSearch: 24,
@@ -261,7 +262,7 @@ function onCounted(count: { type: CountType; total: number }): void {
       testid="cash-register-sessions"
       fill
       server-side
-      :list-query="{ operation: 'cash_register.session.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :filter-errors="filterErrors"
       row-clickable

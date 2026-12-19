@@ -41,7 +41,6 @@ const locale = useLocale();
 const money = useBusinessMoney();
 const canManage = computed(() => session.can('pricing.manage'));
 
-const table = useServerTable({ sort: 'name', sortForm: 'split', maxSearch: 120 });
 const filters = ref<DataTableFilters>({ status: DEFAULT_STATUS });
 
 const query = computed<Partial<RuleListIn>>(() => {
@@ -54,6 +53,13 @@ const query = computed<Partial<RuleListIn>>(() => {
     status: (f.status || 'all') as Status,
   };
 });
+const table = useServerTable<NonNullable<RuleListIn['sort']>, 'split'>({
+  operation: 'pricing.rule.list',
+  sort: 'name',
+  sortForm: 'split',
+  maxSearch: 120,
+  filters: () => query.value,
+});
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -61,8 +67,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.entries(now).some(([key, value]) => value && !(key === 'status' && value === DEFAULT_STATUS)) });
 }
 
-const listParams = () => ({ ...query.value, ...table.query.value }) as RuleListIn;
-const { data: result, status, error, refresh } = useLiveList('pricing.rule.list', listParams, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('pricing.rule.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<RuleOut>[]>(() => [
@@ -170,7 +175,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
       testid="pricing-rules"
       :title="$t('pricing.rules.heading')"
       fill
-      :list-query="{ operation: 'pricing.rule.list', params: { ...listParams() } }"
+      :table="table"
       server-side
       searchable
       :filters="filters"

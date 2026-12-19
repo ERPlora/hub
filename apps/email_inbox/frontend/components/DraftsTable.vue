@@ -17,6 +17,7 @@ import {
 } from '@erplora/ui/components';
 import { computed, ref, shallowRef, watch } from 'vue';
 
+import { listLink } from '../../../../base/frontend/lib/list-link';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useScheduledSend } from '../composables/useScheduledSend';
 import { listTime } from '../lib/time';
@@ -33,6 +34,7 @@ const search = ref('');
 const windows = useTablePages();
 const query = computed(() => ({ ...(later ? { scheduled: true } : {}), ...(search.value.trim() ? { search: search.value.trim().slice(0, 120) } : {}) }));
 watch(query, () => windows.goToPage(0), { deep: true });
+const tableLink = listLink('email_inbox.draft.list', () => query.value);
 const live = useLiveList('email_inbox.draft.list', () => query.value, () => windows.windows.value);
 
 /** The scheduled email whose time is being changed, while «Send later» is open. */
@@ -142,7 +144,7 @@ function moveTo(at: string): void {
     :testid="later ? 'email-inbox-scheduled-list' : 'email-inbox-drafts'"
     fill
     server-side
-    :list-query="{ operation: 'email_inbox.draft.list', params: { ...query } }"
+    :table="tableLink"
     searchable
     :column-picker="false"
     :page-size-chooser="false"

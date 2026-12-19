@@ -33,8 +33,6 @@ const session = useSession();
 const t = useT();
 const canManage = computed(() => session.can('modifier.manage'));
 
-const table = useServerTable({ sort: 'sort_order' });
-const paging = tablePaging(table);
 const filters = ref<DataTableFilters>({});
 
 /** The table's filters as the query takes them. */
@@ -45,14 +43,15 @@ const query = computed<Partial<GroupListIn>>(() => {
     ...(f.required ? { required: f.required === 'true' } : {}),
   };
 });
+const table = useServerTable<GroupSort>({ operation: 'modifier.group.list', sort: 'sort_order', filters: () => query.value });
+const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const listParams = () => ({ ...query.value, ...table.query.value, sort: table.query.value.sort as GroupSort });
-const { data: result, status, error, refresh } = useLiveList('modifier.group.list', listParams, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('modifier.group.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<GroupOut>[]>(() => [
@@ -162,7 +161,7 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       v-model:search="table.search.value"
       v-model:record="record"
       testid="modifier-groups"
-      :list-query="{ operation: 'modifier.group.list', params: listParams() }"
+      :table="table"
       fill
       server-side
       searchable

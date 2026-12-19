@@ -21,20 +21,19 @@ const TYPES: MovementType[] = ['initial', 'reception', 'sale', 'void', 'count', 
 const { t, locale } = useT();
 const tabs = useAppTabs('inventory');
 
-const table = useServerTable<NonNullable<InputOf<'inventory.movement.list'>['sort']>>({ sort: '-created_at' });
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
+const table = useServerTable<NonNullable<InputOf<'inventory.movement.list'>['sort']>>({
+  operation: 'inventory.movement.list',
+  sort: '-created_at',
+  filters: () => {
+    const { movement_type: type, reference } = filters.value;
+    return { ...(type ? { movement_type: type as MovementType } : {}), ...(reference?.trim() ? { reference: reference.trim() } : {}) };
+  },
+});
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
-const listParams = () => {
-  const { movement_type: type, reference } = filters.value;
-  return {
-    ...(type ? { movement_type: type as MovementType } : {}),
-    ...(reference?.trim() ? { reference: reference.trim() } : {}),
-    ...table.query.value,
-  };
-};
-const { data: result, status, error, refresh } = useLiveList('inventory.movement.list', listParams, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('inventory.movement.list', () => table.query.value, () => table.windows.value);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -127,7 +126,7 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="inventory-movements"
-      :list-query="{ operation: 'inventory.movement.list', params: listParams() }"
+      :table="table"
       fill
       server-side
       searchable

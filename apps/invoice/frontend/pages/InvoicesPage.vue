@@ -54,6 +54,7 @@ const filters = ref<DataTableFilters>({});
 const money = useBusinessMoney();
 const pageFilters = computed((): Partial<InvoiceListIn> => filterQuery(filters.value, money.value));
 const table = useServerTable({
+  operation: 'invoice.invoice.list',
   sort: '-issued_at',
   sortForm: 'split',
   maxSearch: 120,
@@ -206,7 +207,7 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       :loading="status === 'loading'"
       testid="invoice-list"
       fill
-      :list-query="{ operation: 'invoice.invoice.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :filter-fields="filterFields"
       :filter-errors="filterErrors"

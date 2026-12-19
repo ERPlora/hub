@@ -48,7 +48,6 @@ const canArchive = computed(() => session.can('service.delete_service'));
 // Appointments' permission only exists while that app is on: without it there is no agenda to ask.
 const readsAgenda = computed(() => session.can('appointment.view_own_appointment'));
 
-const table = useServerTable({ sort: 'name' });
 const filters = ref<DataTableFilters>({});
 /** Under an end of a whole-number filter that holds none, what it cannot be read as (it is not asked for). */
 const filterErrors = computed(() => wholeFilterErrors(filters.value, ['duration_minutes_from', 'duration_minutes_to'], t));
@@ -75,6 +74,7 @@ const query = computed<Partial<ServiceListIn>>(() => {
   for (const [key, value] of bounds) if (value !== undefined) (out as Record<string, number>)[key] = value;
   return out;
 });
+const table = useServerTable({ operation: 'service.service.list', sort: 'name', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -87,8 +87,7 @@ watch([() => money.value?.currency, () => money.value?.decimals], () => {
   if (filters.value.price_from || filters.value.price_to) table.restart({ narrowed: true });
 });
 
-const listParams = () => ({ ...query.value, ...table.query.value });
-const { data: result, status, error, refresh } = useLiveList('service.service.list', listParams, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('service.service.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 // The category filter offers the business's categories (a salon has a handful).
@@ -240,7 +239,7 @@ function onRowClick(row: ServiceOut): void {
       v-model:search="table.search.value"
       v-model:record="record"
       testid="service-services"
-      :list-query="{ operation: 'service.service.list', params: listParams() }"
+      :table="table"
       fill
       server-side
       searchable

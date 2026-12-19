@@ -8,6 +8,7 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
+  type DataTableLink,
   type DataTableListQuery,
   EmptyState,
   StatusPill,
@@ -47,11 +48,13 @@ const t = useT();
 const locale = useLocale();
 
 const search = ref('');
-const query = computed<DataTableListQuery | undefined>(() => {
-  if (!props.listQuery) return undefined;
-  const words = search.value.trim();
-  return { ...props.listQuery, params: { ...props.listQuery.params, ...(words ? { search: words } : {}) } };
-});
+const tableLink: DataTableLink = {
+  listQuery: computed(() => {
+    if (!props.listQuery) return undefined;
+    const words = search.value.trim();
+    return { ...props.listQuery, params: { ...props.listQuery.params, ...(words ? { search: words } : {}) } };
+  }),
+};
 
 const ICONS: Record<AgendaAction, string> = {
   charge: 'cash-outline',
@@ -115,7 +118,7 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     testid="appointment-list"
     fill
     searchable
-    :list-query="query"
+    :table="tableLink"
     :rows="rows"
     :columns="columns"
     :actions="actions"
