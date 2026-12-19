@@ -59,6 +59,7 @@ const followed = computed(() => {
 });
 const ended = computed(() => followed.value?.status === 'sent' || followed.value?.status === 'failed');
 const sent = computed(() => followed.value?.status === 'sent');
+const sending = computed(() => !!followed.value && !ended.value);
 const state = computed(() => {
   const email = followed.value;
   if (!email || !asked.value) return null;
@@ -99,8 +100,8 @@ async function send(): Promise<void> {
     testid="sale-receipt-email"
     :title="$t('sale.document.email.send')"
     :submit-label="$t('sale.document.email.submit')"
-    :submit-hint="$t('sale.document.email.missing')"
-    :submit-disabled="!address || (!!followed && !ended)"
+    :submit-hint="sending ? '' : $t('sale.document.email.missing')"
+    :submit-disabled="!address || sending"
     :pending="command.pending.value"
     :error="error"
     :readonly="sent"
