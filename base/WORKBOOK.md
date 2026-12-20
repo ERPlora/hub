@@ -4365,7 +4365,7 @@ ayuda.» y «Reintentar» la vuelve a pedir. La ayuda ya leída se queda guardad
 conexión se vuelve a abrir, también desde otra pestaña del módulo u otra pantalla del Hub, y cada vídeo dice «Sin
 conexión: el vídeo no está disponible», con el texto a la vista. Si el manual no está traducido al idioma de la persona,
 o su traducción se quedó atrás, la ayuda sale en español.
-Implicados: BASE-F92, BASE-F93, PUBLIC-F38 (erplora.com, la ficha pública del módulo con el mismo vídeo)
+Implicados: BASE-F92, BASE-F93, PUBLIC-F38 (erplora.com, la ficha pública del módulo con el mismo vídeo), PUBLIC-F23 (erplora.com, la documentación pública del módulo con los mismos vídeos cortos de cada tarea)
 
 ### BASE-F116 Leer las novedades de ERPlora
 Estado: hecho
@@ -5696,7 +5696,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez; la
   ventana de ayuda no lo manda. Un módulo tiene la ayuda
   lista cuando declara `help = Help(…)` (`live.meta.Help`, con un vídeo de YouTube opcional por idioma, que valida
-  `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpButton.vue`
+  `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública, con los vídeos
+  cortos de cada tarea, para su documentación pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpButton.vue`
   pinta el «?» como la última pieza de base en la barra (`TopbarChrome.vue`, que el shell pliega en «⋮» en una pantalla
   estrecha) y `HelpEntry.vue`, junto al panel, abre `HelpWindow.vue` (con `HelpContent.vue` y `HelpFlowList.vue`, en
   `base/frontend/components/`); los dos leen de `base/frontend/lib/help.ts` qué ayuda tiene la pantalla y si está abierta; `base/frontend/lib/help.ts` guarda lo leído por módulo e idioma hasta que se recarga la

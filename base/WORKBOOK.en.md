@@ -4465,7 +4465,7 @@ hub#1355, hub#1356, hub#1364, hub#1365, hub#1373, hub#1375, hub#1429, hub#1431, 
 hub#1458, hub#1459, hub#1473, hub#1474, hub#1495, hub#1505, aws#77
 
 ### BASE-F115 See the help of the screen in view
-<!-- from WORKBOOK.md sha256:dd1b5938d8a2 -->
+<!-- from WORKBOOK.md sha256:f520a26850ac -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: the top bar of a module whose help is ready or of a screen of the Hub ("?" button, "Help") and the help window
@@ -4507,7 +4507,7 @@ and "Retry" asks for it again. The help already read stays stored until the page
 also from another tab of the module or another screen of the Hub, and each video says "Offline: the video is not
 available", with the text in view. If the manual is not translated into the person's language, or its translation fell
 behind, the help comes in Spanish.
-Involved: BASE-F92, BASE-F93, PUBLIC-F38 (erplora.com, the module's public page with the same video)
+Involved: BASE-F92, BASE-F93, PUBLIC-F38 (erplora.com, the module's public page with the same video), PUBLIC-F23 (erplora.com, the module's public documentation with the same short videos of each task)
 
 ### BASE-F116 Read what is new in ERPlora
 <!-- from WORKBOOK.md sha256:a8f87874c9dd -->

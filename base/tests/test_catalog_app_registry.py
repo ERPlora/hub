@@ -79,6 +79,25 @@ def test_the_entry_carries_the_video_that_presents_the_app(tmp_path, help, video
     assert entry.videos == videos
 
 
+@pytest.mark.parametrize(
+    ("help", "flow_videos"),
+    [
+        (
+            Help(flow_videos={"THINGS-F01": {"es": ["7k8rDOavPPQ", "DOqTuM2fCJE"], "en": ("uFhhYJm3Mr8",)}}),
+            {"THINGS-F01": {"es": ["7k8rDOavPPQ", "DOqTuM2fCJE"], "en": ["uFhhYJm3Mr8"]}},
+        ),
+        (Help(videos={"es": "DOqTuM2fCJE"}), {}),
+        (None, {}),
+    ],
+    ids=["tasks", "only-presented", "no-help"],
+)
+def test_the_entry_carries_the_short_videos_of_each_task(tmp_path, help, flow_videos):
+    """The same ones the help shows next to each task, for the app's public documentation; lists, as JSON keeps them."""
+    [entry] = build_registry([module(tmp_path, help=help)], icons=ICONS)
+
+    assert entry.flow_videos == flow_videos
+
+
 def test_without_a_translation_there_is_no_english_document(tmp_path):
     [entry] = build_registry([module(tmp_path)], icons=ICONS)
     assert entry.docs == {"es": USER_PART}
