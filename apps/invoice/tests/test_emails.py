@@ -23,7 +23,20 @@ from apps.invoice.queries.emails import REASONS, reason_of
 from apps.invoice.queries.pdf import file_name
 from apps.invoice.services import emails as service
 from apps.invoice.tests.conftest import A, B, HUB_DB, ctx_for, fields, run
-from apps.invoice.tests.emailed import ANA, OWNER, SEND, asked, emails, kept, key, mail_server_fails, owned, owner, send
+from apps.invoice.tests.emailed import (
+    ANA,
+    LUIS,
+    OWNER,
+    SEND,
+    asked,
+    emails,
+    kept,
+    key,
+    mail_server_fails,
+    owned,
+    owner,
+    send,
+)
 from apps.invoice.tests.manual import NOON, RECIPIENT, manual, stored, withheld
 from apps.invoice.tests.printed import qr_urls, text, unreadable_records, words
 from apps.verifactu.models.records import Record
@@ -35,6 +48,9 @@ from base.throttle import RateLimited
 __all__ = ["owner", "send"]
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "owner")]
+
+#: The email on the customer's card: from ERPlora's address nothing goes to it.
+CARD = "ana.lopez@cliente.example"
 
 
 class Attached:
@@ -67,7 +83,7 @@ def business(**values) -> None:
 # What leaves
 
 
-def test_the_customer_gets_the_invoice_with_its_pdf_and_replies_to_the_business(send, settings):
+def test_the_person_chosen_gets_the_invoice_with_its_pdf_and_replies_to_the_business(send, settings):
     settings.DEFAULT_FROM_EMAIL = "ERPlora <noreply@erplora.com>"
     invoice = manual(notes="Pay by transfer")
     out = send(invoice, to=ANA)
@@ -102,20 +118,17 @@ def test_a_request_that_rolls_back_sends_nothing(django_capture_on_commit_callba
     assert (left, mail.outbox, InvoiceEmail.objects.count()) == ([], [], 0)
 
 
-def test_by_default_it_goes_to_the_email_of_the_customers_card(customer, send):
-    card = customer("Ana López", email=ANA, tax_id="12345678Z", address="Calle Luna 3")
-    invoice = manual(customer_id=str(card.id))
-    assert emails(invoice).customer_email == ANA
-    send(invoice)
-    assert only_mail().to == [ANA]
+def test_the_list_proposes_the_email_of_the_customers_card(customer):
+    card = customer("Ana López", email=CARD, tax_id="12345678Z", address="Calle Luna 3")
+    assert emails(manual(customer_id=str(card.id))).customer_email == CARD
 
 
-def test_a_typed_address_wins_and_never_changes_the_card(customer, send):
-    card = customer("Ana López", email=ANA)
+def test_the_person_chosen_wins_and_never_changes_the_card(customer, send):
+    card = customer("Ana López", email=CARD)
     invoice = manual(customer_id=str(card.id))
-    send(invoice, to="facturas@example.com")
-    assert only_mail().to == ["facturas@example.com"]
-    assert Customer.objects.get(pk=card.id).email == ANA
+    send(invoice, to=LUIS)
+    assert only_mail().to == [LUIS]
+    assert Customer.objects.get(pk=card.id).email == CARD
 
 
 def test_the_email_of_a_deleted_card_is_not_proposed(customer):
@@ -144,9 +157,9 @@ def test_what_is_no_address_is_refused_in_its_field(to):
 def test_it_is_sent_again_as_often_as_asked_each_one_kept(send):
     invoice = manual()
     send(invoice, to=ANA)
-    send(invoice, to="luis@example.com")
-    assert [message.to for message in mail.outbox] == [[ANA], ["luis@example.com"]]
-    assert [(row.to, row.status) for row in emails(invoice).emails] == [("luis@example.com", "sent"), (ANA, "sent")]
+    send(invoice, to=LUIS)
+    assert [message.to for message in mail.outbox] == [[ANA], [LUIS]]
+    assert [(row.to, row.status) for row in emails(invoice).emails] == [(LUIS, "sent"), (ANA, "sent")]
 
 
 def test_the_same_request_twice_sends_once(send):
@@ -316,9 +329,9 @@ def test_an_employee_neither_sends_nor_sees_the_emails_of_someone_elses_invoice(
 
 
 def test_addresses_reach_only_whoever_sees_the_customers_contact(customer, send):
-    card = customer("Ana López", email=ANA)
+    card = customer("Ana López", email=CARD)
     invoice = manual(customer_id=str(card.id))
-    send(invoice)
+    send(invoice, to=ANA)
     ctx = ctx_for("hub_admin")
     ctx = dataclasses.replace(ctx, permissions=ctx.permissions - {"base.view_customer_contact"})
     seen = emails(invoice, ctx)
@@ -420,6 +433,7 @@ def test_every_reason_is_said_in_the_readers_language():
         "invoice.email_refused",
         "invoice.email_unconfirmed",
         "invoice.email_no_reply",
+        "invoice.email_not_a_member",
         "invoice.email_password_rejected",
         "invoice.email_signed_out",
         "invoice.pdf_unavailable",
@@ -456,9 +470,9 @@ def test_no_connection_waits_for_the_mail_server(monkeypatch, send):
     monkeypatch.setattr(outbound, "release", lambda: released.append(len(mail.outbox)))
     real = service.business_mail.send
 
-    def late(letter):
+    def late(scope, letter):
         assert released == [0]
-        real(letter)
+        real(scope, letter)
 
     monkeypatch.setattr(service.business_mail, "send", late)
     out = send(manual(), to=ANA)

@@ -20,7 +20,7 @@ def hand_over(letters: Iterable[LetterOut]) -> dict[UUID, str]:
     failures = {}
     for letter in letters:
         try:
-            business_mail.send(business_mail.Letter(**letter.dict()))
+            business_mail.send_notice(business_mail.Letter(**letter.dict()))
         except business_mail.NotSent as failure:
             failures[letter.key] = failure.code
     return failures

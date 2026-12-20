@@ -95,11 +95,11 @@ def test_it_says_quote_its_validity_and_its_total_in_the_language_of_the_busines
     assert "factura" not in message.body.casefold()
 
 
-def test_by_default_it_goes_to_the_email_of_the_customers_card_and_the_list_proposes_it(customer, send):
-    card = customer("Reformas Lema", email=ANA)
+def test_the_list_proposes_the_email_of_the_customers_card_and_says_whom_it_went_to(customer, send):
+    card = customer("Reformas Lema", email="lema@cliente.example")
     quote = make_quote(customer_name="", customer_id=str(card.id))
-    assert emails(quote).customer_email == ANA
-    out = send(quote)
+    assert emails(quote).customer_email == "lema@cliente.example"
+    out = send(quote, to=ANA)
     assert (kept(out).to_address, only_mail().to) == (ANA, [ANA])
     [row] = emails(quote).emails
     assert (row.id, row.to, row.status) == (out.id, ANA, "sent")
@@ -157,7 +157,7 @@ def test_one_nobody_took_goes_out_when_the_worker_resumes(django_capture_on_comm
 
 def test_an_erased_customer_leaves_no_address_on_the_emails_of_their_quotes(customer, send):
     card = customer("Reformas Lema", email=ANA)
-    out = send(make_quote(customer_name="", customer_id=str(card.id)))
+    out = send(make_quote(customer_name="", customer_id=str(card.id)), to=ANA)
     run("customer.customer.erase", {"id": str(card.id), "reason": "They asked for it"})
     deliver("customer.customer.erased")
     assert (kept(out).to_address, kept(out).status) == ("", "sent")

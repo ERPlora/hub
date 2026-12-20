@@ -45,6 +45,7 @@ from apps.invoice.services.quotes import mark_draft_sent
 from apps.invoice.services.writes import _now, actor
 from base import business_mail, outbound, throttle
 from base.operations import is_demo_hub
+from base.permissions import is_a_person
 
 #: How many one pass of the worker takes per business.
 RESUME_BATCH = 50
@@ -57,6 +58,7 @@ QUOTE_ADDRESS_MISSING = _("Enter the email to send the quote to.")
 DEMO = _("A demo does not send emails.")
 KEY_REUSED = _("That request key already belongs to another email.")
 NOT_A_SENDER = _("You cannot send from that address.")
+NOT_ONE_OF_US = _("From ERPlora's address the email only goes to someone of the business, who forwards it.")
 TOO_MANY = _("This business has sent all the emails it can send in an hour. Try again later.")
 
 
@@ -89,13 +91,21 @@ def _count_one_more(ctx: OperationContext) -> None:
             raise throttle.RateLimited(str(TOO_MANY))
 
 
-def _address(ctx: OperationContext, data: EmailRequestIn, document, field: str) -> str:
-    to = data.to or proposed_address(document)
-    if not to:
-        missing = ADDRESS_MISSING if field == "invoice" else QUOTE_ADDRESS_MISSING
-        with translation.override(ctx.language):
+def _address(ctx: OperationContext, data: EmailRequestIn, document, field: str, send_from: str) -> str:
+    """Where it goes: from the business's own address, to anyone, the customer's card by default; from ERPlora's, only
+    to one of the business's people, whoever sends it by default."""
+    to = data.to or (proposed_address(document) if send_from else _own_address(ctx))
+    with translation.override(ctx.language):
+        if not to:
+            missing = ADDRESS_MISSING if field == "invoice" else QUOTE_ADDRESS_MISSING
             raise InvalidPayload(str(missing), fields={"to": str(missing)})
+        if not send_from and not business_mail.is_member(ctx.scope, to):
+            raise InvalidPayload(str(NOT_ONE_OF_US), fields={"to": str(NOT_ONE_OF_US)})
     return to
+
+
+def _own_address(ctx: OperationContext) -> str:
+    return (ctx.actor.email or "") if is_a_person(ctx.actor) else ""
 
 
 def _said(ctx: OperationContext, email: InvoiceEmail) -> dict:
@@ -126,7 +136,7 @@ def _queue(ctx: OperationContext, data: EmailRequestIn, **document) -> dict:
     [(field, owner)] = document.items()
     send_from = _refuse_unless_it_may_send(ctx, data.send_from)
     wanted = {
-        "to_address": _address(ctx, data, owner, field),
+        "to_address": _address(ctx, data, owner, field, send_from),
         "requested_by": actor(ctx),
         "send_from": send_from,
         field: owner,
@@ -162,13 +172,15 @@ def _queue(ctx: OperationContext, data: EmailRequestIn, **document) -> dict:
                 "drop it into Carpintería Lema's inbox",
             ),
             "es": (
-                "mándale la suya por correo a Carpintería Lema",
-                "envíasela por correo a Nuria, a nuria@example.com",
+                "mándame por correo la factura de Carpintería Lema",
+                "envíale a Nuria por correo la factura de Carpintería Lema",
             ),
         },
-        "description": "Emails one invoice, with its PDF, to its customer: to the address given, or else to the one on "
-        "their card; their replies go to the owner of the business. It leaves in a moment, really and once per call: "
-        "invoice.email.list says whether it left. The invoice does not change.",
+        "description": "Emails one invoice, with its PDF. From ERPlora's address it goes only to one of the business's "
+        "people, who forwards it to the customer: to the recipient given (invoice.email.list names them), or else to "
+        "whoever asks. From an address of the business's own (send_from) it goes to the address given, or else to the "
+        "one on the customer's card. It leaves in a moment, really and once per call: invoice.email.list says whether "
+        "it left. The invoice does not change.",
         # What leaves cannot be called back, and no automation sends it alone.
         "risk": "high",
         "preview": {"operation": "invoice.email.list", "fields": ["customer_email"]},
@@ -189,18 +201,19 @@ def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
         "check": "invoice.quote.find",
         "asks": {
             "en": (
-                "email quote PRE-2026-000001 to Reformas Lema",
+                "email me quote PRE-2026-000001 of Reformas Lema",
                 "put the Reformas Lema estimate in their inbox",
             ),
             "es": (
-                "mándale a Reformas Lema el presupuesto PRE-2026-000001 por correo",
-                "envía el presupuesto de Reformas Lema a lema@example.com",
+                "mándame por correo el presupuesto PRE-2026-000001 de Reformas Lema",
+                "envíale a Nuria el presupuesto de Reformas Lema por correo",
             ),
         },
-        "description": "Emails one quote, with its PDF, to its customer: to the email given, or else to the one on "
-        "their card; their replies go to the owner of the business. It leaves in a moment, really and "
-        "once per call: invoice.quote_email.list says whether it left. A draft quote becomes pending, as sent; any "
-        "other quote does not change.",
+        "description": "Emails one quote, with its PDF. From ERPlora's address it goes only to one of the business's "
+        "people, who forwards it to the customer: to the recipient given (invoice.quote_email.list names them), or "
+        "else to whoever asks. From an address of the business's own (send_from) it goes to the email given, or else "
+        "to the one on the customer's card. It leaves in a moment, really and once per call: invoice.quote_email.list "
+        "says whether it left. A draft quote becomes pending, as sent; any other quote does not change.",
         # What leaves cannot be called back, and no automation sends it alone.
         "risk": "high",
         "preview": {"operation": "invoice.quote_email.list", "fields": ["customer_email"]},
@@ -253,7 +266,7 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: EmailClaimOut) 
         if claimed.send_from:
             business_mail.send_from(ctx.scope, claimed.send_from, letter, claimed.requested_by)
         else:
-            business_mail.send(letter)
+            business_mail.send(ctx.scope, letter)
     except business_mail.NotSent as failure:
         return {"failure": f"invoice.email_{failure.code}"}
     return email_copies.keep(ctx.scope, email_id, letter.content)

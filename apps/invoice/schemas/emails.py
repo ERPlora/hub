@@ -14,6 +14,7 @@ from apps.invoice.models import InvoiceEmail
 from apps.invoice.schemas.fields import InvoiceRefIn, _blank_to_none
 from apps.invoice.schemas.quotes import QuoteRefIn
 from base.attempt_key import AttemptKey
+from base.schemas.people import MailRecipientOut
 from base.sensitive import CUSTOMER_CONTACT
 
 EmailStatus = Literal[*InvoiceEmail.Status.values]
@@ -25,7 +26,9 @@ class EmailRequestIn(Schema):
     to: Annotated[Email | None, BeforeValidator(_blank_to_none)] = Field(
         None,
         title=gettext_noop("Send to"),
-        description="The one email address it goes to; without it, the one on the customer's card.",
+        description="The one email address it goes to. From ERPlora's address, one of the recipients its list of emails "
+        "gives (the business's own people, who forward it), and without it the email of whoever sends it; from an "
+        "address of the business's own (send_from), any, and without it the one on the customer's card.",
     )
     attempt_key: AttemptKey | None = Field(
         None,
@@ -95,6 +98,10 @@ class EmailListOut(Schema):
     emails: list[InvoiceEmailOut] = Field(description="The newest first.")
     senders: list[str] = Field(
         description="The business's own addresses the reader may send it from (send_from); none: only ERPlora's."
+    )
+    recipients: list[MailRecipientOut] = Field(
+        description="Whom the reader may send it to from ERPlora's address: themselves first and, if they see the "
+        "team's contact details, the rest of the business's people."
     )
 
 

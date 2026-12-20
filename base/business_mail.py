@@ -1,7 +1,10 @@
-"""The mail a business sends its customers: it leaves as ERPlora, and its replies go to the business.
+"""The mail of a business: from ERPlora's address only to the business's own people, with its replies to the business.
 
 The mail server sends only as ERPlora's mailbox, which discards what it receives, so every letter says where its replies
-go: the email of the account of the business's owner, the one address of a business the Hub knows.
+go: the email of the account of the business's owner, the one address of a business the Hub knows. A letter from that
+address goes only to one of the business's people (``recipients``), who forwards it: an address typed freely would let
+anyone send as ERPlora to strangers. Only the platform's own notices (``send_notice``) go to an address nobody of the
+business typed, the one a customer gave when writing first.
 
 A business may also have connected addresses of its own, which an app keeps and sends through (the email inbox). That app
 declares on its ``LiveAppConfig`` the addresses a person may send from (``mail_senders(ctx)``: ``(address, refusal)``
@@ -26,6 +29,7 @@ from base.apps_on import active_apps
 from base.models import Membership
 from base.permissions import access_for, is_a_person
 from base.queries.people import people_of
+from base.sensitive import VIEW_TEAM_CONTACT
 
 logger = logging.getLogger(__name__)
 
@@ -37,12 +41,15 @@ UNAVAILABLE = "unavailable"
 PASSWORD_REJECTED = "password_rejected"
 #: The business's address it was to leave from lost the permission its sign-in gave: it is signed in again.
 SIGNED_OUT = "signed_out"
+#: The address is none of the business's people's: from ERPlora's address nothing goes to it.
+NOT_A_MEMBER = "not_a_member"
 #: From this reply code on, a mail server refuses for good (RFC 5321, 4.2.1).
 PERMANENT = 500
 
 
 class NotSent(Exception):
-    """The letter did not leave; ``code`` says why (``REFUSED``, ``UNAVAILABLE``, ``PASSWORD_REJECTED``, ``SIGNED_OUT``)."""
+    """The letter did not leave; ``code`` says why (``REFUSED``, ``UNAVAILABLE``, ``PASSWORD_REJECTED``, ``SIGNED_OUT``,
+    ``NOT_A_MEMBER``)."""
 
     def __init__(self, code: str) -> None:
         super().__init__(code)
@@ -72,6 +79,32 @@ class Sender:
     address: str
     app: str
     refusal: str = ""
+
+
+@dataclass(frozen=True)
+class Recipient:
+    """One of the business's people a letter from ERPlora's address may go to."""
+
+    name: str
+    email: str
+
+
+def recipients(ctx: OperationContext) -> list[Recipient]:
+    """Whom the person behind ``ctx`` may send a letter to from ERPlora's address: themselves first and, when they see
+    the team's contact details, the rest of the business's people with an email; nobody for a caller who is no person."""
+    if not is_a_person(ctx.actor):
+        return []
+    username = ctx.actor.get_username()
+    people = [person for person in people_of(ctx.scope.key) if person["email"]]
+    own = [person for person in people if person["id"] == username]
+    others = [person for person in people if person["id"] != username] if ctx.has(VIEW_TEAM_CONTACT) else []
+    return [Recipient(person["name"], person["email"]) for person in own + others]
+
+
+def is_member(scope: Scope, address: str) -> bool:
+    """Whether ``address`` is the email of one of the people of ``scope``'s business, whatever its capitals."""
+    wanted = address.strip().lower()
+    return bool(wanted) and any(person["email"].lower() == wanted for person in people_of(scope.key))
 
 
 def senders(ctx: OperationContext) -> list[Sender]:
@@ -118,8 +151,21 @@ def reply_address(scope: Scope) -> str:
     return next((person["email"] for person in owners if person["email"]), "")
 
 
-def send(letter: Letter) -> None:
-    """Hand ``letter`` to the mail server, or ``NotSent``: whoever calls it has no transaction open."""
+def send(scope: Scope, letter: Letter) -> None:
+    """Hand ``letter`` to the mail server once it goes to one of the people of ``scope``'s business, or ``NotSent``:
+    whoever calls it has no transaction open."""
+    if not is_member(scope, letter.to):
+        raise NotSent(NOT_A_MEMBER)
+    _hand_over(letter)
+
+
+def send_notice(letter: Letter) -> None:
+    """Hand the platform's own ``letter`` to the mail server, to the address it carries, or ``NotSent``: only for an
+    address nobody of the business typed, the one a customer gave when writing to the business first (the chat)."""
+    _hand_over(letter)
+
+
+def _hand_over(letter: Letter) -> None:
     message = EmailMessage(
         subject=" ".join(letter.subject.split()),
         body=letter.body,

@@ -1017,8 +1017,10 @@ Todas las claves son UUIDv7.
   sus archivos en el almacén): dos personas que contestan a la vez no pasan de 3. Repetir la clave de una respuesta ya
   guardada la devuelve, no la rechaza. Vale para todo el que llame a la operación, también la API. La conversación del
   equipo (`chat.conversation.get` y cada fila de la lista) dice cuántos le quedan (`replies_left`).
-- **Los correos** salen por `base.business_mail.send` con el mailer de la plataforma (`MAILERS["default"]`, desde
-  `noreply@erplora.com`), sin `Reply-To` ni adjunto: `Letter` los lleva opcionales y `send` solo los pone si vienen.
+- **Los correos** salen por `base.business_mail.send_notice` con el mailer de la plataforma (`MAILERS["default"]`, desde
+  `noreply@erplora.com`), sin `Reply-To` ni adjunto: `Letter` los lleva opcionales y el envío solo los pone si vienen.
+  Es el único envío desde esa dirección a alguien que no es del negocio, porque la dirección la dio el cliente al
+  escribir y nadie del negocio la teclea; `business_mail.send` solo entrega a las personas del negocio.
   Un negocio de demo no manda ninguno: cualquiera entra en una, y sus correos saldrían del buzón de la plataforma a
   cualquier dirección escrita en su página.
   - Al cliente: uno por respuesta, tras el COMMIT de `chat.message.send` (`outbound.after_commit`), con el patrón de

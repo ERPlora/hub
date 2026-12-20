@@ -1740,3 +1740,9 @@ msgid ""
 msgstr ""
 "La serie %(code)s ya numera así (%(number)s): elige otro prefijo u otro "
 "formato."
+
+msgid "From ERPlora's address the email only goes to someone of the business, who forwards it."
+msgstr "Desde la dirección de ERPlora el correo solo va a alguien del negocio, que lo reenvía."
+
+msgid "That address is no longer anyone's of the business. Choose another person and send it again."
+msgstr "Esa dirección ya no es de nadie del negocio. Elige a otra persona y vuelve a enviarlo."
