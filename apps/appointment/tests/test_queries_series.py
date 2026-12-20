@@ -8,7 +8,7 @@ from live.errors import NotFound
 
 from apps.appointment.queries.series import load_series
 
-from .conftest import HUB_DB, MONDAY, as_ctx, at, employee_linked_to, make_appointment, make_series, run
+from .conftest import HUB_DB, MONDAY, as_ctx, at, employee_linked_to, make_appointment, make_series, pin_clock, run
 
 pytestmark = HUB_DB
 
@@ -93,3 +93,35 @@ def test_a_series_says_when_it_ends(salon):
     assert ends() == ["After 1 appointment", "After 6 appointments", "Jun 30, 2030", "No end"]
     with translation.override("es"):
         assert ends() == ["Tras 1 cita", "Tras 6 citas", "30 jun 2030", "Sin fin"]
+
+
+def ends_by_id() -> dict:
+    return {row.id: row.ends for row in run("appointment.recurring.list").rows}
+
+
+def test_a_series_split_from_its_third_date_says_the_old_part_ends_the_day_before(salon, monkeypatch):
+    # hub#3918: a monthly series of 6 from 4 January 2027, changed from 4 March on to another time and professional.
+    pin_clock(monkeypatch, at(dt.date(2026, 12, 20), "10:00"))
+    old = make_series(salon, frequency="monthly", day_of_week=None, start_date=dt.date(2027, 1, 4), max_occurrences=6)
+    new = run(
+        "appointment.recurring.update",
+        {"id": str(old.id), "from_date": "2027-03-04", "time": "12:00", "staff": "Bea"},
+    ).recurring
+    assert new.id != old.id
+    assert ends_by_id() == {old.id: "Mar 3, 2027", new.id: "After 4 appointments"}
+    with translation.override("es"):
+        assert ends_by_id() == {old.id: "3 mar 2027", new.id: "Tras 4 citas"}
+
+
+def test_a_series_with_a_number_of_appointments_and_a_last_day_says_whichever_ends_it_first(salon):
+    monthly = {"frequency": "monthly", "day_of_week": None, "start_date": dt.date(2027, 1, 4), "max_occurrences": 6}
+    # Its last day is the day before its sixth date: it ends one appointment short, on that day.
+    by_date = make_series(salon, **monthly, end_date=dt.date(2027, 6, 3))
+    by_number = make_series(salon, **monthly, end_date=dt.date(2027, 12, 31))
+    # Its sixth date is its last day: the number says it.
+    both_at_once = make_series(salon, **monthly, end_date=dt.date(2027, 6, 4))
+    assert ends_by_id() == {
+        by_date.id: "Jun 3, 2027",
+        by_number.id: "After 6 appointments",
+        both_at_once.id: "After 6 appointments",
+    }

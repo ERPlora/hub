@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // MODIFIER-F02 «Crear un grupo», F03 «Cambiar un grupo» and F05: «New group» asks for the old screen's Name,
-// «Kitchen ticket name», «Minimum (1 or more = required)» and «Maximum (0 = no ceiling)», plus whether
+// «Kitchen ticket name», «Minimum» and «Maximum» (what their 0 means goes under each), plus whether
 // an option can repeat, the Order and «Applies to», its categories and products; Edit opens «Editing group — {name}»
 // and sends only what changed with `modifier.group.update`. The group is saved first and then, when the marks changed,
 // what it applies to (`modifier.link.replace`); refused after creating, the dialog goes on editing the new group. The
@@ -193,6 +193,7 @@ const canDismiss = useUnsavedFormOnOpen(
             name="min_choices"
             :model-value="form.min"
             :label="$t('modifier.groups.form.min')"
+            :helper-text="$t('modifier.groups.form.minHint')"
             :error-text="fieldErrors.min_choices"
             @update:model-value="form = { ...form, min: $event }"
           />
@@ -202,6 +203,7 @@ const canDismiss = useUnsavedFormOnOpen(
             name="max_choices"
             :model-value="form.max"
             :label="$t('modifier.groups.form.max')"
+            :helper-text="$t('modifier.groups.form.maxHint')"
             :error-text="fieldErrors.max_choices"
             @update:model-value="form = { ...form, max: $event }"
           />
