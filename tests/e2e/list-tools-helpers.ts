@@ -15,8 +15,8 @@ export const DESK = { width: 1280, height: 900 };
 export const LIST_SIZES = [{ width: 390, height: 844 }, { width: 820, height: 1180 }, DESK] as const;
 
 /** The filters panel of the list whose table is `table`, open from its funnel (if it was not) and still. Opened from the
- *  funnel, it waits as long as a double tap lasts: on a phone the panel's first field can lie under the funnel, and the
- *  table swallows a tap there that soon as the second tap of a double tap on the funnel. */
+ *  funnel, it waits as long as a double tap lasts: on a phone a field of the panel can lie where the funnel was, and the
+ *  table swallows a tap there that comes sooner, taking it for the second tap of a double tap on the funnel. */
 export async function openFilters(page: Page, table: string): Promise<void> {
   const panel = shown(page).locator(`[data-testid=${table}-filters-panel]`);
   if (!(await panel.isVisible())) {
