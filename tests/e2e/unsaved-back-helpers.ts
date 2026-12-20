@@ -35,6 +35,8 @@ export interface UnsavedFormCase {
   field: string;
   /** What is typed in it; a plain text unless the field asks for another. */
   value?: string;
+  /** What the field shows when the window opens: blank unless the window edits a record (an amount it already has). */
+  opens?: string | RegExp;
   /** What leads to the field once the window is open, when it is not there at once (the till's quick add). */
   prepare?: (form: Locator) => Promise<void>;
 }
@@ -169,7 +171,7 @@ export async function expectWaysOutAskOnDirtyForm(page: Page, item: UnsavedFormC
 
     const again = await open();
     await item.prepare?.(again);
-    await expect(again.locator(`[data-testid=${item.field}] input`)).toHaveValue('');
+    await expect(again.locator(`[data-testid=${item.field}] input`)).toHaveValue(item.opens ?? '');
     await again.locator(`[data-testid=${item.form}-close]`).click();
     await expect(again).toBeHidden();
     await noQuestion(page);

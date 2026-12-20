@@ -325,6 +325,16 @@ describe('TaskSheet: unsaved changes ask before closing (hub#1046, hub#1233, BAS
     });
   });
 
+  it('a person chosen to assign and not assigned asks too', async () => {
+    const s = await setup();
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    const choose = async (option: { id: string; label: string } | null) => {
+      s.wrapper.findAllComponents(Combo).find((c) => c.props('testid') === 'task-sheet-assign-to')!.vm.$emit('update:modelValue', option);
+      await settle();
+    };
+    await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('task-sheet'), change: () => choose({ id: 'm2', label: 'Bea Ruiz' }), restore: () => choose(null) });
+  });
+
   it('a half-written subtask asks on «Close» too; «Discard changes» closes it', async () => {
     await expectSheetDiscardsOnClose(await setup(), 'task-sheet', 'task-sheet-new-subtask', 'Buy bleach');
   });
