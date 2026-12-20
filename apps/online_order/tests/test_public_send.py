@@ -60,6 +60,19 @@ def test_the_order_waits_as_pending_for_its_table_with_the_menu_s_prices(table_c
     assert lines() == [("Croquettes", 2, 750, "No salt", []), ("Cola", 1, 250, "", [])]
 
 
+def test_a_control_byte_a_customer_types_into_a_note_is_stripped_before_it_is_saved(table_code, dishes):
+    # A customer orders from the table's QR with no session and types raw ESC/POS into the note:
+    # ESC p (open the drawer), GS V 1 (cut), ESC @ (reset). The write gate keeps the letters and the
+    # line break and drops every C0/C1 control character, so the kitchen is never fed a command —
+    # the server's layer, under the stripping the printing device also does.
+    note = "No\x1bpsalt\x1dV1\nand\x1b@ice"
+    send(table_code, dish(dishes["croquettes"], 2, notes=note))
+    saved = Order.objects.get().lines.get().notes
+    assert saved == "NopsaltV1\nand@ice"
+    assert "\x1b" not in saved and "\x1d" not in saved
+    assert "\n" in saved, "the line break the chit uses survives"
+
+
 def test_its_event_goes_to_the_outbox_naming_the_order_and_its_table(table_code, dishes):
     OutboxEvent.objects.all().delete()
     sent = send(table_code, dish(dishes["cola"]))
