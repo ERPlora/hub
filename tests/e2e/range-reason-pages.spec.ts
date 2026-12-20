@@ -9,6 +9,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { pickTime } from './date-time-fields';
+import { saveSessionForTheSweep } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { ownerPage } from './service-helpers';
@@ -19,7 +20,12 @@ const turnedOn: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
   const { context } = await ownerPage(browser, '/');
-  await turnOnMissing(context, A, NEEDED, turnedOn).finally(() => context.close());
+  try {
+    await turnOnMissing(context, A, NEEDED, turnedOn);
+    await saveSessionForTheSweep(context);
+  } finally {
+    await context.close();
+  }
 });
 
 test.afterAll(async ({ browser }) => {
