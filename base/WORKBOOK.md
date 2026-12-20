@@ -35,8 +35,8 @@ El Inicio es lo primero que ve cualquier persona del negocio al entrar. De un vi
   los tiene erplora.com, y adónde ir para cambiarlos.
 - **Los archivos del negocio**, en «Archivos»: los documentos que el equipo guarda en carpetas (facturas de
   proveedores, contratos, cartas, fotos), para abrirlos, descargarlos y ordenarlos desde cualquier dispositivo.
-- **El asistente**, con los destellos de la barra de arriba: se le pregunta por el negocio, escribiendo o con la voz,
-  y hace lo que la persona podría hacer con sus botones, siempre después de que ella lo confirme.
+- **El asistente**, con los destellos de la barra de arriba: se le pregunta por el negocio, escribiendo o dictando con
+  el micrófono del teclado, y hace lo que la persona podría hacer con sus botones, siempre después de que ella lo confirme.
 - **El soporte de ERPlora**, en el menú de usuario: «Soporte» es un chat con una persona del equipo, para una duda o para
   hablar de lo que haga falta; «Reportar un problema» avisa de un fallo, que se analiza y se contesta por correo.
 
@@ -344,7 +344,7 @@ abierto; en un móvil la tapa, sobre un velo oscuro. Arriba, «Asistente», «Nu
 «Cerrar». En medio, la conversación: vacía, los destellos, la frase de bienvenida y los atajos de la puesta en marcha;
 luego, los mensajes, cada respuesta con sus botones «Ir a …», sus avisos y los recibos de lo que se hizo. Abajo, los
 avisos del pie (sin conexión, los mensajes que quedan este mes, un plan sin asistente) y el cuadro «Escribe un
-mensaje…» con «Adjuntar archivo», «Dictar por voz» y «Enviar».
+mensaje…» con «Adjuntar archivo» y «Enviar».
 
 ### Tarjeta de confirmación del asistente
 Sale encima de todo, también con el panel cerrado, cuando el asistente quiere cambiar algo: «¿Ejecutar esta acción?»,
@@ -501,7 +501,7 @@ En la pantalla Archivos:
 | BASE-F91 | Mostrar u ocultar la documentación de la API | hecho |
 | BASE-F92 | Abrir y cerrar el panel del asistente | hecho |
 | BASE-F93 | Preguntar al asistente y leer cómo escribe | hecho |
-| BASE-F94 | Adjuntar un archivo o dictar por voz | hecho |
+| BASE-F94 | Adjuntar un archivo | hecho |
 | BASE-F95 | Leer la respuesta: texto, listas, tablas y enlaces | hecho |
 | BASE-F96 | Ir a una pantalla desde una respuesta | hecho |
 | BASE-F97 | Confirmar una acción antes de que se ejecute | hecho |
@@ -3061,14 +3061,15 @@ Pasos:
      cosa de tu negocio.» y los atajos de la puesta en marcha (BASE-F103).
   2. Escribe en «Escribe un mensaje…» y pulsa Intro o «Enviar». Con teclado, Mayús+Intro salta de línea; en una
      pantalla táctil, Intro salta de línea y se envía con «Enviar». «Enviar» no se activa con el cuadro vacío y sin
-     adjuntos.
+     adjuntos. Para hablar en lugar de escribir, el micrófono del teclado del dispositivo escribe en el cuadro como en
+     cualquier campo, y lo dictado espera ahí a que la persona pulse «Enviar».
   3. Su mensaje sale a la derecha tal cual lo escribió. Debajo, la burbuja del asistente, con tres puntos que se
      mueven hasta que llega el primer texto. En español, el asistente le trata de tú o de usted como ella le escribe
      (si no se nota, de tú, como las pantallas) y lo mantiene hasta el final de la respuesta, sin mezclarlos. Todo lo
      que escribe va en el idioma de la persona, también lo que dice mientras consulta o antes de sacar una tarjeta: ni
      una frase en inglés ni palabras de otro alfabeto; los nombres de los registros, tal como están escritos.
-  4. Mientras responde, «Enviar» se convierte en «Detener», «Adjuntar archivo» y «Dictar por voz» se apagan y la
-     respuesta va apareciendo; la conversación baja sola hasta el final. Se puede ir escribiendo la siguiente
+  4. Mientras responde, «Enviar» se convierte en «Detener», «Adjuntar archivo» se apaga y la respuesta va
+     apareciendo; la conversación baja sola hasta el final. Se puede ir escribiendo la siguiente
      pregunta, pero no se envía hasta que acaba esta.
   5. Si pregunta cómo se hace algo en ERPlora, qué significa una opción o qué incluye un plan («¿Cómo abro la caja?»),
      el asistente busca en la documentación de ERPlora (la ayuda, la de cada app, el manual de las pantallas propias
@@ -3077,15 +3078,13 @@ Pasos:
      persona pueda comprobarla y leer más; si la documentación no lo cubre, lo dice en lugar de inventarlo.
   6. Si el asistente acaba sin decir nada, la burbuja dice «(sin respuesta)».
   7. «Detener» corta lo que faltaba: lo ya escrito se queda, con «Detenido.» debajo.
-  8. Bajo cada respuesta terminada, «Leer en voz alta» la lee con la voz del dispositivo, si la tiene, y «Dejar de
-     leer» la para.
-  9. Si le pide algo que se hace con los datos del negocio («sube un 5 % las bebidas», «da de alta la tónica a
+  8. Si le pide algo que se hace con los datos del negocio («sube un 5 % las bebidas», «da de alta la tónica a
      2,50 €»), el asistente lo hace con las mismas acciones que esa persona tiene en las pantallas de sus apps, y lo
      que cambia algo, con la confirmación de BASE-F97. Si entre las que tiene a mano para ese mensaje no está la que
      hace falta, la busca entre todas las de esa persona y la usa en el paso siguiente; solo si no existe dice en qué
      pantalla se hace. Si lo pedido lo hace una app que el negocio no tiene activada, dice qué app es y ofrece
      activarla (BASE-F24).
-  10. El asistente sabe de entrada dónde está el negocio y qué hora es allí: su país, su zona horaria con la fecha y la
+  9. El asistente sabe de entrada dónde está el negocio y qué hora es allí: su país, su zona horaria con la fecha y la
      hora de ese momento, el idioma del negocio y el que la persona eligió en «Mi perfil», su sector, las apps que
      tiene encendidas, a quien lo administra su plan y cuántas apps le cuenta (solo las que eligió el negocio, como
      dice Apps) y, a quien puede verlos, los ajustes de Ventas / TPV, Caja y Reservas cuando están encendidas (cómo se
@@ -3101,11 +3100,10 @@ Entra: lo que escribe la persona; la conversación entera viaja con cada pregunt
 Sale: la pregunta a erplora.com, que la responde y la cuenta en los mensajes del mes (BASE-F104).
 Si falla: sin conexión, con el servicio caído, sin plan o sin mensajes: BASE-F106 y BASE-F104. Si la documentación no
 se puede consultar en ese momento, el asistente lo dice y no contesta de memoria. «Detener» no deshace una acción que
-ya se había hecho. Si la voz del dispositivo no puede leer la respuesta, bajo la respuesta dice «No se ha podido
-leer la respuesta en voz alta. Inténtalo de nuevo.».
+ya se había hecho.
 Implicados: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
-### BASE-F94 Adjuntar un archivo o dictar por voz
+### BASE-F94 Adjuntar un archivo
 Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
@@ -3122,27 +3120,16 @@ Pasos:
      archivo, como con «Subir archivo» (BASE-F73). También lo adjunta a un correo que escribe desde la Bandeja de
      correo, con la tarjeta del correo, que lo nombra entre los adjuntos (EMAIL_INBOX-F19). Si la página se recargó
      antes de decir «sí», no carga, ni guarda, ni adjunta nada y pide adjuntarlo otra vez.
-  4. Para dictar, pulsa «Dictar por voz» (solo sale donde el navegador reconoce la voz; en la app instalada no
-     sale). El navegador pide permiso para el micrófono; mientras lo pide, otra pulsación no abre un segundo
-     dictado. Mientras escucha, el botón se pone rojo y se llama «Detener la grabación»; a los dos minutos para solo.
-  5. Cada frase oída cae en el cuadro, detrás de lo que hubiera escrito, en cuanto el navegador la entiende; lo que
-     todavía está entendiendo no se escribe. Sigue escuchando hasta que se pulsa otra vez o deja de oír nada. **No se
-     envía solo**: la persona lo revisa y pulsa «Enviar», y lo que pida pasa por su tarjeta como cualquier otra
-     petición (BASE-F97).
 Entra: los archivos (8 MB cada uno; la copia de un negocio, 20 MB como en Importar; y 20 MB entre todos los de una
-pregunta) o lo que se dicta.
+pregunta).
 Sale: el archivo viaja con la pregunta a erplora.com, que lo lee; la copia de un negocio se queda en el negocio:
 erplora.com solo recibe su nombre. Lo que se carga, se guarda en Archivos o va adjunto a un correo es el archivo que
-adjuntó la persona, tal cual. Lo que se dicta lo reconoce el propio navegador: no pasa por el negocio ni por
-erplora.com; solo el texto sale con la pregunta.
+adjuntó la persona, tal cual.
 Si falla: en una línea sobre el cuadro, y el archivo no se adjunta: «menu.pdf es demasiado grande: 8 MB como mucho
 por archivo.», «No se pudo leer el fichero: el fichero pasa de 20 MB.» (la copia de un negocio, como Importar), «Los
 archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjuntar: imágenes, PDF, Word, Excel, texto
 o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
-se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
-micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.»; sin voz,
-«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; si el reconocimiento falla, «No se ha podido
-transcribir el audio. Inténtalo de nuevo.»; y sin conexión, «Sin conexión: para dictar hace falta internet.», sin escuchar.
+se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.».
 Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
@@ -5610,8 +5597,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   comparación del servidor (`confirmed`, como `ConfirmDialog`: sin mayúsculas ni espacios de los extremos),
   `run_tool` (la operación como la persona; `PermissionDenied`, `AppInactive` y `Unauthorized` → `refused`) y las
   puertas firmadas del SaaS (`/internal/assistant/chat/stream`, `usage`, `report`, `docs/search`,
-  con el HMAC de `base.signing`). El dictado y la lectura en voz alta no tienen operación ni ruta: los hace el
-  navegador con su reconocimiento de voz y su voz (`useDictation` y `useReadAloud` de `@erplora/ui`).
+  con el HMAC de `base.signing`). No hay dictado ni lectura en voz alta propios: para hablar, el micrófono del
+  teclado del dispositivo escribe en el cuadro, y el cuadro no lleva nada que lo estorbe (`autocomplete`,
+  `inputmode` ni `spellcheck`).
 - **La tarjeta es la confirmación** (hub#1140, hub#1175, hub#3394): ninguna descripción `ai=` de una herramienta, ni
   ningún texto que el chat añade a las instrucciones de un turno, manda preguntar, confirmar, ofrecer o esperar un sí en
   el chat antes de llamarla («Ask first.», «confirm it first», «tell the person…, then…», «offer to turn it on with
@@ -5794,10 +5782,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   panel cerrado (`handOverAssistant()` de `lib/sign-out.ts`): `signOut()` de `frontend/main.ts` lo hace antes de
   `logout` (también el bloqueo por inactividad) y «Cambiar de usuario» antes de recargar la pantalla para quien entra,
   con PIN y con placa. El abierto o cerrado es del dispositivo y, sin eso, pasaría a la persona siguiente. Comprobaciones de la respuesta en `grounding.ts`, formato en
-  `markdown.ts` (nunca `v-html`), adjuntos y voz en `input.ts` (`MediaRecorder`, dos minutos), el dictado en
-  `dictation.ts` (`useDictation`: una grabación por pulsación, 2 MB, el texto al cuadro y el panel abierto; el mismo
-  para el cuadro y para la app que abre el asistente dictando) y su micrófono en `DictateButton.vue`, que también lleva
-  la caja de otra pantalla con sus palabras (el cuaderno de Informes), fallos y cupo en `guide.ts`, todos en
+  `markdown.ts` (nunca `v-html`), adjuntos en `input.ts`, fallos y cupo en `guide.ts`, todos en
   `packages/ui/src/components/Assistant/`. Desde 768 px el panel se ancla (clase `assistant-docked` en `<html>`, que
   empuja el pane); por debajo, velo.
 - **El registro cuando la pasarela falla** (ERPlora/saas#167): el panel dice cada fallo con sus palabras (BASE-F94,
@@ -6392,4 +6377,3 @@ usa ningún flujo del Hub dicen quién las llama.
   sesión o cambiar de usuario.
 - El asistente no busca en Internet ni convierte divisas (llegan con la etapa ERP), y no hace nada que la persona no
   pueda hacer con sus botones, ni sin su «Ejecutar».
-- La voz con la que lee una respuesta es la del propio dispositivo; el Hub no genera audio.

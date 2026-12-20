@@ -55,7 +55,8 @@ def refuse_without_address(order: Order) -> None:
 
 def add_delivery_line(ctx: OperationContext, check_id, order: Order, phone: str) -> None:
     """The line of ``order``'s delivery charge on the check ``check_id``, named in the business's language, at the
-    delivery tax category, with the address, the postal code and ``phone`` in its note."""
+    delivery tax category, with the address, the postal code and ``phone`` in its note: a service, which the kitchen
+    never cooks."""
     with translation.override(business_language(ctx)):
         name = str(DELIVERY_LINE)
     note = " · ".join(part for part in (order.address, order.postal_code, phone) if part)
@@ -66,5 +67,6 @@ def add_delivery_line(ctx: OperationContext, check_id, order: Order, phone: str)
         "tax_category_key": DELIVERY_TAX,
         "name": name,
         "notes": note[:NOTE_LENGTH],
+        "is_service": True,
     }
     call(replace(ctx, permissions=ctx.permissions | OPEN_PRICE), "sale.order.add_open_line", line)

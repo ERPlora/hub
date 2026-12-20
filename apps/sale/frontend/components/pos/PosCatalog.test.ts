@@ -15,7 +15,6 @@ import PosCatalog from './PosCatalog.vue';
 import ProductGrid from './ProductGrid.vue';
 import ProductSearch from './ProductSearch.vue';
 import ServiceTiles from './ServiceTiles.vue';
-import SpeakKey from './SpeakKey.vue';
 
 vi.mock('@erplora/ui/shell', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
@@ -258,16 +257,6 @@ describe('PosCatalog: search', () => {
     await s.reopen();
     expect(s.wrapper.emitted('add')).toEqual([[coffee]]);
     expect(s.wrapper.findComponent(ProductSearch).exists()).toBe(false);
-  });
-});
-
-describe('PosCatalog: the «Speak» key', () => {
-  it('sits in the strip, with products hidden too (who sees it: SpeakKey.test.ts)', async () => {
-    for (const showProducts of [true, false]) {
-      const s = await setup({ showProducts });
-      expect(s.wrapper.get('.pos-catalog__bar').findComponent(SpeakKey).exists(), `showProducts=${showProducts}`).toBe(true);
-      s.wrapper.unmount();
-    }
   });
 });
 

@@ -5,9 +5,10 @@
 // order and with the customer on it; its round reaches the kitchen as what it is ordered for, and the till shows the
 // check with its origin and its customer at each size.
 // The pickup one's phone sees it accepted by itself; the delivery one's check ends in the delivery line, with where it
-// goes and the phone in its note. The business is open all day today for the run (a special day of Schedules), undone
+// goes and the phone in its note, and its kitchen ticket brings only the dish, never the charge, so it turns ready once
+// the dish is done. The business is open all day today for the run (a special day of Schedules), undone
 // after it; the run's checks are voided, and its orders, cards, dish, table zone and delivery zone removed.
-// flow: ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F15
+// flow: ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F15, KITCHEN-F05, KITCHEN-F11
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { expectTheServersWords, featureNotice, noticeButton, serverCounter } from './action-center';
@@ -61,6 +62,24 @@ function acceptedCheck(title: string, name: string, orderId: string, orderType: 
   relayPass();
   expect(psql(`select order_type || ' ' || label from kitchen_ticket where order_id = '${checkId}'`)).toBe(`${orderType} ${title}`);
   return checkId;
+}
+
+/** The ticket of the check `checkId` brings only its dish `dishLine`: saved so, which is what its paper prints, and on
+ *  the kitchen display at each size; tapping the dish takes the ticket off «Tickets» and onto «Ready». */
+async function kitchenCooksOnly(page: Page, checkId: string, dishLine: string): Promise<void> {
+  const ticketId = psql(`select id from kitchen_ticket where order_id = '${checkId}'`);
+  expect(psql(`select string_agg(sale_line_id::text, ',') from kitchen_ticketitem where ticket_id = '${ticketId}'`)).toBe(dishLine);
+  await page.goto(`${A}/kitchen/display`);
+  const card = () => shown(page).locator(`[data-testid=kitchen-card-${ticketId}]`);
+  await atEachSize(page, 'ONLINE-ORDER-DELIVERY-KITCHEN', async () => {
+    await expect(card().locator('.ep-order-ticket__dish')).toHaveCount(1);
+    await expect(card().locator(`[data-testid=kitchen-line-${dishLine}] .ep-order-ticket__qty`)).toHaveText('2×');
+  });
+  await card().locator(`[data-testid=kitchen-line-${dishLine}]`).click();
+  await expect(card()).toHaveCount(0);
+  await shown(page).locator('[data-testid=kitchen-display-view-ready]').click();
+  await expect(card().locator(`[data-testid=kitchen-card-${ticketId}-status]`)).toHaveText('Ready');
+  expect(psql(`select status from kitchen_ticket where id = '${ticketId}'`)).toBe('ready');
 }
 
 /** `page` captured as `name` at each of the three sizes, once still and once `more` holds. */
@@ -177,5 +196,9 @@ test('ONLINE_ORDER-F15: a delivery order accepted opens its check with the deliv
   await tillShows(page, checkId, DELIVERY_NAME, 'ONLINE-ORDER-DELIVERY-CHECK', async () => {
     await expect(shown(page).locator(`[data-testid=pos-line-${charge}]`)).toContainText(note);
   });
+
+  // The kitchen cooks the dish and not the charge: done with the dish, the ticket is ready.
+  const dishLine = psql(`select id from sale_orderline where order_id = '${checkId}' and id <> '${charge}'`);
+  await kitchenCooksOnly(page, checkId, dishLine);
   await saveSessionForTheSweep(started.owner);
 });

@@ -1,11 +1,13 @@
 """Accepting a delivery order (ONLINE_ORDER-F15): the check of a pickup order, with the delivery charge.
 
 Its dishes go in at Sales' prices followed by the «Delivery» line: the charge the customer saw, at the delivery tax
-category, with where it goes and the customer's phone in its note for whoever delivers it, and all of it goes to the
-kitchen. Whoever accepts needs no permission to sell at an open price: the charge is the zone's, so neither is it an
+category, with where it goes and the customer's phone in its note for whoever delivers it. The round goes to the
+kitchen, which cooks the dishes and not the charge, a service. Whoever accepts needs no permission to sell at an open price: the charge is the zone's, so neither is it an
 open-price sale of theirs on the record of approvals. Without an address there is nowhere to take it, and nothing is
 written. What it shares with a pickup order is in ``test_ahead_accept.py``.
 """
+
+import datetime as dt
 
 import pytest
 from django.utils import translation
@@ -14,9 +16,11 @@ from live.errors import Conflict
 
 from apps.customer.models import OrderLink
 from apps.flow.tests.test_api import post
+from apps.kitchen.models.settings import KitchenSettings
 from apps.online_order.models import Order
 from apps.printing.models import PrintJob
 from apps.sale.models.orders import Order as Check
+from apps.sale.models.sales import SaleLine
 from base.models import Hub
 from base.models.approvals import Approval
 from base.tests.qr_card_source import till
@@ -46,6 +50,12 @@ def open_all_day(noon):
     week(open_all_day=True)
 
 
+@pytest.fixture
+def kitchen_receives():
+    """The kitchen receives the rounds sent at the pinned clock: its migration starts it at the real time."""
+    KitchenSettings.objects.update(receiving_since=dt.datetime(2000, 1, 1, tzinfo=dt.UTC))
+
+
 def accept(order_id, ctx=None):
     return run("online_order.order.accept", {"id": str(order_id)}, ctx or employee())
 
@@ -59,7 +69,9 @@ def deleted_card() -> None:
     run("customer.customer.delete", {"id": str(Order.objects.get().customer_id)}, ctx_for("hub_owner"))
 
 
-def test_its_dishes_and_then_the_delivery_line_go_in_and_all_of_it_to_the_kitchen(open_all_day, dishes, centre):
+def test_its_dishes_and_then_the_delivery_line_go_in_and_only_the_dishes_are_cooked(
+    open_all_day, kitchen_receives, dishes, centre
+):
     assert "sale.sell_open_price" not in employee().permissions
     accept(deliver(dish(dishes["croquettes"], 2, notes="No salt")).id)
     assert check_lines(Check.objects.get()) == [
@@ -67,7 +79,23 @@ def test_its_dishes_and_then_the_delivery_line_go_in_and_all_of_it_to_the_kitche
         ("Delivery", 1, f"{WHERE} · +34600111222", 250, "restaurant.delivery"),
     ]
     [fired] = events("sale.order.fired")
-    assert [item["product_name"] for item in fired["items"]] == ["Croquettes", "Delivery"]
+    assert [(item["product_name"], item["is_service"]) for item in fired["items"]] == [
+        ("Croquettes", False),
+        ("Delivery", True),
+    ]
+    [ticket] = run("kitchen.ticket.board", {}).cooking
+    assert [(item.name, int(item.quantity)) for item in ticket.items] == [("Croquettes", 2)]
+
+
+def test_charged_its_sale_keeps_the_delivery_line_with_where_it_goes(open_all_day, dishes, centre):
+    accept(deliver(dish(dishes["croquettes"], 2)).id)
+    payment = {"idempotency_key": "delivery-charged", "order_id": str(Check.objects.get().id), "payments": [{"method": "card"}]}
+    sale = run("sale.sale.complete", payment)
+    rows = SaleLine.objects.filter(sale_id=sale.id).order_by("position")
+    assert [(line.name, line.notes, line.line_total, line.is_service) for line in rows] == [
+        ("Croquettes", "", 1500, False),
+        ("Delivery", f"{WHERE} · +34600111222", 250, True),
+    ]
 
 
 def test_the_printed_bill_tells_whoever_delivers_it_where_to_go_and_whom_to_call(open_all_day, dishes, centre):

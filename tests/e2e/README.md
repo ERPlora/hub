@@ -422,12 +422,6 @@ CI=1 pnpm e2e tests/e2e/base-assistant.spec.ts tests/e2e/base-assistant-card.spe
 
 La cuenta del e2e está en inglés: la spec comprueba las cadenas `en`.
 
-El dictado por voz («Dictar por voz» del asistente y «Hablar» del TPV: `base-assistant-microphone.spec.ts`,
-`sale-speak.spec.ts` y `sale-speak-microphone.spec.ts`) lo hace el reconocimiento de voz del propio navegador, y Chromium
-oculto no tiene ninguno: antes de que cargue la página, cada spec pone el suyo, `@erplora/ui/testing/speech` (`installSpeech(page)`), y
-dice las palabras con `say(page, texto)`. Nada del dictado sale del navegador: no hay grabación ni quien la pase a texto.
-«Leer en voz alta» (`base-assistant-voice.spec.ts`) la lee la voz del dispositivo, que la spec graba al vuelo.
-
 Las specs del asistente de cada app (`<app>-assistant.spec.ts`) encienden en su `beforeAll` las apps que necesitan y que
 están apagadas en `a` con `turnOnMissing(context, A, NEEDED, turnedOn)` (`app-commands.ts`), que apunta cada una en
 `turnedOn` cuando ya está encendida, y su `afterAll` apaga solo eso, de la última a la primera, con

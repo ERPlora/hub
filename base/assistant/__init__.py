@@ -1,4 +1,4 @@
-"""The Hub's assistant: chat and voice in the Hub against erplora.com's AI gateway (``saas`` ``assistant/internal.py``),
+"""The Hub's assistant: the chat in the Hub against erplora.com's AI gateway (``saas`` ``assistant/internal.py``),
 without the ORM.
 
 The mechanics that do not depend on the gateway are ``live.assistant``'s, shared with the SaaS's panel; these modules

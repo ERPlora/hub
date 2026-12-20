@@ -14,8 +14,7 @@ export interface AssistantReportInput {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    // Assistant; its turn is a stream the shared panel reads itself (@erplora/ui, Assistant/stream.ts), a dictation
-    // is heard by the browser and an answer is read by the device.
+    // Assistant; its turn is a stream the shared panel reads itself (@erplora/ui, Assistant/stream.ts).
     'base.assistant.report': { input: AssistantReportInput; output: { sent: boolean; duplicate: boolean } };
   }
 }
