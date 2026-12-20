@@ -122,7 +122,7 @@ class BadgeSetIn(PersonIn):
 
 
 class MailRecipientOut(Schema):
-    """One of the business's people a letter from ERPlora's address may go to (``base.business_mail.recipients``)."""
+    """One of the business's people a letter from ERPlora's address may go to, who forwards it."""
 
     name: str = Field(description="How the business names them.")
     email: str = Field(description="Their email, the one the letter goes to.")
