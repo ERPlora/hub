@@ -74,6 +74,22 @@ class TestPolicyValues:
         assert access.pin_length_or_default(6) == 6
 
 
+ID = "019b3c4d-1234-7abc-8def-0123456789ab"
+
+
+class TestPinPerson:
+    @pytest.mark.parametrize(
+        "raw",
+        [ID, ID.upper(), ID.replace("-", ""), f"{{{ID}}}", f"urn:uuid:{ID}", f" {ID[1:]}", f"+{ID.replace('-', '')[1:]}", f"０{ID[1:]}"],
+    )
+    def test_every_way_of_writing_a_person_s_id_is_that_one_id(self, raw):
+        assert access.pin_person(raw) == ID
+
+    @pytest.mark.parametrize(("raw", "kept"), [("x", "x"), ("", ""), ("9" * 80, "9" * 64)])
+    def test_what_is_no_id_is_kept_as_it_came_cut_to_64(self, raw, kept):
+        assert access.pin_person(raw) == kept
+
+
 class TestBadge:
     @pytest.mark.parametrize(("raw", "clean"), [(" 0001234567 ", "0001234567"), ("04a1b2c3", "04A1B2C3"), ("ab-12_cd", "AB-12_CD")])
     def test_the_burst_of_the_reader_is_trimmed_and_upper_cased(self, raw, clean):
