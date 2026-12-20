@@ -2,6 +2,12 @@
 // hand: keep them in step with it and with `frontend/generated/operations.json`.
 
 
+/** `base.MailRecipientOut`: one of the business's people a letter from ERPlora's address may go to. */
+export interface MailRecipient {
+  name: string;
+  email: string;
+}
+
 /** `base.PersonWaysOut`: the account always; at the shared tills, a PIN and a badge. */
 export interface PersonWays {
   account: boolean;

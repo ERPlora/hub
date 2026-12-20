@@ -1,11 +1,13 @@
 // Types of the operations on the emails of an invoice and of a quote, from apps/invoice/schemas/emails.py, written by hand as
 // `./fields.ts`.
+import type { MailRecipient } from '../../../../base/frontend/operations/people';
 import type { InvoiceRefIn } from './fields';
 import type { DocumentPdfOut } from './pdf';
 import type { QuoteRefIn } from './quotes';
 
 export interface EmailRequestIn {
-  /** The customer's card's, without it. */
+  /** From ERPlora's address, one of `recipients` (without it, whoever sends it); from `send_from`, any (without it, the
+   *  customer's card's). */
   to?: string;
   /** Of one email: the same on a retry, which then never sends twice. */
   attempt_key?: string;
@@ -49,6 +51,8 @@ export interface EmailListOut {
   emails: InvoiceEmailOut[];
   /** The business’s own addresses the reader may send it from; none: only ERPlora’s. */
   senders: string[];
+  /** Whom the reader may send it to from ERPlora’s address: themselves first, then the business’s people they may see. */
+  recipients: MailRecipient[];
 }
 
 declare module '@erplora/ui/sdk' {

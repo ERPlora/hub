@@ -1823,6 +1823,9 @@
       "message": "What you typed in this window has not been saved.",
       "keep": "Keep editing",
       "discard": "Discard changes"
+    },
+    "mailRecipient": {
+      "nobody": "Nobody of the business has an email to send it to."
     }
   }
 }

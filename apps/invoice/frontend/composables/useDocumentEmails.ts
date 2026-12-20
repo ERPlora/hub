@@ -1,11 +1,12 @@
-// The emails of an open invoice or quote (INVOICE-F26, F34), followed live: the address «Send by email» proposes and the
-// business's own it may leave from, each email as a fact of the page and the last one while it did not leave. An email
+// The emails of an open invoice or quote (INVOICE-F26, F34), followed live: the address «Send by email» proposes, the
+// business's own it may leave from and the people it may go to from ERPlora's, each email as a fact of the page and the last one while it did not leave. An email
 // that kept the PDF it carried downloads it from its line, and one that left without it says why there (INVOICE-F43).
 import { formatDateTime } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
 import { type ServerFile, useFileDownload } from '../../../../base/frontend/lib/server-file';
+import type { MailRecipient } from '../../../../base/frontend/operations/people';
 import type { DocumentFact, FactAction } from '../components/DocumentFacts.vue';
 import { type DocumentKind, emailLine, emailWords, lastFailure } from '../lib/emails';
 import type { EmailListOut, InvoiceEmailOut } from '../operations/emails';
@@ -17,6 +18,8 @@ export interface DocumentEmails {
   proposed: ComputedRef<string>;
   /** The business's own addresses «Send by email» may leave from; none: only ERPlora's. */
   senders: ComputedRef<string[]>;
+  /** Whom it may go to from ERPlora's address: the reader first. */
+  recipients: ComputedRef<MailRecipient[]>;
   fact: ComputedRef<DocumentFact | null>;
   unsent: ComputedRef<InvoiceEmailOut | null>;
 }
@@ -55,6 +58,7 @@ export function useDocumentEmails(kind: DocumentKind, id: () => string): Documen
   return {
     proposed: computed(() => list.value?.customer_email ?? ''),
     senders: computed(() => list.value?.senders ?? []),
+    recipients: computed(() => list.value?.recipients ?? []),
     fact: computed(() => {
       if (!emails.value.length) return null;
       const when = (moment: string) => formatDateTime(moment, locale.value);

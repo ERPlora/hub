@@ -1,14 +1,17 @@
 <script setup lang="ts">
-// «Send by email» of an invoice (INVOICE-F26) or of a quote (INVOICE-F34): the customer's email, editable, «Send from» when
-// the business connected addresses of its own (EMAIL_INBOX-F20), and «Send». A retry goes with the key of the email it
-// retries, so nobody gets it twice.
+// «Send by email» of an invoice (INVOICE-F26) or of a quote (INVOICE-F34). From ERPlora's address it goes only to one of
+// the business's people, who forwards it (whoever sends it, by default): an address typed freely would let anyone send as
+// ERPlora to strangers. «Send from» an address of the business's own (EMAIL_INBOX-F20) sends it to the customer's email,
+// editable. A retry goes with the key of the email it retries, so nobody gets it twice.
 import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
+import MailRecipientSelect from '../../../../base/frontend/components/MailRecipientSelect.vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import type { MailRecipient } from '../../../../base/frontend/operations/people';
 
 import { useT } from '../composables/useT';
 import { type DocumentKind, emailWords } from '../lib/emails';
@@ -24,8 +27,10 @@ const props = withDefaults(
     proposed: string;
     /** The business's own addresses it may leave from; none: only ERPlora's. */
     senders?: string[];
+    /** Whom it may go to from ERPlora's address: the one sending it first. */
+    recipients?: MailRecipient[];
   }>(),
-  { kind: 'invoice', senders: () => [] },
+  { kind: 'invoice', senders: () => [], recipients: () => [] },
 );
 
 const open = defineModel<boolean>('open', { required: true });
@@ -35,8 +40,11 @@ const words = emailWords(t, props.kind);
 const byInvoice = useCommand('invoice.email.send');
 const byQuote = useCommand('invoice.quote_email.send');
 const command = props.kind === 'quote' ? byQuote : byInvoice;
+/** The customer's address, when it leaves from the business's own. */
 const to = shallowRef('');
 const written = shallowRef(false);
+/** The person of the business it goes to, when it leaves from ERPlora's. */
+const member = shallowRef('');
 const attempt = shallowRef('');
 /** The address it leaves from; empty: ERPlora's, on the business's behalf. */
 const from = shallowRef('');
@@ -49,6 +57,7 @@ watch(
     if (!now) return;
     written.value = false;
     from.value = '';
+    member.value = '';
     attempt.value = newAttempt();
     command.error.value = null;
   },
@@ -63,7 +72,15 @@ watch(
   { immediate: true },
 );
 
-const address = computed(() => to.value.trim());
+watch(
+  [open, () => props.recipients],
+  ([now, recipients]) => {
+    if (now && !member.value) member.value = recipients[0]?.email ?? '';
+  },
+  { immediate: true },
+);
+
+const address = computed(() => (from.value ? to.value.trim() : member.value));
 const error = computed(() => refusal(command.error.value, words('failed')));
 const help = computed(() => {
   const number = props.document?.number ?? '';
@@ -88,7 +105,7 @@ async function send(): Promise<void> {
   open.value = false;
 }
 
-const canDismiss = useUnsavedFormOnOpen('invoice-email', to, open);
+const canDismiss = useUnsavedFormOnOpen('invoice-email', () => ({ to: to.value, from: from.value, member: member.value }), open);
 </script>
 
 <template>
@@ -105,23 +122,6 @@ const canDismiss = useUnsavedFormOnOpen('invoice-email', to, open);
     @submit="send"
   >
     <template #default="{ fieldErrors }">
-      <ion-input
-        data-testid="invoice-email-to"
-        name="to"
-        type="email"
-        inputmode="email"
-        autocomplete="off"
-        :label="$t('invoice.email.to')"
-        :helper-text="help"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="254"
-        :value="to"
-        :error-text="fieldErrors.to"
-        :class="{ 'ion-invalid': !!fieldErrors.to, 'ion-touched': !!fieldErrors.to }"
-        @ion-input="write($event.detail.value)"
-      />
       <ion-select
         v-if="senders.length"
         name="send_from"
@@ -147,6 +147,34 @@ const canDismiss = useUnsavedFormOnOpen('invoice-email', to, open);
           {{ sender }}
         </ion-select-option>
       </ion-select>
+      <ion-input
+        v-if="from"
+        data-testid="invoice-email-to"
+        name="to"
+        type="email"
+        inputmode="email"
+        autocomplete="off"
+        :label="$t('invoice.email.to')"
+        :helper-text="help"
+        label-placement="floating"
+        fill="outline"
+        mode="md"
+        :maxlength="254"
+        :value="to"
+        :error-text="fieldErrors.to"
+        :class="{ 'ion-invalid': !!fieldErrors.to, 'ion-touched': !!fieldErrors.to }"
+        @ion-input="write($event.detail.value)"
+      />
+      <MailRecipientSelect
+        v-else
+        v-model="member"
+        :recipients="recipients"
+        :label="$t('invoice.email.toMember')"
+        :helper-text="help"
+        :error-text="fieldErrors.to"
+        testid="invoice-email-to"
+        name="to"
+      />
     </template>
   </FormModal>
 </template>

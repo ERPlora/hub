@@ -81,6 +81,14 @@ describe('useDocumentEmails', () => {
     expect(s.emails().senders.value).toEqual(['citas@salon.example']);
   });
 
+  it('offers the people of the business it may go to from ERPlora’s address, none until they come', async () => {
+    const s = await setup('invoice');
+    expect(s.emails().recipients.value).toEqual([]);
+    const eva = { name: 'Eva', email: 'eva@salon.example' };
+    await s.result('invoice.email.list', { customer_email: '', emails: [], senders: [], recipients: [eva] });
+    expect(s.emails().recipients.value).toEqual([eva]);
+  });
+
   it('a quote says it in its own words', async () => {
     const s = await setup('quote', 'es');
     await s.result('invoice.quote_email.list', { customer_email: '', emails: [FAILED, SENT] });
