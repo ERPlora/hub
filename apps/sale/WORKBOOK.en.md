@@ -1947,7 +1947,7 @@ The sales, the figures, the checks, the charge preview, the payment methods, the
 the quick notes and what is refundable can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:83cc3ec940e8 -->
+<!-- from WORKBOOK.md sha256:b8abf732fa4e -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1966,7 +1966,7 @@ the quick notes and what is refundable can be followed live.
 | Adds a menu from Menus and combos to a check, with what was picked in each course; Menus checks the choice and sets the price | build the check | F12, F40, F42 | `sale.order.add_combo_line` |
 | Pays a service line with one of the client's vouchers (holds the session) | build the check and spend sessions | F27 | `sale.order.apply_voucher` |
 | Undoes a line's voucher (releases the session) | build the check and spend sessions | F27 | `sale.order.remove_voucher` |
-| Adds an open-price line | open price | F09 | `sale.order.add_open_line` |
+| Adds an open-price line; one marked as a service, such as the delivery charge of a delivery order, is charged the same but does not go to the kitchen | open price | F09 | `sale.order.add_open_line` |
 | Changes a line's quantity, comp or note | build the check | F01, F10, F13, F15 | `sale.order.update_line` |
 | Changes whose line it is | build the check | F16 | `sale.order.set_line_staff` |
 | Says who serves an open check (or "me"): the kitchen order carries their name and the sale is theirs | build the check | F16 | `sale.order.set_staff` |
@@ -2068,7 +2068,7 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:35f9e308b837 -->
+<!-- from WORKBOOK.md sha256:639a7e970603 -->
 
 | App | What for | Service |
 |---|---|---|
@@ -2079,7 +2079,7 @@ the quick notes and what is refundable can be followed live.
 | Cash register | Does not react to notices: it reads the sales, voids and refunds of each shift (it requires it); Sales asks it whether the cash register is open | `Sale`, `Refund`, `sale.order.list` |
 | Appointments | Marks a sale's appointment as charged and undoes it when it is voided; opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
-| Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08). A pickup or delivery order opens its own check with that origin and sends it to the kitchen for takeaway or delivery; the delivery one adds its zone's "Delivery" line at an open price (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
+| Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08). A pickup or delivery order opens its own check with that origin and sends it to the kitchen for takeaway or delivery; the delivery one adds its zone's "Delivery" line at an open price, as a service that does not go to the kitchen (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Kitchen | Opens the kitchen order of each round sent and brings it up to date when the check is charged in full, voided or one of its lines is voided (KITCHEN-F05, KITCHEN-F27 to KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
 | Reports | Reads the sales and their lines, with the permissions of whoever asks, to calculate its blocks (REPORTS-F01) | `sale.sale.list`, `sale.sale_line.list` |
 

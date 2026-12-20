@@ -667,7 +667,7 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F15 Accept or reject a delivery order
-<!-- from WORKBOOK.md sha256:c8ccea8844f4 -->
+<!-- from WORKBOOK.md sha256:68d11ca5c8d8 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
@@ -679,8 +679,9 @@ Steps:
 2. Taps **Accept**: a check of Sales opens, titled like a pickup order's ("Ana García · 21:30"), with the source "Online
    order" and the card's customer. The lines go in at Sales' prices, and so does the **Delivery** line, with the delivery
    charge the customer saw, at the "Restaurant — delivery" tax of Taxes and with the address, the postal code and the
-   phone in its note ("Calle Mayor 3, 2.º B · 28001 · +34600111222"). It all goes to the kitchen as a delivery order
-   ("Delivery"). The order leaves the list and the customer sees it accepted. Whoever accepts does
+   phone in its note ("Calle Mayor 3, 2.º B · 28001 · +34600111222"). The dishes go to the kitchen as a delivery order
+   ("Delivery"); the delivery charge is a service and is not cooked: it is not on the kitchen ticket or on its paper,
+   and the ticket turns "Ready" once the dishes are done. The order leaves the list and the customer sees it accepted. Whoever accepts does
    not need the permission to sell at an open price: the delivery charge is the zone's, nobody types it. That is also
    why it does not show in **Employees › Approvals** as an open-price sale of theirs, and selling at an open
    price at the till still takes what their role says.
@@ -818,7 +819,7 @@ which only names it on that card. The same with the delivery zones: the read of 
 only names it on the card of what changes or deletes it, and the zones are given by the list.
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:196cc6e175a0 -->
+<!-- from WORKBOOK.md sha256:c5c80e0cdae4 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -827,7 +828,7 @@ only names it on the card of what changes or deletes it, and the zones are given
 | Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes and the modifiers of each one, at the menu's price; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, or a delivery order with the name, the phone, the address, the postal code and the delivery time, which always waits; the delivery one adds to its total the delivery charge of its postal code's zone (without a zone, 409 `online_order.no_delivery_zone`) and its dishes must reach the zone's minimum order (409 `online_order.below_minimum`); with orders ahead for pickup, or delivery orders, off, it saves nothing (409 `online_order.pickup_off` or `online_order.delivery_off`) | anyone with the table's QR or the order-ahead address, without a session | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
 | Cancels an order of a code's table that nobody has accepted or rejected yet, by the id its sending answered: it stops waiting and goes into no check. One already decided, accepted, rejected or cancelled (409 `online_order.order_decided`), another table's or one that does not exist (404 `online_order.order_not_found`), a code that opens no table (404 `online_order.qr_not_active`) or too many cancellations in a row from the table or in the business (429) change nothing | anyone with the table's QR, without a session | F19 | `online_order.public.cancel` |
 | Starts the card payment of the check the customer had before them, if it is still the only open check of a code's table: Redsys records the payment and gives its page and the signed form, which comes back to that table's page; with the check split (409 `online_order.check_split`), if it is no longer the table's open check (409 `online_order.check_changed`), with Redsys off (409 `online_order.pay_with_staff`) or after too many attempts in a row from the table or in the business (429), it starts nothing | anyone with the table's QR, without a session, with Redsys on | REDSYS-F03 | `online_order.public.pay` |
-| Accepts an order that waits: opens its table's check if it has none, puts its lines in it and sends them to the kitchen; a pickup order, into a new takeaway check with its customer and its pickup time; a delivery order, into a new check with its customer and its delivery time, with its zone's "Delivery" line at the delivery tax and the address, the postal code and the phone in its note, and to the kitchen as delivery (without an address, because the customer's data was erased, 409 `online_order.no_delivery_address`) | accept or reject the tables' orders (+ open a table's check and write in it; for a pickup order, write in a check and put the customer on it) | F05, F10, F15, SALE-F19 | `online_order.order.accept` |
+| Accepts an order that waits: opens its table's check if it has none, puts its lines in it and sends them to the kitchen; a pickup order, into a new takeaway check with its customer and its pickup time; a delivery order, into a new check with its customer and its delivery time, with its zone's "Delivery" line at the delivery tax and the address, the postal code and the phone in its note, and its dishes to the kitchen as delivery, without the delivery charge, which is a service (without an address, because the customer's data was erased, 409 `online_order.no_delivery_address`) | accept or reject the tables' orders (+ open a table's check and write in it; for a pickup order, write in a check and put the customer on it) | F05, F10, F15, SALE-F19 | `online_order.order.accept` |
 | Rejects an order or an order ahead that waits, without touching any table's check | accept or reject the tables' orders | F05, F10, F15, SALE-F19 | `online_order.order.reject` |
 | Changes the settings: accept orders automatically, order only within opening hours, take orders ahead for pickup and take delivery orders; only what is sent changes | change the settings | F07, F12, F13 | `online_order.settings.update` |
 | Creates a delivery zone with its name, its postal codes (without spaces and in capitals; if another zone already has one, the 409 `online_order.postal_code_taken`, which names it), its minimum order and its delivery charge | change the settings | F13 | `online_order.delivery_zone.create` |

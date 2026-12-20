@@ -104,6 +104,9 @@ class OrderAddLineIn(ProductLineIn):
 
 class OrderAddOpenLineIn(OpenLineFields):
     order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
+    is_service: bool = Field(
+        False, description="True for a charge that is not cooked, such as a delivery charge: the kitchen never gets it."
+    )
 
 
 class OrderAddServiceLineIn(ServiceLineFields):
