@@ -183,6 +183,15 @@ describe('DayHoursModal: Android Back with unsaved changes (hub#1020, BASE-F05)'
     expect(unsavedChangesIn(s.inDoc('schedule-day-form')!)).toBeUndefined();
   });
 
+  it('a changed hour alone asks; put back as loaded, it closes again', async () => {
+    const s = await setup();
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('schedule-day-form'),
+      change: () => pick(s.inDoc('schedule-day-form-intervals-open-0'), '11:00'),
+      restore: () => pick(s.inDoc('schedule-day-form-intervals-open-0'), '10:00'),
+    });
+  });
 
   it('the day as loaded closes; a change asks; restored as loaded closes again', async () => {
     const s = await setup();
