@@ -154,6 +154,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :pending="pending"
     :error="error"
     :submit-disabled="!form.name.trim()"
+    :ranges="[['min_choices', 'max_choices']]"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

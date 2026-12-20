@@ -163,6 +163,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="priceList ? $t('pricing.lists.form.save') : $t('pricing.lists.form.create')"
     :pending="pending"
     :error="error"
+    :ranges="[['valid_from', 'valid_until']]"
     :submit-disabled="!form.code.trim() || !form.name.trim()"
     @submit="save"
   >

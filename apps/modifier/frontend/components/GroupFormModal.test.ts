@@ -31,6 +31,12 @@ const SAUCES: GroupOut = {
   updated_at: '2026-10-15T10:00:00Z',
 };
 
+/** A person types in a field: the keystroke's native `input` goes up the form, then Ionic says the value. */
+async function typeIn(field: Element, value: string): Promise<void> {
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  await ionValue(field, value, 'ionInput');
+}
+
 async function setup(group: GroupOut | null = null, locale: 'en' | 'es' = 'en', answers?: Answers) {
   const catalog = answers ?? { '/api/modifier/links/catalog': [200, group ? CATALOG : FREE] };
   const m = await mountModifier(GroupFormModal, { props: { open: false, group }, locale, answers: catalog });
@@ -95,6 +101,21 @@ describe('GroupFormModal: New group', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).not.toEqual([false]);
   });
 
+  it('the maximum’s «below the minimum» goes when the minimum is corrected, and the other reasons stay', async () => {
+    const s = await setup();
+    const below = 'The maximum cannot be below the minimum (0 = no ceiling).';
+    s.answer(422, { error: { code: 'invalid_payload', message: below, fields: { max_choices: below, name: 'Taken.' } } });
+    await ionValue(s.field('name'), 'Sauces', 'ionInput');
+    await ionValue(s.field('min_choices'), '2', 'ionInput');
+    await ionValue(s.field('max_choices'), '1', 'ionInput');
+    await click(s.save());
+    expect(s.field('max_choices').errorText).toBe(below);
+
+    await typeIn(s.field('min_choices'), '1');
+
+    expect([s.field('max_choices').errorText ?? '', s.field('name').errorText]).toEqual(['', 'Taken.']);
+  });
+
   it('a number that is not whole is sent as typed, for the server to say why', async () => {
     const s = await setup();
     s.answer(422, { error: { code: 'invalid_payload', message: 'x', fields: { min_choices: 'Enter a whole number.' } } });
@@ -121,6 +142,19 @@ describe('GroupFormModal: Editing group — {name}', () => {
     await ionValue(s.field('max_choices'), '0', 'ionInput');
     await click(s.save());
     expect(s.posts()).toEqual([{ method: 'POST', path: '/api/modifier/groups/update', query: {}, body: { id: 'g1', max_choices: 0 } }]);
+  });
+
+  it('the minimum’s «below the minimum» goes when the maximum is corrected', async () => {
+    const s = await setup(SAUCES);
+    const below = 'The maximum cannot be below the minimum (0 = no ceiling).';
+    s.answer(422, { error: { code: 'invalid_field', message: below, fields: { min_choices: below } } });
+    await ionValue(s.field('min_choices'), '3', 'ionInput');
+    await click(s.save());
+    expect(s.field('min_choices').errorText).toBe(below);
+
+    await typeIn(s.field('max_choices'), '3');
+
+    expect(s.field('min_choices').errorText ?? '').toBe('');
   });
 
   it('speaks Spanish', async () => {

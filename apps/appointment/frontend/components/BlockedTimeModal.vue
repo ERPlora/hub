@@ -142,6 +142,7 @@ function answer(scope: BlockScope): void {
     :title="editing ? $t('appointment.block.form.titleEdit') : $t('appointment.block.form.titleNew')"
     :pending="pending"
     :error="error"
+    :ranges="[['start', 'end']]"
     :submit-disabled="missingHours || missingUntil"
     :submit-hint="hint"
     @submit="save"

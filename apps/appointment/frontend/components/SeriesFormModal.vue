@@ -200,6 +200,7 @@ async function save(): Promise<void> {
     :submit-label="editing ? $t('appointment.series.form.save') : $t('appointment.series.form.create')"
     :pending="pending"
     :error="error"
+    :ranges="[['start_date', 'end_date']]"
     :submit-disabled="!ready"
     @submit="save"
   >

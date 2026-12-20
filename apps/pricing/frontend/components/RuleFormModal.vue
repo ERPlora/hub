@@ -77,7 +77,15 @@ const pending = computed(() => creation.pending.value || update.pending.value);
 const error = computed(() => (props.rule ? update.error.value : creation.error.value));
 const title = computed(() => (props.rule ? t('pricing.rules.form.titleEdit', { name: props.rule.name }) : t('pricing.rules.form.titleNew')));
 /** The window's head: its title and, for a rule that exists, «Copy link» to its address and the whole screen on a phone. */
-const head = computed(() => ({ title: title.value, copyLink: !!props.rule, phoneLayout: props.rule ? 'fullscreen' : 'sheet' }) as const);
+const head = computed(
+  () =>
+    ({
+      title: title.value,
+      copyLink: !!props.rule,
+      phoneLayout: props.rule ? 'fullscreen' : 'sheet',
+      ranges: [['valid_from', 'valid_until']],
+    }) as const,
+);
 
 const decimalText = (value: string | null): string => (value === null ? '' : quantityFieldText(value, locale.value));
 

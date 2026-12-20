@@ -97,6 +97,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-disabled="!complete"
     :pending="pending"
     :error="incomplete ?? error"
+    :ranges="[['start_date', 'end_date']]"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

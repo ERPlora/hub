@@ -144,6 +144,7 @@ const HOURS = [
     :submit-label="schedule ? $t('staff.save') : $t('staff.schedules.form.create')"
     :pending="pending"
     :error="error"
+    :ranges="[['effective_from', 'effective_until']]"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
