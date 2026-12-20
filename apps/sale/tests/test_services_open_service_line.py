@@ -5,6 +5,7 @@ off the menu keyed in by hand."""
 import pytest
 from live.models import OutboxEvent
 
+from apps.sale.schemas.orders import OrderAddOpenLineIn
 from apps.sale.tests.conftest import HUB_DB, run
 
 pytestmark = HUB_DB
@@ -28,3 +29,9 @@ def test_an_open_price_line_is_a_service_only_when_it_says_so(said, is_service):
     assert added.provisional_total == 250
     run("sale.order.fire", {"order_id": str(order.id)})
     assert fired_items() == [("Delivery", is_service)]
+
+
+def test_only_another_module_marks_it_never_the_assistant_the_api_docs_or_an_automation():
+    """The mark is out of the schema the assistant, the API docs and the automation editor read: there, a dish keyed
+    in by hand marked as a service by mistake would never reach the kitchen."""
+    assert "is_service" not in OrderAddOpenLineIn.model_json_schema()["properties"]
