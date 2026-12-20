@@ -5,19 +5,14 @@ import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { goesByItsWords, inSpanishEditor } from './flow-flows-helpers';
-import { noHorizontalScroll } from './schedule-helpers';
+import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 
-const SIZES = [
-  { label: '375x667', width: 375, height: 667 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '1440x900', width: 1440, height: 900 },
-];
 const IMPORTS: Array<[string, string]> = [
   ['inventory.product.bulk_create', 'Importar productos'],
   ['inventory.category.bulk_create', 'Importar categorías de productos'],
 ];
 
-for (const size of SIZES) {
+for (const size of VIEWPORTS) {
   test(`FLOW-F11: an automation may import products and categories, named in Spanish, at ${size.label}`, async ({ browser }) => {
     await inSpanishEditor(browser, size, async (page, editor) => {
       await editor.locator('[data-testid=flow-editor-add-command]').click();
