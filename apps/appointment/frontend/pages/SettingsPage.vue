@@ -42,7 +42,7 @@ const { data, status, error } = useLive('appointment.settings.get', {});
 const settingsForm = useSettingsForm(
   data,
   useCommand('appointment.settings.update'),
-  { toForm, numbers: NUMBERS },
+  { toForm, numbers: NUMBERS, ranges: [['calendar_start_hour', 'calendar_end_hour']] },
 );
 const { form, set } = settingsForm;
 

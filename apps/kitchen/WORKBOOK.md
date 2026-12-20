@@ -817,7 +817,8 @@ Entra: los valores.
 Sale: los ajustes (avisa: ajustes cambiados). «La cocina trabaja con la pantalla» vale desde el
 siguiente cobro: lo cobrado antes se sirve a mano.
 Si falla: minutos fuera de 1–120 o volumen fuera de 0–100 se rechazan; el ámbar igual o mayor que el
-rojo, también («El aviso ámbar tiene que llegar antes que el rojo.»). El rechazo sale bajo el
+rojo, también («El aviso ámbar tiene que llegar antes que el rojo.», bajo el rojo, o bajo el ámbar si solo se
+cambió ese, y se quita al corregir cualquiera de los dos). El rechazo sale bajo el
 formulario, con el campo marcado, y lo escrito se queda. Como en las ventanas de formulario, el aviso se quita
 en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el
 siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.

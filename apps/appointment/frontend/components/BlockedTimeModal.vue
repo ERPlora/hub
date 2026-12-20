@@ -224,6 +224,7 @@ function answer(scope: BlockScope): void {
             testid="appointment-block-start"
             :label="$t('appointment.block.form.start')"
             required
+            name="start"
             @update:model-value="set('start', $event)"
           />
           <TimeField

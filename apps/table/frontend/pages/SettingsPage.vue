@@ -34,7 +34,7 @@ const { data, status, error } = useLive('table.settings.get', {});
 const settingsForm = useSettingsForm(
   data,
   useCommand('table.settings.update'),
-  { toForm, numbers: NUMBERS },
+  { toForm, numbers: NUMBERS, ranges: [['timer_warning_minutes', 'timer_critical_minutes']] },
 );
 const { form, set } = settingsForm;
 
