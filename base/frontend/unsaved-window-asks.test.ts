@@ -113,13 +113,14 @@ describe('guardrail: every window that sends what the person fills in asks befor
   it('reads every window, also a sheet of its own made of an ion-modal, without a submit', () => {
     expect(windowsThatDoNotAsk(sheet('v-model:open="open" testid="void"', REASON), 'Void.vue', OURS)).toEqual([2]);
     expect(windowsThatDoNotAsk(sheet('v-model:open="open" :can-dismiss="canDismiss"', REASON), 'Asks.vue', OURS)).toEqual([]);
-    const modal = ['<template>', '  <ion-modal :is-open="open">', '    <input v-model="name">', '  </ion-modal>', '</template>'].join('\n');
+    const modal = ['<template>', '  <ion-modal :is-open="open">', '    <input :value="name" @input="name = read($event)">', '  </ion-modal>', '</template>'].join('\n');
     expect(windowsThatDoNotAsk(modal, 'Own.vue', OURS)).toEqual([2]);
   });
 
   it('a field is a text box or any control bound with v-model, a keypad too; not a search, a view or the window', () => {
     expect(windowsThatDoNotAsk(sheet('v-model:open="open"', '    <PosNumpad v-model="typed" />'), 'Price.vue', OURS)).toEqual([2]);
-    expect(windowsThatDoNotAsk(window('v-model:open="open" @submit="save"', REASON), 'Note.vue', OURS)).toEqual([2]);
+    const note = '    <textarea :value="reason" @input="reason = read($event)" />';
+    expect(windowsThatDoNotAsk(window('v-model:open="open" @submit="save"', note), 'Note.vue', OURS)).toEqual([2]);
     const browses = [
       '    <ion-searchbar v-model="query" />',
       '    <input v-model="query" type="search">',
