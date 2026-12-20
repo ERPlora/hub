@@ -50,7 +50,7 @@ test('TIP-F06: a new amount alone asks «Discard changes?» before the adjust wi
       add: { table: 'tip-list', id: tip.id, action: 'adjust' },
       form: 'tip-adjust',
       field: 'tip-adjust-amount',
-      value: '2,50',
+      value: '2.50',
       opens: /^3[.,]00$/,
     },
     'tip-adjust-discard',
