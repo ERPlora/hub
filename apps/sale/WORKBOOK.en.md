@@ -964,7 +964,7 @@ buttons.
 Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F05, ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
-<!-- from WORKBOOK.md sha256:13df91c98a1a -->
+<!-- from WORKBOOK.md sha256:92516901bef5 -->
 Status: done
 Vertical: restaurant
 Actor: employee (send), manager (void; the cashier, with a manager's approval)
@@ -988,14 +988,16 @@ Steps:
    refuses it, nothing is charged and it says why.
 4. A sent line is locked: no quantity, no note, no discount. It can still be comped with its gift: it
    stays on the check at 0 and the kitchen gets nothing new.
-5. To take off a dish already sent, press ⊗ "Void this item" on its line: "Void «Croquettes»" opens with
-   "It was already sent to the kitchen. It comes off the check and the reason is kept. A manager has to
-   approve it.", the one-tap reasons ("Ordered by mistake", "Customer changed their mind", "Sold out",
-   "Entered twice") and "Or write the reason…". "Void item" cannot be pressed without a reason.
-6. If you do not have the permission to void, pressing "Void item" opens "An approval is needed" on top
-   with "Approving: Void an item already sent to the kitchen": a manager approves it with their PIN (or
-   their badge) on that same device. "Cancel" keeps the line and the sheet says "This needs a
-   manager's approval.".
+5. To take off a dish already sent, press ⊗ "Void this item" on its line. If your own role says "No", "Your role does
+   not let you void an item already sent. Ask a manager to do it." shows and nothing opens. Otherwise "Void
+   «Croquettes»" opens with "It was already sent to the kitchen. It comes off the check and the reason is kept.", the
+   one-tap reasons ("Ordered by mistake", "Customer changed their mind", "Sold out", "Entered twice") and "Or write
+   the reason…". If your role voids "With approval", the sheet says so while it is open: "A manager will have to
+   approve this void.". "Void item" cannot be pressed without a reason.
+6. If your role voids "With approval", pressing "Void item" opens "An approval is needed" on top with "Approving: Void
+   an item already sent to the kitchen": a manager approves it with their PIN (or their badge) on that same device.
+   Whoever holds the permission is not asked, and whoever their role says "No" to is not asked either: no PIN lets
+   them void. "Cancel" keeps the line and the sheet says "This needs a manager's approval.".
 7. The line comes off the check, the total goes down and the line keeps the reason, who authorized it
    and when.
 8. To follow what was sent, in "Check" press "Tickets · N", next to the header of what was sent: "Order

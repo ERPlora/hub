@@ -940,15 +940,16 @@ Pasos:
    ronda nueva antes de cobrar, y si Cocina lo rechaza, no se cobra nada y se dice por qué.
 4. Una línea enviada queda bloqueada: ni cantidad, ni nota, ni descuento. Sí se puede invitar con su
    regalo: se queda en la cuenta a 0 y a cocina no le llega nada nuevo.
-5. Para quitar un plato ya enviado, pulsa ⊗ «Anular este artículo» en su línea: se abre «Anular
-   «Croquetas»» con «Ya se envió a cocina. Sale de la cuenta y se guarda el motivo. Tiene que
-   autorizarlo un responsable.», los motivos de un toque («Error al pedir», «El cliente lo cambia»,
-   «Agotado», «Pedido dos veces») y «O escribe el motivo…». «Anular artículo» no se puede pulsar sin
-   motivo.
-6. Si no tienes el permiso de anular, al pulsar «Anular artículo» sale encima «Hace falta una aprobación»
-   con «Se aprueba: Anular un artículo ya enviado a cocina»: un responsable la aprueba con su PIN (o su
-   placa) en ese mismo dispositivo. «Cancelar» deja la línea y la hoja dice «Esto necesita la
-   aprobación de un encargado.».
+5. Para quitar un plato ya enviado, pulsa ⊗ «Anular este artículo» en su línea. Si tu rol propio dice «No», sale «Tu
+   rol no permite anular un artículo ya enviado. Pídeselo a un encargado.» y no se abre nada. Si no, se abre «Anular
+   «Croquetas»» con «Ya se envió a cocina. Sale de la cuenta y se guarda el motivo.», los motivos de un toque («Error
+   al pedir», «El cliente lo cambia», «Agotado», «Pedido dos veces») y «O escribe el motivo…». Si tu rol anula «Con
+   aprobación», la hoja lo dice mientras está abierta: «Un encargado tendrá que aprobar esta anulación.». «Anular
+   artículo» no se puede pulsar sin motivo.
+6. Si tu rol anula «Con aprobación», al pulsar «Anular artículo» sale encima «Hace falta una aprobación» con «Se
+   aprueba: Anular un artículo ya enviado a cocina»: un responsable la aprueba con su PIN (o su placa) en ese mismo
+   dispositivo. Quien tiene el permiso no ve esta pregunta, y a quien su rol le dice «No» tampoco le sale: no hay PIN
+   que lo deje anular. «Cancelar» deja la línea y la hoja dice «Esto necesita la aprobación de un encargado.».
 7. La línea sale de la cuenta, el total baja y la línea guarda el motivo, quién lo autorizó y cuándo.
 8. Para seguir lo enviado, en «Cuenta» pulsa «Comandas · N», junto a la cabecera de lo enviado: se abre
    «Comandas de la cuenta», una tarjeta por ronda (la más reciente arriba) con su estado en cocina, y desde
