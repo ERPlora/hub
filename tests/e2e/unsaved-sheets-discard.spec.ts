@@ -3,18 +3,18 @@
 // the time of its clock-out picked. With that in them, Android's Back, the «×», a tap outside, Escape and «Cancel» ask
 // «Discard changes?»; «Keep editing» keeps it, «Discard changes» closes the window with nothing done, and opened again
 // it is as it was and closes at once. In the three sizes. What the file makes goes away after it.
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { removeTagged } from './attendance-helpers';
 import { capture } from './captures';
 import { dayAsShown, pickDay, pickTime, timeAsShown } from './date-time-fields';
 import { api } from './hub-api';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { cleanTill, dishForTheTill, openTillCart, stamp } from './sale-helpers';
-import { rowAction } from './service-helpers';
+import { post, rowAction } from './service-helpers';
 import { A } from './stack';
 import { insideTheApp, pressBack } from './system-back-helpers';
 import { askedQuestion, discardChanges, noQuestion, type Way, waysOut } from './unsaved-back-helpers';
@@ -32,22 +32,16 @@ const turnedOn: string[] = [];
 let check: Check;
 let day: Day;
 
-async function posts<T>(context: BrowserContext, path: string, body: Record<string, unknown>, status: number): Promise<T> {
-  const answer = await api<T>(context, A, 'POST', path, body);
-  expect(answer.status, `${path} ${JSON.stringify(answer.data)}`).toBe(status);
-  return answer.data;
-}
-
 test.beforeAll(async ({ browser }) => {
   removeTagged(TAG);
   const dish = await dishForTheTill(browser, 'Unsaved', RUN);
   const context = await browser.newContext({ baseURL: A });
   await login(await context.newPage(), A, '/sale/pos');
   await turnOnMissing(context, A, ['kitchen', 'staff', 'attendance'], turnedOn);
-  check = await posts<Check>(context, '/sale/orders', { label: `e2e unsaved ${RUN}`, lines: [{ product_id: dish.id }] }, 201);
-  await posts(context, '/kitchen/tickets/send', { order_id: check.id }, 201);
-  const member = await posts<{ id: string }>(context, '/staff/members', { first_name: `${TAG}${RUN}`, last_name: 'Clock' }, 201);
-  day = await posts<Day>(context, '/attendance/clock_in', { member_id: member.id }, 200);
+  check = await post<Check>(context, '/sale/orders', { label: `e2e unsaved ${RUN}`, lines: [{ product_id: dish.id }] });
+  await post(context, '/kitchen/tickets/send', { order_id: check.id });
+  const member = await post<{ id: string }>(context, '/staff/members', { first_name: `${TAG}${RUN}`, last_name: 'Clock' });
+  day = await post<Day>(context, '/attendance/clock_in', { member_id: member.id }, 200);
   await context.close();
 });
 
@@ -144,4 +138,5 @@ test('ATTENDANCE-F08: only the day or only the time of the clock-out of an open 
     await noQuestion(page);
   }
   expect(psql(`select clock_out_at is null from attendance_record where id = '${day.id}'`)).toBe('t');
+  await saveSessionForTheSweep(page.context());
 });
