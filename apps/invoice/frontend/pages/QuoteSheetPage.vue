@@ -322,7 +322,7 @@ function invoiceIt(): void {
       :document="quote"
       :proposed="emails?.proposed.value ?? ''"
       :senders="emails?.senders.value ?? []"
-      :recipients="emails?.recipients.value ?? []"
+      :recipients="emails?.recipients.value ?? null"
     />
   </AppPage>
 </template>

@@ -84,6 +84,12 @@ describe('MailRecipientSelect', () => {
     expect(s.select().classes()).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
   });
 
+  it('while whom to offer is not known yet it waits, saying what its window says', async () => {
+    const s = await mounted('', { recipients: null, helperText: 'Looking for the people of the business…' });
+    expect(s.field().disabled).toBe(true);
+    expect(s.field().helperText).toBe('Looking for the people of the business…');
+  });
+
   it('with nobody to offer says so, in the reader’s language', async () => {
     const s = await mounted('', { recipients: [] }, 'es');
     expect(s.field().disabled).toBe(true);

@@ -18,8 +18,8 @@ export interface DocumentEmails {
   proposed: ComputedRef<string>;
   /** The business's own addresses «Send by email» may leave from; none: only ERPlora's. */
   senders: ComputedRef<string[]>;
-  /** Whom it may go to from ERPlora's address: the reader first. */
-  recipients: ComputedRef<MailRecipient[]>;
+  /** Whom it may go to from ERPlora's address: the reader first; null until they come. */
+  recipients: ComputedRef<MailRecipient[] | null>;
   fact: ComputedRef<DocumentFact | null>;
   unsent: ComputedRef<InvoiceEmailOut | null>;
 }
@@ -58,7 +58,7 @@ export function useDocumentEmails(kind: DocumentKind, id: () => string): Documen
   return {
     proposed: computed(() => list.value?.customer_email ?? ''),
     senders: computed(() => list.value?.senders ?? []),
-    recipients: computed(() => list.value?.recipients ?? []),
+    recipients: computed(() => list.value?.recipients ?? null),
     fact: computed(() => {
       if (!emails.value.length) return null;
       const when = (moment: string) => formatDateTime(moment, locale.value);

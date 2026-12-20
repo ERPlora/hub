@@ -27,10 +27,10 @@ const props = withDefaults(
     proposed: string;
     /** The business's own addresses it may leave from; none: only ERPlora's. */
     senders?: string[];
-    /** Whom it may go to from ERPlora's address: the one sending it first. */
-    recipients?: MailRecipient[];
+    /** Whom it may go to from ERPlora's address: the one sending it first; null until the server says them. */
+    recipients?: MailRecipient[] | null;
   }>(),
-  { kind: 'invoice', senders: () => [], recipients: () => [] },
+  { kind: 'invoice', senders: () => [], recipients: null },
 );
 
 const open = defineModel<boolean>('open', { required: true });
@@ -75,7 +75,7 @@ watch(
 watch(
   [open, () => props.recipients],
   ([now, recipients]) => {
-    if (now && !member.value) member.value = recipients[0]?.email ?? '';
+    if (now && !member.value) member.value = recipients?.[0]?.email ?? '';
   },
   { immediate: true },
 );

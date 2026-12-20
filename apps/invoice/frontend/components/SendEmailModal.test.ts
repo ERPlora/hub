@@ -22,7 +22,7 @@ interface Setup {
   locale?: 'en' | 'es';
   quote?: boolean;
   senders?: string[];
-  recipients?: { name: string; email: string }[];
+  recipients?: { name: string; email: string }[] | null;
 }
 
 async function setup(options: Setup = {}) {
@@ -32,7 +32,7 @@ async function setup(options: Setup = {}) {
     ...document,
     proposed: options.proposed ?? 'ana@example.com',
     senders: options.senders ?? [],
-    recipients: options.recipients ?? PEOPLE,
+    recipients: options.recipients === undefined ? PEOPLE : options.recipients,
   };
   const m = await mountInvoice(SendEmailModal, { props, locale: options.locale ?? 'en' });
   const address = () => m.inDoc('invoice-email-to') as HTMLElement & { value?: string; errorText?: string; label?: string; helperText?: string };
@@ -130,7 +130,7 @@ describe('SendEmailModal', () => {
   });
 
   it('takes the people when they come after opening, never over the one chosen', async () => {
-    const s = await setup({ recipients: [] });
+    const s = await setup({ recipients: null });
     await s.wrapper.setProps({ recipients: PEOPLE });
     await settle();
     expect(s.address().value).toBe('eva@salon.example');
