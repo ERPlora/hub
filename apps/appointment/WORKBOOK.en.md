@@ -171,10 +171,11 @@ professional**, also **Day · Week**.
   and **Remove repeating block** (**This one only** / **This and the following ones**).
 
 #### Repeating
-<!-- from WORKBOOK.md sha256:e4d5266a0260 -->
+<!-- from WORKBOOK.md sha256:cadd54e1f660 -->
 Third segment of the Agenda. Table: Customer, Service, Professional, Repeats (for example "Every
-week · Monday · 11:00"), Starts, Ends ("No end", "After {n} appointments" or the date) and **Active**
-(switch). On each row: **Edit series**, **Book appointments** and **Delete** (asks for confirmation), which name the
+week · Monday · 11:00"), Starts, Ends ("No end", "After {n} appointments" or the date; with a number and a date,
+whichever comes first, as the old series does when it is split) and **Active** (switch). On each row: **Edit
+series**, **Book appointments** and **Delete** (asks for confirmation), which name the
 series by its customer and how it repeats ("Edit series: Lucía Pérez · Every week · Monday · 11:00"); what does not
 fit on the phone shows when the row opens, how it repeats first. The
 add button opens **New repeating appointment** (Customer, Services, Professional, Repeats, Day of the

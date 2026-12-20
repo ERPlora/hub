@@ -116,8 +116,9 @@ navegador o del teléfono la cierra y deja la lista como estaba. Un enlace a un 
 no existe.» y deja la lista.
 
 #### Formularios
-- **Grupo** («Nuevo grupo» / «Editando grupo — {nombre}»): Nombre, «Nombre en la comanda», «Mínimo (1 o
-  más = obligatorio)», «Máximo (0 = sin techo)», «Se puede repetir una opción», Orden y, debajo, «Se aplica a»:
+- **Grupo** («Nuevo grupo» / «Editando grupo — {nombre}»): Nombre, «Nombre en la comanda», «Mínimo» (debajo,
+  «0, opcional; 1 o más, obligatorio.»), «Máximo» (debajo, «0, sin techo.»), «Se puede repetir una opción», Orden y,
+  debajo, «Se aplica a»:
   «Categorías» y «Productos», dos listas donde se marcan varias, con las categorías y los productos de Inventario
   (cada producto con su SKU, «Hamburguesa (HAM-01)», porque dos pueden llamarse igual); al abrirlo salen marcados los
   que ya lo llevan. Mientras se leen, las dos listas esperan; si no se pueden leer, lo
