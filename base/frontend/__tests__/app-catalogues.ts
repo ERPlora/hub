@@ -130,6 +130,38 @@ export function anglicisedReceipts(ES: ReadonlyMap<string, string>): string[] {
   return [...ES].filter(([, message]) => saysIt(message)).map(([key, message]) => `${key}: ${message}`);
 }
 
+/** The commands a screen gives, in the form that addresses the person as «usted». The server's catalogues have the
+ *  same guard, with why each form counts and «su» alone does not, in `base/tests/test_locale_informal.py`. */
+const FORMAL_COMMANDS = [
+  'introduzca', 'pulse', 'haga', 'seleccione', 'escriba', 'compruebe', 'revise', 'vuelva', 'contacte', 'espere', 'consulte',
+  'indique', 'elija', 'acepte', 'confirme', 'añada', 'rellene', 'cambie', 'elimine', 'abra', 'guarde', 'descargue', 'suba',
+  'inicie', 'cancele', 'verifique', 'recuerde', 'tenga', 'utilice', 'siga', 'copie', 'pegue', 'conecte', 'desconecte',
+  'proporcione', 'ingrese', 'especifique', 'corrija',
+];
+
+/** Any of `forms` as a whole word. JavaScript's `\b` knows no accented letter: a word ends where no letter follows. */
+const anyWord = (forms: readonly string[]): string => String.raw`(?<!\p{L})(?:${forms.join('|')})(?!\p{L})`;
+
+/** «usted», the counter's thanks and a command with its pronoun at the end, anywhere and in any case. */
+const ALWAYS_FORMAL = new RegExp(
+  anyWord([
+    'ustede?s?',
+    'gracias por sus?',
+    String.raw`por favor,?\s+(?:${FORMAL_COMMANDS.join('|')})`,
+    'asegúrese', 'inténtelo', 'introdúzcal[oa]s?', 'póngase', 'diríjase', 'regístrese', 'contáctenos', 'escríbanos', 'llámenos',
+    'disculpen?', 'perdone',
+  ]),
+  'iu',
+);
+
+/** A command that opens a sentence: its capital is what tells it from the third person of the same verb. */
+const COMMAND_AT_START = new RegExp(anyWord(FORMAL_COMMANDS.map((verb) => verb.charAt(0).toUpperCase() + verb.slice(1))), 'u');
+
+/** Every Spanish message of `ES` that addresses the person as «usted», as «key: message». */
+function formalMessages(ES: ReadonlyMap<string, string>): string[] {
+  return [...ES].filter(([, message]) => ALWAYS_FORMAL.test(message) || COMMAND_AT_START.test(message)).map(([key, message]) => `${key}: ${message}`);
+}
+
 function expectNoEmptyMessage({ EN, ES }: AppCatalogues): void {
   for (const [key, message] of [...EN, ...ES]) expect(message.trim(), key).not.toBe('');
 }
@@ -145,6 +177,17 @@ function expectSourcesCovered({ app, frontend, EN }: AppCatalogues, moreFilesTha
   }
   if (moreKeysThan !== undefined) expect(keys.length, 'the scanner found no key: it is broken').toBeGreaterThan(moreKeysThan);
 }
+
+/** `found` is empty; each of its entries names a message that fails. */
+function expectNoneFound(found: readonly string[]): void {
+  expect(found, found.join(' · ')).toEqual([]);
+}
+
+/** What the Spanish of every catalogue never says, whatever else the app asks for. */
+const SPANISH_WORDING: readonly Check[] = [
+  ['say «tique» in Spanish, never «ticket»', ({ ES }) => expectNoneFound(anglicisedReceipts(ES))],
+  ['address the person as «tú» in Spanish, never «usted»', ({ ES }) => expectNoneFound(formalMessages(ES))],
+];
 
 /** The shared tests `tests` asks for, by the title each app's catalogue test gives them. */
 export function sharedCatalogueChecks(tests: SharedTests): Check[] {
@@ -172,13 +215,7 @@ export function sharedCatalogueChecks(tests: SharedTests): Check[] {
   } else {
     checks.push(['have no empty message', expectNoEmptyMessage]);
   }
-  checks.push([
-    'say «tique» in Spanish, never «ticket»',
-    ({ ES }) => {
-      const found = anglicisedReceipts(ES);
-      expect(found, found.join(' · ')).toEqual([]);
-    },
-  ]);
+  checks.push(...SPANISH_WORDING);
   if (kind === 'and plural forms') {
     checks.push(['keep the same placeholders and plural forms in both languages', (catalogues) => expectSamePlaceholders(catalogues, { pluralForms: true })]);
   } else if (kind === 'only') {
