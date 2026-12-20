@@ -101,7 +101,9 @@ export async function hydrateCatalog(doc: Document = document, fetchImpl: typeof
   if (!block) return;
   let catalog: CatalogOut;
   try {
-    const response = await fetchImpl(CATALOG_URL, { headers: { Accept: 'application/json' } });
+    // In the page's own language, which is Spanish for a browser asking for none the Hub speaks.
+    const headers = { Accept: 'application/json', 'Accept-Language': doc.documentElement.lang };
+    const response = await fetchImpl(CATALOG_URL, { headers });
     if (!response.ok) return; // The snapshot stays: it is the published catalog.
     catalog = (await response.json()) as CatalogOut;
   } catch {

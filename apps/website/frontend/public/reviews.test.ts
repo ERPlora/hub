@@ -49,8 +49,12 @@ describe('summaryNodes and listNodes', () => {
 describe('hydrateReviews', () => {
   it('reads the reviews kept and rebuilds the summary and the cards as the server paints them', async () => {
     const fetchImpl = answer(FULL);
+    // The page was painted in Spanish: it asks in its own language, whatever the browser's.
+    document.documentElement.lang = 'es';
     await hydrateReviews(page(), fetchImpl);
-    expect(fetchImpl).toHaveBeenCalledWith('/api/website/public/reviews', { headers: { Accept: 'application/json' } });
+    expect(fetchImpl).toHaveBeenCalledWith('/api/website/public/reviews', {
+      headers: { Accept: 'application/json', 'Accept-Language': 'es' },
+    });
     expect(tokens(summary().childNodes)).toEqual(tokens(summaryNodes(FULL)));
     expect(tokens(list().childNodes)).toEqual(tokens(listNodes(FULL)));
     expect(list().querySelectorAll('figure.card')).toHaveLength(3);

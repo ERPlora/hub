@@ -2,10 +2,10 @@
 
 ``base`` loads this module only when ``apps.website`` is installed and calls :func:`is_published` (once per request)
 and, if it says so, :func:`respond`. The page is :func:`apps.website.render.render_site` of the live publication, in
-the language the visitor's browser asks for (``Accept-Language`` only, never a cookie), kept in the cache under the
-hub, the publication's version, the language, the business's day (the opening hours mark today, in the hub's time
-zone), the business's currency (its prices': its country's, ``base.business.currency_of`` of the registry row the host
-loaded, what ``base.business.get`` answers, with no transaction of its own per visitor) and the deploy
+the visitor's language (``base.public_language``: its browser's, never a cookie, else Spanish), kept in the cache
+under the hub, the publication's version, the language, the business's day (the opening hours mark today, in the hub's
+time zone), the business's currency (its prices': its country's, ``base.business.currency_of`` of the registry row
+the host loaded, what ``base.business.get`` answers, with no transaction of its own per visitor) and the deploy
 (``queries.public.page_cache_key``, an hour): a publication or a new country changes the key, so a stale page is never
 served. The response sets no cookie, carries the public CSP
 (``csp.public_policy``: no nonce) and may be kept a minute by the browser, varying on ``Accept-Language`` and on
@@ -37,8 +37,6 @@ from django.conf import settings
 from django.core.cache import cache
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.utils.cache import patch_vary_headers
-from django.utils.translation import get_supported_language_variant
-from django.utils.translation.trans_real import parse_accept_lang_header
 from live.context import OperationContext, Scope
 from live.errors import AppInactive, NotFound
 
@@ -48,6 +46,7 @@ from apps.website.render import local_day, render_site
 from apps.website.schemas import NoIn
 from base import custom_domains
 from base.business import currency_of
+from base.public_language import visitor_language
 from base.qr import public_url
 
 #: What the browser may keep the page for: a minute, then it asks again (and the Hub answers from its cache).
@@ -149,15 +148,3 @@ def _kept(key: str, marks: dict[str, str]) -> str | None:
     business's other pages: never one kept before a domain, the business's name or one of those pages changed."""
     kept = cache.get(key)
     return kept["html"] if kept is not None and kept.get("marks") == marks else None
-
-
-def visitor_language(request: HttpRequest) -> str:
-    """The first language of ``Accept-Language`` the Hub speaks, or its source language."""
-    for code, _quality in parse_accept_lang_header(request.headers.get("Accept-Language", "")):
-        if code == "*":
-            continue
-        try:
-            return get_supported_language_variant(code)
-        except LookupError:
-            continue
-    return get_supported_language_variant("en")
