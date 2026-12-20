@@ -13,7 +13,7 @@
         <ul class="navbar-nav {{ menu_class }}">
           {% if menus %}<li class="nav-item"><a class="nav-link{% if link_class %} {{ link_class }}{% endif %}" href="{{ menus.href }}" data-ep-menus>{{ menus.label }}</a></li>
           {% endif %}          {% if book %}<li class="nav-item"><a class="nav-link{% if link_class %} {{ link_class }}{% endif %}" href="{{ book.href }}" data-ep-book>{{ book.label }}</a></li>
-          {% endif %}          {% if chat %}<li class="nav-item">{% include "website/_chat_link.html" with chat=chat base_class="nav-link" link_class=link_class only %}</li>
+          {% endif %}          {% if chat %}<li class="nav-item">{% include "website/_chat_link.html" with chat=chat base_class="nav-link" link_class=link_class here_class="active" only %}</li>
           {% endif %}          {% for section in body %}<li class="nav-item"><a class="nav-link{% if link_class %} {{ link_class }}{% endif %}" href="{{ home }}#{{ section.name }}">{{ section.data.title }}</a></li>
           {% endfor %}
         </ul>

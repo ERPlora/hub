@@ -7,34 +7,34 @@ const DOCUMENT = {
   ...OPENAPI_HEAD,
   paths: {
     '/api/tax/categories': { get: { ...TAX_CATEGORY_LIST, responses: { '200': { description: 'OK' } } } },
-    '/api/cart_checkout/carts/cleanup_expired': {
+    '/api/reservation/reservations/release_unconfirmed': {
       post: {
-        operationId: 'cart_checkout.cart.cleanup_expired',
-        summary: 'Cart Cleanup Expired',
-        tags: ['cart_checkout'],
-        requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/cart_checkout.CleanupIn' } } } },
+        operationId: 'reservation.reservation.release_unconfirmed',
+        summary: 'Reservation Release Unconfirmed',
+        tags: ['reservation'],
+        requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/reservation.ReleaseIn' } } } },
         responses: { '200': { description: 'OK' } },
       },
     },
-    '/api/cart_checkout/carts': {
-      get: { operationId: 'cart_checkout.cart.list', summary: 'Cart List', tags: ['cart_checkout'], responses: {} },
+    '/api/reservation/reservations': {
+      get: { operationId: 'reservation.reservation.list', summary: 'Reservation List', tags: ['reservation'], responses: {} },
     },
   },
-  components: { schemas: { 'cart_checkout.CleanupIn': { type: 'object', properties: { days: { type: 'integer' } } } } },
+  components: { schemas: { 'reservation.ReleaseIn': { type: 'object', properties: { days: { type: 'integer' } } } } },
 };
 
 const APPS = [
-  { id: 'cart_checkout', name: 'Online shop', read: true, write: true },
+  { id: 'reservation', name: 'Reservations', read: true, write: true },
   { id: 'tax', name: 'Taxes', read: true, write: false },
 ];
 
 describe('apiDocSections', () => {
   it('one section per app, by name, its routes in path order', () => {
     const sections = apiDocSections(DOCUMENT, APPS);
-    expect(sections.map((section) => section.name)).toEqual(['Online shop', 'Taxes']);
+    expect(sections.map((section) => section.name)).toEqual(['Reservations', 'Taxes']);
     expect(sections[0].routes.map((route) => `${route.method} ${route.path}`)).toEqual([
-      'GET /api/cart_checkout/carts',
-      'POST /api/cart_checkout/carts/cleanup_expired',
+      'GET /api/reservation/reservations',
+      'POST /api/reservation/reservations/release_unconfirmed',
     ]);
   });
 
@@ -47,11 +47,11 @@ describe('apiDocSections', () => {
       parameters: [{ name: 'limit', where: 'query', required: false, type: 'integer', description: 'How many.' }],
       body: null,
     });
-    expect(shop.routes[1].body).toEqual({ name: 'cart_checkout.CleanupIn', schema: { type: 'object', properties: { days: { type: 'integer' } } } });
+    expect(shop.routes[1].body).toEqual({ name: 'reservation.ReleaseIn', schema: { type: 'object', properties: { days: { type: 'integer' } } } });
   });
 
   it('an app the document has but the list does not name keeps its id; none: no section', () => {
-    expect(apiDocSections(DOCUMENT, [APPS[1]]).map((section) => section.name)).toEqual(['cart_checkout', 'Taxes']);
+    expect(apiDocSections(DOCUMENT, [APPS[1]]).map((section) => section.name)).toEqual(['reservation', 'Taxes']);
     expect(apiDocSections({ paths: {} }, APPS)).toEqual([]);
   });
 });

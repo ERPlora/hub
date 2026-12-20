@@ -13,6 +13,7 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  tablePaging,
   useConfirm,
   useLiveList,
   useServerTable,
@@ -20,7 +21,7 @@ import {
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { toastError, toastInfo, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { usePhrasing } from '../composables/usePhrasing';
@@ -36,10 +37,21 @@ const phrasing = usePhrasing();
 const { confirm } = useConfirm();
 
 type Order = 'updated' | 'name';
-const table = useServerTable({ sort: '-updated_at' });
 const filters = ref<DataTableFilters>({});
-const order = ref<Order>('updated');
-watch(order, (now) => table.setSort(now === 'name' ? { sort: 'name', dir: 'asc' } : { sort: 'updated_at', dir: 'desc' }));
+const table = useServerTable<NonNullable<FlowListIn['sort']>>({
+  operation: 'flow.flow.list',
+  sort: '-updated_at',
+  filters: () => ({
+    ...(filters.value.state ? { enabled: filters.value.state === 'active' } : {}),
+    ...(filters.value.trigger_kind ? { trigger_kind: filters.value.trigger_kind as TriggerKind } : {}),
+  }),
+});
+const paging = tablePaging(table);
+// The table holds the sort, so it goes to the address: «Order» picks it, and so does the «Name» header, either way.
+const order = computed<Order>(() => (table.sort.value === 'name' ? 'name' : 'updated'));
+function chooseOrder(next: Order): void {
+  table.setSort(next === 'name' ? { sort: 'name', dir: 'asc' } : { sort: 'updated_at', dir: 'desc' });
+}
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -68,13 +80,7 @@ const filterFields = computed<DataTableFilterField[]>(() => {
   ];
 });
 
-const query = computed<Omit<FlowListIn, 'limit' | 'offset'>>(() => ({
-  ...table.query.value,
-  sort: table.query.value.sort as FlowListIn['sort'],
-  ...(filters.value.state ? { enabled: filters.value.state === 'active' } : {}),
-  ...(filters.value.trigger_kind ? { trigger_kind: filters.value.trigger_kind as TriggerKind } : {}),
-}));
-const { data: result, status, error: listError, refresh } = useLiveList('flow.flow.list', () => query.value, () => table.windows.value);
+const { data: result, status, error: listError, refresh } = useLiveList('flow.flow.list', () => table.query.value, () => table.windows.value);
 // Its first page (or failure) is painted: the page opens a linked card of the gallery below only then.
 useFirstAnswer({ data: result, error: listError }, () => emit('ready'));
 
@@ -148,7 +154,7 @@ function when(iso: string): string {
 
 const STATES: readonly FlowState[] = ['active', 'paused', 'unfinished'];
 const columns = computed<DataTableColumn<FlowOut>[]>(() => [
-  { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', minWidth: '12rem' },
+  { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', minWidth: '12rem', sortable: true },
   {
     key: 'last_run',
     exportKey: 'last_run.started_at',
@@ -193,7 +199,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       v-model:search="table.search.value"
       v-model:selected="selected"
       testid="flow-list"
-      :list-query="{ operation: 'flow.flow.list', params: query }"
+      :table="table"
       server-side
       searchable
       selectable
@@ -204,8 +210,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
+      v-bind="paging"
       :entity-label="{ one: $t('flow.list.entity.one'), many: $t('flow.list.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"
@@ -214,9 +219,6 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       :columns="columns"
       :actions="actions"
       route-query
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
       @row-click="emit('open', $event)"
       @action="onAction"
       @retry="refresh()"
@@ -228,7 +230,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
           :value="order"
           :aria-label="$t('flow.list.sortLabel')"
           interface="popover"
-          @ion-change="order = $event.detail.value"
+          @ion-change="chooseOrder($event.detail.value)"
         >
           <IonSelectOption value="updated">
             {{ $t('flow.list.sortUpdated') }}

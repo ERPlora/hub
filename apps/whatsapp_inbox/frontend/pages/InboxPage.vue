@@ -50,7 +50,6 @@ const locale = useLocale();
 const zone = useBusinessZone();
 const router = useRouter();
 
-const table = useServerTable({ sort: '-last_message_at', sortForm: 'split', maxSearch: 120 });
 const filters = ref<DataTableFilters>({});
 
 /** The table's filters as the query takes them: «unread» is a yes/no. */
@@ -63,6 +62,13 @@ const query = computed<Partial<ConversationListIn>>(() => {
     ...(f.awaiting_reply ? { awaiting_reply: f.awaiting_reply === 'true' } : {}),
   };
 });
+const table = useServerTable<NonNullable<ConversationListIn['sort']>, 'split'>({
+  operation: 'whatsapp_inbox.conversation.list',
+  sort: '-last_message_at',
+  sortForm: 'split',
+  maxSearch: 120,
+  filters: () => query.value,
+});
 
 // Apart from «Unread»: opening a conversation reads it, but she still waits until someone answers.
 const filterFields = computed<DataTableFilterField[]>(() => [
@@ -74,9 +80,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-/** What the list is asked for, without its page: also the query the table's «Download» and «Analyze» read. */
-const listParams = computed(() => ({ ...query.value, ...table.query.value }) as ConversationListIn);
-const { data: result, status, error, refresh } = useLiveList('whatsapp_inbox.conversation.list', () => listParams.value, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('whatsapp_inbox.conversation.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const { data: channel } = useLive('whatsapp_inbox.channel.get', {});
@@ -218,7 +222,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       testid="whatsapp-inbox"
       fill
       server-side
-      :list-query="{ operation: 'whatsapp_inbox.conversation.list', params: { ...listParams } }"
+      :table="table"
       searchable
       row-clickable
       :filters="filters"

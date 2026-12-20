@@ -55,9 +55,9 @@ const canContact = computed(() => session.can('base.view_team_contact'));
 const canLink = computed(() => canAdd.value || canChange.value);
 
 // ── The list ───────────────────────────────────────────────────────────────────────────────────
-const table = useServerTable({ sort: 'name' });
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
+const table = useServerTable({ operation: 'staff.member.list', sort: 'name', filters: () => filterParams(filters.value) });
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
 /** The filters as the query takes them: Bookable is a yes/no and the Hub user its id. */
@@ -77,7 +77,7 @@ const {
   refresh,
 } = useLiveList(
   'staff.member.list',
-  () => ({ ...filterParams(filters.value), ...table.query.value }),
+  () => table.query.value,
   () => table.windows.value,
 );
 const blocked = computed(() => blockingError(error.value));
@@ -85,7 +85,7 @@ const blocked = computed(() => blockingError(error.value));
 /** The pay of exactly the rows on screen (the Rate/h column): the same query, sort and windows as the
  *  directory, so it follows the list page by page; only for whoever may see it. */
 const pay = canPay
-  ? useLiveList('staff.member.compensation', () => ({ ...filterParams(filters.value), ...table.query.value }), () => table.windows.value).data
+  ? useLiveList('staff.member.compensation', () => table.query.value, () => table.windows.value).data
   : shallowRef(undefined);
 const rates = computed(() => new Map((pay.value?.rows ?? []).map((row) => [row.id, row.hourly_rate])));
 /** One's own record, for «My record» (STAFF-F08). */
@@ -225,7 +225,7 @@ async function deactivate(): Promise<void> {
       testid="staff-members"
       fill
       server-side
-      :list-query="{ operation: 'staff.member.list', params: { ...filterParams(filters), ...table.query.value } }"
+      :table="table"
       searchable
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"

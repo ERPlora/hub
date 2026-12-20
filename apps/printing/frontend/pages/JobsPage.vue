@@ -54,6 +54,7 @@ const query = computed<Partial<JobListIn>>(() => {
   };
 });
 const table = useServerTable({
+  operation: 'printing.job.list',
   sort: '-created_at',
   sortForm: 'split',
   maxSearch: 64,
@@ -188,7 +189,7 @@ function onAction({ actionId, row }: { actionId: string; row: JobOut }): void {
       testid="printing-jobs"
       fill
       server-side
-      :list-query="{ operation: 'printing.job.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"

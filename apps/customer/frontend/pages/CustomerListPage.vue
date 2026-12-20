@@ -33,6 +33,7 @@ import { formatPhone } from '../lib/phoneDisplay';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useCustomerImport } from '../lib/useCustomerImport';
 import { withDescending } from '../lib/listSort';
+import { listLink } from '../../../../base/frontend/lib/list-link';
 import type { CustomerListIn, CustomerRow } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -59,6 +60,7 @@ watch([filters, () => money.value?.currency, () => money.value?.decimals], () =>
 
 /** The search, sort and filters of every window of the list (≤ 100 rows each: `useLiveList`). */
 const query = computed(() => ({ ...filterParams(filters.value, money.value), ...withDescending(list.query.value) }) as CustomerListIn);
+const tableLink = listLink('customer.customer.list', () => query.value);
 const { data: result, status, error, refresh } = useLiveList('customer.customer.list', () => query.value, () => list.windows.value);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -188,7 +190,7 @@ function onAction(event: { actionId: string; row: CustomerRow }): void {
         testid="customer-list"
         fill
         server-side
-        :list-query="{ operation: 'customer.customer.list', params: { ...query } }"
+        :table="tableLink"
         :importable="canManage"
         :importing="importer.importing.value"
         searchable

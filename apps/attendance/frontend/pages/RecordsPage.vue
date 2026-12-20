@@ -64,7 +64,6 @@ const months = computed(() => {
 });
 const person = ref<ComboOption | null>(null);
 const filters = ref<DataTableFilters>({});
-const table = useServerTable({ sort: '-clock_in_at' });
 
 /** What the list and the CSV share: the month, the person and the status. */
 const query = computed<Partial<RecordListIn>>(() => ({
@@ -72,6 +71,7 @@ const query = computed<Partial<RecordListIn>>(() => ({
   ...(person.value ? { member_id: person.value.id } : {}),
   ...(filters.value.status ? { status: filters.value.status as RecordStatus } : {}),
 }));
+const table = useServerTable({ operation: 'attendance.record.list', sort: '-clock_in_at', filters: () => query.value });
 
 function narrowed(): boolean {
   return person.value !== null || !!filters.value.status;
@@ -95,7 +95,7 @@ function onFilters(next: DataTableFilters): void {
 
 const { data: result, status, error, refresh } = useLiveList(
   'attendance.record.list',
-  () => ({ ...query.value, ...table.query.value }),
+  () => table.query.value,
   () => table.windows.value,
 );
 // The server's clock (the rows' `as_of`), ticking by the minute: never the device's own.
@@ -192,7 +192,7 @@ function onCorrected(): void {
       testid="attendance-records"
       fill
       server-side
-      :list-query="{ operation: 'attendance.record.list', params: { ...query, ...table.query.value } }"
+      :table="table"
       :searchable="team"
       :filters="filters"
       :rows="result?.rows ?? []"

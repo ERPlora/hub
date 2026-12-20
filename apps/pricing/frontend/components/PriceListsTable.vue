@@ -40,7 +40,6 @@ const t = useT();
 const money = useBusinessMoney();
 const canManage = computed(() => session.can('pricing.manage'));
 
-const table = useServerTable({ sort: 'name', sortForm: 'split', maxSearch: 120 });
 const filters = ref<DataTableFilters>({ status: DEFAULT_STATUS });
 
 const query = computed<Partial<PriceListListIn>>(() => {
@@ -54,6 +53,13 @@ const query = computed<Partial<PriceListListIn>>(() => {
     status: (f.status || 'all') as Status,
   };
 });
+const table = useServerTable<NonNullable<PriceListListIn['sort']>, 'split'>({
+  operation: 'pricing.price_list.list',
+  sort: 'name',
+  sortForm: 'split',
+  maxSearch: 120,
+  filters: () => query.value,
+});
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -61,8 +67,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.entries(now).some(([key, value]) => value && !(key === 'status' && value === DEFAULT_STATUS)) });
 }
 
-const listParams = () => ({ ...query.value, ...table.query.value }) as PriceListListIn;
-const { data: result, status, error, refresh } = useLiveList('pricing.price_list.list', listParams, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('pricing.price_list.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 // The group filter offers the business's active groups (a handful).
@@ -180,7 +185,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): v
       testid="pricing-lists"
       :title="$t('pricing.lists.heading')"
       fill
-      :list-query="{ operation: 'pricing.price_list.list', params: { ...listParams() } }"
+      :table="table"
       server-side
       searchable
       :filters="filters"

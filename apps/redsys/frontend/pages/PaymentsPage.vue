@@ -56,6 +56,7 @@ const chosenStatus = computed(() => {
   return status && PAYMENT_STATUSES.includes(status) ? status : undefined;
 });
 const table = useServerTable({
+  operation: 'redsys.payment.list',
   sort: '-created_at',
   sortForm: 'split',
   maxSearch: MAX_SEARCH,
@@ -242,7 +243,7 @@ function decideSelected(action: Decision): void {
       testid="redsys-payments"
       fill
       server-side
-      :list-query="{ operation: 'redsys.payment.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       row-key="id"
       row-clickable

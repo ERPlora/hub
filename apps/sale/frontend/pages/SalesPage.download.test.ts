@@ -2,6 +2,7 @@
 // pieces of its toolbar («Analyze») read the whole list of the period with the search, the filters and the order it
 // has set, never the page on screen.
 import type { DataTableColumn, DataTableLookupFilter } from '@erplora/ui/components';
+import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 
 import { MANAGER } from '../__tests__/mount-sale';
@@ -16,7 +17,7 @@ describe('SalesPage: the query of the list', () => {
     await filterFromSecondPage(s);
     s.table().vm.$emit('update:search', ' 0007 ');
     await flush();
-    expect(s.prop('listQuery')).toEqual({
+    expect(listQueryOf(s.wrapper)).toEqual({
       operation: 'sale.sale.list',
       params: {
         status: 'voided',
@@ -34,7 +35,7 @@ describe('SalesPage: the query of the list', () => {
   it('a range of dates of the filters replaces the period', async () => {
     const s = await setup({ session: MANAGER });
     await s.filter({ date_from: '2026-10-01', date_to: '2026-10-07' });
-    expect(s.prop<{ params: Record<string, unknown> }>('listQuery').params).toMatchObject({ date_from: '2026-10-01', date_to: '2026-10-07' });
+    expect(listQueryOf(s.wrapper)?.params).toMatchObject({ date_from: '2026-10-01', date_to: '2026-10-07' });
   });
 
   it('names the payment it is filtered by with the method’s name, for the heading of a download and of a report', async () => {

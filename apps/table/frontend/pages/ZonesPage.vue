@@ -12,6 +12,7 @@ import {
   type DataTableFilters,
   EmptyState,
   StatusPill,
+  tablePaging,
   useLiveList,
   useRecordWindow,
   useServerTable,
@@ -37,7 +38,6 @@ const canAdd = computed(() => session.can('table.add_zone'));
 const canChange = computed(() => session.can('table.change_zone'));
 const canDelete = computed(() => session.can('table.delete_zone'));
 
-const table = useServerTable({ sort: 'sort_order' });
 const filters = ref<DataTableFilters>({});
 const query = computed<Partial<ZoneListIn>>(() => {
   const f = filters.value;
@@ -47,15 +47,15 @@ const query = computed<Partial<ZoneListIn>>(() => {
     ...(f.color ? { color: f.color as ZoneColor } : {}),
   };
 });
+const table = useServerTable({ operation: 'table.zone.list', sort: 'sort_order', filters: () => query.value });
+const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-/** What the list is asked with now: its filters, its search and its order, never its page. */
-const listParams = computed(() => ({ ...query.value, ...table.query.value }));
-const { data: result, status, error, refresh } = useLiveList('table.zone.list', () => listParams.value, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('table.zone.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ZoneOut>[]>(() => [
@@ -137,15 +137,12 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
       testid="table-zones"
       fill
       server-side
-      :list-query="{ operation: 'table.zone.list', params: listParams }"
+      :table="table"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('table.zones.entity.one'), many: $t('table.zones.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('table.zones.loadError') : undefined"
@@ -157,10 +154,6 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
       :columns="columns"
       route-query
       @filters-change="onFilters"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @row-click="(row: ZoneOut) => canChange && openForm(row)"
       @add="create()"
       @action="onAction"

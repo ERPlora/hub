@@ -22,7 +22,7 @@ describe('a value of a closed list', () => {
     expect(choiceLabel({ action: 'printing.job.list', field: 'status' }, 'done', es)).toBe('Impreso');
     expect(choiceLabel({ action: 'printing.job.create', field: 'document_type' }, 'qr_card', es)).toBe('Tarjeta QR');
     expect(choiceLabel({ action: 'sale.sale.list', field: 'status' }, 'voided', es)).toBe('Anulada');
-    expect(choiceLabel({ action: 'payment.payment.list', field: 'status' }, 'cancelled', es)).toBe('Cancelado');
+    expect(choiceLabel({ action: 'sales_order.order.list', field: 'status' }, 'cancelled', es)).toBe('Cancelado');
   });
 
   it('names a fiscal code and a value that only has digits by their words', () => {

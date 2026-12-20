@@ -34,11 +34,6 @@
       "count": 2
     }
   },
-  "apps/cart_checkout/frontend/__tests__/list-page-checks.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "apps/cash_register/frontend/components/CloseSessionForm.vue": {
     "complexity": {
       "count": 1

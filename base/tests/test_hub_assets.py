@@ -87,3 +87,22 @@ def test_with_debug_the_dev_server_serves_the_entry_and_its_css(settings):
         '<script type="module" src="http://localhost:5173/static/spa/@vite/client"></script>',
         '<script type="module" src="http://localhost:5173/static/spa/frontend/website.ts"></script>',
     ]
+
+
+def test_a_page_s_own_stylesheet_comes_after_the_shared_one_it_imports(settings, tmp_path):
+    # The chat page's own stylesheet and, in a chunk it shares with the website, Bootstrap's: in this order the page's
+    # own rules win their ties with Bootstrap's (the card without its border in the website's window), as they do with
+    # the dev server.
+    manifest = tmp_path / "manifest.json"
+    chat = "frontend/chat-page.ts"
+    chunks = {
+        chat: {"file": "assets/chat-1.js", "isEntry": True, "imports": ["_mode-2.js"], "css": ["assets/chat-1.css"]},
+        "_mode-2.js": {"file": "assets/mode-2.js", "css": ["assets/mode-2.css"]},
+    }
+    manifest.write_text(json.dumps(chunks))
+    settings.DEBUG = False
+    settings.LIVE = {**settings.LIVE, "spa": {**settings.LIVE["spa"], "manifest": manifest, "dev_server": None}}
+    assert render(Context({}), chat).splitlines()[:2] == [
+        '<link rel="stylesheet" href="/static/spa/assets/mode-2.css">',
+        '<link rel="stylesheet" href="/static/spa/assets/chat-1.css">',
+    ]

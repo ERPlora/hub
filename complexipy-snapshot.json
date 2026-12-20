@@ -30,16 +30,6 @@
     ]
   },
   {
-    "path": "apps/cart_checkout/tests/test_integration_assistant.py",
-    "file_name": "test_integration_assistant.py",
-    "functions": [
-      {
-        "name": "test_whoever_may_run_a_write_reads_the_record_its_card_names",
-        "complexity": 18
-      }
-    ]
-  },
-  {
     "path": "apps/cash_register/tests/test_integration_assistant.py",
     "file_name": "test_integration_assistant.py",
     "functions": [

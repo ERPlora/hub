@@ -19,6 +19,7 @@ import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
+import { listLink } from '../../../../base/frontend/lib/list-link';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { listTime } from '../lib/time';
 import type { ConversationListIn, ConversationOut, ListOrder } from '../operations/conversations';
@@ -46,6 +47,7 @@ const props = defineProps<{
   /** The conversation open beside the list: its row is marked. */
   current?: string | null;
 }>();
+const tableLink = listLink('email_inbox.conversation.list', () => props.query);
 const emit = defineEmits<{
   open: [row: ConversationOut];
   compose: [];
@@ -120,7 +122,7 @@ function chooseOrder(value: unknown): void {
     testid="email-inbox"
     fill
     server-side
-    :list-query="{ operation: 'email_inbox.conversation.list', params: { ...query } }"
+    :table="tableLink"
     searchable
     :column-picker="false"
     :page-size-chooser="false"

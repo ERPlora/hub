@@ -202,7 +202,7 @@ def _what_is_due():
         ("printing", CREATING, None, "0001_a"),
         ("website", CREATING, later, ""),
         ("flow", FAILED, before, "0002_b"),
-        ("payment", FAILED, later, ""),
+        ("reports", FAILED, later, ""),
         ("schedule", ON, None, ""),
         ("gone_app", CREATING, None, ""),
     ]:

@@ -60,6 +60,22 @@ def test_its_chat_link_is_the_page_itself_marked_and_there_is_no_round_button(hu
     assert "<iframe" not in page
 
 
+def test_in_the_footer_its_chat_link_reads_apart_from_the_others_as_in_the_bar(hub_a):
+    # The bar's links mark the page on view with Bootstrap's `active`; the footer's are plain links, which it does not
+    # paint: there the page on view takes the text's own colour, in semibold, where the others are secondary.
+    open_chat()
+    publish()
+    page = worn(hub_a)
+    footer = page[page.index('data-ep-section="footer"') :]
+    links = re.findall(r'<a class="([^"]*)" href="([^"]*)"', footer)
+    [here] = [classes.split() for classes, href in links if href == "/chat"]
+    assert {"text-body-emphasis", "fw-semibold"} <= set(here) and "text-body-secondary" not in here
+    others = [classes.split() for classes, href in links if href.startswith("/#")]
+    assert others and all("text-body-secondary" in classes for classes in others)
+    bar = page[page.index('data-ep-section="topbar"') : page.index('data-ep-section="footer"')]
+    assert re.search(r'<a class="nav-link[^"]*\bactive\b[^"]*" href="/chat"', bar)
+
+
 def test_inside_the_site_s_window_only_its_colours_and_letters(hub_a):
     run("website.site.save", {"template": "bold", "theme": {"palette": "forest", "mode": "dark"}, "content": {}})
     run("website.site.publish")

@@ -1620,11 +1620,6 @@
               "start": "Start a break"
             }
           },
-          "cart_checkout": {
-            "cart": {
-              "clear": "Clear"
-            }
-          },
           "combo": {
             "combo": {
               "renew": "Change the dishes"

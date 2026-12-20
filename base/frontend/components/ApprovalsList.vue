@@ -22,6 +22,7 @@ import type { ApprovalListQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '
 const { t, locale } = useBaseI18n();
 const filters = ref<DataTableFilters>({});
 const list = useServerTable<ApprovalSort, 'split'>({
+  operation: 'base.approval.list',
   sort: '-at',
   sortForm: 'split',
   pageSize: 20,
@@ -31,7 +32,7 @@ const list = useServerTable<ApprovalSort, 'split'>({
 const paging = tablePaging(list);
 
 // What the person has on screen, without the page: the search, the active filters (the table drops the empty ones) and
-// the order. Also the query the table's «Download» and «Analyze» read.
+// the order.
 const query = computed(() => list.query.value as ApprovalListQuery);
 const { data, status, refresh } = liveListOf('approvals')('base.approval.list', () => query.value, () => list.windows.value);
 
@@ -97,7 +98,7 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
       testid="approvals"
       :title="t('base.employees.tabs.approvals')"
       server-side
-      :list-query="{ operation: 'base.approval.list', params: { ...query } }"
+      :table="list"
       searchable
       :filters="filters"
       :columns="columns"

@@ -1,5 +1,6 @@
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -34,7 +35,7 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     const s = await setup();
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Pedidos de venta');
     expect(s.params('sales_order.order.list')).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
-    expect(s.prop('listQuery')).toEqual({ operation: 'sales_order.order.list', params: { sort: 'created_at', dir: 'desc' } });
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'sales_order.order.list', params: { sort: 'created_at', dir: 'desc' } });
     const cells = s.wrapper.findAll('[data-testid="sales-order-order-total"]').map((cell) => cell.text().replace(/\s+/g, ' '));
     expect(cells).toEqual(['193,12 €', '555,20 €', '≈ 340,40 €']);
     expect(s.wrapper.findAll('[data-testid="sales-order-order-customer"]').map((cell) => cell.text())).toEqual(['Bar La Plaza', 'Bar La Plaza', 'Cliente borrado']);

@@ -61,17 +61,20 @@ const canImport = computed(() => session.can('inventory.import_product') && sess
 const unconfiguredText = computed(() => `${t('inventory.tax.unconfigured')} · ${t('inventory.tax.unconfiguredReason')}`);
 
 // ── The list ──────────────────────────────────────────────────────────────────────────────────────
-const table = useServerTable<NonNullable<InputOf<'inventory.product.list'>['sort']>>({ sort: 'name' });
 /** The table's filters (its funnel), as typed: the price in euros. A filter not in use is absent. The table keeps them
  *  in the address, so a link with `?status=needs_tax_setup` (the till's «N articles cannot be sold») opens filtered. */
 const filters = ref<DataTableFilters>({});
+const table = useServerTable<NonNullable<InputOf<'inventory.product.list'>['sort']>>({
+  operation: 'inventory.product.list',
+  sort: 'name',
+  filters: () => filterParams(filters.value, business.value),
+});
 // Only the filters that really apply narrow the list (an amount it cannot read does not).
 table.restart({ narrowed: filtersInUse(filters.value, business.value) > 0 });
 watch(filters, (now) => table.restart({ narrowed: filtersInUse(now, business.value) > 0 }));
 
 /** The search, filters and sort of every window of the list; its export and «Analyze» take them too. */
-const listQuery = () => ({ ...filterParams(filters.value, business.value), ...table.query.value });
-const { data: result, status: listStatus, error, refresh } = useLiveList('inventory.product.list', listQuery, () => table.windows.value);
+const { data: result, status: listStatus, error, refresh } = useLiveList('inventory.product.list', () => table.query.value, () => table.windows.value);
 const rows = computed(() => result.value?.rows ?? []);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -300,7 +303,7 @@ async function importFile(file: File): Promise<void> {
       testid="inventory-products"
       fill
       server-side
-      :list-query="{ operation: 'inventory.product.list', params: listQuery() }"
+      :table="table"
       :importable="canImport"
       :importing="importer.phase.value === 'running'"
       searchable

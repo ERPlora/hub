@@ -119,11 +119,11 @@ def test_the_platforms_groups_name_only_what_base_does():
 
 def test_an_app_out_of_the_store_says_its_words_only_where_its_tools_are_offered(demo):
     """Demo never reaches a customer (``listed = False``): where its tools are not offered, its «elemento» would only
-    bring other apps' items, a cart's or a price list's, in front of what the person asks for."""
+    bring other apps' items, a product's or a price list's, in front of what the person asks for."""
     assert not demo.listed and said_by(demo)  # positive controls: out of the store, and it says words of its own
     item = shared.stem("item")
     phrase = ELEMENT_REQUESTS[0][1]
-    others = tools_of("inventory", "cart_checkout", "pricing")
+    others = tools_of("inventory", "pricing")
     assert not any(item in concept for concept in concepts(phrase, assistant.relevance.ranking(others)["synonyms"]))
     with_demo = {**others, **tools_of("demo")}
     assert any(item in concept for concept in concepts(phrase, assistant.relevance.ranking(with_demo)["synonyms"]))
@@ -143,7 +143,7 @@ def test_the_words_of_an_app_in_the_store_count_in_every_turn(demo):
 
 
 def test_a_turn_ranks_with_the_words_that_count_for_its_tools():
-    tools = tools_of("inventory", "cart_checkout", "pricing")
+    tools = tools_of("inventory", "pricing")
     name, phrase = ELEMENT_REQUESTS[0]
     turn = [op.name for op in assistant.relevance.relevant(tools, [phrase], "es")]
     ranked = [op.name for op in shared.relevant(tools, [phrase], "es", **assistant.relevance.ranking(tools))]

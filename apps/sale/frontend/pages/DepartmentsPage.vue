@@ -5,7 +5,7 @@
 // says the category charges today (`tax_rate_pct`). Whoever may change the till settings gets «+», «Edit»
 // (also a tap on the row) and «Delete» (confirmed with «Delete section»); anyone else sees the
 // list read-only. A section open in its window has an address of its own. Changes arrive through the stream (no refetch).
-import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
+import { type DataTableAction, type DataTableColumn, DataTable, EmptyState, useConfirm, tablePaging, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
@@ -30,7 +30,8 @@ const locale = useLocale();
 const { confirm } = useConfirm();
 
 // `search` of DepartmentListIn takes 60 characters.
-const table = useServerTable({ sort: 'sort_order', sortForm: 'split', maxSearch: 60 });
+const table = useServerTable({ operation: 'sale.department.list', sort: 'sort_order', sortForm: 'split', maxSearch: 60 });
+const paging = tablePaging(table);
 const { data: result, status, error, refresh } = useLiveList('sale.department.list', () => table.query.value as DepartmentListIn, () => table.windows.value);
 
 const blocked = computed(() => blockingError(error.value));
@@ -128,14 +129,11 @@ function onAction({ actionId, row }: { actionId: string; row: DepartmentOut }): 
       testid="sale-departments"
       fill
       server-side
-      :list-query="{ operation: 'sale.department.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('sale.departments.entity.one'), many: $t('sale.departments.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"
@@ -151,10 +149,6 @@ function onAction({ actionId, row }: { actionId: string; row: DepartmentOut }): 
       }"
       :columns="columns"
       route-query
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @add="edit(null)"
       @row-click="edit"
       @action="onAction"

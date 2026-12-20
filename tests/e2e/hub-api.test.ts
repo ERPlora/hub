@@ -110,7 +110,7 @@ describe('api and a hub busy for a moment (503 base.hub_busy)', () => {
   });
 
   it('keeps trying while it stays busy, a read as a write (the list of apps turnOn waits on)', async () => {
-    const apps = { apps: [{ id: 'payment', state: 'on' }] };
+    const apps = { apps: [{ id: 'tip', state: 'on' }] };
     const { context, sent } = fakeContext([busy(), busy(), busy(), { status: 200, body: apps }]);
 
     const answer = api(context, A, 'GET', '/apps');
@@ -123,7 +123,7 @@ describe('api and a hub busy for a moment (503 base.hub_busy)', () => {
   it('fails when the hub stays busy, naming the route, the tries and the server’s answer', async () => {
     const { context, sent } = fakeContext([busy()]);
 
-    const failed = failure(api(context, A, 'POST', '/apps/enable', { app: 'payment' }));
+    const failed = failure(api(context, A, 'POST', '/apps/enable', { app: 'tip' }));
     await vi.runAllTimersAsync();
     const error = await failed;
 
@@ -147,7 +147,7 @@ describe('api and a hub busy for a moment (503 base.hub_busy)', () => {
   ])('never sends again after %s: that answer is the caller’s to check', async (_name, given) => {
     const { context, sent } = fakeContext([given, { status: 200, body: { again: true } }]);
 
-    const answer = api(context, A, 'POST', '/apps/enable', { app: 'payment' });
+    const answer = api(context, A, 'POST', '/apps/enable', { app: 'tip' });
     await vi.runAllTimersAsync();
 
     await expect(answer).resolves.toEqual({ status: given.status, data: given.body });

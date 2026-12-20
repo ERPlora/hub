@@ -73,7 +73,7 @@ def test_a_dated_aside_is_history_unless_the_files_code_uses_that_day(tmp_path):
         "VeriFactu flow by flow (APP" + "-VERIFACTU; apps/verifactu/WORKBOOK.md)",
         "in the unit its price is for (market" + "-decision 2026-10-15: Odoo, Business Central)",
         "reaches the server (measured " + "2026-10-15 on the second pick of a course)",
-        "the open row (docs/" + "reference/old-hub/cart_checkout-carts-390.png)",
+        "the open row (docs/" + "reference/old-hub/sale-sales-390.png)",
     ],
 )
 def test_the_scan_catches_a_note_on_how_the_work_was_done(text):

@@ -29,6 +29,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ReservationFormModal from '../components/ReservationFormModal.vue';
 import StepDialog, { type StepKind } from '../components/StepDialog.vue';
 import { useLocale, useT } from '../composables/useT';
+import { listLink } from '../../../../base/frontend/lib/list-link';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import { formatShortDate, formatTime, todayIn } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
@@ -103,11 +104,10 @@ function clearQuery(): void {
   table.restart({ narrowed: false });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
-  'reservation.reservation.list',
-  () => ({ ...query.value, ...table.query.value }),
-  () => table.windows.value,
-);
+/** What the list reads, but its page: the day, unless a search looks through the whole book. */
+const listParams = () => ({ ...query.value, ...table.query.value });
+const tableLink = listLink('reservation.reservation.list', listParams);
+const { data: result, status, error, refresh } = useLiveList('reservation.reservation.list', listParams, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const guestOf = (row: ReservationOut): string => row.guest_name || t('reservation.erasedCustomer');
@@ -243,7 +243,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       v-model:record="record"
       testid="reservation-list"
       server-side
-      :list-query="{ operation: 'reservation.reservation.list', params: { ...query, ...table.query.value } }"
+      :table="tableLink"
       searchable
       fill
       :filters="filters"

@@ -51,7 +51,6 @@ const session = useSession();
 const t = useT();
 const locale = useLocale();
 
-const table = useServerTable({ sort: '-booked_at', sortForm: 'split', maxSearch: 100 });
 const filters = ref<DataTableFilters>({});
 
 /** The table's filters as the query takes them: a day is its first and last day. */
@@ -63,6 +62,13 @@ const query = computed<Partial<BookingListIn>>(() => {
     ...(status ? { status: status as BookingStatus } : {}),
   };
 });
+const table = useServerTable<BookingSort, 'split'>({
+  operation: 'online_booking.booking.list',
+  sort: '-booked_at',
+  sortForm: 'split',
+  maxSearch: 100,
+  filters: () => query.value,
+});
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -71,7 +77,7 @@ function onFilters(now: DataTableFilters): void {
 
 const { data: result, status, error, refresh } = useLiveList(
   'online_booking.booking.list',
-  () => ({ ...query.value, ...table.query.value, sort: table.query.value.sort as BookingSort }),
+  () => table.query.value,
   () => table.windows.value,
 );
 const blocked = computed(() => blockingError(error.value));
@@ -203,7 +209,7 @@ async function confirmDelete(): Promise<void> {
       testid="ob-bookings"
       fill
       server-side
-      :list-query="{ operation: 'online_booking.booking.list', params: { ...query, ...table.query.value } }"
+      :table="table"
       searchable
       row-key="id"
       :filters="filters"

@@ -31,7 +31,6 @@ const session = useSession();
 const t = useT();
 const canManage = computed(() => session.can('task.manage_project'));
 
-const table = useServerTable({ sort: '-created_at' });
 const filters = ref<DataTableFilters>({});
 
 const query = computed<Partial<ProjectListIn>>(() => {
@@ -43,15 +42,14 @@ const query = computed<Partial<ProjectListIn>>(() => {
     ...(f.is_active ? { is_active: f.is_active === 'true' } : {}),
   };
 });
+const table = useServerTable<ProjectSort>({ operation: 'task.project.list', sort: '-created_at', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-/** What the list is asked with now: its filters, its search and its order, never its page. */
-const listParams = computed(() => ({ ...query.value, ...(table.query.value as { search?: string; sort: ProjectSort }) }));
-const { data: result, status, error, refresh } = useLiveList('task.project.list', () => listParams.value, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('task.project.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ProjectOut>[]>(() => [
@@ -117,7 +115,7 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
       testid="task-projects"
       fill
       server-side
-      :list-query="{ operation: 'task.project.list', params: listParams }"
+      :table="table"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

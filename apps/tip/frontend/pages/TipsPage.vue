@@ -13,6 +13,7 @@ import {
   EmptyState,
   formatDateTime,
   StatusPill,
+  tablePaging,
   useLiveList,
   useServerTable,
 } from '@erplora/ui/components';
@@ -63,12 +64,14 @@ const filterQuery = computed<Partial<TipListIn>>(() => {
 });
 
 const table = useServerTable({
+  operation: 'tip.tip.list',
   sort: '-created_at',
   sortForm: 'split',
   maxSearch: MAX_SEARCH,
   filters: () => ({ ...bounds.value, ...filterQuery.value }),
   narrowed: () => Object.keys(filterQuery.value).length > 0,
 });
+const paging = tablePaging(table);
 const { data: result, status, error, refresh } = useLiveList('tip.tip.list', () => table.query.value as TipListIn, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
@@ -174,15 +177,12 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       testid="tip-list"
       fill
       server-side
-      :list-query="{ operation: 'tip.tip.list', params: { ...table.query.value } }"
+      :table="table"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('tip.list.entity.one'), many: $t('tip.list.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"
@@ -193,10 +193,6 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       :columns="columns"
       route-query
       @update:filters="filters = $event"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @add="recording = true"
       @action="onAction"
       @retry="refresh()"

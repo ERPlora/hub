@@ -5,7 +5,7 @@
 // which is also where the team's email opens it; every state of the screen.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { untitledIconButtons } from '@erplora/ui/testing';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -62,7 +62,7 @@ describe('ConversationsPage: the list', () => {
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Chat');
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, rowClickable: true, total: 2, pageSize: 50 });
     expect(s.prop<Column[]>('columns').map((column) => column.label)).toEqual(['Customer', 'Last message', 'Time', 'Status', 'Unread']);
-    expect(s.prop('listQuery')).toEqual({ operation: LIST, params: {} });
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: LIST, params: {} });
   });
 
   it('names each by the card or the email, with the start of its last message, open or closed and what is unread', async () => {
@@ -105,7 +105,7 @@ describe('ConversationsPage: the list', () => {
     s.table().vm.$emit('filtersChange', { status: 'closed', unread: 'true' });
     await flush();
     expect(s.params(LIST)).toEqual([{ search: 'carmen', status: 'closed', unread: true, limit: 50, offset: 0 }]);
-    expect(s.prop('listQuery')).toEqual({ operation: LIST, params: { search: 'carmen', status: 'closed', unread: true } });
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: LIST, params: { search: 'carmen', status: 'closed', unread: true } });
   });
 
   it('the search says what it looks in: the email only for whoever sees it', async () => {

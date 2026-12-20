@@ -1,6 +1,6 @@
 // What the card of the Hub's assistant says of each datum, in Spanish, set up as in base-assistant.spec.ts: its
 // label, an object by its values, no attempt key, a file by its name and an amount in its currency.
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { login } from './login';
@@ -14,13 +14,6 @@ panelSpec();
 
 /** The last receipt under the answers: what the Hub says it did with a write (BASE-F97, step 5). */
 const receipt = (page: Page): Locator => panel(page).locator('[data-testid="assistant-receipt"]').last();
-
-/** A payment method of its own, through Payments' API: a payment's card comes only for a method the business has. */
-async function aMethod(context: BrowserContext): Promise<string> {
-  const name = `E2E Caja ${Date.now().toString(36)}`;
-  await post(context, '/payment/methods', { name, bank_account_ref: '' });
-  return name;
-}
 
 // Cancelled: nothing changes, so the only thing to clean is the language cookie's context, closed at the end.
 test('BASE-F97 BASE-F98 — in Spanish the card names every datum in Spanish, also one the screen does not name itself, and the platform by its screen', async ({ browser }) => {
@@ -152,52 +145,8 @@ test('whatsapp_inbox-assistant-card — in Spanish a template names its header f
 });
 
 // flow: base-assistant-money-mark (BASE-F97)
-// The card knows an amount by the money mark its app declares, whatever its description says («in minor units of the
-// currency»), so 1500 reads «15,00 €». Cancelled: nothing is recorded.
-test('base-assistant-money-mark — in Spanish a payment says its amount in the business’s currency, never in its minor unit', async ({ browser }) => {
-  const KEY = 'FIX-HUB-BASE-ASSISTANT-MONEY-KNOWN-ONLY-BY-DESCRIPTION-WORDS';
-  const { context, page, turnedOn } = await signedInWith(browser, ['payment']);
-  const method = await aMethod(context);
-  await openPanelInSpanish(page);
-  const payment = { method, payment_date: '2026-11-02', amount: 1500, beneficiary_name: 'Cafés del Sur' };
-  await askForACard(page, `E2E-ASK payment__payment__create ${JSON.stringify(payment)}`);
-  for (const vp of VIEWPORTS) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    await expect(card(page)).toContainText(new RegExp(`Cafés del Sur · Importe: 15,00\\s€ · Método: ${method}`));
-    await expect(card(page)).not.toContainText('1500');
-    await captureStill(page, `${KEY}-${vp.label}`);
-  }
-  await cancelAtComputerSize(page);
-  await leave(context, turnedOn);
-});
-
-// flow: base-assistant-money-mark (BASE-F97)
-// The same PR: a payment in dollars of a business in euros said «15,00 €», every amount in the business's currency. Now in
-// the currency its write names, with that currency's decimals (none in yen), as Stripe or Square show it. Cancelled.
-test('base-assistant-money-mark — in Spanish a payment in another currency says its amount in it, with its decimals', async ({ browser }) => {
-  const KEY = 'FIX-HUB-BASE-ASSISTANT-MONEY-KNOWN-ONLY-BY-DESCRIPTION-WORDS-USD';
-  const { context, page, turnedOn } = await signedInWith(browser, ['payment']);
-  const method = await aMethod(context);
-  await openPanelInSpanish(page);
-  const payment = { method, payment_date: '2026-11-02', amount: 1500, beneficiary_name: 'Cafés del Sur', currency: 'USD' };
-  await askForACard(page, `E2E-ASK payment__payment__create ${JSON.stringify(payment)}`);
-  for (const vp of VIEWPORTS) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    await expect(card(page)).toContainText(new RegExp(`Cafés del Sur · Importe: 15,00\\s\\$ · Método: ${method}`));
-    await expect(card(page)).not.toContainText('€');
-    await captureStill(page, `${KEY}-${vp.label}`);
-  }
-  await cancelAtComputerSize(page);
-  // In yen, without decimals: 1500 is ¥1,500, never «15,00».
-  await ask(page, `E2E-ASK payment__payment__create ${JSON.stringify({ ...payment, currency: 'JPY' })}`, { settle: false });
-  await expect(card(page)).toContainText(new RegExp(`Cafés del Sur · Importe: 1\\.500\\s¥ · Método: ${method}`)); // Its thousands grouped, as every amount of the Hub (hub#734).
-  await decide(page, 'cancel');
-  await expect(lastAnswer(page)).toContainText('No lo he hecho.');
-  await leave(context, turnedOn);
-});
-
-// flow: base-assistant-money-mark (BASE-F97)
-// The same PR: a price set on a price list in dollars said «15,00 €»: the write names the list, not its currency. The
+// The card knows an amount by the money mark its app declares, whatever its description says. A price set on a price
+// list in dollars said «15,00 €»: the write names the list, not its currency. The
 // card reads the list as the person, names the one it found by its name, and says the price in its currency (a list is
 // always in one with two decimals), as Shopify shows a price of a market. Cancelled: no price is set. What it creates
 // carries the pricing specs' code and goes away.

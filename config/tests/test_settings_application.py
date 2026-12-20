@@ -1,6 +1,26 @@
 """The apps, the middleware and the templates Django runs, in the order that makes them work."""
 
+import json
+
 from django.conf import settings
+from live.meta import all_live_app_configs, declared_events
+from live.operations import registry
+
+#: Apps the Hub no longer has: their records belong on the expense and on the invoice. A business's database keeps
+#: their tables; nothing of their code comes back with a branch that still carries it.
+RETIRED_APPS = ("payment", "cart_checkout")
+
+
+def test_a_retired_app_has_no_code_operation_event_nor_screen_route():
+    labels = {config.label for config in all_live_app_configs()}
+    operations = json.loads((settings.BASE_DIR / "frontend/generated/operations.json").read_text())
+    for app in RETIRED_APPS:
+        assert f"apps.{app}" not in settings.INSTALLED_APPS
+        assert app not in labels
+        assert not [name for name in registry if name.startswith(f"{app}.")]
+        assert not [name for name in declared_events() if name.startswith(f"{app}.")]
+        assert not [name for name in operations if name.startswith(f"{app}.")]
+        assert not (settings.BASE_DIR / "apps" / app).exists()
 
 
 def test_live_precedes_daphne_so_its_runserver_wins():

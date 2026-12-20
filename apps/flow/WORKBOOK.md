@@ -241,9 +241,11 @@ Pasos:
    partido a media palabra: en los tres tamaños ocupa en su fila las líneas que necesita, cortadas entre
    palabras, y sale también al dejar el puntero encima.
 2. Escribe en el buscador (nombre, el aviso que la arranca o las acciones que hace) o, con el botón de
-   filtros, filtra por **Ver** y **Arranca con**; ordena por **Últimas tocadas primero** o **Nombre**. En
-   el escritorio el buscador, el orden y el botón de filtros caben en una línea; en el teléfono el buscador
-   va en su propia línea y lo demás debajo.
+   filtros, filtra por **Ver** y **Arranca con**; ordena por **Últimas tocadas primero** o **Nombre**, o
+   toca la cabecera **Nombre**, que ordena de la A a la Z y, otra vez, al revés. En el escritorio el
+   buscador, el orden y el botón de filtros caben en una línea; en el teléfono el buscador va en su propia
+   línea y lo demás debajo. Lo buscado, filtrado y ordenado va en la dirección: al recargar, al volver atrás
+   o al abrir el enlace, la lista sale igual.
 3. Sin resultados: «Aquí no hay nada que encaje con eso.» y **Volver a verlas todas**.
 4. Toca una fila para abrirla en el editor. La automatización tiene su propia dirección: con **Copiar enlace**, en la
    barra, se manda a otra persona, que la abre tal cual.
@@ -483,9 +485,8 @@ Pasos:
    WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), un valor de una lista por el nombre que le da su app («Tipo de
    documento p. ej. Factura», «Nombre de la forma de pago p. ej. Tarjeta»), nunca como lo guarda, y un dato vacío sin
    ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
-   y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Añadir
-   algo a un carrito › Elemento › Precio unitario», «… › Carrito › Importe total», el número y el total de la
-   factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Cada dato sale una sola vez y
+   y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Buscar
+   una venta por su clave › Venta › Total», el número y el total de la factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Cada dato sale una sola vez y
    con un nombre suyo, distinto del de los demás que deja ese paso o trae ese aviso: en un mensaje de WhatsApp, «Quién lo
    escribió» y «Origen»; en un gasto, «Proveedor» y «Nombre del proveedor»; en un paso que deja una lista y
    cuántos hay en ella, «Líneas» y «Número de líneas». Con ese mismo nombre sale el dato donde se enseñe después.
@@ -498,23 +499,22 @@ Pasos:
    dato sale en palabras, en el idioma de quien guardó la automatización: un sí o un no como «Sí» o «No», un valor de
    una lista del aviso por su nombre («Factura», «Tarjeta»), una
    fecha y una hora como se escriben en ese idioma y a la hora del negocio («2 nov 2026, 10:00»), y un importe
-   que deja un paso anterior (el de un pago que acaba de registrar, el total de una venta o de una factura, el
+   que deja un paso anterior (el total de una venta o de una factura, el
    precio de un servicio o de un menú, el total provisional de una cuenta, el importe de un bono, un movimiento
-   de caja, el precio y el total de una línea de un carrito, un precio de una tarifa, el descuento fijo de una
-   regla de tarifa), también el que el paso deja dentro de otro dato (el precio y el total de la línea recién
-   añadida a un carrito y el total del carrito tras añadirla, el total de la factura de una venta que lee una
-   consulta, las cifras de una sesión de caja), en la moneda en que lo da ese paso: un pago en dólares, en
-   dólares («12,50 US$»); una línea de un carrito, en la de su carrito; un importe dentro de otro dato, en la que
-   da ese mismo dato (la línea, el carrito, la factura: una línea en dólares de un negocio que cobra en yenes
+   de caja, un precio de una tarifa, el descuento fijo de una
+   regla de tarifa), también el que el paso deja dentro de otro dato (el total de la venta que encuentra, el total
+   de la factura de una venta que lee una
+   consulta, las cifras de una sesión de caja), en la moneda en que lo da ese paso: un importe en dólares, en
+   dólares («12,50 US$»); un importe dentro de otro dato, en la que
+   da ese mismo dato (la venta, la factura: una factura en dólares de un negocio que cobra en yenes
    sale en dólares) y, si no da ninguna, en la del paso; un precio de una tarifa, en la de su tarifa; el
    descuento fijo de una regla, que no es de ninguna tarifa, en la del negocio; el límite de pago en efectivo o
    de tique de la vista previa de un cobro, en euros, la moneda en que la ley los fija, también en un negocio
    que cobra en otra («1.000,00 €»); si no da ninguna, en la del negocio («120,50 €»). Un importe que trae el
    aviso sale igual, en la moneda que trae el aviso y, si no trae ninguna, en la del negocio: el total y las demás
-   cifras de una venta cobrada, el total de una venta anulada o devuelta, el total de una factura emitida, el importe
-   de un pago, las cifras de una sesión, un movimiento o un arqueo de caja, el precio y el coste de un producto, lo
-   que suma o resta una opción de un modificador, un precio puesto en una tarifa (en la de su tarifa) y el total de
-   una línea de un carrito o de un pedido (en la de su carrito). Otro número que trae el aviso (el número de un tique,
+   cifras de una venta cobrada, el total de una venta anulada o devuelta, el total de una factura emitida, las
+   cifras de una sesión, un movimiento o un arqueo de caja, el precio y el coste de un producto, lo
+   que suma o resta una opción de un modificador y un precio puesto en una tarifa (en la de su tarifa). Otro número que trae el aviso (el número de un tique,
    cuántos artículos lleva) sale tal cual. Lo que va a otra acción, a otro sistema o a un «Solo sigue si…» lleva
    cada dato tal cual.
 Entra: las acciones y consultas de las apps activas, el último aviso real de ese tipo y lo que dejan los
@@ -1580,9 +1580,9 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   previa de BASE-F98) o, si no responde ninguna, en la del negocio. Ni un nombre en `_cents` ni las palabras de la
   descripción («in cents») hacen un importe (hub#498): toda salida de un paso que es un importe lleva la marca, también
   las que no lo dicen (precios de Servicios y de Menús, los totales de una factura, el total provisional de una cuenta,
-  el importe de un bono, el `signed_amount` de un movimiento de caja, con `signed`; hub#923), y las de una línea de
-  carrito (`unit_price`, `line_total`) y de una regla de tarifa (`amount`), que responden su `currency` al lado —la de
-  su carrito, con `currency_decimals`; la del negocio, porque una regla no es de ninguna tarifa—, como un precio de
+  el importe de un bono, el `signed_amount` de un movimiento de caja, con `signed`; hub#923), y la de una regla de
+  tarifa (`amount`), que responde su `currency` al lado —la del negocio, porque una regla no es de ninguna tarifa—,
+  como un precio de
   tarifa responde la de su tarifa (`PriceItemOut.currency`, también en `add`, `update` y `list`; hub#915). Un importe
   en una moneda propia, distinta de la que responde su paso, lleva en su marca el nombre del dato de al lado que la da
   (`queries.values.CURRENCY_IN`, `json_schema_extra={"money": True, "currency_in": "<dato>"}`) y sale solo en esa moneda;
@@ -1598,8 +1598,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   moneda; un nombre es el mismo importe en todos los avisos de la app), que lee `queries.catalog.event_amounts`:
   `words_for` recibe el aviso que arrancó la ejecución (`FlowRun.event_name`; en «Probar», el del disparador), en la
   moneda que trae el aviso a su lado (`input.currency`) o, si no trae ninguna, en la del negocio. Lo declaran Ventas,
-  Caja, Inventario, Facturación, Tarifas, Pagos, Carrito y pago y Modificadores; los de una tarifa y una línea de
-  carrito traen su `currency`. Ni un nombre ni una descripción hacen un importe: un número que nadie declara sale tal
+  Caja, Inventario, Facturación, Tarifas y Modificadores; los de una tarifa traen su `currency`. Ni un nombre ni una descripción hacen un importe: un número que nadie declara sale tal
   cual (`test_person_texts.py`). La red `test_every_amount_an_event_brings_is_declared_by_its_app` de
   `test_event_amounts.py` (trinquete `UNDECLARED_EVENT_AMOUNTS`, solo baja; hoy vacío) lee los avisos de cada app con
   el lector de sus datos de `test_field_words.py` (`PayloadReader`, que falla ante uno que no sabe seguir) y caza uno

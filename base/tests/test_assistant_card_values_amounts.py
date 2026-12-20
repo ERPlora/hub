@@ -425,7 +425,7 @@ def entering(mark: object) -> Operation:
         (entering({"read": "demo.item.create", "by": "id", "code": "code"}), "not a read"),
         (entering({"read": "demo.item.ledger", "by": "who", "code": "code"}), "takes no who"),
         (entering({"read": "demo.item.ledger", "by": "id", "code": "currency"}), "gives no currency"),
-        (entering({"read": "cart_checkout.cart.get", "by": "cart_id", "code": "currency"}), "which demo does not require"),
+        (entering({"read": "pricing.price_list.get", "by": "id", "code": "currency"}), "which demo does not require"),
     ],
 )
 def test_a_currency_mark_is_checked_at_start(monkeypatch, ledger_reads, write, why):

@@ -3,7 +3,7 @@
 // Internal name. Resend and Discard are the row's actions; «Resend all» sits above. A failed read is never «All in
 // order».
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, listQueryOf, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -74,12 +74,12 @@ describe('FailedEvents', () => {
     expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 50, offset: 0 }]);
     expect(m.prop('loading')).toBe(true);
     await m.result(m.call, OP, { items: [failed('d1'), failed('d2')], total: 130 });
-    expect([m.prop('serverSide'), m.prop('total'), m.prop('maxWindow')], 'a phone grows to the end: no longest window').toEqual([true, 130, undefined]);
+    expect([m.prop('serverSide'), m.prop('total')]).toEqual([true, 130]);
     expect(m.prop<Array<{ sortable?: boolean }>>('columns').some((c) => c.sortable)).toBe(false);
     m.table().vm.$emit('pageChange', 2);
     await flush();
     expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 50, offset: 100 }]);
-    expect(m.prop('listQuery'), '«Download» and «Analyze» read them all, never the page').toEqual({ operation: OP, params: {} });
+    expect(listQueryOf(m.wrapper), '«Download» and «Analyze» read them all, never the page').toEqual({ operation: OP, params: {} });
   });
 
   it('the table carries the heading of the list, «Failed events», once, and «Download» names the file after it, not after System', async () => {

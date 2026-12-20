@@ -119,7 +119,7 @@ async function confirmDelete(): Promise<void> {
       testid="roles"
       :title="t('base.employees.tabs.roles')"
       row-key="key"
-      :list-query="list.listQuery.value"
+      :table="list"
       :columns="columns"
       :rows="rows"
       :page-size="10"

@@ -43,7 +43,7 @@ describe('hubApps: every app of the Hub', () => {
   it('takes each app of apps/, those no journey cites too, and base', () => {
     const apps = readdirSync(join(process.cwd(), 'apps')).filter((name) => existsSync(join(process.cwd(), 'apps', name, 'apps.py')));
     expect(hubApps(), 'a folder of apps/ with no app in it, such as Python’s __pycache__, is none').toEqual(['base', ...apps].sort());
-    expect(hubApps()).toEqual(expect.arrayContaining(['expense', 'sales_order', 'chat', 'whatsapp_inbox', 'cart_checkout', 'payment', 'reports']));
+    expect(hubApps()).toEqual(expect.arrayContaining(['expense', 'sales_order', 'chat', 'whatsapp_inbox', 'reports']));
   });
 
   it('keeps the pages of the apps no journey cites as screens to walk', () => {

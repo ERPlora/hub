@@ -18,6 +18,7 @@ import {
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
+import { listLink } from '../../../../base/frontend/lib/list-link';
 import { listTime } from '../../../../base/frontend/lib/list-time';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
@@ -54,6 +55,7 @@ const query = computed((): Omit<ConversationListIn, 'limit' | 'offset'> => {
   const { search } = table.query.value;
   return { ...chosen.value, ...(search ? { search } : {}) };
 });
+const tableLink = listLink('chat.conversation.list', () => query.value);
 const { data: result, status, error, refresh } = useLiveList('chat.conversation.list', () => query.value, () => table.windows.value);
 const blocked = computed(() => BLOCKING[error.value?.code ?? ''] ?? null);
 watch(blocked, (now) => emit('blocked', !!now));
@@ -118,7 +120,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     server-side
     :searchable="!inWindow"
     row-clickable
-    :list-query="inWindow ? undefined : { operation: 'chat.conversation.list', params: { ...query } }"
+    :table="inWindow ? undefined : tableLink"
     :filters="filters"
     :rows="result?.rows ?? []"
     :total="result?.total ?? 0"

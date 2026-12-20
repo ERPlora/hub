@@ -102,6 +102,17 @@ class TestWrite:
         assert release("second", help=Help(videos=both)) == both
         assert release("third") == {}
 
+    def test_the_short_videos_of_each_task_follow_what_the_app_declares(self, tmp_path):
+        def release(name, **declared):
+            register_apps(registry([module(tmp_path / name, "things", **declared)]))
+            return App.objects.get(id="things").flow_videos
+
+        first = {"THINGS-F01": {"es": ["DOqTuM2fCJE"]}}
+        assert release("first", help=Help(flow_videos=first)) == first
+        second = {"THINGS-F01": {"es": ["7k8rDOavPPQ"], "en": ["uFhhYJm3Mr8"]}, "THINGS-F02": {"es": ["DOqTuM2fCJE"]}}
+        assert release("second", help=Help(flow_videos=second)) == second
+        assert release("third") == {}
+
     def test_the_same_release_twice_changes_nothing(self, modules):
         register_apps(registry(modules))
         before = rows()

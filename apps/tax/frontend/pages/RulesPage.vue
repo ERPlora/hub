@@ -47,14 +47,19 @@ const locale = useLocale();
 const client = useLiveClient();
 
 // ── The list ───────────────────────────────────────────────────────────────────────────────────
-const table = useServerTable({ sort: 'tax_category_key', sortForm: 'split', maxSearch: 120 });
 const ruleStatus = ref<StatusFilter>('active');
 /** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
+const table = useServerTable({
+  operation: 'tax.rule.list',
+  sort: 'tax_category_key',
+  sortForm: 'split',
+  maxSearch: 120,
+  filters: () => ({ ...filters.value, status: ruleStatus.value }),
+});
 watch([filters, ruleStatus], ([now, state]) => table.restart({ narrowed: Object.keys(now).length > 0 || state !== 'active' }));
 
-const listParams = () => ({ ...filters.value, status: ruleStatus.value, ...table.query.value }) as RuleListIn;
-const { data: result, status, error, refresh } = useLiveList('tax.rule.list', listParams, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('tax.rule.list', () => table.query.value as RuleListIn, () => table.windows.value);
 
 /** The countries the business has rules for (a filter only narrows what is there): the server's. */
 const { data: countriesInUse } = useLive('tax.rule.countries', {});
@@ -207,7 +212,7 @@ function create(): void {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="tax-rules"
-      :list-query="{ operation: 'tax.rule.list', params: { ...listParams() } }"
+      :table="table"
       fill
       server-side
       searchable

@@ -79,7 +79,7 @@ def test_the_operations_row_counts_what_the_app_has(app):
             {"queries": 17, "actions": 13, "routes": 25},
         ),
         ("9 consultas y 4 acciones; 11 con su ruta en `/api/website/…`", {"queries": 9, "actions": 4, "routes": 11}),
-        ("6 consultas y 13 acciones, todas con `ai=`; rutas en `/api/cart_checkout/…`", {"queries": 6, "actions": 13}),
+        ("6 consultas y 13 acciones, todas con `ai=`; rutas en `/api/task/…`", {"queries": 6, "actions": 13}),
         ("Lo que la app hace, sin cifras", {}),
     ],
 )

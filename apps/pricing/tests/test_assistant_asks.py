@@ -64,11 +64,10 @@ REPORTED = [
     ("pricing.rule.deactivate", "desactiva Descuento QA sin perder su configuración"),
     ("pricing.rule.activate", "vuelve a activar Descuento QA para las nuevas ventas"),
 ]
-#: What the model ran instead of bringing a rule back, a payment method to switch on, and what it looked for instead of
-#: bringing a price list back, an app. live reads «activar» as the action ``activate`` too, not only as turning
-#: something on, so bringing a price list or a rule back goes ahead of ``base.app.enable``.
+#: What the model looked for instead of bringing a price list or a rule back: an app. live reads «activar» as the
+#: action ``activate`` too, not only as turning something on, so bringing a price list or a rule back goes ahead of
+#: ``base.app.enable``.
 CHOSEN_INSTEAD = [
-    ("pricing.rule.activate", "payment.method.activate"),
     ("pricing.price_list.activate", "base.app.enable"),
     ("pricing.rule.activate", "base.app.enable"),
 ]

@@ -26,13 +26,18 @@ const canManage = computed(() => session.can('tax.manage'));
 const t = useT();
 const client = useLiveClient();
 
-const table = useServerTable({ sort: 'alias', sortForm: 'split', maxSearch: 120 });
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
+const table = useServerTable({
+  operation: 'tax.alias.list',
+  sort: 'alias',
+  sortForm: 'split',
+  maxSearch: 120,
+  filters: () => filters.value,
+});
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
-const listParams = () => ({ ...filters.value, ...table.query.value }) as AliasListIn;
-const { data: result, status, error, refresh } = useLiveList('tax.alias.list', listParams, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('tax.alias.list', () => table.query.value as AliasListIn, () => table.windows.value);
 
 /** The Category filter searches the server: all the business's categories, not a first page. */
 const filterByCategory = categoryFilter(client);
@@ -88,7 +93,7 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="tax-aliases"
-      :list-query="{ operation: 'tax.alias.list', params: { ...listParams() } }"
+      :table="table"
       fill
       server-side
       searchable

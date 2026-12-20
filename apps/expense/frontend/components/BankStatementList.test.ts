@@ -1,5 +1,5 @@
 import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -38,6 +38,11 @@ describe('BankStatementList', () => {
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Uploaded', 'Period', 'Charges', 'Status']);
     expect(s.wrapper.text()).toContain('october.xlsx');
     expect(s.wrapper.text()).toContain('42');
+  });
+
+  it('downloads the statements in the order the list has set, never the page', async () => {
+    const s = await setup();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'expense.statement.list', params: { sort: 'created_at', dir: 'desc' } });
   });
 
   it('says how each statement was read, and why one was not', async () => {

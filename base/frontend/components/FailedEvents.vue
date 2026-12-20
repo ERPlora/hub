@@ -9,6 +9,7 @@ import { IonButton, IonTextarea } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
+import { listLink } from '../lib/list-link';
 import { failureKey } from '../lib/system';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FailedEvent } from '../operations/failed_events';
@@ -17,6 +18,7 @@ const { t, locale } = useBaseI18n();
 const { confirm } = useConfirm();
 
 const list = useTablePages();
+const tableLink = listLink('base.failed_event.list', () => ({}));
 const { data, status, refresh } = liveListOf('items')('base.failed_event.list', () => ({}), () => list.windows.value);
 const retry = useCommand('base.failed_event.retry');
 const retryAll = useCommand('base.failed_event.retry_all');
@@ -139,7 +141,7 @@ async function confirmDiscard(): Promise<void> {
       testid="failed-events"
       :title="t('base.system.failed.heading')"
       server-side
-      :list-query="{ operation: 'base.failed_event.list', params: {} }"
+      :table="tableLink"
       :rows="items"
       :total="total"
       :page="list.page.value"

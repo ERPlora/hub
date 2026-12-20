@@ -3,8 +3,8 @@
 from ninja import Router
 
 from apps.appointment.schemas.settings import SettingsIn as AppointmentSettingsIn
-from apps.cart_checkout.schemas.items import ItemRefIn as CartItemRefIn
 from apps.demo.schemas import ItemRefIn as DemoItemRefIn
+from apps.kitchen.schemas.fields import ItemRefIn as KitchenItemRefIn
 from apps.printing.schemas.devices import DeviceOut as PrintingDeviceOut
 from apps.printing.schemas.jobs import JobCreateIn
 from apps.sale.schemas.settings import SettingsOut as SaleSettingsOut
@@ -38,8 +38,8 @@ def printing_device(request):
     return None
 
 
-@router.post("/cart")
-def cart_item_remove(request, payload: CartItemRefIn):
+@router.post("/kitchen")
+def kitchen_item_serve(request, payload: KitchenItemRefIn):
     return None
 
 
@@ -77,7 +77,7 @@ def body_ref(path: str) -> str:
 def test_each_route_cites_the_schema_of_its_own_app():
     assert response_ref("/table") == f"{REF}table.SettingsOut"
     assert response_ref("/sale") == f"{REF}sale.SettingsOut"
-    assert body_ref("/cart") == f"{REF}cart_checkout.ItemRefIn"
+    assert body_ref("/kitchen") == f"{REF}kitchen.ItemRefIn"
     assert body_ref("/demo") == f"{REF}demo.ItemRefIn"
 
 
@@ -85,7 +85,7 @@ def test_two_apps_schemas_of_the_same_name_keep_their_own_fields():
     schemas = document()["components"]["schemas"]
     assert "timer_warning_minutes" in schemas["table.SettingsOut"]["properties"]
     assert "receipt_copies" not in schemas["table.SettingsOut"]["properties"]
-    assert "item_id" in schemas["cart_checkout.ItemRefIn"]["properties"]
+    assert set(schemas["kitchen.ItemRefIn"]["properties"]) == {"id"}
     assert set(schemas["demo.ItemRefIn"]["properties"]) == {"id", "called"}
 
 

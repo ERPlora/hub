@@ -7,7 +7,7 @@ const WORDS: Record<string, string> = {
   'customer.customer.list': 'Buscar clientes',
   'customer.customer.detail': 'Leer un cliente',
   'order.order.list': 'Buscar pedidos',
-  'payment.payment.list': 'Buscar pagos',
+  'task.task.list': 'Buscar tareas',
 };
 const label = (name: string): string => WORDS[name];
 
@@ -20,7 +20,7 @@ describe('catalogOptions', () => {
   it('orders by app and then by name, as the language sorts them', () => {
     const options = catalogOptions(
       [
-        { name: 'payment.payment.list', app_name: 'Pagos' },
+        { name: 'task.task.list', app_name: 'Tareas' },
         { name: 'whatsapp_inbox.conversation.list', app_name: 'Bandeja de WhatsApp' },
         { name: 'customer.customer.detail', app_name: 'Clientes' },
         { name: 'order.order.list', app_name: 'Órdenes' },
@@ -34,7 +34,7 @@ describe('catalogOptions', () => {
       ['Clientes', 'Buscar clientes'],
       ['Clientes', 'Leer un cliente'],
       ['Órdenes', 'Buscar pedidos'],
-      ['Pagos', 'Buscar pagos'],
+      ['Tareas', 'Buscar tareas'],
     ]);
   });
 });

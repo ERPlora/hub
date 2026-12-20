@@ -233,7 +233,7 @@ your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
 
 ### FLOW-F02 See, search and sort the automations
-<!-- from WORKBOOK.md sha256:f5239b66b0a7 -->
+<!-- from WORKBOOK.md sha256:9d49f1581619 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -243,9 +243,11 @@ Steps:
    the three sizes it takes the lines it needs in its row, broken between words, and it also shows when
    resting the pointer on it.
 2. Type in the search box (name, the notice that starts it or the actions it does) or, with the filters
-   button, filter by **Showing** and **Starts with**; sort by **Last touched** or **Name**. On a desk the
-   search box, the order and the filters button fit on one line; on a phone the search box takes its own
-   line and the rest goes below.
+   button, filter by **Showing** and **Starts with**; sort by **Last touched** or **Name**, or tap the
+   **Name** header, which sorts from A to Z and, once more, the other way round. On a desk the search box,
+   the order and the filters button fit on one line; on a phone the search box takes its own line and the
+   rest goes below. What is searched, filtered and sorted goes in the address: on a reload, going back or
+   opening the link, the list comes out the same.
 3. With no results: "Nothing here matches that." and **Show them all again**.
 4. Tap a row to open it in the editor. The automation has its own address: with **Copy link**, in the bar, it is sent
    to another person, who opens it as it is.
@@ -443,7 +445,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:fe04d6534b78 -->
+<!-- from WORKBOOK.md sha256:da48ccffdacb -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -488,7 +490,7 @@ Steps:
    question or a WhatsApp ("Total e.g. €1.50", never in cents), a value of a list by the name its app gives it ("Document type
    e.g. Invoice"), never as it keeps it, and an empty piece of data without an example), and the data the previous steps leave: the first-level
    ones and also those a step leaves inside another piece of data, right below that piece of data and with its
-   name in front ("1. Add something to a cart › Item › Unit price", "… › Cart › Total amount", the number and
+   name in front ("1. Find a sale by its key › Sale › Total", the number and
    the total of a sale's invoice), never those inside a list; it is chosen, not typed. Each piece of data is there only
    once and with a name of its own, different from the others that step leaves or that notice brings: in a WhatsApp
    message, "Who wrote it" and "Source"; in an expense, "Supplier" and "Supplier name"; in a step that leaves a list and how
@@ -501,23 +503,22 @@ Steps:
    —the question of "Ask someone first" and the message to a customer— each piece of
    data comes out in words, in the language of whoever saved the automation: a yes or a no as "Yes" or
    "No", a value of one of the notice's lists by its name ("Invoice", "Card"), a date and a time as they are written in that language and at the business's time ("Nov 2, 2026,
-   10:00 AM"), and an amount a previous step leaves (that of a payment it has just recorded, the total of a sale
+   10:00 AM"), and an amount a previous step leaves (the total of a sale
    or of an invoice, the price of a service or of a combo, the provisional total of a check, the amount of a
-   voucher, a cash movement, the price and the total of a cart's line, a price of a price list, the fixed
-   discount of a price-list rule), also one the step leaves inside another piece of data (the price and the
-   total of the line just added to a cart and the cart's total after adding it, the total of a sale's invoice a
-   query reads, the figures of a till session), in the currency that step gives it in: a payment in dollars, in
-   dollars ("12,50 US$"); a cart's line, in its cart's; an amount inside another piece of data, in the one that
-   same piece of data gives (the line, the cart, the invoice: a line in dollars of a business that charges in
+   voucher, a cash movement, a price of a price list, the fixed
+   discount of a price-list rule), also one the step leaves inside another piece of data (the total of the sale it
+   finds, the total of a sale's invoice a
+   query reads, the figures of a till session), in the currency that step gives it in: an amount in dollars, in
+   dollars ("12,50 US$"); an amount inside another piece of data, in the one that
+   same piece of data gives (the sale, the invoice: an invoice in dollars of a business that charges in
    yen comes out in dollars) and, if it gives none, in the step's; a price of a price list, in its list's; the
    fixed discount of a rule, which belongs to no price list, in the business's; the cash payment limit or the
    ticket limit of a charge preview, in euros, the currency the law sets them in, also in a business that charges
    in another one ("1.000,00 €"); if it gives none, in the business's ("120,50 €"). An amount the notice brings
    comes out the same way, in the currency the notice brings and, if it brings none, in the business's: the total
    and the other figures of a charged sale, the total of a voided or refunded sale, the total of an issued invoice,
-   the amount of a payment, the figures of a till session, movement or count, the price and the cost of a product,
-   what an option of a modifier adds or takes off, a price put in a price list (in its list's) and the total of a
-   line of a cart or of an order (in its cart's). Any other number the notice brings (a ticket's number, how many
+   the figures of a till session, movement or count, the price and the cost of a product,
+   what an option of a modifier adds or takes off and a price put in a price list (in its list's). Any other number the notice brings (a ticket's number, how many
    items it has) comes out as it is. What goes to another action, to another system or to an "Only continue if…"
    carries each piece of data as it is.
 In: the actions and queries of the active apps, the last real notice of that kind and what the previous
