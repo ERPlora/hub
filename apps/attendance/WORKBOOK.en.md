@@ -330,7 +330,7 @@ If it fails: "The working days could not be loaded." and "Retry".
 Involved: STAFF-F06, ATTENDANCE-F08, ATTENDANCE-F09, ATTENDANCE-F10, ATTENDANCE-F11
 
 ### ATTENDANCE-F08 Correct a wrongly clocked working day, with its reason
-<!-- from WORKBOOK.md sha256:cbee7c29d729 -->
+<!-- from WORKBOOK.md sha256:217b5996d4bd -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Records

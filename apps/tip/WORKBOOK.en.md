@@ -393,7 +393,7 @@ shows inside the window, which stays open.
 Involved: ATTENDANCE-F01, TIP-F10, TIP-F14
 
 ### TIP-F08 Define the distribution
-<!-- from WORKBOOK.md sha256:6c7e2c2530e4 -->
+<!-- from WORKBOOK.md sha256:f9a4515c2ab7 -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
@@ -412,10 +412,11 @@ In: the Staff roles (STAFF-F04).
 Out: the rule (announces: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), which counts in the preview
 (TIP-F10). A role with 0 points puts its tips into the pool and receives nothing. With several rules with a pool, the
 tips of the pool with no ticket and the unassigned ones are shared in equal parts among them.
-If it fails: a role already in a pool (of another rule or twice in this one), "That role is already in a pool."; a pool without any
-role with points, "Some role of the pool has to have points."; a rule with no roles and no tip-out, "Choose the roles
-of the pool or add a tip-out to another role."; a name another rule already has, "There is already a rule with that
-name."; a retired or missing role, the Staff warning.
+If it fails: a role already in a pool (of another rule or twice in this one), "That role is already in a pool." under
+that role, which goes away as soon as another one is chosen; a pool without any role with points, "Some role of the
+pool has to have points."; a rule with no roles and no tip-out, "Choose the roles of the pool or add a tip-out to
+another role."; a name another rule already has, "There is already a rule with that name."; a retired or missing
+role, the Staff warning.
 Involved: STAFF-F04, TIP-F05, TIP-F10
 
 ### TIP-F09 Share with another role (tip-out)
