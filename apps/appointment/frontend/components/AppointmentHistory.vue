@@ -112,7 +112,7 @@ function change(line: HistoryOut): string {
   display: grid;
   gap: 2px;
   padding-left: 10px;
-  border-left: 3px solid var(--ion-color-primary, #3880ff);
+  border-left: 3px solid var(--ion-color-primary, #0091ce);
 }
 .appointment-history__meta {
   font-size: 0.82rem;

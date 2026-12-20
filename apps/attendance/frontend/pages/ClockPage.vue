@@ -533,7 +533,7 @@ function endOf(day: RecordOut): string {
 .attendance-clock__stat {
   border-radius: 12px;
   padding: 12px;
-  background: color-mix(in srgb, var(--ion-color-primary, #3880ff) 7%, transparent);
+  background: color-mix(in srgb, var(--ion-color-primary, #0091ce) 7%, transparent);
 }
 .attendance-clock__label {
   font-size: 0.85rem;
