@@ -9,6 +9,21 @@ import { type BackOutcome, holdUnsavedChanges } from './system-back';
 
 const screens = ['/home', '/service/categories', '/service/packages'];
 
+/** A router on the categories, Home behind it in the history. */
+async function onCategories(): Promise<Router> {
+  const router = createRouter({ history: createMemoryHistory(), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
+  await router.push('/home');
+  await router.push('/service/categories');
+  return router;
+}
+
+/** Back or Forward, as the browser's own buttons give them, once the router settled what it does. */
+async function traverse(router: Router, step: () => void): Promise<void> {
+  step();
+  await vi.waitFor(() => expect(router.options.history.location).toBe(router.currentRoute.value.fullPath));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 describe('hub#3912 — the browser\'s Back with a window open', () => {
   let router: Router;
   let stop: () => void;
@@ -18,26 +33,18 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
   beforeEach(async () => {
     outcome = 'none';
     closeTop.mockClear();
-    router = createRouter({ history: createMemoryHistory(), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
-    await router.push('/home');
-    await router.push('/service/categories');
+    router = await onCategories();
     stop = installBrowserBack(router, { closeTop });
   });
 
   afterEach(() => stop());
 
-  /** Back or Forward, as the browser's own buttons give them, once the router settled what it does. */
-  async function traverse(step: () => void): Promise<void> {
-    step();
-    await vi.waitFor(() => expect(router.options.history.location).toBe(router.currentRoute.value.fullPath));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  }
   const onScreen = () => router.currentRoute.value.path;
 
   it.each(['closed', 'held'] as const)('a window on top (%s): the screen stays, with its address', async (result) => {
     outcome = result;
 
-    await traverse(() => router.back());
+    await traverse(router, () => router.back());
 
     expect(closeTop).toHaveBeenCalledTimes(1);
     expect(onScreen()).toBe('/service/categories');
@@ -45,7 +52,7 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
   });
 
   it('with nothing open goes back as always', async () => {
-    await traverse(() => router.back());
+    await traverse(router, () => router.back());
 
     expect(closeTop).toHaveBeenCalledTimes(1);
     expect(onScreen()).toBe('/home');
@@ -61,10 +68,10 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
   });
 
   it('Forward is not a Back either', async () => {
-    await traverse(() => router.back());
+    await traverse(router, () => router.back());
     outcome = 'closed';
 
-    await traverse(() => router.forward());
+    await traverse(router, () => router.forward());
 
     expect(closeTop).toHaveBeenCalledTimes(1);
     expect(onScreen()).toBe('/service/categories');
@@ -74,7 +81,7 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
     outcome = 'closed';
     stop();
 
-    await traverse(() => router.back());
+    await traverse(router, () => router.back());
 
     expect(closeTop).not.toHaveBeenCalled();
     expect(onScreen()).toBe('/home');
@@ -91,9 +98,7 @@ describe('hub#3912 — which window takes the browser\'s Back', () => {
 
   beforeEach(async () => {
     doc = document.implementation.createHTMLDocument();
-    router = createRouter({ history: createMemoryHistory(), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
-    await router.push('/home');
-    await router.push('/service/categories');
+    router = await onCategories();
     stop = installBrowserBack(router, { doc });
   });
 
@@ -114,11 +119,7 @@ describe('hub#3912 — which window takes the browser\'s Back', () => {
   const ionic = (overlay: Element, event: 'willDismiss' | 'willPresent') =>
     overlay.dispatchEvent(new CustomEvent(event, { bubbles: true, composed: true }));
 
-  async function pressBack(): Promise<void> {
-    router.back();
-    await vi.waitFor(() => expect(router.options.history.location).toBe(router.currentRoute.value.fullPath));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  }
+  const pressBack = () => traverse(router, () => router.back());
   const onScreen = () => router.currentRoute.value.path;
 
   it('the window on top closes and the screen stays', async () => {
