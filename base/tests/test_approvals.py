@@ -27,6 +27,7 @@ from base.models.approvals import Approval
 from base.models import Hub, Membership
 from base.tenancy.tests.business import HOST, HUB_DB, A, B, in_business_a
 from base.tenancy.tests.hubs import HUB_DATABASES
+from base.tests.test_access_pin import spellings
 from base.tests.test_people import with_badge, with_pin
 
 __all__ = ["in_business_a"]
@@ -187,6 +188,14 @@ class TestApproving:
             approve(client, asked, "saas:2", pin="0000")
         braked = approve(client, asked, "saas:2")
         assert braked.status_code == 429 and code(braked) == "base.too_many_attempts"
+
+    def test_every_way_of_writing_the_approver_s_id_counts_against_that_one_person(self, client, adam, eva):
+        asked = refused(client)
+        for spelling in spellings(person_id("saas:2")):
+            assert code(post(client, "/approvals", {**asked, "person": spelling, "pin": "0000"})) == "base.approval_refused"
+        for spelling in spellings(person_id("saas:2")):
+            braked = post(client, "/approvals", {**asked, "person": spelling, "pin": "2580"})
+            assert braked.status_code == 429 and code(braked) == "base.too_many_attempts", spelling
 
     def test_twenty_wrong_pins_from_one_address_brake_it_whatever_name_they_try(self, client, adam, eva):
         """Changing the person on every try does not dodge the address's brake."""

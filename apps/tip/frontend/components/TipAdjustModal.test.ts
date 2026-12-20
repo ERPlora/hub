@@ -1,11 +1,12 @@
 // «Adjust» a tip (TIP-F06): the amount and the person it belongs to, as they are, and «Reason». It sends
 // `tip.tip.update` with only what changed and the reason; an amount it cannot read is said under its field and nothing
-// goes; the server's refusals stay inside the window.
+// goes; the server's refusals stay inside the window. Closing it with any of the three changed asks first.
 import { Combo } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, ionValue, page, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { expectUnsavedFormAsksBeforeClosing, expectUntouchedWindowClosesAtOnce } from '../../../../base/frontend/__tests__/unsaved-form';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
 import type { TipOut } from '../operations';
 import TipAdjustModal from './TipAdjustModal.vue';
@@ -90,5 +91,32 @@ describe('TipAdjustModal', () => {
     expect(s.inDoc('tip-adjust')?.getAttribute('aria-label')).toBe('Ajustar una propina del bote');
     expect(s.field('amount').value).toBe('2,50');
     expect(s.combo().props('label')).toBe('Para');
+  });
+});
+
+describe('TipAdjustModal: closing with a change unsaved asks «Discard changes?» first (BASE-F05)', () => {
+  const asksWhile = async (change: (s: Awaited<ReturnType<typeof setup>>) => Promise<void>, restore: typeof change) => {
+    const s = await setup();
+    await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('tip-adjust'), change: () => change(s), restore: () => restore(s) });
+  };
+  const pick = (s: Awaited<ReturnType<typeof setup>>, option: { id: string; label: string }) => {
+    s.combo().vm.$emit('update:modelValue', option);
+    return settle();
+  };
+
+  it('a new amount alone: Back, «Cancel», the «×», Escape and a tap outside ask; «Keep editing» keeps it', async () => {
+    await asksWhile((s) => s.typeAmount('2.00'), (s) => s.typeAmount('2.50'));
+  });
+
+  it('another person alone asks too', async () => {
+    await asksWhile((s) => pick(s, { id: 'm-carla', label: 'Carla Ruiz' }), (s) => pick(s, { id: 'm-bea', label: 'Bea Gil' }));
+  });
+
+  it('a reason alone asks too', async () => {
+    await asksWhile((s) => s.typeReason('Wrong table'), (s) => s.typeReason(''));
+  });
+
+  it('as opened, every way out closes it without asking', async () => {
+    await expectUntouchedWindowClosesAtOnce(await setup(), 'tip-adjust');
   });
 });

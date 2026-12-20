@@ -354,7 +354,7 @@ watch(
 /* The business's own: a light wash of the primary colour, so its time, status and reason stay legible. */
 .wa-bubble--outbound {
   align-self: flex-end;
-  background: rgba(var(--ion-color-primary-rgb, 0, 84, 233), 0.1);
+  background: rgba(var(--ion-color-primary-rgb, 0, 145, 206), 0.1);
 }
 .wa-bubble__body {
   white-space: pre-wrap;

@@ -252,7 +252,7 @@ async function download(): Promise<void> {
 }
 
 .api-docs__method--get {
-  background: rgba(var(--ion-color-primary-rgb, 56, 128, 255), 0.14);
+  background: rgba(var(--ion-color-primary-rgb, 0, 145, 206), 0.14);
   color: var(--ion-color-primary);
 }
 

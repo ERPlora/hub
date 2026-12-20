@@ -5,7 +5,7 @@ ion-modal.pos-sheet .pos-menu-dish-options {
   gap: 0.25rem;
   margin: 0 0 0.5rem 0.75rem;
   padding: 0.25rem 0 0.25rem 0.75rem;
-  border-left: 3px solid var(--ion-color-primary, #3880ff);
+  border-left: 3px solid var(--ion-color-primary, #0091ce);
   border-radius: 4px;
 }
 ion-modal.pos-sheet .pos-menu-dish-options--missing {

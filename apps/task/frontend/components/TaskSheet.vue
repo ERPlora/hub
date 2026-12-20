@@ -82,9 +82,10 @@ const newSubtask = ref('');
 const newComment = ref('');
 const editOpen = ref(false);
 const deleteOpen = ref(false);
-/** «Close», Escape and a tap outside ask «Discard changes?» while a comment or a subtask is half-written (hub#1233). */
+/** «Close», Escape and a tap outside ask «Discard changes?» while a comment or a subtask is half-written, or a person is
+ *  chosen to assign and not assigned (hub#1233). */
 const { canDismiss, close } = useSheetWaysOut(
-  useUnsavedFormOnOpen('task-sheet', () => ({ subtask: newSubtask.value, comment: newComment.value }), open),
+  useUnsavedFormOnOpen('task-sheet', () => ({ subtask: newSubtask.value, comment: newComment.value, assignTo: assignTo.value?.id ?? null }), open),
   open,
 );
 
