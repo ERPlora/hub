@@ -260,12 +260,22 @@ describe('guardrail: a window that asks before closing with something unsaved co
     expect(uncomparedFields(component(ONLY_REASON, AMOUNT, REASON), 'Adjust.vue')).toEqual([{ line: 11, path: 'amount' }]);
     const picks = '    <Combo :model-value="member" @update:model-value="member = $event" />';
     expect(uncomparedFields(component(ONLY_REASON, picks, REASON), 'Pick.vue')).toEqual([{ line: 11, path: 'member' }]);
+    const snapshot = "useUnsavedForm('adjust', () => reason.value, () => '')";
+    expect(uncomparedFields(component(snapshot, AMOUNT, REASON), 'Snapshot.vue')).toEqual([{ line: 11, path: 'amount' }]);
   });
 
   it('follows a field set through a function by the name it hands it, and not what the function sets besides', () => {
     const guard = "useUnsavedFormOnOpen('adjust', () => `${form.value.sale}`, open)";
     const method = '    <ion-select :value="form.method" @ion-change="set(\'method\', $event.detail.value)" />';
     expect(uncomparedFields(component(guard, SALE, method), 'Record.vue')).toEqual([{ line: 12, path: 'form.method' }]);
+  });
+
+  it('a field that saves at once, setting only its own progress, holds nothing unsaved', () => {
+    const saves = component(ONLY_REASON, '    <ion-toggle @ion-change="publish($event.detail.checked)" />', REASON).replace(
+      '</script>',
+      'function publish(on) { saving.value = true; void command.run({ on }); }\n</script>',
+    );
+    expect(uncomparedFields(saves, 'Saves.vue')).toEqual([]);
   });
 
   it('reads the window the guard names, also a ConfirmDialog or a sheet by its data-testid, or the only one unnamed', () => {
