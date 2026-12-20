@@ -11,6 +11,7 @@ import { capture } from './captures';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { openPicker } from './date-time-fields';
 import { cleanInventory, createProduct } from './inventory-helpers';
+import { openFilters } from './list-tools-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
@@ -69,8 +70,7 @@ test('INVOICE-F16: the button that clears a text box of the Filters panel is nam
   const { context, page } = await signedInSpanish(browser, { width: 1280, height: 761 }, '/invoice/invoices');
   try {
     const hook = (suffix: string): Locator => shown(page).locator(`[data-testid=invoice-list-${suffix}]`);
-    await hook('filters-toggle').click();
-    await expect(hook('filters-panel')).toBeVisible();
+    await openFilters(page, 'invoice-list');
     const series = hook('filter-series_code');
     await series.locator('input').fill('F');
     const clear = series.locator('button.input-clear-icon');
@@ -92,8 +92,7 @@ test('INVOICE-F16: the calendar of a date filter names its arrows and its year t
       const where = `INVOICE-F16-calendar-years-es-${size.width}x${size.height}`;
       await page.setViewportSize(size);
       await page.goto('/invoice/invoices');
-      await hook('filters-toggle').click();
-      await expect(hook('filters-panel')).toBeVisible();
+      await openFilters(page, 'invoice-list');
       const calendar = await openPicker(page, hook('filter-issue_date_from'), 'date');
       for (const name of ['Mes anterior', 'Mes siguiente', 'Mostrar el selector de año']) {
         await expect(calendar.locator(`button[aria-label="${name}"]`), `${where}: ${name}`).toHaveCount(1);
