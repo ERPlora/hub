@@ -182,7 +182,7 @@ If it fails: the table's notice with "Retry"; without groups, "No modifier group
 Involved: none
 
 ### MODIFIER-F02 Create a group
-<!-- from WORKBOOK.md sha256:b5b34c393420 -->
+<!-- from WORKBOOK.md sha256:18a2324154fa -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Modifiers
@@ -207,7 +207,8 @@ MODIFIER-F05.
 If it fails: an empty name or one of more than 255 characters, a minimum or maximum outside 0–50 or a
 maximum below the minimum show under their field; a name another group already has, "There is already
 a group with that name." under the Name. The reason of a field goes as soon as that field is corrected, even if
-another one says the same. What was typed stays.
+another one says the same; that of a maximum below the minimum, as soon as either of the two is corrected. What was
+typed stays.
 Involved: BASE-F05, BASE-F114
 
 ### MODIFIER-F03 Change or delete a group

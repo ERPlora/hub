@@ -229,14 +229,17 @@ like a business without hours.
 Involved: none
 
 ### SCHEDULE-F02 Set a day's hours
-<!-- from WORKBOOK.md sha256:0560fb336d86 -->
+<!-- from WORKBOOK.md sha256:c4a1e994518a -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Hours
 Steps:
 1. In **Hours**, tap **Edit** on the day (or tap the row): "Edit hours — Monday" opens (with the day you
-   tapped). The **Day** selector changes the day without closing. That window has its own address: with **Copy link**
-   it goes to someone else, who opens it as it is, and Back closes it.
+   tapped). The **Day** selector changes the day without closing and takes what is in the window with it, which is
+   saved on the chosen day (that is how one day's hours are copied to another). That window has its own address, which
+   moves to the chosen day without adding a step to Back: with **Copy link** it goes to someone else, who opens it as it
+   is, and Back closes it. Closing it without saving asks "Discard changes?" only if saving would change that day's
+   hours.
 2. Choose one of three things: **Closed**; **Open 24 hours**; or one line per interval with its opening
    and its closing (10:00–14:00 and 17:00–20:00 for a split shift; 22:00–02:00 runs past midnight).
 3. Tap **Save day**: the form closes and the row shows the new summary.
@@ -306,7 +309,7 @@ name or one of only spaces, under the name. A date that had a deleted special da
 Involved: Appointments, Reservations
 
 ### SCHEDULE-F05 Add a temporary change
-<!-- from WORKBOOK.md sha256:19bd60ae5485 -->
+<!-- from WORKBOOK.md sha256:71a0fed3972c -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Special days
@@ -325,7 +328,7 @@ day on that date (there is no warning that it overrides it: precedence settles i
 If it fails: "The end date cannot be before the start date." under To; "Those dates overlap the temporary
 change “Vacation” (08/01/2026 – 08/15/2026)." under From: two changes do not cover the same day, so that the
 answer does not depend on which one is read first; intervals that are not valid, with the same reasons as when
-editing a day in **Hours**.
+editing a day in **Hours**. The two reasons about the dates go as soon as From or To is corrected.
 Involved: Appointments, Reservations
 
 ### SCHEDULE-F06 Delete a special day or a temporary change

@@ -36,7 +36,9 @@ const error = computed(() => (props.course ? update.error.value : create.error.v
 /** What is missing, judged here before sending. */
 const local = shallowRef<FormModalError | null>(null);
 /** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */
-const { fieldErrors: fields, refusedFields, sayItAllAgain } = useFormRefusal(useTemplateRef('section'), () => local.value ?? error.value);
+const { fieldErrors: fields, refusedFields, sayItAllAgain } = useFormRefusal(useTemplateRef('section'), () => local.value ?? error.value, {
+  ranges: [['min_choices', 'max_choices']],
+});
 /** Each try judges again, though it says the same as the last one. */
 watch(local, sayItAllAgain);
 const pending = computed(() => create.pending.value || update.pending.value);

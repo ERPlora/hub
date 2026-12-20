@@ -108,6 +108,7 @@ async function save(): Promise<void> {
     :title="title"
     :pending="pending"
     :error="error"
+    :ranges="[['start_date', 'end_date'], ['start_time', 'end_time']]"
     :submit-disabled="!complete"
     @submit="save"
   >

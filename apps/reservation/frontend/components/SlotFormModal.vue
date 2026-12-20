@@ -71,6 +71,7 @@ async function save(): Promise<void> {
     :submit-label="$t('reservation.availability.slotForm.submit')"
     :pending="create.pending.value"
     :error="failure"
+    :ranges="[['start_time', 'end_time']]"
     :submit-disabled="!ready"
     @submit="save"
   >

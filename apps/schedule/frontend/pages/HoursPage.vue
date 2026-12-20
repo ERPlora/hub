@@ -69,6 +69,11 @@ const { record, shown: editing, open: formOpen, show: edit } = useRecordWindow<D
   allowed: () => canChange.value,
 });
 
+/** Another day chosen in the window: the address names it, in the same history entry. */
+function switchDay(weekday: number): void {
+  record.value = String(weekday);
+}
+
 const confirmation = useCommand('schedule.week.confirm');
 
 async function confirmWeek(): Promise<void> {
@@ -137,6 +142,7 @@ async function confirmWeek(): Promise<void> {
       v-if="canChange"
       v-model:open="formOpen"
       :day="editing"
+      @switch-day="switchDay"
     />
   </AppPage>
 </template>

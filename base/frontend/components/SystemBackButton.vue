@@ -3,13 +3,15 @@
 // is signed in, and let go when they sign out. A press closes what is open on top, else goes up: a detail view's own
 // Back, Home from the root of an app (the way the menu's «Home» goes), out of the app from Home (`lib/system-back.ts`).
 // The assistant's panel, mounted beside it, is no Ionic overlay: it is declared here as a layer a press closes.
-// Only inside the installed app; in a browser nothing is registered. It paints nothing.
+// The button only exists inside the installed app; the browser's own Back closes the window on top, the same way
+// (`lib/browser-back.ts`). It paints nothing.
 import { useAssistant } from '@erplora/ui/components';
 import { useShellConfig, useSystemBack } from '@erplora/ui/shell';
 import { useIonRouter } from '@ionic/vue';
 import { onBeforeUnmount, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { installBrowserBack } from '../lib/browser-back';
 import { installSystemBackButton } from '../lib/system-back';
 
 const router = useRouter();
@@ -24,6 +26,7 @@ useSystemBack(
 
 let release: (() => void) | null = null;
 let gone = false;
+const letGoOfBrowserBack = installBrowserBack(router);
 
 onMounted(async () => {
   const letGo = await installSystemBackButton({
@@ -38,6 +41,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   gone = true;
   release?.();
+  letGoOfBrowserBack();
 });
 </script>
 

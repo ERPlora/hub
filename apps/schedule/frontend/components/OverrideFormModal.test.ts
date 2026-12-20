@@ -84,6 +84,19 @@ describe('OverrideFormModal (SCHEDULE-F05, F13)', () => {
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
+  it('«an end before the start» under To goes when From is corrected', async () => {
+    const s = await setup();
+    const backwards = 'The end date cannot be before the start date.';
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Invalid payload', fields: { end_date: backwards } } });
+    await s.fill({ start_date: '2027-07-20', end_date: '2027-07-10', reason: 'Works' });
+    await click(s.submit());
+    expect(s.field('end_date').errorText).toBe(backwards);
+
+    await pick(s.field('start_date'), '2027-07-02');
+
+    expect(s.field('end_date').errorText ?? '').toBe('');
+  });
+
   it('open with a line half filled: said under the intervals until its time is picked, and nothing is sent', async () => {
     const s = await setup();
     await s.fill({ start_date: '2026-08-01', end_date: '2026-08-15', reason: 'Holidays' });

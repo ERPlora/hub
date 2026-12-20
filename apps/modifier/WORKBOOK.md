@@ -199,7 +199,7 @@ Sale: el grupo (avisa: grupo creado). No crea opciones; lo elegido en «Se aplic
 Si falla: un nombre vacío o de más de 255 caracteres, un mínimo o máximo fuera de 0–50 o un máximo por
 debajo del mínimo salen debajo de su campo; un nombre que ya tiene otro grupo, «Ya hay un grupo con ese
 nombre.» debajo del Nombre. El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo
-mismo. Lo escrito se queda.
+mismo; el de un máximo por debajo del mínimo, en cuanto se corrige cualquiera de los dos. Lo escrito se queda.
 Implicados: BASE-F05, BASE-F114
 
 ### MODIFIER-F03 Cambiar o borrar un grupo
