@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // «Park check» (SALE-F17 step 2): the hint, the optional title — the time in the reader's language,
 // pre-selected so typing replaces it — and «Cancel» | «Park this check» (Enter too). The page parks it
-// (`sale.order.set_label`) and releases the screen; a refusal is read here and the check stays.
+// (`sale.order.set_label`) and releases the screen; a refusal is read here and the check stays. A title changed and not
+// parked asks «Discard changes?» before the sheet closes.
 import { IonButton } from '@ionic/vue';
 import { nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 import { useLocale } from '../../composables/useT';
 import PosSheet from './PosSheet.vue';
 import { shortTime } from './till';
@@ -29,6 +31,8 @@ watch(
   { immediate: true },
 );
 
+const canDismiss = useUnsavedFormOnOpen('pos-park', () => label.value, open);
+
 function park(): void {
   if (!props.pending) emit('park', label.value.trim());
 }
@@ -39,6 +43,7 @@ function park(): void {
     v-model:open="open"
     :title="$t('sale.pos.parkTitle')"
     testid="pos-park"
+    :can-dismiss="canDismiss"
   >
     <p
       class="pos-sheet-hint"
@@ -57,7 +62,7 @@ function park(): void {
       :aria-label="$t('sale.pos.parkNameLabel')"
       @keydown.enter.prevent="park"
     >
-    <template #foot>
+    <template #foot="{ close }">
       <div class="pos-sheet-foot">
         <p
           v-if="error"
@@ -72,7 +77,7 @@ function park(): void {
             fill="clear"
             color="medium"
             data-testid="pos-park-cancel"
-            @click="open = false"
+            @click="close"
           >
             {{ $t('sale.pos.cancel') }}
           </ion-button>
