@@ -45,14 +45,13 @@ def _save(rule: Rule, **options) -> None:
 def _in_a_pool(rule: Rule, pool: list[tuple]) -> Conflict:
     """The refusal of a pool with a role already in one, said on the line of that role: its first line whose role is in
     another rule's pool, or that repeats a role of an earlier line."""
-    taken = set(RuleRole.objects.filter(role__in=[role for role, _ in pool]).exclude(rule=rule).values_list("role_id", flat=True))
-    seen = set()
+    roles = [role.id for role, _points in pool]
+    taken = set(RuleRole.objects.filter(role__in=roles).exclude(rule=rule).values_list("role_id", flat=True))
     line = "roles"
-    for index, (role, _) in enumerate(pool):
-        if role.id in taken or role.id in seen:
+    for index, role in enumerate(roles):
+        if role in taken or role in roles[:index]:
             line = f"roles.{index}.role_id"
             break
-        seen.add(role.id)
     return Conflict(str(ROLE_IN_A_POOL), code="tip.role_in_a_pool", fields={line: str(ROLE_IN_A_POOL)})
 
 
