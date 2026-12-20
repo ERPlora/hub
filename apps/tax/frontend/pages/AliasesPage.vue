@@ -53,6 +53,8 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
     label: t('tax.aliases.columns.category'),
     sortable: true,
     priority: 1,
+    format: (_, row) => row.tax_category_name,
+    exportKey: 'tax_category_name',
     filter: filterByCategory(filters.value.tax_category_key),
   },
   {

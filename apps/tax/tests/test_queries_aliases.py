@@ -4,7 +4,9 @@ a category.
 The lists are those of the current product's SQL batteries.
 """
 
-from .conftest import HUB_DB, aliases, food_and_book_aliases
+from apps.tax.models import TaxAlias
+
+from .conftest import HUB_DB, aliases, category, food_and_book_aliases
 
 pytestmark = HUB_DB
 
@@ -31,3 +33,16 @@ def test_alias_search_and_filters(no_seed):
     assert names(search="books") == ["libros"]  # the category key
     assert names(tax_category_key="restaurant.food") == ["comida casera", "meal"]
     assert names(source="learned") == ["comida casera", "libros"]
+
+
+def test_alias_search_finds_a_category_by_the_name_the_list_shows(no_seed):
+    """A factory category by its name in the reader's language; one of the business's by its own text."""
+    TaxAlias.objects.create(alias="meal", category=category("restaurant.food", "Restaurant — food", system=True))
+    TaxAlias.objects.create(alias="lunch", category=category("own.menu", "Menú del día"))
+
+    def found(search, language="en"):
+        return [row.alias for row in aliases(language, search=search).rows]
+
+    assert found("Restaurant —") == ["meal"]
+    assert found("restauración", "es") == ["meal"]
+    assert found("menú del") == ["lunch"]

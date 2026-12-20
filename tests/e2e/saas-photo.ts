@@ -53,3 +53,23 @@ export function keepPhotoOfA(backup: string): PhotoOfA {
     },
   };
 }
+
+/** A person of `a` in erplora.com's photo, with the role they have in the Hub. */
+export type Member = { user_id: string; role: string };
+
+/** erplora.com's people of `a`, with the role each has in the Hub now: the photo lists them all or drops the rest. */
+export function peopleOfA(): Member[] {
+  const rows = psql(
+    "select substr(u.username, 6) || ' ' || m.role from base_membership m join auth_user u on u.id = m.user_id " +
+      "where m.host = 'a' and u.username like 'saas:%' order by u.username",
+  );
+  return rows.split('\n').filter(Boolean).map((row) => {
+    const [user_id, role] = row.split(' ');
+    return { user_id, role };
+  });
+}
+
+/** `photo` sent with every person of `members`, those of `roles` (by account) with the role it gives them. */
+export async function sendRoles(photo: PhotoOfA, members: Member[], roles: Record<string, string>): Promise<void> {
+  await photo.send({ members: members.map((member) => ({ ...member, role: roles[member.user_id] ?? member.role })) });
+}

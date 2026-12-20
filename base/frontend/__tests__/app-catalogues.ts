@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { formalMessages } from '@erplora/ui/testing';
 import { expect, it } from 'vitest';
 
 /** The hub's root, three levels up. Not imported from frontend-sources.ts, which loads TypeScript: every app's
@@ -146,6 +147,17 @@ function expectSourcesCovered({ app, frontend, EN }: AppCatalogues, moreFilesTha
   if (moreKeysThan !== undefined) expect(keys.length, 'the scanner found no key: it is broken').toBeGreaterThan(moreKeysThan);
 }
 
+/** `found` is empty; each of its entries names a message that fails. */
+function expectNoneFound(found: readonly string[]): void {
+  expect(found, found.join(' · ')).toEqual([]);
+}
+
+/** What the Spanish of every catalogue never says, whatever else the app asks for. */
+const SPANISH_WORDING: readonly Check[] = [
+  ['say «tique» in Spanish, never «ticket»', ({ ES }) => expectNoneFound(anglicisedReceipts(ES))],
+  ['address the person as «tú» in Spanish, never «usted»', ({ ES }) => expectNoneFound(formalMessages(ES))],
+];
+
 /** The shared tests `tests` asks for, by the title each app's catalogue test gives them. */
 export function sharedCatalogueChecks(tests: SharedTests): Check[] {
   const { placeholders: kind, sameInBoth, coverage = {} } = tests;
@@ -172,13 +184,7 @@ export function sharedCatalogueChecks(tests: SharedTests): Check[] {
   } else {
     checks.push(['have no empty message', expectNoEmptyMessage]);
   }
-  checks.push([
-    'say «tique» in Spanish, never «ticket»',
-    ({ ES }) => {
-      const found = anglicisedReceipts(ES);
-      expect(found, found.join(' · ')).toEqual([]);
-    },
-  ]);
+  checks.push(...SPANISH_WORDING);
   if (kind === 'and plural forms') {
     checks.push(['keep the same placeholders and plural forms in both languages', (catalogues) => expectSamePlaceholders(catalogues, { pluralForms: true })]);
   } else if (kind === 'only') {

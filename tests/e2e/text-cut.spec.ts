@@ -113,6 +113,34 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, cell('', LONG)), 'a name: its title, or its row opened with a tap, reads it').toEqual([]);
   });
 
+  // Reservations on a tablet held upright: «+34 611 1…» in a column 72 px wide, while the party's kept 88 px for «4».
+  test('e2e-text-cut: a cell of a table cut short is cut while the other columns are wider than their content by what it misses', async ({ page }) => {
+    const phone = '+34 611 100 210';
+    const table = (partyPx: number) =>
+      `<style>[data-measuring] .data-table__cell-content { width: max-content }</style>` +
+      `<table style="table-layout: fixed; border-collapse: collapse; width: ${72 + partyPx}px"><colgroup><col style="width: 72px"><col style="width: ${partyPx}px"></colgroup><tbody><tr>` +
+      `<td class="data-table__cell" data-column="phone" style="padding: 0"><div class="data-table__cell-content"><span class="data-table__text" title="${phone}" style="display: block; ${NOWRAP}; text-overflow: ellipsis">${phone}</span></div></td>` +
+      `<td class="data-table__cell" data-column="party" style="padding: 0; text-align: right"><div class="data-table__cell-content"><span class="data-table__text">4</span></div></td>` +
+      `</tr></tbody></table>`;
+    expect(await pageOf(page, table(88))).toEqual([{ kind: 'ellipsis', box: 'span.data-table__text', text: phone }]);
+    expect(await pageOf(page, table(14)), 'no column has the room it misses: its title, or its row opened with a tap, reads it').toEqual([]);
+  });
+
+  // Tariffs › a tariff on a tablet held upright: its name in the bar read «ZZA1…» over «Terra…» beside «Edit», «Make
+  // general» and «Deactivate», and a tablet shows no tooltip.
+  test('e2e-text-cut: the bar’s title cut short beside buttons with words is cut even with its tooltip; beside icons alone, its tooltip reads it', async ({ page }) => {
+    const name = 'Tarifa de grupos y celebraciones en la terraza cubierta';
+    const clamp = 'display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis';
+    const words = '<ion-button data-testid="edit">Editar</ion-button>';
+    const icon = '<ion-button class="button-has-icon-only" data-testid="bin"><span aria-hidden="true">🗑</span></ion-button>';
+    const bar = (width: number, end: string) =>
+      `<ion-header class="app-topbar"><ion-toolbar style="display: flex"><ion-title title="${name}" style="display: block; width: ${width}px"><span class="topbar-title" style="${clamp}">${name}</span></ion-title>` +
+      `<ion-buttons slot="end">${end}</ion-buttons></ion-toolbar></ion-header>`;
+    expect(await pageOf(page, bar(120, words + icon))).toEqual([{ kind: 'ellipsis', box: 'span.topbar-title', text: name }]);
+    expect(await pageOf(page, bar(120, icon)), 'past its two lines beside icons alone, as the market’s bars end it').toEqual([]);
+    expect(await pageOf(page, bar(380, words))).toEqual([]);
+  });
+
   test('e2e-text-cut: inside what must read whole, «…» is cut short even with a title that gives it whole', async ({ page }) => {
     const clamp = 'display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: break-word';
     const card = (width: number) =>

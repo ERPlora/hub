@@ -10,9 +10,10 @@ from live.errors import Conflict, NotFound, PermissionDenied
 from apps.sale.models.orders import OrderLine
 from apps.sale.queries.business import business_currency, missing_tax, money_text
 from apps.sale.queries.line_parts import GRID_FALLBACK, check_grid
-from apps.sale.queries.order_lines import OPEN_PRICE_PERMISSION, new_line
+from apps.sale.queries.order_lines import ADD_OPEN_LINE, OPEN_PRICE_PERMISSION, new_line
 from apps.sale.queries.other_apps import call_app, call_services
 from apps.sale.schemas.lines import ServiceLineFields
+from base.approval_note import own_right
 from base.sensitive import recording_costs
 
 BOOKED_PRICE_MISMATCH = _(
@@ -107,13 +108,13 @@ def booked_price(
 ) -> int:
     """``price`` as the line's frozen price when the check's appointment booked that service at it (lower
     only with ``sale.sell_open_price``); without an appointment, or without Appointments to ask, an open
-    price (403 without the right). 409 ``sale.booked_price_mismatch`` otherwise."""
-    may_open = ctx.has("sale.sell_open_price")
+    price (403 without the right). 409 ``sale.booked_price_mismatch`` otherwise. An open price is on the record of
+    approvals as one (``own_right``)."""
     appointment = (
         booking.read(ctx) if booking and booking.appointment_id else Booking.UNAVAILABLE
     )
     if appointment is Booking.UNAVAILABLE:
-        if not may_open:
+        if not own_right(ctx, ADD_OPEN_LINE, {"unit_price": price}):
             raise PermissionDenied(str(OPEN_PRICE_PERMISSION))
         return price
     booked = (
@@ -124,7 +125,7 @@ def booked_price(
         or (booking.customer_id and appointment.customer_id != booking.customer_id)
         else [line.price for line in appointment.services if line.service_id == service_id]
     )
-    if price in booked or (booked and price < max(booked) and may_open):
+    if price in booked or (booked and price < max(booked) and own_right(ctx, ADD_OPEN_LINE, {"unit_price": price})):
         return price
     # One the seller cannot see (another professional's, deleted) is said as such: she cannot know why.
     message = str(APPOINTMENT_NOT_VISIBLE if appointment is None else BOOKED_PRICE_MISMATCH)

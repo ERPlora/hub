@@ -213,6 +213,20 @@ describe('RuleFormModal: what the server refuses', () => {
     expect(s.inDoc('tip-rule-form-tip-outs-error')).toBeNull();
   });
 
+  it('a role already in a pool is said under its role, and choosing another role takes it away without saving again', async () => {
+    const s = await setup(FLOOR);
+    const inAPool = 'That role is already in a pool.';
+    s.answer(409, { error: { code: 'tip.role_in_a_pool', message: inAPool, fields: { 'roles.1.role_id': inAPool } } });
+    await s.press('add-role');
+    await s.pick('role-1', 'w');
+    await s.submit();
+    const shown = () => [s.field('role-0').errorText || '', s.field('role-1').errorText || '', s.inDoc('tip-rule-form-error')?.textContent ?? null];
+    expect(shown()).toEqual(['', inAPool, null]);
+    await s.pick('role-1', 'b');
+    expect(shown()).toEqual(['', '', null]);
+    expect(s.posted()).toHaveLength(1);
+  });
+
   it('a role Staff no longer offers is said at the top: no field of the window names it', async () => {
     const s = await setup(FLOOR);
     const gone = 'That role is retired or does not exist.';

@@ -20,6 +20,7 @@ from live.operations import registry
 from apps.appointment.tests.conftest import TESTER
 from apps.sale.models.orders import Order
 from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
+from base.models.approvals import Approval
 
 pytestmark = HUB_DB
 
@@ -226,3 +227,19 @@ def test_charging_an_appointment_on_me_leaves_its_services_with_its_professional
     assert [(line.service_id, line.staff_id) for line in sale.lines] == [(haircut.id, ana.id), (None, None)]
     assert sale.staff_id == bea.id
     assert {row.staff_id: row.total_revenue for row in run("sale.sale.by_staff", {}).rows} == {ana.id: 9000, bea.id: 605}
+
+
+def test_a_managers_open_price_through_a_booked_price_is_on_the_record_and_the_booked_one_is_not(salon, make_user):
+    """Who may sell at an open price does it here too, never through ``sale.order.add_open_line``: the owner still
+    finds it in Approvals (BASE-F85). The very price booked is no open price."""
+    haircut, _ana, _lucia = salon
+    mario = ctx_for("hub_manager", actor=make_user("mario", role="hub_manager"))
+    open_check(book(salon), haircut, mario, booked_price=9000)
+    open_check(None, haircut, mario, booked_price=1500)
+    open_check(book(salon, days=8), haircut, mario, booked_price=5000)
+
+    rows = Approval.objects.order_by("created_at", "id").values_list("operation", "way", "requested_by", "figures")
+    assert list(rows) == [
+        ("sale.order.add_open_line", "role", "mario", {"unit_price": 1500}),
+        ("sale.order.add_open_line", "role", "mario", {"unit_price": 5000}),
+    ]

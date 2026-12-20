@@ -11,7 +11,8 @@ import { flatten } from './__tests__/app-catalogues';
 import { type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
 import { frontendSources, HUB, hubFrontends, scriptBlocks } from './__tests__/frontend-sources';
 import { rowFields } from './__tests__/row-types';
-import { elements, gives, INTERPOLATION, templateRoot, type TemplateNode } from './__tests__/template-ast';
+import { type Column, columnsOf, downloads, filterOf, textOf } from './__tests__/table-columns';
+import { elements, INTERPOLATION, templateRoot, type TemplateNode } from './__tests__/template-ast';
 import { NO_CLOCK } from '../../vitest.load';
 import { readTexts } from '../../vitest.offload';
 
@@ -21,44 +22,6 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
     'What each person is paid is no field of the team’s list: it is read apart, with its own permission.',
   'apps/staff/frontend/pages/TimeOffPage.vue reason':
     'Only in «My requests», which reads the person’s own requests and offers no download.',
-};
-
-interface Column {
-  key: string;
-  line: number;
-  props: Map<string, ts.Expression>;
-}
-
-const textOf = (node: ts.Expression | undefined): string | undefined => (node && ts.isStringLiteralLike(node) ? node.text : undefined);
-
-function propsOf(node: ts.ObjectLiteralExpression): Map<string, ts.Expression> {
-  return new Map(
-    node.properties.flatMap((prop): [string, ts.Expression][] =>
-      ts.isPropertyAssignment(prop) && (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) ? [[prop.name.text, prop.initializer]] : [],
-    ),
-  );
-}
-
-/** The columns a component writes: the objects with a `key` and a `label` that are no filter (`type`) nor action. */
-function columnsOf({ file }: Scope): Column[] {
-  const found: Column[] = [];
-  const visit = (node: ts.Node): void => {
-    if (ts.isObjectLiteralExpression(node)) {
-      const props = propsOf(node);
-      const key = textOf(props.get('key'));
-      if (key && props.has('label') && !props.has('type') && !props.has('icon') && textOf(props.get('cellType')) !== 'actions') {
-        found.push({ key, line: file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1, props });
-      }
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(file);
-  return found;
-}
-
-const filterOf = (column: Column): Map<string, ts.Expression> => {
-  const filter = column.props.get('filter');
-  return filter && ts.isObjectLiteralExpression(filter) ? propsOf(filter) : new Map();
 };
 
 /** Whether the file already has the words of `column`: those of an empty value, a field of the server's own for it, or a
@@ -103,7 +66,7 @@ function holes(text: string, path: string, fields: ReadonlySet<string>, words: S
   const [{ code, offset }] = scriptBlocks(text, path);
   const scope = scopeOf(path, code, words);
   const root = templateRoot(text, path);
-  return columnsOf(scope).flatMap((column) => {
+  return columnsOf(scope.file).flatMap((column) => {
     const at = `${column.line + offset} ${column.key}`;
     const written = (textOf(column.props.get('exportKey')) ?? column.key).split('.')[0];
     if (!fields.has(written)) return [`${at}: no field of its rows`];
@@ -113,12 +76,6 @@ function holes(text: string, path: string, fields: ReadonlySet<string>, words: S
     const standsIn = cell ? slotStandsIn(root, cell, scope) : !!format && standsInForNothing(saidByFormat(format, scope));
     return standsIn ? [`${at}: empty in the file`] : [];
   });
-}
-
-/** Whether a DataTable of `text` (the component `path`) is linked to its table, so it downloads. */
-function downloads(text: string, path: string): boolean {
-  const root = text.includes('<DataTable') ? templateRoot(text, path) : undefined;
-  return [...(root ? elements(root) : [])].some((node) => node.tag === 'DataTable' && (node.props ?? []).some((prop) => gives(prop, 'table')));
 }
 
 describe('guardrail: the file of a list says in each cell what its table shows', () => {

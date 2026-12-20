@@ -1,7 +1,8 @@
 // The long Spanish texts screens-text-fits.spec.ts puts in the business before it walks the screens, through each
 // app's own API, and how it takes them away: names as long as real ones, a morning of the agenda booked with them
 // online, so that the inbox of Online bookings lists them too, two orders ahead waiting in Online orders (for delivery
-// and for pickup, at an hour of two digits), an automation that ran, and a record of each app for each of its screens
+// and for pickup, at an hour of two digits), a reservation of today at a table and a guest waiting for one, so that
+// the lists of Reservations show their phone and table, an automation that ran, and a record of each app for each of its screens
 // of one record, the ones with its id in the address (the sheets of a record are text-fits-records.ts's), and a
 // website draft as long as a real one (text-fits-website.ts).
 import { type BrowserContext, expect, type Page } from '@playwright/test';
@@ -13,6 +14,7 @@ import { A } from './stack';
 import { aMonday, salonCleanUpWhere } from './appointment-helpers';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { cardDeletes } from './customer-helpers';
+import { madridDay, openTheBook } from './reservation-helpers';
 import { createItem } from './demo-items';
 import { expenseToReview, forgetExpenses, insertExpense } from './expense-helpers';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
@@ -50,6 +52,12 @@ const BOOKINGS = [
 const CATEGORY = 'Entrantes y raciones para compartir';
 const PRODUCT = 'Croquetas caseras de jamón ibérico de bellota';
 const ZONE = 'Terraza cubierta del patio interior';
+/** Today's reservation at the zone's table and the guest waiting for one: a phone as Customers writes it. The book is
+ *  open today with a slot whose maximum is `BOOK.sentinel`, by which it is known again to take it away. */
+const GUEST = { name: 'Concepción Arrieta Benavente', phone: '+34611100210' };
+const WAITING = 'Begoña Larrañaga de Urquijo';
+const BOOK = { sentinel: 61, reason: 'Reservas de la terraza cubierta del patio' };
+const GUESTS = `in (${[GUEST.name, WAITING].map((name) => `'${name}'`).join(', ')})`;
 /** The order ahead: today open all day, a delivery zone, and who orders it and where it goes. */
 const AHEAD_DAY = 'Encargos de hoy para llevar a domicilio';
 const DELIVERY_ZONE = 'Centro histórico y barrio de las Letras';
@@ -126,6 +134,12 @@ export async function removeLongTexts(context: BrowserContext): Promise<void> {
       `delete from online_order_deliveryzone where id in (${DELIVERY_ZONES})`,
       ...salonCleanUpWhere(SALON_NAMES),
       ...cardDeletes(`select id from customer_customer where name in (${quoted([...CUSTOMERS, DELIVERY.name, PICKUP.name])})`),
+      `delete from table_hold where source_ref in (select id::text from reservation_reservation where guest_name ${GUESTS})`,
+      `delete from reservation_reservation where guest_name ${GUESTS}`,
+      `delete from reservation_waitlistentry where guest_name ${GUESTS}`,
+      `delete from reservation_timeslot where max_reservations = ${BOOK.sentinel}`,
+      `delete from schedule_overrideinterval where override_id in (select id from schedule_override where reason = '${BOOK.reason}')`,
+      `delete from schedule_override where reason = '${BOOK.reason}'`,
       `delete from table_table where zone_id in (select id from table_zone where name = '${ZONE}')`,
       `delete from table_zone where name = '${ZONE}'`,
       `delete from base_businessrole where name = '${ROLE}'`,
@@ -190,8 +204,22 @@ async function seedRestaurant(context: BrowserContext): Promise<void> {
   const product = await createProduct(context, { name: PRODUCT, sku: `TXT-${Date.now().toString(36)}`, category_ids: [category.id] });
   await freshSession(context, opened);
   const zone = await post<{ id: string }>(context, '/table/zones', { name: ZONE });
-  await post(context, '/table/tables', { zone_id: zone.id, number: '12', capacity: 6 });
+  const table = await post<{ id: string }>(context, '/table/tables', { zone_id: zone.id, number: '12', capacity: 6 });
   await seedOrderAhead(context, product.id);
+  await seedBook(context, table.id);
+}
+
+/** Today's reservation at `tableId` and a guest waiting for one, two minutes from now: nobody books a time gone. After
+ *  the orders ahead, which wait for the business's midnight in its last minutes. */
+async function seedBook(context: BrowserContext, tableId: string): Promise<void> {
+  const day = madridDay(0);
+  await openTheBook(context, { ...BOOK, day });
+  const now = await api<{ current_time: string }>(context, A, 'GET', '/schedule/is_open');
+  const [hours, minutes] = now.data.current_time.split(':').map(Number);
+  const today = { date: day.date, party_size: 4, guest_phone: GUEST.phone };
+  const at = clock(hours * 60 + minutes + 2);
+  await post(context, '/reservation/reservations', { ...today, guest_name: GUEST.name, time: at, table_id: tableId });
+  await post(context, '/reservation/waitlist', { ...today, guest_name: WAITING, preferred_time: at });
 }
 
 /** From this minute of the business's day no time is left to order ahead for: the seed waits for its midnight. */

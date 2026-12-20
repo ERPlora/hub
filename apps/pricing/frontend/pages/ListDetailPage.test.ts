@@ -214,6 +214,23 @@ describe('ListDetailPage', () => {
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/pricing/price_lists/activate', query: {}, body: { id: 'l1' } }]);
   });
 
+  // On a tablet held upright the three actions in words left the name in the bar «ZZA1…» over «Terra…»: the bar folds
+  // them into «⋮», where each is a row with its icon and its words.
+  it('Edit is its pencil alone, named by its label; Make general, Deactivate and Activate keep their words beside an icon', async () => {
+    const s = await setup();
+    const own = priceList({ customer_group_id: null, customer_group_name: null });
+    await s.result(LIST, own);
+    const edit = s.find('pricing-detail-edit');
+    expect([edit.attributes('aria-label'), edit.attributes('title'), edit.text(), edit.find('[slot="icon-only"]').exists()]).toEqual(['Edit', 'Edit', '', true]);
+    const worded = (id: string) => [s.find(id).text(), s.find(id).find('[slot="start"]').exists()];
+    expect([worded('pricing-detail-default'), worded('pricing-detail-deactivate')]).toEqual([
+      ['Make general', true],
+      ['Deactivate', true],
+    ]);
+    await s.result(LIST, { ...own, is_active: false }, {}, 2);
+    expect(worded('pricing-detail-activate')).toEqual(['Activate', true]);
+  });
+
   it('a list in another currency cannot be made general', async () => {
     const s = await setup();
     await s.result(LIST, priceList({ customer_group_id: null, customer_group_name: null, currency: 'USD' }));

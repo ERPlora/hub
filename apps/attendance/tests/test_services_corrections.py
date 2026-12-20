@@ -146,6 +146,8 @@ def test_reopening_a_day_while_another_is_open_is_refused(person, clock):
     with pytest.raises(Conflict) as caught:
         correct(day, "2026-10-06T07:00", None)
     assert caught.value.code == "attendance.second_open_day"
+    # Said under the clock-out: giving the day one takes it away.
+    assert caught.value.fields == {"clock_out_at": str(caught.value)}
     assert Correction.objects.count() == 0 and outbox() == []
 
 

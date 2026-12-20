@@ -59,7 +59,7 @@ def _correct(
             record.save()
     except IntegrityError:
         raise Conflict(
-            str(SECOND_OPEN_DAY), code="attendance.second_open_day"
+            str(SECOND_OPEN_DAY), code="attendance.second_open_day", fields={"clock_out_at": str(SECOND_OPEN_DAY)}
         ) from None
     if clock_out_at is not None:
         for running in Break.objects.filter(record=record, ended_at__isnull=True):
@@ -126,7 +126,9 @@ def correct_record(ctx: OperationContext, data: CorrectIn) -> dict:
     record = Record.objects.select_for_update().get(pk=data.record_id)
     others = Record.objects.filter(member_id=record.member_id).exclude(pk=record.pk)
     if data.clock_out_at is None and others.filter(status=Record.Status.OPEN).exists():
-        raise Conflict(str(SECOND_OPEN_DAY), code="attendance.second_open_day")
+        raise Conflict(
+            str(SECOND_OPEN_DAY), code="attendance.second_open_day", fields={"clock_out_at": str(SECOND_OPEN_DAY)}
+        )
     # Another day runs to its clock-out, to now while open, and is only its clock-in instant while it
     # waits for review (its end is unknown). Touching is not overlapping.
     spans = others.annotate(

@@ -2,8 +2,9 @@
 // shares the day in equal parts (waiter 1 point, kitchen 0.5). On Tips → Tip pooling → «Preview» the owner sees that
 // today cannot be approved while their working days are open; once they clock out, «Approve» asks first and fixes the
 // day, «Reopen» undoes it and it is approved again. On Tips → Report → «To pay» the owner pays the cook his share
-// another way: the line no longer offers «Pay» and the approved day no longer offers «Reopen». Seen at a phone, an
-// Android tablet and a desk. What this file makes is deleted after it, and the drawer and the apps go back as they were.
+// another way, after more than what is pending was said under the amount until corrected: the line no longer offers
+// «Pay» and the approved day no longer offers «Reopen». Seen at a phone, an Android tablet and a desk. What this file
+// makes is deleted after it, and the drawer and the apps go back as they were.
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { turnOnMissing } from './app-commands';
@@ -128,6 +129,15 @@ test('TIP-F12: the owner pays the cook his share another way from «To pay», an
   await page.locator('[data-testid=tip-payout-way-other]').click();
   await expect(page.locator('[data-testid=tip-payout-way-other]')).toHaveAttribute('aria-pressed', 'true');
   await lookedAtEachSize(page, 'tip-payout', amount);
+  // More than what is pending is said under the amount, and goes as soon as the amount is corrected.
+  await amount.locator('input').fill('5');
+  await page.locator('[data-testid=tip-payout-submit]').click();
+  await expect(amount).toHaveClass(/ion-invalid/);
+  await expect(amount).toContainText(/You cannot pay more than what is pending\.|No se puede pagar más de lo pendiente\./);
+  await expect(page.locator('[data-testid=tip-payout-error]')).toHaveCount(0);
+  await amount.locator('input').fill('2');
+  await expect(amount).not.toHaveClass(/ion-invalid/);
+  await afterADoubleTap(page);
   await page.locator('[data-testid=tip-payout-submit]').click();
   await expect(amount).toBeHidden();
 
