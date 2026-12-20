@@ -687,7 +687,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
 }
 
 .profile__swatch--erplora {
-  background: #1496d6;
+  background: #0091ce;
 }
 
 .profile__swatch--terracotta {
