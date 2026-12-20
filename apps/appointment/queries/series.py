@@ -66,9 +66,17 @@ def pattern_of(series: Recurring) -> engine.Pattern:
     )
 
 
+def _ends_on_its_last_day(series: Recurring) -> bool:
+    """Its last day comes before its number of appointments is reached (a split series' old part, say)."""
+    if series.end_date is None:
+        return False
+    within = engine.count_before(pattern_of(series), series.end_date + dt.timedelta(days=1))
+    return within < series.max_occurrences
+
+
 def _ends(series: Recurring) -> str:
-    """When a series ends, in words: after so many appointments, its last day, or never."""
-    if series.max_occurrences:
+    """When a series ends, in words: after so many appointments, its last day, or never; with both, the first."""
+    if series.max_occurrences and not _ends_on_its_last_day(series):
         return npgettext("series", "After %(n)s appointment", "After %(n)s appointments", series.max_occurrences) % {
             "n": series.max_occurrences
         }
