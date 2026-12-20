@@ -83,6 +83,7 @@ const SAME_KEYS = 'have exactly the same keys';
 const NOT_EMPTY = 'have no empty message';
 const NOT_PASTED = 'have no empty message, and no Spanish that is the English pasted across';
 const TIQUE = 'say «tique» in Spanish, never «ticket»';
+const TU = 'address the person as «tú» in Spanish, never «usted»';
 const PLURALS = 'keep the same placeholders and plural forms in both languages';
 const PLACEHOLDERS = 'keep the same placeholders in both languages';
 const COVERAGE = 'cover every key the app’s sources use, literal or built from a known prefix';
@@ -175,16 +176,17 @@ describe('usedKeys and expectInCatalogue', () => {
 
 describe('the shared tests', () => {
   it('are named as every app’s catalogue test names them', () => {
-    expect(titles({ placeholders: 'and plural forms' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, PLURALS, COVERAGE]);
+    expect(titles({ placeholders: 'and plural forms' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, PLURALS, COVERAGE]);
     expect(titles({ placeholders: 'only', sameInBoth: {}, coverage: { moreFilesThan: 5, moreKeysThan: 20 } })).toEqual([
       PREFIX,
       SAME_KEYS,
       NOT_PASTED,
       TIQUE,
+      TU,
       PLACEHOLDERS,
       COVERAGE,
     ]);
-    expect(titles({ placeholders: 'own', coverage: 'own' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE]);
+    expect(titles({ placeholders: 'own', coverage: 'own' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU]);
   });
 
   it('let a sound app through', () => {
@@ -243,6 +245,31 @@ describe('the shared tests', () => {
     expect(() => checkNamed(TIQUE)(shop(english, spanish))).not.toThrow();
   });
 
+  it('catch a Spanish that addresses the person as «usted», in any message', () => {
+    const check = checkNamed(TU);
+    expect(() => check(shop(EN, edited(ES, 'shop.list.title', 'Gracias por su compra')))).toThrow('shop.list.title: Gracias por su compra');
+    expect(() => check(shop(EN, edited(ES, 'shop.list.empty', '¿Está usted seguro?')))).toThrow('shop.list.empty: ¿Está usted');
+    expect(() => check(shop(EN, edited(ES, 'shop.status.open', 'Asegúrese de que está encendida.')))).toThrow('shop.status.open');
+    expect(() => check(shop(EN, edited(ES, 'shop.status.closed', '- Seleccione una opción -')))).toThrow('shop.status.closed');
+    expect(() => check(shop(EN, edited(ES, 'shop.list.empty', 'Por favor, introduzca el código.')))).toThrow('shop.list.empty');
+    expect(() => check(shop(EN, edited(ES, 'shop.count', 'Te queda {n} | Quedan {n}. Vuelva a intentarlo.')))).toThrow('shop.count');
+  });
+
+  it('leave «tú», «su» of a thing or of someone else, the same verb in the third person and «Pulsera» alone', () => {
+    const said = (messages: Catalogue): Catalogue => ({ shop: { ...(ES.shop as Catalogue), ...messages } });
+    const english = { shop: { ...(EN.shop as Catalogue), a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f', g: 'g' } };
+    const spanish = said({
+      a: 'Gracias por tu compra',
+      b: 'Di qué producto: su id o su nombre.',
+      c: 'Permitir que la clienta cancele su cita',
+      d: 'Lo que paga el cliente por el menú entero, elija lo que elija.',
+      e: 'Cierre de caja',
+      f: 'Asegúrate de que está encendida y pulsa «Reintentar».',
+      g: 'Pulsera de evento',
+    });
+    expect(() => checkNamed(TU)(shop(english, spanish))).not.toThrow();
+  });
+
   it('catch another placeholder, with or without plural forms', () => {
     const plurals = checkNamed(PLURALS);
     const placeholdersOnly = checkNamed(PLACEHOLDERS, { placeholders: 'only' });
@@ -286,6 +313,7 @@ describe('itChecksAppCatalogues', () => {
       SAME_KEYS,
       NOT_EMPTY,
       TIQUE,
+      TU,
       PLURALS,
       COVERAGE,
       'registers one test per shared test in the describe that calls it',
