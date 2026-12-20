@@ -106,11 +106,13 @@ class TestWhatIsNotWritten:
 
     def test_on_the_way_of_another_action_it_is_that_actions_row(self, client, adam, monkeypatch):
         an_item_on_the_way(monkeypatch)
-        answers(monkeypatch, "demo.item.create")
+        monkeypatch.setattr(apps.get_app_config("demo"), "approvals", {ADD_LINE: "Add a line"})
+        said = answers(monkeypatch, "demo.item.create")
         client.force_login(adam)
 
         assert post(client, SETTINGS, CHANGE).status_code == 200
 
+        assert said == [True]
         assert [row[0] for row in record()] == [APPROVABLE]
 
     def test_a_permission_a_pass_lends_is_the_pass_row_never_the_role(self, client, eva, mario, monkeypatch):
@@ -127,6 +129,22 @@ class TestWhatIsNotWritten:
 
         assert said == [True]
         assert record() == [("demo.item.update", "pin", "saas:3", "saas:4", None)]
+
+    def test_a_command_no_app_names_is_only_answered(self, client, adam, monkeypatch):
+        op = get_operation("demo.item.create")
+        own, said = op.fn, []
+
+        def and_an_unnamed_action(ctx, data):
+            said.append(approval_note.own_right(ctx, "demo.item.update"))
+            return own(ctx, data)
+
+        monkeypatch.setattr(op, "fn", and_an_unnamed_action)
+        client.force_login(adam)
+
+        an_item(client)
+
+        assert said == [True]
+        assert record() == []
 
     def test_the_platform_writes_nothing(self, monkeypatch):
         said = answers(monkeypatch, "demo.item.create")
