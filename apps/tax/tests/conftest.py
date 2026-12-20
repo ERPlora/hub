@@ -179,8 +179,8 @@ def rules(language="en", **params):
     return run("tax.rule.list", RuleListIn(**params), language=language)
 
 
-def aliases(**params):
-    return run("tax.alias.list", AliasListIn(**params))
+def aliases(language="en", **params):
+    return run("tax.alias.list", AliasListIn(**params), language=language)
 
 
 def resolved(text, language="en"):
