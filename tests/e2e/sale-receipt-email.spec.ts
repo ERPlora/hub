@@ -62,7 +62,7 @@ test('SALE-F45: the receipt goes by email to a person of the business, from its 
   const dialog = page.locator('ion-modal[data-testid=sale-receipt-email]');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('ion-select[data-testid=sale-receipt-email-to]')).toHaveJSProperty('value', OWNER.email);
-  await expect(dialog.locator('[data-testid=sale-receipt-email-to] input')).toHaveCount(0);
+  await expect(dialog.locator('ion-input[data-testid=sale-receipt-email-to]')).toHaveCount(0);
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
     await expect(dialog.locator('[data-testid=sale-receipt-email-submit]')).toBeInViewport();

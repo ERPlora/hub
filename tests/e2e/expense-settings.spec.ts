@@ -43,6 +43,9 @@ function overdue(): void {
 }
 
 test.beforeAll(async ({ browser }) => {
+  // The employee enters once, so that they are one more person of the business to choose.
+  const employee = await hostPage(browser, A, { credentials: EMPLOYEE });
+  await employee.context.close();
   const { context } = await hostPage(browser, A, { next: '/expense/settings' });
   await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
   await context.close();

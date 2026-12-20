@@ -4,7 +4,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { login, signedInSpanish } from './login';
+import { hostPage, login, signedInSpanish } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import { settled } from './still';
@@ -22,6 +22,9 @@ let invoice: { id: string; number: string };
 let quote: { id: string; number: string };
 
 test.beforeAll(async ({ browser }) => {
+  // The employee enters once, so that they are one more person of the business to choose.
+  const employee = await hostPage(browser, A, { credentials: EMPLOYEE });
+  await employee.context.close();
   const context = await readyToInvoice(browser);
   const card = await api<{ id: string }>(context, A, 'POST', '/customer/customers', { name: CUSTOMER, email: ADDRESS });
   expect(card.status, JSON.stringify(card.data)).toBe(201);
@@ -64,7 +67,7 @@ test('it goes to whoever sends it, chosen among the people of the business and n
   await open(page);
   const dialog = await windowOf(page);
   await expect(recipient(dialog)).toHaveJSProperty('value', OWNER.email);
-  await expect(dialog.locator('[data-testid=invoice-email-to] input')).toHaveCount(0);
+  await expect(dialog.locator('ion-input[data-testid=invoice-email-to]')).toHaveCount(0);
   await expect(dialog).toContainText(`Invoice ${invoice.number} goes attached as a PDF to the person of the business you choose`);
 
   await dialog.locator('[data-testid=invoice-email-submit]').click();
@@ -129,7 +132,7 @@ test('INVOICE-F34: a quote’s window only lets a person of the business be chos
     .evaluateAll((options) => options.map((option) => (option as HTMLElement & { value: string }).value));
   expect(offered).toEqual(expect.arrayContaining([OWNER.email, EMPLOYEE.email]));
   expect(offered).not.toContain(ADDRESS);
-  await expect(dialog.locator('[data-testid=invoice-email-to] input')).toHaveCount(0);
+  await expect(dialog.locator('ion-input[data-testid=invoice-email-to]')).toHaveCount(0);
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
     await expect(dialog.locator('[data-testid=invoice-email-submit]')).toBeInViewport();
