@@ -119,10 +119,17 @@ def test_the_page_speaks_the_visitors_language_and_each_language_is_kept_apart(c
     publish()
     assert "Entrar" in visit(client, language="es-ES,es;q=0.9").content.decode()
     assert "Log in" in visit(client, language="en-GB").content.decode()
-    # A language the Hub does not speak gets the source.
-    assert "Log in" in visit(client, language="de").content.decode()
+    # A language the Hub does not speak gets Spanish, the businesses' language.
+    assert "Entrar" in visit(client, language="de").content.decode()
     assert cache.get(page_cache_key(A.key, 1, "es", local_day(""), "EUR")) is not None
     assert cache.get(page_cache_key(A.key, 1, "en", local_day(""), "EUR")) is not None
+
+
+def test_a_search_engine_asking_for_no_language_reads_the_page_in_spanish(client):
+    publish()
+    page = client.get("/", HTTP_HOST=A_HOST, HTTP_ACCEPT=HTML).content.decode()
+    assert '<html lang="es"' in page and "Entrar" in page and "Log in" not in page
+    assert '<html lang="en"' in visit(client, language="en").content.decode()
 
 
 def test_the_page_is_rendered_once_per_publication_and_a_new_one_shows_at_once(client, django_capture_on_commit_callbacks):
@@ -443,6 +450,14 @@ def test_the_menus_page_wears_the_published_site_s_look_in_the_visitor_s_languag
     assert look["light"]["primary"] == resolve("forest", None)["light"]["primary"]
     assert look["bar_links"][0] == look["footer_links"][0] == {"href": f"/p/{A.key}/menu", "label": "Nuestros menús"}
     assert look["login"] == {"href": "/auth/login", "label": "Entrar"}
+
+
+def test_the_menus_page_of_a_browser_asking_for_no_language_wears_the_look_in_spanish_as_the_site(client):
+    make_combo("Menu of the day", is_published=True)
+    publish()
+    response = client.get(f"/p/{A.key}/menu", HTTP_HOST=A_HOST, HTTP_ACCEPT=HTML)
+    assert json_block(response, "public-door")[1]["look"]["login"] == {"href": "/auth/login", "label": "Entrar"}
+    assert menus_page(client, language="en")["look"]["login"]["label"] == "Log in"
 
 
 def test_without_a_published_site_the_menus_page_wears_no_look(client):

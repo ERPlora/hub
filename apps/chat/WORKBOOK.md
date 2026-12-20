@@ -176,7 +176,7 @@ Abajo, **Guardar**, que se puede pulsar en cuanto se cambia algo. Al guardar: «
 Página `/chat` en la dirección del negocio (`<negocio>.erplora.com/chat`), para cualquiera, sin iniciar sesión ni ver
 nada del equipo; el enlace de un correo la abre en `<negocio>.erplora.com/chat/<enlace>`, y el botón de la web, en una
 ventana encima de la web. Es una sola tarjeta con una sola cabecera: arriba, el logo y el nombre del negocio y «Chat». En
-el idioma del navegador (inglés o español).
+el idioma del navegador (inglés o español), y en español si no pide ninguno de los dos.
 
 Si el negocio tiene su web publicada, la página lleva su aspecto, como la de sus menús: su diseño, su paleta (clara,
 oscura o la del dispositivo, como la web), su fondo y sus letras, con la barra de la web arriba, que dice de quién es, y

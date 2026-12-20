@@ -160,8 +160,8 @@ elegida en claro o en oscuro; en automático, sigue el dispositivo del visitante
 abierta (sin JavaScript, se ve en claro). El catálogo se pinta con lo publicado y, al abrir la página, se refresca con
 los productos o servicios de ese momento y sus precios en el idioma del visitante y en la moneda del negocio (la de su
 país). El resto de textos de la página
-(Entrar, los días, los encabezados por defecto) sale en el idioma del navegador (inglés o español); lo que escribe el
-propietario, tal cual.
+(Entrar, los días, los encabezados por defecto) sale en el idioma del navegador (inglés o español), y en español si
+el navegador no pide ninguno de los dos, como un buscador; lo que escribe el propietario, tal cual.
 
 ## Estados de cada pantalla
 
@@ -382,8 +382,9 @@ Pantalla: La página pública
 Pasos:
 1. Abre la dirección del negocio (tu-negocio.erplora.com) en un móvil, una tableta o un ordenador, o escanea el QR
    del catálogo de la mesa, que abre la página directamente en el catálogo.
-2. Se ve la página publicada en el idioma del navegador (inglés o español), con lo que escribió el propietario tal
-   cual; en el catálogo, cada producto con su foto, su descripción y sus alérgenos en ese idioma.
+2. Se ve la página publicada en el idioma del navegador (inglés o español; en español si no pide ninguno de los dos,
+   como un buscador), con lo que escribió el propietario tal cual; en el catálogo, cada producto con su foto, su
+   descripción y sus alérgenos en ese idioma.
 3. **Entrar** lleva al acceso de ERPlora y, al entrar, a la app; con la sesión abierta, la dirección abre la app como
    siempre.
 4. Si el negocio ha encendido el botón del chat en los ajustes del Chat (de entrada está apagado) y tiene el chat
@@ -476,7 +477,8 @@ Pasos:
    cada categoría traducida, con su nombre en inglés en su píldora y en su encabezado. Lo que no está traducido sale
    como se escribió.
 3. Con el navegador en el idioma del negocio, los productos salen como se escribieron. Con el navegador en un idioma que
-   el Hub no habla (alemán, francés), la página sale en inglés, y los productos traducidos, también.
+   el Hub no habla (alemán, francés), la página sale en español, como para un buscador, y los productos, como se
+   escribieron.
 Entra: el catálogo publicado, refrescado al abrir la página, y las traducciones de Inventario.
 Sale: el catálogo en el idioma en que ya sale la página (el del navegador, inglés o español), con la foto, los
 alérgenos y los precios como siempre. Una traducción nueva o cambiada se ve en la siguiente visita, como cualquier
@@ -697,7 +699,9 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   escribe el propietario pasa por el escape de Django, y el texto de Sobre nosotros por `live.markdown` (nh3, sin
   imágenes). Los enlaces solo `https://`.
 - **Render y caché**: `public_home.respond` pinta la plantilla con lo publicado, en el idioma de `Accept-Language`
-  (nunca una cookie), y guarda el HTML una hora en
+  (nunca una cookie) y, si no pide ninguno que el Hub hable, en español (`base.public_language.visitor_language`, el
+  mismo de las páginas de la puerta pública y de sus llamadas; el guion de la página pide el catálogo y las reseñas con
+  `Accept-Language` igual a su `<html lang>`), y guarda el HTML una hora en
   `website:home:{<slug>}:<versión>:<idioma>:<día>:<moneda>:<APP_VERSION>` (la moneda es la del negocio: la de su país,
   `base.business.currency_of` de la fila del registro que el host ya cargó (`request.hub`), lo mismo que contesta
   `base.business.get`, sin abrir una transacción de `@operation` por visita (una página servida de la caché cuesta lo

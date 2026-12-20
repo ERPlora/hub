@@ -103,7 +103,9 @@ export async function hydrateReviews(doc: Document = document, fetchImpl: typeof
   if (!block) return;
   let view: ReviewsOut;
   try {
-    const response = await fetchImpl(REVIEWS_URL, { headers: { Accept: 'application/json' } });
+    // In the page's own language, which is Spanish for a browser asking for none the Hub speaks.
+    const headers = { Accept: 'application/json', 'Accept-Language': doc.documentElement.lang };
+    const response = await fetchImpl(REVIEWS_URL, { headers });
     if (!response.ok) return; // What the server painted stays.
     view = (await response.json()) as ReviewsOut;
   } catch {

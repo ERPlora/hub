@@ -5455,7 +5455,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   ruta va antes de las de `/p/media` y `/p/catalog` para que un negocio que se llame así también abra la suya; `POST /p/<slug>/api/<operación>` corre en el proceso una operación de esa app que pide justo ese permiso,
   como nadie (`actor=None`) y con ese permiso y ningún otro, también con una sesión abierta, con la entrada en el
   cuerpo JSON (nunca en la query) y la respuesta o el sobre de error del API, en el idioma del visitante; lleva el
-  token CSRF del HTML. El negocio es el del Host: un `<slug>` que no es el suyo, una página que ninguna app da, una
+  token CSRF del HTML. La página y sus llamadas hablan a quien no tiene sesión en el primer idioma de su navegador que
+  el Hub habla y, si no pide ninguno, como un buscador, en español (`base/public_language.py`, el mismo de la web del
+  negocio; nunca la cookie); con sesión, en el de la sesión. El negocio es el del Host: un `<slug>` que no es el suyo, una página que ninguna app da, una
   operación fuera de la página o la app apagada en el negocio, 404, con la página «Esta página no existe» de la
   plataforma, en el idioma del navegador (`base/templates/404.html`; 400, 403 y 500 tienen la suya: sin ellas Django
   escribe la suya en inglés; `base/tests/test_error_pages.py`). Tests: `base/tests/test_public_door.py` (otro

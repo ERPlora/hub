@@ -58,6 +58,7 @@ from ninja.errors import ValidationError
 from base import business, public_home, public_page, public_recaptcha, spa
 from base.activation import off_apps
 from base.link_keys import PUBLIC_ROOT_PAGES, root_pages
+from base.public_language import in_visitor_language
 from base.request_body import take_body
 
 #: Where an app names its pages without a session, in its ``LiveAppConfig``, and the largest body their calls take.
@@ -188,12 +189,14 @@ def enveloped(view: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
 
 
 @require_safe
+@in_visitor_language
 def open_page(request: HttpRequest, slug: str, name: str, key: str = "") -> HttpResponse:
     entry = pages().get(name)
     return _served(request, opened(request, slug, None if entry is None or entry.root_key else entry))
 
 
 @require_safe
+@in_visitor_language
 def open_root_page(request: HttpRequest, name: str, key: str = "") -> HttpResponse:
     hub = getattr(request, "hub", None)
     page = _served(request, opened(request, hub.slug if hub is not None else "", pages().get(name)))
@@ -231,6 +234,7 @@ def framed_by_its_host(page: HttpResponse) -> HttpResponse:
 
 @never_cache
 @require_POST
+@in_visitor_language
 @enveloped
 def call(request: HttpRequest, slug: str, operation: str) -> HttpResponse:
     op = registry.get(operation)

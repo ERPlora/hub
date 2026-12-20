@@ -86,8 +86,12 @@ describe('catalogNodes', () => {
 describe('hydrateCatalog', () => {
   it('reads the live catalog and rebuilds the block as the server paints it', async () => {
     const fetchImpl = answer(FRESH);
+    // The page was painted in Spanish: it asks in its own language, whatever the browser's.
+    document.documentElement.lang = 'es';
     await hydrateCatalog(page(), fetchImpl);
-    expect(fetchImpl).toHaveBeenCalledWith('/api/website/public/catalog', { headers: { Accept: 'application/json' } });
+    expect(fetchImpl).toHaveBeenCalledWith('/api/website/public/catalog', {
+      headers: { Accept: 'application/json', 'Accept-Language': 'es' },
+    });
     const block = document.querySelector('[data-ep-block="catalog"]') as HTMLElement;
     expect(tokens(block.childNodes)).toEqual(tokens(catalogNodes(FRESH as CatalogOut, 'Nothing to show here yet.')));
     // One named category: no pills; a card per item, the price as a pill, the initial on the placeholder.

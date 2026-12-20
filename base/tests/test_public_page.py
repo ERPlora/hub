@@ -47,7 +47,8 @@ def test_the_chat_page_is_its_own_light_page_not_the_spa(client):
     assert "assets/main-abc123.js" not in page
     assert "session-me" not in page
     config = data_block(page, "spa-config")
-    assert config["csrfCookieName"] == "csrftoken" and config["lang"] == "en"
+    # Its browser asks for no language: Spanish.
+    assert config["csrfCookieName"] == "csrftoken" and config["lang"] == "es"
     door = data_block(page, "public-door")
     assert door["slug"] == A.key
     assert re.search(r"<main[^>]*\bdata-ep-page\b[^>]*></main>", page)
