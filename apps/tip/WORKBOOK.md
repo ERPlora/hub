@@ -394,10 +394,11 @@ Entra: los roles de Personal (STAFF-F04).
 Sale: la regla (avisa: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), que cuenta en la vista previa
 (TIP-F10). Un puesto con 0 puntos pone sus propinas en el bote y no recibe. Con varias reglas con bote, las propinas del
 bote sin tique y las sin asignar se reparten a partes iguales entre ellas.
-Si falla: un puesto que ya está en un bote (de otra regla o dos veces en esta), «Ese puesto ya está en un bote.»; un bote sin ningún puesto
-con puntos, «Algún puesto del bote tiene que tener puntos.»; una regla sin puestos ni reparto a otro puesto, «Elige los
-puestos del bote o añade un reparto a otro puesto.»; un nombre que ya tiene otra regla, «Ya hay una regla con ese
-nombre.»; un rol retirado o que no existe, el aviso de Personal.
+Si falla: un puesto que ya está en un bote (de otra regla o dos veces en esta), «Ese puesto ya está en un bote.» bajo
+ese puesto, que se quita en cuanto se elige otro; un bote sin ningún puesto con puntos, «Algún puesto del bote tiene
+que tener puntos.»; una regla sin puestos ni reparto a otro puesto, «Elige los puestos del bote o añade un reparto a
+otro puesto.»; un nombre que ya tiene otra regla, «Ya hay una regla con ese nombre.»; un rol retirado o que no existe,
+el aviso de Personal.
 Implicados: STAFF-F04, TIP-F05, TIP-F10
 
 ### TIP-F09 Repartir a otro puesto (tip-out)
