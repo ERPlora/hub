@@ -88,7 +88,7 @@ async function send(): Promise<void> {
   open.value = false;
 }
 
-const canDismiss = useUnsavedFormOnOpen('invoice-email', to, open);
+const canDismiss = useUnsavedFormOnOpen('invoice-email', () => ({ to: to.value, from: from.value }), open);
 </script>
 
 <template>
