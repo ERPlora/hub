@@ -189,8 +189,8 @@ function supplement(cents: number): string {
   cursor: pointer;
 }
 .pos-options__option--on {
-  border-color: var(--ion-color-primary, #3880ff);
-  background: rgba(var(--ion-color-primary-rgb, 56, 128, 255), 0.1);
+  border-color: var(--ion-color-primary, #0091ce);
+  background: rgba(var(--ion-color-primary-rgb, 0, 145, 206), 0.1);
 }
 /* The name keeps its longest word whole (that is its narrowest width), so a supplement that does not fit beside it
    moves under it; only a word longer than the whole choice is split. */

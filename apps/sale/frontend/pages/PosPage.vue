@@ -49,6 +49,7 @@ import { useLinkedCheck } from '../composables/pos/useLinkedCheck';
 import { useStaffNames } from '../composables/pos/useStaffNames';
 import { type OpenLine, useTill, type WriteResult } from '../composables/pos/useTill';
 import { useTillLayout } from '../composables/pos/useTillLayout';
+import { useVoidLine } from '../composables/pos/useVoidLine';
 import { useWordsOf } from '../composables/pos/useWordsOf';
 import { useLocale, useT } from '../composables/useT';
 import { sayQueued } from '../../../../base/frontend/lib/print-queued';
@@ -311,13 +312,7 @@ function applyDiscount(discount: { percent: string; amount: number }): void {
   );
 }
 
-const voiding = shallowRef<OrderLineOut | null>(null);
-const voidLine = (reason: string) =>
-  voiding.value &&
-  fromSheet(
-    () => till.voidLine(voiding.value as OrderLineOut, reason),
-    () => (voiding.value = null),
-  );
+const { voiding, begin: beginVoid, confirm: voidLine } = useVoidLine({ openSheet, fromSheet, voidLine: till.voidLine });
 
 // ── The table of the check (SALE-F19; Tables' operations only) ───────────────────────────────────
 // A check Tables opened for the table goes on the till with the customer already chosen.
@@ -598,7 +593,7 @@ onMounted(() => {
             @note="openSheet(() => (noting = $event))"
             @gift="till.toggleGift($event)"
             @line-staff="picking = { mode: 'line', line: $event }"
-            @void-line="openSheet(() => (voiding = $event))"
+            @void-line="beginVoid"
             @ticket-discount="openSheet(() => (discounting = 'ticket'))"
             @prebill="prebillOpen = true"
             @charge="charge"

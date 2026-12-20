@@ -987,8 +987,8 @@ async function askDelete(entry: Entry): Promise<void> {
 }
 
 .files-root-open {
-  background: var(--ep-primary-tint, #e6f0ff);
-  color: var(--ep-primary-text, #0b5ed7);
+  background: var(--ep-primary-tint, #e0f2f9);
+  color: var(--ep-primary-text, #0b5f8a);
   font-weight: 600;
 }
 
@@ -1036,7 +1036,7 @@ async function askDelete(entry: Entry): Promise<void> {
   border: 0;
   border-radius: 6px;
   background: none;
-  color: var(--ion-color-primary, #3880ff);
+  color: var(--ion-color-primary, #0091ce);
   font: inherit;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -1114,7 +1114,7 @@ p.files-space,
 
 .files-item-icon {
   display: inline-flex;
-  color: var(--ion-color-primary, #3880ff);
+  color: var(--ion-color-primary, #0091ce);
   font-size: 1.5rem;
 }
 
@@ -1184,8 +1184,8 @@ p.files-space,
 }
 
 .files-destination-on {
-  background: var(--ep-primary-tint, #e6f0ff);
-  color: var(--ep-primary-text, #0b5ed7);
+  background: var(--ep-primary-tint, #e0f2f9);
+  color: var(--ep-primary-text, #0b5f8a);
   font-weight: 600;
 }
 

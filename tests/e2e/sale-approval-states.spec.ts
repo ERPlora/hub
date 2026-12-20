@@ -9,17 +9,16 @@
 // refused and asks nobody. Screenshots of the notices in the three viewports.
 import { expect, type Page, test } from '@playwright/test';
 
-import { uniqueName, usernameOf } from './business';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { THREE_SIZES } from './page-on-view';
 import { psql, usernamesOf } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { approvalDialog, forgetThePinAndTheApprovals, ownerApproves, ownerChoosesPin, type Side } from './approval-helpers';
-import { cleanInventory, createProduct } from './inventory-helpers';
-import { findSale, leaveTheTill, ownerAtSales, refundAll, saleRow } from './sale-approval-helpers';
-import { cashiersTill, chargeByApi, cleanSales, restoreDrawer, type SaleOut, stamp } from './sale-helpers';
+import { approvalDialog, ownerApproves } from './approval-helpers';
+import { createProduct } from './inventory-helpers';
+import { cashierWithOwnRole, findSale, giveRole, leaveOwnRole, opened, ownRole, refundAll, roleSays, saleRow } from './sale-approval-helpers';
+import { chargeByApi, type SaleOut, stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
 import { toasts, toastSaying } from './toast-helpers';
 import { discardChanges } from './unsaved-back-helpers';
@@ -31,58 +30,29 @@ const REFUND_WITH_APPROVAL = /A manager will have to approve this refund|Un enca
 
 test.describe.configure({ mode: 'serial' });
 
-let owner: Side | undefined;
-let cashier: Side | undefined;
-let role = '';
-let person = '';
+const bench = ownRole();
 let toVoid: SaleOut;
 let toRefund: SaleOut;
 
-const opened = <T>(side: T | undefined): T => {
-  if (!side) throw new Error('beforeAll did not open this side.');
-  return side;
-};
-
-async function ownerPosts<T>(path: string, body: Record<string, unknown>): Promise<T> {
-  const answer = await api<T>(opened(owner).context, A, 'POST', path, body);
-  expect(answer.status, `${path} ${JSON.stringify(answer.data)}`).toBe(200);
-  return answer.data;
-}
-
-const give = (key: string) => ownerPosts('/roles/assign', { person, role: key });
-const says = (state: 'on' | 'approval' | 'off') => ownerPosts('/roles/update', { role, states: { 'sale.void_sale': state } });
+const says = (state: 'on' | 'approval' | 'off') => roleSays(bench, { 'sale.void_sale': state });
 const statusOf = async (sale: SaleOut): Promise<string> =>
-  (await api<{ status: string }>(opened(owner).context, A, 'GET', `/sale/sales/detail?sale_id=${sale.id}`)).data.status;
+  (await api<{ status: string }>(opened(bench.owner).context, A, 'GET', `/sale/sales/detail?sale_id=${sale.id}`)).data.status;
 const voidWindow = (page: Page) => page.locator('ion-modal[data-testid=sale-void]');
 const refundWindow = (page: Page) => page.locator('ion-modal[data-testid=sale-refund]');
 
 test.beforeAll(async ({ browser }) => {
-  forgetThePinAndTheApprovals('sale');
-  owner = await ownerAtSales(browser);
-  await createProduct(owner.context, { name: 'E2E Approval states', sku: SKU, price: 450, tax_category_key: 'product.generic' });
-  role = (await ownerPosts<{ key: string }>('/roles', { based_on: 'hub_employee', name: uniqueName('Cashier without voids') })).key;
-  await ownerPosts('/roles/update', { role, states: { 'sale.void_sale': 'off', 'sale.refund_sale': 'approval' } });
-  cashier = await cashiersTill(browser);
-  person = await usernameOf(cashier.context);
-  const till = cashier.context;
+  await cashierWithOwnRole(bench, browser, 'Cashier without voids', { 'sale.void_sale': 'off', 'sale.refund_sale': 'approval' });
+  await createProduct(opened(bench.owner).context, { name: 'E2E Approval states', sku: SKU, price: 450, tax_category_key: 'product.generic' });
+  const till = opened(bench.cashier).context;
   toVoid = await chargeByApi(till, { lines: [{ product: SKU }], payments: [{ method: 'card' }] });
   toRefund = await chargeByApi(till, { lines: [{ product: SKU }], payments: [{ method: 'card' }] });
-  await give(role);
-  await ownerChoosesPin(owner.context);
+  await giveRole(bench, bench.role);
 });
 
-test.afterAll(async () => {
-  if (owner && person) await give('hub_employee');
-  if (owner && role) await ownerPosts('/roles/delete', { role });
-  forgetThePinAndTheApprovals('sale');
-  cleanSales();
-  cleanInventory();
-  restoreDrawer();
-  await leaveTheTill(cashier, owner);
-});
+test.afterAll(() => leaveOwnRole(bench));
 
 test('SALE-F30: the role says no to voids: the till tells it before it begins, and the hub refuses it with nobody asked', async () => {
-  const { page, context } = opened(cashier);
+  const { page, context } = opened(bench.cashier);
   await findSale(page, toVoid);
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
@@ -102,7 +72,7 @@ test('SALE-F30: the role says no to voids: the till tells it before it begins, a
 });
 
 test('SALE-F31: the role refunds with approval: the window says so while it is open, and the owner approves it', async () => {
-  const { page } = opened(cashier);
+  const { page } = opened(bench.cashier);
   await findSale(page, toRefund);
   const modal = refundWindow(page);
   const notice = modal.getByTestId('refund-approval');
@@ -126,7 +96,7 @@ test('SALE-F31: the role refunds with approval: the window says so while it is o
 });
 
 test('BASE-F84: the till follows the role with the screen open, and an open window is refused once it says no', async () => {
-  const { page } = opened(cashier);
+  const { page } = opened(bench.cashier);
   await page.setViewportSize({ width: 1280, height: 860 });
   await findSale(page, toVoid);
   await page.evaluate(() => Object.assign(window, { e2eStillHere: true }));
