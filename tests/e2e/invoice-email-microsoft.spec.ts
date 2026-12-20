@@ -51,8 +51,8 @@ test('a Microsoft account that lost its permission asks to sign in with Microsof
   await pressBarAction(page, 'invoice-document-email');
   const dialog = openDialog(page, 'invoice-email');
   await expect(dialog).toBeVisible();
-  await dialog.locator('[data-testid=invoice-email-to] input').fill('ana.lopez@example.com');
   await choose(page, dialog.locator('[data-testid=invoice-email-from]'), MAILBOX);
+  await dialog.locator('[data-testid=invoice-email-to] input').fill('ana.lopez@example.com');
   await dialog.locator('[data-testid=invoice-email-submit]').click();
 
   const error = dialog.locator('[data-testid=invoice-email-error]');

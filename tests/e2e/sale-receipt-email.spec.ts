@@ -1,7 +1,7 @@
 // flow: SALE-F45 — with Sales' «Send the receipt by email» on, a sale's document window sends the receipt as a PDF by
-// email: its button is its icon alone, beside the printer, at the three sizes; its window proposes the email of the
-// sale's customer and follows the email until the mail server takes it. The stack's mail backend is Django's console
-// one: no real email leaves.
+// email: its button is its icon alone, beside the printer, at the three sizes; its window offers only the people of the
+// business, whoever charges first (never the customer's email, nor one typed: the server refuses one), and follows the
+// email until the mail server takes it. The stack's mail backend is Django's console one: no real email leaves.
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -14,6 +14,7 @@ import { FLEET_SIZES, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { chargeByApi, drawerOff, type SaleOut, stamp } from './sale-helpers';
 import { cleanUpTheReceiptsAfterAll, receiptWindow } from './sale-receipt';
+import { OWNER } from './saas-sign-in';
 import { A } from './stack';
 
 const RUN = stamp();
@@ -40,7 +41,7 @@ cleanUpTheReceiptsAfterAll(() => {
   psql(cardDeletes(`select id from customer_customer where name = '${CUSTOMER}'`).join('; '));
 });
 
-test('SALE-F45: the receipt goes by email to the customer of the sale, from its icon beside the printer', async ({ page, context }) => {
+test('SALE-F45: the receipt goes by email to a person of the business, from its icon beside the printer', async ({ page, context }) => {
   await login(page, A, '/sale/sales');
   await saveSessionForTheSweep(context);
   const sale = await aChargedSale(context);
@@ -60,7 +61,8 @@ test('SALE-F45: the receipt goes by email to the customer of the sale, from its 
   await button.click();
   const dialog = page.locator('ion-modal[data-testid=sale-receipt-email]');
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('[data-testid=sale-receipt-email-to] input')).toHaveValue(ADDRESS);
+  await expect(dialog.locator('ion-select[data-testid=sale-receipt-email-to]')).toHaveJSProperty('value', OWNER.email);
+  await expect(dialog.locator('[data-testid=sale-receipt-email-to] input')).toHaveCount(0);
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
     await expect(dialog.locator('[data-testid=sale-receipt-email-submit]')).toBeInViewport();
@@ -69,7 +71,7 @@ test('SALE-F45: the receipt goes by email to the customer of the sale, from its 
 
   await dialog.locator('[data-testid=sale-receipt-email-submit]').click();
   const state = dialog.locator('[data-testid=sale-receipt-email-state]');
-  await expect(state).toHaveText(`Receipt sent to ${ADDRESS}.`, { timeout: 30_000 });
+  await expect(state).toHaveText(`Receipt sent to ${OWNER.email}.`, { timeout: 30_000 });
   await expect(dialog.locator('[data-testid=sale-receipt-email-done]')).toHaveText('Close');
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
@@ -77,7 +79,21 @@ test('SALE-F45: the receipt goes by email to the customer of the sale, from its 
     await capture(page, `SALE-EMAIL-SENT-${size.label}`);
   }
   const kept = psql(`select status || ' ' || to_address from sale_receiptemail where sale_id = '${sale.id}'`);
-  expect(kept).toBe(`sent ${ADDRESS}`);
+  expect(kept).toBe(`sent ${OWNER.email}`);
+});
+
+test('SALE-F45: the server refuses to send the receipt to an address outside the business', async ({ page, context }) => {
+  await login(page, A, '/sale/sales');
+  const sale = await aChargedSale(context);
+  const refused = await api<{ error: { fields: Record<string, string> } }>(context, A, 'POST', '/sale/sales/email', {
+    sale_id: sale.id,
+    to: ADDRESS,
+  });
+  expect(refused.status).toBe(422);
+  expect(refused.data.error.fields).toEqual({
+    to: "From ERPlora's address the email only goes to someone of the business, who forwards it.",
+  });
+  expect(psql(`select count(*) from sale_receiptemail where sale_id = '${sale.id}'`)).toBe('0');
 });
 
 test('SALE-F45: while the receipt is being sent, the window says only that', async ({ page, context }) => {
@@ -87,22 +103,18 @@ test('SALE-F45: while the receipt is being sent, the window says only that', asy
   // The server takes the email and nothing sends it, so the window stays on «Sending…».
   await page.route('**/api/sale/sales/email', (route) =>
     route.fulfill({
-      json: { id: crypto.randomUUID(), to: ADDRESS, status: 'queued', requested_at: new Date().toISOString(), sent_at: null, reason: '' },
+      json: { id: crypto.randomUUID(), to: OWNER.email, status: 'queued', requested_at: new Date().toISOString(), sent_at: null, reason: '' },
     }),
   );
   await window.locator('[data-testid=sale-document-email]').click();
   const dialog = page.locator('ion-modal[data-testid=sale-receipt-email]');
   const hint = dialog.locator('[data-testid=sale-receipt-email-hint]');
-  const field = dialog.locator('[data-testid=sale-receipt-email-to] input');
-  await expect(field).toHaveValue(ADDRESS);
-  await field.fill('');
-  await expect(hint).toHaveText('Write the email to send it to.');
-  await field.fill(ADDRESS);
+  await expect(dialog.locator('ion-select[data-testid=sale-receipt-email-to]')).toHaveJSProperty('value', OWNER.email);
   await expect(hint).toHaveCount(0);
 
   await dialog.locator('[data-testid=sale-receipt-email-submit]').click();
   const state = dialog.locator('[data-testid=sale-receipt-email-state]');
-  await expect(state).toHaveText(`Sending the receipt to ${ADDRESS}…`);
+  await expect(state).toHaveText(`Sending the receipt to ${OWNER.email}…`);
   for (const size of FLEET_SIZES) {
     await page.setViewportSize(size);
     await expect(state).toBeInViewport();

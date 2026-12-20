@@ -13,6 +13,7 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
 import { a4, cleanInvoices, convertQuote, deleteQuotes, flowShots, issueSheet, openDialog, readyToInvoice } from './invoice-helpers';
+import { OWNER } from './saas-sign-in';
 import { topbar } from './topbar';
 import { stamp } from './sale-helpers';
 
@@ -64,7 +65,7 @@ async function openQuote(page: Page, which: { id: string; number: string }): Pro
   await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toBeVisible();
 }
 
-test('INVOICE-F34 and F37: a draft goes by email to the card’s address and becomes pending', async ({ page }) => {
+test('INVOICE-F34 and F37: a draft goes by email to a person of the business and becomes pending', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/quotes');
   await openQuote(page, draft);
@@ -72,8 +73,8 @@ test('INVOICE-F34 and F37: a draft goes by email to the card’s address and bec
   await expect(sheet.locator('[data-testid=quote-sheet-status]')).toHaveText('Draft');
   await sheet.locator('[data-testid=quote-sheet-email]').click();
   const mail = openDialog(page, 'invoice-email');
-  await expect(mail.locator('[data-testid=invoice-email-to] input')).toHaveValue(ADDRESS);
-  await expect(mail).toContainText(`Quote ${draft.number} goes attached as a PDF`);
+  await expect(mail.locator('ion-select[data-testid=invoice-email-to]')).toHaveJSProperty('value', OWNER.email);
+  await expect(mail).toContainText(`Quote ${draft.number} goes attached as a PDF to the person of the business you choose`);
   await mail.locator('[data-testid=invoice-email-submit]').click();
   await expect(mail).toBeHidden();
   await expect(sheet.locator('[data-testid=quote-sheet-status]')).toHaveText('Pending');
