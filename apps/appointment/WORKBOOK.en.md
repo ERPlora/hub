@@ -213,12 +213,12 @@ need and tap **Save**.
 automatically" and "Offer to book the next appointment when charging one"; **Save** button.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:95e831c0d7a7 -->
+<!-- from WORKBOOK.md sha256:7a388a5fb0ad -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives; under Services and Professional, "Loading services…" / "Loading professionals…"; in the free times of the appointment panel, "Looking for free times…" over grey buttons. |
-| Empty | "No appointments for this day.", "No repeating appointments yet."; with no bookable professionals, "No bookable professionals yet."; in the new appointment, "There are no bookable services yet. Add them in Services.". In the free times: while services, professional or day are missing, "Pick the services, a professional and a day to see the free times."; with no times, "No free times that day for this professional. You can still pick a time."; if the professional does not work that day, that they do not work and "Pick another day or another professional.". |
+| Empty | "No appointments for this day.", "No repeating appointments yet."; with no bookable professionals, "No bookable professionals yet."; in the new appointment, "There are no bookable services yet. Add them in Services." and "There are no bookable professionals yet. Add them in Staff.", which stay while typing; with services or professionals to offer, a text in **Services** or **Professional** that matches none, "No matches". In the free times: while services, professional or day are missing, "Pick the services, a professional and a day to see the free times."; with no times, "No free times that day for this professional. You can still pick a time."; if the professional does not work that day, that they do not work and "Pick another day or another professional.". |
 | Error | The notice of the table, the grid or the free times with "Retry". A refusal of a form shows inside the form, each reason under its field, without losing what was typed, and each refused field loses its reason as soon as that field is corrected, even if another one says the same (hub#888), the pickers too (**Services**, when one is added, and **Professional**, when another one is chosen). A conflict (409) shows above the button and in a notice. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
