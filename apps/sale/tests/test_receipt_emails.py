@@ -366,7 +366,7 @@ def test_a_delivery_takes_only_an_email_nobody_took_and_only_once(left_at, mails
 def test_no_connection_waits_for_the_mail_server(monkeypatch, send):
     steps: list[str] = []
     monkeypatch.setattr(outbound, "release", lambda: steps.append("connection given back"))
-    monkeypatch.setattr(service.business_mail, "send", lambda letter: steps.append(f"mail to {letter.to}"))
+    monkeypatch.setattr(service.business_mail, "send", lambda scope, letter: steps.append(f"mail to {letter.to}"))
     assert kept(send(charge())).status == "sent"
     assert steps == ["connection given back", f"mail to {ANA}"]
 

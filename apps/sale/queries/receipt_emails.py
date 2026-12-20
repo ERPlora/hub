@@ -24,6 +24,7 @@ from apps.sale.queries.receipt_paper import DOCUMENT_PENDING
 from apps.sale.queries.sales import find_sale, visible_sale
 from apps.sale.schemas.receipt_emails import ReceiptEmailListIn, ReceiptEmailListOut, ReceiptEmailResumeIn
 from apps.sale.schemas.sales import SalePrintIn
+from base import business_mail
 from base.business import money_text, paper_date
 from base.operations import business_name
 from base.queries.catalog_images import business_language
@@ -39,6 +40,7 @@ UNCONFIRMED = "sale.email_unconfirmed"
 REASONS = {
     UNAVAILABLE: INVOICE_REASONS["invoice.email_unavailable"],
     "sale.email_refused": INVOICE_REASONS["invoice.email_refused"],
+    "sale.email_not_a_member": INVOICE_REASONS["invoice.email_not_a_member"],
     UNCONFIRMED: INVOICE_REASONS["invoice.email_unconfirmed"],
     NO_REPLY: _(
         "The owner's account has no email to receive the customer's replies. Add one on erplora.com to send receipts."
@@ -107,7 +109,11 @@ def receipt_message(ctx: OperationContext, sale_id: UUID, *, duplicate: bool) ->
 def list_emails(ctx: OperationContext, params: ReceiptEmailListIn) -> dict:
     sale = visible_sale(ctx, params.sale_id, params.sale)
     with translation.override(ctx.language):
-        return {"customer_email": proposed_address(sale), "emails": [email_row(email) for email in sale.emails.all()]}
+        return {
+            "customer_email": proposed_address(sale),
+            "emails": [email_row(email) for email in sale.emails.all()],
+            "recipients": business_mail.recipients(ctx),
+        }
 
 
 def _stuck_at(status: str, waits: dt.timedelta) -> dt.datetime | None:
