@@ -1,10 +1,13 @@
 <script setup lang="ts">
 // «Void «<item>»» (SALE-F20): what voiding a line already sent to the kitchen means, the one-tap reasons
 // (they write the reason), the box to type another, and «Void item» (destructive), which waits for a
-// reason. The page voids it (`sale.order.void_line`); a refusal is read here. Opens blank.
+// reason. Whoever voids with a manager's approval reads so for as long as it is open, as in Sales' «Void» (BASE-F84).
+// The page voids it (`sale.order.void_line`); a refusal is read here. Opens blank.
+import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
+import { useAccess } from '../../../../../base/frontend/lib/use-access';
 import { useT } from '../../composables/useT';
 import PosSheet from './PosSheet.vue';
 
@@ -13,6 +16,7 @@ const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ void: [reason: string] }>();
 
 const t = useT();
+const access = useAccess('sale.void_sale');
 const reason = shallowRef('');
 watch(open, (isOpen) => {
   if (isOpen) reason.value = '';
@@ -41,6 +45,12 @@ const ready = computed(() => reason.value.trim().length > 0);
     >
       {{ $t('sale.pos.voidLineHint') }}
     </p>
+    <InlineFeedback
+      v-if="access === 'approval'"
+      data-testid="pos-void-approval"
+    >
+      {{ $t('sale.void.withApproval') }}
+    </InlineFeedback>
     <div class="pos-sheet-chips">
       <button
         v-for="item in reasons"
