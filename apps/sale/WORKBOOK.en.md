@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:7f1cab0c0031 -->
+<!-- from WORKBOOK.md sha256:87fb8801a2c5 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -137,7 +137,7 @@ or with the phone's back button. Two areas:
   long; if they do not all fit, the strip slides and, from the moment it opens, fades the edge that hides
   more), the magnifier that opens the search ("Search product…", by name or SKU, each article with its price
   and, when it is not for one unit, the quantity it is for, "€32.00 / kg"; with Services it also searches its
-  services), the microphone key ("Speak") and the grid: articles with their initials, their price and, when it
+  services) and the grid: articles with their initials, their price and, when it
   is not for one unit, the quantity it is for ("kg", "100 g") (what is sold out, greyed with "Sold out"), and
   at the end the "Open price" tile. In
   "Services", each service with its initials, its duration and its price ("From", "Hourly", "Variable" or
@@ -156,16 +156,8 @@ or with the phone's back button. Two areas:
   takes two lines at most (a longer one ends in "…"); on a very narrow phone, the button keeps only its
   icon and the customer chip in the heading already names them.
 
-**Speak** (the strip's microphone key; only for whoever may use the assistant and where the browser
-recognises speech; only the icon, called "Speak"): press it and speak. While it listens it turns red, changes to the stop
-icon, is called "Stop" and "Listening…" shows
-underneath; press it again to finish (it stops by itself after two minutes). Each sentence
-lands in the assistant's box, after whatever had been written, and its panel opens:
-the person reads what was understood, corrects it if needed and sends it themselves. **Nothing is sent
-by itself**, and whatever it asks for goes through the confirmation card like any other request to the
-assistant. Offline the key shows switched off and, when pressed, says "No
-connection: talking to the assistant needs the internet.". With the assistant open alongside on a
-tablet, the catalog stays alone and the check becomes the floating button's drawer, as on a phone.
+With the assistant open alongside on a tablet, the catalog stays alone and the check becomes the floating
+button's drawer, as on a phone.
 
 **The phone's back button** (in the installed Android app) first closes what is open on top, one at a
 time and starting from the last thing opened (a sheet, "Open checks", the check's drawer, the ⋮ menu),
@@ -296,7 +288,7 @@ settings…"; error: "Could not load settings." with "Retry"; without permission
 by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:dad3e960a43e -->
+<!-- from WORKBOOK.md sha256:804af896410f -->
 
 | State | What the person sees |
 |---|---|
@@ -306,7 +298,6 @@ by its address, "No access" (BASE-F118).
 | Reconnecting | What is painted stays; a band warns "Reconnecting…" until the connection is back. It shows as soon as the device loses its network or the live connection drops; in **Sell**, above the grid of articles. |
 | No connection (Sell) | What is tapped and does not reach the server (an article, "Charge" with the order still to send, a change to the check) does nothing and says so: "Could not connect to the server. Check your connection and try again in a few seconds.". Once the connection is back, the check is as it was. |
 | App inactive (`app_inactive`) | "This app is not active in this business". |
-| Speaking (Sell) | The microphone key, red, changes to the stop icon and is called "Stop"; "Listening…" shows underneath. A notice says what fails: no voice, "Nothing was heard. Try again closer to the microphone."; with the microphone denied, "Microphone access is blocked. Allow it in your browser to speak."; if the recognition fails, "The audio could not be transcribed. Try again."; offline, "No connection: talking to the assistant needs the internet.". In the installed app the key does not show. |
 | No permission | What they cannot do does not show: without the permission to charge, the foot of the check has no "Charge" and its lines are not marked to charge them apart, and the check is built, sent to the kitchen and parked for someone else to charge; if their role changes with **Sell** open, "Charge" goes at once. If it arrives through another door, or the charge window was already open when their role changed, the notice names the permission by what its switch in the role says, "You don't have permission to “Take payments”.", with no "Retry", and goes as soon as they are given it back. What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
 
 ## Unsaved changes on Android
@@ -964,7 +955,7 @@ buttons.
 Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F05, ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
-<!-- from WORKBOOK.md sha256:13df91c98a1a -->
+<!-- from WORKBOOK.md sha256:92516901bef5 -->
 Status: done
 Vertical: restaurant
 Actor: employee (send), manager (void; the cashier, with a manager's approval)
@@ -988,14 +979,16 @@ Steps:
    refuses it, nothing is charged and it says why.
 4. A sent line is locked: no quantity, no note, no discount. It can still be comped with its gift: it
    stays on the check at 0 and the kitchen gets nothing new.
-5. To take off a dish already sent, press ⊗ "Void this item" on its line: "Void «Croquettes»" opens with
-   "It was already sent to the kitchen. It comes off the check and the reason is kept. A manager has to
-   approve it.", the one-tap reasons ("Ordered by mistake", "Customer changed their mind", "Sold out",
-   "Entered twice") and "Or write the reason…". "Void item" cannot be pressed without a reason.
-6. If you do not have the permission to void, pressing "Void item" opens "An approval is needed" on top
-   with "Approving: Void an item already sent to the kitchen": a manager approves it with their PIN (or
-   their badge) on that same device. "Cancel" keeps the line and the sheet says "This needs a
-   manager's approval.".
+5. To take off a dish already sent, press ⊗ "Void this item" on its line. If your own role says "No", "Your role does
+   not let you void an item already sent. Ask a manager to do it." shows and nothing opens. Otherwise "Void
+   «Croquettes»" opens with "It was already sent to the kitchen. It comes off the check and the reason is kept.", the
+   one-tap reasons ("Ordered by mistake", "Customer changed their mind", "Sold out", "Entered twice") and "Or write
+   the reason…". If your role voids "With approval", the sheet says so while it is open: "A manager will have to
+   approve this void.". "Void item" cannot be pressed without a reason.
+6. If your role voids "With approval", pressing "Void item" opens "An approval is needed" on top with "Approving: Void
+   an item already sent to the kitchen": a manager approves it with their PIN (or their badge) on that same device.
+   Whoever holds the permission is not asked, and whoever their role says "No" to is not asked either: no PIN lets
+   them void. "Cancel" keeps the line and the sheet says "This needs a manager's approval.".
 7. The line comes off the check, the total goes down and the line keeps the reason, who authorized it
    and when.
 8. To follow what was sent, in "Check" press "Tickets · N", next to the header of what was sent: "Order
@@ -1873,10 +1866,10 @@ Involved: SALE-F29, SALE-F34, CUSTOMER-F16
 | The POS settings: the same for both businesses | F34 and every charge flow |
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:35994aaad893 -->
+<!-- from WORKBOOK.md sha256:ca4413528f9c -->
 
-Everything can be asked for through the screens, the assistant (by voice or by text, with the person's
-own session) and the API, with the same rules and the same permissions. Designed for voice: a product is
+Everything can be asked for through the screens, the assistant (with the person's own session) and the API,
+with the same rules and the same permissions. Designed for asking in words: a product is
 named by its id, its SKU or its name; a customer by their id or their name and, for whoever sees the
 customers' contact details, also by their phone or their email (to whoever does not see them, those words
 only match a name: 404 `customer.customer_unavailable`, BASE-F119); a sale by its id or its number; a
@@ -1947,7 +1940,7 @@ The sales, the figures, the checks, the charge preview, the payment methods, the
 the quick notes and what is refundable can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:83cc3ec940e8 -->
+<!-- from WORKBOOK.md sha256:b8abf732fa4e -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1966,7 +1959,7 @@ the quick notes and what is refundable can be followed live.
 | Adds a menu from Menus and combos to a check, with what was picked in each course; Menus checks the choice and sets the price | build the check | F12, F40, F42 | `sale.order.add_combo_line` |
 | Pays a service line with one of the client's vouchers (holds the session) | build the check and spend sessions | F27 | `sale.order.apply_voucher` |
 | Undoes a line's voucher (releases the session) | build the check and spend sessions | F27 | `sale.order.remove_voucher` |
-| Adds an open-price line | open price | F09 | `sale.order.add_open_line` |
+| Adds an open-price line; one marked as a service, such as the delivery charge of a delivery order, is charged the same but does not go to the kitchen | open price | F09 | `sale.order.add_open_line` |
 | Changes a line's quantity, comp or note | build the check | F01, F10, F13, F15 | `sale.order.update_line` |
 | Changes whose line it is | build the check | F16 | `sale.order.set_line_staff` |
 | Says who serves an open check (or "me"): the kitchen order carries their name and the sale is theirs | build the check | F16 | `sale.order.set_staff` |
@@ -2068,7 +2061,7 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:35f9e308b837 -->
+<!-- from WORKBOOK.md sha256:639a7e970603 -->
 
 | App | What for | Service |
 |---|---|---|
@@ -2079,7 +2072,7 @@ the quick notes and what is refundable can be followed live.
 | Cash register | Does not react to notices: it reads the sales, voids and refunds of each shift (it requires it); Sales asks it whether the cash register is open | `Sale`, `Refund`, `sale.order.list` |
 | Appointments | Marks a sale's appointment as charged and undoes it when it is voided; opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
-| Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08). A pickup or delivery order opens its own check with that origin and sends it to the kitchen for takeaway or delivery; the delivery one adds its zone's "Delivery" line at an open price (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
+| Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08). A pickup or delivery order opens its own check with that origin and sends it to the kitchen for takeaway or delivery; the delivery one adds its zone's "Delivery" line at an open price, as a service that does not go to the kitchen (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Kitchen | Opens the kitchen order of each round sent and brings it up to date when the check is charged in full, voided or one of its lines is voided (KITCHEN-F05, KITCHEN-F27 to KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
 | Reports | Reads the sales and their lines, with the permissions of whoever asks, to calculate its blocks (REPORTS-F01) | `sale.sale.list`, `sale.sale_line.list` |
 

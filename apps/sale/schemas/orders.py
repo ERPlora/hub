@@ -8,6 +8,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
+from pydantic.json_schema import SkipJsonSchema
 
 from apps.sale.schemas.fields import (
     A_BOOKING,
@@ -104,6 +105,10 @@ class OrderAddLineIn(ProductLineIn):
 
 class OrderAddOpenLineIn(OpenLineFields):
     order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
+    # Out of the schema the assistant, the API docs and the automation editor read: only another module sends it.
+    is_service: SkipJsonSchema[bool] = Field(
+        False, description="True for a charge that is not cooked, such as a delivery charge: the kitchen never gets it."
+    )
 
 
 class OrderAddServiceLineIn(ServiceLineFields):

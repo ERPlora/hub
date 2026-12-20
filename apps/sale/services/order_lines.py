@@ -120,6 +120,7 @@ def add_line(ctx: OperationContext, data: OrderAddLineIn) -> dict:
 def add_open_line(ctx: OperationContext, data: OrderAddOpenLineIn) -> dict:
     find_order(data.order_id)
     line = freeze_open_line(ctx, data)
+    line.is_service = data.is_service
     hold_departments([(data, line)])
     order = _open_order(data.order_id)
     _save_lines(order, [line])

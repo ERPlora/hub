@@ -1,6 +1,5 @@
 // The Hub's configuration of the shared assistant (`@erplora/ui/components`, `configureAssistant`, done in main.ts):
-// a turn goes to `base.assistant.turn`'s route; the allowance and a report go through base's operations (a dictation is
-// heard by the browser itself and an answer is read by the device: no speech passes through the Hub);
+// a turn goes to `base.assistant.turn`'s route; the allowance and a report go through base's operations;
 // whoever sees the Home uses it and whoever administers the business upgrades the plan, on erplora.com's page the
 // Home's block gives; the verbs of the writes and the platform's screens are base's catalogue (the server's guardrail
 // keeps them complete: base/tests/test_assistant.py); a write a manager must approve goes through the managers'
@@ -87,10 +86,8 @@ describe('HUB_ASSISTANT: where things go', () => {
   });
 });
 
-describe('HUB_ASSISTANT: no speech through the Hub', () => {
-  it('a dictation is heard by the browser and an answer is read by the device: the Hub gives the panel no dictation and no voice', () => {
-    expect(HUB_ASSISTANT).not.toHaveProperty('transcribe');
-    expect(HUB_ASSISTANT).not.toHaveProperty('speak');
+describe('HUB_ASSISTANT: at boot', () => {
+  it("a business's hub boots the panel with the Hub's configuration as it is", () => {
     expect(hubAssistant(spaDocument('es'))).toBe(HUB_ASSISTANT);
   });
 });

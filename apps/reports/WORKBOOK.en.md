@@ -29,12 +29,12 @@ and for whoever runs the business.
 - **A block can go to Home** as one more panel.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:63248d7b7492 -->
+<!-- from WORKBOOK.md sha256:638d4adacb11 -->
 
 - The **owner**, the **administrator** and the **manager** ask for blocks, save reports, open them, export them and put
   blocks on Home, each with the data their role sees.
 - The **employee** does not see Reports; the owner can give it to them in their role.
-- The **assistant** (by voice or by text, with the session of whoever speaks) tells which reports are saved: "what
+- The **assistant** (with the session of whoever asks) tells which reports are saved: "what
   reports do I have?". Charts are asked for inside the notebook, and reports are renamed, duplicated and deleted from
   their row.
 
@@ -81,7 +81,7 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0f6a6b7e1f9e -->
+<!-- from WORKBOOK.md sha256:19ac10dc41ef -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
 list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
@@ -90,7 +90,7 @@ calculates all the blocks again, **Export as PDF** and **Export as Excel**. A sa
 bar, **Copy link** (just the icon; on the phone, inside the "⋮") copies it and says "Link copied"; a notebook not saved
 yet, which is only its own person's, does not carry it.
 
-At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, up to
+At the bottom, the box "What do you want to see?". With the notebook empty, up to
 three suggested questions come out above it: those for the starting data if it came from a list and, if not, those for
 all the data you can see; tapping one asks for it.
 
@@ -181,7 +181,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:bd9ee354536b -->
+<!-- from WORKBOOK.md sha256:6a36e7be7aed -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -191,10 +191,8 @@ Steps:
    starting data and nothing to choose first, with three suggested questions for all the data they can see: "How much
    did I sell this month?", "Which products sell the most and which the least?", "At what times do I sell most?";
    without permission to see the sales, those for what they do see.
-2. Write in "What do you want to see?" what they want, in their own words or by voice, or tap a suggested one. By
-   voice, they press the box's microphone, the same "Dictate by voice" as the assistant's (it only shows where the
-   browser recognises speech; not in the installed app): while it listens it turns red and is called "Stop recording",
-   and each sentence heard lands in the box after what was written. It is not asked by itself: the person reviews it
+2. Write in "What do you want to see?" what they want, in their own words, or tap a suggested one. To speak instead
+   of writing, the device keyboard's microphone writes in the box; it is not asked by itself: the person reviews it
    and presses **Ask**.
 3. While the assistant decides what to calculate, its wait shows: three blinking dots where the block will come
    out, with no steps. As soon as the calculation starts, the new block appears with its steps: "Looking up your
@@ -219,11 +217,8 @@ without a block, the notebook says so under what was asked, "That question did n
 try one of these:", with the suggested questions and **Retry**, which asks it again and spends another message. If
 the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**. With the month's messages spent, "You have used your
 plan's assistant messages this month." with **See plans**. Offline or with the assistant down, its usual notice with
-**Retry**. When dictating, in a notice above the box: with the microphone refused, "Microphone access is blocked. Allow
-it in your browser to dictate."; with no voice, "Nothing was heard. Try again closer to the microphone."; if the
-recognition fails, "The audio could not be transcribed. Try again."; and offline, "No connection: dictating needs the
-internet.", without listening. The notice goes with the next press.
-Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F94, BASE-F104, BASE-F106
+**Retry**.
+Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
 <!-- from WORKBOOK.md sha256:6b3675b40dfc -->
@@ -448,10 +443,10 @@ changes.
 Involved: REPORTS-F01, REPORTS-F08
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:9c8ab65b5d3d -->
+<!-- from WORKBOOK.md sha256:0c1717b9e2c3 -->
 
 Everything can be asked for through the screen and the API, with the same rules and permissions. The usual assistant
-(by voice or by text, with the session of whoever speaks) can be asked which reports are saved; asking for and
+(with the session of whoever asks) can be asked which reports are saved; asking for and
 calculating blocks is done in the notebook, where the assistant uses the tools the notebook offers it while it is open.
 
 ### What it offers: queries

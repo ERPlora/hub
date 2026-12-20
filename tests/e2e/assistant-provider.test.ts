@@ -450,17 +450,12 @@ describe('startProvider', () => {
   });
   afterAll(() => provider.close());
 
-  it('serves the models, a streamed answer and a dictation, and records what came', async () => {
+  it('serves the models and a streamed answer, and records what came', async () => {
     const models = JSON.parse((await call(`${provider.url}/models`)).text) as { data: { id: string }[] };
     expect(models.data.map((model) => model.id)).toEqual(['gpt-e2e-large', 'gpt-e2e-mini']);
     const stream = await call(`${provider.url}/chat/completions`, 'POST', JSON.stringify({ messages: [user('hola')], stream: true }));
     expect(stream.type).toBe('text/event-stream');
     expect(stream.text.trim().endsWith('data: [DONE]')).toBe(true);
     expect(provider.seen.map((s) => s.path)).toEqual(['/v1/models', '/v1/chat/completions']);
-  });
-
-  it('has no door to turn a recording into words: the browser itself recognises what is dictated', async () => {
-    const dictated = await call(`${provider.url}/audio/transcriptions`, 'POST', 'audio');
-    expect(dictated.status).toBe(404);
   });
 });

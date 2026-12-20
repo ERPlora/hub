@@ -17,12 +17,11 @@ contra `@erplora/ui` `667b7fb`: no ha llegado ninguna de las tres.
 
 ## Iconos del cuadro del asistente en el registro del shell (`packages/ui/src/shell/icons.ts`)
 
-- **Qué**: registrar en `icons.ts` los cuatro iconos del cuadro del asistente (APP-BASE-9), de Lucide como los
-  demás que no son de Ionicons: `lucide:paperclip` («Adjuntar un archivo»), `lucide:mic` («Dictar por voz»),
-  `lucide:square` («Detener» y «Detener la grabación») y `lucide:volume-2` («Leer en voz alta»).
+- **Qué**: registrar en `icons.ts` los dos iconos del cuadro del asistente (APP-BASE-9), de Lucide como los
+  demás que no son de Ionicons: `lucide:paperclip` («Adjuntar un archivo») y `lucide:square` («Detener»).
 - **Hoy**: el chat del asistente ya vive en `@erplora/ui` (`packages/ui/src/components/Assistant/`, 2026-10-30);
   `icons.ts` de esa carpeta los hornea igual que el shell (`~icons/lucide/*`, sin red) como `ASSISTANT_ICONS`, que
-  pintan `AssistantComposer.vue`, `AssistantMessage.vue` y la tecla «Hablar» de `sale` con `ion-icon :src`.
+  pinta `AssistantComposer.vue` con `ion-icon :src`.
 - Al llegar: cambiar esos `ion-icon` por `HubIcon name="lucide:…"` y borrar `ASSISTANT_ICONS` y su test.
 
 ## `useI18n` en `@erplora/ui/shell`

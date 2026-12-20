@@ -1,10 +1,10 @@
 """What the Hub's log says when erplora.com's assistant does not answer (BASE-F94, BASE-F106).
 
-The panel says every failure in a few words of its own («The assistant is not available right now…», «The audio could
-not be transcribed…»), so the reason lives only in the log: each failed call to the gateway leaves one line with its
-door, the business, the HTTP status and the gateway's code — or that it never got there, and how. Never what the
-person said, dictated or was answered. On 30/10 a production without providers answered 503 ``assistant.no_model``
-and ``assistant.provider_not_configured`` to every turn and dictation, and the Hub said nothing of it.
+The panel says every failure in a few words of its own («The assistant is not available right now…»), so the reason
+lives only in the log: each failed call to the gateway leaves one line with its door, the business, the HTTP status and
+the gateway's code — or that it never got there, and how. Never what the person said or was answered. On 30/10 a
+production without providers answered 503 ``assistant.no_model`` and ``assistant.provider_not_configured`` to every
+turn, and the Hub said nothing of it.
 """
 
 import asyncio

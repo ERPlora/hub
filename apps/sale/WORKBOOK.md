@@ -139,7 +139,7 @@ cierra tocando fuera, con Esc o con el botón atrás del móvil. Dos zonas:
   largo; si no caben todas, la tira se desliza y, desde que se abre, difumina el borde que esconde más),
   la lupa que abre el buscador («Buscar producto…», por nombre o SKU, cada artículo con su precio y, si no es
   por una unidad, la cantidad a la que se refiere, «32,00 € / kg»; con Servicios busca también sus
-  servicios), la tecla del micrófono («Hablar») y la rejilla: artículos con sus iniciales, su precio y, si no
+  servicios) y la rejilla: artículos con sus iniciales, su precio y, si no
   es por una unidad, la cantidad a la que se refiere («kg», «100 g») (lo agotado, en gris con «Agotado»), y al
   final la baldosa «Precio libre». En «Servicios», cada
   servicio con sus iniciales, su duración y su precio («Desde», «Por hora», «Variable» o «Gratis» si no es
@@ -159,15 +159,8 @@ cierra tocando fuera, con Esc o con el botón atrás del móvil. Dos zonas:
   en «…»); en un teléfono muy estrecho, el botón se queda en su icono y el chip de cliente de la
   cabecera ya lo nombra.
 
-**Hablar** (la tecla del micrófono de la tira; solo a quien puede usar el asistente y donde el navegador
-reconoce la voz; solo el icono, que se llama «Hablar»): púlsala y habla. Mientras escucha se pone roja,
-cambia al icono de parar, se llama «Parar» y debajo sale
-«Escuchando…»; vuelve a pulsarla para terminar (a los dos minutos para sola). Cada frase cae en el cuadro
-del asistente, detrás de lo que hubiera escrito, y su panel se abre: la
-persona lee lo que se ha entendido, lo corrige si hace falta y lo envía ella. **Nada se envía solo**, y
-lo que pida pasa por la tarjeta de confirmación como cualquier otra petición del asistente. Sin conexión la tecla sale apagada y, al pulsarla, dice «Sin conexión: para hablar con el
-asistente hace falta internet.». Con el asistente abierto al lado en una tableta, el catálogo se queda
-solo y la cuenta pasa a ser el cajón del botón flotante, como en el móvil.
+Con el asistente abierto al lado en una tableta, el catálogo se queda solo y la cuenta pasa a ser el cajón
+del botón flotante, como en el móvil.
 
 **El botón atrás del móvil** (en la app instalada de Android) cierra primero lo que está abierto encima,
 de uno en uno y empezando por lo último que se abrió (una hoja, «Cuentas abiertas», el cajón de la cuenta,
@@ -292,7 +285,6 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. Sale en cuanto el dispositivo se queda sin red o se corta la conexión en vivo; en **Vender**, encima de la rejilla de artículos. |
 | Sin conexión (Vender) | Lo que se toca y no llega al servidor (un artículo, «Cobrar» con la comanda por enviar, un cambio de la cuenta) no hace nada y lo dice: «No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.». Al volver la conexión, la cuenta sigue como estaba. |
 | App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
-| Hablando (Vender) | La tecla del micrófono, roja, pasa al icono de parar y se llama «Parar»; debajo sale «Escuchando…». Un aviso dice lo que falla: sin voz, «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; con el micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para hablar.»; si el reconocimiento falla, «No se ha podido transcribir el audio. Inténtalo de nuevo.»; sin conexión, «Sin conexión: para hablar con el asistente hace falta internet.». En la app instalada la tecla no sale. |
 | Sin permiso | No aparece lo que no puede hacer: sin permiso para cobrar, el pie de la cuenta no tiene «Cobrar» ni sus líneas se marcan para cobrarlas aparte, y la cuenta se monta, se envía a cocina y se aparca para que la cobre otra persona; si su rol cambia con **Vender** abierto, «Cobrar» se va al momento. Si llega por otra puerta, o la ventana de cobro ya estaba abierta cuando cambió su rol, el aviso nombra el permiso con lo que dice su interruptor en el rol, «No tienes permiso para «Cobrar».», sin «Reintentar», y se va en cuanto se lo devuelven. Lo que un responsable puede aprobar con su PIN (anular y devolver una venta, anular una línea enviada, eliminar una cuenta con algo pedido, el precio libre y los descuentos por encima del máximo) sí aparece y, al pulsarlo, pide «Hace falta una aprobación». |
 
 ## Cambios sin guardar en Android
@@ -940,15 +932,16 @@ Pasos:
    ronda nueva antes de cobrar, y si Cocina lo rechaza, no se cobra nada y se dice por qué.
 4. Una línea enviada queda bloqueada: ni cantidad, ni nota, ni descuento. Sí se puede invitar con su
    regalo: se queda en la cuenta a 0 y a cocina no le llega nada nuevo.
-5. Para quitar un plato ya enviado, pulsa ⊗ «Anular este artículo» en su línea: se abre «Anular
-   «Croquetas»» con «Ya se envió a cocina. Sale de la cuenta y se guarda el motivo. Tiene que
-   autorizarlo un responsable.», los motivos de un toque («Error al pedir», «El cliente lo cambia»,
-   «Agotado», «Pedido dos veces») y «O escribe el motivo…». «Anular artículo» no se puede pulsar sin
-   motivo.
-6. Si no tienes el permiso de anular, al pulsar «Anular artículo» sale encima «Hace falta una aprobación»
-   con «Se aprueba: Anular un artículo ya enviado a cocina»: un responsable la aprueba con su PIN (o su
-   placa) en ese mismo dispositivo. «Cancelar» deja la línea y la hoja dice «Esto necesita la
-   aprobación de un encargado.».
+5. Para quitar un plato ya enviado, pulsa ⊗ «Anular este artículo» en su línea. Si tu rol propio dice «No», sale «Tu
+   rol no permite anular un artículo ya enviado. Pídeselo a un encargado.» y no se abre nada. Si no, se abre «Anular
+   «Croquetas»» con «Ya se envió a cocina. Sale de la cuenta y se guarda el motivo.», los motivos de un toque («Error
+   al pedir», «El cliente lo cambia», «Agotado», «Pedido dos veces») y «O escribe el motivo…». Si tu rol anula «Con
+   aprobación», la hoja lo dice mientras está abierta: «Un encargado tendrá que aprobar esta anulación.». «Anular
+   artículo» no se puede pulsar sin motivo.
+6. Si tu rol anula «Con aprobación», al pulsar «Anular artículo» sale encima «Hace falta una aprobación» con «Se
+   aprueba: Anular un artículo ya enviado a cocina»: un responsable la aprueba con su PIN (o su placa) en ese mismo
+   dispositivo. Quien tiene el permiso no ve esta pregunta, y a quien su rol le dice «No» tampoco le sale: no hay PIN
+   que lo deje anular. «Cancelar» deja la línea y la hoja dice «Esto necesita la aprobación de un encargado.».
 7. La línea sale de la cuenta, el total baja y la línea guarda el motivo, quién lo autorizó y cuándo.
 8. Para seguir lo enviado, en «Cuenta» pulsa «Comandas · N», junto a la cabecera de lo enviado: se abre
    «Comandas de la cuenta», una tarjeta por ronda (la más reciente arriba) con su estado en cocina, y desde
@@ -1793,8 +1786,8 @@ Implicados: SALE-F29, SALE-F34, CUSTOMER-F16
 
 ## Servicios: lo que entra y lo que sale
 
-Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de la propia
-persona) y la API, con las mismas reglas y los mismos permisos. Pensado para la voz: un producto se
+Todo se puede pedir por las pantallas, el asistente (con la sesión de la propia persona) y la API, con
+las mismas reglas y los mismos permisos. Pensado para pedirlo con palabras: un producto se
 nombra por su id, su SKU o su nombre; un cliente por su id o su nombre y, quien ve el contacto de los
 clientes, también por su teléfono o su email (a quien no lo ve, esas palabras solo le casan con un
 nombre: 404 `customer.customer_unavailable`, BASE-F119); una venta por su id o su número; una sección
@@ -1880,7 +1873,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Añade un menú de Menús y combos a una cuenta, con lo elegido en cada plato; Menús comprueba la elección y pone el precio | montar la cuenta | F12, F40, F42 | `sale.order.add_combo_line` |
 | Paga una línea de servicio con un bono de la clienta (reserva la sesión) | montar la cuenta y gastar sesiones | F27 | `sale.order.apply_voucher` |
 | Deshace el bono de una línea (suelta la sesión) | montar la cuenta y gastar sesiones | F27 | `sale.order.remove_voucher` |
-| Añade una línea a precio libre | precio libre | F09 | `sale.order.add_open_line` |
+| Añade una línea a precio libre; la que se marca como servicio, como el envío de un encargo a domicilio, se cobra igual pero no va a cocina | precio libre | F09 | `sale.order.add_open_line` |
 | Cambia la cantidad, la invitación o la nota de una línea | montar la cuenta | F01, F10, F13, F15 | `sale.order.update_line` |
 | Cambia de quién es una línea | montar la cuenta | F16 | `sale.order.set_line_staff` |
 | Dice quién atiende una cuenta abierta (o «yo»): la comanda lleva su nombre y la venta es suya | montar la cuenta | F16 | `sale.order.set_staff` |
@@ -1989,7 +1982,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Caja | No reacciona a avisos: lee las ventas, anulaciones y devoluciones de cada turno (la requiere); Ventas le pregunta si la caja está abierta | `Sale`, `Refund`, `sale.order.list` |
 | Citas | Marca cobrada la cita de una venta y lo deshace al anularla; abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
-| Pedidos online | Pone en la cuenta de una mesa lo que el cliente pide desde su móvil y lo manda a cocina para comer en el local; la cuenta que abre su pedido, por Mesas, lleva el origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08). Un encargo para recoger o a domicilio abre su propia cuenta con ese origen y la manda a cocina para llevar o a domicilio; el de a domicilio suma la línea «Envío» de su zona a precio libre (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
+| Pedidos online | Pone en la cuenta de una mesa lo que el cliente pide desde su móvil y lo manda a cocina para comer en el local; la cuenta que abre su pedido, por Mesas, lleva el origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08). Un encargo para recoger o a domicilio abre su propia cuenta con ese origen y la manda a cocina para llevar o a domicilio; el de a domicilio suma la línea «Envío» de su zona a precio libre, como un servicio que no va a cocina (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Cocina | Abre la comanda de cada ronda enviada y la pone al día cuando la cuenta se cobra entera, se anula o se anula una de sus líneas (KITCHEN-F05, KITCHEN-F27 a KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
 | Informes | Lee las ventas y sus líneas, con los permisos de quien pide, para calcular sus bloques (REPORTS-F01) | `sale.sale.list`, `sale.sale_line.list` |
 
@@ -2330,21 +2323,9 @@ es una línea.
   líneas de una cuenta nueva, de un cobro o de un menú las dice `assistant_lines.py` con la lectura de la marca de
   cada dato. Junto al id por el que la escritura toma su registro, la tarjeta no lee ni enseña las palabras
   (`unless`).
-- **La tecla «Hablar»** (`frontend/components/pos/SpeakKey.vue`; PLAN §30 punto 4,
-  PLAN-HUB §8): sin operación propia ni dictado propio; usa el del asistente de la plataforma,
-  `useDictation` del chat compartido de `@erplora/ui/components` (PLAN-HUB §18): el reconocimiento de
-  voz del navegador, un dictado por pulsación, dos minutos, el texto a `state.draft` del
-  asistente y su panel abierto, y el dictado tirado al salir del TPV. La tecla solo dice cada motivo de `onProblem`
-  con su texto, `sale.pos.speak.<motivo>` (`denied`, `empty` y `failed`, este en rojo), y guarda su propia
-  guardia de sin conexión, que la deja gris (el dictado de base solo rechaza la pulsación): `aria-disabled` con
-  su motivo y, si se para un dictado sin conexión, `cancel()` de base lo tira. Se ve con `base.view_home` (el permiso del
-  botón del asistente) y un navegador que reconoce la voz (`available` de base); los iconos
-  son los del asistente (`assistant-icons.ts`). El TPV pasa a la disposición del
-  móvil también cuando su propia caja mide menos de 700 px (`NARROW_TILL` de `useTillLayout.ts`): el panel
-  acoplado desde 768 px dejaba la columna del catálogo en unos 90 px en una tableta de 834. Tests:
-  `SpeakKey.test.ts`, `PosPage.phone.test.ts` y las e2e `tests/e2e/sale-speak.spec.ts` y
-  `tests/e2e/sale-speak-microphone.spec.ts` (el micrófono denegado, con el reconocimiento de voz que las e2e ponen
-  en la página, `@erplora/ui/testing/speech`).
+- **El TPV junto al asistente**: pasa a la disposición del móvil también cuando su propia caja mide menos de
+  700 px (`NARROW_TILL` de `useTillLayout.ts`): el panel acoplado desde 768 px dejaba la columna del catálogo en
+  unos 90 px en una tableta de 834. Tests: `PosPage.phone.test.ts`.
 - **El atrás del sistema** (BASE-F05, hub#302): las hojas de Ionic
   (`ion-modal`, como `PosSheet`) las cierra la shell; las capas propias del TPV, que la shell no ve —el menú ⋮
   (`ScreenMenu.vue`), «Cuentas abiertas» (`OpenChecksPopover`, abierto desde `PosCart.vue`) y el cajón de la cuenta
@@ -2372,7 +2353,7 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
   otra pestaña de la tira (los menús y los servicios de «Todos», «Servicios») se queda en la misma rejilla, oculto.
   El buscador de productos y el de mesas buscan en el servidor; el total de la cuenta y el importe del cobro son los que calcula el servidor. El cajón del
   móvil deja la barra y el pie a la vista también en un teléfono de 320×568, y el botón de cliente se queda en su
-  icono en uno de 320 px (hub#630). La tecla «Hablar» confirma lo pedido como BASE-F94 y BASE-F97.
+  icono en uno de 320 px (hub#630).
 - **Cobro**: la fila de «Entregado» tiene alto fijo y las teclas no se mueven bajo el dedo (hub#456). La fila que
   otra app añade al cobro (la propina, SALE-F39) la monta `CheckoutSteps.vue` por el nombre de su componente, con el
   contrato de `lib/checkout/steps.ts`; al repartir el cobro sigue montada para el cobro que se está tomando, y cada
