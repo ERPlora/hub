@@ -137,6 +137,7 @@ test('TIP-F12: the owner pays the cook his share another way from «To pay», an
   await expect(page.locator('[data-testid=tip-payout-error]')).toHaveCount(0);
   await amount.locator('input').fill('2');
   await expect(amount).not.toHaveClass(/ion-invalid/);
+  await afterADoubleTap(page);
   await page.locator('[data-testid=tip-payout-submit]').click();
   await expect(amount).toBeHidden();
 

@@ -86,6 +86,9 @@ describe('PayoutModal', () => {
     await s.typeAmount('12.50');
     expect(said()).toEqual(['', null]);
     expect(s.payouts()).toHaveLength(1);
+    s.answer(201, { id: 'p1', member_id: 'm-bea', amount: 1250, way: 'other', left: 0 });
+    await s.submit();
+    expect(s.payouts()).toHaveLength(2);
   });
 
   it('opened again, it starts clean: no refusal, all that is pending and in cash', async () => {
