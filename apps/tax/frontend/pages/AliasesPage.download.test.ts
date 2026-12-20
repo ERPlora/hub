@@ -1,5 +1,6 @@
 // The aliases' list hands its table the query it reads with (BASE-F138, REPORTS-F09): «Download» reads every alias with
-// the search, the filters and the order the list has set, never its page, and writes its source in the person's words.
+// the search, the filters and the order the list has set, never its page; the file names each category, as the list
+// does, and writes its source in the person's words.
 import { DataTable } from '@erplora/ui/components';
 import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
@@ -30,10 +31,11 @@ describe('AliasesPage: the query of the list', () => {
     });
   });
 
-  it('downloads the source of each alias in the person’s words', async () => {
+  it('downloads the name of each category, as the list shows it, and the source of each alias in the person’s words', async () => {
     const s = await setup();
     const request = await downloadList(s.wrapper, 'xlsx');
     expect(s.exportList).toHaveBeenCalledWith(request);
+    expect(request.columns.find((column) => column.label === 'Category')).toEqual({ key: 'tax_category_name', label: 'Category' });
     expect(request.columns.find((column) => column.key === 'source')?.options).toEqual({ shipped: 'Shipped', learned: 'Learned' });
   });
 });

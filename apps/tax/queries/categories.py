@@ -23,15 +23,16 @@ CATEGORY_NOT_FOUND = _("This tax category does not exist.")
 STATUS_FILTERS = {"active": {"is_active": True}, "inactive": {"is_active": False}, "all": {}}
 
 
-def _translated(field_name: str, attribute: str) -> Case:
+def shown_text(attribute: str, via: str = "") -> Case:
     """``display_name`` / ``display_description`` in SQL, in the active language, so that a filter or
-    a sort reads what the column shows. A factory category reads its label; an own one, its text."""
+    a sort reads what the column shows. A factory category reads its label; an own one, its text.
+    ``via`` leads from the rows filtered to their category (``"category__"``)."""
     whens = [
-        When(is_system=True, key=key, then=Value(str(getattr(label, attribute))))
+        When(**{f"{via}is_system": True, f"{via}key": key}, then=Value(str(getattr(label, attribute))))
         for key, label in SYSTEM_CATEGORY_LABELS.items()
         if str(getattr(label, attribute))
     ]
-    return Case(*whens, default=F(field_name), output_field=CharField())
+    return Case(*whens, default=F(f"{via}{attribute}"), output_field=CharField())
 
 
 def chargeable(category: TaxCategory | None) -> bool:
@@ -97,7 +98,7 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     """Sorted by the column asked, ``key`` and ``id`` as the tie-break; each row with today's rate."""
     with translation.override(ctx.language):
         categories = TaxCategory.objects.filter(**STATUS_FILTERS[params.status]).annotate(
-            shown_name=_translated("name", "name"), shown_description=_translated("description", "description")
+            shown_name=shown_text("name"), shown_description=shown_text("description")
         )
         if params.search:
             categories = categories.filter(

@@ -30,15 +30,22 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'tax.alias.list';
 
-const alias = (id: string, text: string, key: string, source: 'shipped' | 'learned'): AliasOut => ({
+const alias = (id: string, text: string, key: string, name: string, source: 'shipped' | 'learned'): AliasOut => ({
   id,
   alias: text,
   tax_category_key: key,
-  tax_category_name: key,
+  tax_category_name: name,
   source,
   is_active: true,
 });
-const PAGE = { rows: [alias('a1', 'beer', 'restaurant.alcohol', 'shipped'), alias('a2', 'comida', 'restaurant.food', 'learned')], total: 2, limit: 50, offset: 0 };
+const PAGE = {
+  rows: [alias('a1', 'beer', 'restaurant.alcohol', 'Restaurant — alcohol', 'shipped'), alias('a2', 'comida', 'restaurant.food', 'Restaurant — food', 'learned')],
+  total: 2,
+  limit: 50,
+  offset: 0,
+};
+/** The same page as the server reads it in Spanish: the names of the factory categories in the reader's language. */
+const PAGE_ES = { ...PAGE, rows: [alias('a1', 'beer', 'restaurant.alcohol', 'Restauración — alcohol', 'shipped')], total: 1 };
 const EMPTY = { rows: [], total: 0, limit: 50, offset: 0 };
 const category = (key: string, display: string): CategoryRowOut => ({
   id: key,
@@ -89,7 +96,7 @@ describe('AliasesPage: the live list', () => {
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Taxes');
   });
 
-  it('paints Alias, Category, Origin and Active; every column sorts on the server', async () => {
+  it('paints Alias, Category by the name a person reads, Origin and Active; every column sorts on the server', async () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.prop<Array<{ key: string; label: string; sortable?: boolean }>>('columns').map((c) => [c.key, c.label, !!c.sortable])).toEqual([
@@ -99,8 +106,8 @@ describe('AliasesPage: the live list', () => {
       ['is_active', 'Active', true],
     ]);
     expect(['a1', 'a2'].map((id) => rowCells(s.wrapper, id))).toEqual([
-      ['beer', 'restaurant.alcohol', 'Shipped', 'Yes'],
-      ['comida', 'restaurant.food', 'Learned', 'Yes'],
+      ['beer', 'Restaurant — alcohol', 'Shipped', 'Yes'],
+      ['comida', 'Restaurant — food', 'Learned', 'Yes'],
     ]);
     s.table().vm.$emit('sortChange', { sort: 'source', dir: 'desc' });
     await flush();
@@ -211,9 +218,9 @@ describe('AliasesPage: who may create, and the states of the screen', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
-    await s.show(PAGE);
+    await s.show(PAGE_ES);
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Alias', 'Categoría', 'Origen', 'Activo']);
-    expect(rowCells(s.wrapper, 'a1')).toEqual(['beer', 'restaurant.alcohol', 'De fábrica', 'Sí']);
+    expect(rowCells(s.wrapper, 'a1')).toEqual(['beer', 'Restauración — alcohol', 'De fábrica', 'Sí']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar alias o categoría…');
   });
 });
