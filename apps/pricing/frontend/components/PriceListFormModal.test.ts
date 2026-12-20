@@ -164,6 +164,22 @@ describe('PriceListFormModal', () => {
     expect(s.field('code').value).toBe('VIP');
   });
 
+  it('«the last day before the first» under Until goes when From is picked again', async () => {
+    const s = await setup();
+    const backwards = 'The last day cannot be before the first one.';
+    s.answer(422, { error: { code: 'invalid_field', message: backwards, fields: { valid_until: backwards } } });
+    await ionValue(s.field('code'), 'VIP', 'ionInput');
+    await ionValue(s.field('name'), 'VIP members', 'ionInput');
+    await pick(s.field('valid_from'), '2026-09-01');
+    await pick(s.field('valid_until'), '2026-08-31');
+    await click(s.save());
+    expect(s.field('valid_until').errorText).toBe(backwards);
+
+    await pick(s.field('valid_from'), '2026-08-01');
+
+    expect(s.field('valid_until').errorText ?? '').toBe('');
+  });
+
   it('edits a list sending only what changed, the group taken off as null', async () => {
     const s = await setup({ priceList: priceList({ tax_included: false, valid_from: '2026-07-01' }) });
     expect(s.inDoc('pricing-list-form')?.getAttribute('aria-label')).toBe('Editing price list — VIP members');

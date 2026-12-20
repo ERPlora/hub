@@ -148,6 +148,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
     :submit-label="$t('tax.add')"
     :pending="pending"
     :error="error"
+    :ranges="[['valid_from', 'valid_to']]"
     :submit-disabled="!complete"
     @submit="save"
     @cancel="cancel"

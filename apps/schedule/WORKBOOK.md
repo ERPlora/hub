@@ -318,7 +318,7 @@ especial de esa fecha (no se avisa de que lo pisa: la precedencia lo resuelve).
 Si falla: «La fecha de fin no puede ser anterior a la de inicio.» bajo Hasta; «Esas fechas se solapan con
 el cambio temporal «Vacaciones» (01/08/2026 – 15/08/2026).» bajo Desde: dos cambios no cubren el mismo día,
 para que la respuesta no dependa de cuál se lea primero; unos tramos que no valen, con los mismos motivos que
-al editar un día en **Horario**.
+al editar un día en **Horario**. Los dos motivos de las fechas se quitan en cuanto se corrige Desde o Hasta.
 Implicados: Citas, Reservas
 
 ### SCHEDULE-F06 Borrar un día especial o un cambio temporal

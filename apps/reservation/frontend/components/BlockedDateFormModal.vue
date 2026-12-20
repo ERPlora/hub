@@ -68,6 +68,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
     :submit-label="$t('reservation.availability.blockedForm.submit')"
     :pending="create.pending.value"
     :error="failure"
+    :ranges="[['blocked_from', 'blocked_until']]"
     :submit-disabled="!ready"
     @submit="save"
   >
