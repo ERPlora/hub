@@ -688,6 +688,11 @@ Pasos:
      preguntar. Sin nada abierto, hace lo mismo que la flecha atrás de la barra, también su pregunta en una pantalla
      con cambios sin guardar (en la pantalla principal de una app, vuelve al Inicio, también si se llegó a ella por un
      enlace), y en el Inicio deja la aplicación en segundo plano.
+  7. En el navegador (el Chrome de una tableta o de un móvil, o la flecha atrás del ordenador), el Atrás con una
+     ventana o una hoja abierta encima hace lo mismo: la pantalla de debajo no se mueve, la ventana con algo escrito sin
+     guardar pregunta antes «¿Descartar los cambios?» («Seguir editando», o atrás otra vez, la deja como estaba, y
+     «Descartar cambios» cierra solo la ventana) y sin nada escrito se cierra. Sin nada abierto, vuelve a la pantalla
+     anterior, como siempre en el navegador.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:
