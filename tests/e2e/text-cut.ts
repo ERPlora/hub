@@ -9,8 +9,11 @@
 //   past its content by any fraction of a pixel, so the 2 px do not apply), or its line clamp cuts the lines, and
 //   nothing gives the text whole: no `title` around it that holds it, and it is not the value an
 //   `ion-select` shows (opening it shows the options whole). Inside what a screen must show whole (`whole`, such as
-//   an appointment of the agenda), and in a table's figure or day, a title does not make it whole: the person has to
-//   read it there.
+//   an appointment of the agenda) and in a table's figure or day, a title does not make it whole: a tablet shows none,
+//   so the person has to read it there. Nor does it for a table's text while the table's other columns are wider than
+//   their content by what it misses (the table gives a column what another does not use), nor for the bar's title of
+//   a screen beside buttons with words (the bar folds them into «⋮» to give it their room); beside icons alone, a
+//   title past its two lines ends in «…» as the market's bars end it.
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
@@ -196,10 +199,20 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
   /** A table's figure or day: the table gives it room or a shorter form, and a tablet shows no title. */
   const tableKeeps = '.data-table__cell--whole, .data-table__cell--date';
   const shownThere = whole ? `${whole}, ${tableKeeps}` : tableKeeps;
+  /** Whether `node` is the bar's title beside a button that shows words at the end of the bar, out of its «⋮»: letters
+   *  painted on it, not its name for screen readers nor a count such as the bell's. */
+  const besideWords = (node: Text): boolean => {
+    const end = node.parentElement?.closest('.app-topbar .topbar-title')?.closest('ion-toolbar')?.querySelector(':scope > ion-buttons[slot="end"]');
+    const buttons = [...(end?.querySelectorAll('ion-button') ?? [])].filter((button) => !button.closest('ion-popover'));
+    const showsWords = (text: Text): boolean =>
+      /\p{L}/u.test(text.data) && !forScreenReaders(text) && !!text.parentElement?.checkVisibility({ visibilityProperty: true });
+    return buttons.some((button) => textsOf(button).some(showsWords));
+  };
+  const textsOf = (root: Node): Text[] => (root instanceof Text ? [root] : [...root.childNodes].flatMap(textsOf));
   /** Whether a text that ends in «…» is given whole: a title around it, or it is the value an ion-select shows. Never
-   *  what must show whole there. */
+   *  what must show whole there, nor the bar's title beside buttons with words. */
   const readable = (node: Text, text: string): boolean => {
-    if (node.parentElement?.closest(shownThere)) return false;
+    if (node.parentElement?.closest(shownThere) || besideWords(node)) return false;
     for (let el = above(node); el; el = above(el)) {
       if (words(el.getAttribute('title') ?? '').includes(text)) return true;
       const part = el.getAttribute('part') ?? '';
@@ -216,12 +229,45 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
   const rectsOf = (range: Range): DOMRect[] => [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
   const linesOf = (range: Range): number => new Set(rectsOf(range).map((r) => Math.round(r.top))).size;
 
+  /** The room a table's columns have over their content, measured as the table measures them: with `data-measuring`
+   *  on it, its stylesheet lays every cell's content out whole. A pixel a column is left for the rounding of their
+   *  widths. */
+  const spares = new Map<Element, number>();
+  const measureSpare = (table: Element): number => {
+    const cells = [...table.querySelectorAll<HTMLElement>('tr > [data-column]')].filter((cell) => cell.closest('table') === table);
+    const widths = new Map<string, number>();
+    const needs = new Map<string, number>();
+    const most = (into: Map<string, number>, key: string, px: number): void => void into.set(key, Math.max(into.get(key) ?? 0, px));
+    for (const cell of cells) most(widths, cell.dataset.column ?? '', cell.getBoundingClientRect().width);
+    table.setAttribute('data-measuring', '');
+    try {
+      for (const cell of cells) {
+        const cs = style(cell);
+        const sides = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'] as const;
+        const content = cell.firstElementChild?.getBoundingClientRect().width ?? 0;
+        most(needs, cell.dataset.column ?? '', sides.reduce((px, side) => px + parseFloat(cs[side]), content));
+      }
+    } finally {
+      table.removeAttribute('data-measuring');
+    }
+    const spare = [...widths].reduce((px, [key, width]) => px + Math.max(0, width - (needs.get(key) ?? width)), 0);
+    return spare - widths.size;
+  };
+  /** Whether the table of a cell's text cut short could show it whole: its columns have the room it misses. */
+  const tableCouldShow = (node: Text, rects: DOMRect[], box: Element): boolean => {
+    const table = node.parentElement?.closest('[data-column]')?.closest('table');
+    if (!table) return false;
+    if (!spares.has(table)) spares.set(table, measureSpare(table));
+    const missing = Math.max(...rects.map((r) => r.right)) - edgesOf(box).r;
+    return missing > 0 && (spares.get(table) ?? 0) >= missing;
+  };
+
   const measureCut = (node: Text, rects: DOMRect[]): void => {
     const cut = cutterOf(node, rects);
     if (!cut) return;
     const text = words(node.textContent ?? '');
     const dots = shortened(node, cut);
-    if (dots && readable(node, text)) return;
+    if (dots && readable(node, text) && !tableCouldShow(node, rects, cut.box)) return;
     note({ kind: dots ? 'ellipsis' : 'cut', box: pathOf(cut.box), text });
   };
   const measureSplit = (node: Text, range: Range): void => {
