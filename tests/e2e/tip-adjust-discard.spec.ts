@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
 import { psql } from './psql';
 import { A } from './stack';
 import { drawerOff, restoreDrawer } from './sale-helpers';
@@ -57,4 +58,5 @@ test('TIP-F06: a new amount alone asks «Discard changes?» before the adjust wi
   );
   const kept = await api<Tip>(page.context(), A, 'GET', `/tip/tips/detail?id=${tip.id}`);
   expect(kept.data.amount).toBe(300);
+  await saveSessionForTheSweep(page.context());
 });
