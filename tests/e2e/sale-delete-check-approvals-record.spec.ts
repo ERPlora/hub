@@ -36,12 +36,14 @@ let checkId = '';
 test.beforeAll(async ({ browser }) => {
   started = psql('SELECT now()::text');
   photo = keepPhotoOfA('e2e_sale_delete_check_photo_before');
-  members = peopleOfA();
-  const employee = psql(`select substr(username, 6) from auth_user where email = '${EMPLOYEE.email}'`);
-  await sendRoles(photo, members, { [employee]: 'hub_manager' });
   owner = await signedInSpanish(browser, THREE_SIZES[2], '/employees');
   await createProduct(owner.context, { name: 'E2E Plato del día', sku: SKU, price: 1250, tax_category_key: 'product.generic' });
+  // She is a person of `a` once she has entered: the photo then makes her a manager, and her session follows it.
   manager = await hostPage(browser, A, { next: '/sale/pos', credentials: EMPLOYEE });
+  members = peopleOfA();
+  const employee = psql(`select substr(username, 6) from auth_user where email = '${EMPLOYEE.email}'`);
+  expect(members.find((member) => member.user_id === employee)?.role).toBe('hub_employee');
+  await sendRoles(photo, members, { [employee]: 'hub_manager' });
   const order = await api<{ id: string }>(manager.context, A, 'POST', '/sale/orders', { label: LABEL, lines: [{ product: SKU }] });
   expect(order.status, JSON.stringify(order.data)).toBe(201);
   checkId = order.data.id;

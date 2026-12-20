@@ -13,9 +13,8 @@ from live.errors import Conflict
 from live.operations import get as get_operation
 
 from base import approval_note
-from base.models.approvals import Approval
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
-from base.tests.test_approval_note import an_item_on_the_way, noted_events
+from base.tests.test_approval_note import an_item_on_the_way, noted_events, record
 from base.tests.test_approvals import (
     APPROVABLE,
     CHANGE,
@@ -50,11 +49,6 @@ def answers(monkeypatch, name: str) -> list[bool]:
 
     monkeypatch.setattr(op, "fn", and_the_managers_action)
     return said
-
-
-def record() -> list[tuple]:
-    rows = Approval.objects.order_by("created_at", "id")
-    return [(row.operation, row.way, row.requested_by, row.approved_by, row.figures) for row in rows]
 
 
 def an_item(client) -> str:

@@ -21,7 +21,7 @@ from apps.sale.tests.test_approvals import (
     refund_body,
     with_pass,
 )
-from base.models.approvals import Approval
+from base.tests.test_approval_note import record
 
 __all__ = ["cashier", "coffee", "eva", "manager"]
 
@@ -40,11 +40,6 @@ def till(client, manager):
     """Mario, who may do all of it himself, at the till."""
     client.force_login(manager)
     return client
-
-
-def record() -> list[tuple]:
-    rows = Approval.objects.order_by("created_at", "id")
-    return [(row.operation, row.way, row.requested_by, row.approved_by, row.figures) for row in rows]
 
 
 def by_mario(operation: str, figures: dict | None = None) -> tuple:
