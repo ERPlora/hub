@@ -9,7 +9,7 @@ import { AllergenSelect } from '@erplora/ui/components';
 import { click, mountSale, settle } from '../../__tests__/mount-sale';
 import LineNoteSheet from './LineNoteSheet.vue';
 import QuickNoteChips from './QuickNoteChips.vue';
-import { itAsksBeforeClosingWithSomethingIn, pressKeys, typeIn } from './__tests__/unsaved-sheet';
+import { itAsksBeforeClosingWithSomethingIn, typeIn } from './__tests__/unsaved-sheet';
 
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const open = ref(true);

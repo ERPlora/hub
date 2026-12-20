@@ -9,7 +9,7 @@ import { expectWindowSaysMoneyUnreadable } from '../../../../../base/frontend/__
 import { plain } from '../../lib/format';
 import { mountDiscountSheet } from './__tests__/discount-sheet';
 import DiscountSheet from './DiscountSheet.vue';
-import { itAsksBeforeClosingWithSomethingIn, pressKeys, typeIn } from './__tests__/unsaved-sheet';
+import { itAsksBeforeClosingWithSomethingIn, pressKeys } from './__tests__/unsaved-sheet';
 
 /** How the sheet is mounted: `business: null`, `base.business.get` never answers (its money unknown, hub#921). */
 type Options = { business?: null };

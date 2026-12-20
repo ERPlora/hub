@@ -68,7 +68,7 @@ const windowsOf = (tags: Set<string>) => new RegExp(`<(${[...tags].join('|')})\\
 export function windowsThatDoNotAsk(text: string, name: string, tags: Set<string> = new Set(WINDOWS)): number[] {
   if (!name.endsWith('.vue')) return [];
   return [...text.matchAll(windowsOf(tags))]
-    .filter(([, tag, attributes, body]) => (tag !== 'FormModal' || /@submit\b/.test(attributes)) && !ASKS.test(attributes))
+    .filter(([, tag, attributes]) => (tag !== 'FormModal' || /@submit\b/.test(attributes)) && !ASKS.test(attributes))
     .filter(([, , , body]) => [...body.matchAll(ELEMENT)].some(([, tag, attributes]) => isField(tag, attributes)))
     .map((window) => text.slice(0, window.index).split('\n').length);
 }

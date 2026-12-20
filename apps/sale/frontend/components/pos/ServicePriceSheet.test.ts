@@ -9,7 +9,7 @@ import { plain } from '../../lib/format';
 import { service } from './__tests__/fixtures';
 import PosNumpad from './PosNumpad.vue';
 import ServicePriceSheet from './ServicePriceSheet.vue';
-import { itAsksBeforeClosingWithSomethingIn, pressKeys, typeIn } from './__tests__/unsaved-sheet';
+import { itAsksBeforeClosingWithSomethingIn, pressKeys } from './__tests__/unsaved-sheet';
 
 const COLOUR = service({ id: 'sv2', name: 'Color', pricing_type: 'from', price: 6500, min_price: 4000, max_price: 9000 });
 

@@ -6,7 +6,7 @@ import { h, ref } from 'vue';
 
 import { click, mountSale, settle } from '../../__tests__/mount-sale';
 import ParkSheet from './ParkSheet.vue';
-import { itAsksBeforeClosingWithSomethingIn, pressKeys, typeIn } from './__tests__/unsaved-sheet';
+import { itAsksBeforeClosingWithSomethingIn, typeIn } from './__tests__/unsaved-sheet';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
