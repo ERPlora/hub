@@ -17,6 +17,11 @@ describe('PosItemTile', () => {
     expect(m.wrapper.emitted('pick')).toHaveLength(1);
   });
 
+  it('is tapped again on purpose: the shell lets each tap of a double tap add the item once more', async () => {
+    const m = await mountSale(PosItemTile, { props: { testid: 'pos-item', name: 'Café con leche', price: '1,50 €' } });
+    expect(m.find('pos-item').attributes('data-counts-taps')).toBe('');
+  });
+
   it('paints the shared name, price, metadata and badge', async () => {
     const m = await mountSale(PosItemTile, {
       props: { testid: 'pos-item', name: 'Corte de pelo', price: '25,00 €', meta: '45 min', badge: 'Servicio' },
