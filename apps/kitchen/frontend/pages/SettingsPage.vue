@@ -49,7 +49,7 @@ const loadFailed = computed(
 const settingsForm = useSettingsForm(
   data,
   useCommand('kitchen.settings.update'),
-  { toForm, numbers: NUMBERS },
+  { toForm, numbers: NUMBERS, ranges: [['warning_minutes', 'critical_minutes']] },
 );
 const { form, set } = settingsForm;
 const chime = new Chime();

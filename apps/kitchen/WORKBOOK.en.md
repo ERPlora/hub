@@ -836,7 +836,7 @@ see the history reads "You do not have permission to see this.".
 Involved: KITCHEN-F05, KITCHEN-F11, KITCHEN-F12, KITCHEN-F14, KITCHEN-F21, KITCHEN-F22, KITCHEN-F24, KITCHEN-F29, BASE-F119
 
 ### KITCHEN-F26 Adjust the kitchen display
-<!-- from WORKBOOK.md sha256:699bf7f28d71 -->
+<!-- from WORKBOOK.md sha256:fe9295903d37 -->
 Status: done
 Actor: manager, administrator
 Screen: Settings
@@ -853,7 +853,8 @@ In: the values.
 Out: the settings (announces: settings changed). "The kitchen works from the screen" applies from the next
 charge: what was charged before is served by hand.
 If it fails: minutes outside 1–120 or a volume outside 0–100 are rejected; the amber equal to or greater than
-the red, too ("The amber warning has to come before the red one."). The rejection shows under the form,
+the red, too ("The amber warning has to come before the red one.", under the red, or under the amber if
+only that one was changed, and it goes when either of them is corrected). The rejection shows under the form,
 with the field marked, and what was written stays. As in the form windows, the notice goes as soon as
 something is changed and a field's reason as soon as that field is corrected; both come back if the next try
 is refused too. A refusal that names no field stays until the next try.

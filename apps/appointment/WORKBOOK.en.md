@@ -654,7 +654,7 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:eaeb2c63a066 -->
+<!-- from WORKBOOK.md sha256:181c66c746f8 -->
 Status: done
 Actor: manager, assistant
 Screen: Agenda (By professional), assistant
@@ -685,7 +685,8 @@ Steps:
 In: the professional (Staff), if the block is theirs.
 Out: `appointment.blocked_time.created` / `appointment.blocked_time.updated` /
 `appointment.blocked_time.deleted`.
-If it fails: "The end cannot be before the start."; a repetition that ends before its first day, "A block
+If it fails: "The end cannot be before the start." under "Ends", which goes when "Starts" or "Ends" is
+corrected; a repetition that ends before its first day, "A block
 cannot stop repeating before its first day"; changing from a date backwards, "This change starts before the
 date chosen: it would also change earlier blocks"; removing or changing one that is no longer there, "That
 blocked period does not exist in this business.".
@@ -764,7 +765,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:e77996966ba9 -->
+<!-- from WORKBOOK.md sha256:b192b748fa03 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -778,7 +779,8 @@ In: the current Appointments settings.
 Out: `appointment.settings.updated`.
 If it fails: each reason under its field, once, without losing what was written: the notice "The
 settings could not be saved." above "Save" does not repeat it; a calendar that ends before it starts, "The
-calendar has to end after it starts.". As in the form
+calendar has to end after it starts.", under the end hour (under the start hour if only that one was
+changed), which goes when either of them is corrected. As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
 try.

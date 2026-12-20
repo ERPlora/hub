@@ -48,7 +48,7 @@ const { data, status, error } = useLive('reservation.settings.get', {});
 const settingsForm = useSettingsForm(
   data,
   useCommand('reservation.settings.update'),
-  { toForm, numbers: [...STAFF_NUMBERS, ...GUEST_NUMBERS] },
+  { toForm, numbers: [...STAFF_NUMBERS, ...GUEST_NUMBERS], ranges: [['min_party_size', 'max_party_size']] },
 );
 const { form, set } = settingsForm;
 

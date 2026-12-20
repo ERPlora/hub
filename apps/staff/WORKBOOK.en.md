@@ -648,7 +648,7 @@ with only one day, "A period of your own needs its first and its last day."; wit
 Involved: SALE-F16, SALE-F27, SALE-F28
 
 ### STAFF-F22 Change the Staff settings
-<!-- from WORKBOOK.md sha256:c8ca9d47a928 -->
+<!-- from WORKBOOK.md sha256:97624a42b7a5 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Settings
@@ -665,7 +665,8 @@ a new schedule proposes that working day from Monday to Friday, with the break i
 (STAFF-F13), and it is the one a day takes when the assistant is asked for it without its hours.
 If it fails: a value outside its range shows under its field and nothing is saved. A working day that ends
 before it starts says "The start time must be before the end time." under "Working day ends (HH:MM)"
-(under "Working day starts (HH:MM)" if only the start was changed), and a break that does not fit in the
+(under "Working day starts (HH:MM)" if only the start was changed), which goes when either time is
+corrected, and a break that does not fit in the
 working day, "The break must fall inside the working hours." under the break; nothing is saved. As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field stays until the next

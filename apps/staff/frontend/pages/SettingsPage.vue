@@ -31,7 +31,7 @@ const { data, status, error, refresh } = useLive('staff.settings.get', {});
 const settingsForm = useSettingsForm(
   data,
   useCommand('staff.settings.update'),
-  { toForm, numbers: NUMBERS },
+  { toForm, numbers: NUMBERS, ranges: [['default_work_start', 'default_work_end']] },
 );
 const { form, fieldErrors, set } = settingsForm;
 /** The read failed before any value came (not a block): there is nothing to show or save, only «Retry». */
