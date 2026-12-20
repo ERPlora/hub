@@ -7,7 +7,7 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.tax.models import TaxAlias
-from apps.tax.queries.categories import shown_text
+from apps.tax.queries.categories import shown_category_text
 from apps.tax.queries.naming import resolve_category_text
 from apps.tax.schemas.aliases import AliasListIn, AliasPage, AliasResolveIn, AliasResolveOut
 from base.ordering import list_order
@@ -58,7 +58,7 @@ def list_aliases(ctx: OperationContext, params: AliasListIn) -> dict:
         aliases = TaxAlias.objects.select_related("category").filter(is_active=True)
         if params.search:
             search = params.search.strip()
-            aliases = aliases.annotate(category_shown_name=shown_text("name", via="category__")).filter(
+            aliases = aliases.annotate(category_shown_name=shown_category_text("name", via="category__")).filter(
                 contains_text(search, "alias", "category__key", "category_shown_name")
             )
         if params.alias:

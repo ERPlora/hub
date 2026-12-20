@@ -13,7 +13,7 @@ from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.tax.models import TaxCategory, TaxRule
-from apps.tax.queries.categories import shown_text
+from apps.tax.queries.categories import shown_category_text
 from apps.tax.queries.jurisdiction import business_jurisdiction, business_today
 from apps.tax.queries.naming import category_by_reference
 from apps.tax.queries.resolution import _in_force
@@ -154,7 +154,7 @@ def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
             rules = rules.filter(rate_pct__lte=params.rate_max)
         if params.search:
             search = params.search.strip()
-            rules = rules.annotate(category_shown_name=shown_text("name", via="category__")).filter(
+            rules = rules.annotate(category_shown_name=shown_category_text("name", via="category__")).filter(
                 contains_text(search, "category__key", "category_shown_name", "country_code", "region_code", "operation_class")
             )
         column = _RULE_COLUMNS.get(params.sort, params.sort)

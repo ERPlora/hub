@@ -3,7 +3,7 @@ person names it, and the categories a write of another app holds while it names 
 
 from collections.abc import Iterable
 
-from django.db.models import Case, CharField, F, Q, Value, When
+from django.db.models import Case, Q
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -17,22 +17,24 @@ from apps.tax.queries.resolution import current_rates
 from apps.tax.schemas.categories import CategoryGetIn, CategoryListIn, CategoryNamedOut, CategoryPage
 from base.business import percent_text
 from base.ordering import list_order
-from base.text_search import contains_text
+from base.text_search import contains_text, shown_text
 
 CATEGORY_NOT_FOUND = _("This tax category does not exist.")
 STATUS_FILTERS = {"active": {"is_active": True}, "inactive": {"is_active": False}, "all": {}}
 
 
-def shown_text(attribute: str, via: str = "") -> Case:
+def shown_category_text(attribute: str, via: str = "") -> Case:
     """``display_name`` / ``display_description`` in SQL, in the active language, so that a filter or
     a sort reads what the column shows. A factory category reads its label; an own one, its text.
     ``via`` leads from the rows filtered to their category (``"category__"``)."""
-    whens = [
-        When(**{f"{via}is_system": True, f"{via}key": key}, then=Value(str(getattr(label, attribute))))
-        for key, label in SYSTEM_CATEGORY_LABELS.items()
-        if str(getattr(label, attribute))
-    ]
-    return Case(*whens, default=F(f"{via}{attribute}"), output_field=CharField())
+    return shown_text(
+        f"{via}{attribute}",
+        (
+            (Q(**{f"{via}is_system": True, f"{via}key": key}), getattr(label, attribute))
+            for key, label in SYSTEM_CATEGORY_LABELS.items()
+            if str(getattr(label, attribute))
+        ),
+    )
 
 
 def chargeable(category: TaxCategory | None) -> bool:
@@ -98,7 +100,7 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     """Sorted by the column asked, ``key`` and ``id`` as the tie-break; each row with today's rate."""
     with translation.override(ctx.language):
         categories = TaxCategory.objects.filter(**STATUS_FILTERS[params.status]).annotate(
-            shown_name=shown_text("name"), shown_description=shown_text("description")
+            shown_name=shown_category_text("name"), shown_description=shown_category_text("description")
         )
         if params.search:
             categories = categories.filter(
