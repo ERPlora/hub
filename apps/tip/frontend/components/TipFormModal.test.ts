@@ -1,10 +1,12 @@
 // «Record tip» (TIP-F03, TIP-F04, TIP-F05): of a sale, by its number, with the payment method the tip was paid by and
 // the amount; or «To the pool, no ticket», only the amount of cash counted from the jar. It sends `tip.tip.add`; an
-// amount it cannot read is said under its field, and the server's refusals stay inside the window.
+// amount it cannot read is said under its field, and the server's refusals stay inside the window. Closing it with
+// anything changed asks first.
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, flush, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { expectUnsavedFormAsksBeforeClosing, expectUntouchedWindowClosesAtOnce } from '../../../../base/frontend/__tests__/unsaved-form';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
 import type { SettingsOut } from '../operations';
 import TipFormModal from './TipFormModal.vue';
@@ -124,5 +126,21 @@ describe('TipFormModal', () => {
     // happy-dom reads an upgraded Ionic element's text as empty: its markup says it.
     expect(s.inDoc('tip-form-target-pool')?.innerHTML.replace(/<[^>]+>/g, '').trim()).toBe('Al bote, sin tique');
     expect(s.field('sale').label).toBe('Número de venta');
+  });
+});
+
+describe('TipFormModal: closing with a change unsaved asks «Discard changes?» first (BASE-F05)', () => {
+  it('a payment method alone: Back, «Cancel», the «×», Escape and a tap outside ask; «Keep editing» keeps it', async () => {
+    const s = await setup();
+    await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('tip-form'), change: () => s.pick('method', 'm-card'), restore: () => s.pick('method', '') });
+  });
+
+  it('«To the pool, no ticket» alone asks too', async () => {
+    const s = await setup();
+    await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('tip-form'), change: () => s.target('pool'), restore: () => s.target('sale') });
+  });
+
+  it('as opened, every way out closes it without asking', async () => {
+    await expectUntouchedWindowClosesAtOnce(await setup(), 'tip-form');
   });
 });

@@ -44,7 +44,7 @@ def _approver(ctx: OperationContext, data: ApprovalIn):
         brake = ("badge", card)
         way = Approval.Way.BADGE
     else:
-        person = (data.person or "")[:64]
+        person = access.pin_person(data.person or "")
         brake = (person,)
         wait = access.PIN_PERSON_LIMIT.wait(slug, *brake)
         if wait:

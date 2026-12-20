@@ -173,12 +173,13 @@ another tab, it comes back open, and on a phone it takes the whole screen. At th
 the list as it was.
 
 #### Price list (detail)
-<!-- from WORKBOOK.md sha256:081e3b44118a -->
+<!-- from WORKBOOK.md sha256:ca796ef052a2 -->
 It opens from the row and the bar's back arrow goes back to **Price Lists**; its title is the price list's name. At the top, the price list:
 **Code** with the tag **General**, **Customer group** ("Everybody" on the general one), **Currency**,
-**Tax**, **Validity** and **Status**, and in the bar **Edit**, **Make general**, **Deactivate /
-Activate** and **Delete**, the bin (whichever applies; with the same confirmations as in the table). Deleting it goes
-back to **Price Lists**. The price list has its own address: in the bar, **Copy link** (the icon alone; on a phone,
+**Tax**, **Validity** and **Status**, and in the bar **Edit**, the pencil, **Make general** and **Deactivate /
+Activate**, with their icon and their words, and **Delete**, the bin (whichever applies; with the same confirmations as
+in the table). When they leave the name no room (on a phone or on a tablet held upright), they go into the "⋮", each
+with its icon and its words, and the name reads whole. Deleting it goes back to **Price Lists**. The price list has its own address: in the bar, **Copy link** (the icon alone; on a phone,
 inside the "⋮"), also for whoever only sees the price lists, copies it and says "Link copied".
 
 Below, **Prices**: search box "Search product or service…", columns **Item** (name),
