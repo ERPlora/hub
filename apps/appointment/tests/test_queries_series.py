@@ -115,12 +115,13 @@ def test_a_series_split_from_its_third_date_says_the_old_part_ends_the_day_befor
 
 def test_a_series_with_a_number_of_appointments_and_a_last_day_says_whichever_ends_it_first(salon):
     monthly = {"frequency": "monthly", "day_of_week": None, "start_date": dt.date(2027, 1, 4), "max_occurrences": 6}
-    by_date = make_series(salon, **monthly, end_date=dt.date(2027, 3, 3))
+    # Its last day is the day before its sixth date: it ends one appointment short, on that day.
+    by_date = make_series(salon, **monthly, end_date=dt.date(2027, 6, 3))
     by_number = make_series(salon, **monthly, end_date=dt.date(2027, 12, 31))
     # Its sixth date is its last day: the number says it.
     both_at_once = make_series(salon, **monthly, end_date=dt.date(2027, 6, 4))
     assert ends_by_id() == {
-        by_date.id: "Mar 3, 2027",
+        by_date.id: "Jun 3, 2027",
         by_number.id: "After 6 appointments",
         both_at_once.id: "After 6 appointments",
     }
