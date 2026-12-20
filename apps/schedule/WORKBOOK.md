@@ -230,8 +230,10 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Horario
 Pasos:
 1. En **Horario**, pulsa **Editar** en el día (o toca la fila): se abre «Editar horario — Lunes» (con el día que
-   tocaste). El selector **Día** cambia de día sin cerrar. Esa ventana tiene su propia dirección: con **Copiar enlace**
-   se manda a otra persona, que la abre tal cual, y el atrás la cierra.
+   tocaste). El selector **Día** cambia de día sin cerrar y se lleva lo que hay en la ventana, que se guarda en el día
+   elegido (así se copia el horario de un día a otro). Esa ventana tiene su propia dirección, que pasa al día elegido
+   sin añadir un paso al atrás: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la
+   cierra. Cerrarla sin guardar pregunta «¿Descartar los cambios?» solo si guardar cambiaría el horario de ese día.
 2. Elige una de tres cosas: **Cerrado**; **Abierto 24 horas**; o una línea por tramo con su apertura y
    su cierre (10:00–14:00 y 17:00–20:00 para un turno partido; 22:00–02:00 pasa de medianoche).
 3. Pulsa **Guardar día**: el formulario se cierra y la fila enseña el resumen nuevo.

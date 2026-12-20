@@ -5,7 +5,7 @@
 // flow: SCHEDULE-F02
 import { expect, type Page, test } from '@playwright/test';
 
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { allowsTheClipboard, copiesItsLink, entries, modal, newTab } from './record-address-helpers';
@@ -42,6 +42,7 @@ async function mondayMovedToFriday(page: Page): Promise<void> {
 
 test('SCHEDULE-F02: another day in «Day» takes the address with it: its link opens that day, and Back closes onto the list', async ({ page, context }) => {
   await login(page, A, '/schedule/hours');
+  await saveSessionForTheSweep(context);
   await weekReady(page);
   const onTheList = await entries(page);
 
