@@ -53,12 +53,10 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     warning = sent.get("warning_minutes", row.warning_minutes)
     critical = sent.get("critical_minutes", row.critical_minutes)
     if warning >= critical:
-        fields = {
-            name: str(AMBER_FIRST)
-            for name in ("warning_minutes", "critical_minutes")
-            if name in sent
-        }
-        raise InvalidPayload(str(AMBER_FIRST), code="invalid_field", fields=fields)
+        field = "critical_minutes" if "critical_minutes" in sent else "warning_minutes"
+        raise InvalidPayload(
+            str(AMBER_FIRST), code="invalid_field", fields={field: str(AMBER_FIRST)}
+        )
     changed = sorted(
         name for name, value in sent.items() if getattr(row, name) != value
     )

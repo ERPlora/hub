@@ -63,6 +63,20 @@ describe('SettingsPage', () => {
     expect(s.field('save-error')).toBeNull();
   });
 
+  it('the reason under the red warning goes when the amber one is corrected', async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    const redFirst = 'The red warning cannot come before the amber one.';
+    s.answer(422, { error: { code: 'invalid_payload', message: redFirst, fields: { timer_critical_minutes: redFirst } } });
+    await ionValue(s.field('timer_warning_minutes'), '120', 'ionInput');
+    await click(s.field('save'));
+    expect(s.field('timer_critical_minutes').errorText).toBe(redFirst);
+
+    await ionValue(s.field('timer_warning_minutes'), '20', 'ionInput');
+
+    expect(s.field('timer_critical_minutes').errorText ?? '').toBe('');
+  });
+
   describe('a refusal by fields (hub#854, as FormModal and the Services settings do: hub#821)', () => {
     const REFUSAL = {
       error: {

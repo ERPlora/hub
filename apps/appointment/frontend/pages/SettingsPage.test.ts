@@ -150,6 +150,21 @@ describe('SettingsPage', () => {
       expect([s.says('calendar_end_hour'), s.marked('calendar_end_hour')]).toEqual(['', false]);
       expect([s.says('slot_interval'), s.marked('slot_interval')]).toEqual(['Ensure this value is greater than or equal to 5.', true]);
     });
+
+    it('the calendar’s reason under one hour goes when the other hour is corrected', async () => {
+      const s = await refused();
+      await ionValue(s.field('calendar_start_hour'), '5', 'ionInput');
+      expect([s.says('calendar_end_hour'), s.marked('calendar_end_hour')]).toEqual(['', false]);
+      expect(s.says('slot_interval')).toBe('Ensure this value is greater than or equal to 5.');
+    });
+
+    it('back to the saved values, with «Save» off, nothing of the refusal is left', async () => {
+      const s = await refused();
+      await ionValue(s.field('calendar_end_hour'), '20', 'ionInput');
+      await ionValue(s.field('slot_interval'), '15', 'ionInput');
+      expect(s.field('save').disabled).toBe(true);
+      expect([s.notice(), s.says('calendar_end_hour'), s.says('slot_interval')]).toEqual([false, '', '']);
+    });
   });
 
   it('is closed to who may not change them', async () => {

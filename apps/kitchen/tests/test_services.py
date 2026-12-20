@@ -923,6 +923,9 @@ def test_the_amber_comes_before_the_red():
     with pytest.raises(InvalidPayload) as refused:
         run("kitchen.settings.update", {"warning_minutes": 40})
     assert set(refused.value.fields) == {"warning_minutes"}
+    with pytest.raises(InvalidPayload) as both:
+        run("kitchen.settings.update", {"warning_minutes": 40, "critical_minutes": 35})
+    assert set(both.value.fields) == {"critical_minutes"}
 
 
 def test_an_employee_does_not_save_the_settings():

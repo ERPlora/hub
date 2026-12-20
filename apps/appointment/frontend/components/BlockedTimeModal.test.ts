@@ -5,6 +5,7 @@
 import { DateField, FormModal, TimeField } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import { LUNCH, REPEATED } from '../__tests__/blocks';
 import { click, ionChecked, ionValue, mountAppointment, settle } from '../__tests__/mount-appointment';
 import BlockedTimeModal from './BlockedTimeModal.vue';
@@ -108,6 +109,21 @@ describe('BlockedTimeModal: a new block', () => {
     await click(s.inDoc('appointment-block-submit'));
     expect(s.inDoc('appointment-block-error')?.textContent).toContain('El final no puede ser anterior al inicio.');
     expect(s.wrapper.emitted('outcome')).toBeUndefined();
+  });
+
+  it('«the end before the start» under Ends goes when Starts is corrected', async () => {
+    const s = await setup({ preset: PRESET });
+    const backwards = 'The end cannot be before the start.';
+    await s.pick('appointment-block-start', '11:00');
+    await s.pick('appointment-block-end', '10:00');
+    s.answer(422, { error: { code: 'invalid_payload', message: backwards, fields: { end: backwards } } });
+    await click(s.inDoc('appointment-block-submit'));
+    const end = () => s.inDoc('appointment-block-end') as HTMLElement & { errorText?: string };
+    expect(end().errorText).toBe(backwards);
+
+    await pick(s.inDoc('appointment-block-start'), '09:30');
+
+    expect(end().errorText ?? '').toBe('');
   });
 });
 

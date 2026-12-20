@@ -643,7 +643,8 @@ Pasos:
 Entra: el profesional (Personal), si el bloqueo es suyo.
 Sale: `appointment.blocked_time.created` / `appointment.blocked_time.updated` /
 `appointment.blocked_time.deleted`.
-Si falla: «El final no puede ser anterior al inicio.»; una repetición que termina antes del primer día,
+Si falla: «El final no puede ser anterior al inicio.» bajo «Termina», que se quita al corregir «Empieza» o
+«Termina»; una repetición que termina antes del primer día,
 «Un bloqueo no puede dejar de repetirse antes de su primer día»; cambiar desde una fecha hacia atrás,
 «Este cambio empieza antes de la fecha elegida: también cambiaría bloqueos anteriores»; quitar o cambiar
 uno que ya no está, «Ese bloqueo no existe en este negocio.».
@@ -729,7 +730,8 @@ Entra: los ajustes actuales de Citas.
 Sale: `appointment.settings.updated`.
 Si falla: cada motivo bajo su campo, una sola vez, sin perder lo escrito: el aviso «No se pudieron
 guardar los ajustes.» de encima de «Guardar» no lo repite; un calendario que termina antes de empezar, «El calendario
-tiene que terminar después de empezar.». Como en
+tiene que terminar después de empezar.», bajo la hora de fin (bajo la de inicio si solo se cambió esa), que se
+quita al corregir cualquiera de las dos. Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
 hasta el siguiente intento.
