@@ -60,7 +60,7 @@ def add_payout(ctx: OperationContext, data: PayoutIn) -> dict:
     pending = pending_of(member.id)
     amount = pending if data.amount is None else data.amount
     if amount <= 0 or amount > pending:
-        raise Conflict(str(OVER_PENDING), code="tip.payout_over_pending")
+        raise Conflict(str(OVER_PENDING), code="tip.payout_over_pending", fields={"amount": str(OVER_PENDING)})
     payout = Payout(
         member=member, amount=amount, way=data.way, without_rules=not Rule.objects.exists(), created_by=actor(ctx)
     )

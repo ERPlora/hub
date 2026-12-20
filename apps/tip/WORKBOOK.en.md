@@ -495,7 +495,7 @@ day already has tips paid out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F01, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:fd0118bf1308 -->
+<!-- from WORKBOOK.md sha256:01cfe58825e3 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -514,7 +514,8 @@ pending for each person show in the Report (TIP-F13) and in My tips (TIP-F14).
 If it fails: in cash with the cash register closed, "The cash register is closed: open a cash session to pay in
 cash.", which goes as soon as "Another way" is chosen; a payout that would leave the cash register negative when that is not allowed, the Cash register notice;
 paying more than what is pending, or with nothing pending, "You cannot pay more than what is
-pending."; an amount that cannot be read or is not above zero is said under its field and goes as soon as it is corrected. Each
+pending."; that, an amount that cannot be read or one not above zero are said under the amount and go as soon as it is
+corrected. Each
 notice shows inside the window, which stays open. With nothing pending, the line does not offer "Pay".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
