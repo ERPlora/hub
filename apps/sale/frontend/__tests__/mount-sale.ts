@@ -1,7 +1,5 @@
 // Test helper of the sale app's pages and components: `mountInShell` with its catalogues over base's and Taxes' (whose
-// `useTaxName` names the territory's tax on every sale screen), the till, its people and the hub's business; the shared
-// assistant configured as the Hub boots it (main.ts), for the till's «Speak», which dictates to it.
-import { configureAssistant } from '@erplora/ui/components';
+// `useTaxName` names the territory's tax on every sale screen), the till, its people and the hub's business.
 import type { SessionMe } from '@erplora/ui/shell';
 import type { Component, Ref } from 'vue';
 
@@ -10,7 +8,6 @@ import type { StreamCall } from '../../../../packages/ui/src/sdk/__tests__/live-
 import { type Answers, mountInShell, overBase, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { business, IN_YEN as JAPANESE } from '../../../../base/frontend/__tests__/business';
 import { expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
-import { HUB_ASSISTANT } from '../../../../base/frontend/lib/assistant-hub';
 import type { Business } from '../../../../base/frontend/operations/business';
 import type { SessionMeOut } from '../../../../frontend/sdk-types';
 import serviceEn from '../../../service/frontend/locale/en.json';
@@ -22,8 +19,6 @@ import type { TaxSettingsOut } from '../../../tax/frontend/operations/settings';
 import { ComposableHost } from './composable-host';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-
-configureAssistant(HUB_ASSISTANT);
 
 /** The business of the hub (`base.business.get`): one in Spain, in euros, unless a test says another
  *  (flow business-currency: the till's money is the business's). */

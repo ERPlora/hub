@@ -112,7 +112,7 @@ def test_the_csp_header_lets_the_thread_show_the_saas_s_attachments_and_widens_n
     policy = debug_policy(dev_server) if dev_server else base_policy()
     nonce = f"'nonce-{csp_nonce(response)}'"
     assert directives["img-src"] == " ".join([*policy["img-src"], saas])
-    # The assistant's answers read aloud in the server's voice play from a blob: of the page.
+    # The support chat previews a video before it is sent from a blob: of the page.
     assert directives["media-src"] == f"'self' blob: {saas}"
     for name in ("default-src", "script-src", "connect-src"):
         assert directives[name] == " ".join(nonce if value == CSP.NONCE else value for value in policy[name])

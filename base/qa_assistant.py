@@ -23,7 +23,7 @@ SERVICE_COLUMNS = ("Servicio", "Servicios", "Operación")
 ASSISTANT = re.compile(r"\basistente\b", re.IGNORECASE)
 #: No screen either: what a flow done through the assistant or the API names beside it.
 API = "api"
-#: The operations the assistant's own panel runs (a turn, its voice, a report): no tools, and they do back its flows.
+#: The operations the assistant's own panel runs (a turn, its allowance, a report): no tools, and they do back its flows.
 PANEL = "base.assistant."
 
 _CELL = re.compile(r"(?<!\\)\|")

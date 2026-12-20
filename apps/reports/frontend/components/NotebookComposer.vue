@@ -1,35 +1,17 @@
 <script setup lang="ts">
-// The box to ask: written, dictated with the assistant's microphone or a suggested question. What is dictated lands
-// after what was written and is never asked by itself.
-import {
-  browserVoice,
-  DictateButton,
-  type DictationProblem,
-  InlineFeedback,
-  type VoiceEnv,
-} from '@erplora/ui/components';
+// The box to ask: written or a suggested question.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonChip, IonInput, IonLabel } from '@ionic/vue';
 import { shallowRef } from 'vue';
 import './notebook.css';
 
-const props = withDefaults(
-  defineProps<{
-    suggestions: readonly string[];
-    empty: boolean;
-    busy: boolean;
-    voice?: VoiceEnv;
-  }>(),
-  { voice: () => browserVoice() },
-);
+const props = defineProps<{
+  suggestions: readonly string[];
+  empty: boolean;
+  busy: boolean;
+}>();
 const emit = defineEmits<{ ask: [text: string] }>();
 const question = shallowRef('');
-const voiceProblem = shallowRef<DictationProblem | null>(null);
-
-function dictated(words: string): void {
-  const before = question.value.trimEnd();
-  question.value = before ? `${before} ${words}` : words;
-}
 
 function ask(): void {
   const text = question.value.trim();
@@ -58,13 +40,6 @@ function ask(): void {
         <ion-label>{{ suggestion }}</ion-label>
       </ion-chip>
     </div>
-    <InlineFeedback
-      v-if="voiceProblem"
-      :tone="voiceProblem === 'failed' ? 'danger' : 'warning'"
-      role="alert"
-      :heading="$t(`assistant.voice.${voiceProblem}`)"
-      data-testid="notebook-voice-problem"
-    />
     <div class="notebook-composer__box">
       <ion-input
         mode="md"
@@ -77,13 +52,6 @@ function ask(): void {
         :disabled="busy"
         @ion-input="question = $event.detail.value ?? ''"
         @keyup.enter="ask"
-      />
-      <DictateButton
-        testid="notebook-mic"
-        :voice="voice"
-        :disabled="busy"
-        :into="dictated"
-        @problem="voiceProblem = $event"
       />
       <ion-button
         fill="solid"
