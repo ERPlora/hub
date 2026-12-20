@@ -1,6 +1,7 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of every app
 // of the Hub (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at
-// the three sizes and on a phone of 320, in Roboto, the font the tablets draw it in, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
+// the three sizes and on a phone of 320, in Roboto, the font the tablets draw it in, reads its texts whole (text-cut.ts), and so does the
+// window each «+» of its lists opens (text-fits-windows.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no short word split over two lines, and nothing past the right edge of the page. Every screen
 // of one record of every app, its id in the address, opens a record of the seed's, in Spanish and in English, and one
 // with none fails: an automation's editor, with each kind of step open with its «More options», the labels of their
@@ -37,6 +38,7 @@ import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { visitorCuts } from './text-fits-website';
+import { addButtons, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
 
@@ -181,10 +183,10 @@ const described = (seen: SeenCut): string => `${seen.screen} · ${seen.size} · 
 const declaredLine = (cut: DeclaredCut): string => `${cut.screen} · ${cut.size} · ${cut.kind} «${cut.text}» · ${cut.issue}`;
 const snapName = (seen: SeenCut): string => `text-fits-${seen.screen.replace(/[^a-z0-9]+/gi, '-')}-${seen.size}`;
 
-/** The texts cut on the page on view (inside `whole`, also those a title gives whole), and what of it lies past the
- *  right edge (a button half out of the screen). */
-async function cutsOnView(page: Page, whole?: string): Promise<Omit<SeenCut, 'screen' | 'size'>[]> {
-  const cuts = await cutTexts(page, whole);
+/** The texts cut on the page on view, or in what of it `within` matches (inside `whole`, also those a title gives whole),
+ *  and what of it lies past the right edge (a button half out of the screen). */
+async function cutsOnView(page: Page, whole?: string, within?: string): Promise<Omit<SeenCut, 'screen' | 'size'>[]> {
+  const cuts = await cutTexts(page, whole, within);
   const past = await horizontalOverflow(page);
   return past > 0 ? [...cuts, { kind: 'overflow', box: 'page', text: `${past} px past the right edge` }] : cuts;
 }
@@ -212,8 +214,16 @@ async function assistantClosed(page: Page): Promise<void> {
 type Cuts = Omit<SeenCut, 'screen' | 'size'>[];
 type MoreOf = (where: string) => Promise<Cuts>;
 
+/** How a screen is measured: what must read whole there, at which sizes, what else of it, and only what `within` matches. */
+interface Measuring {
+  whole?: string;
+  sizes?: readonly Size[];
+  more?: MoreOf;
+  within?: string;
+}
+
 /** The texts cut on the screen on view at each size (and in `more`), a screenshot of each size that cuts one. */
-async function measured(page: Page, screen: string, whole?: string, sizes: readonly Size[] = SIZES, more?: MoreOf): Promise<SeenCut[]> {
+async function measured(page: Page, screen: string, { whole, sizes = SIZES, more, within }: Measuring = {}): Promise<SeenCut[]> {
   const out: SeenCut[] = [];
   for (const size of sizes) {
     const where = `${screen} at ${size.label}`;
@@ -226,7 +236,8 @@ async function measured(page: Page, screen: string, whole?: string, sizes: reado
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
     // What must read whole is there to measure, on the desk where the list is a table: never a pass on nothing.
     if (whole && size === sizes[0]) await expect(page.locator(whole).first(), `${where}: what it must show whole`).toBeVisible();
-    const found = await withinTime(`the scan of ${where}`, cutsOnView(page, whole), STEP_MS);
+    if (within) await expect(page.locator(within).first(), `${where}: what is measured`).toBeVisible();
+    const found = await withinTime(`the scan of ${where}`, cutsOnView(page, whole, within), STEP_MS);
     if (more) found.push(...(await more(where)));
     const cuts = found.map((cut) => ({ screen, size: size.label, ...cut }));
     if (cuts.length) await withinTime(`the screenshot of ${where}`, capture(page, snapName(cuts[0])), STEP_MS);
@@ -263,7 +274,7 @@ async function agendaCuts(sizes: readonly Size[]): Promise<SeenCut[]> {
   for (const switched of SWITCHED) {
     await opened(addressOf('/appointment/agenda'));
     for (const testid of switched.open) await page.locator(`[data-testid=${testid}]:visible`).click({ timeout: STEP_MS });
-    seen.push(...(await measured(page, switched.screen, switched.whole, sizes)));
+    seen.push(...(await measured(page, switched.screen, { whole: switched.whole, sizes })));
   }
   return seen;
 }
@@ -301,7 +312,7 @@ async function recordCuts(records: readonly RecordScreen[], sizes: readonly Size
     await opened(record.address);
     if (record.open) await withinTime(`opening the ${record.screen}`, record.open(page), STEP_MS);
     if (record.says) await expect(record.whole ? page.locator(record.whole) : shown(page), `the ${record.screen} on view`).toContainText(record.says);
-    seen.push(...(await measured(page, record.screen, record.whole, sizes)));
+    seen.push(...(await measured(page, record.screen, { whole: record.whole, sizes })));
   }
   return seen;
 }
@@ -440,12 +451,34 @@ test('the website editor and its preview read their texts whole at the three siz
   await speaking('es', '/website');
   await withinTime('closing the assistant before the website editor', assistantClosed(page), STEP_MS);
   await expect(page.locator('[data-testid=website-editor]')).toBeVisible({ timeout: STEP_MS });
-  const seen = await measured(page, '/website', undefined, [...SIZES, SIDEWAYS_ASSISTANT, ONE_SHORT], previewCuts);
+  const seen = await measured(page, '/website', { sizes: [...SIZES, SIDEWAYS_ASSISTANT, ONE_SHORT], more: previewCuts });
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
+/** How long the window of one «+» may take to measure at its sizes. */
+const WINDOW_MS = 60_000;
+
+/** The texts cut in the window each «+» of the screen at `address` opens, at the three sizes and on a phone of 320. */
+async function windowCuts(address: string, screen: string): Promise<SeenCut[]> {
+  const onDesk = async (): Promise<void> => {
+    await withinTime(`resizing ${screen} for its «+»`, page.setViewportSize({ width: SIZES[0].width, height: SIZES[0].height }), STEP_MS);
+    await withinTime(`settling ${screen} for its «+»`, settled(page), STEP_MS);
+  };
+  await onDesk();
+  const seen: SeenCut[] = [];
+  const presses = await addButtons(page).count();
+  for (let index = 0; index < presses; index++) {
+    test.info().setTimeout(test.info().timeout + WINDOW_MS);
+    if (index) await opened(address).then(onDesk);
+    if (await withinTime(`opening the «+» ${index + 1} of ${screen}`, windowOfAdd(page, index), STEP_MS)) {
+      seen.push(...(await measured(page, `${screen} · window of its «+» ${index + 1}`, { within: WINDOW })));
+    }
+  }
+  return seen;
+}
+
 for (const language of LANGUAGES) {
-  test(`every screen of every app reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant @screens`, async () => {
+  test(`every screen of every app, and the window each «+» of its lists opens, reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant @screens`, async () => {
     test.setTimeout(300_000);
     await speaking(language.code);
     const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), MEASURED);
@@ -453,7 +486,8 @@ for (const language of LANGUAGES) {
     const seen = MEASURED.includes('appointment') ? await agendaCuts(NIGHT_SIZES) : [];
     for (const screen of screens) {
       await opened(addressOf(screen));
-      seen.push(...(await measured(page, screen, WHOLE[screen], NIGHT_SIZES)));
+      seen.push(...(await measured(page, screen, { whole: WHOLE[screen], sizes: NIGHT_SIZES })));
+      seen.push(...(await windowCuts(addressOf(screen), screen)));
     }
     const { undeclared, gone } = againstDeclared(seen, DECLARED[language.code].filter((cut) => measures(cut.screen)));
     expect(undeclared.map(described), 'texts cut').toEqual([]);

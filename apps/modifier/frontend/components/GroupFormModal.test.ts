@@ -1,5 +1,5 @@
-// MODIFIER-F02, F03 and F05: «New group» asks for the old screen's Name, «Kitchen ticket name», «Minimum (1 or
-// more = required)» and «Maximum (0 = no ceiling)», plus «An option can be chosen more than once», Order and «Applies
+// MODIFIER-F02, F03 and F05: «New group» asks for the old screen's Name, «Kitchen ticket name», «Minimum» and
+// «Maximum», each with what its 0 means under it, plus «An option can be chosen more than once», Order and «Applies
 // to» (its categories and products), with «Create»; Edit opens «Editing group — {name}» with «Save», which sends only
 // what changed. The group is saved first and then, when the marks changed, what it applies to. A refusal goes under
 // its field (a taken name, a maximum below the minimum) and what was typed stays.
@@ -56,11 +56,15 @@ describe('GroupFormModal: New group', () => {
     expect(['name', 'kitchen_name', 'min_choices', 'max_choices', 'sort_order'].map((name) => s.field(name).label)).toEqual([
       'Name',
       'Kitchen ticket name',
-      'Minimum (1 or more = required)',
-      'Maximum (0 = no ceiling)',
+      'Minimum',
+      'Maximum',
       'Order',
     ]);
-    expect(s.field('kitchen_name').helperText).toBe('Empty: the kitchen reads the name.');
+    expect(['kitchen_name', 'min_choices', 'max_choices'].map((name) => s.field(name).helperText)).toEqual([
+      'Empty: the kitchen reads the name.',
+      '0, optional; 1 or more, required.',
+      '0, no ceiling.',
+    ]);
     expect(s.field('allow_repeat').textContent).toContain('An option can be chosen more than once');
     expect([s.field('min_choices').value, s.field('max_choices').value, s.field('sort_order').value]).toEqual(['0', '0', '0']);
     expect(s.save().textContent).toContain('Create');
@@ -160,7 +164,8 @@ describe('GroupFormModal: Editing group — {name}', () => {
   it('speaks Spanish', async () => {
     const s = await setup(SAUCES, 'es');
     expect(s.inDoc('modifier-group-form')?.getAttribute('aria-label')).toBe('Editando grupo — Sauces');
-    expect(s.field('min_choices').label).toBe('Mínimo (1 o más = obligatorio)');
+    expect([s.field('min_choices').label, s.field('min_choices').helperText]).toEqual(['Mínimo', '0, opcional; 1 o más, obligatorio.']);
+    expect([s.field('max_choices').label, s.field('max_choices').helperText]).toEqual(['Máximo', '0, sin techo.']);
     expect(s.field('allow_repeat').textContent).toContain('Se puede repetir una opción');
   });
 });

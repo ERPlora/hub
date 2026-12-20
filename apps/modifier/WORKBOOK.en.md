@@ -115,10 +115,10 @@ the phone's Back closes it and leaves the list as it was. A link to a group that
 does not exist." and leaves the list.
 
 #### Forms
-<!-- from WORKBOOK.md sha256:80bbde78c0a9 -->
-- **Group** ("New group" / "Editing group — {name}"): Name, "Kitchen ticket name", "Minimum (1 or more
-  = required)", "Maximum (0 = no ceiling)", "An option can be chosen more than once", Order and, under them, "Applies
-  to": "Categories" and "Products", two lists where several are marked, with Inventory's categories and products
+<!-- from WORKBOOK.md sha256:0d138b6c0cbf -->
+- **Group** ("New group" / "Editing group — {name}"): Name, "Kitchen ticket name", "Minimum" (under it, "0,
+  optional; 1 or more, required."), "Maximum" (under it, "0, no ceiling."), "An option can be chosen more than once",
+  Order and, under them, "Applies to": "Categories" and "Products", two lists where several are marked, with Inventory's categories and products
   (each product with its SKU, "Burger (HAM-01)", since two may share a name); when it opens, the ones that already
   carry it are marked. While they are read, both lists wait; if they cannot be
   read, it says so underneath and the rest of the group is saved anyway, without touching what it applies to.
