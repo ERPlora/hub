@@ -28,6 +28,10 @@ NOT_A_FIELD = {
     "apps/invoice/services/quote_numbering.py#invoice.quote_number_taken": "the number is the series' next one",
     "base/files/create.py#base.file_exists": "an upload keeps its own name, numbered by the Hub when it is taken",
     "base/services/hub_registry.py#base.hub_copy_all_taken": "the control rows went once to another business",
+    "apps/attendance/services/breaks.py#attendance.break_running": "«Start break» is a button: a break is already running",
+    "apps/attendance/services/clocking.py#attendance.already_clocked_in": "«Clock in» is a button: the day is already open",
+    "apps/cash_register/services/sessions.py#cash_register.session_already_open": "the business has one session open, whatever the drawer chosen",
+    "apps/email_inbox/services/draft_sending.py#REPLY_IN_PROGRESS_CODE": "another reply was started in the conversation at once",
     "apps/email_inbox/services/drafts.py#DRAFT_CHANGED_CODE": "another reply is being written in the conversation at once",
     "apps/pricing/services/price_lists.py#pricing.default_busy": "other changes of the general list kept winning the race",
     "apps/sale/services/checkout.py#sale.checkout_in_progress": "the same check is being charged at once",
@@ -68,14 +72,43 @@ def _catches_integrity_error(handler: ast.ExceptHandler) -> bool:
     )
 
 
+def _conflicts_in(node: ast.AST) -> list[ast.Call]:
+    return [call for call in ast.walk(node) if isinstance(call, ast.Call) and _is_conflict(call)]
+
+
+def _built_apart(tree: ast.AST) -> dict[str, list[ast.Call]]:
+    """The ``Conflict`` calls each function of the module returns and each name is given, by that name: a handler that
+    says ``raise _in_a_pool(rule)`` or ``raise running`` raises one of them."""
+    built: dict[str, list[ast.Call]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef):
+            built.setdefault(node.name, []).extend(_conflicts_in(node))
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    built.setdefault(target.id, []).extend(_conflicts_in(node.value))
+    return built
+
+
+def _raised_in(handler: ast.ExceptHandler, built: dict[str, list[ast.Call]]) -> list[ast.Call]:
+    """The ``Conflict`` calls a handler raises: those written in it and those it raises by a name of the module."""
+    raised = _conflicts_in(handler)
+    for node in ast.walk(handler):
+        thrown = node.exc if isinstance(node, ast.Raise) else None
+        name = thrown.func if isinstance(thrown, ast.Call) else thrown
+        if isinstance(name, ast.Name):
+            raised.extend(built.get(name.id, []))
+    return raised
+
+
 def _refused_by_the_database(tree: ast.AST) -> set[int]:
     """The ``Conflict`` calls raised while handling an ``IntegrityError``, by their ``id``."""
+    built = _built_apart(tree)
     return {
         id(call)
         for handler in ast.walk(tree)
         if isinstance(handler, ast.ExceptHandler) and _catches_integrity_error(handler)
-        for call in ast.walk(handler)
-        if isinstance(call, ast.Call) and _is_conflict(call)
+        for call in _raised_in(handler, built)
     }
 
 
@@ -120,6 +153,28 @@ def test_the_check_catches_a_value_the_database_keeps_unique_whatever_its_code_s
     )
     assert unnamed_taken(pool) == [(4, "tip.role_in_a_pool")]
     assert unnamed_taken(caught_with_another) == [(4, "DRAFT_CHANGED_CODE")]
+
+
+def test_the_check_catches_a_refusal_built_apart_from_the_handler_that_raises_it():
+    by_a_function = (
+        "def _in_a_pool(rule):\n"
+        '    return Conflict(str(ROLE_IN_A_POOL), code="tip.role_in_a_pool")\n'
+        "try:\n"
+        "    RuleRole.objects.bulk_create(lines)\n"
+        "except IntegrityError:\n"
+        "    raise _in_a_pool(rule) from None\n"
+    )
+    by_a_name = (
+        'running = Conflict(str(BREAK_RUNNING), code="attendance.break_running")\n'
+        "try:\n"
+        "    pause.save()\n"
+        "except IntegrityError:\n"
+        "    raise running from None\n"
+    )
+    named = by_a_function.replace('code="tip.role_in_a_pool"', 'code="tip.role_in_a_pool", fields={line: message}')
+    assert unnamed_taken(by_a_function) == [(2, "tip.role_in_a_pool")]
+    assert unnamed_taken(by_a_name) == [(1, "attendance.break_running")]
+    assert unnamed_taken(named) == []
 
 
 def test_the_check_lets_through_a_value_the_database_keeps_unique_that_names_its_field_or_another_error_s_conflict():
