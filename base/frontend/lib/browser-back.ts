@@ -57,8 +57,14 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
     wentBack = false;
     return !back || closeTop() === 'none';
   });
+  // A Back another guard turned down first (a screen asked to keep its unsaved changes) never reaches the guard above:
+  // forgotten here, or the next way forward would be taken for it.
+  const stopForgetting = router.afterEach(() => {
+    wentBack = false;
+  });
 
   return () => {
+    stopForgetting();
     stopGuarding();
     stopListening();
     watch.stop();

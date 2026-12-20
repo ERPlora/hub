@@ -77,6 +77,23 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
     expect(onScreen()).toBe('/service/categories');
   });
 
+  it('a Back the screen itself turned down is forgotten: the next way forward is not taken for it', async () => {
+    stop();
+    let keepsTheScreen = true;
+    const letGoOfTheScreen = router.beforeEach(() => !keepsTheScreen);
+    stop = installBrowserBack(router, { closeTop });
+    await traverse(router, () => router.back());
+    expect(onScreen()).toBe('/service/categories');
+    keepsTheScreen = false;
+    outcome = 'closed';
+
+    await router.push('/service/packages');
+
+    letGoOfTheScreen();
+    expect(closeTop).not.toHaveBeenCalled();
+    expect(onScreen()).toBe('/service/packages');
+  });
+
   it('once let go, Back is a plain navigation again', async () => {
     outcome = 'closed';
     stop();
