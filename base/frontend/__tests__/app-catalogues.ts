@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { formalMessages } from '@erplora/ui/testing';
 import { expect, it } from 'vitest';
 
 /** The hub's root, three levels up. Not imported from frontend-sources.ts, which loads TypeScript: every app's
@@ -128,38 +129,6 @@ const SERIES_CODE = 'TICKET';
 export function anglicisedReceipts(ES: ReadonlyMap<string, string>): string[] {
   const saysIt = (message: string): boolean => (message.match(ANGLICISED_RECEIPT) ?? []).some((word) => word !== SERIES_CODE);
   return [...ES].filter(([, message]) => saysIt(message)).map(([key, message]) => `${key}: ${message}`);
-}
-
-/** The commands a screen gives, in the form that addresses the person as «usted». The server's catalogues have the
- *  same guard, with why each form counts and «su» alone does not, in `base/tests/test_locale_informal.py`. */
-const FORMAL_COMMANDS = [
-  'introduzca', 'pulse', 'haga', 'seleccione', 'escriba', 'compruebe', 'revise', 'vuelva', 'contacte', 'espere', 'consulte',
-  'indique', 'elija', 'acepte', 'confirme', 'añada', 'rellene', 'cambie', 'elimine', 'abra', 'guarde', 'descargue', 'suba',
-  'inicie', 'cancele', 'verifique', 'recuerde', 'tenga', 'utilice', 'siga', 'copie', 'pegue', 'conecte', 'desconecte',
-  'proporcione', 'ingrese', 'especifique', 'corrija',
-];
-
-/** Any of `forms` as a whole word. JavaScript's `\b` knows no accented letter: a word ends where no letter follows. */
-const anyWord = (forms: readonly string[]): string => String.raw`(?<!\p{L})(?:${forms.join('|')})(?!\p{L})`;
-
-/** «usted», the counter's thanks and a command with its pronoun at the end, anywhere and in any case. */
-const ALWAYS_FORMAL = new RegExp(
-  anyWord([
-    'ustede?s?',
-    'gracias por sus?',
-    String.raw`por favor,?\s+(?:${FORMAL_COMMANDS.join('|')})`,
-    'asegúrese', 'inténtelo', 'introdúzcal[oa]s?', 'póngase', 'diríjase', 'regístrese', 'contáctenos', 'escríbanos', 'llámenos',
-    'disculpen?', 'perdone',
-  ]),
-  'iu',
-);
-
-/** A command that opens a sentence: its capital is what tells it from the third person of the same verb. */
-const COMMAND_AT_START = new RegExp(anyWord(FORMAL_COMMANDS.map((verb) => verb.charAt(0).toUpperCase() + verb.slice(1))), 'u');
-
-/** Every Spanish message of `ES` that addresses the person as «usted», as «key: message». */
-function formalMessages(ES: ReadonlyMap<string, string>): string[] {
-  return [...ES].filter(([, message]) => ALWAYS_FORMAL.test(message) || COMMAND_AT_START.test(message)).map(([key, message]) => `${key}: ${message}`);
 }
 
 function expectNoEmptyMessage({ EN, ES }: AppCatalogues): void {

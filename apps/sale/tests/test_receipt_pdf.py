@@ -186,3 +186,21 @@ def test_a_sale_of_another_business_does_not_exist_in_this_one(bar, hub_b):
 def test_it_is_the_receipt_window_s_and_no_tool_of_the_assistant_which_reprints_the_receipt_instead():
     assert get("sale.sale.pdf").ai is INTERNAL
     assert get("sale.sale.print").ai is not INTERNAL
+
+
+def _lines(out) -> list[str]:
+    return [line.strip() for line in text(out).splitlines() if line.strip()]
+
+
+def test_its_only_footer_is_the_one_the_business_writes_as_on_the_receipt_on_screen(bar):
+    """The receipt on screen ends with the footer the business writes in Sales' settings and nothing of its own; the
+    PDF of the same sale too: with that footer, it ends with its lines; without one, it ends just above where they
+    would go, with no thanks of the Hub under them."""
+    sale = charge()
+    run("sale.settings.update", {"receipt_footer": "Hope to see you soon\nBar Ana"})
+    with_footer = _lines(pdf(sale, duplicate=False))
+    run("sale.settings.update", {"receipt_footer": ""})
+    without_footer = _lines(pdf(sale, duplicate=False))
+
+    assert with_footer == [*without_footer, "Hope to see you soon", "Bar Ana"]
+    assert "Thank you for your purchase" not in without_footer

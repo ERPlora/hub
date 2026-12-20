@@ -2,14 +2,15 @@
 
 Every screen, notice and paper of the Hub says «tú» («Introduce…», «Pulsa…», «tu compra»). A text that slips into
 «usted» is nearly always one nobody wrote for the Hub: a translation copied from a library («Introduzca una dirección
-de correo electrónico válida.», Django's) or a default nobody reread («Gracias por su compra», the receipt's footer).
-This reads every compiled catalogue Django uses, as ``base/tests/test_locale_receipts.py`` does; the SPA's catalogues
-have the same guard among the shared tests of ``base/frontend/__tests__/app-catalogues.ts``.
+de correo electrónico válida.», Django's) or a default nobody reread. This reads every compiled catalogue Django uses,
+as ``base/tests/test_locale_receipts.py`` does; the SPA's catalogues have the same guard among the shared tests of
+``base/frontend/__tests__/app-catalogues.ts``, with ``formalMessages`` of ``@erplora/ui/testing``.
 
-«su» alone is no sign: it is also «its», «her» and «their» («Di qué cliente: su id»). What is only ever «usted» is
-«usted» itself, the thanks of a shop counter («gracias por su…»), a command with its pronoun at the end («Asegúrese»,
-«Inténtelo») and a command at the start of a sentence, where its capital tells it from the same verb in the third
-person («Elija una opción», against «elija lo que elija»), or after «por favor».
+What counts, and only it: «usted» itself; the thanks of a shop counter («gracias por su…»); a command with its pronoun
+at the end («Asegúrese», «Inténtelo»); and a command that opens with a capital, as at the start of a sentence or in a
+text in capitals («Introduzca…», «INTRODUZCA EL PIN»), or that follows «por favor». The capital is what tells the
+command from the same verb in the third person («elija lo que elija»). «su» alone never counts, not even opening a
+sentence: it is also «its», «her» and «their» («Su categoría fiscal no está activa en Impuestos.»).
 """
 
 import re
@@ -35,12 +36,12 @@ ALWAYS_FORMAL = re.compile(
     re.IGNORECASE,
 )
 
-#: A command that opens a sentence: its capital is what tells it from the third person of the same verb.
-COMMAND_AT_START = re.compile(r"\b(?:" + FORMAL_COMMANDS.title() + r")\b")
+#: A command in any case; it counts only when it opens with a capital.
+COMMAND = re.compile(r"\b(?:" + FORMAL_COMMANDS + r")\b", re.IGNORECASE)
 
 
 def addresses_as_usted(text: str) -> bool:
-    return bool(ALWAYS_FORMAL.search(text) or COMMAND_AT_START.search(text))
+    return bool(ALWAYS_FORMAL.search(text)) or any(word[0].isupper() for word in COMMAND.findall(text))
 
 
 def formal_messages(path: Path) -> set[str]:
@@ -87,6 +88,9 @@ msgstr "Introduzca una dirección de correo electrónico válida."
 msgid "- Select an option -"
 msgstr "- Seleccione una opción -"
 
+msgid "Enter the PIN"
+msgstr "INTRODUZCA EL PIN"
+
 msgid "Please enter the code."
 msgstr "Por favor, introduzca el código."
 
@@ -103,14 +107,15 @@ msgstr[1] "Quedan %(count)s intentos. Vuelva a escribirlo."
         "Try again later. → Demasiados intentos fallidos. Inténtelo más tarde.",
         "Enter a valid email address. → Introduzca una dirección de correo electrónico válida.",
         "- Select an option - → - Seleccione una opción -",
+        "Enter the PIN → INTRODUZCA EL PIN",
         "Please enter the code. → Por favor, introduzca el código.",
         "%(count)s attempt left: enter it again. → Quedan %(count)s intentos. Vuelva a escribirlo.",
     }
 
 
 def test_the_check_leaves_tu_and_the_third_person_alone(tmp_path):
-    """«tú», «su» of a thing or of a third person, the same verb in the third person and a word that starts like a
-    command («Pulsera») are no «usted»."""
+    """«tú», «su» of a thing or of a third person, the same verb in the third person, a word that starts like a command
+    («Pulsera») and «Su…» opening a sentence are no «usted»."""
     path = compiled(
         tmp_path,
         """
@@ -132,6 +137,12 @@ msgstr "Cierre de caja"
 
 msgid "Event wristband"
 msgstr "Pulsera de evento"
+
+msgid "ENTER THE PIN"
+msgstr "INTRODUCE EL PIN"
+
+msgid "Its tax category is not active in Taxes."
+msgstr "Su categoría fiscal no está activa en Impuestos."
 
 msgid "Enter a valid value."
 msgstr "Introduce un valor válido."
