@@ -8,9 +8,8 @@
 // rule — and what every POS on it does (Square, Loyverse) — is the opposite: Back dismisses the topmost layer first,
 // then goes up, and only the start screen leaves the app.
 //
-// So base TAKES the button (`installSystemBackButton`) and never cancels a navigation: a guard that aborts the popstate
-// leaves @ionic/vue-router with a stale "this was a Back" and the next push animates to the wrong view (rv-2042). The
-// browser's own Back arrow stays a plain navigation, as in most Ionic apps.
+// So base TAKES the button (`installSystemBackButton`). The browser's own Back (Chrome's on an Android tablet) closes the
+// same windows through `browser-back.ts`, with layer 1 below.
 //
 // A press, topmost first:
 //   1. a presented Ionic overlay in the document (modal, alert, popover, action sheet, loading) — dismissed with role
@@ -60,11 +59,11 @@ type IonicOverlay = HTMLElement & {
 };
 type IonicMenu = HTMLElement & { isOpen?: () => Promise<boolean>; close?: () => Promise<boolean> };
 
-function topmostPresentedOverlay(doc: Document): IonicOverlay | undefined {
+function topmostPresentedOverlay(doc: Document, counts: (overlay: Element) => boolean): IonicOverlay | undefined {
   // Same test as Ionic's `getPresentedOverlay`: registered (`overlayIndex > 0`) and not an inline overlay parked
   // hidden. Document order is presentation order, so the last one is on top.
   const presented = Array.from(doc.querySelectorAll<IonicOverlay>(IONIC_OVERLAYS)).filter(
-    (overlay) => (overlay.overlayIndex ?? 0) > 0 && !overlay.classList.contains('overlay-hidden'),
+    (overlay) => (overlay.overlayIndex ?? 0) > 0 && !overlay.classList.contains('overlay-hidden') && counts(overlay),
   );
   return presented[presented.length - 1];
 }
@@ -125,21 +124,26 @@ function askThenClose(window: UnsavedChanges, overlay: IonicOverlay): void {
     .catch((error: unknown) => console.error('base: could not ask whether to discard the changes', error));
 }
 
+/** Closes the topmost Ionic overlay, if any (layer 1); `counts` leaves out the ones that do not take a Back. */
+export function closeTopOverlay(doc: Document = document, counts: (overlay: Element) => boolean = () => true): BackOutcome {
+  const overlay = topmostPresentedOverlay(doc, counts);
+  if (!overlay) return 'none';
+  if (!overlay.backdropDismiss) return 'held';
+  const unsaved = unsavedChangesIn(overlay);
+  if (unsaved) {
+    askThenClose(unsaved, overlay);
+    return 'held';
+  }
+  // Not awaited on purpose (as Ionic does): a `canDismiss` that asks for confirmation must not block the Back of the
+  // alert it opens.
+  void overlay.dismiss(undefined, 'backdrop');
+  return 'closed';
+}
+
 /** Closes the topmost thing open on the screen, if any (layers 1–3). */
 export async function closeTopmostLayer(doc: Document = document, win: Window = window): Promise<BackOutcome> {
-  const overlay = topmostPresentedOverlay(doc);
-  if (overlay) {
-    if (!overlay.backdropDismiss) return 'held';
-    const unsaved = unsavedChangesIn(overlay);
-    if (unsaved) {
-      askThenClose(unsaved, overlay);
-      return 'held';
-    }
-    // Not awaited on purpose (as Ionic does): a `canDismiss` that asks for confirmation must not block the Back of the
-    // alert it opens.
-    void overlay.dismiss(undefined, 'backdrop');
-    return 'closed';
-  }
+  const overlay = closeTopOverlay(doc);
+  if (overlay !== 'none') return overlay;
   const shown = await shownMenu(doc);
   if (shown) {
     if (!shown.open || !shown.menu.close) return 'held';
