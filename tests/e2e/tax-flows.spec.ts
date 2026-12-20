@@ -319,9 +319,9 @@ test('TAX-F13: the aliases say which category an outside text is', async ({ page
   await listReady(page, 'aliases');
   await searchFor(page, 'aliases', 'beer');
   // «beer» is drunk in the bar (10 %); «takeaway_beer» is sold to take away (21 %).
-  const beer = () => rows(page, 'aliases').filter({ hasText: 'restaurant.alcohol' }).first();
+  const beer = () => rows(page, 'aliases').filter({ hasText: 'Restaurant — alcohol' }).first();
   await expect(beer()).toContainText('Shipped');
-  await expect(rows(page, 'aliases').filter({ hasText: 'takeaway_beer' })).toContainText('retail.alcohol');
+  await expect(rows(page, 'aliases').filter({ hasText: 'takeaway_beer' })).toContainText('Retail — alcohol to take away');
   await threeShots(page, 'TAX-F13', beer);
 });
 
@@ -340,7 +340,7 @@ test('TAX-F14: «+» teaches an alias, kept lowercase; a repeated one is refused
   await searchFor(page, 'aliases', kept);
   const row = () => rows(page, 'aliases').first();
   await expect(row()).toContainText('Learned');
-  await expect(row()).toContainText('restaurant.alcohol');
+  await expect(row()).toContainText('Restaurant — alcohol');
   await threeShots(page, 'TAX-F14', row);
   // The importer reads it from now on, however it is written.
   const resolved = await api<{ tax_category_key: string; matched_by: string }>(
