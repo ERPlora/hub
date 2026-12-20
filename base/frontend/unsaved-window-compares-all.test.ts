@@ -4,8 +4,9 @@
 // its reason, and a new amount alone was lost on «Cancel» (hub#3933). This guard reads the components of base and of
 // each app: every value a field of a guarded window edits (its `v-model`, or what its input or change handler assigns
 // from the field's value, also through a function of the component) is among what the window's guard compares,
-// directly or through the computed values and functions it reads. Only the fields listed in NOTHING_TO_LOSE, by file
-// and value and why, are left out on purpose; the list only shrinks: an entry whose field is compared fails too.
+// directly or through the computed values and functions it reads. A guard whose window cannot be found fails as well:
+// none goes unread. Only the fields listed in NOTHING_TO_LOSE, by file and value and why, are left out on purpose; the
+// list only shrinks: an entry whose field is compared fails too.
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -183,9 +184,11 @@ const covers = (comparedPaths: Set<string>, path: string): boolean =>
   [...comparedPaths].some((seen) => seen === path || path.startsWith(`${seen}.`) || seen.startsWith(`${path}.`));
 
 const WINDOW = /<(FormModal|ConfirmDialog|ion-modal|IonModal)\b((?:"[^"]*"|[^>"])*)>([\s\S]*?)<\/\1>/g;
+const TEMPLATE = /<template\b[^>]*>([\s\S]*)<\/template>/;
 
 /** The window a guard asks for: the one whose testid is the guard's first argument or, in a component with a single
- *  window whose testid is not written out, that one. */
+ *  window whose testid is not written out, that one. A component with no window is the body of one that lives in its
+ *  parent: its whole template. */
 function windowOf(text: string, inside: ts.Expression, declarations: Declarations): { body: string; at: number } | null {
   const named = ts.isIdentifier(inside) ? declarations.get(inside.text) : undefined;
   const literal = ts.isStringLiteralLike(inside) ? inside.text : named && ts.isStringLiteralLike(named) ? named.text : null;
@@ -198,15 +201,18 @@ function windowOf(text: string, inside: ts.Expression, declarations: Declaration
     body: window[3],
     at: (window.index ?? 0) + window[0].lastIndexOf(window[3]),
   }));
+  const whole = windows.length ? null : TEMPLATE.exec(text);
+  if (whole) return { body: whole[1], at: whole.index + whole[0].indexOf(whole[1]) };
   const asked = windows.find(({ attributes }) => wanted.some((testid) => attributes.includes(testid)));
   const unnamed = windows.filter(({ attributes }) => !/\s(data-)?testid="/.test(attributes));
   return asked ?? (windows.length === 1 && unnamed.length === 1 ? windows[0] : null);
 }
 
-/** The fields of the guarded windows of a component whose edited value its guard does not compare. */
+/** The fields of the guarded windows of a component whose edited value its guard does not compare; a guard whose
+ *  window is not found is given too, by what it names, so that none goes unread. */
 export function uncomparedFields(text: string, name: string): UncomparedField[] {
   if (!name.endsWith('.vue') || ![...GUARDS].some((guard) => text.includes(`${guard}(`))) return [];
-  return scriptBlocks(text, name).flatMap(({ code }) => {
+  return scriptBlocks(text, name).flatMap(({ code, offset }) => {
     const file = ts.createSourceFile(`${name}.ts`, code, ts.ScriptTarget.Latest, true);
     const declarations = declarationsOf(file);
     const found: UncomparedField[] = [];
@@ -214,6 +220,7 @@ export function uncomparedFields(text: string, name: string): UncomparedField[] 
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && GUARDS.has(node.expression.text) && node.arguments.length >= 2) {
         const window = windowOf(text, node.arguments[0], declarations);
         const comparedPaths = compared(node.arguments[1], declarations);
+        if (!window) found.push({ line: offset + file.getLineAndCharacterOfPosition(node.getStart()).line + 1, path: node.arguments[0].getText() });
         for (const field of window ? window.body.matchAll(ELEMENT) : []) {
           const line = text.slice(0, window!.at + (field.index ?? 0)).split('\n').length;
           const paths = edited(field[1], field[2], declarations);
@@ -278,13 +285,18 @@ describe('guardrail: a window that asks before closing with something unsaved co
     expect(uncomparedFields(saves, 'Saves.vue')).toEqual([]);
   });
 
+  const dialog = (tag: string, testid: string) =>
+    ['<script setup lang="ts">', `const ok = ${ONLY_REASON};`, '</script>', '<template>', `  <${tag} ${testid}>`, AMOUNT, `  </${tag}>`, '</template>'].join('\n');
+
   it('reads the window the guard names, also a ConfirmDialog or a sheet by its data-testid, or the only one unnamed', () => {
-    const dialog = (tag: string, testid: string) =>
-      ['<script setup lang="ts">', `const ok = ${ONLY_REASON};`, '</script>', '<template>', `  <${tag} ${testid}>`, AMOUNT, `  </${tag}>`, '</template>'].join('\n');
     expect(uncomparedFields(dialog('ConfirmDialog', 'testid="adjust"'), 'Confirm.vue')).toEqual([{ line: 6, path: 'amount' }]);
     expect(uncomparedFields(dialog('ion-modal', 'data-testid="adjust"'), 'Sheet.vue')).toEqual([{ line: 6, path: 'amount' }]);
     expect(uncomparedFields(dialog('FormModal', ':testid="`adjust-${kind}`"'), 'Step.vue')).toEqual([{ line: 6, path: 'amount' }]);
-    expect(uncomparedFields(dialog('FormModal', 'testid="other"'), 'Other.vue')).toEqual([]);
+  });
+
+  it('reads the whole body of a window that lives in its parent, and says the guard whose window it cannot find', () => {
+    expect(uncomparedFields(dialog('div', 'class="body"'), 'Body.vue')).toEqual([{ line: 6, path: 'amount' }]);
+    expect(uncomparedFields(dialog('FormModal', 'testid="other"'), 'Other.vue')).toEqual([{ line: 2, path: "'adjust'" }]);
   });
 
   it('lets be a guard that compares every field, also through a computed value or the whole form', () => {
