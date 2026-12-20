@@ -43,7 +43,6 @@ NOT_A_NARROWING: dict[str, str] = {
     "apps/attendance/queries/reads.py": (
         "Only defines the helpers (_reads_any, _own_days); the reads that narrow with them say so where they narrow."
     ),
-    "apps/sale/queries/service_lines.py": "A service's own price (own_price), not the caller's own.",
     "apps/staff/queries/members.py": (
         "The caller's own record, asked for as theirs, and a colleague's contact, hidden field by field: no row held "
         "back."
