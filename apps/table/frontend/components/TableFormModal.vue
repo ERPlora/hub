@@ -377,7 +377,7 @@ async function remove(): Promise<void> {
 }
 .table-form__pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 12px;
 }
 .table-form__hint {

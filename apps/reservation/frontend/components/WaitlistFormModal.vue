@@ -168,6 +168,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
 .reservation-waitlist-form {
   display: grid;
   gap: 14px;
+  container-type: inline-size;
 }
 .reservation-waitlist-form__customer {
   display: grid;
@@ -181,5 +182,13 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.7fr);
   gap: 12px;
+}
+@container (max-width: 22rem) {
+  .reservation-waitlist-form__when {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reservation-waitlist-form__when > :first-child {
+    grid-column: 1 / -1;
+  }
 }
 </style>
