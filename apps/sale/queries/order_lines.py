@@ -17,6 +17,7 @@ from apps.sale.queries.other_apps import call_app
 from apps.sale.schemas.lines import ComboLineFields, LineFields, OpenLineFields, ProductLineIn
 from apps.tax.queries.categories import chargeable
 from base.allergens import in_order
+from base.approval_note import own_right
 from base.sensitive import recording_costs
 
 PRODUCT_NOT_AVAILABLE = _(
@@ -34,6 +35,8 @@ PRODUCT_SOLD_OUT = _("“%(name)s” is sold out.")
 OPEN_PRICE_PERMISSION = _(
     "Only someone who may sell at an open price can add this line: ask a manager."
 )
+#: The manager's command of an open price: whichever command sells at one, it is on the record as this one.
+ADD_OPEN_LINE = "sale.order.add_open_line"
 
 
 def new_line(ctx: OperationContext, data: LineFields, **frozen) -> OrderLine:
@@ -286,7 +289,7 @@ def freeze_product_line(
 
 def freeze_open_line(ctx: OperationContext, data: OpenLineFields) -> OrderLine:
     """An unsaved open-price row: the amount typed, the department's (or a category's) VAT."""
-    if not ctx.has("sale.sell_open_price"):
+    if not own_right(ctx, ADD_OPEN_LINE, {"unit_price": data.unit_price}):
         raise PermissionDenied(str(OPEN_PRICE_PERMISSION))
     department = line_department(data)
     category = department.tax_category if department else find_tax_category(data.tax_category_key)

@@ -63,6 +63,12 @@ def noted_events() -> list[dict]:
     return list(OutboxEvent.objects.filter(name="base.approval.noted").values_list("payload", flat=True))
 
 
+def record() -> list[tuple]:
+    """The record of approvals, oldest first: what, how, who did it, who approved it and its figures."""
+    rows = Approval.objects.order_by("created_at", "id")
+    return [(row.operation, row.way, row.requested_by, row.approved_by, row.figures) for row in rows]
+
+
 @pytest.fixture
 def olga(make_user):
     return make_user("saas:1", host=A.key, role=Membership.Role.OWNER, first_name="Olga")
