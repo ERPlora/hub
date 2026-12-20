@@ -1,7 +1,7 @@
 """Saving the expense settings (EXPENSE-F18, EXPENSE-F19), field by field."""
 
 from django.db import IntegrityError
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload
@@ -12,6 +12,7 @@ from apps.expense.events import SETTINGS_UPDATED
 from apps.expense.models import Settings
 from apps.expense.queries.settings import settings_row
 from apps.expense.schemas import SettingsOut, SettingsPatchIn
+from base import business_mail
 from base.queries.people import actor_name
 
 NO_EMAIL = _("Write at least one email.")
@@ -50,19 +51,20 @@ def _once(addresses: list[str]) -> list[str]:
     ai={
         "asks": {
             "en": (
-                "email the expense listing to our bookkeeper every quarter at ana@gestoria.es",
+                "email the expense listing to our bookkeeper every quarter",
                 "remind me of the bills to pay 5 days before they fall due",
                 "stop emailing the expense listing to the bookkeeper",
             ),
             "es": (
-                "manda a la gestoría el listado de cada trimestre a ana@gestoria.es",
+                "manda a la gestoría el listado de cada trimestre",
                 "avísame de las facturas por pagar 5 días antes de que venzan",
                 "deja de mandar el listado a la gestoría",
             ),
         },
         "description": "Change, field by field, the expense listing emailed each month or quarter to the bookkeeper (on "
         "or off, to which emails, how often) and the reminder in the bell of the bills to pay (on or off, how many days "
-        "before). What is not sent is kept.",
+        "before). The listing goes only to people of the business, the accountancy firm too once invited to it. What is "
+        "not sent is kept.",
         "risk": "normal",
     },
 )
@@ -76,6 +78,10 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
         setattr(settings, field, value)
     if settings.send_enabled and not settings.send_to:
         raise InvalidPayload(str(NO_EMAIL), code="invalid_payload", fields={"send_to": str(NO_EMAIL)})
+    if "send_to" in changes and not all(business_mail.is_member(ctx.scope, address) for address in settings.send_to):
+        with translation.override(ctx.language):
+            refused = str(business_mail.NOT_ONE_OF_US)
+        raise InvalidPayload(refused, code="invalid_payload", fields={"send_to": refused})
     if RESTARTS & changes.keys():
         settings.sending_since = timezone.now() if settings.send_enabled else None
     if changes:
@@ -84,4 +90,4 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     # The first save is the business's decision even with the factory values: the row and its date are born.
     if changes or created:
         record_event(ctx, SETTINGS_UPDATED, {"fields": sorted(changes)})
-    return settings_row(settings)
+    return {**settings_row(settings), "recipients": business_mail.recipients(ctx)}

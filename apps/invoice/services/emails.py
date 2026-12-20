@@ -58,7 +58,6 @@ QUOTE_ADDRESS_MISSING = _("Enter the email to send the quote to.")
 DEMO = _("A demo does not send emails.")
 KEY_REUSED = _("That request key already belongs to another email.")
 NOT_A_SENDER = _("You cannot send from that address.")
-NOT_ONE_OF_US = _("From ERPlora's address the email only goes to someone of the business, who forwards it.")
 TOO_MANY = _("This business has sent all the emails it can send in an hour. Try again later.")
 
 
@@ -100,7 +99,8 @@ def _address(ctx: OperationContext, data: EmailRequestIn, document, field: str, 
             missing = ADDRESS_MISSING if field == "invoice" else QUOTE_ADDRESS_MISSING
             raise InvalidPayload(str(missing), fields={"to": str(missing)})
         if not send_from and not business_mail.is_member(ctx.scope, to):
-            raise InvalidPayload(str(NOT_ONE_OF_US), fields={"to": str(NOT_ONE_OF_US)})
+            refused = str(business_mail.NOT_ONE_OF_US)
+            raise InvalidPayload(refused, fields={"to": refused})
     return to
 
 

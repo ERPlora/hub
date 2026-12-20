@@ -60,7 +60,7 @@ def suppliers_in(message) -> set[str]:
 
 
 def test_each_email_gets_the_listing_of_the_quarters_confirmed_expenses(sending):
-    owned()
+    owned(team=(ANA, LUIS))
     settings()
     make_expense(status="confirmed", supplier_name="Iberdrola", issue_date=dt.date(2026, 11, 10), total=12100)
     make_expense(status="confirmed", supplier_name="Makro", issue_date=dt.date(2026, 9, 30), total=5000)
@@ -81,7 +81,7 @@ def test_each_email_gets_the_listing_of_the_quarters_confirmed_expenses(sending)
 
 
 def test_a_period_goes_once_to_each_email(sending):
-    owned()
+    owned(team=(ANA, LUIS))
     settings()
     sending()
     assert sending(NEW_YEAR + dt.timedelta(minutes=5)).queued == 0
@@ -89,21 +89,21 @@ def test_a_period_goes_once_to_each_email(sending):
 
 
 def test_before_its_day_nothing_goes(sending):
-    owned()
+    owned(team=(ANA, LUIS))
     settings()
     assert sending(NEW_YEAR - dt.timedelta(minutes=20)).queued == 0
     assert (mail.outbox, emails()) == ([], [])
 
 
 def test_the_period_that_ended_before_the_sending_started_never_goes(sending):
-    owned()
+    owned(team=(ANA, LUIS))
     settings(sending_since=dt.datetime(2027, 1, 2, tzinfo=dt.UTC))
     assert sending(dt.datetime(2027, 1, 3, tzinfo=dt.UTC)).queued == 0
     assert mail.outbox == []
 
 
 def test_an_email_the_mail_server_refuses_stays_with_its_reason_and_is_not_sent_again(sending, monkeypatch):
-    owned()
+    owned(team=(ANA, LUIS))
     settings(send_to=[ANA])
     mail_server_fails(monkeypatch, smtplib.SMTPRecipientsRefused({ANA: (550, b"no such user")}))
     sending()
@@ -122,7 +122,7 @@ def test_without_an_owners_email_for_the_replies_nothing_leaves(sending):
 def test_an_email_nobody_took_goes_again_and_one_stuck_sending_is_not_confirmed(sending):
     from apps.expense.models import PeriodEmail
 
-    owned()
+    owned(team=(ANA, LUIS))
     quarter = {"period_from": dt.date(2026, 7, 1), "period_to": dt.date(2026, 9, 30)}
     PeriodEmail.objects.create(**quarter, to_address=ANA, status_at=NEW_YEAR - dt.timedelta(minutes=11))
     PeriodEmail.objects.create(**quarter, to_address=LUIS, status="sending", status_at=NEW_YEAR - dt.timedelta(minutes=31))

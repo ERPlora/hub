@@ -192,7 +192,7 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: PeriodEmailClai
         )
     outbound.release()  # the mail server is waited for with no connection held
     try:
-        business_mail.send(letter)
+        business_mail.send(ctx.scope, letter)
     except business_mail.NotSent as failure:
         return failure.code
     return ""

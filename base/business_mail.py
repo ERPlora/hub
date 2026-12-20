@@ -22,6 +22,7 @@ from email.utils import parseaddr
 from botocore.exceptions import BotoCoreError, ClientError
 from django.conf import settings
 from django.core.mail import EmailMessage
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
 from live.meta import all_live_app_configs
 
@@ -43,6 +44,8 @@ PASSWORD_REJECTED = "password_rejected"
 SIGNED_OUT = "signed_out"
 #: The address is none of the business's people's: from ERPlora's address nothing goes to it.
 NOT_A_MEMBER = "not_a_member"
+#: Why an address typed for a letter from ERPlora's address is refused, under its field.
+NOT_ONE_OF_US = _("From ERPlora's address the email only goes to someone of the business, who forwards it.")
 #: From this reply code on, a mail server refuses for good (RFC 5321, 4.2.1).
 PERMANENT = 500
 

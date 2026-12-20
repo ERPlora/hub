@@ -15,6 +15,7 @@ from live.ninja import ensure_api_parity
 
 from apps.expense.api import router
 from apps.expense.tests.conftest import keep_file, HOST, HUB_DB, PDF, A, ready_to_confirm
+from apps.invoice.tests.emailed import owned
 from base.models import Membership
 from base.tests.routes import bound_routes, published_routes, spa_routes
 from config.api import api
@@ -167,6 +168,7 @@ def test_the_settings_are_saved_over_http_by_whoever_manages_them(client):
     assert (refused.status_code, refused.json()["error"]["code"]) == (403, "permission_denied")
     client.logout()
     manager = logged_in(client, "hub_manager")
+    owned(team=("ana@gestoria.es",))
     wrong = post(manager, "/expense/settings/update", {"send_to": ["luis at gestoria"]})
     assert (wrong.status_code, list(wrong.json()["error"]["fields"])) == (422, ["send_to.0"])
     saved = post(manager, "/expense/settings/update", {"send_enabled": True, "send_to": ["ana@gestoria.es"]})

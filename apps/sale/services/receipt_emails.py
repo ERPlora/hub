@@ -13,7 +13,7 @@ from live.errors import Conflict, InvalidPayload, OperationError
 from live.operations import INTERNAL, get, operation
 from live.outbox import record_event
 
-from apps.invoice.services.emails import DEMO, EMAILS_PER_HOUR, HOUR, KEY_REUSED, NOT_ONE_OF_US
+from apps.invoice.services.emails import DEMO, EMAILS_PER_HOUR, HOUR, KEY_REUSED
 from apps.sale import events
 from apps.sale.models.receipt_emails import ReceiptEmail
 from apps.sale.models.sales import FiscalStatus, Sale
@@ -67,7 +67,8 @@ def _refuse_unless_it_may_send(ctx: OperationContext, sale: Sale, to: str) -> No
         if sale.invoice_status == FiscalStatus.PENDING:
             raise Conflict(str(REASONS["sale.document_pending"]), code="sale.document_pending")
         if not business_mail.is_member(ctx.scope, to):
-            raise InvalidPayload(str(NOT_ONE_OF_US), fields={"to": str(NOT_ONE_OF_US)})
+            refused = str(business_mail.NOT_ONE_OF_US)
+            raise InvalidPayload(refused, fields={"to": refused})
 
 
 def _count_one_more(ctx: OperationContext) -> None:

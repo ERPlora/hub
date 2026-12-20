@@ -704,3 +704,6 @@ msgstr "beneficiario y observaciones"
 #: models.py
 msgid "matched by hand"
 msgstr "emparejado a mano"
+
+msgid "The email is no longer anyone's of the business"
+msgstr "El correo ya no es de nadie del negocio"
