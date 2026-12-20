@@ -158,7 +158,7 @@ function onInput(event: Event): void {
 }
 
 .customer-picker__mark {
-  color: var(--ion-color-primary, #0054e9);
+  color: var(--ion-color-primary, #0091ce);
 }
 
 .customer-picker__state {
