@@ -33,6 +33,15 @@ function elementOf(inside: Inside, instance: ReturnType<typeof getCurrentInstanc
   };
 }
 
+/** A field showing a half its value does not carry yet (DateTimeField with only its day or only its time picked): its
+ *  value is still the one the window opened with, so only the field itself can say that something was picked. */
+const HALF_PICKED = '[data-incomplete]';
+
+/** Whether the window `fields` is in (its `ion-modal`, or `fields` itself) shows such a half. */
+function holdsHalf(fields: Element | null | undefined): boolean {
+  return !!(fields?.closest('ion-modal') ?? fields)?.querySelector(HALF_PICKED);
+}
+
 /** Called from `setup()`: the question belongs to the app of the window that asks it. Resolves `true` when the window
  *  may close (nothing typed, or «Discard changes»): its FormModal's `canDismiss`. A window that would lose something
  *  else than what was typed says what in `message`, under the same question. */
@@ -51,9 +60,11 @@ export function useUnsavedChanges(
       confirmLabel: t('base.unsavedChanges.discard'),
       cancelLabel: t('base.unsavedChanges.keep'),
     });
-  const letGo = holdUnsavedChanges({ inside: elementOf(inside, getCurrentInstance()), dirty: () => toValue(dirty), confirmDiscard });
+  const fields = elementOf(inside, getCurrentInstance());
+  const holds = (): boolean => toValue(dirty) || holdsHalf(fields());
+  const letGo = holdUnsavedChanges({ inside: fields, dirty: holds, confirmDiscard });
   onScopeDispose(letGo);
-  return async () => !toValue(dirty) || confirmDiscard();
+  return async () => !holds() || confirmDiscard();
 }
 
 /** A form is dirty when its current fields differ from the snapshot taken when it opened. Gives back its FormModal's
