@@ -1880,7 +1880,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Añade un menú de Menús y combos a una cuenta, con lo elegido en cada plato; Menús comprueba la elección y pone el precio | montar la cuenta | F12, F40, F42 | `sale.order.add_combo_line` |
 | Paga una línea de servicio con un bono de la clienta (reserva la sesión) | montar la cuenta y gastar sesiones | F27 | `sale.order.apply_voucher` |
 | Deshace el bono de una línea (suelta la sesión) | montar la cuenta y gastar sesiones | F27 | `sale.order.remove_voucher` |
-| Añade una línea a precio libre | precio libre | F09 | `sale.order.add_open_line` |
+| Añade una línea a precio libre; la que se marca como servicio, como el envío de un encargo a domicilio, se cobra igual pero no va a cocina | precio libre | F09 | `sale.order.add_open_line` |
 | Cambia la cantidad, la invitación o la nota de una línea | montar la cuenta | F01, F10, F13, F15 | `sale.order.update_line` |
 | Cambia de quién es una línea | montar la cuenta | F16 | `sale.order.set_line_staff` |
 | Dice quién atiende una cuenta abierta (o «yo»): la comanda lleva su nombre y la venta es suya | montar la cuenta | F16 | `sale.order.set_staff` |
@@ -1989,7 +1989,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Caja | No reacciona a avisos: lee las ventas, anulaciones y devoluciones de cada turno (la requiere); Ventas le pregunta si la caja está abierta | `Sale`, `Refund`, `sale.order.list` |
 | Citas | Marca cobrada la cita de una venta y lo deshace al anularla; abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
-| Pedidos online | Pone en la cuenta de una mesa lo que el cliente pide desde su móvil y lo manda a cocina para comer en el local; la cuenta que abre su pedido, por Mesas, lleva el origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08). Un encargo para recoger o a domicilio abre su propia cuenta con ese origen y la manda a cocina para llevar o a domicilio; el de a domicilio suma la línea «Envío» de su zona a precio libre (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
+| Pedidos online | Pone en la cuenta de una mesa lo que el cliente pide desde su móvil y lo manda a cocina para comer en el local; la cuenta que abre su pedido, por Mesas, lleva el origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08). Un encargo para recoger o a domicilio abre su propia cuenta con ese origen y la manda a cocina para llevar o a domicilio; el de a domicilio suma la línea «Envío» de su zona a precio libre, como un servicio que no va a cocina (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Cocina | Abre la comanda de cada ronda enviada y la pone al día cuando la cuenta se cobra entera, se anula o se anula una de sus líneas (KITCHEN-F05, KITCHEN-F27 a KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
 | Informes | Lee las ventas y sus líneas, con los permisos de quien pide, para calcular sus bloques (REPORTS-F01) | `sale.sale.list`, `sale.sale_line.list` |
 
