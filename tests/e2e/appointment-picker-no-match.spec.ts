@@ -8,6 +8,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { capture } from './captures';
 import { REVIEW_SIZES, salonCleanUp } from './appointment-helpers';
 import { spanishPerson } from './home-helpers';
+import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -32,6 +33,7 @@ test.beforeAll(async ({ browser }) => {
     });
     const member = await post<{ id: string }>(context, '/staff/members', { first_name: `${TAG} Ana ${RUN}`, last_name: 'López' });
     await post(context, '/service/assignments/assign', { service_id: service.id, member_id: member.id }, 200);
+    await saveSessionForTheSweep(context);
   } finally {
     await context.close();
   }
