@@ -14,29 +14,15 @@ import { shown, testid, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
-
-type Member = { user_id: string; role: string };
+import { keepPhotoOfA, type Member, peopleOfA, type PhotoOfA, sendRoles } from './saas-photo';
 
 let photo: PhotoOfA | undefined;
 let members: Member[] = [];
 
-/** erplora.com's people of `a`, with the role each has in the Hub now: the photo lists them all or drops the rest. */
-function peopleOfA(): Member[] {
-  const rows = psql(
-    "select substr(u.username, 6) || ' ' || m.role from base_membership m join auth_user u on u.id = m.user_id " +
-      "where m.host = 'a' and u.username like 'saas:%' order by u.username",
-  );
-  return rows.split('\n').filter(Boolean).map((row) => {
-    const [user_id, role] = row.split(' ');
-    return { user_id, role };
-  });
-}
-
 /** The SaaS's photo of `a` with `roles` changed by account; every other person keeps theirs. */
 async function pushRoles(roles: Record<string, string>): Promise<void> {
   if (!photo) throw new Error('No photo of a was kept before the run.');
-  await photo.send({ members: members.map((member) => ({ ...member, role: roles[member.user_id] ?? member.role })) });
+  await sendRoles(photo, members, roles);
 }
 
 /** The Hub's session `context` holds for `a`. */
