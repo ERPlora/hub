@@ -26,7 +26,7 @@ import {
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, TopbarButton, useSession } from '@erplora/ui/shell';
-import { IonButton, IonSpinner } from '@ionic/vue';
+import { IonSpinner } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -184,35 +184,38 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
     >
       <CopyLinkButton data-testid="pricing-detail-copy-link" />
       <template v-if="canManage">
-        <ion-button
+        <TopbarButton
           data-testid="pricing-detail-edit"
-          @click="listFormOpen = true"
-        >
-          {{ $t('pricing.lists.actions.edit') }}
-        </ion-button>
-        <ion-button
+          icon="ion:create-outline"
+          :label="$t('pricing.lists.actions.edit')"
+          @press="listFormOpen = true"
+        />
+        <TopbarButton
           v-if="canMakeDefault"
           data-testid="pricing-detail-default"
-          @click="confirmAction = 'default'"
-        >
-          {{ $t('pricing.lists.actions.makeDefault') }}
-        </ion-button>
-        <ion-button
+          icon="ion:checkmark-circle-outline"
+          show-label
+          :label="$t('pricing.lists.actions.makeDefault')"
+          @press="confirmAction = 'default'"
+        />
+        <TopbarButton
           v-if="list.is_active && !list.is_default"
           data-testid="pricing-detail-deactivate"
+          icon="ion:ban-outline"
           color="danger"
-          @click="confirmAction = 'deactivate'"
-        >
-          {{ $t('pricing.lists.actions.deactivate') }}
-        </ion-button>
-        <ion-button
+          show-label
+          :label="$t('pricing.lists.actions.deactivate')"
+          @press="confirmAction = 'deactivate'"
+        />
+        <TopbarButton
           v-if="!list.is_active"
           data-testid="pricing-detail-activate"
+          icon="ion:arrow-undo-outline"
+          show-label
           :disabled="activate.pending.value"
-          @click="activateList"
-        >
-          {{ $t('pricing.lists.actions.activate') }}
-        </ion-button>
+          :label="$t('pricing.lists.actions.activate')"
+          @press="activateList"
+        />
         <TopbarButton
           v-if="!list.is_default"
           data-testid="pricing-detail-delete"

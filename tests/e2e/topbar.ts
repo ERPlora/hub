@@ -1,7 +1,8 @@
 // The end of the hub's topbar, as a person reaches it. From a tablet «My apps», the assistant's sparkles, the help's
 // «?» and the bell are buttons on the bar. On a narrow page (767 px or less: a phone, or a tablet beside the docked
 // assistant) the bar keeps two buttons at its end, the shell's «⋮» and the bell: «My apps», the assistant and the help
-// are rows of «⋮», and each one opens once the menu has gone. The bar folds by its own width, not the window's.
+// are rows of «⋮», and each one opens once the menu has gone. The bar folds by its own width, not the window's. At any
+// width the view's actions alone go into «⋮» while they would leave the title cut: «⋮» then comes before «My apps».
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { clickLanding } from './click-landing';
@@ -60,13 +61,14 @@ export const rowsOfOpenMore = (page: Page): Promise<(string | null)[]> =>
     .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-testid')));
 
 /** What opens «My apps» on the bar of the screen on view: its ⠿ button, or «⋮» on a narrow page. */
-export const appsDoor = (page: Page): Locator => topbar(page).locator(MY_APPS_DOOR);
+export const appsDoor = (page: Page): Locator => topbar(page).locator('[data-testid=topbar-apps]').or(topbarMore(page)).last();
 
 /** What opens the assistant on the bar of the screen on view: its sparkles, or «⋮» on a narrow page, whichever the bar
  *  shows when it is used. The bar folds by measuring its page, a frame or more after a resize and right after a screen
- *  mounts: a door chosen by looking first can be gone by the time it is waited for or pressed. */
+ *  mounts: a door chosen by looking first can be gone by the time it is waited for or pressed. The last of the two: a
+ *  «⋮» with the view's actions alone comes before the sparkles. */
 export const assistantDoor = (page: Page): Locator =>
-  topbar(page).locator('[data-testid=assistant-button]').or(topbarMore(page)).first();
+  topbar(page).locator('[data-testid=assistant-button]').or(topbarMore(page)).last();
 
 /** Opens «⋮» and picks its row `id`: what that row opens comes once the menu has gone. */
 async function pickFromMore(page: Page, id: string): Promise<void> {
@@ -79,28 +81,29 @@ async function pickFromOpenMore(page: Page, id: string): Promise<void> {
   await topbarMoreMenu(page).locator(`[data-testid=${id}]`).click();
 }
 
+/** The action `id` on the bar, or the «⋮» that holds it: on a narrow page, or, for the view's actions, wherever they would
+ *  leave the title cut. The last of the two: «⋮» comes first on the bar, before a piece of the bar it does not hold. */
+const actionDoor = (page: Page, id: string): Locator => topbar(page).locator(`[data-testid=${id}]`).or(topbarMore(page)).last();
+
 /**
- * Expects the view's action `id` on its bar. On a narrow page the bar folds the view's actions into «⋮» when they do not fit
- * beside its other button, the bell: there it is looked for in the open menu, closed after.
+ * Expects the view's action `id` on its bar: its button, or its row in «⋮», looked for in the open menu, closed after.
  */
 export async function expectBarAction(page: Page, id: string): Promise<void> {
-  if (!(await compactBar(page)) || !(await topbarMore(page).isVisible())) {
-    await expect(shown(page).locator(`[data-testid=${id}]`)).toBeVisible();
-    return;
-  }
+  await expect(actionDoor(page, id)).toBeVisible();
+  if (await topbar(page).locator(`[data-testid=${id}]`).isVisible()) return;
   await topbarMore(page).click();
   await expect(topbarMoreMenu(page).locator(`[data-testid=${id}]`)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(topbarMoreMenu(page)).toBeHidden();
 }
 
-/** Presses the view's action `id`: its button on the bar, or its row of «⋮» on a narrow page, once the menu has gone. */
+/** Presses the view's action `id`: its button on the bar, or its row of «⋮» once the menu has gone. The click goes to
+ *  whichever the bar shows when it lands. */
 export async function pressBarAction(page: Page, id: string): Promise<void> {
-  if (!(await compactBar(page))) {
-    await shown(page).locator(`[data-testid=${id}]`).click();
-    return;
-  }
-  await pickFromMore(page, id);
+  const landed = await clickLanding(page, actionDoor(page, id));
+  if (landed === id) return;
+  if (landed !== 'topbar-more') throw new Error(`pressBarAction: the click landed on ${landed ?? 'nothing'}, neither ${id} nor «⋮»`);
+  await pickFromOpenMore(page, id);
   await expect(topbarMoreMenu(page)).toHaveCount(0);
 }
 
