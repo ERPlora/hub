@@ -641,7 +641,7 @@ Los avisos nunca llevan la posición ni el motivo de una corrección (datos pers
   vista desde el botón; el error al guardar y «Ajustes guardados.» van encima de «Guardar», en el pie común
   de Ajustes (`SettingsFormFooter` de `@erplora/ui`, hub#897). Con la ubicación denegada, `nativeBridge()` de
   `@erplora/ui/shell` elige el aviso: en la app instalada, `attendance.settings.locationDeniedInApp` (los
-  ajustes del dispositivo), como la tecla del micrófono del TPV (SALE-F01). Tests: `SettingsPage.test.ts` y la
+  ajustes del dispositivo). Tests: `SettingsPage.test.ts` y la
   e2e `tests/e2e/attendance-settings-location.spec.ts` (la ubicación sin conceder, en un fichero propio:
   `attendance-flows.spec.ts` la concede para F04).
 

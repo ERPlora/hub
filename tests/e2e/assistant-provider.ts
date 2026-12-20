@@ -36,9 +36,6 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { type ProviderAnswer as Answer, call, calls, text, type Asked } from './provider-answer';
 import { refusal } from './provider-refusals';
 
-/** What a spec dictates in the browser's speech recognition: asks for the write `demo.item.create`. */
-export const DICTATION = 'E2E-CREATE Mesa dictada';
-
 /** The languages it answers in (the Hub's), English the source. */
 export const LANGUAGES = ['en', 'es'] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -427,13 +424,7 @@ function read(request: IncomingMessage): Promise<Record<string, unknown> | null>
     request.on('data', (part: Buffer) => parts.push(part));
     request.on('end', () => {
       const raw = Buffer.concat(parts).toString('utf8');
-      if (!raw) return resolve(null);
-      try {
-        resolve(JSON.parse(raw) as Record<string, unknown>);
-      } catch {
-        // A multipart dictation: what matters is that it came.
-        resolve({ raw: raw.slice(0, 200) });
-      }
+      resolve(raw ? (JSON.parse(raw) as Record<string, unknown>) : null);
     });
   });
 }

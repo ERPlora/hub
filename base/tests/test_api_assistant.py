@@ -169,15 +169,6 @@ def test_usage_and_report_go_through_their_routes(client, make_user, gateway):
     assert post(client, "/assistant/report", report).json() == {"sent": True, "duplicate": False}
 
 
-
-def test_the_hub_takes_no_dictation_and_reads_no_answer_aloud(client, make_user, gateway):
-    """The browser itself hears a dictation and the device reads an answer aloud: no route takes audio or answers speech."""
-    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
-    for path in ("/assistant/transcribe", "/assistant/speak"):
-        assert post(client, path, {"audio": "UklGRg==", "mime_type": "audio/webm"}).status_code == 404
-    assert gateway.requests == []
-
-
 def test_a_long_answer_can_be_reported_whole(client, make_user, gateway):
     """An answer with a long table runs past 4,000 characters: the Hub takes what erplora.com's door takes."""
     client.force_login(make_user("ana", host=A.key, role="hub_employee"))

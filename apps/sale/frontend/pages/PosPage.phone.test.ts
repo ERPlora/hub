@@ -76,7 +76,7 @@ describe('PosPage: the phone', () => {
   });
 
 
-  // «Speak» opens the assistant docked beside the screen (from 768 px); on a tablet the till
+  // The assistant docks beside the screen (from 768 px); on a tablet the till
   // left beside it is too narrow for the catalogue and the check side by side, whatever the window's width.
   it('a till narrower than the catalogue and the check need (beside the docked assistant) is laid out as on a phone', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }));

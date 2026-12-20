@@ -4,7 +4,7 @@
 // an `ion-button`, a `<button>` or an `ion-fab-button` that paints text beside an icon fails unless it is listed below
 // with why, and so does an exception that is no longer there (the list only shrinks). A `<button>` that is a disclosure
 // (`aria-expanded`), an option (`aria-pressed`, `role="radio"`) or the place one is at (`aria-current`) is no action
-// button and shows its words; an `ion-button` always is one, also the «⋮» that opens a menu or the till's microphone that
+// button and shows its words; an `ion-button` always is one, also the «⋮» that opens a menu or a key that
 // toggles. A button that is only its icon carries its name (`aria-label`) and its `title`; an `ion-button` also puts
 // the icon in `slot="icon-only"`, which the shared theme of `@erplora/ui` makes the common square to hit (one that sizes
 // its own square is listed with why).
@@ -101,7 +101,6 @@ const OWN_SQUARE: Readonly<Record<string, string>> = {
   'apps/sale/frontend/components/pos/CartLine.vue#`pos-line-${line.id}-note`': 'the cart line’s 44 px buttons and their icons',
   'apps/sale/frontend/components/pos/CartLine.vue#`pos-line-${line.id}-remove`': 'the cart line’s 44 px buttons and their icons',
   'apps/sale/frontend/components/pos/CartLine.vue#`pos-line-${line.id}-void`': 'the cart line’s 44 px buttons and their icons',
-  'apps/sale/frontend/components/pos/SpeakKey.vue#pos-speak': 'a key of the till, sized with the others',
 };
 
 const ICON_ALONE =
@@ -217,7 +216,7 @@ describe('guardrail: an action button whose icon says it alone shows the icon al
     '    <IonFabButton :aria-label="$t(\'x.new\')"><HubIcon name="ion:add-outline" /></IonFabButton>',
     '    <button type="button" data-testid="x-plain">{{ $t(\'x.plain\') }}</button>',
     '    <ion-button aria-haspopup="menu" :aria-expanded="open"><HubIcon slot="start" icon="ellipsis-vertical" />{{ $t(\'x.more\') }}</ion-button>',
-    '    <ion-button :aria-pressed="on"><HubIcon slot="start" icon="mic-outline" />{{ $t(\'x.speak\') }}</ion-button>',
+    '    <ion-button :aria-pressed="on"><HubIcon slot="start" icon="pin-outline" />{{ $t(\'x.pin\') }}</ion-button>',
     '  </div>',
     '</template>',
   ].join('\n');
@@ -227,7 +226,7 @@ describe('guardrail: an action button whose icon says it alone shows the icon al
     expect(labelledButtons(planted, file, { 'apps/demo/frontend/Planted.vue#x-pay': 'planted' })).toEqual([6, 7, 15, 18, 26, 29, 30]);
     expect(iconButtons(planted, file).map(({ id }) => id)).toEqual([
       'x-add', '?', 'x.delete', '?', '?', 'x-pay', 'x.send', 'x.up', 'x.down',
-      'x-insert', 'x.remove', 'x.back', '?', '?', '?', '?', 'x.steps', 'x-cart', 'x.new', 'x.more', 'x.speak',
+      'x-insert', 'x.remove', 'x.back', '?', '?', '?', '?', 'x.steps', 'x-cart', 'x.new', 'x.more', 'x.pin',
     ]);
     expect(labelledButtons(planted, file.replace('.vue', '.ts'))).toEqual([]);
   });

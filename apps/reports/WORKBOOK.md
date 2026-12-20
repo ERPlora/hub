@@ -39,7 +39,7 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
 - El **propietario**, el **administrador** y el **responsable** piden bloques, guardan informes, los abren, los exportan
   y ponen bloques en Inicio, cada uno con los datos que su rol ve.
 - El **empleado** no ve Informes; el propietario se lo puede dar en su rol.
-- El **asistente** (por voz o por texto, con la sesión de quien habla) dice qué informes hay guardados: «¿qué informes
+- El **asistente** (con la sesión de quien pregunta) dice qué informes hay guardados: «¿qué informes
   tengo?». Los gráficos se piden dentro del cuaderno, y los informes se renombran, duplican y eliminan desde su fila.
 
 ## Referencia adoptada
@@ -87,7 +87,7 @@ de nuevo todos los bloques, **Exportar como PDF** y **Exportar como Excel**. Un 
 dirección: en la barra, **Copiar enlace** (solo el icono; en el teléfono, dentro del «⋮») la copia y avisa «Enlace
 copiado»; un cuaderno sin guardar, que es solo de quien lo abrió, no lo lleva.
 
-Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen hasta
+Al pie, la caja «¿Qué quieres ver?». Con el cuaderno vacío, encima salen hasta
 tres preguntas sugeridas: las de los datos de partida si vino de una lista y, si no, las de todos los datos que puedes
 ver; al tocar una, se pide.
 
@@ -183,10 +183,9 @@ Pasos:
    de partida ni nada que elegir antes, con tres preguntas sugeridas de todos los datos que puede ver: «¿Cuánto vendí
    este mes?», «¿Qué productos se venden más y cuáles menos?», «¿A qué horas vendo más?»; sin permiso para ver las
    ventas, las de lo que sí ve.
-2. Escribe en «¿Qué quieres ver?» lo que quiere, con sus palabras o por voz, o toca una sugerida. Por voz pulsa el
-   micrófono de la caja, el mismo «Dictar por voz» del asistente (solo sale donde el navegador reconoce la voz; en la
-   app instalada no sale): mientras escucha se pone rojo y se llama «Detener la grabación», y cada frase oída cae en la
-   caja detrás de lo escrito. No se pide sola: la persona la revisa y pulsa **Pedir**.
+2. Escribe en «¿Qué quieres ver?» lo que quiere, con sus palabras, o toca una sugerida. Para hablar en lugar de
+   escribir, el micrófono del teclado del dispositivo escribe en la caja; no se pide sola: la persona la revisa y
+   pulsa **Pedir**.
 3. Mientras el asistente decide qué calcular, se ve su espera: tres puntos que parpadean donde va a salir el
    bloque, sin pasos. En cuanto empieza el cálculo, aparece el bloque nuevo con sus pasos: «Consultando tus
    datos…», «Analizando los datos…» y «Preparando el resultado…». En la conversación, la respuesta del asistente sale
@@ -207,12 +206,8 @@ ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con pa
 bajo lo pedido, «Esa pregunta no ha dado ningún bloque. Pregúntala de otra forma o prueba con una de estas:», con las
 preguntas sugeridas y **Reintentar**, que lo pide otra vez y gasta otro mensaje. Si el cálculo no
 sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**. Con los mensajes del mes gastados, «Has usado los mensajes del asistente de tu plan
-este mes.» con **Ver planes**. Sin conexión o con el asistente caído, su aviso de siempre con **Reintentar**. Al dictar,
-en un aviso sobre la caja: con el micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador
-para dictar.»; sin voz, «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; si el reconocimiento falla,
-«No se ha podido transcribir el audio. Inténtalo de nuevo.»; y sin conexión, «Sin conexión: para dictar hace falta
-internet.», sin escuchar. El aviso se va con la siguiente pulsación.
-Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F94, BASE-F104, BASE-F106
+este mes.» con **Ver planes**. Sin conexión o con el asistente caído, su aviso de siempre con **Reintentar**.
+Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Pedir un cambio sobre un bloque
 Estado: hecho
@@ -424,8 +419,8 @@ Implicados: REPORTS-F01, REPORTS-F08
 
 ## Servicios: lo que entra y lo que sale
 
-Todo se puede pedir por la pantalla y la API, con las mismas reglas y permisos. Al asistente de siempre (por voz o por
-texto, con la sesión de quien habla) se le puede preguntar qué informes hay guardados; pedir y calcular bloques se hace
+Todo se puede pedir por la pantalla y la API, con las mismas reglas y permisos. Al asistente de siempre (con la sesión
+de quien pregunta) se le puede preguntar qué informes hay guardados; pedir y calcular bloques se hace
 en el cuaderno, donde el asistente usa las herramientas que el cuaderno le ofrece mientras está abierto.
 
 ### Lo que ofrece: consultas
