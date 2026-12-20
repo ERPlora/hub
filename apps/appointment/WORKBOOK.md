@@ -168,8 +168,9 @@ profesional**, además, **Día · Semana**.
 
 #### Periódicas
 Tercer segmento de la Agenda. Tabla: Cliente, Servicio, Profesional, Repetición (por ejemplo «Cada
-semana · lunes · 11:00»), Empieza, Termina («Sin fin», «Tras {n} citas» o la fecha) y **Activa**
-(interruptor). Por fila: **Editar serie**, **Reservar citas** y **Borrar** (pide confirmación), que nombran la serie
+semana · lunes · 11:00»), Empieza, Termina («Sin fin», «Tras {n} citas» o la fecha; con número y fecha, lo que
+llegue antes, como la serie vieja al partirla) y **Activa** (interruptor). Por fila: **Editar serie**, **Reservar
+citas** y **Borrar** (pide confirmación), que nombran la serie
 por su cliente y su repetición («Editar serie: Lucía Pérez · Cada semana · lunes · 11:00»); lo que no cabe en el
 teléfono sale al abrir la fila, primero la repetición. El
 botón de añadir abre **Nueva cita periódica** (Cliente, Servicios, Profesional, Repetición, Día de la
