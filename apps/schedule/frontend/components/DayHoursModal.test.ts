@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { WeekDayOut } from '../operations';
+import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { click, ionChecked, ionValue, mountSchedule, settle } from '../__tests__/mount-schedule';
 import DayHoursModal from './DayHoursModal.vue';
 
@@ -86,6 +87,28 @@ describe('DayHoursModal (SCHEDULE-F02)', () => {
     expect((s.sent()[0].body as { weekday: number }).weekday).toBe(1);
   });
 
+  it('another day in the selector is told to the page, and that day handed back keeps what is in the window (hub#3911)', async () => {
+    const s = await setup();
+    await ionChecked(s.control('closed'), true);
+    await ionValue(s.control('weekday'), 4);
+    expect(s.wrapper.emitted('switchDay')).toEqual([[4]]);
+    await s.wrapper.setProps({ day: { ...MONDAY, weekday: 4, name: 'Friday', id: 'd4' } });
+    await settle();
+    expect([s.control('weekday').value, s.control('closed').checked]).toEqual([4, true]);
+  });
+
+  it('a day handed over that the selector did not choose opens with its own hours', async () => {
+    const s = await setup();
+    await ionChecked(s.control('closed'), true);
+    await s.wrapper.setProps({ day: UNSET });
+    await settle();
+    expect([s.inDoc('schedule-day-form')?.getAttribute('aria-label'), s.control('weekday').value, s.control('closed').checked]).toEqual([
+      'Edit hours — Wednesday',
+      2,
+      false,
+    ]);
+  });
+
   it('Closed sends no interval; Open 24 hours sends 00:00–00:00', async () => {
     const s = await setup();
     s.answer(200, { week_starts_on: 1, confirmed: true, timezone: 'Europe/Madrid', days: [] });
@@ -151,6 +174,25 @@ describe('DayHoursModal (SCHEDULE-F02)', () => {
 });
 
 describe('DayHoursModal: Android Back with unsaved changes (hub#1020, BASE-F05)', () => {
+  it('a day saved and closed holds nothing back', async () => {
+    const s = await setup();
+    await ionChecked(s.control('closed'), true);
+    s.answer(200, { week_starts_on: 1, confirmed: true, timezone: 'Europe/Madrid', days: [] });
+    await click(s.submit());
+    expect(s.wrapper.props('open')).toBe(false);
+    expect(unsavedChangesIn(s.inDoc('schedule-day-form')!)).toBeUndefined();
+  });
+
+  it('a changed hour alone asks; put back as loaded, it closes again', async () => {
+    const s = await setup();
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('schedule-day-form'),
+      change: () => pick(s.inDoc('schedule-day-form-intervals-open-0'), '11:00'),
+      restore: () => pick(s.inDoc('schedule-day-form-intervals-open-0'), '10:00'),
+    });
+  });
+
   it('the day as loaded closes; a change asks; restored as loaded closes again', async () => {
     const s = await setup();
     const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
