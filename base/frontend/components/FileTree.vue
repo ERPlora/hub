@@ -103,13 +103,13 @@ function dropped(event: DragEvent, path: string): void {
 }
 
 .file-tree-open {
-  background: var(--ep-primary-tint, #e6f0ff);
-  color: var(--ep-primary-text, #0b5ed7);
+  background: var(--ep-primary-tint, #e0f2f9);
+  color: var(--ep-primary-text, #0b5f8a);
   font-weight: 600;
 }
 
 .file-tree-target {
-  border-color: var(--ion-color-primary, #3880ff);
+  border-color: var(--ion-color-primary, #0091ce);
   border-style: dashed;
 }
 

@@ -206,13 +206,13 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
   margin-bottom: 4px;
   padding: 4px 6px;
   border: 0;
-  border-left: 4px solid var(--ion-color-primary, #3880ff);
+  border-left: 4px solid var(--ion-color-primary, #0091ce);
   border-radius: 6px;
   text-align: left;
   font-size: 0.76rem;
   line-height: 1.25;
   color: var(--ion-text-color, #1c1b17);
-  background: color-mix(in srgb, var(--ion-color-primary, #3880ff) 14%, var(--ion-background-color, #fff));
+  background: color-mix(in srgb, var(--ion-color-primary, #0091ce) 14%, var(--ion-background-color, #fff));
   cursor: pointer;
   touch-action: pan-x pan-y;
 }
@@ -242,7 +242,7 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
 }
 .week-board__book:hover,
 .week-board__book:focus-visible {
-  border-color: var(--ion-color-primary, #3880ff);
-  color: var(--ion-color-primary, #3880ff);
+  border-color: var(--ion-color-primary, #0091ce);
+  color: var(--ion-color-primary, #0091ce);
 }
 </style>

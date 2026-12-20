@@ -24,6 +24,7 @@ import hashlib
 import hmac
 import re
 import secrets
+from uuid import UUID
 
 from base.throttle import AttemptLimit
 
@@ -193,3 +194,14 @@ PIN_PERSON_LIMIT = AttemptLimit("pin", attempts=5, window=300)
 PIN_ADDRESS_LIMIT = AttemptLimit("pin-address", attempts=20, window=900)
 #: Tries to choose one's own PIN: 30 an hour, the accepted ones too (a PIN «already taken» tells something).
 PIN_CHANGE_LIMIT = AttemptLimit("pin-change", attempts=30, window=3600)
+
+
+def pin_person(raw: str) -> str:
+    """Who a PIN is tried for, as :data:`PIN_PERSON_LIMIT` counts them: their id in the one form the Hub looks it up
+    by, however the caller wrote it (``UUID`` reads it in upper case, without hyphens, in braces…), so no way of writing
+    it starts a count of its own. What is no id is kept as it came: no PIN opens it."""
+    text = raw[:64]
+    try:
+        return str(UUID(text))
+    except ValueError:
+        return text

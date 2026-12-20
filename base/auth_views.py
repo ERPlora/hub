@@ -387,7 +387,7 @@ def auth_pin(request: HttpRequest) -> HttpResponse:
     if isinstance(door, HttpResponse):
         return door
     slug, device, body = door
-    person = str(body.get("person", ""))[:64]
+    person = access.pin_person(str(body.get("person", "")))
     wait = access.PIN_PERSON_LIMIT.wait(slug, person)
     if wait:
         return _pin_too_many(wait)

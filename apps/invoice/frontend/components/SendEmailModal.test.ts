@@ -4,6 +4,7 @@
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { expectUnsavedFormAsksBeforeClosing, expectUntouchedWindowClosesAtOnce } from '../../../../base/frontend/__tests__/unsaved-form';
 import { click, ionValue, mountInvoice, settle } from '../__tests__/mount-invoice';
 import SendEmailModal from './SendEmailModal.vue';
 
@@ -230,6 +231,16 @@ describe('SendEmailModal from an address of the business’s own', () => {
     await click(s.submit());
     expect(prop(from(s), 'errorText')).toBe('You cannot send from that address.');
     expect(from(s)?.classList.contains('ion-invalid')).toBe(true);
+  });
+
+  it('another address chosen alone asks «Discard changes?» before closing; as opened, it closes without asking', async () => {
+    const s = await setup({ senders: ['citas@salon.example'] });
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('invoice-email'),
+      change: () => ionValue(from(s), 'citas@salon.example'),
+      restore: () => ionValue(from(s), ''),
+    });
+    await expectUntouchedWindowClosesAtOnce(s, 'invoice-email');
   });
 
   it('opened again it leaves as ERPlora again, to a person of the business', async () => {

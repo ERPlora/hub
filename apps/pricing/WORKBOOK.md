@@ -173,9 +173,10 @@ cierra y deja la lista como estaba.
 #### Tarifa (detalle)
 Se abre desde la fila y la flecha atrás de la barra vuelve a **Tarifas**; su título es el nombre de la tarifa. Arriba, la tarifa:
 **Código** con la etiqueta **General**, **Grupo de clientes** («Todos» en la general), **Divisa**,
-**Impuesto**, **Vigencia** y **Estado**, y en la barra **Editar**, **Hacer general**, **Desactivar /
-Activar** y **Borrar**, la papelera (lo que corresponda; con las mismas confirmaciones que en la tabla). Al borrarla se
-vuelve a **Tarifas**. La tarifa tiene su propia dirección: en la barra, **Copiar enlace** (solo el icono; en el
+**Impuesto**, **Vigencia** y **Estado**, y en la barra **Editar**, el lápiz, **Hacer general** y **Desactivar /
+Activar**, con su icono y su texto, y **Borrar**, la papelera (lo que corresponda; con las mismas confirmaciones que en
+la tabla). Cuando no dejan sitio al nombre (en un teléfono o en una tableta en vertical), van al «⋮», cada una con su
+icono y su texto, y el nombre se lee entero. Al borrarla se vuelve a **Tarifas**. La tarifa tiene su propia dirección: en la barra, **Copiar enlace** (solo el icono; en el
 teléfono, dentro del «⋮»), también para quien solo ve las tarifas, la copia y avisa «Enlace copiado».
 
 Debajo, **Precios**: buscador «Buscar producto o servicio…», columnas **Artículo** (nombre),

@@ -188,7 +188,7 @@
   margin-left: 6px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(var(--ion-color-primary-rgb, 22, 151, 213), 0.12);
+  background: rgba(var(--ion-color-primary-rgb, 0, 145, 206), 0.12);
   color: var(--ion-color-primary);
   font-size: 0.75rem;
   font-weight: 600;

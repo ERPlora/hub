@@ -123,7 +123,7 @@ const said = (field: DocumentFact): readonly FactLine[] =>
 .document-facts__link {
   display: inline-block;
   margin-inline-end: 0.5rem;
-  color: var(--ion-color-primary, #3880ff);
+  color: var(--ion-color-primary, #0091ce);
   font-weight: 600;
   text-decoration: none;
 }

@@ -56,7 +56,11 @@ async function save(): Promise<void> {
   await submit(adjustInput(tip, form, money.value), t('tip.adjust.done'));
 }
 
-const canDismiss = useUnsavedFormOnOpen('tip-adjust', () => reason.value, open);
+const canDismiss = useUnsavedFormOnOpen(
+  'tip-adjust',
+  () => ({ amount: amount.value, member: member.value?.id ?? null, reason: reason.value }),
+  open,
+);
 </script>
 
 <template>

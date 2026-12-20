@@ -363,7 +363,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
   color: var(--ion-color-medium, #636469);
 }
 .service-professionals__star-icon--on {
-  color: var(--ion-color-primary, #3880ff);
+  color: var(--ion-color-primary, #0091ce);
 }
 .service-professionals__own {
   color: var(--ion-color-medium-shade, #5f5f5f);

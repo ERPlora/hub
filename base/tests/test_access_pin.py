@@ -58,6 +58,12 @@ def code(response) -> str:
     return response.json()["error"]["code"]
 
 
+def spellings(person) -> list[str]:
+    """One person's id as the pad sends it and in other ways a UUID can be written."""
+    canonical = str(person)
+    return [canonical, canonical.upper(), canonical.replace("-", ""), f"{{{canonical}}}", f"urn:uuid:{canonical}"]
+
+
 @pytest.fixture
 def ana(make_user):
     return make_user("saas:1", host=A, role=Membership.Role.EMPLOYEE, first_name="Ana", last_name="López", email="ana@example.com")
@@ -249,6 +255,16 @@ class TestEnteringWithThePin:
         with use_hub(hub_a):
             other = with_pin(bea, "9071")
         assert pin(client, other.pk, "9071").status_code == 200
+
+    def test_every_way_of_writing_a_person_s_id_counts_against_that_one_person(self, client, ana, hub_a):
+        with use_hub(hub_a):
+            a_device(client)
+            cred = with_pin(ana, "4826")
+        for spelling in spellings(cred.pk):
+            assert pin(client, spelling, "1111").status_code == 401
+        for spelling in spellings(cred.pk):
+            refused = pin(client, spelling, "4826")
+            assert refused.status_code == 429 and code(refused) == "base.too_many_attempts", spelling
 
     def test_twenty_wrong_pins_from_one_address_close_the_pin_to_it_for_everyone_else_s_name(self, client, ana, bea, hub_a):
         with use_hub(hub_a):
