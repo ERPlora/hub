@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:7f1cab0c0031 -->
+<!-- from WORKBOOK.md sha256:87fb8801a2c5 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -137,7 +137,7 @@ or with the phone's back button. Two areas:
   long; if they do not all fit, the strip slides and, from the moment it opens, fades the edge that hides
   more), the magnifier that opens the search ("Search product…", by name or SKU, each article with its price
   and, when it is not for one unit, the quantity it is for, "€32.00 / kg"; with Services it also searches its
-  services), the microphone key ("Speak") and the grid: articles with their initials, their price and, when it
+  services) and the grid: articles with their initials, their price and, when it
   is not for one unit, the quantity it is for ("kg", "100 g") (what is sold out, greyed with "Sold out"), and
   at the end the "Open price" tile. In
   "Services", each service with its initials, its duration and its price ("From", "Hourly", "Variable" or
@@ -156,16 +156,8 @@ or with the phone's back button. Two areas:
   takes two lines at most (a longer one ends in "…"); on a very narrow phone, the button keeps only its
   icon and the customer chip in the heading already names them.
 
-**Speak** (the strip's microphone key; only for whoever may use the assistant and where the browser
-recognises speech; only the icon, called "Speak"): press it and speak. While it listens it turns red, changes to the stop
-icon, is called "Stop" and "Listening…" shows
-underneath; press it again to finish (it stops by itself after two minutes). Each sentence
-lands in the assistant's box, after whatever had been written, and its panel opens:
-the person reads what was understood, corrects it if needed and sends it themselves. **Nothing is sent
-by itself**, and whatever it asks for goes through the confirmation card like any other request to the
-assistant. Offline the key shows switched off and, when pressed, says "No
-connection: talking to the assistant needs the internet.". With the assistant open alongside on a
-tablet, the catalog stays alone and the check becomes the floating button's drawer, as on a phone.
+With the assistant open alongside on a tablet, the catalog stays alone and the check becomes the floating
+button's drawer, as on a phone.
 
 **The phone's back button** (in the installed Android app) first closes what is open on top, one at a
 time and starting from the last thing opened (a sheet, "Open checks", the check's drawer, the ⋮ menu),
@@ -296,7 +288,7 @@ settings…"; error: "Could not load settings." with "Retry"; without permission
 by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:dad3e960a43e -->
+<!-- from WORKBOOK.md sha256:804af896410f -->
 
 | State | What the person sees |
 |---|---|
@@ -306,7 +298,6 @@ by its address, "No access" (BASE-F118).
 | Reconnecting | What is painted stays; a band warns "Reconnecting…" until the connection is back. It shows as soon as the device loses its network or the live connection drops; in **Sell**, above the grid of articles. |
 | No connection (Sell) | What is tapped and does not reach the server (an article, "Charge" with the order still to send, a change to the check) does nothing and says so: "Could not connect to the server. Check your connection and try again in a few seconds.". Once the connection is back, the check is as it was. |
 | App inactive (`app_inactive`) | "This app is not active in this business". |
-| Speaking (Sell) | The microphone key, red, changes to the stop icon and is called "Stop"; "Listening…" shows underneath. A notice says what fails: no voice, "Nothing was heard. Try again closer to the microphone."; with the microphone denied, "Microphone access is blocked. Allow it in your browser to speak."; if the recognition fails, "The audio could not be transcribed. Try again."; offline, "No connection: talking to the assistant needs the internet.". In the installed app the key does not show. |
 | No permission | What they cannot do does not show: without the permission to charge, the foot of the check has no "Charge" and its lines are not marked to charge them apart, and the check is built, sent to the kitchen and parked for someone else to charge; if their role changes with **Sell** open, "Charge" goes at once. If it arrives through another door, or the charge window was already open when their role changed, the notice names the permission by what its switch in the role says, "You don't have permission to “Take payments”.", with no "Retry", and goes as soon as they are given it back. What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
 
 ## Unsaved changes on Android
@@ -1873,10 +1864,10 @@ Involved: SALE-F29, SALE-F34, CUSTOMER-F16
 | The POS settings: the same for both businesses | F34 and every charge flow |
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:35994aaad893 -->
+<!-- from WORKBOOK.md sha256:ca4413528f9c -->
 
-Everything can be asked for through the screens, the assistant (by voice or by text, with the person's
-own session) and the API, with the same rules and the same permissions. Designed for voice: a product is
+Everything can be asked for through the screens, the assistant (with the person's own session) and the API,
+with the same rules and the same permissions. Designed for asking in words: a product is
 named by its id, its SKU or its name; a customer by their id or their name and, for whoever sees the
 customers' contact details, also by their phone or their email (to whoever does not see them, those words
 only match a name: 404 `customer.customer_unavailable`, BASE-F119); a sale by its id or its number; a

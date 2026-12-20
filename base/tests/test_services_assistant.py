@@ -695,11 +695,6 @@ def test_a_report_that_could_not_leave_says_so(gateway):
     assert (caught.value.status, caught.value.code) == (503, "base.assistant_report_not_sent")
 
 
-def test_a_dictation_and_a_reading_aloud_are_no_operations():
-    """The browser itself hears a dictation and the device reads an answer aloud: neither passes through the Hub."""
-    assert not [name for name in ("base.assistant.transcribe", "base.assistant.speak") if name in registry]
-
-
 # ── A dangerous write that names no record never runs, whatever the browser answers ──────────────────────────────
 
 

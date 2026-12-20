@@ -36,7 +36,7 @@ por `/internal`.
   uno («Qué permite», de solo lectura), las aprobaciones y su
   registro, las llaves de API (crear, rotar, revocar y ver; en un negocio con su propia base de datos) y la
   documentación de la API.
-- **El asistente** (F92–F106): con texto o con voz, usa las operaciones de todas las apps como herramientas según
+- **El asistente** (F92–F106): usa las operaciones de todas las apps como herramientas según
   quién pregunta, pide confirmación con su tarjeta (y escribir para confirmar lo peligroso), tiene su límite de uso
   por plan y se le informa de una respuesta mala.
 - **La QA maestra del Hub y el reporte a soporte** (F107, F108).

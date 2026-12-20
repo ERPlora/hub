@@ -59,12 +59,6 @@ def test_a_report_that_could_not_be_sent_says_so(gateway):
     assert caught.value.code == "assistant.report_not_sent"
 
 
-def test_speech_has_no_door_to_erplora_com():
-    """A dictation is heard by the browser and an answer is read by the device: the Hub never sends audio either way."""
-    doors = [value for name, value in vars(assistant.gateway).items() if name.endswith("_PATH")]
-    assert not [path for path in doors if "speech" in path]
-
-
 # ── The turn, streamed ───────────────────────────────────────────────────────────────────────────────────────────
 
 

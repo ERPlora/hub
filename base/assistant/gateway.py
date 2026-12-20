@@ -41,7 +41,7 @@ TURN_TIMEOUT = httpx.Timeout(15.0, read=120.0)
 
 #: Each failed call to the gateway leaves one line here: its door, the business, the HTTP status and the
 #: gateway's code, or that it never got there and how. The panel says every failure in a few words of its own, so the
-#: reason lives only in this log, under the assistant's name. Never what the person said, dictated or was answered.
+#: reason lives only in this log, under the assistant's name. Never what the person said or was answered.
 logger = logging.getLogger("base.assistant")
 
 

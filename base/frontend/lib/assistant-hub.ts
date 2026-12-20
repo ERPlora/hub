@@ -1,9 +1,7 @@
 // The Hub's configuration of the shared assistant (`@erplora/ui/components`; the SaaS mounts the same chat with its
 // own): `configureAssistant(hubAssistant(doc))` when the SPA boots (main.ts), and `HUB_ASSISTANT` in the test helpers
-// that mount its pieces (`mountBase`, `mount-sale`).
+// that mount its pieces (`mountBase`).
 // - A turn goes to `base.assistant.turn`'s route; the allowance and a report through base's operations.
-// - A dictation is heard by the browser itself and «Read aloud» is the device's own voice: no speech passes through
-//   the Hub.
 // - Whoever sees the Home uses it; whoever administers the business upgrades the plan, on erplora.com's
 //   page the Home's block gives, already signed in: its click goes with the pass (`useSaasPass`).
 // - A write a manager must approve goes through the managers' approvals: the dialog «An approval is

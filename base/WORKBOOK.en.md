@@ -5,7 +5,7 @@ It is what the Hub always brings, without turning on any app: the **Home**, the 
 **apps**, the **system** and the **settings**. From here each app is opened and the business is set up to work.
 
 ### At a glance
-<!-- from WORKBOOK.md sha256:93e85a4a9231 -->
+<!-- from WORKBOOK.md sha256:08f3dd4c8e55 -->
 
 The Home is the first thing anyone in the business sees on coming in. At a glance:
 
@@ -22,8 +22,8 @@ The Home is the first thing anyone in the business sees on coming in. At a glanc
   language, as erplora.com has them, and where to go to change them.
 - **The business's files**, in "Files": the documents the team keeps in folders (suppliers' invoices,
   contracts, letters, photos), to open, download and tidy them from any device.
-- **The assistant**, with the sparkles in the top bar: they ask it about the business, writing or by voice, and it
-  does what the person could do with their buttons, always after they confirm it.
+- **The assistant**, with the sparkles in the top bar: they ask it about the business, writing or dictating with the
+  keyboard's microphone, and it does what the person could do with their buttons, always after they confirm it.
 - **ERPlora's support**, in the user menu: "Support" is a chat with a person of the team, for a question or to talk over
   whatever is needed; "Report a problem" tells them of something that fails, which is looked into and answered by email.
 
@@ -358,14 +358,14 @@ Over the screen where the action was tried: what is approved, "Who approves it?"
 With the back button: how the API is called, "Download the OpenAPI file" and a section per app with its calls.
 
 ### Assistant
-<!-- from WORKBOOK.md sha256:e1ce9813a2fc -->
+<!-- from WORKBOOK.md sha256:9a9748034e53 -->
 The panel the "Assistant" sparkles of the top bar open (on a narrow screen, inside "⋮", beside "My apps"), on the right. On a tablet
 or a computer it stays beside the screen and pushes it, so they keep working with it open; on a phone it covers it,
 over a dark veil. At the top, "Assistant", "New conversation" once there is one and the "Close" ×. In the middle, the
 conversation: empty, the sparkles, the welcome sentence and the setup's shortcuts; then, the messages, each answer
 with its "Go to …" buttons, its notices and the receipts of what was done. At the bottom, the foot's notices (no
 connection, the messages left this month, a plan without the assistant) and the "Write a message…" box with "Attach a
-file", "Dictate by voice" and "Send".
+file" and "Send".
 
 ### Assistant confirmation card
 <!-- from WORKBOOK.md sha256:38e32d8b2db8 -->
@@ -438,7 +438,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:ff850fd12806 -->
+<!-- from WORKBOOK.md sha256:054d8804fc30 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -534,7 +534,7 @@ On the Employees screens and the API documentation:
 | BASE-F91 | Show or hide the API documentation | done |
 | BASE-F92 | Open and close the assistant's panel | done |
 | BASE-F93 | Ask the assistant and read how it writes | done |
-| BASE-F94 | Attach a file or dictate by voice | done |
+| BASE-F94 | Attach a file | done |
 | BASE-F95 | Read the answer: text, lists, tables and links | done |
 | BASE-F96 | Go to a screen from an answer | done |
 | BASE-F97 | Confirm an action before it runs | done |
@@ -3171,7 +3171,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F05, BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:911842a2b2ea -->
+<!-- from WORKBOOK.md sha256:03a3d5ae798b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3179,13 +3179,15 @@ Steps:
   1. With the conversation empty, the panel shows the sparkles, "Ask me about your sales, your stock or anything
      about your business." and the setup's shortcuts (BASE-F103).
   2. They write in "Write a message…" and press Enter or "Send". With a keyboard, Shift+Enter starts a new line; on a
-     touch screen, Enter starts a new line and "Send" sends. "Send" is off with the box empty and no attachments.
+     touch screen, Enter starts a new line and "Send" sends. "Send" is off with the box empty and no attachments. To
+     speak instead of writing, the device keyboard's microphone writes in the box as in any field, and what is
+     dictated waits there until the person taps "Send".
   3. Their message shows on the right just as they wrote it. Below, the assistant's bubble, with three dots that move
      until the first text arrives. In Spanish, the assistant addresses them with «tú» or «usted» as they write to it
      (when it does not show, «tú», as the screens do) and keeps it to the end of the answer, never mixing the two.
      Everything it writes is in the person's language, also what it says while it looks things up or before it shows
      a card: not a sentence in English nor words of another alphabet; records' names, as they are written.
-  4. While it answers, "Send" becomes "Stop", "Attach a file" and "Dictate by voice" turn off and the answer keeps
+  4. While it answers, "Send" becomes "Stop", "Attach a file" turns off and the answer keeps
      appearing; the conversation scrolls down by itself. They can already write the next question, but it is not
      sent until this one ends.
   5. If they ask how something is done in ERPlora, what an option means or what a plan includes ("How do I open the
@@ -3195,15 +3197,13 @@ Steps:
      person can check it and read more; if the documentation does not cover it, it says so instead of making it up.
   6. If the assistant ends without saying anything, the bubble reads "(no answer)".
   7. "Stop" cuts what was left: what was already written stays, with "Stopped." below.
-  8. Under each finished answer, "Read aloud" reads it with the device's voice, if it has one, and "Stop reading"
-     stops it.
-  9. If they ask for something done with the business's data ("raise the drinks by 5 %", "add the tonic water at
+  8. If they ask for something done with the business's data ("raise the drinks by 5 %", "add the tonic water at
      €2.50"), the assistant does it with the same actions that person has on the screens of their apps, and what
      changes something with the confirmation of BASE-F97. If the one it needs is not among those it has at hand for
      that message, it searches all of that person's for it and uses it in the next step; only when there is none does
      it say on which screen it is done. If what was asked is done by an app the business does not have on, it says
      which app it is and offers to turn it on (BASE-F24).
-  10. The assistant knows from the start where the business is and what time it is there: its country, its time zone
+  9. The assistant knows from the start where the business is and what time it is there: its country, its time zone
      with the date and time at that moment, the business's language and the one the person chose in "My profile", its
      sector, the apps it has on, to whoever runs it its plan and how many apps it counts (only those the business
      chose, as Apps says) and, to whoever may see them, the settings of Sales & POS, Cash register and Reservations
@@ -3219,12 +3219,11 @@ In: what the person writes; the whole conversation travels with each question (B
 Out: the question to erplora.com, which answers it and counts it in the month's messages (BASE-F104).
 If it fails: without a connection, with the service down, without a plan or without messages: BASE-F106 and BASE-F104.
 If the documentation cannot be searched at that moment, the assistant says so and does not answer from memory. "Stop"
-does not undo an action that had already been done. If the device's voice cannot read the answer, below the answer it
-says "The answer could not be read aloud. Try again.".
+does not undo an action that had already been done.
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
-### BASE-F94 Attach a file or dictate by voice
-<!-- from WORKBOOK.md sha256:d63672d7686f -->
+### BASE-F94 Attach a file
+<!-- from WORKBOOK.md sha256:2f8bdb0e7da6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3241,28 +3240,15 @@ Steps:
      folder, as with "Upload file" (BASE-F73). It also attaches it to an email it writes from the Email inbox, with
      the email's card, which names it among the attachments (EMAIL_INBOX-F19). If the page was reloaded before saying
      "yes", it loads, keeps and attaches nothing and asks for it to be attached again.
-  4. To dictate, they tap "Dictate by voice" (it only shows where the browser recognises speech; in the installed app
-     it does not show). The browser asks for permission to use the microphone; while it asks, another tap does not open a
-     second dictation. While it listens, the button turns red and is called "Stop recording"; after two minutes it stops
-     by itself.
-  5. Each sentence heard lands in the box, after whatever was written, as soon as the browser understands it; what it
-     is still working out is not written. It goes on listening until it is tapped again or hears nothing more. **It is
-     not sent by itself**: the person reviews it and taps "Send", and what they ask goes through its card like any
-     other request (BASE-F97).
-In: the files (8 MB each; the copy of a business, 20 MB as in Import; and 20 MB among all those of a question) or
-what is dictated.
+In: the files (8 MB each; the copy of a business, 20 MB as in Import; and 20 MB among all those of a question).
 Out: the file travels with the question to erplora.com, which reads it; the copy of a business stays in the
 business: erplora.com only gets its name. What is loaded, kept in Files or attached to an email is the file the person
-attached, as it is. What is dictated is recognised by the browser itself: it goes through neither the business nor
-erplora.com; only the text leaves with the question.
+attached, as it is.
 If it fails: in one line over the box, and the file is not attached: "menu.pdf is too large: 8 MB at most per file.",
 "The file could not be read: the file is larger than 20 MB." (the copy of a business, as in Import), "The files of
 one question add up to 20 MB at most.", "menu.rar cannot be attached: images, PDF, Word, Excel, text or CSV." or
 "menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: "There is no file
-«copia.blueprint.zip» attached to this conversation: attach it again.". With the microphone blocked, "Microphone access is blocked. Allow it in
-your browser to dictate."; no voice, "Nothing was heard. Try again closer to the
-microphone."; if the recognition fails, "The audio could not be transcribed. Try again."; and offline, "No connection:
-dictating needs the internet.", without listening.
+«copia.blueprint.zip» attached to this conversation: attach it again.".
 Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links

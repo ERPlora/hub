@@ -17,7 +17,6 @@ import { upgradeLandsInside } from './plan-upgrade';
 import { untilStill } from './still';
 import { A } from './stack';
 import {
-  answers,
   ask,
   askForACard,
   box,
@@ -37,10 +36,9 @@ import {
   shots,
 } from './assistant-panel';
 import { userMenu } from './access-door';
-import { CLAIM_ANSWER, DICTATION, DONE, GREETING, LINK_ANSWER } from './assistant-provider';
+import { CLAIM_ANSWER, DONE, GREETING, LINK_ANSWER } from './assistant-provider';
 import { saasSql } from './assistant-real';
 import { chats, panelSpec, spend } from './provider-helpers';
-import { endDictation, installSpeech, say } from '@erplora/ui/testing/speech';
 import { HOME_ROWS_OF_MORE, pressAssistant, rowsOfOpenMore, topbarMore, topbarMoreMenu } from './topbar';
 
 const provider = panelSpec();
@@ -371,9 +369,8 @@ test('a business erplora.com does not serve now says who to contact, with no «T
   }
 });
 
-test.describe('dictation and files', () => {
-  test('a file goes with the question; one it cannot read is refused; a dictation lands in the box and is not sent', async ({ page }) => {
-    await installSpeech(page);
+test.describe('files', () => {
+  test('a file goes with the question; one it cannot read is refused', async ({ page }) => {
     await login(page, A, '/');
     await page.setViewportSize({ width: 1440, height: 900 });
     await home(page);
@@ -391,17 +388,6 @@ test.describe('dictation and files', () => {
     await expect(panel(page).locator('[data-testid="assistant-bubble-user"]').last()).toContainText('notas.md');
     const asked = JSON.stringify(provider().seen.filter((s) => s.path === '/v1/chat/completions').at(-1)?.body);
     expect(asked).toContain('Café 1,50 €');
-
-    // Dictation: the browser's own speech recognition (the e2e's, speech.ts); nothing is asked until «Send».
-    const mic = panel(page).locator('[data-testid="assistant-mic"]');
-    await mic.click();
-    await expect(mic).toHaveAttribute('aria-pressed', 'true');
-    const before = await answers(page).count();
-    await say(page, DICTATION);
-    await mic.click();
-    await endDictation(page);
-    await expect(box(page)).toHaveValue(DICTATION);
-    expect(await answers(page).count()).toBe(before);
     await shots(page, 'BASE-G112');
   });
 });
