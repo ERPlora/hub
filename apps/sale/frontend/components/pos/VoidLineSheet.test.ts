@@ -39,7 +39,9 @@ describe('VoidLineSheet', () => {
   });
 
   it('whoever voids reads nothing about a manager; whoever needs one reads so, in their language', async () => {
-    expect((await setup()).approval()).toBeNull();
+    const own = await setup();
+    expect(own.find('pos-void-hint').text()).toBe('It was already sent to the kitchen. It comes off the check and the reason is kept.');
+    expect(own.approval()).toBeNull();
     expect((await setup({}, 'en', EMPLOYEE)).approval()).toBe('A manager will have to approve this void.');
     expect((await setup({}, 'es', EMPLOYEE)).approval()).toBe('Un encargado tendrá que aprobar esta anulación.');
   });
