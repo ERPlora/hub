@@ -330,7 +330,7 @@ If it fails: "The working days could not be loaded." and "Retry".
 Involved: STAFF-F06, ATTENDANCE-F08, ATTENDANCE-F09, ATTENDANCE-F10, ATTENDANCE-F11
 
 ### ATTENDANCE-F08 Correct a wrongly clocked working day, with its reason
-<!-- from WORKBOOK.md sha256:cbee7c29d729 -->
+<!-- from WORKBOOK.md sha256:217b5996d4bd -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Records
@@ -348,8 +348,8 @@ Out: the working day with the new times and a new entry in its history (ATTENDAN
 deleted; the working day corrected notice; "Clocked in now" updates.
 If it fails: "The clock-out must be after the clock-in." under the clock-out; "These hours overlap another
 working day of this person." (touching is not overlapping: a working day can start at the instant the
-previous one ended); "That person already has another open working day: this one cannot be reopened.";
-a future time, "The time cannot be in the future."; without a reason, "Write a reason of at least 3
+previous one ended); "That person already has another open working day: this one cannot be reopened."
+under the clock-out; a future time, "The time cannot be in the future."; without a reason, "Write a reason of at least 3
 characters.". If the business's time zone cannot be read, "The business's time zone could not be read, so this
 correction cannot be saved yet. Reload the page to try again.", with the button off. Each reason of a field
 shows under it and goes away as soon as that field is corrected, even if another one says the same; if the field

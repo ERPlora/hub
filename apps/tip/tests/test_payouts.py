@@ -94,6 +94,8 @@ def test_nothing_is_paid_beyond_what_is_pending(team):
             "tip.payout_over_pending",
             "You cannot pay more than what is pending.",
         )
+        # Said under the amount: correcting it takes the reason away.
+        assert refused.value.fields == {"amount": "You cannot pay more than what is pending."}
     assert Payout.objects.count() == 1
 
 

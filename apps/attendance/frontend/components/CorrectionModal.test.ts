@@ -220,6 +220,22 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
     expect(s.wrapper.emitted('corrected')).toBeUndefined();
   });
 
+  it('another open working day is said under the clock-out, and goes once the day is given one', async () => {
+    const s = await setup();
+    const OPEN = 'That person already has another open working day: this one cannot be reopened.';
+    s.answerBy({
+      '/api/attendance/records/correct': [409, { error: { code: 'attendance.second_open_day', message: OPEN, fields: { clock_out_at: OPEN } } }],
+    });
+    await pick(s.field('clock_out-date'), '');
+    await ionValue(s.field('reason'), 'Still working', 'ionInput');
+    await click(s.save());
+    await settle();
+    const said = () => [s.field('clock_out-date').errorText || '', s.inDoc('attendance-correct-error')?.textContent ?? null];
+    expect(said()).toEqual([OPEN, null]);
+    await s.pickAt('clock_out', '2026-10-05T17:00');
+    expect(said()).toEqual(['', null]);
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup(DAY, 'es');
     expect([s.field('clock_out-date').label, s.field('clock_out-time').label]).toEqual(['Salida (vacía = sigue abierta)', 'Hora']);
