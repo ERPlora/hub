@@ -9,6 +9,7 @@ import { mountTip } from '../__tests__/mount-tip';
 import PayoutModal from './PayoutModal.vue';
 
 const BEA = { member_id: 'm-bea', member_name: 'Bea Gil', pending: 1250 };
+const OVER = 'You cannot pay more than what is pending.';
 
 async function setup(locale: 'en' | 'es' = 'en') {
   const m = await mountTip(PayoutModal, { props: { open: true, person: BEA }, locale });
@@ -72,17 +73,35 @@ describe('PayoutModal', () => {
     expect([s.pressed('other'), s.inDoc('tip-payout-error')?.textContent ?? '']).toEqual(['true', '']);
   });
 
+  it('more than what is pending is said under the amount, and goes once the amount is corrected without paying again', async () => {
+    const s = await setup();
+    s.answer(409, { error: { code: 'tip.payout_over_pending', message: OVER, fields: { amount: OVER } } });
+    await click(s.inDoc('tip-payout-way-other'));
+    await s.typeAmount('30');
+    await s.submit();
+    const said = () => [s.amount().errorText || '', s.inDoc('tip-payout-error')?.textContent ?? null];
+    expect(said()).toEqual([OVER, null]);
+    // A keystroke, as a person makes it: the native `input` bubbling out of the field, then Ionic's `ionInput`.
+    s.amount().dispatchEvent(new Event('input', { bubbles: true }));
+    await s.typeAmount('12.50');
+    expect(said()).toEqual(['', null]);
+    expect(s.payouts()).toHaveLength(1);
+    s.answer(201, { id: 'p1', member_id: 'm-bea', amount: 1250, way: 'other', left: 0 });
+    await s.submit();
+    expect(s.payouts()).toHaveLength(2);
+  });
+
   it('opened again, it starts clean: no refusal, all that is pending and in cash', async () => {
     const s = await setup();
-    s.answer(409, { error: { code: 'tip.payout_over_pending', message: 'You cannot pay more than what is pending.' } });
+    s.answer(409, { error: { code: 'tip.payout_over_pending', message: OVER, fields: { amount: OVER } } });
     await click(s.inDoc('tip-payout-way-other'));
     await s.typeAmount('99');
     await s.submit();
-    expect(s.inDoc('tip-payout-error')).not.toBeNull();
+    expect(s.amount().errorText).toBe(OVER);
     await s.wrapper.setProps({ open: false });
     await s.wrapper.setProps({ open: true, person: { ...BEA, pending: 300 } });
     await flush();
-    expect(s.inDoc('tip-payout-error')).toBeNull();
+    expect([s.amount().errorText || '', s.inDoc('tip-payout-error')]).toEqual(['', null]);
     expect([s.amount().value, s.pressed('cash')]).toEqual(['3.00', 'true']);
   });
 

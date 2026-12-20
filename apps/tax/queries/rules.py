@@ -4,7 +4,7 @@
 from decimal import Decimal
 from uuid import UUID
 
-from django.db.models import Case, CharField, F, QuerySet, Value, When
+from django.db.models import F, QuerySet
 from django.db.models.functions import Coalesce
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -12,7 +12,8 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.tax.models import SYSTEM_CATEGORY_LABELS, TaxCategory, TaxRule
+from apps.tax.models import TaxCategory, TaxRule
+from apps.tax.queries.categories import shown_category_text
 from apps.tax.queries.jurisdiction import business_jurisdiction, business_today
 from apps.tax.queries.naming import category_by_reference
 from apps.tax.queries.resolution import _in_force
@@ -153,15 +154,7 @@ def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
             rules = rules.filter(rate_pct__lte=params.rate_max)
         if params.search:
             search = params.search.strip()
-            names = Case(
-                *[
-                    When(category__is_system=True, category__key=key, then=Value(str(label.name)))
-                    for key, label in SYSTEM_CATEGORY_LABELS.items()
-                ],
-                default=F("category__name"),
-                output_field=CharField(),
-            )
-            rules = rules.annotate(category_shown_name=names).filter(
+            rules = rules.annotate(category_shown_name=shown_category_text("name", via="category__")).filter(
                 contains_text(search, "category__key", "category_shown_name", "country_code", "region_code", "operation_class")
             )
         column = _RULE_COLUMNS.get(params.sort, params.sort)

@@ -935,7 +935,7 @@ def test_an_appointment_is_linked_to_one_open_check_at_a_time(coffee):
             "sale.order.set_appointment",
             {"order_id": str(other.id), "appointment_id": str(appointment)},
         )
-    assert refusal.value.code == "sale.appointment_check_open"
+    assert (refusal.value.code, refusal.value.fields) == ("sale.appointment_check_open", {"appointment_id": str(refusal.value)})
     assert Order.objects.get(pk=other.id).appointment_id is None
 
 

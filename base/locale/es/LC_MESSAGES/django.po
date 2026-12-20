@@ -947,7 +947,7 @@ msgstr "Cerrar sesión"
 
 #: django/db/models/fields/__init__.py
 msgid "- Select an option -"
-msgstr "- Seleccione una opción -"
+msgstr "- Selecciona una opción -"
 
 #: django/db/models/fields/__init__.py
 #, python-format

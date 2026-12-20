@@ -393,7 +393,7 @@ shows inside the window, which stays open.
 Involved: ATTENDANCE-F01, TIP-F10, TIP-F14
 
 ### TIP-F08 Define the distribution
-<!-- from WORKBOOK.md sha256:6c7e2c2530e4 -->
+<!-- from WORKBOOK.md sha256:f9a4515c2ab7 -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
@@ -412,10 +412,11 @@ In: the Staff roles (STAFF-F04).
 Out: the rule (announces: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), which counts in the preview
 (TIP-F10). A role with 0 points puts its tips into the pool and receives nothing. With several rules with a pool, the
 tips of the pool with no ticket and the unassigned ones are shared in equal parts among them.
-If it fails: a role already in a pool (of another rule or twice in this one), "That role is already in a pool."; a pool without any
-role with points, "Some role of the pool has to have points."; a rule with no roles and no tip-out, "Choose the roles
-of the pool or add a tip-out to another role."; a name another rule already has, "There is already a rule with that
-name."; a retired or missing role, the Staff warning.
+If it fails: a role already in a pool (of another rule or twice in this one), "That role is already in a pool." under
+that role, which goes away as soon as another one is chosen; a pool without any role with points, "Some role of the
+pool has to have points."; a rule with no roles and no tip-out, "Choose the roles of the pool or add a tip-out to
+another role."; a name another rule already has, "There is already a rule with that name."; a retired or missing
+role, the Staff warning.
 Involved: STAFF-F04, TIP-F05, TIP-F10
 
 ### TIP-F09 Share with another role (tip-out)
@@ -494,7 +495,7 @@ day already has tips paid out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F01, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:fd0118bf1308 -->
+<!-- from WORKBOOK.md sha256:01cfe58825e3 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -513,7 +514,8 @@ pending for each person show in the Report (TIP-F13) and in My tips (TIP-F14).
 If it fails: in cash with the cash register closed, "The cash register is closed: open a cash session to pay in
 cash.", which goes as soon as "Another way" is chosen; a payout that would leave the cash register negative when that is not allowed, the Cash register notice;
 paying more than what is pending, or with nothing pending, "You cannot pay more than what is
-pending."; an amount that cannot be read or is not above zero is said under its field and goes as soon as it is corrected. Each
+pending."; that, an amount that cannot be read or one not above zero are said under the amount and go as soon as it is
+corrected. Each
 notice shows inside the window, which stays open. With nothing pending, the line does not offer "Pay".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 

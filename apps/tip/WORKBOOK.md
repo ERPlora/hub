@@ -394,10 +394,11 @@ Entra: los roles de Personal (STAFF-F04).
 Sale: la regla (avisa: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), que cuenta en la vista previa
 (TIP-F10). Un puesto con 0 puntos pone sus propinas en el bote y no recibe. Con varias reglas con bote, las propinas del
 bote sin tique y las sin asignar se reparten a partes iguales entre ellas.
-Si falla: un puesto que ya está en un bote (de otra regla o dos veces en esta), «Ese puesto ya está en un bote.»; un bote sin ningún puesto
-con puntos, «Algún puesto del bote tiene que tener puntos.»; una regla sin puestos ni reparto a otro puesto, «Elige los
-puestos del bote o añade un reparto a otro puesto.»; un nombre que ya tiene otra regla, «Ya hay una regla con ese
-nombre.»; un rol retirado o que no existe, el aviso de Personal.
+Si falla: un puesto que ya está en un bote (de otra regla o dos veces en esta), «Ese puesto ya está en un bote.» bajo
+ese puesto, que se quita en cuanto se elige otro; un bote sin ningún puesto con puntos, «Algún puesto del bote tiene
+que tener puntos.»; una regla sin puestos ni reparto a otro puesto, «Elige los puestos del bote o añade un reparto a
+otro puesto.»; un nombre que ya tiene otra regla, «Ya hay una regla con ese nombre.»; un rol retirado o que no existe,
+el aviso de Personal.
 Implicados: STAFF-F04, TIP-F05, TIP-F10
 
 ### TIP-F09 Repartir a otro puesto (tip-out)
@@ -485,8 +486,8 @@ Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Pa
 Informe (TIP-F13) y en Mis propinas (TIP-F14).
 Si falla: en efectivo con la caja cerrada, «La caja está cerrada: abre una sesión de caja para pagar en
 efectivo.», que se quita en cuanto se elige «Por otra vía»; un pago que dejaría la caja en negativo sin permitirlo, el aviso de Caja; pagar
-más de lo pendiente, o sin nada pendiente, «No se puede pagar más de lo pendiente.»; un importe que no se puede leer o
-que no pasa de cero se dice debajo de su campo y se quita en cuanto se corrige. Cada aviso sale dentro de la ventana, que
+más de lo pendiente, o sin nada pendiente, «No se puede pagar más de lo pendiente.»; eso, un importe que no se puede
+leer o que no pasa de cero se dicen debajo del importe y se quitan en cuanto se corrige. Cada aviso sale dentro de la ventana, que
 se queda abierta. Sin nada
 pendiente, la línea no ofrece «Pagar».
 Implicados: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18

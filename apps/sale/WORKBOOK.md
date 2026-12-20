@@ -1234,7 +1234,8 @@ Pasos:
    por clave fiscal con el nombre del impuesto que se cobró («IVA 10 %», «IGIC 7 %», «IPSI 4 %»; un exento
    dice su causa: «Exento (E1)»), total, forma de pago (cobrada con
    varios medios, todos: «Efectivo + Tarjeta»), entregado, la propina si se cobró con ella y cambio, y
-   el pie. Con **VeriFactu**, antes del pie va el QR fiscal: «QR tributario:» encima,
+   el «Pie del recibo» que escribe el negocio en los ajustes del TPV, sin ninguna línea propia debajo: el mismo en la
+   pantalla, en el papel y en el PDF, y sin pie si el negocio no lo ha escrito. Con **VeriFactu**, antes del pie va el QR fiscal: «QR tributario:» encima,
    «VERI*FACTU» debajo y «Escanéalo para cotejar este tique en la AEAT» («…esta factura…» si es una
    factura); cuando la AEAT ya respondió, su código («CSV: …») en lugar de esa frase. Mientras VeriFactu
    no tiene registro de ese documento, el papel sale sin QR. Un tique con su documento fiscal (emitido o

@@ -335,8 +335,8 @@ Sale: la jornada con las horas nuevas y una entrada nueva en su historial (ATTEN
 se borra; el aviso de jornada corregida; «Fichados ahora» se actualiza.
 Si falla: «La salida tiene que ser posterior a la entrada.» bajo la salida; «Estas horas se solapan con
 otra jornada de esta persona.» (tocarse no es solaparse: una jornada puede empezar en el instante en
-que acabó la anterior); «Esa persona ya tiene otra jornada abierta: no se puede reabrir esta.»; una
-hora futura, «La hora no puede ser futura.»; sin motivo, «Escribe un motivo de al menos 3 caracteres.». Si no se
+que acabó la anterior); «Esa persona ya tiene otra jornada abierta: no se puede reabrir esta.» bajo la salida;
+una hora futura, «La hora no puede ser futura.»; sin motivo, «Escribe un motivo de al menos 3 caracteres.». Si no se
 puede leer la zona horaria del negocio, «No se ha podido leer la zona horaria del negocio y esta corrección aún no
 se puede guardar. Recarga la página para volver a intentarlo.», con el botón desactivado.
 Cada motivo de un campo sale bajo él y se quita en cuanto se corrige ese campo, aunque otro diga lo mismo; si el
