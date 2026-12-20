@@ -297,7 +297,7 @@ const canDismiss = useUnsavedFormOnOpen(
 .wa-template__preview {
   border-radius: 12px;
   padding: 0.5rem 0.75rem;
-  background: var(--ion-color-primary-tint, #d0ebff);
+  background: var(--ion-color-primary-tint, #1a9cd3);
 }
 .wa-template__preview p {
   margin: 0.2rem 0 0;

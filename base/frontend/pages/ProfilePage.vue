@@ -575,7 +575,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
   align-self: flex-start;
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(var(--ion-color-primary-rgb, 22, 151, 213), 0.12);
+  background: rgba(var(--ion-color-primary-rgb, 0, 145, 206), 0.12);
   color: var(--ion-color-primary);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -687,7 +687,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
 }
 
 .profile__swatch--erplora {
-  background: #1496d6;
+  background: #0091ce;
 }
 
 .profile__swatch--terracotta {

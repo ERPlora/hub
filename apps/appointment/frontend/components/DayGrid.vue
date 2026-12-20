@@ -481,7 +481,7 @@ const label = (row: AppointmentRow): string =>
 }
 .day-grid__slot:hover,
 .day-grid__slot:focus-visible {
-  background: color-mix(in srgb, var(--ion-color-primary, #3880ff) 10%, transparent);
+  background: color-mix(in srgb, var(--ion-color-primary, #0091ce) 10%, transparent);
   outline: none;
 }
 .day-grid__closed {
