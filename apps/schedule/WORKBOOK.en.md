@@ -306,7 +306,7 @@ name or one of only spaces, under the name. A date that had a deleted special da
 Involved: Appointments, Reservations
 
 ### SCHEDULE-F05 Add a temporary change
-<!-- from WORKBOOK.md sha256:19bd60ae5485 -->
+<!-- from WORKBOOK.md sha256:71a0fed3972c -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Special days
@@ -325,7 +325,7 @@ day on that date (there is no warning that it overrides it: precedence settles i
 If it fails: "The end date cannot be before the start date." under To; "Those dates overlap the temporary
 change “Vacation” (08/01/2026 – 08/15/2026)." under From: two changes do not cover the same day, so that the
 answer does not depend on which one is read first; intervals that are not valid, with the same reasons as when
-editing a day in **Hours**.
+editing a day in **Hours**. The two reasons about the dates go as soon as From or To is corrected.
 Involved: Appointments, Reservations
 
 ### SCHEDULE-F06 Delete a special day or a temporary change
