@@ -174,11 +174,11 @@ Menu **Chat → Settings** (title "Chat"), owner and administrator only. Two car
 At the bottom, **Save**, which can be pressed as soon as something changes. On saving: "Settings saved.".
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:63c90f92bb3c -->
+<!-- from WORKBOOK.md sha256:1cc603faceb6 -->
 Page `/chat` on the business's address (`<business>.erplora.com/chat`), for anyone, without signing in or seeing
 anything of the team; the link of an email opens it at `<business>.erplora.com/chat/<link>`, and the website's button,
 in a window over the website. It is a single card with a single header: at the top, the business's logo and name and
-"Chat". In the browser's language (English or Spanish).
+"Chat". In the browser's language (English or Spanish), and in Spanish when it asks for neither.
 
 If the business has its website published, the page wears its look, like its menus' page: its design, its palette
 (light, dark or the device's, like the website), its background and its letters, with the website's bar at the top,

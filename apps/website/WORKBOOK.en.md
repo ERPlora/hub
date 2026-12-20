@@ -123,7 +123,7 @@ card: «Scan to see our catalog», its QR and «Catalog»; its address is the pa
 right at the catalog: it is the QR for the tables or the counter.
 
 #### The public page
-<!-- from WORKBOOK.md sha256:4061471344dc -->
+<!-- from WORKBOOK.md sha256:41de12ea0f0b -->
 The chosen template with what is published, at the business's address: a sticky see-through top bar with the
 logo, the name, the sections' menu (folded on a phone) and **Log in** (an outline pill); a header with the cover photo
 (or, without one, a soft gradient of the palette, never empty), the title in large type, the tagline and two pills:
@@ -158,8 +158,8 @@ chosen palette, light or dark; in auto it follows the visitor's device, also whe
 (without JavaScript it shows light). The catalog is painted with what was published and, when the page
 opens, refreshed with the products or services of that moment and their prices in the visitor's language and in the
 business's currency (its country's). The rest of
-the page's texts (Log in, the days, the default headings) come out in the browser's language (English or Spanish);
-what the owner writes, as written.
+the page's texts (Log in, the days, the default headings) come out in the browser's language (English or Spanish),
+and in Spanish when the browser asks for neither, as a search engine does; what the owner writes, as written.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:6fbc8ef3ab65 -->
@@ -380,15 +380,16 @@ downloaded.»; what fails when printing or downloading the PDF, the window says 
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app), BASE-F141
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:92de0c18eba3 -->
+<!-- from WORKBOOK.md sha256:a3b115163612 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
 Steps:
 1. Open the business's address (your-business on erplora.com) on a phone, a tablet or a computer, or scan the
    catalog's QR on the table, which opens the page right at the catalog.
-2. The published page shows in the browser's language (English or Spanish), with what the owner wrote as written; in
-   the catalog, each product with its photo, its description and its allergens in that language.
+2. The published page shows in the browser's language (English or Spanish; in Spanish when it asks for neither, as a
+   search engine does), with what the owner wrote as written; in the catalog, each product with its photo, its
+   description and its allergens in that language.
 3. **Log in** leads to ERPlora's sign-in and, once signed in, to the app; with a session open, the address opens the
    app as always.
 4. If the business has turned on the chat's button in the Chat settings (it starts off) and has the chat open, the
@@ -472,7 +473,7 @@ kept and they will show as soon as they are.».
 Involved: WEBSITE-F01, WEBSITE-F07, WEBSITE-F10
 
 ### WEBSITE-F13 Read the dishes in the visitor's language
-<!-- from WORKBOOK.md sha256:07b99e7cab7a -->
+<!-- from WORKBOOK.md sha256:adeb222877f5 -->
 Status: not done — the catalog shows the products as they were written (hub#2312)
 Actor: anyone, without an account
 Screen: The public page
@@ -482,7 +483,8 @@ Steps:
    English, and each translated category, with its name in English in its pill and in its heading. What is not
    translated shows as it was written.
 3. With the browser in the business's language, the products show as they were written. With the browser in a language
-   the Hub does not speak (German, French), the page shows in English, and so do the translated products.
+   the Hub does not speak (German, French), the page shows in Spanish, as for a search engine, and the products as
+   they were written.
 In: the published catalog, refreshed when the page opens, and the translations from Inventory.
 Out: the catalog in the language the page already shows in (the browser's, English or Spanish), with the photo, the
 allergens and the prices as always. A new or changed translation shows on the next visit, like any change of the

@@ -82,6 +82,23 @@ def test_the_booking_page_is_the_shell_for_a_visitor_without_a_session(client):
     assert "no-store" in response["Cache-Control"]
 
 
+@pytest.mark.parametrize(
+    ("headers", "language"),
+    [({}, "es"), ({"HTTP_ACCEPT_LANGUAGE": "de"}, "es"), ({"HTTP_ACCEPT_LANGUAGE": "en-GB"}, "en")],
+)
+def test_the_page_speaks_the_visitor_s_browser_language_else_spanish(client, headers, language):
+    response = client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html", **headers)
+    assert f'<html lang="{language}"' in response.content.decode()
+    assert json_block(response, "spa-config")[1]["lang"] == language
+
+
+def test_the_page_of_a_signed_in_person_keeps_the_language_of_their_session(client, make_user):
+    # Their session's language, here the Hub's own, not the visitor's Spanish.
+    client.force_login(make_user())
+    response = client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html")
+    assert json_block(response, "spa-config")[1]["lang"] == "en"
+
+
 def test_the_page_wears_the_look_of_the_business_s_published_website(client, monkeypatch):
     # The website's template, palette and letters reach the page with its HTML: it paints in them from the start.
     look = {"template": "classic", "mode": "light"}
@@ -162,7 +179,8 @@ def test_an_app_opens_a_page_only_with_a_permission_of_its_own(client, monkeypat
 def test_a_visitor_reads_the_page_its_services_and_free_times_and_books(client, anytime):
     salon = open_salon()
     page = door(client, "online_booking.public.page")
-    assert (page.status_code, page.json()["title"]) == (200, "Book an appointment")
+    # Its browser asks for no language: Spanish.
+    assert (page.status_code, page.json()["title"]) == (200, "Reserva tu cita")
     assert "no-store" in page["Cache-Control"]
     services = door(client, "online_booking.public.services", {"limit": 100})
     assert [row["name"] for row in services.json()["rows"]] == ["Colour", "Haircut"]
@@ -230,6 +248,10 @@ def test_a_refusal_is_the_envelope_in_the_visitor_s_language(client):
         "code": "online_booking.page_disabled",
         "message": "Este negocio no acepta reservas online ahora mismo.",
     }
+    # As its page: a browser asking for no language the Hub speaks reads Spanish, one asking for English, English.
+    assert door(client, "online_booking.public.page").json()["error"] == refused.json()["error"]
+    english = door(client, "online_booking.public.page", HTTP_ACCEPT_LANGUAGE="en").json()["error"]["message"]
+    assert english == "This business does not take online bookings right now."
 
 
 def test_a_field_refused_is_the_422_envelope_with_its_field(client, anytime):
