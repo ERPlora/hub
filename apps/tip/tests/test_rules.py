@@ -85,6 +85,22 @@ def test_a_role_is_in_one_pool_only(roles):
     assert Rule.objects.count() == 1
 
 
+def test_a_role_already_in_a_pool_is_refused_on_its_own_line_so_choosing_another_role_takes_the_reason_away(roles):
+    in_a_pool = {"roles.1.role_id": "That role is already in a pool."}
+    rule = create(roles=[{"role": "Waiter"}])
+    with pytest.raises(Conflict) as in_another_rule:
+        create(name="Bar pool", roles=[{"role": "Bar"}, {"role": "Waiter"}])
+    with pytest.raises(Conflict) as twice:
+        create(name="Bar pool", roles=[{"role": "Bar"}, {"role_id": str(roles["Bar"].id)}, {"role": "Kitchen"}])
+    with pytest.raises(Conflict) as edited:
+        run("tip.rule.update", {"id": str(rule.id), "roles": [{"role": "Waiter"}, {"role": "Waiter"}, {"role": "Kitchen"}]})
+    assert [refused.value.fields for refused in (in_another_rule, twice, edited)] == [in_a_pool] * 3
+    create(name="Bar pool", roles=[{"role": "Bar"}])
+    with pytest.raises(Conflict) as edited_into_another:
+        run("tip.rule.update", {"id": str(rule.id), "roles": [{"role": "Kitchen"}, {"role": "Bar"}]})
+    assert edited_into_another.value.fields == in_a_pool
+
+
 def test_a_pool_needs_some_role_with_points_and_a_rule_needs_a_pool_or_a_tip_out(roles):
     with pytest.raises(ValidationError) as pointless:
         create(roles=[{"role": "Waiter", "points": "0"}])

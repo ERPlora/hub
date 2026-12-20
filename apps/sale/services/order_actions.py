@@ -446,7 +446,9 @@ def set_appointment(ctx: OperationContext, data: OrderSetAppointmentIn) -> dict:
             order.save(update_fields=["appointment_id", "updated_at"])
     except IntegrityError:
         raise Conflict(
-            str(APPOINTMENT_CHECK_OPEN), code="sale.appointment_check_open"
+            str(APPOINTMENT_CHECK_OPEN),
+            code="sale.appointment_check_open",
+            fields={"appointment_id": str(APPOINTMENT_CHECK_OPEN)},
         ) from None
     _touch(ctx, order)
     return _out(order)

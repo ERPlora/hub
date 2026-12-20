@@ -42,6 +42,20 @@ def _save(rule: Rule, **options) -> None:
         raise Conflict(str(RULE_NAME_TAKEN), code="tip.rule_name_taken", fields={"name": str(RULE_NAME_TAKEN)}) from None
 
 
+def _in_a_pool(rule: Rule, pool: list[tuple]) -> Conflict:
+    """The refusal of a pool with a role already in one, said on the line of that role: its first line whose role is in
+    another rule's pool, or that repeats a role of an earlier line."""
+    taken = set(RuleRole.objects.filter(role__in=[role for role, _ in pool]).exclude(rule=rule).values_list("role_id", flat=True))
+    seen = set()
+    line = "roles"
+    for index, (role, _) in enumerate(pool):
+        if role.id in taken or role.id in seen:
+            line = f"roles.{index}.role_id"
+            break
+        seen.add(role.id)
+    return Conflict(str(ROLE_IN_A_POOL), code="tip.role_in_a_pool", fields={line: str(ROLE_IN_A_POOL)})
+
+
 def _write_lines(rule: Rule, roles: list[PoolRoleIn] | None, tip_outs: list[TipOutIn] | None) -> None:
     """The rule's pool and tip-outs replaced by those given; ``None`` keeps them."""
     if roles is not None:
@@ -51,7 +65,7 @@ def _write_lines(rule: Rule, roles: list[PoolRoleIn] | None, tip_outs: list[TipO
             with atomic():
                 RuleRole.objects.bulk_create(RuleRole(rule=rule, role=role, points=points) for role, points in pool)
         except IntegrityError:
-            raise Conflict(str(ROLE_IN_A_POOL), code="tip.role_in_a_pool") from None
+            raise _in_a_pool(rule, pool) from None
     if tip_outs is not None:
         handed = _tip_outs(tip_outs)
         RuleTipOut.objects.filter(rule=rule).delete()
