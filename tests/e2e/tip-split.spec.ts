@@ -192,6 +192,9 @@ test('TIP-F08: a role already in a pool is said under its role, and choosing a f
   await screen.locator('[data-testid=tip-split-rules-add]').click();
   await page.locator('[data-testid=tip-rule-form-name] input').fill(`${TAG} Bar pool`);
   await pickSelect(page, role, `${TAG} Pooled`);
+  await page.locator('[data-testid=tip-rule-form-submit]').click();
+  await expect(role).toHaveClass(/ion-invalid/);
+  await captureForm(page, 'tip-split-rule-in-a-pool');
   await refusedThenFixed();
   const created = (await rules(page.context())).find((rule) => rule.name === `${TAG} Bar pool`)!;
   expect(created.roles.map((line) => line.role_name)).toEqual([`${TAG} Free`]);
