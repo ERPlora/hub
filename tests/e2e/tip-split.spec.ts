@@ -1,6 +1,7 @@
 // flow: TIP-F08, TIP-F09, TIP-F10 — a waiter and a cook clock in and the waiter's table leaves a tip by card. On Tips →
 // Tip pooling the owner creates the floor pool (waiter 1 point, kitchen 0.5, by clocked hours) with a tip-out of 2% of
-// the waiter's sales to the kitchen, changes the kitchen's points and deletes a spare rule, asking first. Once they
+// the waiter's sales to the kitchen, changes the kitchen's points and deletes a spare rule, asking first; a role already
+// in another pool is said under that role until a free one is chosen, in a new rule and in one changed. Once they
 // clock out, «Preview» shows today's split, each one's line as the server works it out, and follows a new tip by itself;
 // a day with no tips says so. Seen at a phone, an Android tablet and a desk. What this file makes is deleted after it,
 // and the drawer and the apps it changed go back as they were.
@@ -167,4 +168,38 @@ test('TIP-F10: the preview of today follows a new tip by itself, and a day witho
   await pickDay(page, screen.locator('[data-testid=tip-split-preview-day]'), localDay(-60));
   await expect(screen.locator('[data-testid=tip-split-preview-empty]')).toContainText(/That day has no tips\.|Ese día no tiene propinas\./);
   await capturedAtEachSize(page, 'tip-split-preview-empty', 'tip-split-preview-empty');
+});
+
+test('TIP-F08: a role already in a pool is said under its role, and choosing a free one takes the reason away', async ({ page }) => {
+  const screen = await openTipPooling(page);
+  const pooled = await post<{ id: string }>(page.context(), '/staff/roles', { name: `${TAG} Pooled` });
+  await post(page.context(), '/staff/roles', { name: `${TAG} Free` });
+  const taken = await post<Rule>(page.context(), '/tip/rules', { name: `${TAG} Taken`, roles: [{ role_id: pooled.id }] });
+  const role = page.locator('[data-testid=tip-rule-form-role-0]');
+  const banner = page.locator('[data-testid=tip-rule-form-error]');
+  const refusedThenFixed = async () => {
+    await page.locator('[data-testid=tip-rule-form-submit]').click();
+    await expect(role).toHaveClass(/ion-invalid/);
+    await expect(role.locator('.error-text')).toHaveText(/That role is already in a pool\.|Ese puesto ya está en un bote\./);
+    await expect(banner).toHaveCount(0);
+    await pickSelect(page, role, `${TAG} Free`);
+    await expect(role).not.toHaveClass(/ion-invalid/);
+    await expect(banner).toHaveCount(0);
+    await page.locator('[data-testid=tip-rule-form-submit]').click();
+    await expect(page.locator('[data-testid=tip-rule-form-name]')).toBeHidden();
+  };
+
+  await screen.locator('[data-testid=tip-split-rules-add]').click();
+  await page.locator('[data-testid=tip-rule-form-name] input').fill(`${TAG} Bar pool`);
+  await pickSelect(page, role, `${TAG} Pooled`);
+  await refusedThenFixed();
+  const created = (await rules(page.context())).find((rule) => rule.name === `${TAG} Bar pool`)!;
+  expect(created.roles.map((line) => line.role_name)).toEqual([`${TAG} Free`]);
+
+  await rowAction(page, 'tip-split-rules', created.id, 'edit');
+  await pickSelect(page, role, `${TAG} Pooled`);
+  await refusedThenFixed();
+  expect((await rules(page.context())).find((rule) => rule.id === created.id)!.roles.map((line) => line.role_name)).toEqual([`${TAG} Free`]);
+
+  for (const rule of [created, taken]) await post(page.context(), '/tip/rules/delete', { id: rule.id });
 });
