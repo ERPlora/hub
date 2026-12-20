@@ -47,6 +47,7 @@ useNativeAriaDisabled(() => tile.value?.$el);
     :class="{ 'pos-tile--blocked': blocked, 'pos-tile--sold-out': soldOut }"
     fill="clear"
     :data-testid="testid"
+    data-counts-taps
     :aria-disabled="blocked || soldOut ? 'true' : undefined"
     :data-aria-disabled="String(blocked || soldOut)"
     :aria-label="label"
