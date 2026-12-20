@@ -1,0 +1,178 @@
+// BASE-F05 — the browser's Back (Chrome's on an Android tablet) with a window open on top (hub#3912): the screen stays and
+// the window closes, as the installed app's Back does; one holding what the person typed asks «Discard changes?» first.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryHistory, createRouter, type Router } from 'vue-router';
+
+import type { FakeOverlay } from '../__tests__/system-back-layers';
+import { installBrowserBack } from './browser-back';
+import { type BackOutcome, holdUnsavedChanges } from './system-back';
+
+const screens = ['/home', '/service/categories', '/service/packages'];
+
+describe('hub#3912 — the browser\'s Back with a window open', () => {
+  let router: Router;
+  let stop: () => void;
+  let outcome: BackOutcome;
+  const closeTop = vi.fn(() => outcome);
+
+  beforeEach(async () => {
+    outcome = 'none';
+    closeTop.mockClear();
+    router = createRouter({ history: createMemoryHistory(), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
+    await router.push('/home');
+    await router.push('/service/categories');
+    stop = installBrowserBack(router, { closeTop });
+  });
+
+  afterEach(() => stop());
+
+  /** Back or Forward, as the browser's own buttons give them, once the router settled what it does. */
+  async function traverse(step: () => void): Promise<void> {
+    step();
+    await vi.waitFor(() => expect(router.options.history.location).toBe(router.currentRoute.value.fullPath));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  const onScreen = () => router.currentRoute.value.path;
+
+  it.each(['closed', 'held'] as const)('a window on top (%s): the screen stays, with its address', async (result) => {
+    outcome = result;
+
+    await traverse(() => router.back());
+
+    expect(closeTop).toHaveBeenCalledTimes(1);
+    expect(onScreen()).toBe('/service/categories');
+    expect(router.options.history.location).toBe('/service/categories');
+  });
+
+  it('with nothing open goes back as always', async () => {
+    await traverse(() => router.back());
+
+    expect(closeTop).toHaveBeenCalledTimes(1);
+    expect(onScreen()).toBe('/home');
+  });
+
+  it('a way forward from inside the window is not a Back: it goes where it says', async () => {
+    outcome = 'closed';
+
+    await router.push('/service/packages');
+
+    expect(closeTop).not.toHaveBeenCalled();
+    expect(onScreen()).toBe('/service/packages');
+  });
+
+  it('Forward is not a Back either', async () => {
+    await traverse(() => router.back());
+    outcome = 'closed';
+
+    await traverse(() => router.forward());
+
+    expect(closeTop).toHaveBeenCalledTimes(1);
+    expect(onScreen()).toBe('/service/categories');
+  });
+
+  it('once let go, Back is a plain navigation again', async () => {
+    outcome = 'closed';
+    stop();
+
+    await traverse(() => router.back());
+
+    expect(closeTop).not.toHaveBeenCalled();
+    expect(onScreen()).toBe('/home');
+  });
+});
+
+// The windows live in a document of their own: in the page's, Ionic (registered in these tests) takes a fake overlay for
+// one of its own as soon as it is added, and parks it hidden.
+describe('hub#3912 — which window takes the browser\'s Back', () => {
+  let doc: Document;
+  let router: Router;
+  let stop: () => void;
+  const letGoes: (() => void)[] = [];
+
+  beforeEach(async () => {
+    doc = document.implementation.createHTMLDocument();
+    router = createRouter({ history: createMemoryHistory(), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
+    await router.push('/home');
+    await router.push('/service/categories');
+    stop = installBrowserBack(router, { doc });
+  });
+
+  afterEach(() => {
+    stop();
+    letGoes.splice(0).forEach((letGo) => letGo());
+  });
+
+  /** An Ionic overlay presented in `doc`, as `presentOverlay` fakes one. */
+  function present(tag: string): FakeOverlay {
+    const el = doc.createElement(tag) as FakeOverlay;
+    el.overlayIndex = 1;
+    el.backdropDismiss = true;
+    el.dismiss = vi.fn(async () => true);
+    doc.body.appendChild(el);
+    return el;
+  }
+  const ionic = (overlay: Element, event: 'willDismiss' | 'willPresent') =>
+    overlay.dispatchEvent(new CustomEvent(event, { bubbles: true, composed: true }));
+
+  async function pressBack(): Promise<void> {
+    router.back();
+    await vi.waitFor(() => expect(router.options.history.location).toBe(router.currentRoute.value.fullPath));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  const onScreen = () => router.currentRoute.value.path;
+
+  it('the window on top closes and the screen stays', async () => {
+    const modal = present('ion-modal');
+
+    await pressBack();
+
+    expect(modal.dismiss).toHaveBeenCalledWith(undefined, 'backdrop');
+    expect(onScreen()).toBe('/service/categories');
+  });
+
+  it('one holding what the person typed asks first, stays open, and the screen stays', async () => {
+    const modal = present('ion-modal');
+    const fields = modal.appendChild(doc.createElement('div'));
+    const confirmDiscard = vi.fn(async () => false);
+    letGoes.push(holdUnsavedChanges({ inside: () => fields, dirty: () => true, confirmDiscard }));
+
+    await pressBack();
+
+    expect(confirmDiscard).toHaveBeenCalledTimes(1);
+    expect(modal.dismiss).not.toHaveBeenCalled();
+    expect(onScreen()).toBe('/service/categories');
+  });
+
+  it('a window already closing lets the Back through: it is the window taking its own step back', async () => {
+    const modal = present('ion-modal');
+    ionic(modal, 'willDismiss');
+
+    await pressBack();
+
+    expect(modal.dismiss).not.toHaveBeenCalled();
+    expect(onScreen()).toBe('/home');
+  });
+
+  it('the window under one that is closing takes it', async () => {
+    const below = present('ion-modal');
+    const closing = present('ion-popover');
+    ionic(closing, 'willDismiss');
+
+    await pressBack();
+
+    expect(below.dismiss).toHaveBeenCalledTimes(1);
+    expect(closing.dismiss).not.toHaveBeenCalled();
+    expect(onScreen()).toBe('/service/categories');
+  });
+
+  it('a window opened again after closing takes the Back again', async () => {
+    const modal = present('ion-modal');
+    ionic(modal, 'willDismiss');
+    ionic(modal, 'willPresent');
+
+    await pressBack();
+
+    expect(modal.dismiss).toHaveBeenCalledTimes(1);
+    expect(onScreen()).toBe('/service/categories');
+  });
+});
