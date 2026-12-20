@@ -1300,3 +1300,6 @@ msgstr ""
 
 msgid "The PDF cannot be made right now. Try again later."
 msgstr "El PDF no se puede hacer ahora mismo. Inténtalo más tarde."
+
+msgid "That address is no longer anyone's of the business. Choose another person and send it again."
+msgstr "Esa dirección ya no es de nadie del negocio. Elige a otra persona y vuelve a enviarlo."
