@@ -2,16 +2,17 @@
 // SCHEDULE-F02 «Fijar el horario de un día»: the old «Edit hours — {day}» panel as a dialog — Day,
 // Closed, Open 24 hours and the interval editor (a day not set starts from 09:00–18:00, as the old
 // panel did) — and «Save day», which sends `schedule.week.set_day`: the day's intervals are replaced.
-// Another day in the selector re-titles the dialog and saves what is typed there (the old panel's way to
-// copy a day). A line half filled is said in the form and nothing is sent; the server's refusal of the
-// intervals goes under them, and what was typed stays.
+// Another day in the selector re-titles the dialog and saves what is in it there (the old panel's way to
+// copy a day); the page moves the window's address to that day and hands it back, and closing asks only
+// when saving would change its hours. A line half filled is said in the form and nothing is sent; the
+// server's refusal of the intervals goes under them, and what was typed stays.
 import { FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonCheckbox, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
 import { judged } from '../../../../base/frontend/lib/judged';
-import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
 import { ALL_DAY, type IntervalRow, isAllDay, payloadOf, rowsOf } from '../lib/intervals';
@@ -24,6 +25,7 @@ const props = defineProps<{
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
+const emit = defineEmits<{ switchDay: [weekday: number] }>();
 
 const t = useT();
 const WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
@@ -40,18 +42,29 @@ const saving = useCommand('schedule.week.set_day');
 const title = computed(() => t('schedule.hours.form.title', { day: t(`schedule.days.${weekday.value}`) }));
 const allDay = computed(() => isAllDay(rows.value));
 
+/** What a day holds as the window shows it. */
+function formOf(day: WeekDayOut): { closed: boolean; rows: IntervalRow[] } {
+  return { closed: day.is_closed, rows: day.is_set && day.intervals.length ? rowsOf(day.intervals) : [...DEFAULT_ROWS] };
+}
+
 watch(
   () => [open.value, props.day] as const,
-  ([isOpen, day]) => {
+  ([isOpen, day], previous) => {
     if (!isOpen || !day) return;
+    // The day the selector chose, handed back by the page: what is in the window goes to it.
+    if (previous?.[0] && day.weekday === weekday.value) return;
     weekday.value = day.weekday;
-    closed.value = day.is_closed;
-    rows.value = day.is_set && day.intervals.length ? rowsOf(day.intervals) : [...DEFAULT_ROWS];
+    ({ closed: closed.value, rows: rows.value } = formOf(day));
     incomplete.value = null;
     saving.error.value = null;
   },
   { immediate: true },
 );
+
+function switchDay(day: number): void {
+  weekday.value = day;
+  emit('switchDay', day);
+}
 
 function setAllDay(checked: boolean): void {
   rows.value = checked ? [{ ...ALL_DAY }] : [...DEFAULT_ROWS];
@@ -75,7 +88,10 @@ async function save(): Promise<void> {
   open.value = false;
 }
 
-const canDismiss = useUnsavedFormOnOpen('schedule-day-form', () => ({ weekday: weekday.value, closed: closed.value, rows: rows.value }), open);
+const changed = computed(
+  () => open.value && !!props.day && JSON.stringify({ closed: closed.value, rows: rows.value }) !== JSON.stringify(formOf(props.day)),
+);
+const canDismiss = useUnsavedChanges('schedule-day-form', changed);
 </script>
 
 <template>
@@ -101,7 +117,7 @@ const canDismiss = useUnsavedFormOnOpen('schedule-day-form', () => ({ weekday: w
           fill="outline"
           mode="md"
           interface="popover"
-          @ion-change="weekday = Number($event.detail.value)"
+          @ion-change="switchDay(Number($event.detail.value))"
         >
           <ion-select-option
             v-for="value in WEEK"
