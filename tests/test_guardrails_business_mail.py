@@ -8,7 +8,7 @@ over ``apps/`` and ``base/`` outside the tests.
 
 - Only ``base/business_mail.py`` builds a mail with Django or speaks SMTP for ERPlora's address; the email inbox does too,
   but with each business's own servers and addresses (``MAIL_OF_ITS_OWN``).
-- Only the chat (``NOTICE_CALLERS``) hands a letter to ``send_notice``.
+- Only the chat (``NOTICE_CALLERS``) hands a letter to ``send_notice``, and nobody takes the private step under it.
 """
 
 import ast
@@ -40,15 +40,24 @@ def sends_mail_itself(source: str) -> bool:
 
 
 def hands_a_notice(source: str) -> bool:
-    """Whether ``source`` names ``send_notice``: called, passed on or imported."""
+    """Whether ``source`` reaches the mail server past the check of ``send``: it names ``send_notice`` (called, passed
+    on or imported) or takes from the business's mail the private step both share."""
     for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Attribute) and node.attr == "send_notice":
+        if isinstance(node, ast.Attribute) and (node.attr == "send_notice" or _private_step(node)):
             return True
         if isinstance(node, ast.Name) and node.id == "send_notice":
             return True
-        if isinstance(node, ast.ImportFrom) and any(alias.name == "send_notice" for alias in node.names):
+        if isinstance(node, ast.ImportFrom) and any(_imported_past_the_check(node, alias.name) for alias in node.names):
             return True
     return False
+
+
+def _private_step(node: ast.Attribute) -> bool:
+    return node.attr == "_hand_over" and isinstance(node.value, ast.Name) and node.value.id == "business_mail"
+
+
+def _imported_past_the_check(node: ast.ImportFrom, name: str) -> bool:
+    return name == "send_notice" or (name == "_hand_over" and node.module == "base.business_mail")
 
 
 def production_modules() -> list[tuple[PurePosixPath, str]]:
@@ -86,9 +95,12 @@ def test_a_module_that_hands_a_notice_is_caught_however_it_names_it():
         "business_mail.send_notice(letter)",
         "from base.business_mail import send_notice",
         "deliver = business_mail.send_notice",
+        "business_mail._hand_over(letter)",
+        "from base.business_mail import _hand_over",
     ):
         assert hands_a_notice(offender), offender
     assert not hands_a_notice("business_mail.send(scope, letter)")
+    assert not hands_a_notice("def _hand_over(day): ...\n_hand_over(today)")
 
 
 # The Hub
