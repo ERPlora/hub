@@ -1817,7 +1817,7 @@ reason and, inside the app, the app's notice saying why it did not save it. The 
 Involved: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Send the receipt by email
-<!-- from WORKBOOK.md sha256:e9839a90b33a -->
+<!-- from WORKBOOK.md sha256:a6797f71c434 -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -1826,30 +1826,36 @@ Steps:
 1. With "Send the receipt by email" turned on in **Settings**, the receipt's window (the one that opens by itself
    after charging and the one a sale opens in **Sales**) carries next to the printer, in the same row, an icon-only
    button, "Send the receipt by email"; turned off, the button does not show.
-2. Pressing it opens the window "Send the receipt by email" with the field "Customer's email". While it looks for the
-   address it says "Looking for the customer's email…"; it comes filled in with the one on the sale's customer card
-   if whoever charges can see the customers' contact details; if not, empty, and "Send" waits for one to be written
-   ("Write the email to send it to."). What was written is not overwritten by the address that arrives later.
-3. Press **Send**: the window says "Sending the receipt to ana@example.com…" and, once the mail server takes it,
-   "Receipt sent to ana@example.com.", with a single button, "Close". The email comes from noreply@erplora.com, with
+2. Pressing it opens the window "Send the receipt by email" with the drop-down "Send to": the business's people with an
+   email ("Name · email"), whoever charges first and already chosen (whoever does not see the team's contact details only
+   sees themselves). That person gets it and forwards it to the customer: from ERPlora's address the receipt never goes to
+   an address typed by hand, so that nobody can send email on ERPlora's behalf to strangers; to hand it to the customer
+   from one's own phone there is "Share the receipt". While it looks for the business's people it says "Looking for the
+   people of the business…", and the person chosen is not overwritten by the list that arrives later.
+3. Press **Send**: the window says "Sending the receipt to pablo@bar.example…" and, once the mail server takes it,
+   "Receipt sent to pablo@bar.example.", with a single button, "Close". The email comes from noreply@erplora.com, with
    replies going to the business owner's email, in the business's language: the subject "Receipt 2026-T-000123 from
    Bar Ana", the date and the total, and the receipt as a PDF attached, the same one that is shared. After charging it
    goes as the original; from **Sales**, marked "DUPLICATE", as when reprinting it.
 4. If it was not sent, the window says why and **Send** sends it again, as a new email. Pressing again after the
    network failed does not send it twice.
-In: the receipt as a PDF and the business owner's email, where the replies go.
+In: the receipt as a PDF, the person of the business it goes to and the business owner's email, where the replies go.
 Out: the sending, noted with how it ended and without changing anything of the sale. A sending left half-way (the
 process stopped) is picked up again by the server within a few minutes; one that stopped while it was being sent ends
 as not confirmed, never sent twice on its own. If the personal data of the customer's card is erased, its sendings lose
 the address.
-If it fails: the reason above the field, with nothing noted: with the 50 emails of the hour used up, "This business has
+If it fails: an address that is nobody's of the business (through the API) is not sent and it says so under its field:
+"From ERPlora's address the email only goes to someone of the business, who forwards it."; if nobody of the business has
+an email, the drop-down says so ("Nobody of the business has an email to send it to.") and "Send" waits ("Choose whom to
+send it to."). The reason above the field, with nothing noted: with the 50 emails of the hour used up, "This business has
 sent all the receipts it can send by email in an hour. Try again later."; in a demo, "A demo does not send emails.";
 without the owner's email, "The owner's account has no email to receive the customer's replies. Add one on
 erplora.com to send receipts."; with its fiscal document pending, "Its fiscal document is still pending: open the sale
 to issue it."; without network, "The receipt could not be sent. Try again.". If the email does not leave, the window
 says so: "The receipt was not sent:" and the reason (the address does not accept the email, the mail server does not
-answer, the PDF could not be made, the VeriFactu record cannot be read or the sending could not be confirmed). If the
-address on the card cannot be read, the field says "The customer's email could not be read: write it.".
+answer, that address is no longer anyone's of the business, the PDF could not be made, the VeriFactu record cannot be read
+or the sending could not be confirmed). If the business's people cannot be read, the field says "The people of the
+business could not be read. Try again in a moment." and it cannot be sent.
 Involved: SALE-F29, SALE-F34, CUSTOMER-F16
 
 ## What the verticals share

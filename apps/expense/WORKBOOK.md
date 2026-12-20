@@ -152,8 +152,9 @@ CSV, PDF o foto); en el ordenador, el extracto también se arrastra y se suelta 
 
 ### Ajustes
 Dos apartados, uno al lado del otro cuando caben, con un solo «Guardar»:
-- **Envío a la gestoría**: «Enviar los gastos de cada periodo», «Correos de destino» (uno o varios, separados por
-  comas) y «Cada» (mes o trimestre). Debajo, el próximo envío con su periodo y el último hecho: a cuántos correos
+- **Envío a la gestoría**: «Enviar los gastos de cada periodo», «Enviar a» (una o varias personas del negocio con
+  correo, «Nombre · correo», con la nota «Personas del negocio. Invita a tu gestoría al negocio para poder elegirla.») y
+  «Cada» (mes o trimestre). Debajo, el próximo envío con su periodo y el último hecho: a cuántos correos
   salió y, si alguno no salió, por qué.
 - **Avisos de pago**: «Avisar de los gastos por pagar» y «Días antes del vencimiento». Debajo, cuántos gastos hay
   ahora vencidos y cuántos vencen en ese plazo.
@@ -571,22 +572,24 @@ Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Ajustes
 Pasos:
-1. En Ajustes, activa «Enviar los gastos de cada periodo», escribe los correos de destino separados por
-   comas y elige «Cada»: mes o trimestre.
+1. En Ajustes, activa «Enviar los gastos de cada periodo», elige en «Enviar a» a las personas del negocio que lo
+   reciben y elige «Cada»: mes o trimestre. El listado sale de la dirección de ERPlora, así que solo va a personas del
+   negocio, nunca a un correo escrito a mano; la gestoría, una vez invitada al negocio, es una más.
 2. Pulsa «Guardar».
 3. El día 1 de cada mes o de cada trimestre, cada correo recibe el listado en Excel de los gastos
    confirmados del periodo que acaba de terminar, por fecha de emisión, el mismo que se descarga de la
    lista. Las respuestas van al correo del propietario.
 4. Ajustes dice cuándo es el próximo envío y de qué periodo, y el último que se hizo: a cuántos correos
    salió y, si alguno no salió, por qué.
-Entra: uno o varios correos y la periodicidad.
+Entra: una o varias personas del negocio (por su correo) y la periodicidad.
 Sale: los ajustes guardados; Gastos avisa (`expense.settings.updated`). Cada periodo sale una sola vez a
 cada correo, y el primero que sale es el que termina después de activar el envío o de cambiar la
 periodicidad. Al desactivarlo no sale ninguno más.
-Si falla: un correo que no vale: «Escribe un correo electrónico válido.» bajo el campo;
+Si falla: un correo que no vale: «Escribe un correo electrónico válido.» bajo el campo; uno que no es de nadie del negocio
+(por la API o el asistente): «Desde la dirección de ERPlora el correo solo va a alguien del negocio, que lo reenvía.»;
 activarlo sin ningún correo: «Escribe al menos un correo.». Un envío que no sale se queda en Ajustes con
 su motivo (el correo no admite mensajes, el servidor de correo no contestó, el negocio no tiene un correo
-de propietario para las respuestas) y no se vuelve a mandar solo.
+de propietario para las respuestas, ya no es el correo de nadie del negocio) y no se vuelve a mandar solo.
 Implicados: EXPENSE-F10, BASE-F138
 
 ### EXPENSE-F19 Avisar de los gastos por pagar
@@ -907,7 +910,7 @@ cifras del negocio (Facturación).
   `expense.period_email.next_due`, el día 1 a las 00:00 en la zona del negocio) crea los de cada correo y
   deja su entrega a `base.outbound.after_commit`: `expense.period_email.claim` la toma, el Excel sale de
   `base.list.export` sobre `expense.expense.list` (confirmados, por fecha de emisión) en el idioma del
-  negocio y `base.business_mail.send` lo entrega con las respuestas al propietario;
+  negocio y `base.business_mail.send` lo entrega, solo a una persona del negocio, con las respuestas al propietario;
   `expense.period_email.record` guarda cómo acabó. La misma tarea vuelve a entregar uno que nadie tomó en
   10 minutos y deja como no confirmado (`unconfirmed`) uno que lleva 30 minutos saliendo. Los motivos:
   `refused`, `unavailable`, `no_reply`, `not_built` y `unconfirmed`.

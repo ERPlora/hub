@@ -165,11 +165,14 @@ Error when opening: "Invoice not found" or "The invoice could not be loaded"; if
 could not be loaded", the server's reason if it gives one, and "Retry".
 
 #### Send by email
-<!-- from WORKBOOK.md sha256:8a5683887af0 -->
-Window opened by "Send by email" on the detail. It has the field "Customer's email", with the email on the customer's card
-already there (empty if it has none or the invoice is of no card), which can be changed, the note "Invoice … goes attached
-as a PDF. Replies reach the business owner's email.", "Send" (grey while there is no email) and "Cancel". On sending it
-closes and a notice says "Sending the invoice to …".
+<!-- from WORKBOOK.md sha256:41c4e34d31e0 -->
+Window opened by "Send by email" on the detail. It has the drop-down "Send to", with the business's people who have an
+email ("Name · email"), whoever sends first and already chosen, and the note "Invoice … goes attached as a PDF to the
+person of the business you choose, who forwards it to the customer."; "Send" (grey while there is nobody to send it to)
+and "Cancel". With some account of the Email inbox, "Send from" on top; once an account is chosen, "Send to" becomes the
+field "Customer's email", with the email on the customer's card already there (empty if it has none), which can be
+changed, and the note says which address the replies reach. On sending it closes and a notice says "Sending the invoice
+to …".
 
 #### Rectify
 <!-- from WORKBOOK.md sha256:d49de4985cac -->
@@ -251,7 +254,7 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:31374ae99430 -->
+<!-- from WORKBOOK.md sha256:618e748aac26 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: once the quote is saved, "Copy
@@ -313,7 +316,8 @@ says "Quote {number} marked as sent". "Mark as accepted" and "Mark as rejected" 
 "An answered quote can no longer be changed.", with "Mark as accepted" or "Mark as rejected") and, on confirming, say
 "Quote {number} marked as accepted" (or "as rejected"). "Download PDF" saves the quote's A4 named after its number
 (INVOICE-F33); "Send by email" opens the invoice's window (**Invoices** › "Send by email") with the note "Quote … goes
-attached as a PDF. Replies reach the business owner's email." and, on sending, the notice "Sending the quote to …"
+attached as a PDF to the person of the business you choose, who forwards it to the customer." and, on sending, the notice
+"Sending the quote to …"
 (INVOICE-F34). Accepted, rejected or invoiced (partially or whole), and for whoever does not make quotes, instead of the
 sheet comes its A4, the
 one the server makes, the same as its PDF, centred and on white paper (on a narrow screen, shrunk to the width), and it
@@ -1293,34 +1297,43 @@ Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BAS
 INVOICE-F43
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:8a27ba42ab64 -->
+<!-- from WORKBOOK.md sha256:f50aca08d8dd -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
 Steps:
 1. In **Invoices**, open the invoice and tap "Send by email".
-2. The window proposes the email on the customer's card. Leave it or write another one: what you write is for this email
-   and does not change the card. If whoever sends has access to some account of the Email inbox, the window offers
-   **Send from**: "ERPlora, on the business's behalf", as until now, or one of their accounts; with an account, the
-   invoice goes out from it as a new email of the inbox and the customer's reply lands in its conversation.
+2. In **Send to**, choose a person of the business: the window offers those with an email, whoever sends first, and
+   proposes whoever sends (whoever does not see the team's contact details only sees themselves). That person gets it and
+   forwards it to the customer: from ERPlora's address the invoice never goes to an address typed by hand, so that nobody
+   can send email on ERPlora's behalf to strangers. If whoever sends has access to some account of the Email inbox, the
+   window first offers **Send from**: "ERPlora, on the business's behalf", as until now, or one of their accounts; with an
+   account, the window proposes the email on the customer's card (what you write is for this email and does not change
+   the card), the invoice goes out from it as a new email of the inbox and the customer's reply lands in its conversation.
 3. Tap "Send". The window closes and the detail says "Sending to …" until it leaves; then it says "Sent to …" with the day
    and the time, with nothing else to do.
-4. The customer gets an email in the business's language (the invoice's, if it keeps one) with the number, the date, the
-   due date, the payment method and the IBAN if it carries them, and the total, or the "Amount due" if it carries a
-   withholding, and with the invoice attached as a PDF: the same file as "Download PDF", with the QR of its VeriFactu record.
-5. ERPlora sends it (noreply@erplora.com) on the business's behalf, unless an account is chosen. If the customer answers,
-   their reply reaches the email of the owner's account.
-6. It can be sent again as many times as needed, to the same address or to another: the detail keeps each one, the last
-   on top, and the PDF it carried, which its button "Download the sent PDF" downloads as the customer got it.
-7. The same can be asked of the assistant ("email FACT-2026-000003 to Ana"), which shows which address it goes to and asks
-   for a confirmation before sending it.
-In: the invoice and the address (without it, the one on the customer's card).
+4. Whoever gets it (the person chosen or, from an account of the business, the customer) receives an email in the
+   business's language (the invoice's, if it keeps one) with the number, the date, the due date, the payment method and
+   the IBAN if it carries them, and the total, or the "Amount due" if it carries a withholding, and with the invoice
+   attached as a PDF: the same file as "Download PDF", with the QR of its VeriFactu record.
+5. ERPlora sends it (noreply@erplora.com) on the business's behalf, unless an account is chosen. If it is answered, the
+   reply reaches the email of the owner's account.
+6. It can be sent again as many times as needed, to the same person or to another: the detail keeps each one, the last on
+   top, and the PDF it carried, which its button "Download the sent PDF" downloads as it went out.
+7. The same can be asked of the assistant ("email me FACT-2026-000003"), which sends it to whoever asks or to the person of
+   the business they name and, before sending it, shows which address it goes to and asks for a confirmation.
+In: the invoice and whom it goes to: from ERPlora's address, a person of the business (without one, whoever sends); from
+an account of the business, an address (without one, the one on the customer's card).
 Out: an email and its line on the detail. The invoice, its VeriFactu record and its status do not change. If the same
 request is sent again after a network failure, the customer does not get it twice.
-If it fails: a badly written address is said under its field and nothing is sent. If the email cannot leave, the detail
-does not say it was sent: it says "Not sent to …" and, on top, "The invoice was not sent by email" with the reason: "The
-email could not be sent right now. Try again in a few minutes.", "That address does not accept the email. Check it and
-send it again.", that its PDF cannot be made or its VeriFactu record read, or that it could not be confirmed. It is sent
+If it fails: a badly written address is said under its field and nothing is sent. From ERPlora's address, an address that
+is nobody's of the business is not either: "From ERPlora's address the email only goes to someone of the business, who
+forwards it.", under its field; if nobody of the business has an email, the window says so ("Nobody of the business has
+an email to send it to.") and does not let it be sent. If the email cannot leave, the detail does not say it was sent: it
+says "Not sent to …" and, on top, "The invoice was not sent by email" with the reason: "The email could not be sent right
+now. Try again in a few minutes.", "That address does not accept the email. Check it and send it again.", "That address
+is no longer anyone's of the business. Choose another person and send it again." (they left the business before it went
+out), that its PDF cannot be made or its VeriFactu record read, or that it could not be confirmed. It is sent
 again with the same button; it is never repeated on its own. If the customer's mailbox returns it later, nothing is known
 here. If the owner's account has no email, it is not sent and it says so; a demo sends no emails. A business sends at
 most 50 emails an hour, because every business shares ERPlora's sending mailbox; the next one is not sent and says "This
@@ -1514,7 +1527,7 @@ is downloaded and the sheet says why. One that does not exist, "Quote not found.
 Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134, INVOICE-F43
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:3522e5b6f33a -->
+<!-- from WORKBOOK.md sha256:96eabc06402f -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1522,26 +1535,28 @@ Steps:
 1. In **Quotes**, open the quote and, on its sheet, press "Send by email", or ask the assistant ("email quote
    PRE-2026-000001 to Reformas Lema") or use the API. On the sheet, what was written and not saved is saved before the
    window opens.
-2. The window proposes the email on the card of the quote's customer. Leave it or type another: the one you type is for
-   this sending and does not change the card. The assistant shows first which address it goes to and asks for
-   confirmation. With some account of the Email inbox that whoever sends has access to, the window offers **Send
-   from**, as with an invoice.
+2. In **Send to**, choose the person of the business who gets it and forwards it to the customer, as with an invoice: from
+   ERPlora's address it never goes to an address typed by hand. The assistant shows first which address it goes to and
+   asks for confirmation. With some account of the Email inbox that whoever sends has access to, the window offers **Send
+   from**, as with an invoice, and with an account it proposes the email on the card of the quote's customer.
 3. Press "Send". The window closes and the sheet says "Sending to …" until it leaves; then it says "Sent to …" with the
-   day and the time, without anything else to do. A draft quote becomes "Pending": the customer has it now.
-4. The customer gets an email in the business's language with "Quote", its number, its date, "Valid until" and the total,
-   and with the quote attached as a PDF: the same file as "Download PDF".
-5. ERPlora (noreply@erplora.com) sends it on behalf of the business, unless an account is chosen, and if the customer
-   replies, their answer reaches the email of the owner's account, as with an invoice.
-6. It is sent as many times as needed, to the same address or to another, and in any status: the sheet shows each
-   sending, the last one on top, and the PDF it carried, which its button "Download the sent PDF" downloads as the
-   customer got it, even if the quote changed afterwards. The assistant answers about it too ("did quote PRE-2026-000001 reach Reformas Lema?").
-In: the quote and the address (without it, the one on the customer's card).
+   day and the time, without anything else to do. A draft quote becomes "Pending", as sent.
+4. Whoever gets it receives an email in the business's language with "Quote", its number, its date, "Valid until" and the
+   total, and with the quote attached as a PDF: the same file as "Download PDF".
+5. ERPlora (noreply@erplora.com) sends it on behalf of the business, unless an account is chosen, and if it is answered,
+   the reply reaches the email of the owner's account, as with an invoice.
+6. It is sent as many times as needed, to the same person or to another, and in any status: the sheet shows each sending,
+   the last one on top, and the PDF it carried, which its button "Download the sent PDF" downloads as it went out, even if
+   the quote changed afterwards. The assistant answers about it too ("did quote PRE-2026-000001 reach Reformas Lema?").
+In: the quote and whom it goes to, as with an invoice: from ERPlora's address, a person of the business (without one,
+whoever sends); from an account of the business, an address (without one, the one on the customer's card).
 Out: an email and its line on the sheet. A draft becomes "Pending" when the sending is asked for, also if the email then
 does not leave, and announces `invoice.quote.sent`; any other does not change. Announces `invoice.quote_email.requested`
 and, once it ends, `invoice.quote_email.sent` or `invoice.quote_email.failed`. If the same request is sent again after a
 network failure, the customer does not get it twice.
-If it fails: without an address and without a customer's card with an email, "Send" stays grey; to the assistant or
-through the API, "Enter the email to send the quote to.". A mistyped address shows under its field and nothing is sent.
+If it fails: with nobody to send it to, "Send" stays grey; to the assistant or through the API, "Enter the email to send
+the quote to.". A mistyped address shows under its field and nothing is sent, and from ERPlora's address one that is
+nobody's of the business is not either, as with an invoice.
 If what was written on the sheet cannot be saved, the window does not open and the sheet says why. If the email cannot
 leave, the sheet does not say it was sent: it says "Not sent to …" and, on top, "The quote was not sent by email" with
 the reason, as with an invoice. It is sent again with the same button. An owner's account without an email and a demo do
@@ -2006,7 +2021,7 @@ asks which one. The "yes" holds only for what the card showed: if before confirm
 better, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:e259ebfdf968 -->
+<!-- from WORKBOOK.md sha256:6820204da6a8 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -2021,7 +2036,7 @@ better, nothing is touched and the new card comes up.
 | The printable document (A4 HTML) of an invoice | view | F18 | `invoice.invoice.document` |
 | The A4 of an invoice as its detail shows it (the page its PDF is printed from, with the VeriFactu QR), served as a page for the screen's frame | view | F17 | `invoice.invoice.page` |
 | The PDF of an invoice, with the VeriFactu QR, in a file | view | F25 | `invoice.invoice.pdf` |
-| The emails an invoice was sent in (to whom, when, how each one ended and whether it keeps the PDF it carried) and the email on the customer's card | view | F26, F43 | `invoice.email.list` |
+| The emails an invoice was sent in (to whom, when, how each one ended and whether it keeps the PDF it carried), the email on the customer's card and whom of the business it may go to | view | F26, F43 | `invoice.email.list` |
 | The PDF an email of an invoice carried, the very file the customer received | view | F43 | `invoice.email.copy` |
 | The rectifying invoice that rectifying an invoice would issue, without issuing it or using a number (what the assistant shows before its confirmation and inside it) | rectify | F08 | `invoice.invoice.rectification_preview` |
 | The rate a typed line starts with: the territory's general rate, from its own rule in Taxes (empty without it) | issue | F03 | `invoice.invoice.line_defaults` |
@@ -2045,7 +2060,7 @@ better, nothing is touched and the new card comes up.
 | The numbering of the year's quotes: prefix, format and the number the next one will carry, without spending it | view the quotes | F32 | `invoice.quote_numbering.get` |
 | The PDF of a quote, in a file | view the quotes | F33 | `invoice.quote.pdf` |
 | The A4 of a quote that is no longer written as its page shows it (its PDF's), served as a page for the screen's frame | view the quotes | F31 | `invoice.quote.page` |
-| The emails a quote was sent in (to whom, when, how each one ended and whether it keeps the PDF it carried) and the email on its customer's card | view the quotes | F34, F43 | `invoice.quote_email.list` |
+| The emails a quote was sent in (to whom, when, how each one ended and whether it keeps the PDF it carried), the email on its customer's card and whom of the business it may go to | view the quotes | F34, F43 | `invoice.quote_email.list` |
 | The PDF an email of a quote carried, the very file the customer received | view the quotes | F43 | `invoice.quote_email.copy` |
 | The templates of quotes and invoices, by name: which one is for new documents, its colour and the logo it shows (its own or, without one, the business's) | make quotes | F39 | `invoice.template.list` |
 | A template, by its id, with the blocks and the footer note documents are born with | make quotes | F39 | `invoice.template.get` |
@@ -2146,7 +2161,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:f38232d6ee04 -->
+<!-- from WORKBOOK.md sha256:16d906a9f98c -->
 
 - **Sales** (by name, not a requirement: it is Sales that requires Invoicing, and a business can invoice without the
   POS): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
@@ -2191,8 +2206,8 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   the system printer (F18), in a savepoint of its own; without Printing turned on, without a system
   printer or if it refuses it, nothing is queued and the device prints it.
 - **VeriFactu** (by name, without requirement): `verifactu.record.by_invoice`, the QR that A4 page carries.
-- **Platform, the mail** (`base.business_mail`): ERPlora's sender, the owner's email for the replies and the mail server
-  (F26).
+- **Platform, the mail** (`base.business_mail`): ERPlora's sender, which only delivers to the business's people
+  (`recipients`, `is_member`), the owner's email for the replies and the mail server (F26).
 
 ### Who uses it
 <!-- from WORKBOOK.md sha256:de1305bbeb00 -->
