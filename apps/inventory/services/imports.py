@@ -70,7 +70,7 @@ _QUANTITY_RE = re.compile(r"^\d+(\.\d{1,3})?$")
     ai={
         "description": "Create many products at once (a CSV import): each row created, skipped because its SKU "
         "already exists, or failed with its reason; dry_run only checks.",
-        "risk": "high",
+        "risk": "normal",
         "asks": {
             "en": (
                 "import my product catalog from a CSV file",
@@ -141,7 +141,7 @@ def bulk_create_products(ctx: OperationContext, data: ProductImportIn) -> dict:
     ai={
         "description": "Create many categories at once (a CSV import); one whose name already exists is skipped, "
         "so repeating the file duplicates nothing.",
-        "risk": "high",
+        "risk": "normal",
         "asks": {
             "en": (
                 "import product categories from a CSV file",

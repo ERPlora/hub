@@ -3,6 +3,7 @@ once each and by the names the Taxes screens give them, the tax categories those
 today — the fiscal text of a file is what the person most needs to check before the yes."""
 
 import pytest
+from live import assistant as shared
 from live.assistant import NAMED
 from live.operations import get
 
@@ -36,6 +37,17 @@ def test_the_tax_categories_of_the_rows_are_said_once_each_by_their_names(write,
         [GENERIC[language]],
         True,
     )
+
+
+@HUB_DB
+@pytest.mark.parametrize("write", IMPORTS)
+@pytest.mark.parametrize("dry_run", [True, False], ids=["rehearsal", "import"])
+def test_an_import_is_confirmed_with_one_tap_never_by_typing_a_word(write, dry_run):
+    """Importing creates rows and the rehearsal writes nothing: neither is dangerous (INVENTORY-F09, INVENTORY-F10)."""
+    rows = [{"line": 1, "name": "Cucharas QA", "tax_category_key": ""}]
+    card = assistant.cards.card(get(write), {"rows": rows, "dry_run": dry_run}, "es", ctx_for(role="hub_owner"))
+    assert (card["risk"], card["confirm_word"], card["blocked"]) == ("normal", "", False)
+    assert shared.confirmed(card, "")
 
 
 @HUB_DB
