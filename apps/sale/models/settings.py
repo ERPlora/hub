@@ -3,6 +3,7 @@
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.sale.models.fields import _actor
@@ -12,7 +13,7 @@ class Settings(UUIDModel):
     """The till settings of the business: one row at most; without it, the factory values apply."""
 
     class DocumentType(models.TextChoices):
-        TICKET = "ticket", _("Ticket")
+        TICKET = "ticket", pgettext_lazy("receipt", "Receipt")
         INVOICE = "invoice", _("Invoice")
 
     singleton = models.BooleanField(_("single row"), default=True, editable=False)

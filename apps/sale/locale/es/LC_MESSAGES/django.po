@@ -20,7 +20,7 @@ msgstr "Ventas / TPV"
 msgid "The till: build the check, charge it in cash, by card or split, and void or refund a sale."
 msgstr "La caja: monta la cuenta, cóbrala en efectivo, con tarjeta o repartida, y anula o devuelve una venta."
 
-msgid "Sales & POS is the business's cash register. Build the check by tapping articles or typing an open price by section, add notes, discounts and comps, park it and pick it up again, charge it whole or in parts, in cash with change, by card or split between several methods, as a ticket or a full invoice. Every sale gets its number of the day and its VAT line by line, is never edited, and is corrected by voiding it or refunding it, whole or in part. Inventory lowers the stock and Customers adds the purchase on their own."
+msgid "Sales & POS is the business's cash register. Build the check by tapping articles or typing an open price by section, add notes, discounts and comps, park it and pick it up again, charge it whole or in parts, in cash with change, by card or split between several methods, as a receipt or a full invoice. Every sale gets its number of the day and its VAT line by line, is never edited, and is corrected by voiding it or refunding it, whole or in part. Inventory lowers the stock and Customers adds the purchase on their own."
 msgstr "Ventas / TPV es la caja registradora del negocio. Monta la cuenta tocando artículos o tecleando un precio libre por sección, añade notas, descuentos e invitaciones, apárcala y recupérala, cóbrala entera o por partes, en efectivo con cambio, con tarjeta o repartida entre varios medios, como tique o como factura completa. Cada venta lleva su número del día y su IVA línea a línea, nunca se edita y se corrige anulándola o devolviéndola, entera o en parte. Inventario baja el stock y Clientes suma la compra por su cuenta."
 
 msgid "Sell"
@@ -97,9 +97,6 @@ msgstr "medio de pago"
 
 msgid "payment methods"
 msgstr "medios de pago"
-
-msgid "Ticket"
-msgstr "Tique"
 
 msgid "Invoice"
 msgstr "Factura"
@@ -637,11 +634,11 @@ msgstr "Ese descuento supera lo que este negocio permite sin que lo autorice el 
 msgid "This business requires a customer on every sale."
 msgstr "Este negocio exige un cliente en cada venta."
 
-msgid "An invoice needs the customer's name, tax ID and address. Fill them in or charge it as a ticket."
+msgid "An invoice needs the customer's name, tax ID and address. Fill them in or charge it as a receipt."
 msgstr "Una factura necesita el nombre, el NIF y la dirección del cliente. Rellénalos o cóbrala como tique."
 
 #, python-format
-msgid "Above %(limit)s this sale cannot be a ticket: charge it as an invoice with the customer's details."
+msgid "Above %(limit)s this sale cannot be a receipt: charge it as an invoice with the customer's details."
 msgstr "Por encima de %(limit)s esta venta no puede ser un tique: cóbrala como factura con los datos del cliente."
 
 msgid "The payments do not add up to the total of the sale."
@@ -800,7 +797,7 @@ msgstr "Este negocio no tiene ninguna app que añada algo al cobro, como una pro
 msgid "You have no permission to add anything to a charge, such as a tip: charge the sale alone."
 msgstr "No tienes permiso para añadir nada al cobro, como una propina: cobra solo la venta."
 
-msgid "Invoicing is not active in this business: the sale is a ticket without a fiscal document."
+msgid "Invoicing is not active in this business: the sale is a receipt without a fiscal document."
 msgstr "Facturación no está activa en este negocio: la venta es un tique sin documento fiscal."
 
 msgid "Cash register is not active in this business."
