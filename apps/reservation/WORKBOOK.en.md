@@ -292,7 +292,7 @@ field goes away as soon as that field is corrected, even if another one says the
 Involved: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F03 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:e322f3ce8c01 -->
+<!-- from WORKBOOK.md sha256:d86a7c957968 -->
 Status: done
 Actor: manager
 Screen: Settings
@@ -306,7 +306,7 @@ Out: the saved rules (announces: `reservation.settings.updated`).
 If it fails: minimum guests greater than the maximum: the minimum says so, and it goes when the minimum or
 the maximum is corrected. As in the form windows, the notice
 goes as soon as something is changed and a field's reason as soon as that field is corrected; both come back if
-the next try is refused too. A refusal that names no field stays until the next try.
+the next try is refused too. A refusal that names no field goes with the first change.
 Involved: RESERVATION-F06, RESERVATION-F13, RESERVATION-F17
 
 ### RESERVATION-F04 Choose whether reservations confirm themselves

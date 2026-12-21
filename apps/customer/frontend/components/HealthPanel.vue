@@ -39,10 +39,10 @@ const busy = computed(() => grant.pending.value || withdraw.pending.value || upd
 
 const granted = computed(() => data.value?.consent === 'granted');
 const failure = computed(() =>
-  [grant.error.value, update.error.value].map((err) => refusalOutsideFields(err, FIELDS)).find(Boolean) ?? '',
+  [grant.error.value, showsError.value ? update.error.value : null].map((err) => refusalOutsideFields(err, FIELDS)).find(Boolean) ?? '',
 );
-// The reasons the fields carry (a 422, or a 409 that names its field): each goes once its field is changed.
-const { fieldErrors, changed } = useRefusal(() => {
+// The reasons the fields carry (a 422, or a 409 that names its field): each goes once its field is changed, the panel's with any change.
+const { fieldErrors, showsError, changed } = useRefusal(() => {
   const err = update.error.value;
   return err && { message: err.message, fields: refusalFields(err) };
 });

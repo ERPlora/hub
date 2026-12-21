@@ -120,4 +120,10 @@ describe('ModifierSheet', () => {
     const s = await setup({ error: 'Elige al menos 1 en «Punto».' });
     expect(s.inDoc('pos-options-error')?.textContent).toContain('Elige al menos 1');
   });
+
+  it('the refusal goes as soon as an option is chosen', async () => {
+    const s = await setup({ error: 'Elige al menos 1 en «Punto».' });
+    await click(s.inDoc('pos-option-rare'));
+    expect(s.inDoc('pos-options-error')).toBeNull();
+  });
 });

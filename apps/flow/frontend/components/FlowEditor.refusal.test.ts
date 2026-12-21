@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { FlowOut } from '../operations/flows';
-import { click, mountFlow, settle } from '../__tests__/mount-flow';
+import { click, ionValue, mountFlow, settle } from '../__tests__/mount-flow';
 import { fromFlow } from '../lib/document';
 import FlowEditor from './FlowEditor.vue';
 import StepNode from './StepNode.vue';
@@ -56,6 +56,14 @@ describe('FlowEditor: a refused save', () => {
     m.find('flow-http-url-s1-text-0').element.dispatchEvent(new Event('input', { bubbles: true }));
     await settle();
     expect(reason().exists()).toBe(false);
+  });
+
+  it('takes what it says above the steps away as soon as anything of the automation changes', async () => {
+    const m = await refused(CALL_FLOW, { 'steps.0.http.url': REASON });
+    expect(m.find('flow-editor-error').text()).toContain('Check the highlighted details.');
+    await ionValue(m.find('flow-editor-name').element, 'Ping the shop', 'ionInput');
+    await settle();
+    expect(m.find('flow-editor-error').exists()).toBe(false);
   });
 
   const call = (id: string, url: string) => ({ ...CALL_FLOW.steps[0], id, url });

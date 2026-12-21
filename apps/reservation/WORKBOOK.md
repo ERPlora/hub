@@ -294,7 +294,7 @@ Sale: las reglas guardadas (avisa: `reservation.settings.updated`).
 Si falla: mínimo de comensales mayor que el máximo: lo dice el mínimo, y se quita al corregir el mínimo o el
 máximo. Como en las ventanas de formulario, el
 aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven
-si el siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
+si el siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio.
 Implicados: RESERVATION-F06, RESERVATION-F13, RESERVATION-F17
 
 ### RESERVATION-F04 Elegir si las reservas se confirman solas

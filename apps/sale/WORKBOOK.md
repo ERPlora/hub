@@ -1431,8 +1431,8 @@ incluido; el TPV lee el resto al abrirse, también «Enviar el tique por correo�
 todo el negocio, no por dispositivo.
 Si falla: «No se pudieron guardar los ajustes.» y, si el rechazo es de un campo, su motivo debajo de él. Como
 en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
-corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
-hasta el siguiente intento. Sin permiso, los campos se bloquean, no hay «Guardar» y sale «No tienes permiso
+corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita
+con el primer cambio. Sin permiso, los campos se bloquean, no hay «Guardar» y sale «No tienes permiso
 para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.». Si se apagan todos los medios de
 pago que ofrece el TPV, vuelve a aceptarlos todos: «Pago online», que no es uno de ellos, no cuenta como un medio
 encendido.
@@ -2433,7 +2433,7 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
 - **SALE-F28**: el filtro de total usa el lector de importes del Hub, como las demás listas (hub#1196).
 - **SALE-F31**: el reintento lleva la misma clave del intento, que nace con la ventana, así que no devuelve dos
   veces.
-- **SALE-F34**: un rechazo sin campo se queda hasta el siguiente intento (hub#854); con todos los medios apagados,
+- **SALE-F34**: un rechazo sin campo se quita con el primer cambio (hub#854); con todos los medios apagados,
   también el servidor acepta todos los que ofrece el TPV.
 - **SALE-F35 y SALE-F36**: el motivo de un campo se quita al corregir ese campo aunque otro diga lo mismo
   (hub#888).

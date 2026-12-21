@@ -648,7 +648,7 @@ with only one day, "A period of your own needs its first and its last day."; wit
 Involved: SALE-F16, SALE-F27, SALE-F28
 
 ### STAFF-F22 Change the Staff settings
-<!-- from WORKBOOK.md sha256:97624a42b7a5 -->
+<!-- from WORKBOOK.md sha256:515c76c67231 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Settings
@@ -669,8 +669,8 @@ before it starts says "The start time must be before the end time." under "Worki
 corrected, and a break that does not fit in the
 working day, "The break must fall inside the working hours." under the break; nothing is saved. As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
-corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
-try. If the settings cannot be read, "The settings could not be loaded" with "Retry", without a
+corrected; both come back if the next try is refused too. A refusal that names no field goes with the first
+change. If the settings cannot be read, "The settings could not be loaded" with "Retry", without a
 form: values that are not the business's are never offered to be saved.
 Involved: none
 

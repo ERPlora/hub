@@ -196,14 +196,15 @@ describe('IssuerPage', () => {
       expect([s.says('tax-id'), s.says('postal-code'), s.marked('tax-id')]).toEqual([TAX_ID, POSTAL, true]);
     });
 
-    it('a refusal that names no field stays until the next try: nothing else says it', async () => {
+    it('a refusal that names no field is said until something is typed', async () => {
       const s = await setup();
       await s.result(OP, SET);
       s.answer(409, { error: { code: 'conflict', message: 'Someone else is saving it.' } });
       await click(s.find('invoice-issuer-save').element);
       await flush();
-      await ionValue(s.field('city'), 'Toledo', 'ionInput');
       expect(s.find('invoice-issuer-error').text()).toContain('Someone else is saving it.');
+      await ionValue(s.field('city'), 'Toledo', 'ionInput');
+      expect(s.find('invoice-issuer-error').exists()).toBe(false);
     });
   });
 

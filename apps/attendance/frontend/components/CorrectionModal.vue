@@ -7,7 +7,7 @@
 // sent as the business's wall clock, which the server reads in the business's zone: so it cannot be saved
 // until the business says its zone, nor a time written on another clock be sent as if it were on that one.
 // When the zone cannot be read the dialog says so: a save button that stays off with no reason is a dead end.
-import { DateTimeField, FormModal, type FormModalError } from '@erplora/ui/components';
+import { DateTimeField, FormModal, type FormModalError, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonTextarea } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -36,8 +36,8 @@ const { run, error, pending } = useCommand('attendance.record.correct');
 const { zone, unread } = useBusinessClock();
 /** What the last save was refused for here, before sending. */
 const local = shallowRef<FormModalError | null>(null);
-/** That first, then the command's refusal; else why it cannot be saved. */
-const problem = computed(() => local.value ?? error.value ?? (unread.value ? { message: t('attendance.correct.zoneUnread') } : null));
+/** That first, then the command's refusal. */
+const problem = computed(() => local.value ?? error.value);
 
 const clockIn = ref('');
 const clockOut = ref('');
@@ -138,6 +138,14 @@ const canDismiss = useUnsavedFormOnOpen(
       >
         {{ heading }}
       </p>
+      <InlineFeedback
+        v-if="unread"
+        class="attendance-correct__unread"
+        tone="danger"
+        data-testid="attendance-correct-zone-unread"
+      >
+        {{ $t('attendance.correct.zoneUnread') }}
+      </InlineFeedback>
       <DateTimeField
         v-model="clockIn"
         class="attendance-correct__when"
@@ -179,6 +187,7 @@ const canDismiss = useUnsavedFormOnOpen(
   margin: 0 0 16px;
   font-weight: 600;
 }
+.attendance-correct__unread,
 .attendance-correct__when,
 ion-textarea {
   margin-bottom: 14px;

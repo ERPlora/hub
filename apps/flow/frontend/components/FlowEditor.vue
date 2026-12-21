@@ -124,6 +124,8 @@ function say(text: string, run = ''): void {
   problem.value = text;
   stoppedRun.value = run;
 }
+// What was said is about the automation as it was: the first change takes it away.
+watch(doc, () => say(''), { deep: true });
 
 // ── The last real event, for the picker and «Only when…» ──
 const triggerEvent = (): string => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : '');

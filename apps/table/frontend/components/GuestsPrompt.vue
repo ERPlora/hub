@@ -6,6 +6,8 @@
 import { IonButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
+
 const props = withDefaults(
   defineProps<{
     number: string;
@@ -31,8 +33,15 @@ watch(
 
 const over = computed(() => value.value > props.capacity);
 
-function quick(count: number): void {
+const changed = useGroupChange('prompt');
+
+function set(count: number): void {
   value.value = count;
+  changed();
+}
+
+function quick(count: number): void {
+  set(count);
   if (props.mode === 'seat' && !props.pending) emit('confirm', count);
 }
 
@@ -43,6 +52,7 @@ function confirm(): void {
 
 <template>
   <div
+    ref="prompt"
     class="table-guests"
     data-testid="table-guests"
   >
@@ -58,7 +68,7 @@ function confirm(): void {
         data-testid="table-guests-fewer"
         :aria-label="$t('table.sheet.fewer')"
         :disabled="value <= 1 || pending"
-        @click="value = Math.max(1, value - 1)"
+        @click="set(Math.max(1, value - 1))"
       >
         −
       </button>
@@ -72,7 +82,7 @@ function confirm(): void {
         data-testid="table-guests-more"
         :aria-label="$t('table.sheet.more')"
         :disabled="pending"
-        @click="value += 1"
+        @click="set(value + 1)"
       >
         +
       </button>
