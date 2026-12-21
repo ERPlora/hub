@@ -41,6 +41,15 @@ describe('useSheetStop: what stopped a sheet’s last try, until it has done its
     expect(stop.failure.value).toBeNull();
   });
 
+  it('the notice goes once anything changes, also what no reason is about; the reasons it points at stay', async () => {
+    const { sheet, stop } = setup();
+    stop.stop('Not complete.', { customer_name: 'Enter the customer.' });
+    sheet.lines.value = [{ ...BLANK, quantity: '2' }];
+    await nextTick();
+    expect(stop.failure.value).toBeNull();
+    expect(stop.problems.value).toEqual({ customer_name: 'Enter the customer.' });
+  });
+
   it('the table’s reason goes once an item is written, in the blank row or in a new one; a blank row added or a note leaves it', async () => {
     const { sheet, stop } = setup();
     stop.stop('Not complete.', { lines: 'Add an item.' });
