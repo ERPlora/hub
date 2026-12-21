@@ -1,24 +1,33 @@
 // What the guardrail over the reasons a form keeps by itself reads (frontend/form-modal-field-names.test.ts): a field that
-// paints under itself (`:error-text`), or a form component handed the reasons of its fields (`:errors`, `:field-errors`),
-// a ref of the form's own (`ref`, `shallowRef`, or one a composable of the hub hands back) that no change of a field
-// writes and that asks nothing of what the form holds now. What such a ref says stays once the person corrects the
-// field, until the next try; handed to FormModal or useFormRefusal with `judged()`, it goes as soon as its field changes.
+// paints under itself (`:error-text`), a form component handed the reasons of its fields (`:errors`, `:field-errors`) or
+// one of its own (`:customer-error`, which a field of that component marks itself with), a ref of the form's own (`ref`,
+// `shallowRef`, or one the composables of the hub hand back, by the path the form reads it: `actions.problems`) that no
+// change of a field writes and that asks nothing of what the form holds now. What such a ref says stays once the person
+// corrects the field, until the next try; handed to FormModal or useFormRefusal with `judged()`, or to `useRefusal`, it
+// goes as soon as its field changes.
 import { dirname, join } from 'node:path';
 
-import { bound, derivedValues, hubFile, ownFunctions, readWhole, type Reader, SOURCES, walk } from './form-modal-field-names';
+import { bound, derivedValues, hubFile, ownFunctions, read, readWhole, type Reader, SOURCES, walk } from './form-modal-field-names';
+import { keptRefs } from './kept-refs';
 import { argumentsOf } from './refusal-sinks';
 
 const WHY =
   'which keeps its reason until the next try: hand the reason to FormModal or useFormRefusal with judged({ <field>: … }), which takes it away once the field is corrected';
 /** What paints a reason: a field's under it, or a form component handed the reasons of its fields. */
 const PAINTS = ['error-text', 'errors', 'field-errors'];
+/** A component's own prop for one field's reason (`customer-error`, `customerError`); `error` alone is FormModal's notice. */
+const OWN_REASON = /^[a-z][\w-]*(?:-error|[a-z]Error)$/;
+/** What a field of a component marks itself with: the reason under it, or being invalid. */
+const MARKS = ['error-text', 'aria-invalid'];
 /** The events of a field that say its value changed; leaving a field changes nothing. */
 const CHANGES = /^(?:ion-?input|ion-?change|input|change|update:.+)$/i;
 const DIRECTIVE = 7;
 
 type Nodes = NonNullable<ReturnType<typeof readWhole>>['template']['nodes'];
+type Element = Parameters<typeof bound>[0];
 
-const declaresRef = (source: string, name: string): boolean => new RegExp(`\\bconst\\s+${name}\\s*(?::[^=]+)?=\\s*(?:shallowRef|ref)\\b`).test(source);
+/** `name` (a path, as `actions.problems`) as it is written in a regular expression. */
+const literally = (name: string): string => name.replace(/[.$]/g, '\\$&');
 
 /** `text` without its strings, but what a template literal interpolates. */
 const unquoted = (text: string): string =>
@@ -28,6 +37,12 @@ const unquoted = (text: string): string =>
 
 /** The names `text` reads as values: after no dot and not called. */
 const valuesIn = (text: string): string[] => [...unquoted(text).matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)(?![\w$]|\s*\()/g)].map(([, name]) => name);
+/** Each member path `text` reads and the paths it starts with: `actions`, `actions.problems` and `actions.problems.value`
+ *  for `actions.problems.value?.customer_name`, which ends there. */
+const pathsIn = (text: string): string[] =>
+  [...unquoted(text).replace(/\?\./g, '.').matchAll(/(?<![\w$.])[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+/g)].flatMap(([path]) =>
+    path.split('.').map((_, at, parts) => parts.slice(0, at + 1).join('.')),
+  );
 /** The names `text` calls (`estimated(item)`). */
 const callsIn = (text: string): string[] => [...unquoted(text).matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)].map(([, name]) => name);
 
@@ -35,27 +50,7 @@ const callsIn = (text: string): string[] => [...unquoted(text).matchAll(/(?<![\w
  *  nothing of what the form holds. */
 function unindexed(text: string, held: ReadonlySet<string>): string {
   if (held.size === 0) return text;
-  return text.replace(new RegExp(`(?<![\\w$.])(${[...held].join('|')})((?:\\.value)?)\\s*\\[[^\\]]*\\]`, 'g'), '$1$2');
-}
-
-/** The refs the form at `file` keeps: those its script declares, and those a composable of the hub, imported from a path,
- *  hands back after declaring them so (`const { amountError } = useAmountSave(…)`). */
-function heldRefs(file: string, script: string, readFile: Reader): Set<string> {
-  const held = new Set([...script.matchAll(/\bconst\s+([\w$]+)\s*(?::[^=]+)?=\s*(?:shallowRef|ref)\b/g)].map(([, name]) => name));
-  const modules = new Map<string, string>();
-  for (const [, names, path] of script.matchAll(/\bimport\s*\{([^}]*)\}\s*from\s*['"](\.{1,2}\/[^'"]+)['"]/g)) {
-    for (const name of names.split(',').map((spec) => spec.split(/\s+as\s+/).pop()?.trim() ?? '')) if (name.startsWith('use')) modules.set(name, path);
-  }
-  for (const [, names, call] of script.matchAll(/\bconst\s*\{([^}]*)\}\s*=\s*(use\w+)\s*\(/g)) {
-    const path = modules.get(call);
-    const target = path && join(dirname(file), path);
-    const source = target && [`${target}.ts`, join(target, 'index.ts'), target].map(readFile).find((text) => text !== undefined);
-    if (!source) continue;
-    for (const [given, local = given] of names.split(',').map((spec) => spec.split(':').map((part) => part.trim()))) {
-      if (local && declaresRef(source, given)) held.add(local);
-    }
-  }
-  return held;
+  return text.replace(new RegExp(`(?<![\\w$.])(${[...held].map(literally).join('|')})((?:\\.value)?)\\s*\\[[^\\]]*\\]`, 'g'), '$1$2');
 }
 
 /** What tells what the form holds now, but for what a field's change writes: the values its fields are bound to
@@ -81,7 +76,7 @@ function reads(expression: string, script: string, held: ReadonlySet<string>): S
   const seen = new Set<string>();
   const visit = (text: string): void => {
     const plain = unindexed(text, held);
-    for (const name of [...valuesIn(plain), ...callsIn(plain)]) {
+    for (const name of [...valuesIn(plain), ...pathsIn(plain), ...callsIn(plain)]) {
       found.add(name);
       const next = derived.get(name)?.text ?? own.get(name);
       if (next !== undefined && !seen.has(name)) {
@@ -117,8 +112,31 @@ function writtenOnAChange(script: string, nodes: Nodes, held: ReadonlySet<string
   walk(nodes, (element) => {
     for (const p of element.props) if (p.type === DIRECTIVE && p.name === 'on' && CHANGES.test(p.arg?.content ?? '')) take(p.exp?.content ?? '');
   });
-  const writes = (name: string): RegExp => new RegExp(`(?<![\\w$.])${name}(?:\\.[\\w$]+|\\s*\\[[^\\]]*\\])*\\s*=(?![=>])`);
+  const writes = (name: string): RegExp => new RegExp(`(?<![\\w$.])${literally(name)}(?:\\.[\\w$]+|\\s*\\[[^\\]]*\\])*\\s*=(?![=>])`);
   return new Set([...held].filter((name) => texts.some((text) => writes(name).test(text))));
+}
+
+/** Whether the component `element` of the form at `file` marks one of its fields with its prop `prop`. */
+function marksAField(element: Element, prop: string, follow: { file: string; imports: Record<string, string>; readFile: Reader }): boolean {
+  const component = follow.imports[element.tag.replace(/(?:^|-)(\w)/g, (_, letter: string) => letter.toUpperCase())];
+  const source = component && follow.readFile(join(dirname(follow.file), component));
+  const child = source ? read(source) : undefined;
+  if (!child) return false;
+  const name = prop.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
+  let marks = false;
+  walk(child.nodes, (field) => {
+    for (const shown of MARKS.map((mark) => bound(field, mark))) if (shown && new RegExp(`(?<![\\w$])(?:props\\.)?${name}\\b`).test(shown)) marks = true;
+  });
+  return marks;
+}
+
+/** What `element` paints a reason with: the bound text of each prop that paints one. */
+function paintedBy(element: Element, follow: { file: string; imports: Record<string, string>; readFile: Reader }): string[] {
+  const own = element.props.flatMap((p) => {
+    const prop = p.type === DIRECTIVE && p.name === 'bind' ? p.arg?.content : undefined;
+    return prop && OWN_REASON.test(prop) && marksAField(element, prop, follow) ? [bound(element, prop)] : [];
+  });
+  return [...PAINTS.map((prop) => bound(element, prop)), ...own].filter((shown): shown is string => shown !== undefined);
 }
 
 /** Each field of the form at `path` that paints a reason the form keeps in a ref no change takes away, as
@@ -127,17 +145,16 @@ export function heldReasons(path: string, readFile: Reader): string[] {
   const whole = readWhole(path, readFile);
   if (!whole) return [];
   const { template, script } = whole;
-  const held = heldRefs(path, script, readFile);
+  const held = keptRefs(path, script, readFile);
   if (held.size === 0) return [];
   const changed = writtenOnAChange(script, template.nodes, held);
   const live = new Set([...liveNames(template.nodes, script), ...changed]);
   const found: string[] = [];
   walk(template.nodes, (element) => {
-    for (const shown of PAINTS.map((prop) => bound(element, prop))) {
-      if (shown === undefined) continue;
-      const read = [...reads(shown, script, held)];
-      const kept = read.filter((name) => held.has(name) && !changed.has(name));
-      if (kept.length > 0 && !read.some((name) => live.has(name))) {
+    for (const shown of paintedBy(element, { file: path, imports: template.imports, readFile })) {
+      const names = [...reads(shown, script, held)];
+      const kept = names.filter((name) => held.has(name) && !changed.has(name));
+      if (kept.length > 0 && !names.some((name) => live.has(name))) {
         found.push(`${path}:${element.loc.start.line}: <${element.tag}> paints ${shown} from ${kept.join(', ')}, ${WHY}`);
       }
     }
