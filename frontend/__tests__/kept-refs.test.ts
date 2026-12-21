@@ -44,6 +44,13 @@ describe('keptRefs: the refs a form keeps, followed through the composables of t
     expect([keptBy(whole), keptBy(apart), keptBy(alias)]).toEqual([['actions.problems'], ['said'], ['actions.problems', 'problems']]);
   });
 
+  it('follows a ref handed back under a comment that says what it is, with commas and an apostrophe in it', () => {
+    const noted =
+      "export function useNoted() {\n  const problems = shallowRef({});\n  return {\n    /** What each field still says, by `row-<uid>`, `lines` and the command's fields. */\n    problems,\n    // The button's label, as it is.\n    label: 'Save',\n  };\n}\n";
+    const script = "import { useNoted } from '../composables/useNoted';\nconst actions = useNoted();";
+    expect([...keptRefs(PAGE, script, readerOf({ 'apps/x/frontend/composables/useNoted.ts': noted }))]).toEqual(['actions.problems']);
+  });
+
   it('keeps nothing that useRefusal hands back, nor what a module outside the hub hands', () => {
     const told = "import { useActions } from '../composables/useTold';\nconst { problems } = useActions();";
     const outside = "import { useThing } from '@erplora/ui/components';\nconst { problems } = useThing();";

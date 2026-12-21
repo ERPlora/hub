@@ -6,7 +6,7 @@
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { deleteQuotes, newQuoteSheet, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, deleteQuotes, newQuoteSheet, readyToInvoice } from './invoice-helpers';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { stamp } from './sale-helpers';
 
@@ -16,7 +16,11 @@ test.beforeAll(async ({ browser }) => {
   await (await readyToInvoice(browser)).close();
 });
 
-test.afterAll(() => deleteQuotes(`select id from invoice_quote where customer_name like '${CUSTOMER}%'`));
+// The issuer the run set up goes with it: left behind, the next spec finds a business that can already invoice.
+test.afterAll(() => {
+  deleteQuotes(`select id from invoice_quote where customer_name like '${CUSTOMER}%'`);
+  cleanInvoices();
+});
 
 for (const size of FLEET_SIZES) {
   test(`INVOICE-F36 at ${size.width}: what «Save» says is missing goes as soon as it is written (hub#3322)`, async ({ page }) => {

@@ -127,13 +127,17 @@ function handBack(body: string, scope: Scope, calls: (name: string) => Set<strin
   }
 }
 
+/** `text` without its comments: one before a key a function hands back would hide that key. */
+const uncommented = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+
 function scopeOf(where: Where, context: Context): Scope {
   const scope: Scope = { kept: new Set(), returned: new Set() };
   const calls = (name: string): Set<string> => callOf(where, name, context);
+  const body = uncommented(where.body);
   for (let round = 0; round < ROUNDS; round++) {
     const before = scope.kept.size + scope.returned.size;
-    bind(where.body, scope, calls);
-    handBack(where.body, scope, calls);
+    bind(body, scope, calls);
+    handBack(body, scope, calls);
     if (scope.kept.size + scope.returned.size === before) break;
   }
   return scope;
