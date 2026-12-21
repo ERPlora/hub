@@ -11,7 +11,7 @@ from live.outbox import record_event
 from apps.expense.events import SETTINGS_UPDATED
 from apps.expense.models import Settings
 from apps.expense.queries.settings import settings_row
-from apps.expense.schemas import SettingsOut, SettingsPatchIn
+from apps.expense.schemas.settings import SettingsOut, SettingsPatchIn
 from base import business_mail
 from base.queries.people import actor_name
 

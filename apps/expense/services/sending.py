@@ -31,8 +31,8 @@ from apps.expense.queries.sending import (
     current_settings,
     due_period,
 )
-from apps.expense.schemas import (
-    NothingIn,
+from apps.expense.schemas import NothingIn
+from apps.expense.schemas.settings import (
     PeriodEmailClaimOut,
     PeriodEmailRecordIn,
     PeriodEmailRecordOut,
