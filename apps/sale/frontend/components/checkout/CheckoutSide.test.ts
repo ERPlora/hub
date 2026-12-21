@@ -1,5 +1,5 @@
 // The side group of the charge sheet (SALE-F04): what the sale is — «Receipt» or «Invoice» and, with an
-// invoice, who it is for. Over the ticket limit there is no «Receipt»: «This sale cannot be a ticket» and
+// invoice, who it is for. Over the receipt limit there is no «Receipt»: «This sale cannot be a receipt» and
 // the same details. On a phone it folds into one summary line («Invoice · Bar Pepe SL») that opens with
 // a tap; choosing «Invoice» opens it, since it asks something right below.
 import { describe, expect, it } from 'vitest';
