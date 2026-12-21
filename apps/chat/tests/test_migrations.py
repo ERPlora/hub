@@ -45,6 +45,7 @@ BLOCKS = [(APP, "0007_blocked_emails")]
 DROPPED = [(APP, "0006_drop_inbox_columns")]
 JOINED = [(APP, "0008_join_the_conversations_of_each_email")]
 ONE_PER_EMAIL = [(APP, "0009_one_conversation_per_email")]
+CONFIRMED = [(APP, "0010_conversation_email_confirmed_at")]
 INBOX_COLUMNS = {"chat_settings": "account_id", "chat_conversation": "inbox_conversation_id"}
 
 
@@ -549,3 +550,17 @@ def test_0009_keeps_one_conversation_per_email_and_goes_back_without_that_rule(d
     old.get_model(APP, "Conversation").objects.using(alias).create(
         email="CARMEN@correo.example", language="es", token_hash="1" * 64
     )
+
+
+def test_0010_leaves_every_email_of_before_unconfirmed_and_goes_back_without_the_column(database):
+    alias = database.alias
+    before = migrate(database, ONE_PER_EMAIL)
+    before.get_model(APP, "Conversation").objects.using(alias).create(
+        email="carmen@correo.example", language="es", token_hash="f" * 64
+    )
+
+    new = migrate(database, CONFIRMED)
+    assert new.get_model(APP, "Conversation").objects.using(alias).get().email_confirmed_at is None
+
+    migrate(database, ONE_PER_EMAIL)
+    assert "email_confirmed_at" not in columns(database, "chat_conversation")
