@@ -1607,6 +1607,9 @@ cantidad, su precio y su tipo.»; una sección sin título, «Escribe el título
 texto de la nota.»; un bloque sin texto, «Escribe el texto del bloque.»; sin cliente, «Escribe el nombre del cliente o
 elige su ficha.»; y sin ninguna partida, «Añade al menos una partida.» bajo la tabla. Una partida en blanco, sin descripción ni
 precio (la que trae la hoja nueva o la que añade «Partida»), no cuenta: «Guardar» la quita de la hoja y guarda lo demás.
+Cada falta se quita en cuanto se cambia lo que señala, sin volver a pulsar «Guardar»: la del cliente al escribirlo, la de
+la tabla al escribir una partida, la de una fila o un bloque al cambiarlo; el aviso de encima se va con el primer cambio,
+y un nuevo «Guardar» con algo a medias vuelve a decir lo que falte. Lo que rechaza el servidor sale y se quita igual.
 Lo demás, como al hacer un presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar el presupuesto», el motivo y «Tus cambios
 siguen en la hoja.», con «Reintentar», y lo escrito se queda. Salir con cambios sin guardar pregunta «¿Descartar los
 cambios?». Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
