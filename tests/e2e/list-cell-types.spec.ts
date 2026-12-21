@@ -25,13 +25,15 @@ const SIZES = [
 ] as const;
 const TAG = 'e2e-list-cell-types';
 const RUN = stamp();
+/** A name longer than its column: the table lends the day the room that a short one leaves, and the day never goes short. */
+const SUPPLIER = 'Distribuciones Hosteleras del Mediterráneo';
 const ORDER = `340${String(Date.now()).slice(-9)}`;
 
 appsOnForTheFile(['redsys', 'expense']);
 test.beforeAll(() => {
   forgetFailed(TAG, ['a']);
-  insertExpense(`${RUN}1`, `C-${RUN}-1`, { day: "date '2026-11-30'" });
-  insertExpense(`${RUN}2`, `C-${RUN}-2`, { day: "date '2026-05-01'" });
+  insertExpense(`${RUN}1`, `C-${RUN}-1`, { day: "date '2026-09-30'", supplier: SUPPLIER, total: 1234567 });
+  insertExpense(`${RUN}2`, `C-${RUN}-2`, { day: "date '2026-05-01'", supplier: SUPPLIER });
 });
 test.afterAll(() => {
   forgetFailed(TAG, ['a']);
@@ -69,12 +71,12 @@ const onScreen = (cell: Locator, parts: string) =>
       .map((part) => ({ text: (part.textContent ?? '').trim(), inside: part.getBoundingClientRect().right <= box.right + 1 && part.scrollWidth <= part.clientWidth + 1 }));
   }, parts);
 
-/** What the column `key` of `row` says on screen as the window narrows from `from` to `to` px ten at a time, each text with
+/** What the column `key` of `row` says on screen as the window narrows from `from` to `to` px four at a time, each text with
  *  whether something gave way for it: what leaves and what stays depends on the fonts of the machine and on the side menu,
  *  folded or whole, so the widths are walked and not named. Nowhere is it cut. */
 async function givesWay(page: Page, row: Locator, key: string, [from, to]: readonly [number, number]): Promise<Map<string, boolean>> {
   const seen = new Map<string, boolean>();
-  for (let width = from; width >= to; width -= 10) {
+  for (let width = from; width >= to; width -= 4) {
     await page.setViewportSize({ width, height: SIZES[0].height });
     await settled(page);
     const cell = row.locator(`[data-column="${key}"]`);
@@ -116,8 +118,10 @@ test('BASE-F19 — «Viene con» is a label per app, with «+N» for the ones th
 
 test('REDSYS-F08 — what was given back stands under the amount, and the amount is never the one that leaves', async ({ browser }) => {
   const id = insertPayment(ORDER, 'paid', false);
-  insertRefund(id, 550, '0000', 'refunded');
+  insertRefund(id, 115000, '0000', 'refunded');
   psql(`update redsys_refund set status = 'done' where payment_id = '${id}'`);
+  // Paid on another day: a day with its time fills its column, which has no room to lend the amount.
+  psql(`update redsys_payment set amount = 125000, created_at = '2026-11-30 21:05+01' where id = '${id}'`);
   const { page, close } = await screen(browser, '/redsys/payments');
   try {
     await testid(page, 'redsys-payments-search').locator('input').fill(ORDER);
@@ -127,13 +131,13 @@ test('REDSYS-F08 — what was given back stands under the amount, and the amount
       await expect(row).toBeVisible();
       const { value } = await columnOf(page, row, 'amount');
       const text = value.locator('.data-table__text');
-      await expect(text).toContainText('25,50');
-      await expect(text).toHaveAttribute('title', /25,50.*·.*5,50/);
+      await expect(text).toContainText('1.250,00');
+      await expect(text).toHaveAttribute('title', /1\.250,00.*·.*1\.150,00/);
       expect(await text.evaluate((el) => el.querySelector('.data-table__gave-way') !== null || el.scrollWidth <= el.clientWidth), `the amount is whole at ${size.width}`).toBe(true);
       await capture(page, `LIST-CELLS-amount-${size.width}`);
     }
     const row = shown(page).locator(`[data-testid="redsys-payments-row"][data-id="${id}"]`);
-    const amounts = await givesWay(page, row, 'amount', [700, 480]);
+    const amounts = await givesWay(page, row, 'amount', [640, 380]);
     expect(new Set(amounts.values()), 'the second figure leaves in a narrow column and comes back').toEqual(new Set([true, false]));
   } finally {
     await close();
@@ -155,10 +159,10 @@ test('EXPENSE-F04 — the date of an expense is long or in figures, the same in 
         days.push((await short.count()) ? await short.innerText() : await value.locator('.data-table__text').innerText());
         if (under) expect(await short.count(), 'whole under the row').toBe(0);
       }
-      expect([['1 may 2026', '30 nov 2026'], ['1/5/26', '30/11/26']], `one way of writing the day at ${size.width}`).toContainEqual(days.sort());
+      expect([['1 may 2026', '30 sept 2026'], ['1/5/26', '30/9/26']], `one way of writing the day at ${size.width}`).toContainEqual(days.sort());
       await capture(page, `LIST-CELLS-date-${size.width}`);
     }
-    const day = await givesWay(page, rows.first(), 'issue_date', [1280, 1000]);
+    const day = await givesWay(page, rows.first(), 'issue_date', [800, 560]);
     expect(Object.fromEntries(day), 'the day goes short in a narrow column, in figures, and long again').toEqual({ '1 may 2026': false, '1/5/26': true });
     await at(page, SIZES[0]);
     await rows.first().locator('ion-button button').first().focus();

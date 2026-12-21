@@ -24,17 +24,19 @@ const SIZES = [
 const LANGUAGES = ['en', 'es'] as const;
 /** The retail category of the hair salon template, in each of its languages. */
 const RETAIL = ['Productos de venta', 'Retail products'];
+/** One more, so the strip never fits beside the check at 1280: the four others alone do. */
+const CATEGORIES = [...RETAIL, 'Champús y tratamientos'];
 const made: string[] = [];
 
 function forget(): void {
-  psql(`delete from inventory_category where name in (${RETAIL.map((name) => `'${name}'`).join(', ')})`);
+  psql(`delete from inventory_category where name in (${CATEGORIES.map((name) => `'${name}'`).join(', ')})`);
 }
 
 test.beforeAll(({ browser }) =>
   asOwnerAtTheTill(browser, async (context) => {
     await turnOn(context, A, 'service');
     forget();
-    for (const name of RETAIL) {
+    for (const name of CATEGORIES) {
       const res = await api<{ id: string }>(context, A, 'POST', '/inventory/categories', { name, order: 1 });
       expect(res.status, name).toBe(201);
       made.push(res.data.id);
@@ -47,7 +49,7 @@ test.afterAll(() => {
   restoreDrawer();
 });
 
-/** The till freshly opened at `size`, in `language`, with the retail categories in its strip. */
+/** The till freshly opened at `size`, in `language`, with the categories of this file in its strip. */
 async function tillAt(browser: Browser, language: string, size: { width: number; height: number }): Promise<Page> {
   const context = await browser.newContext({ baseURL: A, viewport: size, locale: language });
   await measureInOneFont(context);
@@ -99,7 +101,7 @@ for (const language of LANGUAGES) {
       await softly.poll(() => cutInStrip(page), { message: `${where}: names cut` }).toEqual([]);
       await softly.poll(async () => (await strip(page)).past, { message: `${where}: names past their box` }).toEqual([]);
       await fadeTellsWhatHides(page, where);
-      // Four categories never fit beside the check: the fade is not only right when nothing is hidden.
+      // Five categories never fit beside the check: the fade is not only right when nothing is hidden.
       if (size.width === 1280) expect((await strip(page)).hides, where).toBe(true);
       await capture(page, `HUB-2409-${language}-${size.width}`);
       // Slid to its end, the last categories read whole and the fade moves to the start.

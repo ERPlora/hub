@@ -19,7 +19,7 @@ import { capturedFitting, WINDOW_SIZES } from './screen';
 const RUN = Date.now();
 const LANGUAGES = [
   { code: 'es', happens: 'Pasa algo', example: /^p\. ej\. 1,50\s€$/, document: 'p. ej. Tique', method: 'p. ej. Tarjeta' },
-  { code: 'en', happens: 'Something happens', example: /^e\.g\. €1\.50$/, document: 'e.g. Ticket', method: 'e.g. Card' },
+  { code: 'en', happens: 'Something happens', example: /^e\.g\. €1\.50$/, document: 'e.g. Receipt', method: 'e.g. Card' },
 ];
 
 test('FLOW-F11: the example of an amount the last charge brought is said in its currency, never in cents', async ({ browser }) => {
