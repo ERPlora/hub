@@ -7,7 +7,7 @@ import { login, saveSessionForTheSweep } from './login';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { shown } from './page-on-view';
 import { capturedFitting, THREE_SIZES } from './screen';
-import { stamp } from './sale-helpers';
+import { addToTill, stamp } from './sale-helpers';
 import { A } from './stack';
 
 const RUN = stamp();
@@ -42,12 +42,9 @@ async function seenAtEachSize(page: Page, what: Locator, name: string): Promise<
   }
 }
 
-async function chargeSheetOf(page: Page, product: Product) {
+async function chargeSheetOf(page: Page, product: Product): Promise<Locator> {
   await inEnglish(page, '/sale/pos');
-  await shown(page).locator('[data-testid=pos-search-trigger]').click();
-  const search = page.locator('[data-testid=pos-search]');
-  await search.locator('input').fill(product.sku);
-  await search.locator(`[data-testid=pos-search-${product.id}]`).click();
+  await addToTill(page, product);
   await shown(page).locator('[data-testid=pos-charge]').click();
   const sheet = page.locator('[data-testid=sale-checkout-modal]');
   await expect(sheet).toBeVisible();
