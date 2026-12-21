@@ -8,32 +8,15 @@ from live.errors import Conflict, InvalidPayload
 
 from apps.invoice.queries.emails import REASONS
 from apps.invoice.tests.conftest import A, HUB_DB, run
-from apps.invoice.tests.emailed import ANA, asked, emails, kept, owned, owner, send
+from apps.invoice.tests.emailed import ANA, CITAS, asked, emails, kept, mailbox, owned, owner, send
 from apps.invoice.tests.manual import manual
 from apps.invoice.tests.quoted import make_quote
 from base import business_mail, throttle
 from base.tenancy.context import current_alias
 
-__all__ = ["owner", "send"]
+__all__ = ["mailbox", "owner", "send"]
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "owner")]
-
-CITAS = "citas@salon.example"
-
-
-@pytest.fixture
-def mailbox(monkeypatch):
-    """The business's own addresses: who may send from which, and the letters handed to the app that keeps them."""
-    state = {"senders": [business_mail.Sender(CITAS, "email_inbox")], "refuse": "", "sent": []}
-
-    def handed(scope, address, letter, sent_by):
-        if state["refuse"]:
-            raise business_mail.NotSent(state["refuse"])
-        state["sent"].append((scope, address, letter, sent_by))
-
-    monkeypatch.setattr(business_mail, "senders", lambda ctx: list(state["senders"]))
-    monkeypatch.setattr(business_mail, "send_from", handed)
-    return state
 
 
 def test_the_window_offers_the_addresses_the_reader_may_send_from(mailbox):

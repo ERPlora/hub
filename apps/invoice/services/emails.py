@@ -67,20 +67,21 @@ def _refuse_unless_it_may_send(ctx: OperationContext, send_from: str | None) -> 
         if is_demo_hub(ctx.scope):
             raise Conflict(str(DEMO), code="invoice.email_demo")
         if send_from:
-            return _sender(ctx, send_from)
+            return sender_address(ctx, send_from, "invoice")
         if not business_mail.reply_address(ctx.scope):
             raise Conflict(str(REASONS[NO_REPLY]), code=NO_REPLY)
     return ""
 
 
-def _sender(ctx: OperationContext, send_from: str) -> str:
-    """``send_from`` as the business's mail knows it, when ``ctx`` may send from it now (EMAIL_INBOX-F20)."""
+def sender_address(ctx: OperationContext, send_from: str, app: str) -> str:
+    """``send_from`` as the business's mail knows it, when ``ctx`` may send from it now (EMAIL_INBOX-F20); the code of
+    why not starts with ``app``, the words are an invoice's. Called in the reader's language."""
     sender = business_mail.sender_of(ctx, send_from)
     if sender is None:
         raise InvalidPayload(str(NOT_A_SENDER), fields={"send_from": str(NOT_A_SENDER)})
     if sender.refusal:
-        code = f"invoice.email_{sender.refusal}"
-        raise Conflict(str(REASONS[code]), code=code)
+        said = REASONS[f"invoice.email_{sender.refusal}"]
+        raise Conflict(str(said), code=f"{app}.email_{sender.refusal}")
     return sender.address
 
 

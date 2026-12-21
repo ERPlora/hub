@@ -75,11 +75,6 @@ class Message:
     content_type: str = CONTENT_TYPE
 
 
-def _senders(ctx: OperationContext) -> list[str]:
-    """The business's own addresses ``ctx`` may send an email from (``base.business_mail``)."""
-    return [sender.address for sender in business_mail.senders(ctx)]
-
-
 def reason_of(code: str) -> str:
     """Why an email was not sent, in the active language; empty when it did not fail."""
     return str(REASONS.get(code, REASONS[UNAVAILABLE])) if code else ""
@@ -181,7 +176,7 @@ def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
         return {
             "customer_email": proposed_address(invoice),
             "emails": [email_row(email) for email in invoice.emails.all()],
-            "senders": _senders(ctx),
+            "senders": business_mail.sender_addresses(ctx),
             "recipients": business_mail.recipients(ctx),
         }
 
@@ -215,6 +210,6 @@ def list_quote_emails(ctx: OperationContext, params: QuoteEmailListIn) -> dict:
         return {
             "customer_email": proposed_address(quote),
             "emails": [email_row(email) for email in quote.emails.all()],
-            "senders": _senders(ctx),
+            "senders": business_mail.sender_addresses(ctx),
             "recipients": business_mail.recipients(ctx),
         }

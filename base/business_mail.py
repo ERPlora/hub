@@ -124,6 +124,11 @@ def senders(ctx: OperationContext) -> list[Sender]:
     ]
 
 
+def sender_addresses(ctx: OperationContext) -> list[str]:
+    """The addresses of ``senders``, as a window offers them under «Send from»."""
+    return [sender.address for sender in senders(ctx)]
+
+
 def sender_of(ctx: OperationContext, address: str) -> Sender | None:
     """The address ``address`` of ``senders``, whatever its capitals; ``None`` when ``ctx`` may not send from it."""
     wanted = address.strip().lower()
