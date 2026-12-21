@@ -3364,3 +3364,6 @@ msgstr "Impresión está apagada: actívala en Apps para imprimir en la impresor
 #: base/services/qr_cards.py
 msgid "There is no receipt printer: add one in Printing to print the QR."
 msgstr "No hay ninguna impresora de tiques: añade una en Impresión para imprimir el QR."
+
+msgid "From ERPlora's address the email only goes to someone of the business, who forwards it."
+msgstr "Desde la dirección de ERPlora el correo solo va a alguien del negocio, que lo reenvía."

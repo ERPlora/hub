@@ -1,5 +1,5 @@
 // The PDF each email carried (INVOICE-F43) in Chrome: every email that left, on the page of an invoice and on the sheet of
-// a quote, downloads from its line the very PDF its customer got. A quote sent at 100 €, changed to 150 € and sent again
+// a quote, downloads from its line the very PDF that left in it. A quote sent at 100 €, changed to 150 € and sent again
 // keeps both: each line gives what left in it, and «Download PDF» gives the quote as it is now. The line and its button
 // fit, in Spanish, on a phone, a tablet and a desktop.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -10,6 +10,7 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
 import { cleanInvoices, deleteQuotes, flowShots, issueByHand, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
+import { OWNER } from './saas-sign-in';
 import { stamp } from './sale-helpers';
 import { pressBarAction, topbar } from './topbar';
 
@@ -121,7 +122,7 @@ for (const [label, width, height] of [['390', 390, 844], ['768', 768, 1024], ['1
     const { context, page } = await signedInSpanish(browser, { width, height }, '/invoice/quotes');
     await openQuote(page);
     const lines = quoteLines(page);
-    await expect(lines.first()).toContainText('Enviado a reformas.lema@example.com');
+    await expect(lines.first()).toContainText(`Enviado a ${OWNER.email}`);
     for (const index of [0, 1]) {
       const button = lines.nth(index).locator('[data-testid=quote-sheet-emailed-action]');
       await expect(button.locator('button')).toHaveAccessibleName('Descargar el PDF enviado');

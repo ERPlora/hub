@@ -8,7 +8,7 @@ import type { SettingsForm, SettingsState } from '../lib/expenseSettings';
 import type { ExpenseSettings } from '../operations/settings';
 import SettingsReminders from './SettingsReminders.vue';
 
-const FORM: SettingsForm = { send_enabled: false, send_to: '', send_every: 'quarter', remind_enabled: true, remind_days: '0' };
+const FORM: SettingsForm = { send_enabled: false, send_to: [], send_every: 'quarter', remind_enabled: true, remind_days: '0' };
 
 function state(): SettingsState & { changes: [string, unknown][] } {
   const changes: [string, unknown][] = [];

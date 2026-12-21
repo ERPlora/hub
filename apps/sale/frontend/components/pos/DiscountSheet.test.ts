@@ -9,6 +9,7 @@ import { expectWindowSaysMoneyUnreadable } from '../../../../../base/frontend/__
 import { plain } from '../../lib/format';
 import { mountDiscountSheet } from './__tests__/discount-sheet';
 import DiscountSheet from './DiscountSheet.vue';
+import { itAsksBeforeClosingWithSomethingIn, pressKeys } from './__tests__/unsaved-sheet';
 
 /** How the sheet is mounted: `business: null`, `base.business.get` never answers (its money unknown, hub#921). */
 type Options = { business?: null };
@@ -27,6 +28,17 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
   };
   return { ...m, press, sheet, mode };
 }
+
+describe('DiscountSheet: a discount typed and not applied asks before the sheet closes (hub#3933, BASE-F05)', () => {
+  itAsksBeforeClosingWithSomethingIn({
+    sheet: DiscountSheet,
+    testid: 'pos-discount',
+    props: { name: null, amount: 0 },
+    live: true,
+    change: (m) => pressKeys(m, '5'),
+    restore: (m) => pressKeys(m, 'clear'),
+  });
+});
 
 describe('DiscountSheet: the ticket', () => {
   it('is «Ticket discount», in percent, with «%» and the currency to choose', async () => {

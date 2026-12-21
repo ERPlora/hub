@@ -1,5 +1,6 @@
 // Types of apps/sale/schemas/sales.py for the SDK; what they follow, in ./fields.ts.
 import type { ServerFile } from '../../../../base/frontend/lib/server-file';
+import type { MailRecipient } from '../../../../base/frontend/operations/people';
 import type { Page } from '../../../../frontend/sdk-types';
 import type { BreakdownOut, CompleteIn, FiscalStatus } from './checkout';
 import type { DocumentType, MethodType, PageIn, SaleStatus, SortDir } from './fields';
@@ -244,6 +245,8 @@ export interface ReceiptEmailListOut {
   customer_email: string | null;
   /** The newest first. */
   emails: ReceiptEmailOut[];
+  /** Whom the reader may send it to from ERPlora’s address: themselves first, then the business’s people they may see. */
+  recipients: MailRecipient[];
 }
 
 declare module '@erplora/ui/sdk' {

@@ -165,7 +165,7 @@
     "email": {
       "title": "Enviar por correo",
       "to": "Correo del cliente",
-      "help": "La factura {number} va adjunta en PDF. Las respuestas llegan al correo del propietario del negocio.",
+      "help": "La factura {number} va adjunta en PDF a la persona del negocio que elijas, que se la reenvía al cliente.",
       "helpFrom": "La factura {number} va adjunta en PDF. Las respuestas llegan a {from}.",
       "from": "Enviar desde",
       "fromErplora": "ERPlora, en nombre del negocio",
@@ -180,7 +180,8 @@
       "notSent": "No enviada",
       "unsent": "La factura no se ha enviado por correo",
       "copy": "Descargar el PDF enviado",
-      "copyFailed": "{reason}"
+      "copyFailed": "{reason}",
+      "toMember": "Enviar a"
     },
     "verifactu": {
       "heading": "Justificante VeriFactu",
@@ -439,7 +440,7 @@
         }
       },
       "email": {
-        "help": "El presupuesto {number} va adjunto en PDF. Las respuestas llegan al correo del propietario del negocio.",
+        "help": "El presupuesto {number} va adjunto en PDF a la persona del negocio que elijas, que se lo reenvía al cliente.",
         "helpFrom": "El presupuesto {number} va adjunto en PDF. Las respuestas llegan a {from}.",
         "failed": "No se ha podido enviar el presupuesto",
         "onItsWay": "Enviando el presupuesto a {to}…",

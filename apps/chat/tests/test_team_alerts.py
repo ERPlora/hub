@@ -333,7 +333,7 @@ def test_a_mail_server_that_fails_sends_again_the_next_minute_only_the_letters_t
 ):
     chat = waiting()
     clock(NOON + minutes(5))
-    send = business_mail.send
+    send = business_mail.send_notice
     letters = []
 
     def down_after_the_first(letter):
@@ -342,12 +342,12 @@ def test_a_mail_server_that_fails_sends_again_the_next_minute_only_the_letters_t
             raise business_mail.NotSent(business_mail.UNAVAILABLE)
         send(letter)
 
-    monkeypatch.setattr(business_mail, "send", down_after_the_first)
+    monkeypatch.setattr(business_mail, "send_notice", down_after_the_first)
     deliver()
 
     assert (len(mail.outbox), kept(chat).team_alerted_at, kept(chat).alert_claimed_until) == (1, None, None)
     assert first_due() == NOON + minutes(5)
-    monkeypatch.setattr(business_mail, "send", lambda letter: letters.append(letter) or send(letter))
+    monkeypatch.setattr(business_mail, "send_notice", lambda letter: letters.append(letter) or send(letter))
     clock(NOON + minutes(6))
     deliver()
 
@@ -361,14 +361,14 @@ def test_a_mail_server_that_fails_sends_again_the_next_minute_only_the_letters_t
 def test_an_address_that_refuses_the_email_does_not_hold_the_others(clock, deliver, staff, monkeypatch):
     chat = waiting()
     clock(NOON + minutes(5))
-    send = business_mail.send
+    send = business_mail.send_notice
 
     def refuses_eva(letter):
         if letter.to == "eva@negocio.example":
             raise business_mail.NotSent(business_mail.REFUSED)
         send(letter)
 
-    monkeypatch.setattr(business_mail, "send", refuses_eva)
+    monkeypatch.setattr(business_mail, "send_notice", refuses_eva)
     deliver()
 
     assert sent_to() == ["marta@negocio.example", "olga@negocio.example"]

@@ -1,8 +1,9 @@
 // The types of the expense settings (`apps/expense/schemas.py`, «Settings and the sending to the accountant»).
+import type { MailRecipient } from '../../../../base/frontend/operations/people';
 
 export type SendEvery = 'month' | 'quarter';
 export type EmailStatus = 'queued' | 'sending' | 'sent' | 'failed';
-export type EmailFailure = 'refused' | 'unavailable' | 'no_reply' | 'not_built' | 'unconfirmed' | '';
+export type EmailFailure = 'refused' | 'unavailable' | 'no_reply' | 'not_built' | 'unconfirmed' | 'not_a_member' | '';
 
 export interface NextSend {
   on: string;
@@ -41,6 +42,8 @@ export interface ExpenseSettings extends ExpenseSettingsFields {
   next_send: NextSend | null;
   last_send: LastSend | null;
   due: DueCount | null;
+  /** Whom the reader may choose for `send_to`: themselves first, then the business’s people they may see. */
+  recipients: MailRecipient[];
 }
 
 export type ExpenseSettingsPatch = Partial<ExpenseSettingsFields>;

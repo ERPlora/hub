@@ -18,6 +18,7 @@ from pydantic import AfterValidator, StringConstraints
 from apps.invoice.schemas.revenue import Period
 from base.schemas.assistant import IN_OWN_WORDS, names
 from base.schemas.files import FILE_UPLOAD_BASE64_MAX, FilePreview
+from base.schemas.people import MailRecipientOut
 from base.sensitive import BUSINESS_TOTALS
 
 T = TypeVar("T")
@@ -402,8 +403,9 @@ class CountOut(Schema):
 Every = Literal["month", "quarter"]
 EmailStatus = Literal["queued", "sending", "sent", "failed"]
 #: Why an email to the accountant did not go: the address takes no mail, the mail server did not answer, the business has
-#: no owner's email for the replies, the listing could not be made, or it stopped while it was being sent.
-EmailFailure = Literal["refused", "unavailable", "no_reply", "not_built", "unconfirmed", ""]
+#: no owner's email for the replies, the listing could not be made, it stopped while it was being sent, or the address is
+#: no longer anyone's of the business.
+EmailFailure = Literal["refused", "unavailable", "no_reply", "not_built", "unconfirmed", "not_a_member", ""]
 #: Django's own words, so its translations come with them.
 INVALID_EMAIL = _("Enter a valid email address.")
 
@@ -422,7 +424,9 @@ Email = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254),
 class SettingsPatchIn(Schema):
     send_enabled: bool | None = Field(None, description="Email the accountant each period's listing of expenses.")
     send_to: list[Email] | None = Field(
-        None, description="The emails the listing goes to.", json_schema_extra=IN_OWN_WORDS
+        None,
+        description="The emails the listing goes to: people of the business, the recipients its settings give.",
+        json_schema_extra=IN_OWN_WORDS,
     )
     send_every: Every | None = Field(None, description="Every month or every quarter, on the 1st after it ends.")
     remind_enabled: bool | None = Field(None, description="Show in the bell the unpaid expenses falling due.")
@@ -462,6 +466,7 @@ class SettingsOut(Schema):
     next_send: NextSendOut | None = Field(description="When the next listing goes, and of which period.")
     last_send: LastSendOut | None = Field(description="The latest period sent, and how each of its emails ended.")
     due: DueCountOut | None = Field(description="With the reminder on, the unpaid expenses it reminds of now.")
+    recipients: list[MailRecipientOut] = Field(description="Whom the reader may choose for send_to.")
 
 
 class PeriodEmailRefIn(Schema):

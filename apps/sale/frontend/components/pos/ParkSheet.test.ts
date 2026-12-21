@@ -6,6 +6,7 @@ import { h, ref } from 'vue';
 
 import { click, mountSale, settle } from '../../__tests__/mount-sale';
 import ParkSheet from './ParkSheet.vue';
+import { itAsksBeforeClosingWithSomethingIn, typeIn } from './__tests__/unsaved-sheet';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -55,5 +56,18 @@ describe('ParkSheet', () => {
     const m = await setup({ error: 'The check could not be parked. It is still on screen.', pending: true });
     expect(m.find('pos-park-error').text()).toBe('The check could not be parked. It is still on screen.');
     expect((m.find('pos-park-confirm').element as HTMLElement & { disabled?: boolean }).disabled).toBe(true);
+  });
+});
+
+describe('ParkSheet: a title typed and not parked asks before the sheet closes (hub#3933, BASE-F05)', () => {
+  let opened = '';
+  itAsksBeforeClosingWithSomethingIn({
+    sheet: ParkSheet,
+    testid: 'pos-park',
+    change: (m) => {
+      opened = (m.inDoc('pos-park-name') as HTMLInputElement).value;
+      return typeIn(m, 'pos-park-name', 'Ana — terrace');
+    },
+    restore: (m) => typeIn(m, 'pos-park-name', opened),
   });
 });

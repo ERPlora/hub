@@ -12,6 +12,7 @@ from apps.customer.schemas.fields import Email
 from apps.sale.models.receipt_emails import ReceiptEmail
 from apps.sale.schemas.sales import SalePrintIn, SaleRefIn
 from base.attempt_key import AttemptKey
+from base.schemas.people import MailRecipientOut
 from base.sensitive import CUSTOMER_CONTACT
 
 EmailStatus = Literal[*ReceiptEmail.Status.values]
@@ -20,7 +21,12 @@ EmailStatus = Literal[*ReceiptEmail.Status.values]
 class SendReceiptEmailIn(SalePrintIn):
     """A sale's receipt to email, as the original or a copy."""
 
-    to: Email = Field(title=gettext_noop("Send to"), min_length=1, description="The one email address it goes to.")
+    to: Email = Field(
+        title=gettext_noop("Send to"),
+        min_length=1,
+        description="The email of the one person of the business it goes to, who forwards it: one of the recipients its "
+        "list of emails gives.",
+    )
     attempt_key: AttemptKey | None = Field(
         None,
         description="A key of the caller's own for THIS email (a new one per email, the same on a retry): asking again "
@@ -50,6 +56,10 @@ class ReceiptEmailListOut(Schema):
         json_schema_extra=CUSTOMER_CONTACT,
     )
     emails: list[ReceiptEmailOut] = Field(description="The newest first.")
+    recipients: list[MailRecipientOut] = Field(
+        description="Whom the reader may send it to from ERPlora's address: themselves first and, if they see the "
+        "team's contact details, the rest of the business's people."
+    )
 
 
 # What only the platform runs

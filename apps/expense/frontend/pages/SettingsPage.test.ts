@@ -38,6 +38,10 @@ const SETTINGS: ExpenseSettings = {
     ],
   },
   due: { count: 3, overdue: 1, earliest: '2026-11-10' },
+  recipients: [
+    { name: 'Ana', email: 'ana@gestoria.es' },
+    { name: 'Luis', email: 'luis@gestoria.es' },
+  ],
 };
 
 type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; errorText?: string; disabled?: boolean };
@@ -64,7 +68,7 @@ describe('SettingsPage', () => {
     expect(s.field('sending').textContent).toContain('Sending to the accountant');
     expect(s.field('reminders').textContent).toContain('Payment reminders');
     expect([s.field('send_enabled').checked, s.field('remind_enabled').checked]).toEqual([true, true]);
-    expect(s.field('send_to').value).toBe('ana@gestoria.es, luis@gestoria.es');
+    expect(s.field('send_to').value).toEqual(['ana@gestoria.es', 'luis@gestoria.es']);
     expect(s.field('send_every').value).toBe('quarter');
     expect(s.field('remind_days').value).toBe('3');
     expect(s.field('save').disabled).toBe(true);
@@ -85,11 +89,11 @@ describe('SettingsPage', () => {
     expect([s.field('next'), s.field('last'), s.field('due')]).toEqual([null, null, null]);
   });
 
-  it('saves only what was touched and changed, the emails as a list', async () => {
+  it('saves only what was touched and changed, the people chosen as a list', async () => {
     const s = await setup();
     await s.show(SETTINGS);
     s.answer(200, { ...SETTINGS, send_to: ['ana@gestoria.es'], send_every: 'month', remind_days: 5 });
-    await ionValue(s.field('send_to'), 'ana@gestoria.es; ', 'ionInput');
+    await ionValue(s.field('send_to'), ['ana@gestoria.es']);
     await ionValue(s.field('send_every'), 'month');
     await ionValue(s.field('remind_days'), '5', 'ionInput');
     await click(s.field('save'));
@@ -107,15 +111,14 @@ describe('SettingsPage', () => {
     expect(s.sent().at(-1)?.body).toEqual({ remind_enabled: false });
   });
 
-  it('an email refused by the server goes under the emails field', async () => {
+  it('a refusal of the server goes under the people field', async () => {
     const s = await setup();
     await s.show(SETTINGS);
-    s.answer(422, {
-      error: { code: 'invalid_payload', message: 'Invalid payload', fields: { 'send_to.1': 'Enter a valid email address.' } },
-    });
-    await ionValue(s.field('send_to'), 'ana@gestoria.es, luis at gestoria', 'ionInput');
+    const refused = 'From ERPlora’s address the email only goes to someone of the business, who forwards it.';
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Invalid payload', fields: { send_to: refused } } });
+    await ionValue(s.field('send_to'), ['ana@gestoria.es']);
     await click(s.field('save'));
-    expect(s.field('send_to').errorText).toBe('Enter a valid email address.');
+    expect(s.field('send_to').errorText).toBe(refused);
   });
 
   it('says why the settings could not be loaded, with Retry', async () => {

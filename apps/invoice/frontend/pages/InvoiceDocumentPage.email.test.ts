@@ -51,6 +51,14 @@ describe('InvoiceDocumentPage: «Send by email»', () => {
     expect(s.window().props('open')).toBe(true);
   });
 
+  it('offers the window the people of the business it may go to', async () => {
+    const s = await setup();
+    await s.show(INVOICE);
+    const eva = { name: 'Eva', email: 'eva@salon.example' };
+    await s.result(LIST, { customer_email: '', emails: [], senders: [], recipients: [eva] });
+    expect(s.wrapper.findComponent(SendEmailModal).props('recipients')).toEqual([eva]);
+  });
+
   it('proposes nothing to whoever does not see the customers’ contact details', async () => {
     const s = await opened([], {}, null);
     expect(s.window().props('proposed')).toBe('');

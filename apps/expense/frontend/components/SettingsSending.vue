@@ -1,10 +1,12 @@
 <script setup lang="ts">
-// «Sending to the accountant» (EXPENSE-F18): the switch, the emails it goes to and every month or quarter, painted from
-// the page's form; below, when the next listing goes and of which period, and how the last one ended.
+// «Sending to the accountant» (EXPENSE-F18): the switch, the people of the business it goes to (it leaves from ERPlora's
+// address, so never an email typed freely) and every month or quarter, painted from the page's form; below, when the
+// next listing goes and of which period, and how the last one ended.
 import { HubIcon } from '@erplora/ui/shell';
-import { IonCard, IonCardContent, IonItem, IonLabel, IonList, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
+import { IonCard, IonCardContent, IonItem, IonLabel, IonList, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
 
+import MailRecipientSelect from '../../../../base/frontend/components/MailRecipientSelect.vue';
 import { fieldError } from '../../../../base/frontend/lib/addresses';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { dayLabel, emailsOf, periodLabel, type SettingsState } from '../lib/expenseSettings';
@@ -55,20 +57,16 @@ const last = computed(() => {
         </ion-list>
         <!-- Outside the list's items: an ion-item clips the outline's floating label, which sits on its top border. -->
         <div class="settings-section__fields">
-          <ion-textarea
-            data-testid="expense-settings-send_to"
-            mode="md"
-            fill="outline"
-            label-placement="floating"
-            inputmode="email"
-            auto-grow
-            :rows="1"
+          <MailRecipientSelect
+            :model-value="form.send_to"
+            :recipients="data.recipients"
             :label="$t('expense.settings.sending.sendTo')"
             :helper-text="$t('expense.settings.sending.sendToHint')"
             :error-text="sendToError"
-            :class="{ 'ion-invalid ion-touched': sendToError }"
-            :value="form.send_to"
-            @ion-input="settings.set('send_to', String($event.detail.value ?? ''))"
+            multiple
+            testid="expense-settings-send_to"
+            name="send_to"
+            @update:model-value="settings.set('send_to', [...($event as string[])])"
           />
           <ion-select
             data-testid="expense-settings-send_every"

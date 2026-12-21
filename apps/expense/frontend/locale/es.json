@@ -255,8 +255,8 @@
         "heading": "Envío a la gestoría",
         "enabled": "Enviar los gastos de cada periodo",
         "enabledHint": "El día 1, con el listado en Excel de los gastos confirmados",
-        "sendTo": "Correos de destino",
-        "sendToHint": "Separados por comas",
+        "sendTo": "Enviar a",
+        "sendToHint": "Personas del negocio. Invita a tu gestoría al negocio para poder elegirla.",
         "every": "Cada",
         "month": "Mes",
         "quarter": "Trimestre",
@@ -269,7 +269,8 @@
           "unavailable": "el servidor de correo no contestó",
           "no_reply": "el negocio no tiene un correo de propietario para las respuestas",
           "not_built": "no se pudo preparar el listado",
-          "unconfirmed": "no se sabe si salió"
+          "unconfirmed": "no se sabe si salió",
+          "not_a_member": "ya no es el correo de nadie del negocio"
         }
       },
       "reminders": {

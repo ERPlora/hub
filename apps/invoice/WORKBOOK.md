@@ -163,10 +163,12 @@ su registro de VeriFactu, y una factura nunca se enseña ni se imprime sin su QR
 motivo del servidor si lo da, y «Reintentar».
 
 #### Enviar por correo
-Ventana que abre «Enviar por correo» en la ficha. Lleva el campo «Correo del cliente», con el correo de la ficha del
-cliente ya puesto (vacío si no lo tiene o si la factura no es de ninguna ficha), que se puede cambiar, la nota «La
-factura … va adjunta en PDF. Las respuestas llegan al correo del propietario del negocio.», «Enviar» (gris mientras no hay
-correo) y «Cancelar». Al enviar se cierra y un aviso dice «Enviando la factura a …».
+Ventana que abre «Enviar por correo» en la ficha. Lleva el desplegable «Enviar a», con las personas del negocio que
+tienen correo («Nombre · correo»), quien envía la primera y ya elegida, y la nota «La factura … va adjunta en PDF a la
+persona del negocio que elijas, que se la reenvía al cliente.»; «Enviar» (gris mientras no hay a quién) y «Cancelar».
+Con alguna cuenta de la Bandeja de correo, arriba «Enviar desde»; elegida una cuenta, «Enviar a» pasa a ser el campo
+«Correo del cliente», con el correo de la ficha del cliente ya puesto (vacío si no lo tiene), que se puede cambiar, y la
+nota dice a qué dirección llegan las respuestas. Al enviar se cierra y un aviso dice «Enviando la factura a …».
 
 #### Rectificar
 Ventana que abre «Rectificar», desde la fila o desde la ficha. Título «Rectificar {número}», la nota
@@ -305,8 +307,8 @@ Guardar uno nuevo dice «Presupuesto {número} creado» y pasa a su página; uno
 preguntan antes («¿Marcar {número} como aceptado?», «Un presupuesto contestado ya no se puede cambiar.», con «Marcar
 aceptado» o «Marcar rechazado») y, al confirmar, dicen «Presupuesto {número} marcado como aceptado» (o «como
 rechazado»). «Descargar PDF» guarda el A4 del presupuesto con su número de nombre (INVOICE-F33); «Enviar por correo» abre
-la ventana de la factura (**Facturas** › «Enviar por correo») con la nota «El presupuesto … va adjunto en PDF. Las
-respuestas llegan al correo del propietario del negocio.» y, al enviar, el aviso «Enviando el presupuesto a …»
+la ventana de la factura (**Facturas** › «Enviar por correo») con la nota «El presupuesto … va adjunto en PDF a la
+persona del negocio que elijas, que se lo reenvía al cliente.» y, al enviar, el aviso «Enviando el presupuesto a …»
 (INVOICE-F34). Aceptado, rechazado o facturado (en parte o entero), y para quien no hace presupuestos, en lugar de la hoja
 sale su A4, el que
 genera el servidor, el mismo de su PDF, centrado y en papel blanco (en una pantalla estrecha, encogido al ancho), y no se
@@ -1247,29 +1249,39 @@ Actor: empleado (sus facturas), responsable, administrador y propietario (las de
 Pantalla: Ficha de factura
 Pasos:
 1. En **Facturas**, abre la factura y pulsa «Enviar por correo».
-2. La ventana propone el correo de la ficha del cliente. Déjalo o escribe otro: el que escribas vale para este envío y no
-   cambia la ficha. Si quien envía tiene acceso a alguna cuenta de la Bandeja de correo, la ventana ofrece **Enviar
-   desde**: «ERPlora, en nombre del negocio», como hasta ahora, o una de sus cuentas; con una cuenta, la factura sale
-   desde ella como un correo nuevo de la bandeja y la respuesta del cliente cae en su conversación.
+2. En **Enviar a**, elige a una persona del negocio: la ventana ofrece las que tienen correo, empezando por quien envía,
+   y propone a quien envía (quien no ve los datos de contacto del equipo solo se ve a sí mismo). Esa persona la recibe y
+   se la reenvía al cliente: desde la dirección de ERPlora la factura nunca sale a una dirección escrita a mano, para que
+   nadie pueda mandar correo en nombre de ERPlora a desconocidos. Si quien envía tiene acceso a alguna cuenta de la
+   Bandeja de correo, la ventana ofrece antes **Enviar desde**: «ERPlora, en nombre del negocio», como hasta ahora, o una
+   de sus cuentas; con una cuenta, la ventana propone el correo de la ficha del cliente (el que escribas vale para este
+   envío y no cambia la ficha), la factura sale desde ella como un correo nuevo de la bandeja y la respuesta del cliente
+   cae en su conversación.
 3. Pulsa «Enviar». La ventana se cierra y la ficha dice «Enviando a …» hasta que sale; entonces dice «Enviada a …» con el
    día y la hora, sin que haya que hacer nada más.
-4. Al cliente le llega un correo en el idioma del negocio (el de la factura, si lo tiene guardado) con el número, la
-   fecha, el vencimiento, la forma de pago y el IBAN si los lleva, y el total, o el «Total a pagar» si lleva retención, y
-   con la factura adjunta en PDF:
-   el mismo fichero de «Descargar PDF», con el QR de su registro de VeriFactu.
-5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta. Si el cliente contesta,
-   su respuesta llega al correo de la cuenta del propietario.
-6. Se puede volver a enviar las veces que haga falta, a la misma dirección o a otra: la ficha guarda cada envío, con el
-   último arriba, y el PDF que llevaba, que su botón «Descargar el PDF enviado» baja tal como le llegó al cliente.
-7. Lo mismo se puede pedir al asistente («mándale la FACT-2026-000003 por correo a Ana»), que antes de enviarla enseña a
-   qué dirección va y pide confirmación.
-Entra: la factura y la dirección (sin ella, la de la ficha del cliente).
+4. A quien la recibe (la persona elegida o, desde una cuenta del negocio, el cliente) le llega un correo en el idioma del
+   negocio (el de la factura, si lo tiene guardado) con el número, la fecha, el vencimiento, la forma de pago y el IBAN si
+   los lleva, y el total, o el «Total a pagar» si lleva retención, y con la factura adjunta en PDF: el mismo fichero de
+   «Descargar PDF», con el QR de su registro de VeriFactu.
+5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta. Si se contesta, la
+   respuesta llega al correo de la cuenta del propietario.
+6. Se puede volver a enviar las veces que haga falta, a la misma persona o a otra: la ficha guarda cada envío, con el
+   último arriba, y el PDF que llevaba, que su botón «Descargar el PDF enviado» baja tal como salió.
+7. Lo mismo se puede pedir al asistente («mándame por correo la FACT-2026-000003»), que la envía a quien se lo pide o a la
+   persona del negocio que le digan y, antes de enviarla, enseña a qué dirección va y pide confirmación.
+Entra: la factura y a quién va: desde la dirección de ERPlora, una persona del negocio (sin ella, quien envía); desde una
+cuenta del negocio, una dirección (sin ella, la de la ficha del cliente).
 Sale: un correo y su línea en la ficha. La factura, su registro de VeriFactu y su estado no cambian. Si se vuelve a
 enviar la misma petición tras un fallo de la red, el cliente no lo recibe dos veces.
-Si falla: una dirección mal escrita sale bajo su campo y no se envía nada. Si el correo no puede salir, la ficha no dice
+Si falla: una dirección mal escrita sale bajo su campo y no se envía nada. Desde la dirección de ERPlora, una dirección que
+no es de nadie del negocio tampoco: «Desde la dirección de ERPlora el correo solo va a alguien del negocio, que lo
+reenvía.», bajo su campo; si nadie del negocio tiene correo, la ventana lo dice («Nadie del negocio tiene un correo al que
+enviarlo.») y no deja enviar. Si el correo no puede salir, la ficha no dice
 que se ha enviado: dice «No enviada a …» y, arriba, «La factura no se ha enviado por correo» con el motivo: «El correo no
 se ha podido enviar ahora mismo. Vuelve a intentarlo en unos minutos.», «Esa dirección no acepta el correo. Revísala y
-vuelve a enviarlo.», que no se puede hacer su PDF o leer su registro de VeriFactu, o que no se ha podido confirmar. Se
+vuelve a enviarlo.», «Esa dirección ya no es de nadie del negocio. Elige a otra persona y vuelve a enviarlo.» (dejó el
+negocio antes de que saliera), que no se puede hacer su PDF o leer su registro de VeriFactu, o que no se ha podido
+confirmar. Se
 envía otra vez con el mismo botón; solo no se repite. Que el buzón del cliente lo devuelva después no se sabe aquí. Si la
 cuenta del propietario no tiene correo, no se envía y lo dice; una demo no envía correos. Un negocio envía como mucho 50
 correos por hora, porque todos comparten el buzón de envío de ERPlora; el siguiente no se envía y dice «Este negocio ya
@@ -1462,25 +1474,28 @@ Pasos:
 1. En **Presupuestos**, abre el presupuesto y, en su hoja, pulsa «Enviar por correo», o pídeselo al asistente («mándale a
    Reformas Lema el presupuesto PRE-2026-000001 por correo») o por la API. En la hoja, lo escrito sin guardar se guarda
    antes de abrir la ventana.
-2. La ventana propone el correo de la ficha del cliente del presupuesto. Déjalo o escribe otro: el que escribas vale para
-   este envío y no cambia la ficha. El asistente enseña antes a qué dirección va y pide confirmación. Con alguna cuenta
-   de la Bandeja de correo a la que tenga acceso quien envía, la ventana ofrece **Enviar desde**, como con una factura.
+2. En **Enviar a**, elige a la persona del negocio que lo recibe y se lo reenvía al cliente, como con una factura: desde
+   la dirección de ERPlora nunca sale a una dirección escrita a mano. El asistente enseña antes a qué dirección va y pide
+   confirmación. Con alguna cuenta de la Bandeja de correo a la que tenga acceso quien envía, la ventana ofrece **Enviar
+   desde**, como con una factura, y con una cuenta propone el correo de la ficha del cliente del presupuesto.
 3. Pulsa «Enviar». La ventana se cierra y la hoja dice «Enviando a …» hasta que sale; entonces dice «Enviado a …» con el
-   día y la hora, sin que haya que hacer nada más. Un presupuesto en borrador pasa a «Pendiente»: ya lo tiene el cliente.
-4. Al cliente le llega un correo en el idioma del negocio con «Presupuesto», su número, su fecha, «Válido hasta» y el
-   total, y con el presupuesto adjunto en PDF: el mismo fichero de «Descargar PDF».
-5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta, y si el cliente contesta,
-   su respuesta llega al correo de la cuenta del propietario, como con una factura.
-6. Se envía las veces que haga falta, a la misma dirección o a otra, y en cualquier estado: la hoja enseña cada envío,
-   con el último arriba, y el PDF que llevaba, que su botón «Descargar el PDF enviado» baja tal como le llegó al cliente,
-   aunque después se haya cambiado el presupuesto. También se pregunta al asistente («¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?»).
-Entra: el presupuesto y la dirección (sin ella, la de la ficha del cliente).
+   día y la hora, sin que haya que hacer nada más. Un presupuesto en borrador pasa a «Pendiente», como enviado.
+4. A quien lo recibe le llega un correo en el idioma del negocio con «Presupuesto», su número, su fecha, «Válido hasta» y
+   el total, y con el presupuesto adjunto en PDF: el mismo fichero de «Descargar PDF».
+5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta, y si se contesta, la
+   respuesta llega al correo de la cuenta del propietario, como con una factura.
+6. Se envía las veces que haga falta, a la misma persona o a otra, y en cualquier estado: la hoja enseña cada envío, con
+   el último arriba, y el PDF que llevaba, que su botón «Descargar el PDF enviado» baja tal como salió, aunque después se
+   haya cambiado el presupuesto. También se pregunta al asistente («¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?»).
+Entra: el presupuesto y a quién va, como con una factura: desde la dirección de ERPlora, una persona del negocio (sin
+ella, quien envía); desde una cuenta del negocio, una dirección (sin ella, la de la ficha del cliente).
 Sale: un correo y su línea en la hoja. Uno en borrador pasa a «Pendiente» al pedir el envío, también si después el
 correo no sale, y avisa `invoice.quote.sent`; cualquier otro no cambia. Avisa `invoice.quote_email.requested` y, al
 acabar, `invoice.quote_email.sent` o `invoice.quote_email.failed`. Si se vuelve a enviar la misma petición tras un fallo
 de la red, el cliente no lo recibe dos veces.
-Si falla: sin dirección y sin ficha de cliente con correo, «Enviar» sigue en gris; al asistente o por la API, «Escribe el
-correo al que enviar el presupuesto.». Una dirección mal escrita sale bajo su campo y no se envía nada. Si lo escrito en
+Si falla: sin nadie a quien enviarlo, «Enviar» sigue en gris; al asistente o por la API, «Escribe el correo al que enviar
+el presupuesto.». Una dirección mal escrita sale bajo su campo y no se envía nada, y desde la dirección de ERPlora una que
+no es de nadie del negocio tampoco, como con una factura. Si lo escrito en
 la hoja no se puede guardar, la ventana no se abre y la hoja dice por qué. Si el correo no puede salir, la hoja no dice
 que se ha enviado: dice «No enviado a …» y, arriba, «El presupuesto no se ha enviado por correo» con el motivo, como con
 una factura. Se envía otra vez con el mismo botón. Una cuenta del propietario sin correo y una demo no envían, y los 50
@@ -1943,7 +1958,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | El documento imprimible (HTML A4) de una factura | ver | F18 | `invoice.invoice.document` |
 | El A4 de una factura tal como lo enseña su ficha (la página de la que sale su PDF, con el QR de VeriFactu), servido como página para el marco de la pantalla | ver | F17 | `invoice.invoice.page` |
 | El PDF de una factura, con el QR de VeriFactu, en un fichero | ver | F25 | `invoice.invoice.pdf` |
-| Los correos en que se ha enviado una factura (a quién, cuándo, cómo acabó cada uno y si guarda el PDF que llevaba) y el correo de la ficha del cliente | ver | F26, F43 | `invoice.email.list` |
+| Los correos en que se ha enviado una factura (a quién, cuándo, cómo acabó cada uno y si guarda el PDF que llevaba), el correo de la ficha del cliente y a quién del negocio puede ir | ver | F26, F43 | `invoice.email.list` |
 | El PDF que llevaba un correo de una factura, el mismo fichero que recibió el cliente | ver | F43 | `invoice.email.copy` |
 | La rectificativa que emitiría rectificar una factura, sin emitirla ni gastar número (lo que el asistente enseña antes de su confirmación y dentro de ella) | rectificar | F08 | `invoice.invoice.rectification_preview` |
 | El tipo con que empieza una línea tecleada: el general del territorio, de su propia regla en Impuestos (vacío sin ella) | emitir | F03 | `invoice.invoice.line_defaults` |
@@ -1967,7 +1982,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | La numeración de los presupuestos del año: prefijo, formato y el número que llevará el próximo, sin gastarlo | ver los presupuestos | F32 | `invoice.quote_numbering.get` |
 | El PDF de un presupuesto, en un fichero | ver los presupuestos | F33 | `invoice.quote.pdf` |
 | El A4 de un presupuesto que ya no se escribe tal como lo enseña su página (la de su PDF), servido como página para el marco de la pantalla | ver los presupuestos | F31 | `invoice.quote.page` |
-| Los correos en que se ha enviado un presupuesto (a quién, cuándo, cómo acabó cada uno y si guarda el PDF que llevaba) y el correo de la ficha de su cliente | ver los presupuestos | F34, F43 | `invoice.quote_email.list` |
+| Los correos en que se ha enviado un presupuesto (a quién, cuándo, cómo acabó cada uno y si guarda el PDF que llevaba), el correo de la ficha de su cliente y a quién del negocio puede ir | ver los presupuestos | F34, F43 | `invoice.quote_email.list` |
 | El PDF que llevaba un correo de un presupuesto, el mismo fichero que recibió el cliente | ver los presupuestos | F43 | `invoice.quote_email.copy` |
 | Los modelos de los presupuestos y las facturas, por su nombre: cuál es el de los documentos nuevos, su color y el logo que enseñan (el suyo o, sin él, el del negocio) | hacer presupuestos | F39 | `invoice.template.list` |
 | Un modelo, por su id, con los bloques y la nota al pie con que nacen los documentos | hacer presupuestos | F39 | `invoice.template.get` |
@@ -2106,8 +2121,8 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
   impresora del sistema (F18), en un punto de guardado propio; sin Impresión encendida, sin impresora del
   sistema o si la rechaza, no se encola nada y la imprime el dispositivo.
 - **VeriFactu** (por nombre, sin requisito): `verifactu.record.by_invoice`, el QR que lleva esa página A4.
-- **Plataforma, el correo** (`base.business_mail`): el remitente de ERPlora, el correo del propietario para las respuestas y
-  el servidor de correo (F26).
+- **Plataforma, el correo** (`base.business_mail`): el remitente de ERPlora, que solo entrega a las personas del negocio
+  (`recipients`, `is_member`), el correo del propietario para las respuestas y el servidor de correo (F26).
 
 ### Quién la usa
 

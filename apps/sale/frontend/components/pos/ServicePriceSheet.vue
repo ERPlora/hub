@@ -4,11 +4,13 @@
 // the suggestion («Use <price>», one tap types it) and «Add <amount>», which waits for an amount. Both wait in
 // grey for the business's money (hub#921: the amount is read and the price typed in it, never before it answers; if
 // that read fails it says so with «Retry», hub#938). It hands the cents up; the server keeps them within the service's
-// minimum and maximum, and its refusal is read here, over the button. Opens blank.
+// minimum and maximum, and its refusal is read here, over the button. Opens blank, and an amount typed and not added
+// asks «Discard changes?» before the sheet closes.
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../../base/frontend/components/BusinessMoneyError.vue';
+import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import { useKeypadAmount } from '../../composables/pos/useKeypadAmount';
 import { useLocale } from '../../composables/useT';
@@ -26,6 +28,7 @@ const typed = shallowRef('');
 const { business, cents, shown: amount } = useKeypadAmount(typed);
 
 watch(open, (isOpen) => isOpen && (typed.value = ''), { immediate: true });
+const canDismiss = useUnsavedFormOnOpen('pos-service-price', () => typed.value, open);
 
 const suggestion = computed(() => formatMoney(props.service?.price ?? 0, locale.value, business.value));
 
@@ -47,6 +50,7 @@ function add(): void {
     v-model:open="open"
     :title="$t('sale.pos.servicePriceTitle', { name: service?.name ?? '' })"
     testid="pos-service-price"
+    :can-dismiss="canDismiss"
   >
     <template #top>
       <p
