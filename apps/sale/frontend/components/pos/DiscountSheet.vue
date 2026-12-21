@@ -4,11 +4,13 @@
 // what was typed; a check with only a fixed amount opens on it). «Apply −N %» / «Apply −<amount>»
 // hands one kind up (the other at 0); a fixed amount waits in grey for the business's money (hub#921: it is read in
 // it, never before it answers, and if that read fails it says so with «Retry», hub#938). «Remove» hands both at 0. The
-// page picks the door — the manager's above the business's cap — and a refusal is read here, over the buttons.
+// page picks the door — the manager's above the business's cap — and a refusal is read here, over the buttons. A
+// discount typed or a kind switched and not applied asks «Discard changes?» before the sheet closes.
 import { IonButton, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../../base/frontend/components/BusinessMoneyError.vue';
+import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 import { useKeypadAmount } from '../../composables/pos/useKeypadAmount';
 import { useLocale, useT } from '../../composables/useT';
 import { currencySign, formatPercent, moneyDecimals } from '../../lib/format';
@@ -47,6 +49,8 @@ watch(
   { immediate: true },
 );
 
+const canDismiss = useUnsavedFormOnOpen('pos-discount', () => ({ mode: mode.value, typed: typed.value }), open);
+
 watch(typed, (now, before) => {
   if (mode.value === 'percent' && Number(now) > 100) typed.value = before;
 });
@@ -74,6 +78,7 @@ function apply(): void {
     v-model:open="open"
     :title="title"
     testid="pos-discount"
+    :can-dismiss="canDismiss"
   >
     <template #top>
       <ion-segment

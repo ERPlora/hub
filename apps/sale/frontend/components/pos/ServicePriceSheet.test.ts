@@ -9,6 +9,7 @@ import { plain } from '../../lib/format';
 import { service } from './__tests__/fixtures';
 import PosNumpad from './PosNumpad.vue';
 import ServicePriceSheet from './ServicePriceSheet.vue';
+import { itAsksBeforeClosingWithSomethingIn, pressKeys } from './__tests__/unsaved-sheet';
 
 const COLOUR = service({ id: 'sv2', name: 'Color', pricing_type: 'from', price: 6500, min_price: 4000, max_price: 9000 });
 
@@ -86,5 +87,16 @@ describe('ServicePriceSheet: a business whose money cannot be read (hub#938)', (
     const s = await setup({}, { business: null });
     for (const key of ['1', '5', '0', '0']) await click(s.inDoc(`pos-key-${key}`));
     await expectWindowSaysMoneyUnreadable(s, 'pos-service-price-add', () => s.wrapper.emitted('add') ?? []);
+  });
+});
+
+describe('ServicePriceSheet: an amount typed and not added asks before the sheet closes (hub#3933, BASE-F05)', () => {
+  itAsksBeforeClosingWithSomethingIn({
+    sheet: ServicePriceSheet,
+    testid: 'pos-service-price',
+    props: { service: COLOUR },
+    live: true,
+    change: (m) => pressKeys(m, '5'),
+    restore: (m) => pressKeys(m, 'clear'),
   });
 });

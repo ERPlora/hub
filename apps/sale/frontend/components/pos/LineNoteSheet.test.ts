@@ -9,6 +9,7 @@ import { AllergenSelect } from '@erplora/ui/components';
 import { click, mountSale, settle } from '../../__tests__/mount-sale';
 import LineNoteSheet from './LineNoteSheet.vue';
 import QuickNoteChips from './QuickNoteChips.vue';
+import { itAsksBeforeClosingWithSomethingIn, typeIn } from './__tests__/unsaved-sheet';
 
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const open = ref(true);
@@ -99,5 +100,15 @@ describe('LineNoteSheet', () => {
     const m = await setup({ error: 'That line can no longer change.', pending: true });
     expect(m.find('pos-note-error').text()).toBe('That line can no longer change.');
     expect((m.find('pos-note-save').element as HTMLElement & { disabled?: boolean }).disabled).toBe(true);
+  });
+});
+
+describe('LineNoteSheet: a note changed and not saved asks before the sheet closes (hub#3933, BASE-F05)', () => {
+  itAsksBeforeClosingWithSomethingIn({
+    sheet: LineNoteSheet,
+    testid: 'pos-note',
+    props: { name: 'Steak', note: 'No salt' },
+    change: (m) => typeIn(m, 'pos-note-text', 'No salt, well done'),
+    restore: (m) => typeIn(m, 'pos-note-text', 'No salt'),
   });
 });

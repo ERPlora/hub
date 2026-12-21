@@ -2,15 +2,23 @@
 // The till's sheet (the product's `.scrim` + `.sheet`): an `ion-modal` as tall as its content — a
 // 24rem card on a tablet or a desktop, a sheet from the bottom on a phone — with the title and its ✕,
 // the big figure on top (`#top`), the middle that scrolls (default slot) and the foot with the confirm
-// button always in view (`#foot`). A tap outside or Escape closes it (Ionic's own dismissal).
+// button always in view (`#foot`). A tap outside or Escape closes it (Ionic's own dismissal). A sheet that holds what
+// the person typed hands it the `canDismiss` of its guard (`useUnsavedFormOnOpen`): the ✕, a tap outside, Escape and
+// the `close` it hands its foot (for a «Cancel») ask «Discard changes?» first; closing it from the page never asks.
 //   <PosSheet v-model:open="pricing" :title="t('sale.pos.openPrice')" testid="pos-open-price">…</PosSheet>
 // Hooks: `<testid>` (the modal), `-title`, `-close`.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonModal } from '@ionic/vue';
 
-withDefaults(defineProps<{ title: string; testid: string; wide?: boolean }>(), { wide: false });
+import { useSheetWaysOut } from '../../../../../base/frontend/lib/unsaved-changes';
+
+const props = withDefaults(defineProps<{ title: string; testid: string; wide?: boolean; canDismiss?: () => Promise<boolean> }>(), {
+  wide: false,
+  canDismiss: undefined,
+});
 const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ closed: [] }>();
+const ways = useSheetWaysOut(() => props.canDismiss?.() ?? Promise.resolve(true), open);
 
 function onDidDismiss(): void {
   open.value = false;
@@ -25,6 +33,7 @@ function onDidDismiss(): void {
     :is-open="open"
     :aria-label="title"
     :data-testid="testid"
+    :can-dismiss="canDismiss ? ways.canDismiss : true"
     @did-dismiss="onDidDismiss"
   >
     <div class="pos-sheet__content">
@@ -41,7 +50,7 @@ function onDidDismiss(): void {
           :aria-label="$t('sale.pos.close')"
           :title="$t('sale.pos.close')"
           :data-testid="`${testid}-close`"
-          @click="open = false"
+          @click="ways.close"
         >
           <HubIcon
             slot="icon-only"
@@ -62,7 +71,10 @@ function onDidDismiss(): void {
         v-if="$slots.foot"
         class="pos-sheet__foot"
       >
-        <slot name="foot" />
+        <slot
+          name="foot"
+          :close="ways.close"
+        />
       </div>
     </div>
   </ion-modal>
