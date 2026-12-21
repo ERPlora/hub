@@ -18,9 +18,8 @@ from apps.chat.schemas.public import PublicConfirmIn, PublicConfirmOut
 def public_confirm(ctx: OperationContext, data: PublicConfirmIn) -> dict:
     with translation.override(ctx.language):
         conversation = by_key(data.key, lock=True)
-    confirmed = not conversation.provisional_hash and conversation.email_confirmed_at is not None
-    if is_email_key(data.key, conversation) and not confirmed:
+    if is_email_key(data.key, conversation) and conversation.email_confirmed_at is None:
         conversation.provisional_hash = ""
-        conversation.email_confirmed_at = conversation.email_confirmed_at or timezone.now()
+        conversation.email_confirmed_at = timezone.now()
         conversation.save(update_fields=["provisional_hash", "email_confirmed_at", "updated_at"])
     return {}
