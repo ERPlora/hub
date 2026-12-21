@@ -6,10 +6,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { pickInMenu } from './invoice-helpers';
-import { login, saveSessionForTheSweep } from './login';
-import { shown } from './page-on-view';
-import { A } from './stack';
+import { newQuoteSheet, pickInMenu } from './invoice-helpers';
 
 const SIZES = [
   { label: '1440', width: 1440, height: 900 },
@@ -31,11 +28,7 @@ async function press(page: Page, sheet: Locator, key: string, heard: string): Pr
 
 for (const size of SIZES) {
   test(`INVOICE-F36 at ${size.label}: a block crosses the table with the keyboard, keeps its handle's focus, and Space drops it`, async ({ page }) => {
-    await page.setViewportSize({ width: size.width, height: size.height });
-    await login(page, A, '/invoice/quotes/new');
-    await saveSessionForTheSweep(page.context());
-    const sheet = shown(page);
-    await expect(sheet.locator('[data-testid=sheet-heading]')).toHaveText('Quote');
+    const sheet = await newQuoteSheet(page, size);
     await pickInMenu(page, sheet.locator('[data-testid=sheet-insert-before-start]'), 'sheet-insert-before-start-menu', 'text');
     await sheet.locator('[data-testid=sheet-block-2-title]').fill('Object');
     await sheet.locator('[data-testid=sheet-block-2-body]').fill('Move the online shop to the new server.');
