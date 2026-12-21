@@ -257,6 +257,8 @@
         "enabledHint": "El día 1, con el listado en Excel de los gastos confirmados",
         "sendTo": "Enviar a",
         "sendToHint": "Personas del negocio. Invita a tu gestoría al negocio para poder elegirla.",
+        "sendToAddress": "Correos de la gestoría",
+        "sendToFromHint": "Sepáralos con comas. Las respuestas llegan a {from}.",
         "every": "Cada",
         "month": "Mes",
         "quarter": "Trimestre",
@@ -270,7 +272,9 @@
           "no_reply": "el negocio no tiene un correo de propietario para las respuestas",
           "not_built": "no se pudo preparar el listado",
           "unconfirmed": "no se sabe si salió",
-          "not_a_member": "ya no es el correo de nadie del negocio"
+          "not_a_member": "ya no es el correo de nadie del negocio",
+          "password_rejected": "la dirección desde la que sale ya no acepta su contraseña",
+          "signed_out": "la dirección desde la que sale ha perdido su permiso en Microsoft"
         }
       },
       "reminders": {

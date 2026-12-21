@@ -1,7 +1,13 @@
-// The refusal of a list said under its field.
 import { describe, expect, it } from 'vitest';
 
-import { fieldError } from './addresses';
+import { addressList, fieldError } from './addresses';
+
+describe('addressList', () => {
+  it('takes the addresses separated by commas or semicolons, without blanks', () => {
+    expect(addressList(' ana@gestoria.example, luis@gestoria.example;; ')).toEqual(['ana@gestoria.example', 'luis@gestoria.example']);
+    expect(addressList('')).toEqual([]);
+  });
+});
 
 describe('fieldError', () => {
   it('says the refusal of a field, or of one of its addresses', () => {

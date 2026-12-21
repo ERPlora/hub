@@ -575,22 +575,31 @@ Pasos:
 1. En Ajustes, activa «Enviar los gastos de cada periodo», elige en «Enviar a» a las personas del negocio que lo
    reciben y elige «Cada»: mes o trimestre. El listado sale de la dirección de ERPlora, así que solo va a personas del
    negocio, nunca a un correo escrito a mano; la gestoría, una vez invitada al negocio, es una más.
+   Si quien lo configura tiene acceso a alguna cuenta conectada de la Bandeja de correo, Ajustes ofrece además «Enviar
+   desde»: ERPlora en nombre del negocio o una de esas cuentas (EMAIL_INBOX-F20). Desde una cuenta, «Enviar a» pasa a
+   ser «Correos de la gestoría», donde se escriben uno o varios correos separados por comas, y la ayuda dice a qué
+   dirección llegan las respuestas; al volver a ERPlora, entre los destinatarios solo se quedan las personas del negocio.
 2. Pulsa «Guardar».
 3. El día 1 de cada mes o de cada trimestre, cada correo recibe el listado en Excel de los gastos
    confirmados del periodo que acaba de terminar, por fecha de emisión, el mismo que se descarga de la
-   lista. Las respuestas van al correo del propietario.
+   lista. Desde ERPlora, las respuestas van al correo del propietario; desde una cuenta, el listado sale de ella, como
+   la persona que la eligió, y las respuestas llegan a esa cuenta.
 4. Ajustes dice cuándo es el próximo envío y de qué periodo, y el último que se hizo: a cuántos correos
    salió y, si alguno no salió, por qué.
-Entra: una o varias personas del negocio (por su correo) y la periodicidad.
+Entra: una o varias personas del negocio (por su correo) o, desde una cuenta de la Bandeja, la cuenta y los correos
+escritos; y la periodicidad.
 Sale: los ajustes guardados; Gastos avisa (`expense.settings.updated`). Cada periodo sale una sola vez a
 cada correo, y el primero que sale es el que termina después de activar el envío o de cambiar la
 periodicidad. Al desactivarlo no sale ninguno más.
 Si falla: un correo que no vale: «Escribe un correo electrónico válido.» bajo el campo; uno que no es de nadie del negocio
 (por la API o el asistente): «Desde la dirección de ERPlora el correo solo va a alguien del negocio, que lo reenvía.»;
-activarlo sin ningún correo: «Escribe al menos un correo.». Un envío que no sale se queda en Ajustes con
-su motivo (el correo no admite mensajes, el servidor de correo no contestó, el negocio no tiene un correo
-de propietario para las respuestas, ya no es el correo de nadie del negocio) y no se vuelve a mandar solo.
-Implicados: EXPENSE-F10, BASE-F138
+activarlo sin ningún correo: «Escribe al menos un correo.»; una cuenta desde la que no puede enviar: «No puedes enviar
+desde esa dirección.» bajo «Enviar desde», y quien no tiene acceso a la cuenta elegida tampoco puede cambiar a quién va
+(el resto de los ajustes, sí). Un envío que no sale se queda en Ajustes con su motivo (el correo no admite mensajes, el
+servidor de correo no contestó, el negocio no tiene un correo de propietario para las respuestas, ya no es el correo de
+nadie del negocio, la dirección desde la que sale ya no acepta su contraseña o ha perdido su permiso en Microsoft) y no
+se vuelve a mandar solo.
+Implicados: EXPENSE-F10, BASE-F138, EMAIL_INBOX-F20
 
 ### EXPENSE-F19 Avisar de los gastos por pagar
 Estado: hecho

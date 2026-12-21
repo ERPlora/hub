@@ -1753,15 +1753,22 @@ Pasos:
    a una dirección escrita a mano, para que nadie pueda mandar correo en nombre de ERPlora a desconocidos; para dárselo
    al cliente desde el propio móvil está «Compartir el tique». Mientras busca a la gente del negocio dice «Buscando a la
    gente del negocio…», y la persona elegida no la pisa la lista que llega después.
-3. Pulsa **Enviar**: la ventana dice «Enviando el tique a pablo@bar.example…» y, cuando el servidor de correo lo
-   recibe, «Tique enviado a pablo@bar.example.», con un solo botón, «Cerrar». El correo sale de noreply@erplora.com, con
-   las respuestas al correo del propietario del negocio, en el idioma del negocio: el asunto «Tique 2026-T-000123 de
-   Bar Ana», la fecha y el total, y el tique en PDF adjunto, el mismo que se comparte. Tras cobrar va como original;
-   desde **Ventas**, con «DUPLICADO», como al reimprimirlo.
-4. Si no se envió, la ventana dice por qué y **Enviar** lo manda otra vez, como un correo nuevo. Pulsar otra vez tras
+3. Si quien envía tiene acceso a alguna cuenta conectada de la Bandeja de correo, la ventana ofrece además **Enviar
+   desde**: ERPlora en nombre del negocio, ya elegido, o una de esas cuentas (EMAIL_INBOX-F20). Elegida una cuenta,
+   «Enviar a» pasa a ser «Correo del cliente», con el correo de la ficha del cliente de la venta, que se puede cambiar, y
+   la ayuda dice «El tique va adjunto en PDF. Las respuestas llegan a citas@bar.example.»; sin correo en la ficha,
+   «Enviar» espera («Escribe el correo al que enviarlo.»). Al volver a abrir la ventana, sale otra vez desde ERPlora.
+4. Pulsa **Enviar**: la ventana dice «Enviando el tique a pablo@bar.example…» y, cuando el servidor de correo lo
+   recibe, «Tique enviado a pablo@bar.example.», con un solo botón, «Cerrar». Desde ERPlora, el correo sale de
+   noreply@erplora.com, con las respuestas al correo del propietario del negocio; desde una cuenta, sale de ella, con la
+   identidad del negocio, la respuesta del cliente cae en su conversación de la bandeja y no gasta los correos de la hora
+   de ERPlora. En los dos casos va en el idioma del negocio: el asunto «Tique 2026-T-000123 de Bar Ana», la fecha y el
+   total, y el tique en PDF adjunto, el mismo que se comparte. Tras cobrar va como original; desde **Ventas**, con
+   «DUPLICADO», como al reimprimirlo.
+5. Si no se envió, la ventana dice por qué y **Enviar** lo manda otra vez, como un correo nuevo. Pulsar otra vez tras
    un corte de la red no lo manda dos veces.
-Entra: el tique en PDF, la persona del negocio a la que va y el correo del propietario del negocio, adonde van las
-respuestas.
+Entra: el tique en PDF y la persona del negocio a la que va, con el correo del propietario del negocio, adonde van las
+respuestas; o, desde una cuenta de la Bandeja, la cuenta elegida y el correo del cliente.
 Sale: el envío, apuntado con cómo acabó y sin cambiar nada de la venta. Un envío que se quedó a medias (el proceso se
 paró) lo retoma el servidor a los pocos minutos; uno que se paró mientras se enviaba acaba como no confirmado, nunca
 se manda dos veces solo. Si se borran los datos personales de la ficha del cliente, sus envíos pierden la dirección.
@@ -1776,8 +1783,11 @@ sigue pendiente: abre la venta para emitirlo.»; sin red, «No se ha podido envi
 correo no sale, la ventana lo dice: «El tique no se ha enviado:» y el motivo (la dirección no acepta el correo, el
 servidor de correo no responde, esa dirección ya no es de nadie del negocio, el PDF no se pudo hacer, el registro de
 VeriFactu no se puede leer o no se pudo confirmar el envío). Si no se puede leer a la gente del negocio, el campo dice
-«No se pudo leer la gente del negocio. Inténtalo de nuevo en un momento.» y no deja enviar.
-Implicados: SALE-F29, SALE-F34, CUSTOMER-F16
+«No se pudo leer la gente del negocio. Inténtalo de nuevo en un momento.» y no deja enviar. Desde una cuenta: una a la
+que quien envía ya no tiene acceso, «No puedes enviar desde esa dirección.» bajo «Enviar desde»; si la cuenta pide
+revisar la contraseña, o volver a iniciar sesión con Microsoft si es de Microsoft, se dice y no sale nada; si su
+servidor lo rechaza o no contesta, el tique queda como no enviado con su motivo, como cualquier envío.
+Implicados: SALE-F29, SALE-F34, CUSTOMER-F16, EMAIL_INBOX-F20
 
 ## Qué comparten los verticales
 

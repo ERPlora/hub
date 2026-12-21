@@ -405,6 +405,9 @@
       "email": {
         "send": "Send the receipt by email",
         "to": "Send to",
+        "address": "Customer’s email",
+        "helpFrom": "The receipt goes attached as a PDF. Replies reach {from}.",
+        "missingAddress": "Write the email to send it to.",
         "submit": "Send",
         "help": "The receipt goes attached as a PDF to the person of the business you choose, who forwards it to the customer.",
         "looking": "Looking for the people of the business…",

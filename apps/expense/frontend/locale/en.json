@@ -257,6 +257,8 @@
         "enabledHint": "On the 1st, with the Excel listing of the confirmed expenses",
         "sendTo": "Send to",
         "sendToHint": "People of the business. Invite your accountancy firm to the business to choose it.",
+        "sendToAddress": "Accountancy firm’s emails",
+        "sendToFromHint": "Separate them with commas. Replies reach {from}.",
         "every": "Every",
         "month": "Month",
         "quarter": "Quarter",
@@ -270,7 +272,9 @@
           "no_reply": "the business has no owner's email for the replies",
           "not_built": "the listing could not be made",
           "unconfirmed": "it is not known whether it went",
-          "not_a_member": "it is no longer anyone’s email of the business"
+          "not_a_member": "it is no longer anyone’s email of the business",
+          "password_rejected": "the address it leaves from no longer accepts its password",
+          "signed_out": "the address it leaves from lost its permission at Microsoft"
         }
       },
       "reminders": {

@@ -1,13 +1,16 @@
 // flow: SALE-F45 — with Sales' «Send the receipt by email» on, a sale's document window sends the receipt as a PDF by
 // email: its button is its icon alone, beside the printer, at the three sizes; its window offers only the people of the
 // business, whoever charges first (never the customer's email, nor one typed: the server refuses one), and follows the
-// email until the mail server takes it. The stack's mail backend is Django's console one: no real email leaves.
+// email until the mail server takes it. The stack's mail backend is Django's console one: no real email leaves. With an
+// account of the email inbox connected (EMAIL_INBOX-F20) it leaves from that account, through the fake mail servers, to
+// the customer's email.
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { cardDeletes } from './customer-helpers';
 import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
+import { connectAccount, eachSpecOwnsTheInbox, headerOf, sentEmails } from './email-inbox-helpers';
 import { deliver, ensureIssuer } from './invoice-helpers';
 import { login, saveSessionForTheSweep } from './login';
 import { FLEET_SIZES, THREE_SIZES } from './page-on-view';
@@ -16,10 +19,12 @@ import { chargeByApi, drawerOff, type SaleOut, stamp } from './sale-helpers';
 import { cleanUpTheReceiptsAfterAll, receiptWindow } from './sale-receipt';
 import { OWNER } from './saas-sign-in';
 import { A } from './stack';
+import { choose } from './task-helpers';
 
 const RUN = stamp();
 const CUSTOMER = `e2e Receipt Email ${RUN}`;
 const ADDRESS = `ana.${RUN.toLowerCase()}@example.com`;
+const MAILBOX = 'citas@salon.example';
 
 /** A sale charged in cash to a customer whose card has an email, with «Send the receipt by email» on, and its ticket
  *  issued by Invoicing. */
@@ -130,4 +135,41 @@ test('SALE-F45: with the setting off there is no button', async ({ page, context
   const window = await receiptWindow(page, sale);
   await expect(window.locator('[data-testid=sale-document-print]')).toBeVisible();
   await expect(window.locator('[data-testid=sale-document-email]')).toHaveCount(0);
+});
+
+test.describe('from an account of the email inbox', () => {
+  eachSpecOwnsTheInbox({ at: '/sale/sales' });
+
+  test('SALE-F45 EMAIL_INBOX-F20: without an account it only offers the people of the business; with one, it leaves from there to the customer’s email', async ({ page, context }) => {
+    await login(page, A, '/sale/sales');
+    const sale = await aChargedSale(context);
+    let window = await receiptWindow(page, sale);
+    await window.locator('[data-testid=sale-document-email]').click();
+    const dialog = page.locator('ion-modal[data-testid=sale-receipt-email]');
+    await expect(dialog.locator('ion-select[data-testid=sale-receipt-email-to]')).toHaveJSProperty('value', OWNER.email);
+    await expect(dialog.locator('[data-testid=sale-receipt-email-from]')).toHaveCount(0);
+    await expect(dialog.locator('ion-input[data-testid=sale-receipt-email-to]')).toHaveCount(0);
+
+    await connectAccount(context, MAILBOX);
+    window = await receiptWindow(page, sale);
+    await window.locator('[data-testid=sale-document-email]').click();
+    await choose(page, dialog.locator('[data-testid=sale-receipt-email-from]'), MAILBOX);
+    const to = dialog.locator('ion-input[data-testid=sale-receipt-email-to]');
+    await expect(to).toHaveJSProperty('value', ADDRESS);
+    await expect(dialog).toContainText(`The receipt goes attached as a PDF. Replies reach ${MAILBOX}.`);
+    for (const size of THREE_SIZES) {
+      await page.setViewportSize(size);
+      await expect(dialog.locator('[data-testid=sale-receipt-email-submit]')).toBeInViewport();
+      await capture(page, `SALE-EMAIL-FROM-INBOX-${size.label}`);
+    }
+
+    await dialog.locator('[data-testid=sale-receipt-email-submit]').click();
+    await expect(dialog.locator('[data-testid=sale-receipt-email-state]')).toHaveText(`Receipt sent to ${ADDRESS}.`, { timeout: 30_000 });
+    const sent = sentEmails().filter((raw) => headerOf(raw, 'To').includes(ADDRESS));
+    expect(sent.map((raw) => headerOf(raw, 'From'))).toEqual([expect.stringContaining(MAILBOX)]);
+    expect(sent[0]).toContain('application/pdf');
+    expect(psql(`select status || ' ' || to_address || ' ' || send_from from sale_receiptemail where sale_id = '${sale.id}'`)).toBe(
+      `sent ${ADDRESS} ${MAILBOX}`,
+    );
+  });
 });

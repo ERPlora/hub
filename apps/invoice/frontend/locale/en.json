@@ -167,8 +167,6 @@
       "to": "Customer’s email",
       "help": "Invoice {number} goes attached as a PDF to the person of the business you choose, who forwards it to the customer.",
       "helpFrom": "Invoice {number} goes attached as a PDF. Replies reach {from}.",
-      "from": "Send from",
-      "fromErplora": "ERPlora, on the business’s behalf",
       "submit": "Send",
       "failed": "The invoice could not be sent",
       "onItsWay": "Sending the invoice to {to}…",

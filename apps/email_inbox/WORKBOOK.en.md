@@ -311,7 +311,7 @@ account", which is a window, asks the same. Opening the assistant asks nothing a
 and what was written stays.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:1bce1235d681 -->
+<!-- from WORKBOOK.md sha256:a697142bf43f -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -334,7 +334,7 @@ and what was written stays.
 | EMAIL_INBOX-F17 | Leave an internal note | done | common |
 | EMAIL_INBOX-F18 | Link the conversation to a record or create the record | done | common |
 | EMAIL_INBOX-F19 | Ask the assistant to draft, search or summarise | done | common |
-| EMAIL_INBOX-F20 | Send a quote or an invoice from one of the business's accounts | done | common |
+| EMAIL_INBOX-F20 | Send a document from one of the business's accounts | done | common |
 | EMAIL_INBOX-F21 | Erase a customer's conversations from their record | done | common |
 | EMAIL_INBOX-F22 | Merge two records of the same customer | done | common |
 | EMAIL_INBOX-F23 | Connect a Microsoft mailbox | done | common |
@@ -829,27 +829,30 @@ and that is on no Customers record is not put in: it asks you for it. What the p
 nor does the address of a contact their role does not let them see.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, BASE-F94, BASE-F97
 
-### EMAIL_INBOX-F20 Send a quote or an invoice from one of the business's accounts
-<!-- from WORKBOOK.md sha256:3f25744ac1e7 -->
+### EMAIL_INBOX-F20 Send a document from one of the business's accounts
+<!-- from WORKBOOK.md sha256:2561b0cd9b24 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
-Screen: Invoicing (the "Send by email" window of the quote and the invoice)
+Screen: Invoicing (the "Send by email" window of the quote and the invoice), Sales (the "Send the receipt by email"
+window) and Expenses (Settings, the sending to the accountant)
 Steps:
-1. When sending a quote or an invoice by email, if whoever sends has access to some connected account, the window
-   offers **Send from**: one of their accounts or, as until now, ERPlora on behalf of the business.
+1. When sending a quote, an invoice or a sale's receipt by email, or when setting up the sending of the expenses to the
+   accountant, if whoever sends has access to some connected account, **Send from** is offered: one of their accounts
+   or, as until now, ERPlora on behalf of the business.
 2. With an account chosen, the email goes out from it, as when writing a new email, with the document attached as a
    PDF.
 3. The email starts a conversation of that account in the inbox, and the customer's reply lands in it.
-In: the document, the customer's address and the chosen account.
-Out: the email, sent through the account's server and stored in its conversation; Invoicing records the sending as
-always.
+In: the document (the quote, the invoice, the receipt or the listing of expenses), the address it goes to (the
+customer's or the accountancy firm's) and the chosen account.
+Out: the email, sent through the account's server and stored in its conversation; Invoicing, Sales or Expenses record
+the sending as always.
 If it fails: with no account connected or no access to any, the window does not offer **Send from** and the email goes
 out as today. If the chosen account asks to check the password, or to sign in with Microsoft again if it is a Microsoft
 account, it is said and nothing goes out; if the server refuses
-it, the sending stays as not sent with its reason, like any sending of Invoicing; if it does not answer, it stays as not
-sent in Invoicing and in the inbox, without being tried again on its own.
-Involved: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13
+it, the sending stays as not sent with its reason, like any sending of Invoicing, Sales or Expenses; if it does not
+answer, it stays as not sent in the app that sent it and in the inbox, without being tried again on its own.
+Involved: INVOICE-F26, INVOICE-F34, SALE-F45, EXPENSE-F18, EMAIL_INBOX-F13
 
 ### EMAIL_INBOX-F21 Erase a customer's conversations from their record
 <!-- from WORKBOOK.md sha256:6e4ad4379c33 -->

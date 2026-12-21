@@ -3,10 +3,12 @@
 // reminders, and saves them; the screen says the next sending and what the reminder counts now, the bell counts the
 // overdue expense and opens the list of the ones to pay. The listing goes only to people of the business, chosen in the
 // field (it leaves from ERPlora's address): the server refuses an address outside it. Captured at four sizes and in both
-// themes. The settings and the expense it leaves are wiped after it.
+// themes. The settings and the expense it leaves are wiped after it. With an account of the email inbox connected
+// (EMAIL_INBOX-F20) the listing leaves from that account, through the fake mail servers, to the accountancy firm's email.
 import { expect, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { eachSpecOwnsTheInbox, headerOf, inA, sentEmails } from './email-inbox-helpers';
 import { snapAtSizes } from './expense-helpers';
 import { api } from './hub-api';
 import { hostPage, signedInSpanish } from './login';
@@ -14,6 +16,8 @@ import { shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE, OWNER } from './saas-sign-in';
 import { A } from './stack';
+import { choose } from './task-helpers';
+import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
 
 const SIZES = [
   { width: 390, height: 844 },
@@ -23,6 +27,8 @@ const SIZES = [
 ] as const;
 const MARK = 'expense/e2e-settings/';
 const SUPPLIER = 'Distribuciones E2E Ajustes';
+const MAILBOX = 'citas@salon.example';
+const FIRM = 'facturas@gestoria.example';
 const turnedOn: string[] = [];
 
 test.describe.configure({ mode: 'serial' });
@@ -68,7 +74,7 @@ test('EXPENSE-F18/F19: the owner turns on the sending and the reminders, and the
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(testid(page, 'expense-settings')).toBeVisible();
     await testid(page, 'expense-settings-send_enabled').click();
-    await testid(page, 'expense-settings-send_to').click();
+    await testid(page, 'expense-settings-send-to').click();
     const people = page.locator('ion-popover.select-popover:not(.overlay-hidden)');
     await people.locator('ion-checkbox', { hasText: OWNER.email }).click();
     await people.locator('ion-checkbox', { hasText: EMPLOYEE.email }).click();
@@ -123,4 +129,41 @@ test('EXPENSE-F18: the server refuses an address outside the business, and nothi
   } finally {
     await context.close();
   }
+});
+
+test.describe('from an account of the email inbox', () => {
+  eachSpecOwnsTheInbox({ connect: MAILBOX, at: '/expense/settings' });
+
+  test('EXPENSE-F18 EMAIL_INBOX-F20: the listing leaves from the account chosen to the accountancy firm’s email', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { context, page } = await signedInSpanish(browser, SIZES[2], '/expense/settings');
+    context.setDefaultTimeout(30_000);
+    try {
+      await expect(testid(page, 'expense-settings')).toBeVisible();
+      await choose(page, testid(page, 'expense-settings-send-from'), MAILBOX);
+      const to = testid(page, 'expense-settings-send-to');
+      await expect(to).toHaveJSProperty('label', 'Correos de la gestoría');
+      await to.locator('textarea').fill(FIRM);
+      await testid(page, 'expense-settings-save').click();
+      await expect(testid(page, 'expense-settings-saved')).toContainText('Ajustes guardados.');
+      const saved = await api<{ send_from: string; send_to: string[] }>(context, A, 'GET', '/expense/settings');
+      expect([saved.data.send_from, saved.data.send_to]).toEqual([MAILBOX, [FIRM]]);
+      await snapAtSizes(page, 'expense-settings-send-from', 'light', SIZES);
+
+      psql(`update expense_settings set sending_since = '2000-01-01'`);
+      inA(`${OUTBOUND_AT_ONCE}
+from live.context import Scope, system_context
+from live.operations import get
+op = get("expense.period_email.send_due")
+print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
+`);
+      const sent = sentEmails().filter((raw) => headerOf(raw, 'To').includes(FIRM));
+      expect(sent.map((raw) => headerOf(raw, 'From'))).toEqual([expect.stringContaining(MAILBOX)]);
+      expect(sent[0]).toContain('spreadsheetml');
+      await page.reload();
+      await expect(testid(page, 'expense-settings-last')).toContainText('a 1 correo');
+    } finally {
+      await context.close();
+    }
+  });
 });

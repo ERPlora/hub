@@ -274,7 +274,7 @@ print("ok")
 /** Runs `code` in a shell on `a`'s database, as the worker would: what is handed over after its COMMIT is done in that
  *  process, and the shell trusts the fake servers' certificate and address as the stack's Hub does. Gives what it
  *  printed last. */
-function inA(code: string): string {
+export function inA(code: string): string {
   const out = execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], {
     cwd: HUB_DIR,
     encoding: 'utf8',
