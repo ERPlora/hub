@@ -10,7 +10,7 @@ from live.outbox import record_event
 
 from apps.expense.events import SETTINGS_UPDATED
 from apps.expense.models import Settings
-from apps.expense.queries.settings import mail_choices, settings_row
+from apps.expense.queries.settings import settings_row
 from apps.expense.schemas.settings import SettingsOut, SettingsPatchIn
 from apps.invoice.services.emails import NOT_A_SENDER
 from base import business_mail
@@ -116,4 +116,5 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     # The first save is the business's decision even with the factory values: the row and its date are born.
     if changes or created:
         record_event(ctx, SETTINGS_UPDATED, {"fields": sorted(changes)})
-    return {**settings_row(settings), **mail_choices(ctx)}
+    row = settings_row(settings)
+    return {**row, "recipients": business_mail.recipients(ctx), "senders": business_mail.sender_addresses(ctx)}

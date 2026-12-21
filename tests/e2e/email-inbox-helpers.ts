@@ -274,13 +274,23 @@ print("ok")
 /** Runs `code` in a shell on `a`'s database, as the worker would: what is handed over after its COMMIT is done in that
  *  process, and the shell trusts the fake servers' certificate and address as the stack's Hub does. Gives what it
  *  printed last. */
-export function inA(code: string): string {
+function inA(code: string): string {
   const out = execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], {
     cwd: HUB_DIR,
     encoding: 'utf8',
     env: { ...process.env, SSL_CERT_FILE: join(DIR, 'ca-bundle.pem'), DJANGO_SETTINGS_MODULE: 'config.settings_e2e' },
   });
   return out.trim().split('\n').at(-1) ?? '';
+}
+
+/** The worker's task `operation` on `a`, played by the spec: what it hands over after its COMMIT goes in that process. */
+export function workerTaskOfA(operation: string): string {
+  return inA(`${OUTBOUND_AT_ONCE}
+from live.context import Scope, system_context
+from live.operations import get
+op = get("${operation}")
+print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
+`);
 }
 
 interface Mail {

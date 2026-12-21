@@ -34,10 +34,5 @@ def settings_row(settings: Settings) -> dict:
     ai=INTERNAL,
 )
 def get_settings(ctx: OperationContext, data: NothingIn) -> dict:
-    return {**settings_row(current_settings()), **mail_choices(ctx)}
-
-
-def mail_choices(ctx: OperationContext) -> dict:
-    """Whom ``ctx`` may choose to send the listing to from ERPlora's address, and the business's own addresses they may
-    send it from."""
-    return {"recipients": business_mail.recipients(ctx), "senders": business_mail.sender_addresses(ctx)}
+    row = settings_row(current_settings())
+    return {**row, "recipients": business_mail.recipients(ctx), "senders": business_mail.sender_addresses(ctx)}
