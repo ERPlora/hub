@@ -588,7 +588,7 @@ fill in the expense by hand".
 Involved: EXPENSE-F03, EXPENSE-F06
 
 ### EXPENSE-F18 Send the expenses to the accountant every month or every quarter
-<!-- from WORKBOOK.md sha256:f89aa8fa3bfc -->
+<!-- from WORKBOOK.md sha256:f2f12005f966 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Settings
@@ -597,9 +597,9 @@ Steps:
    and choose "Every": month or quarter. The listing leaves from ERPlora's address, so it only goes to people of the
    business, never to an email typed by hand; the accountancy firm, once invited to the business, is one more.
    If whoever sets it up has access to some connected account of the email inbox, Settings also offers "Send from":
-   ERPlora on behalf of the business or one of those accounts (EMAIL_INBOX-F20). From an account, "Send to" becomes
-   "Accountancy firm’s emails", where one or more emails are written separated by commas, and the help says which address
-   the replies reach; back to ERPlora, only the people of the business stay among the recipients.
+   ERPlora on behalf of the business or one of those accounts. From an account, "Send to" becomes "Accountancy firm’s
+   emails", where one or more emails are written separated by commas, and the help says which address the replies reach;
+   back to ERPlora, only the people of the business stay among the recipients.
 2. Tap "Save".
 3. On the 1st of each month or of each quarter, each email receives the Excel listing of the confirmed
    expenses of the period that has just ended, by issue date, the same one downloaded from the list.

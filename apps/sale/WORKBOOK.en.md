@@ -1817,7 +1817,7 @@ reason and, inside the app, the app's notice saying why it did not save it. The 
 Involved: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Send the receipt by email
-<!-- from WORKBOOK.md sha256:1da0470f40c2 -->
+<!-- from WORKBOOK.md sha256:236b5b5447dd -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -1833,10 +1833,10 @@ Steps:
    from one's own phone there is "Share the receipt". While it looks for the business's people it says "Looking for the
    people of the business…", and the person chosen is not overwritten by the list that arrives later.
 3. If whoever sends has access to some connected account of the email inbox, the window also offers **Send from**:
-   ERPlora on behalf of the business, already chosen, or one of those accounts (EMAIL_INBOX-F20). With an account chosen,
-   "Send to" becomes "Customer’s email", with the email of the sale's customer card, which can be changed, and the help
-   says "The receipt goes attached as a PDF. Replies reach citas@bar.example."; with no email on the card, "Send" waits
-   ("Write the email to send it to."). Opening the window again, it leaves from ERPlora again.
+   ERPlora on behalf of the business, already chosen, or one of those accounts. With an account chosen, "Send to"
+   becomes "Customer’s email", with the email of the sale's customer card, which can be changed, and the help says "The
+   receipt goes attached as a PDF. Replies reach citas@bar.example."; with no email on the card, "Send" waits ("Write
+   the email to send it to."). Opening the window again, it leaves from ERPlora again.
 4. Press **Send**: the window says "Sending the receipt to pablo@bar.example…" and, once the mail server takes it,
    "Receipt sent to pablo@bar.example.", with a single button, "Close". From ERPlora, the email comes from
    noreply@erplora.com, with replies going to the business owner's email; from an account, it leaves from it, with the

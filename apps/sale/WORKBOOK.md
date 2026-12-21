@@ -1754,10 +1754,10 @@ Pasos:
    al cliente desde el propio móvil está «Compartir el tique». Mientras busca a la gente del negocio dice «Buscando a la
    gente del negocio…», y la persona elegida no la pisa la lista que llega después.
 3. Si quien envía tiene acceso a alguna cuenta conectada de la Bandeja de correo, la ventana ofrece además **Enviar
-   desde**: ERPlora en nombre del negocio, ya elegido, o una de esas cuentas (EMAIL_INBOX-F20). Elegida una cuenta,
-   «Enviar a» pasa a ser «Correo del cliente», con el correo de la ficha del cliente de la venta, que se puede cambiar, y
-   la ayuda dice «El tique va adjunto en PDF. Las respuestas llegan a citas@bar.example.»; sin correo en la ficha,
-   «Enviar» espera («Escribe el correo al que enviarlo.»). Al volver a abrir la ventana, sale otra vez desde ERPlora.
+   desde**: ERPlora en nombre del negocio, ya elegido, o una de esas cuentas. Elegida una cuenta, «Enviar a» pasa a ser
+   «Correo del cliente», con el correo de la ficha del cliente de la venta, que se puede cambiar, y la ayuda dice «El
+   tique va adjunto en PDF. Las respuestas llegan a citas@bar.example.»; sin correo en la ficha, «Enviar» espera
+   («Escribe el correo al que enviarlo.»). Al volver a abrir la ventana, sale otra vez desde ERPlora.
 4. Pulsa **Enviar**: la ventana dice «Enviando el tique a pablo@bar.example…» y, cuando el servidor de correo lo
    recibe, «Tique enviado a pablo@bar.example.», con un solo botón, «Cerrar». Desde ERPlora, el correo sale de
    noreply@erplora.com, con las respuestas al correo del propietario del negocio; desde una cuenta, sale de ella, con la

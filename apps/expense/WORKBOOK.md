@@ -576,9 +576,9 @@ Pasos:
    reciben y elige «Cada»: mes o trimestre. El listado sale de la dirección de ERPlora, así que solo va a personas del
    negocio, nunca a un correo escrito a mano; la gestoría, una vez invitada al negocio, es una más.
    Si quien lo configura tiene acceso a alguna cuenta conectada de la Bandeja de correo, Ajustes ofrece además «Enviar
-   desde»: ERPlora en nombre del negocio o una de esas cuentas (EMAIL_INBOX-F20). Desde una cuenta, «Enviar a» pasa a
-   ser «Correos de la gestoría», donde se escriben uno o varios correos separados por comas, y la ayuda dice a qué
-   dirección llegan las respuestas; al volver a ERPlora, entre los destinatarios solo se quedan las personas del negocio.
+   desde»: ERPlora en nombre del negocio o una de esas cuentas. Desde una cuenta, «Enviar a» pasa a ser «Correos de la
+   gestoría», donde se escriben uno o varios correos separados por comas, y la ayuda dice a qué dirección llegan las
+   respuestas; al volver a ERPlora, entre los destinatarios solo se quedan las personas del negocio.
 2. Pulsa «Guardar».
 3. El día 1 de cada mes o de cada trimestre, cada correo recibe el listado en Excel de los gastos
    confirmados del periodo que acaba de terminar, por fecha de emisión, el mismo que se descarga de la
