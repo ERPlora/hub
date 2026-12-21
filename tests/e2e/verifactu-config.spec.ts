@@ -30,6 +30,7 @@ import { inflateSync } from 'node:zlib';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture, shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -345,6 +346,7 @@ test('Lo remite ERPlora: a signed model that is no PDF is refused in Spanish; fo
 
   await grant.locator('[data-testid=verifactu-grant-file-signed_model]').setInputFiles(pdf('modelo-firmado-bien.pdf'));
   await expect(grant.locator('[data-testid=verifactu-grant-picked-signed_model]')).toHaveText('modelo-firmado-bien.pdf');
+  await afterADoubleTap(page);
   const forwarded = page.waitForResponse((r) => r.url().endsWith('/api/verifactu/representation') && r.request().method() === 'POST');
   await submit.click();
   const answer = await forwarded;
