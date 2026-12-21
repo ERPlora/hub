@@ -1,6 +1,7 @@
 // APPOINTMENT-F16 on the agenda: whoever may block time («Manage blocks») has «Block time» in the grid's bar, chooses
 // at a free slot between «New appointment» and «Block this slot», and opens a painted block to change or remove it.
 // Whoever may not, books at a slot as before and sees the blocks only painted.
+import { InlineFeedback } from '@erplora/ui/components';
 import { toast, toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -118,15 +119,23 @@ describe('AgendaPage: blocking time', () => {
     expect(s.wrapper.find('[data-testid="appointment-agenda-notice"]').exists()).toBe(false);
   });
 
-  it('blocking time takes away the refusal the agenda was showing', async () => {
+  it('a refusal is told in red over the agenda until something else is done: blocking time or editing a series', async () => {
     const s = await onTheGrid();
-    s.answer(409, { error: { code: 'appointment.cannot_reschedule', message: 'It can no longer move.' } });
-    s.grid().vm.$emit('move', { row: { id: 'a1', start: '2026-10-19T10:00:00+02:00' }, staffId: 's1', time: '11:00' });
-    await settle();
-    expect(s.find('appointment-agenda-notice').text()).toContain('It can no longer move.');
+    const notice = () => s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'appointment-agenda-notice');
+    const refuse = async () => {
+      s.answer(409, { error: { code: 'appointment.cannot_reschedule', message: 'It can no longer move.' } });
+      s.grid().vm.$emit('move', { row: { id: 'a1', start: '2026-10-19T10:00:00+02:00' }, staffId: 's1', time: '11:00' });
+      await settle();
+      expect([notice()?.props('tone'), notice()?.text()]).toEqual(['danger', expect.stringContaining('It can no longer move.')]);
+    };
+    await refuse();
     s.blockDialog().vm.$emit('outcome', 'Time blocked.');
     await settle();
-    expect(s.wrapper.find('[data-testid="appointment-agenda-notice"]').exists()).toBe(false);
+    expect(notice()).toBeUndefined();
+    await refuse();
+    s.wrapper.getComponent(AppointmentFormModal).vm.$emit('outcome', { summary: '3 appointments moved', skipped: [], more: '' });
+    await settle();
+    expect(notice()).toBeUndefined();
   });
 
   it('a series edited from the agenda with a date left out says it in a toast that stays', async () => {
