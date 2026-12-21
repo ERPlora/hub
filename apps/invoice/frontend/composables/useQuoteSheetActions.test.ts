@@ -1,6 +1,6 @@
 import { toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { shallowRef } from 'vue';
+import { nextTick, shallowRef } from 'vue';
 
 import { business, flush, mountComposable } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
@@ -81,6 +81,58 @@ describe('useQuoteSheetActions: Save', () => {
     expect(s.actions.problems.value).toEqual({ 'row-1': 'Too long.' });
     expect(s.draft.contact.value).toBe('Coral Verde');
     expect(s.draft.dirty.value).toBe(true);
+  });
+});
+
+describe('useQuoteSheetActions: what a refusal leaves on the sheet while it is corrected (hub#3322)', () => {
+  const CUSTOMER = 'Enter the customer’s name or choose their card.';
+  const NO_ITEM = 'Add at least one item.';
+  const FIX = 'Some parts of the quote are not complete yet.';
+
+  it('the missing customer goes once its name is written, the missing item once the blank row is written, the notice with the first; Save says again what is still missing', async () => {
+    const s = await setup(null);
+    await s.actions.save();
+    expect(s.actions.problems.value).toEqual({ customer_name: CUSTOMER, lines: NO_ITEM });
+    expect(s.actions.failure.value).toEqual({ message: FIX, retry: false });
+
+    s.draft.customerName.value = 'ZZA10-Prueba motivo';
+    await nextTick();
+    expect(s.actions.problems.value).toEqual({ lines: NO_ITEM });
+    expect(s.actions.failure.value).toBeNull();
+
+    const [blank] = s.draft.lines.lines.value;
+    s.draft.lines.lines.value = [{ ...blank, description: 'Analysis', quantity: '2', price: '45.5', taxRate: '10' }];
+    await nextTick();
+    expect(s.actions.problems.value).toEqual({});
+
+    s.draft.customerName.value = ' ';
+    await s.actions.save();
+    expect(s.sent()).toEqual([]);
+    expect(s.actions.problems.value).toEqual({ customer_name: CUSTOMER });
+    expect(s.actions.failure.value).toEqual({ message: FIX, retry: false });
+  });
+
+  it('a field the server refuses goes once what is written there changes, its notice once anything does; an untouched one stays', async () => {
+    const s = await setup(DRAFT);
+    s.draft.contact.value = 'Coral Verde';
+    const fields = { customer_name: 'Too long.', 'lines.0.description': 'Too long too.' };
+    s.answerBy({ '/api/invoice/quotes/update': [422, { error: { code: 'validation_error', message: 'Check the lines.', fields } }] });
+    await s.actions.save();
+    expect(s.actions.problems.value).toEqual({ customer_name: 'Too long.', 'row-1': 'Too long too.' });
+
+    s.draft.customerName.value = 'Foster';
+    await nextTick();
+    expect(s.actions.problems.value).toEqual({ 'row-1': 'Too long too.' });
+    expect(s.actions.failure.value).toBeNull();
+  });
+
+  it('a refusal of no field (marking it sent) stays while the sheet is written, until the next try', async () => {
+    const s = await setup({ ...DRAFT, status: 'pending' });
+    s.answerBy({ '/api/invoice/quotes/mark_sent': [409, { error: { code: 'invoice.quote_not_draft', message: 'This quote is no longer a draft.' } }] });
+    await s.actions.markSent();
+    s.draft.contact.value = 'Coral Verde';
+    await nextTick();
+    expect(s.actions.failure.value).toEqual({ message: 'This quote is no longer a draft.', retry: false });
   });
 });
 

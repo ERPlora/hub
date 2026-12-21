@@ -1,7 +1,8 @@
 // What the quote's sheet does (INVOICE-F36, F37, F30, F33): «Save» makes the quote or changes it, after checking what
-// cannot be sent yet; what the server refuses stays on the sheet with Retry, each refused field under its row or block.
-// «Mark as sent» passes a draft to pending; «Mark as accepted» and «Mark as rejected» ask first; «Download PDF» prints it.
-// Each of these saves what was written first, so the quote they act on is the one on the sheet.
+// cannot be sent yet; what the server refuses stays on the sheet with Retry, each refused field under its row or block,
+// and each goes once what is written there changes (`useSheetStop`). «Mark as sent» passes a draft to pending; «Mark as
+// accepted» and «Mark as rejected» ask first; «Download PDF» prints it. Each of these saves what was written first, so the
+// quote they act on is the one on the sheet.
 import { useConfirm } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
@@ -10,10 +11,35 @@ import { useRouter } from 'vue-router';
 
 import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import { refusal } from '../lib/refusal';
-import { placed, type SheetFailure } from '../lib/sheetProblems';
+import { placed } from '../lib/sheetProblems';
 import type { QuoteOut } from '../operations/quotes';
 import type { QuoteDraft } from './useQuoteDraft';
+import { useSheetStop } from './useSheetStop';
 import { useT } from './useT';
+
+/** Where the quote's sheet says each reason, and what is written there. */
+const writingOf = (draft: QuoteDraft) => ({
+  lines: () => draft.lines.lines.value,
+  blocks: () => draft.blocks.value,
+  fields: {
+    customer_name: () => draft.customerName.value,
+    customer_id: () => draft.card.value?.customer_id,
+    customer_contact: () => draft.contact.value,
+    date: () => draft.date.value,
+    valid_until: () => draft.validUntil.value,
+    notes: () => draft.notes.value,
+    template_id: () => draft.templateId.value,
+  },
+  everything: () => [
+    draft.card.value?.customer_id,
+    draft.customerName.value,
+    draft.contact.value,
+    draft.date.value,
+    draft.validUntil.value,
+    draft.texts.written(),
+    draft.lines.lines.value,
+  ],
+});
 
 /** «Save» and what a refusal leaves on the sheet. */
 function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
@@ -21,27 +47,25 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
   const router = useRouter();
   const create = useCommand('invoice.quote.create');
   const update = useCommand('invoice.quote.update');
-  const problems = shallowRef<Record<string, string>>({});
-  const failure = shallowRef<SheetFailure | null>(null);
+  const { stop, clear, failure, problems } = useSheetStop(writingOf(draft));
   const busy = shallowRef(false);
 
   /** What the server said, on the sheet; `retry` offers to save again, which only helps a refused save. */
   function refused(error: unknown, fallback: string, retry = true): void {
     const said = refusal(error, fallback);
-    failure.value = { message: said?.message ?? fallback, retry };
-    problems.value = placed(said?.fields ?? {}, { lines: draft.lines.lines.value, blocks: draft.blocks.value });
+    stop(said?.message ?? fallback, placed(said?.fields ?? {}, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), retry);
   }
 
   /** The body to send, or `null` after saying on the sheet what cannot be sent yet. */
   function ready(change: boolean): NonNullable<ReturnType<QuoteDraft['payload']>> | null {
-    failure.value = null;
-    problems.value = draft.problems();
-    if (Object.keys(problems.value).length) {
-      failure.value = { message: t('invoice.sheet.problems.fix'), retry: false };
+    clear();
+    const missing = draft.problems();
+    if (Object.keys(missing).length) {
+      stop(t('invoice.sheet.problems.fix'), missing);
       return null;
     }
     const body = draft.payload(change);
-    if (!body) failure.value = { message: draft.lines.refused.value ?? t('invoice.sheet.saveFailed'), retry: false };
+    if (!body) stop(draft.lines.refused.value ?? t('invoice.sheet.saveFailed'), {});
     return body;
   }
 

@@ -87,6 +87,17 @@ describe('useInvoiceIssue', () => {
     expect(s.issue.failure.value?.message).toBe('Check the highlighted details.');
   });
 
+  it('a sheet without items: the reason under the table goes once its blank row is written (hub#3322)', async () => {
+    const s = await setup();
+    s.draft.lines.lines.value = [{ ...ITEM, description: '', price: '' }];
+    await s.run();
+    expect(s.issue.problems.value).toEqual({ lines: 'Add at least one item.' });
+    s.draft.lines.lines.value = [ITEM];
+    await nextTick();
+    expect(s.issue.problems.value).toEqual({});
+    expect(s.issue.failure.value).toBeNull();
+  });
+
   it('a server that cannot take it offers to try again', async () => {
     const s = await setup();
     s.answerBy({ [ISSUE]: [503, { error: { code: 'internal_error', message: '' } }] });
