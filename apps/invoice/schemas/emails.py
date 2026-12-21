@@ -27,8 +27,8 @@ class EmailRequestIn(Schema):
         None,
         title=gettext_noop("Send to"),
         description="The one email address it goes to. From ERPlora's address, one of the recipients its list of emails "
-        "gives (the business's own people, who forward it), and without it the email of whoever sends it; from an "
-        "address of the business's own (send_from), any, and without it the one on the customer's card.",
+        "gives (the business's own people, who forward it), and without it the email of whoever asks; from an "
+        "address of the business's own, any, and without it the one on the customer's card.",
     )
     attempt_key: AttemptKey | None = Field(
         None,

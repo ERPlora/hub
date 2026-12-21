@@ -63,8 +63,7 @@ def _once(addresses: list[str]) -> list[str]:
         },
         "description": "Change, field by field, the expense listing emailed each month or quarter to the bookkeeper (on "
         "or off, to which emails, how often) and the reminder in the bell of the bills to pay (on or off, how many days "
-        "before). The listing goes only to people of the business, the accountancy firm too once invited to it. What is "
-        "not sent is kept.",
+        "before). The listing goes only to people of the business. What is not sent is kept.",
         "risk": "normal",
     },
 )

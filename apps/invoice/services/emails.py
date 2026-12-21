@@ -178,8 +178,8 @@ def _queue(ctx: OperationContext, data: EmailRequestIn, **document) -> dict:
         },
         "description": "Emails one invoice, with its PDF. From ERPlora's address it goes only to one of the business's "
         "people, who forwards it to the customer: to the recipient given (invoice.email.list names them), or else to "
-        "whoever asks. From an address of the business's own (send_from) it goes to the address given, or else to the "
-        "one on the customer's card. It leaves in a moment, really and once per call: invoice.email.list says whether "
+        "whoever asks. From an address of the business's own it goes to the address given, or else to the one on the "
+        "customer's card. It leaves in a moment, really and once per call: invoice.email.list says whether "
         "it left. The invoice does not change.",
         # What leaves cannot be called back, and no automation sends it alone.
         "risk": "high",
@@ -211,8 +211,8 @@ def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
         },
         "description": "Emails one quote, with its PDF. From ERPlora's address it goes only to one of the business's "
         "people, who forwards it to the customer: to the recipient given (invoice.quote_email.list names them), or "
-        "else to whoever asks. From an address of the business's own (send_from) it goes to the email given, or else "
-        "to the one on the customer's card. It leaves in a moment, really and once per call: invoice.quote_email.list "
+        "else to whoever asks. From an address of the business's own it goes to the email given, or else to the one "
+        "on the customer's card. It leaves in a moment, really and once per call: invoice.quote_email.list "
         "says whether it left. A draft quote becomes pending, as sent; any other quote does not change.",
         # What leaves cannot be called back, and no automation sends it alone.
         "risk": "high",

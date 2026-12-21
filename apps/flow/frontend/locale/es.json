@@ -3415,6 +3415,7 @@
       "smtp_security": "Seguridad del servidor de salida",
       "smtp_username": "Usuario del servidor de salida",
       "senders": "Direcciones desde las que enviar",
+      "recipients": "Personas del negocio a las que enviar",
       "account": "Cuenta",
       "attachment_id": "Archivo",
       "author": "Escrito por",
