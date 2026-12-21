@@ -28,6 +28,7 @@ import { useLocale, useT } from '../composables/useT';
 import { allowed, type InboxAction, inboxActions } from '../lib/actions';
 import type { BookingListIn, BookingRow, BookingSort, BookingStatus } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 
 const tabs = useAppTabs('online_booking');
 
@@ -242,7 +243,7 @@ async function confirmDelete(): Promise<void> {
             data-testid="ob-bookings-customer-name"
             :title="customer(row)"
           >{{ customer(row) }}</span>
-          <small v-if="row.customer_phone">{{ row.customer_phone }}</small>
+          <small v-if="row.customer_phone">{{ formatPhone(row.customer_phone) }}</small>
         </span>
       </template>
       <template #status="{ row }">

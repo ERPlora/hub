@@ -85,7 +85,7 @@ asignas, cambias su estado o dejas una nota interna. Encima de la lista, los avi
 
 #### Detalle
 Menú **Bandeja de WhatsApp → Bandeja de entrada** (título «Bandeja de WhatsApp»). La ven todos los
-roles. Tabla con **Contacto** (el nombre de la ficha, o el de WhatsApp, o el número), **Teléfono**,
+roles. Tabla con **Contacto** (el nombre de la ficha, o el de WhatsApp, o el número), **Teléfono** (escrito como en Clientes, «+34 611 222 333»),
 **Estado** (Abierta, Pendiente, Cerrada), **Asignada a**, **Sin leer** y **Último mensaje** (hora si es
 de hoy, «Ayer», o la fecha, en el reloj del negocio); buscador «Filtrar contacto o teléfono…»; filtros
 **Estado**, **Asignada a** (A mí, Sin asignar), **Sin leer** y **Esperan respuesta** detrás de **Filtros**,

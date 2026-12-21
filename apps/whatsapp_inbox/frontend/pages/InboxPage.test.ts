@@ -85,6 +85,15 @@ describe('InboxPage: the live list', () => {
     expect(Object.keys(await openRow(s.wrapper, 'c2'))).toEqual(['Phone', 'Status', 'Assigned to', 'Unread']);
   });
 
+  it('writes the number with its digits grouped, as Customers does, also as the name of whoever has none', async () => {
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    expect(s.wrapper.findAll('[data-testid="whatsapp-inbox-name"]').map((name) => name.text())).toEqual(['Ana López', '+34 600 999 888']);
+    const columns = s.prop<{ key: string; format?: (v: unknown, r: ConversationOut) => string }[]>('columns');
+    const written = (key: string) => columns.find((c) => c.key === key)?.format?.(PAGE.rows[1].phone, PAGE.rows[1]);
+    expect([written('contact'), written('phone')]).toEqual(['+34 600 999 888', '+34 600 999 888']);
+  });
+
   it("says when each conversation last moved on the business's clock (hub#779)", async () => {
     const s = await setup({}, CONNECTED, 'Atlantic/Canary');
     await s.result(LIST, PAGE);

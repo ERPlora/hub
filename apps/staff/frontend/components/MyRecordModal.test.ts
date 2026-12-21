@@ -66,6 +66,11 @@ describe('MyRecordModal (STAFF-F08)', () => {
     ]);
   });
 
+  it('writes the phone with its digits grouped, as Customers does', async () => {
+    const s = await setup('en', {}, { ...MINE, phone: '+34600111222' });
+    expect(s.fields()).toContainEqual(['Phone', '+34 600 111 222']);
+  });
+
   it('is read only: one «Close», no Save', async () => {
     const s = await setup();
     expect(s.inDoc('staff-my-record')?.querySelectorAll('.ep-form-modal__footer ion-button')).toHaveLength(1);

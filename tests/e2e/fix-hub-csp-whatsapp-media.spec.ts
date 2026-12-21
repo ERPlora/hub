@@ -8,6 +8,7 @@
 // flow: none — the Hub's CSP, which WHATSAPP_INBOX-F06 needs
 import { expect, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { shot } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -69,7 +70,7 @@ test('the thread may show a photo and play a voice note from erplora.com, and fr
   receive(phone, '¿Me dais cita?', name);
   await login(page, A, '/whatsapp_inbox/inbox');
   await shown(page).locator('[data-testid=whatsapp-inbox-search] input').fill(phone.slice(3));
-  await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone }).click();
+  await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) }).click();
   const photo = `${SAAS}/whatsapp/media/${PREFIX}foto.jpg`;
   receive(phone, '', name, {
     type: 'image',

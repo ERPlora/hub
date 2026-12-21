@@ -15,6 +15,7 @@
 // WhatsApp Manager one that it cannot be sent or edited here, never offering it to send. Each flow in three sizes.
 import { expect, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { shot } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -109,7 +110,7 @@ test('WHATSAPP_INBOX-F27, F28: the templates erplora.com brings from Meta show w
   const phone = e2ePhone();
   receive(phone, '¿Tenéis hora el sábado?', `${PREFIX}Marta`);
   await page.goto('/whatsapp_inbox/inbox');
-  await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone.slice(3) }).click();
+  await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) }).click();
   await shown(page).locator('[data-testid=whatsapp-inbox-detail] [data-testid=whatsapp-inbox-composer-template]').click();
   const picker = page.locator('ion-modal[data-testid=whatsapp-inbox-template-form]');
   await expect(picker).toContainText(approved);
