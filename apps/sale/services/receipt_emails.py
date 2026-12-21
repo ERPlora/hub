@@ -148,29 +148,16 @@ def deliver(scope: Scope, email_id: UUID) -> None:
 
 def _handed_over(ctx: OperationContext, email_id: UUID, claimed: ReceiptEmailClaimOut) -> str:
     """Why it was not sent; empty once the mail server took it."""
-    reply_to = "" if claimed.send_from else business_mail.reply_address(ctx.scope)
-    if not reply_to and not claimed.send_from:
+    reply_to = business_mail.reply_to(ctx.scope, claimed.send_from)
+    if reply_to is None:
         return NO_REPLY
     try:
         message = receipt_message(ctx, claimed.sale_id, duplicate=claimed.duplicate)
     except OperationError as refused:
         return refused.code
-    letter = business_mail.Letter(
-        to=claimed.to,
-        reply_to=reply_to,
-        subject=message.subject,
-        body=message.body,
-        key=email_id,
-        filename=message.filename,
-        content=message.content,
-        content_type=message.content_type,
-    )
     outbound.release()  # the mail server is waited for with no connection held
     try:
-        if claimed.send_from:
-            business_mail.send_from(ctx.scope, claimed.send_from, letter, claimed.requested_by)
-        else:
-            business_mail.send(ctx.scope, letter)
+        business_mail.deliver(ctx.scope, message.letter(claimed.to, reply_to, email_id), claimed.send_from, claimed.requested_by)
     except business_mail.NotSent as failure:
         return f"sale.email_{failure.code}"
     return ""

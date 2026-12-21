@@ -178,8 +178,7 @@
       "notSent": "No enviada",
       "unsent": "La factura no se ha enviado por correo",
       "copy": "Descargar el PDF enviado",
-      "copyFailed": "{reason}",
-      "toMember": "Enviar a"
+      "copyFailed": "{reason}"
     },
     "verifactu": {
       "heading": "Justificante VeriFactu",

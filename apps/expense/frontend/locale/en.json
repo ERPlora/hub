@@ -255,7 +255,6 @@
         "heading": "Sending to the accountant",
         "enabled": "Send the expenses of each period",
         "enabledHint": "On the 1st, with the Excel listing of the confirmed expenses",
-        "sendTo": "Send to",
         "sendToHint": "People of the business. Invite your accountancy firm to the business to choose it.",
         "sendToAddress": "Accountancy firm’s emails",
         "sendToFromHint": "Separate them with commas. Replies reach {from}.",

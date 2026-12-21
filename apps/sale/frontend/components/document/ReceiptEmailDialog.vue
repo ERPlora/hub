@@ -135,10 +135,8 @@ async function send(): Promise<void> {
         :senders="senders"
         :recipients="recipients"
         :address-label="$t('sale.document.email.address')"
-        :member-label="$t('sale.document.email.to')"
         :helper-text="help"
-        :from-error="fieldErrors.send_from"
-        :to-error="fieldErrors.to"
+        :errors="fieldErrors"
         :disabled="sent"
         testid="sale-receipt-email"
       />

@@ -1829,7 +1829,8 @@
     },
     "mailSender": {
       "from": "Enviar desde",
-      "fromErplora": "ERPlora, en nombre del negocio"
+      "fromErplora": "ERPlora, en nombre del negocio",
+      "to": "Enviar a"
     }
   }
 }

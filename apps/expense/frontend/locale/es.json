@@ -255,7 +255,6 @@
         "heading": "Envío a la gestoría",
         "enabled": "Enviar los gastos de cada periodo",
         "enabledHint": "El día 1, con el listado en Excel de los gastos confirmados",
-        "sendTo": "Enviar a",
         "sendToHint": "Personas del negocio. Invita a tu gestoría al negocio para poder elegirla.",
         "sendToAddress": "Correos de la gestoría",
         "sendToFromHint": "Sepáralos con comas. Las respuestas llegan a {from}.",

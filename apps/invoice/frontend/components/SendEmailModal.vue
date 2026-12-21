@@ -134,10 +134,8 @@ const canDismiss = useUnsavedFormOnOpen('invoice-email', () => ({ to: to.value, 
         :senders="senders"
         :recipients="recipients"
         :address-label="$t('invoice.email.to')"
-        :member-label="$t('invoice.email.toMember')"
         :helper-text="help"
-        :from-error="fieldErrors.send_from"
-        :to-error="fieldErrors.to"
+        :errors="fieldErrors"
         testid="invoice-email"
       />
     </template>

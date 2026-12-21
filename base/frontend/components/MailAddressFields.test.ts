@@ -39,7 +39,6 @@ async function mounted(start: Start = {}) {
         recipients: PEOPLE,
         testid: 'letter',
         addressLabel: 'Customer’s email',
-        memberLabel: 'Send to',
         ...start.props,
         from: from.value,
         'onUpdate:from': (value: string) => {
@@ -128,10 +127,16 @@ describe('MailAddressFields', () => {
   });
 
   it('says the server’s refusal under each field', async () => {
-    const s = await mounted({ from: CITAS, to: 'x', props: { fromError: 'You cannot send from that address.', toError: 'Bad address' } });
+    const s = await mounted({ from: CITAS, to: 'x', props: { errors: { send_from: 'You cannot send from that address.', to: 'Bad address' } } });
     expect([s.element('from').errorText, s.element('to').errorText]).toEqual(['You cannot send from that address.', 'Bad address']);
     expect(s.field('from').classes()).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
     expect(s.field('to').classes()).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
+  });
+
+  it('says the refusal of one of several addresses under their field', async () => {
+    const s = await mounted({ to: ['eva@salon.example'], props: { multiple: true, toName: 'send_to', errors: { 'send_to.1': 'Enter a valid email address.' } } });
+    expect(s.element('to').errorText).toBe('Enter a valid email address.');
+    expect(s.field('from').classes()).not.toContain('ion-invalid');
   });
 
   it('when it may no longer change, neither field takes anything', async () => {
@@ -142,6 +147,7 @@ describe('MailAddressFields', () => {
   it('speaks Spanish', async () => {
     const s = await mounted({ locale: 'es' });
     expect(s.element('from').label).toBe('Enviar desde');
+    expect(s.element('to').label).toBe('Enviar a');
     expect(s.field('from').findAll('ion-select-option')[0].text()).toBe('ERPlora, en nombre del negocio');
   });
 });

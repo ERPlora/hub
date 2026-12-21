@@ -179,8 +179,8 @@ def deliver(scope: Scope, email_id: UUID) -> None:
 
 def _handed_over(ctx: OperationContext, email_id: UUID, claimed: PeriodEmailClaimOut) -> str:
     """Why the email did not go, or nothing once the mail server took it."""
-    reply_to = "" if claimed.send_from else business_mail.reply_address(ctx.scope)
-    if not reply_to and not claimed.send_from:
+    reply_to = business_mail.reply_to(ctx.scope, claimed.send_from)
+    if reply_to is None:
         return NO_REPLY
     ctx = replace(ctx, language=business_language(ctx))
     with translation.override(ctx.language):
@@ -201,10 +201,7 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: PeriodEmailClai
         )
     outbound.release()  # the mail server is waited for with no connection held
     try:
-        if claimed.send_from:
-            business_mail.send_from(ctx.scope, claimed.send_from, letter, claimed.send_from_by)
-        else:
-            business_mail.send(ctx.scope, letter)
+        business_mail.deliver(ctx.scope, letter, claimed.send_from, claimed.send_from_by)
     except business_mail.NotSent as failure:
         return failure.code
     return ""

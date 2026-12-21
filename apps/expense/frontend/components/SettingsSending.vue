@@ -5,7 +5,6 @@ import { IonCard, IonCardContent, IonItem, IonLabel, IonList, IonSelect, IonSele
 import { computed } from 'vue';
 
 import MailAddressFields from '../../../../base/frontend/components/MailAddressFields.vue';
-import { fieldError } from '../../../../base/frontend/lib/addresses';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { dayLabel, emailsOf, periodLabel, type SettingsState } from '../lib/expenseSettings';
 import type { ExpenseSettings, SendEvery } from '../operations/settings';
@@ -14,8 +13,6 @@ const props = defineProps<{ settings: SettingsState; data: ExpenseSettings }>();
 
 const { t, locale } = useBaseI18n();
 const form = computed(() => props.settings.form.value);
-const sendToError = computed(() => fieldError(props.settings.fieldErrors.value, 'send_to'));
-const sendFromError = computed(() => fieldError(props.settings.fieldErrors.value, 'send_from'));
 const sendToHint = computed(() => {
   const from = form.value?.send_from;
   return from ? t('expense.settings.sending.sendToFromHint', { from }) : t('expense.settings.sending.sendToHint');
@@ -74,10 +71,8 @@ const last = computed(() => {
             :senders="data.senders"
             :recipients="data.recipients"
             :address-label="$t('expense.settings.sending.sendToAddress')"
-            :member-label="$t('expense.settings.sending.sendTo')"
             :helper-text="sendToHint"
-            :from-error="sendFromError"
-            :to-error="sendToError"
+            :errors="settings.fieldErrors.value"
             multiple
             to-name="send_to"
             testid="expense-settings-send"

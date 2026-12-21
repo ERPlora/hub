@@ -3,6 +3,7 @@ them says. Both say it with the same words (``templates/invoice/email.txt``)."""
 
 import datetime as dt
 from dataclasses import dataclass, replace
+from uuid import UUID
 
 from django.template.loader import render_to_string
 from django.utils import translation
@@ -73,6 +74,18 @@ class Message:
     filename: str
     content: bytes
     content_type: str = CONTENT_TYPE
+
+    def letter(self, to: str, reply_to: str, key: UUID) -> business_mail.Letter:
+        return business_mail.Letter(
+            to=to,
+            reply_to=reply_to,
+            subject=self.subject,
+            body=self.body,
+            key=key,
+            filename=self.filename,
+            content=self.content,
+            content_type=self.content_type,
+        )
 
 
 def reason_of(code: str) -> str:

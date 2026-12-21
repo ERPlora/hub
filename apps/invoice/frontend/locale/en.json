@@ -178,8 +178,7 @@
       "notSent": "Not sent",
       "unsent": "The invoice was not sent by email",
       "copy": "Download the sent PDF",
-      "copyFailed": "{reason}",
-      "toMember": "Send to"
+      "copyFailed": "{reason}"
     },
     "verifactu": {
       "heading": "VeriFactu receipt",

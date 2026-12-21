@@ -4,7 +4,7 @@
 import { IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
-import { addressList } from '../lib/addresses';
+import { addressList, fieldError } from '../lib/addresses';
 import { useBaseI18n } from '../lib/i18n';
 import type { MailRecipient } from '../operations/people';
 import MailRecipientSelect from './MailRecipientSelect.vue';
@@ -16,15 +16,14 @@ const props = withDefaults(
     recipients: MailRecipient[] | null;
     testid: string;
     addressLabel: string;
-    memberLabel: string;
     toName?: string;
     multiple?: boolean;
     helperText?: string;
-    fromError?: string;
-    toError?: string;
+    /** The form's refusals by field, as the server names them. */
+    errors?: Readonly<Record<string, string>>;
     disabled?: boolean;
   }>(),
-  { toName: 'to', multiple: false, helperText: '', fromError: '', toError: '', disabled: false },
+  { toName: 'to', multiple: false, helperText: '', errors: () => ({}), disabled: false },
 );
 
 const from = defineModel<string>('from', { required: true });
@@ -56,6 +55,8 @@ function write(value: unknown): void {
   to.value = addressList(text);
 }
 
+const fromError = computed(() => fieldError(props.errors, 'send_from'));
+const toError = computed(() => fieldError(props.errors, props.toName));
 const invalid = (error: string) => ({ 'ion-invalid': !!error, 'ion-touched': !!error });
 </script>
 
@@ -128,7 +129,7 @@ const invalid = (error: string) => ({ 'ion-invalid': !!error, 'ion-touched': !!e
     v-else
     v-model="to"
     :recipients="recipients"
-    :label="memberLabel"
+    :label="t('base.mailSender.to')"
     :helper-text="helperText"
     :error-text="toError"
     :multiple="multiple"

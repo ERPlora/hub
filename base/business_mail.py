@@ -159,6 +159,23 @@ def reply_address(scope: Scope) -> str:
     return next((person["email"] for person in owners if person["email"]), "")
 
 
+def reply_to(scope: Scope, sender: str) -> str | None:
+    """Where the replies to a letter go: from ``sender``, an address of the business's own, they reach it and nothing is
+    added; from ERPlora's, to the owner (``reply_address``), and ``None`` when no owner has an email."""
+    if sender:
+        return ""
+    return reply_address(scope) or None
+
+
+def deliver(scope: Scope, letter: Letter, sender: str = "", sent_by: str = "") -> None:
+    """Hand ``letter`` over from ``sender`` as the person ``sent_by`` (``send_from``) or, without it, from ERPlora's
+    address (``send``); ``NotSent`` when it did not leave. Whoever calls it has no transaction open."""
+    if sender:
+        send_from(scope, sender, letter, sent_by)
+    else:
+        send(scope, letter)
+
+
 def send(scope: Scope, letter: Letter) -> None:
     """Hand ``letter`` to the mail server once it goes to one of the people of ``scope``'s business, or ``NotSent``:
     whoever calls it has no transaction open."""
