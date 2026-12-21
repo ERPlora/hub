@@ -8,11 +8,12 @@
 import { expect, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
 import { eachSpecOwnsTheInbox, headerOf, sentEmails, workerTaskOfA } from './email-inbox-helpers';
 import { snapAtSizes } from './expense-helpers';
 import { api } from './hub-api';
 import { hostPage, signedInSpanish } from './login';
-import { shown, testid } from './page-on-view';
+import { FLEET_SIZES, shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE, OWNER } from './saas-sign-in';
 import { A } from './stack';
@@ -148,6 +149,11 @@ test.describe('from an account of the email inbox', () => {
       const saved = await api<{ send_from: string; send_to: string[] }>(context, A, 'GET', '/expense/settings');
       expect([saved.data.send_from, saved.data.send_to]).toEqual([MAILBOX, [FIRM]]);
       await snapAtSizes(page, 'expense-settings-send-from', 'light', SIZES);
+      for (const size of FLEET_SIZES) {
+        await page.setViewportSize(size);
+        await expect(to).toBeInViewport();
+        await capture(page, `expense-settings-send-from-${size.width}x${size.height}`);
+      }
 
       psql(`update expense_settings set sending_since = '2000-01-01'`);
       workerTaskOfA('expense.period_email.send_due');

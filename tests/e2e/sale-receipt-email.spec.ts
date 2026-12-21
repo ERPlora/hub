@@ -157,10 +157,10 @@ test.describe('from an account of the email inbox', () => {
     const to = dialog.locator('ion-input[data-testid=sale-receipt-email-to]');
     await expect(to).toHaveJSProperty('value', ADDRESS);
     await expect(dialog).toContainText(`The receipt goes attached as a PDF. Replies reach ${MAILBOX}.`);
-    for (const size of THREE_SIZES) {
+    for (const size of FLEET_SIZES) {
       await page.setViewportSize(size);
       await expect(dialog.locator('[data-testid=sale-receipt-email-submit]')).toBeInViewport();
-      await capture(page, `SALE-EMAIL-FROM-INBOX-${size.label}`);
+      await capture(page, `SALE-EMAIL-FROM-INBOX-${size.width}x${size.height}`);
     }
 
     await dialog.locator('[data-testid=sale-receipt-email-submit]').click();
