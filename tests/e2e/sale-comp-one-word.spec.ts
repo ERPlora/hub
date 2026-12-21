@@ -35,6 +35,7 @@ for (const size of THREE_SIZES) {
       await gift.click();
       await expect(line.locator('.pos-line__gift')).toHaveText('Comp');
       await expect(line.locator('.pos-line__meta')).toContainText('· Comp');
+      await expect(shown(page).locator('[data-testid=pos-total]')).toContainText('0.00');
       await capturedFitting(page, `SALE-F15-comp-word-${label}`, label);
 
       await shown(page).locator('[data-testid=pos-prebill]').click();

@@ -7,6 +7,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import type { Product } from './inventory-helpers';
@@ -62,6 +63,7 @@ for (const size of VIEWPORTS) {
       await expect(shown(page).locator('[data-testid=pos-kitchen-send]'), 'nothing new for the kitchen').toHaveCount(0);
       await capture(page, `${KEY}-es-${size.label}`);
 
+      await afterADoubleTap(page);
       await gift.click();
       await expect(giftIcon).toHaveAttribute('name', 'gift-outline');
       await expect(line.locator('.pos-line__gift')).toHaveCount(0);
