@@ -10,7 +10,7 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { capture } from './captures';
 import { api } from './hub-api';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -120,6 +120,16 @@ export function snapshotSeries(): void {
   seriesBefore = psql(`select string_agg(id::text || ':' || current_number::text, ',') from invoice_invoiceseries`)
     .split(',')
     .filter(Boolean);
+}
+
+/** The sheet of a new quote at `size`, the page on view, with the session kept for the sweep. */
+export async function newQuoteSheet(page: Page, size: { width: number; height: number }): Promise<Locator> {
+  await page.setViewportSize({ width: size.width, height: size.height });
+  await login(page, A, '/invoice/quotes/new');
+  await saveSessionForTheSweep(page.context());
+  const sheet = shown(page);
+  await expect(sheet.locator('[data-testid=sheet-heading]')).toHaveText('Quote');
+  return sheet;
 }
 
 /** A context signed in at Invoicing, with the numbering noted for `cleanInvoices()` and an issuer set up: what a spec
