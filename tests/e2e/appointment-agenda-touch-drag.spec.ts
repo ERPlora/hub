@@ -13,6 +13,7 @@ import { A } from './stack';
 import { aMonday, bookACut, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { pickDay } from './date-time-fields';
 import { post } from './service-helpers';
+import { toastWithId } from './toast-helpers';
 
 const TAG = 'E2E Finger';
 const DAY = aMonday(4);
@@ -111,7 +112,7 @@ test('APPOINTMENT-F04 — on a tablet, a held appointment drags with the finger;
     start = await centred(page, block);
     await slide(cdp, start, { x: start.x, y: start.y + hour, holdMs: HOLD_MS });
     await expect.poll(() => where(booked.id), { message: 'the held appointment did not move with the finger' }).toBe(`${DAY} 11:00`);
-    await expect(view.locator('[data-testid=appointment-agenda-notice]')).toContainText('Appointment moved.');
+    await expect(toastWithId(page, 'appointment-agenda-outcome')).toContainText('Appointment moved.');
     await capture(page, 'appointment-grid-finger-moved');
 
     // The browser sends no click after a finger drag: the next tap on the appointment opens it.
