@@ -4,11 +4,12 @@
 // business's money (hub#921: the amount is read in it, never before it answers; if that read fails it says so with
 // «Retry», hub#938). It hands the line up in cents with its department (or tax category); the server names the line
 // after it and the page writes it. A refusal (the permission, a department gone) is read here, over the button. Opens
-// blank.
+// blank, and an amount typed or a section picked and not added asks «Discard changes?» before the sheet closes.
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../../base/frontend/components/BusinessMoneyError.vue';
+import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 import type { OpenLineIn } from '../../operations/lines';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useKeypadAmount } from '../../composables/pos/useKeypadAmount';
@@ -34,6 +35,7 @@ watch(open, (isOpen) => {
 });
 
 const ready = computed(() => cents.value > 0 && !!choice.value);
+const canDismiss = useUnsavedFormOnOpen('pos-open-price', () => ({ typed: typed.value, choice: choice.value }), open);
 
 function add(): void {
   const chosen = choice.value;
@@ -48,6 +50,7 @@ function add(): void {
     v-model:open="open"
     :title="$t('sale.pos.openPrice')"
     testid="pos-open-price"
+    :can-dismiss="canDismiss"
   >
     <template #top>
       <p

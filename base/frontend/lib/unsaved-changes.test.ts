@@ -158,6 +158,37 @@ describe('hub#1023 — useUnsavedChanges: the window’s FormModal asks the same
   });
 });
 
+// A field that shows a half its value does not carry yet (a day picked and no time, DateTimeField's `data-incomplete`)
+// leaves the value as it opened, so no comparison of values sees it: the window counts it as something picked.
+describe('useUnsavedChanges: a field of the window showing a half its value does not carry counts as something picked', () => {
+  it('holds Back and asks on the window’s ways out while it shows the half, and lets go once it is whole or cleared', async () => {
+    const s = await setup({ dirty: false });
+    const half = s.fields.appendChild(document.createElement('div'));
+    half.dataset.incomplete = 'true';
+    expect(unsavedChangesIn(s.overlay)).toBeDefined();
+    const answer = s.canDismiss();
+    await flush();
+    button('Discard changes?', 'cancel')!.click();
+    await expect(answer).resolves.toBe(false);
+
+    delete half.dataset.incomplete;
+    expect(unsavedChangesIn(s.overlay)).toBeUndefined();
+    await expect(s.canDismiss()).resolves.toBe(true);
+  });
+
+  it('reads the half anywhere in the window its element is in, and never in another window', async () => {
+    const s = await setup({ dirty: false });
+    const modal = document.body.appendChild(document.createElement('ion-modal'));
+    modal.append(s.fields);
+    modal.appendChild(document.createElement('div')).dataset.incomplete = 'true';
+    expect(unsavedChangesIn(modal)).toBeDefined();
+    modal.replaceChildren(s.fields);
+    shownWindow().fields.dataset.incomplete = 'true';
+    expect(unsavedChangesIn(modal)).toBeUndefined();
+    await expect(s.canDismiss()).resolves.toBe(true);
+  });
+});
+
 describe('hub#1020 — useUnsavedForm: the current fields against those the window opened with', () => {
   it('is clean as opened, notices nested edits and is clean again when restored or re-based', async () => {
     const shown = shownWindow();

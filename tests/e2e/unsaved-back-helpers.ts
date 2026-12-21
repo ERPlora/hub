@@ -117,18 +117,18 @@ export async function expectBackAsksOnDirtyForm(page: Page, item: UnsavedFormCas
 }
 
 /** A way out of the window, as the person takes it. */
-type Way = [string, (form: Locator, page: Page) => Promise<void>];
+export type Way = [string, (form: Locator, page: Page) => Promise<void>];
 
-/** «Cancel» (`<form>-cancel`: every FormModal has it, a window of its own only when it has one) and the «×»
- *  (`<form>-close`), Escape and — when a tap outside closes it and there is an outside — a tap above the card on a wide
- *  screen, above the sheet on a phone (a window that covers the whole phone has none). */
-async function waysOut(form: Locator, item: UnsavedFormCase): Promise<Way[]> {
+/** «Cancel» (`<testid>-cancel`: every FormModal has it, a window of its own only when it has one) and the «×»
+ *  (`<testid>-close`), Escape and — when a tap outside closes it and there is an outside — a tap above the card on a
+ *  wide screen, above the sheet on a phone (a window that covers the whole phone has none). */
+export async function waysOut(form: Locator, testid: string): Promise<Way[]> {
   const ways: Way[] = [];
   const isFormModal = await form.evaluate((el) => el.classList.contains('ep-form-modal'));
-  if (isFormModal || (await form.locator(`[data-testid=${item.form}-cancel]`).count()) > 0) {
-    ways.push(['Cancel', (f) => f.locator(`[data-testid=${item.form}-cancel]`).click()]);
+  if (isFormModal || (await form.locator(`[data-testid=${testid}-cancel]`).count()) > 0) {
+    ways.push(['Cancel', (f) => f.locator(`[data-testid=${testid}-cancel]`).click()]);
   }
-  ways.push(['×', (f) => f.locator(`[data-testid=${item.form}-close]`).click()]);
+  ways.push(['×', (f) => f.locator(`[data-testid=${testid}-close]`).click()]);
   ways.push(['Escape', (_f, page) => page.keyboard.press('Escape')]);
   const tapOutside = await form.evaluate((el) => {
     const box = el.shadowRoot?.querySelector('.modal-wrapper')?.getBoundingClientRect();
@@ -154,7 +154,7 @@ export async function expectWaysOutAskOnDirtyForm(page: Page, item: UnsavedFormC
     await item.prepare?.(form);
     const field = form.locator(`[data-testid=${item.field}] input`);
     await field.fill(value);
-    const ways = await waysOut(form, item);
+    const ways = await waysOut(form, item.form);
     for (const [way, leave] of ways) {
       const asked = await askedQuestion(page, () => leave(form, page), way);
       await expect(form, way).toBeVisible();

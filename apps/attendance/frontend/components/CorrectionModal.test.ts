@@ -277,4 +277,29 @@ describe('CorrectionModal: Android Back with unsaved changes (hub#1031, BASE-F05
     await s.pickAt('clock_in', '2026-10-05T08:30');
     expect(unsavedChangesIn(overlay)).toBeDefined();
   });
+
+  // An open day: a clock-out with only its day or only its time picked leaves the value empty, as it opened (hub#3933).
+  const OPEN_DAY: RecordOut = { ...DAY, clock_out_at: null, status: 'open' };
+  const asksWhileHalf = async (half: 'date' | 'time', value: string) => {
+    const s = await setup(OPEN_DAY);
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('attendance-correct'),
+      change: () => pick(s.field(`clock_out-${half}`), value),
+      restore: () => pick(s.field(`clock_out-${half}`), ''),
+    });
+  };
+
+  it('only the day of the clock-out of an open day: Back, «Cancel», the «×», Escape and a tap outside ask', async () => {
+    await asksWhileHalf('date', '2026-10-05');
+  });
+
+  it('only the time of the clock-out of an open day asks too', async () => {
+    await asksWhileHalf('time', '23:45');
+  });
+
+  it('an open day as opened closes at once on each way out', async () => {
+    const { expectUntouchedWindowClosesAtOnce } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUntouchedWindowClosesAtOnce(await setup(OPEN_DAY), 'attendance-correct');
+  });
 });

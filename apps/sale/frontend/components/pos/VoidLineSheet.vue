@@ -2,11 +2,13 @@
 // «Void «<item>»» (SALE-F20): what voiding a line already sent to the kitchen means, the one-tap reasons
 // (they write the reason), the box to type another, and «Void item» (destructive), which waits for a
 // reason. Whoever voids with a manager's approval reads so for as long as it is open, as in Sales' «Void» (BASE-F84).
-// The page voids it (`sale.order.void_line`); a refusal is read here. Opens blank.
+// The page voids it (`sale.order.void_line`); a refusal is read here. Opens blank, and a reason typed or picked and
+// not voided asks «Discard changes?» before the sheet closes.
 import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
+import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 import { useAccess } from '../../../../../base/frontend/lib/use-access';
 import { useT } from '../../composables/useT';
 import PosSheet from './PosSheet.vue';
@@ -31,6 +33,7 @@ const KEYS: Record<(typeof REASONS)[number], string> = {
 };
 const reasons = computed(() => REASONS.map((id) => ({ id, text: t(KEYS[id]) })));
 const ready = computed(() => reason.value.trim().length > 0);
+const canDismiss = useUnsavedFormOnOpen('pos-void', () => reason.value, open);
 </script>
 
 <template>
@@ -38,6 +41,7 @@ const ready = computed(() => reason.value.trim().length > 0);
     v-model:open="open"
     :title="$t('sale.pos.voidLineOf', { name })"
     testid="pos-void"
+    :can-dismiss="canDismiss"
   >
     <p
       class="pos-sheet-hint"
