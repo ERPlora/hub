@@ -59,7 +59,7 @@ const KNOWN_KINDS = new Set([
   'template',
 ]);
 
-/** A message's type in the reader's language; one Meta adds tomorrow is named as it came. */
-export function kindLabel(kind: string, t: (key: string, named?: Record<string, unknown>) => string): string {
-  return KNOWN_KINDS.has(kind) ? t(`whatsapp_inbox.thread.kinds.${kind}`) : t('whatsapp_inbox.thread.kinds.other', { kind });
+/** A message's type in the reader's language; one the catalogue does not name is a message WhatsApp does not show here. */
+export function kindLabel(kind: string, t: (key: string) => string): string {
+  return t(`whatsapp_inbox.thread.kinds.${KNOWN_KINDS.has(kind) ? kind : 'unsupported'}`);
 }

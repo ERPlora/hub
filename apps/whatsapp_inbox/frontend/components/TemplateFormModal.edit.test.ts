@@ -46,7 +46,7 @@ describe('TemplateFormModal: editing a template (WHATSAPP_INBOX-F30)', () => {
 
   it('a rejected one says Meta’s reason and its category can change', async () => {
     const s = await setup(approved({ status: 'REJECTED', rejected_reason: 'INVALID_FORMAT' }));
-    expect(s.field('state').textContent).toContain("Meta's reason: INVALID_FORMAT");
+    expect(s.field('state').textContent).toContain("Meta's reason: its format is not valid");
     expect(s.field('category').disabled).toBe(false);
   });
 
