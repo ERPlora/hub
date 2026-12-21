@@ -1823,6 +1823,9 @@
       "message": "Lo que has escrito en esta ventana no se ha guardado.",
       "keep": "Seguir editando",
       "discard": "Descartar cambios"
+    },
+    "mailRecipient": {
+      "nobody": "Nadie del negocio tiene un correo al que enviarlo."
     }
   }
 }

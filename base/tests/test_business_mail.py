@@ -1,4 +1,4 @@
-"""The mail a business sends its customers: ERPlora's sender, the replies to the owner, and a failure that is told."""
+"""The mail of a business: ERPlora's sender, the replies to the owner, and a failure that is told."""
 
 import logging
 import smtplib
@@ -44,6 +44,12 @@ def member(user_id: str, role: str, email: str) -> dict:
     return {"user_id": user_id, "role": role, "email": email, "name": user_id}
 
 
+@pytest.fixture(autouse=True)
+def ana_works_here(in_business_a):
+    """Ana, whom every letter goes to, is one of the business's people: nothing leaves to anyone else."""
+    photo(member("1", "hub_owner", "olga@example.com"), member("3", "hub_employee", "ana@example.com"))
+
+
 def failing(monkeypatch, failure) -> None:
     def send(self, messages):
         raise failure
@@ -80,7 +86,7 @@ def test_another_business_owner_is_never_taken():
 
 def test_it_leaves_as_the_platform_with_the_replies_to_the_business_and_its_file(settings):
     settings.DEFAULT_FROM_EMAIL = "ERPlora <noreply@erplora.com>"
-    business_mail.send(letter())
+    business_mail.send(A, letter())
     [sent] = mail.outbox
     assert (sent.from_email, sent.to, sent.reply_to) == (
         "ERPlora <noreply@erplora.com>",
@@ -94,7 +100,7 @@ def test_it_leaves_as_the_platform_with_the_replies_to_the_business_and_its_file
 
 def test_a_letter_of_the_platform_with_nowhere_to_reply_and_no_file_leaves_with_neither(settings):
     settings.DEFAULT_FROM_EMAIL = "ERPlora <noreply@erplora.com>"
-    business_mail.send(business_mail.Letter(to="ana@example.com", subject="Your reply", body="Hello", key=KEY))
+    business_mail.send_notice(business_mail.Letter(to="ana@example.com", subject="Your reply", body="Hello", key=KEY))
     [sent] = mail.outbox
     assert (sent.from_email, sent.to, sent.body) == ("ERPlora <noreply@erplora.com>", ["ana@example.com"], "Hello")
     assert (sent.reply_to, sent.attachments, sent.message()["Reply-To"]) == ([], [], None)
@@ -103,13 +109,13 @@ def test_a_letter_of_the_platform_with_nowhere_to_reply_and_no_file_leaves_with_
 
 def test_the_same_letter_always_carries_the_same_id_so_a_mailbox_shows_it_once(settings):
     settings.DEFAULT_FROM_EMAIL = "ERPlora <noreply@erplora.com>"
-    business_mail.send(letter())
-    business_mail.send(letter())
+    business_mail.send(A, letter())
+    business_mail.send(A, letter())
     assert [sent.message()["Message-ID"] for sent in mail.outbox] == [f"<{KEY}@erplora.com>"] * 2
 
 
 def test_a_name_with_a_line_break_stays_one_subject():
-    business_mail.send(letter(subject="Invoice 1 from Bar\nBcc: all@example.com"))
+    business_mail.send(A, letter(subject="Invoice 1 from Bar\nBcc: all@example.com"))
     [sent] = mail.outbox
     assert sent.subject == "Invoice 1 from Bar Bcc: all@example.com"
     assert sent.message()["Bcc"] is None
@@ -121,7 +127,7 @@ def test_a_name_with_a_line_break_stays_one_subject():
 def test_an_address_the_server_refuses_for_good_is_told_as_such(monkeypatch):
     failing(monkeypatch, smtplib.SMTPRecipientsRefused({"ana@example.com": (550, b"No such user")}))
     with pytest.raises(business_mail.NotSent) as failure:
-        business_mail.send(letter())
+        business_mail.send(A, letter())
     assert failure.value.code == business_mail.REFUSED
 
 
@@ -140,7 +146,7 @@ def test_an_address_the_server_refuses_for_good_is_told_as_such(monkeypatch):
 def test_a_server_that_cannot_take_it_now_is_told_as_such(monkeypatch, caplog, failure):
     failing(monkeypatch, failure)
     with caplog.at_level(logging.WARNING), pytest.raises(business_mail.NotSent) as told:
-        business_mail.send(letter())
+        business_mail.send(A, letter())
     assert told.value.code == business_mail.UNAVAILABLE
     assert type(failure).__name__ in caplog.text
     assert "ana@example.com" not in caplog.text
@@ -149,5 +155,5 @@ def test_a_server_that_cannot_take_it_now_is_told_as_such(monkeypatch, caplog, f
 def test_a_backend_that_takes_nothing_did_not_send_it(monkeypatch):
     monkeypatch.setattr(EmailBackend, "send_messages", lambda self, messages: 0)
     with pytest.raises(business_mail.NotSent) as told:
-        business_mail.send(letter())
+        business_mail.send(A, letter())
     assert told.value.code == business_mail.UNAVAILABLE

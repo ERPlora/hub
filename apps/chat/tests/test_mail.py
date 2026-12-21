@@ -14,7 +14,7 @@ def letter(to: str) -> LetterOut:
 
 
 def test_each_letter_leaves_and_those_that_did_not_say_why(monkeypatch):
-    send = business_mail.send
+    send = business_mail.send_notice
     refusals = {"nadie@correo.example": business_mail.REFUSED, "luis@correo.example": business_mail.UNAVAILABLE}
 
     def server(sent):
@@ -22,7 +22,7 @@ def test_each_letter_leaves_and_those_that_did_not_say_why(monkeypatch):
             raise business_mail.NotSent(refusals[sent.to])
         send(sent)
 
-    monkeypatch.setattr(business_mail, "send", server)
+    monkeypatch.setattr(business_mail, "send_notice", server)
     letters = [letter("carmen@correo.example"), letter("nadie@correo.example"), letter("luis@correo.example")]
 
     failures = hand_over(letters)

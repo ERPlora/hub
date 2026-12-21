@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// The window that emails a sale's receipt (SALE-F45): the email of the sale's customer proposed, editable, and «Send».
-// It then follows that email in the sale's emails (`sale.email.list`) until it ends: sent, or not sent and why; sent
+// The window that emails a sale's receipt (SALE-F45): from ERPlora's address it goes to one of the business's people,
+// who forwards it (whoever sends it, by default), never to an address typed freely; and «Send». It then follows that email in the sale's emails (`sale.email.list`) until it ends: sent, or not sent and why; sent
 // again it is another email, with its own key, while a retry of the same press keeps the key, so nobody gets it twice.
 import { FormModal, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { IonInput } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
+import MailRecipientSelect from '../../../../../base/frontend/components/MailRecipientSelect.vue';
 import { useUnsavedForm } from '../../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
@@ -25,7 +25,6 @@ const t = useT();
 const emails = useLive('sale.email.list', () => ({ sale_id: props.saleId }));
 const command = useCommand('sale.email.send');
 const to = shallowRef('');
-const written = shallowRef(false);
 const attempt = shallowRef('');
 /** The email this window sent and where to, as the press answered it; its end comes in the sale's emails. */
 const asked = shallowRef<{ email: ReceiptEmailOut; to: string } | null>(null);
@@ -36,7 +35,7 @@ watch(
   open,
   (now) => {
     if (!now) return;
-    written.value = false;
+    to.value = '';
     asked.value = null;
     attempt.value = newAttempt();
     command.error.value = null;
@@ -44,15 +43,18 @@ watch(
   { immediate: true },
 );
 
+const recipients = computed(() => emails.data.value?.recipients ?? null);
+const whoeverSends = computed(() => recipients.value?.[0]?.email ?? '');
+
 watch(
-  [open, () => emails.data.value?.customer_email],
-  ([now, proposed]) => {
-    if (now && !written.value) to.value = proposed ?? '';
+  [open, whoeverSends],
+  ([now, first]) => {
+    if (now && !to.value) to.value = first;
   },
   { immediate: true },
 );
 
-const address = computed(() => to.value.trim());
+const address = computed(() => to.value);
 const followed = computed(() => {
   const sent = asked.value;
   return sent && (emails.data.value?.emails.find((email) => email.id === sent.email.id) ?? sent.email);
@@ -73,13 +75,8 @@ const help = computed(() => {
 });
 const error = computed(() => refusal(command.error.value, t('sale.document.email.notSent')));
 
-// Another address written and not sent yet asks «Discard changes?» before the window closes.
-const canDismiss = useUnsavedForm('sale-receipt-email', address, () => asked.value?.to ?? emails.data.value?.customer_email ?? '');
-
-function write(value: unknown): void {
-  written.value = true;
-  to.value = String(value ?? '');
-}
+// Another person chosen and not sent to yet asks «Discard changes?» before the window closes.
+const canDismiss = useUnsavedForm('sale-receipt-email', address, () => asked.value?.to ?? whoeverSends.value);
 
 async function send(): Promise<void> {
   if (!address.value) return;
@@ -108,23 +105,15 @@ async function send(): Promise<void> {
     @submit="send"
   >
     <template #default="{ fieldErrors }">
-      <ion-input
-        data-testid="sale-receipt-email-to"
-        name="to"
-        type="email"
-        inputmode="email"
-        autocomplete="off"
+      <MailRecipientSelect
+        v-model="to"
+        :recipients="recipients"
         :label="$t('sale.document.email.to')"
         :helper-text="help"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="254"
-        :readonly="sent"
-        :value="to"
         :error-text="fieldErrors.to"
-        :class="{ 'ion-invalid': !!fieldErrors.to, 'ion-touched': !!fieldErrors.to }"
-        @ion-input="write($event.detail.value)"
+        :disabled="sent"
+        testid="sale-receipt-email-to"
+        name="to"
       />
       <InlineFeedback
         v-if="state"

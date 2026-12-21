@@ -255,8 +255,8 @@
         "heading": "Sending to the accountant",
         "enabled": "Send the expenses of each period",
         "enabledHint": "On the 1st, with the Excel listing of the confirmed expenses",
-        "sendTo": "Recipient emails",
-        "sendToHint": "Separated by commas",
+        "sendTo": "Send to",
+        "sendToHint": "People of the business. Invite your accountancy firm to the business to choose it.",
         "every": "Every",
         "month": "Month",
         "quarter": "Quarter",
@@ -269,7 +269,8 @@
           "unavailable": "the mail server did not answer",
           "no_reply": "the business has no owner's email for the replies",
           "not_built": "the listing could not be made",
-          "unconfirmed": "it is not known whether it went"
+          "unconfirmed": "it is not known whether it went",
+          "not_a_member": "it is no longer anyone’s email of the business"
         }
       },
       "reminders": {

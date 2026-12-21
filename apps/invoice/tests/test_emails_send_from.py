@@ -59,6 +59,20 @@ def test_it_leaves_from_the_address_chosen_with_its_pdf_and_never_as_erplora(mai
     assert (kept(out).status, kept(out).send_from, kept(out).error_code) == ("sent", CITAS, "")
 
 
+def test_from_the_business_s_own_address_it_goes_to_the_customer_who_is_nobody_of_the_business(mailbox, customer, send):
+    card = customer("Ana López", email="ana.lopez@cliente.example")
+    invoice = manual(customer_id=str(card.id))
+
+    send(invoice, send_from=CITAS)
+    send(invoice, to="compras@cliente.example", send_from=CITAS)
+
+    assert [letter.to for _scope, _address, letter, _sent_by in mailbox["sent"]] == [
+        "ana.lopez@cliente.example",
+        "compras@cliente.example",
+    ]
+    assert mail.outbox == []
+
+
 def test_an_owner_without_an_email_does_not_stop_it(mailbox, send):
     owned(email="")
 

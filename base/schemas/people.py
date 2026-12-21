@@ -120,3 +120,9 @@ class PersonDetailOut(PersonOut):
 class BadgeSetIn(PersonIn):
     badge: str = Field(max_length=200, description="The card's number, as the reader types it (4 to 64 characters).")
 
+
+class MailRecipientOut(Schema):
+    """One of the business's people a letter from ERPlora's address may go to, who forwards it."""
+
+    name: str = Field(description="How the business names them.")
+    email: str = Field(description="Their email, the one the letter goes to.")

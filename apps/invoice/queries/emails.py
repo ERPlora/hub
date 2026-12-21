@@ -45,6 +45,9 @@ REASONS = {
     "invoice.email_unconfirmed": _(
         "We could not confirm that the email was sent. Ask the customer before sending it again."
     ),
+    "invoice.email_not_a_member": _(
+        "That address is no longer anyone's of the business. Choose another person and send it again."
+    ),
     NO_REPLY: _(
         "The owner's account has no email to receive the customer's replies. Add one on erplora.com to send invoices."
     ),
@@ -169,7 +172,7 @@ def quote_message_of(ctx: OperationContext, quote_id) -> Message:
             ),
         },
         "description": "The emails one invoice was sent in, the newest first: to which address, when, whether each left "
-        "and, if not, why; and the email on its customer's card.",
+        "and, if not, why; the email on its customer's card; and whom it may go to from ERPlora's address.",
     },
 )
 def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
@@ -179,6 +182,7 @@ def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
             "customer_email": proposed_address(invoice),
             "emails": [email_row(email) for email in invoice.emails.all()],
             "senders": _senders(ctx),
+            "recipients": business_mail.recipients(ctx),
         }
 
 
@@ -201,7 +205,8 @@ def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
             ),
         },
         "description": "The emails a quote was sent in, newest on top: to which address, when, whether the mail "
-        "server took each one and, if not, why; and the email on its customer's card.",
+        "server took each one and, if not, why; the email on its customer's card; and whom it may go to from ERPlora's "
+        "address.",
     },
 )
 def list_quote_emails(ctx: OperationContext, params: QuoteEmailListIn) -> dict:
@@ -211,4 +216,5 @@ def list_quote_emails(ctx: OperationContext, params: QuoteEmailListIn) -> dict:
             "customer_email": proposed_address(quote),
             "emails": [email_row(email) for email in quote.emails.all()],
             "senders": _senders(ctx),
+            "recipients": business_mail.recipients(ctx),
         }

@@ -152,10 +152,11 @@ Two lists chosen at the top, "Charges" and "Statements", with an icon button to 
   **delete** removes it with its charges.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:ea422fc3c7e7 -->
+<!-- from WORKBOOK.md sha256:da21ef439198 -->
 Two sections, side by side when they fit, with a single "Save":
-- **Sending to the accountant**: "Send the expenses of each period", "Recipient emails" (one or more, separated
-  by commas) and "Every" (month or quarter). Below, the next sending with its period and the last one made: to
+- **Sending to the accountant**: "Send the expenses of each period", "Send to" (one or more people of the business with
+  an email, "Name · email", with the note "People of the business. Invite your accountancy firm to the business to choose
+  it.") and "Every" (month or quarter). Below, the next sending with its period and the last one made: to
   how many emails it went and, if one did not go, why.
 - **Payment reminders**: "Remind me of the expenses to pay" and "Days before the due date". Below, how many
   expenses are overdue now and how many fall due within that time.
@@ -587,27 +588,29 @@ fill in the expense by hand".
 Involved: EXPENSE-F03, EXPENSE-F06
 
 ### EXPENSE-F18 Send the expenses to the accountant every month or every quarter
-<!-- from WORKBOOK.md sha256:e155a17588bf -->
+<!-- from WORKBOOK.md sha256:2490425ddc62 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Settings
 Steps:
-1. In Settings, turn on "Send the expenses of each period", write the recipient emails separated by
-   commas and choose "Every": month or quarter.
+1. In Settings, turn on "Send the expenses of each period", choose in "Send to" the people of the business who get it
+   and choose "Every": month or quarter. The listing leaves from ERPlora's address, so it only goes to people of the
+   business, never to an email typed by hand; the accountancy firm, once invited to the business, is one more.
 2. Tap "Save".
 3. On the 1st of each month or of each quarter, each email receives the Excel listing of the confirmed
    expenses of the period that has just ended, by issue date, the same one downloaded from the list.
    Replies go to the owner's email.
 4. Settings says when the next sending is and of which period, and the last one made: to how many
    emails it went and, if one did not go, why.
-In: one or more emails and the frequency.
+In: one or more people of the business (by their email) and the frequency.
 Out: the settings saved; Expenses announces it (`expense.settings.updated`). Each period goes once to
 each email, and the first to go is the one that ends after the sending is turned on or the frequency
 changed. Turned off, no more go.
-If it fails: an email that is not valid: "Enter a valid email address." under the field; turning it on
-without any email: "Write at least one email.". A sending that does not go stays in Settings with its
-reason (the email takes no mail, the mail server did not answer, the business has no owner's email for the
-replies) and is not sent again by itself.
+If it fails: an email that is not valid: "Enter a valid email address." under the field; one that is nobody's of the
+business (through the API or the assistant): "From ERPlora's address the email only goes to someone of the business, who
+forwards it."; turning it on without any email: "Write at least one email.". A sending that does not go stays in
+Settings with its reason (the email takes no mail, the mail server did not answer, the business has no owner's email for
+the replies, it is no longer anyone's email of the business) and is not sent again by itself.
 Involved: EXPENSE-F10, BASE-F138
 
 ### EXPENSE-F19 Remind of the expenses to pay

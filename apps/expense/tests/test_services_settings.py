@@ -9,8 +9,15 @@ from live.models import OutboxEvent
 from pydantic import ValidationError
 
 from apps.expense.tests.conftest import HUB_DB, ctx_for, run
+from apps.invoice.tests.emailed import owned
 
 pytestmark = HUB_DB
+
+
+@pytest.fixture(autouse=True)
+def accountancy_firm(in_business_a):
+    """Ana and Luis, of the accountancy firm, are people of the business: the listing only goes to people of it."""
+    owned(team=("ana@gestoria.es", "luis@gestoria.es"))
 
 MADRID = "Europe/Madrid"
 NOON = dt.datetime(2026, 11, 14, 11, 0, tzinfo=dt.UTC)

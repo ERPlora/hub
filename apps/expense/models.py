@@ -291,6 +291,7 @@ class PeriodEmail(UUIDModel):
         NO_REPLY = "no_reply", _("The business has no owner's email for the replies")
         NOT_BUILT = "not_built", _("The listing could not be made")
         UNCONFIRMED = "unconfirmed", _("It is not known whether it went")
+        NOT_A_MEMBER = "not_a_member", _("The email is no longer anyone's of the business")
 
     period_from = models.DateField(_("period from"))
     period_to = models.DateField(_("period to"))

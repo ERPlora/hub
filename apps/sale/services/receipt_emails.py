@@ -1,14 +1,15 @@
 """Emailing a sale's receipt (SALE-F45). The request is kept in a short transaction; the receipt's PDF is printed and the
 mail server is asked after the COMMIT, in a thread of the process's own (``base.outbound``), with no transaction and no
-lock; how it ended is kept in another short one. It leaves as ERPlora, with the replies to the business. A mail server
-takes no key of ours, so one it may have taken is never sent again on its own."""
+lock; how it ended is kept in another short one. It leaves as ERPlora, only to one of the business's people, who forwards
+it, with the replies to the business. A mail server takes no key of ours, so one it may have taken is never sent again
+on its own."""
 
 from uuid import UUID
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope, system_context
-from live.errors import Conflict, OperationError
+from live.errors import Conflict, InvalidPayload, OperationError
 from live.operations import INTERNAL, get, operation
 from live.outbox import record_event
 
@@ -57,7 +58,7 @@ TOLD = {
 }
 
 
-def _refuse_unless_it_may_send(ctx: OperationContext, sale: Sale) -> None:
+def _refuse_unless_it_may_send(ctx: OperationContext, sale: Sale, to: str) -> None:
     with translation.override(ctx.language):
         if is_demo_hub(ctx.scope):
             raise Conflict(str(DEMO), code="sale.email_demo")
@@ -65,6 +66,9 @@ def _refuse_unless_it_may_send(ctx: OperationContext, sale: Sale) -> None:
             raise Conflict(str(REASONS[NO_REPLY]), code=NO_REPLY)
         if sale.invoice_status == FiscalStatus.PENDING:
             raise Conflict(str(REASONS["sale.document_pending"]), code="sale.document_pending")
+        if not business_mail.is_member(ctx.scope, to):
+            refused = str(business_mail.NOT_ONE_OF_US)
+            raise InvalidPayload(refused, fields={"to": refused})
 
 
 def _count_one_more(ctx: OperationContext) -> None:
@@ -98,7 +102,7 @@ def _tell(ctx: OperationContext, step: str, email: ReceiptEmail) -> None:
 )
 def send_email(ctx: OperationContext, data: SendReceiptEmailIn) -> dict:
     sale = visible_sale(ctx, data.sale_id, data.sale)
-    _refuse_unless_it_may_send(ctx, sale)
+    _refuse_unless_it_may_send(ctx, sale, data.to)
     wanted = {"sale": sale, "to_address": data.to, "duplicate": data.duplicate, "requested_by": actor(ctx)}
     if data.attempt_key is None:
         email, created = ReceiptEmail.objects.create(**wanted), True
@@ -152,7 +156,7 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: ReceiptEmailCla
     )
     outbound.release()  # the mail server is waited for with no connection held
     try:
-        business_mail.send(letter)
+        business_mail.send(ctx.scope, letter)
     except business_mail.NotSent as failure:
         return f"sale.email_{failure.code}"
     return ""

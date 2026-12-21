@@ -15,14 +15,19 @@ from base.tenancy.context import current_alias
 SEND = "invoice.email.send"
 LIST = "invoice.email.list"
 OWNER = "olga@example.com"
-ANA = "ana@example.com"
+#: Two people of the business, who forward what ERPlora's address sends them.
+ANA, LUIS = "ana@example.com", "luis@example.com"
 
 
-def owned(email: str = OWNER, scope=A) -> None:
-    """The business of ``scope`` belongs to the account of ``email``, as erplora.com's photo says."""
-    Hub.objects.filter(slug=scope.key).update(
-        state={"members": [{"user_id": "1", "role": "hub_owner", "email": email, "name": "Olga"}]}
-    )
+def owned(email: str = OWNER, scope=A, team: tuple[str, ...] = (ANA, LUIS)) -> None:
+    """The business of ``scope`` belongs to the account of ``email`` and has the people of ``team``, as erplora.com's
+    photo says."""
+    owner = {"user_id": "1", "role": "hub_owner", "email": email, "name": "Olga"}
+    people = [
+        {"user_id": str(number), "role": "hub_employee", "email": address, "name": address.split("@")[0].title()}
+        for number, address in enumerate(team, start=2)
+    ]
+    Hub.objects.filter(slug=scope.key).update(state={"members": [owner, *people]})
 
 
 @pytest.fixture

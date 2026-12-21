@@ -13,21 +13,25 @@ const SETTINGS: ExpenseSettings = {
   next_send: null,
   last_send: null,
   due: null,
+  recipients: [
+    { name: 'Ana', email: 'ana@gestoria.es' },
+    { name: 'Luis', email: 'luis@gestoria.es' },
+  ],
 };
 
 describe('the settings form', () => {
-  it('holds the emails as the text the person edits and the days as typed', () => {
+  it('holds the people chosen as their emails and the days as typed', () => {
     expect(toForm(SETTINGS)).toEqual({
       send_enabled: true,
-      send_to: 'ana@gestoria.es, luis@gestoria.es',
+      send_to: ['ana@gestoria.es', 'luis@gestoria.es'],
       send_every: 'quarter',
       remind_enabled: false,
       remind_days: '3',
     });
   });
 
-  it('sends the emails as the list the server takes, and the rest as they are', () => {
-    expect(toServer({ send_to: ' ana@gestoria.es;luis@gestoria.es, ', remind_days: 5 })).toEqual({
+  it('sends the people chosen as the list the server takes, and the rest as they are', () => {
+    expect(toServer({ send_to: ['ana@gestoria.es', 'luis@gestoria.es'], remind_days: 5 })).toEqual({
       send_to: ['ana@gestoria.es', 'luis@gestoria.es'],
       remind_days: 5,
     });

@@ -120,6 +120,7 @@ def test_the_owner_without_an_email_is_told_how_to_fix_it():
 CODES = (
     "sale.email_unavailable",
     "sale.email_refused",
+    "sale.email_not_a_member",
     "sale.email_unconfirmed",
     "sale.email_no_reply",
     "sale.document_pending",

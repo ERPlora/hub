@@ -48,6 +48,9 @@ COMPENSATION_ONLY = "compensation only"
 #: Pay a person reads only on their own line, and everyone's only with ``staff.view_compensation``: every operation
 #: answering it reads its rows through a declaration of whose they are (``Owned``) whose «see all» is that permission.
 OWN_LINE = "the caller's own line"
+#: A colleague's address answered only through ``base.business_mail.recipients``: the caller's own, and the rest of the
+#: team's only to whoever sees the team's contact details.
+RECIPIENTS_ONLY = "the mail's recipients"
 #: Still reaches every role that opens its operation: its app marks it with its data permission (hub#2048).
 NOT_MARKED_YET = "not marked yet"
 
@@ -78,6 +81,7 @@ UNMARKED: dict[str, str] = {
     "apps.whatsapp_inbox.schemas.channel.ChannelOut.phone_number": BUSINESS_OWN,
     "apps.whatsapp_inbox.schemas.conversations.ByPhoneOut.phone_is_international": ABOUT_THE_DATA,
     "apps.whatsapp_inbox.schemas.templates.TemplateButtonOut.phone_number": BUSINESS_OWN,
+    "base.schemas.people.MailRecipientOut.email": RECIPIENTS_ONLY,
     "base.schemas.profile.ProfileOut.contact_email": CALLERS_OWN,
 }
 
@@ -178,7 +182,7 @@ def test_what_the_list_names_still_exists_and_is_still_unmarked():
 
 
 def test_every_reason_is_one_of_the_known_ones():
-    known = {ABOUT_THE_DATA, BUSINESS_OWN, CALLERS_OWN, COMPENSATION_ONLY, NOT_MARKED_YET, OWN_LINE}
+    known = {ABOUT_THE_DATA, BUSINESS_OWN, CALLERS_OWN, COMPENSATION_ONLY, NOT_MARKED_YET, OWN_LINE, RECIPIENTS_ONLY}
     assert {name: reason for name, reason in UNMARKED.items() if reason not in known} == {}
 
 
@@ -210,6 +214,14 @@ def test_a_callers_own_field_is_answered_only_by_an_operation_of_their_own_recor
     found = unmarked_sensitive(registry.values())
     answered_by = {name for field, reason in UNMARKED.items() if reason == CALLERS_OWN for name in found[field]}
     assert answered_by <= OWN_RECORD_OPERATIONS
+
+
+def test_a_recipient_s_address_is_answered_only_through_the_mail_s_recipients():
+    found = unmarked_sensitive(registry.values())
+    answered_by = {name for field, reason in UNMARKED.items() if reason == RECIPIENTS_ONLY for name in found[field]}
+    assert answered_by  # positive control: the windows that send by email answer them
+    unfiltered = [name for name in answered_by if "business_mail.recipients(" not in inspect.getsource(registry[name].fn)]
+    assert sorted(unfiltered) == []
 
 
 def test_no_read_filters_or_sorts_by_a_marked_field_without_its_mark():

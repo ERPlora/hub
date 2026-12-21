@@ -174,7 +174,7 @@ def after_commit(django_capture_on_commit_callbacks):
 
 def mail_server(monkeypatch, *codes: str) -> list:
     """The mail server refuses the next letters with ``codes`` (one each), then takes them; what it was handed."""
-    handed, send, left = [], business_mail.send, list(codes)
+    handed, send, left = [], business_mail.send_notice, list(codes)
 
     def server(letter):
         handed.append(letter)
@@ -182,7 +182,7 @@ def mail_server(monkeypatch, *codes: str) -> list:
             raise business_mail.NotSent(left.pop(0))
         send(letter)
 
-    monkeypatch.setattr(business_mail, "send", server)
+    monkeypatch.setattr(business_mail, "send_notice", server)
     return handed
 
 

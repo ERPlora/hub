@@ -1740,3 +1740,6 @@ msgid ""
 msgstr ""
 "La serie %(code)s ya numera así (%(number)s): elige otro prefijo u otro "
 "formato."
+
+msgid "That address is no longer anyone's of the business. Choose another person and send it again."
+msgstr "Esa dirección ya no es de nadie del negocio. Elige a otra persona y vuelve a enviarlo."

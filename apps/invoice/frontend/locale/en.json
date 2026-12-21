@@ -165,7 +165,7 @@
     "email": {
       "title": "Send by email",
       "to": "Customer’s email",
-      "help": "Invoice {number} goes attached as a PDF. Replies reach the business owner’s email.",
+      "help": "Invoice {number} goes attached as a PDF to the person of the business you choose, who forwards it to the customer.",
       "helpFrom": "Invoice {number} goes attached as a PDF. Replies reach {from}.",
       "from": "Send from",
       "fromErplora": "ERPlora, on the business’s behalf",
@@ -180,7 +180,8 @@
       "notSent": "Not sent",
       "unsent": "The invoice was not sent by email",
       "copy": "Download the sent PDF",
-      "copyFailed": "{reason}"
+      "copyFailed": "{reason}",
+      "toMember": "Send to"
     },
     "verifactu": {
       "heading": "VeriFactu receipt",
@@ -439,7 +440,7 @@
         }
       },
       "email": {
-        "help": "Quote {number} goes attached as a PDF. Replies reach the business owner’s email.",
+        "help": "Quote {number} goes attached as a PDF to the person of the business you choose, who forwards it to the customer.",
         "helpFrom": "Quote {number} goes attached as a PDF. Replies reach {from}.",
         "failed": "The quote could not be sent",
         "onItsWay": "Sending the quote to {to}…",
