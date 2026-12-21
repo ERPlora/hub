@@ -18,6 +18,8 @@ async function pageOf(page: Page, body: string, whole?: string): Promise<CutText
 
 const LONG = 'María del Carmen Fernández-Villaverde';
 const NOWRAP = 'white-space: nowrap; overflow: hidden';
+/** Longer than a table's column grows, 20 rem: a description, which the table shortens. */
+const DESCRIPTION = 'Reservas de la terraza cubierta para grupos y celebraciones de empresa';
 
 test.describe('cutTexts: the texts a person cannot read whole', () => {
   test('e2e-text-cut: a text cut by its box with no «…» is cut; the same box with room is not', async ({ page }) => {
@@ -102,28 +104,31 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, `<p title="${text}" style="${clamp}">${text}</p>`)).toEqual([]);
   });
 
-  // A tablet shows no title: «1 sept 20…» in a column of Taxes › Rules passed the walk because its cell held the day in one.
-  test('e2e-text-cut: a figure or a day of a table cut short is cut even with a title; another cell’s text reads by its title', async ({ page }) => {
-    const cell = (kind: string, text: string) =>
-      `<table style="width: 60px; table-layout: fixed"><tr><td class="data-table__cell ${kind}"><div class="data-table__cell-content"><span class="data-table__text" title="${text}" style="display: block; ${NOWRAP}; text-overflow: ellipsis">${text}</span></div></td></tr></table>`;
-    const figure = '12.345,99 €';
-    expect(await pageOf(page, cell('data-table__cell--whole', figure))).toEqual([{ kind: 'ellipsis', box: 'span.data-table__text', text: figure }]);
-    const day = '1 sept 2012';
-    expect(await pageOf(page, cell('data-table__cell--date', day))).toEqual([{ kind: 'ellipsis', box: 'span.data-table__text', text: day }]);
-    expect(await pageOf(page, cell('', LONG)), 'a name: its title, or its row opened with a tap, reads it').toEqual([]);
+  // A tablet shows no title: «1 sept 20…» in a column of Taxes › Rules passed the walk because its cell held the day in one,
+  // and so did «T3 (ZZA4-Te…» in the column Table of Reservations.
+  test('e2e-text-cut: a text of a table cut short is cut even with a title; only one longer than a column grows reads by it', async ({ page }) => {
+    const cell = (text: string) =>
+      `<table style="width: 60px; table-layout: fixed"><tr><td class="data-table__cell" data-column="c"><div class="data-table__cell-content"><span class="data-table__text" title="${text}" style="display: block; ${NOWRAP}; text-overflow: ellipsis">${text}</span></div></td></tr></table>`;
+    for (const text of ['12.345,99 €', '1 sept 2012', 'T3 (ZZA4-Terraza cubierta)', LONG]) {
+      expect(await pageOf(page, cell(text))).toEqual([{ kind: 'ellipsis', box: 'span.data-table__text', text }]);
+    }
+    expect(await pageOf(page, cell(DESCRIPTION)), 'past 20 rem, a description: its title reads it').toEqual([]);
+    const header = `<table style="width: 60px; table-layout: fixed"><thead><tr><th data-column="c"><span title="${LONG}" style="display: block; ${NOWRAP}; text-overflow: ellipsis">${LONG}</span></th></tr></thead></table>`;
+    expect(await pageOf(page, header), 'a header too').toEqual([{ kind: 'ellipsis', box: 'span', text: LONG }]);
   });
 
-  // Reservations on a tablet held upright: «+34 611 1…» in a column 72 px wide, while the party's kept 88 px for «4».
-  test('e2e-text-cut: a cell of a table cut short is cut while the other columns are wider than their content by what it misses', async ({ page }) => {
-    const phone = '+34 611 100 210';
+  // Tariffs on a tablet held sideways: «Según el ne…» while the column Name was 57 px wider than its names.
+  test('e2e-text-cut: a description of a table cut short is cut while the other columns are wider than their content by what it misses', async ({ page }) => {
+    await pageOf(page, `<span id="probe" style="${NOWRAP}">${DESCRIPTION}</span>`);
+    const textPx = Math.ceil(await page.locator('#probe').evaluate((el) => el.getBoundingClientRect().width));
     const table = (partyPx: number) =>
       `<style>[data-measuring] .data-table__cell-content { width: max-content }</style>` +
-      `<table style="table-layout: fixed; border-collapse: collapse; width: ${72 + partyPx}px"><colgroup><col style="width: 72px"><col style="width: ${partyPx}px"></colgroup><tbody><tr>` +
-      `<td class="data-table__cell" data-column="phone" style="padding: 0"><div class="data-table__cell-content"><span class="data-table__text" title="${phone}" style="display: block; ${NOWRAP}; text-overflow: ellipsis">${phone}</span></div></td>` +
+      `<table style="table-layout: fixed; border-collapse: collapse; width: ${textPx - 10 + partyPx}px"><colgroup><col style="width: ${textPx - 10}px"><col style="width: ${partyPx}px"></colgroup><tbody><tr>` +
+      `<td class="data-table__cell" data-column="note" style="padding: 0"><div class="data-table__cell-content"><span class="data-table__text" title="${DESCRIPTION}" style="display: block; ${NOWRAP}; text-overflow: ellipsis">${DESCRIPTION}</span></div></td>` +
       `<td class="data-table__cell" data-column="party" style="padding: 0; text-align: right"><div class="data-table__cell-content"><span class="data-table__text">4</span></div></td>` +
       `</tr></tbody></table>`;
-    expect(await pageOf(page, table(88))).toEqual([{ kind: 'ellipsis', box: 'span.data-table__text', text: phone }]);
-    expect(await pageOf(page, table(14)), 'no column has the room it misses: its title, or its row opened with a tap, reads it').toEqual([]);
+    expect(await pageOf(page, table(88))).toEqual([{ kind: 'ellipsis', box: 'span.data-table__text', text: DESCRIPTION }]);
+    expect(await pageOf(page, table(14)), 'no column has the room it misses: its title reads it').toEqual([]);
   });
 
   // Tariffs › a tariff on a tablet held upright: its name in the bar read «ZZA1…» over «Terra…» beside «Edit», «Make
