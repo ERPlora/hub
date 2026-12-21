@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // A zone's dialog (WORKBOOK «Zonas», «Plano de sala»; TABLE-F01, F06).
 // - `full` (Zones): Name, Description (optional), Colour (Blue, Cyan, Purple, Green, Amber, Red, Grey) and
-//   Order (it comes with the one after the last zone; empty = the last one), «Add zone»; editing adds «Active» and «Save changes», and sends only what
-//   changed.
+//   Order (it comes with the one after the last zone; empty = the last one), «Add zone»; editing adds «Active»
+//   and «Save changes», and sends only what changed.
 // - `plan` (the plan's pencil): «Edit zone» with Name and Description, «Delete zone» and «Save».
 // «Delete zone» (whoever may) asks first, and with tables in the zone it is off and says why. A created or
 // saved zone comes back in `saved` (the plan chooses a new one).
