@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «Bill», the pre-bill (SALE-F21): the check as the paper taken to the table. The business as the server
 // names it (`sale.letterhead.get`, hub#458: name, lines and tax ID), «Bill», the check's title, now, the customer;
-// each line with its quantity × price, its amount, its note and «(comp)»; the ticket discount, the VAT
+// each line with its quantity × price, its amount, its note and «(On the house)»; the ticket discount, the VAT
 // breakdown and the total — all of it as `sale.checkout.preview` works it out —, and «Bill — this is
 // not an invoice…». No number, no QR, no payment: it consumes nothing. «Print» asks the printing queue
 // first (`sale.order.print_bill`, PRINTING-F09): queued, a toast names the printer; not queued (Printing
@@ -67,8 +67,8 @@ const taxes = computed(() =>
   })),
 );
 
-/** A comp says so after its name («Wine (comp)»). */
-const lineName = (line: OrderLineOut) => (line.is_gift ? `${line.name} ${t('sale.pos.giftSuffix')}` : line.name);
+/** A comp says so after its name, in the words of the printed bill and the receipt («Wine (On the house)»). */
+const lineName = (line: OrderLineOut) => (line.is_gift ? `${line.name} ${t('sale.document.gift')}` : line.name);
 
 const queue = useCommand('sale.order.print_bill');
 const note = useCommand('sale.order.note_bill');

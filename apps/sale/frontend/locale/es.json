@@ -161,7 +161,6 @@
       "docCustomer": "Cliente",
       "docSubtotal": "Subtotal",
       "docDiscount": "Descuento",
-      "giftSuffix": "(invitación)",
       "prebillNotice": "Cuenta — no es una factura. El tique fiscal se entrega al cobrar.",
       "prebillPrintFailed": "No se pudo imprimir la cuenta",
       "prebillLoading": "Calculando la cuenta…",
