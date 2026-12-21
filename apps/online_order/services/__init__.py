@@ -191,13 +191,21 @@ def _menu_dish(dish: dict) -> dict:
     return pick
 
 
+#: What a note does with each control character: the ones that are white space (tab, vertical tab, form feed, carriage
+#: return and U+0085) become a space, so the words around them stay apart; the line feed stays; the rest are dropped.
+_NOTE_CONTROLS = {
+    **dict.fromkeys([*range(0x20), *range(0x80, 0xA0)]),
+    **dict.fromkeys(map(ord, "\t\v\f\r\x85"), " "),
+    ord("\n"): "\n",
+}
+
+
 def _printable_note(note: str) -> str:
-    """The customer's kitchen note with every C0 (``0x00``–``0x1F``) and C1 (``0x80``–``0x9F``) control character but
-    the line feed dropped. The note is printed on the kitchen chit, and a printer reads ``ESC``, ``GS`` and the rest as
-    the start of a command: a customer ordering from a table's QR with no session could otherwise type the bytes that
-    open the cash drawer, cut the paper or reset the printer. The line feed stays, the only one the chit's layout uses.
-    The printing device strips them too; this is the server's layer, so a note saved here is already clean."""
-    return "".join(c for c in note if c == "\n" or not (ord(c) <= 0x1F or 0x80 <= ord(c) <= 0x9F))
+    """The customer's kitchen note without control characters but the line feed. The note is printed on the kitchen
+    chit, and a printer reads ``ESC``, ``GS`` and the rest as the start of a command: a customer ordering from a
+    table's QR with no session could otherwise type the bytes that open the cash drawer, cut the paper or reset the
+    printer. The printing device strips them too; this is the server's layer, so a note saved here is already clean."""
+    return note.replace("\r\n", "\n").translate(_NOTE_CONTROLS)
 
 
 def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> tuple[list[OrderLine], int]:
