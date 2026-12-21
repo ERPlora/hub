@@ -62,10 +62,11 @@ const form = ref<Form>(fromZone(props.zone));
 const client = useLiveClient();
 /** The Order a new zone would take, after the last one; blank until it is read. */
 const nextOrder = ref('');
-const order = computed({
-  get: () => form.value.order ?? nextOrder.value,
-  set: (typed) => set('order', !props.zone && typed === nextOrder.value ? null : typed),
-});
+const order = computed(() => form.value.order ?? nextOrder.value);
+
+function setOrder(typed: string): void {
+  set('order', !props.zone && typed === nextOrder.value ? null : typed);
+}
 
 async function readNextOrder(): Promise<void> {
   nextOrder.value = '';
@@ -203,12 +204,13 @@ async function save(): Promise<void> {
             </ion-select-option>
           </ion-select>
           <DecimalInput
-            v-model="order"
             whole
             testid="table-zone-form-sort_order"
             name="sort_order"
+            :model-value="order"
             :label="$t('table.zoneForm.order')"
             :error-text="fieldErrors.sort_order"
+            @update:model-value="setOrder($event)"
           />
           <ion-toggle
             v-if="zone"
