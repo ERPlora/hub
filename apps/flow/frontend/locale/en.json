@@ -3647,7 +3647,7 @@
       },
       "default_document_type": {
         "invoice": "Invoice",
-        "ticket": "Ticket"
+        "ticket": "Receipt"
       },
       "default_order_type": {
         "delivery": "Delivery",
@@ -3677,7 +3677,7 @@
         "prebill": "Pre-bill",
         "qr_card": "QR card",
         "receipt": "Receipt",
-        "ticket": "Ticket"
+        "ticket": "Receipt"
       },
       "encoding": {
         "cp1252": "CP1252 (Windows Western)",

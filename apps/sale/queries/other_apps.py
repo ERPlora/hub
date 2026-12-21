@@ -17,7 +17,7 @@ SERVICES_UNAVAILABLE = _(
     "voucher off the line to charge it."
 )
 INVOICE_UNAVAILABLE = _(
-    "Invoicing is not active in this business: the sale is a ticket without a fiscal document."
+    "Invoicing is not active in this business: the sale is a receipt without a fiscal document."
 )
 CASH_REGISTER_UNAVAILABLE = _("Cash register is not active in this business.")
 MODIFIER_UNAVAILABLE = _(
