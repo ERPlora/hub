@@ -11,7 +11,7 @@ from apps.expense.schemas import NothingIn
 from apps.expense.schemas.settings import SettingsOut
 from base import business_mail
 
-FIELDS = ["send_enabled", "send_to", "send_every", "remind_enabled", "remind_days"]
+FIELDS = ["send_enabled", "send_to", "send_from", "send_every", "remind_enabled", "remind_days"]
 
 
 def settings_row(settings: Settings) -> dict:
@@ -34,4 +34,10 @@ def settings_row(settings: Settings) -> dict:
     ai=INTERNAL,
 )
 def get_settings(ctx: OperationContext, data: NothingIn) -> dict:
-    return {**settings_row(current_settings()), "recipients": business_mail.recipients(ctx)}
+    return {**settings_row(current_settings()), **mail_choices(ctx)}
+
+
+def mail_choices(ctx: OperationContext) -> dict:
+    """Whom ``ctx`` may choose to send the listing to from ERPlora's address, and the business's own addresses they may
+    send it from."""
+    return {"recipients": business_mail.recipients(ctx), "senders": business_mail.sender_addresses(ctx)}

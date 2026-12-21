@@ -3,8 +3,9 @@
 The scheduled task makes one email per recipient in a short transaction; each is delivered after the COMMIT, in a
 thread of the process's own (``base.outbound``), with no transaction and no lock: the listing comes out of the list's
 own download (``base.list.export``) in the business's language and the mail server takes it with the replies to the
-owner. How it ended is kept in another short transaction. A mail server takes no key of ours, so an email it may have
-taken is never sent again on its own.
+owner, or, from an address of the business's own (EMAIL_INBOX-F20), that address's server. How it ended is kept in
+another short transaction. A mail server takes no key of ours, so an email it may have taken is never sent again on its
+own.
 """
 
 import base64
@@ -124,7 +125,15 @@ def claim(ctx: OperationContext, data: PeriodEmailRefIn) -> dict:
         return {"claimed": False}
     email.status, email.status_at = PeriodEmail.Status.SENDING, timezone.now()
     email.save(update_fields=["status", "status_at"])
-    return {"claimed": True, "to": email.to_address, "period_from": email.period_from, "period_to": email.period_to}
+    settings = current_settings()
+    return {
+        "claimed": True,
+        "to": email.to_address,
+        "period_from": email.period_from,
+        "period_to": email.period_to,
+        "send_from": settings.send_from,
+        "send_from_by": settings.send_from_by,
+    }
 
 
 @operation(
@@ -170,8 +179,8 @@ def deliver(scope: Scope, email_id: UUID) -> None:
 
 def _handed_over(ctx: OperationContext, email_id: UUID, claimed: PeriodEmailClaimOut) -> str:
     """Why the email did not go, or nothing once the mail server took it."""
-    reply_to = business_mail.reply_address(ctx.scope)
-    if not reply_to:
+    reply_to = "" if claimed.send_from else business_mail.reply_address(ctx.scope)
+    if not reply_to and not claimed.send_from:
         return NO_REPLY
     ctx = replace(ctx, language=business_language(ctx))
     with translation.override(ctx.language):
@@ -192,7 +201,10 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: PeriodEmailClai
         )
     outbound.release()  # the mail server is waited for with no connection held
     try:
-        business_mail.send(ctx.scope, letter)
+        if claimed.send_from:
+            business_mail.send_from(ctx.scope, claimed.send_from, letter, claimed.send_from_by)
+        else:
+            business_mail.send(ctx.scope, letter)
     except business_mail.NotSent as failure:
         return failure.code
     return ""

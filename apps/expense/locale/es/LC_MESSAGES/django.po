@@ -707,3 +707,15 @@ msgstr "emparejado a mano"
 
 msgid "The email is no longer anyone's of the business"
 msgstr "El correo ya no es de nadie del negocio"
+
+msgid "sent from"
+msgstr "enviado desde"
+
+msgid "sent as"
+msgstr "enviado como"
+
+msgid "The address it leaves from no longer accepts its password"
+msgstr "La dirección desde la que sale ya no acepta su contraseña"
+
+msgid "The address it leaves from lost its permission at Microsoft"
+msgstr "La dirección desde la que sale ha perdido su permiso en Microsoft"

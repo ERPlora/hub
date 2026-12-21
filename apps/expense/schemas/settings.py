@@ -18,9 +18,11 @@ from base.schemas.people import MailRecipientOut
 Every = Literal["month", "quarter"]
 EmailStatus = Literal["queued", "sending", "sent", "failed"]
 #: Why an email to the accountant did not go: the address takes no mail, the mail server did not answer, the business has
-#: no owner's email for the replies, the listing could not be made, it stopped while it was being sent, or the address is
-#: no longer anyone's of the business.
-EmailFailure = Literal["refused", "unavailable", "no_reply", "not_built", "unconfirmed", "not_a_member", ""]
+#: no owner's email for the replies, the listing could not be made, it stopped while it was being sent, the address is
+#: no longer anyone's of the business, or the business's own address it leaves from no longer lets it in.
+EmailFailure = Literal[
+    "refused", "unavailable", "no_reply", "not_built", "unconfirmed", "not_a_member", "password_rejected", "signed_out", ""
+]
 #: Django's own words, so its translations come with them.
 INVALID_EMAIL = _("Enter a valid email address.")
 
@@ -33,15 +35,27 @@ def _email(value: str) -> str:
     return value
 
 
+def _email_or_blank(value: str) -> str:
+    return value and _email(value)
+
+
 Email = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254), AfterValidator(_email)]
+#: An email, or empty to say none.
+EmailOrBlank = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254), AfterValidator(_email_or_blank)]
 
 
 class SettingsPatchIn(Schema):
     send_enabled: bool | None = Field(None, description="Email the accountant each period's listing of expenses.")
     send_to: list[Email] | None = Field(
         None,
-        description="The emails the listing goes to: people of the business, the recipients its settings give.",
+        description="The emails the listing goes to. From ERPlora's address, people of the business, the recipients its "
+        "settings give; from an address of the business's own (send_from), any, such as the accountancy firm's.",
         json_schema_extra=IN_OWN_WORDS,
+    )
+    send_from: EmailOrBlank | None = Field(
+        None,
+        description="An address of the business's own the listing leaves from, one of the senders its settings give; "
+        "empty: ERPlora sends it on the business's behalf.",
     )
     send_every: Every | None = Field(None, description="Every month or every quarter, on the 1st after it ends.")
     remind_enabled: bool | None = Field(None, description="Show in the bell the unpaid expenses falling due.")
@@ -74,6 +88,7 @@ class DueCountOut(CountOut):
 class SettingsOut(Schema):
     send_enabled: bool
     send_to: list[str]
+    send_from: str = Field(description="The business's own address the listing leaves from; empty: ERPlora's.")
     send_every: Every
     remind_enabled: bool
     remind_days: int
@@ -81,7 +96,8 @@ class SettingsOut(Schema):
     next_send: NextSendOut | None = Field(description="When the next listing goes, and of which period.")
     last_send: LastSendOut | None = Field(description="The latest period sent, and how each of its emails ended.")
     due: DueCountOut | None = Field(description="With the reminder on, the unpaid expenses it reminds of now.")
-    recipients: list[MailRecipientOut] = Field(description="Whom the reader may choose for send_to.")
+    recipients: list[MailRecipientOut] = Field(description="Whom the reader may choose for send_to from ERPlora's address.")
+    senders: list[str] = Field(description="The business's own addresses the reader may choose for send_from.")
 
 
 class PeriodEmailRefIn(Schema):
@@ -93,6 +109,8 @@ class PeriodEmailClaimOut(Schema):
     to: str = ""
     period_from: dt.date | None = None
     period_to: dt.date | None = None
+    send_from: str = Field("", description="The business's own address it leaves from; empty: ERPlora's.")
+    send_from_by: str = Field("", description="Whom it leaves from that address as: who chose where it goes.")
 
 
 class PeriodEmailRecordIn(PeriodEmailRefIn):
