@@ -15,14 +15,17 @@ const NOT_CHOICES = ['ion-input', 'ion-textarea', 'ion-searchbar', 'DataTable'];
 const ELEMENT = 1;
 const DIRECTIVE = 7;
 
-/** `ref('today')`, `ref(null)`, `ref(todayIn(zone))`: a value the page keeps to itself. The table's filters are an
- *  object, and a toggle is a yes or no. */
+/** What a choice starts as when it is not written out: a call, a constant, another value, the first of a list. */
+const NAMED_STARTS = [ts.isCallExpression, ts.isIdentifier, ts.isPropertyAccessExpression, ts.isElementAccessExpression];
+
+/** `ref('today')`, `ref(null)`, `ref(todayIn(zone))`, `ref(PERIODS[0])`: a value the page keeps to itself. The table's
+ *  filters are an object, and a toggle is a yes or no. */
 function isChoiceRef(init: ts.Expression): boolean {
   if (!ts.isCallExpression(init) || !['ref', 'shallowRef'].includes(init.expression.getText())) return false;
   const start = init.arguments.at(0);
   if (start === undefined) return false;
   const value = bare(start);
-  return ts.isStringLiteralLike(value) || value.kind === ts.SyntaxKind.NullKeyword || ts.isCallExpression(value);
+  return ts.isStringLiteralLike(value) || value.kind === ts.SyntaxKind.NullKeyword || NAMED_STARTS.some((is) => is(value));
 }
 
 /** What each constant of the file starts as, by name. */
@@ -103,6 +106,15 @@ describe('guardrail: what a list’s screen chooses over its rows is in its addr
     expect(choicesOutOfTheAddress(screen(days), 'a.vue')).toEqual([2, 3]);
     const report = ["const choice = ref<Choice>('today');", 'const params = computed(() => ({ period: choice.value }));', "useLive('staff.commission.report', params);"];
     expect(choicesOutOfTheAddress(screen(report), 'a.vue')).toEqual([2]);
+  });
+
+  it('finds one that starts from a constant, from another value or from the first of its list', () => {
+    const constant = ["const START = 'all';", 'const whose = ref(START);', 'useLiveList(OP, () => ({ whose: whose.value }));'];
+    expect(choicesOutOfTheAddress(screen(constant), 'a.vue')).toEqual([3]);
+    const another = ['const day = ref(today.value);', "useLive('reservation.availability.day', () => ({ date: day.value }));"];
+    expect(choicesOutOfTheAddress(screen(another), 'a.vue')).toEqual([2]);
+    const first = ['const period = shallowRef<Period>(PERIODS[0]);', 'useServerTable({ filters: () => ({ period: period.value }) });'];
+    expect(choicesOutOfTheAddress(screen(first), 'a.vue')).toEqual([2]);
   });
 
   it('not one kept in the address, the table’s filters, a toggle, nor a ref the list does not read', () => {

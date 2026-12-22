@@ -7,10 +7,10 @@ import TimeOffPage from './TimeOffPage.vue';
 
 const MINE = { member: { id: 'm2', full_name: 'Bea Ruiz' } };
 
-async function setup(path = '/staff/time-off', options: MountOptions = {}) {
+async function setup(path = '/staff/time-off', options: MountOptions = {}, mine: { member: typeof MINE.member | null } = MINE) {
   const m = await mountStaff(TimeOffPage, { path, ...options });
   await m.live();
-  await m.result('staff.member.mine', MINE);
+  await m.result('staff.member.mine', mine);
   await flush();
   async function whose(value: string) {
     m.find('staff-time-off-whose').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
@@ -40,4 +40,11 @@ it('a reload or a link opens Time Off on the list it names', async () => {
   expect(s.params('staff.time_off.mine')).toEqual([{ limit: 50, offset: 0 }]);
   const e = await setup('/staff/time-off?view=all', { session: EMPLOYEE });
   expect(e.shown()).toBe('all');
+});
+
+it('a link to «My time off» opens «All» for whoever has no record of their own', async () => {
+  const s = await setup('/staff/time-off?view=mine', {}, { member: null });
+  // Only «All» searches: «My time off» has no search.
+  expect(s.wrapper.findComponent({ name: 'DataTable' }).props('searchable')).toBe(true);
+  expect(s.query()).toEqual({ view: 'mine' });
 });
