@@ -29,15 +29,15 @@ from apps.tax.queries.resolution import resolve_tax
 from base.business import money_text
 
 SERIES_INACTIVE = _("This series is not active: activate it or choose another one.")
-SERIES_NOT_ISSUABLE = _("A manual invoice is numbered in an invoice (F1) or ticket (F2) series.")
+SERIES_NOT_ISSUABLE = _("A manual invoice is numbered in an invoice (F1) or receipt (F2) series.")
 SERIES_OTHER_YEAR = _(
     "That series numbers another year: a manual invoice is numbered in a series of the year of its date."
 )
 ISSUE_DATE_IN_FUTURE = _("An invoice cannot be dated after today.")
 ISSUE_DATE_BEFORE_LAST = _("An invoice cannot be dated before the last one of its series, which is of %(date)s.")
 DUE_DATE_BEFORE_ISSUE = _("The due date cannot be before the invoice's date.")
-TICKET_OVER_LIMIT = _("Above %(limit)s a ticket cannot be issued: issue an invoice (F1) with the customer's details.")
-WITHHOLDING_ON_TICKET = _("A ticket carries no IRPF withholding: issue an invoice (F1) with the customer's details.")
+TICKET_OVER_LIMIT = _("Above %(limit)s a receipt cannot be issued: issue an invoice (F1) with the customer's details.")
+WITHHOLDING_ON_TICKET = _("A receipt carries no IRPF withholding: issue an invoice (F1) with the customer's details.")
 WITHHOLDING_ABROAD = _("IRPF withholding is a Spanish tax: a business outside Spain does not withhold it.")
 UNKNOWN_CATEGORY = _("There is no tax category “%(category)s”.")
 NO_TAX_RULE = _("No tax rule applies that day to the tax category “%(category)s”. Create its rule in Taxes › Rules.")

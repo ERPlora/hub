@@ -17,6 +17,7 @@ import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankStatement, StatementSort, StatementStatus } from '../operations/bank';
 
@@ -28,6 +29,7 @@ const PILL: Record<StatementStatus, { label: string; tone: StatusPillTone }> = {
 };
 const { t, locale } = useBaseI18n();
 const session = useSession();
+const zone = useBusinessZone();
 const { confirm } = useConfirm();
 const canManage = computed(() => session.can('expense.manage_bank'));
 const table = useServerTable<StatementSort, 'split'>({ operation: 'expense.statement.list', sort: '-created_at', sortForm: 'split' });
@@ -90,7 +92,7 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
         <slot name="toolbar" />
       </template>
       <template #uploaded="{ row }">
-        {{ formatDate(row.created_at.slice(0, 10), locale) }}
+        {{ formatDate(todayIn(zone, new Date(row.created_at)), locale) }}
       </template>
       <template #period="{ row }">
         {{ row.period_from ? `${formatDate(row.period_from, locale)} – ${formatDate(row.period_to, locale)}` : '—' }}

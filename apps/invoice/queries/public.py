@@ -27,9 +27,9 @@ CODE_ATTEMPTS = AttemptLimit("invoice-code", attempts=10, window=3600)
 FISCAL_RECORD = "verifactu.record.by_invoice"
 RESOLVE_CODE = "sale.receipt_code.resolve"
 
-CODE_NOT_FOUND = _("This code opens no ticket. Check it or ask for the invoice at the business.")
+CODE_NOT_FOUND = _("This code opens no receipt. Check it or ask for the invoice at the business.")
 CODE_EXPIRED = _("This code has expired: ask for the invoice at the business.")
-TICKET_PENDING = _("Your ticket is still being registered. Try again in a few minutes.")
+TICKET_PENDING = _("Your receipt is still being registered. Try again in a few minutes.")
 
 
 def delegated(ctx: OperationContext) -> OperationContext:

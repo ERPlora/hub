@@ -35,7 +35,7 @@
       "closing": "Closing"
     },
     "concept": {
-      "ticket": "Ticket {number}",
+      "ticket": "Receipt {number}",
       "invoice": "Invoice {number}",
       "saleUnnumbered": "Sale",
       "voidOf": "Void of {document}",

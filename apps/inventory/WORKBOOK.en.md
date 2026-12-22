@@ -836,7 +836,7 @@ Involved: INVOICE-F20, SALE-F28, INVENTORY-F34 (the movements of a deleted produ
 its own: the history is not split in two)
 
 ### INVENTORY-F17 See the dashboard and the low-stock products
-<!-- from WORKBOOK.md sha256:8f32654017e9 -->
+<!-- from WORKBOOK.md sha256:e7bbe510a1ac -->
 Status: done
 Actor: administrator, manager, employee, cashier
 Screen: Dashboard
@@ -846,8 +846,9 @@ Steps:
    whoever sees the costs. Tapping one of the first four leads to **Products**.
 2. Below, "Low stock products", from the one with least to the one with most, with its threshold.
 3. On **Home**, Inventory's panels: "Low-stock products" (the "Low stock" figure), "Stock value (at
-   cost)" and "Lowest-stock products" (the five with the least, the first the one with the least) show
-   by default; "Products in stock" is added with ⋮ ("Customize panel"), where they are grouped under
+   cost)" and "Lowest-stock products" (the five with stock control that have the least, the first the one
+   with the least, whether or not they are below their threshold; "No data" only if no product has stock
+   control) show by default; "Products in stock" is added with ⋮ ("Customize panel"), where they are grouped under
    "Inventory". The value shows in the business's currency.
 4. To the assistant ("what is running low?"), the same list, and for each product whether it is marked
    sold out. Reaching 0 or below does not take it off the till, which still offers it: only what is

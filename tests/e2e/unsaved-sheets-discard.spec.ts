@@ -6,7 +6,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
-import { removeTagged } from './attendance-helpers';
+import { businessDay, removeTagged } from './attendance-helpers';
 import { capture } from './captures';
 import { dayAsShown, pickDay, pickTime, timeAsShown } from './date-time-fields';
 import { api } from './hub-api';
@@ -67,12 +67,6 @@ async function everyWayOutAsks(page: Page, window: Locator, testid: string, kept
     await expect(window, way).toBeVisible();
     await kept();
   }
-}
-
-/** The day `iso` falls on, on the business's clock (`YYYY-MM-DD`). */
-function businessDay(iso: string): string {
-  const zone = psql("select timezone from base_hub where slug = 'a'") || 'Europe/Madrid';
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
 }
 
 test('SALE-F20: a reason typed in «Void «<item>»» asks before the sheet closes, and the dish stays on the check', async ({ page }) => {

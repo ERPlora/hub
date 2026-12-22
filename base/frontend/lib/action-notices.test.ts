@@ -254,7 +254,7 @@ describe('useHubActionNotices: «You cannot issue invoices yet»', () => {
     await s.setupStatus(status([legal({ title: 'Your business details', actionable: false })]));
     expect(notice('base.blocking')).toMatchObject({
       title: 'You cannot issue invoices yet',
-      body: 'No ticket or invoice can be issued until this is set up: Your business details. An administrator has to set this up.',
+      body: 'No receipt or invoice can be issued until this is set up: Your business details. An administrator has to set this up.',
     });
   });
 });

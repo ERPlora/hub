@@ -9,6 +9,7 @@ from django.core.mail.backends.locmem import EmailBackend
 
 from apps.invoice.models import InvoiceEmail
 from apps.invoice.tests.conftest import A, run
+from base import business_mail
 from base.models import Hub
 from base.tenancy.context import current_alias
 
@@ -17,6 +18,8 @@ LIST = "invoice.email.list"
 OWNER = "olga@example.com"
 #: Two people of the business, who forward what ERPlora's address sends them.
 ANA, LUIS = "ana@example.com", "luis@example.com"
+#: An address of the business's own, kept by the email inbox.
+CITAS = "citas@salon.example"
 
 
 def owned(email: str = OWNER, scope=A, team: tuple[str, ...] = (ANA, LUIS)) -> None:
@@ -69,3 +72,19 @@ def mail_server_fails(monkeypatch, failure: Exception | None = None) -> None:
         raise failure or smtplib.SMTPServerDisconnected("gone")
 
     monkeypatch.setattr(EmailBackend, "send_messages", refuse)
+
+
+@pytest.fixture
+def mailbox(monkeypatch):
+    """The business's own addresses (EMAIL_INBOX-F20), as the business's mail would answer: who may send from which, and
+    the letters handed to the app that keeps them, or why one was not taken (``refuse``)."""
+    state = {"senders": [business_mail.Sender(CITAS, "email_inbox")], "refuse": "", "sent": []}
+
+    def handed(scope, address, letter, sent_by):
+        if state["refuse"]:
+            raise business_mail.NotSent(state["refuse"])
+        state["sent"].append((scope, address, letter, sent_by))
+
+    monkeypatch.setattr(business_mail, "senders", lambda ctx: list(state["senders"]))
+    monkeypatch.setattr(business_mail, "send_from", handed)
+    return state
