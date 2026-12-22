@@ -345,11 +345,11 @@ def _sync_hub_users(hub: Hub, members: list, left: list[str]) -> None:
 
 
 def _bring_back(hub: Hub, members: list, returned: list[str]) -> None:
-    """Give the ``returned`` people of the photo who have no membership of ``hub`` the one it says: they had entered
-    before they left, so their PIN and their badge open its tills again without entering with their account first."""
+    """Give the ``returned`` people of the photo the membership of ``hub`` it says: they had entered before they left, so
+    their PIN and their badge open its tills again without entering with their account first. Whoever has one already
+    keeps it (the conflicts ignored), also if they are entering with their account at this same moment."""
     roles = {username_for(str(member.user_id)): member.role for member in members}
-    back = get_user_model().objects.filter(username__in=returned).exclude(memberships__host=hub.slug)
-    # Conflicts ignored: they may be entering with their account at this same moment.
+    back = get_user_model().objects.filter(username__in=returned)
     Membership.objects.bulk_create(
         [Membership(user=user, host=hub.slug, role=roles[user.get_username()]) for user in back], ignore_conflicts=True
     )

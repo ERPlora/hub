@@ -93,6 +93,15 @@ class TestBackInTheBusiness:
 
         assert role_of_ana() == "hub_manager"
 
+    def test_they_come_back_too_while_they_work_in_another_business(self, client, ana, credential):
+        Membership.objects.create(user=ana, host=B, role="hub_manager")
+        apply(2, OWNER)
+
+        apply(3, OWNER, ANA)
+
+        assert pin(client, credential.pk, PIN).status_code == 200
+        assert (role_of_ana(), role_of_ana(B)) == ("hub_employee", "hub_manager")
+
     def test_they_can_leave_and_come_back_more_than_once(self, client, credential):
         for version in (2, 4):
             apply(version, OWNER)
