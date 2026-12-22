@@ -16,7 +16,7 @@ from live.operations import get
 from live.outbox import channel_for
 
 from apps.inventory.schemas.fields import ProductRefIn
-from apps.inventory.schemas.products import ProductIn, ProductPatchIn
+from apps.inventory.schemas.products import ProductIn, ProductPatchIn, ProductSoldOutIn
 from apps.inventory.tests.conftest import A, B, HOST, HUB_DB, HUB_DB_COMMITTED, ctx_for, ctx_with
 from apps.tax.models import TaxCategory
 from base.schemas.home import SetupStatusIn, WidgetListIn
@@ -122,7 +122,7 @@ def test_a_manager_is_offered_the_four_panels_followed_live(general):
         "inventory.low_stock_count": ("inventory.stock.get_summary", True, True, "kpi"),
         "inventory.value": ("inventory.stock.get_summary", True, True, "kpi"),
         "inventory.in_stock": ("inventory.stock.get_summary", False, True, "stat"),
-        "inventory.low_stock_products": ("inventory.product.list_low_stock", True, True, "bar-list"),
+        "inventory.low_stock_products": ("inventory.product.list", True, True, "bar-list"),
     }
     # The picker groups them under the app's own name.
     assert {panel["category"] for panel in offered.values()} == {"Inventory"}
@@ -175,6 +175,7 @@ def test_each_panel_paints_its_figure_from_its_own_query(general):
     assert [(row[bars["map"]["label"]], row[bars["map"]["value"]]) for row in rows] == [
         ("Milk", "1.500"),
         ("Coffee", "3.000"),
+        ("Beans", "40.000"),
     ]
 
 
@@ -185,6 +186,32 @@ def test_the_lowest_stock_panel_shows_five_the_one_with_less_first(general):
     bars = panels(ctx_for())["inventory.low_stock_products"]
     rows = answer(bars, ctx_for())["rows"]
     assert [row["name"] for row in rows] == ["Item 0", "Item 1", "Item 2", "Item 3", "Item 4"]
+
+
+@HUB_DB
+def test_the_lowest_stock_panel_shows_the_tracked_products_when_none_is_under_its_threshold(general):
+    create("Water", "WAT", initial_stock="48", low_stock_threshold="12", track_stock=True)
+    create("Soda", "SOD", initial_stock="30", low_stock_threshold="12", track_stock=True)
+    # Sold out by hand is still an active product with its stock.
+    croquettes = create("Croquettes", "CRO", initial_stock="60", low_stock_threshold="12", track_stock=True)
+    get("inventory.product.set_sold_out")(ctx_for(), ProductSoldOutIn(id=croquettes.id, sold_out=True))
+    create("Napkins", "NAP", initial_stock="1", track_stock=False)
+    create("Haircut", "CUT", product_type="service")
+    turn_off(create("Old", "OLD", initial_stock="1", low_stock_threshold="12", track_stock=True))
+    bars = panels(ctx_for())["inventory.low_stock_products"]
+    rows = answer(bars, ctx_for())["rows"]
+    assert [(row["name"], row["stock"]) for row in rows] == [
+        ("Soda", "30.000"),
+        ("Water", "48.000"),
+        ("Croquettes", "60.000"),
+    ]
+
+
+@HUB_DB
+def test_the_lowest_stock_panel_is_empty_only_without_a_tracked_product(general):
+    create("Napkins", "NAP", initial_stock="1", track_stock=False)
+    bars = panels(ctx_for())["inventory.low_stock_products"]
+    assert answer(bars, ctx_for())["rows"] == []
 
 
 @HUB_DB
