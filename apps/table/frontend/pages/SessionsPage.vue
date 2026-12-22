@@ -33,6 +33,7 @@ import type { SessionListIn, SessionOut, SessionStatus } from '../operations/ses
 import type { SettingsOut } from '../operations/settings';
 import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 
 const tabs = useAppTabs('table');
 
@@ -177,7 +178,7 @@ const actions = computed<DataTableAction<SessionOut>[]>(() => [
 
 const target = ref<SessionOut | null>(null);
 const detailOpen = ref(false);
-const restoreOpen = ref(false);
+const { open: restoreOpen, mounted: restoreMounted, dismissed: restoreDismissed } = useWindowMount();
 const closeOpen = ref(false);
 const deleteOpen = ref(false);
 const close = useCommand('table.session.close');
@@ -292,9 +293,10 @@ async function confirmDelete(): Promise<void> {
       :now="now"
     />
     <RestoreModal
-      v-if="restoreOpen"
+      v-if="restoreMounted"
       v-model:open="restoreOpen"
       :session="target"
+      @did-dismiss="restoreDismissed"
     />
     <ConfirmDialog
       v-model:open="closeOpen"

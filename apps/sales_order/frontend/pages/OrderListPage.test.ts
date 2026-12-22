@@ -6,6 +6,7 @@ import type { Component } from 'vue';
 
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
+import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
 import { flush, mountSalesOrder, orderOut, orderRow, page, VIEWER } from '../__tests__/mount-sales-order';
 import OrderListPage from './OrderListPage.vue';
 
@@ -56,6 +57,17 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     await s.result('sales_order.order.get', orderOut());
     expect(s.wrapper.findComponent(OrderViewModal).props()).toMatchObject({ open: true, orderId: 'o142' });
     expect(s.params('sales_order.order.get')).toEqual([{ id: 'o142' }]);
+  });
+
+  it('an order’s window is out of the page while closed, and leaves only once it has closed, also to deliver it', async () => {
+    const s = await setup({ answers: { '/api/sales_order/orders/detail': [200, orderOut()] } });
+    expect(s.wrapper.findComponent(OrderViewModal).exists()).toBe(false);
+    await s.act('view');
+    await expectClosedBeforeLeaving(s.wrapper, OrderViewModal, () => s.wrapper.get('[data-testid="sales-order-view-close"]').trigger('click'));
+    await s.act('view');
+    await expectClosedBeforeLeaving(s.wrapper, OrderViewModal, () => s.wrapper.findComponent(OrderViewModal).vm.$emit('deliver', orderOut()));
+    await flush();
+    expect(s.wrapper.findComponent(DeliverModal).props('open')).toBe(true);
   });
 
   it('repeats an order or changes a pending one on the new order’s screen', async () => {
