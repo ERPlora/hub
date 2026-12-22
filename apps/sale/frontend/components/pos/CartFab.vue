@@ -2,7 +2,7 @@
 // The phone's cart button, at the bottom right of the catalogue (the grid keeps room for it): a round
 // cart while the check is empty; with items, a pill with the total the server works out and a badge
 // with how many. Its name says both («Open cart, 3 items, total €12.50»). It opens the cart drawer.
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonBadge, IonFab, IonFabButton } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -30,12 +30,12 @@ const label = computed(() => {
     vertical="bottom"
   >
     <ion-fab-button
+      v-native-aria="{ 'aria-label': label, 'aria-expanded': expanded ? 'true' : 'false' }"
       class="pos-fab__button"
       :style="{ width: count > 0 ? 'max-content' : undefined, minWidth: count > 0 ? '8rem' : undefined }"
       data-testid="pos-cart-fab"
       aria-controls="pos-cart-drawer"
-      :aria-expanded="expanded ? 'true' : 'false'"
-      :aria-label="label"
+      :title="label"
       :data-has-items="count > 0 ? 'true' : undefined"
       @click="emit('open')"
     >
