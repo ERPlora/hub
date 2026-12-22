@@ -4,7 +4,7 @@
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { click, ionValue, mountInvoice } from '../__tests__/mount-invoice';
+import { click, errorFrame, ionValue, mountInvoice, settle } from '../__tests__/mount-invoice';
 import QuoteNumberingModal from './QuoteNumberingModal.vue';
 
 const OP = 'invoice.quote_numbering.get';
@@ -87,6 +87,19 @@ describe('QuoteNumberingModal', () => {
     await click(s.submit());
     expect(s.field('format-other').errorText).toBe(refusal);
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
+  });
+
+  it('a numbering that could not be read is said while it is not read, whatever is typed: it is why Save stays grey', async () => {
+    const m = await mountInvoice(QuoteNumberingModal, { props: { open: true } });
+    await m.live();
+    m.net.lastStream().push(errorFrame(m.subId(OP), 'boom'));
+    await settle();
+    const prefix = m.inDoc('quote-numbering-prefix') as HTMLElement;
+    prefix.dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(prefix, 'OF', 'ionInput');
+    expect(m.find('quote-numbering-load-error').text()).toBe('Could not read the quote numbering');
+    await m.result(OP, NUMBERING);
+    expect(m.find('quote-numbering-load-error').exists()).toBe(false);
   });
 });
 

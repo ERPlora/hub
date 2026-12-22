@@ -8,6 +8,9 @@ name: test
 # reports_runner/). frontend, vitest and smoke wait for select too, which skips them on a working branch that changes only the
 # server's own files, and screens on one that changes no interface, as on main, pre and the merge queue. The job `test`
 # waits for them all: called as the job `test`, its check is "test / test", the one main and pre require.
+# Every job but python, smoke and screens asks for ubuntu-latest, a label GitHub's machines and ERPlora's self-hosted
+# runners both carry: whichever is free first takes it, and without the self-hosted runners everything runs on GitHub's
+# (tests/test_ci_runners.py).
 
 on:
   workflow_call:
@@ -39,7 +42,7 @@ jobs:
   # never reads; the merge queue, main and pre give no base, so they run them. And the groups of apps whose screens the text
   # walk measures (scripts/affected_screens.py): none without a base.
   select:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
@@ -73,6 +76,7 @@ jobs:
   # needs them all.
   python:
     needs: [select]
+    # Only on GitHub's machines: a shard reaches 10 GB, more than a self-hosted runner gives a job.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -179,7 +183,7 @@ jobs:
   frontend:
     needs: [select]
     if: ${{ needs.select.outputs.frontend == 'true' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
@@ -208,7 +212,7 @@ jobs:
   vitest:
     needs: [select]
     if: ${{ needs.select.outputs.frontend == 'true' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -256,7 +260,7 @@ jobs:
         run: bash .github/scripts/test-shard.sh vitest "$SHARD_INDEX" "$SHARD_TOTAL" 20
 
   scripts:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
@@ -288,6 +292,7 @@ jobs:
   smoke:
     needs: [select]
     if: ${{ needs.select.outputs.frontend == 'true' }}
+    # Only on GitHub's machines: its cap was measured there, and a self-hosted runner shared with other work overruns it.
     runs-on: ubuntu-24.04
     # Measured from 14 min 12 s to 16 min 34 s a run, the stack included: twice the slowest, as GitHub's runners vary
     # that much on the same commit. A spec that enters measures it again.
@@ -358,6 +363,7 @@ jobs:
   screens:
     needs: [select]
     if: ${{ needs.select.outputs.screens != '[]' }}
+    # Only on GitHub's machines, like the smoke: its cap was measured there.
     runs-on: ubuntu-24.04
     timeout-minutes: 34
     strategy:
@@ -397,7 +403,7 @@ jobs:
   # with the libraries of its image, so its tests run in it, apart from the Hub's suite. reports-runner.yml builds and
   # pushes its image.
   reports_runner:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
@@ -421,7 +427,7 @@ jobs:
   test:
     needs: [select, python, frontend, vitest, scripts, smoke, screens, reports_runner]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read

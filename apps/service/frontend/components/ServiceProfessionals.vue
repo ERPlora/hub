@@ -10,11 +10,11 @@
 // loading; a list that cannot be read says so, with the reason and «Retry». «Assign» and a row's «Save» wait in grey
 // until the business answers its money, the one an own price is read in (hub#946); «Editing service» says it, with
 // «Retry», if that read fails.
-import { Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonToggle } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money, useBusinessMoney } from '../lib/format';
@@ -50,6 +50,7 @@ const assign = useCommand('service.assignment.assign');
 const update = useCommand('service.assignment.update');
 const remove = useCommand('service.assignment.remove');
 const failure = ref<ApiError | null>(null);
+const { showsError } = useFormRefusal(useTemplateRef('section'), failure);
 
 const newcomer = ref<{ member: ComboOption | null; minutes: string; price: string }>({ member: null, minutes: '', price: '' });
 const drafts = ref<Record<string, Draft>>({});
@@ -144,6 +145,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
 
 <template>
   <section
+    ref="section"
     class="service-professionals"
     data-testid="service-professionals"
   >
@@ -151,7 +153,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
       {{ $t('service.professionals.title') }}
     </h3>
     <InlineFeedback
-      v-if="failure"
+      v-if="failure && showsError"
       tone="danger"
       data-testid="service-professionals-error"
       :heading="t('service.professionals.error')"

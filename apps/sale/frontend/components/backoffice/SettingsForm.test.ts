@@ -204,14 +204,15 @@ describe('SettingsForm: saving', () => {
       expect([s.notice(), s.says('max_discount_percent'), s.says('receipt_marketing_url')]).toEqual([true, DISCOUNT, LINK]);
     });
 
-    it('a failure the server did not word says «Could not save settings.» alone, and a change does not take it away', async () => {
+    it('a failure the server did not word says «Could not save settings.» alone, until something changes', async () => {
       const s = await setup();
       await s.show(SETTINGS);
       s.answer(500, { error: { code: 'internal_error', message: 'Traceback (most recent call last)' } });
       await s.toggle('require_customer', true);
       await click(s.save());
-      await s.toggle('allow_card', false);
       expect(s.text('sale-settings-save-error')).toBe('Could not save settings.');
+      await s.toggle('allow_card', false);
+      expect(s.find('sale-settings-save-error').exists()).toBe(false);
     });
   });
 });

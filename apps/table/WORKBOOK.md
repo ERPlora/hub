@@ -493,7 +493,7 @@ rojo no puede llegar antes que el ámbar.», bajo «Aviso rojo (minutos)», que 
 los dos avisos. El motivo de un campo sale una
 sola vez, junto al campo: el aviso de encima de «Guardar» no lo repite. El aviso se quita en cuanto se
 cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si al guardar otra
-vez se rechaza. Un aviso que no es de ningún campo se queda hasta que se vuelve a guardar.
+vez se rechaza. Un aviso que no es de ningún campo se quita con el primer cambio.
 Implicados: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 Ver cómo está la sala
@@ -772,7 +772,8 @@ Pantalla: Sesiones
 Pasos:
 1. Abre **Mesas → Sesiones**: arranca en «Abiertas», las más recientes primero.
 2. «Cerradas» enseña las cerradas con «Cobrado» (en la moneda en que se cobró: la del negocio) y
-   «Cierre»; «Todas», también las trasladadas, fusionadas y aparcadas.
+   «Cierre»; «Todas», también las trasladadas, fusionadas y aparcadas. La pestaña elegida va en la dirección,
+   como la búsqueda y los filtros: al recargar, volver atrás o abrir el enlace, la lista sale igual.
 3. Filtra por zona, camarero o estado, o busca por número de mesa. El camarero sale por su nombre o, si no
    tiene ninguno, por lo que va antes de la @ de su correo, también en las cuentas de antes, y no se le
    busca por su correo.
@@ -1306,8 +1307,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   - En las ventanas de zona y de mesa, el motivo de un campo se quita al corregir ese campo aunque otro campo
     diga lo mismo (hub#888).
   - En Ajustes, lo que se cambia mientras se guarda se queda por guardar (hub#914); el aviso y los motivos
-    siguen las reglas de las ventanas de formulario, y un rechazo sin campo se queda hasta el siguiente
-    intento (hub#854); en el móvil cabe entera en español y en inglés: la frase larga del interruptor parte en
+    siguen las reglas de las ventanas de formulario, y un rechazo sin campo se quita con el primer
+    cambio (hub#854); en el móvil cabe entera en español y en inglés: la frase larga del interruptor parte en
     dos líneas y «Guardar» se ve completo al final (hub#866).
 - **Administrador de Django con CRUD completo** (PLAN §17): zonas, mesas, cuentas de mesa,
   recorrido, retenciones y ajustes; ids y fechas en solo lectura. Lo que guarda no pasa por las

@@ -20,7 +20,7 @@ const OWN_REASON = /^[a-z][\w-]*(?:-error|[a-z]Error)$/;
 /** What a field of a component marks itself with: the reason under it, or being invalid. */
 const MARKS = ['error-text', 'aria-invalid'];
 /** The events of a field that say its value changed; leaving a field changes nothing. */
-const CHANGES = /^(?:ion-?input|ion-?change|input|change|update:.+)$/i;
+export const CHANGES = /^(?:ion-?input|ion-?change|input|change|update:.+)$/i;
 const DIRECTIVE = 7;
 
 type Nodes = NonNullable<ReturnType<typeof readWhole>>['template']['nodes'];
@@ -69,7 +69,7 @@ function liveNames(nodes: Nodes, script: string): Set<string> {
 }
 
 /** Every name `expression` reads, followed through the computed values and the script's own functions it reaches. */
-function reads(expression: string, script: string, held: ReadonlySet<string>): Set<string> {
+export function reads(expression: string, script: string, held: ReadonlySet<string>): Set<string> {
   const derived = derivedValues(script);
   const own = ownFunctions(script);
   const found = new Set<string>();
@@ -91,7 +91,7 @@ function reads(expression: string, script: string, held: ReadonlySet<string>): S
 
 /** The refs of `held` a change of a field writes: in a watch of anything but the window's opening, or in the handler of
  *  a field's change, inline or in the script's functions it calls. */
-function writtenOnAChange(script: string, nodes: Nodes, held: ReadonlySet<string>): Set<string> {
+export function writtenOnAChange(script: string, nodes: Nodes, held: ReadonlySet<string>): Set<string> {
   const own = ownFunctions(script);
   const texts: string[] = [];
   const seen = new Set<string>();

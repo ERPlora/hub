@@ -1,15 +1,9 @@
 <script setup lang="ts">
-// WHATSAPP_INBOX-F29 «Create a template and send it for review» and F30 «Edit a template», from Settings →
-// «Meta templates» (the old module's panel): Name (lowercase, numbers and underscores; it never changes),
-// Language, Category (Utility or Marketing), Header — a text, or a photo, a video or a document whose file is
-// kept in the business's files at once (`whatsapp_inbox.template_sample.upload`, checked here first by type and
-// size), shown with its thumbnail (`HeaderFilePreview`), and goes with the template to Meta's review —, Text with an «Example» box per variable it uses, Footer
-// and up to 10 buttons — quick replies together, at most 2 links (https://) and 1 call (+34…). New sends
-// `whatsapp_inbox.template.create`; Edit sends the whole content with `whatsapp_inbox.template.update` (what
-// Meta has, or the changes still on their way), with its verdict and reason on top; the category only changes
-// while Meta has not approved it. One key per save, kept until the Hub takes it: pressing again never
-// registers it twice. The dialog closes when the Hub kept it (Meta's answer comes back live in the table);
-// a refusal stays in it with what was typed.
+// «New template» and «Edit template» of Meta (WHATSAPP_INBOX-F29 and F30). A new one is sent for review; an edit sends
+// the whole content again. The header's file is kept in the business's files as soon as it is chosen, checked here
+// first by type and size. One key per save, kept until the Hub takes it: pressing again never registers it twice. The
+// dialog closes when the Hub kept it (Meta's answer comes back live in the table); a refusal stays in it with what was
+// typed.
 import { FilePicker, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
@@ -330,6 +324,7 @@ const canDismiss = useUnsavedFormOnOpen(ID, form, open);
     :cancel-label="$t('whatsapp_inbox.cancel')"
     :pending="pending"
     :error="error"
+    :ranges="[['name', 'language']]"
     :submit-disabled="!complete"
     @submit="save"
   >
@@ -384,12 +379,15 @@ const canDismiss = useUnsavedFormOnOpen(ID, form, open);
           </div>
           <ion-select
             :data-testid="`${ID}-language`"
+            name="language"
             :value="form.language"
             :label="$t('whatsapp_inbox.templates.editor.language')"
             label-placement="floating"
             fill="outline"
             mode="md"
             interface="popover"
+            :error-text="fieldErrors.language"
+            :class="{ 'ion-invalid': !!fieldErrors.language, 'ion-touched': !!fieldErrors.language }"
             @ion-change="set('language', text($event.detail.value))"
           >
             <ion-select-option

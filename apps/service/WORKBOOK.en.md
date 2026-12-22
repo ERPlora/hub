@@ -506,7 +506,7 @@ Involved: APPOINTMENT-F01, SALE-F01, ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRI
 WHATSAPP_INBOX-F21, INVOICE-F47
 
 ### SERVICE-F11 Change the Services settings
-<!-- from WORKBOOK.md sha256:594bcf5b4df7 -->
+<!-- from WORKBOOK.md sha256:3919f9f5db86 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -524,7 +524,7 @@ price or the duration of each service.
 If it fails: the reason below the field, once (a duration of 0, a tax category that does not exist): the
 notice "The settings could not be saved." above "Save" does not repeat it. As in the form windows, the notice goes as soon as something is changed and
 a field's reason as soon as that field is corrected; both come back if the next try is refused too. A
-refusal that names no field stays until the next try.
+refusal that names no field goes with the first change.
 Involved: SERVICE-F01, SERVICE-F06, ONLINE_BOOKING-F01
 
 ### SERVICE-F12 Create a voucher
@@ -663,7 +663,7 @@ at the same time, the void waits and gets the real reason.
 Involved: SERVICE-F16, SALE-F28, SALE-F32, BASE-F119
 
 ### SERVICE-F18 Give sessions, extend the expiry or correct the balance
-<!-- from WORKBOOK.md sha256:c1e5e89a1bb1 -->
+<!-- from WORKBOOK.md sha256:76dd970dd62f -->
 Status: done
 Actor: manager, assistant
 Screen: Packages
@@ -672,7 +672,8 @@ Steps:
 2. Choose **Add sessions** or **Remove sessions** and how many (up to 100; removing, up to the ones it has
    left), and/or "Days to extend" (up to 366).
 3. Type the Reason and check how it is left, for example "After the adjustment: 4 sessions left · expires
-   12/31/2026" ("1 session left").
+   12/31/2026" ("1 session left"). Removing more sessions than it has left shows no balance, and tapping
+   **Adjust** says "You cannot take away more sessions than the customer has left.".
 4. Tap **Adjust**.
 In: the purchase, the quantities and the reason.
 Out: a separate movement with who, when, how much and why (`service.grant.adjusted`), which shows in
@@ -682,6 +683,7 @@ price (SERVICE-F24).
 If it fails: "Say why this voucher is being adjusted…", "Add or remove at least one session, or add at
 least one day.", "You cannot take away more sessions than the customer has left.", "That voucher has no
 session limit…", "That voucher never expires…" or "That voucher was already voided.". The reason of a field goes as soon as that field is corrected, even if another one says the same.
+What is said on top of the window goes with the first change.
 Involved: SERVICE-F16, SERVICE-F20
 
 ### SERVICE-F19 See a voucher's movements

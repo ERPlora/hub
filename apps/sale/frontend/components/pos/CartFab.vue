@@ -49,14 +49,16 @@ const label = computed(() => {
         class="pos-fab__total"
         data-testid="pos-cart-fab-total"
       >{{ totalText }}</span>
-      <ion-badge
-        v-if="count > 0"
-        class="pos-fab__count"
-        data-testid="pos-cart-fab-count"
-      >
-        {{ count }}
-      </ion-badge>
     </ion-fab-button>
+    <!-- Beside the button, not inside: Ionic's round button clips whatever hangs over its corner. -->
+    <ion-badge
+      v-if="count > 0"
+      class="pos-fab__count"
+      data-testid="pos-cart-fab-count"
+      aria-hidden="true"
+    >
+      {{ count }}
+    </ion-badge>
   </ion-fab>
 </template>
 
@@ -77,7 +79,6 @@ const label = computed(() => {
   font-size: 1.5rem;
   --border-radius: 999px;
   --box-shadow: var(--ep-shadow-pop);
-  --overflow: visible;
 }
 .pos-fab__button::part(native) {
   display: inline-flex;
@@ -113,5 +114,6 @@ const label = computed(() => {
   color: var(--ion-color-primary);
   background: var(--ion-card-background);
   border: 1px solid var(--ion-color-primary);
+  pointer-events: none;
 }
 </style>

@@ -17,7 +17,9 @@ import { FormModal, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
+
+import { refusedWith } from '../../../../base/frontend/lib/file-refusal';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useLocale, useT } from '../composables/useT';
@@ -56,7 +58,7 @@ const step = ref<Step>('main');
 const checkId = ref<string | null>(null);
 const customer = ref<CustomerSnapshot | null>(null);
 const choosingCustomer = ref(false);
-const failure = ref('');
+const refusal = shallowRef<ApiError | null>(null);
 /** Seated, but Customers could not put the customer picked on the check (TABLE-F32). */
 const warning = ref('');
 const marked = ref<string[]>([]);
@@ -114,12 +116,15 @@ watch(
     step.value = asksParty.value ? 'party' : 'main';
     checkId.value = props.table && props.table.checks.length === 1 ? props.table.checks[0].id : null;
     customer.value = null;
-    failure.value = '';
+    refusal.value = null;
     warning.value = '';
     marked.value = [];
   },
   { immediate: true },
 );
+
+// What was refused in one step says nothing of the next.
+watch([step, checkId], () => (refusal.value = null));
 
 const since = computed(() => {
   if (!check.value) return '';
@@ -140,17 +145,16 @@ const checkCustomer = computed<CustomerSnapshot | null>(() =>
     : null,
 );
 
-function refused(error: unknown): void {
-  const apiError = error as ApiError | null;
-  failure.value = apiError?.code === 'table.table_not_available' ? t('table.floor.taken') : (apiError?.message ?? t('table.sheet.error'));
-}
+const said = computed(() =>
+  refusedWith(refusal.value, refusal.value?.code === 'table.table_not_available' ? t('table.floor.taken') : refusal.value?.message || t('table.sheet.error')),
+);
 
 async function attempt(work: () => Promise<unknown>, done = true): Promise<boolean> {
-  failure.value = '';
+  refusal.value = null;
   try {
     await work();
   } catch (error) {
-    refused(error);
+    refusal.value = error as ApiError;
     return false;
   }
   if (done) open.value = false;
@@ -161,7 +165,7 @@ async function seatWith(guests: number | null): Promise<void> {
   const table = props.table;
   if (!table) return;
   const picked = customer.value;
-  failure.value = '';
+  refusal.value = null;
   try {
     const seated = await seat.run({
       table_id: table.id,
@@ -175,7 +179,7 @@ async function seatWith(guests: number | null): Promise<void> {
       return;
     }
   } catch (error) {
-    refused(error);
+    refusal.value = error as ApiError;
     return;
   }
   open.value = false;
@@ -257,15 +261,9 @@ function splitCheck(): void {
     testid="table-sheet"
     :title="title"
     :pending="pending"
+    :error="said"
   >
     <template v-if="table">
-      <InlineFeedback
-        v-if="failure"
-        tone="danger"
-        data-testid="table-sheet-error"
-      >
-        {{ failure }}
-      </InlineFeedback>
       <InlineFeedback
         v-if="warning"
         tone="warning"

@@ -21,6 +21,7 @@
 // Captured in three sizes.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { login } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A, SAAS } from './stack';
@@ -153,7 +154,7 @@ test('WHATSAPP_INBOX-F01: «Connect WhatsApp» opens Meta’s window, erplora.co
 
   // «Your number» says it at once, without reloading.
   await expect(number(page).locator('[data-testid=whatsapp-inbox-number-done]')).toHaveText(
-    `WhatsApp connected: ${SHOWN_NUMBER} (${SHOWN_NAME}).`,
+    `WhatsApp connected: ${formatPhone(SHOWN_NUMBER)} (${SHOWN_NAME}).`,
   );
   await expect(number(page)).toContainText('Connected');
   await expect(connectButton(page)).toHaveCount(0);
@@ -230,7 +231,7 @@ test('WHATSAPP_INBOX-F02: the inbox’s notice leads to «Reconnect», which ope
   expect((await connected).status()).toBe(200);
   expect((await graphCalls()).find((call) => call.path === '/oauth/access_token')?.query).toMatchObject({ code: CODE });
   await expect(number(page).locator('[data-testid=whatsapp-inbox-number-done]')).toHaveText(
-    `WhatsApp connected: ${SHOWN_NUMBER} (${SHOWN_NAME}).`,
+    `WhatsApp connected: ${formatPhone(SHOWN_NUMBER)} (${SHOWN_NAME}).`,
   );
   await expect(number(page)).toContainText('Connected');
   await expect(number(page)).not.toContainText('Needs reconnecting');

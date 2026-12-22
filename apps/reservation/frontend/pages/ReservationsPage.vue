@@ -31,10 +31,11 @@ import StepDialog, { type StepKind } from '../components/StepDialog.vue';
 import { useLocale, useT } from '../composables/useT';
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
-import { formatShortDate, formatTime, todayIn } from '../lib/clock';
+import { formatShortDate, formatTime } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import { allows, cancellationNote, type RowAction, shortNote, statusTone } from '../lib/states';
 import type { ReservationOut, ReservationStatus } from '../operations/reservations';
+import { useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
@@ -58,21 +59,18 @@ const wall = useWallNow(() => zone.value);
 const today = wall.today;
 const now = computed(() => wall.now.value.slice(11, 16));
 
-const day = ref(todayIn(FALLBACK_ZONE));
-const dayTouched = ref(false);
-watch(today, (value) => {
-  if (!dayTouched.value) day.value = value;
-});
+/** The day of the book, in the address; today on the business's clock to begin with. */
+const day = useAddressDay('date', () => today.value);
 function setDay(value: string): void {
-  dayTouched.value = true;
   day.value = value;
-  table.goToPage(0);
 }
 
 const figures = useLive('reservation.availability.day', () => ({ date: day.value }));
 const figuresFailed = computed(() => (figures.status.value === 'error' ? (figures.error.value?.message ?? 'error') : null));
 
 const table = useServerTable({ sort: 'starts_at' });
+// Another day starts from the first page, once the address says it, so the table writes over it.
+watch(day, () => table.goToPage(0));
 const filters = ref<DataTableFilters>({});
 /** Under an end of a whole-number filter that holds none, what it cannot be read as (it is not asked for). */
 const filterErrors = computed(() => wholeFilterErrors(filters.value, ['party_size_from', 'party_size_to'], t));

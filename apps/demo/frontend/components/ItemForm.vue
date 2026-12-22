@@ -26,10 +26,10 @@ const props = defineProps<{ error: ApiError | null; pending: boolean; saved: Ite
 useUnsavedScreen(() => Object.keys(changedFields(props.saved, form.value)).length > 0);
 const emit = defineEmits<{ submit: [] }>();
 
-/** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */
-const { fieldErrors: errors, refusedFields } = useFormRefusal(useTemplateRef('itemForm'), () => props.error);
+/** A field's reason goes as soon as that field changes; the others keep theirs, and the banner goes with any change. */
+const { fieldErrors: errors, refusedFields, showsError } = useFormRefusal(useTemplateRef('itemForm'), () => props.error);
 /** A failure that belongs to no field (permission, network…). */
-const failure = computed(() => (props.error && Object.keys(refusedFields.value).length === 0 ? props.error.message : ''));
+const failure = computed(() => (props.error && showsError.value && Object.keys(refusedFields.value).length === 0 ? props.error.message : ''));
 const invalid = (field: keyof ItemFields) => ({ 'ion-invalid': !!errors.value[field], 'ion-touched': !!errors.value[field] });
 
 /** A new model per change: the parent's object is never mutated. */

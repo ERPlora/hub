@@ -212,6 +212,22 @@ describe('TableSheet · an occupied table', () => {
     expect(s.closed()).toBe(false);
   });
 
+  it.each([
+    ['the count changes', 'more'],
+    ['the person goes back', 'back'],
+  ])('a refusal goes when %s', async (_, button) => {
+    const refused = { error: { code: 'table.session_closed', message: 'That check is already closed.' } };
+    const s = await sheet(occupied(), { answers: { '/api/table/sessions/set_guests': [409, refused] } });
+    await click(s.el('action-guests'));
+    await click(s.guest('confirm'));
+    expect(s.el('error')?.textContent).toContain('That check is already closed.');
+    await click(s.guest(button));
+    expect(s.el('error')).toBeNull();
+    if (button === 'back') return;
+    await click(s.guest('confirm'));
+    expect(s.el('error')?.textContent).toContain('That check is already closed.');
+  });
+
   it('Split check moves the lines marked to a new check', async () => {
     const order = {
       id: 'o1',

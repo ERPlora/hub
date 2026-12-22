@@ -17,6 +17,7 @@ import {
   page,
 } from '../__tests__/mount-table';
 import { charged, NOW, sessionRow, SETTINGS, zoneRow } from '../__tests__/tables';
+import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
 import RestoreModal from '../components/RestoreModal.vue';
 import SessionDetailModal from '../components/SessionDetailModal.vue';
 import SessionsPage from './SessionsPage.vue';
@@ -90,6 +91,17 @@ describe('SessionsPage', () => {
     expect(s.cells(0)[0]).toBe('No table (parked)');
   });
 
+  it('the tab goes to the address beside the filters, and a reload or a link opens the list on it', async () => {
+    const s = await setup({ path: '/table/sessions?zone_id=z1' });
+    await s.segment('all');
+    expect(s.router.currentRoute.value.query).toEqual({ zone_id: 'z1', view: 'all' });
+    await s.segment('open');
+    expect(s.router.currentRoute.value.query).toEqual({ zone_id: 'z1' });
+    const again = await setup({ path: '/table/sessions?view=all&status=merged' });
+    expect((again.find('table-sessions-segment').element as HTMLElement & { value?: unknown }).value).toBe('all');
+    expect(again.list()).toEqual([{ status: 'merged', sort: '-opened_at', limit: 50, offset: 0 }]);
+  });
+
   it('«Charged» goes in the currency each check was charged in, never a euro fixed in the app', async () => {
     // flow table-business-currency: a business in Poland charges in złoty; one charged in euros before stays in euros.
     const s = await setup();
@@ -148,6 +160,14 @@ describe('SessionsPage', () => {
     dialog?.vm.$emit('confirm');
     await flush();
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([['/api/table/sessions/delete', { id: 's3' }]]);
+  });
+
+  it('«Seat again» is out of the page while closed, and leaves only once its window has closed', async () => {
+    const s = await setup();
+    await s.show([PARKED]);
+    expect(s.wrapper.findComponent(RestoreModal).exists()).toBe(false);
+    await s.action('restore', PARKED);
+    await expectClosedBeforeLeaving(s.wrapper, RestoreModal, () => s.wrapper.get('[data-testid="table-restore-close"]').trigger('click'));
   });
 
   it.each([

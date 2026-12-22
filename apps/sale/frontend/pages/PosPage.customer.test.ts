@@ -5,8 +5,12 @@ import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, EMPLOYEE, MANAGER, settle } from '../__tests__/mount-sale';
-import { freshEachTest, LUCIA, setup } from '../__tests__/pos-page';
+import { freshEachTest, LUCIA, setup, TWO } from '../__tests__/pos-page';
+import { order } from '../components/pos/__tests__/fixtures';
 import CartHeading from '../components/pos/CartHeading.vue';
+import CheckFollower from '../components/pos/CheckFollower.vue';
+import ParkSheet from '../components/pos/ParkSheet.vue';
+import { CURRENT_CHECK_KEY } from '../composables/pos/useCurrentCheck';
 
 freshEachTest();
 
@@ -102,5 +106,61 @@ describe('PosPage: the customer of the check, followed live', () => {
     await settle();
     expect(toastError).toHaveBeenCalledWith('No se ha podido leer el cliente de la cuenta. Vuelve a elegirlo si la venta lo necesita.');
     expect(shownName(s)).toBeNull();
+  });
+});
+
+describe('PosPage: the check on screen ended elsewhere, the new sale starts without its customer (CUSTOMER-F17)', () => {
+  /** The till with Lucía's check `o1` on screen. */
+  async function luciasCheck() {
+    const s = await setup();
+    await s.addProduct('p1', TWO);
+    await s.chooseCustomer();
+    expect(shownName(s)).toBe('Lucía');
+    return s;
+  }
+  const endedElsewhere = (s: Awaited<ReturnType<typeof setup>>, status: 'completed' | 'voided') =>
+    s.result('sale.order.get', order({ id: 'o1', version: 9, status, lines: [] }), { order_id: 'o1' }, 9);
+
+  it.each(['completed', 'voided'] as const)('a check %s on another device leaves no customer, and the next sale links nobody', async (status) => {
+    const s = await luciasCheck();
+    await endedElsewhere(s, status);
+    await settle();
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBeNull();
+    expect(shownName(s)).toBeNull();
+    const before = s.writes().length;
+    await s.addProduct('p1', order({ ...TWO, id: 'o2' }));
+    expect(s.writes().slice(before).map(([path]) => path)).not.toContain('/api/customer/orders/link');
+  });
+
+  it('a check that no longer exists leaves no customer', async () => {
+    const s = await luciasCheck();
+    s.wrapper.findComponent(CheckFollower).vm.$emit('gone');
+    await settle();
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBeNull();
+    expect(shownName(s)).toBeNull();
+  });
+
+  it('a check closed while the checkout sheet was open leaves no customer once the sheet closes', async () => {
+    const s = await luciasCheck();
+    await click(s.find('pos-charge').element);
+    await endedElsewhere(s, 'completed');
+    expect(shownName(s)).toBe('Lucía');
+    s.wrapper.findComponent({ name: 'CheckoutSheet' }).vm.$emit('update:open', false);
+    await settle();
+    expect(shownName(s)).toBeNull();
+  });
+
+  it('charged whole here, or parked, leaves no customer either', async () => {
+    const paid = await luciasCheck();
+    await click(paid.find('pos-charge').element);
+    paid.wrapper.findComponent({ name: 'CheckoutSheet' }).vm.$emit('charged', { id: 'sale-1' }, []);
+    await settle();
+    expect(shownName(paid)).toBeNull();
+
+    const parked = await luciasCheck();
+    parked.reply(TWO);
+    parked.wrapper.findComponent(ParkSheet).vm.$emit('park', 'Ana');
+    await settle();
+    expect(shownName(parked)).toBeNull();
   });
 });

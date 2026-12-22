@@ -68,7 +68,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
     :submit-label="$t('reservation.availability.blockedForm.submit')"
     :pending="create.pending.value"
     :error="failure"
-    :ranges="[['blocked_from', 'blocked_until']]"
+    :ranges="[['blocked_from', 'blocked_until'], ['date', 'is_full_day', 'blocked_from']]"
     :submit-disabled="!ready"
     @submit="save"
   >
@@ -96,6 +96,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
         />
         <ion-toggle
           data-testid="reservation-blocked-form-is_full_day"
+          name="is_full_day"
           label-placement="end"
           justify="start"
           :checked="wholeDay"

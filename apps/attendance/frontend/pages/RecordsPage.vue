@@ -23,7 +23,7 @@ import {
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 
 import CorrectionModal from '../components/CorrectionModal.vue';
 import HistoryModal from '../components/HistoryModal.vue';
@@ -35,6 +35,7 @@ import { useServerNow } from '../composables/useServerNow';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatHm, liveSeconds, monthBounds, monthLabel, monthOf, recentMonths, timeOfDay } from '../lib/time';
 import type { RecordListIn, RecordOut, RecordStatus } from '../operations';
+import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('attendance');
@@ -45,6 +46,7 @@ const TONE: Record<RecordStatus, StatusPillTone> = { open: 'info', closed: 'neut
 const MONTHS_OFFERED = 49;
 /** People asked at once by the «Person» search: the manager narrows them by typing. */
 const PEOPLE_PAGE = 20;
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 const session = useSession();
 const client = useLiveClient();
@@ -55,14 +57,29 @@ const canCorrect = computed(() => session.can('attendance.correct'));
 
 const zone = useBusinessZone();
 const clock = useClock();
-/** The month the person chose; until then, the business's current one, once it says its zone. */
-const chosenMonth = ref<string | null>(null);
-const month = computed(() => chosenMonth.value ?? monthOf(Date.now(), zone.value));
+/** The month in the address; without one, the business's current one, once it says its zone. */
+const month = useAddressValue('month', { valid: (said) => MONTH.test(said), fallback: () => monthOf(Date.now(), zone.value) });
 const months = computed(() => {
   const offered = recentMonths(monthOf(Date.now(), zone.value), MONTHS_OFFERED);
   return offered.includes(month.value) ? offered : [...offered, month.value];
 });
-const person = ref<ComboOption | null>(null);
+/** Whose days, in the address by id (a manager's filter): named as the filter of people names them. */
+const personId = useAddressValue('person', { valid: (said) => said !== '', fallback: () => '' });
+const names = reactive<Record<string, string>>({});
+const person = computed<ComboOption | null>(() => (team.value && personId.value ? { id: personId.value, label: names[personId.value] ?? '' } : null));
+watch(
+  person,
+  async (shown) => {
+    if (!shown || shown.id in names) return;
+    try {
+      names[shown.id] = (await client.api.call('attendance.person.detail', { id: shown.id })).name;
+    } catch {
+      // Someone the address names that the filter cannot name (gone, or not an id): the list goes back to everyone.
+      personId.value = '';
+    }
+  },
+  { immediate: true },
+);
 const filters = ref<DataTableFilters>({});
 
 /** What the list and the CSV share: the month, the person and the status. */
@@ -71,26 +88,24 @@ const query = computed<Partial<RecordListIn>>(() => ({
   ...(person.value ? { member_id: person.value.id } : {}),
   ...(filters.value.status ? { status: filters.value.status as RecordStatus } : {}),
 }));
-const table = useServerTable({ operation: 'attendance.record.list', sort: '-clock_in_at', filters: () => query.value });
-
-function narrowed(): boolean {
-  return person.value !== null || !!filters.value.status;
-}
+const table = useServerTable({
+  operation: 'attendance.record.list',
+  sort: '-clock_in_at',
+  filters: () => query.value,
+  narrowed: () => person.value !== null || !!filters.value.status,
+});
 
 function setMonth(value: unknown): void {
-  if (typeof value !== 'string' || !value || value === month.value) return;
-  chosenMonth.value = value;
-  table.restart({ narrowed: narrowed() });
+  if (typeof value === 'string') month.value = value;
 }
 
 function setPerson(option: ComboOption | null): void {
-  person.value = option;
-  table.restart({ narrowed: narrowed() });
+  if (option) names[option.id] = option.label;
+  personId.value = option?.id ?? '';
 }
 
 function onFilters(next: DataTableFilters): void {
   filters.value = next;
-  table.restart({ narrowed: narrowed() });
 }
 
 const { data: result, status, error, refresh } = useLiveList(

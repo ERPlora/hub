@@ -2271,6 +2271,7 @@
       "display_name": "Display name",
       "dish_names": "Dishes",
       "document": "Document",
+      "document_number": "Document number",
       "document_type": "Document type",
       "documents_pending": "Documents pending",
       "done": "Done",
