@@ -172,6 +172,13 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await expect(page.locator('[data-testid=ob-preview-business-logo]')).toHaveCount(0);
       await shoot('not-found');
 
+      // A link cut when copied is just as unknown: nothing to check and nothing to retry.
+      await page.goto(`${PAGE}/noexiste123`);
+      const cut = page.locator('[data-testid=ob-personal-error]');
+      await expect(cut).toContainText('Esa reserva no existe o su enlace ya no es válido.');
+      await expect(cut.locator('ion-button')).toHaveCount(0);
+      await shoot('cut-link');
+
       // Empty: nothing of the business is booked online.
       const online = psql(`select string_agg(quote_literal(id::text), ',') from service_service where allow_online_booking`);
       expect(online, 'the cast books online').toContain(who.service.id);
