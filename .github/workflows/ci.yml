@@ -28,5 +28,9 @@ jobs:
     with:
       # An empty string is false in an expression, so the branch's base goes first.
       affected-base: ${{ github.event_name == 'push' && 'origin/main' || '' }}
+      # The self-hosted runners the repository variable TEST_RUNNER names (JSON for runs-on), or GitHub's ubuntu-24.04
+      # when it is empty; a pull request from a fork always runs on GitHub's.
+      runner: >-
+        ${{ github.event.pull_request.head.repo.fork && '"ubuntu-24.04"' || vars.TEST_RUNNER || '"ubuntu-24.04"' }}
     secrets:
       SAAS_READ_KEY: ${{ secrets.SAAS_READ_KEY }}

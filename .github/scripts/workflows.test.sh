@@ -209,8 +209,8 @@ check("test.yml takes the base a branch is compared with, empty by default (the 
 # its runs come with the event merge_group and give no base. `push && 'origin/main' || ''`, because an empty string is
 # false in an expression: `merge_group && '' || 'origin/main'` would always give origin/main.
 check("ci.yml compares a working branch with origin/main, and gives the merge queue no base (the whole suite)",
-      (ci.get("jobs", {}).get("test") or {}).get("with")
-      == {"affected-base": "${{ github.event_name == 'push' && 'origin/main' || '' }}"})
+      ((ci.get("jobs", {}).get("test") or {}).get("with") or {}).get("affected-base")
+      == "${{ github.event_name == 'push' && 'origin/main' || '' }}")
 check("deploy.yml gives test.yml no base, so main and pre run the whole suite before they deploy",
       "with" not in jobs.get("test", {}))
 select_job = tjobs.get("select", {})
