@@ -134,8 +134,8 @@ export async function closeByApi(context: BrowserContext, id: string, counted: n
 }
 
 /** A shirt charged through Sales, in `method` (cash by default). */
-export async function charge(context: BrowserContext, method = 'cash'): Promise<{ id: string; number: string; payments: { id: string }[] }> {
-  const res = await api<{ id: string; number: string; payments: { id: string }[] }>(context, A, 'POST', '/sale/sales', {
+export async function charge(context: BrowserContext, method = 'cash'): Promise<{ id: string; number: string; invoice_number: string; payments: { id: string }[] }> {
+  const res = await api<{ id: string; number: string; invoice_number: string; payments: { id: string }[] }>(context, A, 'POST', '/sale/sales', {
     idempotency_key: `e2e-crf-${stamp()}`,
     lines: [{ product: shirt.sku, quantity: '1' }],
     payments: [{ method }],

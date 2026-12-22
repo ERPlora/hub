@@ -8,11 +8,12 @@ import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, Stat
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, shallowRef } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
+import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { saveCsv } from '../../../../base/frontend/lib/download';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
@@ -37,13 +38,14 @@ const money = useBusinessMoney();
 const zone = useBusinessZone();
 
 const { period, bounds, today, pick } = usePeriod();
-const view = shallowRef<ReportView>('person');
+const view = useAddressChoice('by', REPORT_VIEWS);
 /** The report's own view: «To pay» keeps the last one, which it comes back to. */
-const by = shallowRef<ReportBy>('person');
+const by = shallowRef<ReportBy>(view.value === 'due' ? 'person' : view.value);
+watch(view, (next) => {
+  if (next !== 'due') by.value = next;
+});
 function pickView(value: unknown): void {
-  if (!REPORT_VIEWS.includes(value as ReportView)) return;
-  view.value = value as ReportView;
-  if (value !== 'due') by.value = value as ReportBy;
+  if (REPORT_VIEWS.includes(value as ReportView)) view.value = value as ReportView;
 }
 const owing = computed(() => view.value === 'due');
 

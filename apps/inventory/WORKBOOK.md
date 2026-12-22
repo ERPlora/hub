@@ -881,7 +881,7 @@ Sale: los ajustes, que se aplican desde el siguiente movimiento. Solo avisan a l
 Si falla: «No se pudieron guardar los ajustes.» y el motivo debajo del campo (un umbral vacío o con
 decimales: «Introduce un número entero.»). Como en las ventanas de formulario, el aviso se quita en
 cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el
-siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
+siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio.
 Si con la pestaña abierta entra otra persona sin
 el permiso (relevo de turno), los campos se bloquean, desaparece «Guardar» y sale «No tienes
 permiso para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.».

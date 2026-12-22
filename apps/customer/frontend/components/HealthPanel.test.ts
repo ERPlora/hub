@@ -266,13 +266,13 @@ describe('HealthPanel: editing the data', () => {
       expect([s.says('allergies'), s.says('sensitivity_test_on'), s.marked('sensitivity_test_result')]).toEqual(['', '', false]);
     });
 
-    it('a refusal that names no field stays until the next try: nothing else says it', async () => {
+    it('a refusal that names no field goes as soon as something is typed', async () => {
       const s = await setup(GRANTED);
       await s.click('customer-health-edit');
       s.net.onApi(() => refusal(409, 'customer.health_consent_required', 'Record their permission first to keep health data.'));
       await s.submit();
       await s.wrapper.findComponent(IonTextarea).setValue('Latex');
-      expect(s.wrapper.get('[data-testid="customer-health-failure"]').text()).toContain('Record their permission first to keep health data.');
+      expect(s.has('customer-health-failure')).toBe(false);
     });
   });
 });

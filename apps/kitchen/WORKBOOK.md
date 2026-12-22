@@ -820,7 +820,7 @@ rojo, también («El aviso ámbar tiene que llegar antes que el rojo.», bajo el
 cambió ese, y se quita al corregir cualquiera de los dos). El rechazo sale bajo el
 formulario, con el campo marcado, y lo escrito se queda. Como en las ventanas de formulario, el aviso se quita
 en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el
-siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
+siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio.
 Implicados: KITCHEN-F10, KITCHEN-F16, KITCHEN-F17, KITCHEN-F23, KITCHEN-F27
 
 ### KITCHEN-F27 Cerrar las rondas al cobrar la cuenta entera
@@ -1229,7 +1229,7 @@ Cocina necesita:
   los enseña con un ejemplo (Plancha, 20261014-0012) o sin el hueco.
 - El aviso bajo un campo se quita al corregir ese campo, aunque otro diga lo mismo (hub#888: KITCHEN-F01, F02 y
   F23); en los ajustes, lo que se cambia mientras se guarda se queda por guardar (hub#914) y un rechazo sin campo se
-  queda hasta el siguiente intento (hub#854), en KITCHEN-F26.
+  quita con el primer cambio (hub#854), en KITCHEN-F26.
 - Las marcas del papel (`!! URGENTE !!`, `!! ALERGIA !!`, `*** ALERGIA: GLUTEN ***`, `*** LLEVA: GLUTEN ***`) salen
   en la ayuda entre comillas, y las de asteriscos dichas con palabras, porque la ventana leería los asteriscos como
   negrita; el envío de la ronda es KITCHEN-F18, el papel KITCHEN-F08 y la reimpresión

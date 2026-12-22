@@ -326,7 +326,7 @@ describe('SettingsPage (ATTENDANCE-F04)', () => {
     await settle();
     expect(s.find('attendance-settings-save-error').exists()).toBe(true);
     await ionValue(s.field('auto_close_after_hours'), '12', 'ionInput');
-    expect(s.find('attendance-settings-save-error').exists()).toBe(true);
+    expect(s.find('attendance-settings-save-error').exists()).toBe(false);
     await click(s.field('save'));
     await settle();
     expect([s.sent().length, s.find('attendance-settings-saved').exists(), s.find('attendance-settings-save-error').exists()]).toEqual([1, true, false]);

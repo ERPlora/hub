@@ -28,7 +28,7 @@ import {
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
-import { computed, onMounted, reactive, ref, shallowRef } from 'vue';
+import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 
 import DocumentModal from '../components/document/DocumentModal.vue';
 import ReconnectingNotice from '../components/ReconnectingNotice.vue';
@@ -46,6 +46,7 @@ import { amountFilterErrors, formatMoney, type Money, moneyOf, useBusinessMoney 
 import { refusal } from '../lib/refusal';
 import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
 import type { SaleListIn, SaleRow } from '../operations/sales';
+import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 
@@ -71,7 +72,12 @@ const client = useLiveClient();
 // ── The period: from the hub's business day; a date range of the filters replaces it ────────────
 const day = useBusinessDay();
 onMounted(() => void day.read());
-const period = shallowRef<Period>('today');
+/** A period replaces a date range of the filters: a pick takes the range out of the address with it, and the table
+ *  lets it go. */
+const period = useAddressChoice('period', PERIODS, { alongside: () => ({ date_from: null, date_to: null }) });
+// The day may have turned while the screen was open: asked again once the address says the new period, so its answer
+// never races the pick.
+watch(period, () => void day.read());
 /** The table's filters (its funnel), as typed: the total in euros. A filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 
@@ -85,13 +91,7 @@ const segmentValue = computed(() => (hasDateRange(filters.value) ? undefined : p
 
 function pickPeriod(event: CustomEvent<{ value?: unknown }>): void {
   const value = event.detail.value as Period;
-  if (!PERIODS.includes(value)) return;
-  period.value = value;
-  const dates = ['date_from', 'date_to'];
-  if (dates.some((name) => name in filters.value)) {
-    filters.value = Object.fromEntries(Object.entries(filters.value).filter(([name]) => !dates.includes(name)));
-  }
-  void day.read();
+  if (PERIODS.includes(value)) period.value = value;
 }
 
 // ── The list: the period and the filters travel with every window (at most 100 rows each) ─────────

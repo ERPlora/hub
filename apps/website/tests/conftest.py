@@ -39,6 +39,7 @@ class Person:
     """A person of the team as the platform passes one (a user account), without a database row."""
 
     pk = None
+    email = ""
 
     def __init__(self, name: str = "ana") -> None:
         self.name = name

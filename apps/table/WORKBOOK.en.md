@@ -494,7 +494,7 @@ none is created and it says which ones.
 Involved: TABLE-F02
 
 ### TABLE-F08 Set up the room: guests when seating and time warnings
-<!-- from WORKBOOK.md sha256:81683e2f6fab -->
+<!-- from WORKBOOK.md sha256:9599e4c3ccbe -->
 Status: done
 Actor: administrator
 Screen: Settings
@@ -515,7 +515,7 @@ cannot come before the amber one.", under "Red warning (minutes)", which goes wh
 corrected. A field's reason shows once, next to
 the field: the notice above "Save" does not repeat it. The notice goes as soon as something is changed
 and a field's reason as soon as that field is corrected; both come back if saving again is refused. A
-notice that belongs to no field stays until it is saved again.
+notice that belongs to no field goes with the first change.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is

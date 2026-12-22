@@ -32,7 +32,7 @@ import ParkSheet from '../components/pos/ParkSheet.vue';
 import PosCart from '../components/pos/PosCart.vue';
 import PosCatalog from '../components/pos/PosCatalog.vue';
 import PosLoadState from '../components/pos/PosLoadState.vue';
-import PrebillModal from '../components/pos/PrebillModal.vue';
+import PrebillWindow from '../components/pos/PrebillWindow.vue';
 import ServicePriceSheet from '../components/pos/ServicePriceSheet.vue';
 import StaffPicker from '../components/pos/StaffPicker.vue';
 import TableButton from '../components/pos/TableButton.vue';
@@ -41,18 +41,19 @@ import TablePicker from '../components/pos/TablePicker.vue';
 import { shortTime } from '../components/pos/till';
 import VoidLineSheet from '../components/pos/VoidLineSheet.vue';
 import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
+import { useChargedDocument } from '../composables/pos/useChargedDocument';
 import { useCheckCustomer } from '../composables/pos/useCheckCustomer';
 import { useCheckStaff } from '../composables/pos/useCheckStaff';
 import { useCheckTable } from '../composables/pos/useCheckTable';
 import { useDrawerFocus } from '../composables/pos/useDrawerFocus';
 import { useLinkedCheck } from '../composables/pos/useLinkedCheck';
 import { useStaffNames } from '../composables/pos/useStaffNames';
+import { useStaffPicker } from '../composables/pos/useStaffPicker';
 import { type OpenLine, useTill, type WriteResult } from '../composables/pos/useTill';
 import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useVoidLine } from '../composables/pos/useVoidLine';
 import { useWordsOf } from '../composables/pos/useWordsOf';
 import { useLocale, useT } from '../composables/useT';
-import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
 import type { ProductOut } from '../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../modifier/frontend/operations';
@@ -318,7 +319,7 @@ const { voiding, begin: beginVoid, confirm: voidLine } = useVoidLine({ openSheet
 
 // ── The table of the check (SALE-F19; Tables' operations only) ───────────────────────────────────
 // A check Tables opened for the table goes on the till with the customer already chosen.
-const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, onSeated, sitsAtTable } = useCheckTable({
+const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, tablePickerMounted, tablePickerDismissed, onSeated, sitsAtTable } = useCheckTable({
   orderId: till.orderId,
   open: (id) => {
     till.resume(id);
@@ -327,14 +328,11 @@ const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfChe
 });
 
 // ── Who serves ───────────────────────────────────────────────────────────────────────────────────
-const picking = shallowRef<{ mode: 'check' } | { mode: 'line'; line: OrderLineOut } | null>(null);
-function chooseStaff(choice: { id: string | null; name: string | null }): void {
-  const target = picking.value;
-  picking.value = null;
+const { picking, open: staffOpen, mounted: staffMounted, dismissed: staffDismissed, pick: pickStaff, chosen: chooseStaff } = useStaffPicker((target, choice) => {
   rememberName(choice.id, choice.name);
-  if (target?.mode === 'line') void till.setLineStaff(target.line, choice.id);
+  if (target.mode === 'line') void till.setLineStaff(target.line, choice.id);
   else void serving.choose(choice);
-}
+});
 
 // ── Parking and switching checks ─────────────────────────────────────────────────────────────────
 const parking = shallowRef(false);
@@ -395,10 +393,7 @@ const {
 });
 
 // ── Charging ─────────────────────────────────────────────────────────────────────────────────────
-const documentOpen = shallowRef(false);
-/** The sale the document window shows: a copy when the charge already queued its original for the printer (PRINTING-F07),
- *  and the appointment it charged whole, whose next one the window offers (APPOINTMENT-F17). */
-const shownSale = shallowRef({ saleId: null as string | null, duplicate: false, appointmentId: null as string | null });
+const { documentOpen, shownSale, take: takeSale, show: showDocument } = useChargedDocument();
 
 /** The lines of the check when «Charge» opened the sheet: what a charge of all of them means. */
 let chargingLines: string[] = [];
@@ -450,20 +445,20 @@ async function charge(): Promise<void> {
 
 /**
  * Charged: whole or partial is what the sheet charged (`lineIds`, frozen when it opened; none = the whole check), never
- * the marks now — a live update may have dropped them. Whole: the screen starts afresh. Partial: the check stays with
- * what is left. Either way the sale's document opens; a receipt the charge queued is said, and the screen's is a copy.
+ * the marks now — a live update may have dropped them. Whole: the screen starts afresh, also while the sheet stays open
+ * on a tip that was not saved. Partial: the check stays with what is left.
  */
 function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
   const whole = lineIds.length === 0 || chargingLines.every((id) => lineIds.includes(id));
-  if (whole) {
-    till.release();
-    cartOpen.value = false;
-  } else {
-    marks.value = [];
-  }
-  if (sale.printed?.queued) sayQueued(sale.printed, t);
-  shownSale.value = { saleId: sale.id, duplicate: !!sale.printed?.queued, appointmentId: whole ? sale.appointment_id : null };
-  documentOpen.value = true;
+  if (whole) till.release();
+  else marks.value = [];
+  takeSale(sale, whole);
+}
+
+/** The sheet is done with the sale: its document opens. */
+function onChargeDone(sale: SaleOut): void {
+  if (!till.orderId.value) cartOpen.value = false;
+  showDocument(sale);
 }
 
 function toggleMark(line: OrderLineOut): void {
@@ -583,14 +578,14 @@ onMounted(() => {
             @park="openSheet(() => (parking = true))"
             @close="cartOpen = false"
             @rename="till.rename($event)"
-            @staff="picking = { mode: 'check' }"
+            @staff="pickStaff({ mode: 'check' })"
             @ask-customer="askCustomer"
             @mark="toggleMark"
             @quantity="(line, quantity) => till.setQuantity(line, quantity)"
             @line-discount="openSheet(() => (discounting = $event))"
             @note="openSheet(() => (noting = $event))"
             @gift="till.toggleGift($event)"
-            @line-staff="picking = { mode: 'line', line: $event }"
+            @line-staff="pickStaff({ mode: 'line', line: $event })"
             @void-line="beginVoid"
             @ticket-discount="openSheet(() => (discounting = 'ticket'))"
             @prebill="prebillOpen = true"
@@ -720,37 +715,37 @@ onMounted(() => {
         @choose="leaveCurrent"
       />
       <StaffPicker
-        v-if="picking"
-        :open="!!picking"
+        v-if="staffMounted && picking"
+        v-model:open="staffOpen"
         :mode="picking.mode"
         :current="picking.mode === 'line' ? picking.line.staff_id : staff.id"
-        @update:open="(open) => !open && (picking = null)"
+        @did-dismiss="staffDismissed"
         @choose="chooseStaff"
       />
       <TablePicker
-        v-if="choosingTable"
+        v-if="tablePickerMounted"
         v-model:open="choosingTable"
         :order-id="till.orderId.value"
         :seat="seatOfCheck"
         :parked="parkedOfCheck"
         @seated="onSeated"
         @accepted="resume({ id: $event })"
+        @did-dismiss="tablePickerDismissed"
       />
-      <PrebillModal
-        v-if="prebillOpen && order"
+      <PrebillWindow
         v-model:open="prebillOpen"
         :order="order"
         :customer-name="customerName"
       />
       <CheckoutSheet
-        v-if="order"
         v-model:open="charging"
-        :order-id="order.id"
+        :order-id="order?.id ?? ''"
         :line-ids="marks"
-        :order-version="order.version"
+        :order-version="order?.version ?? 0"
         :customer="customer"
         :staff-id="staff.id"
         @charged="onCharged"
+        @done="onChargeDone"
       />
       <DocumentModal
         v-model:open="documentOpen"

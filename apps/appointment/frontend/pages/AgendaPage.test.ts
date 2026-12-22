@@ -210,6 +210,8 @@ describe('AgendaPage', () => {
   it('filters by status and steps the day', async () => {
     const s = await setup();
     s.toolbar().vm.$emit('update:status', 'pending');
+    // Each pick reaches the address before the next one: nobody taps two controls in the same instant.
+    await settle();
     s.toolbar().vm.$emit('update:day', '2026-12-01');
     await s.reopen();
     expect(s.params(LIST)).toEqual([{ date_from: '2026-12-01', date_to: '2026-12-01', sort: 'start', status: 'pending', limit: 100, offset: 0 }]);
@@ -236,6 +238,7 @@ describe('AgendaPage', () => {
     const grid = s.wrapper.findComponent(DayGrid);
     expect(grid.props()).toMatchObject({ startHour: 9, endHour: 19, slotInterval: 15, lanes: LANES.rows, canBook: true, canMove: true });
     s.toolbar().vm.$emit('update:span', 'week');
+    await settle();
     s.toolbar().vm.$emit('update:day', '2026-10-21');
     await s.reopen();
     expect(s.params(LIST)[0]).toMatchObject({ date_from: '2026-10-19', date_to: '2026-10-25' });

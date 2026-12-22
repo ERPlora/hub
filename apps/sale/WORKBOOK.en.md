@@ -1206,14 +1206,15 @@ charging them is refused ("Services is not active in this business…").
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
-<!-- from WORKBOOK.md sha256:f6aeede6156b -->
+<!-- from WORKBOOK.md sha256:3ab7fca568d1 -->
 Status: done
 Vertical: common
 Actor: employee (the history and the figures of their sales), manager (everyone's)
 Screen: Sales
 Steps:
 1. Open **Sales & POS → Sales**. At the top, the period ("Today" by default, "7 days", "30 days",
-   "All"), counted in the business day.
+   "All"), counted in the business day. The period chosen goes in the address, like the search and the
+   filters: on reloading, going back or opening the link it stays the same.
 2. The period's figures: "Tickets", "Revenue", "Avg. ticket", "VAT", "Discounts" and "Voided". "Revenue"
    and "VAT" already take off what was refunded, and so does the taxable base the assistant gives: a
    refund's tax and base are what its rectifying invoice took off, the same ones Home's income takes off,
@@ -1470,7 +1471,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:eb2c7032b7ac -->
+<!-- from WORKBOOK.md sha256:257b31b6f22b -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1493,8 +1494,8 @@ reads the rest when it opens, also "Send the receipt by email" and "Share the re
 business, not per device.
 If it fails: "Could not save settings." and, if the refusal is of a field, its reason under it. As in the
 form windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
-corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
-try. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
+corrected; both come back if the next try is refused too. A refusal that names no field goes with the first
+change. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
 change these settings. Ask an administrator if you need to." shows. If every payment method the POS
 offers is turned off, it goes back to accepting them all: "Online payment", which is not one of them, does not count as
 a method turned on.
@@ -1605,7 +1606,7 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:1bd79c97485e -->
+<!-- from WORKBOOK.md sha256:1f56d8ffa21c -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -1643,8 +1644,8 @@ amount (through the API or the assistant) does not charge: "This business has no
 charge the sale alone."; if the app is turned on but whoever charges has no permission for its step, "You have no
 permission to add anything to a charge, such as a tip: charge the sale alone.". If the step's app is turned off with the sheet open, the row goes away and it charges without
 it.
-If the sale is charged and the step cannot save its own, the sale stays charged and the sheet says the step's
-notice with "Retry"; the retry uses the same attempt key and never charges twice, and that
+If the sale is charged and the step cannot save its own, the sale stays charged, the check behind is left empty and the
+sheet says the step's notice with "Retry" and "Close": with either, the **Sale document** opens at the end; the retry uses the same attempt key and never charges twice, and that
 same key with another added amount is another charge: "That attempt key was already used for another charge. Open it
 again to charge this one.". In cash, what is tendered that does not cover the total plus what is added does not charge
 and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, such a cash

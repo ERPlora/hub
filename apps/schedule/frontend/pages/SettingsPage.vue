@@ -4,7 +4,7 @@
 // (Monday or Sunday; another stored day is offered too) and «Save» (`schedule.settings.update`) for
 // whoever may change the settings. «Week starts» only shows once the settings were read: a value never
 // read would be the default dressed as the business's choice. A refused save is said above the form.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -48,6 +48,7 @@ const options = computed(() => {
 function choose(value: unknown): void {
   weekStartsOn.value = Number(value);
   saved.value = false;
+  changed();
 }
 
 async function save(): Promise<void> {
@@ -63,9 +64,10 @@ async function save(): Promise<void> {
 
 /** The day's name: ISO 1 = Monday … 7 = Sunday, the catalogue counts Monday = 0. */
 const dayKey = (iso: number): string => `schedule.days.${iso - 1}`;
+const { showsError, changed } = useRefusal(saving.error);
 const saveError = computed(() => {
   const failure = saving.error.value;
-  if (!failure) return '';
+  if (!failure || !showsError.value) return '';
   return Object.values(failure.fields ?? {})[0] ?? failure.message;
 });
 </script>
