@@ -2611,7 +2611,7 @@ Pasos:
   2. Para que vuelva, «Invitar en erplora.com» y se la invita otra vez en «Miembros» del negocio, con su rol (en la
      app instalada, en el navegador del dispositivo; en la de Google Play no está).
   3. Cuando acepta, vuelve a la lista como «Activo», con lo que el negocio guardaba de ella y sin tener que entrar antes
-     con su cuenta: su cara sale en «Cambiar de usuario» y en Acceso del dispositivo compartido, y su PIN y su placa
+     con su cuenta: su cara sale en **Cambiar de usuario** y en **Acceso** del dispositivo compartido, y su PIN y su placa
      siguen valiendo.
 Entra: la invitación en erplora.com.
 Sale: la persona otra vez en el negocio, con su PIN y su placa de antes.

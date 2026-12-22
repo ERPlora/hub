@@ -2705,7 +2705,7 @@ the assistant, if what was said fits several people or none, no card shows and i
 Involved: BASE-F79, BASE-F81
 
 ### BASE-F80 Bring back a person who left the business
-<!-- from WORKBOOK.md sha256:c93640b048f2 -->
+<!-- from WORKBOOK.md sha256:1e303da5c6da -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Staff
@@ -2714,7 +2714,7 @@ Steps:
   2. To bring them back, "Invite on erplora.com" and they are invited again in "Members" of the business, with
      their role (in the installed app, in the device's browser; the Google Play copy does not have it).
   3. When they accept, they are back on the list as "Active", with what the business kept of them and without having to
-     come in with their account first: their face is on "Switch user" and on the shared device's Access page, and their
+     come in with their account first: their face is on **Switch user** and on the shared device's **Access** page, and their
      PIN and their badge still work.
 In: the invitation on erplora.com.
 Out: the person back in the business, with their PIN and their badge from before.
