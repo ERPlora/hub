@@ -2,10 +2,10 @@
 // and its dishes (the supplement with its sign), nothing picked to begin with, a course of one that swaps, a full
 // course that answers, and a button that names the course still short («Elige 1 en «Segundos»») until each
 // required course is complete, then sums the total live. It hands the dishes up; Menus prices them.
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { AllergenCode } from '@erplora/ui/components';
-import { click, mountSale, settle } from '../../__tests__/mount-sale';
+import { click, mountSale, scrolledWhile, settle } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { menuDish as dish, product, refused, saleMenu } from './__tests__/fixtures';
 import ComboSheet from './ComboSheet.vue';
@@ -98,17 +98,13 @@ describe('ComboSheet', () => {
   it('each tap on the button brings the course still short into view: held sideways, a tablet leaves it below the fold', async () => {
     const s = await setup();
     await click(s.inDoc('pos-menu-dish-lentils'));
-    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
-    try {
+    const scrolled = await scrolledWhile(async () => {
       await click(s.inDoc('pos-menu-add'));
       await click(s.inDoc('pos-menu-add'));
-      await settle();
-      const mains = s.inDoc('pos-menu-course-mains');
-      expect(mains?.classList.contains('pos-options__group--missing')).toBe(true);
-      expect(scrolled.mock.contexts).toEqual([mains, mains]);
-    } finally {
-      scrolled.mockRestore();
-    }
+    });
+    const mains = s.inDoc('pos-menu-course-mains');
+    expect(mains?.classList.contains('pos-options__group--missing')).toBe(true);
+    expect(scrolled).toEqual([mains, mains]);
   });
 
   it('sums the total live once each required course is complete and hands the dishes up', async () => {

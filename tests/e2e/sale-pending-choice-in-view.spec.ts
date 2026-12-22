@@ -9,8 +9,8 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { capture } from './captures';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { onTablet } from './login';
+import { cleanMenusAndGroups } from './menu-cleanup';
 import { shown } from './page-on-view';
-import { psql } from './psql';
 import { drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { post } from './service-helpers';
 
@@ -43,20 +43,7 @@ let burger: Product;
 /** The products of each course, by course. */
 const dishes: Record<string, Product[]> = {};
 
-function cleanRun(): void {
-  const combos = "select id from combo_combo where name like 'e2e View Menu %'";
-  const groups = "select id from modifier_modifiergroup where name like 'E2E SPV %'";
-  psql(
-    [
-      `delete from combo_choiceoption where group_id in (select id from combo_choicegroup where combo_id in (${combos}))`,
-      `delete from combo_choicegroup where combo_id in (${combos})`,
-      `delete from combo_combo where id in (${combos})`,
-      `delete from modifier_modifierlink where group_id in (${groups})`,
-      `delete from modifier_modifieroption where group_id in (${groups})`,
-      `delete from modifier_modifiergroup where id in (${groups})`,
-    ].join('; '),
-  );
-}
+const cleanRun = () => cleanMenusAndGroups('e2e View Menu ', 'E2E SPV ');
 
 /** A group of options with six of them, attached to `product`. */
 async function groupOn(context: BrowserContext, product: Product, group: { name: string; min_choices: number; max_choices: number }): Promise<void> {
