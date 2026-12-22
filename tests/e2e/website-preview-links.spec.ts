@@ -80,5 +80,9 @@ test('WEBSITE-F06: the preview carries «Our menus», «Book» and «Chat» as t
   await expect(hero.first()).toHaveAttribute('href', '/p/a/book');
   await expect(preview(page).locator('a[data-ep-chat]')).toHaveAttribute('href', '/chat');
   await expect(preview(page).locator('[data-ep-chat-window]')).toHaveCount(0);
+  // None of them is followed, the round chat button included.
+  for (const link of [bar.locator('[data-ep-menus]'), hero.first(), preview(page).locator('a[data-ep-chat]')]) {
+    await expect(link).toHaveCSS('pointer-events', 'none');
+  }
   await threeShots(page, 'PREVIEW-LINKS', () => preview(page).locator('[data-ep-section="hero"]'), () => showView(page, 'Preview'));
 });
