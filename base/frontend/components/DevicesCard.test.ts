@@ -138,6 +138,9 @@ describe('DevicesCard — name, remove, prune', () => {
     await click('device-name-save');
     expect(wrapper.find('[data-testid="device-name"]').exists()).toBe(true);
     expect(wrapper.get('[data-testid="device-name-error"]').text()).toContain('That name is too long.');
+    wrapper.get('[data-testid="device-name"]').element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'Bar' } }));
+    await flush();
+    expect(wrapper.find('[data-testid="device-name-error"]').exists()).toBe(false);
   });
 
   it('«Remove this device» asks first, with the consequence; «Leave it» changes nothing', async () => {

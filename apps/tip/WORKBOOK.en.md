@@ -112,11 +112,12 @@ set when charging or one of the pool with no ticket; on each row you adjust it o
 day is not distributed.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:24b8f3f443fe -->
+<!-- from WORKBOOK.md sha256:c30e86c159bf -->
 Title "Tips", period ("Today", "7 days", "30 days"), table (Date, Sale, For, Payment method, Amount,
 Status) with the search "Search sale or person…", filters (person, payment method, status), 50 per page; on a
 phone the date and the amount show, and the rest shows when the row opens. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
-distributed). Empty: "No tips yet."; loading: "Loading tips…".
+distributed). Empty: "No tips yet."; loading: "Loading tips…". The period goes in the address, like the search and
+the filters: on reloading, going back or opening the link it stays the same.
 
 ### Tip pooling
 <!-- from WORKBOOK.md sha256:8ee226ff23e3 -->
@@ -126,8 +127,9 @@ waiter's sales for the kitchen. In "Preview" you choose a day and see what each 
 left with; when it adds up, you approve it to fix it, and if something needs correcting, you reopen it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:327351a81373 -->
-At the top, "Rules" and "Preview".
+<!-- from WORKBOOK.md sha256:6ba4f9bb8b2c -->
+At the top, "Rules" and "Preview". The one chosen and the day of the preview go in the address: on reloading, going
+back or opening the link they stay the same.
 
 - **Rules** (TIP-F08, TIP-F09): one row per rule with its name, how it is shared ("By clocked
   hours" or "In equal parts"), the roles of the pool with their points ("Waiter 1 · Kitchen 0.5") and the tip-outs to
@@ -160,8 +162,9 @@ pay" you see what is owed to each person and pay it with "Pay", in cash from the
 "Export" downloads what is shown as CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1f84b75628df -->
-The period ("Today", "7 days", "30 days") and the view, "By person", "By shift" or "To pay" (TIP-F13). At the top,
+<!-- from WORKBOOK.md sha256:4c2d8b299126 -->
+The period ("Today", "7 days", "30 days") and the view, "By person", "By shift" or "To pay" (TIP-F13), which go in
+the address: on reloading, going back or opening the link they stay the same. At the top,
 the period's figures: "Total", "By card", "In cash" and "Other ways", with how many tips they are. Below, one line per
 person (or per clocked working day) with "Tips", "By card", "In cash", "Other ways" and "Total" (on a phone, the
 person, their tips and the total; the rest, when the row opens), and "Export", which downloads what is shown as CSV. "To pay" does not go by period: at the top, "Pending
@@ -260,7 +263,7 @@ the screen shows locked with "You do not have permission to change these setting
 Involved: SALE-F37
 
 ### TIP-F02 Suggest the tip when charging
-<!-- from WORKBOOK.md sha256:6061bb5affbe -->
+<!-- from WORKBOOK.md sha256:86851459d70c -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -287,7 +290,8 @@ person it belongs to (announces: `tip.tip.added`); when splitting, one tip for e
 payment's method.
 If it fails: a negative or unreadable amount is said below its field and it does not charge. If the sale is charged
 and the tip is not saved (the network drops), the sheet says "The sale is charged, but the tip has not been
-saved." with "Retry"; the retry does not duplicate it, and it can also be recorded afterwards (TIP-F03, TIP-F04).
+saved." with "Retry" and "Close", and behind it the check is already empty, as in any charge; the retry does not
+duplicate it, and it can also be recorded afterwards (TIP-F03, TIP-F04).
 When whoever serves has no record in Staff, the tip is saved as "Unassigned" and goes into the distribution or is
 assigned when it is adjusted (TIP-F06).
 Involved: SALE-F39, SALE-F16, CASH_REGISTER-F18

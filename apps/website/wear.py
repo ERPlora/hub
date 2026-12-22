@@ -15,7 +15,7 @@ from django.template.loader import render_to_string
 from django.utils import translation
 from live.context import Scope
 
-from apps.website import app_pages, booking_link, chat_button, menu_link, queries
+from apps.website import chat_button, other_pages, queries
 from apps.website.queries.editor import shown_reviews
 from apps.website.render import site_context
 from base.business import currency_of
@@ -29,7 +29,8 @@ def wear(request: HttpRequest, head: str, *, embed: bool) -> str | None:
     if page is None:
         return None
     language = request.LANGUAGE_CODE
-    chat = app_pages.address(chat_button.PAGE, scope)
+    links = other_pages.links(scope)
+    chat = links.pop("chat")
     context = site_context(
         page["template"],
         page["theme"],
@@ -39,7 +40,7 @@ def wear(request: HttpRequest, head: str, *, embed: bool) -> str | None:
         currency=currency_of(hub.country),
         catalog=page.get("catalog"),
         reviews=shown_reviews(hub.slug, page["content"], page.get("reviews_snapshot")),
-        links={"menus": app_pages.address(menu_link.PAGE, scope), "book": app_pages.address(booking_link.PAGE, scope)},
+        links=links,
     )
     with translation.override(language):
         here = {**chat_button.view(chat, context["site_name"]), "here": True} if chat else {}

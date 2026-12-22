@@ -171,7 +171,9 @@ hora); en una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero 
 y después «Llegó», antes que cortar la hora de un encargo en «Dónde»).
 Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
 confirmación («¿Rechazar el pedido de la mesa 4?»; el de una mesa borrada, «¿Rechazar el pedido de una mesa borrada?»;
-el de un encargo, «¿Rechazar el encargo de Ana García?», o «¿Rechazar el encargo de un cliente borrado?»). Aceptar
+el de un encargo, «¿Rechazar el encargo de Ana García?», o «¿Rechazar el encargo de un cliente borrado?») y dice lo que
+pasa: en el de una mesa, «No entra nada de él en la cuenta de la mesa ni en cocina.»; en un encargo, que no tiene mesa,
+«No se abre ninguna cuenta ni va nada a cocina. El cliente lo verá rechazado.». Aceptar
 un encargo para recoger abre su cuenta para llevar en Ventas, «Ana García · 13:30», y la manda a cocina (ONLINE_ORDER-F10);
 uno a domicilio, su cuenta con la línea «Envío» (ONLINE_ORDER-F15). Se actualiza sola: un pedido nuevo aparece al llegar y uno que decide otro empleado se va.
 
@@ -512,7 +514,8 @@ Pasos:
    («Ana García · 13:30»), con el origen «Pedido online» y el cliente de la ficha; entran las líneas con los precios de
    Ventas y se mandan a cocina como un pedido para llevar («Para llevar»), con ese título. El encargo sale de la lista y
    el cliente lo ve aceptado.
-3. O pulsa **Rechazar** y confirma («¿Rechazar el encargo de Ana García?»): sale de la lista y el cliente lo ve rechazado.
+3. O pulsa **Rechazar** y confirma («¿Rechazar el encargo de Ana García?», con «No se abre ninguna cuenta ni va nada a
+   cocina. El cliente lo verá rechazado.»): sale de la lista y el cliente lo ve rechazado.
 4. Se cobra al recogerlo, en el TPV, como cualquier cuenta: el cobro ya trae al cliente.
 5. Si la ficha del cliente se ha unido a otra en Clientes, el encargo pasa a la ficha que queda, y la cuenta se abre con
    ella. Si se ha borrado, el encargo se acepta igual: la cuenta se abre sin cliente y se titula «Para recoger · 13:30».
@@ -648,8 +651,8 @@ Pasos:
    Quien acepta no necesita el permiso de vender a precio libre: el envío es el de la zona, no lo
    escribe nadie. Por eso tampoco sale en **Empleados › Aprobaciones** como una venta a precio libre suya,
    y para vender a precio libre en el TPV le sigue haciendo falta lo que diga su rol.
-3. O pulsa **Rechazar** y confirma («¿Rechazar el encargo de Ana García?»): sale de la lista y el cliente lo ve
-   rechazado.
+3. O pulsa **Rechazar** y confirma («¿Rechazar el encargo de Ana García?», con «No se abre ninguna cuenta ni va nada a
+   cocina. El cliente lo verá rechazado.»): sale de la lista y el cliente lo ve rechazado.
 4. Quien reparte se lleva la cuenta impresa (la precuenta), con la dirección y el teléfono en la nota del envío, y se
    cobra al entregarlo: de vuelta, en el TPV, como cualquier cuenta; el cobro ya trae al cliente.
 5. Si la ficha del cliente se ha unido a otra en Clientes, el encargo pasa a la que queda, como al recoger. Si se ha

@@ -288,11 +288,13 @@ describe('FlowEditor: the switch, a run by hand, the permissions and an unreadab
     expect(s.find('flow-editor-error').text()).toBe(`It ran and stopped by an error: ${why} Open Permissions and allow what it needs.`);
   });
 
-  it('the notice of a run stopped by an error goes once History resumes that run, not another (FLOW-F24)', async () => {
+  it('the notice of a run stopped by an error stays when the live automation comes again, and goes once History resumes that run, not another (FLOW-F24)', async () => {
     const on = { ...FLOW, enabled: true };
     const s = await setup({ flow: on, initial: fromFlow(on), tab: 'history' }, { '/api/flow/flows/run': [200, { id: 'r1', status: 'failed', error_message: 'Not allowed.' }] });
     mocks.confirm.mockResolvedValue(true);
     await click(s.find('flow-editor-run').element);
+    await settle();
+    await s.wrapper.setProps({ flow: { ...on, version: on.version + 1 } });
     await settle();
     s.wrapper.findComponent(HistoryPanel).vm.$emit('resumed', { id: 'r0', status: 'succeeded' });
     await settle();

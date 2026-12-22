@@ -364,6 +364,15 @@ class Hold(Audited):
     status = models.CharField(
         _("status"), max_length=16, choices=Status, default=Status.HELD
     )
+    # The check whose party spent it: one check spends every hold that painted its table.
+    spent_by = models.ForeignKey(
+        TableSession,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="spent_holds",
+        verbose_name=_("table check"),
+    )
 
     class Meta:
         verbose_name = _("hold")

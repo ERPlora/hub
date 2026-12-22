@@ -21,7 +21,7 @@ import {
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, type WritableComputedRef } from 'vue';
 
 import AwayToday from '../components/AwayToday.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -32,6 +32,7 @@ import { LEAVE_TYPES, REQUEST_STATUSES, requestStatusTone } from '../lib/enums';
 import { dayOfTimeOff, formatDate } from '../lib/format';
 import { memberSearch, remembering } from '../lib/pickers';
 import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/time_off';
+import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('staff');
@@ -50,9 +51,11 @@ const readsEveryReason = computed(() => session.can('staff.view_time_off_detail'
 // ── The lists ──────────────────────────────────────────────────────────────────────────────────
 /** One's own record: who «mine» is, and whether there is a «My time off» at all. */
 const { data: mine } = useLive('staff.member.mine', {});
-/** The view the person picked; until then, «My time off» for whoever reads only their own reasons. */
-const chosen = ref<View | null>(null);
-const view = computed<View>(() => chosen.value ?? (mine.value?.member && !readsEveryReason.value ? 'mine' : 'all'));
+/** The list in the address; without one, «My time off» for whoever reads only their own reasons. */
+const view = useAddressValue('view', {
+  valid: (said) => said === 'all' || (said === 'mine' && !!mine.value?.member),
+  fallback: () => (mine.value?.member && !readsEveryReason.value ? 'mine' : 'all'),
+}) as WritableComputedRef<View>;
 /** The table's filters (its funnel, «All» only): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 const table = useServerTable({ operation: 'staff.time_off.list', sort: '-start_date', filters: () => filterParams(filters.value) });
@@ -79,13 +82,14 @@ const error = computed(() => current.value.error.value);
 const blocked = computed(() => blockingError(error.value));
 const ownId = computed(() => mine.value?.member?.id ?? null);
 
-/** Switching view starts afresh: «My time off» has no search, and its own order (no sort). */
 function setView(event: CustomEvent<{ value?: unknown }>): void {
-  const next: View = event.detail.value === 'mine' ? 'mine' : 'all';
-  if (next === view.value) return;
-  table.search.value = '';
-  chosen.value = next;
+  view.value = event.detail.value === 'mine' ? 'mine' : 'all';
 }
+// Switching view starts afresh: «My time off» has no search, and its own order (no sort). Once the address says the new
+// view, so the table writes over it.
+watch(view, () => {
+  table.search.value = '';
+});
 
 /** Only «All» sorts on the server (`staff.time_off.mine` gives one's own in its own order). */
 const sortable = computed(() => view.value === 'all');

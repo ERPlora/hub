@@ -6,7 +6,7 @@
 // else's change); the rest follows the card, and what is no longer seen is not sent. A group no
 // longer active is still shown on the cards that have it, marked so. Who cannot manage cards only sees.
 // Past 100 groups (tags) a search box shows, read by its hint in the person's language (not «search text»).
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonSearchbar } from '@ionic/vue';
@@ -91,13 +91,15 @@ function toggle(id: string, checked: boolean): void {
   unticked.value = unticked.value.filter((p) => p !== id);
   if (checked && !onCard) ticked.value.push(id);
   if (!checked && onCard) unticked.value.push(id);
+  changed();
 }
 
 const label = (row: { name: string; is_active: boolean }): string =>
   row.is_active ? row.name : t('customer.membership.inactive', { name: row.name });
 
+const { showsError, changed } = useRefusal(() => command.value.error.value);
 const failure = computed(() => {
-  const error = command.value.error.value ?? source.error.value;
+  const error = (showsError.value ? command.value.error.value : null) ?? source.error.value;
   return error && error.code !== 'app_inactive' ? error.message : '';
 });
 
