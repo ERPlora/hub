@@ -50,11 +50,12 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
   afterEach(() => stop());
 
   const onScreen = () => router.currentRoute.value.path;
+  const personBack = () => traverse(router, () => historyBack(router));
 
   it.each(['closed', 'held'] as const)('a window on top (%s): the screen stays, with its address', async (result) => {
     outcome = result;
 
-    await traverse(router, () => router.back());
+    await personBack();
 
     expect(closeTop).toHaveBeenCalledTimes(1);
     expect(onScreen()).toBe('/service/categories');
@@ -62,9 +63,18 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
   });
 
   it('with nothing open goes back as always', async () => {
-    await traverse(router, () => router.back());
+    await personBack();
 
     expect(closeTop).toHaveBeenCalledTimes(1);
+    expect(onScreen()).toBe('/home');
+  });
+
+  it('a step back the page itself takes is not the browser\'s Back: no window closes, and it goes through', async () => {
+    outcome = 'closed';
+
+    await traverse(router, () => router.back());
+
+    expect(closeTop).not.toHaveBeenCalled();
     expect(onScreen()).toBe('/home');
   });
 
@@ -78,7 +88,7 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
   });
 
   it('Forward is not a Back either', async () => {
-    await traverse(router, () => router.back());
+    await personBack();
     outcome = 'closed';
 
     await traverse(router, () => router.forward());
@@ -92,7 +102,7 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
     let keepsTheScreen = true;
     const letGoOfTheScreen = router.beforeEach(() => !keepsTheScreen);
     stop = installBrowserBack(router, { closeTop });
-    await traverse(router, () => router.back());
+    await personBack();
     expect(onScreen()).toBe('/service/categories');
     keepsTheScreen = false;
     outcome = 'closed';
@@ -108,7 +118,7 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
     outcome = 'closed';
     stop();
 
-    await traverse(router, () => router.back());
+    await personBack();
 
     expect(closeTop).not.toHaveBeenCalled();
     expect(onScreen()).toBe('/home');
@@ -146,7 +156,9 @@ describe('hub#3912 — which window takes the browser\'s Back', () => {
   const ionic = (overlay: Element, event: 'willDismiss' | 'willPresent') =>
     overlay.dispatchEvent(new CustomEvent(event, { bubbles: true, composed: true }));
 
-  const pressBack = () => traverse(router, () => router.back());
+  const pressBack = () => traverse(router, () => historyBack(router));
+  /** The step back a window takes when it closes by its own way. */
+  const ownStepBack = () => traverse(router, () => router.back());
   const onScreen = () => router.currentRoute.value.path;
 
   it('the window on top closes and the screen stays', async () => {
@@ -175,9 +187,32 @@ describe('hub#3912 — which window takes the browser\'s Back', () => {
     const modal = present('ion-modal');
     ionic(modal, 'willDismiss');
 
-    await pressBack();
+    await ownStepBack();
 
     expect(modal.dismiss).not.toHaveBeenCalled();
+    expect(onScreen()).toBe('/home');
+  });
+
+  it('a window closing over another takes its own step back: it goes through, and the window under it stays', async () => {
+    // The file picker's sheet over a product's window, closed by the option the person tapped.
+    const below = present('ion-modal');
+    const sheet = present('ion-modal');
+    ionic(sheet, 'willDismiss');
+
+    await ownStepBack();
+
+    expect(below.dismiss).not.toHaveBeenCalled();
+    expect(sheet.dismiss).not.toHaveBeenCalled();
+    expect(onScreen()).toBe('/home');
+  });
+
+  it('a window that has already closed over another takes its own step back: the window under it stays', async () => {
+    // The Hub's files window over a product's window, closed by a tap outside: its step comes once it is gone.
+    const below = present('ion-modal');
+
+    await ownStepBack();
+
+    expect(below.dismiss).not.toHaveBeenCalled();
     expect(onScreen()).toBe('/home');
   });
 

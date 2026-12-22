@@ -3940,7 +3940,9 @@ Pasos:
      carpetas. Lo que el campo no admite sale atenuado y no se puede elegir. Al tocar un archivo la ventana se cierra y
      el archivo queda en el campo como si viniera del dispositivo.
   4. La hoja se cierra con «Cancelar», tocando fuera o con Atrás, y la ventana, con su ✕, tocando fuera o con Atrás: se
-     vuelve a la misma pantalla, sin salir de ella. Si al campo solo le queda una opción, no hay hoja: se abre esa.
+     vuelve a la misma pantalla, sin salir de ella. Si el botón está en una ventana (la de un servicio o un producto),
+     esa ventana sigue abierta, con lo escrito y sin preguntar nada, al elegir una opción y al cerrar la hoja o la
+     ventana. Si al campo solo le queda una opción, no hay hoja: se abre esa.
   5. En un ordenador o en un iPhone no hay hoja: el botón abre el selector de archivos del sistema, como siempre.
 Entra: lo que admite el campo (sus tipos y si acepta varios) y, en «Archivos del Hub», los archivos del negocio.
 Sale: el archivo o los archivos elegidos, en el campo que los pidió; nada se sube ni se guarda hasta que la pantalla lo
