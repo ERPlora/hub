@@ -263,6 +263,16 @@ describe('DayGrid', () => {
     expect(slot.attributes('style')).toBe('top: 1020px; height: 60px;');
   });
 
+  it('a slot of Unassigned, or of who takes no bookings, names no one: it books at that time, the professional to pick', async () => {
+    const namesIn = async (locale: 'en' | 'es') => {
+      const s = await setup([row('a1', 's3', '10:00'), row('a2', null, '11:00')], {}, locale);
+      const slot = (lane: string) => s.wrapper.find(`[data-testid="appointment-grid-slot"][data-lane="${lane}"][data-time="09:00"]`);
+      return ['s3', 'unassigned'].map((lane) => slot(lane).attributes('aria-label'));
+    };
+    expect(await namesIn('es')).toEqual(['Reservar a las 9:00', 'Reservar a las 9:00']);
+    expect(await namesIn('en')).toEqual(['Book at 9:00 AM', 'Book at 9:00 AM']);
+  });
+
   it('shades the hours the business is closed (Schedules) and books none of them', async () => {
     const hours = (over: Partial<DayHours> = {}): DayHours => ({
       date: '2026-10-19',

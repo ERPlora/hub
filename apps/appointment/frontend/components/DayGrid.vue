@@ -218,9 +218,17 @@ function laneBlocks(lane: Lane): Array<{ block: BlockedTimeOut } & Span> {
   return out;
 }
 
+/** Unassigned, and whoever takes no bookings, hand the new appointment no professional: it is picked in the form. */
+const bookable = (lane: Lane): boolean => lane.takesBookings && lane.staffId !== null;
+
+function slotLabel(lane: Lane, minute: number): string {
+  const time = formatTime(hhmm(minute), locale.value);
+  return bookable(lane) ? t('appointment.grid.slot', { staff: lane.name, time }) : t('appointment.grid.slotNoStaff', { time });
+}
+
 function tapSlot(lane: Lane, minute: number, tap: Event): void {
-  const bookable = lane.takesBookings && lane.staffId !== null;
-  emit('slot', { staffId: bookable ? lane.staffId : null, staffName: bookable ? lane.name : '', time: hhmm(minute) }, tap);
+  const named = bookable(lane);
+  emit('slot', { staffId: named ? lane.staffId : null, staffName: named ? lane.name : '', time: hhmm(minute) }, tap);
 }
 
 const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row, props.now);
@@ -342,7 +350,7 @@ const label = (row: AppointmentRow): string =>
               :data-lane="lane.key"
               :data-time="hhmm(minute)"
               :style="px(vertical(minute, step) ?? { top: 0, height: 0 })"
-              :aria-label="t('appointment.grid.slot', { staff: lane.name, time: formatTime(hhmm(minute), locale) })"
+              :aria-label="slotLabel(lane, minute)"
               @click="tapSlot(lane, minute, $event)"
             />
           </template>
