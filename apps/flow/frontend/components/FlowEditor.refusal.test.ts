@@ -78,6 +78,15 @@ describe('FlowEditor: a refused save', () => {
     expect(m.said()).toEqual({});
   });
 
+  it('two steps refused with the same words: the one filled in loses them, the other keeps them', async () => {
+    const CHOOSE = 'Choose what this step does.';
+    const empty = (id: string) => ({ id, kind: 'command' as const, operation: '', params: {} });
+    const m = await refused({ ...CALL_FLOW, steps: [empty('s1'), empty('s2')] }, { 'steps.0.operation': CHOOSE, 'steps.1.operation': CHOOSE });
+    m.wrapper.findComponent(StepNode).vm.$emit('update:step', { ...empty('s1'), operation: 'task.task.create' });
+    await settle();
+    expect(m.said()).toEqual({ 'steps.1.operation': CHOOSE });
+  });
+
   it('moving a step takes away the reasons of the steps, not the one of the list', async () => {
     const m = await refused(TWO_CALLS, { steps: TOO_MANY, 'steps.0.http.url': REASON });
     const group = m.find('flow-editor-steps').element;

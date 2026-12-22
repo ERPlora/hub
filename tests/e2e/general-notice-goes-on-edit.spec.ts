@@ -1,24 +1,33 @@
-// flow: SERVICE-F18, SALE-F14, TABLE-F14 · hub#3322 — the red notice on top of a window, the one no field carries, goes
-// as soon as something in the window changes and comes back if the next try is refused too: typed in a window (a voucher
-// adjusted by more sessions than it has left), on the keypad of a till's sheet, and changed by taps alone in the window
-// of a table. The refused and the corrected window are captured in the three sizes; what the run makes goes after it.
+// flow: SERVICE-F18, SALE-F14, TABLE-F14, FLOW-F09, PRICING-F07 · hub#3322 — the red notice on top of a window, the one no
+// field carries, goes as soon as something in the window changes and comes back if the next try is refused too: typed in
+// a window (a voucher adjusted by more sessions than it has left), on the keypad of a till's sheet, changed by taps alone
+// in the window of a table, and in the editor of an automation. A reason about two fields, said under one of them (a
+// product already priced from that quantity), goes when either changes. The refused and the corrected window are captured
+// in the review sizes; what the run makes goes after it.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { afterADoubleTap } from './click-landing';
+import { newAutomationIn } from './flow-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
+import { cleanPricing, CODE, createProduct, dialog, newList } from './pricing-helpers';
 import { checkWithDish, cleanRoom, cleanTill, dishForTheTill, stamp } from './sale-helpers';
-import { capturedAtSizes, cleanUp, named, ownerPage, post, REVIEW_SIZES, rowAction } from './service-helpers';
+import { capturedAtSizes, cleanUp, named, ownerPage, pick, post, REVIEW_SIZES, rowAction } from './service-helpers';
 import { A } from './stack';
 import { zoneWithTable } from './table-zone';
 
 const RUN = stamp();
 const ROOM = `E2E Notice ${RUN}`;
 
-test.beforeAll(cleanUp);
-test.afterAll(() => {
+function cleanCatalogs(): void {
   cleanUp();
+  cleanPricing();
+}
+
+test.beforeAll(cleanCatalogs);
+test.afterAll(() => {
+  cleanCatalogs();
   cleanRoom(ROOM);
   cleanTill();
 });
@@ -121,6 +130,66 @@ test('TABLE-F14: the guests of a table refused: the notice goes when «+» chang
       send: () => sheet.locator('[data-testid=table-guests-confirm]').click(),
       change: () => sheet.locator('[data-testid=table-guests-more]').click(),
     });
+  } finally {
+    await context.close();
+  }
+});
+
+test('FLOW-F09: an automation refused with two steps to fill in: the box on top goes when one is', async ({ browser }) => {
+  const { context, page } = await ownerPage(browser, '/flow/automations');
+  try {
+    const editor = await newAutomationIn(page, 'en');
+    await editor.locator('[data-testid=flow-editor-name] input').fill(named('Automation'));
+    for (const step of ['s1', 's2']) {
+      await editor.locator('[data-testid=flow-editor-add-command]').click();
+      await expect(editor.locator(`[data-testid=flow-step-action-${step}]`)).toBeVisible();
+    }
+    await refusedUntilChanged(page, 'notice-automation', {
+      notice: editor.locator('[data-testid=flow-editor-error]'),
+      reason: 'Check the highlighted details.',
+      send: () => editor.locator('[data-testid=flow-editor-save]').click(),
+      change: async () => {
+        const action = editor.locator('[data-testid=flow-step-action-s1]');
+        await pick(page, 'flow-step-action-s1', 'task', 'Create a task');
+        await expect(action).not.toHaveClass(/ion-invalid/);
+      },
+    });
+  } finally {
+    await context.close();
+  }
+});
+
+test('PRICING-F07: a product already priced from that quantity: the reason under the quantity goes when the product changes', async ({ browser }) => {
+  const { context, page } = await ownerPage(browser, '/pricing/lists');
+  try {
+    const list = await newList(page, RUN, 'NOTICE');
+    const product = async (word: string, priced: boolean): Promise<{ name: string; sku: string }> => {
+      const [name, sku] = [named(word), `${CODE}-${word.toUpperCase()}${RUN}`];
+      const { id } = await createProduct(context, name, sku, 250);
+      if (priced) await post(context, '/pricing/price_items', { price_list_id: list.id, product_id: id, min_quantity: '1', price: 200 });
+      return { name, sku };
+    };
+    const beer = await product('Beer', true);
+    const cider = await product('Cider', true);
+    const wine = await product('Wine', false);
+
+    await page.goto(`${A}/pricing/lists/${list.id}`);
+    await shown(page).locator('[data-testid=pricing-items-add]').click();
+    const form = dialog(page, 'pricing-item-form');
+    const choose = ({ name, sku }: { name: string; sku: string }) => pick(page, 'pricing-item-form-article', sku, name);
+    const send = () => form.locator('[data-testid=pricing-item-form-submit]').click();
+    await choose(beer);
+    await form.locator('[data-testid=pricing-item-form-price] input').fill('2.70');
+    await refusedUntilChanged(page, 'notice-new-price', {
+      notice: form.locator('[data-testid=pricing-item-form-min_quantity].ion-invalid'),
+      reason: 'That article already has a price in this list from that quantity.',
+      send,
+      change: () => choose(cider),
+    });
+    await choose(wine);
+    await afterADoubleTap(page);
+    await send();
+    await expect(form).toBeHidden();
   } finally {
     await context.close();
   }

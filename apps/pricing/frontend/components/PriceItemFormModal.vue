@@ -119,6 +119,7 @@ const canDismiss = useUnsavedFormOnOpen('pricing-item-form', form, open);
     :submit-label="item ? $t('pricing.items.form.save') : $t('pricing.items.form.add')"
     :pending="pending"
     :error="error"
+    :ranges="[[`${form.kind}_id`, 'min_quantity']]"
     :submit-disabled="!ready"
     @submit="save"
   >

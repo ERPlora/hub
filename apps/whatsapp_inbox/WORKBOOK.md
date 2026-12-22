@@ -851,7 +851,7 @@ erplora.com con su archivo para que la registre en Meta; aviso `whatsapp_inbox.t
 Si falla: lo que Meta no aceptaría se dice debajo de su campo (un nombre con mayúsculas o espacios,
 variables sin numerar en orden o con nombre, una variable sin ejemplo, una variable en la cabecera o
 el pie, más de 60 caracteres en la cabecera o el pie, botones mezclados o de más); el mismo nombre en el
-mismo idioma: «Ya hay una plantilla «…» en ese idioma.». Un archivo que no es del tipo elegido se dice
+mismo idioma: «Ya hay una plantilla «…» en ese idioma.», que se quita al cambiar el nombre o el idioma. Un archivo que no es del tipo elegido se dice
 debajo y no se guarda («Elige una foto JPEG o PNG.», «Elige un vídeo MP4.», «Elige un documento PDF.»), y
 uno que pesa de más también («Este archivo pesa más de 5 MB: elige uno más ligero.»); uno que no cabe en el
 espacio para archivos del plan (lo cuentan juntos los archivos del negocio y los de las cabeceras), como

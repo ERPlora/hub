@@ -261,7 +261,8 @@ Entra: día, desde, hasta, máximo de reservas, máximo de comensales (opcional)
 Sale: la franja (avisa: `reservation.time_slot.created`, `reservation.time_slot.deleted`).
 Si falla: «Hasta» antes o igual que «Desde»: «La franja tiene que terminar después de empezar.»; una
 franja que se pisa con otra del mismo día: «Esa franja se pisa con otra del mismo día (13:00–16:00).». El
-motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
+motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo; el de una franja que se
+pisa, también al cambiar el día o «Hasta».
 Implicados: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F02 Bloquear un día o unas horas
@@ -277,7 +278,8 @@ Entra: fecha, motivo, todo el día o desde–hasta.
 Sale: el bloqueo (avisa: `reservation.blocked_date.created`, `reservation.blocked_date.deleted`).
 Si falla: sin horas cuando no es todo el día, o «hasta» antes que «desde»: lo dice el campo; ese día
 ya bloqueado a esa hora: «Esa fecha ya está bloqueada a esa hora.». El motivo de un campo se quita en
-cuanto se corrige ese campo, aunque otro diga lo mismo.
+cuanto se corrige ese campo, aunque otro diga lo mismo; el de una fecha ya bloqueada, también
+al cambiar «Desde» o «Todo el día».
 Implicados: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F03 Ajustar las reglas de reserva

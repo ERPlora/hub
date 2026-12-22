@@ -881,7 +881,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:7b547ca67a01 -->
+<!-- from WORKBOOK.md sha256:c99275cee56c -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -915,7 +915,7 @@ yet (TICKET, FACT and RECT are born with their code as prefix; another, with its
 exists that year, "There is already a series with
 that code that year.". Each refused field, the invoice type too, is marked red with its message under it
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
-corrected, the notice on top as soon as anything is changed, and they come back if the next try is
+corrected (that of a repeated code or numbers, also when the code, the year, the prefix or the format changes), the notice on top as soon as anything is changed, and they come back if the next try is
 refused too.
 Involved: INVOICE-F23, INVOICE-F32
 

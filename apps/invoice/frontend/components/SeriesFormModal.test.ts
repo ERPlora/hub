@@ -7,6 +7,7 @@
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { itLiftsAReasonAboutBoth } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, flush, ionValue, mountInvoice } from '../__tests__/mount-invoice';
 import type { SeriesOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
@@ -140,6 +141,14 @@ describe('SeriesFormModal: creating', () => {
     await s.submit();
     expect(prop(s.field('type'), 'errorText')).toBe('Choose a type.');
     expect(s.field('type')?.classList.contains('ion-invalid')).toBe(true);
+  });
+
+  // A code is taken in a year, and the numbers of two series meet by their prefix, format and year.
+  itLiftsAReasonAboutBoth([['code', 'year'], ['prefix', 'code'], ['prefix', 'format'], ['format', 'year']], async (locale, refusal) => {
+    const s = await setup(null, locale);
+    await ionValue(s.field('code'), 'FACT', 'ionInput');
+    s.answer(422, refusal);
+    return { field: s.field, send: s.submit, settle: flush };
   });
 
   describe('what the person corrects stops being said; the next refusal says it again (hub#461)', () => {

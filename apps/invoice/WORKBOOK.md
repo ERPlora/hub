@@ -878,7 +878,8 @@ otras cifras), «La serie TIENDA ya numera así (F-2026-000001): elige otro pref
 formato, también si esa serie aún no ha nacido ese año (TICKET, FACT y RECT nacen con su código de prefijo; otra, con
 el de su año anterior); un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
-datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo, el aviso de
+datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo (el de un
+código o unos números repetidos, también al cambiar el código, el año, el prefijo o el formato), el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
 Implicados: INVOICE-F23, INVOICE-F32
 
