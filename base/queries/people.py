@@ -69,7 +69,7 @@ def people_of(slug: str) -> list[dict[str, Any]]:
         credential = credentials.get(username)
         profile = profiles.get(username)
         own = f"{profile.first_name} {profile.last_name}".strip() if profile is not None else ""
-        name = without_address(preferred_name(own, person["name"], person["email"])) or username
+        name = without_address(preferred_name(person["email"], own, person["name"], person["email"])) or username
         people.append(
             {
                 **person,
@@ -270,12 +270,13 @@ def person_detail(ctx: OperationContext, data: PersonIn) -> dict:
     return person_detail_out(ctx, person_of(ctx, data.person))
 
 
-def preferred_name(*names: str) -> str:
-    """The first of ``names`` that is not an address, else the first given; empty without any. erplora.com names an
-    account without a name by its address, and «My profile» starts from the account's name: an address names a person
-    only when nothing else does."""
-    named = [name for name in names if name]
-    return next((name for name in named if "@" not in name), named[0] if named else "")
+def preferred_name(email: str, *names: str) -> str:
+    """The first of ``names`` that is a name, else the first given; empty without any. erplora.com names an account
+    without a name by its address (``email``), the hub keeps what goes before its «@», and «My profile» starts from
+    that when a preference is saved: neither names a person while something else does."""
+    given = [name for name in names if name]
+    stand_in = without_address(email)
+    return next((name for name in given if "@" not in name and name != stand_in), given[0] if given else "")
 
 
 def person_label(user, staff_name: str = "") -> str:
@@ -287,13 +288,13 @@ def person_label(user, staff_name: str = "") -> str:
 def face_name(user, staff_name: str = "") -> str:
     """How ``user`` shows to a colleague, on the grid of a till and on what they do: their name as ``person_label``
     finds it, else what goes before the «@» of their e-mail; never an address."""
-    found = _first_name_of(user, staff_name, user.get_full_name(), getattr(user, "email", ""))
+    found = _first_name_of(user, staff_name, user.get_full_name(), user.email)
     return without_address(found or user.get_username())
 
 
 def _first_name_of(user, *others: str) -> str:
     """``user``'s «My profile» name and ``others``, chosen by :func:`preferred_name`."""
-    return preferred_name(_profile_name(user.get_username()), *others)
+    return preferred_name(user.email, _profile_name(user.get_username()), *others)
 
 
 def _profile_name(username: str) -> str:
@@ -311,7 +312,7 @@ def team_name(person: HubUser | None, own: str | None = None, staff_name: str = 
         return ""
     if own is None:
         own = _profile_name(person.username)
-    return without_address(preferred_name(own, staff_name, person.name, person.email) or person.username)
+    return without_address(preferred_name(person.email, own, staff_name, person.name, person.email) or person.username)
 
 
 def team_names(scope: Scope, usernames: Iterable[str]) -> dict[str, str]:
@@ -359,6 +360,12 @@ def by_shown_name(people: QuerySet[HubUser]) -> QuerySet[HubUser]:
     account's name, else by their address: the order of the names a colleague reads."""
     shown = Coalesce(NullIf("own_name", Value("")), NullIf("name", Value("")), NullIf("email", Value("")), "username")
     return people.annotate(own_name=own_name("username")).order_by(shown, "id")
+
+
+def face_in(scope: Scope, user: Any) -> str:
+    """The name on the face of ``user`` on a grid of the till (:func:`faces_of`), for what is said once it is tapped."""
+    username = user.get_username()
+    return face_name(user, staff_names(scope, [username]).get(username, ""))
 
 
 def faces_of(scope: Scope, people: Iterable[tuple[Any, Any]]) -> list[dict[str, str]]:
