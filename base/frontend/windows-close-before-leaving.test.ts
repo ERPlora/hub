@@ -60,9 +60,10 @@ export function computedReads(text: string, name: string): Map<string, string[]>
   for (const { code } of scriptBlocks(text, name)) {
     const file = ts.createSourceFile(`${name}.ts`, code, ts.ScriptTarget.Latest, true);
     const visit = (node: ts.Node): void => {
-      const call = ts.isVariableDeclaration(node) && node.initializer && ts.isCallExpression(node.initializer) ? node.initializer : undefined;
-      if (call && ts.isIdentifier(node.name) && call.expression.getText(file) === 'computed') {
-        reads.set(node.name.text, paths(call.arguments.map((argument) => argument.getText(file)).join(' ')).map((path) => path.replace(/\.value\b/g, '')));
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && ts.isCallExpression(node.initializer)) {
+        const call = node.initializer;
+        const read = paths(call.arguments.map((argument) => argument.getText(file)).join(' ')).map((path) => path.replace(/\.value\b/g, ''));
+        if (call.expression.getText(file) === 'computed') reads.set(node.name.text, read);
       }
       ts.forEachChild(node, visit);
     };
