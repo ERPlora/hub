@@ -59,6 +59,7 @@ describe('PosItemTile', () => {
     await heard(null);
 
     await m.wrapper.setProps({ blocked: true });
+    expect(tile.attributes('data-aria-disabled')).toBe('true');
     await heard('true');
     m.wrapper.unmount();
   });
