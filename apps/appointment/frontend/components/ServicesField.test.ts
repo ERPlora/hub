@@ -58,6 +58,14 @@ describe('ServicesField', () => {
     expect(s.wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[]]);
   });
 
+  it('tells the form around it that a service was removed, as a typed field does', async () => {
+    const s = await setup();
+    let heard = 0;
+    s.wrapper.element.addEventListener('input', () => (heard += 1));
+    await click(s.wrapper.find('[aria-label="Remove Haircut"]').element);
+    expect(heard).toBe(1);
+  });
+
   it('offers each service with its price in the business’s currency, a dash until it answers (hub#577, hub#947)', async () => {
     const s = await setup();
     const offered = () => (s.combo().props('search') as (q: string) => Promise<unknown>)('col');

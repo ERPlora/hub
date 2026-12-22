@@ -25,6 +25,7 @@ const name = ref('');
 const value = ref('');
 useUnsavedScreen(() => name.value.trim() !== '' || value.value !== '');
 const problem = ref('');
+watch([name, value], () => (problem.value = ''));
 /** What the name or the value was refused for, here or by the server: it goes as soon as it is typed again. */
 const refusedSecret = shallowRef<FormModalError | null>(null);
 const { fieldErrors, sayItAllAgain } = useFormRefusal(useTemplateRef('secretForm'), refusedSecret);

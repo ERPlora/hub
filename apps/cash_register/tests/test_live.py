@@ -59,6 +59,10 @@ def test_a_sale_re_runs_the_open_shift():
         }, event
 
 
+def test_a_document_issued_after_the_charge_re_runs_the_lines_that_name_it():
+    assert "cash_register.movement.list" in live_registry.affected([events.SALE_INVOICED])
+
+
 def test_a_movement_re_runs_the_shift_but_not_the_settings():
     affected = live_registry.affected([events.MOVEMENT_ADDED])
     assert {

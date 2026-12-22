@@ -1,7 +1,7 @@
 // A till sheet that holds what the person typed or picked (BASE-F05): with something in it, Back, its «Cancel» (when it
 // has one), the «×», Escape and a tap outside ask «Discard changes?» and «Keep editing» keeps it; as opened, each of
 // them closes it at once. Each sheet test registers both with `itAsksBeforeClosingWithSomethingIn`.
-import { it } from 'vitest';
+import { expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import {
@@ -56,5 +56,18 @@ export function itAsksBeforeClosingWithSomethingIn(sheet: SheetCase): void {
 
   it('as opened, each way out closes it at once', async () => {
     await expectUntouchedWindowClosesAtOnce(await mounted(), sheet.testid);
+  });
+}
+
+/** The sheet's refusal, by its `data-testid`, is about what it held when it was sent: the first change takes it away. */
+export function itTakesItsRefusalAwayOnAChange(sheet: SheetCase, refusal: string): void {
+  it('its refusal goes as soon as something in it changes', async () => {
+    const m = await mountSale(sheet.sheet, { props: { open: true, pending: false, ...sheet.props, error: 'Refused by the server.' } });
+    if (sheet.live) await m.live();
+    await settle();
+    expect(m.inDoc(refusal)?.textContent?.trim()).toBe('Refused by the server.');
+    await sheet.change(m);
+    await settle();
+    expect(m.inDoc(refusal)).toBeNull();
   });
 }

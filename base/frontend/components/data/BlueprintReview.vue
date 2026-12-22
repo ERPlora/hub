@@ -2,7 +2,7 @@
 // One box per app with what it brings, ticked when the app is on here or the load turns it on (`turns_on`). An app left
 // off or that this hub does not have, and personal data in a template, say they stay out. «Import» emits the ticked
 // apps in the file's order; the page imports them and passes back `pending` and the reason it failed.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { IonButton, IonCheckbox, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -25,6 +25,8 @@ const onHere = computed(() => props.summary.apps.filter((app) => loads(app.statu
 const ticked = ref(new Set<string>());
 watch(onHere, (ids) => (ticked.value = new Set(ids)), { immediate: true });
 
+const { showsError, changed } = useRefusal(() => (props.error ? { message: props.error } : null));
+
 const chosen = computed(() => onHere.value.filter((id) => ticked.value.has(id)));
 const nothingLoads = computed(() => onHere.value.length === 0);
 
@@ -33,6 +35,7 @@ function tick(app: string, checked: boolean): void {
   if (checked) next.add(app);
   else next.delete(app);
   ticked.value = next;
+  changed();
 }
 
 function displayName(code: string, type: 'language' | 'region'): string {
@@ -161,7 +164,7 @@ function appNote(status: string): string {
       {{ t('base.data.review.noApps') }}
     </InlineFeedback>
     <InlineFeedback
-      v-if="error"
+      v-if="showsError"
       tone="danger"
       data-testid="review-error"
     >

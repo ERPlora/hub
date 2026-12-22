@@ -108,6 +108,9 @@ describe('BlueprintReview', () => {
     await m.wrapper.setProps({ pending: false, error: 'The app refused it.' });
     expect(m.wrapper.get('[data-testid="review-import"]').find('ion-spinner').exists()).toBe(false);
     expect(m.wrapper.get('[data-testid="review-error"]').text()).toContain('The import failed: The app refused it.');
+    m.wrapper.get('ion-checkbox').element.dispatchEvent(new CustomEvent('ionChange', { detail: { checked: false } }));
+    await flush();
+    expect(m.wrapper.find('[data-testid="review-error"]').exists()).toBe(false);
     await m.wrapper.get('[data-testid="review-back"]').trigger('click');
     expect(m.wrapper.emitted('back')).toHaveLength(1);
   });

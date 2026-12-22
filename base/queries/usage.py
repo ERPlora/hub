@@ -14,8 +14,7 @@ from live.operations import AI, INTERNAL, operation
 
 from base import activation, files, home, meter
 from base.business import business_zone
-from base.people import FREE_ROLES
-from base.models import Hub, Membership
+from base.models import Hub
 from base.models.sessions import SessionOwner
 from base.permissions import ADMINISTER_HUB
 from base.registry import internal_only
@@ -24,6 +23,7 @@ from base.tenancy import limits as tenancy_limits
 from control.models.usage import HubActivityDaily, HubUsageDaily, HubVisit, UsageRun
 
 from .apps import app_limit
+from .seats import seats_taken
 
 
 #: From here on what a plan includes is close to its limit: for the files, the same number as erplora.com's panel
@@ -70,9 +70,8 @@ BUSY_WINDOW_DAYS = 7
 )
 def plan_usage(ctx: OperationContext, data: PlanUsageIn) -> dict:
     """What «Usage and plan» of System says: the limits of the plan the SaaS's last photo carries (``plan``:
-    ``max_users``, ``max_devices``, ``max_apps``; 0 = no limit) against the people of the business (its active members
-    but the accountancy firm: the ones the SaaS counts), the devices in use (those with a session open on this hub: the
-    ones the cap on devices keeps)
+    ``max_users``, ``max_devices``, ``max_apps``; 0 = no limit) against the places its people take (the same count as
+    Employees), the devices in use (those with a session open on this hub: the ones the cap on devices keeps)
     and the apps it chose; what the last night measured (``database``, ``files``, the 30 days of ``activity``);
     what is counted during the day (``base.meter``: ``connections``, ``requests``, who is active now), as control has it
     plus what this process has not written yet. The assistant's messages wait on erplora.com, so the screen asks
@@ -80,7 +79,7 @@ def plan_usage(ctx: OperationContext, data: PlanUsageIn) -> dict:
     to a business. For who runs the business."""
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     state, plan, known = _plan_of(hub)
-    people = Membership.objects.team(ctx.scope.key).exclude(role__in=FREE_ROLES).count()
+    people = seats_taken(ctx.scope.key)
     devices = (
         SessionOwner.objects.filter(host=ctx.scope.key, session__expire_date__gt=timezone.now())
         .exclude(device_id=None)

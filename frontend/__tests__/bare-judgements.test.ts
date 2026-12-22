@@ -14,7 +14,7 @@ describe('bareJudgements: a reason a window judges by itself, handed to FormModa
       "const missing = shallowRef(false);\nconst error = computed(() =>\n  missing.value ? { message: t('sale.void.reasonRequired') } : refusal(command.error.value, t('sale.void.failed')),\n);",
     );
     expect(scanOf(source)).toEqual([
-      'apps/x/frontend/components/VoidModal.vue:4: hands FormModal its own reason sale.void.reasonRequired as a notice of no field: it stays until the next try, judged({ <field>: … }) names the field it is about',
+      'apps/x/frontend/components/VoidModal.vue:4: hands FormModal its own reason sale.void.reasonRequired as a notice of no field: no field is marked with it, judged({ <field>: … }) names the one it is about',
     ]);
   });
 

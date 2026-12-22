@@ -142,4 +142,10 @@ describe('ComboSheet', () => {
     const s = await setup({ error: '«Flan» está agotado.' });
     expect(s.inDoc('pos-menu-error')?.textContent).toContain('agotado');
   });
+
+  it('the refusal goes as soon as another dish is picked', async () => {
+    const s = await setup({ error: '«Flan» está agotado.' });
+    await click(s.inDoc('pos-menu-dish-salad'));
+    expect(s.inDoc('pos-menu-error')).toBeNull();
+  });
 });

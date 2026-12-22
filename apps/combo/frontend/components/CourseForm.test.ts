@@ -102,7 +102,7 @@ describe('CourseForm', () => {
     expect(s.field('name').value).toBe('Mains');
   });
 
-  it('a refusal that names no field is said in the form, and typing does not take it away', async () => {
+  it('a refusal that names no field is said in the form until something is typed', async () => {
     const s = await setup();
     const busy = 'The business is busy. Try again.';
     s.answer(409, { error: { code: 'base.hub_busy', message: busy } });
@@ -112,7 +112,7 @@ describe('CourseForm', () => {
     expect(said()).toEqual([busy, '']);
     s.field('name').dispatchEvent(new Event('input', { bubbles: true }));
     await ionValue(s.field('name'), 'Desserts', 'ionInput');
-    expect(said()).toEqual([busy, '']);
+    expect(said()).toEqual([null, '']);
   });
 
   it('the server’s reason under a field goes as soon as that field changes, and the other keeps its own (COMBO-F05)', async () => {

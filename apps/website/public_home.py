@@ -40,7 +40,7 @@ from django.utils.cache import patch_vary_headers
 from live.context import OperationContext, Scope
 from live.errors import AppInactive, NotFound
 
-from apps.website import app_pages, booking_link, chat_button, menu_link, queries, services, wear as worn
+from apps.website import other_pages, queries, services, wear as worn
 from apps.website.csp import own_domain_policy, public_policy
 from apps.website.render import local_day, render_site
 from apps.website.schemas import NoIn
@@ -73,13 +73,8 @@ def respond(request: HttpRequest) -> HttpResponse:
     currency = currency_of(request.hub.country)
     version = queries.public.live_version(scope)
     hub_address = public_url(slug) if own_domain else ""
-    marks = {
-        "main": main_address(request.hub),
-        "name": request.hub.name or slug,
-        "chat": app_pages.address(chat_button.PAGE, scope, hub_address),
-        "menus": app_pages.address(menu_link.PAGE, scope, hub_address),
-        "book": app_pages.address(booking_link.PAGE, scope, hub_address),
-    }
+    links = other_pages.links(scope, hub_address)
+    marks = {"main": main_address(request.hub), "name": request.hub.name or slug, **links}
     html = _kept(queries.public.page_cache_key(slug, version, language, today, currency, own_domain=own_domain), marks)
     if html is None:
         page = queries.public.published_page(scope)
@@ -101,7 +96,7 @@ def respond(request: HttpRequest) -> HttpResponse:
             reviews=queries.editor.shown_reviews(slug, page["content"], page.get("reviews_snapshot")),
             hub_address=hub_address,
             canonical=marks["main"],
-            links={"chat": marks["chat"], "menus": marks["menus"], "book": marks["book"]},
+            links=links,
         )
         cache.set(
             queries.public.page_cache_key(slug, page["version"], language, today, currency, own_domain=own_domain),

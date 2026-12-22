@@ -321,15 +321,16 @@ describe('PreviewPage', () => {
       expect([s.notice(), s.says('name'), s.says('phone'), s.marked('phone')]).toEqual([true, NAME, PHONE, true]);
     });
 
-    it('a refusal that names no field stays until the next try: nothing else says it', async () => {
+    it('a refusal that names no field is said until something is typed', async () => {
       const routes = {
         ...ROUTES,
         '/api/online_booking/public/book': [409, { error: { code: 'online_booking.slot_taken', message: 'That time has just been taken.' } }],
       } as Record<string, [number, unknown]>;
       const s = await setup({}, routes);
       await bookWith(s, { name: 'Marta Gil', phone: '612 345 678' });
-      await ionValue(s.el('name'), 'Marta Gil Ruiz', 'ionInput');
       expect(s.el('form-error')?.textContent).toContain('That time has just been taken.');
+      await ionValue(s.el('name'), 'Marta Gil Ruiz', 'ionInput');
+      expect(s.el('form-error')).toBeNull();
     });
   });
 

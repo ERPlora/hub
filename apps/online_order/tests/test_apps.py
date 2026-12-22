@@ -123,3 +123,11 @@ def test_the_operations_of_the_app():
 
 def test_its_table_page_is_served_by_base_s_public_door():
     assert online_order().public_pages == {"order": "online_order.public"}
+
+
+def test_the_assistant_is_told_an_order_ahead_is_rejected_too():
+    assert registry.get("online_order.order.reject").ai["description"] == (
+        "Rejects an online order that waits for the staff, one a table's customer sent from their phone or one ordered "
+        "ahead for pickup or delivery (find it with online_order.order.list): nothing of it goes into a check nor to the "
+        "kitchen. It cannot be undone."
+    )
