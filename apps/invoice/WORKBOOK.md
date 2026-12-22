@@ -376,7 +376,8 @@ Menú **Facturación → Emisor**. «Razón social», «NIF», «Domicilio», «
 «Tus facturas y tiques imprimirán tu NIF con el prefijo de tu país (ES…). VeriFactu lo sigue recibiendo sin
 prefijo.» debajo; y «Guardar». Arriba, si aún no está completo, «Sin el emisor no se puede emitir
 ninguna factura.»; si lo mandó la cuenta de ERPlora, «Datos recibidos de tu cuenta de ERPlora el
-{fecha}.». Solo lo cambian el propietario y el administrador; el resto lo ve sin poder editar.
+{fecha}.». Solo lo cambian el propietario y el administrador; al resto, su dirección le
+dice «Sin acceso».
 
 Debajo, «Datos de cobro», con la «Forma de pago» (un texto corto, como «Transferencia bancaria»), el «IBAN» y su
 propio «Guardar», apagado mientras no hay cambios; al guardar, «Datos de cobro guardados.» (INVOICE-F27).

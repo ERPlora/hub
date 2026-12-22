@@ -385,13 +385,13 @@ registered in the ROI. Without them no receipt or invoice is issued. Below, the 
 an invoice made by hand. Only the owner and the administrator see this tab and change them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:99b642af2aaf -->
+<!-- from WORKBOOK.md sha256:2f78045e18c9 -->
 Menu **Invoicing → Issuer**. "Legal name", "Tax ID", "Address", "Postal code", "City", "Province" and
 "Country"; the switch "Registered in the ROI (intra-EU operations)", off at first, with "Your invoices and receipts
 will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix." under
 it; and "Save". On top, if it is not complete yet, "Without the issuer no invoice can be issued.";
 if the ERPlora account sent it, "Received from your ERPlora account on {date}.". Only the owner and the
-administrator change it; the rest see it without being able to edit.
+administrator change it; to the rest, its address says "No access".
 
 Below, "Payment details", with the "Payment method" (a short text, such as "Bank transfer"), the "IBAN" and its
 own "Save", off while nothing has changed; on saving, "Payment details saved." (INVOICE-F27).
