@@ -4,7 +4,6 @@ check: «Seat» on the reservation afterwards never opens a second one, nor leav
 mocked; the reaction runs as the relay delivers it.
 """
 
-import pytest
 from live.models import OutboxEvent
 
 from apps.reservation import events
@@ -12,22 +11,14 @@ from apps.reservation.models import Reservation
 from apps.sale.models.orders import Order
 from apps.table.models import TableSession
 
-from .conftest import A, HUB_DB, THURSDAY, ctx_for, holds, make_slot, make_table, make_zone, open_week, pin_clock, run
+from .conftest import A, HUB_DB, ctx_for, holds, make_table, make_zone, pin_clock, run
 from .test_integration_table import at, plan_status
-from .test_integration_table_gone import DAY, EMPLOYEE, confirmed, leave, seat
+from .test_integration_table_gone import DAY, EMPLOYEE, confirmed, leave, seat, terrace, week
+
+#: The book open on Thursday and table 5 of the terrace, the same as the tests of a party that already left.
+__all__ = ["terrace", "week"]
 
 pytestmark = HUB_DB
-
-
-@pytest.fixture(autouse=True)
-def week(db):
-    open_week()
-    make_slot(THURSDAY, "17:00", "20:00")
-
-
-@pytest.fixture
-def terrace(db):
-    return make_table("5", zone=make_zone("Terrace"), capacity=4)
 
 
 def from_the_plan(table, **party):
