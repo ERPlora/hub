@@ -534,7 +534,7 @@ Actor: empleado, responsable, asistente
 Pantalla: Plano de sala (Servicio); asistente
 Pasos:
 1. En **Plano de sala → Servicio**, toca una mesa Disponible o Reservada (o una Ocupada solo por un pedido desde su
-   QR que espera, sin cuenta); en una Reservada por una reserva, antes se dice de quién es el grupo (TABLE-F28).
+   QR que espera, sin cuenta); en una Reservada por una reserva, antes se dice de quién es el grupo.
    Se pregunta «Comensales en la mesa N», con el aforo (o los comensales de la reserva) ya puesto.
 2. Toca un atajo del 1 al 8 (sienta de un toque) o ajusta con «−» y «+» y pulsa «Sentar N». Más que el
    aforo avisa «Supera el aforo de la mesa (4)» y deja sentar. Con el ajuste de comensales apagado,
@@ -883,7 +883,7 @@ Pasos:
    deja la de Ana Confirmada, con la mesa retenida hasta que acaba su hora.
 4. «Sin reserva» sienta al grupo sin tocar ninguna reserva: no lleva sus comensales ni su cliente, y cuando
    el grupo se va la mesa vuelve a salir Reservada para quien la reservó, que se sienta después con su
-   propia cuenta. Lo apartado a mano (TABLE-F30) se gasta igual, sea cual sea el grupo.
+   propia cuenta. Una mesa apartada a mano se gasta igual, sea cual sea el grupo.
 5. Desde Reservas («Sentar» en la reserva) también cuenta solo esa reserva; si Reservas sienta a un grupo
    más de una hora antes de su reserva, la mesa no vuelve a salir Reservada para quien ya se sentó.
 6. Sentar a otro grupo en esa mesa horas antes de la reserva (la mesa aún Disponible) **no** toca la

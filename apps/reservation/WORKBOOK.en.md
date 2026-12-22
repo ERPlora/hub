@@ -471,7 +471,7 @@ If it fails: from another status: "This reservation is seated: it cannot be mark
 Involved: TABLE-F27
 
 ### RESERVATION-F11 Seat the reservation
-<!-- from WORKBOOK.md sha256:8540a417d367 -->
+<!-- from WORKBOOK.md sha256:20709eee221c -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Seat")
@@ -481,7 +481,7 @@ Steps:
    table's check opens in Sales and this reservation's hold is spent, only its own: with
    Ana at 19:00 and Bea at 21:00 at table 5, seating Ana at 20:10 leaves the table reserved for Bea,
    which shows Reserved again when Ana leaves.
-3. If the party already sat from the floor plan picking this reservation (TABLE-F28), the reservation turns
+3. If the party already sat from the floor plan picking this reservation, the reservation turns
    Seated on its own with the table's check, within seconds. If "Seat" is pressed before that, or the party
    reached that table without saying whose reservation it was (moving its check from another table, or
    through the assistant), only the reservation is marked, with the check it had: no other opens, not even

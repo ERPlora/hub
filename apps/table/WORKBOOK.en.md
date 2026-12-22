@@ -556,13 +556,13 @@ If it fails: a failure on loading shows with "Retry".
 Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Seat a party at a free or reserved table
-<!-- from WORKBOOK.md sha256:eddcc2b46ea8 -->
+<!-- from WORKBOOK.md sha256:26db80a0c10b -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
 Steps:
 1. In **Floor plan → Service**, tap an Available or Reserved table (or one Occupied only by an order from its QR that
-   waits, with no check); on one Reserved by a booking, whose party it is comes first (TABLE-F28).
+   waits, with no check); on one Reserved by a booking, whose party it is comes first.
    "Guests at table N" is asked, with the capacity (or the booking's guests) already set.
 2. Tap a shortcut from 1 to 8 (it seats in one tap) or adjust with "−" and "+" and tap "Seat N". More
    than the capacity warns "Above the table capacity (4)" and lets you seat. With the guests setting
@@ -914,7 +914,7 @@ If it fails: if it is asked twice, nothing changes.
 Involved: RESERVATION-F09, RESERVATION-F10, RESERVATION-F20, TABLE-F25
 
 ### TABLE-F28 Seat the party of a booking
-<!-- from WORKBOOK.md sha256:13f20d0cda2f -->
+<!-- from WORKBOOK.md sha256:564dce9202ab -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -931,8 +931,7 @@ Steps:
    Confirmed, with the table held until her time is over.
 4. "No reservation" seats the party without touching any booking: it takes neither its guests nor its
    customer, and when the party leaves the table shows Reserved again for whoever booked it, who is seated
-   later with their own check. A table set aside by hand (TABLE-F30) is spent all the same, whatever the
-   party.
+   later with their own check. A table set aside by hand is spent all the same, whatever the party.
 5. From Reservations ("Seat" on the booking) only that booking counts too; if Reservations seats a party
    more than an hour before its booking, the table does not show Reserved again for whoever already sat
    down.

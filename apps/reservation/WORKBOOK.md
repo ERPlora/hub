@@ -456,7 +456,7 @@ Pasos:
    cuenta de la mesa en Ventas y se gasta la retención de esta reserva, solo la suya: con
    Ana a las 19:00 y Bea a las 21:00 en la mesa 5, sentar a Ana a las 20:10 deja la mesa reservada para
    Bea, que vuelve a salir Reservada cuando Ana se va.
-3. Si el grupo ya se sentó desde el plano eligiendo esta reserva (TABLE-F28), la reserva pasa sola a
+3. Si el grupo ya se sentó desde el plano de sala eligiendo esta reserva, la reserva pasa sola a
    Sentada con la cuenta de la mesa, en unos segundos. Si antes se pulsa «Sentar», o el grupo llegó a esa
    mesa sin decir de qué reserva era (pasando su cuenta desde otra mesa, o por el asistente), solo se marca
    la reserva, con la cuenta que tuvo: no se abre otra, tampoco si ya pagó y se fue, si se pasó a otra mesa
