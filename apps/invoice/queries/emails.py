@@ -3,6 +3,7 @@ them says. Both say it with the same words (``templates/invoice/email.txt``)."""
 
 import datetime as dt
 from dataclasses import dataclass, replace
+from uuid import UUID
 
 from django.template.loader import render_to_string
 from django.utils import translation
@@ -74,10 +75,17 @@ class Message:
     content: bytes
     content_type: str = CONTENT_TYPE
 
-
-def _senders(ctx: OperationContext) -> list[str]:
-    """The business's own addresses ``ctx`` may send an email from (``base.business_mail``)."""
-    return [sender.address for sender in business_mail.senders(ctx)]
+    def letter(self, to: str, reply_to: str, key: UUID) -> business_mail.Letter:
+        return business_mail.Letter(
+            to=to,
+            reply_to=reply_to,
+            subject=self.subject,
+            body=self.body,
+            key=key,
+            filename=self.filename,
+            content=self.content,
+            content_type=self.content_type,
+        )
 
 
 def reason_of(code: str) -> str:
@@ -181,7 +189,7 @@ def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
         return {
             "customer_email": proposed_address(invoice),
             "emails": [email_row(email) for email in invoice.emails.all()],
-            "senders": _senders(ctx),
+            "senders": business_mail.sender_addresses(ctx),
             "recipients": business_mail.recipients(ctx),
         }
 
@@ -215,6 +223,6 @@ def list_quote_emails(ctx: OperationContext, params: QuoteEmailListIn) -> dict:
         return {
             "customer_email": proposed_address(quote),
             "emails": [email_row(email) for email in quote.emails.all()],
-            "senders": _senders(ctx),
+            "senders": business_mail.sender_addresses(ctx),
             "recipients": business_mail.recipients(ctx),
         }

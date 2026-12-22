@@ -171,7 +171,7 @@ dark or the system's) and "Sign out". The three also show in the installed app: 
 ### The "You cannot issue invoices yet" notice
 <!-- from WORKBOOK.md sha256:506c454662c8 -->
 While a step that stops invoicing is missing, the bell carries the urgent notice "You cannot issue invoices yet", on
-any screen (the Home too) and taking room on none: "No ticket or invoice can be issued until this is set up: Your
+any screen (the Home too) and taking room on none: "No receipt or invoice can be issued until this is set up: Your
 business details.", with "Set up your business details" and, if another step is missing, a second button with its
 own ("Set up VeriFactu"). To whoever cannot set it up it says, with no buttons, "An administrator has to set this
 up.". It goes by itself as soon as the step is done, on any device.
@@ -1667,7 +1667,7 @@ of the tab goes on; a card that does not load is left out and the others show.
 Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
 
 ### BASE-F40 See what the business uses and whether to upgrade the plan
-<!-- from WORKBOOK.md sha256:48ddfc8c500f -->
+<!-- from WORKBOOK.md sha256:70e2c9896ddf -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
@@ -1723,8 +1723,8 @@ If it fails: "We could not read the system" — "The figures and the logs are no
 with "Retry". What has not been measured yet says so, never with a zero: before the first night, "Measured every night:
 the first figure comes tomorrow."; with no measure of the capacity or the requests today, "Not measured today yet.";
 if the requests or the times it fell short have been counted for less than their period, they say "Since Nov 24,
-2026". The assistant is asked of erplora.com apart: if it does not answer, its row says "Not available right now", with
-no figure, and the screen goes on. In a demo, instead of everything: "Use is not measured in a demo: its data is deleted when it ends.".
+2026". All those days are the business's, in its time zone. The assistant is asked of erplora.com
+apart: if it does not answer, its row says "Not available right now", with no figure, and the screen goes on. In a demo, instead of everything: "Use is not measured in a demo: its data is deleted when it ends.".
 While the hub does not know the plan: "We do not know this business's plan yet: it shows up as soon as erplora.com sends
 it." and, under "What you use", the figures with no limit, bar, pill or line at the top. ERPlora's own business will
 never have one: instead it says "This is ERPlora's own business: it has no plan.", with the same figures.

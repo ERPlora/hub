@@ -329,7 +329,7 @@ se abre al lado y lo escrito sigue ahí.
 | EMAIL_INBOX-F17 | Dejar una nota interna | hecho | común |
 | EMAIL_INBOX-F18 | Unir la conversación a una ficha o crear la ficha | hecho | común |
 | EMAIL_INBOX-F19 | Pedirle al asistente que redacte, busque o resuma | hecho | común |
-| EMAIL_INBOX-F20 | Enviar un presupuesto o una factura desde una cuenta del negocio | hecho | común |
+| EMAIL_INBOX-F20 | Enviar un documento desde una cuenta del negocio | hecho | común |
 | EMAIL_INBOX-F21 | Borrar las conversaciones de un cliente desde su ficha | hecho | común |
 | EMAIL_INBOX-F22 | Unir dos fichas del mismo cliente | hecho | común |
 | EMAIL_INBOX-F23 | Conectar un buzón de Microsoft | hecho | común |
@@ -804,25 +804,28 @@ Clientes no la pone: te la pregunta. Lo que la persona no puede ver no sale, tam
 su papel no le deja ver.
 Implicados: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, BASE-F94, BASE-F97
 
-### EMAIL_INBOX-F20 Enviar un presupuesto o una factura desde una cuenta del negocio
+### EMAIL_INBOX-F20 Enviar un documento desde una cuenta del negocio
 Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
-Pantalla: Facturación (la ventana «Enviar por correo» del presupuesto y de la factura)
+Pantalla: Facturación (la ventana «Enviar por correo» del presupuesto y de la factura), Ventas (la ventana «Enviar el
+tique por correo») y Gastos (Ajustes, el envío a la gestoría)
 Pasos:
-1. Al enviar un presupuesto o una factura por correo, si quien envía tiene acceso a alguna cuenta conectada, la ventana
-   ofrece **Enviar desde**: una de sus cuentas o, como hasta ahora, ERPlora en nombre del negocio.
+1. Al enviar un presupuesto, una factura o el tique de una venta por correo, o al configurar el envío de los gastos a
+   la gestoría, si quien envía tiene acceso a alguna cuenta conectada, se ofrece **Enviar desde**: una de sus cuentas o,
+   como hasta ahora, ERPlora en nombre del negocio.
 2. Elegida una cuenta, el correo sale desde ella, como al escribir un correo nuevo, con el documento adjunto en PDF.
 3. El correo empieza una conversación de esa cuenta en la bandeja, y la respuesta del cliente cae en ella.
-Entra: el documento, la dirección del cliente y la cuenta elegida.
-Sale: el correo, enviado por el servidor de la cuenta y guardado en su conversación; Facturación apunta el envío como
-siempre.
+Entra: el documento (el presupuesto, la factura, el tique o el listado de gastos), la dirección a la que va (la del
+cliente o la de la gestoría) y la cuenta elegida.
+Sale: el correo, enviado por el servidor de la cuenta y guardado en su conversación; Facturación, Ventas o Gastos
+apuntan el envío como siempre.
 Si falla: sin ninguna cuenta conectada o sin acceso a ninguna, la ventana no ofrece **Enviar desde** y el correo sale
 como hoy. Si la cuenta elegida pide revisar la contraseña, o volver a iniciar sesión con Microsoft si es una cuenta de
 Microsoft, se dice y no sale nada; si el servidor lo rechaza, el envío
-queda como no enviado con su motivo, como cualquier envío de Facturación; si no contesta, queda como no enviado en
-Facturación y en la bandeja, sin reintentarlo solo.
-Implicados: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13
+queda como no enviado con su motivo, como cualquier envío de Facturación, Ventas o Gastos; si no contesta, queda como no
+enviado en la app que lo envió y en la bandeja, sin reintentarlo solo.
+Implicados: INVOICE-F26, INVOICE-F34, SALE-F45, EXPENSE-F18, EMAIL_INBOX-F13
 
 ### EMAIL_INBOX-F21 Borrar las conversaciones de un cliente desde su ficha
 Estado: hecho

@@ -103,7 +103,7 @@ test('INVOICE-F21: without the issuer the action center says so once; its button
       await blockingNoticeOpen(p);
     });
     const featured = await blockingNoticeOpen(page);
-    await expect(featured.locator('.action-featured__body')).toContainText('No ticket or invoice can be issued until this is set up:');
+    await expect(featured.locator('.action-featured__body')).toContainText('No receipt or invoice can be issued until this is set up:');
     await expect(noticeIn(actionPanel(page), CANNOT_INVOICE)).toHaveCount(1);
     await noticeButton(featured, 'Set up your business details').click();
     await page.waitForURL(/\/invoice\/issuer$/);

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // A zone's dialog (WORKBOOK «Zonas», «Plano de sala»; TABLE-F01, F06).
 // - `full` (Zones): Name, Description (optional), Colour (Blue, Cyan, Purple, Green, Amber, Red, Grey) and
-//   Order (empty = the last one), «Add zone»; editing adds «Active» and «Save changes», and sends only what
-//   changed.
+//   Order (it comes with the one after the last zone; empty = the last one), «Add zone»; editing adds «Active»
+//   and «Save changes», and sends only what changed.
 // - `plan` (the plan's pencil): «Edit zone» with Name and Description, «Delete zone» and «Save».
 // «Delete zone» (whoever may) asks first, and with tables in the zone it is off and says why. A created or
 // saved zone comes back in `saved` (the plan chooses a new one).
 import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -40,7 +40,8 @@ interface Form {
   name: string;
   description: string;
   color: ZoneColor;
-  order: string;
+  /** `null` while nobody has typed it: the field shows `nextOrder`. */
+  order: string | null;
   active: boolean;
 }
 
@@ -53,11 +54,30 @@ const full = computed(() => props.variant === 'full');
 const confirmDelete = ref(false);
 
 function fromZone(zone: ZoneOut | null): Form {
-  if (!zone) return { name: '', description: '', color: 'primary', order: '', active: true };
+  if (!zone) return { name: '', description: '', color: 'primary', order: null, active: true };
   return { name: zone.name, description: zone.description, color: zone.color, order: String(zone.sort_order), active: zone.is_active };
 }
 
 const form = ref<Form>(fromZone(props.zone));
+const client = useLiveClient();
+/** The Order a new zone would take, after the last one; blank until it is read. */
+const nextOrder = ref('');
+const order = computed(() => form.value.order ?? nextOrder.value);
+
+function setOrder(typed: string): void {
+  set('order', !props.zone && typed === nextOrder.value ? null : typed);
+}
+
+async function readNextOrder(): Promise<void> {
+  nextOrder.value = '';
+  try {
+    const { rows } = await client.api.call('table.zone.list', { sort: '-sort_order', limit: 1 });
+    nextOrder.value = String(rows.length ? rows[0].sort_order + 1 : 0);
+  } catch {
+    // Left blank, the server puts the zone last all the same.
+  }
+}
+
 // Two sources, compared one by one: a live repaint of the same zone (a new row, same id) keeps what is
 // being typed; opening the dialog or another zone starts over.
 watch(
@@ -67,6 +87,7 @@ watch(
     form.value = fromZone(props.zone);
     creation.error.value = null;
     update.error.value = null;
+    if (!props.zone && full.value) void readNextOrder();
   },
   { immediate: true },
 );
@@ -91,7 +112,7 @@ function patch(zone: ZoneOut): ZonePatchIn {
   if (f.description.trim() !== zone.description) out.description = f.description.trim();
   if (full.value) {
     if (f.color !== zone.color) out.color = f.color;
-    if (f.order.trim() !== String(zone.sort_order)) out.sort_order = whole(f.order);
+    if (order.value.trim() !== String(zone.sort_order)) out.sort_order = whole(order.value);
     if (f.active !== zone.is_active) out.is_active = f.active;
   }
   return out;
@@ -106,7 +127,7 @@ async function save(): Promise<void> {
       saved = await creation.run({
         name: f.name.trim(),
         ...(full.value ? { description: f.description.trim(), color: f.color } : {}),
-        ...(full.value && f.order.trim() ? { sort_order: whole(f.order) } : {}),
+        ...(full.value && order.value.trim() ? { sort_order: whole(order.value) } : {}),
       });
     }
   } catch {
@@ -186,10 +207,10 @@ async function save(): Promise<void> {
             whole
             testid="table-zone-form-sort_order"
             name="sort_order"
-            :model-value="form.order"
+            :model-value="order"
             :label="$t('table.zoneForm.order')"
             :error-text="fieldErrors.sort_order"
-            @update:model-value="set('order', $event)"
+            @update:model-value="setOrder($event)"
           />
           <ion-toggle
             v-if="zone"
