@@ -67,13 +67,12 @@ describe('useWindowMount', () => {
       },
     });
     const open = ref(false);
-    const Page = defineComponent({
+    const wrapper = mount({
       setup() {
         const { mounted, dismissed } = useWindowMount(open);
         return () => h('div', mounted.value ? [h(Window, { open: open.value, 'onUpdate:open': (now: boolean) => (open.value = now), onDidDismiss: dismissed })] : []);
       },
     });
-    const wrapper = mount(Page);
     open.value = true;
     await flushPromises();
     expect([wrapper.findComponent(Window).exists(), log]).toEqual([true, []]);
