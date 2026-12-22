@@ -33,6 +33,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatPercentBp, useBusinessMoney } from '../lib/format';
 import type { PackageListIn, PackageOut, PackageStatus } from '../operations/packages';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 
 const tabs = useAppTabs('service');
 
@@ -129,6 +130,7 @@ const salesOpen = ref(false);
 const movementsOf = ref<PackageOut | null>(null);
 const movementsOpen = ref(false);
 const orphansOpen = ref(false);
+const { mounted: orphansMounted, dismissed: orphansDismissed } = useWindowMount(orphansOpen);
 
 function openSales(current: PackageOut): void {
   salesOf.value = current;
@@ -263,8 +265,9 @@ function onRowClick(row: PackageOut): void {
       :pkg="movementsOf"
     />
     <OrphansSheet
-      v-if="orphansOpen"
+      v-if="orphansMounted"
       v-model:open="orphansOpen"
+      @did-dismiss="orphansDismissed"
     />
     <ConfirmDialog
       v-model:open="deleteOpen"

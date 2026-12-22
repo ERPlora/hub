@@ -1,0 +1,82 @@
+// A window is in the page from the moment it opens until Ionic has closed it (`didDismiss`), and out of it while closed,
+// so what it reads live is followed only while it is up. Taken out before Ionic closes it, the screen underneath would
+// stay hidden from a screen reader until a reload.
+import { flushPromises, mount } from '@vue/test-utils';
+import { IonModal } from '@ionic/vue';
+import { describe, expect, it } from 'vitest';
+import { defineComponent, h, nextTick, onUnmounted, ref } from 'vue';
+
+import { useWindowMount } from './window-mount';
+
+describe('useWindowMount', () => {
+  it('is out while closed and in from the opening', async () => {
+    const open = ref(false);
+    const { mounted } = useWindowMount(open);
+    expect(mounted.value).toBe(false);
+    open.value = true;
+    await nextTick();
+    expect(mounted.value).toBe(true);
+    expect(useWindowMount(() => true).mounted.value).toBe(true);
+  });
+
+  it('stays in once told to close, until Ionic has closed it', async () => {
+    const open = ref(true);
+    const { mounted, dismissed } = useWindowMount(open);
+    open.value = false;
+    await flushPromises();
+    expect(mounted.value).toBe(true);
+    dismissed();
+    await flushPromises();
+    expect(mounted.value).toBe(false);
+  });
+
+  it('leaves when Ionic closes it on its own and the page hears of it right after (a tap outside, Escape)', async () => {
+    const open = ref(true);
+    const { mounted, dismissed } = useWindowMount(open);
+    dismissed();
+    open.value = false;
+    await flushPromises();
+    expect(mounted.value).toBe(false);
+  });
+
+  it('stays in when it opened again before Ionic had finished closing it', async () => {
+    const open = ref(true);
+    const { mounted, dismissed } = useWindowMount(open);
+    open.value = false;
+    await nextTick();
+    open.value = true;
+    dismissed();
+    await flushPromises();
+    expect(mounted.value).toBe(true);
+  });
+
+  it('a window leaves only once Ionic has closed it, its didDismiss heard through the page', async () => {
+    const log: string[] = [];
+    const Window = defineComponent({
+      props: { open: Boolean },
+      emits: ['update:open'],
+      setup(props, { emit }) {
+        onUnmounted(() => log.push('left'));
+        const closed = () => {
+          log.push('closed');
+          emit('update:open', false);
+        };
+        return () => h(IonModal, { isOpen: props.open, onDidDismiss: closed }, () => h('p', 'Vouchers'));
+      },
+    });
+    const open = ref(false);
+    const Page = defineComponent({
+      setup() {
+        const { mounted, dismissed } = useWindowMount(open);
+        return () => h('div', mounted.value ? [h(Window, { open: open.value, 'onUpdate:open': (now: boolean) => (open.value = now), onDidDismiss: dismissed })] : []);
+      },
+    });
+    const wrapper = mount(Page);
+    open.value = true;
+    await flushPromises();
+    expect([wrapper.findComponent(Window).exists(), log]).toEqual([true, []]);
+    open.value = false;
+    await flushPromises();
+    expect([wrapper.findComponent(Window).exists(), log]).toEqual([false, ['closed', 'left']]);
+  });
+});
