@@ -1,7 +1,8 @@
 // Blocking time from the agenda (APPOINTMENT-F16), in Chrome against hub `a`: the owner taps a free slot of a
 // professional, chooses «Block this slot», makes it a lunch every day for a week and sees it painted on each of those
 // days; opens one of them and changes it alone; removes it from that day on and sees the days before keep theirs. A
-// whole day closed three days running, renamed from its second day on, keeps exactly its days.
+// whole day closed three days running, renamed from its second day on, keeps exactly its days. What was done is said in
+// a toast that leaves by itself, never in a notice that stays over the agenda.
 // flow: APPOINTMENT-F16
 import { expect, type Page, test } from '@playwright/test';
 
@@ -11,6 +12,7 @@ import { pickDay } from './date-time-fields';
 import { shown } from './page-on-view';
 import { saveSessionForTheSweep } from './login';
 import { ownerPage, VIEWPORTS } from './service-helpers';
+import { toastWithId } from './toast-helpers';
 
 const TAG = 'E2E Block';
 const DAY = aMonday(4);
@@ -46,6 +48,8 @@ async function openTheGrid(page: Page, day = DAY): Promise<void> {
 const paintedIn = (page: Page) =>
   shown(page).locator(`[data-testid=appointment-grid-lane][data-lane="${member.id}"] [data-testid=appointment-grid-block]`);
 
+const said = (page: Page) => toastWithId(page, 'appointment-agenda-outcome');
+
 const dialog = (page: Page) => page.locator('[data-testid=appointment-block]');
 
 /** Chooses `option` in the dialog's select `testid`, in the popover it opens. */
@@ -72,7 +76,9 @@ test('APPOINTMENT-F16 — a lunch blocked from a free slot, every day for a week
     await pickDay(page, page.locator('[data-testid=appointment-block-until]'), plusDays(DAY, 6));
     await page.locator('[data-testid=appointment-block-submit]').click();
     await expect(dialog(page)).toBeHidden();
-    await expect(shown(page).locator('[data-testid=appointment-agenda-notice]')).toContainText('Time blocked.');
+    await expect(said(page)).toContainText('Time blocked.');
+    await expect(shown(page).locator('[data-testid=appointment-agenda-notice]')).toHaveCount(0);
+    await expect(said(page), 'the toast did not leave by itself').toHaveCount(0);
     await expect(paintedIn(page)).toHaveText(`${TAG} Lunch`);
 
     // The third day: changed alone, the others keep their title.
@@ -92,7 +98,7 @@ test('APPOINTMENT-F16 — a lunch blocked from a free slot, every day for a week
     await paintedIn(page).click();
     await page.locator('[data-testid=appointment-block-remove]').click();
     await page.locator('[data-testid=appointment-block-scope-following]').click();
-    await expect(shown(page).locator('[data-testid=appointment-agenda-notice]')).toContainText('Block removed.');
+    await expect(said(page)).toContainText('Block removed.');
     await expect(paintedIn(page)).toHaveCount(0);
     await openTheGrid(page, plusDays(DAY, 6));
     await expect(paintedIn(page)).toHaveCount(0);

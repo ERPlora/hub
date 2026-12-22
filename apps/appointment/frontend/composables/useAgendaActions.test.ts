@@ -1,7 +1,9 @@
 // What the agenda's row actions do (WORKBOOK «Agenda»; APPOINTMENT-F03 to F11, F17): Confirm, Start,
 // Complete and No-show at once; Cancel and Delete ask first; History opens the history; Edit opens the
 // panel; Charge opens the check in the till and goes there. Dragging a block moves it, its grip changes
-// its length; an overlap asks «Book anyway» first. A refusal is told on the page, never swallowed.
+// its length; an overlap asks «Book anyway» first. What was done is said in a toast; a refusal is told on the
+// page, never swallowed.
+import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { AppointmentRow } from '../operations/appointments';
@@ -47,7 +49,7 @@ describe('useAgendaActions', () => {
     const s = await setup();
     s.answer(409, { error: { code: 'appointment.cannot_confirm', message: 'It is not pending any more.' } });
     await s.actions().run('confirm', ROW);
-    expect(s.actions().notice.value).toEqual({ tone: 'danger', text: 'It is not pending any more.' });
+    expect(s.actions().notice.value).toBe('It is not pending any more.');
   });
 
   it('Cancel, Delete and History open their dialogs; Edit opens the panel', async () => {
@@ -92,7 +94,8 @@ describe('useAgendaActions', () => {
       { id: 'a1', start: '2026-10-19T11:00', staff_id: 's2', confirm_overlap: false },
       { id: 'a1', start: '2026-10-19T11:00', staff_id: 's2', confirm_overlap: true },
     ]);
-    expect([s.actions().overlap.value, s.actions().notice.value?.text]).toEqual([null, 'Appointment moved.']);
+    expect([s.actions().overlap.value, s.actions().notice.value]).toEqual([null, null]);
+    expect(toastSuccess).toHaveBeenLastCalledWith('Appointment moved.', { id: 'appointment-agenda-outcome' });
   });
 
   it('a stretch sends the length alone, and an overlap asks first and resends it', async () => {
@@ -102,7 +105,8 @@ describe('useAgendaActions', () => {
       { id: 'a1', duration_minutes: 60, confirm_overlap: false },
       { id: 'a1', duration_minutes: 60, confirm_overlap: true },
     ]);
-    expect([s.actions().overlap.value, s.actions().notice.value?.text]).toEqual([null, 'Duration changed.']);
+    expect([s.actions().overlap.value, s.actions().notice.value]).toEqual([null, null]);
+    expect(toastSuccess).toHaveBeenLastCalledWith('Duration changed.', { id: 'appointment-agenda-outcome' });
   });
 
   it('a refusal of a stretch is told on the page', async () => {
@@ -110,6 +114,7 @@ describe('useAgendaActions', () => {
     s.answer(409, { error: { code: 'appointment.cannot_reschedule', message: 'It can no longer move.' } });
     await s.actions().move(ROW, { durationMinutes: 60 });
     expect(s.sent().at(-1)?.body).toStrictEqual({ id: 'a1', duration_minutes: 60, confirm_overlap: false });
-    expect(s.actions().notice.value).toEqual({ tone: 'danger', text: 'It can no longer move.' });
+    expect(s.actions().notice.value).toBe('It can no longer move.');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 });

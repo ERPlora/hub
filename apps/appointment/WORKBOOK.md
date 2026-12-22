@@ -380,7 +380,8 @@ Pasos:
 3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
    otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
-   ni más allá del final de la ventana del calendario.
+   ni más allá del final de la ventana del calendario. Un aviso que flota y se va solo dice «Cita movida.» o
+   «Duración cambiada.».
 4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de profesional» o «Cambio
    de servicio».
 Entra: una cita **Pendiente** o **Confirmada**.
@@ -579,9 +580,10 @@ Pasos:
    pausada la deja pausada; la que se pausó porque su profesional se dio de baja vuelve a reservar al
    darle otro). Una cita cancelada por no caer ya en la pauta deja libre su fecha: si la pauta vuelve,
    se reserva otra vez. Lo que tiene su cuenta abierta en el TPV tampoco se toca.
-5. El aviso dice solo lo que ha pasado: cuántas citas se mueven, con quién y con qué servicios van ahora,
+5. Un aviso que flota dice solo lo que ha pasado: cuántas citas se mueven, con quién y con qué servicios van ahora,
    cuántas fechas nuevas se reservan, cuántas se cancelan y cuáles se quedan a su hora, con su fecha;
-   si no ha hecho falta cambiar ninguna, «Guardado: no ha hecho falta cambiar ninguna cita.».
+   si no ha hecho falta cambiar ninguna, «Guardado: no ha hecho falta cambiar ninguna cita.». Se va solo, salvo
+   que alguna cita se quede a su hora: entonces sigue hasta que se cierra.
 6. Por el asistente, la tarjeta de confirmación pone delante la serie, desde cuándo y lo que cambia de cuándo se
    repite, y después la profesional y los servicios nuevos.
 Entra: una serie y la fecha desde la que cambia.
@@ -628,7 +630,7 @@ Pasos:
    que falta lo dice encima del botón. En «Por profesional · Día», quien puede bloquear y toca un hueco libre
    elige, en un menú junto al hueco, entre **Nueva cita** y **Bloquear este hueco**, que abre el mismo diálogo con
    ese día, esa hora (una hora de bloqueo) y ese profesional puestos; quien bloquea pero no reserva va directo al
-   diálogo. La agenda dice «Tiempo bloqueado.».
+   diálogo. Un aviso que flota y se va solo dice «Tiempo bloqueado.».
 3. Desde ese momento nadie puede reservar en esa franja; sin profesional, bloquea todo el negocio. Un
    bloqueo de día entero cubre esos días enteros, en la reserva y en las horas libres.
 4. La agenda «Por profesional» del día lo pinta rayado en su columna (o en todas, si es del negocio).
@@ -636,8 +638,8 @@ Pasos:
    su icono de quitar. Uno de una sola vez pide confirmación antes de quitarlo y no pasa a repetirse. Uno que se
    repite pregunta antes **Solo este** o **Este y los siguientes**: lo anterior a ese día se queda como estaba, y
    el bloqueo repetido se corta en dos; cambiar su repetición (cada cuánto o hasta cuándo) vale desde ese día y no
-   pregunta. Una fecha que se cambió sola sigue perteneciendo a su repetición. La agenda dice «Bloqueo
-   cambiado.» o «Bloqueo quitado.».
+   pregunta. Una fecha que se cambió sola sigue perteneciendo a su repetición. Un aviso que
+   flota y se va solo dice «Bloqueo cambiado.» o «Bloqueo quitado.».
 6. Por el asistente, la tarjeta de confirmación pone delante de quién es el bloqueo (si es de una persona), su
    inicio y su fin como un periodo («26 nov 2026, 14:00–15:00») y qué es.
 Entra: el profesional (Personal), si el bloqueo es suyo.
