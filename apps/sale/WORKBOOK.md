@@ -423,7 +423,7 @@ Pasos:
 2. Elige un medio: el «Importe de este cobro» (en efectivo, «Entregado») sale ya con todo lo que falta.
    Para cobrar solo una parte, o si en efectivo entrega más, teclea otro importe, que sustituye al que
    sale. Pulsa «Añadir este cobro».
-   Si el cobro en efectivo lleva propina, sale de lo entregado y el resto paga la cuenta (SALE-F39).
+   Si el cobro en efectivo lleva propina, sale de lo entregado y el resto paga la cuenta.
 3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
 4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
    medios de pago y el teclado vuelven en cuanto quitas o cambias un cobro. Pulsa «Cobrar 18,50 €».
@@ -439,7 +439,7 @@ motivo («La ley no permite cobrar en efectivo ventas de 1.000,00 € o más. C�
 Bizum.»). Cobrar la cuenta por partes no lo salta: cuenta la cuenta entera (lo ya cobrado de ella y todo
 lo que le queda), porque la ley suma los pagos en que se parte una venta: en una cuenta de 1.000 € o más
 ningún cobro parcial puede llevar efectivo.
-Implicados: CASH_REGISTER-F13
+Implicados: SALE-F39, CASH_REGISTER-F13
 
 ### SALE-F04 Elegir tique o factura y los datos del cliente
 Estado: hecho
@@ -1591,7 +1591,7 @@ a lo que falta pero no a lo añadido, ni uno que no pasa de lo añadido.
 Un importe añadido sin decir qué es no cobra: «Di qué es el importe añadido a este cobro (una propina, por
 ejemplo).». El tope del tique (3.000 €) y el del efectivo (1.000 €) miran el total de la venta, como
 siempre: la propina no es precio.
-Implicados: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
+Implicados: SALE-F03, TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
 
 ### SALE-F40 Ver los alérgenos de un plato al pedirlo
 Estado: hecho

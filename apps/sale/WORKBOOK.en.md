@@ -432,7 +432,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:1c44c7b243ad -->
+<!-- from WORKBOOK.md sha256:4424ca5ed3f6 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -442,7 +442,7 @@ Steps:
 2. Choose a method: the "Amount for this payment" (in cash, "Tendered") already shows all that is left.
    To charge only part of it, or if more cash is handed over, type another amount, which replaces the one
    shown. Press "Add this payment".
-   If the cash payment carries a tip, it comes out of what is tendered and the rest pays the check (SALE-F39).
+   If the cash payment carries a tip, it comes out of what is tendered and the rest pays the check.
 3. The payments taken show in "Payments taken"; the ✕ removes one and tapping one brings it back to the keypad to
    change it.
 4. When the remainder reaches 0, the sheet keeps only the payments taken and, if cash gave change, the "Change": the
@@ -459,7 +459,7 @@ disabled with its reason ("The law does not allow cash for sales of €1,000.00 
 or Bizum."). Charging the check in parts does not get round it: it counts the whole check (what has
 already been charged of it and all that is left), because the law adds up the payments a sale is split
 into: on a check of €1,000 or more no partial payment can carry cash.
-Involved: CASH_REGISTER-F13
+Involved: SALE-F39, CASH_REGISTER-F13
 
 ### SALE-F04 Choose receipt or invoice and the customer's details
 <!-- from WORKBOOK.md sha256:da588f275c55 -->
@@ -1607,7 +1607,7 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:1bdd5344b00b -->
+<!-- from WORKBOOK.md sha256:f37bc5b4d133 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -1656,7 +1656,7 @@ and says so over the keypad: "The amount tendered does not cover the total + €
 payment that reaches what is left but not what is added, or that is no more than what is added, is not added. An added amount that does not say what it is does not charge: "Say what the amount added
 to this payment is (a tip, for instance).". The ticket's cap (€3,000) and the cash cap (€1,000) look at the sale's
 total, as always: the tip is no price.
-Involved: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
+Involved: SALE-F03, TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
 
 ### SALE-F40 See a dish's allergens when ordering it
 <!-- from WORKBOOK.md sha256:a1dd433981f3 -->
