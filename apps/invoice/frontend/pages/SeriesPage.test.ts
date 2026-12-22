@@ -56,7 +56,7 @@ describe('SeriesPage', () => {
       ['is_default', 'Default'],
     ]);
     expect(rowCells(s.wrapper, 'FACT')).toEqual(['FACT · 2026', 'Invoices', 'Invoice (F1)', 'FACT', 'FACT-2026-000001', '12', 'Yes', 'Yes']);
-    expect(rowCells(s.wrapper, 'TICKET')).toEqual(['TICKET · 2026', 'POS tickets', 'Ticket (F2)', 'TICKET', 'T2026-00001', '0', 'No', '—']);
+    expect(rowCells(s.wrapper, 'TICKET')).toEqual(['TICKET · 2026', 'POS tickets', 'Receipt (F2)', 'TICKET', 'T2026-00001', '0', 'No', '—']);
     expect(s.wrapper.find('[aria-label="Edit: FACT · 2026"]').exists()).toBe(true);
     expect(s.prop('searchPlaceholder')).toBe('Search code, name…');
   });

@@ -283,6 +283,16 @@ function inA(code: string): string {
   return out.trim().split('\n').at(-1) ?? '';
 }
 
+/** The worker's task `operation` on `a`, played by the spec: what it hands over after its COMMIT goes in that process. */
+export function workerTaskOfA(operation: string): string {
+  return inA(`${OUTBOUND_AT_ONCE}
+from live.context import Scope, system_context
+from live.operations import get
+op = get("${operation}")
+print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
+`);
+}
+
 interface Mail {
   from: string;
   to: string;

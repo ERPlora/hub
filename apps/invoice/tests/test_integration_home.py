@@ -131,7 +131,7 @@ def test_a_hub_without_series_has_your_invoice_numbering_pending_and_recommended
     }
     assert (item["title"], item["description"]) == (
         "Your invoice numbering",
-        "Before you issue your first ticket or invoice, check the prefix your invoice numbers will carry. If you are "
+        "Before you issue your first receipt or invoice, check the prefix your invoice numbers will carry. If you are "
         "coming from another system, continue its numbering instead of starting again at 1.",
     )
 

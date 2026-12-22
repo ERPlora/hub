@@ -2,7 +2,7 @@
 <!-- from WORKBOOK.md sha256:f7a59d4efe8f -->
 
 Invoicing makes your quotes and your invoices, numbered with no gaps and kept forever. An invoice is made by hand, from
-an accepted quote or, if you charge with Sales, from every charge: the ticket, the full invoice when the customer gives
+an accepted quote or, if you charge with Sales, from every charge: the receipt, the full invoice when the customer gives
 their tax ID and the rectifying invoice when money is refunded or a document was wrong. Here you search and view your invoices, issue one by hand, prepare quotes, keep your numbering series and
 write your business's fiscal details.
 
@@ -10,9 +10,9 @@ write your business's fiscal details.
 <!-- from WORKBOOK.md sha256:beb262896175 -->
 
 Invoicing issues the business's **numbered fiscal documents** and keeps them forever: the **invoice**
-made by hand or from an accepted quote and, when charging with Sales, the **ticket** (simplified
+made by hand or from an accepted quote and, when charging with Sales, the **receipt** (simplified
 invoice, F2) of every charge, the **full invoice** (F1) when the customer gives their tax ID, the
-**full invoice that replaces a ticket** (F3) the customer already took away, and the **rectifying
+**full invoice that replaces a receipt** (F3) the customer already took away, and the **rectifying
 invoice** (R1–R5) when money is refunded, a sale is voided or a document was wrong. It is the link
 before VeriFactu in the Spanish fiscal chain (invoice → VeriFactu record → AEAT): this is where the
 series number that later travels to the tax agency is born. It serves the restaurant, the hair salon
@@ -23,7 +23,7 @@ belongs to one vertical.
 <!-- from WORKBOOK.md sha256:47d24db80948 -->
 
 - The **employee** looks at their invoices (the ones they issued and the ones of their sales), prints them, downloads
-  them in PDF, sends them by email, issues an invoice by hand, turns one of their tickets into a full invoice and marks one of their invoices as
+  them in PDF, sends them by email, issues an invoice by hand, turns one of their receipts into a full invoice and marks one of their invoices as
   paid; they also make quotes on their sheet, change them, mark them as sent and note down whether the customer accepts
   or rejects them.
 - The **manager**, besides, sees everyone's invoices, downloads them in Excel, rectifies and keeps the numbering
@@ -46,7 +46,7 @@ Here the official specification prevails over the market:
 - [RD 1619/2012 (Invoicing Regulation)](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696):
   full invoice (art. 6: number and series, issue date and operation date if different, name, tax ID
   and address of issuer and recipient, description, base, rate and quota per rate), simplified invoice
-  (art. 7), replacement of the ticket by a full invoice, and rectifying invoice with its own series, the
+  (art. 7), replacement of the receipt by a full invoice, and rectifying invoice with its own series, the
   reference to the invoice it corrects and the correction made (art. 15). Correlative series, a separate
   one for rectifying invoices, as the
   [AEAT](https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/presentacion-declaraciones-ayuda-tecnica/aplicacion-gratuita-verifactu-aeat/emision-facturas.html)
@@ -59,7 +59,7 @@ Here the official specification prevails over the market:
   one series per code and year that goes back to 1 every 1 January, a format template that freezes with
   the first number, a preview of the next number without using it up, and the proof that there are no
   gaps.
-- The type of rectifying invoice as in Odoo's `l10n_es_edi_verifactu`: R5 for a ticket, R1 ("error
+- The type of rectifying invoice as in Odoo's `l10n_es_edi_verifactu`: R5 for a receipt, R1 ("error
   fundado en derecho y art. 80 Uno, Dos y Seis LIVA", the refund) by default for a full invoice, and
   R2–R4 to choose when rectifying by hand.
 - The fiscal number is used up when **charging**, never when opening the bill: the open bill and the
@@ -71,7 +71,7 @@ Here the official specification prevails over the market:
 - Turning Invoicing on also turns on **Taxes** and **Customers** (it requires them). **Sales & POS** does not: a
   business that only makes quotes and invoices by hand does not carry the POS or the cash drawer. The other way
   round, turning **Sales** on (or Tables, Cash register, Kitchen, Tips or Online orders, which require it) also turns
-  on Invoicing, so that every charge comes out with its ticket or its invoice.
+  on Invoicing, so that every charge comes out with its receipt or its invoice.
   **VeriFactu** does not turn on by itself, but in Spain it is needed for every invoice to reach the AEAT.
 - **The issuer** (legal name, tax ID and address of the business) is mandatory: **without it no document
   is issued** (Invoicing → Issuer, INVOICE-F21); until then, Home asks for it in "Finish setting up your
@@ -85,7 +85,7 @@ Here the official specification prevails over the market:
   new year's series, and one at 23:30 on 31 December in the Canary Islands in the series of the year that ends,
   even if it is already 1 January in Madrid. A refund or a void carries as its operation date the business's
   day they were made on.
-- The series are created by themselves the first time they are used in the year: "TICKET" (tickets, F2),
+- The series are created by themselves the first time they are used in the year: "TICKET" (receipts, F2),
   "FACT" (full and replacing invoices, F1 and F3) and "RECT" (rectifying invoices, R1–R5), with the code
   as prefix (`TICKET-2026-000001`). The one of a new year inherits the name, the prefix and the format of
   the previous year's one with the same code. The sale **always** numbers in those three; a series with
@@ -96,10 +96,10 @@ Initial setup, step by step:
 
 1. In **Invoicing → Issuer**, type the legal name, the tax ID and the address of the business and save.
 2. If you want another prefix, another format or to continue the numbering of another system, create
-   **before the first sale of the year** the series `TICKET` (Ticket F2), `FACT` (Invoice F1) and `RECT`
+   **before the first sale of the year** the series `TICKET` (Receipt F2), `FACT` (Invoice F1) and `RECT`
    (Rectifying R1) of the current year with their "Next number" (INVOICE-F12). Check the "Next number"
    when editing them (INVOICE-F13).
-3. Make a test sale and check in **Invoicing → Invoices** that its ticket appears with the expected
+3. Make a test sale and check in **Invoicing → Invoices** that its receipt appears with the expected
    number (INVOICE-F01, INVOICE-F16).
 
 ## Screens
@@ -107,9 +107,9 @@ Initial setup, step by step:
 
 ### Invoices
 <!-- from WORKBOOK.md sha256:8fb16efbe94e -->
-All the business's invoices: the tickets of every charge, the full invoices and the rectifying ones, the latest
+All the business's invoices: the receipts of every charge, the full invoices and the rectifying ones, the latest
 issued on top. Search them by number, customer or tax ID, filter them by status (also the overdue ones not paid),
-type, series, date or total, and open them to view, print or download them in PDF. From each one you mark it paid, rectify it or turn a ticket into a
+type, series, date or total, and open them to view, print or download them in PDF. From each one you mark it paid, rectify it or turn a receipt into a
 full invoice; **+** issues an invoice by hand. An employee sees only theirs: the ones they issued, the ones of their
 sales (the ones they charged and the ones attributed to them) and what rectifies or replaces one of them; the manager,
 the owner and the administrator see everyone's.
@@ -125,7 +125,7 @@ Search box "Search invoices…" (number, name or tax ID of the customer) and fil
 the ones not paid, overdue or not; "Overdue", "Paid" and "Cancelled"),
 "Type", "Series", "Source", "Date" (between two days) and "Total" (between two amounts, in the business's
 currency). Unsorted, the latest issued comes on top. While the issuer is not set up, the bell's notice "You cannot
-issue invoices yet" says it once ("No ticket or invoice can be issued until this is set up: Your business details."
+issue invoices yet" says it once ("No receipt or invoice can be issued until this is set up: Your business details."
 and "Set up your business details", which opens **Issuer**; to whoever cannot change the issuer, with no button,
 "An administrator has to set this up."), with no other identical warning on the screen. Per row: "View" (also when tapping the row), "Mark as paid" (only on those "Issued" or "Overdue" that are not
 rectifying invoices) and "Rectify" (only on those that are not rectifying invoices and are neither
@@ -145,7 +145,7 @@ screen narrower than the sheet, the whole A4 shrinks to the width, never cut. On
 the icon-only buttons, which say their name when hovered: "Copy link", which copies the address of the page and says
 "Link copied", "Print / PDF", "Download PDF" and, for whoever issues invoices, "Send by email" and "Mark as paid" (this one, only on those that are "Issued" or "Overdue" and are not
 rectifying); for whoever rectifies, "Rectify" (only on those that are not rectifying, cancelled nor replaced); and
-"Full invoice", with its text, on a ticket that has not been replaced. On a narrow screen those actions go to the bar's "⋮".
+"Full invoice", with its text, on a receipt that has not been replaced. On a narrow screen those actions go to the bar's "⋮".
 
 Above the A4, its status tag and what the A4 does not say: if it is a full invoice, or a rectifying invoice of a full
 invoice, without the customer's tax ID, the notice "This invoice has no customer tax ID: the ticket printer cannot
@@ -178,40 +178,40 @@ to …".
 <!-- from WORKBOOK.md sha256:d49de4985cac -->
 Window opened by "Rectify", from the row or from the detail. Title "Rectify {number}", the note "A
 rectifying invoice (RECT series) will be issued with the amounts negated and the original invoice will be
-cancelled. This cannot be undone.", the "Type of rectifying invoice" (R1 to R4; on a ticket, always R5,
+cancelled. This cannot be undone.", the "Type of rectifying invoice" (R1 to R4; on a receipt, always R5,
 no choice), the field "Reason" (mandatory), "Issue rectifying invoice" (with a spinning wheel while it
 goes) and "Cancel". Three endings inside the same window: the translated refusal, the document that
 cannot be rectified ("A rectifying invoice cannot be rectified.", "The invoice is already cancelled.")
 and the result "Rectifying invoice {number} issued. {original} is cancelled.", each with "Close".
 
-#### Full invoice (replace a ticket)
+#### Full invoice (replace a receipt)
 <!-- from WORKBOOK.md sha256:1936f5dd4bc1 -->
-Window opened by "Full invoice" on the detail of a ticket. Title "Full invoice of ticket {number}", the
+Window opened by "Full invoice" on the detail of a receipt. Title "Full invoice of receipt {number}", the
 customer search of Customers (it fills in the details) and "Name or company name", "Country", "Document
 type" (only outside Spain), "Tax ID" and "Address", all mandatory except the type. "Issue full invoice"
 and "Cancel". On issuing, the window closes and the detail opens the new F3.
 
-#### Ask for the ticket's invoice (public page)
+#### Ask for the receipt's invoice (public page)
 <!-- from WORKBOOK.md sha256:1eb5eba4e55f -->
-The customer opens it, without an account, with their ticket's code (`/p/<business>/invoice/<code>`, INVOICE-F04).
-Title "Request your invoice". At the top, "Ticket {number}" with "Business", "Date" and "Total". Below,
-"Enter your tax details to get the full invoice for this ticket.", the same fields as in "Full invoice" without the
+The customer opens it, without an account, with their receipt's code (`/p/<business>/invoice/<code>`, INVOICE-F04).
+Title "Request your invoice". At the top, "Receipt {number}" with "Business", "Date" and "Total". Below,
+"Enter your tax details to get the full invoice for this receipt.", the same fields as in "Full invoice" without the
 customer search, and "Request full invoice", grey until the name, the tax ID and the address are there. On asking,
 "Your invoice is ready." and "Invoice {number}" with "Issuer", "Issue date", "Customer" and "Customer tax ID", the
 lines and the totals as in the detail, and the icon-only button "Print / PDF", which prints the invoice in A4 with its VeriFactu QR; if
 they had already asked for it, opening it shows that same invoice with "You already requested this invoice. This is
 the same invoice, with your original details.". A refusal of a field shows under it, and the server's above the
 button.
-Loading: "Loading your ticket…". Error: the server's reason (a code that opens nothing, expired, a ticket not yet
+Loading: "Loading your receipt…". Error: the server's reason (a code that opens nothing, expired, a receipt not yet
 registered or too many attempts), with "Retry" except when the code opens nothing or has expired; with no answer
-from the server, "The ticket could not be loaded. Try again.".
+from the server, "The receipt could not be loaded. Try again.".
 
 #### Invoice sheet
 <!-- from WORKBOOK.md sha256:04ffb4c52d25 -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
 quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
 and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
-ticket series), "No." with "—" until it is issued, the "Series" (each series that issues F1 or F2, once, while the row
+receipt series), "No." with "—" until it is issued, the "Series" (each series that issues F1 or F2, once, while the row
 of its latest year is active; at first, the year's default one or FACT), the "Date" (today at first; the calendar does
 not offer a later day; it is also the operation date), the "Due date" (empty at first; not before the date), the
 "Payment method" and the "IBAN" (at first, the business's payment details; they can be changed or emptied). Below, the
@@ -222,7 +222,7 @@ currency and with its decimals; its symbol or its code around the figure do not 
 whose column carries the name of the tax of the business's tax territory: "VAT %" (21 at first), "IGIC %" in the Canary
 Islands or "IPSI %" in Ceuta and Melilla, which start at the general rate of its rule in Taxes and are empty if the
 territory has no rule for its tax yet. The totals are worked out as it is typed; under them, the "IRPF withholding" ("No
-withholding" at first; 15%, 7%, 1% or 19%), which does not show for a ticket series nor in a business outside Spain and,
+withholding" at first; 15%, 7%, 1% or 19%), which does not show for a receipt series nor in a business outside Spain and,
 once chosen, adds what is withheld and the "Amount due" to the totals. The **+** between the blocks adds a titled text,
 the footnote or an annex; not the payment terms, because the payment is the invoice's own. "Issue invoice" sits on the
 bar and, on a narrow screen, at the bottom, next to the total; it is grey until the business has told its currency. With
@@ -381,13 +381,13 @@ Error: "Could not load the series" with "Retry".
 ### Issuer
 <!-- from WORKBOOK.md sha256:6d46270ac9a0 -->
 Your business's fiscal details that appear on every invoice: legal name, tax ID and full address, and whether it is
-registered in the ROI. Without them no ticket or invoice is issued. Below, the payment details: how a customer pays you
+registered in the ROI. Without them no receipt or invoice is issued. Below, the payment details: how a customer pays you
 an invoice made by hand. Only the owner and the administrator see this tab and change them.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:99b642af2aaf -->
 Menu **Invoicing → Issuer**. "Legal name", "Tax ID", "Address", "Postal code", "City", "Province" and
-"Country"; the switch "Registered in the ROI (intra-EU operations)", off at first, with "Your invoices and tickets
+"Country"; the switch "Registered in the ROI (intra-EU operations)", off at first, with "Your invoices and receipts
 will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix." under
 it; and "Save". On top, if it is not complete yet, "Without the issuer no invoice can be issued.";
 if the ERPlora account sent it, "Received from your ERPlora account on {date}.". Only the owner and the
@@ -398,8 +398,8 @@ own "Save", off while nothing has changed; on saving, "Payment details saved." (
 
 ### Income
 <!-- from WORKBOOK.md sha256:467999f31dae -->
-What came in during the period, without VAT: the invoices and tickets issued, rectifying ones taken off. A sale charged
-at the POS already leaves its ticket or its invoice, so everything is here without adding the sales apart. Whoever sees
+What came in during the period, without VAT: the invoices and receipts issued, rectifying ones taken off. A sale charged
+at the POS already leaves its receipt or its invoice, so everything is here without adding the sales apart. Whoever sees
 everyone's invoices sees it.
 
 #### Detail
@@ -429,7 +429,7 @@ customer, «Best customers» says «No documents with a customer in this period�
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:0f30db28c6b4 -->
 
-In "Rectify", "New numbering series", "Edit series", "Full invoice of ticket" and "Quote numbering", the phone's Back
+In "Rectify", "New numbering series", "Edit series", "Full invoice of receipt" and "Quote numbering", the phone's Back
 button asks "Discard changes?" when something typed or chosen has not been saved: "Keep editing" keeps it and
 "Discard changes" closes the window without saving. With the window as it opened, Back closes it without asking;
 the series the window picks by itself on opening and the rate that comes from the territory are no change, nor is a
@@ -449,13 +449,13 @@ quote.
 
 | ID | Flow | Status |
 |---|---|---|
-| INVOICE-F01 | The ticket (simplified invoice) born when charging | done — Sales asks for it within the same charge |
+| INVOICE-F01 | The receipt (simplified invoice) born when charging | done — Sales asks for it within the same charge |
 | INVOICE-F02 | The full invoice when charging a customer with a tax ID | done — Sales asks for it within the same charge |
 | INVOICE-F03 | Issue an invoice by hand | done |
-| INVOICE-F04 | The customer asks for the full invoice of their ticket | done |
-| INVOICE-F05 | Turn a ticket into a full invoice at the counter | done |
+| INVOICE-F04 | The customer asks for the full invoice of their receipt | done |
+| INVOICE-F05 | Turn a receipt into a full invoice at the counter | done |
 | INVOICE-F06 | A charged sale that could not be invoiced | done |
-| INVOICE-F07 | Void a charged sale that already has its ticket | done — Sales asks for it within the same void |
+| INVOICE-F07 | Void a charged sale that already has its receipt | done — Sales asks for it within the same void |
 | INVOICE-F08 | Rectify an invoice by hand | done |
 | INVOICE-F09 | The rectifying invoice when refunding a whole sale | done — Sales asks for it within the same refund |
 | INVOICE-F10 | The rectifying invoice by differences when refunding part of a sale | done — Sales asks for it within the same refund |
@@ -496,20 +496,20 @@ quote.
 | INVOICE-F46 | Ask the assistant how much the business has invoiced | done |
 | INVOICE-F47 | Add a product or a service of the catalog to a quote or an invoice | done |
 
-### INVOICE-F01 The ticket (simplified invoice) born when charging
+### INVOICE-F01 The receipt (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:680c03479980 -->
 Status: done — Sales asks for it within the same charge
 Actor: system
 Screen: none
 Steps:
-1. The cashier charges a sale in Sales as a ticket, which is the usual thing at the bar and in the salon.
+1. The cashier charges a sale in Sales as a receipt, which is the usual thing at the bar and in the salon.
 2. On charging, Sales asks Invoicing for its simplified invoice (F2), within the same charge: it comes in
    the year's "TICKET" series, dated the business day, with the charge's operation date, the sale's lines
    and the customer if the sale had one. Each line keeps the unit what is sold by weight or by measure was sold in
    ("0.25 kg" of prawns); one of units, none. The invoice is born **"Paid"** (the money is already in the
-   till), with the time of the charge, and the Sales ticket already carries its number.
-3. The invoice appears in **Invoicing → Invoices** as "Ticket", "Paid", with "Source" "POS sale".
-4. It is checked by opening it: the lines and the "Total" are those of the Sales ticket, to the cent.
+   till), with the time of the charge, and the Sales receipt already carries its number.
+3. The invoice appears in **Invoicing → Invoices** as "Receipt", "Paid", with "Source" "POS sale".
+4. It is checked by opening it: the lines and the "Total" are those of the Sales receipt, to the cent.
 In: the charged sale from Sales (`sale.sale.completed`), read from the sale itself: its lines with base
 and quota already computed, whether the prices included VAT, the frozen tax rule of each line and the
 document type; the configured issuer.
@@ -519,10 +519,10 @@ apart, without VAT) and the breakdown per tax key (tax, regime, qualification, r
 closed **once per key**: what was charged does not change by a cent, but with VAT included the base and
 the quota of each rate are recomputed on the total charged at that rate (base by division, quota by
 difference) and spread over the lines, which still add up to what was charged. Announces
-`invoice.invoice.issued`: VeriFactu creates its record and Sales can put the number on its ticket.
+`invoice.invoice.issued`: VeriFactu creates its record and Sales can put the number on its receipt.
 If it fails: asking again for the document of the same sale creates no other and uses no number (one
 invoice per sale, also with two requests at once): it answers with the one the charge issued. If
-VeriFactu refuses its record (it could not be declared), the ticket is not issued: the charge stays with
+VeriFactu refuses its record (it could not be declared), the receipt is not issued: the charge stays with
 its document "pending", the reason in sight and "Issue now" in Sales. Without a configured issuer, or if
 the amounts do not add up (a quota that does not match its rate, a quota on a line that is not subject),
 Invoicing writes nothing and uses no number; Sales charges anyway with the document "pending", in sight,
@@ -552,8 +552,8 @@ does not change it. A customer from outside Spain is declared by their country a
 If it fails: as in INVOICE-F01. Without the customer's name, tax ID and address, "A full invoice needs
 the customer's name, tax ID and address." and nothing is issued. The recipient is read as in any other
 document: a Spanish tax ID that does not validate, or a foreign tax ID without its document type, is
-refused under its field (422) and nothing is issued. On a **ticket** (F2) the recipient is optional: if
-the tax ID of the card or of the charge does not validate, the ticket goes out anyway with the name and
+refused under its field (422) and nothing is issued. On a **receipt** (F2) the recipient is optional: if
+the tax ID of the card or of the charge does not validate, the receipt goes out anyway with the name and
 without the tax ID (it stays in the application's log), so that it never stays "pending" because of that.
 Involved: SALE-F04, CUSTOMER-F17
 
@@ -564,11 +564,11 @@ Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
 Steps:
 1. In **Invoices**, tap **+**: the sheet of a new invoice opens, the invoice itself as it will come out on paper.
-2. At the top, under the number, choose the "Series": each series that issues invoices, F1, or tickets, F2, appears once,
+2. At the top, under the number, choose the "Series": each series that issues invoices, F1, or receipts, F2, appears once,
    with the name of its latest year and while that row is active, even if the new year has not opened it yet (it opens
    by itself with its first invoice, with the name, type and format of last year's); "FACT" and "TICKET" appear even if
    the business does not have them yet. It starts at the year's default one or at "FACT". The sheet is headed "Invoice"
-   in an invoice series and "Simplified invoice" in a ticket series.
+   in an invoice series and "Simplified invoice" in a receipt series.
 3. Leave the "Date" on today or choose an earlier day (it is also the operation date), and set the "Due date" if the
    invoice is paid later on. The "Payment method" and the "IBAN" come with the business's payment details: change or
    empty them if this invoice is paid another way.
@@ -606,7 +606,7 @@ without it. Without blocks or a footer note, through the API or the assistant it
 the tax category of Taxes: then its rate and its qualification are those of the rule in force on the day of the
 invoice, not the typed rate. The typed rate belongs to the tax of the business's tax territory (Taxes → Settings,
 TAX-F11): in the Canary Islands it is declared as IGIC and in Ceuta and Melilla as IPSI.
-Out: the invoice (F1 in an invoice series, F2 in a ticket series), numbered in the series of the year of its date, with
+Out: the invoice (F1 in an invoice series, F2 in a receipt series), numbered in the series of the year of its date, with
 that same date as its operation date and with the tax computed on top of the
 price, closed once per rate and spread over the lines by largest remainder (the items add up to the
 printed total), and as the description of the operation its items ("Curso de corte, Kit de tinte", up to
@@ -625,9 +625,9 @@ series that is inactive, does not issue invoices or belongs to another year than
 year…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
 ("An invoice cannot be dated before the last one of its series, which is of 11/24/2026."), a due date before the date
 ("The due date cannot be before the invoice's date."), an IBAN that is not valid ("That IBAN is not valid."), a
-withholding on a ticket, asked for through the API or the assistant ("A ticket carries no IRPF withholding: issue an
+withholding on a receipt, asked for through the API or the assistant ("A receipt carries no IRPF withholding: issue an
 invoice (F1) with the customer's details.") or in a business outside Spain ("IRPF withholding is a Spanish tax: a
-business outside Spain does not withhold it."), a ticket above the Sales limit ("Above €3,000.00 a ticket cannot be
+business outside Spain does not withhold it."), a receipt above the Sales limit ("Above €3,000.00 a receipt cannot be
 issued…", RD 1619/2012 art. 4), or the missing issuer. A line with a tax category (through the API or the assistant)
 that has no rule in force in the business's territory is refused on that line's field, naming the category as Taxes
 names it in the reader's language (e.g. "Product — generic") and with "Create its rule in Taxes › Rules.". Nothing is
@@ -640,67 +640,67 @@ and above the sheet it warns "Could not read the business’s tax territory: typ
 issued anyway, with the territory's tax. If the currency cannot be read, the sheet says so ("The business's currency
 could not be read", with the reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice"
 lights up. Leaving the sheet with something written asks "Discard the changes?" first. Asked of the assistant, what
-issuing would refuse (a withholding on a ticket, a date after today or before the last invoice of its series, a
+issuing would refuse (a withholding on a receipt, a date after today or before the last invoice of its series, a
 rectifying series…) brings no card: nothing is issued and the assistant says why.
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
-### INVOICE-F04 The customer asks for the full invoice of their ticket
+### INVOICE-F04 The customer asks for the full invoice of their receipt
 <!-- from WORKBOOK.md sha256:8dcdc288951f -->
 Status: done
 Actor: customer, without an account
-Screen: Ask for the ticket's invoice (the business's public page, `/p/<business>/invoice/<code>`)
+Screen: Ask for the receipt's invoice (the business's public page, `/p/<business>/invoice/<code>`)
 Steps:
-1. The ticket, on screen and on the receipt printer, carries after the fiscal QR a second QR, with "Scan to ask for
+1. The receipt, on screen and on the receipt printer, carries after the fiscal QR a second QR, with "Scan to ask for
    your full invoice" above it and its code below, which is also the end of the address.
 2. The customer scans it with their phone and, without signing in, opens "Request your invoice": they see the
-   business, their ticket's number, date and total. If they already asked for it, they see their full invoice
+   business, their receipt's number, date and total. If they already asked for it, they see their full invoice
    without typing their details again.
 3. They type their name or company name, their country, the kind of document (only outside Spain), their tax ID
    and their address, and tap "Request full invoice".
-4. Invoicing issues the full invoice that replaces the ticket, as when it is asked for at the counter, and the
+4. Invoicing issues the full invoice that replaces the receipt, as when it is asked for at the counter, and the
    customer sees it on screen with "Your invoice is ready."; with "Print / PDF" they print it or save it as a PDF
    in A4, with the logo and the colour the business's invoices come out with.
-In: the ticket's code and the tax details the customer types.
-Out: the F3, issued as the system and one per ticket, as in INVOICE-F05 (notifies `invoice.invoice.issued`). The
+In: the receipt's code and the tax details the customer types.
+Out: the F3, issued as the system and one per receipt, as in INVOICE-F05 (notifies `invoice.invoice.issued`). The
 code is not spent: from then on it opens that same F3, until it expires four years after the charge.
-If it fails: a code that does not exist, is mistyped or belongs to another business, "This code opens no ticket.
+If it fails: a code that does not exist, is mistyped or belongs to another business, "This code opens no receipt.
 Check it or ask for the invoice at the business.", with nobody's data; an expired one, "This code has expired:
-ask for the invoice at the business."; a ticket that does not have its fiscal document yet, "Your ticket is still
+ask for the invoice at the business."; a receipt that does not have its fiscal document yet, "Your receipt is still
 being registered. Try again in a few minutes."; ten codes that open nothing within an hour from the same
 connection, "Too many requests. Try again in a moment." until the hour is over (a right code does not count). With Sales
-turned off in the business no code opens a ticket: the page says the same as for a code that does not exist, and it
+turned off in the business no code opens a receipt: the page says the same as for a code that does not exist, and it
 counts the same. The customer's details are checked as at the counter, with each refusal under its field (a Spanish tax ID that is not
-valid, "That tax ID is not valid."), and a voided or refunded ticket is refused the same way.
-If the ticket already has its full invoice, the page shows that same one, without issuing another or spending a
+valid, "That tax ID is not valid."), and a voided or refunded receipt is refused the same way.
+If the receipt already has its full invoice, the page shows that same one, without issuing another or spending a
 number, even if other details are typed.
 Involved: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
-### INVOICE-F05 Turn a ticket into a full invoice at the counter
+### INVOICE-F05 Turn a receipt into a full invoice at the counter
 <!-- from WORKBOOK.md sha256:20aaac81dbbf -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoice detail, Full invoice
 Steps:
-1. The customer comes back with their ticket and asks for the invoice in their name.
-2. In **Invoices**, look for the ticket (by its number) and open it.
+1. The customer comes back with their receipt and asks for the invoice in their name.
+2. In **Invoices**, look for the receipt (by its number) and open it.
 3. Tap "Full invoice", look the customer up or type their details (name, country, tax ID and address)
    and tap "Issue full invoice".
-4. The new F3 opens: "Invoice", "Source" "Replaces a simplified invoice" and "Replaces" with the ticket's
-   number; the ticket says "Replaced by" with the F3's.
-In: the ticket (F2) being replaced and the customer's tax details.
-Out: the F3 in the year's "FACT" series, with the ticket's lines and amounts copied to the cent (same
-operation) and the same operation date and, if it had one, the same due date; the ticket is not touched. If the ticket was paid, the F3 is born
+4. The new F3 opens: "Invoice", "Source" "Replaces a simplified invoice" and "Replaces" with the receipt's
+   number; the receipt says "Replaced by" with the F3's.
+In: the receipt (F2) being replaced and the customer's tax details.
+Out: the F3 in the year's "FACT" series, with the receipt's lines and amounts copied to the cent (same
+operation) and the same operation date and, if it had one, the same due date; the receipt is not touched. If the receipt was paid, the F3 is born
 paid. Announces `invoice.invoice.issued`. From then on, rectifying or refunding that sale rectifies the
-F3, not the ticket.
+F3, not the receipt.
 If it fails: without name, tax ID or address, refusal; a Spanish tax ID that is not valid, "That tax ID
 is not valid." under the field and "Check the highlighted details." on top, which goes as soon as
 anything is changed (and the field's message, as soon as that field is corrected, also when a customer's
 card fills it; the tax ID's, also when the country or the document type changes) and comes back if the
-next try is refused too; a document that is not a ticket, "Only a ticket (simplified invoice) can be
-replaced by a full invoice.". If the ticket already has its F3, it answers with it without issuing
-another or using a number. An employee only finds their own tickets (the ones of their sales): someone else's
+next try is refused too; a document that is not a receipt, "Only a receipt (simplified invoice) can be
+replaced by a full invoice.". If the receipt already has its F3, it answers with it without issuing
+another or using a number. An employee only finds their own receipts (the ones of their sales): someone else's
 does not show up in **Invoices** and the API or the assistant say "Invoice not found."; the manager turns it,
-or the customer themselves with the code of their ticket.
+or the customer themselves with the code of their receipt.
 Involved: INVOICE-F04, INVOICE-F23, VERIFACTU-F13
 
 ### INVOICE-F06 A charged sale that could not be invoiced
@@ -737,22 +737,22 @@ the rectifying invoice of that void or that refund also leaves it in Sales at on
 document that already came out issues no other and uses no number.
 Involved: SALE-F01, SALE-F29, BASE-F43
 
-### INVOICE-F07 Void a charged sale that already has its ticket
+### INVOICE-F07 Void a charged sale that already has its receipt
 <!-- from WORKBOOK.md sha256:f006da9259db -->
 Status: done — Sales asks for it within the same void
 Actor: system
 Screen: none
 Steps:
-1. Someone voids in Sales a sale charged as a ticket, with its reason (Sales does not let you void a sale
+1. Someone voids in Sales a sale charged as a receipt, with its reason (Sales does not let you void a sale
    charged as an invoice nor one with refunds).
-2. On voiding, Sales asks for the rectifying invoice of the whole ticket, within the void: R5 (rectifying
-   a simplified invoice) in the year's "RECT" series, negative, with the reason of the void. If the ticket
+2. On voiding, Sales asks for the rectifying invoice of the whole receipt, within the void: R5 (rectifying
+   a simplified invoice) in the year's "RECT" series, negative, with the reason of the void. If the receipt
    had already been replaced by an F3, it rectifies the F3 (R1).
-3. The ticket becomes "Cancelled"; the rectifying invoice comes out with "Source" "Sale void".
+3. The receipt becomes "Cancelled"; the rectifying invoice comes out with "Source" "Sale void".
 In: the sale's void (`sale.sale.voided`), resolved from the sale itself.
 Out: the rectifying invoice and the cancelled original (announces `invoice.invoice.issued` and
 `invoice.invoice.rectified`); VeriFactu records it. The repeated notice issues no other.
-If it fails: if the sale's ticket is still waiting, Sales asks for it first, in the same void; if it still
+If it fails: if the sale's receipt is still waiting, Sales asks for it first, in the same void; if it still
 cannot, the void goes ahead and both stay "pending", in sight, until "Issue now" (INVOICE-F06).
 Involved: SALE-F30
 
@@ -766,13 +766,13 @@ Steps:
    and is neither cancelled nor replaced; or ask the assistant ("rectify invoice FACT-2026-000003 because
    the price was wrong") and go on at step 4.
 2. Choose the "Type of rectifying invoice" (R1 at first: error founded in law and art. 80 One, Two and Six
-   LIVA; R2 insolvency proceedings; R3 bad debts; R4 others; a ticket always R5), type the "Reason" and
+   LIVA; R2 insolvency proceedings; R3 bad debts; R4 others; a receipt always R5), type the "Reason" and
    tap "Issue rectifying invoice" (a second click issues no other).
 3. The window says, for example, "Rectifying invoice RECT-2026-000001 issued. FACT-2026-000003 is cancelled.". On
    closing it, the original shows "Cancelled" and the list has a new "Rectifying" dated today, with the original's
    amounts and lines negated and the note "Rectifies invoice FACT-2026-000003. Reason: the price was wrong".
 4. With the assistant, before issuing anything it shows you the rectifying invoice about to be born: the
-   invoice it rectifies (number, date and customer), the type (R1 at first, R5 if it is a ticket), the
+   invoice it rectifies (number, date and customer), the type (R1 at first, R5 if it is a receipt), the
    reason, the next number of the year's "RECT" series (it is not reserved: it takes it when issued),
    today's date, its lines and the base, the taxes and the total, negative; if the invoice carried a withholding, also
    what is no longer withheld and what is given back, and if it already had rectifying invoices by differences, what is
@@ -794,15 +794,15 @@ not); if the original carried a withholding, the same one the other way round (a
 collected); the original becomes "Cancelled" (announces `invoice.invoice.issued` and
 `invoice.invoice.rectified`). It moves no money nor till. If the original already had rectifying invoices
 by differences (partial refunds), this one rectifies exactly what is left, with one line per tax key at
-its own rate. If the original came from a quote (or is the F3 that replaced a ticket that came from one), what it
+its own rate. If the original came from a quote (or is the F3 that replaced a receipt that came from one), what it
 invoiced of each item is left to invoice again in it (INVOICE-F35).
 If it fails: inside the window, translated. Without a reason, "Write the reason of the rectification." under the
 reason, which goes as soon as one is typed and comes back if it is pressed again without one. A date that is not today's (API or assistant): "A rectifying
 invoice is dated the day it is issued…" and nothing is issued. On a rectifying invoice or a cancelled
-one, the window only says why. On a replaced ticket, "This ticket was already replaced by a full invoice:
+one, the window only says why. On a replaced receipt, "This receipt was already replaced by a full invoice:
 rectify the full invoice.". Two rectifications of the same invoice at once: the second waits for the
 first and is refused without using a number. Without permission the action does not appear. To the
-assistant, on a rectifying invoice, a cancelled one or a replaced ticket, it tells you why with those
+assistant, on a rectifying invoice, a cancelled one or a replaced receipt, it tells you why with those
 same notices and the confirmation does not come; if another rectifying invoice is issued between the
 preview and your confirmation, yours is not issued: the confirmation comes again with the next number,
 and it is issued with it once you confirm; if another device rectifies that invoice before
@@ -818,12 +818,12 @@ Steps:
 1. Someone refunds in Sales a whole charged sale, at once.
 2. On refunding, Sales asks for the rectifying invoice, within the refund: the invoice of that whole sale
    negated, in the year's "RECT" series, dated the business day, with the original's lines negated and
-   the reason of the refund. R5 if the original is a ticket; R1 if it is a full invoice.
+   the reason of the refund. R5 if the original is a receipt; R1 if it is a full invoice.
 3. The original becomes "Cancelled"; the rectifying invoice appears in **Invoices** with "Source" "Sale
    refund" and "Rectifies" the original.
 In: the refund from Sales (`sale.sale.refunded`), read from the refund document itself: the sale, the
 amount and whether it closes the sale. The original invoice is looked up by the sale (its F3 if the
-ticket was replaced), never by what the notice says.
+receipt was replaced), never by what the notice says.
 Out: the rectifying invoice and the cancelled original (announces `invoice.invoice.issued` and
 `invoice.invoice.rectified`).
 If it fails: the same refund twice is a single document, a single number. If the sale's document is still
@@ -862,7 +862,7 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. Every time a document is issued (ticket, invoice, replacing or rectifying invoice), Invoicing takes the
+1. Every time a document is issued (receipt, invoice, replacing or rectifying invoice), Invoicing takes the
    series of its code and of the year of its date (the business day or, in a manual invoice, the one chosen); if it
    does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the previous year's one with
    that code (or, the first time, with the code as prefix).
@@ -871,7 +871,7 @@ Steps:
    with its code: a number never starts with the hyphen ("-2026-000001").
 3. On 1 January, at the business's time, the next document opens the new year's series and goes back to
    1 (or to the "Next number" set for it).
-In: the series code that applies (TICKET for tickets, FACT for full and replacing invoices, RECT for
+In: the series code that applies (TICKET for receipts, FACT for full and replacing invoices, RECT for
 rectifying invoices; in the manual entry, the chosen series) and the document's date.
 Out: the document's number. The number goes into VeriFactu's chained fingerprint.
 If it fails: if the issue is refused or fails, nothing is saved and the counter does not go up: no gap is
@@ -956,7 +956,7 @@ Actor: owner, manager, administrator, assistant
 Screen: Home, Series
 Steps:
 1. On Home, while the business has no series, "Finish setting up your business" shows the step "Your
-   invoice numbering" with the pill "Recommended": "Before you issue your first ticket or invoice, check the
+   invoice numbering" with the pill "Recommended": "Before you issue your first receipt or invoice, check the
    prefix your invoice numbers will carry. If you are coming from another system, continue its numbering
    instead of starting again at 1.". Only whoever keeps the series sees it.
 2. "Set up" opens **Invoicing → Series**. If you want another prefix, another format or to continue the
@@ -1003,17 +1003,17 @@ Steps:
 1. Open **Invoicing → Invoices**.
 2. Type in "Search invoices…" a number, a customer's name or a tax ID; or filter (status, type, series,
    source, date, total); or tap a column to sort. The status "Still to collect" keeps the issued ones that are left to
-   collect: not the rectifying invoices, nor a ticket replaced by its full invoice (what is owed is the invoice), nor
+   collect: not the rectifying invoices, nor a receipt replaced by its full invoice (what is owed is the invoice), nor
    what erplora.com already collected. The status "Overdue" keeps the ones still to collect whose due date has passed,
    on the business's day.
 3. The table shows the matching ones, 50 at a time; the latest issued, on top. An employee only sees theirs:
    the ones they issued and the ones of their sales (the ones they charged and the ones attributed to their
-   Staff record), and what follows one of them: the full invoice that replaced a ticket of theirs and the
+   Staff record), and what follows one of them: the full invoice that replaced a receipt of theirs and the
    rectifying invoice of any of them, even when the manager issues it. The manager, the owner and the
    administrator see everyone's.
 4. Above the table, three figures say what the list adds up to with its search and its filters, but its status:
    "Invoiced", the total with VAT of its documents (rectifying invoices take off, and the full invoice that replaces
-   a ticket of the same list is not added again); "Still to collect", what is left to collect of them, without what
+   a receipt of the same list is not added again); "Still to collect", what is left to collect of them, without what
    the customer withholds; and "Overdue", the part of it whose due date has passed. Each figure says how many
    invoices they are, the same ones its status leaves in the list. Tapping "Still to collect" leaves the ones still to
    collect in the list, and "Overdue", the overdue ones; "Invoiced", or tapping the marked figure again, shows them all.
@@ -1136,7 +1136,7 @@ Actor: system
 Screen: none
 Steps:
 1. Another app asks which invoice was born from a sale.
-2. Invoicing answers with the sale's current document (its F3 if the ticket was replaced): number, type,
+2. Invoicing answers with the sale's current document (its F3 if the receipt was replaced): number, type,
    series, date, issuer, customer, total and status.
 In: the sale (its id or its number).
 Out: the invoice's data; it only reads.
@@ -1169,7 +1169,7 @@ Steps:
 In: what the person types.
 Out: the issuer, which is copied into every document issued from now on (those already issued do not
 change); announces `invoice.issuer.updated`. With "Registered in the ROI" on, the invoice on screen, its A4 (PDF),
-the ticket and the bill print the tax ID with the issuer's country prefix ("Tax ID: ESB12345674"), domestic sales
+the receipt and the bill print the tax ID with the issuer's country prefix ("Tax ID: ESB12345674"), domestic sales
 too; off, the tax ID as it is. A document already issued is reprinted as it came out. VeriFactu's record and the QR
 always keep the tax ID without the prefix.
 If it fails: without legal name, tax ID or address, "This field is required." under its field; a Spanish tax ID
@@ -1367,7 +1367,7 @@ Steps:
 In: what the person types.
 Out: the business's payment details, which every invoice made by hand copies from now on; announces
 `invoice.issuer.updated`, and the screen updates by itself, also on the other devices. The invoices of a POS sale, which
-are already paid, the tickets of the charge and the invoices erplora.com issues do not carry them. They are not declared
+are already paid, the receipts of the charge and the invoices erplora.com issues do not carry them. They are not declared
 in VeriFactu.
 If it fails: an IBAN that is not valid (a country that does not exist, a length that is not its country's or check
 digits that do not add up) shows under its field, "That IBAN is not valid.", and nothing is saved; the reason goes as
@@ -1596,7 +1596,7 @@ Steps:
 7. The invoice may also carry more than what is left to invoice, as for a job that took longer or something unforeseen:
    raise the quantity of an item above what it lacks or add a row that is not in the quote. The item counts its whole
    quantity as invoiced and the new row counts on none; once no item lacks anything, the quote becomes "Invoiced".
-8. If one of its invoices is later rectified in full, or the full invoice that replaced its ticket, what that invoice
+8. If one of its invoices is later rectified in full, or the full invoice that replaced its receipt, what that invoice
    invoiced of each item is missing again: the quote becomes "Partially invoiced" and "Convert into invoice" brings it
    back, or "Accepted" if none of its invoices is left uncancelled. It still says the number of each of its invoices,
    the cancelled one too.
@@ -1610,7 +1610,7 @@ out as on a manual invoice; and the quote linked with it both ways: the quote sa
 it and each invoice, that of the quote it comes from. Each item of the invoice with a `quote_position` adds its quantity
 to what is already invoiced of that item of the quote, also beyond what it lacked; the quote is left "Partially
 invoiced" if some item still lacks something, or "Invoiced" if not. Announces `invoice.quote.invoiced` for each invoice.
-Collecting the invoice does not change the quote. Rectifying it in full (or the F3 that replaced its ticket) takes off
+Collecting the invoice does not change the quote. Rectifying it in full (or the F3 that replaced its receipt) takes off
 each item what that invoice added to it: the quote is left "Partially invoiced", or "Accepted" if none of its invoices
 is still uncancelled, and its list and its sheet refresh with `invoice.invoice.rectified`.
 If it fails: only an "Accepted" or "Partially invoiced" one is converted: a draft, pending, rejected or already invoiced
@@ -1763,16 +1763,16 @@ Steps:
    new documents, always with the quote's texts.
 9. The A4 of a quote or an invoice carries on top, above the business's name, its template's logo (in colour, at most
    60 × 22 mm, whole and in its own shape) and, in its colour, the title and the total: on its detail, in the PDF, in the
-   email, on the system printer and on the page where a customer asks for the invoice of their ticket.
+   email, on the system printer and on the page where a customer asks for the invoice of their receipt.
    Without a logo of its own, the template shows the business's. A document without a template (the invoice of a sale, a
-   rectifying invoice, the one that replaces a ticket, the ones from before there were templates) comes out with the look
+   rectifying invoice, the one that replaces a receipt, the ones from before there were templates) comes out with the look
    of the template for new documents and, if there is none, with the business's logo and the usual colour.
 In: the name, the logo, the colour, the blocks and the footer note, and whether it is the one for new documents.
 Out: the template, one of the business's; only one is used for new documents. Announces `invoice.template.saved` or
 `invoice.template.deleted`. Each quote and each invoice remembers its template: its A4 comes out with the logo and the
 colour the template has when it is printed, downloaded or sent, also one already issued, which changes how it looks but
 not what it says: neither changing nor deleting its template touches its amounts, its number or its VeriFactu record, nor
-does the template it is born from. The ticket from the receipt printer does not change.
+does the template it is born from. The receipt from the receipt printer does not change.
 If it fails: if the logo's file cannot be read, the A4 comes out without a logo and with everything else. Without a name,
 "This field is required." on the "Name"; another template with the same name, even in other capitals, "There is already a template with that name." (changing only the capitals of its own is saved); a colour that
 is not one, "That colour is not valid." (in the window, "Write the colour as #RRGGBB, for example #1A73E8.", and it does not
@@ -1903,9 +1903,9 @@ Steps:
 4. The whole card leads to the income report.
 5. «Customize panel» also has the small version, «Income this month (small)», with the figure, the trend and a small line.
 In: the documents issued in the month by their issue date.
-Out: nothing changes. The figure moves by itself when a document is issued, rectified or paid. Invoices and tickets
-count; a rectifying invoice takes off in its month; a voided sale leaves its ticket and its rectifying invoice, which
-cancel out; the invoice that replaces a ticket is not counted again.
+Out: nothing changes. The figure moves by itself when a document is issued, rectified or paid. Invoices and receipts
+count; a rectifying invoice takes off in its month; a voided sale leaves its receipt and its rectifying invoice, which
+cancel out; the invoice that replaces a receipt is not counted again.
 If it fails: while it loads, with nothing issued or on error, the card does not open the report. With nothing issued it
 says «Nothing issued this month yet» and offers «New invoice» to whoever may issue; if it could not be read, «Retry».
 Involved: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
@@ -2031,10 +2031,10 @@ better, nothing is touched and the new card comes up.
 | The invoices, with search, filters (also the overdue ones not paid), sorting and pages (up to 100) | view | F16 | `invoice.invoice.list` |
 | An invoice with its lines, breakdown and links, by its id or its number | view | F17 | `invoice.invoice.get` |
 | The invoices the list's search and filters keep, in an Excel (a row per invoice and tax rate) | view everyone's | F24 | `invoice.invoice.export` |
-| The income of a period: base, VAT and total, invoices and tickets, documents and their average, still to collect, the running total by day and the change against the period before | view everyone's | F44, F45, F46 | `invoice.invoice.revenue` |
+| The income of a period: base, VAT and total, invoices and receipts, documents and their average, still to collect, the running total by day and the change against the period before | view everyone's | F44, F45, F46 | `invoice.invoice.revenue` |
 | The breakdown of the income of a period: the last 12 months, the base by VAT rate and the five best customers | view everyone's | F45, F46 | `invoice.invoice.revenue_breakdown` |
 | What each customer owes: the sum of their issued unpaid invoices (less what they withhold and what their rectifying invoices took off) and the overdue part of it, of all their invoices whoever issued them | view | SALES_ORDER-F01 | `invoice.invoice.owed` |
-| The ticket its code opens (number, date and total) and, if it has one, its full invoice with its VeriFactu QR | the public page | F04 | `invoice.public.ticket` |
+| The receipt its code opens (number, date and total) and, if it has one, its full invoice with its VeriFactu QR | the public page | F04 | `invoice.public.ticket` |
 | The current invoice of a sale | view | F20 | `invoice.invoice.by_source` |
 | The printable document (A4 HTML) of an invoice | view | F18 | `invoice.invoice.document` |
 | The A4 of an invoice as its detail shows it (the page its PDF is printed from, with the VeriFactu QR), served as a page for the screen's frame | view | F17 | `invoice.invoice.page` |
@@ -2080,8 +2080,8 @@ All of them but the Excel, the PDFs, the screen's A4s and the catalog search can
 |---|---|---|---|
 | Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding; it is born from its template | issue | F03, F38, F39, F40 | `invoice.invoice.create` |
 | Issues the invoice of a charged sale (also the reaction to its charge) | issue | F01, F02, F06 | `invoice.invoice.create_from_sale` |
-| Replaces a ticket by a full invoice | issue | F04, F05 | `invoice.invoice.substitute` |
-| Issues, with the ticket's code and the customer's details, the full invoice that replaces it, and answers it with its VeriFactu QR | the public page | F04 | `invoice.public.substitute` |
+| Replaces a receipt by a full invoice | issue | F04, F05 | `invoice.invoice.substitute` |
+| Issues, with the receipt's code and the customer's details, the full invoice that replaces it, and answers it with its VeriFactu QR | the public page | F04 | `invoice.public.substitute` |
 | Marks an issued invoice as paid | issue | F19 | `invoice.invoice.mark_paid` |
 | Rectifies an invoice | rectify | F08 | `invoice.invoice.rectify` |
 | Issues the rectifying invoice of a refund (also the reaction to it) | rectify | F09, F10 | `invoice.invoice.rectify_from_refund` |
@@ -2155,7 +2155,7 @@ template, also with "template saved" and "template deleted".
 |---|---|---|---|
 | Sale charged (`sale.sale.completed`) | Sales | Issues its F2 or its F1 (F01, F02) | `invoice.invoice.create_from_sale` |
 | Sale refunded (`sale.sale.refunded`) | Sales | Issues the rectifying invoice of the refund (F09, F10) | `invoice.invoice.rectify_from_refund` |
-| Sale voided (`sale.sale.voided`) | Sales | Issues the rectifying invoice of the whole ticket (F07) | `invoice.invoice.rectify_from_void` |
+| Sale voided (`sale.sale.voided`) | Sales | Issues the rectifying invoice of the whole receipt (F07) | `invoice.invoice.rectify_from_void` |
 | A customer's data erased (`customer.customer.erased`) | Customers | Takes the address off the emails of their invoices and of their quotes; the invoices and the quotes are kept (F26, F34) | `invoice.email.forget_customer` |
 
 Each reaction runs as the system, in its own transaction, and is idempotent: one per sale, one per refund
@@ -2176,9 +2176,9 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   whose invoice is asked for as whoever asks sees it (their own, without "See everyone's sales"): being able to
   see invoices is enough (INVOICE-F20); `sale.refund.get`, by name and with the platform's permission, to name
   a refund by its id (INVOICE-F09, INVOICE-F10); `sale.receipt_code.resolve`, likewise, to know which sale a
-  ticket's code opens and whether it has expired (INVOICE-F04); and `sale.sale.record_invoice`, likewise, to
+  receipt's code opens and whether it has expired (INVOICE-F04); and `sale.sale.record_invoice`, likewise, to
   give the sale, its void or its refund the document it was waiting for (INVOICE-F06). With Sales turned off there
-  are no sales to issue from; the public page says the code opens no ticket (INVOICE-F04) and what is asked about a
+  are no sales to issue from; the public page says the code opens no receipt (INVOICE-F04) and what is asked about a
   sale or a refund answers that Sales is not active. For the price of a catalog item it reads "Prices include VAT"
   with `sale.settings.get`, likewise (INVOICE-F47); without Sales, prices include it, as at any till.
 - **Taxes** (requirement): the rule frozen in each line of the sale (tax, regime, qualification, rate and
@@ -2231,18 +2231,18 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 | View invoices, series, numbering and issuer; print and download an invoice in PDF | yes | yes | yes | yes | `invoice.view_invoice` |
 | View everyone's invoices (without it, only theirs: the ones they issued, the ones of their sales and what rectifies or replaces them) | yes | yes | yes | no | `invoice.view_all_invoices` |
 | Download the issued invoices in Excel | yes | yes | yes | no | `invoice.view_all_invoices` |
-| Issue by hand, invoice a sale, replace a ticket, mark as paid, email an invoice | yes | yes | yes | yes | `invoice.add_invoice` |
+| Issue by hand, invoice a sale, replace a receipt, mark as paid, email an invoice | yes | yes | yes | yes | `invoice.add_invoice` |
 | Rectify (by hand, by refund and by void) | yes | yes | yes | no | `invoice.rectify_invoice` |
 | Create and change series, the quote numbering and the templates of quotes and invoices | yes | yes | yes | no | `invoice.manage_series` |
 | View the quotes, download them in PDF and see their emails | yes | yes | yes | yes | `invoice.view_quote` |
 | Make, change, mark as sent, accept, reject and email quotes, and see the templates | yes | yes | yes | yes | `invoice.add_quote` |
 | Set up the issuer and the payment details | yes | yes | no | no | `invoice.manage_issuer` |
-| Ask for the full invoice of a ticket with its code (the public page, without a session) | yes | yes | no | no | `invoice.public` |
+| Ask for the full invoice of a receipt with its code (the public page, without a session) | yes | yes | no | no | `invoice.public` |
 
 The roles arrive from the SaaS with a prefix (`hub_owner`, `hub_admin`, `hub_manager`, `hub_employee`).
 Receiving the issuer from the SaaS (`invoice.sync_issuer`) belongs to no role: only to the system. Whoever opens
-the ticket's public page holds `invoice.public`, without a session and without any other permission; no automation
-issues from it alone (high risk, as replacing a ticket at the counter).
+the receipt's public page holds `invoice.public`, without a session and without any other permission; no automation
+issues from it alone (high risk, as replacing a receipt at the counter).
 
 The accountancy firm (`hub_accountant`) only has "View invoices, series, numbering and issuer; print and download an invoice in PDF" and "View
 everyone's invoices": it opens, prints and downloads in PDF (INVOICE-F25) and in Excel (INVOICE-F24) everyone's invoices issued, without

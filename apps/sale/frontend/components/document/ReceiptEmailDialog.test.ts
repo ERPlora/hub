@@ -24,7 +24,7 @@ const REFUSED = 'That address does not accept the email. Check it and send it ag
 const FAILED: ReceiptEmailOut = { ...QUEUED, status: 'failed', reason: REFUSED };
 const TOO_MANY = 'This business has sent all the receipts it can send by email in an hour. Try again later.';
 
-type Field = HTMLElement & { value?: string; label?: string; helperText?: string; disabled?: boolean };
+type Field = HTMLElement & { value?: string; label?: string; helperText?: string; disabled?: boolean; errorText?: string };
 
 async function setup(options: { locale?: 'en' | 'es'; duplicate?: boolean } = {}) {
   const m = await mountSale(ReceiptEmailDialog, {
@@ -33,15 +33,16 @@ async function setup(options: { locale?: 'en' | 'es'; duplicate?: boolean } = {}
   });
   let answered = 0;
   const list = async (body: Partial<ReceiptEmailListOut>) =>
-    m.result(LIST, { customer_email: 'ana@example.com', emails: [], recipients: PEOPLE, ...body }, { sale_id: 's1' }, ++answered);
+    m.result(LIST, { customer_email: 'ana@example.com', emails: [], senders: [], recipients: PEOPLE, ...body }, { sale_id: 's1' }, ++answered);
   const address = () => m.inDoc('sale-receipt-email-to') as Field;
   const submit = () => m.inDoc('sale-receipt-email-submit') as (HTMLElement & { disabled?: boolean }) | null;
   const state = () => m.inDoc('sale-receipt-email-state');
   const hint = () => m.inDoc('sale-receipt-email-hint');
   const choose = (email: string) => ionValue(address(), email);
+  const from = () => m.inDoc('sale-receipt-email-from') as Field | null;
   const sends = () => m.sent().filter((request) => request.path === '/api/sale/sales/email');
   await m.live();
-  return { ...m, list, address, submit, state, hint, choose, sends };
+  return { ...m, list, address, submit, state, hint, choose, from, sends };
 }
 
 /** The people offered and «Send» pressed: the email to whoever sends it is asked for and on its way. */
@@ -220,5 +221,91 @@ describe('ReceiptEmailDialog', () => {
     expect(s.state()?.textContent?.trim()).toBe(`Enviando el tique a ${PABLO}…`);
     await s.list({ emails: [SENT] });
     expect(s.state()?.textContent?.trim()).toBe(`Tique enviado a ${PABLO}.`);
+  });
+});
+
+describe('ReceiptEmailDialog from an address of the business’s own', () => {
+  const CITAS = 'citas@bar.example';
+  /** The people offered with an address of the business's own, and that address chosen. */
+  async function fromCitas(options: Parameters<typeof setup>[0] & { customer?: string } = {}) {
+    const s = await setup(options);
+    await s.list({ senders: [CITAS], customer_email: options.customer ?? 'ana@example.com' });
+    await ionValue(s.from(), CITAS);
+    return s;
+  }
+
+  it('without any to offer, it sends as ERPlora and asks nothing about where from', async () => {
+    const s = await setup();
+    await s.list({});
+    expect(s.from()).toBeNull();
+  });
+
+  it('from the address chosen it goes to the customer’s email, editable, and says where the replies arrive', async () => {
+    const s = await fromCitas();
+    expect([s.address().tagName, s.address().value, s.address().label]).toEqual(['ION-INPUT', 'ana@example.com', 'Customer’s email']);
+    expect(s.address().helperText).toBe(`The receipt goes attached as a PDF. Replies reach ${CITAS}.`);
+    s.answer(200, { ...QUEUED, to: 'ana@example.com' });
+    await click(s.submit());
+    expect(s.sends()[0].body).toEqual({
+      sale_id: 's1',
+      to: 'ana@example.com',
+      send_from: CITAS,
+      duplicate: true,
+      attempt_key: expect.stringMatching(/^receipt-email-[\w-]{36}$/),
+    });
+    expect(s.state()?.textContent?.trim()).toBe('Sending the receipt to ana@example.com…');
+  });
+
+  it('without the customer’s email it waits for the address written', async () => {
+    const s = await fromCitas({ customer: '' });
+    expect(s.submit()?.disabled).toBe(true);
+    expect(s.hint()?.textContent?.trim()).toBe('Write the email to send it to.');
+    await ionValue(s.address(), '   ', 'ionInput');
+    expect(s.submit()?.disabled).toBe(true);
+    await ionValue(s.address(), ' compras@cliente.example ', 'ionInput');
+    s.answer(200, QUEUED);
+    await click(s.submit());
+    expect(s.sends()[0].body).toMatchObject({ to: 'compras@cliente.example', send_from: CITAS });
+  });
+
+  it('an address it may no longer leave from is said under its field', async () => {
+    const s = await fromCitas();
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { send_from: 'You cannot send from that address.' } } });
+    await click(s.submit());
+    expect(s.from()?.errorText).toBe('You cannot send from that address.');
+  });
+
+  it('once sent, neither where from nor where to changes', async () => {
+    const s = await fromCitas();
+    s.answer(200, QUEUED);
+    await click(s.submit());
+    await s.list({ senders: [CITAS], emails: [SENT] });
+    expect([s.from()?.disabled, s.address().disabled]).toEqual([true, true]);
+  });
+
+  it('another address chosen alone asks «Discard changes?» before closing', async () => {
+    const s = await setup();
+    await s.list({ senders: [CITAS] });
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('sale-receipt-email'),
+      change: () => ionValue(s.from(), CITAS),
+      restore: () => ionValue(s.from(), ''),
+    });
+  });
+
+  it('opened again it leaves as ERPlora again, to a person of the business', async () => {
+    const s = await fromCitas();
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await flush();
+    expect([s.from()?.value, s.address().tagName]).toEqual(['', 'ION-SELECT']);
+  });
+
+  it('speaks the reader’s language', async () => {
+    const s = await fromCitas({ locale: 'es', customer: '' });
+    expect(s.from()?.label).toBe('Enviar desde');
+    expect(s.address().label).toBe('Correo del cliente');
+    expect(s.address().helperText).toBe(`El tique va adjunto en PDF. Las respuestas llegan a ${CITAS}.`);
+    expect(s.hint()?.textContent?.trim()).toBe('Escribe el correo al que enviarlo.');
   });
 });
