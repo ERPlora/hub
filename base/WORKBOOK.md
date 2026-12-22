@@ -658,7 +658,8 @@ Pasos:
      y la Bandeja de WhatsApp, y Automatizaciones para contestar lo que le pregunta una automatización.
      Las que configuran el negocio (Impuestos, Tarifas, Suplementos, Menús y combos, Horarios, Impresión y
      Página web) son de quien las gestiona: el empleado no las tiene, aunque el TPV y el asistente sigan usando lo que
-     leen de ellas.
+     leen de ellas. Página web la abre también el responsable, que no la cambia: comparte su dirección y su QR
+     (WEBSITE-F09).
   2. Las más abiertas en este navegador van primero.
   3. Toca una baldosa: se abre la primera pantalla de la app que la persona puede abrir. Una app que se está
      encendiendo dice «Activando…» y no abre nada.
@@ -4784,8 +4785,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   usa quien atiende (vender, cobrar, la caja, las mesas, la cocina, las reservas, la agenda, los clientes, fichar);
   una de configurar (ajustes, catálogos de estaciones, zonas, mesas, grupos, etiquetas y campos, series y emisor,
   franjas de reservas) y las apps de configurar el negocio (Impuestos, Tarifas, Suplementos, Menús y combos,
-  Horarios, VeriFactu, Impresión y Página web) se abren con el permiso que las cambia, no con el de leer que necesita
-  el TPV. Automatizaciones se abre con `flow.answer`: ahí contesta cada persona lo que le pregunta una automatización
+  Horarios, VeriFactu e Impresión) se abren con el permiso que las cambia, no con el de leer que necesita
+  el TPV. Página web se abre con el de verla (`website.view`), que solo tienen el propietario, el administrador y el
+  responsable: este comparte su dirección y su QR sin el editor (WEBSITE-F09). Automatizaciones se abre con `flow.answer`: ahí contesta cada persona lo que le pregunta una automatización
   (FLOW-F29).
 
   | Producto | Qué abre el rol más bajo | Fuente |
