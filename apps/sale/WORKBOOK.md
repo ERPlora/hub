@@ -423,6 +423,7 @@ Pasos:
 2. Elige un medio: el «Importe de este cobro» (en efectivo, «Entregado») sale ya con todo lo que falta.
    Para cobrar solo una parte, o si en efectivo entrega más, teclea otro importe, que sustituye al que
    sale. Pulsa «Añadir este cobro».
+   Si el cobro en efectivo lleva propina, sale de lo entregado y el resto paga la cuenta (SALE-F39).
 3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
 4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
    medios de pago y el teclado vuelven en cuanto quitas o cambias un cobro. Pulsa «Cobrar 18,50 €».
@@ -1558,6 +1559,9 @@ Pasos:
    Con «Repartir el cobro», la fila es la del cobro que se está tomando: «Añadir este cobro» se lleva lo que añade y
    la fila vuelve a empezar para el siguiente. Cada cobro de «Cobros tomados» dice lo suyo junto a su importe («+ 0,75 €
    de propina»), «Restante» cuenta solo la venta, y el importe grande y el botón suman lo añadido en todos los cobros.
+   En efectivo, lo añadido sale de lo entregado y el resto paga la venta: en una cuenta de 4,00 €, con 2,00 €
+   entregados y 0,20 € de propina, el cobro dice «1,80 €» y «+ 0,20 € de propina» y quedan 2,20 €. Sin teclear nada,
+   «Entregado» sale con todo lo que falta más lo añadido.
    Un cobro que se vuelve a editar vuelve al teclado sin lo suyo: se elige otra vez.
 3. Cobra. Se abre el **Documento de venta**: el tique es el de siempre (líneas, IVA y total de la venta) y, en el
    bloque del pago, debajo de «Entregado», sale la línea de la propina antes del «Cambio»: con tarjeta, «Tarjeta
@@ -1582,7 +1586,8 @@ el aviso del paso con «Reintentar» y «Cerrar»: con cualquiera de los dos se 
 terminar; el reintento usa la misma clave del intento y no cobra dos veces, y esa misma
 clave con otro importe añadido es otro cobro: «Esa clave de intento ya se usó para otro cobro. Vuelve a abrir el
 cobro para cobrar este.». En efectivo, lo entregado que no cubre el total más lo añadido no cobra y lo dice encima del
-teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, un cobro en efectivo así no se añade.
+teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, no se añade un cobro en efectivo que llega
+a lo que falta pero no a lo añadido, ni uno que no pasa de lo añadido.
 Un importe añadido sin decir qué es no cobra: «Di qué es el importe añadido a este cobro (una propina, por
 ejemplo).». El tope del tique (3.000 €) y el del efectivo (1.000 €) miran el total de la venta, como
 siempre: la propina no es precio.

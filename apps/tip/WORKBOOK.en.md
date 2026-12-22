@@ -316,14 +316,15 @@ amount that cannot be read or is not above zero is said under its field and goes
 Involved: CASH_REGISTER-F18
 
 ### TIP-F04 Record a cash tip
-<!-- from WORKBOOK.md sha256:303847e66240 -->
+<!-- from WORKBOOK.md sha256:c79a770b5902 -->
 Status: done
 Vertical: common
 Actor: employee, manager, assistant
 Screen: Charge, Tips
 Steps:
 1. In the cash charge with a tip, what is tendered has to cover the total plus the tip; the change is what is
-   tendered minus both.
+   tendered minus both. When splitting the payment, if what is tendered does not reach what is left, the tip comes out
+   of it and the rest pays the check (SALE-F39).
 2. Or enter what is tendered: in cash, the "Tip" row has "Keep the change" from the moment it opens (so the keypad
    does not move), and it can be pressed as soon as what is tendered leaves change. Press it if the customer leaves the
    change: the tip is all that is left over the total and the change stays at 0. When splitting the payment, it applies

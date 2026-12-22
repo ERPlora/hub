@@ -309,7 +309,8 @@ Actor: empleado, responsable, asistente
 Pantalla: Cobro, Propinas
 Pasos:
 1. En el cobro en efectivo con propina, lo entregado tiene que cubrir el total más la propina; el cambio es lo
-   entregado menos los dos.
+   entregado menos los dos. Al repartir el cobro, si lo entregado no llega a lo que falta, la propina sale de lo
+   entregado y el resto paga la cuenta (SALE-F39).
 2. O marca lo entregado: en efectivo, la fila «Propina» lleva «Quédese el cambio» desde que se abre (así el teclado no
    se mueve), y se puede pulsar en cuanto lo entregado deja cambio. Púlsalo si el cliente deja el cambio: la propina
    es todo lo que sobra sobre el total y el cambio queda en 0. Al repartir el cobro, vale para el cobro en efectivo que
