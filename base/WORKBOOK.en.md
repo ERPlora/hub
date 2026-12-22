@@ -686,7 +686,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:506e001da755 -->
+<!-- from WORKBOOK.md sha256:c34137debc8e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -728,8 +728,9 @@ Steps:
   7. In the browser (Chrome on a tablet or a phone, or the back arrow on a computer), Back with a window or a sheet
      open on top does the same: the screen under it does not move, the window with something typed and not saved asks
      first "Discard changes?" ("Keep editing", or back again, leaves it as it was, and "Discard changes" closes only the
-     window) and with nothing typed it closes. With nothing open, it goes back to the previous screen, as always in the
-     browser.
+     window) and with nothing typed it closes. It also closes, one at a time, what the screen itself has open on top: the
+     check's drawer and "Open checks" in the till, or a list's filters panel. The assistant's panel, which goes along
+     with the screen, stays open. With nothing open, it goes back to the previous screen, as always in the browser.
 In: the apps of the person's menu (the same as the bar's "My apps" button).
 Out: how many times each app is opened in this browser (only to order them).
 If it fails: while loading, grey tiles and "Loading your apps…" for the screen reader. Without apps:

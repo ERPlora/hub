@@ -6,14 +6,14 @@
 // (`modal=record`) takes that step away when it closes.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { browserBack, fromHome, ownerSignedInForTheFile } from './browser-back-helpers';
 import { capture } from './captures';
 import { presentedDialog } from './inventory-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
-import { login, saveSessionForTheSweep } from './login';
+import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { openInside } from './router';
 import { A } from './stack';
-import { untilStill } from './still';
 import { askedQuestion, discardChanges, expectScreenReadable, noQuestion } from './unsaved-back-helpers';
 
 appsOnForTheFile(['service', 'schedule']);
@@ -21,20 +21,6 @@ appsOnForTheFile(['service', 'schedule']);
 const CATEGORIES = `${A}/service/categories`;
 const HOURS = `${A}/schedule/hours`;
 const TYPED = 'E2E back over a window';
-
-/** The browser's own Back, as its button (or Android's Back in Chrome) gives it. */
-async function browserBack(page: Page): Promise<void> {
-  await page.goBack({ waitUntil: 'commit' });
-}
-
-/** A screen opened from Home inside the Hub, as its links do: the history behind it is the app's own. */
-async function fromHome(page: Page, path: string): Promise<void> {
-  await page.goto(`${A}/`);
-  await expect(shown(page).locator('[data-testid=home-my-app]').first()).toBeVisible();
-  await openInside(page, path);
-  await expect(page).toHaveURL(new RegExp(`^${A}${path}`));
-  await untilStill(page);
-}
 
 interface Typed {
   form: Locator;
@@ -68,12 +54,7 @@ async function backAsksThenDiscards(page: Page, { form, change, value, url, shot
   await expectScreenReadable(page, 'after «Discard changes»');
 }
 
-test.beforeAll(async ({ browser }) => {
-  const page = await browser.newPage();
-  await login(page, A);
-  await saveSessionForTheSweep(page.context());
-  await page.close();
-});
+ownerSignedInForTheFile();
 
 for (const size of THREE_SIZES) {
   test(`SERVICE-F07 ${size.label}: Back over «New category» asks with something typed and closes it untouched, the screen stays`, async ({ page }) => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The top of what the inbox has open: its title and its own way out, Back to the list before the title when it takes
 // the whole page, «Close» at the end of its line when it sits beside the list. While it is open, Android's Back on the
-// installed app takes the same way out. While what is open is sending (`held`), there is no way out: the screen stays.
+// installed app takes the same way out; the browser's own undoes its step of the address. While what is open is sending (`held`), there is no way out: the screen stays.
 // As it opens, the focus goes to its title, where a screen reader starts reading what opened. What is open at an address
 // of its own (`copyLink`) carries «Copy link» after its title.
 import { CopyLinkButton } from '@erplora/ui/components';
@@ -21,7 +21,7 @@ onMounted(() => heading.value?.focus({ preventScroll: true }));
 function leave(): void {
   if (!props.held) emit('close');
 }
-useSystemBack(() => true, leave);
+useSystemBack(() => true, leave, { browser: false });
 const way = computed(() =>
   props.wide ? { icon: 'ion:close', label: t('email_inbox.close') } : { icon: 'ion:arrow-back-outline', label: t('email_inbox.backToList') },
 );
