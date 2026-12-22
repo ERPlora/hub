@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import { FLEET_SIZES } from './page-on-view';
 import { holdAnswer, saidMeanwhile } from './removal-race';
+import { untilStill } from './still';
 import { cleanUp, named, post, rowOf, signedIn } from './task-helpers';
 
 test.beforeAll(cleanUp);
@@ -25,8 +26,7 @@ for (const size of FLEET_SIZES) {
     await page.locator('[data-testid=task-sheet-delete-confirm-submit]').click();
     await expect(sheet).toBeHidden();
     await expect(rowOf(page, 'task-tasks', title)).toHaveCount(0);
-    // The live notice and the closing are both over well within this.
-    await page.waitForTimeout(1500);
+    await untilStill(page);
     expect(await said()).toBe(false);
     await context.close();
   });
@@ -46,7 +46,7 @@ for (const size of FLEET_SIZES) {
     await page.locator('[data-testid=task-project-sheet-delete-confirm-submit]').click();
     await expect(sheet).toBeHidden();
     await expect(rowOf(page, 'task-projects', name)).toHaveCount(0);
-    await page.waitForTimeout(1500);
+    await untilStill(page);
     expect(await said()).toBe(false);
     await context.close();
   });
