@@ -633,7 +633,9 @@ Pasos:
    diálogo. Un aviso que flota y se va solo dice «Tiempo bloqueado.».
 3. Desde ese momento nadie puede reservar en esa franja; sin profesional, bloquea todo el negocio. Un
    bloqueo de día entero cubre esos días enteros, en la reserva y en las horas libres.
-4. La agenda «Por profesional» del día lo pinta rayado en su columna (o en todas, si es del negocio).
+4. La agenda «Por profesional» del día lo pinta rayado en su columna (o en todas, si es del negocio). Dos bloqueos que
+   coinciden en una columna (el del negocio y el de la profesional, por ejemplo) se la reparten, uno al lado del otro,
+   como dos citas a la misma hora.
 5. Tocar un bloqueo pintado lo abre en **Tiempo bloqueado** para cambiarlo (**Guardar cambios**) o quitarlo con
    su icono de quitar. Uno de una sola vez pide confirmación antes de quitarlo y no pasa a repetirse. Uno que se
    repite pregunta antes **Solo este** o **Este y los siguientes**: lo anterior a ese día se queda como estaba, y
