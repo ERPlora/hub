@@ -1657,8 +1657,8 @@ Si falla: «No se pudo consultar el sistema» — «Las métricas y los registro
 intentarlo.» con «Reintentar». Lo que aún no se ha medido lo dice, nunca con un cero: antes de la primera noche, «Se
 mide cada noche: la primera cifra llega mañana.»; sin medida de la capacidad o de las peticiones hoy, «Todavía sin medir
 hoy.»; si las peticiones o las veces que se quedó corta llevan contándose menos que su periodo, dicen «Desde el 24 nov
-2026». El asistente se pregunta a erplora.com aparte: si no contesta, su fila dice «No disponible ahora», sin cifra, y la
-pantalla sigue. En una demo, en lugar de todo: «En una demo no se mide el uso: sus datos se borran al terminar.». Mientras el
+2026». Todos esos días son los del negocio, en su zona horaria. El asistente se pregunta a erplora.com aparte:
+si no contesta, su fila dice «No disponible ahora», sin cifra, y la pantalla sigue. En una demo, en lugar de todo: «En una demo no se mide el uso: sus datos se borran al terminar.». Mientras el
 hub no conoce el plan: «Todavía no conocemos el plan de este negocio: aparecerá en cuanto erplora.com lo envíe.» y, bajo
 «Lo que usas», las cifras sin tope, barra, pastilla ni línea de arriba. El negocio propio de ERPlora no lo tendrá nunca:
 en su lugar dice «Este es el negocio de ERPlora: no tiene plan.», con las mismas cifras.

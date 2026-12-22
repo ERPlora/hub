@@ -450,7 +450,7 @@ def test_the_hub_says_the_size_of_its_database_last_measured(hub_a):
 
     database = plan_usage(hub_a).database
 
-    assert (database.bytes, database.day) == (2048, DAY)
+    assert (database.bytes, database.day) == (2048, NIGHT.date())
 
 
 @HUB_DB
@@ -462,9 +462,9 @@ def test_a_hub_with_its_own_database_not_measured_yet_says_so(hub_a):
 
 @HUB_DB
 def test_a_hub_never_shows_the_size_measured_for_another(hub_a, hub_b):
-    HubUsageDaily.objects.create(hub=hub_a, day=DAY - dt.timedelta(days=1), db_bytes=10, measured_at=NIGHT)
+    HubUsageDaily.objects.create(hub=hub_a, day=DAY - dt.timedelta(days=1), db_bytes=10, measured_at=NIGHT - dt.timedelta(days=1))
     HubUsageDaily.objects.create(hub=hub_b, day=DAY, db_bytes=99, measured_at=NIGHT)
 
     database = plan_usage(hub_a).database
 
-    assert (database.bytes, database.day) == (10, DAY - dt.timedelta(days=1))
+    assert (database.bytes, database.day) == (10, NIGHT.date() - dt.timedelta(days=1))

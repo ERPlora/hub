@@ -1,8 +1,9 @@
 // The day of a moment past midnight in Chrome (hub#3967): a quote accepted or rejected at 0:24 in Madrid, when it is
 // still the day before in UTC, says on its sheet the day it was in the business (INVOICE-F30), and so does the bank's
-// list of statements for one uploaded then (EXPENSE-F21). The moments are written in the database: nobody waits for
+// list of statements for one uploaded then (EXPENSE-F21). «Usage and plan» says the day of the business on which the
+// night measured it, not the UTC day it measured (BASE-F40). The moments are written in the database: nobody waits for
 // midnight. What the run makes is deleted.
-// flow: INVOICE-F30, EXPENSE-F21
+// flow: INVOICE-F30, EXPENSE-F21, BASE-F40
 import { expect, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
@@ -27,6 +28,7 @@ const quotes: { id: string; said: string; action: string }[] = [];
 const turnedOn: string[] = [];
 let zone = '';
 let statement = '';
+let hub = '';
 
 // On this device it is still the day before: only the business's clock says the 1st.
 test.use({ timezoneId: 'America/New_York' });
@@ -49,6 +51,9 @@ test.beforeAll(async ({ browser }) => {
   expect(imported.status, JSON.stringify(imported.data)).toBeLessThan(300);
   statement = psql(`select id from expense_bankstatement where file_name = '${STATEMENT}'`).trim();
   psql(`update expense_bankstatement set created_at = '${PAST_MIDNIGHT}' where id = '${statement}'`);
+  hub = psql("select id from base_hub where slug = 'a'").trim();
+  psql(`insert into control_hubusagedaily (id, hub_id, day, db_bytes, s3_bytes, active_users_1d, active_users_30d, measured_at)
+    values (gen_random_uuid(), '${hub}', '2026-11-30', 9000000, 1000, 1, 1, '2026-12-01T00:15:00Z')`);
   await context.close();
 });
 
@@ -58,6 +63,7 @@ test.afterAll(async ({ browser }) => {
   deleteQuotes(`select id from invoice_quote where customer_name = '${CUSTOMER}'`);
   cleanInvoices();
   if (statement) psql(`delete from expense_bankcharge where statement_id = '${statement}'; delete from expense_bankstatement where id = '${statement}'`);
+  if (hub) psql(`delete from control_hubusagedaily where hub_id = '${hub}' and day = '2026-11-30'`);
   psql(`update base_hub set timezone = '${zone}' where slug = 'a'`);
   const { context } = await hostPage(browser, A);
   await turnOffTurnedOn(context, A, turnedOn);
@@ -65,7 +71,7 @@ test.afterAll(async ({ browser }) => {
 });
 
 for (const size of FLEET_SIZES) {
-  test(`INVOICE-F30, EXPENSE-F21 at ${size.width}: past midnight, the day is the business's (hub#3967)`, async ({ page }) => {
+  test(`INVOICE-F30, EXPENSE-F21, BASE-F40 at ${size.width}: past midnight, the day is the business's (hub#3967)`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
     await login(page, A, '/invoice/quotes');
     await saveSessionForTheSweep(page.context());
@@ -77,5 +83,10 @@ for (const size of FLEET_SIZES) {
     await page.goto(`${A}/expense/bank?view=statements`);
     await expectRowShows(page, 'expense-bank-statements-table', statement, '12/1/2026');
     await capture(page, `expense-statement-midnight-${size.width}`);
+
+    await page.goto(`${A}/system`);
+    await expect(shown(page).getByText('Measured on Dec 1, 2026').first()).toBeVisible();
+    await expect(shown(page).getByText('Nov 30, 2026')).toHaveCount(0);
+    await capture(page, `base-usage-midnight-${size.width}`);
   });
 }
