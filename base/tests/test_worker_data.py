@@ -14,6 +14,7 @@ Real databases (``hub_a``; ``transaction=True``: the pass releases its connectio
 """
 
 import datetime as dt
+from types import SimpleNamespace
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -113,27 +114,45 @@ def test_a_reset_is_copied_first_then_emptied_and_the_screen_hears_each_step(hub
     assert not HubDue.objects.filter(hub=hub).exists()
 
 
-class SlowUpload:
-    """The bucket's client with a slow upload: the copy goes up in three parts of 0.7 s, then 1.5 s more before the
-    upload returns, longer in all than the lease (1 s here); each part tells boto3's ``Callback``, if it is given.
-    After the second part another worker tries to take the hub (``rival``): it must find the lease alive."""
+class PassClock:
+    """The time of a pass that only the test moves: the lease's (``timezone.now``) and the one between the copy's
+    heartbeats (``dumps.time.monotonic``). However slow the machine runs, no lease runs out unless the test says so."""
 
-    def __init__(self, real, rival):
+    def __init__(self, at: dt.datetime) -> None:
+        self.started = self.at = at
+
+    def now(self) -> dt.datetime:
+        return self.at
+
+    def monotonic(self) -> float:
+        return (self.at - self.started).total_seconds()
+
+    def advance(self, by: dt.timedelta) -> None:
+        self.at += by
+
+
+class SlowUpload:
+    """The bucket's client with a slow upload, on the pass's clock: the copy goes up in three parts of two thirds of the
+    lease each (longer than the wait between heartbeats), then a whole lease more passes before the upload returns;
+    each part tells boto3's ``Callback``, if it is given. After the second part, when the lease taken at the start would
+    have run out, another worker tries to take the hub (``rival``): it must find the lease alive."""
+
+    def __init__(self, real, rival, clock: PassClock):
         self.real = real
         self.rival = rival
+        self.clock = clock
 
     def upload_file(self, path, bucket, key, ExtraArgs=None, Callback=None, Config=None):  # noqa: N803 (boto3's)
         import os
-        import time
 
         size = os.path.getsize(path)
         for part in range(3):
-            time.sleep(0.7)
+            self.clock.advance(provision.LEASE * 2 / 3)
             if Callback is not None:
                 Callback(size // 3)
             if part == 1:
                 self.rival()
-        time.sleep(1.5)
+        self.clock.advance(provision.LEASE + dt.timedelta(seconds=1))
         return self.real.upload_file(path, bucket, key, ExtraArgs=ExtraArgs)
 
 
@@ -142,15 +161,16 @@ def test_a_slow_upload_keeps_its_lease_and_the_reset_is_done_with_one_copy(hub_a
     is never left «copying» with another copy in the bucket at every pass."""
     owner = loaded_and_asked(ready(hub_a), ["table"])
     real = dumps.client
+    clock = PassClock(timezone.now())
     taken: list[object] = []
 
     def rival() -> None:
         with use_control():
             taken.append(provisioning.claim_hub(hub_a.pk, timezone.now(), provision.LEASE, owner="another:1:x"))
 
-    monkeypatch.setattr(dumps, "client", lambda: SlowUpload(real(), rival))
-    monkeypatch.setattr(provision, "LEASE", dt.timedelta(seconds=1))
-    monkeypatch.setattr(dumps, "POLL_SECONDS", 0.3)
+    monkeypatch.setattr(timezone, "now", clock.now)
+    monkeypatch.setattr(dumps, "time", SimpleNamespace(monotonic=clock.monotonic))
+    monkeypatch.setattr(dumps, "client", lambda: SlowUpload(real(), rival, clock))
 
     run_pass()
 

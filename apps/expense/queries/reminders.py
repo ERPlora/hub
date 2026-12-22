@@ -11,7 +11,8 @@ from apps.expense.models import Settings
 from apps.expense.queries.expenses import MANAGE
 from apps.expense.queries.sending import current_settings
 from apps.expense.queries.unpaid import overdue, unpaid_due
-from apps.expense.schemas import DueCountOut, NothingIn
+from apps.expense.schemas import NothingIn
+from apps.expense.schemas.settings import DueCountOut
 from base.business import business_zone
 
 

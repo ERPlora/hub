@@ -107,7 +107,7 @@ describe('IssuerPage', () => {
       expect(prop(toggle(s), 'checked')).toBe(false);
       expect(toggle(s).textContent?.trim()).toBe('Registered in the ROI (intra-EU operations)');
       expect(prop(toggle(s), 'helperText')).toBe(
-        'Your invoices and tickets will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix.',
+        'Your invoices and receipts will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix.',
       );
     });
 

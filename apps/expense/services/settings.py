@@ -11,13 +11,16 @@ from live.outbox import record_event
 from apps.expense.events import SETTINGS_UPDATED
 from apps.expense.models import Settings
 from apps.expense.queries.settings import settings_row
-from apps.expense.schemas import SettingsOut, SettingsPatchIn
+from apps.expense.schemas.settings import SettingsOut, SettingsPatchIn
+from apps.invoice.services.emails import NOT_A_SENDER
 from base import business_mail
 from base.queries.people import actor_name
 
 NO_EMAIL = _("Write at least one email.")
 #: What starts the sending again: turning it on or changing its frequency.
 RESTARTS = {"send_enabled", "send_every"}
+#: Where it goes and where it leaves from: who changes them sends it.
+ADDRESSES = {"send_to", "send_from"}
 
 
 def _locked_settings() -> tuple[Settings, bool]:
@@ -38,6 +41,32 @@ def _once(addresses: list[str]) -> list[str]:
     for address in addresses:
         kept.setdefault(address.lower(), address)
     return list(kept.values())
+
+
+def _refused(ctx: OperationContext, field: str, message) -> InvalidPayload:
+    with translation.override(ctx.language):
+        said = str(message)
+    return InvalidPayload(said, code="invalid_payload", fields={field: said})
+
+
+def _own_address(ctx: OperationContext, wanted: str) -> str:
+    """``wanted`` as the business's mail knows it, once ``ctx`` may send from it (EMAIL_INBOX-F20)."""
+    sender = business_mail.sender_of(ctx, wanted)
+    if sender is None:
+        raise _refused(ctx, "send_from", NOT_A_SENDER)
+    return sender.address
+
+
+def _check_addresses(ctx: OperationContext, settings: Settings) -> None:
+    """From an address of the business's own it goes anywhere, as whoever set where it goes, who may send from it; from
+    ERPlora's, only to people of the business."""
+    if settings.send_from:
+        settings.send_from = _own_address(ctx, settings.send_from)
+        settings.send_from_by = str(ctx.actor)[:150]
+        return
+    settings.send_from_by = ""
+    if not all(business_mail.is_member(ctx.scope, address) for address in settings.send_to):
+        raise _refused(ctx, "send_to", business_mail.NOT_ONE_OF_US)
 
 
 @operation(
@@ -77,10 +106,8 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
         setattr(settings, field, value)
     if settings.send_enabled and not settings.send_to:
         raise InvalidPayload(str(NO_EMAIL), code="invalid_payload", fields={"send_to": str(NO_EMAIL)})
-    if "send_to" in changes and not all(business_mail.is_member(ctx.scope, address) for address in settings.send_to):
-        with translation.override(ctx.language):
-            refused = str(business_mail.NOT_ONE_OF_US)
-        raise InvalidPayload(refused, code="invalid_payload", fields={"send_to": refused})
+    if ADDRESSES & changes.keys():
+        _check_addresses(ctx, settings)
     if RESTARTS & changes.keys():
         settings.sending_since = timezone.now() if settings.send_enabled else None
     if changes:
@@ -89,4 +116,5 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     # The first save is the business's decision even with the factory values: the row and its date are born.
     if changes or created:
         record_event(ctx, SETTINGS_UPDATED, {"fields": sorted(changes)})
-    return {**settings_row(settings), "recipients": business_mail.recipients(ctx)}
+    row = settings_row(settings)
+    return {**row, "recipients": business_mail.recipients(ctx), "senders": business_mail.sender_addresses(ctx)}

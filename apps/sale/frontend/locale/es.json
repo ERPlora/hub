@@ -403,7 +403,9 @@
       "printElsewhere": "Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.",
       "email": {
         "send": "Enviar el tique por correo",
-        "to": "Enviar a",
+        "address": "Correo del cliente",
+        "helpFrom": "El tique va adjunto en PDF. Las respuestas llegan a {from}.",
+        "missingAddress": "Escribe el correo al que enviarlo.",
         "submit": "Enviar",
         "help": "El tique va adjunto en PDF a la persona del negocio que elijas, que se lo reenvía al cliente.",
         "looking": "Buscando a la gente del negocio…",

@@ -15,6 +15,7 @@ import { useRouter } from 'vue-router';
 
 import DocumentFacts from '../components/DocumentFacts.vue';
 import PageFrame from '../../../../base/frontend/components/PageFrame.vue';
+import { todayIn } from '../../../../base/frontend/lib/zone';
 import QuoteHeadDates from '../components/QuoteHeadDates.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import SheetBody from '../components/SheetBody.vue';
@@ -46,7 +47,7 @@ const phone = useNarrowPage();
 const canAdd = computed(() => session.can('invoice.add_quote'));
 const canInvoice = computed(() => canAdd.value && session.can('invoice.add_invoice'));
 
-const { quote, live, issuer, draft, actions, sheet, proposals, templates, ready, editable, figures, rateLabel, today, brand } = useQuoteSheet(() => props.id);
+const { quote, live, issuer, draft, actions, sheet, proposals, templates, ready, editable, figures, rateLabel, zone, today, brand } = useQuoteSheet(() => props.id);
 const emails = props.id ? useDocumentEmails('quote', () => props.id as string) : null;
 const lines = draft.lines;
 const menu = useTemplateMenu(templates);
@@ -78,7 +79,7 @@ const answered = computed(() => {
     const key = doc.status === 'invoiced' ? 'invoiced' : 'partiallyInvoiced';
     return { tone: 'neutral' as const, heading: t(`invoice.sheet.answered.${key}`, { number: numbers }) };
   }
-  const date = doc.decided_at ? formatDate(doc.decided_at.slice(0, 10), locale.value) : '';
+  const date = doc.decided_at ? formatDate(todayIn(zone.value, new Date(doc.decided_at)), locale.value) : '';
   return { tone: doc.status === 'accepted' ? ('success' as const) : ('neutral' as const), heading: t(`invoice.sheet.answered.${doc.status}`, { date }) };
 });
 

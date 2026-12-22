@@ -398,7 +398,7 @@ def test_the_steps_speak_the_language_of_whoever_reads_them():
         ),
         (
             "Your invoice numbering",
-            "Before you issue your first ticket or invoice, check the prefix your invoice numbers will carry. If you "
+            "Before you issue your first receipt or invoice, check the prefix your invoice numbers will carry. If you "
             "are coming from another system, continue its numbering instead of starting again at 1.",
         ),
     ]
