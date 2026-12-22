@@ -8,7 +8,7 @@ import { InlineFeedback, StatusPill, useConfirm, useFormRefusal } from '@erplora
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonReorderGroup, IonSegment, IonSegmentButton, IonToggle } from '@ionic/vue';
-import { computed, effectScope, type EffectScope, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, effectScope, type EffectScope, nextTick, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useCatalog } from '../composables/useCatalog';
 import { useEventSample } from '../composables/useEventSample';
@@ -120,8 +120,9 @@ function say(text: string, run = ''): void {
   problem.value = text;
   stoppedRun.value = run;
 }
-// What was said is about the automation as it was: the first change takes it away.
-watch(doc, () => say(''), { deep: true });
+// What was said is about the automation as it was: the first change takes it away. Told by what it holds, since the
+// live automation comes again unchanged after each run, and the notice of that run has to stay.
+watch(() => JSON.stringify(doc.value), () => say(''));
 
 // ── The last real event, for the picker and «Only when…» ──
 const triggerEvent = (): string => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : '');
@@ -202,8 +203,10 @@ function add(kind: Adder): void {
 const reasons = (): string[] => Object.keys(refusal.fieldErrors.value);
 
 function updateStep(index: number, step: Step): void {
-  correctedReasons(reasons(), index, { before: doc.value.steps[index], after: step }).forEach(refusal.changed);
+  const corrected = correctedReasons(reasons(), index, { before: doc.value.steps[index], after: step });
   doc.value = patchStep(doc.value, index, step);
+  // Once the field has said its own change: before it, the words another step still says would pass for this one's.
+  void nextTick(() => corrected.forEach(refusal.changed));
 }
 
 /** A step's reasons name it by its place: once another step takes that place they speak of none on screen. */

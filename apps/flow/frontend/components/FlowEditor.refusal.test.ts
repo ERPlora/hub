@@ -87,6 +87,20 @@ describe('FlowEditor: a refused save', () => {
     expect(m.said()).toEqual({ 'steps.1.operation': CHOOSE });
   });
 
+  it('the other keeps them too when the field filled in says its own change, still showing the words', async () => {
+    const CHOOSE = 'Choose what this step does.';
+    const empty = (id: string) => ({ id, kind: 'command' as const, operation: '', params: {} });
+    const keys = { 'steps.0.command.operation': CHOOSE, 'steps.1.command.operation': CHOOSE };
+    const m = await refused({ ...CALL_FLOW, steps: [empty('s1'), empty('s2')] }, keys);
+    const action = m.find('flow-step-action-s1').element;
+    expect((action as unknown as { errorText?: string }).errorText).toBe(CHOOSE);
+    // As a Combo does: the choice goes up first, and then its field says a native `input`.
+    m.wrapper.findComponent(StepNode).vm.$emit('update:step', { ...empty('s1'), operation: 'task.task.create' });
+    action.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(m.said()).toEqual({ 'steps.1.operation': CHOOSE });
+  });
+
   it('moving a step takes away the reasons of the steps, not the one of the list', async () => {
     const m = await refused(TWO_CALLS, { steps: TOO_MANY, 'steps.0.http.url': REASON });
     const group = m.find('flow-editor-steps').element;

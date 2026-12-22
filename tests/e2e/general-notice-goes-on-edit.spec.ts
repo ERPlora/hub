@@ -152,6 +152,8 @@ test('FLOW-F09: an automation refused with two steps to fill in: the box on top 
         const action = editor.locator('[data-testid=flow-step-action-s1]');
         await pick(page, 'flow-step-action-s1', 'task', 'Create a task');
         await expect(action).not.toHaveClass(/ion-invalid/);
+        // The other step, still to fill in, keeps its mark.
+        await expect(editor.locator('[data-testid=flow-step-s2] .flow-card')).toHaveClass(/flow-card--gap/);
       },
     });
   } finally {
