@@ -14,7 +14,7 @@ import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
 import { settled } from './still';
-import { cleanInventory } from './inventory-helpers';
+import { cleanInventory, createProduct } from './inventory-helpers';
 
 /** The site as `GET /website/site` answers it: what a spec puts back after. */
 export interface Site {
@@ -38,6 +38,30 @@ export async function publishSite(context: BrowserContext, site: Record<string, 
 export async function publishWithMenuOf(context: BrowserContext, found: Site, categoryIds: string[]): Promise<void> {
   const catalog = { hidden: false, title: '', source: 'inventory', category_ids: categoryIds, show_prices: true };
   await publishSite(context, { template: 'classic', theme: found.theme, content: { ...found.content, catalog } });
+}
+
+/** A record of `a` created through `path` with `body`: its id. */
+export async function created(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<string> {
+  const res = await api<{ id: string }>(context, A, 'POST', path, body);
+  expect(res.status, `${path}: ${JSON.stringify(res.data)}`).toBe(201);
+  return res.data.id;
+}
+
+/** `menu`, published in Menus and combos with one course of one dish named after `run`: the menu's id. */
+export async function menuPublished(context: BrowserContext, menu: string, run: string): Promise<string> {
+  const dish = await createProduct(context, { name: `E2E Lentejas ${run}`, sku: `E2E-WML-${run}`, price: 700 });
+  const menuId = await created(context, '/combo/combos', { name: menu, price: 1350, tax_category_key: 'product.generic' });
+  const course = await created(context, '/combo/groups', { combo_id: menuId, name: 'Primeros' });
+  await created(context, '/combo/options', { group_id: course, product_id: dish.id });
+  const published = await api(context, A, 'POST', '/combo/combos/publish', { id: menuId });
+  expect(published.status, JSON.stringify(published.data)).toBe(200);
+  return menuId;
+}
+
+/** Online booking's page of `a` turned on or off. */
+export async function bookingPageOn(context: BrowserContext, on: boolean): Promise<void> {
+  const res = await api(context, A, 'POST', '/online_booking/settings', { is_enabled: on });
+  expect(res.status, JSON.stringify(res.data)).toBe(200);
 }
 
 /** A customer without a session on `a`'s published page, in Spanish, at `size`. */
