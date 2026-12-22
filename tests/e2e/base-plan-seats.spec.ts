@@ -4,12 +4,11 @@
 // flow: BASE-F40, BASE-F77
 import { expect, type Page, test } from '@playwright/test';
 
-import { shot } from './captures';
+import { capture } from './captures';
 import { hostPage } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { keepPhotoOfA, peopleOfA, type PhotoOfA } from './saas-photo';
 import { A } from './stack';
-import { untilStill } from './still';
 
 /** Accepted on erplora.com, never entered the hub. */
 const NOT_ENTERED = { user_id: '0199aaaa-0000-7000-8000-000000004033', role: 'hub_employee', name: 'Pau Seats', email: 'pau.seats@example.com' };
@@ -33,9 +32,8 @@ const testid = (page: Page, id: string) => shown(page).locator(`[data-testid="${
 async function snap(page: Page, key: string, width: number): Promise<void> {
   await page.mouse.move(0, 0);
   await expect(shown(page).locator('[data-testid$="-loading"]:visible')).toHaveCount(0);
-  await untilStill(page);
+  await capture(page, `APP-BASE-SEATS-${key}-${width}`);
   expect(await horizontalOverflow(page), `${key} at ${width}: no sideways scroll`).toBeLessThanOrEqual(0);
-  await page.screenshot({ path: shot(`APP-BASE-SEATS-${key}-${width}`) });
 }
 
 for (const { label, width, height } of THREE_SIZES) {
