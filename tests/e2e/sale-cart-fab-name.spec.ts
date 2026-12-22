@@ -13,6 +13,8 @@ import { cleanTill, dishForTheTill, stamp, tillIsPhone, tillReady } from './sale
 
 const KEY = 'FIX-HUB-3993-CART-FAB-NAME';
 const RUN = stamp();
+/** dishForTheTill prices the dish at 7,00 €: two of them. */
+const TWO_DISHES = '14,00';
 
 let dish: Product;
 
@@ -56,10 +58,11 @@ for (const size of FLEET_SIZES) {
       await expect(till.locator('[data-testid=pos-cart-fab-count]')).toHaveText('1');
       await tile.click();
       await expect(till.locator('[data-testid=pos-cart-fab-count]')).toHaveText('2');
-      // The total comes from the server after the count: first a name with a total, then the very one on the button.
-      await expect(till.getByRole('button', { name: /^Abrir carrito, 2 artículos, total \d+,\d\d\s€$/ })).toBeVisible();
-      const shownTotal = (await till.locator('[data-testid=pos-cart-fab-total]').innerText()).trim();
-      await expect(till.getByRole('button', { name: `Abrir carrito, 2 artículos, total ${shownTotal}`, exact: true })).toBeVisible();
+      // The count moves before the total the server works out: the name is read once the button shows the two dishes.
+      await expect(till.locator('[data-testid=pos-cart-fab-total]')).toHaveText(new RegExp(`^${TWO_DISHES}\\s€$`));
+      await expect(
+        till.getByRole('button', { name: new RegExp(`^Abrir carrito, 2 artículos, total ${TWO_DISHES}\\s€$`) }),
+      ).toBeVisible();
     }
     await capture(page, `${KEY}-${label}`);
     await context.close();
