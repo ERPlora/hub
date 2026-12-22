@@ -73,4 +73,27 @@ describe('DayGrid: blocked time', () => {
     const s = await setup({ canBook: false, canBlock: false });
     expect(s.wrapper.findAll('[data-testid="appointment-grid-slot"]')).toHaveLength(0);
   });
+
+  // Two blocks at once in a column share it side by side, as two appointments do, so each one is read and opened; a
+  // column where only one of them falls keeps it whole.
+  it('two blocks at once share the column side by side, and each one opens', async () => {
+    const works = { ...BLOCK, id: 'b1', title: 'Works', all_day: true, start: '2026-10-19T00:00:00+02:00', end: '2026-10-20T00:00:00+02:00' };
+    const away = { ...works, id: 'b2', title: 'Ana away', staff_id: 's1', staff_name: 'Ana López' };
+    const bea: LaneOut = { staff_id: 's2', name: 'Bea Ruiz', color: '', takes_bookings: true };
+    const s = await setup({ lanes: [...LANES, bea], blocks: [away, works], canBlock: true });
+    const across = (lane: string) =>
+      s.wrapper.findAll(`[data-testid="appointment-grid-lane"][data-lane="${lane}"] [data-testid="appointment-grid-block"]`).map((painted) => {
+        const style = painted.attributes('style') ?? '';
+        return [painted.text(), /left: ([\d.]+)%/.exec(style)?.[1], /width: ([\d.]+)%/.exec(style)?.[1]];
+      });
+    expect(across('s1')).toEqual([
+      ['Ana away', '50', '50'],
+      ['Works', '0', '50'],
+    ]);
+    expect(across('s2')).toEqual([['Works', '0', '100']]);
+    const inAna = s.wrapper.findAll('[data-testid="appointment-grid-lane"][data-lane="s1"] [data-testid="appointment-grid-block"]');
+    await click(inAna[0].element);
+    await click(inAna[1].element);
+    expect(s.wrapper.emitted('block')).toEqual([[away], [works]]);
+  });
 });

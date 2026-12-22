@@ -2052,7 +2052,7 @@ entering: the first one is chosen in **My profile**.
 Involved: BASE-F52, BASE-F65
 
 ### BASE-F55 Enter with a PIN
-<!-- from WORKBOOK.md sha256:d9e543c9be40 -->
+<!-- from WORKBOOK.md sha256:7e99e87566d6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2060,8 +2060,9 @@ Steps:
   1. On a shared device of a business that asks for a PIN, **Access** opens on the "PIN" tab: "Enter your PIN",
      "…or pass your badge: no need to choose your name first." and "Choose your user" with a face per person
      (initials and name; never their email). The name is the one of their profile in this business; without it,
-     the one of their linked Staff record (STAFF-F03), and if they have none either, their account's. With a single
-     person, they are already chosen.
+     the one of their linked Staff record (STAFF-F03), and if they have none either, their account's. It is the same
+     for every role, and what goes before the @ of their email does not count as a name while there is another. With a
+     single person, they are already chosen.
   2. They tap their name: "PIN of {name}" and the keypad show, with as many circles as the business's PIN has
      digits. The arrow ("Change user") goes back to the faces. The keypad shows whole, down to the 0 and the erase
      key, without scrolling the screen: on a tablet in landscape (in its browser too), a laptop or a low phone, the
@@ -2263,7 +2264,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:4f2284f6d1e9 -->
+<!-- from WORKBOOK.md sha256:dd53d345c685 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2300,7 +2301,8 @@ Steps:
      belongs to each device and is chosen here.
 In: the profile of whoever has the session.
 Out: their name in this business (the one in the side menu, on the faces and in "Devices"; without it, the side menu and the
-faces say the one of their linked Staff record, STAFF-F03), their photo, their language and their
+faces say the one of their linked Staff record, STAFF-F03, also if they only chose a language, an appearance or a photo
+here), their photo, their language and their
 appearance, which follow them on any device they enter, with their PIN, badge or account,
 or where they already have the session open. With "Use the business’s language", the business's, however they enter,
 also when the business changes it (BASE-F51). The email is only for contact: it does not change the erplora.com account.
@@ -2623,14 +2625,15 @@ longer exists. Refresh the list.".
 Involved: BASE-F72, BASE-F74, EXPENSE-F14
 
 ### BASE-F77 Reach the plan's limit of people
-<!-- from WORKBOOK.md sha256:1f393ea46e21 -->
+<!-- from WORKBOOK.md sha256:b79dc00a3ba9 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Staff
 Steps:
   1. In **Employees › Staff**, above the table, how many of the plan's places are taken: "3 of 5 places
-     taken", "3 people · no limit" or, if erplora.com has not said the plan, "3 people". The accountancy
-     firm takes no place: it is on the list, but it does not count here nor in "Usage and plan" of System.
+     taken", "3 people · no limit" or, if erplora.com has not said the plan, "3 people". Every person on the list
+     takes a place, also whoever has not entered yet, except the accountancy firm, which is on the list but takes no
+     place. "People" in "Usage and plan" of System says the same figure.
   2. With every place taken, "Every place of your plan is taken" shows with "Remove on erplora.com someone who no
      longer works here, or move to a plan with more places."; on the web, and for the owner, with "Upgrade plan".
   3. To invite somebody else, "Invite on erplora.com" leads to "Members" of the business, where the limit applies
@@ -2945,7 +2948,7 @@ the last it knew, as with the other notices.
 Involved: BASE-F10, BASE-F82, BASE-F128
 
 ### BASE-F84 Approve with a manager's PIN
-<!-- from WORKBOOK.md sha256:e79b94167921 -->
+<!-- from WORKBOOK.md sha256:2e9ba7e85bd3 -->
 Status: done
 Actor: employee, manager
 Screen: An approval is needed
@@ -2960,7 +2963,7 @@ Steps:
   3. Under "Who approves it?", the faces of those who may do it themselves and have a PIN (with only one, their pad
      shows at once). The manager taps theirs and types their PIN on the pad, whole in view without scrolling, the 0
      and "Erase" too ("Another person" goes back to the faces), or swipes their badge at any moment.
-  4. The action is done once and "Approved by {name}" shows. The session of whoever asked is not closed.
+  4. The action is done once and "Approved by {name}" shows, with the name on their face. The session of whoever asked is not closed.
   5. Whoever has one of your own roles (BASE-F130) is asked as that role says of that action: "Allowed", they do it
      without a question; "With approval", the question shows; "No", there is no question: it is refused and no PIN lets
      it through, nor an approval they had already been given. If the role changes, it counts from the next action on,

@@ -5,7 +5,7 @@ import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { leaveTo } from '../lib/access';
 import { useBaseI18n } from '../lib/i18n';
@@ -34,6 +34,7 @@ const naming = ref<string | null>(null);
 const draft = ref('');
 useUnsavedScreen(() => naming.value !== null && draft.value.trim() !== (devices.value.find((device) => device.id === naming.value)?.name ?? ''));
 const nameError = ref('');
+watch(draft, () => (nameError.value = ''));
 const removing = ref<string | null>(null);
 const removeError = ref('');
 const pruning = ref(false);

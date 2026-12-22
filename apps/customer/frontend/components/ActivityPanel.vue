@@ -58,10 +58,10 @@ function when(row: ActivityRow): string {
 // ── Add note ────────────────────────────────────────────────────────────────────────────────────
 const note = ref('');
 const { run: addNote, pending, error: noteError } = useCommand('customer.note.add');
-/** The note's reason goes as soon as it is typed again. */
-const { fieldErrors: noteRefused, refusedFields } = useFormRefusal(useTemplateRef('noteForm'), noteError);
+/** The note's reason, of the field or of none, goes as soon as it is typed again. */
+const { fieldErrors: noteRefused, refusedFields, showsError: noteShows } = useFormRefusal(useTemplateRef('noteForm'), noteError);
 const noteFieldError = computed(() => noteRefused.value.content);
-const noteFailure = computed(() => (noteError.value && !Object.keys(refusedFields.value).length ? noteError.value.message : ''));
+const noteFailure = computed(() => (noteError.value && noteShows.value && !Object.keys(refusedFields.value).length ? noteError.value.message : ''));
 
 async function submit(): Promise<void> {
   const content = note.value.trim();

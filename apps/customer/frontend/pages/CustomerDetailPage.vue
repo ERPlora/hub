@@ -93,11 +93,11 @@ useUnsavedScreen(() => editing.value && edited() !== opened.value);
 const update = useCommand('customer.customer.update');
 const cardForm = useTemplateRef<InstanceType<typeof CustomerForm>>('cardForm');
 const SHOWN = [...ESSENTIAL_FIELDS, ...MORE_FIELDS];
-/** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */
-const { fieldErrors: errors } = useFormRefusal(useTemplateRef('editForm'), update.error);
+/** A field's reason goes as soon as that field changes; the others keep theirs, and the form's notice goes with any change. */
+const { fieldErrors: errors, showsError } = useFormRefusal(useTemplateRef('editForm'), update.error);
 const failure = computed(() => {
   const shown = [...SHOWN, ...(customer.value?.custom_fields ?? []).map((f) => `field_values.${f.field_id}`)];
-  return refusalOutsideFields(update.error.value, shown);
+  return showsError.value ? refusalOutsideFields(update.error.value, shown) : '';
 });
 
 function startEdit(): void {

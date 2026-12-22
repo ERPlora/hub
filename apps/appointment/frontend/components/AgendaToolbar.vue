@@ -12,12 +12,11 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { addDays, deviceZoneDiffers, formatDay, weekStart } from '../lib/clock';
-import type { AppointmentStatus } from '../operations/fields';
+import { APPOINTMENT_STATUSES, type StatusChoice } from '../lib/states';
 
 export type AgendaView = 'list' | 'staff' | 'series';
 export type AgendaSpan = 'day' | 'week';
 
-const STATUSES: readonly AppointmentStatus[] = ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled', 'no_show'];
 const VIEWS: ReadonlyArray<{ id: AgendaView; icon: string }> = [
   { id: 'list', icon: 'ion:list-outline' },
   { id: 'staff', icon: 'ion:people-outline' },
@@ -35,7 +34,7 @@ const props = defineProps<{
 const day = defineModel<string>('day', { required: true });
 const view = defineModel<AgendaView>('view', { required: true });
 const span = defineModel<AgendaSpan>('span', { required: true });
-const status = defineModel<string>('status', { required: true });
+const status = defineModel<StatusChoice>('status', { required: true });
 const onlyToConfirm = defineModel<boolean>('onlyToConfirm', { default: false });
 
 const t = useT();
@@ -133,13 +132,13 @@ function jump(value: string): void {
         fill="outline"
         mode="md"
         interface="popover"
-        @ion-change="status = String($event.detail.value ?? '')"
+        @ion-change="status = $event.detail.value ?? ''"
       >
         <ion-select-option value="">
           {{ $t('appointment.toolbar.allStatuses') }}
         </ion-select-option>
         <ion-select-option
-          v-for="option in STATUSES"
+          v-for="option in APPOINTMENT_STATUSES"
           :key="option"
           :value="option"
         >

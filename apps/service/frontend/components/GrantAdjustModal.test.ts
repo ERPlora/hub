@@ -73,6 +73,29 @@ describe('GrantAdjustModal', () => {
     expect(s.sent()[0].body).toEqual({ id: 'g1', uses_delta: -1, days_delta: 0, reason: 'typo' });
   });
 
+  // hub#3976: «Tras el ajuste: quedan -4 sesiones» was a balance no voucher can have.
+  it.each([
+    { locale: 'en' as const, refusal: 'You cannot take away more sessions than the customer has left.' },
+    { locale: 'es' as const, refusal: 'No puedes quitar más sesiones de las que le quedan al cliente.' },
+  ])('taking away more than is left previews no balance, and Adjust lets the server say why ($locale)', async ({ locale, refusal }) => {
+    const s = await setup({ max_uses: 5, used: 0, remaining: 5 }, locale);
+    await ionValue(s.el('service-grant-adjust-direction'), 'remove', 'ionChange');
+    await ionValue(s.el('service-grant-adjust-uses'), '9', 'ionInput');
+    await ionValue(s.el('service-grant-adjust-reason'), 'typo', 'ionInput');
+    expect(s.el('service-grant-adjust-preview')).toBeNull();
+    s.answer(409, { error: { code: 'service.grant_adjust_below_used', message: refusal } });
+    await click(s.el('service-grant-adjust-submit'));
+    expect(s.sent().at(-1)?.body).toEqual({ id: 'g1', uses_delta: -9, days_delta: 0, reason: 'typo' });
+    expect(s.inDoc('service-grant-adjust-error')?.textContent).toContain(refusal);
+  });
+
+  it('taking away exactly what is left previews none left', async () => {
+    const s = await setup({ max_uses: 5, used: 0, remaining: 5 });
+    await ionValue(s.el('service-grant-adjust-direction'), 'remove', 'ionChange');
+    await ionValue(s.el('service-grant-adjust-uses'), '5', 'ionInput');
+    expect(s.el('service-grant-adjust-preview')?.textContent).toContain('After the adjustment: 0 sessions left');
+  });
+
   it('an unlimited voucher only extends its expiry; one that never expires only moves sessions', async () => {
     const unlimited = await setup({ max_uses: null, remaining: null });
     expect([unlimited.el('service-grant-adjust-uses'), unlimited.el('service-grant-adjust-direction')]).toEqual([null, null]);
@@ -103,11 +126,16 @@ describe('GrantAdjustModal', () => {
     expect(s.el('service-grant-adjust-uses').helperText).toBe(remove);
   });
 
-  it('a refusal stays in the dialog', async () => {
+  it('a refusal stays in the dialog until something is corrected', async () => {
     const s = await setup();
     s.answer(409, { error: { code: 'service.grant_adjust_below_used', message: 'You cannot take away more sessions than the customer has left.' } });
     await ionValue(s.el('service-grant-adjust-uses'), '1', 'ionInput');
     await ionValue(s.el('service-grant-adjust-reason'), 'x', 'ionInput');
+    await click(s.el('service-grant-adjust-submit'));
+    expect(s.inDoc('service-grant-adjust-error')?.textContent).toContain('You cannot take away more sessions than the customer has left.');
+    s.el('service-grant-adjust-uses').dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(s.inDoc('service-grant-adjust-error')).toBeNull();
     await click(s.el('service-grant-adjust-submit'));
     expect(s.inDoc('service-grant-adjust-error')?.textContent).toContain('You cannot take away more sessions than the customer has left.');
   });

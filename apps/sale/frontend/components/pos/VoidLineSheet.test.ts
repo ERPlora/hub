@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { h, ref } from 'vue';
 
 import { click, EMPLOYEE, MANAGER, mountSale, settle } from '../../__tests__/mount-sale';
-import { itAsksBeforeClosingWithSomethingIn, typeIn } from './__tests__/unsaved-sheet';
+import { itAsksBeforeClosingWithSomethingIn, itTakesItsRefusalAwayOnAChange, typeIn, type SheetCase } from './__tests__/unsaved-sheet';
 import VoidLineSheet from './VoidLineSheet.vue';
 
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session: SessionMe = MANAGER) {
@@ -73,21 +73,25 @@ describe('VoidLineSheet', () => {
 });
 
 describe('VoidLineSheet: a reason typed or picked and not voided asks before the sheet closes (hub#3933, BASE-F05)', () => {
-  itAsksBeforeClosingWithSomethingIn({
+  const held: SheetCase = {
     sheet: VoidLineSheet,
     testid: 'pos-void',
     props: { name: 'Soup' },
     change: (m) => typeIn(m, 'pos-void-reason', 'burnt'),
     restore: (m) => typeIn(m, 'pos-void-reason', ''),
-  });
+  };
+  itAsksBeforeClosingWithSomethingIn(held);
+  itTakesItsRefusalAwayOnAChange(held, 'pos-void-error');
 
   describe('a one-tap reason', () => {
-    itAsksBeforeClosingWithSomethingIn({
+    const held: SheetCase = {
       sheet: VoidLineSheet,
       testid: 'pos-void',
       props: { name: 'Soup' },
       change: (m) => click(m.inDoc('pos-void-reason-mistake')!),
       restore: (m) => typeIn(m, 'pos-void-reason', ''),
-    });
+    };
+    itAsksBeforeClosingWithSomethingIn(held);
+    itTakesItsRefusalAwayOnAChange(held, 'pos-void-error');
   });
 });

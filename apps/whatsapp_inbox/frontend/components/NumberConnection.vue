@@ -12,6 +12,7 @@ import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useMetaSignup } from '../composables/useMetaSignup';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ChannelConnectOut, ChannelOut, ChannelPrepareOut } from '../operations/channel';
 
@@ -68,7 +69,7 @@ function start(): void {
 watch(signup.result, (out: ChannelConnectOut | null) => {
   if (!out) return;
   const key = out.history_requested ? 'connectedHistory' : 'connected';
-  done.value = t(`whatsapp_inbox.settings.connection.${key}`, { number: label(out.phone_number, out.display_name) });
+  done.value = t(`whatsapp_inbox.settings.connection.${key}`, { number: label(formatPhone(out.phone_number), out.display_name) });
 });
 
 // erplora.com's photo may say the number is connected before or after a reply that did not confirm it.
@@ -104,7 +105,7 @@ async function confirmDisconnect(): Promise<void> {
         :tone="TONES[channel.status]"
         :label="t(`whatsapp_inbox.settings.${LABELS[channel.status]}`)"
       />
-      <strong v-if="channel.phone_number">{{ channel.phone_number }}</strong>
+      <strong v-if="channel.phone_number">{{ formatPhone(channel.phone_number) }}</strong>
       <span v-if="channel.display_name">{{ channel.display_name }}</span>
     </p>
     <p
@@ -213,7 +214,7 @@ async function confirmDisconnect(): Promise<void> {
       testid="whatsapp-inbox-number-disconnect-dialog"
       tone="danger"
       :title="t('whatsapp_inbox.settings.connection.disconnectTitle')"
-      :message="t('whatsapp_inbox.settings.connection.disconnectMessage', { number: label(channel.phone_number, channel.display_name) })"
+      :message="t('whatsapp_inbox.settings.connection.disconnectMessage', { number: label(formatPhone(channel.phone_number), channel.display_name) })"
       :consequences="[t('whatsapp_inbox.settings.connection.disconnectStays')]"
       :confirm-label="t('whatsapp_inbox.settings.connection.disconnect')"
       :cancel-label="t('whatsapp_inbox.cancel')"

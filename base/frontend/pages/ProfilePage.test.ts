@@ -135,6 +135,8 @@ describe('ProfilePage — who I am', () => {
     expect((wrapper.get('[data-testid="profile-email"]').element as HTMLInputElement & { value: string }).value).toBe(
       'not-an-email',
     );
+    await type('profile-email', 'ana@example.com');
+    expect(wrapper.find('[data-testid="profile-save-error"]').exists()).toBe(false);
     stop();
   });
 

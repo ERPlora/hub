@@ -61,11 +61,21 @@ describe('useConversationKey', () => {
     expect(d.items.has(NAME)).toBe(false);
   });
 
-  it('says a personal link’s key has yet to open its conversation, which confirms its email, until it does', () => {
-    const chat = useConversationKey('salon-aurora', LINK, deps({ [NAME]: 'older' }));
-    expect(chat.unproven()).toBe(true);
-    chat.opened();
-    expect(chat.unproven()).toBe(false);
+  it('says the key in use is a personal link’s, also once it opened its conversation or when the browser kept it already', () => {
+    const kept = useConversationKey('salon-aurora', LINK, deps({ [NAME]: KEY }));
+    const other = useConversationKey('salon-aurora', LINK, deps({ [NAME]: 'older' }));
+    expect([kept.fromLink(), other.fromLink()]).toEqual([true, true]);
+    other.opened();
+    expect(other.fromLink()).toBe(true);
+    expect(useConversationKey('salon-aurora', NO_LINK, deps({ [NAME]: KEY })).fromLink()).toBe(false);
+  });
+
+  it('the key a first message gets after a link opened nothing is not the link’s', () => {
+    const chat = useConversationKey('salon-aurora', LINK, deps());
+    chat.forget();
+    expect(chat.fromLink()).toBe(false);
+    chat.keep('new');
+    expect(chat.fromLink()).toBe(false);
   });
 
   it('the key this browser kept, without a link, has nothing to confirm', async () => {
@@ -78,7 +88,6 @@ describe('useConversationKey', () => {
   it('a link that brings again the key this browser kept confirms its email once, as opened from the email', async () => {
     const api = { call: vi.fn(async () => ({})) } as unknown as ApiClient;
     const chat = useConversationKey('salon-aurora', LINK, deps({ [NAME]: KEY }));
-    expect(chat.unproven()).toBe(false);
     await chat.confirm(api);
     await chat.confirm(api);
     expect(api.call).toHaveBeenCalledExactlyOnceWith('chat.public.confirm', { key: KEY });

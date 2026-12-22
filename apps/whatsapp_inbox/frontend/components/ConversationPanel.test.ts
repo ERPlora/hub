@@ -103,6 +103,11 @@ describe('ConversationPanel: the customer’s number', () => {
     expect(s.wrapper.find('[data-testid="whatsapp-inbox-detail-phone"]').exists()).toBe(false);
     expect(s.find('whatsapp-inbox-detail-name').text()).toBe('+346••••1222');
   });
+
+  it('names whoever wrote without a name with its digits grouped, as Customers writes it', async () => {
+    const s = await setup({ contact_name: '', display_name: '+34600111222' });
+    expect(s.find('whatsapp-inbox-detail-name').text()).toBe('+34 600 111 222');
+  });
 });
 
 describe('ConversationPanel: what it shows', () => {
@@ -112,7 +117,7 @@ describe('ConversationPanel: what it shows', () => {
     expect(s.params(MESSAGES)).toEqual([{ id: 'c1', limit: 50, offset: 0 }]);
     expect(s.params(NOTES)).toEqual([{ id: 'c1', limit: 100 }]);
     expect(s.find('whatsapp-inbox-detail-name').text()).toBe('Ana');
-    expect(s.find('whatsapp-inbox-detail-phone').text()).toBe('+34600111222');
+    expect(s.find('whatsapp-inbox-detail-phone').text()).toBe('+34 600 111 222');
     expect(s.find('whatsapp-inbox-detail-status').text()).toContain('Open');
     const thread = s.wrapper.findComponent(ThreadView);
     expect(thread.props('messages')).toHaveLength(1);
@@ -255,7 +260,7 @@ describe('ConversationPanel: erasing and notes (WHATSAPP_INBOX-F10, F36)', () =>
     expect(mocks.confirm).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "Erase this number's data?",
-        message: 'Every message, attachment and note of +34600111222 will be erased. This cannot be undone.',
+        message: 'Every message, attachment and note of +34 600 111 222 will be erased. This cannot be undone.',
         tone: 'danger',
         confirmLabel: 'Erase data',
       }),

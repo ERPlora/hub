@@ -56,8 +56,9 @@ function layColumnsOut(): void {
   });
 }
 
-async function setup(appointments: AppointmentRow[] = [], props: Record<string, unknown> = {}) {
+async function setup(appointments: AppointmentRow[] = [], props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const m = await mountAppointment(DayGrid, {
+    locale,
     props: {
       day: '2026-10-19',
       zone: 'Europe/Madrid',
@@ -119,6 +120,12 @@ describe('DayGrid', () => {
     expect(hours[0].attributes('style')).toContain('height: 120px');
   });
 
+  it('a screen reader hears the day of the grid as a date of the reader’s language, never the raw 2026-10-19', async () => {
+    const nameIn = async (locale: 'en' | 'es') => (await setup([], {}, locale)).find('appointment-grid-scroller').attributes('aria-label');
+    expect(await nameIn('es')).toBe('Agenda del lunes, 19 de octubre de 2026');
+    expect(await nameIn('en')).toBe('Agenda of Monday, October 19, 2026');
+  });
+
   it('a column that keeps no appointment that day is not shown, and no warning either', async () => {
     const s = await setup([], { lanes: LANES.slice(0, 2) });
     expect(s.lanes()).toEqual(['s1', 's2']);
@@ -163,9 +170,9 @@ describe('DayGrid', () => {
     expect(style).toContain('top: 300px');
     expect(style).toContain('height: 90px');
     expect(s.block('a1').text()).toContain('Deleted customer');
-    // The business's block is painted in each of the three columns, with the lines of its title it holds.
+    // The business's block is painted in each of the three columns, alone there the whole width, with the lines of its title it holds.
     expect(s.wrapper.findAll('[data-testid="appointment-grid-block"]').map((b) => b.attributes('style'))).toEqual(
-      Array(3).fill('top: 600px; height: 120px; --day-grid-lines: 7;'),
+      Array(3).fill('top: 600px; height: 120px; left: 0%; width: 100%; --day-grid-lines: 7;'),
     );
   });
 
@@ -298,7 +305,7 @@ describe('DayGrid', () => {
     expect(column).toContain('background-size: 100% 180px');
     expect(s.block('a1').attributes('style')).toContain('top: 360px; height: 90px;');
     expect(s.block('a1').find('.day-grid__text').attributes('style')).toBe('--day-grid-lines: 5;');
-    expect(s.wrapper.find('[data-testid="appointment-grid-block"]').attributes('style')).toBe('top: 900px; height: 180px; --day-grid-lines: 10;');
+    expect(s.wrapper.find('[data-testid="appointment-grid-block"]').attributes('style')).toBe('top: 900px; height: 180px; left: 0%; width: 100%; --day-grid-lines: 10;');
     const slot = s.wrapper.find('[data-testid="appointment-grid-slot"][data-time="09:00"]');
     expect(slot.attributes('style')).toBe('top: 180px; height: 90px;');
   });

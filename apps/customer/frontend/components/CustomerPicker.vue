@@ -11,7 +11,7 @@ import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonSearchbar } from '@ionic/vue';
 import { computed, useTemplateRef } from 'vue';
 
-import { formatPhone } from '../lib/phoneDisplay';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useSearchbarName } from '../lib/useSearchbarName';
 import type { CustomerRow } from '../operations/cards';

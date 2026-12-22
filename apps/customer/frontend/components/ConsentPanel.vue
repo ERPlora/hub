@@ -11,6 +11,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { ConsentStateRow } from '../operations/consent';
 import type { ConsentChannel } from '../operations/fields';
@@ -108,7 +109,7 @@ const when = (occurredAt: string, extra: string | null): string =>
         <span
           v-if="row"
           class="customer-consent__when customer-consent__muted"
-        >{{ when(row.occurred_at, row.contact_point) }}</span>
+        >{{ when(row.occurred_at, formatPhone(row.contact_point)) }}</span>
       </div>
       <template v-if="editable">
         <ion-button

@@ -490,7 +490,7 @@ rojo no puede llegar antes que el ámbar.», bajo «Aviso rojo (minutos)», que 
 los dos avisos. El motivo de un campo sale una
 sola vez, junto al campo: el aviso de encima de «Guardar» no lo repite. El aviso se quita en cuanto se
 cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si al guardar otra
-vez se rechaza. Un aviso que no es de ningún campo se queda hasta que se vuelve a guardar.
+vez se rechaza. Un aviso que no es de ningún campo se quita con el primer cambio.
 Implicados: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 Ver cómo está la sala
@@ -769,7 +769,8 @@ Pantalla: Sesiones
 Pasos:
 1. Abre **Mesas → Sesiones**: arranca en «Abiertas», las más recientes primero.
 2. «Cerradas» enseña las cerradas con «Cobrado» (en la moneda en que se cobró: la del negocio) y
-   «Cierre»; «Todas», también las trasladadas, fusionadas y aparcadas.
+   «Cierre»; «Todas», también las trasladadas, fusionadas y aparcadas. La pestaña elegida va en la dirección,
+   como la búsqueda y los filtros: al recargar, volver atrás o abrir el enlace, la lista sale igual.
 3. Filtra por zona, camarero o estado, o busca por número de mesa. El camarero sale por su nombre o, si no
    tiene ninguno, por lo que va antes de la @ de su correo, también en las cuentas de antes, y no se le
    busca por su correo.
@@ -1181,7 +1182,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   `open` → `closed` | `transferred` | `merged` | `parked`; aparcada ⇔ sin mesa; una cuenta de Ventas
   en una sola cuenta de mesa abierta o aparcada, por restricción única), `SessionMove` (el recorrido de
   cada cuenta por las mesas: un tramo vivo por cuenta, con el motivo de inicio y el de fin), `Hold` (la
-  retención: única por `(source, source_ref)`, con `held_from` y `held_until` con zona) y
+  retención: única por `(source, source_ref)`, con `held_from` y `held_until` con zona y, si se gastó, la
+  cuenta de mesa que la gastó, `spent_by`; la migración `0006` la pone en las gastadas antes) y
   `TableSettings` (una fila). Borrados lógicos (`is_deleted`) en zonas, mesas y cuentas.
 - **Quién sienta una mesa** (BASE-F119): la cuenta de mesa guarda su camarero (`waiter_name`) con `actor_label`
   (`services/writes.py`), que nombra con `actor_name` de `base.queries.people`, la misma pieza que Ventas y Cocina: el
@@ -1292,8 +1294,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   - En las ventanas de zona y de mesa, el motivo de un campo se quita al corregir ese campo aunque otro campo
     diga lo mismo (hub#888).
   - En Ajustes, lo que se cambia mientras se guarda se queda por guardar (hub#914); el aviso y los motivos
-    siguen las reglas de las ventanas de formulario, y un rechazo sin campo se queda hasta el siguiente
-    intento (hub#854); en el móvil cabe entera en español y en inglés: la frase larga del interruptor parte en
+    siguen las reglas de las ventanas de formulario, y un rechazo sin campo se quita con el primer
+    cambio (hub#854); en el móvil cabe entera en español y en inglés: la frase larga del interruptor parte en
     dos líneas y «Guardar» se ve completo al final (hub#866).
 - **Administrador de Django con CRUD completo** (PLAN §17): zonas, mesas, cuentas de mesa,
   recorrido, retenciones y ajustes; ids y fechas en solo lectura. Lo que guarda no pasa por las

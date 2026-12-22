@@ -24,6 +24,7 @@ import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
@@ -121,7 +122,7 @@ async function eraseNumber(): Promise<void> {
   const phone = conversation.value?.phone || conversation.value?.display_name || '—';
   const yes = await confirm({
     title: t('whatsapp_inbox.conversation.eraseTitle'),
-    message: t('whatsapp_inbox.conversation.eraseMessage', { phone }),
+    message: t('whatsapp_inbox.conversation.eraseMessage', { phone: formatPhone(phone) }),
     tone: 'danger',
     confirmLabel: t('whatsapp_inbox.conversation.eraseConfirm'),
     cancelLabel: t('whatsapp_inbox.cancel'),
@@ -157,13 +158,13 @@ async function removeNote(note: NoteOut): Promise<void> {
     </InlineFeedback>
     <header class="wa-detail__head">
       <h3 data-testid="whatsapp-inbox-detail-name">
-        {{ conversation?.display_name ?? '' }}
+        {{ formatPhone(conversation?.display_name) }}
       </h3>
       <span
         v-if="conversation?.phone"
         class="wa-detail__phone"
         data-testid="whatsapp-inbox-detail-phone"
-      >{{ conversation.phone }}</span>
+      >{{ formatPhone(conversation.phone) }}</span>
       <StatusPill
         v-if="conversation"
         size="sm"

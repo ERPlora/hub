@@ -75,7 +75,7 @@ watch(
 const blocked = computed(() => blockingError(error.value));
 const loadError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message ?? '' : null));
 const refused = computed(() => refusal(save.error.value, t('invoice.issuer.failed')));
-const { refusedFields, fieldErrors, changed } = useRefusal(refused);
+const { refusedFields, fieldErrors, showsError, changed } = useRefusal(refused);
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 function set(field: Field, value: unknown): void {
@@ -153,7 +153,7 @@ async function submit(): Promise<void> {
         @submit.prevent="submit"
       >
         <InlineFeedback
-          v-if="refused && !Object.keys(refusedFields).length"
+          v-if="refused && showsError && !Object.keys(refusedFields).length"
           tone="danger"
           data-testid="invoice-issuer-error"
         >

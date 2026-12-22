@@ -39,6 +39,25 @@ describe('PosPage: the phone', () => {
     expect(drawer().attributes('role')).toBeUndefined();
   });
 
+  it.each([
+    ['the whole check closes the drawer once the sheet is done, not while it stays open on its tip', [], false],
+    ['a part of the check leaves the drawer open on the rest', ['l1'], true],
+  ])('charged from the drawer, %s', async (_, lineIds, openAfter) => {
+    onAPhone();
+    const s = await setup();
+    const cartOpen = () => s.find('pos-till').classes().includes('pos-till--cart-open');
+    await s.addProduct('p1', TWO);
+    await click(s.find('pos-cart-fab').element);
+    await click(s.find('pos-charge').element);
+    const sheet = s.wrapper.findComponent({ name: 'CheckoutSheet' });
+    sheet.vm.$emit('charged', { id: 'sale-1' }, lineIds);
+    await settle();
+    expect(cartOpen()).toBe(true);
+    sheet.vm.$emit('done', { id: 'sale-1' });
+    await settle();
+    expect(cartOpen()).toBe(openAfter);
+  });
+
   it('Android’s Back closes what is on top: «Open checks» first, then the drawer, then it is the shell’s', async () => {
     onAPhone();
     const s = await setup();

@@ -29,7 +29,7 @@ import ImportReport from '../components/ImportReport.vue';
 import { STAGES } from '../lib/customerForm';
 import { filterParams, filtersInUse, SOURCES, SPENT_ENDS } from '../lib/customerFilters';
 import { amountFilterErrors, useBusinessMoney } from '../lib/money';
-import { formatPhone } from '../lib/phoneDisplay';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useCustomerImport } from '../lib/useCustomerImport';
 import { withDescending } from '../lib/listSort';
