@@ -10,7 +10,7 @@ import { staleIonicAria } from '@erplora/ui/testing';
 import { findingsByApp, hubFrontends } from './__tests__/frontend-sources';
 
 /** Templates that already bound a state on an `ion-button` when this guard came in, with how many: their buttons move
- *  to the directive in hub#4027. None may bind more, and a template leaves the list once it binds none. */
+ *  to the directive in hub#4018. None may bind more, and a template leaves the list once it binds none. */
 const BEFORE_THE_GUARD: Readonly<Record<string, number>> = {
   'apps/expense/frontend/components/ExpenseDocument.vue': 1,
   'apps/invoice/frontend/components/CatalogPicker.vue': 1,
