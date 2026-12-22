@@ -14,7 +14,7 @@ import { shown, THREE_SIZES } from './page-on-view';
 import { openInside } from './router';
 import { A } from './stack';
 import { untilStill } from './still';
-import { askedQuestion, discardChanges, noQuestion } from './unsaved-back-helpers';
+import { askedQuestion, discardChanges, expectScreenReadable, noQuestion } from './unsaved-back-helpers';
 
 appsOnForTheFile(['service', 'schedule']);
 
@@ -65,6 +65,7 @@ async function backAsksThenDiscards(page: Page, { form, change, value, url, shot
   await discardChanges(page, () => browserBack(page));
   await expect(form).toBeHidden();
   await noQuestion(page);
+  await expectScreenReadable(page, 'after «Discard changes»');
 }
 
 test.beforeAll(async ({ browser }) => {
