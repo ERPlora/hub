@@ -1,6 +1,7 @@
 // What a person cannot read whole on the page as it is painted now (text-cut.spec.ts pins each case):
-// - Cut: part of a text lies inside a box whose overflow is hidden or clip and part past its edge (more than 2 px
-//   across, more than a third of a line down), with no «…» to say there is more. Wholly past the edge is hidden on
+// - Cut: part of a text lies inside a box that clips (its overflow is hidden or clip, or its paint is contained) and
+//   part past its edge (more than 2 px across, more than a third of a line down) or past the curve of a rounded
+//   corner, with no «…» to say there is more. Wholly past the edge is hidden on
 //   purpose (a folded panel, a slide away); a box of 1 px or less, or one clipped away whole, is the screen reader's
 //   text. A box that scrolls on an axis frees the text on that axis: the person scrolls to it. Not a strip of at most
 //   five tabs the page did not make scrollable (an app's sections at the foot of the screen): it must show each whole,
@@ -96,6 +97,10 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
   };
   const clips = (value: string): boolean => value === 'hidden' || value === 'clip';
   const scrolls = (value: string): boolean => value === 'auto' || value === 'scroll';
+  /** Whether a box of `cs` hides what lies past it on the axis of `overflow`: its overflow says so, or its paint is
+   *  contained, as in Ionic's buttons, which clips a box whose overflow is visible. */
+  const hides = (cs: CSSStyleDeclaration, overflow: string): boolean =>
+    clips(overflow) || (!scrolls(overflow) && /\b(paint|content|strict)\b/.test(cs.contain));
   const words = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
   /** The node above `node` as painted: the slot it is assigned to, its parent, or the host of its shadow root. */
@@ -142,6 +147,39 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     rects.some((r) => Math.max(box.t - r.top, r.bottom - box.b) > Math.max(2, r.height / 3));
   const overlaps = (r: DOMRect, box: Edges, x: boolean, y: boolean): boolean =>
     (!x || (Math.min(r.right, box.r) - Math.max(r.left, box.l) > 1)) && (!y || (Math.min(r.bottom, box.b) - Math.max(r.top, box.t) > 1));
+  /** Whether a box of `cs` clips on both axes, and so along its rounded corners. */
+  const clipsRound = (cs: CSSStyleDeclaration): boolean => hides(cs, cs.overflowX) && hides(cs, cs.overflowY);
+  /** How far the curve of a corner of `el` reaches into its box, across and down, as painted. */
+  const curveOf = (el: Element, radius: string, box: Edges): { x: number; y: number } => {
+    const outer = el.getBoundingClientRect();
+    const [across, down = across] = radius.split(' ');
+    const px = (length: string, side: number): number => (length.endsWith('%') ? (parseFloat(length) / 100) * side : parseFloat(length));
+    const x = px(across, outer.width);
+    const y = px(down, outer.height);
+    // A radius past half its side, as a pill's 999px, is drawn as that half.
+    const drawn = Math.min(1, (box.r - box.l) / (2 * x), (box.b - box.t) / (2 * y));
+    return { x: x * drawn, y: y * drawn };
+  };
+  /** Whether the point `across` and `down` from a corner lies past its curve. */
+  const pastArc = (curve: { x: number; y: number }, across: number, down: number): boolean =>
+    across < curve.x && down < curve.y && ((curve.x - across) / curve.x) ** 2 + ((curve.y - down) / curve.y) ** 2 > 1;
+  /** Whether a rounded corner of `el` runs through `rects`: the letters, the middle third of a line's box, reach past
+   *  its curve. */
+  const pastCurve = (el: Element, rects: DOMRect[], box: Edges): boolean => {
+    const cs = style(el);
+    const topLeft = curveOf(el, cs.borderTopLeftRadius, box);
+    const topRight = curveOf(el, cs.borderTopRightRadius, box);
+    const bottomLeft = curveOf(el, cs.borderBottomLeftRadius, box);
+    const bottomRight = curveOf(el, cs.borderBottomRightRadius, box);
+    return rects.some((r) => {
+      const inset = Math.min(2, r.width / 2);
+      const left = r.left + inset - box.l;
+      const right = box.r - r.right + inset;
+      const top = r.top + r.height / 3 - box.t;
+      const bottom = box.b - r.bottom + r.height / 3;
+      return pastArc(topLeft, left, top) || pastArc(topRight, right, top) || pastArc(bottomLeft, left, bottom) || pastArc(bottomRight, right, bottom);
+    });
+  };
   const clamps = (cs: CSSStyleDeclaration): boolean => {
     const clamp = cs.getPropertyValue('-webkit-line-clamp');
     return !!clamp && clamp !== 'none' && cs.getPropertyValue('-webkit-box-orient') === 'vertical';
@@ -152,11 +190,14 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
   const holdsWhole = (el: Element): boolean =>
     el.localName === 'ion-segment' && !el.classList.contains('segment-scrollable') && el.querySelectorAll('ion-segment-button').length <= 5;
   /** Whether `el` hides what lies past its left or right edge: it clips, or it is a strip of tabs that slides. */
-  const cutsX = (el: Element, cs: CSSStyleDeclaration): boolean => clips(cs.overflowX) || (scrolls(cs.overflowX) && holdsWhole(el));
+  const cutsX = (el: Element, cs: CSSStyleDeclaration): boolean => hides(cs, cs.overflowX) || (scrolls(cs.overflowX) && holdsWhole(el));
 
   type Axes = { x: boolean; y: boolean };
-  /** Marks free the axes on which `el` scrolls to the part of `rects` past its edge. */
-  const freeIn = (el: Element, cs: CSSStyleDeclaration, rects: DOMRect[], box: Edges, free: Axes): void => {
+  /** On which axes the person scrolls to what lies past an edge, and whether they scroll it out from under a corner. */
+  type Free = Axes & { corner: boolean };
+  /** Marks free the axes on which `el` scrolls to the part of `rects` past its edge, and the corners if it scrolls. */
+  const freeIn = (el: Element, cs: CSSStyleDeclaration, rects: DOMRect[], box: Edges, free: Free): void => {
+    if (scrolls(cs.overflowY) && el.scrollHeight > el.clientHeight) free.corner = true;
     if (scrolls(cs.overflowX) && !holdsWhole(el) && pastX(rects, box)) free.x = true;
     if (scrolls(cs.overflowY) && pastY(rects, box)) free.y = true;
   };
@@ -167,21 +208,24 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     if (cs.textOverflow !== 'ellipsis' || /flex|grid/.test(cs.display) || el.scrollWidth <= el.clientWidth) return false;
     return rects.some((r) => r.right > box.r - parseFloat(cs.paddingRight));
   };
+  /** Whether some of `rects` is painted inside `el`, a box of more than a pixel. */
+  const showsPart = (el: Element, cs: CSSStyleDeclaration, rects: DOMRect[], box: Edges): boolean =>
+    el.clientWidth > 1 && el.clientHeight > 1 && rects.some((r) => overlaps(r, box, cutsX(el, cs), hides(cs, cs.overflowY)));
   /** What `el` does to `rects`: lets them fit, hides them whole, or cuts them on some axes. `own`: it is the text's
    *  own block. */
-  const verdictOf = (el: Element, rects: DOMRect[], free: Axes, own: boolean): 'fits' | 'hidden' | Axes => {
+  const verdictOf = (el: Element, rects: DOMRect[], free: Free, own: boolean): 'fits' | 'hidden' | Axes => {
     const cs = style(el);
     const box = edgesOf(el);
     freeIn(el, cs, rects, box, free);
     const x = cutsX(el, cs) && !free.x && (pastX(rects, box) || (own && drawsDots(el, rects, box)));
-    const y = clips(cs.overflowY) && !free.y && pastY(rects, box);
-    if (!x && !y) return 'fits';
-    const shows = el.clientWidth > 1 && el.clientHeight > 1 && rects.some((r) => overlaps(r, box, cutsX(el, cs), clips(cs.overflowY)));
-    return shows ? { x, y } : 'hidden';
+    const y = hides(cs, cs.overflowY) && !free.y && pastY(rects, box);
+    const curve = !free.corner && clipsRound(cs) && pastCurve(el, rects, box);
+    if (!x && !y && !curve) return 'fits';
+    return showsPart(el, cs, rects, box) ? { x: x || curve, y: y || curve } : 'hidden';
   };
   /** The box that cuts `rects` and on which axes, or null: the first one, going up, that shows part and hides part. */
   const cutterOf = (node: Text, rects: DOMRect[]): ({ box: Element } & Axes) | null => {
-    const free = { x: false, y: false };
+    const free = { x: false, y: false, corner: false };
     const own = blockOf(node);
     for (let el = above(node); el && el !== document.documentElement; el = above(el)) {
       if (flows(el)) continue;
