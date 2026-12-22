@@ -20,6 +20,7 @@ from base.models.access import TrustedDevice
 from base.models.profile import Profile
 from base.saas_store import plans_url
 from base.tenancy.context import use_hub
+from base.tests.conftest import ANA
 from base.tests.test_access_account import enter
 from base.tests.test_access_pin import a_device, code, pin, with_pin
 from base.tests.test_auth_views import A, B_HOST, HOST, ON_HUB_A
@@ -163,6 +164,50 @@ class TestWithTheAccount:
         enter_anyway(laptop)
         assert me(oldest) is None
         assert me(newer) is not None
+
+
+def _straight_in_on_the_same_device(tablet):
+    response = enter(tablet)
+    assert response["Location"] == "/"
+    return response
+
+
+def _held_on_another_device(tablet):
+    response = enter(Client())
+    assert response["Location"] == "/login?entry=held&next=%2F"
+    return response
+
+
+def _entering_anyway(tablet):
+    laptop = Client()
+    enter(laptop)
+    return enter_anyway(laptop)
+
+
+class TestTheLanguage:
+    # The account on erplora.com is in English. The question of a held entry speaks the language the person works in
+    # here, as the entry that does not ask: the one chosen in «My profile», else the business's, and the account's
+    # only for a business without a language.
+    @pytest.mark.parametrize(
+        "door",
+        [_straight_in_on_the_same_device, _held_on_another_device, _entering_anyway],
+        ids=["straight in", "held", "entering anyway"],
+    )
+    @pytest.mark.parametrize(
+        ("own", "business", "cookie"),
+        [("", "es", "es"), ("es", "es", "es"), ("es", "en", "es"), ("", "", "en")],
+        ids=["the business's", "my profile's, as the business's", "my profile's over the business's", "the account's"],
+    )
+    def test_every_entry_with_the_account_speaks_my_profile_s_then_the_business_s_then_the_account_s(
+        self, tablet, fake_saas, hub_a, door, own, business, cookie
+    ):
+        hub_a.language = business
+        hub_a.save(update_fields=["language"])
+        with use_hub(hub_a):
+            Profile.objects.update_or_create(username="saas:42", defaults={"first_name": "Ana", "language": own})
+        fake_saas(body={**ANA, "locale": "en"})
+        response = door(tablet)
+        assert response.cookies[settings.LANGUAGE_COOKIE_NAME].value == cookie
 
 
 class TestNothingToWaitFor:
