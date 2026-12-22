@@ -38,6 +38,8 @@ import { useLocale, useT } from '../composables/useT';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import type { BlockPreset } from '../lib/blocks';
 import { formatTime, todayIn, wallInput, weekDays } from '../lib/clock';
+import type { OutcomeText } from '../lib/outcome';
+import { sayOutcome } from '../lib/say-outcome';
 import { allows, STATUS_CHOICES } from '../lib/states';
 import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
 import type { BlockedTimeOut } from '../operations/blocked_times';
@@ -145,7 +147,7 @@ const actions = useAgendaActions({
     try {
       editing.value = await client.api.call('appointment.appointment.get', { id: row.id });
     } catch (error) {
-      actions.notice.value = { tone: 'danger', text: (error as Error).message };
+      actions.notice.value = (error as Error).message;
       return;
     }
     preset.value = null;
@@ -193,7 +195,7 @@ async function nextOf(id: string): Promise<BookingPreset | null> {
       services: appointment.services.map((line) => ({ id: line.service_id, label: line.name })),
     };
   } catch {
-    actions.notice.value = { tone: 'danger', text: t('appointment.rebooking.notFound') };
+    actions.notice.value = t('appointment.rebooking.notFound');
     return null;
   }
 }
@@ -249,8 +251,9 @@ function onResize(resize: { row: AppointmentRow; minutes: number }): void {
   void actions.move(resize.row, { durationMinutes: resize.minutes });
 }
 
-function onOutcome(text: string): void {
-  actions.notice.value = { tone: 'success', text };
+function onSeriesEdited(outcome: OutcomeText): void {
+  actions.notice.value = null;
+  sayOutcome(outcome);
 }
 
 const zoom = useGridZoom();
@@ -301,12 +304,12 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
     </InlineFeedback>
     <InlineFeedback
       v-if="actions.notice.value"
-      :tone="actions.notice.value.tone"
+      tone="danger"
       dismissible
       data-testid="appointment-agenda-notice"
       @dismiss="actions.notice.value = null"
     >
-      {{ actions.notice.value.text }}
+      {{ actions.notice.value }}
     </InlineFeedback>
 
     <ToConfirmList
@@ -445,13 +448,13 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
       :preset="preset"
       :own-staff="ownStaff"
       :business-now="businessNow"
-      @outcome="onOutcome"
+      @outcome="onSeriesEdited"
     />
     <BlockedTimeModal
       v-model:open="blockOpen"
       :block="blockEditing"
       :preset="blockPreset"
-      @outcome="onOutcome"
+      @outcome="actions.done"
     />
     <SlotMenu
       :tap="tapped?.tap ?? null"

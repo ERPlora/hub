@@ -238,7 +238,7 @@ describe('ThreadView', () => {
     const [location, placeholder, unknown, template] = s.bubbles();
     expect(location.find('[data-testid="whatsapp-inbox-message-kind"]').text()).toBe('Location');
     expect(placeholder.find('[data-testid="whatsapp-inbox-message-kind"]').text()).toBe('Attachment on its way');
-    expect(unknown.find('[data-testid="whatsapp-inbox-message-kind"]').text()).toBe('Message (some_new_type)');
+    expect(unknown.find('[data-testid="whatsapp-inbox-message-kind"]').text()).toBe('A message WhatsApp does not show here');
     expect(template.text()).toContain('Template: recordatorio');
     const es = await setup({ messages: [message({ id: 'c', kind: 'contacts', body: '' })] }, 'es');
     expect(es.find('whatsapp-inbox-message-kind').text()).toBe('Contacto');

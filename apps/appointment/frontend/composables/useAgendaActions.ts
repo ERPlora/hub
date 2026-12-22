@@ -4,19 +4,15 @@
 // Charge («Go to the check» while it is open) opens the appointment's check in the till
 // (`appointment.appointment.charge`, one per appointment) and goes to Sell, which shows it
 // (`/sale/pos?order=<id>`). A drag moves the appointment, a stretch changes its length; an overlap asks
-// «Book anyway» first. Every refusal is told on the page (`notice`), never swallowed; the agenda itself
-// changes through its live lists.
+// «Book anyway» first. What was done is said in a toast that leaves by itself; every refusal is told on the
+// page (`notice`), never swallowed; the agenda itself changes through its live lists.
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
+import { toastSuccess } from '@erplora/ui/shell';
 import { type Ref, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import type { AppointmentRow } from '../operations/appointments';
 import { useT } from './useT';
-
-export interface Notice {
-  tone: 'success' | 'danger' | 'info';
-  text: string;
-}
 
 export interface Move {
   /** The new start, business wall clock (`2026-10-19T11:00`); `undefined` keeps it, so a stretch sends the length alone. */
@@ -28,13 +24,16 @@ export interface Move {
 }
 
 export interface AgendaActions {
-  notice: Ref<Notice | null>;
+  /** Why the last action was refused, until it is closed or something else is done. */
+  notice: Ref<string | null>;
   target: Ref<AppointmentRow | null>;
   cancelOpen: Ref<boolean>;
   deleteOpen: Ref<boolean>;
   historyOpen: Ref<boolean>;
   overlap: Ref<string | null>;
   deleting: ReturnType<typeof useCommand<'appointment.appointment.delete'>>;
+  /** Says what was done, in place of the refusal on the page, if there is one. */
+  done(text: string): void;
   run(action: string, row: AppointmentRow): Promise<void>;
   move(row: AppointmentRow, move: Move): Promise<void>;
   confirmDelete(): Promise<void>;
@@ -51,7 +50,7 @@ const AT_ONCE = {
 export function useAgendaActions(options: { onEdit: (row: AppointmentRow) => void }): AgendaActions {
   const t = useT();
   const router = useRouter();
-  const notice = ref<Notice | null>(null);
+  const notice = ref<string | null>(null);
   const target = shallowRef<AppointmentRow | null>(null);
   const cancelOpen = ref(false);
   const deleteOpen = ref(false);
@@ -70,8 +69,13 @@ export function useAgendaActions(options: { onEdit: (row: AppointmentRow) => voi
   const reschedule = useCommand('appointment.appointment.reschedule');
 
   const refused = (error: unknown): void => {
-    notice.value = { tone: 'danger', text: (error as ApiError)?.message ?? t('appointment.actions.error') };
+    notice.value = (error as ApiError)?.message ?? t('appointment.actions.error');
   };
+
+  function done(text: string): void {
+    notice.value = null;
+    toastSuccess(text, { id: 'appointment-agenda-outcome' });
+  }
 
   async function run(action: string, row: AppointmentRow): Promise<void> {
     notice.value = null;
@@ -110,7 +114,7 @@ export function useAgendaActions(options: { onEdit: (row: AppointmentRow) => voi
         confirm_overlap: confirmOverlap,
       });
       const resized = move.durationMinutes !== undefined;
-      notice.value = { tone: 'success', text: t(resized ? 'appointment.grid.resized' : 'appointment.grid.moved') };
+      done(t(resized ? 'appointment.grid.resized' : 'appointment.grid.moved'));
     } catch (error) {
       if ((error as ApiError)?.code === 'appointment.overlap_needs_confirmation') {
         pendingMove = { row, move };
@@ -143,5 +147,5 @@ export function useAgendaActions(options: { onEdit: (row: AppointmentRow) => voi
     deleteOpen.value = false;
   }
 
-  return { notice, target, cancelOpen, deleteOpen, historyOpen, overlap, deleting, run, move, confirmDelete, confirmOverlap };
+  return { notice, target, cancelOpen, deleteOpen, historyOpen, overlap, deleting, done, run, move, confirmDelete, confirmOverlap };
 }
