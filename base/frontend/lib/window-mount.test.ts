@@ -16,12 +16,14 @@ describe('useWindowMount', () => {
     open.value = true;
     await nextTick();
     expect(mounted.value).toBe(true);
-    expect(useWindowMount(() => true).mounted.value).toBe(true);
+    expect(useWindowMount(ref(true)).mounted.value).toBe(true);
   });
 
-  it('stays in once told to close, until Ionic has closed it', async () => {
-    const open = ref(true);
-    const { mounted, dismissed } = useWindowMount(open);
+  it('stays in once told to close, until Ionic has closed it; with no open state given, it keeps its own', async () => {
+    const { open, mounted, dismissed } = useWindowMount();
+    expect(mounted.value).toBe(false);
+    open.value = true;
+    await nextTick();
     open.value = false;
     await flushPromises();
     expect(mounted.value).toBe(true);

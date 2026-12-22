@@ -129,8 +129,7 @@ const salesOf = ref<PackageOut | null>(null);
 const salesOpen = ref(false);
 const movementsOf = ref<PackageOut | null>(null);
 const movementsOpen = ref(false);
-const orphansOpen = ref(false);
-const { mounted: orphansMounted, dismissed: orphansDismissed } = useWindowMount(orphansOpen);
+const { open: orphansOpen, mounted: orphansMounted, dismissed: orphansDismissed } = useWindowMount();
 
 function openSales(current: PackageOut): void {
   salesOf.value = current;

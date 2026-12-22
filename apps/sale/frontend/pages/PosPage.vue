@@ -47,6 +47,7 @@ import { useCheckTable } from '../composables/pos/useCheckTable';
 import { useDrawerFocus } from '../composables/pos/useDrawerFocus';
 import { useLinkedCheck } from '../composables/pos/useLinkedCheck';
 import { useStaffNames } from '../composables/pos/useStaffNames';
+import { useStaffPicker } from '../composables/pos/useStaffPicker';
 import { type OpenLine, useTill, type WriteResult } from '../composables/pos/useTill';
 import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useVoidLine } from '../composables/pos/useVoidLine';
@@ -62,6 +63,7 @@ import type { ComboChoiceIn } from '../operations/lines';
 import type { OrderLineOut, OrderOut, OrderRow } from '../operations/orders';
 import type { SaleOut } from '../operations/sales';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 
 const tabs = useAppTabs('sale');
 
@@ -316,7 +318,7 @@ const { voiding, begin: beginVoid, confirm: voidLine } = useVoidLine({ openSheet
 
 // ── The table of the check (SALE-F19; Tables' operations only) ───────────────────────────────────
 // A check Tables opened for the table goes on the till with the customer already chosen.
-const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, onSeated, sitsAtTable } = useCheckTable({
+const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, tablePickerMounted, tablePickerDismissed, onSeated, sitsAtTable } = useCheckTable({
   orderId: till.orderId,
   open: (id) => {
     till.resume(id);
@@ -325,14 +327,11 @@ const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfChe
 });
 
 // ── Who serves ───────────────────────────────────────────────────────────────────────────────────
-const picking = shallowRef<{ mode: 'check' } | { mode: 'line'; line: OrderLineOut } | null>(null);
-function chooseStaff(choice: { id: string | null; name: string | null }): void {
-  const target = picking.value;
-  picking.value = null;
+const { picking, open: staffOpen, mounted: staffMounted, dismissed: staffDismissed, pick: pickStaff, chosen: chooseStaff } = useStaffPicker((target, choice) => {
   rememberName(choice.id, choice.name);
-  if (target?.mode === 'line') void till.setLineStaff(target.line, choice.id);
+  if (target.mode === 'line') void till.setLineStaff(target.line, choice.id);
   else void serving.choose(choice);
-}
+});
 
 // ── Parking and switching checks ─────────────────────────────────────────────────────────────────
 const parking = shallowRef(false);
@@ -472,7 +471,7 @@ function toggleMark(line: OrderLineOut): void {
   marks.value = marks.value.includes(line.id) ? marks.value.filter((id) => id !== line.id) : [...marks.value, line.id];
 }
 
-const prebillOpen = shallowRef(false);
+const { open: prebillOpen, mounted: prebillMounted, dismissed: prebillDismissed } = useWindowMount();
 
 // ── Layout: the phone's drawer and its button ────────────────────────────────────────────────────
 const tillBox = useTemplateRef<HTMLElement>('tillBox');
@@ -585,14 +584,14 @@ onMounted(() => {
             @park="openSheet(() => (parking = true))"
             @close="cartOpen = false"
             @rename="till.rename($event)"
-            @staff="picking = { mode: 'check' }"
+            @staff="pickStaff({ mode: 'check' })"
             @ask-customer="askCustomer"
             @mark="toggleMark"
             @quantity="(line, quantity) => till.setQuantity(line, quantity)"
             @line-discount="openSheet(() => (discounting = $event))"
             @note="openSheet(() => (noting = $event))"
             @gift="till.toggleGift($event)"
-            @line-staff="picking = { mode: 'line', line: $event }"
+            @line-staff="pickStaff({ mode: 'line', line: $event })"
             @void-line="beginVoid"
             @ticket-discount="openSheet(() => (discounting = 'ticket'))"
             @prebill="prebillOpen = true"
@@ -722,27 +721,29 @@ onMounted(() => {
         @choose="leaveCurrent"
       />
       <StaffPicker
-        v-if="picking"
-        :open="!!picking"
+        v-if="staffMounted && picking"
+        v-model:open="staffOpen"
         :mode="picking.mode"
         :current="picking.mode === 'line' ? picking.line.staff_id : staff.id"
-        @update:open="(open) => !open && (picking = null)"
+        @did-dismiss="staffDismissed"
         @choose="chooseStaff"
       />
       <TablePicker
-        v-if="choosingTable"
+        v-if="tablePickerMounted"
         v-model:open="choosingTable"
         :order-id="till.orderId.value"
         :seat="seatOfCheck"
         :parked="parkedOfCheck"
         @seated="onSeated"
         @accepted="resume({ id: $event })"
+        @did-dismiss="tablePickerDismissed"
       />
       <PrebillModal
-        v-if="prebillOpen && order"
+        v-if="prebillMounted && order"
         v-model:open="prebillOpen"
         :order="order"
         :customer-name="customerName"
+        @did-dismiss="prebillDismissed"
       />
       <CheckoutSheet
         v-if="order"
