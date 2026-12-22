@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from django.utils import timezone
 from live.context import system_context
+from live.models import OutboxEvent
 
 from apps.table import events
 from apps.table.models import Hold, TableSession
@@ -65,6 +66,16 @@ def test_a_reservations_event_is_no_reaction_its_call_inside_reservations_is(fac
     table = make_table("6", zone=make_zone())
     assert events.react(A, fact, reservation("confirmed", table)) is None
     assert Hold.objects.count() == 0
+
+
+def test_seating_says_whose_reservation_the_party_is():
+    # Reservations marks the reservation Seated with it (RESERVATION-F11); a walk-in names none.
+    table, ana = make_table("6", zone=make_zone()), str(uuid.uuid7())
+    named = run("table.session.open", {"table_id": str(table.id), "reservation_id": ana})
+    run("table.session.close", {"id": str(named.id)})
+    run("table.session.open", {"table_id": str(table.id), "walk_in": True})
+    sent = OutboxEvent.objects.filter(name="table.session.opened").order_by("created_at", "id")
+    assert [event.payload["reservation_id"] for event in sent] == [ana, None]
 
 
 def test_an_event_without_a_reaction_does_nothing():

@@ -16,6 +16,11 @@ def test_seating_needs_one_guest_at_least():
     )
 
 
+def test_a_walk_in_is_no_reservations_party():
+    assert bad(SessionOpenIn, table="4", walk_in=True, reservation_id=str(ID))
+    assert SessionOpenIn.model_validate({"table": "4"}).walk_in is False
+
+
 def test_a_transfer_and_a_merge_say_where_to():
     assert bad(SessionTransferIn, table="4")
     assert bad(SessionMergeIn, table="4")

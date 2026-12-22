@@ -68,6 +68,7 @@ export interface SessionOpenIn {
   customer_id?: string | null;
   customer?: string | null;
   reservation_id?: string | null;
+  walk_in?: boolean;
   source?: 'pos' | 'online';
 }
 

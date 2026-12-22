@@ -143,12 +143,14 @@ def _seat_at(
     table: Table,
     reason: str,
     now: dt.datetime,
-    reservation_id: UUID | None = None,
+    holds=None,
 ) -> None:
+    """``holds``: the ones the party spends, when the screen said whose party it is (``_seating_holds``)."""
     SessionMove.objects.create(
         session=session, table=table, assigned_at=now, assignment_reason=reason
     )
-    _consume_holds(session, table, now, reservation_id)
+    spent = _seating_holds(table, now) if holds is None else holds
+    spent.update(status=Hold.Status.CONSUMED, spent_by=session, label="", updated_at=now)
 
 
 def _release(session: TableSession, reason: str, now: dt.datetime) -> None:
@@ -157,23 +159,18 @@ def _release(session: TableSession, reason: str, now: dt.datetime) -> None:
     )
 
 
-def _seating_holds(table: Table, now: dt.datetime, reservation_id: UUID | None):
+def _seating_holds(table: Table, now: dt.datetime, reservation_id: UUID | None = None, walk_in: bool = False):
     """The holds a party sitting at ``table`` now spends: the ones already painting it Reserved (never a later
-    one) and, when the party is a reservation's, only that reservation's (a later party's hold stays)."""
+    one); when the party is a reservation's, only that reservation's (a later party's hold stays); when it has none,
+    only the ones set aside by hand."""
     holds = reserving_holds(now).filter(table=table)
     if reservation_id is not None:
         holds = holds.filter(
             source=Hold.Source.RESERVATION, source_ref=str(reservation_id)
         )
+    elif walk_in:
+        holds = holds.exclude(source=Hold.Source.RESERVATION)
     return holds
-
-
-def _consume_holds(
-    session: TableSession, table: Table, now: dt.datetime, reservation_id: UUID | None = None
-) -> None:
-    _seating_holds(table, now, reservation_id).update(
-        status=Hold.Status.CONSUMED, spent_by=session, label="", updated_at=now
-    )
 
 
 def _event(ctx: OperationContext, name: str, session: TableSession, **more) -> None:

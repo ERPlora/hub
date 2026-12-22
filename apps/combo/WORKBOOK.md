@@ -380,9 +380,10 @@ Pasos:
 3. Elige: en un plato de una sola elección, tocar otra la cambia; en uno con techo, al llegar a él el
    siguiente toque dice ««Café» está completo: quita una para elegir otra.»; una elección que se puede
    repetir lleva su contador y su «−».
-4. Mientras falte algo, el botón dice qué («Elige 1 en «Segundos»») y tocarlo señala ese plato; cuando
-   cada plato obligatorio está completo, dice «Añadir · <total>» con el precio cerrado más los
-   suplementos. Púlsalo: el menú entra en la cuenta como una línea, con sus platos debajo del nombre.
+4. Mientras falte algo, el botón dice qué («Elige 1 en «Segundos»») y tocarlo lleva la hoja hasta ese
+   plato y lo señala; cuando cada plato obligatorio está completo, dice «Añadir · <total>» con el
+   precio cerrado más los suplementos. Púlsalo: el menú entra en la cuenta como una línea, con sus
+   platos debajo del nombre.
 Entra: los menús a la venta que se pueden completar, con sus platos y sus elecciones disponibles.
 Sale: la línea del menú con lo elegido, que Menús comprueba y pone precio al añadirla (COMBO-F08).
 Si falla: un menú no sale en el TPV si no está a la venta, si no tiene ningún plato con elecciones o
