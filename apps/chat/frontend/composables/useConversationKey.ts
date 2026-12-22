@@ -1,9 +1,10 @@
 // The key of a customer's conversation, which opens it to whoever holds it. The browser keeps it by the business's slug:
 // the provisional key the first message gives, or an email's. An email's link brings its key in the page's address
 // (`/chat/<key>`), where it stays: the server's logs never write it (`base/link_keys.py`). Before its first use the page
-// confirms that email with it, so the provisional key opens the conversation no more, and it takes the place of the kept
-// one only once it opens its conversation, so an old link does not lose the conversation the browser had. The link to
-// stop the emails is the same with `?emails=off`.
+// confirms that email with it, also when the browser kept that key already, so the provisional key opens the
+// conversation no more and the emails of the answers carry what the team wrote; it takes the place of the kept one only
+// once it opens its conversation, so an old link does not lose the conversation the browser had. The link to stop the
+// emails is the same with `?emails=off`.
 import type { ApiClient } from '@erplora/ui/sdk';
 import { readonly, type Ref, ref } from 'vue';
 
@@ -39,7 +40,7 @@ export interface ConversationKey {
   opened(): void;
   /** The key is a link's that has yet to open its conversation. */
   unproven(): boolean;
-  /** Confirms the email of a link's key that has yet to open its conversation; nothing for any other key. */
+  /** Confirms the email of the link the page was opened with, once it reaches the Hub; nothing without a link. */
   confirm(api: ApiClient): Promise<void>;
   forget(): void;
 }
@@ -49,6 +50,8 @@ export function useConversationKey(slug: string, link: ConversationLink = NO_LIN
   const kept = deps.storage.getItem(name) ?? '';
   /** A link's key not yet seen opening its conversation; '' once it did, or without one. */
   let unproven = link.key === kept ? '' : link.key;
+  /** The link's key whose email the Hub has yet to hear confirmed; '' once it did, or without one. */
+  let unconfirmed = link.key;
   const key = ref(link.key || kept);
 
   function keep(value: string): void {
@@ -64,11 +67,14 @@ export function useConversationKey(slug: string, link: ConversationLink = NO_LIN
   function forget(): void {
     if (!unproven) deps.storage.removeItem(name);
     unproven = '';
+    unconfirmed = '';
     key.value = '';
   }
 
   async function confirm(api: ApiClient): Promise<void> {
-    if (unproven) await api.call('chat.public.confirm', { key: unproven });
+    if (!unconfirmed) return;
+    await api.call('chat.public.confirm', { key: unconfirmed });
+    unconfirmed = '';
   }
 
   return { key: readonly(key), stopEmails: link.stopEmails, keep, opened, unproven: () => !!unproven, confirm, forget };
