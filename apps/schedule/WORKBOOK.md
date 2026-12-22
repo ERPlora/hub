@@ -163,14 +163,14 @@ avisa «Enlace copiado». El atrás del navegador o del teléfono cierra la vent
 
 ### Ajustes
 Aquí eliges si la semana empieza en lunes o en domingo, que solo cambia el orden de los días en Horario. Arriba ves la
-zona horaria del negocio, la del Hub, con la que se lee todo el horario. Quien no puede cambiar los ajustes los ve sin
-poder guardarlos.
+zona horaria del negocio, la del Hub, con la que se lee todo el horario. A quien no puede cambiar los
+ajustes, su dirección le dice «Sin acceso».
 
 #### Detalle
 Arriba, solo lectura, **Zona horaria del negocio** con su nombre (por ejemplo, Europe/Madrid) y la nota
 «Es la del Hub y el único reloj con el que se lee el horario.». Debajo, **Semana empieza** (Lunes o
-Domingo) y **Guardar**, que confirma con «Guardado». Quien no puede cambiar los ajustes ve el valor sin
-poder cambiarlo y sin **Guardar**.
+Domingo) y **Guardar**, que confirma con «Guardado». A quien no puede cambiar los ajustes,
+su dirección le dice «Sin acceso».
 
 ## Estados de cada pantalla
 
@@ -248,8 +248,7 @@ solapan (o uno cruza la medianoche sobre otro); ajusta las horas para que no se 
 tramos por día.». El motivo se quita en cuanto se cambia una hora de los tramos o se añade o se quita una
 línea, sin volver a pulsar «Guardar día», y vuelve si el siguiente intento también se rechaza. Una línea a
 medias no se envía: «Indica la hora de apertura y cierre, o márcalo como cerrado».
-Quien no puede cambiar el horario ve la tabla, sin la ventana, también desde un enlace, que avisa
-«No tienes permiso para abrir esto.».
+A quien no puede cambiar el horario, su dirección le dice «Sin acceso», también desde un enlace.
 Implicados: Citas y Reservas (leen el horario en la reserva siguiente)
 
 ### SCHEDULE-F03 Confirmar la semana por defecto
@@ -465,8 +464,8 @@ Sale: el día o el cambio corregido (`schedule.special_day.updated`, `schedule.o
 Guardar sin cambiar nada no avisa.
 Si falla: los mismos rechazos que al crearlo (la fecha de otro día especial, el rango de otro cambio) y, si
 otra persona lo borró mientras tanto, «Ese día especial no existe en este negocio.» o «Ese cambio temporal no
-existe en este negocio.», que dice también el enlace de uno que ya no existe, y deja la lista; quien no puede
-cambiar el horario ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
+existe en este negocio.», que dice también el enlace de uno que ya no existe, y deja la lista; a quien no puede
+cambiar el horario, su dirección le dice «Sin acceso».
 Por el asistente, un nombre o una fecha que valen para varios o para ninguno no sacan la
 tarjeta: te dice cuáles encajan, o que no existe, y te pregunta cuál.
 Implicados: Citas, Reservas

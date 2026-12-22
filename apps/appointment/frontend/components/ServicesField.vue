@@ -10,6 +10,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonChip, IonLabel } from '@ionic/vue';
 import { computed, nextTick, ref } from 'vue';
 
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { type ServiceFacts, searchBookableServices } from '../lib/pickers';
@@ -45,13 +46,17 @@ async function add(option: ComboOption | null): Promise<void> {
   adding.value = null;
 }
 
+const changed = useGroupChange('field');
+
 function remove(id: string): void {
   services.value = services.value.filter((option) => option.id !== id);
+  changed();
 }
 </script>
 
 <template>
   <div
+    ref="field"
     class="services-field"
     :data-testid="`${testid}-services`"
   >

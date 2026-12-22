@@ -15,7 +15,7 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 - El responsable y el camarero, el empleado de `team-access-and-devices.md`, con su ficha de Personal vinculada a su cuenta.
 - La tableta de la barra, la de la cocina, el móvil de un camarero y el de un cliente.
 - Propinas pidiendo propina al cobrar, con el 5 % marcado (TIP-F01, `restaurant-new-business.md`).
-- «Enviar el tique por correo» encendido en los ajustes del TPV, y la ficha de Lucía con su correo.
+- «Enviar el tique por correo» encendido en los ajustes del TPV.
 - Redsys con el pago desde la mesa encendido y el TPV virtual de pruebas (`restaurant-floor-and-kitchen-setup.md`), y una
   tarjeta de prueba de Redsys. Los pasos de Redsys se recorren en `pre`, donde un pago de prueba cobra la cuenta: los
   pasos 1 a 5 de REDSYS-F05. En producción, con el entorno Pruebas, el pago sale «Pago de prueba» (su paso 6), la
@@ -59,10 +59,10 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 34. SALE-F01, PRINTING-F07, PRINTING-F13 — la mesa 4 paga en efectivo con un billete de 50 €.
 35. TABLE-F18, CASH_REGISTER-F13 — la mesa 4 queda libre y el cobro, en la caja.
 36. BASE-F08 — en el móvil del propietario, los paneles de Inicio se ponen al día con ese cobro.
-37. SALE-F02, SALE-F39, TIP-F02, SALE-F45 — la mesa 8 paga con tarjeta y deja el 5 % para el camarero que la atiende; Lucía quiere el tique en su correo: se lo envía desde la ventana del tique, con la dirección de su ficha ya escrita, y la ventana dice cuándo ha salido.
+37. SALE-F02, SALE-F39, TIP-F02, SALE-F45 — la mesa 8 paga con tarjeta y deja el 5 % para el camarero que la atiende; Lucía quiere el tique en su correo: el camarero, que es quien cobra, se lo envía a sí mismo desde la ventana del tique y se lo reenvía a ella.
 38. RESERVATION-F12 — Lucía y los suyos se van: su reserva se completa.
 39. SALE-F03, TIP-F02 — la mesa 6 paga a medias, en efectivo y con tarjeta, cada parte con su propina.
-40. REDSYS-F03, REDSYS-F04 — el cliente de la mesa 7 paga desde su QR, con la tarjeta de prueba, las dos cañas y las croquetas, y vuelve a la página de su mesa.
+40. REDSYS-F03, REDSYS-F04 — el cliente de la mesa 7 paga desde su QR, con la tarjeta de prueba, la cuenta entera de la mesa, y vuelve a la página de su mesa.
 41. REDSYS-F05, TABLE-F18 — la confirmación de Redsys cobra la cuenta de la mesa 7 con «Pago online» y la mesa queda libre.
 42. REDSYS-F07 — el cliente de la mesa 7 pasa por caja y el empleado le da su tique.
 43. REDSYS-F08 — el responsable encuentra ese pago por el número de pedido que enseña el portal de pruebas de Redsys, copia el enlace de su ventana y abre su venta.

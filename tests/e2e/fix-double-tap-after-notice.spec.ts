@@ -2,9 +2,9 @@
 // toasts, so they float over the book without moving its rows. Painted as a notice above the table, each pushed the rows
 // down one row and, gone at the next tap, pulled them up again: the repeated tap of a double tap on «Complete» landed on
 // the reservation below and completed it too. Here two parties are seated and a third is seated, or refused, its toast on
-// screen. Where a row shows «Complete» as its own button (a desk, a tablet held sideways, where the QA saw it), that
-// button of the first is tapped twice on the same spot; where the row folds it into «⋮» (a tablet upright, a phone), it
-// is picked there. Only that reservation is completed, and no row moves meanwhile.
+// screen. Where a row shows «Complete» as its own button (a desk, a tablet either way up), that button of the first is
+// tapped twice on the same spot; where the row folds it into «⋮» (a phone), it is picked there. Only that reservation is
+// completed, and no row moves meanwhile.
 // flow: RESERVATION-F11 RESERVATION-F12
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -23,7 +23,7 @@ const BOOK = { day: madridDay(AHEAD), sentinel: 73, reason: `${TAG} open` };
 /** A phone, a tablet upright, the QA's tablet held sideways and a desk; `inRow` where «Complete» is a button of its row. */
 const SIZES = [
   { label: '375', width: 375, height: 667, inRow: false },
-  { label: '820', width: 820, height: 1180, inRow: false },
+  { label: '820', width: 820, height: 1180, inRow: true },
   { label: '1280', width: 1280, height: 800, inRow: true },
   { label: '1440', width: 1440, height: 900, inRow: true },
 ];

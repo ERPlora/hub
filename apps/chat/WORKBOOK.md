@@ -533,9 +533,9 @@ Entra: la llave que guarda el navegador o la del enlace; o su correo sin el enla
 Sale: la conversación, para leer y seguir escribiendo; con su correo sin el enlace, el mensaje en ella y el correo con
 el enlace. Con el enlace o con el correo sin él, la llave provisional del navegador que la empezó ya no la abre.
 Si falla: un enlace que ya no abre nada (se borraron los datos del cliente) dice «Este enlace ya no abre ninguna
-conversación. Puedes empezar otra.», con lo necesario para empezar otra, y el navegador sigue recordando la
-conversación que tenía. Si la conversación no se puede cargar, el motivo con **Reintentar**, y se puede seguir
-escribiendo.
+conversación. Puedes empezar otra.», con lo necesario para empezar otra, también en el navegador que ya seguía esa
+conversación, que la olvida; el que tenía otra la sigue recordando. Si la conversación no se puede cargar, el motivo
+con **Reintentar**, y se puede seguir escribiendo.
 Implicados: CHAT-F06, CHAT-F10, CHAT-F17, CHAT-F23
 
 ### CHAT-F12 Demasiados mensajes seguidos
@@ -976,8 +976,10 @@ Todas las claves son UUIDv7.
   mensajes, y la de un archivo, llevan la condición de la llave en su propia consulta, así que una lectura que encontró
   la conversación justo antes del corte no ve lo que se escribió con él ni baja un archivo; la página, que lee cada pocos segundos (no hay consulta viva
   pública), falla en su siguiente vuelta. Una llave cortada contesta lo mismo que una que no abre nada, 404
-  `chat.conversation_not_found`; la página que la tenía guardada lo dice con «El enlace para seguir esta conversación
-  está en tu correo.», y la de un enlace, con el texto del Hub. La página guarda, por negocio, en el almacenamiento del
+  `chat.conversation_not_found`; la página que la tenía guardada, abierta sin un enlace, lo dice con «El enlace para
+  seguir esta conversación está en tu correo.», y la de un enlace, con el texto del Hub, también si ese navegador ya
+  guardaba su llave: la de un enlace es la del correo, que nada corta, así que si no abre nada es que su conversación
+  se borró. La página guarda, por negocio, en el almacenamiento del
   navegador (`useConversationKey`), la llave que le da el primer mensaje o la de su dirección una vez abre su
   conversación. Los correos llevan la del enlace en la ruta (`/chat/<llave>`), que sobrevive a los programas de correo,
   y la dirección se queda como está. Los registros del Hub escriben `/chat/…` en su lugar (`base.link_keys`): el filtro

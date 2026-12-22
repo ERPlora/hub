@@ -833,8 +833,8 @@ extremos): «Ya hay un grupo con ese nombre. Elige otro nombre.» debajo de «No
 inactivo libera su nombre, y reactivarlo con un nombre que ya tiene otro se rechaza igual. Si en «Hace
 falta una aprobación» se pulsa «Cancelar», el formulario sigue abierto con lo escrito y dice «Esto
 necesita la aprobación de un encargado.». El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
-El enlace de un grupo que ya no existe dice «Ese grupo ya no existe.» y deja la lista; quien no puede cambiar grupos
-ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
+El enlace de un grupo que ya no existe dice «Ese grupo ya no existe.» y deja la lista; a quien no puede cambiar
+grupos, su dirección le dice «Sin acceso».
 Implicados: BASE-F84
 
 ### CUSTOMER-F28 Crear, cambiar y eliminar etiquetas de clientes
@@ -961,8 +961,8 @@ de quien va a comer un plato no es un dato de la ficha: la marca en la línea de
 Si falla: sin el permiso en vigor no se guarda nada: «Registra antes su permiso para guardar datos de
 salud.». Una prueba con fecha futura: «Esta fecha está en el futuro.»; un resultado sin fecha: «Pon la
 fecha de la prueba.», cada uno debajo de su campo: se quita en cuanto se corrige ese campo y vuelve si el
-siguiente intento también se rechaza; lo que no es de un campo sale en el bloque y se queda hasta el siguiente
-intento. «Este cliente ya no está disponible.» si la ficha ya no está. Quien no gestiona
+siguiente intento también se rechaza; lo que no es de un campo sale en el bloque y se quita con el primer
+cambio. «Este cliente ya no está disponible.» si la ficha ya no está. Quien no gestiona
 fichas ve el bloque sin botones.
 Implicados: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04
 
@@ -1407,7 +1407,7 @@ en la ayuda de esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 - El empleado que fusiona fichas lo hace con la aprobación de un responsable de BASE-F84 (CUSTOMER-F13); Grupos,
   Etiquetas y Campos son entradas de `customer.configure` y le dicen «Sin acceso» (BASE-F118).
 - El aviso bajo un campo de «Salud y alergias» se quita al corregir ese campo y lo que no es de un campo se queda en
-  el bloque hasta el siguiente intento (hub#854, CUSTOMER-F32).
+  el bloque hasta el primer cambio (hub#854, CUSTOMER-F32).
 - El buscador de cliente del TPV (CUSTOMER-F17 y F18) no es una pestaña de Clientes: sus flujos no salen en esta
   ayuda, que es de las pestañas de la app.
 

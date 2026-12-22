@@ -226,10 +226,21 @@ describe('OrdersPage in Spanish', () => {
     confirm.mockResolvedValue(false);
     await pressRowAction(s.wrapper, 'gone', 'reject');
     await flush();
-    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Rechazar el pedido de una mesa borrada?' }));
+    expect(confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: '¿Rechazar el pedido de una mesa borrada?',
+        message: 'No entra nada de él en la cuenta de la mesa ni en cocina.',
+      }),
+    );
     expect(s.prop<{ label: string }[]>('columns').map((c) => c.label)).toEqual(['Dónde', 'Cliente', 'Pedido', 'Total', 'Llegó']);
   });
 });
+
+/** What rejecting an order ahead warns of: it has no table, so it names none. */
+const AHEAD_WARNING = {
+  en: 'No check is opened and nothing goes to the kitchen. The customer will see that it was rejected.',
+  es: 'No se abre ninguna cuenta ni va nada a cocina. El cliente lo verá rechazado.',
+} as const;
 
 /** Shows `row` alone and rejects it, the person confirming as `confirm` answers and the server agreeing. */
 async function rejected(s: Awaited<ReturnType<typeof setup>>, row: WaitingOrderOut): Promise<void> {
@@ -237,6 +248,16 @@ async function rejected(s: Awaited<ReturnType<typeof setup>>, row: WaitingOrderO
   s.answer(200, { id: row.id, status: 'rejected' });
   await pressRowAction(s.wrapper, row.id, 'reject');
   await flush();
+}
+
+/** `row`, an order ahead, is asked about by its title and with its own warning, and said rejected once confirmed. */
+async function rejectsAhead(row: WaitingOrderOut, said: { locale: 'en' | 'es'; title: string; toast: string }) {
+  confirm.mockResolvedValue(true);
+  const s = await setup({ locale: said.locale });
+  await rejected(s, row);
+  expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: said.title, message: AHEAD_WARNING[said.locale] }));
+  expect(toastSuccess).toHaveBeenCalledWith(said.toast);
+  return s;
 }
 
 describe('OrdersPage: a pickup order', () => {
@@ -249,12 +270,12 @@ describe('OrdersPage: a pickup order', () => {
   });
 
   it('is rejected asking first by the customer’s name', async () => {
-    confirm.mockResolvedValue(true);
-    const s = await setup();
-    await rejected(s, PICKUP);
+    const s = await rejectsAhead(PICKUP, {
+      locale: 'en',
+      title: 'Reject Ana García’s pickup order?',
+      toast: 'Ana García’s pickup order was rejected.',
+    });
     expect(offeredRowActions(s.wrapper, 'ana')).toEqual(['accept', 'reject']);
-    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Reject Ana García’s pickup order?' }));
-    expect(toastSuccess).toHaveBeenCalledWith('Ana García’s pickup order was rejected.');
   });
 
   it.each([
@@ -287,12 +308,8 @@ describe('OrdersPage: a pickup order', () => {
       toast: 'Se ha rechazado el encargo de un cliente borrado.',
     },
   ] as const)('of a customer whose card was deleted says so, and is rejected without a name ($locale)', async (said) => {
-    confirm.mockResolvedValue(true);
-    const s = await setup({ locale: said.locale });
-    await rejected(s, { ...PICKUP, customer_name: null, customer_phone: null });
+    const s = await rejectsAhead({ ...PICKUP, customer_name: null, customer_phone: null }, said);
     expect(s.cells(0)[1]).toBe(said.cell);
-    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: said.title }));
-    expect(toastSuccess).toHaveBeenCalledWith(said.toast);
   });
 
   it('speaks Spanish', async () => {
@@ -302,7 +319,7 @@ describe('OrdersPage: a pickup order', () => {
     expect(s.cells(0)[0]).toMatch(/^Para recoger · 1[23]:30$/);
     await pressRowAction(s.wrapper, 'ana', 'reject');
     await flush();
-    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Rechazar el encargo de Ana García?' }));
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Rechazar el encargo de Ana García?', message: AHEAD_WARNING.es }));
   });
 });
 
@@ -382,11 +399,7 @@ describe('OrdersPage: a delivery order', () => {
       toast: 'Se ha rechazado el encargo de un cliente borrado.',
     },
   ] as const)('is rejected asking first by the customer’s name ($locale, $name)', async (said) => {
-    confirm.mockResolvedValue(true);
-    const s = await setup({ locale: said.locale });
-    await rejected(s, { ...DELIVERY, customer_name: said.name });
-    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: said.title }));
-    expect(toastSuccess).toHaveBeenCalledWith(said.toast);
+    await rejectsAhead({ ...DELIVERY, customer_name: said.name }, said);
   });
 
   it('speaks Spanish', async () => {

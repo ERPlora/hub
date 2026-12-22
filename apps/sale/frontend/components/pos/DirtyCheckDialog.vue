@@ -6,6 +6,7 @@
 import { IonButton } from '@ionic/vue';
 
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 
 defineProps<{ canPark: boolean; canDiscard: boolean; pending: boolean; error: string | null }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -26,14 +27,10 @@ const emit = defineEmits<{ choose: [choice: 'park' | 'discard'] }>();
     </p>
     <template #foot>
       <div class="pos-sheet-foot">
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-dirty-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-dirty-error"
+        />
         <div class="pos-sheet-actions pos-dirty__actions">
           <ion-button
             fill="clear"

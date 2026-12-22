@@ -330,7 +330,7 @@ link it at the same time; "That Hub user has no access to this business.".
 Involved: ATTENDANCE-F01, TASK-F03, BASE-F55
 
 ### STAFF-F04 Create, edit and retire a role
-<!-- from WORKBOOK.md sha256:b21fa581f3f4 -->
+<!-- from WORKBOOK.md sha256:5ebcd549c821 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Roles
@@ -346,8 +346,8 @@ records; the ones that already carry it keep it. "Members" counts only **Active*
 no permissions.
 If it fails: "A role with that name already exists." (case-insensitive), under the name, which goes as soon as
 the name is corrected and comes back if the next try is refused too; "That role does not exist in this business.",
-also from the link of a role that no longer exists, which leaves the list; whoever cannot manage the roles sees the
-list, without the window, and the notice "You do not have permission to open this.".
+also from the link of a role that no longer exists, which leaves the list; to whoever cannot manage the roles, its
+address says "No access".
 Involved: TIP-F08
 
 ### STAFF-F05 Deactivate a professional
@@ -409,13 +409,14 @@ refused whole.
 Involved: none
 
 ### STAFF-F08 See my own record and my time off
-<!-- from WORKBOOK.md sha256:7a11a1fe8362 -->
+<!-- from WORKBOOK.md sha256:ae19cb55d4f1 -->
 Status: done (server and screen)
 Actor: employee (and any person with a linked record), assistant
 Screen: Staff (own view), Time Off
 Steps:
 1. A person with their account linked to their record taps **My record** in **Staff**, or opens **Time Off**, which
-   opens on **My time off** if they cannot see the reason of the rest of the team's.
+   opens on **My time off** if they cannot see the reason of the rest of the team's. "All" or "My time off" goes in
+   the address: on reloading, going back or opening the link it stays the same.
 2. In **My record** they see their record with **their own** rate and commission (without the HR notes) and their
    own email and phone, even if they do not see the rest of the team's contact details; in **My time off**, their time
    off with its reason, and on tapping one, the time off with its reason, its notes and who approved it, in a window
@@ -613,7 +614,7 @@ is away today could not be loaded" in its place (on the **Home**, "Unavailable")
 Involved: none
 
 ### STAFF-F21 Give each professional's rate and commission
-<!-- from WORKBOOK.md sha256:bf44b7507bac -->
+<!-- from WORKBOOK.md sha256:fa49eed3c51f -->
 Status: done (server and screen)
 Actor: owner, administrator, manager (the whole team); employee (their own row of Commissions)
 Screen: Staff (Rate/h column and form), Commissions
@@ -630,7 +631,8 @@ Steps:
    due to them (sold × commission ÷ 100, rounded to the smallest unit of the business's currency, the cent
    in euros, only once per person; half a unit rounds up). At the top, the total sold and the total of
    commissions.
-4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To".
+4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To". The
+   period, with its days, goes in the address: on reloading, going back or opening the link it stays the same.
 5. It counts what was attributed to each person in Sales: the line they did (an appointment's, to the
    appointment's professional) or, if the line does not say who, whoever served the check. With «Me» at
    the till, that is whoever was signed in, if their account has a record in Staff; otherwise that sale
@@ -648,7 +650,7 @@ with only one day, "A period of your own needs its first and its last day."; wit
 Involved: SALE-F16, SALE-F27, SALE-F28
 
 ### STAFF-F22 Change the Staff settings
-<!-- from WORKBOOK.md sha256:97624a42b7a5 -->
+<!-- from WORKBOOK.md sha256:515c76c67231 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Settings
@@ -669,8 +671,8 @@ before it starts says "The start time must be before the end time." under "Worki
 corrected, and a break that does not fit in the
 working day, "The break must fall inside the working hours." under the break; nothing is saved. As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
-corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
-try. If the settings cannot be read, "The settings could not be loaded" with "Retry", without a
+corrected; both come back if the next try is refused too. A refusal that names no field goes with the first
+change. If the settings cannot be read, "The settings could not be loaded" with "Retry", without a
 form: values that are not the business's are never offered to be saved.
 Involved: none
 

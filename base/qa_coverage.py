@@ -17,6 +17,7 @@ from django.utils import translation
 from base import catalog, workbook_help
 
 JOURNEYS = Path("qa/journeys")
+ORDER = Path("qa/journey-order.txt")
 WORKBOOKS = ("base/WORKBOOK.md", "apps/*/WORKBOOK.md")
 #: How a source WORKBOOK, written in Spanish, opens what a flow has none of: its screen, «ninguna (se ve en …)», or its
 #: operations.
@@ -34,6 +35,7 @@ LEDGER_COLUMNS = ("flow", "date", "device", "app_version", "result", "issue", "c
 
 _FLOW_ID = r"[A-Z][A-Z0-9_]*-F\d+"
 _STEP = re.compile(rf"^(\d+)\. ({_FLOW_ID}(?:, {_FLOW_ID})*)(?: — \S.*)?$")
+_JOURNEY_FILE = re.compile(r"`([a-z0-9-]+\.md)`")
 STEP_FORMAT = "«<n>. <FLOW-ID>[, <FLOW-ID>…][ — <note>]»"
 
 
@@ -121,7 +123,8 @@ def read_journeys(root: Path, verticals: Iterable[str]) -> list[Journey]:
 def read_journey(path: Path, verticals: Iterable[str]) -> Journey:
     """The journey at ``path`` and what breaks its format; its vertical is one of ``verticals`` or ``any``."""
     problems: list[str] = []
-    header, body = _header(path.read_text(encoding="utf-8").splitlines(), problems)
+    text = path.read_text(encoding="utf-8")
+    header, body = _header(text.splitlines(), problems)
     vertical = header.get("vertical", "")
     allowed = sorted({*verticals, ANY_VERTICAL})
     if vertical and vertical not in allowed:
@@ -136,7 +139,30 @@ def read_journey(path: Path, verticals: Iterable[str]) -> Journey:
     if not any(line.strip() for line in parts.get(START, [])):
         problems.append(f"«{START}» says nothing")
     steps = _steps(parts.get(STEPS, []), problems)
+    problems.extend(_missing_journeys(text, path.parent))
     return Journey(path.name, vertical, steps, tuple(problems))
+
+
+def _missing_journeys(text: str, folder: Path) -> list[str]:
+    """Each other journey the text cites by its file name (`` `<slug>.md` ``) that is not in ``folder``."""
+    cited = dict.fromkeys(_JOURNEY_FILE.findall(text))
+    return [f"it cites {name}, which is not a journey" for name in cited if not (folder / name).is_file()]
+
+
+def order_problems(root: Path) -> list[str]:
+    """What is wrong with the order of a full pass, ``qa/journey-order.txt``: a name that is not a journey of
+    ``qa/journeys``, a name written twice and a journey it leaves out. One name per line; blank lines and ``#``
+    comments, which head each business's block, do not count."""
+    path = root / ORDER
+    if not path.is_file():
+        return [f"there is no {ORDER}"]
+    lines = (line.strip() for line in path.read_text(encoding="utf-8").splitlines())
+    names = [line for line in lines if line and not line.startswith("#")]
+    journeys = {journey.stem for journey in (root / JOURNEYS).glob("*.md")}
+    problems = [f"{ORDER} names {name}, which is not a journey" for name in names if name not in journeys]
+    problems += [f"{ORDER} names {name} twice" for name in sorted({name for name in names if names.count(name) > 1})]
+    problems += [f"{name} is not in {ORDER}" for name in sorted(journeys - set(names))]
+    return problems
 
 
 def _header(lines: list[str], problems: list[str]) -> tuple[dict[str, str], list[str]]:

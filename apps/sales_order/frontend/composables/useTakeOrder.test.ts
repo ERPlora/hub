@@ -44,6 +44,9 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect(await s.take().save()).toBeNull();
     expect(s.take().failure.value).toBe('«Tónica» ya no se vende.');
     expect(s.draft().items.value).toHaveLength(1);
+    s.draft().setBoxes(productRow(), 9);
+    await flush();
+    expect(s.take().failure.value).toBeNull();
   });
 
   it('delivers and invoices the order on screen in one step, with its kilos and how it is paid', async () => {
