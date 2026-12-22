@@ -60,12 +60,14 @@ test('Of two bookings at a table, the one picked on the plan is seated with its 
 
     relayPass();
     await page.goto(`${A}/reservation/reservations`);
-    await showDay(page, SOON.date);
+    // Each on the day of its own booking: late in the evening Bea's falls on tomorrow and Ana's still on today.
+    await showDay(page, bea.date);
     await expect(row(page, bea.id)).toContainText('Seated');
-    await expect(row(page, ana.id)).toContainText('Confirmed');
     await shots(page, 'RESERVATION-F11-seated-from-the-plan', async () => {
       await expect(row(page, bea.id)).toBeVisible();
     });
+    await showDay(page, ana.date);
+    await expect(row(page, ana.id)).toContainText('Confirmed');
     const check = psql(`select id from table_tablesession where table_id = '${table.id}'`);
     expect(psql(`select table_session_id from reservation_reservation where id = '${bea.id}'`)).toBe(check);
     expect(sessionsAt(table.id)).toBe('1');
