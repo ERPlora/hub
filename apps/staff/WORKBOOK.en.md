@@ -330,7 +330,7 @@ link it at the same time; "That Hub user has no access to this business.".
 Involved: ATTENDANCE-F01, TASK-F03, BASE-F55
 
 ### STAFF-F04 Create, edit and retire a role
-<!-- from WORKBOOK.md sha256:b21fa581f3f4 -->
+<!-- from WORKBOOK.md sha256:5ebcd549c821 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Roles
@@ -346,8 +346,8 @@ records; the ones that already carry it keep it. "Members" counts only **Active*
 no permissions.
 If it fails: "A role with that name already exists." (case-insensitive), under the name, which goes as soon as
 the name is corrected and comes back if the next try is refused too; "That role does not exist in this business.",
-also from the link of a role that no longer exists, which leaves the list; whoever cannot manage the roles sees the
-list, without the window, and the notice "You do not have permission to open this.".
+also from the link of a role that no longer exists, which leaves the list; to whoever cannot manage the roles, its
+address says "No access".
 Involved: TIP-F08
 
 ### STAFF-F05 Deactivate a professional
