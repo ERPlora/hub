@@ -13,7 +13,7 @@ vi.mock('@erplora/ui/shell', async (original) => ({
   toastSuccess: mocks.success,
 }));
 
-import { BANK_OWNER, flush, mountExpense, OWNER } from '../__tests__/mount-expense';
+import { BANK_OWNER, business, flush, mountExpense, OWNER } from '../__tests__/mount-expense';
 import type { BankStatement } from '../operations/bank';
 import BankStatementList from './BankStatementList.vue';
 
@@ -38,6 +38,13 @@ describe('BankStatementList', () => {
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Uploaded', 'Period', 'Charges', 'Status']);
     expect(s.wrapper.text()).toContain('october.xlsx');
     expect(s.wrapper.text()).toContain('42');
+  });
+
+  it('says the day a statement was uploaded in the business, also past midnight (hub#3967)', async () => {
+    const s = await setup();
+    await s.result('base.business.get', business());
+    await s.result('expense.statement.list', { ...PAGE, rows: [{ ...STATEMENT, created_at: '2026-11-30T23:24:00Z' }] });
+    expect(s.wrapper.text()).toContain('12/1/2026');
   });
 
   it('downloads the statements in the order the list has set, never the page', async () => {

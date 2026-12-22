@@ -2,7 +2,7 @@
 // and the book and the waitlist neither paint them nor search or filter by them.
 import type { DataTableColumn } from '@erplora/ui/components';
 
-import { formatPhone } from '../../../customer/frontend/lib/phoneDisplay';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 
 export const CUSTOMER_CONTACT = 'base.view_customer_contact';
 

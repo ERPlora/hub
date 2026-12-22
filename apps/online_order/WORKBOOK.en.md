@@ -164,14 +164,14 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:4dedf72ec0ec -->
+<!-- from WORKBOOK.md sha256:65615110cb86 -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which counts the
 pickup and delivery orders (not the tables' orders) and leads here while any is left. List: Where ("Table 4 ·
 Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
 a pickup order and "Delivery · 9:30 PM" for a delivery one: the hour alone, because it is for the day it was
 sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
-"Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
+"Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
 (ONLINE_ORDER-F17); nothing for a table's), Order (each line with
 its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)", and that of
 a product by weight with its unit, "0.5 kg Prawns"; for delivery it ends in the delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and
@@ -669,19 +669,19 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F15 Accept or reject a delivery order
-<!-- from WORKBOOK.md sha256:7e490121ec37 -->
+<!-- from WORKBOOK.md sha256:41371f25f87f -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
 Steps:
 1. The order waits in **Orders** with "Delivery · 9:30 PM", the customer's name and phone with their
-   address ("Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001"), what it asks for, which ends in the delivery
+   address ("Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001"), what it asks for, which ends in the delivery
    charge ("Delivery €2.50"; "Free delivery" if its zone charges nothing), and its total with the delivery charge; the
    notification centre counts it with the other pickup and delivery orders. It always waits, like the pickup one.
 2. Taps **Accept**: a check of Sales opens, titled like a pickup order's ("Ana García · 21:30"), with the source "Online
    order" and the card's customer. The lines go in at Sales' prices, and so does the **Delivery** line, with the delivery
    charge the customer saw, at the "Restaurant — delivery" tax of Taxes and with the address, the postal code and the
-   phone in its note ("Calle Mayor 3, 2.º B · 28001 · +34600111222"). The dishes go to the kitchen as a delivery order
+   phone in its note ("Calle Mayor 3, 2.º B · 28001 · +34 600 111 222"). The dishes go to the kitchen as a delivery order
    ("Delivery"); the delivery charge is a service and is not cooked: it is not on the kitchen ticket or on its paper,
    and the ticket turns "Ready" once the dishes are done. The order leaves the list and the customer sees it accepted. Whoever accepts does
    not need the permission to sell at an open price: the delivery charge is the zone's, nobody types it. That is also

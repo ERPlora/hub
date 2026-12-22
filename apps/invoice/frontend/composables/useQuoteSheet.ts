@@ -71,5 +71,5 @@ export function useQuoteSheet(id: () => string | undefined) {
     { immediate: true },
   );
 
-  return { quote, live, issuer, draft, actions, sheet, proposals, templates, ready, editable, figures, rateLabel, today, brand };
+  return { quote, live, issuer, draft, actions, sheet, proposals, templates, ready, editable, figures, rateLabel, zone, today, brand };
 }

@@ -71,7 +71,7 @@ describe('SettingsPage: the number', () => {
     const s = await setup();
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Channel settings');
     expect(s.find('whatsapp-inbox-settings-number').text()).toContain('Connected');
-    expect(s.find('whatsapp-inbox-settings-number').text()).toContain('+34910000000');
+    expect(s.find('whatsapp-inbox-settings-number').text()).toContain('+34 910 000 000');
     expect(s.find('whatsapp-inbox-settings-number').text()).toContain('Peluquería Ana');
     expect(s.find('whatsapp-inbox-number-disconnect').exists()).toBe(true);
     // erplora.com has no WhatsApp screen: nothing leads there any more.

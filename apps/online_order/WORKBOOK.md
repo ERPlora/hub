@@ -162,7 +162,7 @@ para recoger y a domicilio (no los pedidos de las mesas) y lleva aquí mientras 
 un encargo para recoger y «A domicilio · 21:30» en uno a domicilio: la hora sola, porque es para el día en que se
 envió, el de «Llegó»), Cliente (el nombre y el teléfono de
 quien encarga, o «Cliente borrado» si su ficha ya no existe, y en uno a domicilio también su dirección y su código
-postal: «Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001», solo «Cliente borrado» si se borraron sus datos
+postal: «Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001», solo «Cliente borrado» si se borraron sus datos
 (ONLINE_ORDER-F17); nada en el de una mesa), Pedido (cada línea con su
 cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)», y la de un producto al
 peso con su unidad, «0,5 kg Gambas»; en uno a domicilio
@@ -638,13 +638,13 @@ Actor: empleado, responsable, administrador o propietario; el asistente, con la 
 Pantalla: Pedidos
 Pasos:
 1. El encargo espera en **Pedidos** con «A domicilio · 21:30», el nombre y el teléfono del cliente con su
-   dirección («Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001»), lo que pide, que acaba en el envío
+   dirección («Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001»), lo que pide, que acaba en el envío
    («Envío 2,50 €»; «Envío gratis» si su zona no lo cobra), y su total con el envío; el centro de avisos lo cuenta con
    los demás encargos. Siempre espera, como el de recoger.
 2. Pulsa **Aceptar**: se abre una cuenta de Ventas titulada como la de un encargo para recoger («Ana García · 21:30»),
    con el origen «Pedido online» y el cliente de la ficha. Entran las líneas con los precios de Ventas y la línea
    **Envío**, con el envío que vio el cliente, al impuesto «Restauración — reparto a domicilio» de Impuestos y con la
-   dirección, el código postal y el teléfono en su nota («Calle Mayor 3, 2.º B · 28001 · +34600111222»). Los platos van
+   dirección, el código postal y el teléfono en su nota («Calle Mayor 3, 2.º B · 28001 · +34 600 111 222»). Los platos van
    a cocina como un pedido a domicilio («A domicilio»); el envío es un servicio y no se cocina: no sale en la comanda
    ni en su papel, y la comanda pasa a «Lista» al terminar los platos. El encargo sale de la lista y el cliente lo ve
    aceptado.

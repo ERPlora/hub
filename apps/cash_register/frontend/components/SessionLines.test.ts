@@ -64,8 +64,8 @@ describe('SessionLines', () => {
       limit: 50,
       offset: 0,
     });
-    expect(s.cells('sale-p1').slice(1)).toEqual(['Sale', '+€3.00', 'Cash', 'Ticket 20261014-0007']);
-    expect(s.cells('void-p1').slice(1)).toEqual(['Void', '-€3.00', 'Card', 'Void of Ticket 20261014-0007']);
+    expect(s.cells('sale-p1').slice(1)).toEqual(['Sale', '+€3.00', 'Cash', 'Receipt 20261014-0007']);
+    expect(s.cells('void-p1').slice(1)).toEqual(['Void', '-€3.00', 'Card', 'Void of Receipt 20261014-0007']);
     expect(s.cells('refund-r1').slice(1)).toEqual(['Refund', '-€1.50', 'Bizum', 'Refund of Invoice 20261014-0007']);
     expect(s.cells('m1').slice(1)).toEqual(['Cash out', '-€5.00', 'Cash', 'Bread supplier']);
   });
@@ -84,7 +84,7 @@ describe('SessionLines', () => {
     const s = await setup({ unassigned: true });
     await s.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
     expect(columnHeaders(s.wrapper)).toEqual(['When', 'Amount']);
-    expect(await openRow(s.wrapper, 'sale-p1')).toEqual({ Type: 'Sale', Method: 'Cash', Concept: 'Ticket 20261014-0007' });
+    expect(await openRow(s.wrapper, 'sale-p1')).toEqual({ Type: 'Sale', Method: 'Cash', Concept: 'Receipt 20261014-0007' });
     layOutTables(440);
     const wider = await setup({ unassigned: true });
     await wider.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });

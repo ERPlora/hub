@@ -79,7 +79,7 @@ test('ONLINE_ORDER-F09: a customer orders ahead for pickup and the order waits i
   await page.goto(`${A}/online_order/orders`);
   const orderId = psql(ORDERS);
   const row = shown(page).locator(`[data-testid=online-order-orders-row][data-id="${orderId}"]`);
-  await expect(row).toContainText(`${NAME} · +34600111222`);
+  await expect(row).toContainText(`${NAME} · +34 600 111 222`);
   await expect(row).toContainText('Pickup ·');
   await capturedAtEachSize(page, 'ONLINE-ORDER-PICKUP-ORDERS', 'online-order-orders-row');
   await saveSessionForTheSweep(started.owner);

@@ -3,7 +3,16 @@ import type { MailRecipient } from '../../../../base/frontend/operations/people'
 
 export type SendEvery = 'month' | 'quarter';
 export type EmailStatus = 'queued' | 'sending' | 'sent' | 'failed';
-export type EmailFailure = 'refused' | 'unavailable' | 'no_reply' | 'not_built' | 'unconfirmed' | 'not_a_member' | '';
+export type EmailFailure =
+  | 'refused'
+  | 'unavailable'
+  | 'no_reply'
+  | 'not_built'
+  | 'unconfirmed'
+  | 'not_a_member'
+  | 'password_rejected'
+  | 'signed_out'
+  | '';
 
 export interface NextSend {
   on: string;
@@ -32,6 +41,8 @@ export interface DueCount {
 export interface ExpenseSettingsFields {
   send_enabled: boolean;
   send_to: string[];
+  /** The business’s own address the listing leaves from; empty: ERPlora’s. */
+  send_from: string;
   send_every: SendEvery;
   remind_enabled: boolean;
   remind_days: number;
@@ -44,6 +55,8 @@ export interface ExpenseSettings extends ExpenseSettingsFields {
   due: DueCount | null;
   /** Whom the reader may choose for `send_to`: themselves first, then the business’s people they may see. */
   recipients: MailRecipient[];
+  /** The business’s own addresses the reader may choose for `send_from`. */
+  senders: string[];
 }
 
 export type ExpenseSettingsPatch = Partial<ExpenseSettingsFields>;

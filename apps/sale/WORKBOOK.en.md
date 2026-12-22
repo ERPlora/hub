@@ -838,7 +838,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:8894325f6b5b -->
+<!-- from WORKBOOK.md sha256:65baaeee4015 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -853,7 +853,9 @@ Steps:
 4. If there is another check in front with lines and no table, it asks "You have a check in progress":
    "Park it and open", "Delete it and open" or "Cancel". A table's check asks nothing: it stays on its
    table and the other one opens.
-5. On reloading the screen, each device goes back to the check it had open.
+5. On reloading the screen, each device goes back to the check it had open. If someone else charged or
+   closed it in the meantime, it says "That check was closed on another device: the screen starts a new
+   one.", and the new one starts empty, of customer too.
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it is on screen, the customer
 put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at
 once (TABLE-F32).
@@ -1817,7 +1819,7 @@ reason and, inside the app, the app's notice saying why it did not save it. The 
 Involved: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Send the receipt by email
-<!-- from WORKBOOK.md sha256:a6797f71c434 -->
+<!-- from WORKBOOK.md sha256:236b5b5447dd -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -1832,14 +1834,22 @@ Steps:
    an address typed by hand, so that nobody can send email on ERPlora's behalf to strangers; to hand it to the customer
    from one's own phone there is "Share the receipt". While it looks for the business's people it says "Looking for the
    people of the business…", and the person chosen is not overwritten by the list that arrives later.
-3. Press **Send**: the window says "Sending the receipt to pablo@bar.example…" and, once the mail server takes it,
-   "Receipt sent to pablo@bar.example.", with a single button, "Close". The email comes from noreply@erplora.com, with
-   replies going to the business owner's email, in the business's language: the subject "Receipt 2026-T-000123 from
-   Bar Ana", the date and the total, and the receipt as a PDF attached, the same one that is shared. After charging it
-   goes as the original; from **Sales**, marked "DUPLICATE", as when reprinting it.
-4. If it was not sent, the window says why and **Send** sends it again, as a new email. Pressing again after the
+3. If whoever sends has access to some connected account of the email inbox, the window also offers **Send from**:
+   ERPlora on behalf of the business, already chosen, or one of those accounts. With an account chosen, "Send to"
+   becomes "Customer’s email", with the email of the sale's customer card, which can be changed, and the help says "The
+   receipt goes attached as a PDF. Replies reach citas@bar.example."; with no email on the card, "Send" waits ("Write
+   the email to send it to."). Opening the window again, it leaves from ERPlora again.
+4. Press **Send**: the window says "Sending the receipt to pablo@bar.example…" and, once the mail server takes it,
+   "Receipt sent to pablo@bar.example.", with a single button, "Close". From ERPlora, the email comes from
+   noreply@erplora.com, with replies going to the business owner's email; from an account, it leaves from it, with the
+   business's identity, the customer's reply lands in its conversation of the inbox and it does not use up ERPlora's
+   emails of the hour. Either way it goes in the business's language: the subject "Receipt 2026-T-000123 from Bar Ana",
+   the date and the total, and the receipt as a PDF attached, the same one that is shared. After charging it goes as the
+   original; from **Sales**, marked "DUPLICATE", as when reprinting it.
+5. If it was not sent, the window says why and **Send** sends it again, as a new email. Pressing again after the
    network failed does not send it twice.
-In: the receipt as a PDF, the person of the business it goes to and the business owner's email, where the replies go.
+In: the receipt as a PDF and the person of the business it goes to, with the business owner's email, where the replies
+go; or, from an account of the email inbox, the account chosen and the customer's email.
 Out: the sending, noted with how it ended and without changing anything of the sale. A sending left half-way (the
 process stopped) is picked up again by the server within a few minutes; one that stopped while it was being sent ends
 as not confirmed, never sent twice on its own. If the personal data of the customer's card is erased, its sendings lose
@@ -1855,8 +1865,11 @@ to issue it."; without network, "The receipt could not be sent. Try again.". If 
 says so: "The receipt was not sent:" and the reason (the address does not accept the email, the mail server does not
 answer, that address is no longer anyone's of the business, the PDF could not be made, the VeriFactu record cannot be read
 or the sending could not be confirmed). If the business's people cannot be read, the field says "The people of the
-business could not be read. Try again in a moment." and it cannot be sent.
-Involved: SALE-F29, SALE-F34, CUSTOMER-F16
+business could not be read. Try again in a moment." and it cannot be sent. From an account: one whoever sends no longer
+has access to, "You cannot send from that address." under "Send from"; if the account asks to check the password, or to
+sign in with Microsoft again if it is a Microsoft one, it is said and nothing goes out; if its server refuses it or does
+not answer, the receipt stays as not sent with its reason, like any sending.
+Involved: SALE-F29, SALE-F34, CUSTOMER-F16, EMAIL_INBOX-F20
 
 ## What the verticals share
 <!-- from WORKBOOK.md sha256:a9b0896d68e4 -->

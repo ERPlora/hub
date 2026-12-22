@@ -11,6 +11,11 @@ import type { AppointmentStatus } from '../operations/fields';
 export const ACTIONS = ['charge', 'edit', 'confirm', 'start', 'complete', 'no_show', 'cancel', 'history', 'delete'] as const;
 export type AgendaAction = (typeof ACTIONS)[number];
 
+export const APPOINTMENT_STATUSES: readonly AppointmentStatus[] = ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled', 'no_show'];
+/** What the agenda is filtered by: every status, to begin with, or one of them. */
+export type StatusChoice = AppointmentStatus | '';
+export const STATUS_CHOICES: readonly StatusChoice[] = ['', ...APPOINTMENT_STATUSES];
+
 const LIVE: readonly AppointmentStatus[] = ['pending', 'confirmed'];
 
 /** «Charge» opened a check in the till that is not charged yet: charging again goes back to it. */

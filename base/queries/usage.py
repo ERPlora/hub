@@ -13,6 +13,7 @@ from live.errors import OperationError
 from live.operations import AI, INTERNAL, operation
 
 from base import activation, files, home, meter
+from base.business import business_zone
 from base.people import FREE_ROLES
 from base.models import Hub, Membership
 from base.models.sessions import SessionOwner
@@ -133,9 +134,14 @@ def _last_night(hub: Hub | None) -> HubUsageDaily | None:
     return HubUsageDaily.objects.filter(hub=hub).order_by("-day").first()
 
 
+def _measured_on(last: HubUsageDaily | None) -> dt.date | None:
+    """The day of the business on which that night measured it."""
+    return timezone.localtime(last.measured_at, business_zone()).date() if last else None
+
+
 def _database_usage(last: HubUsageDaily | None) -> dict:
     """The size of the business's own database the last night measured (``base.usage``)."""
-    return {"bytes": last.db_bytes if last else None, "day": last.day if last else None}
+    return {"bytes": last.db_bytes if last else None, "day": _measured_on(last)}
 
 
 def _is_near(used: int, limit: int) -> bool:
@@ -150,7 +156,7 @@ def _files_usage(state: dict, known: bool, last: HubUsageDaily | None) -> dict:
     if limit is not None and used is not None:
         percent = used * 100 // limit
         status = "full" if used >= limit else "near" if _is_near(used, limit) else "within"
-    return {"bytes": used, "day": last.day if last else None, "limit": limit, "percent": percent, "status": status}
+    return {"bytes": used, "day": _measured_on(last), "limit": limit, "percent": percent, "status": status}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -166,6 +172,14 @@ class _Counted:
 
 
 _NOTHING_COUNTED = _Counted()
+
+
+def _counting_began(hub: Hub, first: dt.date) -> dt.date:
+    """The day of the business on which its count began, ``first`` being the first UTC day counted: when that day started,
+    or when the business was registered if it was later that same day."""
+    registered = hub.created_at.astimezone(dt.UTC)
+    began = registered if registered.date() == first else dt.datetime.combine(first, dt.time(), tzinfo=dt.UTC)
+    return timezone.localtime(began, business_zone()).date()
 
 
 def _counted_during_the_day(hub: Hub) -> _Counted:
@@ -184,11 +198,11 @@ def _counted_during_the_day(hub: Hub) -> _Counted:
     first = kept["first"] or (today if pending != meter.Unflushed() else None)
     return _Counted(
         requests_this_month=None if first is None else (kept["requests"] or 0) + pending.requests,
-        requests_since=first if first is not None and first > month_starts else None,
+        requests_since=_counting_began(hub, first) if first is not None and first > month_starts else None,
         # A row with no transaction yet is no measure either: a zero here would be a made-up one.
         peak_today=max(kept["peak"] or 0, pending.peak) or None,
         busy_last_7_days=None if first is None else (kept["busy"] or 0) + pending.busy,
-        busy_since=first if first is not None and first > week_starts else None,
+        busy_since=_counting_began(hub, first) if first is not None and first > week_starts else None,
         people_now=pending.people,
     )
 
@@ -224,7 +238,7 @@ def _activity_usage(hub: Hub | None, demo: bool, last: HubUsageDaily | None, cou
     return {
         "active_now": active_now,
         "last_30_days": last.active_users_30d if last else None,
-        "day": last.day if last else None,
+        "day": _measured_on(last),
     }
 
 

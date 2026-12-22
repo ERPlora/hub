@@ -5,8 +5,9 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.expense import models, schemas
+from apps.expense import models
 from apps.expense.queries import expenses, folder, suppliers
+from apps.expense.schemas import settings as settings_schemas
 from apps.expense.services import confirmation, reading, sending, uploads
 from apps.expense.services import settings as settings_writes
 from apps.expense.services import suppliers as supplier_writes
@@ -45,7 +46,7 @@ def visible_texts() -> set:
         *config.permissions.values(),
         *(text for counter in config.bell for text in (counter.label, counter.title, counter.body, counter.action_label)),
         *module_texts(sending, settings_writes),
-        schemas.INVALID_EMAIL,
+        settings_schemas.INVALID_EMAIL,
     ]
     lazies += model_texts(
         (models.Supplier, models.Expense, models.ExpenseTaxLine, models.RegistryCounter, models.Settings, models.PeriodEmail)

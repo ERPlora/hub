@@ -588,7 +588,7 @@ fill in the expense by hand".
 Involved: EXPENSE-F03, EXPENSE-F06
 
 ### EXPENSE-F18 Send the expenses to the accountant every month or every quarter
-<!-- from WORKBOOK.md sha256:2490425ddc62 -->
+<!-- from WORKBOOK.md sha256:f2f12005f966 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Settings
@@ -596,22 +596,31 @@ Steps:
 1. In Settings, turn on "Send the expenses of each period", choose in "Send to" the people of the business who get it
    and choose "Every": month or quarter. The listing leaves from ERPlora's address, so it only goes to people of the
    business, never to an email typed by hand; the accountancy firm, once invited to the business, is one more.
+   If whoever sets it up has access to some connected account of the email inbox, Settings also offers "Send from":
+   ERPlora on behalf of the business or one of those accounts. From an account, "Send to" becomes "Accountancy firm’s
+   emails", where one or more emails are written separated by commas, and the help says which address the replies reach;
+   back to ERPlora, only the people of the business stay among the recipients.
 2. Tap "Save".
 3. On the 1st of each month or of each quarter, each email receives the Excel listing of the confirmed
    expenses of the period that has just ended, by issue date, the same one downloaded from the list.
-   Replies go to the owner's email.
+   From ERPlora, replies go to the owner's email; from an account, the listing leaves from it, as the person who chose
+   it, and replies reach that account.
 4. Settings says when the next sending is and of which period, and the last one made: to how many
    emails it went and, if one did not go, why.
-In: one or more people of the business (by their email) and the frequency.
+In: one or more people of the business (by their email) or, from an account of the email inbox, the account and the
+emails written; and the frequency.
 Out: the settings saved; Expenses announces it (`expense.settings.updated`). Each period goes once to
 each email, and the first to go is the one that ends after the sending is turned on or the frequency
 changed. Turned off, no more go.
 If it fails: an email that is not valid: "Enter a valid email address." under the field; one that is nobody's of the
 business (through the API or the assistant): "From ERPlora's address the email only goes to someone of the business, who
-forwards it."; turning it on without any email: "Write at least one email.". A sending that does not go stays in
-Settings with its reason (the email takes no mail, the mail server did not answer, the business has no owner's email for
-the replies, it is no longer anyone's email of the business) and is not sent again by itself.
-Involved: EXPENSE-F10, BASE-F138
+forwards it."; turning it on without any email: "Write at least one email."; an account it may not send from: "You
+cannot send from that address." under "Send from", and whoever has no access to the account chosen cannot change whom it
+goes to either (the rest of the settings, yes). A sending that does not go stays in Settings with its reason (the email
+takes no mail, the mail server did not answer, the business has no owner's email for the replies, it is no longer
+anyone's email of the business, the address it leaves from no longer accepts its password or lost its permission at
+Microsoft) and is not sent again by itself.
+Involved: EXPENSE-F10, BASE-F138, EMAIL_INBOX-F20
 
 ### EXPENSE-F19 Remind of the expenses to pay
 <!-- from WORKBOOK.md sha256:8a3219cea084 -->

@@ -521,7 +521,7 @@ Steps:
    charged while the session was open. Whoever opened, closed, counted or recorded a movement shows by their
    name or, if they have none, by what goes before the @ of their email, never the whole email, also in
    earlier sessions.
-3. Go over Movements: each sale is named by its document ("Ticket …", "Invoice …"), a refund "Refund of …"
+3. Go over Movements: each sale is named by its document ("Receipt …", "Invoice …"), a refund "Refund of …"
    and a void "Void of …"; a movement recorded by hand shows its concept. The payment method of each line reads as
    in Sales, in the language of whoever looks at it ("Cash", "Online payment"). And go over Counts.
 4. To send it to someone else, tap **Copy link**: whoever opens that link sees the same session.
@@ -605,7 +605,7 @@ Steps:
 In: the voided sale and when it was voided (`sale.sale.voided`).
 Out: the void line. Each void is recorded only once.
 If it fails: with no open session, the void shows in "Sale lines in no shift". Voiding corrects nothing fiscal: the
-ticket stays issued.
+receipt stays issued.
 Involved: SALE-F30
 
 ### CASH_REGISTER-F15 Record a refund in the cash register

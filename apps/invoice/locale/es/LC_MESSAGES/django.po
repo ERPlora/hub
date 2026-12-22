@@ -30,8 +30,8 @@ msgstr ""
 msgid ""
 "Invoicing issues your quotes and invoices. An invoice is made by hand, from "
 "an accepted quote or from every charged sale: a simplified invoice for a "
-"ticket, a full invoice when the customer gives a tax ID, the full invoice "
-"that replaces a ticket the customer already took, and the rectifying invoice "
+"receipt, a full invoice when the customer gives a tax ID, the full invoice "
+"that replaces a receipt the customer already took, and the rectifying invoice "
 "of every refund and void. Each invoice is numbered in its series and year "
 "with no gaps, carries the business as issuer, is never edited and is printed "
 "or saved as PDF. Invoices are emailed and marked as paid, and the numbering "
@@ -688,7 +688,7 @@ msgid "This series is not active: activate it or choose another one."
 msgstr "Esta serie no está activa: actívala o elige otra."
 
 #: queries/manual_figures.py
-msgid "A manual invoice is numbered in an invoice (F1) or ticket (F2) series."
+msgid "A manual invoice is numbered in an invoice (F1) or receipt (F2) series."
 msgstr ""
 "Una factura manual se numera en una serie de facturas (F1) o de tiques (F2)."
 
@@ -749,7 +749,7 @@ msgstr ""
 
 #: queries/manual_figures.py
 msgid ""
-"A ticket carries no IRPF withholding: issue an invoice (F1) with the "
+"A receipt carries no IRPF withholding: issue an invoice (F1) with the "
 "customer's details."
 msgstr ""
 "Un tique no lleva retención de IRPF: emite una factura (F1) con los datos del "
@@ -758,7 +758,7 @@ msgstr ""
 #: queries/manual_figures.py
 #, python-format
 msgid ""
-"Above %(limit)s a ticket cannot be issued: issue an invoice (F1) with the "
+"Above %(limit)s a receipt cannot be issued: issue an invoice (F1) with the "
 "customer's details."
 msgstr ""
 "Por encima de %(limit)s no se puede emitir un tique: emite una factura (F1) "
@@ -796,7 +796,7 @@ msgstr "La factura ya está cancelada."
 
 #: queries/rectifying.py:21
 msgid ""
-"This ticket was already replaced by a full invoice: rectify the full "
+"This receipt was already replaced by a full invoice: rectify the full "
 "invoice."
 msgstr ""
 "Este tique ya se sustituyó por una factura completa: rectifica la factura "
@@ -817,21 +817,21 @@ msgid "Nothing is left to rectify on this invoice."
 msgstr "No queda nada por rectificar en esta factura."
 
 #: services/substitution.py:20
-msgid "Only a ticket (simplified invoice) can be replaced by a full invoice."
+msgid "Only a receipt (simplified invoice) can be replaced by a full invoice."
 msgstr ""
 "Solo un tique (factura simplificada) se puede sustituir por una factura "
 "completa."
 
 #: services/substitution.py:25
 msgid ""
-"This ticket is cancelled: it can no longer be replaced by a full invoice."
+"This receipt is cancelled: it can no longer be replaced by a full invoice."
 msgstr ""
 "Este tique está cancelado: ya no se puede sustituir por una factura "
 "completa."
 
 #: services/substitution.py:30
 msgid ""
-"This ticket already has rectifying invoices: it can no longer be replaced by"
+"This receipt already has rectifying invoices: it can no longer be replaced by"
 " a full invoice."
 msgstr ""
 "Este tique ya tiene rectificativas: ya no se puede sustituir por una factura"
@@ -1087,7 +1087,7 @@ msgstr "Tu numeración de facturas"
 
 #: apps.py
 msgid ""
-"Before you issue your first ticket or invoice, check the prefix your invoice "
+"Before you issue your first receipt or invoice, check the prefix your invoice "
 "numbers will carry. If you are coming from another system, continue its "
 "numbering instead of starting again at 1."
 msgstr ""
@@ -1096,7 +1096,7 @@ msgstr ""
 "su numeración en vez de empezar otra vez por el 1."
 
 #: apps/invoice/queries/public.py
-msgid "This code opens no ticket. Check it or ask for the invoice at the business."
+msgid "This code opens no receipt. Check it or ask for the invoice at the business."
 msgstr ""
 "Este código no abre ningún tique. Revísalo o pide la factura en el "
 "establecimiento."
@@ -1106,7 +1106,7 @@ msgid "This code has expired: ask for the invoice at the business."
 msgstr "Este código ha caducado: pide la factura en el establecimiento."
 
 #: apps/invoice/queries/public.py
-msgid "Your ticket is still being registered. Try again in a few minutes."
+msgid "Your receipt is still being registered. Try again in a few minutes."
 msgstr "Tu tique aún se está registrando. Prueba otra vez en unos minutos."
 
 msgid "View and print invoices, series, numbering and the issuer"

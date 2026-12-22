@@ -7,10 +7,11 @@ from live.operations import INTERNAL, operation
 from apps.expense.models import Settings
 from apps.expense.queries.reminders import due_counts
 from apps.expense.queries.sending import current_settings, last_send, next_send
-from apps.expense.schemas import NothingIn, SettingsOut
+from apps.expense.schemas import NothingIn
+from apps.expense.schemas.settings import SettingsOut
 from base import business_mail
 
-FIELDS = ["send_enabled", "send_to", "send_every", "remind_enabled", "remind_days"]
+FIELDS = ["send_enabled", "send_to", "send_from", "send_every", "remind_enabled", "remind_days"]
 
 
 def settings_row(settings: Settings) -> dict:
@@ -33,4 +34,5 @@ def settings_row(settings: Settings) -> dict:
     ai=INTERNAL,
 )
 def get_settings(ctx: OperationContext, data: NothingIn) -> dict:
-    return {**settings_row(current_settings()), "recipients": business_mail.recipients(ctx)}
+    row = settings_row(current_settings())
+    return {**row, "recipients": business_mail.recipients(ctx), "senders": business_mail.sender_addresses(ctx)}
