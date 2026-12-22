@@ -4,6 +4,7 @@
 import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
+import { afterIonic } from '../../../../../base/frontend/__tests__/window-leaves';
 import { line } from '../../components/pos/__tests__/fixtures';
 import { useStaffPicker } from './useStaffPicker';
 
@@ -32,10 +33,10 @@ describe('useStaffPicker', () => {
     await flushPromises();
     picker.chosen({ id: null, name: null });
     expect(choose).toHaveBeenCalledWith({ mode: 'line', line: haircut }, { id: null, name: null });
-    await flushPromises();
+    await afterIonic();
     expect(picker.mounted.value).toBe(true);
     picker.dismissed();
-    await flushPromises();
+    await afterIonic();
     expect(picker.mounted.value).toBe(false);
   });
 
