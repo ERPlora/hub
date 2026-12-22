@@ -1236,7 +1236,7 @@ Involved: VERIFACTU-F13, INVOICE-F03, INVOICE-F05, INVOICE-F08, INVOICE-F12, INV
 INVOICE-F17, INVOICE-F19, HUBS-F39 (erplora.com), BASE-F11, BASE-F40
 
 ### INVOICE-F24 Download the issued invoices in Excel
-<!-- from WORKBOOK.md sha256:009ee643a170 -->
+<!-- from WORKBOOK.md sha256:a11a9d01d5da -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Invoices
@@ -1248,12 +1248,14 @@ Steps:
    only those of the page), from the oldest to the newest. One row per invoice and tax rate: "Number", "Date",
    "Customer", "Tax ID", "Taxable base", "Rate %", "Tax" and "Total". An invoice with three rates has three rows, each
    with its part; in the "Total" column, the rows of an invoice add up to its total, and the whole column adds up to the
-   total of what was downloaded. If any has an equivalence surcharge, "Surcharge rate %" and "Surcharge" come too; if any
+   list's "Invoiced" figure. If any has an equivalence surcharge, "Surcharge rate %" and "Surcharge" come too; if any
    carries an IRPF withholding, "Withholding %", "Withholding" (negative, shared out by the base among the rows of the
    invoice) and "Amount due", which on the others is their total. The currency is the business's and the figures are
    numbers.
 4. A rectifying invoice comes with its amount in negative and the invoice it corrects with its own, as the list counts
-   them.
+   them. The full invoice that replaces a receipt of the same file comes in a single row without amounts, with the
+   receipt's number in the "Replaces" column: the sale is added once, on the receipt. If the list leaves the receipt out,
+   the invoice carries its amounts, as in "Invoiced". The column only comes when there is one.
 5. The same can be asked of the assistant ("download the invoices of October in Excel for my accountant"): the file
    stays under its answer, with "Download" and its name.
 In: the invoices the person sees and the list filters.
@@ -1911,7 +1913,7 @@ says «Nothing issued this month yet» and offers «New invoice» to whoever may
 Involved: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
 
 ### INVOICE-F45 See the income report
-<!-- from WORKBOOK.md sha256:c1aec4d293dc -->
+<!-- from WORKBOOK.md sha256:a378f468cbf8 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Income
@@ -1923,7 +1925,9 @@ Steps:
    average ticket.
 3. Below, the last 12 months with the period's own highlighted, the taxable base by VAT rate and the five best customers,
    without VAT.
-4. «Download in Excel» saves the documents issued on those days, as the invoice list's download does.
+4. «Download in Excel» saves the documents issued on those days, as the invoice list's download does, and its columns
+   add up to the figures of this screen: the full invoice that replaces a receipt comes without amounts, with the
+   receipt's number, even when the receipt belongs to another period, which is where it counts.
 5. The same can be asked of the assistant («how much have we invoiced this month?», «which customers have we invoiced the
    most this year?»).
 In: the period; the documents issued in it by their issue date, counted as in the Home's panel.

@@ -1,6 +1,7 @@
 """The Excel of the issued invoices (INVOICE-F24): what the list shows for its search and filters, as the accountant reads
 it. A document has a row per tax rate, and each row's total is its base, its tax and its surcharge: the column adds up
-to the invoices' totals."""
+to the figure of the screen the file comes from. The full invoice that repeats the figures of its ticket has a single
+row, which names the ticket and carries no amounts."""
 
 import base64
 import calendar
@@ -20,6 +21,7 @@ from apps.invoice import fiscal
 from apps.invoice.models import Invoice
 from apps.invoice.queries.invoices import filter_invoices
 from apps.invoice.queries.ownership import ALL_INVOICES
+from apps.invoice.queries.revenue import added_once
 from apps.invoice.schemas.export import InvoiceExportIn, InvoiceExportOut
 
 CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -38,6 +40,7 @@ TOTAL = pgettext_lazy("invoice export", "Total")
 WITHHOLDING_RATE = pgettext_lazy("invoice export", "Withholding %")
 WITHHOLDING = pgettext_lazy("invoice export", "Withholding")
 PAYABLE = pgettext_lazy("invoice export", "Amount due")
+REPLACES = pgettext_lazy("invoice export", "Replaces")
 
 #: What the file reads of an invoice, all in one query.
 EXPORTED = (
@@ -49,6 +52,7 @@ EXPORTED = (
     "tax_breakdown",
     "withholding_rate",
     "withholding_amount",
+    "substitutes__number",
 )
 
 #: What a column holds, which says how its cells are written.
@@ -80,19 +84,24 @@ TEXT, DAY, AMOUNT, PERCENT = "text", "day", "amount", "percent"
         "description": "Writes an Excel file of the issued invoices for the accountant, as the invoice list shows them "
         "for the same search and filters (issue dates, status, type, series, source), cancelled and rectifying ones "
         "included: a row per invoice and tax rate with its number, date, customer, tax ID, taxable base, rate, tax and, "
-        "if any, equivalence surcharge and IRPF withholding.",
+        "if any, equivalence surcharge and IRPF withholding. A full invoice that replaced a ticket names it and, with "
+        "the ticket in the file, carries no amounts, so the sale adds up once.",
     },
 )
 def export_invoices(ctx: OperationContext, params: InvoiceExportIn) -> dict:
+    listed = filter_invoices(ctx, params)
     invoices = list(
-        filter_invoices(ctx, params)
+        listed.select_related("substitutes")
         .order_by("issue_date", "series_code", "year", "sequence", "id")
         .only(*EXPORTED)
     )
+    added = set(added_once(listed, listed=None if params.as_income else listed).values_list("id", flat=True))
     with translation.override(ctx.language):
-        rows = list(_rows(invoices))
+        rows = [row for invoice in invoices for row in _rows(invoice, added=invoice.id in added)]
         columns = _columns(
-            surcharged=any("surcharge" in row for row in rows), withheld=any("withholding" in row for row in rows)
+            surcharged=any("surcharge" in row for row in rows),
+            withheld=any("withholding" in row for row in rows),
+            replacing=any("replaces" in row for row in rows),
         )
         return {
             "filename": _filename(params.issue_date_from, params.issue_date_to),
@@ -102,8 +111,9 @@ def export_invoices(ctx: OperationContext, params: InvoiceExportIn) -> dict:
         }
 
 
-def _columns(*, surcharged: bool, withheld: bool) -> list[tuple[str, object, str]]:
-    """``(key, header, kind)`` of every column; the surcharge's and the withholding's only in a file that has one."""
+def _columns(*, surcharged: bool, withheld: bool, replacing: bool) -> list[tuple[str, object, str]]:
+    """``(key, header, kind)`` of every column; the surcharge's, the withholding's and the replaced ticket's only in a
+    file that has one."""
     surcharge = [("surcharge_rate", SURCHARGE_RATE, PERCENT), ("surcharge", SURCHARGE, AMOUNT)]
     withholding = [
         ("withholding_rate", WITHHOLDING_RATE, PERCENT),
@@ -121,37 +131,49 @@ def _columns(*, surcharged: bool, withheld: bool) -> list[tuple[str, object, str
         *(surcharge if surcharged else []),
         ("total", TOTAL, AMOUNT),
         *(withholding if withheld else []),
+        *([("replaces", REPLACES, TEXT)] if replacing else []),
     ]
 
 
-def _rows(invoices: Iterable[Invoice]) -> Iterator[dict]:
-    """A row per entry of each invoice's breakdown; the money in the units of its currency."""
-    for invoice in invoices:
-        decimals = get_currency_precision(invoice.currency)
-        # Shared out by the base of each entry, so the column adds up to what is withheld.
-        shares = fiscal.allocate(invoice.withholding_amount, [abs(entry["base"]) for entry in invoice.tax_breakdown])
-        for entry, withheld in zip(invoice.tax_breakdown, shares, strict=True):
-            key = fiscal.key_of(entry)
-            surcharge = entry.get("surcharge_quota", 0)
-            row = {
-                "number": invoice.number,
-                "date": invoice.issue_date,
-                "customer": invoice.customer_name,
-                "tax_id": invoice.customer_tax_id,
-                "base": _amount(entry["base"], decimals),
-                "rate": float(key.rate),
-                "quota": _amount(entry["quota"], decimals),
-                "total": _amount(fiscal.gross_of(entry), decimals),
-                "payable": _amount(fiscal.gross_of(entry) - withheld, decimals),
-                "decimals": decimals,
-            }
-            if surcharge or key.surcharge_rate:
-                row["surcharge_rate"] = float(key.surcharge_rate)
-                row["surcharge"] = _amount(surcharge, decimals)
-            if invoice.withholding_rate is not None:
-                row["withholding_rate"] = float(invoice.withholding_rate)
-                row["withholding"] = _amount(-withheld, decimals)
-            yield row
+def _rows(invoice: Invoice, *, added: bool) -> Iterator[dict]:
+    """A row per entry of the invoice's breakdown, or a single one without amounts for one that is not ``added``."""
+    document = {
+        "number": invoice.number,
+        "date": invoice.issue_date,
+        "customer": invoice.customer_name,
+        "tax_id": invoice.customer_tax_id,
+        "decimals": get_currency_precision(invoice.currency),
+    }
+    if invoice.substitutes is not None:
+        document["replaces"] = invoice.substitutes.number
+    if not added:
+        yield document
+        return
+    for figures in _figures(invoice, document["decimals"]):
+        yield document | figures
+
+
+def _figures(invoice: Invoice, decimals: int) -> Iterator[dict]:
+    """The money of each entry of the invoice's breakdown, in the units of its currency."""
+    # Shared out by the base of each entry, so the column adds up to what is withheld.
+    shares = fiscal.allocate(invoice.withholding_amount, [abs(entry["base"]) for entry in invoice.tax_breakdown])
+    for entry, withheld in zip(invoice.tax_breakdown, shares, strict=True):
+        key = fiscal.key_of(entry)
+        surcharge = entry.get("surcharge_quota", 0)
+        figures = {
+            "base": _amount(entry["base"], decimals),
+            "rate": float(key.rate),
+            "quota": _amount(entry["quota"], decimals),
+            "total": _amount(fiscal.gross_of(entry), decimals),
+            "payable": _amount(fiscal.gross_of(entry) - withheld, decimals),
+        }
+        if surcharge or key.surcharge_rate:
+            figures["surcharge_rate"] = float(key.surcharge_rate)
+            figures["surcharge"] = _amount(surcharge, decimals)
+        if invoice.withholding_rate is not None:
+            figures["withholding_rate"] = float(invoice.withholding_rate)
+            figures["withholding"] = _amount(-withheld, decimals)
+        yield figures
 
 
 def _amount(cents: int, decimals: int) -> float:

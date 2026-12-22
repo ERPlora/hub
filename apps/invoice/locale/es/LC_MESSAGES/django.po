@@ -1209,6 +1209,11 @@ msgctxt "invoice export"
 msgid "Amount due"
 msgstr "Total a pagar"
 
+#: queries/export.py
+msgctxt "invoice export"
+msgid "Replaces"
+msgstr "Sustituye a"
+
 #: models_email.py
 msgctxt "invoice email"
 msgid "Waiting to be sent"

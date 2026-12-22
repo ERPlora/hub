@@ -1199,11 +1199,14 @@ Pasos:
    no solo las de la página), de la más antigua a la más nueva. Una fila por factura y tipo de impuesto: «Número»,
    «Fecha», «Cliente», «NIF», «Base imponible», «Tipo %», «Cuota» y «Total». Una factura con tres tipos tiene tres
    filas, cada una con su parte; en la columna «Total», la suma de las filas de una factura es su total, y la suma de
-   toda la columna es el total de lo descargado. Si alguna lleva recargo de equivalencia, salen también «Tipo de
+   toda la columna es la cifra «Facturado» de la lista. Si alguna lleva recargo de equivalencia, salen también «Tipo de
    recargo %» y «Cuota de recargo»; si alguna lleva retención de IRPF, «Retención %», «Retención» (en negativo, repartida
    por la base entre las filas de la factura) y «Total a pagar», que en las demás es su total. La moneda es la del negocio y
    las cifras son números.
 4. La rectificativa sale con su importe en negativo y la factura que corrige, con el suyo, tal como las cuenta la lista.
+   La factura completa que sustituye a un tique del mismo fichero sale en una sola fila sin importes, con el número del
+   tique en la columna «Sustituye a»: la venta se suma una vez, en el tique. Si la lista deja fuera el tique, la factura
+   lleva sus importes, como en «Facturado». La columna solo sale si hay alguna.
 5. Lo mismo se puede pedir al asistente («descárgame en Excel las facturas de octubre para la gestoría»): el fichero
    queda bajo su respuesta, con «Descargar» y su nombre.
 Entra: las facturas que la persona ve y que la lista filtra.
@@ -1851,7 +1854,9 @@ Pasos:
    tique medio.
 3. Debajo, los últimos 12 meses con el del periodo resaltado, la base imponible por tipo de IVA y los cinco mejores
    clientes, sin IVA.
-4. «Descargar en Excel» baja los documentos emitidos en esos días, como la descarga de la lista de facturas.
+4. «Descargar en Excel» baja los documentos emitidos en esos días, como la descarga de la lista de facturas, y sus
+   columnas suman las cifras de esta pantalla: la factura completa que sustituye a un tique sale sin importes, con el
+   número del tique, aunque el tique sea de otro periodo, que es donde cuenta.
 5. Lo mismo se le puede preguntar al asistente («¿cuánto hemos facturado este mes?», «¿a qué clientes hemos facturado
    más este año?»).
 Entra: el periodo; los documentos emitidos en él por su fecha de emisión, contados como en el panel del Inicio.
@@ -2745,6 +2750,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
     - **Los mismos filtros que la lista**: se descarga lo que la lista deja (fecha, estado, tipo, serie, búsqueda…), como
       exportan Clientes, Inventario y Control horario. Los filtros de la lista no se vuelven a escribir en la descarga.
     - **Recargo**: sus dos columnas salen solo si alguna factura de lo descargado lo lleva.
+    - **Un tique y su factura completa suman una vez**: las dos filas siguen en el fichero, pero la factura no repite los
+      importes de su tique, con la misma regla que «Facturado» e Ingresos.
     - **Fuera de Automatizaciones**: lleva el nombre y el NIF de todos los clientes y es para que lo baje una persona, como
       el CSV de Clientes; ninguna automatización lo ejecuta sola.
 
