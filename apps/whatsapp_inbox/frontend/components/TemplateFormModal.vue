@@ -20,6 +20,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { acceptsSample, fileToBase64, formatSize, SAMPLE_RULES } from '../lib/files';
+import { rejectedText } from '../lib/verdict';
 import type { FileHeaderFormat, TemplateSampleOut } from '../operations/template_samples';
 import type { TemplateButtonIn, TemplateButtonType, TemplateOut, WritableCategory } from '../operations/templates';
 import HeaderFilePreview from './HeaderFilePreview.vue';
@@ -200,7 +201,7 @@ const state = computed(() => {
   const template = props.template;
   if (!template) return [];
   const lines = [t(`whatsapp_inbox.templates.statuses.${template.status}`)];
-  if (template.rejected_reason) lines.push(t('whatsapp_inbox.templates.rejectedReason', { reason: template.rejected_reason }));
+  if (template.rejected_reason) lines.push(rejectedText(template.rejected_reason, t));
   if (template.submit_error) lines.push(template.submit_error);
   else if (template.submit_state === 'queued' || template.submit_state === 'sending') lines.push(t('whatsapp_inbox.templates.state.sending'));
   if (template.status === 'APPROVED') lines.push(t('whatsapp_inbox.templates.editor.approvedKept'));

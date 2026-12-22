@@ -108,7 +108,7 @@ describe('SettingsPage: Meta templates (WHATSAPP_INBOX-F27, F28)', () => {
     const category = columns.find((c) => c.key === 'category')!;
     expect(category.format!('MARKETING', PAGE.rows[1])).toBe('Marketing');
     const status = columns.find((c) => c.key === 'status')!;
-    expect(status.format!('REJECTED', PAGE.rows[1])).toBe("Rejected · Meta's reason: INVALID_FORMAT");
+    expect(status.format!('REJECTED', PAGE.rows[1])).toBe("Rejected · Meta's reason: its format is not valid");
     expect(status.format!('APPROVED', PAGE.rows[0])).toBe('Approved');
   });
 
@@ -133,8 +133,8 @@ describe('SettingsPage: Meta templates (WHATSAPP_INBOX-F27, F28)', () => {
     });
     const inReview = template({ id: 't4', status: 'PENDING', editable: false, sendable: false });
     for (const [locale, approved, review, rejected] of [
-      ['en', "Approved · Can't be sent or edited here: it is managed in WhatsApp Manager.", 'In review', "Rejected · Meta's reason: INVALID_FORMAT · Can't be sent or edited here: it is managed in WhatsApp Manager."],
-      ['es', 'Aprobada · No se puede enviar ni editar aquí: se gestiona en WhatsApp Manager.', 'En revisión', 'Rechazada · Motivo de Meta: INVALID_FORMAT · No se puede enviar ni editar aquí: se gestiona en WhatsApp Manager.'],
+      ['en', "Approved · Can't be sent or edited here: it is managed in WhatsApp Manager.", 'In review', "Rejected · Meta's reason: its format is not valid · Can't be sent or edited here: it is managed in WhatsApp Manager."],
+      ['es', 'Aprobada · No se puede enviar ni editar aquí: se gestiona en WhatsApp Manager.', 'En revisión', 'Rechazada · Motivo de Meta: su formato no es válido · No se puede enviar ni editar aquí: se gestiona en WhatsApp Manager.'],
     ] as const) {
       const s = await setup({ locale });
       await s.result(TEMPLATES, { ...PAGE, rows: [manager, inReview], total: 2 });
