@@ -62,7 +62,9 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
+    # Django's, but a call (the API, the live stream) leaves the cookie of a session that is gone for the page load that
+    # tells it ended (BASE-F58).
+    "base.session_cookie.SessionMiddleware",
     # The language a person chose in this request (base.profile.preferences_set, from any door) leaves its cookie.
     "base.chosen_language.ChosenLanguageMiddleware",
     "django.middleware.locale.LocaleMiddleware",
