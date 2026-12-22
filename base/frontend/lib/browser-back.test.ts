@@ -33,6 +33,8 @@ async function traverse(router: Router, step: () => void): Promise<void> {
 const historyGo = new WeakMap<Router, RouterHistory['go']>();
 /** The browser's own Back button: the history moves with nobody on the page asking for it. */
 const historyBack = (router: Router) => historyGo.get(router)!(-1);
+/** The browser's own Forward button. */
+const historyForward = (router: Router) => historyGo.get(router)!(1);
 
 describe('hub#3912 — the browser\'s Back with a window open', () => {
   let router: Router;
@@ -91,7 +93,7 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
     await personBack();
     outcome = 'closed';
 
-    await traverse(router, () => router.forward());
+    await traverse(router, () => historyForward(router));
 
     expect(closeTop).toHaveBeenCalledTimes(1);
     expect(onScreen()).toBe('/service/categories');
