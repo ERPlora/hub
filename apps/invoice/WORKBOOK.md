@@ -878,7 +878,8 @@ otras cifras), «La serie TIENDA ya numera así (F-2026-000001): elige otro pref
 formato, también si esa serie aún no ha nacido ese año (TICKET, FACT y RECT nacen con su código de prefijo; otra, con
 el de su año anterior); un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
-datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo, el aviso de
+datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo (el de un
+código o unos números repetidos, también al cambiar el código, el año, el prefijo o el formato), el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
 Implicados: INVOICE-F23, INVOICE-F32
 
@@ -1127,8 +1128,8 @@ nacionales; apagado, el NIF tal cual. Un documento ya emitido se reimprime como 
 el QR siguen siempre con el NIF sin prefijo.
 Si falla: sin razón social, NIF o domicilio, «Este campo es obligatorio.» bajo su campo; un NIF español que no
 es válido, «Ese NIF no es válido.». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
-siguiente intento también se rechaza; un rechazo sin campo sale encima del formulario y se queda hasta el siguiente
-intento.
+siguiente intento también se rechaza; un rechazo sin campo sale encima del formulario y se quita con el primer
+cambio.
 Implicados: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 
 ### INVOICE-F23 Emitir las facturas de ERPlora (hub de plataforma)
@@ -2630,7 +2631,7 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   VeriFactu, solo ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
 - En INVOICE-F03, la categoría fiscal se nombra por su nombre y nunca por su clave (`product.generic`, hub#1149) y el
   botón se enciende al llegar la moneda (hub#938); el filtro de total lee el importe como el resto del Hub
-  (hub#1196, INVOICE-F16); un rechazo sin campo del emisor se queda hasta el siguiente intento (hub#854,
+  (hub#1196, INVOICE-F16); un rechazo sin campo del emisor se quita con el primer cambio (hub#854,
   INVOICE-F21); la confirmación que se repite con el número siguiente es la del asistente (BASE-F97, INVOICE-F08).
 - Abrir la ficha es INVOICE-F17, crear una serie INVOICE-F12, la impresión A4 PRINTING-F08 y abrir la página de
   la AEAT en la app instalada VERIFACTU-F18, que INVOICE-F14, F16, F17 y F18 ya no citan en sus pasos.

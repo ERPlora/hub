@@ -305,6 +305,9 @@ describe('ServiceProfessionals', () => {
       'The professionals could not be updated',
       expect.stringContaining('That assignment does not exist in this business.'),
     ]);
+    s.el('service-professionals-minutes-a2').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.el('service-professionals-minutes-a2'), '40', 'ionInput');
+    expect(s.wrapper.find('[data-testid="service-professionals-error"]').exists()).toBe(false);
   });
 
   it('whoever may not edit services only reads', async () => {

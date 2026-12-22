@@ -107,7 +107,7 @@ describe('SecretsBox', () => {
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
   });
 
-  it('a refusal that names no field is said too, and typing does not take it away', async () => {
+  it('a refusal that names no field is said too, until something is typed', async () => {
     const m = await setup([]);
     const busy = 'The business is busy. Try again.';
     m.answerBy({ '/api/flow/secrets': [409, { error: { code: 'base.hub_busy', message: busy } }] });
@@ -118,7 +118,7 @@ describe('SecretsBox', () => {
     expect(m.find('flow-secrets-problem').text()).toBe(busy);
     m.find('flow-secrets-name').element.dispatchEvent(new Event('input', { bubbles: true }));
     await ionValue(m.find('flow-secrets-name').element, 'OTHER_KEY', 'ionInput');
-    expect(m.find('flow-secrets-problem').text()).toBe(busy);
+    expect(m.find('flow-secrets-problem').exists()).toBe(false);
   });
 
   it('a name or a value missing is said until both are typed', async () => {

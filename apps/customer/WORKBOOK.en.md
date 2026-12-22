@@ -975,7 +975,7 @@ row of its own.
 Involved: BASE-F119
 
 ### CUSTOMER-F32 Note allergies or the sensitivity test with their permission
-<!-- from WORKBOOK.md sha256:329bd94433fc -->
+<!-- from WORKBOOK.md sha256:952258786bb0 -->
 Status: done
 Actor: everyone who manages cards (seeing it: everyone)
 Screen: Customer card
@@ -1006,7 +1006,7 @@ card: it marks it on that dish's line, without this permission (SALE-F41).
 If it fails: without the permission in force nothing is saved: "Record their permission first to keep
 health data.". A test with a future date: "This date is in the future."; a result without a date: "Enter
 the date of the test.", each under its field: it goes as soon as that field is corrected and comes back if
-the next try is refused too; what is not of a field shows in the block and stays until the next try.
+the next try is refused too; what is not of a field shows in the block and goes with the first change.
 "This customer is no longer available." if the card is no longer there. Whoever
 does not manage cards sees the block without buttons.
 Involved: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04

@@ -35,8 +35,8 @@ const update = useCommand('combo.group.update');
 const error = computed(() => (props.course ? update.error.value : create.error.value));
 /** What is missing, judged here before sending. */
 const local = shallowRef<FormModalError | null>(null);
-/** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */
-const { fieldErrors: fields, refusedFields, sayItAllAgain } = useFormRefusal(useTemplateRef('section'), () => local.value ?? error.value, {
+/** A field's reason goes as soon as that field changes; the others keep theirs, and the form's notice goes with any change. */
+const { fieldErrors: fields, refusedFields, showsError, sayItAllAgain } = useFormRefusal(useTemplateRef('section'), () => local.value ?? error.value, {
   ranges: [['min_choices', 'max_choices']],
 });
 /** Each try judges again, though it says the same as the last one. */
@@ -100,7 +100,7 @@ function cancel(): void {
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 const loose = computed(() => {
   const known = ['name', 'min_choices', 'max_choices'];
-  return error.value && !local.value && !Object.keys(refusedFields.value).some((key) => known.includes(key)) ? error.value.message : '';
+  return error.value && showsError.value && !local.value && !Object.keys(refusedFields.value).some((key) => known.includes(key)) ? error.value.message : '';
 });
 </script>
 

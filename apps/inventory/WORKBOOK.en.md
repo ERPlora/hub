@@ -886,7 +886,7 @@ neither lost nor sent twice. If the movement does not get saved, the notice does
 Involved: FLOW-F21
 
 ### INVENTORY-F19 Set up the inventory
-<!-- from WORKBOOK.md sha256:be709b6f9c6e -->
+<!-- from WORKBOOK.md sha256:60e3182b11ba -->
 Status: done
 Actor: administrator, manager
 Screen: Settings
@@ -910,7 +910,7 @@ the lists refresh); no other app reacts.
 If it fails: "The settings could not be saved." and the reason below the field (an empty threshold or one
 with decimals: "Enter a whole number."). As in the form windows, the notice goes as soon as something is
 changed and a field's reason as soon as that field is corrected; both come back if the next try is
-refused too. A refusal that names no field stays until the next try. If, with the tab open, another person without the
+refused too. A refusal that names no field goes with the first change. If, with the tab open, another person without the
 permission comes in (shift change), the fields lock, "Save" disappears and "You do not have permission
 to change these settings. Ask an administrator if you need it." shows.
 Involved: SALE-F01

@@ -6,7 +6,7 @@
 // the server says). Untouched, a row follows the server; what is being written is never overwritten.
 // «Save» sends only what changed and says «Settings saved.». A read that fails shows no values at all.
 // Whoever may not change them sees them blocked, with the reason, and no «Save».
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent, IonItem, IonLabel, IonList, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
@@ -57,6 +57,7 @@ function valueOf<K extends keyof SettingsFields>(key: K): SettingsFields[K] | un
 
 function set<K extends keyof SettingsFields>(key: K, value: SettingsFields[K]): void {
   edits.value = { ...edits.value, [key]: value };
+  changed(key);
 }
 
 /** Only what differs from the business's values: the PATCH the server takes. */
@@ -74,6 +75,7 @@ const canSave = computed(
   () => props.editable && (Object.keys(changes.value).length > 0 || neverSaved.value) && !update.pending.value,
 );
 const saveError = computed(() => refusal(update.error.value, t('cash_register.settings.saveError')));
+const { showsError, changed } = useRefusal(saveError);
 
 async function save(): Promise<void> {
   if (!canSave.value) return;
@@ -189,7 +191,7 @@ const failed = computed(() => !server.value && status.value === 'error');
       </ion-card>
 
       <InlineFeedback
-        v-if="saveError"
+        v-if="saveError && showsError"
         tone="danger"
         icon="alert-circle-outline"
         data-testid="cash-register-settings-save-error"

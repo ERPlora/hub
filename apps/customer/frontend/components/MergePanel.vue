@@ -7,7 +7,7 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
@@ -23,8 +23,10 @@ const { run: merge, pending, error } = useCommand('customer.customer.merge');
 const term = ref('');
 const target = ref<CustomerRow | null>(null);
 
+// What was refused is about the card chosen then.
+watch(target, () => (error.value = null));
+
 function pick(row: CustomerRow): void {
-  error.value = null;
   target.value = row;
 }
 

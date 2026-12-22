@@ -91,22 +91,26 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
 
   it('says why it cannot be saved when the zone cannot be read, and lets it go when it can (hub#779)', async () => {
     const s = await setup(DAY, 'en', null);
-    expect(s.inDoc('attendance-correct-error')).toBeNull();
+    expect(s.inDoc('attendance-correct-zone-unread')).toBeNull();
     s.net.lastStream().push(errorFrame(s.subId('base.business.get'), 'base.boom'));
     await settle();
     expect(s.save().disabled).toBe(true);
-    expect(s.inDoc('attendance-correct-error')?.textContent).toContain("The business's time zone could not be read");
+    expect(s.inDoc('attendance-correct-zone-unread')?.textContent).toContain("The business's time zone could not be read");
+    // It is why «Save» is off, not the refusal of a try: writing the reason does not take it away.
+    s.field('reason').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('reason'), 'Forgot to clock out', 'ionInput');
+    expect(s.inDoc('attendance-correct-zone-unread')).not.toBeNull();
     await s.result('base.business.get', { timezone: 'Atlantic/Canary' });
     await settle();
     expect(s.save().disabled).toBe(false);
-    expect(s.inDoc('attendance-correct-error')).toBeNull();
+    expect(s.inDoc('attendance-correct-zone-unread')).toBeNull();
   });
 
   it('says it in Spanish too (hub#779)', async () => {
     const s = await setup(DAY, 'es', null);
     s.net.lastStream().push(errorFrame(s.subId('base.business.get'), 'base.boom'));
     await settle();
-    expect(s.inDoc('attendance-correct-error')?.textContent).toContain('No se ha podido leer la zona horaria del negocio');
+    expect(s.inDoc('attendance-correct-zone-unread')?.textContent).toContain('No se ha podido leer la zona horaria del negocio');
   });
 
   it('a time typed before the business says its zone stays as it was typed (hub#779)', async () => {

@@ -1468,7 +1468,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:eb2c7032b7ac -->
+<!-- from WORKBOOK.md sha256:257b31b6f22b -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1491,8 +1491,8 @@ reads the rest when it opens, also "Send the receipt by email" and "Share the re
 business, not per device.
 If it fails: "Could not save settings." and, if the refusal is of a field, its reason under it. As in the
 form windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
-corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
-try. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
+corrected; both come back if the next try is refused too. A refusal that names no field goes with the first
+change. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
 change these settings. Ask an administrator if you need to." shows. If every payment method the POS
 offers is turned off, it goes back to accepting them all: "Online payment", which is not one of them, does not count as
 a method turned on.
