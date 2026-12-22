@@ -635,7 +635,8 @@ Pasos:
 3. Toca la ficha: el botón pasa a enseñar su nombre y la venta recibe una COPIA de sus datos
    fiscales (nombre, NIF, dirección y país).
 4. **Quitar cliente** deja la venta sin cliente. Al cobrar, aparcar, dejar en la mesa o eliminar la
-   cuenta, Venta suelta el cliente y quita su enlace al pedido (CUSTOMER-F19).
+   cuenta, Venta suelta el cliente y quita su enlace al pedido (CUSTOMER-F19). Si la cuenta se cobra o se
+   cierra en otro dispositivo, Venta también lo suelta: la venta nueva empieza sin cliente (SALE-F17).
 5. Al recargar, recuperar una cuenta aparcada o retomar una mesa, la cuenta vuelve con su cliente:
    Venta pregunta a Clientes qué cliente tiene ese pedido.
 Entra: la búsqueda y, al elegir, la ficha completa (CUSTOMER-F30).
