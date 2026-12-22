@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Step } from '../operations/flows';
+import type { Step } from '../operations/document';
 import { correctedReasons } from './stepReasons';
 
 const task = (over: Record<string, unknown> = {}): Step => ({ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Call', notes: 'Soon' }, ...over }) as Step;

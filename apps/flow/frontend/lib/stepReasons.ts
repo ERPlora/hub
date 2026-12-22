@@ -1,6 +1,6 @@
 // Which reasons of a refused save a change corrects. The editor knows the step and the datum that changed, so two steps
 // refused with the same words («Choose what this step does.») are told apart.
-import type { Step } from '../operations/flows';
+import type { Step } from '../operations/document';
 import { fieldErrors } from './document';
 
 /** What `step` holds at `path` (`params.title`), as text to compare; the whole step without a path. */
