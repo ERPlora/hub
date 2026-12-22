@@ -23,6 +23,7 @@
 //   sentence or in the assistant's answer, whose table shares its bubble out among its columns: those may wrap.
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
 //   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
+// - A date or time field without room for the widest day or time of the page's language, whatever it holds.
 // - What a field holds, only inside what a screen must show whole (such as the message a step of an automation sends):
 //   wider than its line, or longer than the lines it shows. Elsewhere a field scrolls to its cursor as any other.
 // - What was chosen in a picker (a combobox with its list closed), on any screen: its name is all that says what was
@@ -392,7 +393,24 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     if (style(field).textOverflow !== 'ellipsis') return 'cut';
     return roomOf(field) < pickerRoomPx ? 'ellipsis' : null;
   };
+  /** The widest a day and a time read in the page's language: «12/22/2026» and «12:00 PM». */
+  const noon = new Date(2026, 11, 22, 12);
+  const spoken = document.documentElement.lang || 'en';
+  const widestDay = noon.toLocaleDateString(spoken, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const widestTime = noon.toLocaleTimeString(spoken, { timeStyle: 'short' });
+  /** A date or time field (PickerField) cannot be scrolled to the rest of what it holds, and half a time is another
+   *  time: it has room for the widest day or time, whatever it holds now, also while it is empty. */
+  const measureMoment = (field: HTMLInputElement, picker: Element): void => {
+    if (!field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+    const pen = document.createElement('canvas').getContext('2d');
+    if (!pen) return;
+    pen.font = style(field).font;
+    const text = picker.querySelector('.ep-picker-field__popover--time') ? widestTime : widestDay;
+    if (pen.measureText(text).width > roomOf(field) + 1) note({ kind: 'cut', box: `${pathOf(field)} in ${picker.querySelector('ion-input')?.getAttribute('data-testid')}`, text });
+  };
   const measureValue = (field: HTMLInputElement | HTMLTextAreaElement): void => {
+    const picker = field.closest('.ep-picker-field');
+    if (picker && field instanceof HTMLInputElement) return measureMoment(field, picker);
     if (!field.value || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     if (field.scrollWidth <= field.clientWidth + 2 && field.scrollHeight <= field.clientHeight + 2) return;
     const kind = whole && field.closest(whole) ? 'cut' : pickerCut(field);

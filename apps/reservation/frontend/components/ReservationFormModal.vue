@@ -438,6 +438,12 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
 }
+/* On the narrowest phones the day takes its own row, as half of one cuts its year, and the last field the last row. */
+@media (max-width: 359px) {
+  .reservation-form__when > :is(:first-child, :last-child) {
+    grid-column: 1 / -1;
+  }
+}
 /* The guest's name alone, when the phone came without it: the whole row. */
 .reservation-form__pair > :only-child {
   grid-column: 1 / -1;

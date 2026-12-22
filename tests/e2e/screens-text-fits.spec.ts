@@ -42,6 +42,7 @@ import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './te
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { type Language, TABLE_ROWS, TABLE_TURN } from './text-fits-table';
 import { visitorCuts } from './text-fits-website';
+import { openSection } from './website-helpers';
 import { addButtons, refuseWrites, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
@@ -70,6 +71,8 @@ const NIGHT_SIZES: readonly Size[] = [SIZES[0], ...[SIZES[1], { label: '820', wi
 
 /** A tablet turned sideways with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */
 const SIDEWAYS_ASSISTANT: Size = { label: '1280-assistant', width: 1280, height: 800, assistant: true };
+/** The sections of the website editor, folded until a person opens them. */
+const WEBSITE_SECTIONS = ['topbar', 'hero', 'about', 'catalog', 'gallery', 'reviews', 'contact', 'location'];
 /** A window one pixel short of the room the website editor needs for its form and its preview side by side. */
 const ONE_SHORT: Size = { label: '1149', width: 1149, height: 800 };
 
@@ -417,6 +420,18 @@ test('the website editor and its preview read their texts whole at the three siz
   const seen = await measured(page, '/website', { sizes: [...SIZES, SIDEWAYS_ASSISTANT, ONE_SHORT], more: previewCuts });
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
+
+for (const language of LANGUAGES) {
+  test(`the website editor with every section unfolded reads its texts whole, in ${language.name} @smoke`, async () => {
+    test.setTimeout(180_000);
+    await turnOnMissing(context, A, ['website'], turnedOn);
+    await speaking(language.code, '/website');
+    await withinTime('closing the assistant before the website editor', assistantClosed(page), STEP_MS);
+    await onDesk('/website');
+    for (const section of WEBSITE_SECTIONS) await withinTime(`unfolding ${section}`, openSection(page, section), STEP_MS);
+    expect((await measured(page, '/website, unfolded')).map(described), 'texts cut').toEqual([]);
+  });
+}
 
 /** How long the window of one «+» may take to measure at its sizes. */
 const WINDOW_MS = 60_000;

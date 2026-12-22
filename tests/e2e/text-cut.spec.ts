@@ -171,6 +171,17 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, `<div class="assistant-md">${box(26, '120 min')}</div>`)).toEqual([]);
   });
 
+  // «9:00 AM» read «9:00 A» in the opening hours of the website, on a phone.
+  test('e2e-text-cut: a date or time field has room for the widest day or time, whatever it holds', async ({ page }) => {
+    const field = (width: number, value: string, kind: 'date' | 'time') =>
+      `<div class="ep-picker-field"><ion-input data-testid="when"><input id="f" readonly value="${value}" style="box-sizing: border-box; width: ${width}px; padding: 0; border: 0; font: 16px Arial"></ion-input><ion-popover class="ep-picker-field__popover--${kind}"></ion-popover></div>`;
+    const cut = (text: string) => [{ kind: 'cut', box: 'input#f in when', text }];
+    expect(await pageOf(page, field(35, '9:00', 'time'))).toEqual(cut('12:00'));
+    expect(await pageOf(page, field(60, '', 'date'))).toEqual(cut('22/12/2026'));
+    expect(await pageOf(page, field(60, '9:00', 'time'))).toEqual([]);
+    expect(await pageOf(page, field(90, '22/12/2026', 'date'))).toEqual([]);
+  });
+
   test('e2e-text-cut: what scrolls, what is hidden on purpose and a folded box are not cut', async ({ page }) => {
     const scroller = `<div style="width: 80px; overflow-x: auto; white-space: nowrap"><span>${LONG}</span></div>`;
     const srOnly = `<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">${LONG}</span>`;
