@@ -94,7 +94,7 @@ function change(patch: Partial<AskStep>): void {
       :error-text="error('hours')"
       @update:model-value="change({ hours: serverWhole($event) as number })"
     />
-    <div class="flow-ask__pair">
+    <div class="flow-pair">
       <IonSelect
         :data-testid="`flow-ask-onno-${id}`"
         :value="step.on_no"
@@ -147,15 +147,5 @@ function change(patch: Partial<AskStep>): void {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-}
-.flow-ask__pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.5rem;
-}
-@media (max-width: 480px) {
-  .flow-ask__pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 </style>
