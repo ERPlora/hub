@@ -4,7 +4,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { login } from './login';
-import { shown } from './page-on-view';
+import { FLEET_SIZES, shown } from './page-on-view';
 import { cleanPricing, dialog, newList, stamp } from './pricing-helpers';
 import { psql } from './psql';
 import { A } from './stack';
@@ -32,30 +32,29 @@ async function openList(page: Page, id: string): Promise<void> {
   await expect(shown(page).locator('[data-testid=pricing-detail-summary]')).toBeVisible();
 }
 
+/** «Delete» in the bar, or in its «⋮» where the bar folds its actions (a phone, a tablet upright), then confirmed. */
 async function confirmDelete(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=pricing-detail-delete]').click();
+  const more = shown(page).locator('[data-testid=topbar-more]');
+  if (await more.isVisible()) {
+    await more.click();
+    await page.locator('[data-testid=topbar-more-menu] [data-testid=pricing-detail-delete]').click();
+  } else {
+    await shown(page).locator('[data-testid=pricing-detail-delete]').click();
+  }
   await expect(dialog(page, 'pricing-list-delete')).toBeVisible();
   await page.locator('[data-testid=pricing-list-delete-submit]').click();
 }
 
-for (const width of [375, 820, 1440]) {
-  test(`At ${width}, PRICING-F16: deleted from its detail, back to Price Lists without «This price list does not exist»`, async ({ page }) => {
+for (const size of FLEET_SIZES) {
+  test(`At ${size.width}, PRICING-F16: deleted from its detail, back to Price Lists without «This price list does not exist»`, async ({ page }) => {
     // flow: PRICING-F16
-    await page.setViewportSize({ width, height: width === 375 ? 667 : width === 820 ? 1180 : 900 });
+    await page.setViewportSize(size);
     const s = stamp();
     await login(page, A, '/pricing/lists');
-    const list = await newList(page, s, `DEL${width}`);
+    const list = await newList(page, s, `DEL${size.width}`);
     await openList(page, list.id);
     const saidGone = await watchForGone(page);
-    if (width === 375) {
-      // On a phone the bar's actions go to its «⋮».
-      await shown(page).locator('[data-testid=topbar-more]').click();
-      await page.locator('[data-testid=topbar-more-menu] [data-testid=pricing-detail-delete]').click();
-      await expect(dialog(page, 'pricing-list-delete')).toBeVisible();
-      await page.locator('[data-testid=pricing-list-delete-submit]').click();
-    } else {
-      await confirmDelete(page);
-    }
+    await confirmDelete(page);
     await expect(page).toHaveURL(`${A}/pricing/lists`);
     await expect(shown(page).locator('[data-testid=pricing-lists-row]', { hasText: list.code })).toHaveCount(0);
     // The way back and the live notice are both over well within this.

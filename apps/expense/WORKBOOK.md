@@ -364,7 +364,7 @@ Pasos:
 1. En la revisión de un gasto sin confirmar, pulsa «Descartar»: sale «¿Descartar este gasto y su
    documento?».
 2. Pulsa «Descartar» para confirmar («Cancelar» no borra nada). Vuelves a la lista y el gasto ya no
-   está.
+   está, sin que la revisión llegue a decir que no se pudo cargar.
 Entra: un gasto «Leyendo» o «Por revisar».
 Sale: el gasto y su documento, borrados; Gastos avisa (`expense.expense.discarded`). Si se estaba
 leyendo, la lectura que llegue después no hace nada.

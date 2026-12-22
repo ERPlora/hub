@@ -575,7 +575,7 @@ service an earlier recovery brought back before this rule does not keep it, and 
 Involved: BASE-F114, INVENTORY-F01, INVENTORY-F34, PRICING-F07, PRICING-F14, SERVICE-F01
 
 ### PRICING-F16 Delete a price list
-<!-- from WORKBOOK.md sha256:32b588f138d2 -->
+<!-- from WORKBOOK.md sha256:fe797c22adf9 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists, Price list (detail)
@@ -584,7 +584,7 @@ Steps:
    deactivated one.
    It is not offered on the general price list.
 2. Confirm "VIP members disappears with all its prices. Sales already made do not change.".
-3. From the detail, deleting it goes back to **Price Lists**.
+3. From the detail, deleting it goes back to **Price Lists**, without the detail ever saying "This price list does not exist".
 In: the price list, by its id, its code or its name.
 Out: the price list deleted with all its prices, in a single operation, and `pricing.price_list.deleted` (with `id` and
 `code`). Its code is free for a new price list. Sales already made do not change: Sales keeps the price on its line
