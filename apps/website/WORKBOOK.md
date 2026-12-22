@@ -314,10 +314,12 @@ Pasos:
    de un móvil; **Recargar la vista previa** la vuelve a pedir y se recarga sola tras cada guardado.
 Entra: el borrador guardado.
 Sale: el borrador pintado por el mismo código que la página pública, con el diseño, los colores y el catálogo de ese
-momento; los enlaces no se siguen y los buscadores no la indexan. Sin reseñas guardadas, dice dónde saldrán.
+momento y lo que ponen en ella las otras apps del negocio: «Nuestros menús», **Reservar** (también el primer botón de
+la portada) y «Chat» con su botón redondo, cuando la página pública los lleva (WEBSITE-F10). Los enlaces no se siguen
+(el botón del chat tampoco abre su ventana) y los buscadores no la indexan. Sin reseñas guardadas, dice dónde saldrán.
 Si falla: mientras llega, su indicador; si no llega, «No se pudo cargar la página web» con **Recargar la vista
 previa**.
-Implicados: WEBSITE-F01, WEBSITE-F02, WEBSITE-F05, WEBSITE-F12
+Implicados: WEBSITE-F01, WEBSITE-F02, WEBSITE-F05, WEBSITE-F10, WEBSITE-F12
 
 ### WEBSITE-F07 Publicar
 Estado: hecho (servidor, pantalla y e2e)

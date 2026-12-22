@@ -8,6 +8,7 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -37,6 +38,7 @@ async function kept(context: BrowserContext, id: string): Promise<Kept['steps']>
 async function typeAndSave(page: Page, testid: string, amount: string): Promise<Locator> {
   const field = shown(page).locator(`[data-testid=${testid}]`);
   await field.locator('input').fill(amount);
+  await afterADoubleTap(page);
   await shown(page).locator('[data-testid=flow-editor-save]').click();
   return field;
 }
@@ -64,6 +66,7 @@ for (const viewport of VIEWPORTS) {
 
       await hours.locator('input').fill('6');
       await expect(hours.locator('.error-text')).toBeHidden();
+      await afterADoubleTap(page);
       await shown(page).locator('[data-testid=flow-editor-save]').click();
       await expect(notice).toHaveText('Guardada.');
       expect((await kept(context, id))[0].hours).toBe(6);

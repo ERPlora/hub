@@ -137,6 +137,7 @@
       "reject": {
         "title": "¿Rechazar el pedido de la mesa {number}?",
         "message": "No entra nada de él en la cuenta de la mesa ni en cocina.",
+        "messageAhead": "No se abre ninguna cuenta ni va nada a cocina. El cliente lo verá rechazado.",
         "confirm": "Rechazar",
         "titleDeletedTable": "¿Rechazar el pedido de una mesa borrada?",
         "titlePickup": "¿Rechazar el encargo de {name}?",

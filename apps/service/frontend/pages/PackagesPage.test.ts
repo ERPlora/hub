@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { askToDelete, confirmDeletion } from '../../../../base/frontend/__tests__/table-delete';
+import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
 import { business, click, EMPLOYEE, flush, MANAGER, type MountOptions, mountService, page, POLISH } from '../__tests__/mount-service';
 import { pkg } from '../__tests__/package';
 import GrantsSheet from '../components/GrantsSheet.vue';
@@ -152,6 +153,13 @@ describe('PackagesPage', () => {
     const s = await setup();
     await click(s.inDoc('service-packages-orphans-open'));
     expect(s.wrapper.findComponent(OrphansSheet).props('open')).toBe(true);
+  });
+
+  it('«Vouchers with no customer» is out of the page while closed, and leaves only once its sheet has closed', async () => {
+    const s = await setup();
+    expect(s.wrapper.findComponent(OrphansSheet).exists()).toBe(false);
+    await click(s.inDoc('service-packages-orphans-open'));
+    await expectClosedBeforeLeaving(s.wrapper, OrphansSheet, () => click(s.inDoc('service-orphans-close')));
   });
 
   it('a manager edits and sees the orphans but does not delete; an employee only looks', async () => {

@@ -158,8 +158,8 @@ def test_seating_a_reserved_table_spends_its_reservation_but_not_a_later_one(roo
     seat(table)
     near.refresh_from_db()
     later.refresh_from_db()
-    assert (near.status, near.label) == ("consumed", "")
-    assert (later.status, later.label) == ("held", "Luis")
+    assert (near.status, near.label, near.spent_by) == ("consumed", "", TableSession.objects.get(table=table))
+    assert (later.status, later.label, later.spent_by) == ("held", "Luis", None)
 
 
 def test_seating_without_saying_the_reservation_spends_every_hold_painting_the_table(room):

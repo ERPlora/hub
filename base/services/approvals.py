@@ -95,7 +95,7 @@ def approval_approve(ctx: OperationContext, data: ApprovalIn) -> dict:
             code="base.approver_cannot",
         )
     token = approval_rules.new_token()
-    approver_name = queries.people.face_name(approver)
+    approver_name = queries.people.face_in(ctx.scope, approver)
     approval = Approval.objects.create(
         operation=op.name,
         permission=op.permission,

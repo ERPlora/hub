@@ -76,6 +76,17 @@ describe('SettingsCard', () => {
     expect(s.find('cash-register-settings-save-error').text()).toContain('Could not save the settings.');
   });
 
+  it('what a refused save says goes as soon as a setting changes', async () => {
+    const s = await setup();
+    await s.result(OP, FACTORY);
+    await ionToggle(s.field('allow_negative_balance'), true);
+    s.answer(409, { error: { code: 'base.hub_busy', message: 'The business is busy. Try again.' } });
+    await click(s.inDoc('cash-register-settings-save'));
+    expect(s.find('cash-register-settings-save-error').exists()).toBe(true);
+    await ionToggle(s.field('allow_negative_balance'), false);
+    expect(s.find('cash-register-settings-save-error').exists()).toBe(false);
+  });
+
   it('a failed read shows no values and offers to retry', async () => {
     const s = await setup();
     s.net.lastStream().push(errorFrame(s.subId(OP), 'internal_error'));

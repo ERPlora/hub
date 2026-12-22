@@ -14,7 +14,7 @@ from django.utils.translation import pgettext
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
-from apps.website import app_pages, booking_link, chat_button, menu_link
+from apps.website import booking_link, chat_button, menu_link, other_pages
 from apps.website.look import COLOUR_ROLES, LETTERS, LookOut
 from apps.website.palettes import resolve
 from apps.website.queries.editor import shown_reviews
@@ -50,10 +50,9 @@ def _links(ctx: OperationContext, site) -> dict:
     chat's page: only the website itself opens it in a window."""
     published = site.published_content
     reviews = shown_reviews(ctx.scope.key, published["content"], site.reviews_snapshot)
+    pages = other_pages.links(ctx.scope)
     with translation.override(ctx.language):
-        menus = menu_link.view(app_pages.address(menu_link.PAGE, ctx.scope))
-        book = booking_link.view(app_pages.address(booking_link.PAGE, ctx.scope))
-        chat = _chat_link(app_pages.address(chat_button.PAGE, ctx.scope))
+        menus, book, chat = menu_link.view(pages["menus"]), booking_link.view(pages["book"]), _chat_link(pages["chat"])
         sections = section_links(published["content"], published.get("catalog"), business_currency(ctx.scope), reviews)
         login = {"href": f"/{LOGIN_PATH}", "label": pgettext("website", "Log in")}
     return {

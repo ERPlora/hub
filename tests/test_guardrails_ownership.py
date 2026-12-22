@@ -57,6 +57,10 @@ UNSCOPED_READS: dict[tuple[str, str], tuple[str, str]] = {
         PUBLIC_BY_CODE,
         "The page where the customer asks for the full invoice of their ticket, opened by the code signed on it.",
     ),
+    ("apps/cash_register/queries/lines.py", "document_numbers"): (
+        PART_OF_THE_WORK,
+        "The number of the ticket or invoice of each sale a register session already lists, to name its line by it.",
+    ),
     ("apps/cash_register/queries/lines.py", "sale_lines"): (
         PART_OF_THE_WORK,
         "The tenders of the sales charged and voided while a register session was open: the session's takings.",

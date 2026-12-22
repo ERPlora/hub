@@ -1,5 +1,5 @@
 // The charge sheet the till opens with «Charge» (WORKBOOK «Pantallas · Cobro»):
-//   <CheckoutSheet v-model:open="charging" :order-id :line-ids :order-version :customer :staff-id @charged />
+//   <CheckoutSheet v-model:open="charging" :order-id :line-ids :order-version :customer :staff-id @charged @done />
 // A sheet over the till; nothing is read while it is closed; each opening is a new attempt (its own key);
 // the ✕, the backdrop and Escape close it, never while charging; a charge closes it and hands the sale
 // to the till (also when the lost answer's lookup found it).
@@ -107,6 +107,23 @@ describe('CheckoutSheet', () => {
     expect(s.panel().exists()).toBe(false);
     await s.clock.advance(2000);
     expect(s.subscribed()).toEqual([]);
+  });
+
+  it('once charged it stays on the check it charged, whatever the till shows now, until it is done; the next opening takes the till’s', async () => {
+    const s = await setup();
+    await s.open();
+    const charged = { ...s.panel().props() };
+    s.panel().vm.$emit('charged', SALE, []);
+    await s.wrapper.setProps({ orderId: '', orderVersion: 0, lineIds: ['l9'], staffId: 's-bea' });
+    expect(s.wrapper.emitted('charged')).toEqual([[SALE, []]]);
+    expect([s.panel().props(), s.wrapper.emitted('update:open')]).toEqual([charged, undefined]);
+
+    s.panel().vm.$emit('done', SALE);
+    await flush();
+    expect([s.wrapper.emitted('done'), s.wrapper.emitted('update:open')?.at(-1)]).toEqual([[[SALE]], [false]]);
+    await s.wrapper.setProps({ orderId: 'o2', orderVersion: 1, lineIds: [] });
+    await s.open();
+    expect(s.panel().props()).toMatchObject({ orderId: 'o2', orderVersion: 1, lineIds: [], staffId: 's-bea' });
   });
 
   it('each opening is a new attempt, with a key of its own', async () => {

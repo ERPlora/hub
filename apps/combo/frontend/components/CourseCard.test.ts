@@ -231,6 +231,22 @@ describe('CourseCard: adding and editing a choice', () => {
     expect([s.picker().props('errorText'), s.el('combo-course-g1-delta').errorText || '']).toEqual([product, '']);
   });
 
+  it('a refusal of no field goes from the course as soon as the supplement or the product changes', async () => {
+    const s = await setup();
+    const busy = 'The business is busy. Try again.';
+    s.answer(409, { error: { code: 'base.hub_busy', message: busy } });
+    s.picker().vm.$emit('update:modelValue', { id: 'p9', label: 'Sole' });
+    await click(s.el('combo-course-g1-save'));
+    expect(s.el('combo-course-g1-error').textContent).toContain(busy);
+    await ionValue(s.el('combo-course-g1-delta'), '2', 'ionInput');
+    expect(s.inDoc('combo-course-g1-error')).toBeNull();
+    await click(s.el('combo-course-g1-save'));
+    expect(s.el('combo-course-g1-error').textContent).toContain(busy);
+    s.picker().vm.$emit('update:modelValue', { id: 'p8', label: 'Hake' });
+    await click(document.body);
+    expect(s.inDoc('combo-course-g1-error')).toBeNull();
+  });
+
   it('editing a choice keeps its place and sends only what changed', async () => {
     const s = await setup();
     await click(s.el('combo-choice-o1-edit'));

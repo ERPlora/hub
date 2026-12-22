@@ -167,6 +167,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
     :cancel-label="$t('invoice.cancel')"
     :pending="command.pending.value"
     :error="error"
+    :ranges="[['code', 'year', 'prefix', 'format']]"
     :submit-disabled="!editing && !form.code.trim()"
     @submit="save"
   >

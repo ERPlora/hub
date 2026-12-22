@@ -346,6 +346,19 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     expect(s.wrapper.findComponent(CustomerForm).props('errors')).toEqual({ email: 'Enter a valid email address.' });
   });
 
+  it('a refusal of no field is said over the form until something is typed (CUSTOMER-F04)', async () => {
+    const s = await setup();
+    await s.show(DETAIL);
+    await s.click('customer-detail-edit');
+    s.net.onApi(() => refusal(409, 'base.hub_busy', 'The business is busy. Try again.'));
+    await s.wrapper.get('[data-testid="customer-edit-form"]').trigger('submit');
+    await flush();
+    expect(s.testid('customer-edit-error').text()).toContain('The business is busy. Try again.');
+    document.querySelector('[data-testid="customer-form-phone"]')!.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect(s.testid('customer-edit-error').exists()).toBe(false);
+  });
+
   it('a number field holding no number is told under it and nothing is sent; «1,5» goes as the server reads it, «1.5»', async () => {
     const s = await setup();
     const visits = { field_id: 'f4', name: 'Visits', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '' } as const;

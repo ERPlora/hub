@@ -17,7 +17,7 @@ Para qué: montar automatizaciones desde la galería, desde cero o pidiéndosela
 2. FLOW-F08 — la guía.
 3. FLOW-F02 — las automatizaciones, buscadas y ordenadas; una, abierta desde el enlace que se copió de ella.
 4. FLOW-F04 — una automatización desde una tarjeta de la galería.
-5. FLOW-F05 — se llega a una tarjeta desde otra pantalla.
+5. FLOW-F05 — se llega a una tarjeta desde un enlace guardado.
 6. FLOW-F09 — una automatización desde cero: felicitar a los clientes por su cumpleaños.
 7. FLOW-F10 — arranca cada día a las 10:00.
 8. FLOW-F11 — sus pasos, en orden.
