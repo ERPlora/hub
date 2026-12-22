@@ -147,7 +147,7 @@ Error: the message and "Retry"; a failure of a row action shows in a notice that
 inside the form.
 
 **Reservation form** ("New reservation" / "Edit reservation"): Customer (the Customers search box, by
-name or phone, with "+ New customer"), Guest (the name), Phone, Email, Date, Time, Party, Duration (min),
+name or phone, with "+ New customer"), Name, Phone, Email, Date, Time, Party, Duration (min),
 Table (the free ones at that time, with their capacity and their zone; the ones that do not fit the party,
 flagged), Booked through (Phone, In person), Guest notes and Internal notes. A reservation already seated,
 completed, cancelled or not shown only changes its notes, and says so on top; a cancelled one, also with its
@@ -166,7 +166,7 @@ reservation with their details, and "Remove" takes them off the list.
 Menu **Reservations → Waitlist**. Table, in the order in which they were added (by day and preferred
 time): Guest, Date, Pref. time, Phone (as in Customers, only for whoever sees the customers' contact details),
 Party, Contacted, Status (Waiting, Converted); search box and filters (date, contacted, converted), and on a narrow
-screen what does not fit when the row opens, as in Reservations. Main action **"Add guest"** (Customer, Guest, Phone,
+screen what does not fit when the row opens, as in Reservations. Main action **"Add guest"** (Customer, Name, Phone,
 Date, Time, Party, Notes → "Add to waitlist"); per row "Contacted", "Convert" and "Remove". Empty:
 "Waitlist is empty.". Loading: "Loading…". Error: the table's message with "Retry".
 
