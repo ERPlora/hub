@@ -120,7 +120,8 @@ Menú **Reservas → Reservas**. Arriba, la **barra del día**: «Día anterior�
 «Hoy» cuando se está en otro día; el día en letra; y tres cifras: **cubiertos** (personas que vienen,
 sin canceladas ni no presentadas), **reservas** y **próxima franja** (la primera que no ha terminado,
 con cuántas reservas quedan «libres» o «Lleno»; o «No queda servicio hoy», «Sin servicio este día»,
-«Cerrado este día»). «Hoy» es el del reloj del negocio, no el del dispositivo.
+«Cerrado este día»). «Hoy» es el del reloj del negocio, no el del dispositivo. El día va en la dirección, como la
+búsqueda y los filtros: al recargar, volver atrás o abrir el enlace sale el mismo.
 
 Debajo, la tabla del día por hora: Cliente, Fecha, Hora, Teléfono (como en Clientes: el prefijo del país
 y las cifras en grupos), Pax, Mesa, Estado (una cancelada dice al lado por qué: «Motivo: …» con lo que se

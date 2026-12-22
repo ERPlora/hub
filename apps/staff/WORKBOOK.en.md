@@ -409,13 +409,14 @@ refused whole.
 Involved: none
 
 ### STAFF-F08 See my own record and my time off
-<!-- from WORKBOOK.md sha256:7a11a1fe8362 -->
+<!-- from WORKBOOK.md sha256:ae19cb55d4f1 -->
 Status: done (server and screen)
 Actor: employee (and any person with a linked record), assistant
 Screen: Staff (own view), Time Off
 Steps:
 1. A person with their account linked to their record taps **My record** in **Staff**, or opens **Time Off**, which
-   opens on **My time off** if they cannot see the reason of the rest of the team's.
+   opens on **My time off** if they cannot see the reason of the rest of the team's. "All" or "My time off" goes in
+   the address: on reloading, going back or opening the link it stays the same.
 2. In **My record** they see their record with **their own** rate and commission (without the HR notes) and their
    own email and phone, even if they do not see the rest of the team's contact details; in **My time off**, their time
    off with its reason, and on tapping one, the time off with its reason, its notes and who approved it, in a window
@@ -613,7 +614,7 @@ is away today could not be loaded" in its place (on the **Home**, "Unavailable")
 Involved: none
 
 ### STAFF-F21 Give each professional's rate and commission
-<!-- from WORKBOOK.md sha256:bf44b7507bac -->
+<!-- from WORKBOOK.md sha256:fa49eed3c51f -->
 Status: done (server and screen)
 Actor: owner, administrator, manager (the whole team); employee (their own row of Commissions)
 Screen: Staff (Rate/h column and form), Commissions
@@ -630,7 +631,8 @@ Steps:
    due to them (sold × commission ÷ 100, rounded to the smallest unit of the business's currency, the cent
    in euros, only once per person; half a unit rounds up). At the top, the total sold and the total of
    commissions.
-4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To".
+4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To". The
+   period, with its days, goes in the address: on reloading, going back or opening the link it stays the same.
 5. It counts what was attributed to each person in Sales: the line they did (an appointment's, to the
    appointment's professional) or, if the line does not say who, whoever served the check. With «Me» at
    the till, that is whoever was signed in, if their account has a record in Staff; otherwise that sale

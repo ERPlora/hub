@@ -41,6 +41,9 @@ export const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[ari
 /** What the page on screen marks with this `data-testid`. */
 export const testid = (page: Page, id: string): Locator => shown(page).locator(`[data-testid="${id}"]`);
 
+/** What a selector of Ionic has chosen: its popover and its segment keep it in `value`. */
+export const chosen = (selector: Locator): Promise<unknown> => selector.evaluate((element) => (element as HTMLElement & { value?: unknown }).value);
+
 /** How many times `scrolledTo` looks again for an element the page painted again while it scrolled to it. */
 const SCROLL_REPAINTS = 10;
 

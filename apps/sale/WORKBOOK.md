@@ -1153,7 +1153,8 @@ Actor: empleado (el historial y las cifras de sus ventas), responsable (los de t
 Pantalla: Ventas
 Pasos:
 1. Abre **Ventas / TPV → Ventas**. Arriba, el periodo («Hoy» por defecto, «7 días», «30 días»,
-   «Todo»), contado en el día del negocio.
+   «Todo»), contado en el día del negocio. El periodo elegido va en la dirección, como la búsqueda y los
+   filtros: al recargar, volver atrás o abrir el enlace sigue el mismo.
 2. Las cifras del periodo: «Tiques», «Ingresos», «Tique medio», «IVA», «Descuentos» y «Anuladas».
    «Ingresos» e «IVA» ya restan lo devuelto, y también la base imponible que da el asistente: el
    impuesto y la base de una devolución son los que restó su factura rectificativa, los mismos que restan

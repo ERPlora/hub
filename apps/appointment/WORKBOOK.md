@@ -102,7 +102,8 @@ esperan tu confirmación, sean del día que sean.
 Una barra con el día (‹ fecha › y **Hoy**, y el botón del calendario para saltar a una fecha), **Filtrar por estado**
 (el elegido va en la dirección: al recargar o abrir el enlace sigue puesto), el aviso **N por confirmar** cuando hay
 reservas de clientas pendientes, y el conmutador **Lista · Por profesional · Periódicas** (en el móvil, solo iconos).
-En **Lista** y en **Por profesional**, además, **Día · Semana**.
+En **Lista** y en **Por profesional**, además, **Día · Semana**. El día, la vista y **Día · Semana** también van en la
+dirección.
 
 - **Lista**: columnas Hora, Nº, Cliente, Servicio, Profesional y Estado, buscador «Buscar cliente,
   servicio…» (busca también el número y el profesional) y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
