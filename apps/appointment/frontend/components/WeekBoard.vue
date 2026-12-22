@@ -51,7 +51,15 @@ const cells = computed(() => {
   return out;
 });
 
-const bookLabel = (staff: string, day: string): string => t('appointment.grid.dayBook', { staff, day: formatDayMonth(day, locale.value) });
+type Lane = (typeof lanes.value)[number];
+
+/** Unassigned, and whoever takes no bookings, hand the new appointment no professional: it is picked in the form. */
+const bookable = (lane: Lane): boolean => lane.takes && lane.staffId !== null;
+
+function bookLabel(lane: Lane, day: string): string {
+  const spoken = formatDayMonth(day, locale.value);
+  return bookable(lane) ? t('appointment.grid.dayBook', { staff: lane.name, day: spoken }) : t('appointment.grid.dayBookNoStaff', { day: spoken });
+}
 
 const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row, props.now);
 
@@ -73,9 +81,9 @@ const { onPointerDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onCl
   open: (row) => emit('open', row),
 });
 
-function book(lane: { staffId: string | null; name: string; takes: boolean }, day: string): void {
-  const bookable = lane.takes && lane.staffId !== null;
-  emit('slot', { staffId: bookable ? lane.staffId : null, staffName: bookable ? lane.name : '', day });
+function book(lane: Lane, day: string): void {
+  const named = bookable(lane);
+  emit('slot', { staffId: named ? lane.staffId : null, staffName: named ? lane.name : '', day });
 }
 </script>
 
@@ -143,8 +151,8 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
               type="button"
               class="week-board__book"
               data-testid="appointment-week-book"
-              :aria-label="bookLabel(lane.name, day)"
-              :title="bookLabel(lane.name, day)"
+              :aria-label="bookLabel(lane, day)"
+              :title="bookLabel(lane, day)"
               @click="book(lane, day)"
             >
               <HubIcon name="ion:add-outline" />

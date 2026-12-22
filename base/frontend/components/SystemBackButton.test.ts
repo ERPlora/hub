@@ -5,6 +5,7 @@
 // closes it: the panel is no Ionic overlay, so nothing else would (BASE-F92). The browser's own Back with a window open
 // closes the window (`lib/browser-back.test.ts`, hub#3912): taken on the shell's router, let go with the component.
 import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
+import { askSystemBack } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, memoryStorage, mountBase } from '../__tests__/mount-base';
@@ -100,6 +101,16 @@ describe('SystemBackButton (the installed app\'s Back button)', () => {
 
     expect(useAssistant().state.open).toBe(false);
     expect(app.invoke).not.toHaveBeenCalledWith('plugin:erplora-android|leave_app');
+  });
+
+  it('the browser\'s own Back leaves the assistant\'s panel open beside the screen', async () => {
+    installAssistant(createAssistant({ storage: memoryStorage(), openStorage: memoryStorage(), post: async () => undefined }));
+    await mountBase(SystemBackButton, { path: '/' });
+    useAssistant().setOpen(true);
+    await flush();
+
+    expect(askSystemBack({ from: 'browser' })).toBe(false);
+    expect(useAssistant().state.open).toBe(true);
   });
 
   it('lets go of the button when it goes (the person signs out)', async () => {
