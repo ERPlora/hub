@@ -812,7 +812,9 @@ Pasos:
 4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
    «Aparcarla y abrir», «Eliminarla y abrir» o «Cancelar». La cuenta de una mesa no pregunta nada: sigue
    en su mesa y se abre la otra.
-5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta.
+5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta. Si otra persona la cobró
+   o la cerró mientras tanto, avisa «Esa cuenta se ha cerrado en otro dispositivo: la pantalla empieza una
+   nueva.», y la nueva empieza vacía, también de cliente.
 Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19); mientras está en pantalla, el cliente que
 se le pone o se le quita desde otro sitio (la ventana de su mesa en el plano de sala, otro dispositivo) cambia
 en ella al momento (TABLE-F32).

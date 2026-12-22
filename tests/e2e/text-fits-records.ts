@@ -1,14 +1,17 @@
-// The sheets of a record, the email inbox and the notice of an upload, for screens-text-fits.spec.ts: what opens with a
-// press on a row, only with an account connected or only after something is done, filled through each app's own API
-// with names as long as real ones, and how the seed takes them away. A sheet's title is the record's name, and often the
-// only place of the sheet that says it, as the notice is the only one that says why a file was refused.
-import { type BrowserContext, type Page } from '@playwright/test';
+// The sheets of a record, the till with a check, the email inbox and the notice of an upload, for
+// screens-text-fits.spec.ts: what opens with a press on a row, only with an account connected or only after something is
+// done, filled through each app's own API with names as long as real ones, and how the seed takes them away. A sheet's
+// title is the record's name, and often the only place of the sheet that says it, as the notice is the only one that
+// says why a file was refused.
+import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { upload } from './base-files-helpers';
 import { api } from './hub-api';
 import { connectAccount, fakeMailUp, forgetAccounts } from './email-inbox-helpers';
+import { cleanInventory, createProduct } from './inventory-helpers';
 import { shown } from './page-on-view';
 import { psql } from './psql';
+import { tillReady } from './sale-helpers';
 import { post, rowAction } from './service-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
@@ -35,6 +38,9 @@ const PACKAGE = 'Bono de cinco cortes con lavado, peinado y tratamiento';
 /** One of the mailboxes of the run's fake mail servers. */
 const MAILBOX = 'citas@salon.example';
 
+/** What the till's check holds. */
+const DISH = { name: 'E2E Ración de croquetas caseras de jamón', sku: 'E2E-TEXT-FITS-DISH', price: 1250, tax_category_key: 'restaurant.food' };
+
 /** A folder of Files with one file in it: uploaded again with a program beside it, one is renamed and one refused. */
 const FOLDER = 'Albaranes del proveedor de toldos';
 const NOTE = { name: 'albaran-de-la-terraza-cubierta.txt', mimeType: 'text/plain', buffer: Buffer.from('12 toldos') };
@@ -54,6 +60,14 @@ async function uploadWithARefusal(page: Page): Promise<void> {
   await toastSaying(page, PROGRAM.name).focus();
 }
 
+/** The dish `id` twice on the till's check. On a phone the check is behind the cart button, which says its total and how
+ *  many items it holds. */
+const checkOfTwo = (id: string) => async (page: Page): Promise<void> => {
+  await tillReady(page);
+  for (let tap = 0; tap < 2; tap++) await shown(page).locator(`[data-testid=pos-product-${id}]`).click();
+  await expect(shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: DISH.name }).first()).toContainText('25,00');
+};
+
 /** Takes away what `seedRecords` puts, also what a run that fell left behind. */
 export async function removeRecords(context: BrowserContext): Promise<void> {
   const packages = `select id from service_package where name = '${PACKAGE}'`;
@@ -65,8 +79,13 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
       `delete from service_packageitem where package_id in (${packages})`,
       `delete from service_package where id in (${packages})`,
       `delete from service_service where name = '${SERVICE}'`,
+      // Only the till's check: `cleanSales` would take the seed's invoice too, which the walks after this one measure.
+      `create temp table text_fits_checks as select distinct order_id as id from sale_orderline where sku = '${DISH.sku}'`,
+      'delete from sale_orderline where order_id in (select id from text_fits_checks)',
+      'delete from sale_order where id in (select id from text_fits_checks)',
     ].join('; '),
   );
+  cleanInventory();
   await forgetAccounts(context);
   await api(context, A, 'POST', '/files/delete', { path: FOLDER });
 }
@@ -81,6 +100,7 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
   const group = await post<{ id: string }>(context, '/modifier/groups', { name: GROUP });
   const service = await post<{ id: string }>(context, '/service/services', { name: SERVICE, price: 9500, tax_category_key: 'service.generic' });
   const voucher = await post<{ id: string }>(context, '/service/packages', { name: PACKAGE, max_uses: 5, items: [{ service_id: service.id }] });
+  const dish = await createProduct(context, DISH);
   await connectAccount(context, MAILBOX);
   await post(context, '/files/folder', { parent: '', name: FOLDER }, 200);
   const sheet = (of: string, address: string, says: string, open: RecordScreen['open']): RecordScreen => ({
@@ -95,6 +115,7 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
     sheet('a project', '/task/projects', PROJECT, openRow('task-projects', project.id)),
     sheet('a group of extras', '/modifier/groups', GROUP, openRow('modifier-groups', group.id)),
     sheet('the sales of a voucher', '/service/packages', PACKAGE, (page) => rowAction(page, 'service-packages', voucher.id, 'grants')),
+    { screen: 'the till with a check', address: '/sale/pos', open: checkOfTwo(dish.id) },
     { screen: 'email inbox', address: '/email_inbox/inbox', whole: '[data-testid=email-inbox-search]' },
     {
       screen: 'notice of an upload',

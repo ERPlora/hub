@@ -123,7 +123,7 @@ def test_the_check_of_sales_keeps_its_copy(delivering, dishes):
     run("online_order.order.accept", {"id": str(deliver(dish(dishes["croquettes"], 2)).id)}, employee())
     react(erase_in_customers(Order.objects.get().customer_id))
     delivery = Check.objects.get().lines.order_by("position").last()
-    assert delivery.notes == f"{ADDRESS} · 28001 · +34600111222"
+    assert delivery.notes == f"{ADDRESS} · 28001 · +34 600 111 222"
 
 
 def test_another_business_s_orders_keep_theirs(delivering, dishes, hub_b):
