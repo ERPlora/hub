@@ -4,7 +4,7 @@
 // own, signed up on the SaaS's screens: a PIN in the hubs `a` or `b` would change every other spec's way in.
 import { expect, type Page, test } from '@playwright/test';
 
-import { openUserCard, pressPin } from './access-door';
+import { entersChoosingPin, openUserCard, pressPin } from './access-door';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -50,13 +50,7 @@ test.beforeAll(async ({ browser }) => {
   // The till is the employee's: they enter after the owner (one device at a time on the Free plan, asked first) and are
   // asked for a PIN of their own.
   till = employee.page;
-  await till.goto(`${origin}/`);
-  await till.getByTestId('entry-hold-submit').click({ timeout: 30_000 });
-  await expect(till).toHaveURL(`${origin}/pin/setup?next=%2F`, { timeout: 30_000 });
-  await pressPin(till, EMPLOYEE_PIN);
-  await expect(shown(till).getByTestId('pin-setup-step')).toHaveText('Confirm your PIN');
-  await pressPin(till, EMPLOYEE_PIN);
-  await expect(till).toHaveURL(`${origin}/`);
+  await entersChoosingPin(till, origin, EMPLOYEE_PIN);
 });
 
 test.afterAll(async () => {
