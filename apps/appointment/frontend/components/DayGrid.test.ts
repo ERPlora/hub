@@ -56,8 +56,9 @@ function layColumnsOut(): void {
   });
 }
 
-async function setup(appointments: AppointmentRow[] = [], props: Record<string, unknown> = {}) {
+async function setup(appointments: AppointmentRow[] = [], props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const m = await mountAppointment(DayGrid, {
+    locale,
     props: {
       day: '2026-10-19',
       zone: 'Europe/Madrid',
@@ -117,6 +118,12 @@ describe('DayGrid', () => {
     const hours = s.wrapper.findAll('[data-testid="appointment-grid-hour"]');
     expect(hours.map((h) => h.text())).toHaveLength(12);
     expect(hours[0].attributes('style')).toContain('height: 120px');
+  });
+
+  it('a screen reader hears the day of the grid as a date of the reader’s language, never the raw 2026-10-19', async () => {
+    const nameIn = async (locale: 'en' | 'es') => (await setup([], {}, locale)).find('appointment-grid-scroller').attributes('aria-label');
+    expect(await nameIn('es')).toBe('Agenda del lunes, 19 de octubre de 2026');
+    expect(await nameIn('en')).toBe('Agenda of Monday, October 19, 2026');
   });
 
   it('a column that keeps no appointment that day is not shown, and no warning either', async () => {
