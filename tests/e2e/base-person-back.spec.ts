@@ -7,11 +7,9 @@ import { expect, test } from '@playwright/test';
 
 import { entersChoosingPin, pressPin } from './access-door';
 import { api } from './hub-api';
-import { login } from './login';
 import { shown } from './page-on-view';
-import { businessOnSaas, joinsAsEmployee, saasPost, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
+import { businessByPin, joinsAsEmployee, saasPost, type SaasBusiness, type SaasOwner } from './saas-owner';
 import { capturedAtEachSize } from './screen';
-import { STACK } from './stack';
 
 const SAAS_STEP = 30_000;
 const OWNER_PIN = '4826';
@@ -24,13 +22,7 @@ let business: SaasBusiness;
 let origin: string;
 
 test.beforeAll(async ({ browser }) => {
-  owner = await signUpOnSaas(browser, 'back-owner');
-  employee = await signUpOnSaas(browser, 'back-employee');
-  business = await businessOnSaas(owner, { name: `Back ${Date.now().toString(36)}`, country: 'ES' });
-  origin = STACK.hub(business.slug);
-  await login(owner.page, origin, '/', owner.credentials);
-  const pin = await api(owner.context, origin, 'POST', '/me/pin', { pin: OWNER_PIN });
-  expect(pin.status, JSON.stringify(pin.data)).toBe(200);
+  ({ owner, employee, business, origin } = await businessByPin(browser, 'back', OWNER_PIN));
 });
 
 test.afterAll(async () => {

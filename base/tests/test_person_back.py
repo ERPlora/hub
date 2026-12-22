@@ -102,6 +102,14 @@ class TestBackInTheBusiness:
         assert pin(client, credential.pk, PIN).status_code == 200
         assert (role_of_ana(), role_of_ana(B)) == ("hub_employee", "hub_manager")
 
+    def test_the_photos_that_come_later_keep_ruling_their_role(self, ana):
+        apply(2, OWNER)
+        apply(3, OWNER, ANA)
+
+        apply(4, OWNER, (ANA_ID, "Ana", "ana@example.com", "hub_manager"))
+
+        assert role_of_ana() == "hub_manager"
+
     def test_they_can_leave_and_come_back_more_than_once(self, client, credential):
         for version in (2, 4):
             apply(version, OWNER)
