@@ -238,6 +238,19 @@ describe('guardrail: an action button whose icon says it alone shows the icon al
     })).toEqual([11, 17, 19, 25, 27]);
   });
 
+  it('reads the name and the state a button gets through v-native-aria, which keeps them on the button Ionic draws inside', () => {
+    const native = [
+      '<template>',
+      '  <div>',
+      '    <ion-fab-button v-native-aria="{ \'aria-label\': label, \'aria-expanded\': String(open) }"><HubIcon name="ion:cart-outline" /><span>{{ total }}</span></ion-fab-button>',
+      '    <IonFabButton v-native-aria="{ \'aria-label\': $t(\'x.new\') }" :title="$t(\'x.new\')"><HubIcon name="ion:add-outline" /></IonFabButton>',
+      '    <IonFabButton v-native-aria="{ \'aria-expanded\': String(open) }" :title="$t(\'x.new\')"><HubIcon name="ion:add-outline" /></IonFabButton>',
+      '  </div>',
+      '</template>',
+    ].join('\n');
+    expect([labelledButtons(native, file), unnamedIconButtons(native, file)]).toEqual([[], [5]]);
+  });
+
   it('no button of base or of an app paints text beside its icon unless it is an exception', async () => {
     expect(await findingsByApp(hubFrontends({ ui: false }), labelledButtons), ICON_ALONE).toEqual({});
   }, NO_CLOCK);
