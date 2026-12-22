@@ -34,7 +34,10 @@ describe('ZoneFormModal', () => {
     await ionValue(f.field('sort_order'), '3', 'ionInput');
     expect(f.field('active')).toBeNull();
     await click(f.field('submit'));
-    expect(f.sent().filter((call) => call.method === 'POST')).toEqual([{ method: 'POST', path: '/api/table/zones', query: {}, body: { name: 'Terrace', description: '', color: 'success', sort_order: 3 } }]);
+    expect(f.sent()).toEqual([
+      { method: 'GET', path: '/api/table/zones', query: { sort: '-sort_order', limit: '1' }, body: undefined },
+      { method: 'POST', path: '/api/table/zones', query: {}, body: { name: 'Terrace', description: '', color: 'success', sort_order: 3 } },
+    ]);
     expect(f.wrapper.emitted('saved')?.[0]?.[0]).toEqual(created);
     expect(f.closed()).toBe(true);
   });
@@ -125,6 +128,17 @@ describe('ZoneFormModal: a new zone comes with the next Order (TABLE-F01)', () =
     await f.wrapper.setProps({ open: true });
     await settle();
     expect(f.field('sort_order').value).toBe('4');
+  });
+
+  it('opened again with the zones not read, the number of the time before is gone', async () => {
+    let answer = () => Response.json(page([LAST]));
+    const f = await form(null, {}, {}, 'en', () => answer());
+    expect(f.field('sort_order').value).toBe('3');
+    await f.wrapper.setProps({ open: false });
+    answer = () => Response.json({}, { status: 500 });
+    await f.wrapper.setProps({ open: true });
+    await settle();
+    expect(f.field('sort_order').value).toBe('');
   });
 
   it('left blank, or with the zones not read, the server puts the zone last', async () => {
