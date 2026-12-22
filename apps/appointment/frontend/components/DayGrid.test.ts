@@ -163,9 +163,9 @@ describe('DayGrid', () => {
     expect(style).toContain('top: 300px');
     expect(style).toContain('height: 90px');
     expect(s.block('a1').text()).toContain('Deleted customer');
-    // The business's block is painted in each of the three columns, with the lines of its title it holds.
+    // The business's block is painted in each of the three columns, alone there the whole width, with the lines of its title it holds.
     expect(s.wrapper.findAll('[data-testid="appointment-grid-block"]').map((b) => b.attributes('style'))).toEqual(
-      Array(3).fill('top: 600px; height: 120px; --day-grid-lines: 7;'),
+      Array(3).fill('top: 600px; height: 120px; left: 0%; width: 100%; --day-grid-lines: 7;'),
     );
   });
 
@@ -298,7 +298,7 @@ describe('DayGrid', () => {
     expect(column).toContain('background-size: 100% 180px');
     expect(s.block('a1').attributes('style')).toContain('top: 360px; height: 90px;');
     expect(s.block('a1').find('.day-grid__text').attributes('style')).toBe('--day-grid-lines: 5;');
-    expect(s.wrapper.find('[data-testid="appointment-grid-block"]').attributes('style')).toBe('top: 900px; height: 180px; --day-grid-lines: 10;');
+    expect(s.wrapper.find('[data-testid="appointment-grid-block"]').attributes('style')).toBe('top: 900px; height: 180px; left: 0%; width: 100%; --day-grid-lines: 10;');
     const slot = s.wrapper.find('[data-testid="appointment-grid-slot"][data-time="09:00"]');
     expect(slot.attributes('style')).toBe('top: 180px; height: 90px;');
   });

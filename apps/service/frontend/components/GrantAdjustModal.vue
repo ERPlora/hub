@@ -51,6 +51,8 @@ const asNumber = (delta: number | string): number => (typeof delta === 'number' 
 const moves = computed(() => usesDelta.value !== 0 || daysDelta.value !== 0);
 
 const remaining = computed(() => props.grant?.remaining ?? 0);
+/** Taking away more than is left: no balance to preview; Adjust lets the server say why. */
+const overdrawn = computed(() => remaining.value + asNumber(usesDelta.value) < 0);
 const expiryAfter = computed(() => {
   const at = props.grant?.expires_at;
   if (!at) return null;
@@ -155,6 +157,7 @@ async function confirm(): Promise<void> {
           @ion-input="reason = String($event.detail.value ?? '')"
         />
         <InlineFeedback
+          v-if="!overdrawn"
           tone="info"
           data-testid="service-grant-adjust-preview"
         >
