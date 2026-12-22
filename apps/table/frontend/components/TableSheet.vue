@@ -13,7 +13,7 @@
 // Opened to open a check (`intent: 'check'`, a tap on a split table), it only lists the checks and hands the
 // order of the one chosen to the page, which takes it to the till.
 // The buttons a person may not use are not shown.
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import { FLOOR_WALK_IN, type FloorParty, FloorPartyChoice, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -46,7 +46,7 @@ const emit = defineEmits<{
 
 type Step = 'party' | 'main' | 'guests' | 'split' | 'close';
 /** Whose party sits at a table its reservations paint: one of them, or a walk-in. */
-type Party = ReservationShownOut | 'walk-in';
+type Party = ReservationShownOut | typeof FLOOR_WALK_IN;
 
 const t = useT();
 const locale = useLocale();
@@ -87,7 +87,7 @@ const title = computed(() => (props.table ? t('table.sheet.title', { number: pro
 const asksParty = computed(() => free.value && canSeat.value && !!props.table?.reservations.length);
 const startGuests = computed(() => {
   const capacity = props.table?.capacity || 1;
-  if (party.value === 'walk-in') return capacity;
+  if (party.value === FLOOR_WALK_IN) return capacity;
   if (party.value) return party.value.party_size || capacity;
   return (props.table?.hold?.reserving && props.table.hold.party_size) || capacity;
 });
@@ -99,7 +99,7 @@ function partyLine(hold: Pick<HoldShownOut, 'label' | 'erased' | 'held_from' | '
 }
 
 const holdLine = computed(() => {
-  if (party.value === 'walk-in') return '';
+  if (party.value === FLOOR_WALK_IN) return '';
   const hold = party.value ?? props.table?.hold;
   return hold ? partyLine(hold) : '';
 });
@@ -182,12 +182,17 @@ async function seatWith(guests: number | null): Promise<void> {
 }
 
 function whose(): { reservation_id: string } | { walk_in: true } | Record<string, never> {
-  if (party.value === 'walk-in') return { walk_in: true };
+  if (party.value === FLOOR_WALK_IN) return { walk_in: true };
   return party.value ? { reservation_id: party.value.reservation_id } : {};
 }
 
-function pickParty(chosen: Party): void {
-  party.value = chosen;
+const parties = computed<FloorParty[]>(() =>
+  (props.table?.reservations ?? []).map((row) => ({ id: row.reservation_id, text: partyLine(row) })),
+);
+
+function pickParty(choice: string): void {
+  const reservation = props.table?.reservations.find((row) => row.reservation_id === choice);
+  party.value = reservation ?? FLOOR_WALK_IN;
   step.value = 'main';
 }
 
@@ -275,32 +280,14 @@ function splitCheck(): void {
       </InlineFeedback>
 
       <!-- Free or reserved: seat a party, first saying whose it is at a table its reservations paint -->
-      <div
+      <FloorPartyChoice
         v-if="free && canSeat && step === 'party'"
-        class="table-sheet__checks"
-      >
-        <p data-testid="table-sheet-party-question">
-          {{ $t('table.sheet.whoseParty') }}
-        </p>
-        <ion-button
-          v-for="row in table.reservations"
-          :key="row.reservation_id"
-          expand="block"
-          fill="outline"
-          :data-testid="`table-sheet-party-${row.reservation_id}`"
-          @click="pickParty(row)"
-        >
-          {{ partyLine(row) }}
-        </ion-button>
-        <ion-button
-          expand="block"
-          fill="outline"
-          data-testid="table-sheet-party-walk-in"
-          @click="pickParty('walk-in')"
-        >
-          {{ $t('table.sheet.walkIn') }}
-        </ion-button>
-      </div>
+        :question="$t('table.sheet.whoseParty')"
+        :parties="parties"
+        :walk-in="$t('table.sheet.walkIn')"
+        testid="table-sheet-party"
+        @pick="pickParty"
+      />
       <template v-else-if="free && canSeat">
         <p
           v-if="holdLine"

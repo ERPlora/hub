@@ -10,11 +10,22 @@
 // seats the check on screen there (`table.session.open` with its `order_id`, TABLE-F12); with no check
 // yet, Tables opens one titled with the table (TABLE-F10) and the page puts it on the till; a check whose
 // table was taken away is seated again (`table.session.restore`, TABLE-F24). The guests are not asked:
-// the server takes the reservation's or the table's seats. «Remove from table» parks the check's seat (TABLE-F13): the table
+// the server takes the reservation's or the table's seats. At a table its reservations paint Reserved, a window first asks
+// whose party it is, one of them or none (TABLE-F28), and the seat says so: only that reservation's hold is spent and
+// Reservations marks it Seated. «Remove from table» parks the check's seat (TABLE-F13): the table
 // frees, the check stays open. A refusal stays in the sheet in the server's words.
 // Sales does not require Tables: it talks to it only through operation names. The page mounts this only
 // while someone is choosing, so nothing of Tables is followed otherwise.
-import { type FloorGlyphTable, type FloorZoneTab, FloorZoneTabs, InlineFeedback, TableGlyph } from '@erplora/ui/components';
+import {
+  FLOOR_WALK_IN,
+  type FloorGlyphTable,
+  type FloorParty,
+  FloorPartyChoice,
+  type FloorZoneTab,
+  FloorZoneTabs,
+  InlineFeedback,
+  TableGlyph,
+} from '@erplora/ui/components';
 import { type OutputOf, useCommand, useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonSearchbar } from '@ionic/vue';
@@ -30,6 +41,7 @@ import { shortTime } from './till';
 import WaitingMark from './WaitingMark.vue';
 
 type TableRow = OutputOf<'table.table.list'>['rows'][number];
+type Reserving = Pick<NonNullable<TableRow['hold']>, 'label' | 'erased' | 'held_from' | 'party_size'>;
 type TableCheck = OutputOf<'table.session.by_order'>['rows'][number];
 type Seated = OutputOf<'table.session.open'>;
 
@@ -122,15 +134,15 @@ function glyphOf(row: TableRow): FloorGlyphTable {
   return { status, shape, capacity, guests, ratio: row.width / row.height, tone: 'normal', progress: 0 };
 }
 
-/** Whose reservation the table paints: its name, or «Deleted customer» once her data was erased. */
-function holder(row: TableRow): string {
-  if (!row.hold) return '';
-  return row.hold.label || (row.hold.erased ? t('sale.pos.table.erasedCustomer') : '');
+/** Whose reservation it is: its name, or «Deleted customer» once her data was erased. */
+function holderOf(hold: Reserving | null): string {
+  if (!hold) return '';
+  return hold.label || (hold.erased ? t('sale.pos.table.erasedCustomer') : '');
 }
 
-function holdTime(row: TableRow): string {
-  return row.hold?.held_from ? shortTime(row.hold.held_from, locale.value) : '';
-}
+const holder = (row: TableRow) => holderOf(row.hold);
+const timeOf = (hold: Reserving | null) => (hold?.held_from ? shortTime(hold.held_from, locale.value) : '');
+const holdTime = (row: TableRow) => timeOf(row.hold);
 
 /** Why a table cannot be tapped, or the reservation in full («Marta (4) · 21:00»). */
 function titleOf(row: TableRow): string | undefined {
@@ -176,14 +188,55 @@ function onAccepted(checkId: string): void {
   emit('accepted', checkId);
 }
 
+/** The table whose party is being asked, followed live; kept while its window closes. */
+const askingAt = shallowRef<TableRow | null>(null);
+const asking = computed(() => list.data.value?.rows.find((row) => row.id === askingAt.value?.id) ?? askingAt.value);
+const askingOpen = shallowRef(false);
+const askingTitle = computed(() => {
+  const row = asking.value;
+  if (!row) return '';
+  return row.zone_name
+    ? t('sale.pos.table.chipInZone', { number: row.number, zone: row.zone_name })
+    : t('sale.pos.table.chip', { number: row.number });
+});
+const parties = computed<FloorParty[]>(() =>
+  (asking.value?.reservations ?? []).map((hold) => ({
+    id: hold.reservation_id,
+    text: [holderOf(hold), timeOf(hold), hold.party_size ? t('sale.pos.table.pax', { count: hold.party_size }) : '']
+      .filter(Boolean)
+      .join(' · '),
+  })),
+);
+/** The choice whose seat is on its way. */
+const picking = shallowRef<string | undefined>(undefined);
+
 function seatAt(row: TableRow): void {
   if (!tappable(row)) return;
-  void write(async () => {
+  if (!props.parked && row.reservations.length) {
+    askingAt.value = row;
+    askingOpen.value = true;
+    return;
+  }
+  void seatCheck(row, {});
+}
+
+/** Seats the check at `row`, saying whose party it is when it was asked. */
+function seatCheck(row: TableRow, whose: { reservation_id: string } | { walk_in: true } | Record<string, never>): Promise<void> {
+  return write(async () => {
     const seated = props.parked
       ? await restore.run({ id: props.parked.id, table_id: row.id })
-      : await open_.run(props.orderId ? { table_id: row.id, order_id: props.orderId } : { table_id: row.id });
+      : await open_.run({ table_id: row.id, ...(props.orderId ? { order_id: props.orderId } : {}), ...whose });
     emit('seated', seated);
   }, 'sale.pos.table.seatFailed');
+}
+
+async function pickParty(choice: string): Promise<void> {
+  const row = asking.value;
+  if (!row || picking.value) return;
+  picking.value = choice;
+  await seatCheck(row, choice === FLOOR_WALK_IN ? { walk_in: true } : { reservation_id: choice });
+  picking.value = undefined;
+  askingOpen.value = false;
 }
 
 function remove(): void {
@@ -308,6 +361,20 @@ function remove(): void {
       :orders="deciding"
       @accepted="onAccepted"
     />
+    <PosSheet
+      v-model:open="askingOpen"
+      :title="askingTitle"
+      testid="pos-table-party"
+    >
+      <FloorPartyChoice
+        :question="$t('sale.pos.table.whoseParty')"
+        :parties="parties"
+        :walk-in="$t('sale.pos.table.walkIn')"
+        testid="pos-table-party"
+        :pending="picking"
+        @pick="pickParty"
+      />
+    </PosSheet>
     <template
       v-if="canRemove || failure"
       #foot
