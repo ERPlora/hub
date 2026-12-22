@@ -71,7 +71,7 @@ test('WHATSAPP_INBOX-F02: the number is disconnected from Settings through erplo
   pushChannel({ status: 'connected' });
   await login(page, A, '/whatsapp_inbox/settings');
   await expect(number(page)).toContainText('Connected');
-  await expect(number(page)).toContainText('+34910000000');
+  await expect(number(page)).toContainText('+34 910 000 000');
   await shots(page, `${TASK}-F02`, async (p) => {
     await expect(number(p).locator('[data-testid=whatsapp-inbox-number-disconnect]')).toBeVisible();
   });
@@ -79,7 +79,7 @@ test('WHATSAPP_INBOX-F02: the number is disconnected from Settings through erplo
   await number(page).locator('[data-testid=whatsapp-inbox-number-disconnect]').click();
   const dialog = page.locator('[data-testid=whatsapp-inbox-number-disconnect-dialog]');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('+34910000000');
+  await expect(dialog).toContainText('+34 910 000 000');
   await expect(dialog).toContainText('The conversations kept stay.');
   const told = page.waitForResponse((response) => response.url().endsWith('/api/whatsapp_inbox/channel/disconnect'));
   await page.locator('[data-testid=whatsapp-inbox-number-disconnect-dialog-submit]').click();
@@ -91,5 +91,5 @@ test('WHATSAPP_INBOX-F02: the number is disconnected from Settings through erplo
   await expect(dialog).toBeHidden();
   await expect(number(page).locator('[data-testid=whatsapp-inbox-number-done]')).toHaveText('WhatsApp disconnected.');
   await expect(number(page)).toContainText('Not connected');
-  await expect(number(page)).not.toContainText('+34910000000');
+  await expect(number(page)).not.toContainText('+34 910 000 000');
 });

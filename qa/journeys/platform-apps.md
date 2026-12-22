@@ -13,17 +13,17 @@ Para qué: ver qué apps tiene el negocio, activar y desactivar las que se neces
 ## Recorrido
 
 1. BASE-F14 — las apps del negocio.
-2. BASE-F16 — «Tareas», buscada en el catálogo.
+2. BASE-F16 — «Informes», buscada en el catálogo.
 3. BASE-F17 — cuánto cuesta una app antes de tenerla.
 4. BASE-F19 — qué más viene con una app.
-5. BASE-F18 — «Tareas», activada.
+5. BASE-F18 — «Informes», activada.
 6. BASE-F22 — se sigue la activación mientras se navega por otra pantalla.
 7. BASE-F21 — una activación que no sale, con su motivo, y el reintento.
-8. BASE-F15 — «Tareas», abierta desde Apps.
-9. BASE-F23 — «Reservas», desactivada.
+8. BASE-F15 — «Informes», abierta desde Apps.
+9. BASE-F23 — «Tareas», desactivada.
 10. BASE-F25 — VeriFactu se niega a desactivarse.
-11. BASE-F24 — «Reservas», activada otra vez, con sus datos.
-12. BASE-F20 — una app que necesita suscripción; la Tienda solo le sale al propietario.
-13. BASE-F27 — una app de pago, bloqueada.
+11. BASE-F24 — «Tareas», activada otra vez, con sus datos.
+12. BASE-F20 — una app que necesita suscripción, solo si alguna se vende aparte; la Tienda solo le sale al propietario.
+13. BASE-F27 — una app de pago, bloqueada; como el paso anterior, solo si alguna se vende aparte.
 14. BASE-F26 — por qué una app no se abre.
 15. BASE-F11 — a erplora.com a mejorar el plan; lo hace el propietario.

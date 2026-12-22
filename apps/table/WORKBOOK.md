@@ -769,7 +769,8 @@ Pantalla: Sesiones
 Pasos:
 1. Abre **Mesas → Sesiones**: arranca en «Abiertas», las más recientes primero.
 2. «Cerradas» enseña las cerradas con «Cobrado» (en la moneda en que se cobró: la del negocio) y
-   «Cierre»; «Todas», también las trasladadas, fusionadas y aparcadas.
+   «Cierre»; «Todas», también las trasladadas, fusionadas y aparcadas. La pestaña elegida va en la dirección,
+   como la búsqueda y los filtros: al recargar, volver atrás o abrir el enlace, la lista sale igual.
 3. Filtra por zona, camarero o estado, o busca por número de mesa. El camarero sale por su nombre o, si no
    tiene ninguno, por lo que va antes de la @ de su correo, también en las cuentas de antes, y no se le
    busca por su correo.
@@ -1181,7 +1182,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   `open` → `closed` | `transferred` | `merged` | `parked`; aparcada ⇔ sin mesa; una cuenta de Ventas
   en una sola cuenta de mesa abierta o aparcada, por restricción única), `SessionMove` (el recorrido de
   cada cuenta por las mesas: un tramo vivo por cuenta, con el motivo de inicio y el de fin), `Hold` (la
-  retención: única por `(source, source_ref)`, con `held_from` y `held_until` con zona) y
+  retención: única por `(source, source_ref)`, con `held_from` y `held_until` con zona y, si se gastó, la
+  cuenta de mesa que la gastó, `spent_by`; la migración `0006` la pone en las gastadas antes) y
   `TableSettings` (una fila). Borrados lógicos (`is_deleted`) en zonas, mesas y cuentas.
 - **Quién sienta una mesa** (BASE-F119): la cuenta de mesa guarda su camarero (`waiter_name`) con `actor_label`
   (`services/writes.py`), que nombra con `actor_name` de `base.queries.people`, la misma pieza que Ventas y Cocina: el

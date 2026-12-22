@@ -170,7 +170,8 @@ def sale_lines(start: dt.datetime, end: dt.datetime | None = None) -> list[Line]
                 refund_payment_id=leg.id,
             )
         )
-    return [line for line in lines if line.key not in _copied(lines)]
+    copied = _copied(lines)
+    return [line for line in lines if line.key not in copied]
 
 
 def _copied(lines: list[Line]) -> set[str]:
@@ -201,6 +202,13 @@ def _copied(lines: list[Line]) -> set[str]:
             ).values_list("sale_id", flat=True)
         }
     return copied
+
+
+def document_numbers(lines: list[Line]) -> dict[UUID, str]:
+    """The number Invoicing gave the document of each sale of ``lines``, by sale; empty while it has none. Read from
+    sale each time, never copied at the close: a document can be issued after its shift closed."""
+    sales = {line.sale_id for line in lines if line.sale_id}
+    return dict(Sale.objects.filter(pk__in=sales).values_list("pk", "invoice_number"))
 
 
 def session_lines(session: Session, *, until: dt.datetime | None = None) -> list[Line]:

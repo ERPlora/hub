@@ -10,6 +10,7 @@
 // erplora.com is not looked at here (fix-whatsapp-inbox-template-header-media.spec.ts follows it to Meta's review).
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { capture } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -147,7 +148,7 @@ test('WHATSAPP_INBOX-F33: «Send a template» shows the thumbnail of the photo c
   receive(phone, 'Hola, ¿qué tenéis de nuevo?', 'e2e. Ana Otoño');
   await login(page, A, '/whatsapp_inbox/inbox');
   await shown(page).locator('[data-testid=whatsapp-inbox-search] input').fill(phone.slice(3));
-  await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone }).click();
+  await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) }).click();
   await shown(page).locator('[data-testid=whatsapp-inbox-detail] [data-testid=whatsapp-inbox-composer-template]').click();
   await expect(sender(page)).toBeVisible();
 

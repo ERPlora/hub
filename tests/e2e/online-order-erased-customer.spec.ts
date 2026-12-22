@@ -50,7 +50,7 @@ test('ONLINE_ORDER-F17: a delivery order of an erased customer loses its address
 
   await page.goto(`${A}/online_order/orders`);
   const row = rowOf(page, sent.id);
-  await expect(row).toContainText(`${NAME} · +34600333444 · ${ADDRESS} · ${POSTAL_CODE}`);
+  await expect(row).toContainText(`${NAME} · +34 600 333 444 · ${ADDRESS} · ${POSTAL_CODE}`);
 
   const erased = await api(owner, A, 'POST', '/customer/customers/erase', { id: customerId });
   expect(erased.status, JSON.stringify(erased.data)).toBe(200);

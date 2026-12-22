@@ -178,6 +178,27 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await cutTexts(page)).toEqual([{ kind: 'cut', box: 'body', text: `${LONG} ${LONG}` }]);
   });
 
+  // The till's cart button on a phone counts its items on its corner: the round button left a white sliver of the count.
+  test('e2e-text-cut: a text on the corner of a round box that clips is cut by its curve; beside the box, or inside it, it is whole', async ({ page }) => {
+    const count = '<b class="count" style="position: absolute; top: -6px; right: -4px; width: 21px; font: 11.5px/21px sans-serif; text-align: center">2</b>';
+    const pill = (style: string, inside: string) =>
+      `<div style="position: relative; width: 128px; margin: 20px"><div class="pill" style="position: relative; height: 58px; border-radius: 999px; text-align: center; line-height: 58px; ${style}">25,00 €${inside}</div>`;
+    const cut = [{ kind: 'cut', box: 'div.pill', text: '2' }];
+    expect(await pageOf(page, `${pill('overflow: hidden', count)}</div>`)).toEqual(cut);
+    expect(await pageOf(page, `${pill('contain: strict', count)}</div>`), 'paint containment clips too, whatever its overflow says').toEqual(cut);
+    expect(await pageOf(page, `${pill('contain: content', count)}</div>`)).toEqual(cut);
+    expect(await pageOf(page, `${pill('', count)}</div>`), 'a box that clips nothing').toEqual([]);
+    expect(await pageOf(page, `${pill('overflow: hidden', '')}${count}</div>`), 'the count beside the button, over its corner').toEqual([]);
+    const card = '<div style="width: 200px; padding: 4px 6px; border-radius: 12px; overflow: hidden">Corte y peinado</div>';
+    const tag = '<span style="display: inline-block; padding: 0 5px; border-radius: 999px; overflow: hidden; font: 11px/13px sans-serif">Pagada</span>';
+    expect(await pageOf(page, card + tag), 'texts that a rounded box holds with its air').toEqual([]);
+    // The Hub's page: a panel with round corners that clips, and its content scrolling inside.
+    const panel = (more: string) =>
+      `<div class="panel" style="width: 200px; height: 120px; border-radius: 24px; overflow: hidden"><div style="height: 100%; overflow-y: auto; scrollbar-width: none"><p style="margin: 0; padding-top: 98px">Vence hoy</p>${more}</div></div>`;
+    expect(await pageOf(page, panel('')), 'nothing to scroll').toEqual([{ kind: 'cut', box: 'div.panel', text: 'Vence hoy' }]);
+    expect(await pageOf(page, panel('<div style="height: 200px"></div>')), 'the person scrolls it out of the corner').toEqual([]);
+  });
+
   // At 320 the five sections of Inventory slid along the foot of the screen and «Categorías» showed cut by its edge.
   test('e2e-text-cut: a strip of up to five tabs whose edge runs through a tab cuts it; one made to scroll, or of six, slides by design', async ({
     page,

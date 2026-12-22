@@ -260,7 +260,7 @@ class TestNothingElseOfIt:
         assert limits.hub_limits(business) == limits.PlanLimits(max_transactions=1, statement_timeout_seconds=5)
         assert (app_limit(own), app_limit(business)) == (None, 1)
         for hub, known in ((own, False), (business, True)):
-            assert seats_of(hub.slug, 2)["known"] is known
+            assert seats_of(hub.slug)["known"] is known
         # A photo newer than the one its limiter follows resizes it: to the platform's again.
         with use_hub(own) as tenancy:
             assert limits.limiter_for(tenancy.alias).limits == limits.PLATFORM

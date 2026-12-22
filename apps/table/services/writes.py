@@ -148,7 +148,7 @@ def _seat_at(
     SessionMove.objects.create(
         session=session, table=table, assigned_at=now, assignment_reason=reason
     )
-    _consume_holds(table, now, reservation_id)
+    _consume_holds(session, table, now, reservation_id)
 
 
 def _release(session: TableSession, reason: str, now: dt.datetime) -> None:
@@ -169,10 +169,10 @@ def _seating_holds(table: Table, now: dt.datetime, reservation_id: UUID | None):
 
 
 def _consume_holds(
-    table: Table, now: dt.datetime, reservation_id: UUID | None = None
+    session: TableSession, table: Table, now: dt.datetime, reservation_id: UUID | None = None
 ) -> None:
     _seating_holds(table, now, reservation_id).update(
-        status=Hold.Status.CONSUMED, label="", updated_at=now
+        status=Hold.Status.CONSUMED, spent_by=session, label="", updated_at=now
     )
 
 

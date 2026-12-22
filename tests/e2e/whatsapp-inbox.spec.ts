@@ -18,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { capture, shot } from './captures';
 import { hostPage, login } from './login';
 import { shown, testid, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -55,7 +56,7 @@ test.afterAll(() => {
   restorePhoto();
 });
 
-const rowOf = (page: Page, phone: string) => shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone });
+const rowOf = (page: Page, phone: string) => shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) });
 const panel = (page: Page) => shown(page).locator('[data-testid=whatsapp-inbox-detail]');
 const bubbles = (page: Page, side: 'inbound' | 'outbound') => panel(page).locator(`[data-testid=whatsapp-inbox-message][data-side=${side}]`);
 
@@ -220,7 +221,7 @@ test('the owner reads, answers, organises and erases a WhatsApp conversation; th
   // F10: «Erase this number's data» asks first, naming the number; erased, it leaves the inbox.
   await panel(page).locator('[data-testid=whatsapp-inbox-detail-erase]').click();
   const confirm = page.locator('ion-modal.ep-form-modal').filter({ hasText: "Erase this number's data?" });
-  await expect(confirm).toContainText(phone);
+  await expect(confirm).toContainText(formatPhone(phone));
   await flowShots(page, 'WHATSAPP_INBOX-F10', async () => {
     await expect(confirm).toBeVisible();
   });

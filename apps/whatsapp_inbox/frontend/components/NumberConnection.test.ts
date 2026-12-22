@@ -81,7 +81,7 @@ describe('NumberConnection: the number’s state', () => {
   it('connected: the number, its name and «Disconnect»; erplora.com is not asked how to open Meta’s window', async () => {
     const s = await setup(CONNECTED);
     expect(s.text()).toContain('Connected');
-    expect(s.text()).toContain('+34910000000');
+    expect(s.text()).toContain('+34 910 000 000');
     expect(s.text()).toContain('Peluquería Ana');
     expect(s.find('whatsapp-inbox-number-disconnect').exists()).toBe(true);
     expect(s.find('whatsapp-inbox-number-connect').exists()).toBe(false);
@@ -148,7 +148,7 @@ describe('NumberConnection: Meta’s window (WHATSAPP_INBOX-F01)', () => {
 
     expect(s.sent().at(-1)).toEqual({ method: 'POST', path: CONNECT, query: {}, body: { code: 'AQD-one-time' } });
     expect(s.find('whatsapp-inbox-number-done').text()).toBe(
-      'WhatsApp connected: +34910000000 (Peluquería Ana). Its contacts and chats arrive in the inbox in a few minutes.',
+      'WhatsApp connected: +34 910 000 000 (Peluquería Ana). Its contacts and chats arrive in the inbox in a few minutes.',
     );
   });
 
@@ -221,7 +221,7 @@ describe('NumberConnection: disconnecting (WHATSAPP_INBOX-F02)', () => {
     await click(s.find('whatsapp-inbox-number-disconnect').element);
     const dialog = s.inDoc('whatsapp-inbox-number-disconnect-dialog');
     expect(dialog?.getAttribute('aria-label')).toBe('Disconnect the WhatsApp number?');
-    expect(dialog?.textContent).toContain('+34910000000');
+    expect(dialog?.textContent).toContain('+34 910 000 000');
     expect(dialog?.textContent).toContain('The conversations kept stay.');
     expect(s.paths()).toEqual([]);
     (s.inDoc('whatsapp-inbox-number-disconnect-dialog-submit') as HTMLElement).click();

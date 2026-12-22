@@ -5,6 +5,7 @@
 // held by the server's tests (apps/online_booking/tests/test_queries_contact.py) and the page's (Vitest).
 import { expect, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
@@ -55,7 +56,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       // Found by its id: on a phone its number waits under the row, with whatever else does not fit.
       const row = shown(employee.page).locator(`[data-testid=ob-bookings-row][data-id="${booked.id}"]`);
       await expectInOpenedRow(employee.page, row, async (opened) => {
-        for (const text of [booked.number, customer.name, `+34${mobile}`]) await expect(opened.getByText(text).first()).toBeVisible(ONE_LOOK);
+        for (const text of [booked.number, customer.name, formatPhone(`+34${mobile}`)]) await expect(opened.getByText(text).first()).toBeVisible(ONE_LOOK);
       });
       await capture(employee.page, `online-booking-contact-${vp.label}`);
     } finally {

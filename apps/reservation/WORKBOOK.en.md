@@ -473,7 +473,7 @@ If it fails: from another status: "This reservation is seated: it cannot be mark
 Involved: TABLE-F27
 
 ### RESERVATION-F11 Seat the reservation
-<!-- from WORKBOOK.md sha256:ea7092410e7a -->
+<!-- from WORKBOOK.md sha256:9f680f70a6d1 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Seat")
@@ -484,9 +484,11 @@ Steps:
    Ana at 19:00 and Bea at 21:00 at table 5, seating Ana at 20:10 leaves the table reserved for Bea,
    which shows Reserved again when Ana leaves.
 3. If the party already sat at that table from the floor plan (spending this reservation's hold), only
-   the reservation is marked, with the table's check.
+   the reservation is marked, with the check it had: no other opens, not even if it has paid and left,
+   if it moved to another table or if another party is at its table now.
 4. A notice that floats and leaves on its own says so, without moving the table: "Ana García is seated at
-   table 5 (Terrace): its check is open in Sales." or, without a table, "Ana García is seated.".
+   table 5 (Terrace): its check is open in Sales." or, without a table or if its check is no longer open
+   there, "Ana García is seated.".
 In: the reservation.
 Out: the seated reservation and, if it could be done, the table's check (announces:
 `reservation.reservation.status_changed`; Tables announces `table.session.opened`).

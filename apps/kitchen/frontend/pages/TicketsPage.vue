@@ -32,6 +32,7 @@ import { formatDateTime, formatMoney, useBusinessMoney } from '../lib/format';
 import type { OrderType, Priority, TicketStatus } from '../operations/fields';
 import type { TicketListIn, TicketRowOut } from '../operations/tickets';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 
 const tabs = useAppTabs('kitchen');
 
@@ -164,6 +165,7 @@ const { record, shown, open: detailOpen, show: openDetail } = useRecordWindow<{ 
   read: (id) => client.api.call('kitchen.ticket.get', { ticket_id: id }),
   readError: () => t('kitchen.detail.loadError'),
 });
+const { mounted: detailMounted, dismissed: detailDismissed } = useWindowMount(detailOpen);
 
 const target = ref<TicketRowOut | null>(null);
 const formOpen = ref(false);
@@ -265,10 +267,11 @@ async function confirmCancel(): Promise<void> {
       </template>
     </DataTable>
     <TicketDetailModal
-      v-if="detailOpen && shown"
+      v-if="detailMounted && shown"
       v-model:open="detailOpen"
       :ticket-id="shown.id"
       :timezone="timezone"
+      @did-dismiss="detailDismissed"
     />
     <TicketFormModal
       v-model:open="formOpen"

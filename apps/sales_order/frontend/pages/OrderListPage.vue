@@ -24,6 +24,7 @@ import { useRouter } from 'vue-router';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
@@ -61,7 +62,11 @@ const { data, status, error, refresh } = useLiveList('sales_order.order.list', (
 const columns = useOrderColumns();
 
 const viewing = ref<string | null>(null);
-const viewOpen = computed({ get: () => viewing.value !== null, set: (open) => (viewing.value = open ? viewing.value : null) });
+const { open: viewOpen, mounted: viewMounted, dismissed: viewDismissed } = useWindowMount();
+function view(id: string): void {
+  viewing.value = id;
+  viewOpen.value = true;
+}
 
 const draft = useOrderDraft(todayIn(zone.value));
 const delivering = ref<OrderRow | OrderOut | null>(null);
@@ -85,7 +90,7 @@ const actions = computed<DataTableAction<OrderRow>[]>(() => [
 const amount = (row: OrderRow) => `${row.estimated ? '≈ ' : ''}${formatMoney(row.total_amount, locale.value, money.value)}`;
 
 async function openDelivery(row: OrderRow | OrderOut): Promise<void> {
-  viewing.value = null;
+  viewOpen.value = false;
   draft.reset();
   const order = await client.api.call('sales_order.order.get', { id: row.id });
   draft.load(order, { id: order.customer_id, name: order.customer_name, tax_id: '', city: '', last_order_at: null, owed: null, overdue: null, overdue_count: null });
@@ -122,7 +127,7 @@ async function cancel(row: OrderRow): Promise<void> {
 }
 
 function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
-  if (actionId === 'view') viewing.value = row.id;
+  if (actionId === 'view') view(row.id);
   else if (actionId === 'deliver') void openDelivery(row);
   else if (actionId === 'repeat') void router.push(`/sales_order/new?repeat=${row.id}`);
   else if (actionId === 'change') void router.push(`/sales_order/new?change=${row.id}`);
@@ -204,11 +209,12 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
     <!-- The order's window comes and goes last: Ionic moves a presented window out of the page, and what is added
          must not be placed beside it. -->
     <OrderViewModal
-      v-if="viewing"
+      v-if="viewMounted && viewing"
       :key="viewing"
       v-model:open="viewOpen"
       :order-id="viewing"
       @deliver="openDelivery"
+      @did-dismiss="viewDismissed"
     />
   </AppPage>
 </template>

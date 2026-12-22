@@ -14,6 +14,7 @@ import {
   mountRedsys,
   OWNER,
 } from '../__tests__/mount-redsys';
+import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
 import { DETAIL, PAID, pageOf, REFUND, REFUND_PENDING, UNCONFIRMED } from '../__tests__/payments';
 import PaymentDetailModal from '../components/PaymentDetailModal.vue';
 import PaymentPrintJob from '../components/PaymentPrintJob.vue';
@@ -152,7 +153,7 @@ describe('PaymentsPage: the live list', () => {
     expect(s.wrapper.text()).toContain('Table 4');
   });
 
-  it('opens the detail of the row touched', async () => {
+  it('opens the detail of the row touched, out of the page while closed and until its window has closed', async () => {
     const s = await setup();
     await s.show();
     expect(s.wrapper.findComponent(PaymentDetailModal).exists()).toBe(false);
@@ -160,9 +161,7 @@ describe('PaymentsPage: the live list', () => {
     await flush();
     const detail = s.wrapper.findComponent(PaymentDetailModal);
     expect([detail.props('paymentId'), detail.props('open')]).toEqual([PAID.id, true]);
-    detail.vm.$emit('update:open', false);
-    await flush();
-    expect(s.wrapper.findComponent(PaymentDetailModal).exists()).toBe(false);
+    await expectClosedBeforeLeaving(s.wrapper, PaymentDetailModal, () => s.wrapper.get('[data-testid="redsys-payment-detail-close"]').trigger('click'));
   });
 
   it('speaks Spanish', async () => {

@@ -9,6 +9,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
 import { business, NOW, POLISH, row, SETTINGS } from '../__tests__/kitchen';
 import {
   EMPLOYEE,
@@ -202,6 +203,15 @@ describe('TicketsPage', () => {
     s.table().vm.$emit('primaryAction');
     await settle();
     expect(s.wrapper.findComponent(TicketFormModal).props()).toMatchObject({ open: true, defaultType: 'dine_in' });
+  });
+
+  it('a ticket’s detail is out of the page while closed, and leaves only once its window has closed', async () => {
+    const s = await setup();
+    await s.show([PENDING]);
+    expect(s.wrapper.findComponent(TicketDetailModal).exists()).toBe(false);
+    s.table().vm.$emit('rowClick', PENDING);
+    await settle();
+    await expectClosedBeforeLeaving(s.wrapper, TicketDetailModal, () => s.wrapper.get('[data-testid="kitchen-ticket-detail-close"]').trigger('click'));
   });
 
   it('says it is empty with the old words', async () => {
