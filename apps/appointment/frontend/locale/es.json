@@ -151,6 +151,7 @@
       "unassignedWarning": "{n} cita no tiene profesional: asígnala editándola o arrastrándola a un profesional. | {n} citas no tienen profesional: asígnalas editándolas o arrastrándolas a un profesional.",
       "notLinked": "Tu cuenta no está vinculada a ninguna ficha de Personal: no hay agenda tuya que enseñar.",
       "slot": "Reservar con {staff} a las {time}",
+      "dayBook": "Reservar con {staff} el {day}",
       "moved": "Cita movida.",
       "resized": "Duración cambiada.",
       "resize": "Arrastra para cambiar la duración",
