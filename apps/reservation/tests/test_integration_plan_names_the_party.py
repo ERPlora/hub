@@ -44,6 +44,9 @@ def test_the_reservation_seated_from_the_plan_is_seated_with_its_check_and_the_o
     pin_clock(monkeypatch, at(DAY, "20:50"))
     opened = from_the_plan(terrace, reservation_id=str(bea.id))
     assert delivered(opened).changed == 1
+    # The book says it once, also when the relay delivers the event again.
+    assert delivered(opened).changed == 0
+    assert status_changes(bea) == 1
     seated = Reservation.objects.get(pk=bea.id)
     assert (seated.status, seated.table_session_id) == ("seated", opened.id)
     assert Reservation.objects.get(pk=ana.id).status == "confirmed"
