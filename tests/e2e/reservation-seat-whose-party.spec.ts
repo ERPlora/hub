@@ -4,6 +4,7 @@
 // one check. What it makes is the reservation book's own (reservation-book-helpers.ts), deleted after the file.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { saveSessionForTheSweep } from './login';
 import { relayPass } from './outbox-relay';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -37,6 +38,7 @@ const sessionsAt = (tableId: string, where = 'true') =>
 
 test('Of two bookings at a table, the one picked on the plan is seated with its check and the other waits', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/table/floor-plan');
+  await saveSessionForTheSweep(context);
   try {
     const table = await post<{ id: string }>(context, '/table/tables', { zone_id: zoneId, number: '54', capacity: 4 });
     const ana = await confirmed(context, `${TAG} Ana`, startAfter(new Date(), 30), { table_id: table.id, duration_minutes: 15 });
@@ -46,6 +48,7 @@ test('Of two bookings at a table, the one picked on the plan is seated with its 
     await expect(party(page, ana.id)).toContainText(`${TAG} Ana`);
     await expect(party(page, bea.id)).toContainText(`${TAG} Bea`);
     await expect(page.locator('[data-testid=table-sheet-party-walk-in]')).toHaveText('No reservation');
+    await page.mouse.move(0, 0); // the tap on the table left the pointer over a button: no hover in the captures
     await shots(page, 'TABLE-F28-whose-party', async () => {
       await expect(party(page, bea.id)).toBeVisible();
     });
