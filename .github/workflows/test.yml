@@ -8,8 +8,9 @@ name: test
 # reports_runner/). frontend, vitest and smoke wait for select too, which skips them on a working branch that changes only the
 # server's own files, and screens on one that changes no interface, as on main, pre and the merge queue. The job `test`
 # waits for them all: called as the job `test`, its check is "test / test", the one main and pre require.
-# Every job asks for ubuntu-latest, a label GitHub's machines and ERPlora's self-hosted runners both carry: whichever is
-# free first takes it, and without the self-hosted runners everything runs on GitHub's (tests/test_ci_runners.py).
+# Every job but python asks for ubuntu-latest, a label GitHub's machines and ERPlora's self-hosted runners both carry:
+# whichever is free first takes it, and without the self-hosted runners everything runs on GitHub's
+# (tests/test_ci_runners.py).
 
 on:
   workflow_call:
@@ -75,7 +76,8 @@ jobs:
   # needs them all.
   python:
     needs: [select]
-    runs-on: ubuntu-latest
+    # Only on GitHub's machines: a shard reaches 10 GB, more than a self-hosted runner gives a job.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
