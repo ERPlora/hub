@@ -98,6 +98,9 @@ const WITHOUT_TEXTS = new Set(['big', 'pause']);
 const ROLE = 'Encargada de sala y terraza con caja y reservas';
 const MENU = 'Menú del día con primero, segundo, postre y bebida';
 const PRICE_LIST = 'Tarifa de grupos y celebraciones en la terraza cubierta';
+/** Its validity from one year into the next, the longest its column of the lists says («20 dic 2026 – 1 ene 2027»); its
+ *  tax, the business's own, says «Según el negocio». */
+const PRICE_LIST_VALID = { valid_from: `${new Date().getFullYear()}-12-20`, valid_until: `${new Date().getFullYear() + 1}-01-01` };
 const REPORT = 'Ventas de la terraza cubierta por franjas y camareros';
 const ITEM = 'Revisar la instalación eléctrica de los toldos de la terraza';
 const BUYER = 'e2e Talleres y Reformas Hermanos Fernández-Villaverde SL';
@@ -284,7 +287,7 @@ const openStep =
 async function seedSamples(context: BrowserContext): Promise<void> {
   const role = await post<{ key: string }>(context, '/roles', { based_on: 'hub_employee', name: ROLE }, 200);
   const menu = await post<{ id: string }>(context, '/combo/combos', { name: MENU, price: 1450, tax_category_key: 'product.generic' });
-  const prices = await post<{ id: string }>(context, '/pricing/price_lists', { code: 'TXT-TERRAZA', name: PRICE_LIST });
+  const prices = await post<{ id: string }>(context, '/pricing/price_lists', { code: 'TXT-TERRAZA', name: PRICE_LIST, ...PRICE_LIST_VALID });
   const report = await post<{ id: string }>(context, '/reports/reports', { title: REPORT, sources: [{ key: 'sales', params: {} }] });
   const item = await createItem(context, A, ITEM);
   snapshotSeries();

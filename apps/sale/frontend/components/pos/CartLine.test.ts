@@ -1,4 +1,4 @@
-// A line of the check (WORKBOOK «Vender»): name, price per unit, discount mark or «Gift», note and
+// A line of the check (WORKBOOK «Vender»): name, price per unit, discount mark or «Comp», note and
 // professional underneath; the discount, note and gift buttons and the quantity selector. A line sent
 // to the kitchen only shows its quantity, «Order N», the gift button and ⊗ «Void this item». Tapping the
 // line (not its buttons) marks it for a partial charge (SALE-F22). The amount is the server's `line_total`.
@@ -160,6 +160,15 @@ describe('CartLine: what it shows', () => {
     expect(m.find('pos-line-l1-allergy-dish-match-Burger').text()).toBe('Burger lleva Leche');
     expect(m.find('pos-line-l1-allergy-dish-match-Salad').exists()).toBe(false);
     expect(m.find('pos-line-l1-allergy-match').exists()).toBe(false);
+  });
+
+  it('calls a comp by one word in its mark, under its name and in its button (SALE-F15)', async () => {
+    const words = async (locale: 'en' | 'es', gift_reason: string) => {
+      const m = await setup({ is_gift: true, gift_reason }, {}, locale);
+      return [m.find('pos-line-l1').find('.pos-line__gift').text(), plain(m.find('pos-line-l1').find('.pos-line__meta').text()), m.find('pos-line-l1-gift').attributes('title')];
+    };
+    expect(await words('en', 'Comp')).toEqual(['Comp', '€1.50 · Comp', 'Comp / un-comp line']);
+    expect(await words('es', 'Invitación')).toEqual(['Invitación', '1,50 € · Invitación', 'Invitar / quitar invitación']);
   });
 
   it('no professional line when the line has none (it goes with the check’s)', async () => {
