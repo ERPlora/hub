@@ -23,6 +23,10 @@
 //   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
 // - What a field holds, only inside what a screen must show whole (such as the message a step of an automation sends):
 //   wider than its line, or longer than the lines it shows. Elsewhere a field scrolls to its cursor as any other.
+// - What was chosen in a picker (a combobox with its list closed), on any screen: its name is all that says what was
+//   chosen. Wider than its field, it is cut if the field draws no «…», and with it too while the field leaves its text
+//   less than 10 rem: a field squeezed beside another, not a longer name in one with a row of its own on the narrowest
+//   phone.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -357,24 +361,36 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     measureCut(node, rects);
     if (linesOf(range) > 1) measureSplit(node, range);
   };
+  /** The width `field` leaves its text. Not clientWidth: Chrome's leaves an input's padding out already. */
+  const roomOf = (field: HTMLInputElement): number => {
+    const cs = style(field);
+    const sides = ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'] as const;
+    return sides.reduce((left, side) => left - parseFloat(cs[side]), field.offsetWidth);
+  };
   const measureHint = (field: HTMLInputElement): void => {
     if (!field.placeholder || !field.matches(':placeholder-shown')) return;
     if (!field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     const cs = style(field);
-    // Not clientWidth: Chrome's leaves an input's padding out already.
-    const sides = ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'] as const;
-    const room = sides.reduce((left, side) => left - parseFloat(cs[side]), field.offsetWidth);
+    const room = roomOf(field);
     const pen = document.createElement('canvas').getContext('2d');
     if (!pen || room <= 1) return;
     pen.font = getComputedStyle(field, '::placeholder').font;
     if (pen.measureText(field.placeholder).width <= room + 2) return;
     note({ kind: cs.textOverflow === 'ellipsis' ? 'ellipsis' : 'cut', box: pathOf(field), text: words(field.placeholder) });
   };
+  /** The least a picker leaves the name of what was chosen before its «…» is right. */
+  const pickerRoomPx = 10 * parseFloat(style(document.documentElement).fontSize);
+  /** How a picker shortens the name of what was chosen in it, once that is wider than its room; null if it may. */
+  const pickerCut = (field: HTMLInputElement | HTMLTextAreaElement): CutText['kind'] | null => {
+    if (!(field instanceof HTMLInputElement) || field.getAttribute('role') !== 'combobox' || field.ariaExpanded === 'true') return null;
+    if (style(field).textOverflow !== 'ellipsis') return 'cut';
+    return roomOf(field) < pickerRoomPx ? 'ellipsis' : null;
+  };
   const measureValue = (field: HTMLInputElement | HTMLTextAreaElement): void => {
-    if (!whole || !field.value || !field.closest(whole)) return;
-    if (!field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+    if (!field.value || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     if (field.scrollWidth <= field.clientWidth + 2 && field.scrollHeight <= field.clientHeight + 2) return;
-    note({ kind: 'cut', box: pathOf(field), text: words(field.value) });
+    const kind = whole && field.closest(whole) ? 'cut' : pickerCut(field);
+    if (kind) note({ kind, box: pathOf(field), text: words(field.value) });
   };
   const walk = (root: Node): void => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);

@@ -261,6 +261,18 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, overLines(140), '.value')).toEqual([]);
   });
 
+  test('e2e-text-cut: what was chosen in a picker reads whole, on any screen; «…» is right only where the field gives it room', async ({ page }) => {
+    const picker = (width: number, more = '', style = '') =>
+      `<ion-input><input class="picker" role="combobox" ${more} value="${LONG}" style="box-sizing: border-box; width: ${width}px; border: 0; padding: 0 16px; font: 16px Arial; ${style}"></ion-input>`;
+    const dots = 'text-overflow: ellipsis';
+    expect(await pageOf(page, picker(120)), 'cut with no «…»').toEqual([{ kind: 'cut', box: 'input.picker', text: LONG }]);
+    expect(await pageOf(page, picker(260)), 'cut with no «…», with room').toEqual([{ kind: 'cut', box: 'input.picker', text: LONG }]);
+    expect(await pageOf(page, picker(120, '', dots)), '«…» in a field squeezed').toEqual([{ kind: 'ellipsis', box: 'input.picker', text: LONG }]);
+    expect(await pageOf(page, picker(260, '', dots)), '«…» in a field with room for a name and its last names').toEqual([]);
+    expect(await pageOf(page, picker(380))).toEqual([]);
+    expect(await pageOf(page, picker(120, 'aria-expanded="true"')), 'while its list is open, the person is typing').toEqual([]);
+  });
+
   test('e2e-text-cut: measured within a part of the page, only the texts inside it count; a part not there fails', async ({ page }) => {
     const cut = (id: string) => `<div data-testid="${id}" style="width: 60px; ${NOWRAP}">${LONG}</div>`;
     await pageOf(page, `<aside data-testid="panel">${cut('inside')}</aside>${cut('outside')}`);

@@ -321,27 +321,20 @@ function onCorrected(): void {
 </template>
 
 <style scoped>
-/* Month and Person side by side in the toolbar; each on its own line on a phone. */
+/* Month and Person side by side in the toolbar, more for a name and the button that clears it; each on its own line
+   where both do not fit. */
 .attendance-records__filters {
   display: flex;
   flex: 0 1 30rem;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
-.attendance-records__month,
-.attendance-records__person {
-  flex: 1 1 0;
-  min-width: 10rem;
+.attendance-records__month {
+  flex: 1 1 12.5rem;
 }
-@media (max-width: 640px) {
-  .attendance-records__filters {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-  }
-  .attendance-records__month,
-  .attendance-records__person {
-    flex-basis: 100%;
-  }
+.attendance-records__person {
+  flex: 1 1 16.5rem;
 }
 .attendance-records__worked {
   display: inline-flex;
