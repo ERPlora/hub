@@ -7,6 +7,7 @@ import { ref, type Ref } from 'vue';
 
 import { HubIcon, type SessionMe } from '@erplora/ui/shell';
 
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, EMPLOYEE, flush, mountSale, NO_CHARGE } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import CartFooter from './CartFooter.vue';
@@ -20,7 +21,7 @@ function charge(m: Awaited<ReturnType<typeof setup>>) {
   return { shown: plain(button.text()), name: plain(button.attributes('aria-label') ?? ''), tooltip: plain(button.attributes('title') ?? '') };
 }
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session?: SessionMe | Ref<SessionMe>) {
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session?: SessionMe | Ref<SessionMe>, attachTo?: HTMLElement) {
   const mounted = await mountSale(CartFooter, {
     props: {
       hasLines: true,
@@ -34,6 +35,7 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
     },
     locale,
     session,
+    attachTo,
   });
   await mounted.live();
   return mounted;
@@ -134,5 +136,16 @@ describe('CartFooter', () => {
     expect(disabled(charge.element)).toBe(false);
     await click(charge.element);
     expect(m.wrapper.emitted('charge')).toHaveLength(1);
+  });
+
+  it('a screen reader hears Charge unavailable while something is missing and available once it is not', async () => {
+    const m = await setup({}, 'en', undefined, document.body);
+    const button = () => m.find('pos-charge').element;
+    await expectHeard(button, 'aria-disabled', null);
+    await m.wrapper.setProps({ blockedReason: 'This business requires a customer on every sale.' });
+    await expectHeard(button, 'aria-disabled', 'true');
+    await m.wrapper.setProps({ blockedReason: null });
+    await expectHeard(button, 'aria-disabled', null);
+    m.wrapper.unmount();
   });
 });

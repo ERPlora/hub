@@ -6,6 +6,7 @@
 // tap marks that group instead of adding. A tap at a full group's ceiling is answered, naming the group. The
 // ids go up in the order they were chosen; the server's refusal is read over the button.
 import { AllergenRow } from '@erplora/ui/components';
+import { vNativeAria } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, watch } from 'vue';
 
@@ -87,10 +88,10 @@ function add(): void {
           {{ error }}
         </p>
         <ion-button
+          v-native-aria="{ 'aria-disabled': missing ? 'true' : undefined }"
           expand="block"
           class="pos-sheet-confirm"
           :class="{ 'pos-options__add--waiting': !!missing }"
-          :aria-disabled="missing ? 'true' : undefined"
           :disabled="pending"
           data-testid="pos-options-add"
           @click="add"

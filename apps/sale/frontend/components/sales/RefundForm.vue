@@ -14,7 +14,7 @@
 // total and the button add it, and a line says it, so what the person hands over is what the drawer takes out.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { toastError, toastSuccess, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -286,12 +286,12 @@ defineExpose({ confirm, unsaved });
         {{ failure }}
       </InlineFeedback>
       <ion-button
+        v-native-aria="{ 'aria-disabled': blockText ? 'true' : undefined }"
         class="sale-refund__confirm"
         data-testid="refund-confirm"
         expand="block"
         color="danger"
         :disabled="command.pending.value"
-        :aria-disabled="blockText ? 'true' : undefined"
         :data-blocked="blockText ? 'true' : undefined"
         @click="confirm"
       >

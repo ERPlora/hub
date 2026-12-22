@@ -5,7 +5,7 @@
 // chip in the heading still names them), «Open checks» with how many others are open, and — in the phone's drawer — «Close».
 // Icons the product had that are not registered yet (`pause-circle-outline`) use the closest one
 // (UI-REQUESTS.md, «POS»).
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 
 defineProps<{
@@ -41,12 +41,12 @@ const emit = defineEmits<{ park: []; toggleChecks: []; close: [] }>();
       <slot />
     </div>
     <ion-button
+      v-native-aria="{ 'aria-expanded': checksOpen ? 'true' : 'false' }"
       fill="clear"
       class="pos-toolbar__icon pos-toolbar__checks"
       data-testid="pos-open-checks"
       :title="$t('sale.pos.parkedTickets')"
       :aria-label="$t('sale.pos.parkedTickets')"
-      :aria-expanded="checksOpen ? 'true' : 'false'"
       @click="emit('toggleChecks')"
     >
       <HubIcon

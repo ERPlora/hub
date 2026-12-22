@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, mountSale, settle } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { product } from './__tests__/fixtures';
@@ -43,10 +44,11 @@ const GROUPS: TargetGroupOut[] = [
   },
 ];
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'es') {
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'es', attachTo?: HTMLElement) {
   const m = await mountSale(ModifierSheet, {
     props: { open: true, product: product({ id: 'p1', name: 'Hamburguesa', price: 800 }), groups: GROUPS, pending: false, error: null, ...props },
     locale,
+    attachTo,
   });
   await m.live();
   await settle();
@@ -119,5 +121,14 @@ describe('ModifierSheet', () => {
   it('reads the server’s refusal over the button', async () => {
     const s = await setup({ error: 'Elige al menos 1 en «Punto».' });
     expect(s.inDoc('pos-options-error')?.textContent).toContain('Elige al menos 1');
+  });
+
+  it('a screen reader hears «Add» unavailable while the required group is short and available once it is chosen', async () => {
+    const s = await setup({}, 'es', document.body);
+    const add = () => s.inDoc('pos-options-add');
+    await expectHeard(add, 'aria-disabled', 'true');
+    await click(s.inDoc('pos-option-rare'));
+    await expectHeard(add, 'aria-disabled', null);
+    s.wrapper.unmount();
   });
 });

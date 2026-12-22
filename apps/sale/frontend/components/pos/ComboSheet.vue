@@ -9,6 +9,7 @@
 // names a group still short as it names a course, the total adds the options, and each dish goes up with their ids.
 import { type AllergenCode, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
+import { vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
@@ -226,10 +227,10 @@ function add(): void {
           {{ error }}
         </p>
         <ion-button
+          v-native-aria="{ 'aria-disabled': waiting ? 'true' : undefined }"
           expand="block"
           class="pos-sheet-confirm"
           :class="{ 'pos-menu__add--waiting': waiting }"
-          :aria-disabled="waiting ? 'true' : undefined"
           :disabled="pending"
           data-testid="pos-menu-add"
           @click="add"

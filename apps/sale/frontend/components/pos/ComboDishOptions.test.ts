@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, MANAGER, mountSale, settle } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { menuDish as dish, product, refused, saleMenu } from './__tests__/fixtures';
@@ -45,9 +46,9 @@ const groupsOf: Answer = (id) => Response.json({ product_id: id, product_name: i
 /** Modifiers on in the business and readable by the manager, as the till asks the options of a dish. */
 const WITH_MODIFIERS = { ...MANAGER, permissions: [...MANAGER.permissions, 'modifier.view'], apps: [{ label: 'modifier', state: 'on' as const }] };
 
-async function setup(props: Record<string, unknown> = {}, groups: Answer = groupsOf, modifiers = true) {
+async function setup(props: Record<string, unknown> = {}, groups: Answer = groupsOf, modifiers = true, attachTo?: HTMLElement) {
   const session = modifiers ? WITH_MODIFIERS : MANAGER;
-  const m = await mountSale(ComboSheet, { props: { open: false, combo: MENU, pending: false, error: null, ...props }, locale: 'es', session });
+  const m = await mountSale(ComboSheet, { props: { open: false, combo: MENU, pending: false, error: null, ...props }, locale: 'es', session, attachTo });
   m.net.onApi((call) => {
     const url = new URL(call.url, 'http://test');
     if (url.pathname === '/api/modifier/groups/for_target') return groups(url.searchParams.get('product_id') ?? '');
@@ -97,6 +98,17 @@ describe('ComboSheet: the options of a dish', () => {
     await click(within(s, 'steak', 'pos-option-rare'));
     expect(add()?.hasAttribute('aria-disabled')).toBe(false);
     expect(add()?.classList.contains('pos-menu__add--waiting')).toBe(false);
+  });
+
+  it('a screen reader hears «Add» unavailable while a group of a dish is short and available once it is complete', async () => {
+    const s = await setup({}, groupsOf, true, document.body);
+    const add = () => s.inDoc('pos-menu-add');
+    await click(s.inDoc('pos-menu-dish-steak'));
+    await settle();
+    await expectHeard(add, 'aria-disabled', 'true');
+    await click(within(s, 'steak', 'pos-option-rare'));
+    await expectHeard(add, 'aria-disabled', null);
+    s.wrapper.unmount();
   });
 
   it('a tap a full group of a dish refuses points at that group and says it is full', async () => {
