@@ -98,8 +98,7 @@
         "unsupported": "Un mensaje que WhatsApp no deja ver aquí",
         "media_placeholder": "Adjunto en camino",
         "template": "Plantilla",
-        "text": "Mensaje",
-        "other": "Mensaje ({kind})"
+        "text": "Mensaje"
       },
       "messageStatus": {
         "received": "Recibido",
@@ -146,6 +145,12 @@
       "readError": "No se pudo cargar la plantilla.",
       "notEditableLink": "Esta plantilla no se puede editar ahora.",
       "rejectedReason": "Motivo de Meta: {reason}",
+      "rejectedReasons": {
+        "policy": "su contenido incumple las políticas de WhatsApp",
+        "category": "su contenido no corresponde a su categoría",
+        "format": "su formato no es válido",
+        "other": "consúltalo en WhatsApp Manager"
+      },
       "entity": {
         "one": "plantilla",
         "many": "plantillas"

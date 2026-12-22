@@ -320,7 +320,7 @@ If it fails: if two cards have the same number, it is linked to neither and the 
 Involved: Customers, CUSTOMER-F33
 
 ### WHATSAPP_INBOX-F05 Read a conversation
-<!-- from WORKBOOK.md sha256:336888bf2da7 -->
+<!-- from WORKBOOK.md sha256:0a6fe927cf28 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -330,8 +330,9 @@ Steps:
    to the same conversation if only one matches.
 2. Press **Open** on the row (or tap the row).
 3. The thread shows up on top of the list, from the oldest to the newest; a message with no text or attachment shows
-   its type in the reader's language ("Location", "Button reply"…), and a reaction (👍) shows on the message it
-   answers, without counting in **Unread**.
+   its type in the reader's language ("Location", "Button reply"…), one of a type the screen does not know says "A
+   message WhatsApp does not show here", in the list too, and a reaction (👍) shows on the message it answers,
+   without counting in **Unread**.
 4. On opening it, **Unread** goes back to "—"; a message that arrives with the thread open is left read too.
 5. **Close**, or back, goes back to the list. The conversation has its own address: with **Copy link**, in the panel,
    it is sent to another person on the team, who opens it as it is.
@@ -825,13 +826,14 @@ Involved: RESERVATION-F07, RESERVATION-F19, FLOW-F31, FLOW-F33, WHATSAPP_INBOX-F
 WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F27 See the templates and what Meta says about each one
-<!-- from WORKBOOK.md sha256:7a47c3cd7fb2 -->
+<!-- from WORKBOOK.md sha256:9bb19587f887 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
 Steps:
 1. **Settings → Meta templates** lists the templates with their status in Meta; a rejected one shows "Meta's reason:
-   …".
+   …" in the reader's language: its format is not valid, its content does not match its category or breaks WhatsApp's
+   policies; with a reason the Hub does not know, "see it in WhatsApp Manager".
 2. When Meta changes its verdict, the table changes by itself.
 In: the list erplora.com sends to the Hub each time it changes.
 Out: nothing; a template Meta no longer lists stays "Deleted in WhatsApp Manager" and cannot be sent.

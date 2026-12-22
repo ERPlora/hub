@@ -164,6 +164,12 @@ describe('InboxPage: the live list', () => {
     expect(s.find('whatsapp-inbox-preview').text()).toBe('Document · presupuesto.pdf');
   });
 
+  it('a last message of a type the screen does not know says WhatsApp does not show it, never the type’s own name (hub#3965)', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.result(LIST, { ...PAGE, rows: [row({ last_message_preview: '', last_message_kind: 'errors' })], total: 1 });
+    expect(s.find('whatsapp-inbox-preview').text()).toBe('Un mensaje que WhatsApp no deja ver aquí');
+  });
+
   it('its filters go to the server: status, assigned to me or nobody, unread', async () => {
     const s = await setup();
     s.table().vm.$emit('filtersChange', { status: 'pending', assigned: 'me', unread: 'true' });

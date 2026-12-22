@@ -20,6 +20,7 @@ import { cardDeletes, pickCustomer } from './customer-helpers';
 import { dayAsShown, pickDay, pickTime } from './date-time-fields';
 import { expectTextClearOfLabel } from './field-labels';
 import { capturedAtSizes, ownerPage, pick, post, REVIEW_SIZES, rowAction, VIEWPORTS } from './service-helpers';
+import { toastWithId } from './toast-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
 const TAG = 'E2E Apt';
@@ -175,7 +176,7 @@ test('Agenda: book with a free time, an overlap refused, the grid and the week, 
     await expect
       .poll(() => psql(`select to_char(start at time zone 'Europe/Madrid', 'HH24:MI') from appointment_appointment where id = '${appointment.id}'`))
       .toBe('11:00');
-    await expect(view.locator('[data-testid=appointment-agenda-notice]')).toContainText('Appointment moved.');
+    await expect(toastWithId(page, 'appointment-agenda-outcome')).toContainText('Appointment moved.');
 
     // The grip on the block's bottom edge stretches it half an hour: only the length is sent, the start stays.
     // The live list paints the block at its new time first, so the grip stretches the row as it now is.
@@ -193,7 +194,7 @@ test('Agenda: book with a free time, an overlap refused, the grid and the week, 
     expect(
       psql(`select to_char(start at time zone 'Europe/Madrid', 'HH24:MI') from appointment_appointment where id = '${appointment.id}'`),
     ).toBe('11:00');
-    await expect(view.locator('[data-testid=appointment-agenda-notice]')).toContainText('Duration changed.');
+    await expect(toastWithId(page, 'appointment-agenda-outcome')).toContainText('Duration changed.');
 
     // «Week»: the week board, the appointment on its day.
     await view.locator('[data-testid=appointment-toolbar-span-week]').click();

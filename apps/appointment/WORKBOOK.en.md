@@ -389,7 +389,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:137b42f54ce7 -->
+<!-- from WORKBOOK.md sha256:a6feea7c3351 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -407,7 +407,8 @@ Steps:
 3. Shortcut: in "By professional" drag it to another time or another professional (on the day, to another column;
    on the week, to another day or another row). Dragging does not take it to a time already past (that, from the
    panel). On the day, the grip on the bottom edge changes the length, in steps of "Slot interval (minutes)":
-   never less than one slot nor past the end of the calendar window.
+   never less than one slot nor past the end of the calendar window. A floating notice that leaves by itself says
+   "Appointment moved." or "Duration changed.".
 4. The appointment keeps its number and the history says "Time changed", "Professional changed" or
    "Service changed".
 In: a **Pending** or **Confirmed** appointment.
@@ -601,7 +602,7 @@ its appointments."); one without dates, "This repeating appointment has no dates
 Involved: SCHEDULE-F11, STAFF-F16
 
 ### APPOINTMENT-F14 Edit a series from this appointment on
-<!-- from WORKBOOK.md sha256:be94bf4859db -->
+<!-- from WORKBOOK.md sha256:8ef6b68ddb21 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Repeating, Agenda
@@ -619,9 +620,10 @@ Steps:
    professional left books again when it is given another one). An appointment cancelled because it no
    longer falls on the pattern frees its date: if the pattern comes back, it is booked again. What has its
    check open at the till is not touched either.
-5. The notice says only what happened: how many appointments move, with whom and with which services they
+5. A floating notice says only what happened: how many appointments move, with whom and with which services they
    go now, how many new dates are booked, how many are cancelled and which stay at their time, with their
-   date; if no appointment had to change, "Saved: no appointment had to change.".
+   date; if no appointment had to change, "Saved: no appointment had to change.". It leaves by itself, unless an
+   appointment stays at its time: then it stays until it is closed.
 6. Through the assistant, the confirmation card puts first the series, from when and what changes of when it
    repeats, and then the new professional and services.
 In: a series and the date from which it changes.
@@ -654,7 +656,7 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:50d327475a34 -->
+<!-- from WORKBOOK.md sha256:820e799c904f -->
 Status: done
 Actor: manager, assistant
 Screen: Agenda (By professional), assistant
@@ -670,7 +672,7 @@ Steps:
    missing is said above the button. In "By professional · Day", whoever may block and taps a free slot chooses,
    in a menu next to the slot, between **New appointment** and **Block this slot**, which opens the same dialog
    with that day, that time (an hour's block) and that professional filled in; whoever blocks but does not book
-   goes straight to the dialog. The agenda says "Time blocked.".
+   goes straight to the dialog. A floating notice that leaves by itself says "Time blocked.".
 3. From that moment nobody can book in that slot; without a professional, it blocks the whole business. An
    all-day block covers those whole days, in the booking and in the free times.
 4. The "By professional" agenda of the day paints it striped in its column (or in all of them, if it is the business's).
@@ -680,8 +682,8 @@ Steps:
    remove icon. A one-off asks for confirmation before removing it and does not become a repeating one. One that
    repeats first asks **This one only** or **This and the following ones**: what comes before that day stays as
    it was, and the repeating block is cut in two; changing its repetition (how often or until when) applies from
-   that day on and asks nothing. A date changed on its own still belongs to its repetition. The agenda says
-   "Block changed." or "Block removed.".
+   that day on and asks nothing. A date changed on its own still belongs to its repetition. A floating
+   notice that leaves by itself says "Block changed." or "Block removed.".
 6. Through the assistant, the confirmation card puts first whose the block is (if it is a person's), its start and
    its end as one period ("Nov 26, 2026, 2:00 – 3:00 PM") and what it is.
 In: the professional (Staff), if the block is theirs.
