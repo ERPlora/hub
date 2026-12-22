@@ -459,9 +459,12 @@ Pasos:
    cuenta de la mesa en Ventas y se gasta la retención de esta reserva, solo la suya: con
    Ana a las 19:00 y Bea a las 21:00 en la mesa 5, sentar a Ana a las 20:10 deja la mesa reservada para
    Bea, que vuelve a salir Reservada cuando Ana se va.
-3. Si el grupo ya se sentó en esa mesa desde el plano (gastando la retención de esta reserva), solo se
-   marca la reserva, con la cuenta que tuvo: no se abre otra, tampoco si ya pagó y se fue, si se pasó a
-   otra mesa o si en la suya hay ahora otro grupo.
+3. Si el grupo ya se sentó desde el plano de sala eligiendo esta reserva, la reserva pasa sola a
+   Sentada con la cuenta de la mesa, en unos segundos. Si antes se pulsa «Sentar», o el grupo llegó a esa
+   mesa sin decir de qué reserva era (pasando su cuenta desde otra mesa, o por el asistente), solo se marca
+   la reserva, con la cuenta que tuvo: no se abre otra, tampoco si ya pagó y se fue, si se pasó a otra mesa
+   o si en la suya hay ahora otro grupo. Un grupo sentado «Sin reserva» no es el de la reserva: cuando llega
+   el suyo, «Sentar» le abre su propia cuenta.
 4. Lo dice un aviso que flota y se va solo, sin mover la tabla: «Reserva de Ana García sentada en la mesa 5
    (Terraza): su cuenta está abierta en Ventas.» o, sin mesa o si su cuenta ya no está abierta en ella,
    «Reserva de Ana García sentada.».
@@ -786,7 +789,8 @@ los de la reserva tal como se apuntó, en el reloj del negocio, sin correrse por
 | Guarda las reglas | cambiar ajustes | F03, F04 | `reservation.settings.update` |
 
 Solo para la plataforma (sin ruta en la API, como sistema): `reservation.customer.reassign` y
-`reservation.customer.erase` (reacciones a Clientes).
+`reservation.customer.erase` (reacciones a Clientes) y `reservation.reservation.mark_seated` (reacción a
+Mesas).
 
 ### Lo que avisa
 
@@ -813,6 +817,7 @@ transacción (TABLE-F25–F28).
 |---|---|---|---|---|
 | `customer.customer.merged` | Clientes | Pasa sus reservas y entradas a la ficha que queda | F21 | `reservation.customer.reassign` |
 | `customer.customer.erased` | Clientes | Borra sus datos personales de reservas y entradas | F22 | `reservation.customer.erase` |
+| `table.session.opened` | Mesas | Marca Sentada, con esa cuenta, la reserva cuyo grupo se sentó desde el plano gastando su retención; una ya sentada no cambia | F11 | `reservation.reservation.mark_seated` |
 
 ### Lo que necesita de otras apps
 

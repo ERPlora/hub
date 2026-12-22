@@ -167,6 +167,24 @@ def test_the_earliest_reservation_of_today_is_the_one_shown():
     assert table_row(table)["hold"]["label"] == "Ana"
 
 
+def test_a_reserved_table_lists_the_reservations_whose_party_may_sit_there_now():
+    # TABLE-F28: seating it from the plan asks whose party it is. Only the reservations already painting it count;
+    # a table set aside by hand names no reservation.
+    table = make_table("1", zone=make_zone())
+    bea, ana, erased = uuid.uuid7(), uuid.uuid7(), uuid.uuid7()
+    make_hold(table, starts_in=50, ref=str(bea), source="reservation", label="Bea", party_size=4)
+    make_hold(table, starts_in=-50, ref=str(ana), source="reservation", label="Ana", party_size=2)
+    make_hold(table, starts_in=55, ref=str(erased), source="reservation", label="", customer_id=uuid.uuid7())
+    make_hold(table, starts_in=20, ref="pedro", label="Pedro", party_size=3)
+    make_hold(table, starts_in=240, ref=str(uuid.uuid7()), source="reservation", label="Luis")
+    shown = [
+        (row["reservation_id"], row["label"], row["erased"], row["party_size"])
+        for row in table_row(table)["reservations"]
+    ]
+    assert shown == [(ana, "Ana", False, 2), (bea, "Bea", False, 4), (erased, "", True, 0)]
+    assert table_row(make_table("2", zone=make_zone("Bar")))["reservations"] == []
+
+
 def test_a_split_table_lists_both_checks_oldest_first_with_the_customer_of_each():
     table = make_table("4", zone=make_zone())
     first_order, second_order = open_check("Table 4"), open_check("Table 4")

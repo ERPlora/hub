@@ -24,6 +24,14 @@ class HoldShownOut(Schema):
     )
 
 
+class ReservationShownOut(Schema):
+    reservation_id: UUID = Field(description="The reservation.")
+    label: str = Field(description="Its name ('' once the customer's data was erased).")
+    erased: bool = Field(description="The customer's personal data was erased: paint «Deleted customer».")
+    held_from: dt.datetime = Field(description="When it starts.")
+    party_size: int = Field(description="Its guests (0 = not said).")
+
+
 class TableCheckOut(Schema):
     id: UUID = Field(description="The table check's id.")
     order_id: UUID | None = Field(description="Its open check of Sales.")
@@ -69,6 +77,10 @@ class TableOut(Schema):
     )
     hold: HoldShownOut | None = Field(
         description="Its earliest reservation of today, if any."
+    )
+    reservations: list[ReservationShownOut] = Field(
+        description="The reservations painting it Reserved right now, earliest first: seating it says which one's "
+        "party sits, or that it has none."
     )
     amount: int | None = Field(
         description="What is left to charge on all its open checks of Sales, in cents of the business's currency, "

@@ -300,7 +300,7 @@ removed by itself a few seconds after the deletion.
 Involved: INVENTORY-F01, INVENTORY-F06, MODIFIER-F09, BASE-F97
 
 ### MODIFIER-F06 Choose the options when selling an item
-<!-- from WORKBOOK.md sha256:a434c94747ae -->
+<!-- from WORKBOOK.md sha256:1a7de68bc1ca -->
 Status: done
 Actor: employee, manager
 Screen: Sales: Sell
@@ -316,9 +316,9 @@ Steps:
    removes it; in a group that repeats, each option goes on its own row, with its whole name, and each
    tap adds one to the counter ("× 2") that "−" takes away; on reaching the ceiling, the next tap warns
    that the group is full.
-4. While a required group is not complete, the button says "Choose an option to continue" and tapping
-   it points at that group. With everything chosen, it says "Add · <price>" with the supplements already
-   added.
+4. While a required group is not complete, the button says "Choose an option to continue" and tapping it
+   scrolls the sheet to that group and points at it. With everything chosen, it says "Add · <price>"
+   with the supplements already added.
 5. Tap "Add": the line goes in with the options in the order they were tapped and its price.
 In: the groups and options of this item (service "groups of a product").
 Out: the line with the chosen options; from the till only the options travel, never their price.
