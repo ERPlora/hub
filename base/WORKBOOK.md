@@ -691,8 +691,10 @@ Pasos:
   7. En el navegador (el Chrome de una tableta o de un móvil, o la flecha atrás del ordenador), el Atrás con una
      ventana o una hoja abierta encima hace lo mismo: la pantalla de debajo no se mueve, la ventana con algo escrito sin
      guardar pregunta antes «¿Descartar los cambios?» («Seguir editando», o atrás otra vez, la deja como estaba, y
-     «Descartar cambios» cierra solo la ventana) y sin nada escrito se cierra. Sin nada abierto, vuelve a la pantalla
-     anterior, como siempre en el navegador.
+     «Descartar cambios» cierra solo la ventana) y sin nada escrito se cierra. También cierra, de una en una, lo que la
+     propia pantalla tiene abierto encima: el cajón de la cuenta y «Cuentas abiertas» en el TPV, o el panel de filtros
+     de una lista. El panel del asistente, que acompaña a la pantalla, se queda abierto. Sin nada abierto, vuelve a la
+     pantalla anterior, como siempre en el navegador.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:

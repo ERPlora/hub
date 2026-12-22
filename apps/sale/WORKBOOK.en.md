@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:87fb8801a2c5 -->
+<!-- from WORKBOOK.md sha256:c7506c304d75 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -161,7 +161,8 @@ button's drawer, as on a phone.
 
 **The phone's back button** (in the installed Android app) first closes what is open on top, one at a
 time and starting from the last thing opened (a sheet, "Open checks", the check's drawer, the ⋮ menu),
-and the screen stays on Sell; with nothing open, it goes to Home.
+and the screen stays on Sell; with nothing open, it goes to Home. **The browser's Back** (Chrome on a phone or a
+tablet) closes the same things in the same order; with nothing open, it goes back to the previous screen.
 
 Sheets that open on top: open price, amount of a service without a fixed price, note, discount,
 "Void «<article>»", "Park check",
