@@ -9,7 +9,7 @@ import { computed } from 'vue';
 
 import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
-import { dayOf, formatShortDay, formatTime, timeOf } from '../lib/clock';
+import { dayOf, formatDayMonth, formatShortDay, formatTime, timeOf } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
 import type { LaneOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
@@ -51,6 +51,16 @@ const cells = computed(() => {
   return out;
 });
 
+type Lane = (typeof lanes.value)[number];
+
+/** Unassigned, and whoever takes no bookings, hand the new appointment no professional: it is picked in the form. */
+const bookable = (lane: Lane): boolean => lane.takes && lane.staffId !== null;
+
+function bookLabel(lane: Lane, day: string): string {
+  const spoken = formatDayMonth(day, locale.value);
+  return bookable(lane) ? t('appointment.grid.dayBook', { staff: lane.name, day: spoken }) : t('appointment.grid.dayBookNoStaff', { day: spoken });
+}
+
 const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row, props.now);
 
 function onDrop({ item: row }: Dragged<AppointmentRow>, event: PointerEvent): void {
@@ -71,9 +81,9 @@ const { onPointerDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onCl
   open: (row) => emit('open', row),
 });
 
-function book(lane: { staffId: string | null; name: string; takes: boolean }, day: string): void {
-  const bookable = lane.takes && lane.staffId !== null;
-  emit('slot', { staffId: bookable ? lane.staffId : null, staffName: bookable ? lane.name : '', day });
+function book(lane: Lane, day: string): void {
+  const named = bookable(lane);
+  emit('slot', { staffId: named ? lane.staffId : null, staffName: named ? lane.name : '', day });
 }
 </script>
 
@@ -141,8 +151,8 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
               type="button"
               class="week-board__book"
               data-testid="appointment-week-book"
-              :aria-label="t('appointment.grid.slot', { staff: lane.name, time: formatShortDay(day, locale) })"
-              :title="t('appointment.grid.slot', { staff: lane.name, time: formatShortDay(day, locale) })"
+              :aria-label="bookLabel(lane, day)"
+              :title="bookLabel(lane, day)"
               @click="book(lane, day)"
             >
               <HubIcon name="ion:add-outline" />

@@ -1975,7 +1975,8 @@ Pasos:
   1. En un dispositivo compartido de un negocio que pide PIN, **Acceso** abre en la pestaña «PIN»: «Introduce tu
      PIN», «…o pasa tu placa: no hace falta elegir tu nombre antes.» y «Elige tu usuario» con una cara por
      persona (iniciales y nombre; nunca su correo). El nombre es el de su perfil en este negocio; sin él, el de su
-     ficha de Personal vinculada (STAFF-F03), y si tampoco la tiene, el de su cuenta. Con una sola persona, ya sale
+     ficha de Personal vinculada (STAFF-F03), y si tampoco la tiene, el de su cuenta. Es igual para todos los roles, y
+     lo que va antes de la @ de su correo no cuenta como nombre mientras haya otro. Con una sola persona, ya sale
      elegida.
   2. Toca tu nombre: sale «PIN de {name}» y el teclado con tantos círculos como dígitos tenga el PIN del negocio.
      La flecha («Cambiar usuario») vuelve a las caras. El teclado se ve entero, hasta el 0 y el de borrar, sin
@@ -2205,7 +2206,8 @@ Pasos:
      nuevos sin recargar. El tamaño de la interfaz no lo cambia el asistente: es de cada dispositivo y se elige aquí.
 Entra: el perfil de quien tiene la sesión.
 Sale: su nombre en este negocio (el que sale en el menú lateral, en las caras y en «Dispositivos»; sin él, el menú
-lateral y las caras dicen el de su ficha de Personal vinculada, STAFF-F03), su foto, su idioma
+lateral y las caras dicen el de su ficha de Personal vinculada, STAFF-F03, también si aquí solo eligió idioma,
+apariencia o foto), su foto, su idioma
 y su apariencia, que le siguen en cualquier dispositivo en el que entre, con su PIN,
 su placa o su cuenta, o en el que ya tenga la sesión abierta. Con «Usar el idioma del negocio», el del negocio, entre
 como entre, también cuando el negocio lo cambia (BASE-F51). El correo es solo de contacto: no cambia la cuenta de erplora.com.
@@ -2530,8 +2532,9 @@ Actor: propietario, administrador
 Pantalla: Empleados · Personal
 Pasos:
   1. En **Empleados › Personal**, encima de la tabla, cuántas plazas del plan están ocupadas: «3 de 5 plazas ocupadas»,
-     «3 personas · sin límite» o, si erplora.com no ha dicho el plan, «3 personas». La gestoría no ocupa plaza: sale en
-     la lista, pero no cuenta aquí ni en «Uso y plan» de Sistema.
+     «3 personas · sin límite» o, si erplora.com no ha dicho el plan, «3 personas». Ocupa plaza toda persona de la
+     lista, también quien aún no ha entrado, salvo la gestoría, que sale en la lista pero no ocupa plaza. «Personas» de
+     «Uso y plan» en Sistema dice la misma cifra.
   2. Con todas ocupadas sale «Tu plan tiene todas las plazas ocupadas» y «Quita en erplora.com a alguien que ya no
      trabaje aquí, o pasa a un plan con más plazas.»; en la web, y para el propietario, con «Mejorar plan».
   3. Para invitar a alguien más, «Invitar en erplora.com» lleva a «Miembros» del negocio, donde se aplica el tope
@@ -2840,7 +2843,7 @@ Pasos:
   3. En «¿Quién lo aprueba?», las caras de quienes pueden hacerlo ellos mismos y tienen PIN (con una sola, su teclado
      sale ya). El responsable toca la suya y teclea su PIN en el teclado, entero a la vista sin desplazar, también el
      0 y «Borrar» («Otra persona» vuelve a las caras), o pasa su placa en cualquier momento.
-  4. La acción se hace una vez y sale «Aprobado por {name}». La sesión de quien lo pidió no se cierra.
+  4. La acción se hace una vez y sale «Aprobado por {name}», con el nombre de su cara. La sesión de quien lo pidió no se cierra.
   5. A quien tiene un rol propio (BASE-F130) se le pregunta según lo que ese rol dice de esa acción: «Permitido», la
      hace sin preguntar; «Con aprobación», sale la pregunta; «No», no hay pregunta: se rechaza y ningún PIN la deja
      pasar, tampoco una aprobación que ya le hubieran dado. Si el rol cambia, vale desde la acción siguiente, sin cerrar

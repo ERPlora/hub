@@ -237,6 +237,21 @@ def test_the_people_against_the_plans_limit_and_the_devices_limit(make_user):
     assert usage["database"] == {"bytes": None, "day": None}
 
 
+def test_the_people_the_photo_names_take_a_place_before_they_enter(make_user):
+    keep(A.key, {
+        "plan": {"slug": "starter", "max_users": 3, "max_devices": 2},
+        "members": [
+            {"user_id": "ana", "role": "hub_owner", "email": "ana@example.com", "name": "Ana"},
+            {"user_id": "pau", "role": "hub_employee", "email": "pau@example.com", "name": "Pau"},
+            {"user_id": "firm", "role": "hub_accountant", "email": "firm@example.com", "name": "Firm"},
+        ],
+    })
+    make_user("saas:ana", host=A.key, role="hub_owner")
+    make_user("tea", host=A.key, role="hub_accountant")
+
+    assert plan_usage("base.administer_hub")["people"] == {"used": 2, "limit": 3}
+
+
 def test_zero_in_the_plan_is_no_limit():
     keep(A.key, {"plan": {"slug": "standard", "max_users": 0, "max_devices": 0}})
     usage = plan_usage("base.administer_hub")

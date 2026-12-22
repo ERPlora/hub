@@ -1,11 +1,11 @@
 // What the guardrail over the windows' own judgements reads (frontend/form-modal-field-names.test.ts): a reason a FormModal
 // window judges by itself before sending («Write a reason»), handed to FormModal as a notice of no field (`{ message }`
-// without `fields`). FormModal keeps a notice of no field until the next try, so whoever has already typed the reason
-// still reads that it is missing; `judged({ reason: … })` names the field it is about, and FormModal takes it away as
-// soon as that field changes.
+// without `fields`). Nothing then marks the field it is about, and it goes with a change of any other;
+// `judged({ reason: … })` names that field, which paints the reason under itself until it is corrected. What is no
+// judgement of what was typed (something that could not be read) is an InlineFeedback of the slot, not an `error`.
 import { bound, derivedValues, hubFile, originOf, readWhole, type Reader, SOURCES, walk } from './form-modal-field-names';
 
-const WHY = 'it stays until the next try, judged({ <field>: … }) names the field it is about';
+const WHY = 'no field is marked with it, judged({ <field>: … }) names the one it is about';
 
 /** Where each object literal of `text` that says a `message` and names no `fields` starts, and the literal. */
 function bareNotices(text: string): { at: number; literal: string }[] {

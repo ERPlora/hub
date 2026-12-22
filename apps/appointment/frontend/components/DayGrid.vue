@@ -15,7 +15,7 @@ import { computed, ref } from 'vue';
 import { useGridStart } from '../composables/useGridStart';
 import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
-import { formatTime, minutesOf, wallLength } from '../lib/clock';
+import { formatDay, formatTime, minutesOf, wallLength } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
 import { type Across, sideBySide, type Stretch } from '../lib/tracks';
 import type { LaneOut } from '../operations/agenda';
@@ -212,9 +212,17 @@ function laneBlocks(lane: Lane): Array<{ block: BlockedTimeOut; span: Span; styl
   return painted.map(({ block, span }) => ({ block, span, style: placedAt(span, across.get(block.id) ?? WHOLE) }));
 }
 
+/** Unassigned, and whoever takes no bookings, hand the new appointment no professional: it is picked in the form. */
+const bookable = (lane: Lane): boolean => lane.takesBookings && lane.staffId !== null;
+
+function slotLabel(lane: Lane, minute: number): string {
+  const time = formatTime(hhmm(minute), locale.value);
+  return bookable(lane) ? t('appointment.grid.slot', { staff: lane.name, time }) : t('appointment.grid.slotNoStaff', { time });
+}
+
 function tapSlot(lane: Lane, minute: number, tap: Event): void {
-  const bookable = lane.takesBookings && lane.staffId !== null;
-  emit('slot', { staffId: bookable ? lane.staffId : null, staffName: bookable ? lane.name : '', time: hhmm(minute) }, tap);
+  const named = bookable(lane);
+  emit('slot', { staffId: named ? lane.staffId : null, staffName: named ? lane.name : '', time: hhmm(minute) }, tap);
 }
 
 const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row, props.now);
@@ -284,7 +292,7 @@ const label = (row: AppointmentRow): string =>
       class="day-grid__scroller"
       data-testid="appointment-grid-scroller"
       role="group"
-      :aria-label="$t('appointment.grid.label', { date: day })"
+      :aria-label="$t('appointment.grid.label', { date: formatDay(day, locale) })"
     >
       <div
         class="day-grid__canvas"
@@ -336,7 +344,7 @@ const label = (row: AppointmentRow): string =>
               :data-lane="lane.key"
               :data-time="hhmm(minute)"
               :style="px(vertical(minute, step) ?? { top: 0, height: 0 })"
-              :aria-label="t('appointment.grid.slot', { staff: lane.name, time: formatTime(hhmm(minute), locale) })"
+              :aria-label="slotLabel(lane, minute)"
               @click="tapSlot(lane, minute, $event)"
             />
           </template>

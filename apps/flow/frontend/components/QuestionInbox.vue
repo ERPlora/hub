@@ -57,6 +57,11 @@ function silence(question: QuestionOut): string {
   return t(question.on_timeout === 'stop' ? 'flow.inbox.silenceStop' : 'flow.inbox.silenceContinue', { date });
 }
 
+function setNote(id: string, note: string): void {
+  notes.value = { ...notes.value, [id]: note };
+  problems.value = { ...problems.value, [id]: '' };
+}
+
 async function decide(question: QuestionOut, approve: boolean): Promise<void> {
   problems.value = { ...problems.value, [question.id]: '' };
   busy.value = question.id;
@@ -155,7 +160,7 @@ async function decide(question: QuestionOut, approve: boolean): Promise<void> {
         fill="outline"
         mode="md"
         :maxlength="500"
-        @ion-input="notes = { ...notes, [question.id]: String($event.detail.value ?? '') }"
+        @ion-input="setNote(question.id, String($event.detail.value ?? ''))"
       />
       <InlineFeedback
         v-if="problems[question.id]"

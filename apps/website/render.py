@@ -103,7 +103,7 @@ def site_context(  # noqa: PLR0913
     ``name`` when its bar names nobody (the one Settings › Business shows, or its address's slug when it has none, as a demo).
 
     ``currency`` is the business's (ISO 4217), its catalog's prices'; ``catalog`` is the snapshot the catalog section paints; ``preview`` marks the editor's preview (not indexed,
-    links inert, no refresh); ``today`` (``mon`` … ``sun``, :func:`local_day`) is marked in the opening hours;
+    links inert, the chat's button one of them, no refresh); ``today`` (``mon`` … ``sun``, :func:`local_day`) is marked in the opening hours;
     ``reviews`` is Google's answer for the reviews section's place (``apps.website.reviews``), or ``None``.
     ``hub_address`` is the business's own address (``https://<slug>.<domain>/``) when the page is painted for its own
     domain (``public_home``), where neither ``/auth`` nor ``/api`` is: «Log in» goes there and nothing refreshes.
@@ -139,7 +139,7 @@ def site_context(  # noqa: PLR0913
             "content": valid_content,
             "body": body,
             "ctas": _calls_to_action(body, book),
-            "chat": chat_view(links.get("chat", ""), site_name, window=not hub_address),
+            "chat": chat_view(links.get("chat", ""), site_name, window=not (hub_address or preview)),
             "menus": menus_view(links.get("menus", "")),
             "book": book,
         }

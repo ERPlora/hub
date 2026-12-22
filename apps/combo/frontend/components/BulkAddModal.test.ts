@@ -76,6 +76,15 @@ async function pickCategory(s: Awaited<ReturnType<typeof setup>>, query: string,
   await settle();
 }
 
+/** The list narrowed to the category Starters, whose three products are the catalogue's. */
+async function pickStarters(s: Awaited<ReturnType<typeof setup>>): Promise<void> {
+  s.answerBy({
+    '/api/inventory/categories': [200, page([{ id: 'c1', name: 'Starters', product_count: 3 }])],
+    '/api/inventory/products': [200, page(PRODUCTS)],
+  });
+  await pickCategory(s, 'sta', 'c1');
+}
+
 describe('BulkAddModal', () => {
   it('lists the active products, the ones already in the course ticked and greyed', async () => {
     const s = await setup();
@@ -184,12 +193,8 @@ describe('BulkAddModal', () => {
 
   it('a whole category at once — its products listed, «Tick all» ticks the ones not in the course yet', async () => {
     const s = await setup();
-    s.answerBy({
-      '/api/inventory/categories': [200, page([{ id: 'c1', name: 'Starters', product_count: 3 }])],
-      '/api/inventory/products': [200, page(PRODUCTS)],
-    });
     expect(s.inDoc('combo-bulk-tick-all')).toBeNull();
-    await pickCategory(s, 'sta', 'c1');
+    await pickStarters(s);
     expect(s.sent().find((call) => call.path === '/api/inventory/categories')?.query).toEqual({ search: 'sta', limit: '20', sort: 'name' });
     expect(s.sent().at(-1)).toMatchObject({
       path: '/api/inventory/products',
@@ -205,6 +210,17 @@ describe('BulkAddModal', () => {
     s.answerBy({ '/api/combo/options/bulk_create': [201, { ...COURSE }] });
     await click(s.submit());
     expect(s.sent().filter((call) => call.method === 'POST').at(-1)?.body).toEqual({ group_id: 'g1', product_ids: ['p2', 'p3'] });
+  });
+
+  it('a refusal goes as soon as «Tick all» changes what would be added', async () => {
+    const s = await setup();
+    await pickStarters(s);
+    await ionChecked(s.box('p3'), true);
+    s.answerBy({ '/api/combo/options/bulk_create': [409, { error: { code: 'combo.too_many_options', message: 'Too many choices.' } }] });
+    await click(s.submit());
+    expect(s.inDoc('combo-bulk-error')?.textContent).toContain('Too many choices.');
+    await click(s.inDoc('combo-bulk-tick-all'));
+    expect(s.inDoc('combo-bulk-error')).toBeNull();
   });
 
   it('a search or a category that finds nothing says «No products match», not that the catalogue is empty', async () => {

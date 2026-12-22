@@ -73,11 +73,14 @@ describe('useSheetStop: what stopped a sheet’s last try, until it has done its
     expect(stop.problems.value).toEqual({});
   });
 
-  it('a notice of no field stays while the sheet changes, until the next try or until it is cleared', async () => {
+  it('a notice of no field is said until anything on the sheet changes or it is cleared', async () => {
     const { sheet, stop } = setup();
     stop.stop('The server could not take it.', {}, true);
+    expect(stop.failure.value).toEqual({ message: 'The server could not take it.', retry: true });
     sheet.name.value = 'Foster Food';
     await nextTick();
+    expect(stop.failure.value).toBeNull();
+    stop.stop('The server could not take it.', {}, true);
     expect(stop.failure.value).toEqual({ message: 'The server could not take it.', retry: true });
     stop.clear();
     expect(stop.failure.value).toBeNull();

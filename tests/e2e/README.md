@@ -36,7 +36,7 @@ Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de ot
 | `login.ts` | `login`, las sesiones que guarda para el siguiente y las páginas que abre ya dentro (`hostPage`, `signedInSpanish`, `saveSessionForTheSweep`, y `onTablet`: la pantalla táctil de la tableta de la QA en horizontal, `TABLET`) |
 | `login-trip.ts` | el viaje del login por el SaaS, vigilado paso a paso (`watchTrip`, `shellOrSaas`, `alongTheTrip`), y cuánto espera cada paso (`runningTimeout`) |
 | `saas-sign-in.ts` | el lado del SaaS: las cuentas `OWNER` y `EMPLOYEE` (`Credentials`), su formulario de entrada y el código que manda por correo (`SAAS_SIGN_IN`, `SAAS_CODE`, `MAIL_DIR`, `signInWithCode`) |
-| `page-on-view.ts` | la página a la vista (`shown`, `testid`), los tres tamaños de siempre (`THREE_SIZES`), los mismos con el teléfono bajo delante (`FOUR_SIZES`), `scrolledTo` y `horizontalOverflow` |
+| `page-on-view.ts` | la página a la vista (`shown`, `testid`), lo que ha elegido un selector de Ionic (`chosen`), los tres tamaños de siempre (`THREE_SIZES`), los mismos con el teléfono bajo delante (`FOUR_SIZES`), `scrolledTo` y `horizontalOverflow` |
 | `still.ts` | la espera de «nada se mueve» (`settled`, `untilStill`, `painted`, `exposeMovingInPage`), y lo que se mueve ahora o a otra velocidad para las specs que miden esa espera (`moving`, `playbackRate`) |
 | `captures.ts` | las capturas (`capture`, `shot`) y las medidas para el informe (`record`) |
 | `app-commands.ts` | las apps de la spec, con los comandos de Apps (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`, `APP_SET_UP_MS`) |

@@ -6,7 +6,7 @@ from live.operations import operation
 
 from apps.cash_register.models import Movement
 from apps.cash_register.queries.figures import visible_lines
-from apps.cash_register.queries.lines import Line
+from apps.cash_register.queries.lines import Line, document_numbers
 from apps.cash_register.queries.sessions import find_session, hides_expected, lines_of
 from apps.cash_register.queries.settings import current_settings
 from apps.cash_register.queries.unassigned import unassigned_lines
@@ -15,7 +15,7 @@ from apps.sale.queries.payment_methods import method_display_name
 from base.system import app_name
 
 
-def line_row(line: Line) -> dict:
+def line_row(line: Line, document_number: str = "") -> dict:
     return {
         "key": line.key,
         "session_id": line.session_id,
@@ -29,6 +29,7 @@ def line_row(line: Line) -> dict:
         "app_name": app_name(line.app),
         "sale_id": line.sale_id,
         "sale_number": line.sale_number,
+        "document_number": document_number,
         "document_type": line.document_type,
         "gift_total": line.gift_total,
         "created_at": line.created_at,
@@ -57,7 +58,7 @@ def line_row(line: Line) -> dict:
         "description": "The lines of a cash session (by its id or number), newest first: cash in and out written by hand, "
         "and the sales, voids and refunds of Sales with their payment method (a blind count shows whoever may not see "
         "the expected only the lines written by hand of an open session); or, with unassigned=true, the sale lines that "
-        "fell in no shift. Search by concept or sale number; filter by type, payment method type and amount in cents."
+        "fell in no shift. Search by concept, document number or sale number; filter by type, payment method type and amount in cents."
     },
 )
 def list_movements(ctx: OperationContext, params: MovementListIn) -> dict:
@@ -69,12 +70,15 @@ def list_movements(ctx: OperationContext, params: MovementListIn) -> dict:
         lines = visible_lines(
             hides_expected(ctx, session, settings), lines_of(session, settings, now)
         )
+    documents = document_numbers(lines)
     if params.search:
         text = params.search.strip().lower()
         lines = [
             line
             for line in lines
-            if text in line.description.lower() or text in line.sale_number.lower()
+            if text in line.description.lower()
+            or text in line.sale_number.lower()
+            or text in documents.get(line.sale_id, "").lower()
         ]
     if params.type:
         lines = [line for line in lines if line.type == params.type]
@@ -90,7 +94,7 @@ def list_movements(ctx: OperationContext, params: MovementListIn) -> dict:
     )
     page = lines[params.offset : params.offset + params.limit]
     with translation.override(ctx.language):  # Each line names its app in the reader's language.
-        rows = [line_row(line) for line in page]
+        rows = [line_row(line, documents.get(line.sale_id, "")) for line in page]
     return {
         "rows": rows,
         "total": len(lines),

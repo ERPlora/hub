@@ -337,8 +337,8 @@ test('CASH_REGISTER-F11, F14, F15: the detail names a void and a refund, and the
   await expect(shown(page).locator('[data-testid=cash-register-summary-expected]')).toContainText(/45[.,]00/);
   const lines = shown(page).locator('[data-testid=cash-register-session-movements-row]');
   await expect(lines).toHaveCount(4);
-  await expect(lines.filter({ hasText: /Void|Anulación/ })).toContainText(voided.number);
-  await expect(lines.filter({ hasText: /Refund|Devolución/ })).toContainText(byCard.number);
+  await expect(lines.filter({ hasText: /Void|Anulación/ })).toContainText(voided.invoice_number || voided.number);
+  await expect(lines.filter({ hasText: /Refund|Devolución/ })).toContainText(byCard.invoice_number || byCard.number);
   await flowShots(page, 'CASH_REGISTER-F11', detailReady);
   for (const flow of ['CASH_REGISTER-F14', 'CASH_REGISTER-F15']) {
     await flowShots(page, flow, async () => {
