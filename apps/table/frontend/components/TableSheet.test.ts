@@ -64,6 +64,57 @@ describe('TableSheet · a free or reserved table', () => {
     expect(s.el('hold')?.textContent).toContain('Reservation: Ana · 9:30 PM · 3 pax');
   });
 
+  describe('a table Reserved by reservations asks whose party sits first (TABLE-F28)', () => {
+    const reservation = (id: string, label: string, party_size: number, held_from: string) => ({ reservation_id: id, label, erased: false, held_from, party_size });
+    const reserved = (overrides: Partial<TableOut> = {}) =>
+      tableRow({
+        status: 'reserved',
+        capacity: 6,
+        reservations: [reservation('r-ana', 'Ana', 2, '2026-10-14T17:00:00Z'), reservation('r-bea', 'Bea', 4, '2026-10-14T19:00:00Z')],
+        ...overrides,
+      });
+
+    it('lists each reservation and «No reservation», and nothing is seated until one is picked', async () => {
+      const s = await sheet(reserved());
+      expect(s.inDoc('table-guests')).toBeNull();
+      expect(s.el('party-r-ana')?.textContent).toContain('Ana · 7:00 PM · 2 pax');
+      expect(s.el('party-r-bea')?.textContent).toContain('Bea · 9:00 PM · 4 pax');
+      expect(s.el('party-walk-in')?.textContent).toContain('No reservation');
+      expect(s.sent()).toEqual([]);
+    });
+
+    it('the reservation picked starts from its party, shows whose it is and is the one seated', async () => {
+      const s = await sheet(reserved(), { answers: { '/api/table/sessions/open': [201, SESSION] } });
+      await click(s.el('party-r-bea'));
+      expect(s.el('hold')?.textContent).toContain('Reservation: Bea · 9:00 PM · 4 pax');
+      expect(s.guest('value').textContent?.trim()).toBe('4');
+      await click(s.guest('confirm'));
+      expect(s.sent().map((call) => call.body)).toEqual([{ table_id: 't1', guests_count: 4, reservation_id: 'r-bea' }]);
+    });
+
+    it('«No reservation» seats a walk-in with the table’s seats and leaves the reservations waiting', async () => {
+      const s = await sheet(reserved(), { settings: { prompt_guests_on_seat: false }, answers: { '/api/table/sessions/open': [201, SESSION] } });
+      await click(s.el('party-walk-in'));
+      expect(s.el('hold')).toBeNull();
+      await click(s.el('seat'));
+      expect(s.sent().map((call) => call.body)).toEqual([{ table_id: 't1', walk_in: true }]);
+    });
+
+    it('back from the guests goes back to whose party it is', async () => {
+      const s = await sheet(reserved());
+      await click(s.el('party-r-ana'));
+      await click(s.guest('back'));
+      expect(s.el('party-r-ana')).not.toBeNull();
+      expect(s.closed()).toBe(false);
+    });
+
+    it('in Spanish', async () => {
+      const s = await sheet(reserved(), { locale: 'es' });
+      expect(s.el('party-walk-in')?.textContent).toContain('Sin reserva');
+      expect(s.el('party-question')?.textContent).toContain('¿De quién es el grupo?');
+    });
+  });
+
   it('with the prompt off, «Seat» seats with the table’s capacity in one tap', async () => {
     const s = await sheet(tableRow(), { settings: { prompt_guests_on_seat: false }, answers: { '/api/table/sessions/open': [201, SESSION] } });
     expect(s.inDoc('table-guests')).toBeNull();
