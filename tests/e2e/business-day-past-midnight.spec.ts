@@ -46,7 +46,7 @@ test.beforeAll(async ({ browser }) => {
     quotes.push({ id: made.data.id, said, action });
   }
   psql(`update invoice_quote set decided_at = '${PAST_MIDNIGHT}' where customer_name = '${CUSTOMER}'`);
-  const rows = [{ date: '2026-11-15', description: 'E2E midnight', amount: 900 }];
+  const rows = [{ date: '2026-11-15', description: STATEMENT, amount: 900 }];
   const imported = await api(context, A, 'POST', '/expense/bank/statements/import', { name: STATEMENT, rows });
   expect(imported.status, JSON.stringify(imported.data)).toBeLessThan(300);
   statement = psql(`select id from expense_bankstatement where file_name = '${STATEMENT}'`).trim();
