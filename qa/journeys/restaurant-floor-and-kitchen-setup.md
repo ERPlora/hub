@@ -10,6 +10,7 @@ Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estacion
 
 - Lo que deja `restaurant-new-business.md`: el restaurante con las zonas y las mesas de la plantilla, de la 1 a la 6 en
   «Sala» y de la T1 a la T4 en «Terraza».
+- Lo que deja `restaurant-menu-setup.md`: los suplementos y el «Menú del día».
 - Una segunda tableta para la cocina, ya enlazada al negocio.
 - Los datos del TPV virtual de pruebas que publica Redsys: el comercio 999008881, el terminal 001 y su clave.
 
@@ -32,7 +33,7 @@ Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estacion
 15. BASE-F18, ONLINE_ORDER-F01 — Pedidos online, que no viene en la plantilla, se activa en «Añadir apps»; después, los QR que faltan de golpe y el de la mesa 7 regenerado.
 16. ONLINE_ORDER-F02, BASE-F141 — la hoja con el QR de cada mesa para recortar, impresa en A4 y sacada por la impresora de tiques, una tarjeta por mesa, y la de la mesa 7 sola; después, filtrada por «Terraza cubierta», un solo PDF con los QR de sus mesas, y otro con las mesas 1 y 2 marcadas.
 17. ONLINE_ORDER-F03 — en un móvil sin sesión, el QR nuevo de la mesa 7 abre su carta y un plato; el viejo, ya no.
-18. ONLINE_ORDER-F04 — desde ese móvil, unas croquetas con un suplemento y un menú del día van al pedido y se envían; el QR viejo no envía nada.
+18. ONLINE_ORDER-F04 — desde ese móvil, unas croquetas, un entrecot con su punto y un menú del día van al pedido y se envían; el QR viejo no envía nada.
 19. ONLINE_ORDER-F05, ONLINE_ORDER-F06, SALE-F19 — ese pedido de prueba pone la mesa 7 «Ocupada» en el plano al llegar, parpadea en «Elegir mesa» del TPV y sale en Pedidos sin contar en el centro de avisos; se rechaza tocando la mesa 7 en Vender y confirmando: el móvil lo enseña rechazado y la mesa 7 vuelve a quedar libre, sin cuenta.
 20. ONLINE_ORDER-F07 — en los ajustes de Pedidos online, con «Pedir solo dentro del horario» encendido, a una hora en que el negocio cierra (antes de las 13:00 o entre las comidas y las cenas) el móvil de la mesa 7 enseña la carta pero dice «Ahora no se aceptan pedidos»; con «Aceptar los pedidos automáticamente» encendido, un pedido de prueba de la mesa 2 abre solo su cuenta sin camarero, y se vuelve a apagar para el servicio.
 21. SALE-F18, TABLE-F20, KITCHEN-F28 — la cuenta que abrió en la mesa 2 ese pedido de prueba se elimina en Cuentas abiertas: la mesa 2 queda libre para el servicio y su ronda sale de la cocina.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Why the editor's last save was refused, above the form. A refusal by fields only points at them, so it goes with the
-// first change the person makes (`showsError` of `useFormRefusal`, the page's); any other stays until the next save.
+// Why the editor's last save was refused, above the form. It goes with the first change the person makes
+// (`showsError` of `useFormRefusal`, the page's).
 import { type FormModalError, InlineFeedback } from '@erplora/ui/components';
 
 import { useT } from '../composables/useT';

@@ -103,6 +103,14 @@ describe('ItemForm', () => {
     expect(f.wrapper.findComponent(InlineFeedback).exists()).toBe(false);
   });
 
+  it('a failure of no field goes from the banner as soon as something changes', async () => {
+    const f = await mountForm({ error: new ApiError(409, 'base.hub_busy', 'The business is busy. Try again.') });
+    expect(f.wrapper.findComponent(InlineFeedback).text()).toContain('The business is busy. Try again.');
+    f.field('name').element.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect(f.wrapper.findComponent(InlineFeedback).exists()).toBe(false);
+  });
+
   it('speaks Spanish', async () => {
     const { wrapper } = await mountForm({}, 'es');
     expect(wrapper.findComponent(IonInput).props('label')).toBe('Nombre');

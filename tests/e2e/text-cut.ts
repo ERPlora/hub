@@ -20,7 +20,7 @@
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
 //   So is a figure and its unit that are a text of their own («120 min»): one datum, unlike the same words inside a
-//   sentence, which may wrap.
+//   sentence or in the assistant's answer, whose table shares its bubble out among its columns: those may wrap.
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
 //   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
 // - What a field holds, only inside what a screen must show whole (such as the message a step of an automation sends):
@@ -330,7 +330,7 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     const cs = style(block);
     if (cs.wordBreak === 'break-all' || cs.lineBreak === 'anywhere' || cs.hyphens === 'auto') return;
     const content = node.textContent ?? '';
-    if (/^\d[\d.,:]*\s\S{1,4}$/.test(content.trim())) {
+    if (/^\d[\d.,:]*\s\S{1,4}$/.test(content.trim()) && !block.closest('.assistant-md')) {
       note({ kind: 'split-word', box: pathOf(block), text: words(content) });
       return;
     }

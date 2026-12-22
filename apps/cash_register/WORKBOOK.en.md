@@ -506,7 +506,7 @@ close: "Session S-… was due to close by itself at 04:00: open a new session (t
 Involved: CASH_REGISTER-F17
 
 ### CASH_REGISTER-F11 Look up a session and review a discrepancy
-<!-- from WORKBOOK.md sha256:23817e162b66 -->
+<!-- from WORKBOOK.md sha256:2e6abe36eafb -->
 Status: done
 Vertical: common
 Actor: manager, administrator, employee
@@ -521,9 +521,11 @@ Steps:
    charged while the session was open. Whoever opened, closed, counted or recorded a movement shows by their
    name or, if they have none, by what goes before the @ of their email, never the whole email, also in
    earlier sessions.
-3. Go over Movements: each sale is named by its document ("Receipt …", "Invoice …"), a refund "Refund of …"
-   and a void "Void of …"; a movement recorded by hand shows its concept. The payment method of each line reads as
-   in Sales, in the language of whoever looks at it ("Cash", "Online payment"). And go over Counts.
+3. Go over Movements: each sale is named by its document, with the number Invoicing gave it, the one on its
+   paper ("Receipt TICKET-2026-000031", "Invoice FACT-2026-000012") or, while it has none, with the sale's; a
+   refund, "Refund of …", and a void, "Void of …", carry that of their sale's document; a movement recorded by
+   hand shows its concept. A document issued later shows in a shift already closed too. The payment method of each
+   line reads as in Sales, in the language of whoever looks at it ("Cash", "Online payment"). And go over Counts.
 4. To send it to someone else, tap **Copy link**: whoever opens that link sees the same session.
 5. Tap "Back": it goes back to the list as it was or, when it was opened from a link, to the list.
 In: the chosen session; the number and the document of each sale, from Sales.
@@ -733,7 +735,7 @@ when none is open. The "yes" only holds for what the card showed: if before conf
 another took the one said, or the open shift is already another one, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:7b0e5e91398f -->
+<!-- from WORKBOOK.md sha256:3a33be683bd3 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -743,7 +745,7 @@ another took the one said, or the open shift is already another one, nothing is 
 | The sessions, from the most recent to the oldest (or by when they were closed), with search by number, filters (status, number, drawer, dates and amounts) and pages | view sessions | F03, F09, F12 | `cash_register.session.list` |
 | The open session with its expected cash (if whoever asks may see it), whether the cash register is turned on and the sale lines in no shift (how many and their cash) | view sessions | F04, F10, F12–F15, F17 | `cash_register.session.current` |
 | A session (by id or number) with its summary: sales by payment method, refunds, cash in, cash out, what other apps record (tips), comps, expected, counted and difference | view sessions | F11, F13–F16, F18 | `cash_register.session.get` |
-| The movements of a session (or the sale lines in no shift), with search, filters and pages; with the blind count, to whoever cannot see the expected cash, only those recorded by hand in the open session | view movements | F07, F11, F13–F15, F17 | `cash_register.movement.list` |
+| The movements of a session (or the sale lines in no shift), each sale with the number of its document, with search (by concept, document or sale number), filters and pages; with the blind count, to whoever cannot see the expected cash, only those recorded by hand in the open session | view movements | F07, F11, F13–F15, F17 | `cash_register.movement.list` |
 | The counts of a session, with pages | view counts | F06, F09, F11 | `cash_register.count.list` |
 | The close's summary of a session (the open one if none is said) with the counted cash: its number, the counted cash and, if whoever asks may see it, the expected cash and the difference, and what the shift review finds open; it closes nothing | close | F08, F09 | `cash_register.session.closing_summary` |
 | The business's currency, its decimals and its notes and coins | view sessions | F06, F12 | `cash_register.currency.get` |
@@ -782,11 +784,11 @@ All of them can be followed live.
 | Count registered | Registering a count | The session, the type and the total | `cash_register.count.added` |
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:47841395280b -->
+<!-- from WORKBOOK.md sha256:cbf390af8ff6 -->
 
 To nothing: it needs nobody's notices. It reads the lines of Sales from Sales, its requirement, at the
 moment they are looked at; the screens refresh with `sale.sale.completed`, `sale.sale.voided` and
-`sale.sale.refunded`.
+`sale.sale.refunded`, and the movements also with `sale.sale.invoiced` (the document issued after the charge).
 
 ### What it needs from other apps
 <!-- from WORKBOOK.md sha256:ab993ccacdef -->

@@ -527,7 +527,7 @@ is not tried again.
 Involved: CHAT-F06, CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Come back to the conversation in the same browser or with the email's link
-<!-- from WORKBOOK.md sha256:f2b69091d91e -->
+<!-- from WORKBOOK.md sha256:602249e87b80 -->
 Status: done
 Vertical: common
 Actor: customer
@@ -555,8 +555,9 @@ Out: the conversation, to read and keep writing; with their email without the li
 with the link. With the link or with the email without it, the provisional key of the browser that started it no longer
 opens it.
 If it fails: a link that no longer opens anything (the customer's data was erased) says "This link no longer opens any
-conversation. You can start another.", with what is needed to start another, and the browser still remembers the
-conversation it had. If the conversation cannot be loaded, the reason with **Retry**, and writing can go on.
+conversation. You can start another.", with what is needed to start another, also in the browser that already followed
+that conversation, which forgets it; one that had another still remembers it. If the conversation cannot be loaded,
+the reason with **Retry**, and writing can go on.
 Involved: CHAT-F06, CHAT-F10, CHAT-F17, CHAT-F23
 
 ### CHAT-F12 Too many messages in a row

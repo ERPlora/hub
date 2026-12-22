@@ -16,8 +16,8 @@ Para qué: que tiques, cuentas, comandas y etiquetas salgan por la impresora que
 
 ## Recorrido
 
-1. PRINTING-F18, PRINTING-F21 — la tableta de la barra recoge los trabajos; después, Sistema la da por lista.
-2. PRINTING-F25, PRINTING-F03 — la de la cocina se pone en automático desde la tableta; la de la barra, por su dirección.
+1. PRINTING-F25, PRINTING-F03 — la de la cocina se pone en automático desde la tableta de la barra; la de la barra, por su dirección.
+2. PRINTING-F18, PRINTING-F21 — la tableta de la barra recoge los trabajos de las dos; después, Sistema la da por lista.
 3. PRINTING-F19 — su estado.
 4. PRINTING-F05, PRINTING-F23 — una prueba de impresión y, en la impresora de la barra, la del cajón.
 5. PRINTING-F06 — cómo imprime el negocio.
@@ -27,7 +27,7 @@ Para qué: que tiques, cuentas, comandas y etiquetas salgan por la impresora que
 9. SALE-F34 — allí, el pie del tique «Gracias por su visita»; hablando, se le pide al asistente.
 10. PRINTING-F01 — cómo va la impresión, desde Inicio.
 11. INVENTORY-F25, PRINTING-F12 — la etiqueta del código de barras de un producto.
-12. PRINTING-F16 — que el asistente reimprima el último tique.
+12. PRINTING-F16 — una prueba en la de la cocina, pedida al asistente.
 13. PRINTING-F14 — con la impresora apagada, un trabajo atascado.
 14. PRINTING-F22 — la tableta de la terraza cobra: su tique sale por su impresora y abre su cajón, no el de la barra.
 15. PRINTING-F26 — con el ajuste apagado, el móvil del camarero manda la comanda pero no imprime la cuenta ni el tique.

@@ -1,10 +1,10 @@
 // The long Spanish texts screens-text-fits.spec.ts puts in the business before it walks the screens, through each
 // app's own API, and how it takes them away: names as long as real ones, a morning of the agenda booked with them
 // online, so that the inbox of Online bookings lists them too, a service of each pricing for the till, two orders ahead
-// waiting in Online orders (for delivery and for pickup, at an hour of two digits), a reservation of today at a table and a guest waiting for one, so that
-// the lists of Reservations show their phone and table, an automation that ran, and a record of each app for each of its screens
-// of one record, the ones with its id in the address (the sheets of a record are text-fits-records.ts's), and a
-// website draft as long as a real one (text-fits-website.ts).
+// waiting in Online orders (for delivery and for pickup, at an hour of two digits), a reservation of today at a table and a
+// guest waiting for one, so that the lists of Reservations show their phone and table, an automation that ran, and a
+// record of each app for each of its screens of one record, the ones with its id in the address (the sheets of a
+// record are text-fits-records.ts's), and a website draft as long as a real one (text-fits-website.ts).
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { api } from './hub-api';

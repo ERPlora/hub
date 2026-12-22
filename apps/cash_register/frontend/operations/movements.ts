@@ -27,6 +27,8 @@ export interface MovementRow {
   description: string;
   sale_id: string | null;
   sale_number: string;
+  /** TICKET-2026-000001, FACT-2026-000001; empty while the sale has no document. */
+  document_number: string;
   document_type: string;
   gift_total: number | null;
   created_at: string;

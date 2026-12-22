@@ -18,7 +18,7 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 4. INVENTORY-F31 — una foto propia del plato del día.
 5. INVENTORY-F35 — la «Tarta de queso» de la plantilla lleva leche, huevo y gluten; las gambas, crustáceos.
 6. INVENTORY-F02 — la tarta sube de 5,50 € a 6,00 €.
-7. INVENTORY-F08 — las categorías en el orden en que se verán en el TPV.
+7. INVENTORY-F08 — las gambas, también en «Principales».
 8. INVENTORY-F20 — solo las bebidas embotelladas llevan stock.
 9. INVENTORY-F26 — las gambas se venden al peso: 32,00 € el kilo.
 10. INVENTORY-F05 — ningún producto queda sin IVA.
@@ -26,8 +26,8 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 12. MODIFIER-F01, MODIFIER-F02 — los grupos «Punto de la carne» y «Extras».
 13. MODIFIER-F04 — poco hecha, al punto y muy hecha; en «Extras», «Extra de queso», con «Extras» abierto desde el enlace copiado de su hoja.
 14. MODIFIER-F11 — «Extra de queso» lleva leche.
-15. MODIFIER-F05 — «Punto de la carne» a la categoría de las carnes y «Extras» a la tarta.
-16. MODIFIER-F03 — un grupo de la plantilla que sobra se renombra y luego se borra.
+15. MODIFIER-F05 — «Punto de la carne» al entrecot y a la hamburguesa, y «Extras» a la tarta.
+16. MODIFIER-F01, MODIFIER-F03 — un grupo creado de más se renombra y luego se borra.
 17. COMBO-F01, COMBO-F02 — «Menú del día» a 13,90 €.
 18. COMBO-F05 — primero, segundo y postre, en el menú abierto desde el enlace que se copió de él.
 19. COMBO-F06 — los productos de cada plato; el entrecot, con suplemento.

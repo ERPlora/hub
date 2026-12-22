@@ -1,18 +1,20 @@
 <script setup lang="ts">
 // The charge sheet the till opens with «Charge» (WORKBOOK «Pantallas · Cobro», SALE-F01–F06, F22):
 //   <CheckoutSheet v-model:open="charging" :order-id="orderId" :line-ids="markedLineIds"
-//                  :order-version="order.version" :customer="customer" :staff-id="staffId" @charged="onCharged" />
+//                  :order-version="order.version" :customer="customer" :staff-id="staffId" @charged="onCharged" @done="onDone" />
 // An `ion-modal`: from 821 px a centred 46rem card in two columns; below, a full-width sheet from the
 // bottom (the old `.pay-sheet`). Its content (CheckoutPanel) is mounted only while it is shown, and anew
 // on each opening: nothing is read while it is closed, and every opening is a new attempt with its own
 // key. The ✕, the backdrop and Escape close it, never while charging; while it holds payments taken in a split, they
-// and Android's Back ask «Discard changes?» first, since closing throws them away. A charge closes it and hands the
-// sale to the till (`charged`) with the lines it charged — frozen when the sheet opened; none = the
-// whole check —, also when it was the lookup of a lost answer that found it. While it is open a new notice of the
+// and Android's Back ask «Discard changes?» first, since closing throws them away. A charge hands the
+// sale to the till at once (`charged`) with the lines it charged — frozen when the sheet opened; none = the
+// whole check —, also when it was the lookup of a lost answer that found it. The sheet closes (`done`) once the steps
+// of other apps have recorded their part, a tip for one; until then it stays on the check it charged, which the till
+// has already let go. While it is open a new notice of the
 // action center does not come as a card over it: the bell only pulses.
 import { useQuietActionNotices } from '@erplora/ui/shell';
 import { IonModal } from '@ionic/vue';
-import { shallowRef, watch } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 
 import { useSheetWaysOut, useUnsavedChanges } from '../../../../../base/frontend/lib/unsaved-changes';
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
@@ -20,7 +22,7 @@ import type { SaleOut } from '../../operations/sales';
 import { useT } from '../../composables/useT';
 import CheckoutPanel from './CheckoutPanel.vue';
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     orderId: string;
     /** The lines marked to pay on their own; empty = the whole check. */
@@ -36,7 +38,11 @@ withDefaults(
 const open = defineModel<boolean>('open', { default: false });
 useQuietActionNotices(open);
 
-const emit = defineEmits<{ charged: [sale: SaleOut, lineIds: readonly string[]] }>();
+const emit = defineEmits<{ charged: [sale: SaleOut, lineIds: readonly string[]]; done: [sale: SaleOut] }>();
+
+/** The check of the charge already made, kept because the till shows another one, or none, from then on. */
+const chargedCheck = shallowRef<typeof props | null>(null);
+const check = computed(() => chargedCheck.value ?? props);
 
 /** The content stays until the sheet has finished leaving, so it does not empty while it slides away. */
 const shown = shallowRef(false);
@@ -54,6 +60,7 @@ watch(
   open,
   (isOpen) => {
     if (!isOpen) return;
+    chargedCheck.value = null;
     opening.value += 1;
     shown.value = true;
   },
@@ -69,7 +76,12 @@ function onDidDismiss(): void {
 }
 
 function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
+  chargedCheck.value = { ...props };
   emit('charged', sale, lineIds);
+}
+
+function onDone(sale: SaleOut): void {
+  emit('done', sale);
   open.value = false;
 }
 </script>
@@ -87,12 +99,13 @@ function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
     <CheckoutPanel
       v-if="shown"
       :key="opening"
-      :order-id="orderId"
-      :line-ids="lineIds"
-      :order-version="orderVersion"
-      :customer="customer"
-      :staff-id="staffId"
+      :order-id="check.orderId"
+      :line-ids="check.lineIds"
+      :order-version="check.orderVersion"
+      :customer="check.customer"
+      :staff-id="check.staffId"
       @charged="onCharged"
+      @done="onDone"
       @close="close"
       @leave="open = false"
       @busy="busy = $event"

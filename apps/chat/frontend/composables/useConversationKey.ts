@@ -38,8 +38,9 @@ export interface ConversationKey {
   keep(value: string): void;
   /** The key opened its conversation: a link's key takes the place of the kept one. */
   opened(): void;
-  /** The key is a link's that has yet to open its conversation. */
-  unproven(): boolean;
+  /** The key in use is the one the page's address brought: an email's, which opens nothing only once its
+   *  conversation is erased, never because another browser confirmed that email. */
+  fromLink(): boolean;
   /** Confirms the email of the link the page was opened with, once it reaches the Hub; nothing without a link. */
   confirm(api: ApiClient): Promise<void>;
   forget(): void;
@@ -77,5 +78,7 @@ export function useConversationKey(slug: string, link: ConversationLink = NO_LIN
     unconfirmed = '';
   }
 
-  return { key: readonly(key), stopEmails: link.stopEmails, keep, opened, unproven: () => !!unproven, confirm, forget };
+  const fromLink = () => link.key !== '' && key.value === link.key;
+
+  return { key: readonly(key), stopEmails: link.stopEmails, keep, opened, fromLink, confirm, forget };
 }

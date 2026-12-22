@@ -63,6 +63,7 @@ import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useSheetWaysOut, useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useCustomerI18n } from '../lib/useCustomerI18n';
@@ -80,6 +81,7 @@ const triggerLabel = computed(() => value.value?.display_name || value.value?.cu
 
 const term = ref('');
 const failure = ref('');
+watch(term, () => (failure.value = ''));
 const reading = ref(false);
 
 // A term made only of a phone's characters is a phone (the product's rule).
@@ -91,9 +93,16 @@ watch(open, (isOpen) => {
   quickOpen.value = false;
 });
 
-function assign(card: CustomerDetailOut): void {
-  value.value = snapshotOf(card, locale.value);
+const changed = useGroupChange('trigger');
+
+function hand(next: CustomerSnapshot | null): void {
+  value.value = next;
   open.value = false;
+  changed();
+}
+
+function assign(card: CustomerDetailOut): void {
+  hand(snapshotOf(card, locale.value));
 }
 
 async function pick(customer: { id: string; name: string }): Promise<void> {
@@ -109,8 +118,7 @@ async function pick(customer: { id: string; name: string }): Promise<void> {
 }
 
 function remove(): void {
-  value.value = null;
-  open.value = false;
+  hand(null);
 }
 
 // ── «+ New customer «…»» (F18) ───────────────────────────────────────────────────────────────────
@@ -127,9 +135,9 @@ const { canDismiss, close } = useSheetWaysOut(
   open,
 );
 const create = useCommand('customer.customer.create');
-/** A field's reason goes as soon as that field is corrected; a refusal of no field stays on top until the next try. */
-const { fieldErrors: quickErrors, refusedFields } = useFormRefusal(useTemplateRef('quickForm'), create.error);
-const quickFailure = computed(() => (create.error.value && !Object.keys(refusedFields.value).length ? create.error.value.message : ''));
+/** A field's reason goes as soon as that field is corrected; a refusal of no field, as soon as anything is typed. */
+const { fieldErrors: quickErrors, refusedFields, showsError } = useFormRefusal(useTemplateRef('quickForm'), create.error);
+const quickFailure = computed(() => (create.error.value && showsError.value && !Object.keys(refusedFields.value).length ? create.error.value.message : ''));
 const creating = ref(false);
 /** Live cards that already have the phone typed: shown, and nothing happens until a choice. */
 const matches = ref<{ id: string; name: string; phone: string | null }[]>([]);
@@ -181,6 +189,7 @@ async function useMatch(match: { id: string; name: string }): Promise<void> {
 
 <template>
   <ion-button
+    ref="trigger"
     class="customer-search__trigger"
     fill="outline"
     data-testid="customer-search-trigger"

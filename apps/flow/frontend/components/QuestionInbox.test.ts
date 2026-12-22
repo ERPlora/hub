@@ -204,6 +204,8 @@ describe('QuestionInbox', () => {
     await settle();
     expect(m.find('flow-question-problem-q1').text()).toBe('Too late: nobody answered it in time, so it was closed. Nothing was done.');
     expect(m.find('flow-question-q1').exists()).toBe(true);
+    await ionValue(m.find('flow-question-note-q1').element, 'Call them first', 'ionInput');
+    expect(m.find('flow-question-problem-q1').exists()).toBe(false);
   });
 
   it('without questions it hides, or says so when it is all the page shows', async () => {

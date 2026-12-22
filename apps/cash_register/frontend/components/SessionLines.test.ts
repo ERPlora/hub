@@ -29,6 +29,7 @@ const line = (key: string, over: Partial<MovementRow> = {}): MovementRow => ({
   app_name: '',
   sale_id: 'v1',
   sale_number: '20261014-0007',
+  document_number: '',
   document_type: 'ticket',
   gift_total: 0,
   created_at: '2026-10-14T10:05:00Z',

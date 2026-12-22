@@ -51,6 +51,9 @@ describe('ErasePanel', () => {
     await s.click('customer-erase-submit');
     expect(s.wrapper.get('[data-testid="customer-erase-error"]').text()).toContain('You do not have permission to do that.');
     expect(s.wrapper.emitted('erased')).toBeUndefined();
+    s.wrapper.get('[data-testid="customer-erase-reason"]').element.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect(s.wrapper.find('[data-testid="customer-erase-error"]').exists()).toBe(false);
   });
 
   it('speaks Spanish', async () => {

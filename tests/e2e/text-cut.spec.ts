@@ -163,11 +163,12 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
   });
 
   // The till's tile of a service of variable pricing squeezed its duration beside «Variable · 60,00 €».
-  test('e2e-text-cut: a figure and its unit, alone in their box, over two lines are split; in a sentence they may wrap', async ({ page }) => {
+  test('e2e-text-cut: a figure and its unit, alone in their box, over two lines are split; in a sentence or an answer of the assistant they may wrap', async ({ page }) => {
     const box = (width: number, text: string) => `<div style="width: ${width}px; font: 11px Arial"><span>${text}</span></div>`;
     expect(await pageOf(page, box(26, '120 min'))).toEqual([{ kind: 'split-word', box: 'div', text: '120 min' }]);
     expect(await pageOf(page, box(60, '120 min'))).toEqual([]);
     expect(await pageOf(page, box(60, 'Dura unos 120 min'))).toEqual([]);
+    expect(await pageOf(page, `<div class="assistant-md">${box(26, '120 min')}</div>`)).toEqual([]);
   });
 
   test('e2e-text-cut: what scrolls, what is hidden on purpose and a folded box are not cut', async ({ page }) => {

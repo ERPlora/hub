@@ -356,7 +356,7 @@ Si falla: debajo de su campo y sin guardar nada: «Esa tarifa no está disponibl
 negocio o está desactivada.», «Ese artículo ya tiene precio en esta tarifa desde esa cantidad.», un
 producto que no existe o está borrado, una cantidad que no encaja en la unidad del producto o que no es
 mayor que 0, un precio negativo. Sin Servicios en el negocio: «Servicios no está activa en este
-negocio.».
+negocio.». El motivo que compara el artículo y la cantidad se quita al cambiar cualquiera de los dos.
 Implicados: Inventario, Servicios
 
 ### PRICING-F08 Cambiar o quitar un precio

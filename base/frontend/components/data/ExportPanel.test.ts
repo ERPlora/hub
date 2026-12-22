@@ -168,6 +168,9 @@ describe('ExportPanel', () => {
     await settle();
     expect(m.wrapper.get('[data-testid="export-error"]').text()).toContain('The export failed: The app “x” is not on in this business.');
     expect(clicked).toEqual([]);
+    m.wrapper.get('[data-testid="export-name"]').element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'Copy' } }));
+    await settle();
+    expect(m.wrapper.find('[data-testid="export-error"]').exists()).toBe(false);
   });
 
   it('says when the apps could not be read, and reads them again', async () => {

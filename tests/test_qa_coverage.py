@@ -117,6 +117,11 @@ Para qué: comprobar el recorrido de ejemplo.
 3. SAMPLE-F05 — «Mesa 1» sale en la lista.
 """
 
+ORDER = """\
+# Restaurant business
+sample-day
+"""
+
 LEDGER_HEADER = "flow,date,device,app_version,result,issue,channel,phrase,model_result\n"
 OLD_LEDGER_HEADER = "flow,date,device,app_version,result,issue\n"
 COUNTS = re.compile(r"^(\w+): (\d+) in a journey, (\d+) in none, (\d+) out of visual scope$")
@@ -134,6 +139,7 @@ def tree(tmp_path):
     journeys = tmp_path / "qa" / "journeys"
     journeys.mkdir(parents=True)
     (journeys / "sample-day.md").write_text(JOURNEY, encoding="utf-8")
+    (tmp_path / qa_coverage.ORDER).write_text(ORDER, encoding="utf-8")
     return tmp_path
 
 
@@ -181,6 +187,9 @@ class TestTheRepository:
     def test_every_flow_done_on_a_screen_is_in_some_journey(self, repo_flows, repo_journeys):
         report = qa_coverage.coverage(repo_flows, repo_journeys)
         assert {app: apps.not_walked for app, apps in report.items() if apps.not_walked} == {}
+
+    def test_the_order_of_a_full_pass_names_every_journey_once(self):
+        assert qa_coverage.order_problems(REPO) == []
 
 
 class TestWhatTheRepositorySaysOfTheAssistant:
@@ -262,6 +271,7 @@ class TestAJourney:
             ("3. SAMPLE-F05 — «Mesa 1» sale en la lista.", "3. Mirar la lista (SAMPLE-F05).", "not a step"),
             ("2. SAMPLE-F02, BASE-F01", "2. SAMPLE-F02 BASE-F01", "not a step"),
             ("1. SAMPLE-F01 — el responsable crea «Mesa 1».", "1. SAMPLE-F01 —", "not a step"),
+            ("- Un negocio con la app de ejemplo.", "- Lo que deja `cart-and-payments.md`.", "cart-and-payments.md"),
         ],
         ids=[
             "no-header",
@@ -278,6 +288,7 @@ class TestAJourney:
             "id-not-first",
             "ids-without-comma",
             "dash-without-note",
+            "start-cites-a-journey-that-does-not-exist",
         ],
     )
     def test_each_broken_rule_is_reported(self, tmp_path, old, new, problem):
@@ -285,6 +296,11 @@ class TestAJourney:
         problems = journey_from(tmp_path, JOURNEY.replace(old, new)).problems
         assert problems
         assert problem in " | ".join(problems)
+
+    def test_a_journey_may_cite_another_journey_of_its_folder(self, tree):
+        path = tree / "qa" / "journeys" / "another-day.md"
+        path.write_text(JOURNEY.replace("- Un negocio con la app de ejemplo.", "- Lo que deja `sample-day.md`."))
+        assert qa_coverage.read_journey(path, VERTICALS).problems == ()
 
     def test_a_journey_without_steps_is_reported(self, tmp_path):
         text = JOURNEY.split("1. SAMPLE-F01")[0]
@@ -295,6 +311,28 @@ class TestAJourney:
         (tree / "qa" / "journeys" / "notes.txt").write_text("not a journey", encoding="utf-8")
         names = [journey.name for journey in qa_coverage.read_journeys(tree, VERTICALS)]
         assert names == ["another-day.md", "sample-day.md"]
+
+
+class TestTheOrder:
+    def test_an_order_that_names_every_journey_once_has_no_problem(self, tree):
+        assert qa_coverage.order_problems(tree) == []
+
+    @pytest.mark.parametrize(
+        ("order", "problem"),
+        [
+            ("sample-day\ncart-and-payments\n", "names cart-and-payments, which is not a journey"),
+            ("sample-day\n# Hair salon business\nsample-day\n", "names sample-day twice"),
+            ("# Restaurant business\n", "sample-day is not in"),
+        ],
+        ids=["journey-that-does-not-exist", "journey-twice", "journey-left-out"],
+    )
+    def test_each_wrong_name_is_reported(self, tree, order, problem):
+        (tree / qa_coverage.ORDER).write_text(order, encoding="utf-8")
+        assert problem in " | ".join(qa_coverage.order_problems(tree))
+
+    def test_a_repository_without_the_order_is_reported(self, tree):
+        (tree / qa_coverage.ORDER).unlink()
+        assert qa_coverage.order_problems(tree) == [f"there is no {qa_coverage.ORDER}"]
 
 
 class TestTheCoverage:
