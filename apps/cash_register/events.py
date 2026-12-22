@@ -41,6 +41,8 @@ AMOUNTS = frozenset({"opening_balance", "expected_balance", "closing_balance", "
 SALE_COMPLETED = "sale.sale.completed"
 SALE_VOIDED = "sale.sale.voided"
 SALE_REFUNDED = "sale.sale.refunded"
+# A document issued after its charge gives the sale its number: only the lines that name it change.
+SALE_INVOICED = "sale.sale.invoiced"
 SALE_EVENTS = [SALE_COMPLETED, SALE_VOIDED, SALE_REFUNDED]
 
 #: What re-runs the sessions and their figures, and with them the Home's panels: an opening, a close, a movement and

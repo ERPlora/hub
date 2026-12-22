@@ -12,6 +12,7 @@ import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-c
 import { useAccess } from '../../../../../base/frontend/lib/use-access';
 import { useT } from '../../composables/useT';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 
 defineProps<{ name: string; pending: boolean; error: string | null }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -79,14 +80,11 @@ const canDismiss = useUnsavedFormOnOpen('pos-void', () => reason.value, open);
     />
     <template #foot>
       <div class="pos-sheet-foot">
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-void-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-void-error"
+          :holds="reason"
+        />
         <ion-button
           expand="block"
           class="pos-sheet-confirm pos-sheet-danger"

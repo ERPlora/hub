@@ -164,7 +164,7 @@ describe('ReservationsPage', () => {
     await s.show([PENDING]);
     s.answer(200, reservationRow({ status: 'confirmed' }));
     await s.action('confirm', PENDING);
-    s.answer(200, reservationRow({ status: 'seated', table_session_id: 'ts1' }));
+    s.answer(200, { ...reservationRow({ status: 'seated', table_session_id: 'ts1' }), check_open: true });
     await s.action('seat', PENDING);
     await flush();
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([
@@ -176,15 +176,24 @@ describe('ReservationsPage', () => {
     expect(s.find('reservation-list-outcome').exists()).toBe(false);
   });
 
+  it('a party that had already sat down and left is seated without saying a check is open', async () => {
+    const s = await setup();
+    await s.show([PENDING]);
+    s.answer(200, { ...reservationRow({ status: 'seated', table_session_id: 'ts1' }), check_open: false });
+    await s.action('seat', PENDING);
+    await flush();
+    expect(toastSuccess).toHaveBeenCalledWith('Ana García is seated.');
+  });
+
   it('in Spanish the seated notice speaks of the reservation, so it reads right whoever the guest is', async () => {
     const s = await setup({ session: { ...OWNER, language: 'es' }, locale: 'es' });
     const marta = reservationRow({ guest_name: 'Marta Ruiz', table_label: '1 (Sala)', status: 'confirmed' });
     await s.show([marta]);
-    s.answer(200, { ...marta, status: 'seated', table_session_id: 'ts1' });
+    s.answer(200, { ...marta, status: 'seated', table_session_id: 'ts1', check_open: true });
     await s.action('seat', marta);
     await flush();
     expect(toastSuccess).toHaveBeenLastCalledWith('Reserva de Marta Ruiz sentada en la mesa 1 (Sala): su cuenta está abierta en Ventas.');
-    s.answer(200, { ...marta, status: 'seated', table_id: null, table_label: '', table_session_id: null });
+    s.answer(200, { ...marta, status: 'seated', table_id: null, table_label: '', table_session_id: null, check_open: false });
     await s.action('seat', marta);
     await flush();
     expect(toastSuccess).toHaveBeenLastCalledWith('Reserva de Marta Ruiz sentada.');

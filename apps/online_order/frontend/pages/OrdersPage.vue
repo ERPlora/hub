@@ -25,6 +25,7 @@ import type { WaitingOrderOut } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('online_order');
@@ -54,7 +55,7 @@ function tableOf(row: WaitingOrderOut): string {
 /** Who ordered it ahead, with their phone and, for delivery, where it goes; nothing for a table's order. */
 function customerOf(row: WaitingOrderOut): string {
   if (row.channel === 'dine_in') return '';
-  const who = row.customer_name === null ? [t('online_order.orders.deletedCustomer')] : [row.customer_name, row.customer_phone];
+  const who = row.customer_name === null ? [t('online_order.orders.deletedCustomer')] : [row.customer_name, formatPhone(row.customer_phone)];
   return [...who, row.address, row.postal_code].filter(Boolean).join(' · ');
 }
 
@@ -145,7 +146,7 @@ async function decide(row: WaitingOrderOut, accepting: boolean): Promise<void> {
   if (!accepting) {
     const yes = await confirm({
       title: said(row, 'online_order.orders.reject.title'),
-      message: t('online_order.orders.reject.message'),
+      message: t(`online_order.orders.reject.${row.channel === 'dine_in' ? 'message' : 'messageAhead'}`),
       confirmLabel: t('online_order.orders.reject.confirm'),
       tone: 'danger',
     });

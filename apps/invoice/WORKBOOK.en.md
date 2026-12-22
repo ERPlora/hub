@@ -881,7 +881,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:7b547ca67a01 -->
+<!-- from WORKBOOK.md sha256:c99275cee56c -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -915,7 +915,7 @@ yet (TICKET, FACT and RECT are born with their code as prefix; another, with its
 exists that year, "There is already a series with
 that code that year.". Each refused field, the invoice type too, is marked red with its message under it
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
-corrected, the notice on top as soon as anything is changed, and they come back if the next try is
+corrected (that of a repeated code or numbers, also when the code, the year, the prefix or the format changes), the notice on top as soon as anything is changed, and they come back if the next try is
 refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
@@ -1145,7 +1145,7 @@ answers about a sale they see: someone else's, for an employee, "That sale does 
 Involved: SALE-F29
 
 ### INVOICE-F21 Set up the issuer
-<!-- from WORKBOOK.md sha256:8803f74e391e -->
+<!-- from WORKBOOK.md sha256:5f5b72916024 -->
 Status: done
 Actor: owner, administrator
 Screen: Home, Invoices, Series, Issuer
@@ -1174,8 +1174,8 @@ too; off, the tax ID as it is. A document already issued is reprinted as it came
 always keep the tax ID without the prefix.
 If it fails: without legal name, tax ID or address, "This field is required." under its field; a Spanish tax ID
 that is not valid, "That tax ID is not valid.". A field's reason goes as soon as that field is corrected and comes
-back if the next try is refused too; a refusal that names no field shows above the form and stays until the next
-try.
+back if the next try is refused too; a refusal that names no field shows above the form and goes with the first
+change.
 Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 
 ### INVOICE-F23 Issue ERPlora's invoices (platform hub)

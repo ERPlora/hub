@@ -499,7 +499,7 @@ precio o la duración de cada servicio.
 Si falla: el motivo debajo del campo, una sola vez (una duración de 0, una categoría fiscal que no
 existe): el aviso «No se pudieron guardar los ajustes.» de encima de «Guardar» no lo repite. Como en las ventanas de formulario, el aviso se quita en cuanto se cambia
 algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el siguiente intento
-también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
+también se rechaza. Un rechazo sin campo se quita con el primer cambio.
 Implicados: SERVICE-F01, SERVICE-F06, ONLINE_BOOKING-F01
 
 ### SERVICE-F12 Crear un bono
@@ -650,6 +650,7 @@ precio (SERVICE-F24).
 Si falla: «Indica por qué se ajusta este bono…», «Añade o quita al menos una sesión, o añade al menos
 un día.», «No puedes quitar más sesiones de las que le quedan al cliente.», «Ese bono no tiene límite
 de sesiones…», «Ese bono no caduca…» o «Ese bono ya estaba anulado.». El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
+Lo que se dice arriba de la ventana se quita con el primer cambio.
 Implicados: SERVICE-F16, SERVICE-F20
 
 ### SERVICE-F19 Ver los movimientos de un bono
@@ -1537,7 +1538,7 @@ partes dejaron de decir, y quien mantiene Servicios necesita:
   cuentan SERVICE-F01, F12, F31 y F32.
 - El aviso bajo un campo se quita al corregir ese campo, aunque otro diga lo mismo (hub#888: SERVICE-F01, F07, F12 y
   F18); en los ajustes, lo que se cambia mientras se guarda se queda por guardar (hub#914) y un rechazo sin campo se
-  queda hasta el siguiente intento (hub#821), en SERVICE-F11.
+  quita con el primer cambio (hub#821), en SERVICE-F11.
 - Los motivos de SERVICE-F02 son los de SERVICE-F01, y los de SERVICE-F13, los de SERVICE-F12.
 - Gastar una sesión diciendo quién la hizo es SERVICE-F21, y **Ajustar**, SERVICE-F18; quién puede hacer un
   servicio en la agenda es SERVICE-F33, y las pestañas de sector de la librería son las de INVENTORY-F30.

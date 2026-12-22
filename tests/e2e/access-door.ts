@@ -17,6 +17,18 @@ export async function choosePin(page: Page, digits: string): Promise<void> {
   await pressPin(page, digits);
 }
 
+/** The person of `page`, signed in on erplora.com, enters `origin` for the first time while another device holds the only
+ *  place of the Free plan: they enter anyway, choose the PIN `digits` they are asked for and land on the Home. */
+export async function entersChoosingPin(page: Page, origin: string, digits: string): Promise<void> {
+  await page.goto(`${origin}/`);
+  await page.getByTestId('entry-hold-submit').click({ timeout: 30_000 });
+  await expect(page).toHaveURL(`${origin}/pin/setup?next=%2F`, { timeout: 30_000 });
+  await pressPin(page, digits);
+  await expect(shown(page).getByTestId('pin-setup-step')).toHaveText('Confirm your PIN');
+  await pressPin(page, digits);
+  await expect(page).toHaveURL(`${origin}/`);
+}
+
 /** The person at the top of the side menu tapped, on their name (the drawer opened first where the menu is one; on the
  *  pinned menu folded to its icons, on their initials): their menu presented. */
 export async function openUserCard(page: Page): Promise<void> {

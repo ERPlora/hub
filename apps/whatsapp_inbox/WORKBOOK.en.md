@@ -81,9 +81,9 @@ When you open one, its thread shows in a panel on top of the list: from there yo
 it, change its status or leave an internal note. Above the list, the warnings about the number.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:31665e18843d -->
+<!-- from WORKBOOK.md sha256:8b157cc23c07 -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
-name, or the WhatsApp one, or the number), **Phone**, **Status** (Open, Pending, Closed), **Assigned to**,
+name, or the WhatsApp one, or the number), **Phone** (written as in Customers, "+34 611 222 333"), **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
 search box "Filter contact or phone…"; filters **Status**, **Assigned to** (Me, Unassigned), **Unread** and
 **Waiting for a reply** behind **Filters**, next to the search box (on the phone they open in a sheet over the list)
@@ -861,7 +861,7 @@ If it fails: it never overwrites a Hub template still on its way to Meta nor bri
 Involved: erplora.com, WhatsApp Manager
 
 ### WHATSAPP_INBOX-F29 Create a template and send it for review
-<!-- from WORKBOOK.md sha256:0e3cc7d05088 -->
+<!-- from WORKBOOK.md sha256:0a01ef31e598 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings, Template (sheet)
@@ -886,7 +886,7 @@ for it to register it in Meta; notice `whatsapp_inbox.template.created`.
 If it fails: what Meta would not accept is said under its field (a name with capital letters or spaces, variables not
 numbered in order or with a name, a variable without an example, a variable in the header or the footer, more than
 60 characters in the header or the footer, mixed buttons or too many); the same name in the same language: "There is
-already a template “…” in that language.". A file that is not of the chosen type is said underneath and not saved
+already a template “…” in that language.", which goes when the name or the language changes. A file that is not of the chosen type is said underneath and not saved
 ("Choose a JPEG or PNG photo.", "Choose an MP4 video.", "Choose a PDF document."), and one that weighs too much too
 ("This file weighs more than 5 MB: choose a lighter one."); one that does not fit in the plan's space for files (the
 business's files and the headers' count together), as in Files: "There is no space left for that file…" with the

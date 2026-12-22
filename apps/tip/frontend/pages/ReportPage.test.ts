@@ -61,8 +61,8 @@ const BY_SHIFT: ReportOut = {
 onTheTwentyFifth();
 beforeEach(() => download.saveCsv.mockClear());
 
-async function setup(locale: 'en' | 'es' = 'en', session = MANAGER) {
-  const m = await mountTip(ReportPage, { path: '/tip/report', locale, session });
+async function setup(locale: 'en' | 'es' = 'en', session = MANAGER, path = '/tip/report') {
+  const m = await mountTip(ReportPage, { path, locale, session });
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
@@ -312,5 +312,36 @@ describe('ReportPage: in Spanish', () => {
     const exportButton = s.find('tip-report-export');
     expect(exportButton.text()).toBe('');
     expect([exportButton.attributes('aria-label'), exportButton.attributes('title')]).toEqual(['Exportar', 'Exportar']);
+  });
+});
+
+describe('ReportPage: the view and the period are in the address', () => {
+  const WEEK = { date_from: '2026-11-19', date_to: '2026-11-25' };
+  const shownIn = (s: Awaited<ReturnType<typeof setup>>, testid: string) => (s.find(testid).element as HTMLElement & { value?: unknown }).value;
+
+  it('go to the address as they are picked; by person and today leave it clean', async () => {
+    const s = await setup();
+    await s.choose('tip-report-by', 'shift');
+    await s.choose('tip-report-period', 'week');
+    expect(s.router.currentRoute.value.query).toEqual({ by: 'shift', period: 'week' });
+    await s.choose('tip-report-by', 'person');
+    await s.choose('tip-report-period', 'today');
+    expect(s.router.currentRoute.value.query).toEqual({});
+  });
+
+  it('a reload or a link opens the report on them', async () => {
+    const s = await setup('en', MANAGER, '/tip/report?by=shift&period=week');
+    expect([shownIn(s, 'tip-report-by'), shownIn(s, 'tip-report-period')]).toEqual(['shift', 'week']);
+    expect(s.params(OP)).toEqual([{ by: 'shift', ...WEEK }]);
+  });
+
+  it('«To pay» too, and leaving it goes back to the view it came from', async () => {
+    const s = await setup('en', MANAGER, '/tip/report?by=shift');
+    await s.choose('tip-report-by', 'due');
+    expect(s.router.currentRoute.value.query).toEqual({ by: 'due' });
+    expect([s.params(DUE_OP), s.params(OP)]).toEqual([[{}], [{ by: 'shift', ...TODAY }]]);
+    const again = await setup('en', MANAGER, '/tip/report?by=due');
+    expect(again.params(DUE_OP)).toEqual([{}]);
+    expect(again.find('tip-report-period').exists()).toBe(false);
   });
 });

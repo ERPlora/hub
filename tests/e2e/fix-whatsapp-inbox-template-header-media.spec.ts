@@ -16,6 +16,7 @@
 // here (`erploraForgetsTemplates`) before and after: its copy would come back to the next run as a row without file.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -155,7 +156,7 @@ test('WHATSAPP_INBOX-F29, F33: a template with a photo header is kept with its f
   receive(phone, 'Hola, ¿qué tenéis de nuevo?', 'e2e. Ana Otoño');
   await page.goto('/whatsapp_inbox/inbox');
   await shown(page).locator('[data-testid=whatsapp-inbox-search] input').fill(phone.slice(3));
-  await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone }).click();
+  await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) }).click();
   await panel(page).locator('[data-testid=whatsapp-inbox-composer-template]').click();
   await expect(sender(page)).toBeVisible();
   await sender(page).locator('ion-radio', { hasText: name }).click();

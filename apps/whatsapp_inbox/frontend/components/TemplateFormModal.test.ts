@@ -4,7 +4,7 @@
 // for review» waits for what Meta needs and sends it. A refusal stays in the dialog.
 import { describe, expect, it } from 'vitest';
 
-import { itTellsTheCorrectedFieldApart, refusedWithTheSameWords, SAME_WORDS } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused, refusedWithTheSameWords, SAME_WORDS } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, flush, ionValue, settle } from '../__tests__/mount-inbox';
 import { approved, ID, setup } from '../__tests__/template-form';
 
@@ -177,7 +177,7 @@ describe('TemplateFormModal: a refusal under a field (WHATSAPP_INBOX-F29, F30)',
 });
 
 describe('TemplateFormModal: fields refused with the same words (hub#888)', () => {
-  const KEYS = ['name', 'header', 'body', 'body_examples', 'footer'];
+  const KEYS = ['name', 'language', 'header', 'body', 'body_examples', 'footer'];
   /** The examples are one field, `body_examples`: the first example says its refusal. */
   const FIELD_OF: Record<string, string> = { body_examples: 'example-1' };
   /** «New template» with two variables and their examples, «Send to Meta for review» answered with `refusal`. */
@@ -197,10 +197,14 @@ describe('TemplateFormModal: fields refused with the same words (hub#888)', () =
     return { ...s, fieldOf: (key: string) => s.field(FIELD_OF[key] ?? key), send };
   }
 
-  itTellsTheCorrectedFieldApart(KEYS, async (locale, refusal) => {
+  const open: OpenRefused = async (locale, refusal) => {
     const s = await refused(locale, refusal);
     return { field: s.fieldOf, send: s.send, settle };
-  }, 'body_examples');
+  };
+  itTellsTheCorrectedFieldApart(KEYS, open, 'body_examples');
+
+  // Meta takes a name once per language: the same name may be free in another one.
+  itLiftsAReasonAboutBoth([['name', 'language']], open);
 
   // Meta refuses the examples as a whole (one missing, one too many): the mark sits on the first, and correcting any
   // of them takes it away.
@@ -211,15 +215,17 @@ describe('TemplateFormModal: fields refused with the same words (hub#888)', () =
     const second = s.field('example-2');
     second.dispatchEvent(new Event('input', { bubbles: true }));
     await ionValue(second, 'sábado', 'ionInput');
-    expect(KEYS.filter((key) => s.fieldOf(key).errorText)).toEqual(['name', 'header', 'body', 'footer']);
+    expect(KEYS.filter((key) => s.fieldOf(key).errorText)).toEqual(['name', 'language', 'header', 'body', 'footer']);
   });
 
   // The window only starts the refusal over (`edited`) for a field the refusal names; a keystroke in a field it does
   // not name is told by FormModal alone, by that field's name, so a name that is another field's key takes that
   // field's mark. Real case: a text numbered {{1}}, {{3}} is refused under `body` alone (the examples are not read)
   // and the person types in an example: the text must stay marked.
-  it.each(KEYS)('%s, typed in while the refusal does not name it, takes no other field’s mark', async (key) => {
-    const others = KEYS.filter((other) => other !== key);
+  // The language is chosen, and judged together with the name: it is not one of these.
+  const TYPED = KEYS.filter((key) => key !== 'language');
+  it.each(TYPED)('%s, typed in while the refusal does not name it, takes no other field’s mark', async (key) => {
+    const others = TYPED.filter((other) => other !== key);
     const s = await refused('en', refusedWithTheSameWords(others));
     await s.send();
     expect(others.map((other) => s.fieldOf(other).errorText)).toEqual(others.map(() => SAME_WORDS));

@@ -78,7 +78,7 @@ de tu agenda.
 Tabla de 50 filas por página con buscador («Buscar cliente o teléfono…»; a quien no ve el contacto
 de los clientes, «Buscar cliente, servicio…», que no mira el teléfono ni el email) y filtros por columna
 detrás del botón de filtros de la barra: Nº, Cliente, Servicio, Profesional, Fecha
-(un día) y Estado. Columnas: **Cliente** (con su teléfono, si quien mira ve el contacto de los clientes),
+(un día) y Estado. Columnas: **Cliente** (con su teléfono, escrito como en Clientes, «+34 611 222 333», si quien mira ve el contacto de los clientes),
 **Nº** (`APT-…`), **Servicio**, **Profesional**, **Fecha**, **Hora**, **Estado** y **Reservada** (cuándo la pidió).
 Las más recientes primero; se ordena por columna. Es la misma tabla en el teléfono: se ven la clienta y, si caben, la
 fecha y la hora; lo demás sale al abrir la fila con su flecha. Las acciones de una fila la nombran por su número y su
@@ -134,7 +134,7 @@ Página `/online_booking/preview`, solo en el servidor de desarrollo: el mismo r
 (servicio → profesional → día y hora → datos → reservar → ver y cancelar con el enlace), con las mismas operaciones,
 por la sesión del equipo. No forma parte de la versión de producción. Como en las ventanas de formulario, el aviso
 de un rechazo se quita en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos
-vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento. La
+vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio. La
 política de cancelación de Citas vale igual cuando el equipo prueba aquí el enlace de una reserva.
 
 ## Estados de cada pantalla
@@ -302,7 +302,7 @@ cambia una regla); el interruptor de un servicio, `service.service.updated`.
 Si falla: un color que no es un código como #1A73E8, un número fuera de rango o un texto demasiado largo, debajo de su
 campo; no se guarda nada. Como en las ventanas de formulario, el aviso se quita
 en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el
-siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
+siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio.
 Implicados: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13, WEBSITE-F10
 
 ### ONLINE_BOOKING-F08 Ver y buscar las reservas

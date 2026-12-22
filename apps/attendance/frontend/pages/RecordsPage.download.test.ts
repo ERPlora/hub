@@ -28,8 +28,11 @@ async function setup() {
 describe('RecordsPage: the query of the list', () => {
   it('offers to download the month with the person, the status, the search and the order it has set', async () => {
     const s = await setup();
+    // Each pick reaches the address before the next one: nobody filters, picks a person and types in the same instant.
     s.table().vm.$emit('filtersChange', { status: 'needs_review' });
+    await flush();
     s.wrapper.findComponent({ name: 'Combo' }).vm.$emit('update:modelValue', { id: 'm7', label: 'Carlos Gil' });
+    await flush();
     s.table().vm.$emit('update:search', ' bea ');
     await flush();
 

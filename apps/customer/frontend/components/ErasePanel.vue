@@ -3,11 +3,11 @@
 // erased and that it cannot be undone, the reason for the audit (optional), then the danger button.
 // The server erases the person (and the duplicates merged into it) keeping the sales; the card then
 // leaves every list, so the page goes back to the list.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput } from '@ionic/vue';
-import { ref } from 'vue';
+import { ref, useTemplateRef } from 'vue';
 
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 
@@ -16,6 +16,7 @@ const emit = defineEmits<{ erased: []; cancel: [] }>();
 
 const { t } = useCustomerI18n();
 const { run: erase, pending, error } = useCommand('customer.customer.erase');
+const { showsError } = useFormRefusal(useTemplateRef('panel'), error);
 const reason = ref('');
 
 async function confirm(): Promise<void> {
@@ -31,13 +32,14 @@ async function confirm(): Promise<void> {
 
 <template>
   <section
+    ref="panel"
     class="customer-panel"
     data-testid="customer-erase"
   >
     <h3>{{ $t('customer.erase.title') }}</h3>
     <p>{{ $t('customer.erase.message', { name: customer.name }) }}</p>
     <InlineFeedback
-      v-if="error"
+      v-if="error && showsError"
       class="ion-margin-vertical"
       tone="danger"
       data-testid="customer-erase-error"

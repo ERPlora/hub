@@ -99,10 +99,11 @@ hora o a otro profesional. El aviso **N por confirmar** te enseña todas las cit
 esperan tu confirmación, sean del día que sean.
 
 #### Detalle
-Una barra con el día (‹ fecha › y **Hoy**, y el botón del calendario para saltar a una fecha),
-**Filtrar por estado**, el aviso **N por confirmar** cuando hay reservas de clientas pendientes, y el
-conmutador **Lista · Por profesional · Periódicas** (en el móvil, solo iconos). En **Lista** y en **Por
-profesional**, además, **Día · Semana**.
+Una barra con el día (‹ fecha › y **Hoy**, y el botón del calendario para saltar a una fecha), **Filtrar por estado**
+(el elegido va en la dirección: al recargar o abrir el enlace sigue puesto), el aviso **N por confirmar** cuando hay
+reservas de clientas pendientes, y el conmutador **Lista · Por profesional · Periódicas** (en el móvil, solo iconos).
+En **Lista** y en **Por profesional**, además, **Día · Semana**. El día, la vista y **Día · Semana** también van en la
+dirección.
 
 - **Lista**: columnas Hora, Nº, Cliente, Servicio, Profesional y Estado, buscador «Buscar cliente,
   servicio…» (busca también el número y el profesional) y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
@@ -737,8 +738,8 @@ guardar los ajustes.» de encima de «Guardar» no lo repite; un calendario que 
 tiene que terminar después de empezar.», bajo la hora de fin (bajo la de inicio si solo se cambió esa), que se
 quita al corregir cualquiera de las dos. Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
-corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
-hasta el siguiente intento.
+corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita
+con el primer cambio.
 Implicados: APPOINTMENT-F17, ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 Ver las citas de una clienta en su ficha
@@ -1254,8 +1255,8 @@ cada flujo hecho con pantalla, su título, sus pasos y «Si falla», sin nombres
   `appointment.service_needs_tax_setup`, `appointment.sale_unavailable`, `sale.service_not_available` y
   `sale.booked_price_mismatch` (F17), y `appointment.phone_invalid` y `appointment.appointment_not_found` (F22).
 - El aviso bajo el buscador de la clienta se quita al elegir otra (hub#1448, APPOINTMENT-F01). En Ajustes, lo que
-  se cambia mientras se guarda se queda por guardar (hub#914) y un rechazo sin campo se queda hasta el siguiente
-  intento (hub#854), los dos en APPOINTMENT-F19.
+  se cambia mientras se guarda se queda por guardar (hub#914) y un rechazo sin campo se quita con el primer
+  cambio (hub#854), los dos en APPOINTMENT-F19.
 - La recuperación de una cita o de una serie borrada es BASE-F114: vuelve con `appointment.appointment.restored` o
   `appointment.recurring.restored`, si encaja como una reserva de APPOINTMENT-F01 o una serie de APPOINTMENT-F12.
 - Mover una cita de una serie con «Esta y todas las siguientes» es APPOINTMENT-F14; reservar las citas de una serie,
