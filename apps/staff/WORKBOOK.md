@@ -334,8 +334,8 @@ fichas; las que ya lo llevan lo conservan. «Miembros» cuenta solo personas **A
 concede permisos.
 Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas), debajo del nombre, que se quita en
 cuanto se corrige el nombre y vuelve si el siguiente intento también se rechaza; «Ese rol no existe en este negocio.»,
-también desde el enlace de un rol que ya no existe, que deja la lista; quien no puede gestionar los roles ve la lista,
-sin la ventana, y el aviso «No tienes permiso para abrir esto.».
+también desde el enlace de un rol que ya no existe, que deja la lista; a quien no puede gestionar los roles, su
+dirección le dice «Sin acceso».
 Implicados: TIP-F08
 
 ### STAFF-F05 Desactivar a un profesional
