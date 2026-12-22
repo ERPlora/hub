@@ -14,6 +14,7 @@ import { useT } from '../composables/useT';
 import type { Rehearsal } from '../composables/useProductImport';
 import type { FileTable } from '../../../../base/frontend/lib/table-file';
 import { PRODUCT_IMPORT_FIELDS, PRODUCT_IMPORT_REQUIRED, type ProductImportField } from '../lib/import-mapping';
+import { previewCell } from '../lib/import-preview';
 
 /** Rows shown: enough to see the mapping is right, few enough to fit. */
 const PREVIEW_ROWS = 5;
@@ -35,7 +36,7 @@ const open = defineModel<boolean>('open', { default: false });
 const canDismiss = useUnsavedFormOnOpen('inventory-import-preview', () => props.mapping, open);
 const emit = defineEmits<{ setMapping: [index: number, field: ProductImportField | '']; confirm: []; cancel: [] }>();
 
-const { t } = useT();
+const { t, locale } = useT();
 
 const FIELD_KEYS: Record<ProductImportField, string> = {
   name: 'inventory.form.name',
@@ -133,10 +134,10 @@ function pick(index: number, value: unknown): void {
             :key="row.line"
           >
             <td
-              v-for="(value, index) in row.values"
+              v-for="(_, index) in row.values"
               :key="index"
             >
-              {{ value }}
+              {{ previewCell(row, index, mapping[index] ?? '', locale) }}
             </td>
           </tr>
         </tbody>
