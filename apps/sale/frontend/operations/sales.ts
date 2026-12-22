@@ -227,6 +227,8 @@ export interface SendReceiptEmailIn {
   duplicate: boolean;
   /** One per email, the same on a retry: asking again with it never sends twice. */
   attempt_key: string;
+  /** An address of the business’s own it leaves from; without it, ERPlora’s. */
+  send_from?: string;
 }
 
 export interface ReceiptEmailOut {
@@ -245,6 +247,8 @@ export interface ReceiptEmailListOut {
   customer_email: string | null;
   /** The newest first. */
   emails: ReceiptEmailOut[];
+  /** The business’s own addresses the reader may send it from; none: only ERPlora’s. */
+  senders: string[];
   /** Whom the reader may send it to from ERPlora’s address: themselves first, then the business’s people they may see. */
   recipients: MailRecipient[];
 }

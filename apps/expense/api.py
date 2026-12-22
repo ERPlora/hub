@@ -19,11 +19,11 @@ from apps.expense.schemas import (
     ExpenseRefIn,
     ExpenseUploadIn,
     FolderIn,
-    SettingsPatchIn,
     SupplierListIn,
     SupplierPatchIn,
     SupplierRefIn,
 )
+from apps.expense.schemas.settings import SettingsPatchIn
 from apps.expense.schemas.bank import (
     CandidatesIn,
     ChargeLinkIn,

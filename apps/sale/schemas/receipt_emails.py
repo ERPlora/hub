@@ -2,13 +2,15 @@
 runs on them."""
 
 import datetime as dt
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
+from pydantic import BeforeValidator
 
 from apps.customer.schemas.fields import Email
+from apps.invoice.schemas.fields import _blank_to_none
 from apps.sale.models.receipt_emails import ReceiptEmail
 from apps.sale.schemas.sales import SalePrintIn, SaleRefIn
 from base.attempt_key import AttemptKey
@@ -24,8 +26,15 @@ class SendReceiptEmailIn(SalePrintIn):
     to: Email = Field(
         title=gettext_noop("Send to"),
         min_length=1,
-        description="The email of the one person of the business it goes to, who forwards it: one of the recipients its "
-        "list of emails gives.",
+        description="The one email address it goes to. From ERPlora's address, one of the recipients its list of emails "
+        "gives (the business's own people, who forward it); from an address of the business's own, any, such as the "
+        "customer's.",
+    )
+    send_from: Annotated[Email | None, BeforeValidator(_blank_to_none)] = Field(
+        None,
+        title=gettext_noop("Send from"),
+        description="An address of the business's own to send it from, one of the senders its list of emails gives; "
+        "without it, ERPlora sends it on the business's behalf.",
     )
     attempt_key: AttemptKey | None = Field(
         None,
@@ -56,6 +65,9 @@ class ReceiptEmailListOut(Schema):
         json_schema_extra=CUSTOMER_CONTACT,
     )
     emails: list[ReceiptEmailOut] = Field(description="The newest first.")
+    senders: list[str] = Field(
+        description="The business's own addresses the reader may send it from (send_from); none: only ERPlora's."
+    )
     recipients: list[MailRecipientOut] = Field(
         description="Whom the reader may send it to from ERPlora's address: themselves first and, if they see the "
         "team's contact details, the rest of the business's people."
@@ -74,6 +86,8 @@ class ReceiptEmailClaimOut(Schema):
     sale_id: UUID | None = Field(None, description="The sale whose receipt it carries.")
     to: str = Field("", description="The address it goes to.")
     duplicate: bool = Field(True, description="Whether its PDF is marked «DUPLICATE».")
+    send_from: str = Field("", description="The business's own address it leaves from; empty: ERPlora's.")
+    requested_by: str = Field("", description="Who asked for it, as whom it leaves from the business's own address.")
 
 
 class ReceiptEmailRecordIn(ReceiptEmailRefIn):

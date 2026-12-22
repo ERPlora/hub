@@ -256,6 +256,10 @@ class Settings(UUIDModel):
     singleton = models.BooleanField(_("single row"), default=True, editable=False)
     send_enabled = models.BooleanField(_("send to the accountant"), default=False)
     send_to = models.JSONField(_("recipient emails"), default=list, blank=True)
+    # The business's own address it leaves from, kept by another app (``base.business_mail``), as the person who chose
+    # it (a username); empty: ERPlora's. ``db_default``: a process still on the previous code saves without them.
+    send_from = models.EmailField(_("sent from"), blank=True, default="", db_default="")
+    send_from_by = models.CharField(_("sent as"), max_length=150, blank=True, default="", db_default="")
     send_every = models.CharField(_("send every"), max_length=8, choices=Every.choices, default=Every.QUARTER)
     # Only a period that ends after it goes: set when the sending is turned on or its frequency changes.
     sending_since = models.DateTimeField(_("sending since"), null=True, blank=True)
@@ -292,6 +296,8 @@ class PeriodEmail(UUIDModel):
         NOT_BUILT = "not_built", _("The listing could not be made")
         UNCONFIRMED = "unconfirmed", _("It is not known whether it went")
         NOT_A_MEMBER = "not_a_member", _("The email is no longer anyone's of the business")
+        PASSWORD_REJECTED = "password_rejected", _("The address it leaves from no longer accepts its password")
+        SIGNED_OUT = "signed_out", _("The address it leaves from lost its permission at Microsoft")
 
     period_from = models.DateField(_("period from"))
     period_to = models.DateField(_("period to"))

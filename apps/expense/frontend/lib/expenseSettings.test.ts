@@ -6,6 +6,7 @@ import { dayLabel, emailsOf, periodLabel, toForm, toServer } from './expenseSett
 const SETTINGS: ExpenseSettings = {
   send_enabled: true,
   send_to: ['ana@gestoria.es', 'luis@gestoria.es'],
+  send_from: 'citas@bar.example',
   send_every: 'quarter',
   remind_enabled: false,
   remind_days: 3,
@@ -17,13 +18,15 @@ const SETTINGS: ExpenseSettings = {
     { name: 'Ana', email: 'ana@gestoria.es' },
     { name: 'Luis', email: 'luis@gestoria.es' },
   ],
+  senders: ['citas@bar.example'],
 };
 
 describe('the settings form', () => {
-  it('holds the people chosen as their emails and the days as typed', () => {
-    expect(toForm(SETTINGS)).toEqual({
+  it('holds the people chosen as their emails, the address it leaves from and the days as typed', () => {
+    expect(toForm(SETTINGS)).toStrictEqual({
       send_enabled: true,
       send_to: ['ana@gestoria.es', 'luis@gestoria.es'],
+      send_from: 'citas@bar.example',
       send_every: 'quarter',
       remind_enabled: false,
       remind_days: '3',
