@@ -76,7 +76,7 @@ def test_its_dishes_and_then_the_delivery_line_go_in_and_only_the_dishes_are_coo
     accept(deliver(dish(dishes["croquettes"], 2, notes="No salt")).id)
     assert check_lines(Check.objects.get()) == [
         ("Croquettes", 2, "No salt", 750, "restaurant.food"),
-        ("Delivery", 1, f"{WHERE} · +34600111222", 250, "restaurant.delivery"),
+        ("Delivery", 1, f"{WHERE} · +34 600 111 222", 250, "restaurant.delivery"),
     ]
     [fired] = events("sale.order.fired")
     assert [(item["product_name"], item["is_service"]) for item in fired["items"]] == [
@@ -94,7 +94,7 @@ def test_charged_its_sale_keeps_the_delivery_line_with_where_it_goes(open_all_da
     rows = SaleLine.objects.filter(sale_id=sale.id).order_by("position")
     assert [(line.name, line.notes, line.line_total, line.is_service) for line in rows] == [
         ("Croquettes", "", 1500, False),
-        ("Delivery", f"{WHERE} · +34600111222", 250, True),
+        ("Delivery", f"{WHERE} · +34 600 111 222", 250, True),
     ]
 
 
@@ -105,14 +105,14 @@ def test_the_printed_bill_tells_whoever_delivers_it_where_to_go_and_whom_to_call
     bill = PrintJob.objects.get(document_type="prebill").document
     assert [(item["name"], item.get("notes")) for item in bill["items"]] == [
         ("Croquettes", None),
-        ("Delivery", f"{WHERE} · +34600111222"),
+        ("Delivery", f"{WHERE} · +34 600 111 222"),
     ]
 
 
 def test_a_free_delivery_still_carries_where_it_goes(open_all_day, dishes):
     make_delivery_zone("Old town", "28001")
     accept(deliver(dish(dishes["cola"])).id)
-    assert check_lines(Check.objects.get())[-1] == ("Delivery", 1, f"{WHERE} · +34600111222", 0, "restaurant.delivery")
+    assert check_lines(Check.objects.get())[-1] == ("Delivery", 1, f"{WHERE} · +34 600 111 222", 0, "restaurant.delivery")
 
 
 def test_the_check_speaks_the_business_s_language_whoever_accepts(open_all_day, dishes, centre):
@@ -141,7 +141,7 @@ def test_a_merged_card_s_order_opens_the_check_of_the_card_that_stays(open_all_d
     accept(sent.id)
     check = Check.objects.get()
     assert (check.label, linked_customer(check)) == ("Ana García López · 13:30", stays.id)
-    assert check_lines(check)[-1][2] == f"{WHERE} · +34600999888"
+    assert check_lines(check)[-1][2] == f"{WHERE} · +34 600 999 888"
 
 
 def test_the_note_keeps_to_the_length_sales_allows(open_all_day, dishes, centre):

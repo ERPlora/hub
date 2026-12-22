@@ -29,8 +29,9 @@ const row = (id: string, staff: string, day: string, time: string, over: Partial
 
 afterEach(() => vi.restoreAllMocks());
 
-async function setup(appointments: AppointmentRow[], props: Record<string, unknown> = {}) {
+async function setup(appointments: AppointmentRow[], props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const m = await mountAppointment(WeekBoard, {
+    locale,
     props: { days: DAYS, lanes: LANES, appointments, now: new Date('2026-10-19T08:00:00+02:00'), canBook: true, canMove: true, ...props },
   });
   const cell = (lane: string, day: string) => m.wrapper.find(`[data-testid="appointment-week-cell"][data-lane="${lane}"][data-day="${day}"]`);
@@ -66,6 +67,17 @@ describe('WeekBoard', () => {
     await click(book.element);
     expect(s.wrapper.emitted('open')).toEqual([[item]]);
     expect(s.wrapper.emitted('slot')).toEqual([[{ staffId: 's2', staffName: 'Bea Ruiz', day: '2026-10-22' }]]);
+  });
+
+  it('the «+» of a day says the day it books on, in the reader’s language and never as a time', async () => {
+    const namesIn = async (locale: 'en' | 'es') => {
+      const book = (await setup([], {}, locale)).cell('s2', '2026-10-22').find('[data-testid="appointment-week-book"]');
+      return [book.attributes('aria-label'), book.attributes('title')];
+    };
+    const es = 'Reservar con Bea Ruiz el jueves, 22 de octubre';
+    const en = 'Book with Bea Ruiz on Thursday, October 22';
+    expect(await namesIn('es')).toEqual([es, es]);
+    expect(await namesIn('en')).toEqual([en, en]);
   });
 
   it('dragging an appointment to another day and row moves it keeping its time', async () => {

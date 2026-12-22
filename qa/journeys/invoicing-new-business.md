@@ -16,7 +16,7 @@ Para qué: el primer día de una consultoría en ERPlora, desde que su dueño la
 
 1. BASE-F63 — se abre la dirección del negocio antes de que acabe el alta.
 2. BASE-F52 — el propietario entra con la cuenta con la que creó el negocio.
-3. BASE-F01 — el negocio recién creado: nada en la lista habla del TPV ni de vender, y VeriFactu sale como paso obligatorio.
+3. BASE-F01 — el negocio recién creado: nada en la lista es del TPV (ni la caja ni las mesas), y VeriFactu sale como paso obligatorio.
 4. BASE-F38 — la plantilla «Facturación»: llegan Clientes, Impuestos y Facturación, y ni Ventas ni Caja.
 5. BASE-F05 — «Mis apps» tiene solo esas tres.
 6. CUSTOMER-F27, CUSTOMER-F28 — los grupos y las etiquetas que trajo la plantilla; uno de cada, cambiado.

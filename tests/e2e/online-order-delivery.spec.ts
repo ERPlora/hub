@@ -139,7 +139,7 @@ test('ONLINE_ORDER-F14, F16: a customer orders for delivery with their zone’s 
 
   await page.goto(`${A}/online_order/orders`);
   const row = shown(page).locator(`[data-testid=${LIST}-row][data-id="${orderId}"]`);
-  await expect(row).toContainText(`${NAME} · +34600222333 · ${ADDRESS} · ${POSTAL_CODE}`);
+  await expect(row).toContainText(`${NAME} · +34 600 222 333 · ${ADDRESS} · ${POSTAL_CODE}`);
 
   // Accepted, the phone sees it without touching anything.
   await rowAction(page, LIST, orderId, 'accept');
