@@ -90,6 +90,17 @@ describe('SessionsPage', () => {
     expect(s.cells(0)[0]).toBe('No table (parked)');
   });
 
+  it('the tab goes to the address beside the filters, and a reload or a link opens the list on it', async () => {
+    const s = await setup({ path: '/table/sessions?zone_id=z1' });
+    await s.segment('all');
+    expect(s.router.currentRoute.value.query).toEqual({ zone_id: 'z1', view: 'all' });
+    await s.segment('open');
+    expect(s.router.currentRoute.value.query).toEqual({ zone_id: 'z1' });
+    const again = await setup({ path: '/table/sessions?view=all&status=merged' });
+    expect((again.find('table-sessions-segment').element as HTMLElement & { value?: unknown }).value).toBe('all');
+    expect(again.list()).toEqual([{ status: 'merged', sort: '-opened_at', limit: 50, offset: 0 }]);
+  });
+
   it('«Charged» goes in the currency each check was charged in, never a euro fixed in the app', async () => {
     // flow table-business-currency: a business in Poland charges in złoty; one charged in euros before stays in euros.
     const s = await setup();

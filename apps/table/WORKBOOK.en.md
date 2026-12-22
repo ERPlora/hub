@@ -804,14 +804,15 @@ changed its check); "That check is not open…" (someone else already closed it)
 Involved: TABLE-F15, TABLE-F18, TABLE-F20
 
 ### TABLE-F22 Look up the checks of the room (open and closed)
-<!-- from WORKBOOK.md sha256:df4dd1e4599a -->
+<!-- from WORKBOOK.md sha256:e2dd2d3b3f93 -->
 Status: done
 Actor: manager, employee
 Screen: Sessions
 Steps:
 1. Open **Tables → Sessions**: it starts in "Open", the most recent first.
 2. "Closed" shows the closed ones with "Charged" (in the currency it was charged in: the business's) and
-   "Closed"; "All", also the transferred, merged and parked ones.
+   "Closed"; "All", also the transferred, merged and parked ones. The chosen tab goes in the address, like
+   the search and the filters: on reloading, going back or opening the link, the list shows the same.
 3. Filter by zone, server or status, or search by table number. The server shows by their name or, if they
    have none, by what goes before the @ of their e-mail, also on earlier checks, and is never searched
    by their e-mail.

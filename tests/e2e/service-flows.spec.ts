@@ -269,10 +269,19 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await expectRowShows(page, 'service-grants', untouched.id, '0 used · 5 left', grants);
       await capture('SERVICE-F16');
 
-      // SERVICE-F18: one more session, with its reason and what it leaves.
+      // SERVICE-F18: taking away more than the 4 left previews no balance and Adjust says why; then one more
+      // session, with its reason and what it leaves.
       await rowAction(page, 'service-grants', sold.id, 'adjust', grants);
-      await page.locator('[data-testid=service-grant-adjust-uses] input').fill('1');
+      const direction = page.locator('[data-testid=service-grant-adjust-direction]');
+      await direction.locator('ion-segment-button', { hasText: 'Remove sessions' }).click();
+      await page.locator('[data-testid=service-grant-adjust-uses] input').fill('9');
       await page.locator('[data-testid=service-grant-adjust-reason] textarea').fill('Courtesy for the delay');
+      await expect(page.locator('[data-testid=service-grant-adjust-preview]')).toHaveCount(0);
+      await page.locator('[data-testid=service-grant-adjust-submit]').click();
+      await expect(page.locator('[data-testid=service-grant-adjust-error]')).toContainText('You cannot take away more sessions than the customer has left.');
+      await capture('SERVICE-F18-overdrawn');
+      await direction.locator('ion-segment-button', { hasText: 'Add sessions' }).click();
+      await page.locator('[data-testid=service-grant-adjust-uses] input').fill('1');
       await expect(page.locator('[data-testid=service-grant-adjust-preview]')).toContainText('After the adjustment: 5 sessions left');
       await expect(page.locator('[data-testid=service-grant-adjust-submit]')).toBeInViewport();
       await capture('SERVICE-F18');

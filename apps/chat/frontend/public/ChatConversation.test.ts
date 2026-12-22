@@ -158,6 +158,15 @@ describe('ChatConversation: a first visit', () => {
     expect(localStorage.getItem(STORED)).toBeNull();
   });
 
+  it('says an email only the server finds wrong as it says any other wrong email, keeping what was written', async () => {
+    const refused = new ApiError(422, 'invalid_payload', 'Check the highlighted details.', { email: 'Enter a valid email.' });
+    const { api } = door({ 'chat.public.send': refused });
+    const s = await open(api);
+    await s.type('chat-start-email', 'carmen@gmail');
+    await write(s, 'Hola');
+    expect([s.email(), s.emailError(), s.box()]).toEqual(['carmen@gmail', 'Enter a valid email address.', 'Hola']);
+  });
+
   it('sends the hidden field as a robot filled it', async () => {
     const { api, calls } = door({ 'chat.public.send': { key: KEY, message: message('m1') } });
     const s = await open(api);

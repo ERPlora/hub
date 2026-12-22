@@ -39,6 +39,14 @@ describe('CartFab', () => {
     expect(fab.attributes('aria-label')).toBe('Open cart, 3 items, total €12.50');
   });
 
+  it('the count sits beside the round button, which would cut it at its corner, and its name already says it', async () => {
+    const m = await setup({ count: 3, total: 1250 });
+    const count = m.find('pos-cart-fab-count');
+    expect(count.element.closest('ion-fab-button')).toBeNull();
+    expect(count.element.closest('ion-fab')).not.toBeNull();
+    expect(count.attributes('aria-hidden')).toBe('true');
+  });
+
   it('opens the drawer', async () => {
     const m = await setup({ count: 2, total: 300 });
     await click(m.find('pos-cart-fab').element);

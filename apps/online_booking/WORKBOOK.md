@@ -78,7 +78,7 @@ de tu agenda.
 Tabla de 50 filas por página con buscador («Buscar cliente o teléfono…»; a quien no ve el contacto
 de los clientes, «Buscar cliente, servicio…», que no mira el teléfono ni el email) y filtros por columna
 detrás del botón de filtros de la barra: Nº, Cliente, Servicio, Profesional, Fecha
-(un día) y Estado. Columnas: **Cliente** (con su teléfono, si quien mira ve el contacto de los clientes),
+(un día) y Estado. Columnas: **Cliente** (con su teléfono, escrito como en Clientes, «+34 611 222 333», si quien mira ve el contacto de los clientes),
 **Nº** (`APT-…`), **Servicio**, **Profesional**, **Fecha**, **Hora**, **Estado** y **Reservada** (cuándo la pidió).
 Las más recientes primero; se ordena por columna. Es la misma tabla en el teléfono: se ven la clienta y, si caben, la
 fecha y la hora; lo demás sale al abrir la fila con su flecha. Las acciones de una fila la nombran por su número y su

@@ -49,7 +49,7 @@ todos tienen su sustituto en uso.
 
 - **`libphonenumber-js`** (`customer:ui-libphonenumber`; MIT, `catamphetamine/libphonenumber-js`, releases
   mensuales, decenas de colaboradores, desde 2016) — formatear el teléfono por país al pintarlo y al
-  escribirlo (`formatInternational`, `AsYouType`). Hoy `lib/phoneDisplay.ts` separa el prefijo por la tabla
+  escribirlo (`formatInternational`, `AsYouType`). Hoy `base/frontend/lib/phone-display.ts` separa el prefijo por la tabla
   E.164 y agrupa de tres en tres; la validación sigue siendo del servidor (`phonenumbers`).
 - **`papaparse`** (`customer:ui-papaparse`; MIT, `mholt/PapaParse`, mantenida, muchos colaboradores, desde
   2013) — leer el CSV de «Importar CSV» (comillas, separadores, codificaciones). Hoy `lib/csvImport.ts` lee

@@ -29,7 +29,6 @@ HUB_DB = pytest.mark.django_db(databases=hubs.HUB_DATABASES)
 NOW = dt.datetime(2026, 3, 15, 12, 0, tzinfo=dt.UTC)
 TODAY = NOW.date()
 YESTERDAY = TODAY - dt.timedelta(days=1)
-MEASURED_AT = dt.datetime(2026, 3, 15, 0, 15, tzinfo=dt.UTC)
 
 FREE = {"slug": "free", "max_users": 1, "max_devices": 1, "max_db_connections": 1, "statement_timeout_seconds": 5}
 STARTER = {"slug": "starter", "max_users": 3, "max_devices": 2, "max_db_connections": 3, "statement_timeout_seconds": 15}
@@ -67,8 +66,10 @@ def on_plan(hub, plan, **more) -> None:
 
 
 def measured(hub, day=YESTERDAY, *, s3=0, db=0, people=0, month=0) -> None:
+    """The night after the UTC day ``day``, measured at 00:15 UTC of the next one."""
+    measured_at = dt.datetime.combine(day + dt.timedelta(days=1), dt.time(0, 15), tzinfo=dt.UTC)
     HubUsageDaily.objects.create(
-        hub=hub, day=day, s3_bytes=s3, db_bytes=db, active_users_1d=people, active_users_30d=month, measured_at=MEASURED_AT
+        hub=hub, day=day, s3_bytes=s3, db_bytes=db, active_users_1d=people, active_users_30d=month, measured_at=measured_at
     )
 
 
@@ -101,7 +102,7 @@ def test_the_files_against_the_plan_s_space_say_how_full_they_are(hub_a, used, l
 
     assert usage_of(hub_a)["files"] == {
         "bytes": used,
-        "day": YESTERDAY.isoformat(),
+        "day": TODAY.isoformat(),
         "limit": limit,
         "percent": percent,
         "status": status,
@@ -130,7 +131,7 @@ def test_the_files_come_from_the_last_night_measured(hub_a):
 
     files = usage_of(hub_a)["files"]
 
-    assert (files["bytes"], files["day"]) == (20, (TODAY - dt.timedelta(days=2)).isoformat())
+    assert (files["bytes"], files["day"]) == (20, YESTERDAY.isoformat())
 
 
 # ── Connections ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -332,7 +333,7 @@ def test_the_people_of_the_last_30_days_come_from_the_last_night(hub_a):
 
     activity = usage_of(hub_a)["activity"]
 
-    assert activity == {"active_now": 0, "last_30_days": 7, "day": (TODAY - dt.timedelta(days=3)).isoformat()}
+    assert activity == {"active_now": 0, "last_30_days": 7, "day": (TODAY - dt.timedelta(days=2)).isoformat()}
 
 
 def test_before_the_first_night_the_people_measured_have_no_figure(hub_a):

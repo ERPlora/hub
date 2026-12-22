@@ -58,8 +58,8 @@ const LANES: LanesOut = {
 };
 const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow => appointmentRow({ id, number: `APT-${id}`, ...over });
 
-async function setup(session = OWNER) {
-  const m = await mountAppointment(AgendaPage, { session, path: '/appointment/agenda' });
+async function setup(session = OWNER, path = '/appointment/agenda') {
+  const m = await mountAppointment(AgendaPage, { session, path });
   await m.live();
   await m.result('appointment.settings.get', SETTINGS);
   await m.reopen();
@@ -213,6 +213,19 @@ describe('AgendaPage', () => {
     s.toolbar().vm.$emit('update:day', '2026-12-01');
     await s.reopen();
     expect(s.params(LIST)).toEqual([{ date_from: '2026-12-01', date_to: '2026-12-01', sort: 'start', status: 'pending', limit: 100, offset: 0 }]);
+  });
+
+  it('the status filtered by goes to the address, and a reload or a link opens the agenda with it', async () => {
+    const s = await setup();
+    s.toolbar().vm.$emit('update:status', 'pending');
+    await settle();
+    expect(s.router.currentRoute.value.fullPath).toBe('/appointment/agenda?status=pending');
+    s.toolbar().vm.$emit('update:status', '');
+    await settle();
+    expect(s.router.currentRoute.value.fullPath).toBe('/appointment/agenda');
+    const again = await setup(OWNER, '/appointment/agenda?status=cancelled');
+    expect(again.toolbar().props('status')).toBe('cancelled');
+    expect(again.params(LIST)).toEqual([expect.objectContaining({ status: 'cancelled' })]);
   });
 
   it('«By professional» paints the day grid with the calendar window, and a week the week board', async () => {

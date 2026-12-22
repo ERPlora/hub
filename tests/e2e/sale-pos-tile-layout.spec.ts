@@ -7,6 +7,7 @@ import { A } from './stack';
 import { untilStill } from './still';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { stamp } from './sale-helpers';
+import { cutTexts } from './text-cut';
 
 const RUN = stamp();
 
@@ -82,10 +83,12 @@ test('the mobile cart button grows around its total and keeps the count readable
   const fab = shown(page).locator('[data-testid=pos-cart-fab]');
   await expect(fab).toBeVisible();
   await expect(fab.locator('[data-testid=pos-cart-fab-total]')).toContainText(/1[.,]50/);
-  await expect(fab.locator('[data-testid=pos-cart-fab-count]')).toHaveText('1');
+  await expect(shown(page).locator('[data-testid=pos-cart-fab-count]')).toHaveText('1');
+  await untilStill(page);
+  expect(await cutTexts(page, '', 'ion-fab.pos-fab'), 'its total and its count read whole').toEqual([]);
   const boxes = await fab.evaluate((el) => {
     const box = (selector: string) => {
-      const rect = el.querySelector(selector)?.getBoundingClientRect();
+      const rect = el.closest('ion-fab')?.querySelector(selector)?.getBoundingClientRect();
       return rect ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } : undefined;
     };
     const rect = el.getBoundingClientRect();
@@ -99,4 +102,7 @@ test('the mobile cart button grows around its total and keeps the count readable
   expect(boxes.count!.right).toBeLessThanOrEqual(boxes.button!.right + 8);
   expect(boxes.count!.bottom).toBeLessThanOrEqual(boxes.button!.top + 16);
   await capture(page, 'poc-fab-mobile');
+  const { left, right, top, bottom } = boxes.count!;
+  await page.mouse.click((left + right) / 2, (top + bottom) / 2);
+  await expect(shown(page).locator('[data-testid=pos-till]'), 'a tap on the count opens the check too').toHaveClass(/pos-till--cart-open/);
 });

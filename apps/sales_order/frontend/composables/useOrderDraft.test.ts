@@ -7,7 +7,7 @@ const BEER = productRow();
 
 describe('the order on screen (SALES_ORDER-F02, F04)', () => {
   it('adds a product with its boxes, changes them and drops it at zero, in the order they were added', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.setBoxes(BEER, 10);
     draft.setBoxes(COLA, 4);
     draft.setBoxes(BEER, 12);
@@ -22,7 +22,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
   });
 
   it('adds up without VAT, with each line’s discount, and estimates the lines sold by weight', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.setBoxes(BEER, 10);
     draft.setBoxes(LOIN, 2);
     expect(draft.setDiscount('p1', '5')).toBe(true);
@@ -32,7 +32,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
   });
 
   it('refuses a discount that is not from 0 to 100 with two decimals at most, and reads a comma', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.setBoxes(BEER, 1);
     expect([draft.setDiscount('p1', '101'), draft.setDiscount('p1', '5,555'), draft.setDiscount('p1', 'mucho')]).toEqual([false, false, false]);
     expect(draft.setDiscount('p1', '7,5')).toBe(true);
@@ -42,7 +42,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
   });
 
   it('keeps a refused discount as typed until it is put right or its line goes, and names the first line with one', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.setBoxes(BEER, 1);
     draft.setBoxes(COLA, 1);
     draft.setDiscount('p1', '10');
@@ -59,7 +59,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
   });
 
   it('forgets the refused discounts of the order it leaves', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.setBoxes(BEER, 1);
     draft.setDiscount('p1', '101');
     draft.reset();
@@ -71,7 +71,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
   });
 
   it('repeats an order’s boxes at today’s prices, without its discounts, leaving out what is no longer sold', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.setBoxes(BEER, 1);
     draft.setDiscount('p1', '10');
     draft.repeat([{ product_id: 'p1', boxes: 10 }, { product_id: 'gone', boxes: 3 }, { product_id: 'p5', boxes: 4 }], [BEER, COLA]);
@@ -82,7 +82,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
   });
 
   it('prices its lines again from the rows of another customer, keeping their boxes and discounts', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.setBoxes(BEER, 10);
     draft.setBoxes(COLA, 4);
     draft.setDiscount('p1', '5');
@@ -95,7 +95,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
   });
 
   it('takes a pending order to change it, with its discounts, its delivery and its note', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     const order = orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut({ discount: '5.00' })] });
     draft.load(order, customerRow());
     expect([draft.editing.value?.number, draft.delivery.value, draft.note.value, draft.customer.value?.name]).toEqual([
@@ -110,7 +110,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
   });
 
   it('sends the real kilos of the lines sold by weight only', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.setBoxes(BEER, 1);
     draft.setBoxes(LOIN, 2);
     draft.setKilos('p17', '10.35');
@@ -124,7 +124,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
 
 describe('what the order on screen has not saved yet (BASE-F05)', () => {
   it('a new order holds nothing until a line goes in, and nothing again once emptied', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     expect(draft.unsaved.value).toBe(false);
     draft.customer.value = customerRow();
     expect(draft.unsaved.value).toBe(false);
@@ -135,7 +135,7 @@ describe('what the order on screen has not saved yet (BASE-F05)', () => {
   });
 
   it('a pending order taken to change holds nothing as it came, and holds a change of its note or its delivery', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.load(orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut()] }), customerRow());
     expect(draft.unsaved.value).toBe(false);
     draft.setNote('Por la mañana');
@@ -146,7 +146,7 @@ describe('what the order on screen has not saved yet (BASE-F05)', () => {
   });
 
   it('today’s prices of a pending order taken to change are nothing the person wrote, and what they wrote is still held', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.load(orderOut({ lines: [lineOut()] }), customerRow());
     draft.reprice([productRow({ price: 1680 })]);
     expect([draft.items.value[0].price, draft.unsaved.value]).toEqual([1680, false]);
@@ -156,7 +156,7 @@ describe('what the order on screen has not saved yet (BASE-F05)', () => {
   });
 
   it('a pending order taken to change holds nothing once saved and emptied', () => {
-    const draft = useOrderDraft();
+    const draft = useOrderDraft('2026-12-10');
     draft.load(orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut()] }), customerRow());
     draft.setNote('Por la mañana');
     draft.reset();
