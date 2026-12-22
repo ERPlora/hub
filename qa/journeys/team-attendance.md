@@ -8,7 +8,7 @@ Para qué: el registro de jornada que pide la ley: fichar al llegar y al irse, l
 
 ## Punto de partida
 
-- Un negocio con Fichajes y dos personas: el propietario y una empleada con ficha.
+- Un negocio con Control horario y dos personas: el propietario y una empleada con ficha.
 - El móvil de la empleada, marcado como dispositivo personal y con la ubicación activada.
 
 ## Recorrido

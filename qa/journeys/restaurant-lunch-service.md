@@ -62,7 +62,7 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 37. SALE-F02, SALE-F39, TIP-F02, SALE-F45 — la mesa 8 paga con tarjeta y deja el 5 % para el camarero que la atiende; Lucía quiere el tique en su correo: se lo envía desde la ventana del tique, con la dirección de su ficha ya escrita, y la ventana dice cuándo ha salido.
 38. RESERVATION-F12 — Lucía y los suyos se van: su reserva se completa.
 39. SALE-F03, TIP-F02 — la mesa 6 paga a medias, en efectivo y con tarjeta, cada parte con su propina.
-40. REDSYS-F03, REDSYS-F04 — el cliente de la mesa 7 paga desde su QR, con la tarjeta de prueba, las dos cañas y las croquetas, y vuelve a la página de su mesa.
+40. REDSYS-F03, REDSYS-F04 — el cliente de la mesa 7 paga desde su QR, con la tarjeta de prueba, la cuenta entera de la mesa, y vuelve a la página de su mesa.
 41. REDSYS-F05, TABLE-F18 — la confirmación de Redsys cobra la cuenta de la mesa 7 con «Pago online» y la mesa queda libre.
 42. REDSYS-F07 — el cliente de la mesa 7 pasa por caja y el empleado le da su tique.
 43. REDSYS-F08 — el responsable encuentra ese pago por el número de pedido que enseña el portal de pruebas de Redsys, copia el enlace de su ventana y abre su venta.

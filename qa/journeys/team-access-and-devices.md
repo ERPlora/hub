@@ -29,22 +29,23 @@ Para qué: que cada persona entre como le toca (cuenta, PIN o placa), con su rol
 13. BASE-F67 — se pide PIN en la caja.
 14. BASE-F62 — la tableta de la barra es compartida; el móvil del propietario, personal.
 15. BASE-F04 — el responsable entra y ve qué pasos tiene que configurar un administrador.
-16. BASE-F55 — el responsable entra en la tableta con su PIN.
-17. BASE-F65 — el responsable cambia su PIN en Mi perfil.
-18. BASE-F64 — su foto, su idioma y la apariencia oscura; en la tableta pone la interfaz al 70 %, y en su móvil sigue al 100 % y el empleado que entra después en la tableta la ve al 70 %.
-19. BASE-F79, BASE-F56 — el empleado recibe una placa y entra pasándola.
-20. BASE-F78 — al empleado se le retira el PIN.
-21. BASE-F137 — el empleado pierde la tarjeta: se le retira la placa.
-22. BASE-F84 — el empleado necesita una aprobación y el responsable la da con su PIN.
-23. BASE-F85 — quién aprobó qué.
-24. BASE-F118 — el empleado abre por su dirección «Reglas» de Impuestos y después «Sistema»: en las dos, «Sin acceso», con el nombre del propietario.
-25. BASE-F57 — el responsable abre sesión en otro dispositivo.
-26. BASE-F58 — la sesión termina mientras se trabaja.
-27. BASE-F59 — la tableta que nadie toca cierra la sesión.
-28. BASE-F68, BASE-F69 — los dispositivos; la tableta pasa a llamarse «Barra».
-29. BASE-F70 — se quita un móvil perdido.
-30. BASE-F71 — se quitan de golpe los que nadie usa.
-31. BASE-F13 — el empleado sale del negocio y pierde el acceso.
-32. BASE-F80 — el empleado vuelve al negocio.
-33. BASE-F126 — el propietario deja entrar al soporte de ERPlora para que le ayude a configurar el negocio y, al acabar, lo apaga.
-34. BASE-F61 — el propietario cierra la sesión.
+16. BASE-F54 — la primera vez que el responsable entra en la tableta de la barra, donde el propietario ya entra con su PIN, elige el suyo.
+17. BASE-F55 — el responsable entra en la tableta con su PIN.
+18. BASE-F65 — el responsable cambia su PIN en Mi perfil.
+19. BASE-F64 — su foto, su idioma y la apariencia oscura; en la tableta pone la interfaz al 70 %, y en su móvil sigue al 100 % y el empleado que entra después en la tableta la ve al 70 %.
+20. BASE-F79, BASE-F56 — el empleado recibe una placa y entra pasándola.
+21. BASE-F78 — al empleado se le retira el PIN.
+22. BASE-F137 — el empleado pierde la tarjeta: se le retira la placa.
+23. BASE-F84 — el empleado necesita una aprobación y el responsable la da con su PIN.
+24. BASE-F85 — quién aprobó qué.
+25. BASE-F118 — el empleado abre por su dirección «Reglas» de Impuestos y después «Sistema»: en las dos, «Sin acceso», con el nombre del propietario.
+26. BASE-F57 — el responsable abre sesión en otro dispositivo.
+27. BASE-F58 — la sesión termina mientras se trabaja.
+28. BASE-F59 — la tableta que nadie toca cierra la sesión.
+29. BASE-F68, BASE-F69 — los dispositivos; la tableta pasa a llamarse «Barra».
+30. BASE-F70 — se quita un móvil perdido.
+31. BASE-F71 — se quitan de golpe los que nadie usa.
+32. BASE-F13 — el empleado sale del negocio y pierde el acceso.
+33. BASE-F80 — el empleado vuelve al negocio.
+34. BASE-F126 — el propietario deja entrar al soporte de ERPlora para que le ayude a configurar el negocio y, al acabar, lo apaga.
+35. BASE-F61 — el propietario cierra la sesión.
