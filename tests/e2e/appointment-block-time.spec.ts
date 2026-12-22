@@ -1,7 +1,8 @@
 // Blocking time from the agenda (APPOINTMENT-F16), in Chrome against hub `a`: the owner taps a free slot of a
 // professional, chooses «Block this slot», makes it a lunch every day for a week and sees it painted on each of those
 // days; opens one of them and changes it alone; removes it from that day on and sees the days before keep theirs. A
-// whole day closed three days running, renamed from its second day on, keeps exactly its days.
+// whole day closed three days running, renamed from its second day on, keeps exactly its days. The business closed and a
+// professional away the same day share her column side by side, and each block opens.
 // flow: APPOINTMENT-F16
 import { expect, type Page, test } from '@playwright/test';
 
@@ -10,7 +11,7 @@ import { capture } from './captures';
 import { pickDay } from './date-time-fields';
 import { shown } from './page-on-view';
 import { saveSessionForTheSweep } from './login';
-import { ownerPage, VIEWPORTS } from './service-helpers';
+import { ownerPage, post, VIEWPORTS } from './service-helpers';
 
 const TAG = 'E2E Block';
 const DAY = aMonday(4);
@@ -136,6 +137,49 @@ test('APPOINTMENT-F16 — a whole day closed three days running, renamed from it
     await expect(paintedIn(page)).toHaveCount(0);
   } finally {
     await context.close();
+  }
+});
+
+test.describe('APPOINTMENT-F16 — the business closed and the professional away the same day', () => {
+  const day = plusDays(DAY, 16);
+  const works = `${TAG} Works in the salon`;
+  const away = `${TAG} Ana on holiday`;
+
+  test.beforeAll(async ({ browser }) => {
+    const { context } = await ownerPage(browser, '/appointment/agenda');
+    try {
+      const wholeDay = { block_type: 'other', start: `${day}T00:00`, end: `${day}T00:00`, all_day: true };
+      await post(context, '/appointment/blocked_times', { ...wholeDay, title: works });
+      await post(context, '/appointment/blocked_times', { ...wholeDay, title: away, staff_id: member.id });
+    } finally {
+      await context.close();
+    }
+  });
+
+  for (const size of REVIEW_SIZES) {
+    const at = size.label;
+    test(`both blocks share her column side by side and each one opens at ${at}`, async ({ browser }) => {
+      const { context, page } = await ownerPage(browser, '/appointment/agenda', { width: size.width, height: size.height });
+      try {
+        await openTheGrid(page, day);
+        await expect(paintedIn(page)).toHaveCount(2);
+        const [one, other] = [await paintedIn(page).nth(0).boundingBox(), await paintedIn(page).nth(1).boundingBox()];
+        expect(one!.x + one!.width <= other!.x || other!.x + other!.width <= one!.x, 'side by side, not one over the other').toBe(true);
+        // A whole-day block that opens says its title halfway down the day.
+        const grid = shown(page).locator('[data-testid=appointment-grid-scroller]');
+        await grid.evaluate((scroller) => scroller.scrollTo({ top: (scroller.scrollHeight - scroller.clientHeight) / 2 }));
+        await capture(page, `APPOINTMENT-F16-two-blocks-${at}`, { animations: 'disabled' });
+        for (const title of [away, works]) {
+          await paintedIn(page).filter({ hasText: title }).click();
+          await expect(dialog(page)).toBeVisible();
+          await expect(page.locator('[data-testid=appointment-block-title] input')).toHaveValue(title);
+          await page.locator('[data-testid=appointment-block-cancel]').click();
+          await expect(dialog(page)).toBeHidden();
+        }
+      } finally {
+        await context.close();
+      }
+    });
   }
 });
 

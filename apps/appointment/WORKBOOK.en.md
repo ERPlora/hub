@@ -654,7 +654,7 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:181c66c746f8 -->
+<!-- from WORKBOOK.md sha256:50d327475a34 -->
 Status: done
 Actor: manager, assistant
 Screen: Agenda (By professional), assistant
@@ -674,6 +674,8 @@ Steps:
 3. From that moment nobody can book in that slot; without a professional, it blocks the whole business. An
    all-day block covers those whole days, in the booking and in the free times.
 4. The "By professional" agenda of the day paints it striped in its column (or in all of them, if it is the business's).
+   Two blocks that fall together in a column (the business's and the professional's, for example) share it, side by
+   side, like two appointments at the same time.
 5. Tapping a painted block opens it in **Blocked time** to change it (**Save changes**) or remove it with its
    remove icon. A one-off asks for confirmation before removing it and does not become a repeating one. One that
    repeats first asks **This one only** or **This and the following ones**: what comes before that day stays as

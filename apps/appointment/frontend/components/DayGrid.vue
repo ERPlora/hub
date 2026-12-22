@@ -488,6 +488,8 @@ const label = (row: AppointmentRow): string =>
   font-size: 0.72rem;
   color: var(--ion-color-medium, #6b7280);
   background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ion-color-medium, #9ca3af) 18%, transparent) 0 6px, transparent 6px 12px);
+  /* Two blocks side by side read as two, as two appointments do. */
+  box-shadow: inset 0 0 0 1px var(--ion-background-color, #fff);
 }
 /* Whoever may block opens it: it takes the tap instead of the slot below. */
 .day-grid__blocked--open {
