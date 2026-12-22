@@ -1,8 +1,8 @@
 """The chat page opened with an email's link confirms that email: the provisional key of the browser that started its
-conversation opens it no more, and only the email's link does. The page asks for it with the link's key, as nobody
-signed in; serving the page's HTML confirms nothing."""
+conversation opens it no more, and only the email's link does; and the emails of the team's answers carry what it wrote
+from then on. The page asks for it with the link's key, as nobody signed in; serving the page's HTML confirms nothing."""
 
-from django.utils import translation
+from django.utils import timezone, translation
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
@@ -18,7 +18,8 @@ from apps.chat.schemas.public import PublicConfirmIn, PublicConfirmOut
 def public_confirm(ctx: OperationContext, data: PublicConfirmIn) -> dict:
     with translation.override(ctx.language):
         conversation = by_key(data.key, lock=True)
-    if conversation.provisional_hash and is_email_key(data.key, conversation):
+    if is_email_key(data.key, conversation) and conversation.email_confirmed_at is None:
         conversation.provisional_hash = ""
-        conversation.save(update_fields=["provisional_hash", "updated_at"])
+        conversation.email_confirmed_at = timezone.now()
+        conversation.save(update_fields=["provisional_hash", "email_confirmed_at", "updated_at"])
     return {}

@@ -1,7 +1,8 @@
 """The customer gets each answer of the team by email (CHAT-F10).
 
 Each answer leaves its own email after the COMMIT of ``chat.message.send``, from ERPlora's address, in the language of
-the conversation, with the link that opens the conversation and the one that asks to stop these emails. One the mail
+the conversation, with the link that opens the conversation and the one that asks to stop these emails; with the answer
+itself once the customer confirmed the email (``test_reply_emails_confirmed.py``). One the mail
 server could not take is sent again by a scheduled task of every minute, on demand, as the same email, a little later
 each time, until it leaves or it has been tried ``TRIES`` times; an address that takes no mail is not tried again. A
 conversation whose customer stopped its emails, and a demo, send none.
@@ -29,6 +30,7 @@ from .conftest import (
     HUB_DB,
     NOON,
     A,
+    Browser,
     assert_task_operations,
     conversation,
     key_of,
@@ -62,9 +64,12 @@ def answer(chat: Conversation, text: str = "Sí, el sábado a las 10.", actor="t
     return run("chat.message.send", payload, team(actor=actor))
 
 
-def asked(email: str = CARMEN, language: str = "es") -> Conversation:
+def asked(email: str = CARMEN, language: str = "es", confirmed: bool = True) -> Conversation:
+    """A customer's question; ``confirmed``, its email confirmed by opening the link of its emails on the chat page."""
     chat = conversation(email, language=language)
     written(chat, "¿Tenéis hueco el sábado?")
+    if confirmed:
+        Browser().call("chat.public.confirm", {"key": key_of(chat)})
     return chat
 
 

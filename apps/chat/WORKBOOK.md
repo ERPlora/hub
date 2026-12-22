@@ -37,7 +37,9 @@ Con cada respuesta, el cliente recibe un correo con el enlace para seguir la con
   el timbre de la pantalla de Cocina y la app de ERPlora instalada enseña un aviso mientras está abierta. Si un mensaje
   lleva 5 minutos sin que nadie lo lea, sale un correo a quienes contestan el chat.
 - **El cliente se entera.** Con el chat abierto, su navegador suena con cada respuesta de tu equipo. Además, cada
-  respuesta le llega en un correo con su texto y el enlace para seguir la conversación; se contesta en el chat, no respondiendo al correo. Cada correo lleva un enlace para darse de
+  respuesta le llega en un correo con el enlace para seguir la conversación, y con su texto desde que abre ese enlace
+  desde su correo: hasta entonces el correo solo dice que le has contestado, porque cualquiera puede escribir cualquier
+  correo en la página y ERPlora no manda lo que escribe tu equipo a un correo que nadie ha confirmado. Se contesta en el chat, no respondiendo al correo. Cada correo lleva un enlace para darse de
   baja: tras confirmarlo no le llega ninguno más de esa conversación, que sigue funcionando en la página, donde puede
   volver a pedirlos. El enlace de baja funciona también con el chat cerrado.
 - **Contestas, no persigues.** Tu equipo puede mandar como mucho 3 mensajes seguidos mientras el cliente no conteste;
@@ -240,6 +242,11 @@ Con cada respuesta del equipo, al momento, un correo desde el correo de ERPlora 
 del negocio, la respuesta (quién la escribió, cuándo y su texto; sus archivos se abren en el chat) y **Seguir en el
 chat**, que abre esa conversación en cualquier dispositivo (`<negocio>.erplora.com/chat/<enlace>`). Al pie dice que se contesta en el chat (responder al correo
 no llega a nadie) y lleva «Dejar de recibir estos correos». Va en el idioma de su conversación.
+
+Mientras el cliente no haya abierto nunca el enlace de su conversación desde uno de esos correos (su correo sin
+confirmar), el correo de cada respuesta no lleva la respuesta: «<negocio> te ha contestado en el chat. Lee la respuesta y
+sigue la conversación aquí:», con el enlace, «Si no has escrito en el chat de <negocio>, no tienes que hacer nada.» y
+«Dejar de recibir estos correos». Desde que abre ese enlace, los correos llevan la respuesta, como arriba.
 
 Si alguien escribe sin el enlace con un correo que ya tiene conversación, a ese correo le llega, como mucho uno por
 hora, «Tu conversación con <negocio>»: «Has escrito en el chat de <negocio> con este correo. Sigue la conversación
@@ -482,6 +489,10 @@ Pasos:
 2. Al momento le llega al cliente un correo desde el correo de ERPlora (noreply@erplora.com), con el nombre del
    negocio, la respuesta (quién la escribió, cuándo y su texto) y **Seguir en el chat**, que abre esa conversación en la
    página del chat, en cualquier dispositivo.
+   Mientras el cliente no haya abierto nunca el enlace de su conversación desde uno de sus correos, el correo no lleva
+   la respuesta: solo «<negocio> te ha contestado en el chat» y el enlace para leerla en el chat. Desde que lo abre, los
+   correos llevan la respuesta. Ni el navegador que empezó la conversación ni escribir con el correo sin el enlace
+   confirman nada: cualquiera puede escribir cualquier correo en la página.
 3. Cada respuesta lleva su correo, aunque el cliente tenga la página abierta; como el equipo no manda más de 3
    mensajes seguidos, le llegan como mucho 3 correos seguidos.
 4. El correo dice que se contesta en el chat: responder a ese correo no llega a nadie. Al pie lleva «Dejar de recibir
@@ -489,8 +500,8 @@ Pasos:
 5. Si el cliente se ha dado de baja de los correos de esa conversación, no sale ninguno.
 6. Si alguien escribe sin el enlace con el correo de la conversación, a ese correo le llega su enlace (CHAT-F11), con
    «Dejar de recibir estos correos», como mucho uno por hora.
-Entra: la respuesta del equipo, o el mensaje escrito sin el enlace, y si el cliente quiere los correos de esa
-conversación.
+Entra: la respuesta del equipo, o el mensaje escrito sin el enlace, si el cliente quiere los correos de esa
+conversación y si ya abrió su enlace.
 Sale: el correo, en el idioma de la conversación; la conversación no cambia.
 Si falla: si el correo no sale, se vuelve a intentar al minuto siguiente y después cada vez más espaciado (2, 4, 8…
 minutos), hasta 8 intentos en unas dos horas, sin repetir lo que ya salió; a una dirección que no admite correo no se le
@@ -511,10 +522,11 @@ Pasos:
    enseña: dice «Mensaje enviado. Te hemos enviado a <correo> el enlace para seguir esta conversación.», y a ese correo
    le llega «Tu conversación con <negocio>», con el enlace, como mucho uno por hora (CHAT-F10). Con ese enlace se abre la
    conversación entera, con ese mensaje. Quien escribe con un correo que no es el suyo no ve nada de la conversación.
-4. Abrir el enlace del correo, o escribir con el correo sin el enlace (paso 3), confirma ese correo: el navegador que
-   empezó la conversación sin el enlace deja de verla en unos segundos, con lo que se escribió después, y su página
-   vuelve al principio con «El enlace para seguir esta conversación está en tu correo.». Si es el mismo navegador el
-   que abre el enlace, sigue en la conversación sin notar nada.
+4. Abrir el enlace del correo confirma ese correo: desde entonces los correos de las respuestas llevan su texto
+   (CHAT-F10), también si ese navegador ya recordaba la conversación. Abrirlo, o escribir con el correo sin el enlace
+   (paso 3), hace que el navegador que empezó la conversación sin el enlace deje de verla en unos segundos, con lo que
+   se escribió después, y su página vuelve al principio con «El enlace para seguir esta conversación está en tu
+   correo.». Si es el mismo navegador el que abre el enlace, sigue en la conversación sin notar nada.
 5. El enlace es siempre el mismo para ese correo, también si su conversación se borró y vuelve a escribir: entonces
    abre la nueva.
 Entra: la llave que guarda el navegador o la del enlace; o su correo sin el enlace.
@@ -816,7 +828,7 @@ nombres de las fichas.
 | `chat.conversation.block` | Bloquea el correo de la conversación, con quién y cuándo: ni sus conversaciones ni nadie que lo dé vuelve a escribir; repetir no cambia nada | F22 |
 | `chat.conversation.unblock` | Desbloquea el correo de la conversación; repetir no cambia nada | F22 |
 | `chat.public.send` | Guarda un mensaje del cliente con sus archivos; el primero de un correo empieza su conversación, la une a la ficha de ese correo y da la llave que guarda la página; uno sin llave con un correo que ya tiene conversación entra en ella sin dar nada de ella y manda a ese correo su enlace, como mucho uno por hora; uno nuevo reabre la conversación cerrada y deja al equipo otra vez 3 mensajes; pide una clave por mensaje, y repetir no lo duplica; rechaza el de una conversación bloqueada y el que da un correo bloqueado | F06, F07, F11, F12, F16, F19, F20, F22 |
-| `chat.public.confirm` | Con la llave del enlace de un correo, confirma ese correo: la llave provisional del navegador que empezó la conversación deja de abrirla; con la provisional no cambia nada | F11 |
+| `chat.public.confirm` | Con la llave del enlace de un correo, confirma ese correo: la llave provisional del navegador que empezó la conversación deja de abrirla y los correos de las respuestas llevan su texto; repetir no cambia nada; con la provisional no cambia nada | F10, F11 |
 | `chat.public.set_emails` | Con la llave del enlace de los correos, nunca con la provisional, guarda si el cliente quiere o no los correos de sus respuestas, también con el chat cerrado | F13, F18 |
 
 Del sistema (sin ruta pública):
@@ -889,6 +901,9 @@ Todas las claves son UUIDv7.
   `token_hash` (SHA-256 de la llave del enlace, única), `provisional_hash` (SHA-256 de la llave provisional del
   navegador que la empezó, con índice; vacío desde que se abre con el enlace o se escribe con su correo sin llave),
   `link_emailed_at` (cuándo salió por última vez su enlace a su correo para alguien que escribió sin él),
+  `email_confirmed_at` (cuándo una página abierta con el enlace de sus correos confirmó el correo por primera vez, con
+  `chat.public.confirm`; nulo, sin confirmar: los correos de las respuestas no llevan su texto; la migración `0010` lo
+  añade nulo, así que las conversaciones de antes empiezan sin confirmar, y hacia atrás lo quita),
   `started_at`, `last_message_at` y `last_message_preview` (para la lista), `unread_since` (el
   primer mensaje del cliente sin leer; nulo, leída), `replies_in_a_row` (las respuestas del equipo desde el último
   mensaje del cliente), `unsubscribed_at` (cuándo se dio de baja de los correos; nulo, los recibe), `team_alerted_at`,
@@ -955,8 +970,9 @@ Todas las claves son UUIDv7.
   `chat.public.messages` contesta `emails: null`, así que quien empieza con un correo ajeno no puede dar de baja los
   correos que le llevarían al dueño el enlace y las respuestas. Se vacía al abrirse la
   conversación con el enlace del correo, con `chat.public.confirm`, que la página llama antes de usar la llave de su
-  dirección (servir el HTML de `/chat/<llave>` no confirma nada, porque `chat.public.messages` es una lectura y no
-  escribe), y al entrar un mensaje con su correo sin llave, en la misma transacción que lo guarda. La lectura de los
+  dirección, una vez por visita y también si el navegador ya la guardaba (servir el HTML de `/chat/<llave>` no
+  confirma nada, porque `chat.public.messages` es una lectura y no escribe), y al entrar un mensaje con su correo sin
+  llave, en la misma transacción que lo guarda. Solo lo primero confirma el correo (`email_confirmed_at`). La lectura de los
   mensajes, y la de un archivo, llevan la condición de la llave en su propia consulta, así que una lectura que encontró
   la conversación justo antes del corte no ve lo que se escribió con él ni baja un archivo; la página, que lee cada pocos segundos (no hay consulta viva
   pública), falla en su siguiente vuelta. Una llave cortada contesta lo mismo que una que no abre nada, 404
@@ -1019,8 +1035,10 @@ Todas las claves son UUIDv7.
   equipo (`chat.conversation.get` y cada fila de la lista) dice cuántos le quedan (`replies_left`).
 - **Los correos** salen por `base.business_mail.send_notice` con el mailer de la plataforma (`MAILERS["default"]`, desde
   `noreply@erplora.com`), sin `Reply-To` ni adjunto: `Letter` los lleva opcionales y el envío solo los pone si vienen.
-  Es el único envío desde esa dirección a alguien que no es del negocio, porque la dirección la dio el cliente al
-  escribir y nadie del negocio la teclea; `business_mail.send` solo entrega a las personas del negocio.
+  Es el único envío desde esa dirección a alguien que no es del negocio, y la dirección la escribe quien abre la página
+  del chat, que puede no ser su dueño: por eso el correo de una respuesta lleva lo que escribió el equipo solo cuando
+  ese correo está confirmado (`email_confirmed_at`), y antes solo dice que el negocio contestó, con el enlace;
+  `business_mail.send` solo entrega a las personas del negocio.
   Un negocio de demo no manda ninguno: cualquiera entra en una, y sus correos saldrían del buzón de la plataforma a
   cualquier dirección escrita en su página.
   - Al cliente: uno por respuesta, tras el COMMIT de `chat.message.send` (`outbound.after_commit`), con el patrón de
@@ -1031,7 +1049,10 @@ Todas las claves son UUIDv7.
     enlace de la conversación (la dirección pública del negocio, `https://<slug>.erplora.com/chat/<llave>`) y el de baja,
     que es el mismo con `?emails=off` (`/chat/<llave>?emails=off`): la página lee la llave de la ruta y la marca de la
     consulta, y pregunta si se confirma. Con `unsubscribed_at` puesto no sale ninguno. Una dirección que el servidor de correo rechaza no
-    se vuelve a intentar.
+    se vuelve a intentar. Con `email_confirmed_at` nulo, `letter_of` escribe en su lugar `chat/reply_notice.txt`: el
+    nombre del negocio, el enlace de la conversación, «Si no has escrito en el chat de <negocio>, no tienes que hacer
+    nada.» y el de baja, sin quién contestó, ni el texto, ni los archivos. Lo decide al tomar el correo, así que un
+    reintento tras la confirmación ya lleva el texto.
   - Al cliente, el enlace de su conversación, cuando alguien escribe sin la llave con su correo: lo lleva el mensaje
     del cliente que lo pidió, por la misma cola (`email_status`, `claim`, `record`, el reintento y el `Message-ID`), con
     `letter_of` de `queries/reply_emails.py` escribiendo «Tu conversación con <negocio>» (`chat/link_email.txt`) en

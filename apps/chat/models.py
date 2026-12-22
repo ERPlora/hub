@@ -78,6 +78,9 @@ class Conversation(UUIDModel):
     alert_claimed_until = models.DateTimeField(_("email to the team claimed until"), null=True, blank=True)
     # When the link of the conversation last went to its email, for somebody who wrote with that email and no key.
     link_emailed_at = models.DateTimeField(_("link emailed at"), null=True, blank=True)
+    # When a page opened with the link of its emails first confirmed the email; until then an answer's email carries
+    # only that the business answered, as anybody may write any email on the chat page.
+    email_confirmed_at = models.DateTimeField(_("email confirmed at"), null=True, blank=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True, db_default=Now())
 
     class Meta:
