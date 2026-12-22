@@ -6,7 +6,7 @@ email and their message reaches you at once. Your team answers from Chat's scree
 sound and the app's notice; if nobody reads it within 5 minutes, an email reaches them. With each answer, the customer gets an email with the link to continue the conversation.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:2896556a8a1f -->
+<!-- from WORKBOOK.md sha256:3e6c2e4a99c5 -->
 
 - **A single chat page**, on your business's address, which the QR code you download in the settings and put wherever
   you like (the counter, the table or the shop window) and the link of each email lead to; if you turn its button on,
@@ -32,7 +32,9 @@ sound and the app's notice; if nobody reads it within 5 minutes, an email reache
   the chime of the Kitchen screen and the installed ERPlora app shows a notice while it is open. If a message has gone 5
   minutes without anyone reading it, an email goes to those who answer the chat.
 - **The customer finds out.** With the chat open, their browser rings with each answer of your team. Also, each
-  answer reaches them in an email with its text and the link to continue the conversation; the answer is given in the chat, not by replying to the email. Each email carries a link to
+  answer reaches them in an email with the link to continue the conversation, and with its text once they open that
+  link from their email: until then the email only says that you answered, because anybody can write any email on the
+  page and ERPlora does not send what your team writes to an email nobody has confirmed. The answer is given in the chat, not by replying to the email. Each email carries a link to
   unsubscribe: once they confirm it, no more emails of that conversation reach them, and the conversation keeps working
   on the page, where they can ask for them again. The unsubscribe link also works with the chat closed.
 - **You answer, you do not chase.** Your team can send at most 3 messages in a row while the customer does not answer;
@@ -241,11 +243,16 @@ the business has its website published, without conversations. Opened with the u
 question shows below and, once answered, whether they get the emails of that conversation or not.
 
 #### The email the customer gets
-<!-- from WORKBOOK.md sha256:450ec76ed356 -->
+<!-- from WORKBOOK.md sha256:edc3bb50f47b -->
 With each answer of the team, at once, an email from ERPlora's email (noreply@erplora.com), with the business's name,
 the answer (who wrote it, when and its text; its files open in the chat) and **Continue in the chat**, which opens that
 conversation on any device (`<business>.erplora.com/chat/<link>`). At the bottom it says that the answer is given in the chat (replying to the email reaches
 nobody) and carries "Stop receiving these emails". It goes in the language of their conversation.
+
+While the customer has never opened their conversation's link from one of those emails (their email unconfirmed), the
+email of each answer does not carry the answer: "<business> answered you in the chat. Read the answer and continue the
+conversation here:", with the link, "If you did not write in <business>'s chat, there is nothing you need to do." and
+"Stop receiving these emails". Once they open that link, the emails carry the answer, as above.
 
 If someone writes without the link with an email that already has a conversation, that email gets, at most one an
 hour, "Your conversation with <business>": "You wrote in <business>'s chat with this email. Continue the conversation
@@ -490,7 +497,7 @@ If it fails: the reason inside the window; the status does not change.
 Involved: CHAT-F07
 
 ### CHAT-F10 The customer gets each answer by email
-<!-- from WORKBOOK.md sha256:7bdf612a95fb -->
+<!-- from WORKBOOK.md sha256:760d1232a358 -->
 Status: done
 Vertical: common
 Actor: system
@@ -500,6 +507,10 @@ Steps:
 2. At once an email reaches the customer from ERPlora's email (noreply@erplora.com), with the business's name, the
    answer (who wrote it, when and its text) and **Continue in the chat**, which opens that conversation on the chat
    page, on any device.
+   While the customer has never opened their conversation's link from one of their emails, the email does not carry the
+   answer: only "<business> answered you in the chat" and the link to read it in the chat. Once they open it, the
+   emails carry the answer. Neither the browser that started the conversation nor writing with the email without the
+   link confirms anything: anybody can write any email on the page.
 3. Each answer carries its email, even if the customer has the page open; as the team sends no more than 3 messages in
    a row, at most 3 emails in a row reach them.
 4. The email says that the answer is given in the chat: replying to that email reaches nobody. At the bottom it carries
@@ -507,8 +518,8 @@ Steps:
 5. If the customer has unsubscribed from that conversation's emails, none goes out.
 6. If someone writes without the link with the conversation's email, that email gets its link (CHAT-F11), with "Stop
    receiving these emails", at most one an hour.
-In: the team's answer, or the message written without the link, and whether the customer wants that conversation's
-emails.
+In: the team's answer, or the message written without the link, whether the customer wants that conversation's
+emails and whether they already opened its link.
 Out: the email, in the conversation's language; the conversation does not change.
 If it fails: if the email does not go out, it is tried again the next minute and then further and further apart (2, 4,
 8… minutes), up to 8 tries in about two hours, without repeating what already went out; an address that takes no mail
@@ -516,7 +527,7 @@ is not tried again.
 Involved: CHAT-F06, CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Come back to the conversation in the same browser or with the email's link
-<!-- from WORKBOOK.md sha256:6dab79771ac9 -->
+<!-- from WORKBOOK.md sha256:f2b69091d91e -->
 Status: done
 Vertical: common
 Actor: customer
@@ -531,10 +542,12 @@ Steps:
    and that email gets "Your conversation with <business>", with the link, at most one an hour (CHAT-F10). That link
    opens the whole conversation, with that message. Whoever writes with an email that is not theirs sees nothing of the
    conversation.
-4. Opening the email's link, or writing with the email without the link (step 3), confirms that email: the browser that
-   started the conversation without the link stops seeing it within a few seconds, with what was written afterwards,
-   and its page goes back to the start with "The link to continue this conversation is in your email.". If it is the
-   same browser that opens the link, it stays in the conversation without noticing anything.
+4. Opening the email's link confirms that email: from then on the emails of the answers carry their text (CHAT-F10),
+   also if that browser already remembered the conversation. Opening it, or writing with the email without the link
+   (step 3), makes the browser that started the conversation without the link stop seeing it within a few seconds,
+   with what was written afterwards, and its page goes back to the start with "The link to continue this conversation
+   is in your email.". If it is the same browser that opens the link, it stays in the conversation without noticing
+   anything.
 5. The link is always the same for that email, also if its conversation was erased and they write again: then it opens
    the new one.
 In: the key the browser keeps or the link's; or their email without the link.
@@ -848,7 +861,7 @@ names.
 | `chat.public.attachment` | A file of a key's conversation | F07, F08 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:b5da496d1f44 -->
+<!-- from WORKBOOK.md sha256:c67a583faa31 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -859,7 +872,7 @@ names.
 | `chat.conversation.block` | Blocks the conversation's email, with who and when: neither its conversations nor anyone who gives it writes again; repeating changes nothing | F22 |
 | `chat.conversation.unblock` | Unblocks the conversation's email; repeating changes nothing | F22 |
 | `chat.public.send` | Stores a customer's message with its files; the first one of an email starts its conversation, links it to that email's record and gives the key the page keeps; one without a key with an email that already has a conversation goes in it without giving anything of it and sends that email its link, at most one an hour; a new one reopens the closed conversation and gives the team 3 messages again; asks for one key per message, and repeating does not duplicate it; refuses the one of a blocked conversation and the one that gives a blocked email | F06, F07, F11, F12, F16, F19, F20, F22 |
-| `chat.public.confirm` | With the key of an email's link, confirms that email: the provisional key of the browser that started the conversation no longer opens it; with the provisional key it changes nothing | F11 |
+| `chat.public.confirm` | With the key of an email's link, confirms that email: the provisional key of the browser that started the conversation no longer opens it and the emails of the answers carry their text; repeating it changes nothing; with the provisional key it changes nothing | F10, F11 |
 | `chat.public.set_emails` | With the key of the emails' link, never with the provisional key, stores whether the customer wants its answers' emails or not, also with the chat closed | F13, F18 |
 
 From the system (no public route):

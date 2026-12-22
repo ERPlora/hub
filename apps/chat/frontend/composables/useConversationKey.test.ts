@@ -1,6 +1,7 @@
 // The key of a customer's conversation: kept in the browser by the business's slug, and brought by an email's link in
 // the page's address (`/chat/<key>`), where it stays. A link's key takes the place of the kept one only once it opens its
-// conversation. The link to stop the emails is the same with `?emails=off`, which only says the page has to ask.
+// conversation. Opening the page with a link confirms its email once, also when the browser kept that key already. The
+// link to stop the emails is the same with `?emails=off`, which only says the page has to ask.
 import type { ApiClient } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -67,12 +68,35 @@ describe('useConversationKey', () => {
     expect(chat.unproven()).toBe(false);
   });
 
-  it('the key this browser kept, also when a link brings it again, has nothing to confirm', async () => {
+  it('the key this browser kept, without a link, has nothing to confirm', async () => {
     const api = { call: vi.fn(async () => ({})) } as unknown as ApiClient;
-    for (const chat of [useConversationKey('salon-aurora', NO_LINK, deps({ [NAME]: KEY })), useConversationKey('salon-aurora', LINK, deps({ [NAME]: KEY }))]) {
-      expect(chat.unproven()).toBe(false);
-      await chat.confirm(api);
-    }
+    const chat = useConversationKey('salon-aurora', NO_LINK, deps({ [NAME]: KEY }));
+    await chat.confirm(api);
+    expect(api.call).not.toHaveBeenCalled();
+  });
+
+  it('a link that brings again the key this browser kept confirms its email once, as opened from the email', async () => {
+    const api = { call: vi.fn(async () => ({})) } as unknown as ApiClient;
+    const chat = useConversationKey('salon-aurora', LINK, deps({ [NAME]: KEY }));
+    expect(chat.unproven()).toBe(false);
+    await chat.confirm(api);
+    await chat.confirm(api);
+    expect(api.call).toHaveBeenCalledExactlyOnceWith('chat.public.confirm', { key: KEY });
+  });
+
+  it('a link whose confirmation did not reach the Hub confirms it again', async () => {
+    const api = { call: vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({}) } as unknown as ApiClient;
+    const chat = useConversationKey('salon-aurora', LINK, deps({ [NAME]: KEY }));
+    await expect(chat.confirm(api)).rejects.toThrow('offline');
+    await chat.confirm(api);
+    expect(api.call).toHaveBeenCalledTimes(2);
+  });
+
+  it('a link’s key that opens nothing has nothing more to confirm', async () => {
+    const api = { call: vi.fn(async () => ({})) } as unknown as ApiClient;
+    const chat = useConversationKey('salon-aurora', LINK, deps({ [NAME]: KEY }));
+    chat.forget();
+    await chat.confirm(api);
     expect(api.call).not.toHaveBeenCalled();
   });
 
