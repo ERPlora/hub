@@ -204,6 +204,8 @@ class TestTheLanguage:
         hub_a.language = business
         hub_a.save(update_fields=["language"])
         with use_hub(hub_a):
+            # A colleague's choice is never read for somebody else.
+            Profile.objects.create(username="saas:7", first_name="Leo", language="en")
             Profile.objects.update_or_create(username="saas:42", defaults={"first_name": "Ana", "language": own})
         fake_saas(body={**ANA, "locale": "en"})
         response = door(tablet)
