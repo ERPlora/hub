@@ -8,6 +8,7 @@ import { CopyLinkButton, InlineFeedback, useConfirm } from '@erplora/ui/componen
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { saveFile } from '../../../../base/frontend/lib/download';
+import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
 import ExpenseDocument from '../components/ExpenseDocument.vue';
 import ExpenseForm from '../components/ExpenseForm.vue';
 import ExpenseNotices from '../components/ExpenseNotices.vue';
@@ -31,6 +32,9 @@ const update = useCommand('expense.expense.update');
 const confirmCommand = useCommand('expense.expense.confirm');
 const paidCommand = useCommand('expense.expense.mark_paid');
 const discardCommand = useCommand('expense.expense.discard');
+const { removingHere, removing, backToList } = useRemovedHere('/expense/expenses');
+/** Discarded here, the live notice that the expense is gone is that discard, not a failure to load it. */
+const loadFailed = computed(() => live.status.value === 'error' && !(removingHere.value && live.error.value?.code === 'not_found'));
 const readCommand = useCommand('expense.reading.retry');
 const draft = ref<ExpenseDraft>();
 const synced = ref('');
@@ -168,10 +172,10 @@ async function discardCurrent(): Promise<void> {
   });
   if (!yes) return;
   try {
-    await discardCommand.run({ id: props.id });
+    await removing(() => discardCommand.run({ id: props.id }));
     settle();
     toastSuccess(t('expense.review.discarded'));
-    await router.replace('/expense/expenses');
+    await backToList();
   } catch (error) {
     showFailure(error);
   }
@@ -245,7 +249,7 @@ function onEnter(event: KeyboardEvent): void {
       />
     </template>
     <InlineFeedback
-      v-if="live.status.value === 'error'"
+      v-if="loadFailed"
       tone="danger"
       :heading="$t('expense.review.loadError')"
     >

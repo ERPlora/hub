@@ -353,4 +353,34 @@ describe('ItemDetailPage: edit, status and delete', () => {
     expect([s.net.api[0].url, s.body()]).toEqual(['/api/demo/items/delete', { id: 'i1' }]);
     expect(s.router.currentRoute.value.path).toBe('/demo/items');
   });
+
+  // The live notice that the item is gone may arrive before the answer to the deletion or on the way back to the list:
+  // it is this deletion, so the item stays painted and no failure is said.
+  it.each(['notice', 'answer'] as const)('deleted here with the live notice arriving first by the %s, says no failure', async (first) => {
+    const s = await setup();
+    await s.show(ITEM);
+    let saidGone = false;
+    const look = () => {
+      saidGone ||= s.testid('demo-detail-error').exists() || !s.testid('demo-detail-status').exists();
+    };
+    // Also a notice painted and taken away again before the next look.
+    new MutationObserver(look).observe(s.wrapper.element, { childList: true, subtree: true });
+    const notice = async () => {
+      s.call.push(errorFrame(subId(s.client, 'demo.item.detail'), 'not_found'));
+      await flush();
+      look();
+    };
+    const answer = deferred();
+    s.net.onApi(() => answer.promise);
+    await s.click('demo-detail-delete');
+    s.wrapper.findComponent(AlertStub).vm.$emit('didDismiss', new CustomEvent('didDismiss', { detail: { role: 'destructive' } }));
+    await flush();
+    if (first === 'notice') await notice();
+    answer.resolve(Response.json({ id: 'i1' }));
+    await flush();
+    look();
+    if (first === 'answer') await notice();
+    expect(s.router.currentRoute.value.path).toBe('/demo/items');
+    expect(saidGone).toBe(false);
+  });
 });

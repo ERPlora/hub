@@ -259,6 +259,46 @@ describe('ListDetailPage', () => {
     expect(s.router.currentRoute.value.path).toBe('/pricing/lists');
   });
 
+  /** The list deleted here, with its prices on screen; `first` pushes the live notice that it is gone before the
+   *  answer arrives, or after, while the page is on its way back. Whether the page ever said it does not exist. */
+  async function deletedHere(first: 'notice' | 'answer') {
+    const s = await setup();
+    await s.result(LIST, VIP);
+    await s.result(ITEMS, page([SHAMPOO]));
+    let saidGone = false;
+    const look = () => {
+      saidGone ||= s.find('pricing-detail-not-found').exists() || s.prop('error') !== undefined;
+    };
+    const notice = async () => {
+      s.net.lastStream().push(errorFrame(s.subId(LIST), 'pricing.price_list_not_found'));
+      s.net.lastStream().push(errorFrame(s.subId(ITEMS), 'pricing.price_list_not_found'));
+      await flush();
+      look();
+    };
+    let answer!: (response: Response) => void;
+    s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
+    await click(s.find('pricing-detail-delete').element);
+    await click(s.inDoc('pricing-list-delete-submit'));
+    if (first === 'notice') await notice();
+    answer(Response.json({ id: 'l1', code: 'VIP' }));
+    await settle();
+    look();
+    if (first === 'answer') await notice();
+    return { s, saidGone };
+  }
+
+  it('deleted here, the live notice that it is gone may arrive before the answer: back to Price lists without saying it does not exist', async () => {
+    const { s, saidGone } = await deletedHere('notice');
+    expect(s.router.currentRoute.value.path).toBe('/pricing/lists');
+    expect(saidGone).toBe(false);
+  });
+
+  it('deleted here, the live notice arriving on the way back to Price lists does not say it does not exist either', async () => {
+    const { s, saidGone } = await deletedHere('answer');
+    expect(s.router.currentRoute.value.path).toBe('/pricing/lists');
+    expect(saidGone).toBe(false);
+  });
+
   it('a group deleted in Customers says so', async () => {
     const s = await setup();
     await s.result(LIST, priceList({ customer_group_id: 'g9', customer_group_name: null, group_label: 'Deleted group' }));
