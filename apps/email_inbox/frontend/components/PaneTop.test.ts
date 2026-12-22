@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CopyLinkButton } from '@erplora/ui/components';
-import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
+import { askSystemBack, SHELL_BACK_EVENT } from '@erplora/ui/shell';
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { click, mountInbox } from '../__tests__/mount-inbox';
 import PaneTop from './PaneTop.vue';
@@ -67,6 +67,13 @@ describe('PaneTop', () => {
     expect(wrapper.emitted('close')).toHaveLength(1);
     wrapper.unmount();
     expect(press()).toBe(false);
+  });
+
+  it('leaves the browser’s own Back to the step it has in the address', async () => {
+    const { wrapper } = await mountTop(false);
+    expect(askSystemBack({ from: 'browser' })).toBe(false);
+    expect(wrapper.emitted('close')).toBeUndefined();
+    wrapper.unmount();
   });
 
   it('while what is open is sending, keeps it: its button off, and Android’s Back held on the screen', async () => {
