@@ -16,14 +16,15 @@ import {
   useLiveList,
   useServerTable,
 } from '@erplora/ui/components';
-import { toast, toastError } from '@erplora/ui/shell';
+import { toastError } from '@erplora/ui/shell';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
-import { describeOutcome, describeUpdate, type OutcomeText, outcomeSentence, type SeriesChange } from '../lib/outcome';
+import { describeOutcome, describeUpdate, type SeriesChange } from '../lib/outcome';
+import { sayOutcome } from '../lib/say-outcome';
 import type { Frequency, MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
 
@@ -140,12 +141,6 @@ const actions = computed<DataTableAction<RecurringOut>[]>(() =>
     : [],
 );
 
-/** What booking or editing a series did, in a toast; one with dates left unbooked stays until it is closed. */
-function say(outcome: OutcomeText): void {
-  const skipped = outcome.skipped.length > 0;
-  toast({ id: 'appointment-series-outcome', message: outcomeSentence(outcome), tone: skipped ? 'warning' : 'success', duration: skipped ? 0 : undefined });
-}
-
 async function toggle(row: RecurringOut, active: boolean): Promise<void> {
   try {
     await (active ? activate : deactivate).run({ id: row.id });
@@ -169,7 +164,7 @@ async function bookWindow(row: RecurringOut): Promise<void> {
   } catch (error) {
     toastError((error as ApiError)?.message || t('appointment.series.toggleError'));
   }
-  if (total) say(describeOutcome(total, t, locale.value));
+  if (total) sayOutcome(describeOutcome(total, t, locale.value));
 }
 
 async function onAction({ actionId, row }: { actionId: string; row: RecurringOut }): Promise<void> {
@@ -201,11 +196,11 @@ function openNew(): void {
 }
 
 function onCreated(outcome: MaterializeOut): void {
-  say(describeOutcome(outcome, t, locale.value));
+  sayOutcome(describeOutcome(outcome, t, locale.value));
 }
 
 function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
-  say(describeUpdate(outcome, change, t, locale.value));
+  sayOutcome(describeUpdate(outcome, change, t, locale.value));
 }
 </script>
 

@@ -80,10 +80,10 @@ describe('reactions', () => {
 });
 
 describe('kindLabel', () => {
-  it('names Meta’s types through the catalogue, and an unknown one by itself', () => {
-    const t = (key: string, named?: Record<string, unknown>) => (named ? `${key}:${JSON.stringify(named)}` : key);
+  it('names Meta’s types through the catalogue, and an unknown one as a message WhatsApp does not show (hub#3965)', () => {
+    const t = (key: string) => key;
     expect(kindLabel('location', t)).toBe('whatsapp_inbox.thread.kinds.location');
     expect(kindLabel('media_placeholder', t)).toBe('whatsapp_inbox.thread.kinds.media_placeholder');
-    expect(kindLabel('brand_new', t)).toBe('whatsapp_inbox.thread.kinds.other:{"kind":"brand_new"}');
+    expect(kindLabel('errors', t)).toBe('whatsapp_inbox.thread.kinds.unsupported');
   });
 });
