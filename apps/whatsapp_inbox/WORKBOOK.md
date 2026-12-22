@@ -325,7 +325,8 @@ Pasos:
    lópez» o «Zoé 🌸» llevan a la misma conversación si solo una coincide.
 2. Pulsar **Abrir** en la fila (o tocar la fila).
 3. El hilo aparece encima de la lista, del más antiguo al más reciente; un mensaje sin texto ni
-   adjunto enseña su tipo en el idioma de quien lo lee («Ubicación», «Respuesta de botón»…), y una
+   adjunto enseña su tipo en el idioma de quien lo lee («Ubicación», «Respuesta de botón»…), uno de un
+   tipo que la pantalla no conoce dice «Un mensaje que WhatsApp no deja ver aquí», también en la lista, y una
    reacción (👍) aparece sobre el mensaje al que responde, sin sumar en **Sin leer**.
 4. Al abrirla, **Sin leer** vuelve a «—»; un mensaje que llega con el hilo abierto también queda leído.
 5. **Cerrar**, o el atrás, vuelve a la lista. La conversación tiene su propia dirección: con **Copiar enlace**, en el
@@ -798,7 +799,9 @@ Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. **Ajustes → Plantillas de Meta** lista las plantillas con su estado en Meta; una rechazada enseña
-   «Motivo de Meta: …».
+   «Motivo de Meta: …» en el idioma de quien lo lee: su formato no es válido, su contenido no corresponde a
+   su categoría o incumple las políticas de WhatsApp; con un motivo que el Hub no conoce, «consúltalo en
+   WhatsApp Manager».
 2. Cuando Meta cambia el veredicto, la tabla cambia sola.
 Entra: la lista que erplora.com manda al Hub cada vez que cambia.
 Sale: nada; una plantilla que Meta ya no lista queda «Borrada en WhatsApp Manager» y no se puede enviar.

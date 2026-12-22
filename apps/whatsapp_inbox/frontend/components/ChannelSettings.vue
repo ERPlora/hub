@@ -30,6 +30,7 @@ import TemplateFormModal from './TemplateFormModal.vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { TemplateListIn, TemplateOut } from '../operations/templates';
+import { rejectedText } from '../lib/verdict';
 
 const t = useT();
 const session = useSession();
@@ -83,7 +84,7 @@ function statusText(status: string, row: TemplateOut): string {
     return row.submit_error ? `${deleting} · ${row.submit_error}` : deleting;
   }
   const parts = [t(`whatsapp_inbox.templates.statuses.${status}`)];
-  if (row.rejected_reason) parts.push(t('whatsapp_inbox.templates.rejectedReason', { reason: row.rejected_reason }));
+  if (row.rejected_reason) parts.push(rejectedText(row.rejected_reason, t));
   if (row.submit_state === 'failed') parts.push(t('whatsapp_inbox.templates.state.notAccepted', { reason: row.submit_error }));
   else if (row.submit_state === 'sending' && row.submit_error)
     parts.push(row.status === 'DRAFT' ? row.submit_error : t('whatsapp_inbox.templates.state.notSent', { reason: row.submit_error }));

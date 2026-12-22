@@ -1,6 +1,6 @@
-"""The email of each answer of the team to the customer (CHAT-F10), and the one with the conversation's link for whoever
-wrote in it with its email and no key (CHAT-F11): what they say, and when one is due, the ``pending`` their task
-declares in ``apps.py``.
+"""The email of each answer of the team to the customer (CHAT-F10), with what the team wrote once the customer confirmed
+the email, and the one with the conversation's link for whoever wrote in it with its email and no key (CHAT-F11): what
+they say, and when one is due, the ``pending`` their task declares in ``apps.py``.
 
 An answer's email is due when its next try comes (``email_due_at``): a minute after the answer, in case its delivery
 after the COMMIT was lost; after a try the mail server could not take, twice as long as the wait before; and, while a
@@ -52,7 +52,8 @@ def next_try(tries: int, now: dt.datetime) -> dt.datetime:
 
 def letter_of(ctx: OperationContext, message: Message) -> dict:
     """The email of ``message`` to the customer of its conversation, in the conversation's language: an answer of the
-    team, or the conversation's link for a message of the customer's."""
+    team, or the conversation's link for a message of the customer's. An answer to an email nobody confirmed yet says
+    only that the business answered: what the team wrote never leaves ERPlora's address for an email anybody typed."""
     conversation = message.conversation
     link = f"{page_url(ctx)}/{key_of(ctx.scope, conversation)}"
     with translation.override(conversation.language):
@@ -60,6 +61,8 @@ def letter_of(ctx: OperationContext, message: Message) -> dict:
         said = {"business": business, "link": link, "unsubscribe": f"{link}?{UNSUBSCRIBE_MARK}"}
         if message.author == Message.Author.CUSTOMER:
             subject, template = LINK_SUBJECT, "chat/link_email.txt"
+        elif conversation.email_confirmed_at is None:
+            subject, template = SUBJECT, "chat/reply_notice.txt"
         else:
             subject, template = SUBJECT, "chat/reply_email.txt"
             said |= _answer(message)

@@ -15,7 +15,7 @@ import { useLocale, useT } from '../composables/useT';
 import { type Chosen, newBooking, noteChanges, refusedFields, seriesChange, slotChanges } from '../lib/booking';
 import { dayOf, timeOf, wallInput } from '../lib/clock';
 import { formatMoney, useBusinessMoney } from '../lib/format';
-import { describeUpdate } from '../lib/outcome';
+import { describeUpdate, type OutcomeText } from '../lib/outcome';
 import { chosenTerms, eligibleStaff, type ServiceFacts, type Terms } from '../lib/pickers';
 import type { AppointmentOut } from '../operations/appointments';
 import AppointmentHistory from './AppointmentHistory.vue';
@@ -52,7 +52,7 @@ const props = withDefaults(
   { preset: null, ownStaff: null },
 );
 
-const emit = defineEmits<{ saved: [appointment: AppointmentOut]; outcome: [text: string] }>();
+const emit = defineEmits<{ saved: [appointment: AppointmentOut]; outcome: [outcome: OutcomeText] }>();
 const open = defineModel<boolean>('open', { default: false });
 
 const canDismiss = useUnsavedFormOnOpen('appointment-form', () => ({ customer: customer.value, services: services.value, staff: staff.value, day: day.value, time: time.value, minutes: minutesTouched.value ? minutes.value : openedMinutes.value, notes: notes.value, internalNotes: internalNotes.value }), open);
@@ -268,8 +268,7 @@ async function saveFollowing(): Promise<void> {
     const result = await editSeries.run(change);
     const notesOnly = noteChanges(booked, chosen.value);
     if (Object.keys(notesOnly).length) await update.run({ id: booked.id, ...notesOnly });
-    const said = describeUpdate(result, change, t, locale.value);
-    emit('outcome', [said.summary, said.skipped.join('; ')].filter(Boolean).join(' '));
+    emit('outcome', describeUpdate(result, change, t, locale.value));
     open.value = false;
   } catch (error) {
     failure.value = error as ApiError;

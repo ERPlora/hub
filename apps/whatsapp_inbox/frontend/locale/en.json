@@ -98,8 +98,7 @@
         "unsupported": "A message WhatsApp does not show here",
         "media_placeholder": "Attachment on its way",
         "template": "Template",
-        "text": "Message",
-        "other": "Message ({kind})"
+        "text": "Message"
       },
       "messageStatus": {
         "received": "Received",
@@ -146,6 +145,12 @@
       "readError": "Could not load the template.",
       "notEditableLink": "This template can't be edited now.",
       "rejectedReason": "Meta's reason: {reason}",
+      "rejectedReasons": {
+        "policy": "its content breaks WhatsApp's policies",
+        "category": "its content does not match its category",
+        "format": "its format is not valid",
+        "other": "see it in WhatsApp Manager"
+      },
       "entity": {
         "one": "template",
         "many": "templates"

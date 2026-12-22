@@ -84,11 +84,11 @@ test('WHATSAPP_INBOX-F27, F28: the templates erplora.com brings from Meta show w
   await expect(rowOf(page, approved)).toContainText('Approved');
   await expect(rowOf(page, inReview)).toContainText('In review');
   await expect(rowOf(page, rejected)).toContainText('Rejected');
-  await expect(rowOf(page, rejected)).toContainText("Meta's reason: INVALID_FORMAT");
+  await expect(rowOf(page, rejected)).toContainText("Meta's reason: its format is not valid");
   await expect(rowOf(page, approved)).toContainText('Hola {{1}}, te esperamos el {{2}}.');
   await shots(page, 'F27', async (p) => {
     // In the row or, on a phone, under it.
-    await expectRowShows(p, TABLE, idOf(rejected), "Meta's reason: INVALID_FORMAT");
+    await expectRowShows(p, TABLE, idOf(rejected), "Meta's reason: its format is not valid");
   });
 
   // F28: the one made in WhatsApp Manager (a photo header, a named variable) is there with its text and Meta's verdict,
@@ -141,7 +141,7 @@ test('the owner sees Meta’s templates and makes, changes and deletes them from
   // F27: each template with what Meta says of it; a rejected one with Meta's reason.
   await expect(rowOf(page, approved)).toContainText('Approved');
   await expect(rowOf(page, rejected)).toContainText('Rejected');
-  await expect(rowOf(page, rejected)).toContainText('INVALID_FORMAT');
+  await expect(rowOf(page, rejected)).toContainText("Meta's reason: its format is not valid");
   await flowShots(page, 'WHATSAPP_INBOX-F27', async (p) => {
     await expect(rowOf(p, rejected)).toBeVisible();
   });
