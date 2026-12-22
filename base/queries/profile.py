@@ -17,14 +17,15 @@ from base.storage import media_url
 from .access import access_settings, has_pin
 
 
-def chosen_language(user) -> str:
-    """The language a person chose in «My profile»; empty while it is the business's."""
-    return Profile.objects.filter(username=user.get_username()).values_list("language", flat=True).first() or ""
+def chosen_language(username: str) -> str:
+    """The language the person of ``username`` chose in «My profile»; empty while it is the business's."""
+    return Profile.objects.filter(username=username).values_list("language", flat=True).first() or ""
 
 
-def language_of(user, slug: str) -> str:
-    """The language a person works in on ``slug``: their «My profile» choice, else the business's."""
-    return chosen_language(user) or Hub.objects.filter(slug=slug).values_list("language", flat=True).first() or ""
+def language_of(username: str, slug: str) -> str:
+    """The language the person of ``username`` works in on ``slug``: their «My profile» choice, else the business's.
+    By username, because an entry held back asks before its person has a session."""
+    return chosen_language(username) or Hub.objects.filter(slug=slug).values_list("language", flat=True).first() or ""
 
 
 @operation(
