@@ -66,12 +66,15 @@ test('TABLE-F01, F06: the zones of the room in Zones (add, rename, delete an emp
     const view = shown(page);
     await view.locator('[data-testid=table-zones-add]').click();
     const form = page.locator('ion-modal[data-testid=table-zone-form]');
+    const next = psql('select coalesce(max(sort_order) + 1, 0) from table_zone where not is_deleted');
+    await expect(form.locator('[data-testid=table-zone-form-sort_order] input')).toHaveValue(next);
     await form.locator('[data-testid=table-zone-form-name] input').fill(ZONE);
     await form.locator('[data-testid=table-zone-form-submit]').click();
     await expect(form).toBeHidden();
     await view.locator('[data-testid=table-zones-search] input').fill(RUN);
     await expect(view.locator('[data-testid=table-zones-row]', { hasText: ZONE })).toContainText('0 / 0');
     setZoneId(psql(`select id from table_zone where name = '${ZONE}'`));
+    expect(psql(`select sort_order from table_zone where name = '${ZONE}'`)).toBe(next);
     await flowShots(page, ['TABLE-F01'], async () => {
       await expect(view.locator('[data-testid=table-zones-row]', { hasText: ZONE })).toBeVisible();
     });

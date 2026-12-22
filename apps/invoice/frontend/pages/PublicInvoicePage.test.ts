@@ -118,7 +118,7 @@ describe('PublicInvoicePage', () => {
 
   it('says it is loading until the ticket answers', async () => {
     const s = await open({ 'invoice.public.ticket': 'hang' });
-    expect(s.el('loading')?.textContent).toContain('Loading your ticket');
+    expect(s.el('loading')?.textContent).toContain('Loading your receipt');
     expect(s.el('form')).toBeNull();
   });
 
@@ -160,9 +160,9 @@ describe('PublicInvoicePage', () => {
   });
 
   it.each([
-    [404, 'invoice.code_not_found', 'This code opens no ticket.', false],
+    [404, 'invoice.code_not_found', 'This code opens no receipt.', false],
     [410, 'invoice.code_expired', 'This code has expired.', false],
-    [409, 'invoice.ticket_pending', 'Your ticket is still being registered.', true],
+    [409, 'invoice.ticket_pending', 'Your receipt is still being registered.', true],
   ])('says plainly why a ticket cannot open, with «Retry» only where it can change it (%i %s)', async (status, code, message, retry) => {
     const s = await open({ 'invoice.public.ticket': [status, { error: { code, message } }] });
     expect(s.el('error')?.textContent).toContain(message);
@@ -180,13 +180,13 @@ describe('PublicInvoicePage', () => {
 
   it('a failure the server did not word says the page’s own sentence, with «Retry»', async () => {
     const s = await open({ 'invoice.public.ticket': [500, { error: { code: 'internal_error', message: 'Internal error' } }] });
-    expect(s.el('error')?.textContent).toContain('The ticket could not be loaded. Try again.');
+    expect(s.el('error')?.textContent).toContain('The receipt could not be loaded. Try again.');
     expect(s.el('retry')).not.toBeNull();
   });
 
   it('retries a pending ticket when the customer asks', async () => {
     const answers: Record<string, Answer> = {
-      'invoice.public.ticket': [409, { error: { code: 'invoice.ticket_pending', message: 'Your ticket is still being registered.' } }],
+      'invoice.public.ticket': [409, { error: { code: 'invoice.ticket_pending', message: 'Your receipt is still being registered.' } }],
     };
     const s = await open(answers);
     answers['invoice.public.ticket'] = [200, TICKET];

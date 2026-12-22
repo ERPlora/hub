@@ -68,7 +68,7 @@ describe('InvoicesPage: the live list', () => {
     ]);
     const text = (i: number) => rowCells(s.wrapper, s.rows()[i].attributes('data-id') ?? '').map(plain);
     expect(text(0).slice(0, 6)).toEqual(['FACT-2026-000002', 'Talleres Pérez SL', '€12.10', 'Issued', '10/14/2026', 'Invoice']);
-    expect(text(1).slice(0, 6)).toEqual(['TICKET-2026-000001', '—', '€12.10', 'Paid', '10/14/2026', 'Ticket']);
+    expect(text(1).slice(0, 6)).toEqual(['TICKET-2026-000001', '—', '€12.10', 'Paid', '10/14/2026', 'Receipt']);
     expect(text(2).slice(2, 3)).toEqual(['-€12.10']);
   });
 
@@ -133,8 +133,8 @@ describe('InvoicesPage: the live list', () => {
     ]);
     expect(columns.find((c) => c.key === 'invoice_type')?.filter?.options?.map((o) => [o.value, o.label])).toEqual([
       ['F1', 'Invoice (F1)'],
-      ['F2', 'Ticket (F2)'],
-      ['F3', 'Invoice replacing a ticket (F3)'],
+      ['F2', 'Receipt (F2)'],
+      ['F3', 'Invoice replacing a receipt (F3)'],
       ['R1', 'Rectifying (R1)'],
       ['R2', 'Rectifying (R2)'],
       ['R3', 'Rectifying (R3)'],

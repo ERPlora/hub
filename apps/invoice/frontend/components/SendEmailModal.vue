@@ -6,10 +6,9 @@
 import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
-import MailRecipientSelect from '../../../../base/frontend/components/MailRecipientSelect.vue';
+import MailAddressFields from '../../../../base/frontend/components/MailAddressFields.vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import type { MailRecipient } from '../../../../base/frontend/operations/people';
 
@@ -87,10 +86,17 @@ const help = computed(() => {
   return from.value ? words('helpFrom', { number, from: from.value }) : words('help', { number });
 });
 
-function write(value: unknown): void {
-  written.value = true;
-  to.value = String(value ?? '');
-}
+const recipient = computed({
+  get: () => (from.value ? to.value : member.value),
+  set: (value: string | string[]) => {
+    if (!from.value) {
+      member.value = String(value);
+      return;
+    }
+    written.value = true;
+    to.value = String(value);
+  },
+});
 
 async function send(): Promise<void> {
   if (!props.document || !address.value) return;
@@ -122,58 +128,15 @@ const canDismiss = useUnsavedFormOnOpen('invoice-email', () => ({ to: to.value, 
     @submit="send"
   >
     <template #default="{ fieldErrors }">
-      <ion-select
-        v-if="senders.length"
-        name="send_from"
-        data-testid="invoice-email-from"
-        :label="$t('invoice.email.from')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        interface="popover"
-        :value="from"
-        :error-text="fieldErrors.send_from"
-        :class="{ 'ion-invalid': !!fieldErrors.send_from, 'ion-touched': !!fieldErrors.send_from }"
-        @ion-change="from = String($event.detail.value ?? '')"
-      >
-        <ion-select-option value="">
-          {{ $t('invoice.email.fromErplora') }}
-        </ion-select-option>
-        <ion-select-option
-          v-for="sender in senders"
-          :key="sender"
-          :value="sender"
-        >
-          {{ sender }}
-        </ion-select-option>
-      </ion-select>
-      <ion-input
-        v-if="from"
-        data-testid="invoice-email-to"
-        name="to"
-        type="email"
-        inputmode="email"
-        autocomplete="off"
-        :label="$t('invoice.email.to')"
-        :helper-text="help"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="254"
-        :value="to"
-        :error-text="fieldErrors.to"
-        :class="{ 'ion-invalid': !!fieldErrors.to, 'ion-touched': !!fieldErrors.to }"
-        @ion-input="write($event.detail.value)"
-      />
-      <MailRecipientSelect
-        v-else
-        v-model="member"
+      <MailAddressFields
+        v-model:from="from"
+        v-model:to="recipient"
+        :senders="senders"
         :recipients="recipients"
-        :label="$t('invoice.email.toMember')"
+        :address-label="$t('invoice.email.to')"
         :helper-text="help"
-        :error-text="fieldErrors.to"
-        testid="invoice-email-to"
-        name="to"
+        :errors="fieldErrors"
+        testid="invoice-email"
       />
     </template>
   </FormModal>

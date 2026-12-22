@@ -24,6 +24,7 @@ const OP = 'expense.settings.get';
 const SETTINGS: ExpenseSettings = {
   send_enabled: true,
   send_to: ['ana@gestoria.es', 'luis@gestoria.es'],
+  send_from: '',
   send_every: 'quarter',
   remind_enabled: true,
   remind_days: 3,
@@ -42,6 +43,7 @@ const SETTINGS: ExpenseSettings = {
     { name: 'Ana', email: 'ana@gestoria.es' },
     { name: 'Luis', email: 'luis@gestoria.es' },
   ],
+  senders: [],
 };
 
 type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; errorText?: string; disabled?: boolean };
@@ -68,7 +70,7 @@ describe('SettingsPage', () => {
     expect(s.field('sending').textContent).toContain('Sending to the accountant');
     expect(s.field('reminders').textContent).toContain('Payment reminders');
     expect([s.field('send_enabled').checked, s.field('remind_enabled').checked]).toEqual([true, true]);
-    expect(s.field('send_to').value).toEqual(['ana@gestoria.es', 'luis@gestoria.es']);
+    expect(s.field('send-to').value).toEqual(['ana@gestoria.es', 'luis@gestoria.es']);
     expect(s.field('send_every').value).toBe('quarter');
     expect(s.field('remind_days').value).toBe('3');
     expect(s.field('save').disabled).toBe(true);
@@ -93,7 +95,7 @@ describe('SettingsPage', () => {
     const s = await setup();
     await s.show(SETTINGS);
     s.answer(200, { ...SETTINGS, send_to: ['ana@gestoria.es'], send_every: 'month', remind_days: 5 });
-    await ionValue(s.field('send_to'), ['ana@gestoria.es']);
+    await ionValue(s.field('send-to'), ['ana@gestoria.es']);
     await ionValue(s.field('send_every'), 'month');
     await ionValue(s.field('remind_days'), '5', 'ionInput');
     await click(s.field('save'));
@@ -116,9 +118,9 @@ describe('SettingsPage', () => {
     await s.show(SETTINGS);
     const refused = 'From ERPlora’s address the email only goes to someone of the business, who forwards it.';
     s.answer(422, { error: { code: 'invalid_payload', message: 'Invalid payload', fields: { send_to: refused } } });
-    await ionValue(s.field('send_to'), ['ana@gestoria.es']);
+    await ionValue(s.field('send-to'), ['ana@gestoria.es']);
     await click(s.field('save'));
-    expect(s.field('send_to').errorText).toBe(refused);
+    expect(s.field('send-to').errorText).toBe(refused);
   });
 
   it('says why the settings could not be loaded, with Retry', async () => {
@@ -127,13 +129,13 @@ describe('SettingsPage', () => {
     await flush();
     expect(words(s.field('load-error'))).toContain('The settings could not be loaded');
     expect(s.field('retry')).not.toBeNull();
-    expect(s.field('send_to')).toBeNull();
+    expect(s.field('send-to')).toBeNull();
   });
 
   it('whoever may not change the settings is told so, and sees no form', async () => {
     const s = await setup({ session: OWNER });
     expect(s.field('forbidden')).not.toBeNull();
-    expect(s.field('send_to')).toBeNull();
+    expect(s.field('send-to')).toBeNull();
   });
 
   it('speaks Spanish', async () => {

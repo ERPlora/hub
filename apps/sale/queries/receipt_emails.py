@@ -42,6 +42,8 @@ REASONS = {
     "sale.email_refused": INVOICE_REASONS["invoice.email_refused"],
     "sale.email_not_a_member": INVOICE_REASONS["invoice.email_not_a_member"],
     UNCONFIRMED: INVOICE_REASONS["invoice.email_unconfirmed"],
+    "sale.email_password_rejected": INVOICE_REASONS["invoice.email_password_rejected"],
+    "sale.email_signed_out": INVOICE_REASONS["invoice.email_signed_out"],
     NO_REPLY: _(
         "The owner's account has no email to receive the customer's replies. Add one on erplora.com to send receipts."
     ),
@@ -112,6 +114,7 @@ def list_emails(ctx: OperationContext, params: ReceiptEmailListIn) -> dict:
         return {
             "customer_email": proposed_address(sale),
             "emails": [email_row(email) for email in sale.emails.all()],
+            "senders": business_mail.sender_addresses(ctx),
             "recipients": business_mail.recipients(ctx),
         }
 
