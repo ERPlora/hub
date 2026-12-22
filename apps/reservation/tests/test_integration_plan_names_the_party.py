@@ -72,7 +72,8 @@ def test_seat_pressed_before_the_plans_seat_reaches_the_book_opens_no_other_chec
     assert (seated.table_session_id, seated.check_open) == (opened.id, False)
     assert delivered(opened).changed == 0
     assert status_changes(bea) == 1
-    assert (TableSession.objects.count(), plan_status(terrace)) == (1, "available")
+    # Ana's hold, never spent, still paints the table until her time is over.
+    assert (TableSession.objects.count(), plan_status(terrace)) == (1, "reserved")
 
 
 def test_a_walk_in_that_left_does_not_seat_the_reservation_and_its_party_gets_its_own_check(terrace, monkeypatch):

@@ -3,7 +3,8 @@
 // - Free or reserved: the reservation it holds, the customer (Customers' search) and the guests prompt —
 //   or, with the room's prompt off, «Seat» with the table's capacity (the reservation's party on a
 //   reserved one). Seating opens the table's check (`table.session.open`); a table another device just
-//   took says so and the window stays open to pick another.
+//   took says so and the window stays open to pick another. At a table its reservations paint Reserved,
+//   whose party it is comes first: one of them, or none (TABLE-F28).
 // - Blocked: why it cannot be seated.
 // - Occupied: with two checks (split), which one first; then its guests, since when, who serves and its
 //   customer, Transfer and Merge (the page picks the destination on the plan), Split check (the lines of its
@@ -22,7 +23,7 @@ import CustomerSearch, { type CustomerSnapshot } from '../../../customer/fronten
 import { useLocale, useT } from '../composables/useT';
 import { clock, minutesSince } from '../lib/format';
 import { holdName, type PickMode } from '../lib/floor';
-import type { TableCheckOut, TableOut } from '../operations/floor';
+import type { HoldShownOut, ReservationShownOut, TableCheckOut, TableOut } from '../operations/floor';
 import type { SettingsOut } from '../operations/settings';
 import GuestsPrompt from './GuestsPrompt.vue';
 import SplitLines from './SplitLines.vue';
@@ -43,7 +44,9 @@ const emit = defineEmits<{
   check: [orderId: string];
 }>();
 
-type Step = 'main' | 'guests' | 'split' | 'close';
+type Step = 'party' | 'main' | 'guests' | 'split' | 'close';
+/** Whose party sits at a table its reservations paint: one of them, or a walk-in. */
+type Party = ReservationShownOut | 'walk-in';
 
 const t = useT();
 const locale = useLocale();
@@ -57,6 +60,8 @@ const failure = ref('');
 /** Seated, but Customers could not put the customer picked on the check (TABLE-F32). */
 const warning = ref('');
 const marked = ref<string[]>([]);
+/** Null until it is asked (and where it is not). */
+const party = ref<Party | null>(null);
 
 const seat = useCommand('table.session.open');
 const setGuests = useCommand('table.session.set_guests');
@@ -66,22 +71,6 @@ const split = useCommand('table.session.split');
 const link = useCommand('customer.order.link');
 const pending = computed(() =>
   [seat, setGuests, park, close, split, link].some((command) => command.pending.value),
-);
-
-// Two sources, compared one by one: a live repaint of the same table (a new row, same id) keeps the step the
-// person is on; opening the window or another table starts over.
-watch(
-  [open, () => props.table?.id],
-  ([isOpen]) => {
-    if (!isOpen) return;
-    step.value = 'main';
-    checkId.value = props.table && props.table.checks.length === 1 ? props.table.checks[0].id : null;
-    customer.value = null;
-    failure.value = '';
-    warning.value = '';
-    marked.value = [];
-  },
-  { immediate: true },
 );
 
 const canSeat = computed(() => session.can('table.add_session'));
@@ -95,15 +84,42 @@ const free = computed(() => {
 });
 const check = computed(() => props.table?.checks.find((row) => row.id === checkId.value) ?? null);
 const title = computed(() => (props.table ? t('table.sheet.title', { number: props.table.number }) : ''));
-const startGuests = computed(() => (props.table?.hold?.reserving && props.table.hold.party_size) || props.table?.capacity || 1);
+const asksParty = computed(() => free.value && canSeat.value && !!props.table?.reservations.length);
+const startGuests = computed(() => {
+  const capacity = props.table?.capacity || 1;
+  if (party.value === 'walk-in') return capacity;
+  if (party.value) return party.value.party_size || capacity;
+  return (props.table?.hold?.reserving && props.table.hold.party_size) || capacity;
+});
 
-const holdLine = computed(() => {
-  const hold = props.table?.hold;
-  if (!hold) return '';
+function partyLine(hold: Pick<HoldShownOut, 'label' | 'erased' | 'held_from' | 'party_size'>): string {
   const parts = [holdName(hold, t('table.erasedCustomer')), clock(hold.held_from, locale.value, props.settings.timezone)];
   if (hold.party_size) parts.push(t('table.pax', { count: hold.party_size }));
   return parts.filter(Boolean).join(' · ');
+}
+
+const holdLine = computed(() => {
+  if (party.value === 'walk-in') return '';
+  const hold = party.value ?? props.table?.hold;
+  return hold ? partyLine(hold) : '';
 });
+
+// Two sources, compared one by one: a live repaint of the same table (a new row, same id) keeps the step the
+// person is on; opening the window or another table starts over.
+watch(
+  [open, () => props.table?.id],
+  ([isOpen]) => {
+    if (!isOpen) return;
+    party.value = null;
+    step.value = asksParty.value ? 'party' : 'main';
+    checkId.value = props.table && props.table.checks.length === 1 ? props.table.checks[0].id : null;
+    customer.value = null;
+    failure.value = '';
+    warning.value = '';
+    marked.value = [];
+  },
+  { immediate: true },
+);
 
 const since = computed(() => {
   if (!check.value) return '';
@@ -151,6 +167,7 @@ async function seatWith(guests: number | null): Promise<void> {
       table_id: table.id,
       ...(guests === null ? {} : { guests_count: guests }),
       ...(picked ? { customer_id: picked.customer_id } : {}),
+      ...whose(),
     });
     if (picked && !seated.customer_id) {
       // Seated all the same: the window stays to say the customer is not on the check.
@@ -162,6 +179,25 @@ async function seatWith(guests: number | null): Promise<void> {
     return;
   }
   open.value = false;
+}
+
+function whose(): { reservation_id: string } | { walk_in: true } | Record<string, never> {
+  if (party.value === 'walk-in') return { walk_in: true };
+  return party.value ? { reservation_id: party.value.reservation_id } : {};
+}
+
+function pickParty(chosen: Party): void {
+  party.value = chosen;
+  step.value = 'main';
+}
+
+function backFromGuests(): void {
+  if (party.value === null) {
+    open.value = false;
+    return;
+  }
+  party.value = null;
+  step.value = 'party';
 }
 
 async function onCheckCustomer(next: CustomerSnapshot | null): Promise<void> {
@@ -238,8 +274,34 @@ function splitCheck(): void {
         {{ warning }}
       </InlineFeedback>
 
-      <!-- Free or reserved: seat a party -->
-      <template v-if="free && canSeat">
+      <!-- Free or reserved: seat a party, first saying whose it is at a table its reservations paint -->
+      <div
+        v-if="free && canSeat && step === 'party'"
+        class="table-sheet__checks"
+      >
+        <p data-testid="table-sheet-party-question">
+          {{ $t('table.sheet.whoseParty') }}
+        </p>
+        <ion-button
+          v-for="row in table.reservations"
+          :key="row.reservation_id"
+          expand="block"
+          fill="outline"
+          :data-testid="`table-sheet-party-${row.reservation_id}`"
+          @click="pickParty(row)"
+        >
+          {{ partyLine(row) }}
+        </ion-button>
+        <ion-button
+          expand="block"
+          fill="outline"
+          data-testid="table-sheet-party-walk-in"
+          @click="pickParty('walk-in')"
+        >
+          {{ $t('table.sheet.walkIn') }}
+        </ion-button>
+      </div>
+      <template v-else-if="free && canSeat">
         <p
           v-if="holdLine"
           class="table-sheet__hold"
@@ -261,7 +323,7 @@ function splitCheck(): void {
           :initial="startGuests"
           :pending="pending"
           @confirm="seatWith"
-          @back="open = false"
+          @back="backFromGuests"
         />
         <ion-button
           v-else
