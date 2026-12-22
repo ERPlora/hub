@@ -22,6 +22,13 @@ const forcedCycle = {
   selector: 'Property[key.name=/^(hourCycle|hour12)$/]',
   message: 'A time is shown with formatTimeOfDay (@erplora/ui/components), in the hour cycle of the language; the business wall clock as data is wallClockIn (base/frontend/lib/zone.ts).',
 };
+// Ionic draws the box of `fill` only in its `md` mode, and the shell runs in `ios`: without the mode, the field shows as
+// loose text.
+const boxlessField = {
+  selector:
+    'VElement[name=/^ion-?(input|select|textarea)$/] > VStartTag:has(VAttribute[key.name="fill"], VAttribute[key.argument.name="fill"]):not(:has(VAttribute[key.name="mode"][value.value="md"]))',
+  message: 'A field with `fill` carries mode="md": in the ios mode of the shell Ionic draws no box.',
+};
 const WALL_CLOCK = 'base/frontend/lib/zone.ts';
 
 export default [
@@ -78,9 +85,9 @@ export default [
     rules: { 'no-restricted-syntax': ['error', cutTime] },
   },
   {
-    // The same in a template, where `no-restricted-syntax` does not look.
+    // The same in a template, where `no-restricted-syntax` does not look, and the fields that would draw no box.
     files: SCREENS.map((glob) => glob.replace('{ts,vue}', 'vue')),
-    rules: { 'vue/no-restricted-syntax': ['error', cutTime, forcedCycle] },
+    rules: { 'vue/no-restricted-syntax': ['error', cutTime, forcedCycle, boxlessField] },
   },
   {
     // Functions small enough for a person to follow. What already broke a limit when it came in is in
