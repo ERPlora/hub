@@ -145,8 +145,12 @@ def account_landing(request: HttpRequest, user: auth.RedeemedUser, slug: str, ne
 
 def account_language(user: auth.RedeemedUser, slug: str) -> str:
     """The language of an entry with the account, also of its question while it is held: the one chosen in
-    «My profile», else the business's, else the account's on erplora.com."""
-    return queries.profile.language_of(sessions.username_for(user.user_id), slug) or user.locale
+    «My profile», else the business's, else the account's on erplora.com. ERPlora's support has a copy of its own."""
+    if user.role == Membership.SUPPORT:
+        username = support_entry.support_username_for(user.user_id)
+    else:
+        username = sessions.username_for(user.user_id)
+    return queries.profile.language_of(username, slug) or user.locale
 
 
 def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> HttpResponse | None:
