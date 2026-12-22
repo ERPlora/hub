@@ -34,7 +34,7 @@ describe('the public door of a page without a session', () => {
   });
 
   it('a refusal is the API’s error, with its code and message', async () => {
-    const message = 'This code opens no ticket.';
+    const message = 'This code opens no receipt.';
     const d = deps(json(404, { error: { code: 'invoice.code_not_found', message } }));
     const door = openPublicDoor(CONFIG, PAGE, d);
     const refused = await door.api.call('invoice.public.ticket', { code: 'x' }).catch((error: unknown) => error);

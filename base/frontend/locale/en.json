@@ -94,7 +94,7 @@
     },
     "blocking": {
       "title": "You cannot issue invoices yet",
-      "body": "No ticket or invoice can be issued until this is set up: {steps}.",
+      "body": "No receipt or invoice can be issued until this is set up: {steps}.",
       "configureStep": "Set up: {step}",
       "steps": {
         "businessIdentity": "Set up your business details",

@@ -1,6 +1,6 @@
 // How a line of a shift reads: its type (the app that recorded it, for another app's line: Tips, CASH_REGISTER-F18)
 // and payment method in the reader's language and its concept —
-// a sale is named by its document («Ticket 20261014-0007», «Invoice …»), a void «Void of …» and a refund
+// a sale is named by its document («Receipt 20261014-0007», «Invoice …»), a void «Void of …» and a refund
 // «Refund of …»; a line written by hand shows what was typed. The payment method is the name the server says, already
 // in the reader's language; a line without one (cash written by hand) says its kind.
 import { describe, expect, it } from 'vitest';

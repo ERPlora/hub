@@ -171,7 +171,7 @@ dark or the system's) and "Sign out". The three also show in the installed app: 
 ### The "You cannot issue invoices yet" notice
 <!-- from WORKBOOK.md sha256:506c454662c8 -->
 While a step that stops invoicing is missing, the bell carries the urgent notice "You cannot issue invoices yet", on
-any screen (the Home too) and taking room on none: "No ticket or invoice can be issued until this is set up: Your
+any screen (the Home too) and taking room on none: "No receipt or invoice can be issued until this is set up: Your
 business details.", with "Set up your business details" and, if another step is missing, a second button with its
 own ("Set up VeriFactu"). To whoever cannot set it up it says, with no buttons, "An administrator has to set this
 up.". It goes by itself as soon as the step is done, on any device.

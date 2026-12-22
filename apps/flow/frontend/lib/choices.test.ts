@@ -27,6 +27,7 @@ describe('a value of a closed list', () => {
 
   it('names a fiscal code and a value that only has digits by their words', () => {
     expect(choiceLabel({ action: 'invoice.invoice.list', field: 'invoice_type' }, 'F2', es)).toBe('Tique (F2)');
+    expect(choiceLabel({ action: 'invoice.invoice.list', field: 'invoice_type' }, 'F2', en)).toBe('Receipt (F2)');
     expect(choiceLabel({ action: 'sale.sale.invoice', field: 'customer_id_type' }, '02', es)).toBe('NIF-IVA de la UE');
     expect(choiceLabel({ action: 'website.site.upload', field: 'content_type' }, 'image/png', es)).toBe('Imagen PNG');
   });

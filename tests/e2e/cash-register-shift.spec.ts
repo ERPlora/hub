@@ -219,7 +219,7 @@ test('CASH_REGISTER-F11, F16: the detail of the closed shift names the ticket an
   const lines = detail.locator('[data-testid=cash-register-session-movements-row]');
   await expect(lines).toHaveCount(2);
   const sale = await newestSaleOf(page.context(), shirt.sku);
-  await expect(lines.filter({ hasText: sale.number })).toContainText(/Ticket|Tique/);
+  await expect(lines.filter({ hasText: sale.number })).toContainText(/Receipt|Tique/);
   await expect(lines.filter({ hasText: `e2e supplier ${RUN}` })).toContainText(/-\s?2[.,]00|-€2\.00/);
   const counts = detail.locator('[data-testid=cash-register-session-counts-item]');
   await expect(counts).toHaveCount(1);

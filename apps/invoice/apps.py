@@ -36,8 +36,8 @@ class InvoiceConfig(LiveAppConfig):
     )
     description = _(
         "Invoicing issues your quotes and invoices. An invoice is made by hand, from an accepted quote or "
-        "from every charged sale: a simplified invoice for a ticket, a full invoice when the customer gives "
-        "a tax ID, the full invoice that replaces a ticket the customer already took, and the rectifying "
+        "from every charged sale: a simplified invoice for a receipt, a full invoice when the customer gives "
+        "a tax ID, the full invoice that replaces a receipt the customer already took, and the rectifying "
         "invoice of every refund and void. Each invoice is numbered in its series and year with no gaps, "
         "carries the business as issuer, is never edited and is printed or saved as PDF. Invoices are "
         "emailed and marked as paid, and the numbering series are managed here too, ready for VeriFactu."
@@ -188,7 +188,7 @@ class InvoiceConfig(LiveAppConfig):
             configured_when=[SetupCheck(field="total_series", truthy=True)],
             title=_("Your invoice numbering"),
             description=_(
-                "Before you issue your first ticket or invoice, check the prefix your invoice numbers will carry. "
+                "Before you issue your first receipt or invoice, check the prefix your invoice numbers will carry. "
                 "If you are coming from another system, continue its numbering instead of starting again at 1."
             ),
             icon="ion:layers-outline",

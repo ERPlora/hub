@@ -170,7 +170,7 @@ test('BASE-F01 — a ⛔ step pending paints nothing between the bar and the con
     expect(near(content.top, bar.bottom), `the content right under the bar at ${vp.label}`).toBe(true);
     const featured = featuredNotice(await openActionCenter(page));
     await expect(featured.locator('h3')).toHaveText('You cannot issue invoices yet');
-    await expect(featured).toContainText("No ticket or invoice can be issued until this is set up: Your business's tax details.");
+    await expect(featured).toContainText("No receipt or invoice can be issued until this is set up: Your business's tax details.");
     await expect(noticeButton(featured, 'Set up your business details')).toBeVisible();
     await capture(page, `APP-BASE-1-BASE-F01-bell-${vp.label}`);
     await closeActionCenter(page);
