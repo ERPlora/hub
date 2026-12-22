@@ -305,6 +305,13 @@ class ReservationOut(Schema):
     updated_at: dt.datetime = Field(description="When it last changed.")
 
 
+class ReservationSeatedOut(ReservationOut):
+    check_open: bool = Field(
+        description="Whether the party's check is open at the reservation's table; false without a table, or when the "
+        "party had already sat down from the floor plan and left."
+    )
+
+
 class ReservationDetailOut(ReservationOut):
     label: str = Field(
         description=D_LABEL.format(example="Ana García · 15 oct 2026 · 21:00")
