@@ -1,5 +1,6 @@
 // The Excel of a ticket and the full invoice that replaces it (INVOICE-F24, INVOICE-F45), in Chrome: whichever screen it
-// is downloaded from, the Invoices list or the income report, its columns add up to the figures that screen shows.
+// is downloaded from, the Invoices list or the income report, its columns add up to the figures that screen shows; the
+// list's CSV does too.
 import { readFileSync } from 'node:fs';
 
 import { type Download, expect, test } from '@playwright/test';
@@ -60,6 +61,25 @@ test('the list’s Excel adds up to its «Invoiced» figure', async ({ page }) =
   const euros = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' });
   await expect(strip.value(page, 'invoiced')).toHaveText(euros.format(sum('Total') / 100));
   expect([cell(ticket.number, 'Total'), cell(full.number, 'Total'), cell(full.number, 'Replaces')]).toEqual([22, null, ticket.number]);
+});
+
+test('the list’s CSV adds up to its «Invoiced» figure and names the replaced ticket', async ({ page }) => {
+  await login(page, A, '/invoice/invoices');
+  await expect(shown(page).locator('[data-testid=invoice-list-row]').first()).toBeVisible();
+
+  const file = await downloadFrom(page, 'invoice-list', 'csv');
+  const [headers, ...rows] = readFileSync((await file.path()) as string, 'utf8')
+    .replace('\uFEFF', '')
+    .trim()
+    .split(/\r?\n/)
+    .map((row) => row.split(','));
+
+  const total = headers.indexOf('Total');
+  const cents = rows.reduce((sum, row) => sum + Math.round(Number(row[total]) * 100), 0);
+  const euros = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' });
+  await expect(strip.value(page, 'invoiced')).toHaveText(euros.format(cents / 100));
+  const replacing = rows.find((row) => row[0] === full.number);
+  expect([replacing?.[total], replacing?.[headers.indexOf('Replaces')]]).toEqual(['', ticket.number]);
 });
 
 test('the income report’s Excel adds up to its figures', async ({ page }) => {

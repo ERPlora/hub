@@ -6183,6 +6183,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Un formato que la app escribe ella misma se declara en su `LiveAppConfig`, `list_exports = {"<lista>": {"<formato>":
   "<su exportación>"}}`, y sale de esa exportación para quien puede ejecutarla, con los filtros de la lista que toma;
   quien puede leer la lista pero no exportarla recibe el común.
+- Si los ficheros comunes de una lista no llevan las mismas filas que su tabla, la app declara en su `LiveAppConfig`
+  `list_downloads = {"<lista>": ListDownload("<su lectura>", columns=(("<campo>", "<cabecera>"),))}`
+  (`base/list_downloads.py`): se escriben de esa lectura, que toma lo mismo que la lista y pide su mismo permiso, y las
+  columnas que añade van detrás de las de la tabla, solo si alguna fila las llena. Facturas la usa para no sumar dos veces
+  un tique y su factura completa (INVOICE-F24).
 - Cada tabla que descarga está enlazada a la tabla de servidor que enseña (`:table`): `useServerTable({ operation })` de
   `@erplora/ui` lleva su consulta de lista, la operación con su búsqueda, sus filtros y su orden, sin la página, y los
   parámetros propios de la pantalla (el periodo, un estado aparte) van en su opción `filters`. Una lista que se lee de

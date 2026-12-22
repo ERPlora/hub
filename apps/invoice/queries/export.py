@@ -18,6 +18,7 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice import fiscal
+from apps.invoice.downloads import REPLACES
 from apps.invoice.models import Invoice
 from apps.invoice.queries.invoices import filter_invoices
 from apps.invoice.queries.ownership import ALL_INVOICES
@@ -40,7 +41,6 @@ TOTAL = pgettext_lazy("invoice export", "Total")
 WITHHOLDING_RATE = pgettext_lazy("invoice export", "Withholding %")
 WITHHOLDING = pgettext_lazy("invoice export", "Withholding")
 PAYABLE = pgettext_lazy("invoice export", "Amount due")
-REPLACES = pgettext_lazy("invoice export", "Replaces")
 
 #: What the file reads of an invoice, all in one query.
 EXPORTED = (

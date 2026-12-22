@@ -4,6 +4,8 @@ to an Excel, a PDF or a CSV with the table's columns and headers (``live.list_fi
 ``base.list_writing``). Its pages are read in the one
 transaction of this read, in the list's own order, each row once.
 
+The rows are the list's own, or the ones its app declares for its files (``base.list_downloads``).
+
 A format an app writes itself (``LiveAppConfig.list_exports``: the Excel of Invoices for the accountant, a CSV its own
 import reads back) comes from that export, for whoever may run it."""
 
@@ -24,7 +26,7 @@ from live.list_files import BOM, Money, Table
 from live.meta import all_live_app_configs
 from live.operations import INTERNAL, Operation, operation, registry
 
-from base import list_reading
+from base import list_downloads, list_reading
 from base import operations as platform
 from base.assistant.cards import moment
 from base.business import babel_locale, business_zone
@@ -68,15 +70,18 @@ def list_export(ctx: OperationContext, data: ListExportIn) -> dict:
     own = _own_file(ctx, data)
     if own is not None:
         return own
-    cells = _Cells(ctx, op, columns)
+    read, added = _written_from(op)
+    cells = _Cells(ctx, read, [*columns, *added])
     try:
-        pages = list_reading.pages(ctx, op.name, data.asked_params, most=MOST[data.format])
+        pages = list_reading.pages(ctx, read.name, data.asked_params, most=MOST[data.format])
         rows = [cells.of(row) for page in pages for row in page]
     except list_reading.TooManyRows:
         raise InvalidPayload(_too_long(data.format, ctx.language), code="base.list_too_long") from None
     now = timezone.localtime(timezone.now(), business_zone())
     title = data.title.strip() or gettext(UNTITLED)
-    labels = [column.label for column in columns]
+    kept = _filled(rows, table=len(columns), added=len(added))
+    labels = [cells.columns[at].label for at in kept]
+    rows = [[row[at] for at in kept] for row in rows]
     table = Table(title, _heading(data, now, ctx.language), labels, rows, BusinessWriting(ctx.language))
     return {
         "filename": list_files.file_name(f"{title}-{now.date().isoformat()}", data.format),
@@ -84,6 +89,20 @@ def list_export(ctx: OperationContext, data: ListExportIn) -> dict:
         "rows": len(rows),
         "content_base64": base64.b64encode(WRITERS[data.format](table)).decode(),
     }
+
+
+def _written_from(op: Operation) -> tuple[Operation, list[ListColumnIn]]:
+    """The read the files of the list ``op`` are written from, with the columns they add: its own rows, or what its app
+    declares for them."""
+    declared = list_downloads.declared().get(op.name)
+    if declared is None:
+        return op, []
+    return registry[declared.read], [ListColumnIn(key=key, label=str(label)) for key, label in declared.columns]
+
+
+def _filled(rows: list[list[list_files.Cell]], *, table: int, added: int) -> list[int]:
+    """The columns the file keeps: the ``table``'s, and of the ``added`` ones after them those that some row fills."""
+    return [*range(table), *(at for at in range(table, table + added) if any(row[at] not in (None, "") for row in rows))]
 
 
 def own_exports() -> dict[tuple[str, str], str]:

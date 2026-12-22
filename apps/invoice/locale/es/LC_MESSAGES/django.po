@@ -1209,7 +1209,7 @@ msgctxt "invoice export"
 msgid "Amount due"
 msgstr "Total a pagar"
 
-#: queries/export.py
+#: downloads.py
 msgctxt "invoice export"
 msgid "Replaces"
 msgstr "Sustituye a"
