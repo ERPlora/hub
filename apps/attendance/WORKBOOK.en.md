@@ -240,7 +240,7 @@ every case you do not clock in and you can clock in at the counter.
 Involved: ATTENDANCE-F04, ATTENDANCE-F12, BASE-F62
 
 ### ATTENDANCE-F04 Set the workplace location and when a forgotten working day is reviewed
-<!-- from WORKBOOK.md sha256:198882b61810 -->
+<!-- from WORKBOOK.md sha256:f9349e38a201 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Settings
@@ -268,8 +268,8 @@ coordinates." (in the installed app, which has no browser, "Location access is d
 your device settings to read the workplace position, or type the coordinates."); an employee does
 not open them: by its address, "No access". As in the form windows, the notice goes as soon as something is changed
 and a field's reason as soon as that field is corrected (the coordinates, as the pair they are: correcting one
-takes both reasons away); both come back if the next try is refused too. A refusal that names no field stays
-until the next try. Tapping "Save" with nothing to send is a try too: it says "Settings saved." and takes away the
+takes both reasons away); both come back if the next try is refused too. A refusal that names no field goes
+with the first change. Tapping "Save" with nothing to send is a try too: it says "Settings saved." and takes away the
 red notice and the fields' reasons of the last refusal, which do not come back until the next refusal.
 Involved: ATTENDANCE-F03, ATTENDANCE-F05
 

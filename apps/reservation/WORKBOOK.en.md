@@ -259,7 +259,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | RESERVATION-F23 | Pick a free table for the reservation | done |
 
 ### RESERVATION-F01 Create and remove time slots
-<!-- from WORKBOOK.md sha256:c772a2230bf8 -->
+<!-- from WORKBOOK.md sha256:e079e16a86c7 -->
 Status: done
 Actor: manager
 Screen: Availability, Time slots tab
@@ -271,11 +271,12 @@ In: day, from, to, maximum of reservations, maximum of guests (optional).
 Out: the slot (announces: `reservation.time_slot.created`, `reservation.time_slot.deleted`).
 If it fails: "To" before or equal to "From": "A slot has to end after it starts."; a slot that overlaps
 another one of the same day: "That slot overlaps another one of the same day (13:00–16:00).". The reason
-of a field goes away as soon as that field is corrected, even if another one says the same.
+of a field goes away as soon as that field is corrected, even if another one says the same; that of a
+slot that overlaps, also when the day or "To" changes.
 Involved: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F02 Block a day or some hours
-<!-- from WORKBOOK.md sha256:a3f93ef7dddc -->
+<!-- from WORKBOOK.md sha256:63ede9df7cbc -->
 Status: done
 Actor: manager, assistant
 Screen: Availability, Blocked dates tab
@@ -288,11 +289,12 @@ In: date, reason, whole day or from–until.
 Out: the block (announces: `reservation.blocked_date.created`, `reservation.blocked_date.deleted`).
 If it fails: without hours when it is not the whole day, or "Until" before "From": the field says so;
 that day already blocked at that time: "That date is already blocked at that time.". The reason of a
-field goes away as soon as that field is corrected, even if another one says the same.
+field goes away as soon as that field is corrected, even if another one says the same; that of a date
+already blocked, also when "From" or "Whole day" changes.
 Involved: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F03 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:e322f3ce8c01 -->
+<!-- from WORKBOOK.md sha256:d86a7c957968 -->
 Status: done
 Actor: manager
 Screen: Settings
@@ -306,7 +308,7 @@ Out: the saved rules (announces: `reservation.settings.updated`).
 If it fails: minimum guests greater than the maximum: the minimum says so, and it goes when the minimum or
 the maximum is corrected. As in the form windows, the notice
 goes as soon as something is changed and a field's reason as soon as that field is corrected; both come back if
-the next try is refused too. A refusal that names no field stays until the next try.
+the next try is refused too. A refusal that names no field goes with the first change.
 Involved: RESERVATION-F06, RESERVATION-F13, RESERVATION-F17
 
 ### RESERVATION-F04 Choose whether reservations confirm themselves

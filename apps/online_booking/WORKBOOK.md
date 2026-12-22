@@ -134,7 +134,7 @@ Página `/online_booking/preview`, solo en el servidor de desarrollo: el mismo r
 (servicio → profesional → día y hora → datos → reservar → ver y cancelar con el enlace), con las mismas operaciones,
 por la sesión del equipo. No forma parte de la versión de producción. Como en las ventanas de formulario, el aviso
 de un rechazo se quita en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos
-vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento. La
+vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio. La
 política de cancelación de Citas vale igual cuando el equipo prueba aquí el enlace de una reserva.
 
 ## Estados de cada pantalla
@@ -302,7 +302,7 @@ cambia una regla); el interruptor de un servicio, `service.service.updated`.
 Si falla: un color que no es un código como #1A73E8, un número fuera de rango o un texto demasiado largo, debajo de su
 campo; no se guarda nada. Como en las ventanas de formulario, el aviso se quita
 en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el
-siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
+siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio.
 Implicados: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13, WEBSITE-F10
 
 ### ONLINE_BOOKING-F08 Ver y buscar las reservas

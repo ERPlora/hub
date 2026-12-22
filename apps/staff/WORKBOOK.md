@@ -645,7 +645,7 @@ corregir cualquiera de las dos horas, y un descanso
 que no cabe en la jornada, «El descanso debe caer dentro del intervalo de trabajo.» debajo del
 descanso; no se guarda nada. Como en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y
 el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el siguiente intento también se
-rechaza. Un rechazo sin campo se queda hasta el siguiente intento. Si los ajustes no se pueden leer,
+rechaza. Un rechazo sin campo se quita con el primer cambio. Si los ajustes no se pueden leer,
 «No se pudieron cargar los ajustes» con «Reintentar», sin formulario: nunca se ofrecen para guardar unos valores
 que no son los del negocio.
 Implicados: ninguno

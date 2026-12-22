@@ -48,6 +48,16 @@ describe('GuestsPrompt', () => {
     expect(p.confirmed()).toEqual([6]);
   });
 
+  it('tells the form around it each time the count changes, as a typed field does', async () => {
+    const p = await prompt({ mode: 'edit', initial: 3 });
+    let heard = 0;
+    p.wrapper.element.addEventListener('input', () => (heard += 1));
+    await click(p.el('more'));
+    await click(p.el('fewer'));
+    await click(p.el('quick-6'));
+    expect(heard).toBe(3);
+  });
+
   it('«Back» goes back, and nothing is sent twice while it runs', async () => {
     const p = await prompt({ pending: true });
     expect(p.el('confirm').disabled).toBe(true);

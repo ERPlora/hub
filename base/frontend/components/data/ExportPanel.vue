@@ -15,7 +15,7 @@ import {
   IonSelectOption,
   IonSkeletonText,
 } from '@ionic/vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import {
   base64ToBlob,
@@ -58,6 +58,7 @@ const fileName = computed(() => exportFileName(name.value, language.value));
 const input = computed(() =>
   exportInput(choice.value, apps.value ?? [], { name: name.value.trim(), language: language.value, purpose: purpose.value }),
 );
+watch(input, () => (failure.value = ''));
 const canExport = computed(() => !pending.value && name.value.trim() !== '' && input.value.apps.length > 0);
 const withData = computed(() => (apps.value ?? []).filter((app) => choice.value.apps.has(app.id) && choice.value.data.has(app.id)));
 

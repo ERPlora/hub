@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, type Control, ionChecked, ionValue, mountOpenForm, settle } from '../__tests__/mount-reservation';
 import { blockedRow } from '../__tests__/rows';
 import BlockedDateFormModal from './BlockedDateFormModal.vue';
@@ -59,15 +59,20 @@ describe('BlockedDateFormModal', () => {
 });
 
 describe('BlockedDateFormModal: fields refused with the same words (hub#888)', () => {
-  // Some hours of a day: the date and both hours paint a refusal, each under its own key.
-  itTellsTheCorrectedFieldApart(['date', 'blocked_from', 'blocked_until'], async (locale, refusal) => {
+  const open: OpenRefused = async (locale, refusal) => {
     const s = await setup(locale);
     await ionChecked(s.field('is_full_day'), false);
     await pick(s.field('blocked_from'), '20:00');
     await pick(s.field('blocked_until'), '22:00');
     s.answer(422, refusal);
     return { field: s.field, send: () => click(s.submit()), settle };
-  }, 'blocked_until');
+  };
+
+  // Some hours of a day: the date and both hours paint a refusal, each under its own key.
+  itTellsTheCorrectedFieldApart(['date', 'blocked_from', 'blocked_until'], open, 'blocked_until');
+
+  // A date is already blocked at a time: another time, or the whole day, may be free.
+  itLiftsAReasonAboutBoth([['date', 'blocked_from'], ['date', 'is_full_day'], ['blocked_until', 'blocked_from']], open);
 });
 
 describe('BlockedDateFormModal: Android Back with unsaved changes (hub#1020, BASE-F05)', () => {

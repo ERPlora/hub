@@ -1,19 +1,14 @@
 <script setup lang="ts">
-// The editor of an automation (WORKBOOK «Editor de automatización»; FLOW-F09 to F16, F18; the old
-// module's `erp-flows-editor`). Its head: the name, Active/Paused (or Unfinished: on without the
-// permissions it asks for), the switch, «Try it», «Run now» (saved and on) and «Save», which sends the
-// whole document (`flow.flow.create`, with the draft it comes from, or `flow.flow.update`). Four tabs:
-// Steps — the trigger card, the column of steps (ordered with the finger, `ion-reorder-group`) and the
-// four buttons to add —, Try it, Permissions and History. The server's refusals show next to their
-// step, which opens. «Insert data» opens the one picker with what the last real event brought and
-// what the earlier steps leave, derived from what the editor knows: the catalog or the secrets that come in while it
-// is open show at once, and until the catalog is in it says «Loading…» (hub#969). While something is unsaved,
-// leaving the screen asks first.
+// The editor of an automation (FLOW-F09 to F16, F18): its name, its state, its switch, «Try it», «Run now» (saved and
+// on) and «Save», which sends the whole document, over four tabs: Steps, Try it, Permissions and History. The server's
+// refusals show next to their step, which opens. «Insert data» opens the one picker with what the last real event
+// brought and what the earlier steps leave, derived from what the editor knows: the catalog or the secrets that come in
+// while it is open show at once, and until the catalog is in it says «Loading…». Leaving with something unsaved asks.
 import { InlineFeedback, StatusPill, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonReorderGroup, IonSegment, IonSegmentButton, IonToggle } from '@ionic/vue';
-import { computed, effectScope, type EffectScope, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, effectScope, type EffectScope, nextTick, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useCatalog } from '../composables/useCatalog';
 import { useEventSample } from '../composables/useEventSample';
@@ -21,6 +16,7 @@ import { provideTriggerEvent } from '../composables/useTriggerEvent';
 import { usePhrasing } from '../composables/usePhrasing';
 import { withAdvice } from '../lib/advice';
 import { wording } from '../lib/refusal';
+import { correctedReasons } from '../lib/stepReasons';
 import {
   addMessageStep,
   addStep,
@@ -124,6 +120,9 @@ function say(text: string, run = ''): void {
   problem.value = text;
   stoppedRun.value = run;
 }
+// What was said is about the automation as it was: the first change takes it away. Told by what it holds, since the
+// live automation comes again unchanged after each run, and the notice of that run has to stay.
+watch(() => JSON.stringify(doc.value), () => say(''));
 
 // ── The last real event, for the picker and «Only when…» ──
 const triggerEvent = (): string => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : '');
@@ -201,14 +200,17 @@ function add(kind: Adder): void {
   openStep.value = doc.value.steps.at(-1)?.id ?? null;
 }
 
+const reasons = (): string[] => Object.keys(refusal.fieldErrors.value);
+
 function updateStep(index: number, step: Step): void {
+  const corrected = correctedReasons(reasons(), index, { before: doc.value.steps[index], after: step });
   doc.value = patchStep(doc.value, index, step);
+  // Once the field has said its own change: before it, the words another step still says would pass for this one's.
+  void nextTick(() => corrected.forEach(refusal.changed));
 }
 
 /** A step's reasons name it by its place: once another step takes that place they speak of none on screen. */
-function forgetReasons(about: RegExp): void {
-  for (const key of Object.keys(refusal.fieldErrors.value)) if (about.test(key)) refusal.changed(key);
-}
+const forgetReasons = (about: RegExp): void => reasons().filter((key) => about.test(key)).forEach(refusal.changed);
 
 function remove(index: number): void {
   doc.value = removeStep(doc.value, index);
