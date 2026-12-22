@@ -8,7 +8,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { capture } from './captures';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { screenOf, shown } from './page-on-view';
 import { A } from './stack';
 import { presentedDialog, whenPresented } from './inventory-helpers';
 import { rowAction } from './service-helpers';
@@ -55,11 +55,9 @@ export const QUESTION = /Discard changes\?|¿Descartar los cambios\?/;
 /** No question on screen. */
 export const noQuestion = (page: Page) => expect(page.locator('ion-modal.ep-confirm-dialog:visible')).toHaveCount(0);
 
-/** With no window left, a screen reader finds the screen again: Ionic hides it (`aria-hidden` on the root outlet, the
- *  first one under `ion-app`) while a window is up, and only gives it back when the last window closes. */
+/** With no window left, a screen reader finds the screen again. */
 export async function expectScreenReadable(page: Page, way?: string): Promise<void> {
-  const root = page.locator('ion-app').locator('ion-router-outlet, #ion-view-container-root').first();
-  await expect(root, way).not.toHaveAttribute('aria-hidden', 'true');
+  await expect(screenOf(page), way).not.toHaveAttribute('aria-hidden', 'true');
 }
 
 /** `leave` takes a way out of a window with something typed, and «Discard changes?» comes up (a page's sheet asks with
