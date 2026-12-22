@@ -151,7 +151,7 @@ cierra tocando fuera, con Esc o con el botón atrás del móvil. Dos zonas:
   «Invitación», nota y profesional debajo; botones de descuento, nota, invitación y el selector de
   cantidad (una línea enviada a cocina solo enseña su cantidad, «Comanda N», el regalo y el botón ⊗
   «Anular este artículo»; una pagada con bono, «Ya pagado · <bono>», 0,00 € y solo el botón de quitarla). Pie:
-  la fila «Descuento del tique» si lo hay, «Total», el botón de descuento, la impresora («Imprimir
+  la fila «Descuento de la cuenta» si lo hay, «Total», el botón de descuento, la impresora («Imprimir
   cuenta»), todos de solo icono, y «Cobrar»: el icono del dinero con el importe, que se llama «Cobrar ·
   <importe>». En el cajón del móvil, la barra de arriba y el pie con «Cobrar» se
   quedan siempre a la vista, encima de la barra de pestañas, y lo de en medio (título, chips, pestañas y
@@ -192,7 +192,7 @@ sesión de caja».
 Desplegable del icono de tique de la cuenta: «Aparcar esta cuenta» con su explicación, «Cuentas
 abiertas» y «Toca una cuenta para retomarla.», y una fila por cuenta abierta del negocio (título o
 importe, hora e importe) con su papelera. El importe es el «Total» que enseña la cuenta al abrirla, ya con
-su descuento del tique. Vacía: «No hay cuentas abiertas». Un fallo se pinta encima de las filas. Se cierra
+su descuento de la cuenta. Vacía: «No hay cuentas abiertas». Un fallo se pinta encima de las filas. Se cierra
 tocando fuera, con Esc o con el botón atrás del móvil.
 
 #### Cuenta (precuenta)
@@ -387,7 +387,7 @@ teclado se lee «Marca en el teclado el importe entregado»; si no llega, «Lo e
 (también en el botón, que lo dice al tocarlo). Un
 artículo sin IVA sale marcado «Falta el IVA» y al tocarlo dice «No se puede vender: sin categoría fiscal. Falta
 configurar el IVA.»; uno agotado sale en gris con «Agotado» y al tocarlo dice «… está agotado.». Un rechazo al
-cobrar se lee en la hoja con su frase (p. ej. «Un producto del tique ya no está en el catálogo. Quita la línea y
+cobrar se lee en la hoja con su frase (p. ej. «Un producto de la cuenta ya no está en el catálogo. Quita la línea y
 vuelve a añadirla.») y la cuenta sigue intacta. Si otro dispositivo cambia la cuenta mientras cobras, no se cobra
 nada y la hoja dice «La cuenta ha cambiado mientras se cobraba…»: revisa las líneas y vuelve a pulsar «Cobrar»,
 que cobra lo que hay.
@@ -712,11 +712,11 @@ Actor: empleado, responsable; por encima del máximo, el cajero con la aprobaci�
 Pantalla: Vender, Hace falta una aprobación
 Pasos:
 1. Para una línea, toca su etiqueta de precio («Descuento en la línea»); para toda la cuenta, el botón
-   de etiqueta del pie («Descuento del tique»).
+   de etiqueta del pie («Descuento de la cuenta»).
 2. Marca el porcentaje; en la cuenta puedes cambiar a importe fijo con el botón de la moneda del negocio
    («€», «zł»…).
 3. Pulsa «Aplicar −N %» (o «Aplicar −2,00 €»). «Quitar» lo borra. La línea enseña «−N %» y el pie
-   la fila «Descuento del tique −N %» con lo que el descuento de la cuenta quita, sea porcentaje o
+   la fila «Descuento de la cuenta −N %» con lo que el descuento de la cuenta quita, sea porcentaje o
    importe fijo: un 10 % sobre 8,50 € dice «−0,85 €», nunca «−0,00 €». El de la cuenta se calcula sobre
    las líneas ya con su propio descuento.
 4. Si el descuento pasa del máximo que el negocio deja dar sin autorización, lo da un responsable: quien
@@ -821,7 +821,7 @@ Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19); mientras es
 se le pone o se le quita desde otro sitio (la ventana de su mesa en el plano de sala, otro dispositivo) cambia
 en ella al momento (TABLE-F32).
 Sale: la cuenta sigue abierta con su título; aparcar nunca la anula.
-Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir tiques aparcados»
+Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir aparcar cuentas»
 apagado no hay botón de aparcar en ningún sitio. Si no se puede leer la ficha de su cliente, «No se ha podido
 leer el cliente de la cuenta. Vuelve a elegirlo si la venta lo necesita.» y la cuenta sigue como estaba.
 Implicados: CUSTOMER-F19, TABLE-F11, TABLE-F33
@@ -1041,7 +1041,7 @@ Pasos:
    la cuenta nueva nace vacía.
 Entra: la cuenta y las líneas que se mueven.
 Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta). La
-nueva nace con el mismo porcentaje de «Descuento del tique» que la original, también si nace vacía, y
+nueva nace con el mismo porcentaje de «Descuento de la cuenta» que la original, también si nace vacía, y
 las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
 a lo que lleva cada una. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
@@ -1059,7 +1059,7 @@ Pasos:
 Entra: las dos cuentas.
 Sale: una sola cuenta; las líneas se mueven sin volver a crearlas, así que lo ya enviado a cocina no
 se envía otra vez. Juntar no cambia lo que se debe: la que queda suma lo que debían las dos. Si las dos
-tenían el mismo «Descuento del tique», sigue en el pie de la que queda; si no, el porcentaje de cada una
+tenían el mismo «Descuento de la cuenta», sigue en el pie de la que queda; si no, el porcentaje de cada una
 pasa a sus propias líneas, sumado al que ya tuviera la línea (un 10 % sobre una línea con −10 % la deja
 en −19 %), y el de una nunca rebaja las líneas de la otra. Los importes fijos se suman, y lo que
 autorizó un responsable no se vuelve a pedir al cobrar. Una línea que así queda con más descuento que el
@@ -1422,7 +1422,7 @@ Pasos:
 2. Cambia lo que necesites: «Permitir efectivo», «Permitir tarjeta», «Permitir transferencia»,
    «Mostrar productos en el TPV», «Mostrar servicios en el TPV», «Exigir cliente en cada venta»,
    «Permitir descuentos», «Descuento máximo que puede aplicar solo quien cobra, por descuento (%)»,
-   «Permitir tiques aparcados», «Precios con IVA incluido», «Emitir factura si el cliente tiene NIF»,
+   «Permitir aparcar cuentas», «Precios con IVA incluido», «Emitir factura si el cliente tiene NIF»,
    «Documento por defecto» («Tique» o «Factura»), «Cabecera del recibo» (se añade bajo el nombre, el NIF
    y el domicilio del emisor; sin emisor todavía, la primera línea es el nombre y el resto la
    dirección), «Pie del recibo», «Imagen de pie (URL)», «URL del QR promocional», «Texto del QR

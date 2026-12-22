@@ -28,7 +28,7 @@
   </div>
   <hr class="rule-strong">
   {% if invoice %}<div class="center title">{% translate "INVOICE" context "receipt" %}</div>{% endif %}
-  <div>{% if invoice %}{% translate "Invoice:" context "receipt" %}{% else %}{% translate "Ticket:" context "receipt" %}{% endif %} <span class="number">{{ paper.receipt_id }}</span></div>
+  <div>{% if invoice %}{% translate "Invoice:" context "receipt" %}{% else %}{% translate "Receipt:" context "receipt" %}{% endif %} <span class="number">{{ paper.receipt_id }}</span></div>
   <div>{% translate "Date:" context "receipt" %} {{ paper.date }}</div>
   {% if paper.cashier %}<div class="wrap">{% translate "Cashier:" context "receipt" %} {{ paper.cashier }}</div>{% endif %}
   {% if paper.customer_name %}<div class="wrap">{% translate "Customer:" context "receipt" %} {{ paper.customer_name }}</div>{% endif %}

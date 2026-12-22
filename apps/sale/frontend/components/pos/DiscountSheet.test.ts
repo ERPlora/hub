@@ -1,4 +1,4 @@
-// The discount sheet (SALE-F14): «Ticket discount» or «Discount on <item>»; a percentage on the keypad
+// The discount sheet (SALE-F14): «Check discount» or «Discount on <item>»; a percentage on the keypad
 // (the ticket can switch to a fixed amount with the currency button), «Apply −N %» / «Apply −<amount>»
 // and «Remove». It hands the discount up; the page picks the door (the manager's above the cap) and a
 // refusal is read in the sheet.
@@ -43,9 +43,9 @@ describe('DiscountSheet: a discount typed and not applied asks before the sheet 
 });
 
 describe('DiscountSheet: the ticket', () => {
-  it('is «Ticket discount», in percent, with «%» and the currency to choose', async () => {
+  it('is «Check discount», in percent, with «%» and the currency to choose', async () => {
     const m = await setup({}, 'es');
-    expect(m.find('pos-discount-title').text()).toBe('Descuento del tique');
+    expect(m.find('pos-discount-title').text()).toBe('Descuento de la cuenta');
     const options = m.find('pos-discount-mode').findAll('ion-segment-button').map((b) => (b.element as HTMLElement & { value?: string }).value);
     expect(options).toEqual(['percent', 'amount']);
     expect(m.find('pos-discount-mode').findAll('ion-label').map((l) => l.element.innerHTML.trim())).toEqual(['%', '€']);
