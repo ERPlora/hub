@@ -28,6 +28,7 @@ import { useRouter } from 'vue-router';
 
 import ConversationPanel from '../components/ConversationPanel.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { formatMessageTime } from '../lib/format';
@@ -113,9 +114,9 @@ const actions = computed<DataTableAction<ConversationOut>[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
-  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, cell: 'contact', format: (_, row) => row.display_name, exportKey: 'display_name' },
+  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, cell: 'contact', format: (_, row) => formatPhone(row.display_name), exportKey: 'display_name' },
   // The number only for whoever sees the customers' contact details, and never sorted: the order would tell it.
-  ...(seesContact.value ? [{ key: 'phone', label: t('whatsapp_inbox.inbox.columns.phone'), priority: 6 }] : []),
+  ...(seesContact.value ? [{ key: 'phone', label: t('whatsapp_inbox.inbox.columns.phone'), priority: 6, format: (_: unknown, row: ConversationOut) => formatPhone(row.phone) }] : []),
   {
     key: 'status',
     label: t('whatsapp_inbox.inbox.columns.status'),
@@ -259,7 +260,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
             <span
               class="wa-inbox__display"
               data-testid="whatsapp-inbox-name"
-            >{{ row.display_name }}</span>
+            >{{ formatPhone(row.display_name) }}</span>
             <StatusPill
               v-if="row.flagged"
               tone="warning"

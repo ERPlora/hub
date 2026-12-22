@@ -73,11 +73,11 @@ its row, confirm it, complete it, mark it as a no-show, cancel it or delete it. 
 the ones in your diary.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:10137de26b8c -->
+<!-- from WORKBOOK.md sha256:bcbd648782bf -->
 A table of 50 rows per page with a search box ("Search customer or phone…"; to whoever does not see
 the customers' contact details, "Search customer, service…", which does not look at the phone or the email)
 and filters by column behind the filter button of the bar: No., Customer, Service,
-Professional, Date (one day) and Status. Columns: **Customer** (with her phone, if whoever looks sees the
+Professional, Date (one day) and Status. Columns: **Customer** (with her phone, written as in Customers, "+34 611 222 333", if whoever looks sees the
 customers' contact details), **No.** (`APT-…`), **Service**, **Professional**, **Date**, **Time**, **Status** and **Booked** (when she asked for it).
 Most recent first; sorted by column. It is the same table on a phone: the customer shows and, if they fit, the date
 and the time; the rest shows when the row opens with its arrow. A row's actions name it by its number and its customer

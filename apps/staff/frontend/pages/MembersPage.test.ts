@@ -122,6 +122,13 @@ describe('MembersPage: the live directory', () => {
     expect(s.cells(1).slice(0, 5)).toEqual(['Bea Ruiz', '—', '—', 'Inactive', '—']);
   });
 
+  it('writes the phone with its digits grouped, as Customers does, and a dash for none', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    const phone = s.prop<Array<{ key: string; format?: (value: unknown) => string }>>('columns').find((c) => c.key === 'phone');
+    expect(['+34600111222', '600', '', null].map((value) => phone?.format?.(value))).toEqual(['+34 600 111 222', '600', '—', '—']);
+  });
+
   it('on a phone, the name and the status, with or without row buttons; the rest waits under the row', async () => {
     layOutPhone();
     const s = await setup({ session: MANAGER });

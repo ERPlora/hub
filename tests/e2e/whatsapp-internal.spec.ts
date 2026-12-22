@@ -11,6 +11,7 @@
 // The final screen in three sizes. What it creates is deleted after the file.
 import { expect, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { shot } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -70,7 +71,7 @@ function channel(status: 'not_connected' | 'connected') {
   };
 }
 
-const rowOf = (page: Page, phone: string) => shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone });
+const rowOf = (page: Page, phone: string) => shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) });
 const panel = (page: Page) => shown(page).locator('[data-testid=whatsapp-inbox-detail]');
 const bubbles = (page: Page, side: 'inbound' | 'outbound') => panel(page).locator(`[data-testid=whatsapp-inbox-message][data-side=${side}]`);
 
