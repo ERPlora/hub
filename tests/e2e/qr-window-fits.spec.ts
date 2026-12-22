@@ -13,7 +13,10 @@ import { cutTexts, inRoboto } from './text-cut';
 
 const turnedOn: string[] = [];
 
-test.afterEach(async ({ context }) => turnOffTurnedOn(context, A, turnedOn.splice(0)));
+test.afterEach(async ({ context }) => {
+  await turnOffTurnedOn(context, A, turnedOn);
+  turnedOn.length = 0;
+});
 
 for (const width of [1440, 820, 375, 320]) {
   test(`WEBSITE-F09: every button of «Share and QR» is inside its window at ${width}`, async ({ page, context }) => {

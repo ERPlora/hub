@@ -40,7 +40,8 @@ test.beforeEach(async ({ page, context }) => {
 });
 test.afterEach(async ({ context }) => {
   await keep(context, before);
-  await turnOffTurnedOn(context, A, turnedOn.splice(0));
+  await turnOffTurnedOn(context, A, turnedOn);
+  turnedOn.length = 0;
 });
 
 for (const language of ['es', 'en'] as const) {
