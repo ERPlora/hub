@@ -21,10 +21,9 @@ import { login } from './login';
 import { horizontalOverflow, shown, testid } from './page-on-view';
 import { cleanUp, editServiceForm, named, post, rowAction } from './service-helpers';
 import { noQuestion } from './unsaved-back-helpers';
-import { THREE_SIZES } from './screen';
+import { androidTablet as tabletWithAndroid, THREE_SIZES } from './screen';
 import { A } from './stack';
 
-const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36';
 const TABLET = { width: 820, height: 1180 };
 const RUN = stamp();
 const FOLDER = `E2E picker ${RUN}`;
@@ -33,7 +32,7 @@ const DEVICE_HINT = /Opens full screen\. Use Back to return without choosing\.|S
 
 /** A tablet with Android: the explorer of `showOpenFilePicker` answers with `notes.txt` and says what it was asked. */
 async function androidTablet(browser: Browser, viewport = TABLET): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ userAgent: ANDROID, hasTouch: true, viewport });
+  const context = await tabletWithAndroid(browser, viewport);
   await context.addInitScript(() => {
     Object.assign(window, {
       showOpenFilePicker: (options: unknown) => {
