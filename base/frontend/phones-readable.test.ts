@@ -13,8 +13,9 @@ import { NO_CLOCK } from '../../vitest.load';
 
 const WRITE_IT_GROUPED = 'write the phone with formatPhone of base/frontend/lib/phone-display.ts';
 
-/** What holds a phone: `phone`, `customer_phone`, `phone_number`, `guestPhone`. */
-const PHONE = /^(?:\w+_)?phone(?:_number)?$|^[a-z]\w*Phone$/;
+/** What holds a phone: `phone`, `customer_phone`, `phone_number`, `guestPhone`, and the `contact_point` of a consent
+ *  (a phone for WhatsApp and SMS, an email otherwise, which `formatPhone` leaves as it is). */
+const PHONE = /^(?:\w+_)?phone(?:_number)?$|^[a-z]\w*Phone$|^contact_point$/;
 /** A window's refusals by field (`fieldErrors.phone`): the words of a refusal, not a phone. */
 const REFUSALS = /errors$/i;
 /** The bound props a person reads. */
@@ -133,6 +134,11 @@ describe('what the guardrail catches', () => {
     expect(code("const field = [t('phone'), dash(r.phone)];")).toEqual([1]);
     expect(code("t('erase', { phone });")).toEqual([1]);
     expect(code("t('connected', { number: label(out.phone_number, out.display_name) });")).toEqual([1]);
+  });
+
+  it('the address a consent was given for, which for WhatsApp and SMS is a phone', () => {
+    expect(template('<span>{{ when(row.occurred_at, row.contact_point) }}</span>')).toEqual([2]);
+    expect(template('<span>{{ when(row.occurred_at, formatPhone(row.contact_point)) }}</span>')).toEqual([]);
   });
 
   it('not a phone written with its digits grouped', () => {
