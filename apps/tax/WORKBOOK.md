@@ -107,9 +107,9 @@ botón.
 Aquí están las categorías fiscales a las que apuntan tus productos, tus servicios y tus menús: su clave, que no cambia
 nunca, su nombre y el tipo que se cobra hoy en tu país («21,00 %», «Exenta»…). Las de origen «Sistema» vienen de
 fábrica; las «Propia» las creas tú con **+**, y en su fila corriges su nombre con «Editar» o la retiras con
-«Desactivar». De entrada salen las activas, y el filtro Estado enseña las desactivadas. Busca por clave o por nombre, o
-filtra por columna. Mientras tu país no tenga ningún tipo vigente, arriba sale el aviso «Tus impuestos» para quien
-puede gestionarlos.
+«Desactivar». De entrada salen las activas, y el filtro Estado enseña las desactivadas; al recargar o abrir el enlace
+sigue el estado elegido. Busca por clave o por nombre, o filtra por columna. Mientras tu país no tenga ningún tipo
+vigente, arriba sale el aviso «Tus impuestos» para quien puede gestionarlos.
 
 #### Detalle
 Tabla con Nombre, Clave, Descripción, Origen («Sistema» o «Propia»), Activa y el tipo vigente en el
@@ -128,7 +128,7 @@ Aquí está el tipo de cada categoría en cada país o región y desde qué día
 exenta, no sujeta o con inversión del sujeto pasivo. Un recargo de equivalencia sale justo debajo de su regla. Con **+**
 creas una regla. Una regla no se edita: para cambiar un tipo, en su fila pulsa «Poner fecha de fin» y crea la nueva
 desde el día siguiente; «Desactivar» la deja de aplicar. De entrada salen las activas, y el filtro Estado enseña las
-desactivadas.
+desactivadas; al recargar o abrir el enlace sigue el estado elegido.
 
 #### Detalle
 Tabla con Categoría (su nombre), País, Región, %, Tipo, Calificación (con la causa de exención si la hay), Vigente
@@ -218,7 +218,8 @@ Pantalla: Categorías
 Pasos:
 1. Abre **Impuestos**, en la pestaña **Categorías**.
 2. Busca por clave o nombre, o filtra por Origen («Sistema» o «Propia»); con Estado «Desactivadas» (o «Todas») salen
-   las propias que se retiraron.
+   las propias que se retiraron. El estado elegido va en la dirección, como la búsqueda y los filtros: al recargar,
+   volver atrás o abrir el enlace, la lista sale igual.
 3. Lee la Clave: es lo que guardan los productos y los servicios y no cambia nunca; el Nombre es solo
    una etiqueta. La columna del tipo dice qué se cobra hoy en el país del negocio.
 Entra: nada; lee las categorías y las reglas vigentes hoy.
@@ -253,7 +254,9 @@ Pantalla: Reglas
 Pasos:
 1. Abre **Impuestos**, en la pestaña **Reglas**: salen las activas.
 2. Busca por categoría o país, o filtra por País, Región, Categoría, Tipo o Calificación.
-3. Elige Estado «Desactivadas» (o «Todas») para ver las desactivadas; su fila ofrece «Reactivar».
+3. Elige Estado «Desactivadas» (o «Todas») para ver las desactivadas; su fila ofrece «Reactivar». El estado
+   elegido va en la dirección, como la búsqueda y los filtros: al recargar, volver atrás o abrir el enlace, la lista
+   sale igual.
 4. Reconoce un componente (recargo) porque sale justo debajo de su regla raíz.
 Entra: nada; lee las reglas del negocio.
 Sale: nada (solo lectura).
