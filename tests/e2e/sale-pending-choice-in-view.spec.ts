@@ -13,7 +13,6 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { post } from './service-helpers';
-import { A } from './stack';
 
 const RUN = stamp();
 const SKU = `E2E-SPV-${RUN}`;
