@@ -259,6 +259,8 @@
       "customer": "Customer",
       "customerError": "The table is seated, but the customer could not be put on its check.",
       "reservation": "Reservation",
+      "whoseParty": "Whose party is it?",
+      "walkIn": "No reservation",
       "actions": {
         "label": "Table options",
         "transfer": "Transfer",

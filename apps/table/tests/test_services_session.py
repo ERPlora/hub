@@ -212,6 +212,20 @@ def test_a_party_seated_hours_before_a_reservation_does_not_spend_it(room):
     assert hold.status == "held"
 
 
+def test_a_walk_in_at_a_reserved_table_leaves_the_reservation_waiting_for_its_party(room):
+    # TABLE-F28: the plan says the party has no reservation. Ana's keeps the table, Reserved again once they leave;
+    # a table set aside by hand is for whoever sits.
+    ana = make_customer("Ana García", phone="+34600111222")
+    table = make_table("6", zone=room, capacity=6)
+    hers = make_hold(table, starts_in=-50, ref=str(uuid.uuid7()), source="reservation", party_size=2, customer_id=ana.id)
+    by_hand = make_hold(table, starts_in=20, ref="pedro", label="Pedro")
+    session = seat(table, walk_in=True)
+    assert (session.guests_count, session.customer_id) == (6, None)
+    assert [Hold.objects.get(pk=row.pk).status for row in (hers, by_hand)] == ["held", "consumed"]
+    run("table.session.close", {"id": str(session.id)})
+    assert status(table) == "reserved"
+
+
 def test_an_open_check_is_brought_to_a_table_and_takes_its_title(room):
     bar = open_check("Ana — bar")
     table = make_table("4", zone=room)

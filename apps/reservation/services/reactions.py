@@ -1,4 +1,5 @@
-"""The platform's reactions to Customers (RESERVATION-F21, F22): a card merged into another and a customer erased."""
+"""The platform's reactions to Customers (RESERVATION-F21, F22), a card merged into another and a customer erased, and
+to Tables (RESERVATION-F11), a reservation's party seated from the floor plan."""
 
 from django.utils import timezone
 from live.context import OperationContext
@@ -11,7 +12,11 @@ from apps.reservation import events
 from apps.reservation.models import Reservation, WaitlistEntry
 from apps.reservation.queries.reads import SYSTEM
 from apps.reservation.schemas.fields import ChangedOut
-from apps.reservation.schemas.reactions import CustomerEventIn, MergedIn
+from apps.reservation.schemas.reactions import CustomerEventIn, MergedIn, SessionOpenedIn
+from apps.reservation.services.lifecycle import step
+from apps.reservation.services.other_apps import status_changed
+from apps.reservation.services.writes import S
+from apps.table.models import Hold
 
 
 @operation(
@@ -118,3 +123,33 @@ def erase_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     if changed:
         record_event(ctx, events.CUSTOMER_ERASED, {"id": str(data.id)})
     return {"changed": changed}
+
+
+@operation(
+    "reservation.reservation.mark_seated",
+    kind="command",
+    permission=SYSTEM,
+    input=SessionOpenedIn,
+    output=ChangedOut,
+    ai={
+        "description": "Platform reaction to table.session.opened: the reservation whose party the floor plan seated is "
+        "marked Seated with the table's check, once (one seated from the book already is).",
+        "risk": "normal",
+    },
+)
+def mark_seated(ctx: OperationContext, data: SessionOpenedIn) -> dict:
+    if data.id is None or data.reservation_id is None:
+        return {"changed": 0}
+    # Only a check that spent the reservation's own hold is its party's: named elsewhere, Tables spent nothing.
+    spent = Hold.objects.filter(source=Hold.Source.RESERVATION, source_ref=str(data.reservation_id), spent_by_id=data.id)
+    waiting = Reservation.objects.select_for_update().filter(
+        pk=data.reservation_id, status__in=(S.PENDING, S.CONFIRMED), is_deleted=False
+    )
+    reservation = waiting.first() if spent.exists() else None
+    if reservation is None:
+        return {"changed": 0}
+    previous = step(ctx, reservation, S.SEATED)
+    reservation.table_session_id = data.id
+    reservation.save()
+    status_changed(ctx, reservation, previous)
+    return {"changed": 1}

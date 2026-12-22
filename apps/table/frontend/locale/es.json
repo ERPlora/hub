@@ -259,6 +259,8 @@
       "customer": "Cliente",
       "customerError": "La mesa está sentada, pero no se pudo poner el cliente en su cuenta.",
       "reservation": "Reserva",
+      "whoseParty": "¿De quién es el grupo?",
+      "walkIn": "Sin reserva",
       "actions": {
         "label": "Opciones de mesa",
         "transfer": "Transferir",

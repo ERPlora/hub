@@ -83,7 +83,7 @@ export const STATUS_TONE: Readonly<Record<TableStatus, StatusPillTone>> = Object
 });
 
 /** Whose reservation a table paints: its name, or «Deleted customer» once her data was erased (F31). */
-export function holdName(hold: HoldShownOut | null | undefined, erased: string): string {
+export function holdName(hold: Pick<HoldShownOut, 'label' | 'erased'> | null | undefined, erased: string): string {
   if (!hold) return '';
   return hold.label || (hold.erased ? erased : '');
 }
