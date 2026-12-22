@@ -188,12 +188,13 @@ const seatCommand = useCommand('reservation.reservation.seat');
 const completeCommand = useCommand('reservation.reservation.complete');
 
 async function quickStep(action: 'confirm' | 'seat' | 'complete', row: ReservationOut): Promise<void> {
-  const command = { confirm: confirmCommand, seat: seatCommand, complete: completeCommand }[action];
   try {
-    const done = await command.run({ id: row.id });
-    if (action === 'seat') {
+    if (action === 'confirm') await confirmCommand.run({ id: row.id });
+    else if (action === 'complete') await completeCommand.run({ id: row.id });
+    else {
+      const done = await seatCommand.run({ id: row.id });
       toastSuccess(
-        done.table_session_id
+        done.check_open
           ? t('reservation.outcome.seated', { guest: guestOf(done), table: done.table_label })
           : t('reservation.outcome.seatedNoTable', { guest: guestOf(done) }),
       );

@@ -18,11 +18,17 @@ from apps.reservation.queries.business import business_now, starts_at
 from apps.reservation.queries.gate import in_service
 from apps.reservation.queries.reservations import unconfirmed
 from apps.reservation.schemas.fields import DeletedOut, NoIn
-from apps.reservation.schemas.reservations import CancelIn, ReleasedOut, ReservationOut, ReservationRefIn
+from apps.reservation.schemas.reservations import (
+    CancelIn,
+    ReleasedOut,
+    ReservationOut,
+    ReservationRefIn,
+    ReservationSeatedOut,
+)
 from apps.reservation.services.gate import lock_book, refuse
 from apps.reservation.services.other_apps import status_changed, sync_hold
 from apps.reservation.services.reservations import _loaded, _named
-from apps.reservation.services.seating import seat_at_table
+from apps.reservation.services.seating import check_is_open, seat_at_table
 from apps.reservation.services.writes import S, _stamp
 from apps.table.models import Table
 from apps.table.queries import floor
@@ -134,7 +140,7 @@ def confirm_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="reservation.change_reservation",
     input=ReservationRefIn,
-    output=ReservationOut,
+    output=ReservationSeatedOut,
     expose_api=True,
     ai={
         "asks": {
@@ -149,8 +155,9 @@ def confirm_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
         },
         "description": "Seats a pending or confirmed reservation when the party arrives (by id, or by its guest and "
         "day). If its table is free, the party is seated there in Tables with its guests and customer: the table's "
-        "check opens in Sales. A table that is taken is refused (free it or move the reservation first), unless "
-        "this party was already seated at it from the floor plan: then only the reservation is marked.",
+        "check opens in Sales. A table that is taken is refused (free it or move the reservation first). "
+        "When this party was already seated from the floor plan, even if it has paid and left, only the reservation "
+        "is marked and no check opens.",
         "risk": "normal",
         "check": "reservation.reservation.named",
         # Done at the door by whoever receives the party, never by an automation (FLOW-F12).
@@ -164,7 +171,7 @@ def seat_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
         reservation.table_session_id = seat_at_table(ctx, reservation)
     reservation.save()
     status_changed(ctx, reservation, previous)
-    return _loaded(ctx, reservation)
+    return {**_loaded(ctx, reservation), "check_open": check_is_open(reservation)}
 
 
 @operation(
