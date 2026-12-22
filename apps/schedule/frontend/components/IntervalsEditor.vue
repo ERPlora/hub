@@ -3,9 +3,9 @@
 // override as in the old screen: one line per interval — «Opens», «Closes» (time fields: they hold
 // `HH:MM`) and «Remove interval» (44 px, never the last line) —, «+ Add interval» and the hint. The
 // server judges overlaps, empty intervals and the 12-line cap: its refusal goes under the lines.
+import { OpenHours } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 
-import OpenHours from '../../../../base/frontend/components/OpenHours.vue';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import type { IntervalRow } from '../lib/intervals';
 

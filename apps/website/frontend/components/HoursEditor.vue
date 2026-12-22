@@ -3,10 +3,10 @@
 // the week, Monday first; each day open or closed, and an open day with up to three intervals (opens, closes; a
 // closing time earlier than the opening one runs past midnight). `v-model` is the whole week; every change emits a
 // new one (lib/hours).
+import { OpenHours } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonNote, IonToggle } from '@ionic/vue';
 
-import OpenHours from '../../../../base/frontend/components/OpenHours.vue';
 import { useT } from '../composables/useT';
 import { addInterval, MAX_INTERVALS, removeInterval, setOpen, setTime } from '../lib/hours';
 import type { Day, DayHours, Interval } from '../operations';

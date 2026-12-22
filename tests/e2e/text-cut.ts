@@ -30,16 +30,20 @@
 //   chosen. Wider than its field, it is cut if the field draws no «…», and with it too while the field leaves its text
 //   less than 10 rem: a field squeezed beside another, not a longer name in one with a row of its own on the narrowest
 //   phone.
+// - A button out of its row (button-out.ts).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import type { BrowserContext, Frame, Page } from '@playwright/test';
 
+import { buttonsOut } from './button-out';
+
 export interface CutText {
-  kind: 'cut' | 'ellipsis' | 'split-word';
+  kind: 'cut' | 'ellipsis' | 'split-word' | 'out';
   /** The box that cuts it (or the block that splits the word), through the web components that hold it. */
   box: string;
-  /** The text as written, whole (the word, or the figure with its unit, for a split one). */
+  /** The text as written, whole (the word, or the figure with its unit, for a split one); of a button out of its row,
+   *  its name. */
   text: string;
 }
 
@@ -82,7 +86,8 @@ export async function inRoboto(page: Page | Frame): Promise<boolean> {
  *  only the texts inside the first element that matches it; none there fails. Measured once its fonts have loaded. */
 export async function cutTexts(page: Page | Frame, whole = '', within = ''): Promise<CutText[]> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  return page.evaluate(scan, { whole, within });
+  const cuts = await page.evaluate(scan, { whole, within });
+  return [...cuts, ...(await buttonsOut(page, within)).map((button) => ({ kind: 'out' as const, ...button }))];
 }
 
 /** Runs in the page: it can only use what it declares. */
