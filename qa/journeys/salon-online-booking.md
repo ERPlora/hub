@@ -14,7 +14,7 @@ Para qué: que las clientas reserven solas desde el móvil y que el salón confi
 ## Recorrido
 
 1. BASE-F134, ONLINE_BOOKING-F07 — el logo del salón, en los datos del negocio, y la página de reservas del salón, con la confirmación automática apagada: las reservas de las clientas llegan pendientes.
-2. ONLINE_BOOKING-F01 — la clienta reserva un corte desde su móvil; otras clientas reservan también, para los pasos siguientes.
+2. ONLINE_BOOKING-F01, APPOINTMENT-F28 — la clienta reserva un corte desde su móvil y la tableta del mostrador, con la app de ERPlora, lo avisa; otras clientas reservan también, para los pasos siguientes.
 3. ONLINE_BOOKING-F10 — la clienta vuelve a ver su reserva con su enlace.
 4. ONLINE_BOOKING-F08 — en el salón, la reserva nueva, buscada por el móvil de la clienta: el responsable la ve con su teléfono.
 5. ONLINE_BOOKING-F02 — la reserva, confirmada.

@@ -6,7 +6,8 @@
 // use. Each read also says whether the business blocked the conversation, which a refused message says too, and, with
 // the email's key only, whether the customer gets the team's answers by email. A message with an email that already has its conversation goes in
 // it, but the page gets nothing of it: its link goes to that email. A key the browser kept that opens nothing any more
-// (its email confirmed, or written without a key) says the link to continue is in the email.
+// (its email confirmed, or written without a key) says the link to continue is in the email; an email's link that opens
+// nothing, as its conversation was erased, says what the Hub says, also where the browser kept it.
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { onScopeDispose, shallowRef, watch } from 'vue';
 
@@ -83,7 +84,7 @@ function useThread(api: ApiClient, keys: ConversationKey, keptKeyLost: () => str
   let inFlight = 0;
 
   function forget(error: ApiError): void {
-    lost.value = keys.unproven() ? error.message : keptKeyLost();
+    lost.value = keys.fromLink() ? error.message : keptKeyLost();
     keys.forget();
     thread.value = EMPTY;
     said.forget();

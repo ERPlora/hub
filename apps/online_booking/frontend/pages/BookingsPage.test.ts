@@ -75,7 +75,7 @@ describe('BookingsPage', () => {
     ]);
     const first = s.cells(0);
     expect(first).toEqual([
-      expect.stringMatching(/Lucía Pérez\s*\+34600111222/),
+      expect.stringMatching(/Lucía Pérez\s*\+34 600 111 222/),
       'APT-20300305-0001',
       'Haircut',
       'Ana López',

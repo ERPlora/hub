@@ -83,6 +83,12 @@ test('CHAT-F06: a customer writes with their email, unconfirmed, and the message
   await emailField(page).fill('lucia.cliente.example');
   await sendButton(page).click();
   await expect(chatPage(page).getByTestId('chat-start')).toContainText('Escribe una dirección de correo válida.');
+  // Without the domain's dot the browser takes it and the server refuses it: the same words.
+  await emailField(page).fill('lucia@gmail');
+  await expect(chatPage(page).getByTestId('chat-start')).not.toContainText('Escribe una dirección de correo válida.');
+  await sendButton(page).click();
+  await expect(chatPage(page).getByTestId('chat-start')).toContainText('Escribe una dirección de correo válida.');
+  await expect(composerBox(page)).toHaveValue(FIRST);
   await expect(messagesBy(page, 'customer')).toHaveCount(0);
   await atEachSize(page, 'start-refused', () => expect(chatPage(page).getByTestId('chat-start')).toContainText('Escribe una dirección de correo válida.'));
 

@@ -73,6 +73,9 @@ describe('MergePanel', () => {
     await s.click('customer-merge-submit');
     expect(s.wrapper.get('[data-testid="customer-merge-error"]').text()).toContain('This customer is no longer available.');
     expect(s.wrapper.emitted('done')).toBeUndefined();
+    // Back to choosing another card: it was about the one left.
+    await s.click('customer-merge-change');
+    expect(s.wrapper.find('[data-testid="customer-merge-error"]').exists()).toBe(false);
   });
 
   it('speaks Spanish', async () => {

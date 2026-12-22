@@ -98,11 +98,12 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bf40e32ffcd4 -->
+<!-- from WORKBOOK.md sha256:2d773d7a2fdb -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
-status**, the **N to confirm** notice when there are pending bookings made by customers, and the
-**List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
-professional**, also **Day · Week**.
+status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
+confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
+Repeating** switch (on a phone, icons only). In **List** and in **By professional**, also **Day · Week**. The day,
+the view and **Day · Week** go in the address too.
 
 - **List**: columns Time, No., Customer, Service, Professional and Status, the search "Search customer,
   service…" (it also searches the number and the professional) and, on each row, **Charge, Edit, Confirm, Start, Complete, No-show, Cancel, History and
@@ -656,7 +657,7 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:85f107cb5f6d -->
+<!-- from WORKBOOK.md sha256:820e799c904f -->
 Status: done
 Actor: manager, assistant
 Screen: Agenda (By professional), assistant
@@ -676,6 +677,8 @@ Steps:
 3. From that moment nobody can book in that slot; without a professional, it blocks the whole business. An
    all-day block covers those whole days, in the booking and in the free times.
 4. The "By professional" agenda of the day paints it striped in its column (or in all of them, if it is the business's).
+   Two blocks that fall together in a column (the business's and the professional's, for example) share it, side by
+   side, like two appointments at the same time.
 5. Tapping a painted block opens it in **Blocked time** to change it (**Save changes**) or remove it with its
    remove icon. A one-off asks for confirmation before removing it and does not become a repeating one. One that
    repeats first asks **This one only** or **This and the following ones**: what comes before that day stays as
@@ -767,7 +770,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:b192b748fa03 -->
+<!-- from WORKBOOK.md sha256:a3616adc6f99 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -784,8 +787,8 @@ settings could not be saved." above "Save" does not repeat it; a calendar that e
 calendar has to end after it starts.", under the end hour (under the start hour if only that one was
 changed), which goes when either of them is corrected. As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
-corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
-try.
+corrected; both come back if the next try is refused too. A refusal that names no field goes with the first
+change.
 Involved: APPOINTMENT-F17, ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 See a customer's appointments on their card

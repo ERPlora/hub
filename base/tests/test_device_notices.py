@@ -37,6 +37,23 @@ def test_a_row_is_told_with_its_texts_filled_in_and_its_empty_parts_left_out():
     }
 
 
+def test_whoever_is_known_only_by_her_phone_is_told_with_its_digits_grouped():
+    """The phone reads as in every screen; the screen a tap opens keeps the row's own data."""
+    notice = DeviceNotice(
+        key="wrote",
+        operation="things.message.list",
+        title=("Message · {customer}",),
+        body=("{customer}", "{service}"),
+        route="/things?customer={customer}",
+        permission="things.view",
+    )
+
+    told = home.device_notices.told("things.wrote", "things", notice, booking(7, "2026-10-23T08:00:00", "+34600111222"))
+
+    assert (told["title"], told["body"]) == ("Message · +34 600 111 222", "+34 600 111 222")
+    assert told["route"] == "/things?customer=+34600111222"
+
+
 def test_the_title_is_the_first_whose_fields_are_all_filled():
     told = home.device_notices.told("things.booked", "things", BOOKED, booking(7, "2026-10-23T08:00:00", customer=" "))
 

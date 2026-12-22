@@ -3,7 +3,7 @@
 // (`invoice.quote_numbering.get`, live), the format chosen as an invoice series' is, and the number the next quote will carry.
 // Save stays grey until something changes; it runs `invoice.quote_numbering.update`, which numbers the quotes made
 // from now on, says the next number and closes. A refusal stays in the window, under its field when it is one.
-import { FormModal, type FormModalError, InlineFeedback } from '@erplora/ui/components';
+import { FormModal, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
@@ -42,10 +42,7 @@ const written = () => [prefix.value.trim(), format.value.trim()];
 const canDismiss = useUnsavedForm('quote-numbering', written, kept);
 const changed = computed(() => JSON.stringify(written()) !== JSON.stringify(kept()));
 const ready = computed(() => !!numbering.data.value && changed.value && prefix.value.trim() !== '');
-const error = computed<FormModalError | null>(() => {
-  const unread = numbering.error.value ? { message: t('invoice.quotes.numbering.loadError') } : null;
-  return refusal(command.error.value, t('invoice.quotes.numbering.failed')) ?? unread;
-});
+const error = computed(() => refusal(command.error.value, t('invoice.quotes.numbering.failed')));
 
 async function save(): Promise<void> {
   if (!ready.value || command.pending.value) return;
@@ -75,6 +72,13 @@ async function save(): Promise<void> {
   >
     <template #default="{ fieldErrors }">
       <div class="ep-form-fields">
+        <InlineFeedback
+          v-if="numbering.error.value"
+          tone="danger"
+          data-testid="quote-numbering-load-error"
+        >
+          {{ $t('invoice.quotes.numbering.loadError') }}
+        </InlineFeedback>
         <ion-input
           data-testid="quote-numbering-prefix"
           name="prefix"

@@ -635,7 +635,8 @@ Pasos:
 3. Toca la ficha: el botón pasa a enseñar su nombre y la venta recibe una COPIA de sus datos
    fiscales (nombre, NIF, dirección y país).
 4. **Quitar cliente** deja la venta sin cliente. Al cobrar, aparcar, dejar en la mesa o eliminar la
-   cuenta, Venta suelta el cliente y quita su enlace al pedido (CUSTOMER-F19).
+   cuenta, Venta suelta el cliente y quita su enlace al pedido (CUSTOMER-F19). Si la cuenta se cobra o se
+   cierra en otro dispositivo, Venta también lo suelta: la venta nueva empieza sin cliente (SALE-F17).
 5. Al recargar, recuperar una cuenta aparcada o retomar una mesa, la cuenta vuelve con su cliente:
    Venta pregunta a Clientes qué cliente tiene ese pedido.
 Entra: la búsqueda y, al elegir, la ficha completa (CUSTOMER-F30).
@@ -960,8 +961,8 @@ de quien va a comer un plato no es un dato de la ficha: la marca en la línea de
 Si falla: sin el permiso en vigor no se guarda nada: «Registra antes su permiso para guardar datos de
 salud.». Una prueba con fecha futura: «Esta fecha está en el futuro.»; un resultado sin fecha: «Pon la
 fecha de la prueba.», cada uno debajo de su campo: se quita en cuanto se corrige ese campo y vuelve si el
-siguiente intento también se rechaza; lo que no es de un campo sale en el bloque y se queda hasta el siguiente
-intento. «Este cliente ya no está disponible.» si la ficha ya no está. Quien no gestiona
+siguiente intento también se rechaza; lo que no es de un campo sale en el bloque y se quita con el primer
+cambio. «Este cliente ya no está disponible.» si la ficha ya no está. Quien no gestiona
 fichas ve el bloque sin botones.
 Implicados: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04
 
@@ -1406,7 +1407,7 @@ en la ayuda de esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 - El empleado que fusiona fichas lo hace con la aprobación de un responsable de BASE-F84 (CUSTOMER-F13); Grupos,
   Etiquetas y Campos son entradas de `customer.configure` y le dicen «Sin acceso» (BASE-F118).
 - El aviso bajo un campo de «Salud y alergias» se quita al corregir ese campo y lo que no es de un campo se queda en
-  el bloque hasta el siguiente intento (hub#854, CUSTOMER-F32).
+  el bloque hasta el primer cambio (hub#854, CUSTOMER-F32).
 - El buscador de cliente del TPV (CUSTOMER-F17 y F18) no es una pestaña de Clientes: sus flujos no salen en esta
   ayuda, que es de las pestañas de la app.
 

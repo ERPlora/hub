@@ -17,6 +17,7 @@ import { useLocale } from '../../composables/useT';
 import { formatMoney, moneyDecimals } from '../../lib/format';
 import PosNumpad from './PosNumpad.vue';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 
 const props = defineProps<{ service: ServiceSaleOut | null; pending: boolean; error: string | null }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -77,14 +78,11 @@ function add(): void {
     <template #foot>
       <div class="pos-sheet-foot">
         <BusinessMoneyError />
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-service-price-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-service-price-error"
+          :holds="typed"
+        />
         <ion-button
           expand="block"
           class="pos-sheet-confirm"

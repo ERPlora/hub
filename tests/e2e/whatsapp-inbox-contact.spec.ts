@@ -7,6 +7,7 @@
 // deleted after it.
 import { expect, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -50,11 +51,11 @@ for (const viewport of FLOW_VIEWPORTS) {
       await shown(page).locator('[data-testid=whatsapp-inbox-search] input').fill(NAME);
       const row = shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: NAME });
       await expect(row).toBeVisible();
-      if (viewport.width >= 1440) await expect(row).toContainText(PHONE);
+      if (viewport.width >= 1440) await expect(row).toContainText(formatPhone(PHONE));
       await capture(page, `whatsapp-inbox-contact-list-${viewport.label}`);
 
       await row.click();
-      await expect(shown(page).locator('[data-testid=whatsapp-inbox-detail-phone]')).toHaveText(PHONE);
+      await expect(shown(page).locator('[data-testid=whatsapp-inbox-detail-phone]')).toHaveText(formatPhone(PHONE));
       await capture(page, `whatsapp-inbox-contact-panel-${viewport.label}`);
     } finally {
       await context.close();

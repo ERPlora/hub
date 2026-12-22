@@ -6,7 +6,7 @@ import { h, ref } from 'vue';
 
 import { click, mountSale, settle } from '../../__tests__/mount-sale';
 import ParkSheet from './ParkSheet.vue';
-import { itAsksBeforeClosingWithSomethingIn, typeIn } from './__tests__/unsaved-sheet';
+import { itAsksBeforeClosingWithSomethingIn, itTakesItsRefusalAwayOnAChange, typeIn, type SheetCase } from './__tests__/unsaved-sheet';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -61,7 +61,7 @@ describe('ParkSheet', () => {
 
 describe('ParkSheet: a title typed and not parked asks before the sheet closes (hub#3933, BASE-F05)', () => {
   let opened = '';
-  itAsksBeforeClosingWithSomethingIn({
+  const held: SheetCase = {
     sheet: ParkSheet,
     testid: 'pos-park',
     change: (m) => {
@@ -69,5 +69,7 @@ describe('ParkSheet: a title typed and not parked asks before the sheet closes (
       return typeIn(m, 'pos-park-name', 'Ana — terrace');
     },
     restore: (m) => typeIn(m, 'pos-park-name', opened),
-  });
+  };
+  itAsksBeforeClosingWithSomethingIn(held);
+  itTakesItsRefusalAwayOnAChange(held, 'pos-park-error');
 });

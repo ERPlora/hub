@@ -34,6 +34,7 @@ import { useLocale, useT } from '../composables/useT';
 import { MEMBER_STATUSES, memberStatusTone } from '../lib/enums';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import { accountSearch, remembering, roleSearch } from '../lib/pickers';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import type { MemberListIn, MemberOut } from '../operations/members';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -115,7 +116,7 @@ const columns = computed<DataTableColumn<MemberOut>[]>(() => [
   ...(canContact.value
     ? [
         { key: 'email', label: t('staff.members.columns.email'), priority: 4, minWidth: '14rem', format: dash, filter: { type: 'text' as const } },
-        { key: 'phone', label: t('staff.members.columns.phone'), hidden: true, minWidth: '8rem', format: dash, filter: { type: 'text' as const } },
+        { key: 'phone', label: t('staff.members.columns.phone'), hidden: true, minWidth: '8rem', format: (value: unknown) => dash(formatPhone(value as string | null)), filter: { type: 'text' as const } },
       ]
     : []),
   {
