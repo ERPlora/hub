@@ -853,7 +853,7 @@ none.
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
-<!-- from WORKBOOK.md sha256:8e7c7ccabca7 -->
+<!-- from WORKBOOK.md sha256:440c055321a9 -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Groups: by its address, "No access" (BASE-F118)
@@ -877,8 +877,8 @@ If it fails: a name already used by another active group (ignoring case and the 
 name, and reactivating it with a name another one already has is rejected all the same. If "Cancel" is
 tapped in "An approval is needed", the form stays open with what was typed and says "This needs a
 manager's approval.". A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
-The link of a group that no longer exists says "That group no longer exists." and leaves the list; whoever cannot
-change groups sees the list, without the window, and the notice "You do not have permission to open this.".
+The link of a group that no longer exists says "That group no longer exists." and leaves the list; to whoever cannot
+change groups, its address says "No access".
 Involved: BASE-F84
 
 ### CUSTOMER-F28 Create, change and delete customer tags

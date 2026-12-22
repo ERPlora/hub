@@ -408,7 +408,7 @@ If it fails: "Could not save the position" above the plan; the table goes back t
 Involved: TABLE-F02, TABLE-F09
 
 ### TABLE-F04 Edit or delete a table
-<!-- from WORKBOOK.md sha256:d42f95369f5c -->
+<!-- from WORKBOOK.md sha256:fcf37931659c -->
 Status: done
 Actor: manager, administrator
 Screen: Floor plan (Edit plan), Tables
@@ -432,8 +432,8 @@ to 10000 ("Ensure this value is greater than or equal to 24.", "Ensure this valu
 to 10000.") or with decimals ("Enter a whole number."), and then nothing is saved; each reason under its
 field until that field is corrected; deleting a table with an open check: "That table has an open
 check. Close it or move it before deleting the table.". The link of a table that no longer exists says "That table
-does not exist in this business." and leaves the list; whoever cannot change the tables sees the list, without the
-window, and the notice "You do not have permission to open this.".
+does not exist in this business." and leaves the list; to whoever cannot change the tables, its address says
+"No access".
 Involved: TABLE-F02, TABLE-F05, TABLE-F21
 
 ### TABLE-F05 Take a table out of service (block it) and bring it back
@@ -455,7 +455,7 @@ assistant or the API, is refused with the same out-of-service notice.
 Involved: TABLE-F04, TABLE-F10, TABLE-F25
 
 ### TABLE-F06 Rename or delete a zone
-<!-- from WORKBOOK.md sha256:e95127cabe22 -->
+<!-- from WORKBOOK.md sha256:94c99b7adb2a -->
 Status: done
 Actor: manager, administrator
 Screen: Zones, Floor plan (Edit plan)
@@ -473,9 +473,8 @@ Out: the changed zone (announces: `table.zone.updated`) or the deleted one (anno
 `table.zone.deleted`).
 If it fails: "That zone still has tables. Move them to another zone or delete them first." or "That zone
 does not exist in this business.", also from the link of a zone that no longer exists, which leaves the list;
-whoever cannot change the zones sees the list, without the window, and the notice
-"You do not have permission to open this.". The reason of a field shows under it until that
-field is corrected.
+to whoever cannot change the zones, its address says "No access". The reason of a field shows
+under it until that field is corrected.
 Involved: TABLE-F01, TABLE-F04
 
 ### TABLE-F07 Create many tables at once

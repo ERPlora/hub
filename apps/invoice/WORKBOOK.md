@@ -376,7 +376,8 @@ Menú **Facturación → Emisor**. «Razón social», «NIF», «Domicilio», «
 «Tus facturas y tiques imprimirán tu NIF con el prefijo de tu país (ES…). VeriFactu lo sigue recibiendo sin
 prefijo.» debajo; y «Guardar». Arriba, si aún no está completo, «Sin el emisor no se puede emitir
 ninguna factura.»; si lo mandó la cuenta de ERPlora, «Datos recibidos de tu cuenta de ERPlora el
-{fecha}.». Solo lo cambian el propietario y el administrador; el resto lo ve sin poder editar.
+{fecha}.». Solo lo cambian el propietario y el administrador; al resto, su dirección le
+dice «Sin acceso».
 
 Debajo, «Datos de cobro», con la «Forma de pago» (un texto corto, como «Transferencia bancaria»), el «IBAN» y su
 propio «Guardar», apagado mientras no hay cambios; al guardar, «Datos de cobro guardados.» (INVOICE-F27).
@@ -908,8 +909,8 @@ serie ya ha emitido facturas, así que su prefijo, su formato y su siguiente nú
 cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.». Un prefijo o un
 formato con los que la serie daría los números de otra se rechazan bajo su campo, como al crearla. Dos
 series que ya compartían números de antes siguen emitiendo y se pueden cambiar en lo demás. El enlace de una serie que
-ya no existe dice «Esa serie de numeración no existe.» y deja la lista; quien no lleva las series ve la lista, sin la
-ventana, y el aviso «No tienes permiso para abrir esto.».
+ya no existe dice «Esa serie de numeración no existe.» y deja la lista; a quien no lleva las series, su dirección le
+dice «Sin acceso».
 Implicados: INVOICE-F23
 
 ### INVOICE-F14 Saber si la numeración del año está preparada

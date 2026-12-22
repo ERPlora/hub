@@ -413,7 +413,7 @@ ser mayor o igual que 24.», «Debe ser menor o igual que 10000.») o con decima
 entero.»), y entonces no se guarda nada; cada motivo bajo su campo hasta que se corrige ese campo;
 borrar una mesa con cuenta abierta: «Esa mesa tiene una cuenta abierta. Ciérrala o trasládala antes de
 borrar la mesa.». El enlace de una mesa que ya no existe dice «Esa mesa no existe en este negocio.» y deja la lista;
-quien no puede cambiar las mesas ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
+a quien no puede cambiar las mesas, su dirección le dice «Sin acceso».
 Implicados: TABLE-F02, TABLE-F05, TABLE-F21
 
 ### TABLE-F05 Sacar una mesa del servicio (bloquearla) y devolverla
@@ -450,8 +450,8 @@ Pasos:
 Entra: la zona elegida.
 Sale: la zona cambiada (avisa: `table.zone.updated`) o borrada (avisa: `table.zone.deleted`).
 Si falla: «Esta zona todavía tiene mesas. Muévelas a otra zona o bórralas antes.» o «Esa zona no
-existe en este negocio.», también desde el enlace de una zona que ya no existe, que deja la lista; quien no puede
-cambiar las zonas ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.». El motivo de un campo
+existe en este negocio.», también desde el enlace de una zona que ya no existe, que deja la lista; a quien no puede
+cambiar las zonas, su dirección le dice «Sin acceso». El motivo de un campo
 sale debajo de él hasta que se corrige ese campo.
 Implicados: TABLE-F01, TABLE-F04
 
