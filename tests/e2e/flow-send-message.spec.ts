@@ -25,6 +25,7 @@ import { spawnSync } from 'node:child_process';
 
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -424,7 +425,7 @@ test('WHATSAPP_INBOX-F26 (y RESERVATION-F19): confirming a reservation in Reserv
     // The notice in her conversation of the inbox, in every size.
     await page.goto(`${A}/whatsapp_inbox/inbox`);
     await shown(page).locator('[data-testid=whatsapp-inbox-search] input').fill(phone.slice(3));
-    await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone.slice(3) }).click();
+    await shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) }).click();
     const bubble = shown(page)
       .locator('[data-testid=whatsapp-inbox-detail] [data-testid=whatsapp-inbox-message][data-side=outbound]')
       .filter({ hasText: '¡Confirmada! Te esperamos el' });

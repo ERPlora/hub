@@ -8,7 +8,7 @@ export function useBusinessZone(): ComputedRef<string | undefined> {
   return useBusinessClock().zone;
 }
 
-/** The day it is now in `zone` (`2026-11-24`): the device's while the zone is not known, or when the browser knows none
+/** The day it is now in `zone` (`2026-11-24`), or the one the moment `now` fell on: the device's while the zone is not known, or when the browser knows none
  *  by that name. */
 export function todayIn(zone: string | undefined, now: Date = new Date()): string {
   const parts = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;

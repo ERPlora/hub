@@ -18,6 +18,7 @@ from apps.online_order.queries.ordering_ahead import delivery_zone
 from apps.online_order.schemas import DeliveryIn
 from base.business import money_text
 from base.operations import business_currency, call
+from base.phone_display import format_phone
 from base.queries.catalog_images import business_language
 
 NO_DELIVERY_ZONE = _("We do not deliver to that postal code.")
@@ -59,7 +60,7 @@ def add_delivery_line(ctx: OperationContext, check_id, order: Order, phone: str)
     never cooks."""
     with translation.override(business_language(ctx)):
         name = str(DELIVERY_LINE)
-    note = " · ".join(part for part in (order.address, order.postal_code, phone) if part)
+    note = " · ".join(part for part in (order.address, order.postal_code, format_phone(phone)) if part)
     line = {
         "order_id": str(check_id),
         "quantity": 1,

@@ -98,11 +98,11 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:dbb76868e5b2 -->
+<!-- from WORKBOOK.md sha256:3e371d06dac4 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
-status**, the **N to confirm** notice when there are pending bookings made by customers, and the
-**List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
-professional**, also **Day · Week**.
+status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
+confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
+Repeating** switch (on a phone, icons only). In **List** and in **By professional**, also **Day · Week**.
 
 - **List**: columns Time, No., Customer, Service, Professional and Status, the search "Search customer,
   service…" (it also searches the number and the professional) and, on each row, **Charge, Edit, Confirm, Start, Complete, No-show, Cancel, History and
@@ -659,7 +659,7 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:85f107cb5f6d -->
+<!-- from WORKBOOK.md sha256:820e799c904f -->
 Status: done
 Actor: manager, assistant
 Screen: Agenda (By professional), assistant
@@ -679,6 +679,8 @@ Steps:
 3. From that moment nobody can book in that slot; without a professional, it blocks the whole business. An
    all-day block covers those whole days, in the booking and in the free times.
 4. The "By professional" agenda of the day paints it striped in its column (or in all of them, if it is the business's).
+   Two blocks that fall together in a column (the business's and the professional's, for example) share it, side by
+   side, like two appointments at the same time.
 5. Tapping a painted block opens it in **Blocked time** to change it (**Save changes**) or remove it with its
    remove icon. A one-off asks for confirmation before removing it and does not become a repeating one. One that
    repeats first asks **This one only** or **This and the following ones**: what comes before that day stays as

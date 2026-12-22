@@ -61,6 +61,22 @@ describe('CategoriesPage: Status (TAX-F21)', () => {
     await s.status('active');
     expect(s.params(OP)).toEqual([{ sort: 'key', dir: 'asc', limit: 50, offset: 0 }]);
   });
+
+  it('goes to the address beside the search, and «Active» leaves it clean', async () => {
+    const s = await setup({ path: '/tax/categories?search=books' });
+    await s.status('inactive');
+    expect(s.router.currentRoute.value.query).toEqual({ search: 'books', status: 'inactive' });
+    await s.status('active');
+    expect(s.router.currentRoute.value.query).toEqual({ search: 'books' });
+  });
+
+  it('a reload or a link opens the list with the status and the page of its address', async () => {
+    const s = await setup({ path: '/tax/categories?status=inactive&page=2' });
+    expect((s.find('tax-categories-status').element as HTMLElement & { value?: unknown }).value).toBe('inactive');
+    expect(s.params(OP)).toEqual([{ status: 'inactive', sort: 'key', dir: 'asc', limit: 50, offset: 50 }]);
+    await s.result(OP, page());
+    expect(s.find('tax-categories-empty').text()).toContain('No results');
+  });
 });
 
 describe('CategoriesPage: the row actions (TAX-F20, TAX-F21)', () => {

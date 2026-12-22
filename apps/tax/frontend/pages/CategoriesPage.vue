@@ -17,7 +17,7 @@ import {
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import PageNotices from '../components/PageNotices.vue';
@@ -25,11 +25,11 @@ import SetupNotice from '../components/SetupNotice.vue';
 import StatusSelect from '../components/StatusSelect.vue';
 import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
+import { useStatusFilter } from '../composables/useStatusFilter';
 import { useLocale, useT } from '../composables/useT';
 import { formatPercent } from '../lib/format';
 import { chargesNoTax } from '../lib/rules';
 import type { CategoryListIn, CategoryOut, CategoryRowOut } from '../operations/categories';
-import type { StatusFilter } from '../operations/fields';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('tax');
@@ -39,10 +39,9 @@ const canManage = computed(() => session.can('tax.manage'));
 const t = useT();
 const locale = useLocale();
 
-const categoryStatus = ref<StatusFilter>('active');
+const categoryStatus = useStatusFilter();
 /** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
-watch([filters, categoryStatus], ([now, state]) => table.restart({ narrowed: Object.keys(now).length > 0 || state !== 'active' }));
 
 /** The filters as the query takes them: Origin is a yes/no. */
 function filterParams(values: DataTableFilters): Partial<CategoryListIn> {
@@ -58,6 +57,7 @@ const table = useServerTable({
   sortForm: 'split',
   maxSearch: 120,
   filters: () => ({ ...filterParams(filters.value), ...statusParam() }),
+  narrowed: () => Object.keys(filters.value).length > 0 || categoryStatus.value !== 'active',
 });
 const { data: result, status, error, refresh } = useLiveList('tax.category.list', () => table.query.value as CategoryListIn, () => table.windows.value);
 

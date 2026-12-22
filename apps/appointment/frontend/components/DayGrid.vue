@@ -17,6 +17,7 @@ import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatTime, minutesOf, wallLength } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
+import { type Across, sideBySide, type Stretch } from '../lib/tracks';
 import type { LaneOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
 import type { BlockedTimeOut } from '../operations/blocked_times';
@@ -169,32 +170,23 @@ function laneKeyOf(row: AppointmentRow): string {
 
 const spanOf = (row: AppointmentRow): Span | null => vertical(minutesOf(row.start), onTheWall(row));
 
-/** Each appointment of a column in a track of its own while it overlaps another, the tracks side by side. */
+const WHOLE: Across = { left: 0, width: 100 };
+const placedAt = (span: Span, across: Across): Record<string, string> => ({ ...px(span), left: `${across.left}%`, width: `${across.width}%` });
+
+/** The appointments of each column side by side while they overlap. */
 const placed = computed(() => {
-  const out = new Map<string, { left: number; width: number }>();
+  const out = new Map<string, Across>();
   for (const lane of lanes.value) {
-    const rows = props.appointments
-      .filter((row) => laneKeyOf(row) === lane.key)
-      .sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
-    const ends: number[] = [];
-    const tracks = new Map<string, number>();
-    for (const row of rows) {
-      const start = minutesOf(row.start);
-      let track = ends.findIndex((end) => end <= start);
-      if (track === -1) track = ends.length;
-      ends[track] = start + onTheWall(row);
-      tracks.set(row.id, track);
-    }
-    const width = 100 / Math.max(1, ends.length);
-    for (const row of rows) out.set(row.id, { left: (tracks.get(row.id) ?? 0) * width, width });
+    const rows = props.appointments.filter((row) => laneKeyOf(row) === lane.key);
+    const stretches = rows.map((row) => ({ id: row.id, from: minutesOf(row.start), to: minutesOf(row.start) + onTheWall(row) }));
+    for (const [id, across] of sideBySide(stretches)) out.set(id, across);
   }
   return out;
 });
 
 function blockStyle(row: AppointmentRow): Record<string, string> {
-  const across = placed.value.get(row.id) ?? { left: 0, width: 100 };
   const span = spanOf(row) ?? { top: 0, height: 0 };
-  const style = { ...px(span), left: `${across.left}%`, width: `${across.width}%` };
+  const style = placedAt(span, placed.value.get(row.id) ?? WHOLE);
   const dragged = drag.value;
   if (dragged?.item.id !== row.id) return style;
   if (dragged.mode === 'resize') {
@@ -206,16 +198,18 @@ function blockStyle(row: AppointmentRow): Record<string, string> {
 
 const visibleRows = (lane: Lane) => props.appointments.filter((row) => laneKeyOf(row) === lane.key && spanOf(row));
 
-function laneBlocks(lane: Lane): Array<{ block: BlockedTimeOut } & Span> {
-  const out = [];
+/** The blocks painted in a column, side by side while they overlap, as its appointments. */
+function laneBlocks(lane: Lane): Array<{ block: BlockedTimeOut; span: Span; style: Record<string, string> }> {
+  const painted: Array<{ block: BlockedTimeOut; span: Span; stretch: Stretch }> = [];
   for (const block of props.blocks) {
     if (block.staff_id !== null && block.staff_id !== lane.staffId) continue;
-    const startMinute = block.start.slice(0, 10) < props.day ? 0 : minutesOf(block.start);
-    const endMinute = block.end.slice(0, 10) > props.day ? 24 * 60 : minutesOf(block.end);
-    const span = vertical(startMinute, endMinute - startMinute);
-    if (span) out.push({ block, ...span });
+    const from = block.start.slice(0, 10) < props.day ? 0 : minutesOf(block.start);
+    const to = block.end.slice(0, 10) > props.day ? 24 * 60 : minutesOf(block.end);
+    const span = vertical(from, to - from);
+    if (span) painted.push({ block, span, stretch: { id: block.id, from, to } });
   }
-  return out;
+  const across = sideBySide(painted.map(({ stretch }) => stretch));
+  return painted.map(({ block, span }) => ({ block, span, style: placedAt(span, across.get(block.id) ?? WHOLE) }));
 }
 
 /** Unassigned, and whoever takes no bookings, hand the new appointment no professional: it is picked in the form. */
@@ -371,7 +365,7 @@ const label = (row: AppointmentRow): string =>
             :type="canBlock ? 'button' : undefined"
             :aria-label="canBlock ? t('appointment.block.open', { title: painted.block.title }) : undefined"
             :title="painted.block.title"
-            :style="{ ...px(painted), '--day-grid-lines': linesIn(painted.height) }"
+            :style="{ ...painted.style, '--day-grid-lines': linesIn(painted.span.height) }"
             @click="canBlock && emit('block', painted.block)"
           >
             {{ painted.block.title }}
@@ -502,6 +496,8 @@ const label = (row: AppointmentRow): string =>
   font-size: 0.72rem;
   color: var(--ion-color-medium, #6b7280);
   background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ion-color-medium, #9ca3af) 18%, transparent) 0 6px, transparent 6px 12px);
+  /* Two blocks side by side read as two, as two appointments do. */
+  box-shadow: inset 0 0 0 1px var(--ion-background-color, #fff);
 }
 /* Whoever may block opens it: it takes the tap instead of the slot below. */
 .day-grid__blocked--open {
