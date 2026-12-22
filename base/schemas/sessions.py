@@ -114,6 +114,7 @@ class HubUserSyncOut(Schema):
     made: int = Field(description="People of the photo the business's database did not have yet.")
     updated: int = Field(description="People whose name, email or state changed.")
     left: int = Field(description="People no longer in the business, kept with their name, no longer active.")
+    returned: list[str] = Field(description="Usernames of the listed people who had entered before they last left.")
 
 
 class SessionRevokeIn(Schema):
