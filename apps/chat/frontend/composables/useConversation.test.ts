@@ -4,7 +4,7 @@
 // in a tab in the background. Each read also says whether the customer gets the team's answers by email, and whether
 // the business blocked the conversation. A message with an email that already has its conversation keeps nothing of it.
 // A personal link confirms its email before its first use; a kept key that opens nothing any more says the link to
-// continue is in the email.
+// continue is in the email, and a personal link that opens nothing, what the Hub says.
 import type { SupportChatMessage } from '../lib/ui-parts';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -129,6 +129,23 @@ describe('useConversation', () => {
     await flush();
     expect([keys.key.value, chat.lost.value, items.get(STORED)]).toEqual(['', NOT_FOUND.message, 'older']);
     expect(calls.map(({ op }) => op)).toEqual(['chat.public.confirm']);
+    scope.stop();
+  });
+
+  it('a personal link that opens nothing says what the Hub says, also in the browser that kept its key, and forgets it', async () => {
+    const { api } = door({ 'chat.public.confirm': [NOT_FOUND], 'chat.public.messages': [NOT_FOUND] });
+    const { chat, keys, items, scope } = start(api, { [STORED]: KEY }, { key: KEY, stopEmails: false });
+    await flush();
+    expect([keys.key.value, chat.lost.value, items.has(STORED)]).toEqual(['', NOT_FOUND.message, false]);
+    scope.stop();
+  });
+
+  it('a personal link whose conversation is erased while it is open says what the Hub says', async () => {
+    const { api } = door({ 'chat.public.confirm': {}, 'chat.public.messages': [{ messages: [message('m1')], has_more: false }, NOT_FOUND] });
+    const { chat, items, scope } = start(api, {}, { key: KEY, stopEmails: false });
+    await flush();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect([chat.thread.value.messages, chat.lost.value, items.has(STORED)]).toEqual([[], NOT_FOUND.message, false]);
     scope.stop();
   });
 
