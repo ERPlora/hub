@@ -5,7 +5,7 @@
 // flow: APPOINTMENT-F01
 import { expect, type Page, test } from '@playwright/test';
 
-import { aMonday, bookFor, cleanSalonAndCards, openForACut, REVIEW_SIZES } from './appointment-helpers';
+import { aMonday, bookACut, cleanSalonAndCards, openForACut, REVIEW_SIZES } from './appointment-helpers';
 import { capture } from './captures';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -29,12 +29,8 @@ test.beforeAll(async ({ browser }) => {
     ana = cut.member;
     bea = await post(context, '/staff/members', { first_name: `${TAG} Bea`, last_name: 'Ruiz' });
     await post(context, '/service/assignments/assign', { service_id: cut.service.id, member_id: bea.id }, 200);
-    const customer = await post<{ id: string }>(context, '/customer/customers', {
-      name: `${TAG} Lucía`,
-      phone: `6${String(Date.now()).slice(-8)}`,
-    });
-    await bookFor(context, { customer, service: cut.service, member: bea }, `${DAY}T10:00`);
-    const left = await bookFor(context, { customer, service: cut.service, member: ana }, `${DAY}T11:00`);
+    await bookACut(context, { tag: TAG, day: DAY, service: cut.service, member: bea });
+    const left = await bookACut(context, { tag: TAG, day: DAY, service: cut.service, member: ana, customer: 'Marta', time: '11:00' });
     // Bea no longer takes appointments: her column stays for the one she keeps.
     await post(context, '/staff/members/update', { id: bea.id, is_bookable: false }, 200);
     // An appointment whose professional left, as Staff's termination leaves it.
