@@ -7,6 +7,7 @@ import type { ExpenseSettings, ExpenseSettingsPatch, LastSend, PeriodEmail, Send
 export interface SettingsForm {
   send_enabled: boolean;
   send_to: string[];
+  send_from: string;
   send_every: SendEvery;
   remind_enabled: boolean;
   remind_days: string;
@@ -26,6 +27,7 @@ export function toForm(settings: ExpenseSettings): SettingsForm {
   return {
     send_enabled: settings.send_enabled,
     send_to: [...settings.send_to],
+    send_from: settings.send_from,
     send_every: settings.send_every,
     remind_enabled: settings.remind_enabled,
     remind_days: String(settings.remind_days),

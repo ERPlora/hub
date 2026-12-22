@@ -3419,6 +3419,7 @@
       "smtp_username": "Outgoing server's user",
       "senders": "Addresses to send from",
       "recipients": "People of the business to send to",
+      "send_from": "Send from",
       "account": "Account",
       "attachment_id": "File",
       "author": "Written by",

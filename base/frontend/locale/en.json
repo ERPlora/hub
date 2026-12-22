@@ -1826,6 +1826,11 @@
     },
     "mailRecipient": {
       "nobody": "Nobody of the business has an email to send it to."
+    },
+    "mailSender": {
+      "from": "Send from",
+      "fromErplora": "ERPlora, on the business’s behalf",
+      "to": "Send to"
     }
   }
 }

@@ -124,6 +124,11 @@ def senders(ctx: OperationContext) -> list[Sender]:
     ]
 
 
+def sender_addresses(ctx: OperationContext) -> list[str]:
+    """The addresses of ``senders``, as a window offers them under «Send from»."""
+    return [sender.address for sender in senders(ctx)]
+
+
 def sender_of(ctx: OperationContext, address: str) -> Sender | None:
     """The address ``address`` of ``senders``, whatever its capitals; ``None`` when ``ctx`` may not send from it."""
     wanted = address.strip().lower()
@@ -152,6 +157,23 @@ def reply_address(scope: Scope) -> str:
     """Where the replies to ``scope``'s business go; empty when no owner of it has an email."""
     owners = (person for person in people_of(scope.key) if person["role"] == Membership.Role.OWNER)
     return next((person["email"] for person in owners if person["email"]), "")
+
+
+def reply_to(scope: Scope, sender: str) -> str | None:
+    """Where the replies to a letter go: from ``sender``, an address of the business's own, they reach it and nothing is
+    added; from ERPlora's, to the owner (``reply_address``), and ``None`` when no owner has an email."""
+    if sender:
+        return ""
+    return reply_address(scope) or None
+
+
+def deliver(scope: Scope, letter: Letter, sender: str = "", sent_by: str = "") -> None:
+    """Hand ``letter`` over from ``sender`` as the person ``sent_by`` (``send_from``) or, without it, from ERPlora's
+    address (``send``); ``NotSent`` when it did not leave. Whoever calls it has no transaction open."""
+    if sender:
+        send_from(scope, sender, letter, sent_by)
+    else:
+        send(scope, letter)
 
 
 def send(scope: Scope, letter: Letter) -> None:

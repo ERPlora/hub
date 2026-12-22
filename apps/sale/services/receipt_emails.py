@@ -1,8 +1,8 @@
 """Emailing a sale's receipt (SALE-F45). The request is kept in a short transaction; the receipt's PDF is printed and the
 mail server is asked after the COMMIT, in a thread of the process's own (``base.outbound``), with no transaction and no
-lock; how it ended is kept in another short one. It leaves as ERPlora, only to one of the business's people, who forwards
-it, with the replies to the business. A mail server takes no key of ours, so one it may have taken is never sent again
-on its own."""
+lock; how it ended is kept in another short one. As ERPlora it goes only to one of the business's people, who forwards
+it, with the replies to the business; from an address of the business's own (EMAIL_INBOX-F20), to any address, such as
+the customer's. A mail server takes no key of ours, so one it may have taken is never sent again on its own."""
 
 from uuid import UUID
 
@@ -13,7 +13,7 @@ from live.errors import Conflict, InvalidPayload, OperationError
 from live.operations import INTERNAL, get, operation
 from live.outbox import record_event
 
-from apps.invoice.services.emails import DEMO, EMAILS_PER_HOUR, HOUR, KEY_REUSED
+from apps.invoice.services.emails import DEMO, EMAILS_PER_HOUR, HOUR, KEY_REUSED, sender_address
 from apps.sale import events
 from apps.sale.models.receipt_emails import ReceiptEmail
 from apps.sale.models.sales import FiscalStatus, Sale
@@ -58,17 +58,21 @@ TOLD = {
 }
 
 
-def _refuse_unless_it_may_send(ctx: OperationContext, sale: Sale, to: str) -> None:
+def _refuse_unless_it_may_send(ctx: OperationContext, sale: Sale, data: SendReceiptEmailIn) -> str:
+    """The business's own address it leaves from (empty: ERPlora's), once it may leave from there to ``data.to``."""
     with translation.override(ctx.language):
         if is_demo_hub(ctx.scope):
             raise Conflict(str(DEMO), code="sale.email_demo")
-        if not business_mail.reply_address(ctx.scope):
-            raise Conflict(str(REASONS[NO_REPLY]), code=NO_REPLY)
         if sale.invoice_status == FiscalStatus.PENDING:
             raise Conflict(str(REASONS["sale.document_pending"]), code="sale.document_pending")
-        if not business_mail.is_member(ctx.scope, to):
+        if data.send_from:
+            return sender_address(ctx, data.send_from, "sale")
+        if not business_mail.reply_address(ctx.scope):
+            raise Conflict(str(REASONS[NO_REPLY]), code=NO_REPLY)
+        if not business_mail.is_member(ctx.scope, data.to):
             refused = str(business_mail.NOT_ONE_OF_US)
             raise InvalidPayload(refused, fields={"to": refused})
+    return ""
 
 
 def _count_one_more(ctx: OperationContext) -> None:
@@ -102,8 +106,14 @@ def _tell(ctx: OperationContext, step: str, email: ReceiptEmail) -> None:
 )
 def send_email(ctx: OperationContext, data: SendReceiptEmailIn) -> dict:
     sale = visible_sale(ctx, data.sale_id, data.sale)
-    _refuse_unless_it_may_send(ctx, sale, data.to)
-    wanted = {"sale": sale, "to_address": data.to, "duplicate": data.duplicate, "requested_by": actor(ctx)}
+    send_from = _refuse_unless_it_may_send(ctx, sale, data)
+    wanted = {
+        "sale": sale,
+        "to_address": data.to,
+        "duplicate": data.duplicate,
+        "requested_by": actor(ctx),
+        "send_from": send_from,
+    }
     if data.attempt_key is None:
         email, created = ReceiptEmail.objects.create(**wanted), True
     else:
@@ -113,7 +123,8 @@ def send_email(ctx: OperationContext, data: SendReceiptEmailIn) -> dict:
             with translation.override(ctx.language):
                 raise Conflict(str(KEY_REUSED), code="sale.email_key_reused")
         return _said(ctx, email)
-    _count_one_more(ctx)
+    if not send_from:  # the business's own address does not spend ERPlora's mailbox
+        _count_one_more(ctx)
     _tell(ctx, "requested", email)
     outbound.after_commit(deliver, ctx.scope, email.id)
     return _said(ctx, email)
@@ -137,26 +148,16 @@ def deliver(scope: Scope, email_id: UUID) -> None:
 
 def _handed_over(ctx: OperationContext, email_id: UUID, claimed: ReceiptEmailClaimOut) -> str:
     """Why it was not sent; empty once the mail server took it."""
-    reply_to = business_mail.reply_address(ctx.scope)
-    if not reply_to:
+    reply_to = business_mail.reply_to(ctx.scope, claimed.send_from)
+    if reply_to is None:
         return NO_REPLY
     try:
         message = receipt_message(ctx, claimed.sale_id, duplicate=claimed.duplicate)
     except OperationError as refused:
         return refused.code
-    letter = business_mail.Letter(
-        to=claimed.to,
-        reply_to=reply_to,
-        subject=message.subject,
-        body=message.body,
-        key=email_id,
-        filename=message.filename,
-        content=message.content,
-        content_type=message.content_type,
-    )
     outbound.release()  # the mail server is waited for with no connection held
     try:
-        business_mail.send(ctx.scope, letter)
+        business_mail.deliver(ctx.scope, message.letter(claimed.to, reply_to, email_id), claimed.send_from, claimed.requested_by)
     except business_mail.NotSent as failure:
         return f"sale.email_{failure.code}"
     return ""
@@ -181,7 +182,14 @@ def claim_email(ctx: OperationContext, data: ReceiptEmailRefIn) -> dict:
         return {"claimed": False}
     email.status, email.status_at = ReceiptEmail.Status.SENDING, timezone.now()
     email.save(update_fields=["status", "status_at"])
-    return {"claimed": True, "sale_id": email.sale_id, "to": email.to_address, "duplicate": email.duplicate}
+    return {
+        "claimed": True,
+        "sale_id": email.sale_id,
+        "to": email.to_address,
+        "duplicate": email.duplicate,
+        "send_from": email.send_from,
+        "requested_by": email.requested_by,
+    }
 
 
 @operation(
