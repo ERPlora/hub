@@ -654,7 +654,7 @@ Involved: RESERVATION-F22, SERVICE-F29, WHATSAPP_INBOX-F11, EMAIL_INBOX-F21, CHA
 ONLINE_BOOKING-F12, TABLE-F31, ONLINE_ORDER-F17, SALES_ORDER-F14, FLOW-F16, FLOW-F23, FLOW-F24, INVOICE-F26, SALE-F45
 
 ### CUSTOMER-F17 Assign a customer to the sale at the till
-<!-- from WORKBOOK.md sha256:4c936d0dc73c -->
+<!-- from WORKBOOK.md sha256:98cc9efce34d -->
 Status: done — the search is `CustomerSearch` (see "Till customer search · API"); Sales & POS mounts it on its screen
 Actor: everyone
 Screen: Till customer search
@@ -666,7 +666,8 @@ Steps:
    (name, tax ID, address and country).
 4. **Remove customer** leaves the sale without a customer. On charging, parking, leaving it at the table
    or deleting the check, Sales & POS lets go of the customer and removes its link to the order
-   (CUSTOMER-F19).
+   (CUSTOMER-F19). If the check is charged or closed on another device, Sales & POS lets go of the
+   customer too: the new sale starts without one (SALE-F17).
 5. On reloading, recovering a parked check or picking up a table again, the check comes back with its
    customer: Sales & POS asks Customers which customer that order has.
 In: the search and, on choosing, the full card (CUSTOMER-F30).

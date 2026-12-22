@@ -114,9 +114,11 @@ const openChecks = computed(() => Math.max(0, (openChecksLive.data.value?.total 
 
 watch(
   () => till.orderId.value,
-  () => {
+  (id) => {
     preview.value = undefined;
     previewError.value = null;
+    // However the check left the till (charged, parked, or ended on another device), the new sale is nobody's.
+    if (!id) clearScreen();
   },
 );
 watch(lines, (now) => {
@@ -340,10 +342,7 @@ function park(label: string): void {
   void fromSheet(
     async () => {
       const done = await till.park(label);
-      if (done.ok) {
-        clearScreen();
-        toastSuccess(t('sale.pos.parkedToast', { name: label }));
-      }
+      if (done.ok) toastSuccess(t('sale.pos.parkedToast', { name: label }));
       return done;
     },
     () => (parking.value = false),
@@ -453,12 +452,8 @@ async function charge(): Promise<void> {
  */
 function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
   const whole = lineIds.length === 0 || chargingLines.every((id) => lineIds.includes(id));
-  if (whole) {
-    till.release();
-    clearScreen();
-  } else {
-    marks.value = [];
-  }
+  if (whole) till.release();
+  else marks.value = [];
   takeSale(sale, whole);
 }
 
