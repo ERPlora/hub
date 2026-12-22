@@ -639,7 +639,8 @@ Pasos:
 2. Elige **Añadir sesiones** o **Quitar sesiones** y cuántas (hasta 100; quitar, hasta las que le
    quedan), y/o «Días que se alarga» (hasta 366).
 3. Escribe el Motivo y revisa cómo queda, por ejemplo «Tras el ajuste: quedan 4 sesiones · caduca el 31/12/2026»
-   («queda 1 sesión»).
+   («queda 1 sesión»). Si quitas más sesiones de las que le quedan, no se enseña cómo queda, y al pulsar
+   **Ajustar** sale «No puedes quitar más sesiones de las que le quedan al cliente.».
 4. Pulsa **Ajustar**.
 Entra: la compra, las cantidades y el motivo.
 Sale: un movimiento aparte con quién, cuándo, cuánto y por qué (`service.grant.adjusted`), que sale en
