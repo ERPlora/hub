@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bf40e32ffcd4 -->
+<!-- from WORKBOOK.md sha256:dbb76868e5b2 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status**, the **N to confirm** notice when there are pending bookings made by customers, and the
 **List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
@@ -128,15 +128,18 @@ professional**, also **Day · Week**.
   left) keeps their column, behind the bookable ones, on the days they still have appointments, and above the agenda
   a notice "Ana no longer takes new appointments: their appointments for the day stay in their column so you can
   move them to someone else.". Above the agenda, next to the magnifier, **Block time** (for whoever manages blocks)
-  and **Add appointment**. Tapping a free slot opens the new appointment with that professional and that time
-  (whoever also manages blocks first chooses, in a menu next to the slot, between **New appointment** and **Block
+  and **Add appointment**. Tapping a free slot opens the new appointment with that professional and that time; in
+  "Unassigned" and in the column of someone who no longer takes appointments, with the time only, and the professional
+  is picked in the new appointment (whoever also manages blocks first chooses, in a menu next to the slot, between **New appointment** and **Block
   this slot**); tapping a block opens it for whoever manages blocks, and for everyone else it is only painted;
   tapping an appointment opens its card; dragging an appointment moves it to another time, up or down, or to another
   professional's column, and the grip on its bottom edge changes its length (with the mouse, on release; on a touch
   screen, holding down before dragging).
 - **By professional · Week**: one row per professional and one column per day of the week, with each day's
   appointments in order. Tapping an appointment opens its card; dragging it to another day or another row
-  moves it keeping the time.
+  moves it keeping the time. The **+** of each day opens the new appointment on that day with that professional; in
+  "Unassigned" and in the row of someone who no longer takes appointments, the professional is picked in the new
+  appointment.
 - **Repeating**: see the [Repeating](#repeating) screen.
 - **To confirm**: when you tap **N to confirm** (or "Confirm the appointments" in the bell), the list shows, instead
   of the day, every pending appointment that has not started yet, whatever its day, the soonest first and each with

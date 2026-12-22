@@ -126,14 +126,16 @@ profesional**, además, **Día · Semana**.
   detrás de los reservables, los días en que aún tiene citas, y encima de la agenda un aviso «Ana ya no admite citas
   nuevas: sus citas del día siguen en su columna para que puedas pasárselas a otra persona del equipo.». Encima de la
   agenda, junto a la lupa, **Bloquear tiempo** (para quien gestiona los bloqueos) y **Añadir cita**. Tocar un
-  hueco abre el alta con ese profesional y esa hora (quien además gestiona los bloqueos elige antes, en un menú junto
+  hueco abre el alta con ese profesional y esa hora; en «Sin asignar» y en la columna de quien ya no admite citas, solo
+  con la hora, y el profesional se elige en el alta (quien además gestiona los bloqueos elige antes, en un menú junto
   al hueco, entre **Nueva cita** y **Bloquear este hueco**); tocar un bloqueo lo abre a quien gestiona los bloqueos y
   para los demás solo está pintado; tocar una cita abre su ficha; arrastrar una cita la mueve a otra
   hora, hacia arriba o hacia abajo, o a la columna de otro profesional, y el tirador de su borde inferior cambia su
   duración (con el ratón, al soltar; en una pantalla táctil, manteniendo pulsado antes de arrastrar).
 - **Por profesional · Semana**: una fila por profesional y una columna por día de la semana, con las
   citas de cada día en orden. Tocar una cita abre su ficha; arrastrarla a otro día u otra fila la
-  mueve conservando la hora.
+  mueve conservando la hora. El **+** de cada día abre el alta en ese día con ese profesional; en «Sin asignar» y en la
+  fila de quien ya no admite citas, el profesional se elige en el alta.
 - **Periódicas**: ver la pantalla [Periódicas](#periódicas).
 - **Por confirmar**: al pulsar **N por confirmar** (o «Confirmar las citas» en la campana), la lista enseña, en vez
   del día, todas las citas pendientes que aún no han empezado, sean del día que sean, la más próxima primero y cada
