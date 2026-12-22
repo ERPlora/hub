@@ -7,12 +7,13 @@
 // whether it is approved and offers to approve or reopen it.
 import { DataTable, type DataTableColumn, DateField, EmptyState, InlineFeedback, StatCard, type StatCardTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { computed, onMounted, shallowRef } from 'vue';
+import { computed, onMounted } from 'vue';
 
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
 import { useBusinessDay } from '../../../sale/frontend/components/sales/useBusinessDay';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
+import { useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { hoursText } from '../lib/split';
 import type { PoolOut } from '../operations/pools';
@@ -34,9 +35,8 @@ const money = useBusinessMoney();
 
 const businessDay = useBusinessDay();
 onMounted(() => void businessDay.read());
-/** The day picked; none: the hub's business day. */
-const picked = shallowRef('');
-const day = computed(() => picked.value || businessDay.today.value);
+/** The day picked, in the address; none: the hub's business day. */
+const day = useAddressDay('day', () => businessDay.today.value);
 
 const { data, status, error, refresh } = useLive('tip.policy.preview', () => ({ day: day.value }));
 const pool = useLive('tip.pool.get', () => ({ day: day.value }));
@@ -157,7 +157,7 @@ const figures = computed(() =>
           required
           testid="tip-split-preview-day"
           :label="$t('tip.split.preview.day')"
-          @update:model-value="picked = $event"
+          @update:model-value="day = $event"
         />
       </template>
       <template #empty>

@@ -16,6 +16,7 @@ import { useLocale, useT } from '../../composables/useT';
 import { currencySign, formatPercent, moneyDecimals } from '../../lib/format';
 import PosNumpad from './PosNumpad.vue';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 
 export type DiscountMode = 'percent' | 'amount';
 
@@ -111,14 +112,11 @@ function apply(): void {
     <template #foot>
       <div class="pos-sheet-foot">
         <BusinessMoneyError v-if="mode === 'amount'" />
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-discount-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-discount-error"
+          :holds="{ mode, typed }"
+        />
         <div class="pos-sheet-actions">
           <ion-button
             fill="outline"

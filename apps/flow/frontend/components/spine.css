@@ -167,3 +167,10 @@
   border-radius: 10px;
   background: var(--ion-card-background);
 }
+/* Two choices side by side; one per line where a label would not fit. The card's width decides, not the
+   window's: the assistant docked beside the editor narrows the card alone. */
+.flow-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.5rem;
+}

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, type Control, ionValue, mountOpenForm, settle } from '../__tests__/mount-reservation';
 import { slotRow } from '../__tests__/rows';
 import SlotFormModal from './SlotFormModal.vue';
@@ -79,15 +79,20 @@ describe('SlotFormModal', () => {
 });
 
 describe('SlotFormModal: fields refused with the same words (hub#888)', () => {
-  // From, To and both maximums paint a refusal, each under its own key.
-  itTellsTheCorrectedFieldApart(['start_time', 'end_time', 'max_reservations', 'max_covers'], async (locale, refusal) => {
+  const open: OpenRefused = async (locale, refusal) => {
     const s = await setup(locale);
     await pick(s.field('start_time'), '20:00');
     await pick(s.field('end_time'), '23:30');
     await ionValue(s.field('max_covers'), '40', 'ionInput');
     s.answer(422, refusal);
     return { field: s.field, send: () => click(s.submit()), settle };
-  }, 'max_covers');
+  };
+
+  // The day, From, To and both maximums paint a refusal, each under its own key.
+  itTellsTheCorrectedFieldApart(['day_of_week', 'start_time', 'end_time', 'max_reservations', 'max_covers'], open, 'max_covers');
+
+  // Two slots overlap by their day and their hours, whichever of them the person corrects.
+  itLiftsAReasonAboutBoth([['start_time', 'end_time'], ['start_time', 'day_of_week']], open);
 });
 
 describe('SlotFormModal: Android Back with unsaved changes (hub#1020, BASE-F05)', () => {

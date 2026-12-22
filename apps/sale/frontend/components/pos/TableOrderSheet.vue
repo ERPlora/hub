@@ -16,6 +16,7 @@ import { useMoneyText } from '../../composables/useMoneyText';
 import { useLocale, useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 import { tableTitle } from './till';
 
 const props = defineProps<{ orders: WaitingOrder[] }>();
@@ -181,13 +182,10 @@ async function decide(order: WaitingOrder, accepting: boolean): Promise<void> {
       v-if="failure"
       #foot
     >
-      <p
-        class="pos-sheet-error"
-        role="alert"
-        data-testid="pos-table-order-error"
-      >
-        {{ failure }}
-      </p>
+      <PosSheetRefusal
+        :error="failure"
+        testid="pos-table-order-error"
+      />
     </template>
   </PosSheet>
 </template>

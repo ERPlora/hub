@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:87fb8801a2c5 -->
+<!-- from WORKBOOK.md sha256:c7506c304d75 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -161,7 +161,8 @@ button's drawer, as on a phone.
 
 **The phone's back button** (in the installed Android app) first closes what is open on top, one at a
 time and starting from the last thing opened (a sheet, "Open checks", the check's drawer, the ⋮ menu),
-and the screen stays on Sell; with nothing open, it goes to Home.
+and the screen stays on Sell; with nothing open, it goes to Home. **The browser's Back** (Chrome on a phone or a
+tablet) closes the same things in the same order; with nothing open, it goes back to the previous screen.
 
 Sheets that open on top: open price, amount of a service without a fixed price, note, discount,
 "Void «<article>»", "Park check",
@@ -647,7 +648,7 @@ the step of the product (…)." and the line stays as it was. There is no scale 
 Involved: INVENTORY-F26
 
 ### SALE-F11 Choose an article's modifiers
-<!-- from WORKBOOK.md sha256:be88711da2b4 -->
+<!-- from WORKBOOK.md sha256:59349246b7c6 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -664,7 +665,7 @@ Steps:
    choose another."; an option that can be repeated carries its counter ("× 2") and its "−".
 4. Press "Add · €9.50": the line goes in with its modifiers under the name and its price already added
    up. While a required group is not complete, the button says "Choose an option to continue" and tapping
-   it points to that group.
+   it scrolls the sheet to that group and points to it.
 5. Charge as always: the line charges what it was worth when ordered even if the modifier
    changes or is deleted later. A modifier with another VAT rate (the soft drink of the kids' menu, at
    21 % next to the burger at 10 %) shows on the ticket as its own line under the dish ("+ Soft drink"),
@@ -682,7 +683,7 @@ again in a few seconds.", and nothing goes in either.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
-<!-- from WORKBOOK.md sha256:e1016f7429f5 -->
+<!-- from WORKBOOK.md sha256:8af21e56aa54 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -695,10 +696,10 @@ Steps:
 3. Choose: in a single-choice course, tapping another changes it; in one with a ceiling, on reaching it
    the next tap says "«Coffee» is full: take one out to choose another."; a choice that can be repeated
    carries its counter and its "−".
-4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it points to that
-   course; when each required course is complete, it says "Add · €14.00" with the set price plus the
-   extra charges. Press it: the menu goes into the check as one line, with its courses under the name.
-   Each menu is a line of its own; its quantity changes by whole units.
+4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it scrolls the
+   sheet to that course and points to it; when each required course is complete, it says "Add · €14.00"
+   with the set price plus the extra charges. Press it: the menu goes into the check as one line, with
+   its courses under the name. Each menu is a line of its own; its quantity changes by whole units.
 5. Charge as always: the menu charges the amount it had when ordered even if its price goes
    up later, a dish sells out or the menu is withdrawn (also with Menus and combos turned off: it charges
    what it froze). "Eat in" shows on one line at the menu's VAT; "Take away" with dishes of different
@@ -838,7 +839,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:8894325f6b5b -->
+<!-- from WORKBOOK.md sha256:65baaeee4015 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -853,7 +854,9 @@ Steps:
 4. If there is another check in front with lines and no table, it asks "You have a check in progress":
    "Park it and open", "Delete it and open" or "Cancel". A table's check asks nothing: it stays on its
    table and the other one opens.
-5. On reloading the screen, each device goes back to the check it had open.
+5. On reloading the screen, each device goes back to the check it had open. If someone else charged or
+   closed it in the meantime, it says "That check was closed on another device: the screen starts a new
+   one.", and the new one starts empty, of customer too.
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it is on screen, the customer
 put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at
 once (TABLE-F32).
@@ -1215,14 +1218,15 @@ charging them is refused ("Services is not active in this business…").
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
-<!-- from WORKBOOK.md sha256:f6aeede6156b -->
+<!-- from WORKBOOK.md sha256:3ab7fca568d1 -->
 Status: done
 Vertical: common
 Actor: employee (the history and the figures of their sales), manager (everyone's)
 Screen: Sales
 Steps:
 1. Open **Sales & POS → Sales**. At the top, the period ("Today" by default, "7 days", "30 days",
-   "All"), counted in the business day.
+   "All"), counted in the business day. The period chosen goes in the address, like the search and the
+   filters: on reloading, going back or opening the link it stays the same.
 2. The period's figures: "Tickets", "Revenue", "Avg. ticket", "VAT", "Discounts" and "Voided". "Revenue"
    and "VAT" already take off what was refunded, and so does the taxable base the assistant gives: a
    refund's tax and base are what its rectifying invoice took off, the same ones Home's income takes off,
@@ -1479,7 +1483,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:eb2c7032b7ac -->
+<!-- from WORKBOOK.md sha256:257b31b6f22b -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1502,8 +1506,8 @@ reads the rest when it opens, also "Send the receipt by email" and "Share the re
 business, not per device.
 If it fails: "Could not save settings." and, if the refusal is of a field, its reason under it. As in the
 form windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
-corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
-try. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
+corrected; both come back if the next try is refused too. A refusal that names no field goes with the first
+change. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
 change these settings. Ask an administrator if you need to." shows. If every payment method the POS
 offers is turned off, it goes back to accepting them all: "Online payment", which is not one of them, does not count as
 a method turned on.
@@ -1614,7 +1618,7 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:1bd79c97485e -->
+<!-- from WORKBOOK.md sha256:1f56d8ffa21c -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -1652,8 +1656,8 @@ amount (through the API or the assistant) does not charge: "This business has no
 charge the sale alone."; if the app is turned on but whoever charges has no permission for its step, "You have no
 permission to add anything to a charge, such as a tip: charge the sale alone.". If the step's app is turned off with the sheet open, the row goes away and it charges without
 it.
-If the sale is charged and the step cannot save its own, the sale stays charged and the sheet says the step's
-notice with "Retry"; the retry uses the same attempt key and never charges twice, and that
+If the sale is charged and the step cannot save its own, the sale stays charged, the check behind is left empty and the
+sheet says the step's notice with "Retry" and "Close": with either, the **Sale document** opens at the end; the retry uses the same attempt key and never charges twice, and that
 same key with another added amount is another charge: "That attempt key was already used for another charge. Open it
 again to charge this one.". In cash, what is tendered that does not cover the total plus what is added does not charge
 and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, such a cash
@@ -1730,7 +1734,7 @@ kitchen; it never writes it in the note.
 Involved: SALE-F13, SALE-F20, SALE-F40, INVENTORY-F35, KITCHEN-F32, CUSTOMER-F32
 
 ### SALE-F42 Choose the modifiers of a dish in a menu
-<!-- from WORKBOOK.md sha256:cfed39ae3cca -->
+<!-- from WORKBOOK.md sha256:d67d48ddd1eb -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1744,8 +1748,8 @@ Steps:
 2. Choose the options. Removing the dish, or changing it for another in a single-choice course, removes its
    options. A choice that is repeated (two coffees) carries the same options each time.
 3. While a required group of a chosen dish is not complete, the button says what is missing ("Choose 1 in «Meat
-   doneness»") and tapping it points to that group. With everything complete, "Add · €16.50" adds to the set price
-   the menu's extra charges and those of the chosen options.
+   doneness»") and tapping it scrolls the sheet to that group and points to it. With everything complete, "Add ·
+   €16.50" adds to the set price the menu's extra charges and those of the chosen options.
 4. Press it: the menu goes into the check with its dishes under it and, beside each dish, its options ("Entrecôte
    (Rare, Cheese)").
 5. Send to the kitchen: each dish carries its options under it, on the screen and on paper, like a dish on its own.

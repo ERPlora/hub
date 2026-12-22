@@ -19,9 +19,12 @@ from live.operations import get as get_operation
 
 from apps.staff.models import Member
 from base.models import HubUser, Membership
+from base.models.approvals import Approval
 from base.models.profile import Profile
+from base.permissions import VIEW_HOME
 from base.queries.people import actor_name, face_name, own_name, team_name, team_names
-from base.schemas.approvals import ApproversIn
+from base.schemas.approvals import ApprovalIn, ApproversIn
+from base.schemas.profile import PreferencesIn, ProfileUpdateIn
 from base.schemas.sessions import SessionMeIn
 from base.services import sessions
 from base.tenancy.context import current_alias
@@ -119,6 +122,35 @@ class TestTheGrid:
         assert faces(client) == [("ana.qa", "A")]
 
 
+class TestAPreferenceIsNotAName:
+    """Choosing a language or a theme makes the person's profile with the account's name, which for whoever signed up
+    without one is what goes before the «@» of their address: that is nobody's own name, whatever their role."""
+
+    @pytest.fixture(params=[role for role in Membership.Role])
+    def zeta(self, request, make_user):
+        user = make_user("saas:7", host=A.key, role=request.param, first_name="zeta.qa", email="zeta.qa@example.com")
+        with_pin(user, "9071")
+        get_operation("base.profile.preferences_set")(as_person(user), PreferencesIn(language="es"))
+        staff_record(user, "Zeta", "Propietaria")
+        return user
+
+    def test_their_face_shows_the_name_of_their_staff_record(self, client, zeta):
+        a_device(client)
+
+        assert faces(client) == [("Zeta Propietaria", "ZP")]
+
+    def test_the_menu_and_what_reads_the_team_say_it_too(self, zeta):
+        me = get_operation("base.session.me")(as_person(zeta), SessionMeIn())
+
+        assert (me.user.label, team_names(A, ["saas:7"])) == ("Zeta Propietaria", {"saas:7": "Zeta Propietaria"})
+
+    def test_a_name_they_write_in_my_profile_goes_first(self, client, zeta):
+        a_device(client)
+        get_operation("base.profile.update")(as_person(zeta), ProfileUpdateIn(first_name="Zeta", last_name="Ruiz"))
+
+        assert faces(client) == [("Zeta Ruiz", "ZR")]
+
+
 class TestWhoApproves:
     def test_the_approver_shows_by_the_name_of_their_staff_record(self, monkeypatch, ana, olga):
         monkeypatch.setattr(apps.get_app_config("base"), "approvals", {APPROVABLE: "Change the PIN pad"}, raising=False)
@@ -130,6 +162,21 @@ class TestWhoApproves:
         approvers = get_operation("base.approval.approvers")(as_person(ana), ApproversIn(operation=APPROVABLE))
 
         assert [(person.name, person.initials) for person in approvers.people] == [("Olga Propietaria", "OP")]
+
+
+    def test_the_approval_names_them_as_the_face_that_was_tapped(self, monkeypatch, rf, ana, make_user):
+        monkeypatch.setattr(apps.get_app_config("base"), "approvals", {APPROVABLE: "Change the PIN pad"}, raising=False)
+        zeta = make_user("saas:7", host=A.key, role=Membership.Role.OWNER, first_name="zeta.qa", email="zeta.qa@example.com")
+        with_pin(zeta, "9071")
+        staff_record(zeta, "Zeta", "Propietaria")
+        asks = OperationContext(scope=A, actor=ana, permissions=frozenset({VIEW_HOME}), request=rf.post("/"))
+        face = get_operation("base.approval.approvers")(asks, ApproversIn(operation=APPROVABLE)).people[0]
+
+        given = ApprovalIn(operation=APPROVABLE, fingerprint="0" * 64, person=face.id, pin="9071")
+        answer = get_operation("base.approval.approve")(asks, given)
+
+        said = (face.name, answer.approver, Approval.objects.get().approved_by_name)
+        assert said == ("Zeta Propietaria",) * 3
 
 
 class TestTheUserMenuCard:

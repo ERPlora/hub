@@ -120,7 +120,8 @@ estado. Con **+** anotas la que no se puso al cobrar o la del bote sin tique; en
 Título «Propinas», periodo («Hoy», «7 días», «30 días»), tabla (Fecha, Venta, Para, Forma de pago, Importe,
 Estado) con el buscador «Buscar venta o persona…», filtros (persona, forma de pago, estado), 50 por página; en el
 teléfono se ven la fecha y el importe, y lo demás sale al abrir la fila. **+** «Anotar propina» y, por fila, «Ajustar» y «Anular» (solo mientras su día no
-está repartido). Vacía: «Todavía no hay propinas.»; cargando: «Cargando propinas…».
+está repartido). Vacía: «Todavía no hay propinas.»; cargando: «Cargando propinas…». El periodo va en la dirección,
+como la búsqueda y los filtros: al recargar, volver atrás o abrir el enlace sigue el mismo.
 
 ### Reparto
 Aquí se decide cómo se reparten las propinas cuando no son solo de quien atendió. En «Reglas» creas el bote, con los
@@ -129,7 +130,8 @@ En «Vista previa» eliges un día y ves lo que aporta, recibe y se queda cada p
 fijarlo, y si hay que corregir algo, lo reabres.
 
 #### Detalle
-Arriba, «Reglas» y «Vista previa».
+Arriba, «Reglas» y «Vista previa». La elegida y el día de la vista previa van en la dirección: al recargar, volver atrás
+o abrir el enlace siguen igual.
 
 - **Reglas** (TIP-F08, TIP-F09): una fila por regla con su nombre, cómo se reparte («Por horas
   fichadas» o «A partes iguales»), los puestos del bote con sus puntos («Camarero 1 · Cocina 0,5») y los repartos a otro
@@ -159,7 +161,8 @@ En «Por pagar» ves lo que se le debe a cada persona y se lo pagas con «Pagar�
 «Exportar» baja en CSV lo que se ve.
 
 #### Detalle
-El periodo («Hoy», «7 días», «30 días») y la vista, «Por persona», «Por turno» o «Por pagar» (TIP-F13). Arriba, las
+El periodo («Hoy», «7 días», «30 días») y la vista, «Por persona», «Por turno» o «Por pagar» (TIP-F13), que van en la
+dirección: al recargar, volver atrás o abrir el enlace siguen igual. Arriba, las
 cifras del periodo: «Total», «Con tarjeta», «En efectivo» y «Otras formas», con cuántas propinas son. Debajo, una línea
 por persona (o por jornada fichada) con «Propinas», «Con tarjeta», «En efectivo», «Otras formas» y «Total» (en el
 teléfono, la persona, sus propinas y el total; lo demás, al abrir la fila), y «Exportar», que baja en CSV lo que se ve. «Por pagar» no va por periodo: arriba, «Pendiente de pagar», lo
@@ -276,7 +279,8 @@ persona a quien pertenece (avisa: `tip.tip.added`); al repartir, una propina por
 forma de pago de ese cobro.
 Si falla: una cantidad negativa o ilegible se dice debajo de su campo y no cobra. Si la venta se cobra y la
 propina no se guarda (se corta la red), la hoja dice «La venta está cobrada, pero la propina no se ha
-guardado.» con «Reintentar»; el reintento no la duplica, y también se puede anotar después (TIP-F03, TIP-F04).
+guardado.» con «Reintentar» y «Cerrar», y detrás la cuenta ya está vacía, como en cualquier cobro; el
+reintento no la duplica, y también se puede anotar después (TIP-F03, TIP-F04).
 Con quien atiende sin ficha en Personal, la propina se guarda «Sin asignar» y entra en el reparto o se asigna
 al ajustarla (TIP-F06).
 Implicados: SALE-F39, SALE-F16, CASH_REGISTER-F18

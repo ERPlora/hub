@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
-import { click, MANAGER, mountSale, settle } from '../../__tests__/mount-sale';
+import { click, MANAGER, mountSale, scrolledWhile, settle } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { menuDish as dish, product, refused, saleMenu } from './__tests__/fixtures';
 import ComboSheet from './ComboSheet.vue';
@@ -84,6 +84,49 @@ describe('ComboSheet: the options of a dish', () => {
     expect(s.button()).toContain('Elige 1 en «Punto de la carne»');
     await click(s.inDoc('pos-menu-add'));
     expect(s.wrapper.emitted('add')).toBeUndefined();
+    expect(within(s, 'steak', 'pos-options-group-doneness')?.classList.contains('pos-options__group--missing')).toBe(true);
+  });
+
+  it('each tap on the button brings the group still short into view', async () => {
+    const s = await setup();
+    await click(s.inDoc('pos-menu-dish-steak'));
+    await settle();
+    const scrolled = await scrolledWhile(async () => {
+      await click(s.inDoc('pos-menu-add'));
+      await click(s.inDoc('pos-menu-add'));
+    });
+    const doneness = within(s, 'steak', 'pos-options-group-doneness');
+    expect(scrolled).toEqual([doneness, doneness]);
+  });
+
+  it('a tap on the button brings a dish whose options could not be read into view, whole', async () => {
+    const s = await setup({}, () => refused('internal_error', 'Internal error', 500));
+    await click(s.inDoc('pos-menu-dish-steak'));
+    await settle();
+    const scrolled = await scrolledWhile(() => click(s.inDoc('pos-menu-add')));
+    expect(scrolled).toEqual([s.inDoc('pos-menu-dish-options-steak')]);
+  });
+
+  it('only what the button asks for rings: a full group of a dish lets go once the button points at a course', async () => {
+    const dessert = { id: 'dessert', name: 'Postre', min_choices: 1, max_choices: 1, allow_repeat: false, options: [dish('flan', 'Flan')] };
+    const s = await setup({ combo: saleMenu([...MENU.groups, dessert]) });
+    await click(s.inDoc('pos-menu-dish-steak'));
+    await settle();
+    for (const id of ['cheese', 'bacon', 'egg']) await click(within(s, 'steak', `pos-option-${id}`));
+    const scrolled = await scrolledWhile(() => click(s.inDoc('pos-menu-add')));
+    expect(within(s, 'steak', 'pos-options-group-extras')?.classList.contains('pos-options__group--missing')).toBe(false);
+    expect(s.inDoc('pos-menu-course-dessert')?.classList.contains('pos-options__group--missing')).toBe(true);
+    expect(scrolled).toEqual([s.inDoc('pos-menu-course-dessert')]);
+  });
+
+  it('only what the button asks for rings: a full course lets go once the button points at a group of a dish', async () => {
+    const s = await setup();
+    await click(s.inDoc('pos-menu-dish-steak'));
+    await settle();
+    for (let tap = 0; tap < 3; tap += 1) await click(s.inDoc('pos-menu-dish-latte'));
+    expect(s.inDoc('pos-menu-course-coffee')?.classList.contains('pos-options__group--missing')).toBe(true);
+    await click(s.inDoc('pos-menu-add'));
+    expect(s.inDoc('pos-menu-course-coffee')?.classList.contains('pos-options__group--missing')).toBe(false);
     expect(within(s, 'steak', 'pos-options-group-doneness')?.classList.contains('pos-options__group--missing')).toBe(true);
   });
 

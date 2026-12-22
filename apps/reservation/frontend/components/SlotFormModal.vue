@@ -71,7 +71,7 @@ async function save(): Promise<void> {
     :submit-label="$t('reservation.availability.slotForm.submit')"
     :pending="create.pending.value"
     :error="failure"
-    :ranges="[['start_time', 'end_time']]"
+    :ranges="[['start_time', 'end_time'], ['day_of_week', 'start_time']]"
     :submit-disabled="!ready"
     @submit="save"
   >
@@ -81,12 +81,15 @@ async function save(): Promise<void> {
       >
         <ion-select
           data-testid="reservation-slot-form-day_of_week"
+          name="day_of_week"
           :value="day"
           :label="$t('reservation.availability.slotForm.day')"
           label-placement="floating"
           fill="outline"
           mode="md"
           interface="popover"
+          :error-text="fieldErrors.day_of_week"
+          :class="{ 'ion-invalid': !!fieldErrors.day_of_week, 'ion-touched': !!fieldErrors.day_of_week }"
           @ion-change="day = Number($event.detail.value)"
         >
           <ion-select-option

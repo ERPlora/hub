@@ -326,7 +326,7 @@ station keeps the printer it is given. Whoever cannot manage stations does not s
 Involved: KITCHEN-F02, KITCHEN-F03, KITCHEN-F04, KITCHEN-F08, PRINTING-F04
 
 ### KITCHEN-F02 Edit, rename or switch off a station
-<!-- from WORKBOOK.md sha256:1f0a9ddc68fe -->
+<!-- from WORKBOOK.md sha256:5d693d765b81 -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
@@ -345,8 +345,7 @@ one says the same. A repeated name is rejected; saving a station that another de
 deleted says it no longer exists. A printer the business does not have is rejected as when creating it,
 with the ones it has; changing something else of a station whose printer is no longer in Printing saves it without
 touching its printer. The link of a station that no longer exists says "That station does not exist in this
-business." and leaves the list; whoever cannot manage the stations sees the list, without the window, and the notice
-"You do not have permission to open this.".
+business." and leaves the list; to whoever cannot manage the stations, its address says "No access".
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 
 ### KITCHEN-F03 Delete a station
@@ -836,7 +835,7 @@ see the history reads "You do not have permission to see this.".
 Involved: KITCHEN-F05, KITCHEN-F11, KITCHEN-F12, KITCHEN-F14, KITCHEN-F21, KITCHEN-F22, KITCHEN-F24, KITCHEN-F29, BASE-F119
 
 ### KITCHEN-F26 Adjust the kitchen display
-<!-- from WORKBOOK.md sha256:fe9295903d37 -->
+<!-- from WORKBOOK.md sha256:8d3bebff601b -->
 Status: done
 Actor: manager, administrator
 Screen: Settings
@@ -857,7 +856,7 @@ the red, too ("The amber warning has to come before the red one.", under the red
 only that one was changed, and it goes when either of them is corrected). The rejection shows under the form,
 with the field marked, and what was written stays. As in the form windows, the notice goes as soon as
 something is changed and a field's reason as soon as that field is corrected; both come back if the next try
-is refused too. A refusal that names no field stays until the next try.
+is refused too. A refusal that names no field goes with the first change.
 Involved: KITCHEN-F10, KITCHEN-F16, KITCHEN-F17, KITCHEN-F23, KITCHEN-F27
 
 ### KITCHEN-F27 Close the rounds when the whole check is charged

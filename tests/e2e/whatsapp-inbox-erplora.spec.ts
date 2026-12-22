@@ -18,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { shot } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -58,7 +59,7 @@ test.afterAll(() => {
 });
 
 const TASK = 'FIX-HUB-WHATSAPP-INBOX-CONNECT-DOORS-10-12';
-const rowOf = (page: Page, phone: string) => shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone.slice(3) });
+const rowOf = (page: Page, phone: string) => shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) });
 const panel = (page: Page) => shown(page).locator('[data-testid=whatsapp-inbox-detail]');
 const bubbles = (page: Page, side: 'inbound' | 'outbound') =>
   panel(page).locator(`[data-testid=whatsapp-inbox-message][data-side=${side}]`);
@@ -264,7 +265,7 @@ test('WHATSAPP_INBOX-F10: erasing a number in the inbox has erplora.com forget i
   await rowOf(page, phone).click();
   await panel(page).locator('[data-testid=whatsapp-inbox-detail-erase]').click();
   const confirm = page.locator('ion-modal.ep-form-modal').filter({ hasText: "Erase this number's data?" });
-  await expect(confirm).toContainText(phone);
+  await expect(confirm).toContainText(formatPhone(phone));
   await shots(page, 'F10', async () => {
     await expect(confirm).toBeVisible();
   });

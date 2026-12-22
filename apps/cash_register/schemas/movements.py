@@ -32,7 +32,7 @@ class MovementListIn(PageIn):
         description="Instead of a session: the sale lines that fell in no shift (as session.current counts them).",
     )
     search: str | None = Field(
-        None, max_length=100, description="Part of the concept or of the sale number."
+        None, max_length=100, description="Part of the concept, of the document's number or of the sale's."
     )
     type: MovementType | None = Field(None, description="Only lines of this type.")
     method_type: MethodType | None = Field(
@@ -71,6 +71,9 @@ class MovementRow(AppMark):
     description: str = Field(description="The concept written by hand.")
     sale_id: UUID | None = Field(description="The sale of a sale, void or refund line.")
     sale_number: str = Field(description="That sale's number.")
+    document_number: str = Field(
+        description="The number of that sale's ticket or invoice, the one its paper prints; empty while it has none."
+    )
     document_type: str = Field(description="That sale's document: ticket or invoice.")
     gift_total: int | None = Field(description="Comps of that sale at cost, in cents (empty without the costs).", json_schema_extra={"money": True, **COSTS})
     created_at: datetime = Field(description="When.")

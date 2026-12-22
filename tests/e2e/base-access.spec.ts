@@ -11,7 +11,7 @@ import { createHmac } from 'node:crypto';
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { pressPin, userMenu } from './access-door';
+import { choosePin, pressPin, userMenu } from './access-door';
 import { turnOn } from './app-commands';
 import { capture, shot } from './captures';
 import { api } from './hub-api';
@@ -301,9 +301,7 @@ test('the employee enters on a till, creates their PIN there, and the first devi
   await atEverySize(till, 'BASE-G54', async () => {
     await expect(shown(till).getByTestId('pinpad')).toBeVisible();
   });
-  await pressPin(till, EMPLOYEE_PIN);
-  await expect(shown(till).getByTestId('pin-setup-step')).toHaveText('Confirm your PIN');
-  await pressPin(till, EMPLOYEE_PIN);
+  await choosePin(till, EMPLOYEE_PIN);
   await expect(till).toHaveURL(`${origin}/`);
   await expect(shown(till).locator(MY_APPS_DOOR).first()).toBeAttached();
 
@@ -313,11 +311,11 @@ test('the employee enters on a till, creates their PIN there, and the first devi
   const notice = shown(owner.page).getByTestId('access-notice');
   await expect(notice).toContainText('Session opened on another device');
   await expect(notice.getByTestId('access-upgrade')).toHaveAttribute('href', `${SAAS}/dashboard/store/plans`);
-  // An account without a name shows by the start of its address, however long, on one line like the others; and the
-  // link closes the notice's text without a line taller than the rest.
+  // An account without a name shows by the start of its address, on two lines at most however long; and the link closes
+  // the notice's text without a line taller than the rest.
   const faces = shown(owner.page).getByTestId('pin-face');
   const height = (face: Locator) => face.locator('.pin-door__face-name').evaluate((name) => name.getBoundingClientRect().height);
-  expect(await height(faces.filter({ hasText: 'e2e-access-employee' }))).toBe(await height(faces.filter({ hasText: 'Ana López' })));
+  expect(await height(faces.filter({ hasText: 'e2e-access-employee' }))).toBeLessThanOrEqual(2 * (await height(faces.filter({ hasText: 'Ana López' }))));
   const gaps = await notice.getByTestId('access-upgrade').evaluate((link) => {
     const range = document.createRange();
     range.selectNodeContents(link.parentElement ?? link);

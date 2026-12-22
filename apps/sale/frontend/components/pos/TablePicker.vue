@@ -36,6 +36,7 @@ import { useLocale, useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
 import { useWaitingOrders } from '../../composables/pos/useWaitingOrders';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 import TableOrderSheet from './TableOrderSheet.vue';
 import { shortTime, tableTitle } from './till';
 import WaitingMark from './WaitingMark.vue';
@@ -109,6 +110,8 @@ const restore = useCommand('table.session.restore');
 const park = useCommand('table.session.park');
 const pending = shallowRef(false);
 const failure = shallowRef<string | null>(null);
+// The refusal was about the table tapped: looking for another takes it away.
+watch([query, picked], () => (failure.value = null));
 
 function onInput(event: CustomEvent<{ value?: string | null }>): void {
   query.value = event.detail.value ?? '';
@@ -374,14 +377,10 @@ function remove(): void {
       #foot
     >
       <div class="pos-sheet-foot">
-        <p
-          v-if="failure"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-table-error"
-        >
-          {{ failure }}
-        </p>
+        <PosSheetRefusal
+          :error="failure"
+          testid="pos-table-error"
+        />
         <ion-button
           v-if="canRemove"
           fill="clear"

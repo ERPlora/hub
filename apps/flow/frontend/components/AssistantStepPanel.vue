@@ -291,7 +291,7 @@ async function addTool(option: ComboOption | null): Promise<void> {
         :data-testid="`flow-assistant-pinnedhint-${id}`"
       >{{ $t('flow.assistant.pinnedHint') }}</span>
     </div>
-    <div class="flow-assistant__pair">
+    <div class="flow-pair">
       <IonSelect
         :data-testid="`flow-assistant-mode-${id}`"
         :value="step.mode"
@@ -379,15 +379,5 @@ async function addTool(option: ComboOption | null): Promise<void> {
 .flow-assistant__bad {
   color: var(--ion-color-danger);
   font-size: 0.8125rem;
-}
-.flow-assistant__pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.5rem;
-}
-@media (max-width: 480px) {
-  .flow-assistant__pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 </style>

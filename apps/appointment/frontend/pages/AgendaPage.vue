@@ -37,17 +37,19 @@ import { useGridZoom } from '../composables/useGridZoom';
 import { useLocale, useT } from '../composables/useT';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import type { BlockPreset } from '../lib/blocks';
-import { formatTime, todayIn, wallInput, weekDays } from '../lib/clock';
+import { formatTime, wallInput, weekDays } from '../lib/clock';
 import type { OutcomeText } from '../lib/outcome';
 import { sayOutcome } from '../lib/say-outcome';
-import { allows } from '../lib/states';
+import { allows, STATUS_CHOICES } from '../lib/states';
 import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
 import type { BlockedTimeOut } from '../operations/blocked_times';
-import type { AppointmentStatus } from '../operations/fields';
+import { useAddressChoice, useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 /** The zone until the settings say the business's. */
 const FALLBACK_ZONE = 'Europe/Madrid';
+const VIEWS: readonly AgendaView[] = ['list', 'staff', 'series'];
+const SPANS: readonly AgendaSpan[] = ['day', 'week'];
 
 const t = useT();
 const locale = useLocale();
@@ -59,33 +61,16 @@ const zone = computed(() => settings.value?.timezone ?? FALLBACK_ZONE);
 
 const { clock, today, now: businessNow } = useWallNow(() => zone.value);
 
-const day = ref(todayIn(FALLBACK_ZONE));
-const dayTouched = ref(false);
-watch(zone, () => {
-  if (!dayTouched.value) day.value = today.value;
-});
+/** The day on screen, in the address, which is also how a device's notice opens the agenda on an appointment's day;
+ *  today on the business's clock to begin with. */
+const day = useAddressDay('date', () => today.value);
 function setDay(value: string): void {
-  dayTouched.value = true;
   day.value = value;
 }
-/** The day the address names (`?date=`), when it is a real date. */
-function askedDay(value: unknown): string | null {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : null;
-}
 const route = useRoute();
-watch(
-  () => route.query.date,
-  (value) => {
-    const asked = askedDay(value);
-    if (asked) setDay(asked);
-  },
-  { immediate: true },
-);
-const view = ref<AgendaView>('list');
-const span = ref<AgendaSpan>('day');
-const status = ref('');
+const view = useAddressChoice('view', VIEWS);
+const span = useAddressChoice('span', SPANS);
+const status = useAddressChoice('status', STATUS_CHOICES);
 const onlyToConfirm = ref(false);
 // The bell asks for them by the address, which then lets the request go so that its next tap asks again.
 const router = useRouter();
@@ -102,7 +87,7 @@ watch(
 const days = computed(() => (span.value === 'week' ? weekDays(day.value) : [day.value]));
 const range = computed(() => ({ date_from: days.value[0], date_to: days.value[days.value.length - 1] }));
 /** What the list reads, but its window: the range, its order and the status filtered by («Download» reads it too). */
-const listParams = computed(() => ({ ...range.value, sort: 'start' as const, ...(status.value ? { status: status.value as AppointmentStatus } : {}) }));
+const listParams = computed(() => ({ ...range.value, sort: 'start' as const, ...(status.value ? { status: status.value } : {}) }));
 
 const list = useLiveAllRows('appointment.appointment.list', () => listParams.value);
 

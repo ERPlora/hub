@@ -385,13 +385,13 @@ registered in the ROI. Without them no receipt or invoice is issued. Below, the 
 an invoice made by hand. Only the owner and the administrator see this tab and change them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:99b642af2aaf -->
+<!-- from WORKBOOK.md sha256:2f78045e18c9 -->
 Menu **Invoicing → Issuer**. "Legal name", "Tax ID", "Address", "Postal code", "City", "Province" and
 "Country"; the switch "Registered in the ROI (intra-EU operations)", off at first, with "Your invoices and receipts
 will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix." under
 it; and "Save". On top, if it is not complete yet, "Without the issuer no invoice can be issued.";
 if the ERPlora account sent it, "Received from your ERPlora account on {date}.". Only the owner and the
-administrator change it; the rest see it without being able to edit.
+administrator change it; to the rest, its address says "No access".
 
 Below, "Payment details", with the "Payment method" (a short text, such as "Bank transfer"), the "IBAN" and its
 own "Save", off while nothing has changed; on saving, "Payment details saved." (INVOICE-F27).
@@ -881,7 +881,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:7b547ca67a01 -->
+<!-- from WORKBOOK.md sha256:c99275cee56c -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -915,12 +915,12 @@ yet (TICKET, FACT and RECT are born with their code as prefix; another, with its
 exists that year, "There is already a series with
 that code that year.". Each refused field, the invoice type too, is marked red with its message under it
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
-corrected, the notice on top as soon as anything is changed, and they come back if the next try is
+corrected (that of a repeated code or numbers, also when the code, the year, the prefix or the format changes), the notice on top as soon as anything is changed, and they come back if the next try is
 refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:a02a0ea701ea -->
+<!-- from WORKBOOK.md sha256:0c1e3e23d9e3 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -945,8 +945,8 @@ already issued invoices, so its prefix, its format and its next number can no lo
 is part of the VeriFactu chain. Create a new series if you need others." says so. A prefix or a format with which
 the series would give another one's numbers is refused under its field, as when it is created. Two
 series that already shared numbers from before keep issuing and can change everything else. The link of a series that
-no longer exists says "This numbering series does not exist." and leaves the list; whoever does not keep the series
-sees the list, without the window, and the notice "You do not have permission to open this.".
+no longer exists says "This numbering series does not exist." and leaves the list; to whoever does not keep the
+series, its address says "No access".
 Involved: INVOICE-F23
 
 ### INVOICE-F14 Know whether the year's numbering is ready
@@ -1145,7 +1145,7 @@ answers about a sale they see: someone else's, for an employee, "That sale does 
 Involved: SALE-F29
 
 ### INVOICE-F21 Set up the issuer
-<!-- from WORKBOOK.md sha256:8803f74e391e -->
+<!-- from WORKBOOK.md sha256:5f5b72916024 -->
 Status: done
 Actor: owner, administrator
 Screen: Home, Invoices, Series, Issuer
@@ -1174,8 +1174,8 @@ too; off, the tax ID as it is. A document already issued is reprinted as it came
 always keep the tax ID without the prefix.
 If it fails: without legal name, tax ID or address, "This field is required." under its field; a Spanish tax ID
 that is not valid, "That tax ID is not valid.". A field's reason goes as soon as that field is corrected and comes
-back if the next try is refused too; a refusal that names no field shows above the form and stays until the next
-try.
+back if the next try is refused too; a refusal that names no field shows above the form and goes with the first
+change.
 Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 
 ### INVOICE-F23 Issue ERPlora's invoices (platform hub)

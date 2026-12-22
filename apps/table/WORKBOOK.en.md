@@ -411,7 +411,7 @@ If it fails: "Could not save the position" above the plan; the table goes back t
 Involved: TABLE-F02, TABLE-F09
 
 ### TABLE-F04 Edit or delete a table
-<!-- from WORKBOOK.md sha256:d42f95369f5c -->
+<!-- from WORKBOOK.md sha256:fcf37931659c -->
 Status: done
 Actor: manager, administrator
 Screen: Floor plan (Edit plan), Tables
@@ -435,8 +435,8 @@ to 10000 ("Ensure this value is greater than or equal to 24.", "Ensure this valu
 to 10000.") or with decimals ("Enter a whole number."), and then nothing is saved; each reason under its
 field until that field is corrected; deleting a table with an open check: "That table has an open
 check. Close it or move it before deleting the table.". The link of a table that no longer exists says "That table
-does not exist in this business." and leaves the list; whoever cannot change the tables sees the list, without the
-window, and the notice "You do not have permission to open this.".
+does not exist in this business." and leaves the list; to whoever cannot change the tables, its address says
+"No access".
 Involved: TABLE-F02, TABLE-F05, TABLE-F21
 
 ### TABLE-F05 Take a table out of service (block it) and bring it back
@@ -458,7 +458,7 @@ assistant or the API, is refused with the same out-of-service notice.
 Involved: TABLE-F04, TABLE-F10, TABLE-F25
 
 ### TABLE-F06 Rename or delete a zone
-<!-- from WORKBOOK.md sha256:e95127cabe22 -->
+<!-- from WORKBOOK.md sha256:94c99b7adb2a -->
 Status: done
 Actor: manager, administrator
 Screen: Zones, Floor plan (Edit plan)
@@ -476,9 +476,8 @@ Out: the changed zone (announces: `table.zone.updated`) or the deleted one (anno
 `table.zone.deleted`).
 If it fails: "That zone still has tables. Move them to another zone or delete them first." or "That zone
 does not exist in this business.", also from the link of a zone that no longer exists, which leaves the list;
-whoever cannot change the zones sees the list, without the window, and the notice
-"You do not have permission to open this.". The reason of a field shows under it until that
-field is corrected.
+to whoever cannot change the zones, its address says "No access". The reason of a field shows
+under it until that field is corrected.
 Involved: TABLE-F01, TABLE-F04
 
 ### TABLE-F07 Create many tables at once
@@ -498,7 +497,7 @@ none is created and it says which ones.
 Involved: TABLE-F02
 
 ### TABLE-F08 Set up the room: guests when seating and time warnings
-<!-- from WORKBOOK.md sha256:81683e2f6fab -->
+<!-- from WORKBOOK.md sha256:9599e4c3ccbe -->
 Status: done
 Actor: administrator
 Screen: Settings
@@ -519,7 +518,7 @@ cannot come before the amber one.", under "Red warning (minutes)", which goes wh
 corrected. A field's reason shows once, next to
 the field: the notice above "Save" does not repeat it. The notice goes as soon as something is changed
 and a field's reason as soon as that field is corrected; both come back if saving again is refused. A
-notice that belongs to no field stays until it is saved again.
+notice that belongs to no field goes with the first change.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is
@@ -808,14 +807,15 @@ changed its check); "That check is not open…" (someone else already closed it)
 Involved: TABLE-F15, TABLE-F18, TABLE-F20
 
 ### TABLE-F22 Look up the checks of the room (open and closed)
-<!-- from WORKBOOK.md sha256:df4dd1e4599a -->
+<!-- from WORKBOOK.md sha256:e2dd2d3b3f93 -->
 Status: done
 Actor: manager, employee
 Screen: Sessions
 Steps:
 1. Open **Tables → Sessions**: it starts in "Open", the most recent first.
 2. "Closed" shows the closed ones with "Charged" (in the currency it was charged in: the business's) and
-   "Closed"; "All", also the transferred, merged and parked ones.
+   "Closed"; "All", also the transferred, merged and parked ones. The chosen tab goes in the address, like
+   the search and the filters: on reloading, going back or opening the link, the list shows the same.
 3. Filter by zone, server or status, or search by table number. The server shows by their name or, if they
    have none, by what goes before the @ of their e-mail, also on earlier checks, and is never searched
    by their e-mail.
