@@ -21,17 +21,17 @@ from apps.invoice.services.recipient import _chosen_card, _recipient
 from apps.invoice.services.writes import _result, _today
 
 NOT_A_TICKET = _(
-    "Only a ticket (simplified invoice) can be replaced by a full invoice."
+    "Only a receipt (simplified invoice) can be replaced by a full invoice."
 )
 
 
 TICKET_CANCELLED = _(
-    "This ticket is cancelled: it can no longer be replaced by a full invoice."
+    "This receipt is cancelled: it can no longer be replaced by a full invoice."
 )
 
 
 TICKET_RECTIFIED = _(
-    "This ticket already has rectifying invoices: it can no longer be replaced by a full invoice."
+    "This receipt already has rectifying invoices: it can no longer be replaced by a full invoice."
 )
 
 

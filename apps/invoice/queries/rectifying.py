@@ -21,7 +21,7 @@ from apps.tax.queries.jurisdiction import business_today
 
 CANNOT_RECTIFY_RECTIFICATION = _("A rectifying invoice cannot be rectified.")
 ALREADY_CANCELLED = _("The invoice is already cancelled.")
-SUBSTITUTED = _("This ticket was already replaced by a full invoice: rectify the full invoice.")
+SUBSTITUTED = _("This receipt was already replaced by a full invoice: rectify the full invoice.")
 RECTIFY_DATE = _(
     "A rectifying invoice is dated the day it is issued: today, and never earlier than the invoice it "
     "corrects. Nothing was issued. Send it without a date and it will be dated today."

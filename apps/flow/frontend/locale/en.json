@@ -3726,8 +3726,8 @@
       },
       "invoice_type": {
         "F1": "Invoice (F1)",
-        "F2": "Ticket (F2)",
-        "F3": "Invoice replacing a ticket (F3)",
+        "F2": "Receipt (F2)",
+        "F3": "Invoice replacing a receipt (F3)",
         "R1": "Rectifying (R1)",
         "R2": "Rectifying (R2)",
         "R3": "Rectifying (R3)",

@@ -16,7 +16,7 @@
     "close": "Close",
     "types": {
       "F1": "Invoice",
-      "F2": "Ticket",
+      "F2": "Receipt",
       "F3": "Invoice",
       "R1": "Rectifying",
       "R2": "Rectifying",
@@ -26,8 +26,8 @@
     },
     "typeNames": {
       "F1": "Invoice (F1)",
-      "F2": "Ticket (F2)",
-      "F3": "Invoice replacing a ticket (F3)",
+      "F2": "Receipt (F2)",
+      "F3": "Invoice replacing a receipt (F3)",
       "R1": "Rectifying (R1)",
       "R2": "Rectifying (R2)",
       "R3": "Rectifying (R3)",
@@ -213,7 +213,7 @@
         "R3": "R3 · Bad debts (art. 80 Four)",
         "R4": "R4 · Other causes"
       },
-      "simplified": "A ticket is rectified as R5 (rectifying invoice of a simplified invoice).",
+      "simplified": "A receipt is rectified as R5 (rectifying invoice of a simplified invoice).",
       "reason": "Reason",
       "reasonPlaceholder": "Reason for the rectification",
       "reasonRequired": "Write the reason of the rectification.",
@@ -225,25 +225,25 @@
       "failed": "Could not rectify"
     },
     "substitute": {
-      "title": "Full invoice of ticket {number}",
-      "intro": "The ticket stays as it is; a full invoice (F3) with the same figures replaces it, with the customer's details.",
+      "title": "Full invoice of receipt {number}",
+      "intro": "The receipt stays as it is; a full invoice (F3) with the same figures replaces it, with the customer's details.",
       "submit": "Issue full invoice",
       "done": "Full invoice {number} issued",
       "failed": "Could not issue the full invoice"
     },
     "public": {
       "title": "Request your invoice",
-      "loading": "Loading your ticket…",
+      "loading": "Loading your receipt…",
       "business": "Business",
-      "intro": "Enter your tax details to get the full invoice for this ticket.",
-      "ticket": "Ticket {number}",
+      "intro": "Enter your tax details to get the full invoice for this receipt.",
+      "ticket": "Receipt {number}",
       "date": "Date",
       "total": "Total",
       "submit": "Request full invoice",
       "issuing": "Requesting your invoice…",
       "ready": "Your invoice is ready.",
       "already": "You already requested this invoice. This is the same invoice, with your original details.",
-      "loadFailed": "The ticket could not be loaded. Try again.",
+      "loadFailed": "The receipt could not be loaded. Try again.",
       "issueFailed": "The invoice could not be requested. Try again."
     },
     "recipient": {
@@ -341,7 +341,7 @@
         "province": "Province",
         "country": "Country",
         "intraEuOperator": "Registered in the ROI (intra-EU operations)",
-        "intraEuOperatorHelp": "Your invoices and tickets will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix."
+        "intraEuOperatorHelp": "Your invoices and receipts will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix."
       },
       "save": "Save",
       "saved": "Issuer saved.",

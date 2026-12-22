@@ -36,8 +36,8 @@ describe('WithholdingSelect', () => {
   });
 
   it('says a refusal under it', async () => {
-    const s = await setup({ errorText: 'A ticket carries no IRPF withholding.' });
-    expect(s.select().errorText).toBe('A ticket carries no IRPF withholding.');
+    const s = await setup({ errorText: 'A receipt carries no IRPF withholding.' });
+    expect(s.select().errorText).toBe('A receipt carries no IRPF withholding.');
     expect([...s.select().classList]).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
     const fine = await setup();
     expect([...fine.select().classList]).not.toContain('ion-invalid');
