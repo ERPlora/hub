@@ -995,7 +995,7 @@ numbers, or one that was never used; before the first number of a series it does
 Involved: none
 
 ### INVOICE-F16 Find an invoice
-<!-- from WORKBOOK.md sha256:7ef3a7b044d9 -->
+<!-- from WORKBOOK.md sha256:65a0bb80bef8 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoices
@@ -1019,7 +1019,7 @@ Steps:
    collect in the list, and "Overdue", the overdue ones; "Invoiced", or tapping the marked figure again, shows them all.
    The figure of what the list shows is marked. On a phone each figure goes on a row of its own, with the whole amount.
    Whoever does not see the business's totals (an employee) adds up only theirs.
-5. Tap "View", or the row, to open it. **Download** saves the list in Excel, PDF or CSV (INVOICE-F24): in all three, the
+5. Tap "View", or the row, to open it. **Download** saves the list in Excel, PDF or CSV: in all three, the
    "Total" column adds up to what "Invoiced" says, unless you filter by status, which that figure leaves aside.
 In: the hub's invoices the person sees.
 Out: nothing; it only reads. The figures move by themselves when an invoice is issued, paid or rectified.

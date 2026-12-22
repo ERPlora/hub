@@ -979,7 +979,7 @@ Pasos:
    y «Vencido», las vencidas; «Facturado», o tocar otra vez la cifra marcada, las enseña todas. Sale marcada la cifra
    de lo que enseña la lista. En el teléfono cada cifra va en su propia fila, con el importe entero. Quien no ve los
    totales del negocio (un empleado) suma solo las suyas.
-5. Pulsa «Ver», o la fila, para abrirla. **Descargar** guarda la lista en Excel, PDF o CSV (INVOICE-F24): en los tres, la
+5. Pulsa «Ver», o la fila, para abrirla. **Descargar** guarda la lista en Excel, PDF o CSV: en los tres, la
    columna «Total» suma lo que dice «Facturado», salvo que filtres por estado, que esa cifra no lo cuenta.
 Entra: las facturas del hub que la persona ve.
 Sale: nada; solo se lee. Las cifras se mueven solas al emitir, cobrar o rectificar una factura.
