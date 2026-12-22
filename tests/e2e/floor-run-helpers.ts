@@ -18,8 +18,8 @@ export interface RunTable {
 
 /** What a run tagged `tag` created, deleted. */
 export function cleanFloorRun(tag: string): void {
-  cleanCustomers();
   cleanSales();
+  cleanCustomers();
   cleanRoom(tag);
   cleanInventory();
 }
