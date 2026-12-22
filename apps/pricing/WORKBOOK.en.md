@@ -348,7 +348,7 @@ If it fails: "This price list does not exist".
 Involved: Inventory, Services
 
 ### PRICING-F07 Put the price of a product or a service in a price list
-<!-- from WORKBOOK.md sha256:169b39fd05cf -->
+<!-- from WORKBOOK.md sha256:d87664bd0340 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price list (detail)
@@ -370,7 +370,7 @@ If it fails: under its field and without saving anything: "That price list is no
 business or it is deactivated.", "That article already has a price in this list from that quantity.", a
 product that does not exist or is deleted, a quantity that does not fit the product's unit or is not
 greater than 0, a negative price. Without Services in the business: "Services is not active in this
-business.".
+business.". The reason that compares the article and the quantity goes when either changes.
 Involved: Inventory, Services
 
 ### PRICING-F08 Change or remove a price

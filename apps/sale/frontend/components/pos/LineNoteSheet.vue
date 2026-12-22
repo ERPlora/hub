@@ -10,6 +10,7 @@ import { shallowRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 import QuickNoteChips from './QuickNoteChips.vue';
 
 const props = withDefaults(
@@ -70,14 +71,11 @@ function save(note: string): void {
     </p>
     <template #foot>
       <div class="pos-sheet-foot">
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-note-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-note-error"
+          :holds="{ text, selectedAllergy }"
+        />
         <div class="pos-sheet-actions">
           <ion-button
             fill="clear"

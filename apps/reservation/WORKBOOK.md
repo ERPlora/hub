@@ -120,7 +120,8 @@ Menú **Reservas → Reservas**. Arriba, la **barra del día**: «Día anterior�
 «Hoy» cuando se está en otro día; el día en letra; y tres cifras: **cubiertos** (personas que vienen,
 sin canceladas ni no presentadas), **reservas** y **próxima franja** (la primera que no ha terminado,
 con cuántas reservas quedan «libres» o «Lleno»; o «No queda servicio hoy», «Sin servicio este día»,
-«Cerrado este día»). «Hoy» es el del reloj del negocio, no el del dispositivo.
+«Cerrado este día»). «Hoy» es el del reloj del negocio, no el del dispositivo. El día va en la dirección, como la
+búsqueda y los filtros: al recargar, volver atrás o abrir el enlace sale el mismo.
 
 Debajo, la tabla del día por hora: Cliente, Fecha, Hora, Teléfono (como en Clientes: el prefijo del país
 y las cifras en grupos), Pax, Mesa, Estado (una cancelada dice al lado por qué: «Motivo: …» con lo que se
@@ -261,7 +262,8 @@ Entra: día, desde, hasta, máximo de reservas, máximo de comensales (opcional)
 Sale: la franja (avisa: `reservation.time_slot.created`, `reservation.time_slot.deleted`).
 Si falla: «Hasta» antes o igual que «Desde»: «La franja tiene que terminar después de empezar.»; una
 franja que se pisa con otra del mismo día: «Esa franja se pisa con otra del mismo día (13:00–16:00).». El
-motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
+motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo; el de una franja que se
+pisa, también al cambiar el día o «Hasta».
 Implicados: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F02 Bloquear un día o unas horas
@@ -277,7 +279,8 @@ Entra: fecha, motivo, todo el día o desde–hasta.
 Sale: el bloqueo (avisa: `reservation.blocked_date.created`, `reservation.blocked_date.deleted`).
 Si falla: sin horas cuando no es todo el día, o «hasta» antes que «desde»: lo dice el campo; ese día
 ya bloqueado a esa hora: «Esa fecha ya está bloqueada a esa hora.». El motivo de un campo se quita en
-cuanto se corrige ese campo, aunque otro diga lo mismo.
+cuanto se corrige ese campo, aunque otro diga lo mismo; el de una fecha ya bloqueada, también
+al cambiar «Desde» o «Todo el día».
 Implicados: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F03 Ajustar las reglas de reserva
@@ -294,7 +297,7 @@ Sale: las reglas guardadas (avisa: `reservation.settings.updated`).
 Si falla: mínimo de comensales mayor que el máximo: lo dice el mínimo, y se quita al corregir el mínimo o el
 máximo. Como en las ventanas de formulario, el
 aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven
-si el siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
+si el siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio.
 Implicados: RESERVATION-F06, RESERVATION-F13, RESERVATION-F17
 
 ### RESERVATION-F04 Elegir si las reservas se confirman solas
@@ -457,9 +460,11 @@ Pasos:
    Ana a las 19:00 y Bea a las 21:00 en la mesa 5, sentar a Ana a las 20:10 deja la mesa reservada para
    Bea, que vuelve a salir Reservada cuando Ana se va.
 3. Si el grupo ya se sentó en esa mesa desde el plano (gastando la retención de esta reserva), solo se
-   marca la reserva, con la cuenta de la mesa.
+   marca la reserva, con la cuenta que tuvo: no se abre otra, tampoco si ya pagó y se fue, si se pasó a
+   otra mesa o si en la suya hay ahora otro grupo.
 4. Lo dice un aviso que flota y se va solo, sin mover la tabla: «Reserva de Ana García sentada en la mesa 5
-   (Terraza): su cuenta está abierta en Ventas.» o, sin mesa, «Reserva de Ana García sentada.».
+   (Terraza): su cuenta está abierta en Ventas.» o, sin mesa o si su cuenta ya no está abierta en ella,
+   «Reserva de Ana García sentada.».
 Entra: la reserva.
 Sale: la reserva sentada y, si se pudo, la cuenta de la mesa (avisa:
 `reservation.reservation.status_changed`; Mesas avisa `table.session.opened`).
@@ -922,10 +927,15 @@ la que solo se le autorizó reservar.
   rechaza, se deshace todo. Los avisos `status_changed` y `updated` se graban, pero Mesas no reacciona a
   ellos: entregados después por el relay, re-aplicarían la reserva tal como era (un «confirmada» viejo
   volvería a retener la mesa de un grupo ya sentado).
-- **Sentar con la mesa ya ocupada** solo marca la reserva si su retención se gastó y ninguna otra reserva
-  es dueña de la cuenta sentada (`table_session_id`): sentar desde el plano no dice de qué reserva es el
-  grupo y Mesas gasta todas las retenciones de la mesa dentro de la hora, así que la retención gastada
-  sola no prueba que sea este grupo.
+- **Sentar a un grupo que ya se sentó desde el plano** solo marca la reserva (`already_seated` de
+  `services/seating.py`), con la cuenta que gastó su retención (`Hold.spent_by`), esté abierta o no. Sentar
+  desde el plano no dice de qué reserva es el grupo y Mesas gasta todas las retenciones de la mesa dentro de
+  la hora, así que la retención gastada sola no prueba que sea este grupo. No lo es si otra reserva ya es
+  dueña de esa cuenta (`table_session_id`) o si la reserva se cambió después a una mesa en la que ese grupo no
+  estuvo. Con la cuenta aún abierta en la mesa de la reserva, basta con eso; si ya no, el grupo es el de la
+  retención más temprana de las que gastó, sin contar las de reservas canceladas, no presentadas o borradas,
+  y una reserva aplazada después aún está por venir. La salida de `reservation.reservation.seat` añade
+  `check_open`: si su cuenta está abierta en su mesa.
 - **RGPD en el registro de avisos**: la reacción a `customer.customer.erased` vacía también `guest_name`
   en los `status_changed` y `updated` de sus reservas (esos avisos llevan el nombre).
 - **Clientes**: sin ficha elegida y con teléfono, se busca la ficha viva con ese número

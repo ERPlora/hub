@@ -2,9 +2,9 @@
 // delivery from the business's public door, the owner keeps Orders open, and the data is erased in Customers. When the
 // worker's relay hands the erasure over, the row changes by itself to «Deleted customer», without an address, and keeps
 // its time, what it orders and its delivery charge, in English and in Spanish and at each size. Accepting it opens no
-// check and says why, and it is rejected. The business is open all day today for the run (a special day of Schedules),
+// check and says why, and it is rejected, asked first about an order without a table. The business is open all day today for the run (a special day of Schedules),
 // undone after it; the run's orders, card, dish, table zone and delivery zone are removed.
-// flow: ONLINE_ORDER-F17
+// flow: ONLINE_ORDER-F15, ONLINE_ORDER-F17
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -16,7 +16,7 @@ import { A } from './stack';
 import { type AheadRun, endAheadRun, sendDelivery, startAheadRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { stamp } from './sale-helpers';
-import { capturedAtEachSize } from './screen';
+import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 import { toastSaying } from './toast-helpers';
 
@@ -73,6 +73,16 @@ test('ONLINE_ORDER-F17: a delivery order of an erased customer loses its address
     await rowAction(enEspanol, LIST, sent.id, 'accept');
     await expect(toastSaying(enEspanol, 'Este encargo ya no tiene dirección de entrega: recházalo.')).toBeVisible();
     await capture(enEspanol, 'ONLINE-ORDER-F17-refused');
+    await rowAction(enEspanol, LIST, sent.id, 'reject');
+    const asked = enEspanol.locator('.ep-confirm-dialog').last();
+    await expect(asked).toContainText('¿Rechazar el encargo de un cliente borrado?');
+    await expect(asked).toContainText('No se abre ninguna cuenta ni va nada a cocina. El cliente lo verá rechazado.');
+    for (const size of THREE_SIZES) {
+      await enEspanol.setViewportSize(size);
+      const label = `${size.width}x${size.height}`;
+      await capturedFitting(enEspanol, `ONLINE-ORDER-F15-reject-es-${label}`, label);
+    }
+    await asked.getByRole('button', { name: 'Cancelar' }).click();
   } finally {
     await spanish.close();
   }
@@ -81,6 +91,7 @@ test('ONLINE_ORDER-F17: a delivery order of an erased customer loses its address
   await rowAction(page, LIST, sent.id, 'reject');
   const confirm = page.locator('.ep-confirm-dialog').last();
   await expect(confirm).toContainText('Reject the delivery order of a deleted customer?');
+  await expect(confirm).toContainText('No check is opened and nothing goes to the kitchen. The customer will see that it was rejected.');
   await confirm.getByRole('button', { name: 'Reject' }).click();
   await expect(toastSaying(page, 'The delivery order of a deleted customer was rejected.')).toBeVisible();
   await expect(row).toHaveCount(0);

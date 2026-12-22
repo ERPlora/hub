@@ -146,7 +146,7 @@ async function decide(row: WaitingOrderOut, accepting: boolean): Promise<void> {
   if (!accepting) {
     const yes = await confirm({
       title: said(row, 'online_order.orders.reject.title'),
-      message: t('online_order.orders.reject.message'),
+      message: t(`online_order.orders.reject.${row.channel === 'dine_in' ? 'message' : 'messageAhead'}`),
       confirmLabel: t('online_order.orders.reject.confirm'),
       tone: 'danger',
     });

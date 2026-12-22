@@ -142,6 +142,15 @@ describe('TablePicker: the tables', () => {
   });
 });
 
+/** The sheet refused a table another device has just taken. */
+async function tableTaken() {
+  const m = await setup();
+  await m.tables([table()]);
+  m.answer(409, { error: { code: 'table.table_not_available', message: 'Another device has just taken that table.' } });
+  await click(m.find('pos-table-tile-t1').element);
+  return m;
+}
+
 describe('TablePicker: seating', () => {
   it('a free table seats the check on screen there, and the sheet closes', async () => {
     const m = await setup();
@@ -174,16 +183,20 @@ describe('TablePicker: seating', () => {
   });
 
   it('a refusal stays in the sheet in the server’s words; one it did not word says the screen’s', async () => {
-    const m = await setup();
-    await m.tables([table()]);
-    m.answer(409, { error: { code: 'table.table_not_available', message: 'Another device has just taken that table.' } });
-    await click(m.find('pos-table-tile-t1').element);
+    const m = await tableTaken();
     expect(m.find('pos-table-error').text()).toBe('Another device has just taken that table.');
     expect(m.open.value).toBe(true);
     expect(m.picker().emitted('seated')).toBeUndefined();
     m.answer(500, { error: { code: 'internal_error', message: 'Boom' } });
     await click(m.find('pos-table-tile-t1').element);
     expect(m.find('pos-table-error').text()).toBe('The check could not be seated at that table.');
+  });
+
+  it('a refusal goes as soon as another table is searched for', async () => {
+    const m = await tableTaken();
+    expect(m.find('pos-table-error').exists()).toBe(true);
+    await ionValue(m.wrapper.find('ion-searchbar').element, '12', 'ionInput');
+    expect(m.find('pos-table-error').exists()).toBe(false);
   });
 });
 

@@ -12,6 +12,7 @@ import { FilePicker } from '@erplora/ui/components';
 import { IonButton, IonNote } from '@ionic/vue';
 import { ref, useTemplateRef } from 'vue';
 
+import { useGroupChange } from '../lib/group-change';
 import { useBaseI18n } from '../lib/i18n';
 import { type ImageDraft, readPhoto } from '../lib/item-image';
 import type { CatalogImage } from '../operations/catalog_images';
@@ -43,6 +44,13 @@ const error = ref('');
 const tid = (part: string) => `${props.testid}-${part}`;
 const locked = () => props.disabled || reading.value;
 
+const changed = useGroupChange('field');
+
+function hand(value: ImageDraft): void {
+  emit('update:modelValue', value);
+  changed();
+}
+
 function openLibrary(): void {
   if (locked()) return;
   libraryOpen.value = true;
@@ -56,13 +64,13 @@ function choose(): void {
 
 function pick(image: CatalogImage): void {
   error.value = '';
-  emit('update:modelValue', { reference: image.reference, url: image.url, data: null });
+  hand({ reference: image.reference, url: image.url, data: null });
 }
 
 function remove(): void {
   if (locked()) return;
   error.value = '';
-  emit('update:modelValue', { reference: '', url: '', data: null });
+  hand({ reference: '', url: '', data: null });
 }
 
 async function onFile([file]: File[]): Promise<void> {
@@ -75,7 +83,7 @@ async function onFile([file]: File[]): Promise<void> {
       error.value = t(read.reason === 'too_big' ? 'base.imageField.tooBig' : 'base.imageField.notAPhoto');
       return;
     }
-    emit('update:modelValue', { reference: '', url: read.url, data: read.data });
+    hand({ reference: '', url: read.url, data: read.data });
   } finally {
     reading.value = false;
   }
@@ -84,6 +92,7 @@ async function onFile([file]: File[]): Promise<void> {
 
 <template>
   <div
+    ref="field"
     class="image-field"
     :data-testid="testid"
   >

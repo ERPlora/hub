@@ -297,6 +297,29 @@ describe('RefundForm: refunding', () => {
     expect(s.wrapper.emitted('refunded')).toBeUndefined();
   });
 
+  it('a refusal goes as soon as anything of the refund changes, and the next one is read again', async () => {
+    const s = await setup();
+    const message = 'One of the marked lines already went back with another refund.';
+    s.answer(409, { error: { code: 'sale.refund_line_already_returned', message } });
+    const changes = [() => s.setAmount(0, '1'), () => s.reason('Cold'), () => s.pick({ a: 1000 })];
+    await s.reason('Broken');
+    for (const change of changes) {
+      await s.confirm();
+      expect(s.find('refund-error').text()).toContain(message);
+      await change();
+      expect(s.find('refund-error').exists()).toBe(false);
+    }
+  });
+
+  it('an answer that never came stays said while the refund is edited: it may have gone through', async () => {
+    const s = await setup();
+    s.answer(502, 'Bad gateway');
+    await s.reason('Broken');
+    await s.confirm();
+    await s.reason('Cold');
+    expect(s.find('refund-error').text()).toContain("We couldn't confirm whether the refund was recorded.");
+  });
+
   it('an answer that never came says a retry will not refund twice', async () => {
     const s = await setup();
     s.net.onApi(() => {

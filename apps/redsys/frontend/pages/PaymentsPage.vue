@@ -26,6 +26,7 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
 import PaymentDetailModal from '../components/PaymentDetailModal.vue';
@@ -118,6 +119,7 @@ const { record, shown: selected, open: detailOpen, show: openDetail } = useRecor
   read: (id) => client.api.call('redsys.payment.get', { id }),
   readError: () => t('redsys.payments.detailError'),
 });
+const { mounted: detailMounted, dismissed: detailDismissed } = useWindowMount(detailOpen);
 const commands = {
   'mark-paid': useCommand('redsys.payment.mark_paid'),
   'mark-not-paid': useCommand('redsys.payment.mark_not_paid'),
@@ -288,13 +290,14 @@ function decideSelected(action: Decision): void {
       </template>
     </DataTable>
     <PaymentDetailModal
-      v-if="detailOpen && selected"
+      v-if="detailMounted && selected"
       v-model:open="detailOpen"
       :payment-id="selected.id"
       :busy="busy"
       @print="printing ??= selected.id"
       @decide="decideSelected"
       @settle="settle($event.refund, $event.action)"
+      @did-dismiss="detailDismissed"
     />
     <PaymentPrintJob
       v-if="printing"
