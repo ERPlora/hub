@@ -15,7 +15,7 @@ import { computed, ref } from 'vue';
 import { useGridStart } from '../composables/useGridStart';
 import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
-import { formatTime, minutesOf, wallLength } from '../lib/clock';
+import { formatDay, formatTime, minutesOf, wallLength } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
 import { type Across, sideBySide, type Stretch } from '../lib/tracks';
 import type { LaneOut } from '../operations/agenda';
@@ -284,7 +284,7 @@ const label = (row: AppointmentRow): string =>
       class="day-grid__scroller"
       data-testid="appointment-grid-scroller"
       role="group"
-      :aria-label="$t('appointment.grid.label', { date: day })"
+      :aria-label="$t('appointment.grid.label', { date: formatDay(day, locale) })"
     >
       <div
         class="day-grid__canvas"
