@@ -260,7 +260,7 @@ the screen shows locked with "You do not have permission to change these setting
 Involved: SALE-F37
 
 ### TIP-F02 Suggest the tip when charging
-<!-- from WORKBOOK.md sha256:6061bb5affbe -->
+<!-- from WORKBOOK.md sha256:86851459d70c -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -287,7 +287,8 @@ person it belongs to (announces: `tip.tip.added`); when splitting, one tip for e
 payment's method.
 If it fails: a negative or unreadable amount is said below its field and it does not charge. If the sale is charged
 and the tip is not saved (the network drops), the sheet says "The sale is charged, but the tip has not been
-saved." with "Retry"; the retry does not duplicate it, and it can also be recorded afterwards (TIP-F03, TIP-F04).
+saved." with "Retry" and "Close", and behind it the check is already empty, as in any charge; the retry does not
+duplicate it, and it can also be recorded afterwards (TIP-F03, TIP-F04).
 When whoever serves has no record in Staff, the tip is saved as "Unassigned" and goes into the distribution or is
 assigned when it is adjusted (TIP-F06).
 Involved: SALE-F39, SALE-F16, CASH_REGISTER-F18

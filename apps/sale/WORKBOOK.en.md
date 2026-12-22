@@ -1605,7 +1605,7 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:1bd79c97485e -->
+<!-- from WORKBOOK.md sha256:1f56d8ffa21c -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -1643,8 +1643,8 @@ amount (through the API or the assistant) does not charge: "This business has no
 charge the sale alone."; if the app is turned on but whoever charges has no permission for its step, "You have no
 permission to add anything to a charge, such as a tip: charge the sale alone.". If the step's app is turned off with the sheet open, the row goes away and it charges without
 it.
-If the sale is charged and the step cannot save its own, the sale stays charged and the sheet says the step's
-notice with "Retry"; the retry uses the same attempt key and never charges twice, and that
+If the sale is charged and the step cannot save its own, the sale stays charged, the check behind is left empty and the
+sheet says the step's notice with "Retry" and "Close": with either, the **Sale document** opens at the end; the retry uses the same attempt key and never charges twice, and that
 same key with another added amount is another charge: "That attempt key was already used for another charge. Open it
 again to charge this one.". In cash, what is tendered that does not cover the total plus what is added does not charge
 and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, such a cash
