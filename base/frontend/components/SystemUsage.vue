@@ -59,7 +59,7 @@ function checkAgain(): void {
 }
 
 function onDay(day: string): string {
-  // A UTC day (`YYYY-MM-DD`), said as that day wherever the screen is.
+  // A day of the business (`YYYY-MM-DD`), said as that day wherever the screen is.
   const date = new Date(`${day}T12:00:00Z`);
   return Number.isNaN(date.getTime()) ? day : new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
 }

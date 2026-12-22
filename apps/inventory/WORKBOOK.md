@@ -815,8 +815,9 @@ Pasos:
    costes. Tocar una de las cuatro primeras lleva a **Productos**.
 2. Debajo, «Productos con stock bajo», del que menos tiene al que más, con su umbral.
 3. En el **Inicio**, los paneles de Inventario: «Productos con stock bajo» (la cifra de «Stock
-   bajo»), «Valor de existencias (a coste)» y «Productos con menos stock» (los cinco que menos
-   tienen, el primero el que menos) salen de serie; «Productos en stock» se añade con ⋮
+   bajo»), «Valor de existencias (a coste)» y «Productos con menos stock» (los cinco con control
+   de stock que menos tienen, el primero el que menos, estén o no bajo su umbral; «Sin datos» solo si
+   ningún producto lleva control de stock) salen de serie; «Productos en stock» se añade con ⋮
    («Personalizar panel»), donde van agrupados bajo «Inventario». El valor sale en la moneda del
    negocio.
 4. Al asistente («¿qué me queda poco?»), la misma lista, y de cada producto si está marcado como
@@ -1703,9 +1704,10 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
   bloqueada; varios productos se bloquean por orden de id. El cruce del mínimo se decide una vez por
   operación sobre el total (también suelto + dentro de un menú).
 - **Inicio**: `setup` y `widgets` de `apps.py` (sin `bell`). El paso `inventory.catalog` lee `active_products` de `inventory.stock.get_summary` (orden 30,
-  `required`, permiso `inventory.add_product`, `events.PRODUCT_EVENTS`); los cuatro paneles leen
-  `inventory.stock.get_summary` y `inventory.product.list_low_stock` (`limit` 5) con permiso
-  `inventory.view_product` y `events.FIGURE_EVENTS`, las mismas que re-ejecutan el Panel (`live.py`). Ningún
+  `required`, permiso `inventory.add_product`, `events.PRODUCT_EVENTS`); las tres cifras leen
+  `inventory.stock.get_summary`, y «Productos con menos stock», `inventory.product.list` (los activos con
+  control de stock, agotados incluidos, por `stock`, `limit` 5), con permiso `inventory.view_product` y
+  `events.FIGURE_EVENTS`, que re-ejecutan las dos consultas (`live.py`). Ningún
   panel fija moneda, idioma ni categoría; un KPI no repite su nombre en
   `options.label` (gh:hub#1105).
 - **Ventas**: `events.REACTIONS` lleva `sale.sale.completed` → `inventory.stock.apply_sale`,

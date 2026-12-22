@@ -333,7 +333,9 @@ Pasos:
 Entra: la jornada (ATTENDANCE-F07).
 Sale: la jornada con las horas nuevas y una entrada nueva en su historial (ATTENDANCE-F09), que nunca
 se borra; el aviso de jornada corregida; «Fichados ahora» se actualiza.
-Si falla: «La salida tiene que ser posterior a la entrada.» bajo la salida; «Estas horas se solapan con
+Si falla: «La salida tiene que ser posterior a la entrada.» bajo la salida; con solo el día o solo la hora de la
+salida elegidos, «Elige el día y la hora de la salida, o bórralos para dejar la jornada abierta.» bajo ella, y no se
+manda nada ni se reabre la jornada; «Estas horas se solapan con
 otra jornada de esta persona.» (tocarse no es solaparse: una jornada puede empezar en el instante en
 que acabó la anterior); «Esa persona ya tiene otra jornada abierta: no se puede reabrir esta.» bajo la salida;
 una hora futura, «La hora no puede ser futura.»; sin motivo, «Escribe un motivo de al menos 3 caracteres.». Si no se
