@@ -16,7 +16,7 @@ import ListConfirm from '../components/ListConfirm.vue';
 import PriceItemFormModal from '../components/PriceItemFormModal.vue';
 import PriceListFormModal from '../components/PriceListFormModal.vue';
 import ListDetailPage from './ListDetailPage.vue';
-import { saidMeanwhile } from '../../../../base/frontend/__tests__/said-meanwhile';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const LIST = 'pricing.price_list.get';
@@ -266,23 +266,22 @@ describe('ListDetailPage', () => {
     const s = await setup();
     await s.result(LIST, VIP);
     await s.result(ITEMS, page([SHAMPOO]));
-    const said = saidMeanwhile(() => s.find('pricing-detail-not-found').exists() || s.prop('error') !== undefined, s.wrapper.element);
-    const notice = async () => {
-      s.net.lastStream().push(errorFrame(s.subId(LIST), 'pricing.price_list_not_found'));
-      s.net.lastStream().push(errorFrame(s.subId(ITEMS), 'pricing.price_list_not_found'));
-      await flush();
-      said();
-    };
-    let answer!: (response: Response) => void;
-    s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
-    await click(s.find('pricing-detail-delete').element);
-    await click(s.inDoc('pricing-list-delete-submit'));
-    if (first === 'notice') await notice();
-    answer(Response.json({ id: 'l1', code: 'VIP' }));
-    await settle();
-    said();
-    if (first === 'answer') await notice();
-    return { s, saidGone: said() };
+    const saidGone = await raceRemoval(first, {
+      net: s.net,
+      root: s.wrapper.element,
+      saysGone: () => s.find('pricing-detail-not-found').exists() || s.prop('error') !== undefined,
+      remove: async () => {
+        await click(s.find('pricing-detail-delete').element);
+        await click(s.inDoc('pricing-list-delete-submit'));
+      },
+      notice: () => {
+        s.net.lastStream().push(errorFrame(s.subId(LIST), 'pricing.price_list_not_found'));
+        s.net.lastStream().push(errorFrame(s.subId(ITEMS), 'pricing.price_list_not_found'));
+      },
+      answer: { id: 'l1', code: 'VIP' },
+      settle,
+    });
+    return { s, saidGone };
   }
 
   it('deleted here, the live notice that it is gone may arrive before the answer: back to Price lists without saying it does not exist', async () => {

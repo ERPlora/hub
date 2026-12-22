@@ -12,7 +12,7 @@ import type { Component } from 'vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 import { click, EMPLOYEE, errorFrame, expectSheetDiscardsOnClose, flush, ionValue, mountTask, OWNER, page, settle } from '../__tests__/mount-task';
-import { saidMeanwhile } from '../../../../base/frontend/__tests__/said-meanwhile';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import { project } from '../__tests__/project';
 import { task } from '../__tests__/task';
 import ProjectSheet from './ProjectSheet.vue';
@@ -210,25 +210,23 @@ describe('ProjectSheet', () => {
   // closes: it is this deletion, so the sheet never says that the project no longer exists.
   it.each(['notice', 'answer'] as const)('deleted there with the live notice arriving first by the %s: closes without saying it no longer exists', async (first) => {
     const s = await setup();
-    const said = saidMeanwhile(() => s.inDoc('task-project-sheet-gone') !== null);
-    const notice = async () => {
-      s.net.lastStream().push(errorFrame(s.subId(DETAIL), 'not_found'));
-      await settle();
-      said();
-    };
-    let answer!: (response: Response) => void;
-    s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
-    await click(s.el('task-project-sheet-delete'));
-    s.wrapper.findAllComponents(ConfirmDialog).at(-1)!.vm.$emit('confirm');
-    await settle();
-    if (first === 'notice') await notice();
-    answer(Response.json({ id: 'p1' }));
-    await settle();
-    await settle();
-    said();
-    if (first === 'answer') await notice();
+    const saidGone = await raceRemoval(first, {
+      net: s.net,
+      saysGone: () => s.inDoc('task-project-sheet-gone') !== null,
+      remove: async () => {
+        await click(s.el('task-project-sheet-delete'));
+        s.wrapper.findComponent(ConfirmDialog).vm.$emit('confirm');
+        await settle();
+      },
+      notice: () => s.net.lastStream().push(errorFrame(s.subId(DETAIL), 'not_found')),
+      answer: { id: 'p1' },
+      settle: async () => {
+        await settle();
+        await settle();
+      },
+    });
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
-    expect(said()).toBe(false);
+    expect(saidGone).toBe(false);
   });
 
   it('an employee reads the project and may add a task, but not change or delete it', async () => {

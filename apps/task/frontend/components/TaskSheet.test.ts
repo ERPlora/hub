@@ -7,7 +7,7 @@ import { Combo, ConfirmDialog, CopyLinkButton, StatusPill } from '@erplora/ui/co
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, EMPLOYEE, errorFrame, expectSheetDiscardsOnClose, ionValue, mountTask, OWNER, page, settle } from '../__tests__/mount-task';
-import { saidMeanwhile } from '../../../../base/frontend/__tests__/said-meanwhile';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import { task } from '../__tests__/task';
 import TaskFormModal from './TaskFormModal.vue';
 import TaskSheet from './TaskSheet.vue';
@@ -243,24 +243,21 @@ describe('TaskSheet', () => {
 // it is this deletion, so the sheet never says that the task no longer exists.
 describe('TaskSheet: deleted from the sheet itself', () => {
   async function deleteHere(s: Awaited<ReturnType<typeof setup>>, id: string, first: 'notice' | 'answer') {
-    const said = saidMeanwhile(() => s.inDoc('task-sheet-gone') !== null);
-    const notice = async () => {
-      s.net.lastStream().push(errorFrame(s.subId(DETAIL, { id }), 'not_found'));
-      await settle();
-      said();
-    };
-    let answer!: (response: Response) => void;
-    s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
-    await click(s.el('task-sheet-delete'));
-    s.wrapper.findAllComponents(ConfirmDialog).at(-1)!.vm.$emit('confirm');
-    await settle();
-    if (first === 'notice') await notice();
-    answer(Response.json({ id }));
-    await settle();
-    await settle();
-    said();
-    if (first === 'answer') await notice();
-    return said();
+    return raceRemoval(first, {
+      net: s.net,
+      saysGone: () => s.inDoc('task-sheet-gone') !== null,
+      remove: async () => {
+        await click(s.el('task-sheet-delete'));
+        s.wrapper.findAllComponents(ConfirmDialog).at(-1)!.vm.$emit('confirm');
+        await settle();
+      },
+      notice: () => s.net.lastStream().push(errorFrame(s.subId(DETAIL, { id }), 'not_found')),
+      answer: { id },
+      settle: async () => {
+        await settle();
+        await settle();
+      },
+    });
   }
 
   it.each(['notice', 'answer'] as const)('the live notice arriving first by the %s: the sheet closes without saying it no longer exists', async (first) => {

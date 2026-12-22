@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
 import { errorFrame } from '../../../../base/frontend/__tests__/mount-in-shell';
-import { saidMeanwhile } from '../../../../base/frontend/__tests__/said-meanwhile';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import { flush } from '../__tests__/mount-expense';
 import { openReview } from '../__tests__/review-page';
 
@@ -29,23 +29,20 @@ describe('ExpenseDetailPage discard', () => {
   it.each(['notice', 'answer'] as const)('discarded here with the live notice arriving first by the %s, never says it could not be loaded', async (first) => {
     const detail = expenseDetail();
     const mounted = await openReview(detail, []);
-    const said = saidMeanwhile(() => mounted.wrapper.text().includes('The expense could not be loaded'), mounted.wrapper.element);
-    const notice = async () => {
-      mounted.net.lastStream().push(errorFrame(mounted.subId('expense.expense.get', { id: detail.id }), 'not_found'));
-      await flush();
-      said();
-    };
-    let answer!: (response: Response) => void;
-    mounted.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
-    await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
-    await flush();
-    if (first === 'notice') await notice();
-    answer(Response.json({ id: detail.id }));
-    await flush();
-    said();
-    if (first === 'answer') await notice();
+    const saidGone = await raceRemoval(first, {
+      net: mounted.net,
+      root: mounted.wrapper.element,
+      saysGone: () => mounted.wrapper.text().includes('The expense could not be loaded'),
+      remove: async () => {
+        await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
+        await flush();
+      },
+      notice: () => mounted.net.lastStream().push(errorFrame(mounted.subId('expense.expense.get', { id: detail.id }), 'not_found')),
+      answer: { id: detail.id },
+      settle: flush,
+    });
     expect(mounted.router.currentRoute.value.path).toBe('/expense/expenses');
-    expect(said()).toBe(false);
+    expect(saidGone).toBe(false);
   });
 
   it('while discarding here, a failure that is not «the expense is gone» is still said', async () => {

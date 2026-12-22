@@ -7,7 +7,7 @@ import { IonInput, IonTextarea } from '@ionic/vue';
 import { describe, expect, it } from 'vitest';
 
 import { AlertStub, BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountDemo, subId } from '../__tests__/mount-demo';
-import { saidMeanwhile } from '../../../../base/frontend/__tests__/said-meanwhile';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import ItemLines, { type ShownLine } from '../components/ItemLines.vue';
 import ItemDetailPage from './ItemDetailPage.vue';
 import source from './ItemDetailPage.vue?raw';
@@ -360,24 +360,21 @@ describe('ItemDetailPage: edit, status and delete', () => {
   it.each(['notice', 'answer'] as const)('deleted here with the live notice arriving first by the %s, says no failure', async (first) => {
     const s = await setup();
     await s.show(ITEM);
-    const said = saidMeanwhile(() => s.testid('demo-detail-error').exists() || !s.testid('demo-detail-status').exists(), s.wrapper.element);
-    const notice = async () => {
-      s.call.push(errorFrame(subId(s.client, 'demo.item.detail'), 'not_found'));
-      await flush();
-      said();
-    };
-    const answer = deferred();
-    s.net.onApi(() => answer.promise);
-    await s.click('demo-detail-delete');
-    s.wrapper.findComponent(AlertStub).vm.$emit('didDismiss', new CustomEvent('didDismiss', { detail: { role: 'destructive' } }));
-    await flush();
-    if (first === 'notice') await notice();
-    answer.resolve(Response.json({ id: 'i1' }));
-    await flush();
-    said();
-    if (first === 'answer') await notice();
+    const saidGone = await raceRemoval(first, {
+      net: s.net,
+      root: s.wrapper.element,
+      saysGone: () => s.testid('demo-detail-error').exists() || !s.testid('demo-detail-status').exists(),
+      remove: async () => {
+        await s.click('demo-detail-delete');
+        s.wrapper.findComponent(AlertStub).vm.$emit('didDismiss', new CustomEvent('didDismiss', { detail: { role: 'destructive' } }));
+        await flush();
+      },
+      notice: () => s.call.push(errorFrame(subId(s.client, 'demo.item.detail'), 'not_found')),
+      answer: { id: 'i1' },
+      settle: flush,
+    });
     expect(s.router.currentRoute.value.path).toBe('/demo/items');
-    expect(said()).toBe(false);
+    expect(saidGone).toBe(false);
   });
 
   it('while deleting here, a failure that is not «the item is gone» is still said', async () => {
