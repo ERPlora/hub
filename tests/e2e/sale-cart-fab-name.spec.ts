@@ -7,7 +7,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { type Product } from './inventory-helpers';
-import { signedInSpanish } from './login';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { cleanTill, dishForTheTill, stamp, tillIsPhone, tillReady } from './sale-helpers';
 
@@ -39,6 +39,7 @@ for (const size of FLEET_SIZES) {
     browser,
   }) => {
     const { context, page } = await signedInSpanish(browser, size, '/sale/pos');
+    await saveSessionForTheSweep(context);
     await tillReady(page);
     await expectBarInSpanish(page);
 
