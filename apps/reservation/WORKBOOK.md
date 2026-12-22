@@ -261,7 +261,8 @@ Entra: día, desde, hasta, máximo de reservas, máximo de comensales (opcional)
 Sale: la franja (avisa: `reservation.time_slot.created`, `reservation.time_slot.deleted`).
 Si falla: «Hasta» antes o igual que «Desde»: «La franja tiene que terminar después de empezar.»; una
 franja que se pisa con otra del mismo día: «Esa franja se pisa con otra del mismo día (13:00–16:00).». El
-motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
+motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo; el de una franja que se
+pisa, también al cambiar el día o «Hasta».
 Implicados: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F02 Bloquear un día o unas horas
@@ -277,7 +278,8 @@ Entra: fecha, motivo, todo el día o desde–hasta.
 Sale: el bloqueo (avisa: `reservation.blocked_date.created`, `reservation.blocked_date.deleted`).
 Si falla: sin horas cuando no es todo el día, o «hasta» antes que «desde»: lo dice el campo; ese día
 ya bloqueado a esa hora: «Esa fecha ya está bloqueada a esa hora.». El motivo de un campo se quita en
-cuanto se corrige ese campo, aunque otro diga lo mismo.
+cuanto se corrige ese campo, aunque otro diga lo mismo; el de una fecha ya bloqueada, también
+al cambiar «Desde» o «Todo el día».
 Implicados: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F03 Ajustar las reglas de reserva
@@ -294,7 +296,7 @@ Sale: las reglas guardadas (avisa: `reservation.settings.updated`).
 Si falla: mínimo de comensales mayor que el máximo: lo dice el mínimo, y se quita al corregir el mínimo o el
 máximo. Como en las ventanas de formulario, el
 aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven
-si el siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
+si el siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio.
 Implicados: RESERVATION-F06, RESERVATION-F13, RESERVATION-F17
 
 ### RESERVATION-F04 Elegir si las reservas se confirman solas

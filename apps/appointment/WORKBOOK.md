@@ -737,8 +737,8 @@ guardar los ajustes.» de encima de «Guardar» no lo repite; un calendario que 
 tiene que terminar después de empezar.», bajo la hora de fin (bajo la de inicio si solo se cambió esa), que se
 quita al corregir cualquiera de las dos. Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
-corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
-hasta el siguiente intento.
+corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita
+con el primer cambio.
 Implicados: APPOINTMENT-F17, ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 Ver las citas de una clienta en su ficha
@@ -1254,8 +1254,8 @@ cada flujo hecho con pantalla, su título, sus pasos y «Si falla», sin nombres
   `appointment.service_needs_tax_setup`, `appointment.sale_unavailable`, `sale.service_not_available` y
   `sale.booked_price_mismatch` (F17), y `appointment.phone_invalid` y `appointment.appointment_not_found` (F22).
 - El aviso bajo el buscador de la clienta se quita al elegir otra (hub#1448, APPOINTMENT-F01). En Ajustes, lo que
-  se cambia mientras se guarda se queda por guardar (hub#914) y un rechazo sin campo se queda hasta el siguiente
-  intento (hub#854), los dos en APPOINTMENT-F19.
+  se cambia mientras se guarda se queda por guardar (hub#914) y un rechazo sin campo se quita con el primer
+  cambio (hub#854), los dos en APPOINTMENT-F19.
 - La recuperación de una cita o de una serie borrada es BASE-F114: vuelve con `appointment.appointment.restored` o
   `appointment.recurring.restored`, si encaja como una reserva de APPOINTMENT-F01 o una serie de APPOINTMENT-F12.
 - Mover una cita de una serie con «Esta y todas las siguientes» es APPOINTMENT-F14; reservar las citas de una serie,

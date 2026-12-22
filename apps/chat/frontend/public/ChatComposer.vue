@@ -4,7 +4,7 @@
 // once the server kept it; a refusal says why above it and leaves everything as it was, to send it again. The limits and
 // the words are the support chat's own (`ui-parts`); what the page asks with the message goes in `fields`, above.
 import { ApiError } from '@erplora/ui/sdk';
-import { computed, onBeforeUnmount, shallowRef, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import {
@@ -46,6 +46,8 @@ const text = shallowRef('');
 const held = shallowRef<HeldFile[]>([]);
 const refusal = shallowRef<Refusal | null>(null);
 const failure = shallowRef('');
+// Why the last one did not leave is about what it said: writing or attaching something else takes it away.
+watch([text, held], () => (failure.value = ''));
 const sending = shallowRef(false);
 let lastId = 0;
 

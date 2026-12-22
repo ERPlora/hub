@@ -5,7 +5,7 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { priceItem } from '../__tests__/fixtures';
 import { click, ionValue, mountPricing, settle } from '../__tests__/mount-pricing';
 import PriceItemFormModal from './PriceItemFormModal.vue';
@@ -109,7 +109,7 @@ describe('PriceItemFormModal', () => {
 describe('PriceItemFormModal: fields refused with the same words (hub#888)', () => {
   const FIELD_OF: Record<string, string> = { product_id: 'article', service_id: 'article' };
   describe.each(['product', 'service'])('a price of a %s', (kind) => {
-    itTellsTheCorrectedFieldApart([`${kind}_id`, 'min_quantity', 'price'], async (locale, refusal) => {
+    const open: OpenRefused = async (locale, refusal) => {
       const s = await setup({}, locale);
       if (kind === 'service') await ionValue(s.field('kind'), 'service');
       s.article().vm.$emit('update:modelValue', { id: 'a1', label: 'Shampoo' });
@@ -117,7 +117,11 @@ describe('PriceItemFormModal: fields refused with the same words (hub#888)', () 
       await ionValue(s.field('price'), '12', 'ionInput');
       s.answer(422, refusal);
       return { field: (key) => s.field(FIELD_OF[key] ?? key), send: () => click(s.save()), settle };
-    }, 'price');
+    };
+    itTellsTheCorrectedFieldApart([`${kind}_id`, 'min_quantity', 'price'], open, 'price');
+
+    // «That article already has a price in this list from that quantity.» is said under the quantity.
+    itLiftsAReasonAboutBoth([['min_quantity', `${kind}_id`]], open);
   });
 });
 

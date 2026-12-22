@@ -134,12 +134,12 @@ cancelling; one already cancelled, completed, charged or past the cancellation n
 An unknown link gives a clear notice, with no details or form.
 
 #### Booking preview (development only)
-<!-- from WORKBOOK.md sha256:4e5174848451 -->
+<!-- from WORKBOOK.md sha256:b9f5c004e1ab -->
 Page `/online_booking/preview`, only on the development server: the same flow as the booking page
 (service → professional → day and time → details → book → see and cancel with the link), with the same
 operations, through the team's session. It is not part of the production version. As in the form windows, the
 notice of a refusal goes as soon as something is changed and a field's reason as soon as that field is corrected;
-both come back if the next try is refused too. A refusal that names no field stays until the next try. The
+both come back if the next try is refused too. A refusal that names no field goes with the first change. The
 cancellation policy of Appointments applies the same when the team tries a booking's link here.
 
 ## States of each screen
@@ -298,7 +298,7 @@ If it fails: an appointment in progress, completed or charged is not deleted ("T
 Involved: APPOINTMENT-F11
 
 ### ONLINE_BOOKING-F07 Set up the booking page
-<!-- from WORKBOOK.md sha256:72a2bae20c82 -->
+<!-- from WORKBOOK.md sha256:29743f73e7cf -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -317,7 +317,7 @@ a rule changes); a service's switch, `service.service.updated`.
 If it fails: a colour that is not a code such as #1A73E8, a number out of range or a text too long, under its field;
 nothing is saved. As in the form windows, the notice goes as soon as something is
 changed and a field's reason as soon as that field is corrected; both come back if the next try is refused
-too. A refusal that names no field stays until the next try.
+too. A refusal that names no field goes with the first change.
 Involved: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13, WEBSITE-F10
 
 ### ONLINE_BOOKING-F08 See and search the bookings

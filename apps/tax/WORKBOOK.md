@@ -286,7 +286,8 @@ categoría…» (se resuelve poniendo fecha de fin a la otra regla o desactiván
 fuera de 0–100, un «Vigente hasta» anterior a «Vigente desde» o una categoría que no existe salen
 debajo de su campo. Una regla del mismo país, región y categoría que empieza el mismo día que otra ya
 guardada, aunque esté desactivada: «Ya hay una regla de este país, región y categoría desde ese día,
-quizá desactivada: reactívala o empieza esta otro día.», en «Vigente desde». El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo. No se guarda nada.
+quizá desactivada: reactívala o empieza esta otro día.», en «Vigente desde». El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo;
+el de una regla que se solapa o que ya existe, también al cambiar el país, la región o la categoría. No se guarda nada.
 Implicados: INVOICE-F01, SALE-F01
 
 ### TAX-F05 Declarar una operación exenta, no sujeta o con inversión del sujeto pasivo

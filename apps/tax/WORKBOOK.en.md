@@ -269,7 +269,7 @@ If it fails: the table's notice with "Retry".
 Involved: none
 
 ### TAX-F04 Set the rate of a category in a country or region
-<!-- from WORKBOOK.md sha256:c9bcdadaaf87 -->
+<!-- from WORKBOOK.md sha256:6b60592dcd16 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Rules
@@ -295,7 +295,8 @@ category…" (it is solved by setting an end date on the other rule or deactivat
 country, a % outside 0–100, a "Valid to" before "Valid from" or a category that does not exist show below
 their field. A rule of the same country, region and category that starts the same day as another one
 already saved, even a deactivated one: "There is already a rule of this country, region and category from
-that day, perhaps deactivated: reactivate it or start this one another day.", in "Valid from". The reason of a field goes as soon as that field is corrected, even if another one says the same.
+that day, perhaps deactivated: reactivate it or start this one another day.", in "Valid from". The reason of a field goes as soon as that field is corrected, even if another one says the same;
+that of a rule that overlaps or already exists, also when the country, the region or the category changes.
 Nothing is saved.
 Involved: INVOICE-F01, SALE-F01
 
