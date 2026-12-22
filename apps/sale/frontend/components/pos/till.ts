@@ -2,6 +2,7 @@
 // the tile's initials and gradient, the time a check is parked under, the quick-note chips, the line a
 // second tap on a product raises. Money and totals are never worked out here: the server's operations
 // say them; the words of a refusal are `lib/refusal.ts`'s.
+import type { Translate } from '../../composables/useT';
 import type { OrderLineOut } from '../../operations/orders';
 
 // The initials over the name's colour are the till's and every list's stand-in for a missing photo (INVENTORY-F32):
@@ -10,6 +11,13 @@ export { initials, tileGradient } from '../../../../../base/frontend/lib/item-im
 
 /** The reads of one record by its id the till follows (`LiveFollower.vue`), by name: Sales requires neither app. */
 export type FollowedRead = 'inventory.product.get' | 'service.service.get';
+
+/** A table as the till's windows name it: «Table 4 · Terrace», or «Table 4» with no zone. */
+export function tableTitle(t: Translate, table: { number: string | null; zone_name: string | null }): string {
+  return table.zone_name
+    ? t('sale.pos.table.chipInZone', { number: table.number, zone: table.zone_name })
+    : t('sale.pos.table.chip', { number: table.number });
+}
 
 const timeFormats = new Map<string, Intl.DateTimeFormat>();
 

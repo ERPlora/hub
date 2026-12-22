@@ -37,7 +37,7 @@ import { refusal } from '../../lib/refusal';
 import { useWaitingOrders } from '../../composables/pos/useWaitingOrders';
 import PosSheet from './PosSheet.vue';
 import TableOrderSheet from './TableOrderSheet.vue';
-import { shortTime } from './till';
+import { shortTime, tableTitle } from './till';
 import WaitingMark from './WaitingMark.vue';
 
 type TableRow = OutputOf<'table.table.list'>['rows'][number];
@@ -192,13 +192,7 @@ function onAccepted(checkId: string): void {
 const askingAt = shallowRef<TableRow | null>(null);
 const asking = computed(() => list.data.value?.rows.find((row) => row.id === askingAt.value?.id) ?? askingAt.value);
 const askingOpen = shallowRef(false);
-const askingTitle = computed(() => {
-  const row = asking.value;
-  if (!row) return '';
-  return row.zone_name
-    ? t('sale.pos.table.chipInZone', { number: row.number, zone: row.zone_name })
-    : t('sale.pos.table.chip', { number: row.number });
-});
+const askingTitle = computed(() => (asking.value ? tableTitle(t, asking.value) : ''));
 const parties = computed<FloorParty[]>(() =>
   (asking.value?.reservations ?? []).map((hold) => ({
     id: hold.reservation_id,

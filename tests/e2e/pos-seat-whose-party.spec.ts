@@ -5,6 +5,7 @@
 // (reservation-book-helpers.ts), deleted after the file.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { saveSessionForTheSweep } from './login';
 import { relayPass } from './outbox-relay';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -45,6 +46,7 @@ const sessionsAt = (tableId: string, where = 'true') =>
 
 test('Of two bookings at a table, the one picked in the till is seated with its check and the other waits', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/sale/pos');
+  await saveSessionForTheSweep(context);
   try {
     const table = await post<{ id: string }>(context, '/table/tables', { zone_id: zoneId, number: '64', capacity: 4 });
     const ana = await confirmed(context, `${TAG} Ana`, startAfter(new Date(), 30), { table_id: table.id, duration_minutes: 15 });

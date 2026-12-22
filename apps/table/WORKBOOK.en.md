@@ -607,7 +607,7 @@ Involved: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABL
 SALE-F19
 
 ### TABLE-F12 Take a check that is already open to a table
-<!-- from WORKBOOK.md sha256:cdd5e295c423 -->
+<!-- from WORKBOOK.md sha256:cf5b9c508716 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Sales → Sell ("Choose table", SALE-F19); assistant
@@ -617,9 +617,10 @@ Steps:
    opens, with a search box and the tables in service in the colour of their status, their seats and,
    if they have it, today's booking ("Marta · 21:00").
 2. Tap an Available or Reserved table: the check becomes that table's, with everything it had, and
-   takes the title "Table 4". The guests are not asked: the booking's and, if there is none, the table's
-   seats. Without a check yet, Tables opens one with the table's title and the till puts it on screen
-   (TABLE-F10).
+   takes the title "Table 4". At a table its bookings paint Reserved, whose party it is comes first, as on
+   the floor plan: one of those bookings, which turns Seated with the check, or "No reservation". The
+   guests are not asked: the picked booking's and, if there is none, the table's seats. Without a check
+   yet, Tables opens one with the table's title and the till puts it on screen (TABLE-F10).
 3. The check's header shows its table ("Table 4"), followed live. In the same window, "Remove from
    table" parks it (TABLE-F13), and a parked check is seated again by tapping another table
    (TABLE-F24).
@@ -914,10 +915,10 @@ If it fails: if it is asked twice, nothing changes.
 Involved: RESERVATION-F09, RESERVATION-F10, RESERVATION-F20, TABLE-F25
 
 ### TABLE-F28 Seat the party of a booking
-<!-- from WORKBOOK.md sha256:564dce9202ab -->
+<!-- from WORKBOOK.md sha256:97e82ed7d809 -->
 Status: done
 Actor: employee, manager
-Screen: Floor plan (Service)
+Screen: Floor plan (Service); Sales → Sell ("Choose table")
 Steps:
 1. A party arrives and the table is Reserved. Tap it: first "Whose party is it?" is asked, with a button
    for each booking that paints the table at that moment (its name, its time and its guests) and another
@@ -932,12 +933,15 @@ Steps:
 4. "No reservation" seats the party without touching any booking: it takes neither its guests nor its
    customer, and when the party leaves the table shows Reserved again for whoever booked it, who is seated
    later with their own check. A table set aside by hand is spent all the same, whatever the party.
-5. From Reservations ("Seat" on the booking) only that booking counts too; if Reservations seats a party
+5. In **Sales → Sell**, "Choose table" asks the same when a Reserved table is tapped, in a window with the
+   table and its zone, and the check is seated as soon as the choice is made, without asking for the guests:
+   the picked booking's or, with "No reservation", the table's seats.
+6. From Reservations ("Seat" on the booking) only that booking counts too; if Reservations seats a party
    more than an hour before its booking, the table does not show Reserved again for whoever already sat
    down.
-6. Seating another party at that table hours before the booking (the table still Available) does **not**
+7. Seating another party at that table hours before the booking (the table still Available) does **not**
    touch the evening's booking.
-7. Transferring or splitting a check to a Reserved table, seating a parked one there again, or seating it
+8. Transferring or splitting a check to a Reserved table, seating a parked one there again, or seating it
    through the assistant or the API without saying whose party it is spends every hold that already
    painted it.
 In: the Reserved table and whose party it is (from Reservations, the booking that is seated,
@@ -947,7 +951,7 @@ the booking Seated with that check (Reservations marks it when it receives `tabl
 booking); with "No reservation", no booking's hold spent; a hold that did not paint the table yet, released
 when seating from Reservations.
 If it fails: the same notices as when seating a party at a free or reserved table.
-Involved: RESERVATION-F11, TABLE-F10, TABLE-F25, TABLE-F30
+Involved: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F25, TABLE-F30, SALE-F19
 
 ### TABLE-F29 Expire the holds that are due
 <!-- from WORKBOOK.md sha256:8547eb88bcec -->

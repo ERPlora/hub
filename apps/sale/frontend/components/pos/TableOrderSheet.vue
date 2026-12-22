@@ -16,6 +16,7 @@ import { useMoneyText } from '../../composables/useMoneyText';
 import { useLocale, useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
 import PosSheet from './PosSheet.vue';
+import { tableTitle } from './till';
 
 const props = defineProps<{ orders: WaitingOrder[] }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -30,13 +31,7 @@ const { confirm } = useConfirm();
 const canDecide = computed(() => session.can('online_order.change_order'));
 const failure = shallowRef<string | null>(null);
 
-const title = computed(() => {
-  const order = props.orders[0];
-  if (!order) return '';
-  return order.zone_name
-    ? t('sale.pos.table.chipInZone', { number: order.number, zone: order.zone_name })
-    : t('sale.pos.table.chip', { number: order.number });
-});
+const title = computed(() => (props.orders[0] ? tableTitle(t, props.orders[0]) : ''));
 
 /** The orders decided here: the list may still show them for a moment. */
 const decided = shallowRef<readonly string[]>([]);

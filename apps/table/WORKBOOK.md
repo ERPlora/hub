@@ -586,9 +586,10 @@ Pasos:
    «Elegir mesa», con un buscador y las mesas en servicio del color de su estado, sus plazas y, si la
    tienen, la reserva de hoy («Marta · 21:00»).
 2. Toca una mesa Disponible o Reservada: la cuenta pasa a ser la de esa mesa, con todo lo que tenía, y
-   toma el título «Mesa 4». No se preguntan los comensales: los de la reserva y, si no hay, las plazas
-   de la mesa. Sin cuenta aún, Mesas abre una con el título de la mesa y el TPV la pone en pantalla
-   (TABLE-F10).
+   toma el título «Mesa 4». En una mesa que sus reservas pintan Reservada, antes se pregunta de quién es
+   el grupo, como en el plano: una de esas reservas, que pasa a Sentada con la cuenta, o «Sin reserva».
+   No se preguntan los comensales: los de la reserva elegida y, si no hay, las plazas de la mesa. Sin
+   cuenta aún, Mesas abre una con el título de la mesa y el TPV la pone en pantalla (TABLE-F10).
 3. La cabecera de la cuenta enseña su mesa («Mesa 4»), seguida en vivo. En la misma ventana, «Quitar de
    la mesa» la aparca (TABLE-F13), y una cuenta aparcada se vuelve a sentar tocando otra mesa
    (TABLE-F24).
@@ -869,7 +870,7 @@ Implicados: RESERVATION-F09, RESERVATION-F10, RESERVATION-F20, TABLE-F25
 ### TABLE-F28 Sentar al grupo de una reserva
 Estado: hecho
 Actor: empleado, responsable
-Pantalla: Plano de sala (Servicio)
+Pantalla: Plano de sala (Servicio); Ventas → Vender («Elegir mesa»)
 Pasos:
 1. Llega un grupo y la mesa está Reservada. Tócala: primero se pregunta «¿De quién es el grupo?», con un
    botón por cada reserva que pinta la mesa en ese momento (su nombre, su hora y sus comensales) y otro
@@ -884,11 +885,14 @@ Pasos:
 4. «Sin reserva» sienta al grupo sin tocar ninguna reserva: no lleva sus comensales ni su cliente, y cuando
    el grupo se va la mesa vuelve a salir Reservada para quien la reservó, que se sienta después con su
    propia cuenta. Una mesa apartada a mano se gasta igual, sea cual sea el grupo.
-5. Desde Reservas («Sentar» en la reserva) también cuenta solo esa reserva; si Reservas sienta a un grupo
+5. En **Ventas → Vender**, «Elegir mesa» pregunta lo mismo al tocar una mesa Reservada, en una ventana con
+   la mesa y su zona, y la cuenta se sienta en cuanto se elige, sin preguntar los comensales: los de la
+   reserva elegida o, con «Sin reserva», las plazas de la mesa.
+6. Desde Reservas («Sentar» en la reserva) también cuenta solo esa reserva; si Reservas sienta a un grupo
    más de una hora antes de su reserva, la mesa no vuelve a salir Reservada para quien ya se sentó.
-6. Sentar a otro grupo en esa mesa horas antes de la reserva (la mesa aún Disponible) **no** toca la
+7. Sentar a otro grupo en esa mesa horas antes de la reserva (la mesa aún Disponible) **no** toca la
    reserva de la noche.
-7. Pasar o dividir una cuenta a una mesa Reservada, volver a sentar allí una aparcada, o sentarla por el
+8. Pasar o dividir una cuenta a una mesa Reservada, volver a sentar allí una aparcada, o sentarla por el
    asistente o la API sin decir de quién es el grupo gasta todas las retenciones que ya la pintaban.
 Entra: la mesa Reservada y de quién es el grupo (desde Reservas, la reserva que se sienta, RESERVATION-F11).
 Sale: la cuenta con el cliente de la reserva; la retención de la reserva elegida, gastada y sin nombre, y la
@@ -896,7 +900,7 @@ reserva Sentada con esa cuenta (Reservas la marca al recibir `table.session.open
 reserva», ninguna retención de una reserva gastada; una retención que aún no pintaba la mesa, soltada al sentar
 desde Reservas.
 Si falla: los mismos avisos que al sentar a un grupo en una mesa libre o reservada.
-Implicados: RESERVATION-F11, TABLE-F10, TABLE-F25, TABLE-F30
+Implicados: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F25, TABLE-F30, SALE-F19
 
 ### TABLE-F29 Caducar las retenciones vencidas
 Estado: hecho
