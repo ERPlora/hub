@@ -276,7 +276,8 @@ persona a quien pertenece (avisa: `tip.tip.added`); al repartir, una propina por
 forma de pago de ese cobro.
 Si falla: una cantidad negativa o ilegible se dice debajo de su campo y no cobra. Si la venta se cobra y la
 propina no se guarda (se corta la red), la hoja dice «La venta está cobrada, pero la propina no se ha
-guardado.» con «Reintentar»; el reintento no la duplica, y también se puede anotar después (TIP-F03, TIP-F04).
+guardado.» con «Reintentar» y «Cerrar», y detrás la cuenta ya está vacía, como en cualquier cobro; el
+reintento no la duplica, y también se puede anotar después (TIP-F03, TIP-F04).
 Con quien atiende sin ficha en Personal, la propina se guarda «Sin asignar» y entra en el reparto o se asigna
 al ajustarla (TIP-F06).
 Implicados: SALE-F39, SALE-F16, CASH_REGISTER-F18

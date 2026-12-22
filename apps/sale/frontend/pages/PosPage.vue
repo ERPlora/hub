@@ -41,6 +41,7 @@ import TablePicker from '../components/pos/TablePicker.vue';
 import { shortTime } from '../components/pos/till';
 import VoidLineSheet from '../components/pos/VoidLineSheet.vue';
 import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
+import { useChargedDocument } from '../composables/pos/useChargedDocument';
 import { useCheckCustomer } from '../composables/pos/useCheckCustomer';
 import { useCheckStaff } from '../composables/pos/useCheckStaff';
 import { useCheckTable } from '../composables/pos/useCheckTable';
@@ -52,7 +53,6 @@ import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useVoidLine } from '../composables/pos/useVoidLine';
 import { useWordsOf } from '../composables/pos/useWordsOf';
 import { useLocale, useT } from '../composables/useT';
-import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
 import type { ProductOut } from '../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../modifier/frontend/operations';
@@ -396,10 +396,7 @@ const {
 });
 
 // ── Charging ─────────────────────────────────────────────────────────────────────────────────────
-const documentOpen = shallowRef(false);
-/** The sale the document window shows: a copy when the charge already queued its original for the printer (PRINTING-F07),
- *  and the appointment it charged whole, whose next one the window offers (APPOINTMENT-F17). */
-const shownSale = shallowRef({ saleId: null as string | null, duplicate: false, appointmentId: null as string | null });
+const { documentOpen, shownSale, take: takeSale, show: showDocument } = useChargedDocument();
 
 /** The lines of the check when «Charge» opened the sheet: what a charge of all of them means. */
 let chargingLines: string[] = [];
@@ -451,21 +448,24 @@ async function charge(): Promise<void> {
 
 /**
  * Charged: whole or partial is what the sheet charged (`lineIds`, frozen when it opened; none = the whole check), never
- * the marks now — a live update may have dropped them. Whole: the screen starts afresh. Partial: the check stays with
- * what is left. Either way the sale's document opens; a receipt the charge queued is said, and the screen's is a copy.
+ * the marks now — a live update may have dropped them. Whole: the screen starts afresh, also while the sheet stays open
+ * on a tip that was not saved. Partial: the check stays with what is left.
  */
 function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
   const whole = lineIds.length === 0 || chargingLines.every((id) => lineIds.includes(id));
   if (whole) {
     till.release();
     clearScreen();
-    cartOpen.value = false;
   } else {
     marks.value = [];
   }
-  if (sale.printed?.queued) sayQueued(sale.printed, t);
-  shownSale.value = { saleId: sale.id, duplicate: !!sale.printed?.queued, appointmentId: whole ? sale.appointment_id : null };
-  documentOpen.value = true;
+  takeSale(sale, whole);
+}
+
+/** The sheet is done with the sale: its document opens. */
+function onChargeDone(sale: SaleOut): void {
+  if (!till.orderId.value) cartOpen.value = false;
+  showDocument(sale);
 }
 
 function toggleMark(line: OrderLineOut): void {
@@ -745,14 +745,14 @@ onMounted(() => {
         :customer-name="customerName"
       />
       <CheckoutSheet
-        v-if="order"
         v-model:open="charging"
-        :order-id="order.id"
+        :order-id="order?.id ?? ''"
         :line-ids="marks"
-        :order-version="order.version"
+        :order-version="order?.version ?? 0"
         :customer="customer"
         :staff-id="staff.id"
         @charged="onCharged"
+        @done="onChargeDone"
       />
       <DocumentModal
         v-model:open="documentOpen"

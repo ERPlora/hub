@@ -7,7 +7,10 @@
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { appComponent } from '../../../../base/frontend/lib/app-components';
 import { click, errorFrame, flush, MANAGER, mountSale, resultFrame, settle } from '../__tests__/mount-sale';
+import CheckoutPanel from '../components/checkout/CheckoutPanel.vue';
+import { fakeStep, type Recorder } from '../components/checkout/__tests__/fake-step';
 import CartLines from '../components/pos/CartLines.vue';
 import PosCatalog from '../components/pos/PosCatalog.vue';
 import { line, memoryStorage, order, preview, product, settings } from '../components/pos/__tests__/fixtures';
@@ -18,6 +21,8 @@ import type { PaymentMethodOut } from '../operations/settings';
 import DocumentModal from '../components/document/DocumentModal.vue';
 import PosPage from './PosPage.vue';
 
+// The real loader, spied on: the tests of a tip say which component its step brings.
+vi.mock('../../../../base/frontend/lib/app-components', { spy: true });
 vi.mock('../../../customer/frontend/components/CustomerSearch.vue', async () => {
   const { h } = await import('vue');
   return {
@@ -162,6 +167,60 @@ describe('PosPage + the real checkout sheet', () => {
     await settle();
     expect(toastSuccess).not.toHaveBeenCalledWith(expect.stringMatching(/^Sent to/));
     expect(s.wrapper.findComponent(DocumentModal).props('duplicate')).toBe(false);
+  });
+
+  describe('charged, but its tip has not been saved (TIP-F02, SALE-F39)', () => {
+    const NOT_SAVED = 'The sale is charged, but the tip has not been saved.';
+    const record = vi.fn<Recorder>();
+    const Step = fakeStep('tip-row', { adds: () => ({ amount: 50, label: 'Tip', issue: '' }), record });
+
+    /** The check charged by card with a tip that cannot be saved: with `marked`, only that line. */
+    async function chargedWithoutItsTip(marked: string | null = null) {
+      record.mockReset().mockRejectedValue(new Error(NOT_SAVED));
+      vi.mocked(appComponent).mockImplementation((_app, name) => (name === 'TipStep' ? () => Promise.resolve({ default: Step }) : undefined));
+      const s = await setup();
+      await s.openCheck();
+      await s.chargeMarked(marked);
+      await s.push('sale.checkout.steps', { steps: [{ key: 'tip.tip', app: 'tip', component: 'TipStep' }] });
+      await vi.waitFor(() => expect(s.find('tip-row').exists()).toBe(true));
+      s.answers['/api/sale/sales'] = [Response.json({ ...SALE, payments: [{ position: 1, method_id: 'm-card' }] })];
+      await click(s.find('sale-checkout-confirm').element);
+      await settle();
+      expect(s.find('sale-checkout-steps-failed').text()).toContain(NOT_SAVED);
+      return s;
+    }
+    const linesBehind = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findComponent(CartLines).props('lines').map((l) => l.id);
+
+    it('the charged check is off the till while the sheet still says so, and «Retry» saves the tip and opens the document', async () => {
+      const s = await chargedWithoutItsTip();
+      expect([linesBehind(s), localStorage.getItem(CURRENT_CHECK_KEY)]).toEqual([[], null]);
+      expect(s.wrapper.findComponent(DocumentModal).props('open')).toBe(false);
+
+      record.mockResolvedValue(undefined);
+      await click(s.find('sale-checkout-steps-retry').element);
+      await settle();
+      expect(record).toHaveBeenCalledTimes(2);
+      expect(record.mock.calls[1]).toEqual(record.mock.calls[0]);
+      expect(s.charges()).toHaveLength(1);
+      expect(s.find('sale-checkout').exists()).toBe(false);
+      expect(s.wrapper.findComponent(DocumentModal).props()).toMatchObject({ open: true, saleId: 'sale-9' });
+    });
+
+    it('«Close» leaves the tip and opens the document too, saying nothing of a check closed elsewhere', async () => {
+      const s = await chargedWithoutItsTip();
+      await click(s.find('sale-checkout-steps-close').element);
+      await settle();
+      expect(s.find('sale-checkout').exists()).toBe(false);
+      expect(s.wrapper.findComponent(DocumentModal).props()).toMatchObject({ open: true, saleId: 'sale-9' });
+      expect(toastError).not.toHaveBeenCalled();
+    });
+
+    it('a partial charge keeps the check with nothing marked behind the sheet, which goes on with the line it charged', async () => {
+      const s = await chargedWithoutItsTip('l1');
+      expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
+      expect(s.wrapper.findComponent(CartLines).props('marks')).toEqual([]);
+      expect(s.wrapper.findComponent(CheckoutPanel).props('lineIds')).toEqual(['l1']);
+    });
   });
 
   // APPOINTMENT-F17: once an appointment's check is charged whole, its document offers to book the next appointment.
