@@ -112,7 +112,7 @@ def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:
     """What asking for ``data`` reads: a change reads the block's own sources, and with them those the chat names that
     the block does not read yet."""
     report = find_report(hub_user_of(ctx), data.report_id)
-    asked, before = data.sources, None
+    asked, own, before = data.sources, None, None
     if data.block_id is not None:
         block = report.blocks.filter(pk=data.block_id).first()
         if block is None:
@@ -123,7 +123,9 @@ def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:
         asked = _with_added(own, data.sources)
     ready = _read(ctx, report, asked)
     told = "; ".join(_told_of(ctx, sources.narrowed(item, report.sources), report.sources) for item in asked)
-    return dataclasses.replace(ready, told=told, before=before, sources=tuple(asked))
+    # Data a change could not read is not kept with the block: it goes on reading its own.
+    kept = own if own is not None and ready.refused is not None else asked
+    return dataclasses.replace(ready, told=told, before=before, sources=tuple(kept))
 
 
 def _asked(data: BlockRunIn, ready: _Ready, code: str) -> dict | None:

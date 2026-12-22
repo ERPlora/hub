@@ -295,6 +295,26 @@ def test_a_change_adds_data_only_up_to_what_a_block_holds(function, door, ana):
     assert Block.objects.get().sources == full
 
 
+def test_a_change_that_asks_for_data_the_person_may_not_read_says_so_and_leaves_the_block_reading_its_own(
+    function, door, ana
+):
+    """A block that calculates stays one: the data a change could not add is not kept with it, so opening the report
+    again reads the block's own and calculates."""
+    report, kept = customers_block()
+    called = function(done())
+    ctx = person_ctx(ana)
+    ctx = type(ctx)(scope=ctx.scope, actor=ctx.actor, permissions=ctx.permissions - {"expense.view"}, language="en")
+    data = {"report_id": str(report.pk), "block_id": str(kept.pk), "request": "Compare them with the expenses",
+            "sources": [{"key": "expense.expense.list"}]}
+    op = get("reports.block.run")
+    changed = op(ctx, op.input.model_validate(data))
+    block = Block.objects.get()
+    assert (changed.result.error.reason, door.sent, called.calls) == ("source_forbidden", [], [])
+    assert (block.request, block.code, block.sources) == ("Customers", "OLD", [{"key": "customers", "params": {}}])
+    assert recalculate(kept.pk, ctx).result.status == "done"
+    assert list(called.calls[0][0]["sources"]) == ["customers"]
+
+
 def test_a_change_renames_the_block_only_when_the_person_asks_for_it(function, door, ana):
     report, kept = customers_block()
     function(done())
