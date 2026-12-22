@@ -46,16 +46,6 @@ const TAKEN_AWAY_BY_THE_WINDOW: Record<string, readonly string[]> = {
   'apps/whatsapp_inbox/frontend/components/TemplateFormModal.vue': ['buttons', 'header_sample'],
 };
 
-/** Reasons a window says by itself that are about no field a person changes, by `<file>#<translation key>`: what the
- *  window could not read. Any other reason a window judges by itself names its field (`judged()`). */
-const NOT_ABOUT_A_FIELD: Record<string, string> = {
-  'apps/attendance/frontend/components/CorrectionModal.vue#attendance.correct.zoneUnread': 'the business’s time zone could not be read',
-  'apps/invoice/frontend/components/QuoteNumberingModal.vue#invoice.quotes.numbering.loadError': 'the numbering could not be read',
-};
-
-/** `<file>#<translation key>` of a reason a window says by itself, as NOT_ABOUT_A_FIELD lists it. */
-const listedAs = (finding: string): string => `${fileOf(finding)}#${/its own reason (\S+)/.exec(finding)?.[1]}`;
-
 const TAKEN_AWAY = new Set(Object.entries(TAKEN_AWAY_BY_THE_WINDOW).flatMap(([file, keys]) => keys.map((key) => `${file}#${key}`)));
 
 /** Every field and refusal painted apart without its name in the hub's windows, but those a window takes away itself. */
@@ -84,17 +74,12 @@ describe('the hub’s FormModal windows name the fields they paint the refusal o
     expect(paintedRawInTheHub().filter((field) => over.has(fileOf(field)))).toEqual([]);
   });
 
-  it('no window hands FormModal a reason it judges by itself as a notice of no field: it names its field, and goes once that field is corrected (hub#3322)', () => {
-    expect(bareJudgementsInTheHub().filter((finding) => !(listedAs(finding) in NOT_ABOUT_A_FIELD))).toEqual([]);
+  it('no window hands FormModal a reason it judges by itself as a notice of no field: it names its field, which is marked until it is corrected (hub#3322)', () => {
+    expect(bareJudgementsInTheHub()).toEqual([]);
   });
 
   it('no form of the hub paints under a field a reason it keeps in a ref of its own that no change of a field takes away: it hands it to FormModal or useFormRefusal with judged() (hub#3322)', () => {
     expect(heldReasonsInTheHub()).toEqual([]);
-  });
-
-  it('a reason listed as about no field is still one a window says by itself', () => {
-    const said = new Set(bareJudgementsInTheHub().map(listedAs));
-    expect(Object.keys(NOT_ABOUT_A_FIELD).filter((entry) => !said.has(entry))).toEqual([]);
   });
 
   it('the fields painted raw only go down: a file that paints fewer lowers its number, a fixed one leaves', () => {

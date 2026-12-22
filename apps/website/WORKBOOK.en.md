@@ -305,7 +305,7 @@ error; if the categories cannot be read, «The categories could not be loaded» 
 Involved: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10, WEBSITE-F13
 
 ### WEBSITE-F06 See the preview
-<!-- from WORKBOOK.md sha256:08575ff6271e -->
+<!-- from WORKBOOK.md sha256:ae7281797268 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator
 Screen: Website
@@ -316,10 +316,12 @@ Steps:
    the preview** asks for it again, and it reloads on its own after each save.
 In: the saved draft.
 Out: the draft painted by the same code as the public page, with the design, the colours and the catalog of that
-moment; links are not followed and search engines do not index it. Without reviews kept, it says where they will be.
+moment and what the business's other apps put on it: «Our menus», **Book** (also the header's first button) and
+«Chat» with its round button, when the public page carries them (WEBSITE-F10). Links are not followed (nor does the
+chat's button open its window) and search engines do not index it. Without reviews kept, it says where they will be.
 If it fails: while it comes, its spinner; if it does not come, «The website could not be loaded» with **Reload the
 preview**.
-Involved: WEBSITE-F01, WEBSITE-F02, WEBSITE-F05, WEBSITE-F12
+Involved: WEBSITE-F01, WEBSITE-F02, WEBSITE-F05, WEBSITE-F10, WEBSITE-F12
 
 ### WEBSITE-F07 Publish
 <!-- from WORKBOOK.md sha256:1ca6e7023242 -->

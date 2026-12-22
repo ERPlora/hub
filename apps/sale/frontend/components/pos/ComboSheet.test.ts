@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { AllergenCode } from '@erplora/ui/components';
-import { click, mountSale, settle } from '../../__tests__/mount-sale';
+import { click, mountSale, scrolledWhile, settle } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { menuDish as dish, product, refused, saleMenu } from './__tests__/fixtures';
 import ComboSheet from './ComboSheet.vue';
@@ -95,6 +95,18 @@ describe('ComboSheet', () => {
     expect(s.inDoc('pos-menu-add')?.textContent).toContain('Elige 1 en «Segundos»');
   });
 
+  it('each tap on the button brings the course still short into view: held sideways, a tablet leaves it below the fold', async () => {
+    const s = await setup();
+    await click(s.inDoc('pos-menu-dish-lentils'));
+    const scrolled = await scrolledWhile(async () => {
+      await click(s.inDoc('pos-menu-add'));
+      await click(s.inDoc('pos-menu-add'));
+    });
+    const mains = s.inDoc('pos-menu-course-mains');
+    expect(mains?.classList.contains('pos-options__group--missing')).toBe(true);
+    expect(scrolled).toEqual([mains, mains]);
+  });
+
   it('sums the total live once each required course is complete and hands the dishes up', async () => {
     const s = await setup();
     await click(s.inDoc('pos-menu-dish-lentils'));
@@ -129,5 +141,11 @@ describe('ComboSheet', () => {
   it('reads the server’s refusal over the button', async () => {
     const s = await setup({ error: '«Flan» está agotado.' });
     expect(s.inDoc('pos-menu-error')?.textContent).toContain('agotado');
+  });
+
+  it('the refusal goes as soon as another dish is picked', async () => {
+    const s = await setup({ error: '«Flan» está agotado.' });
+    await click(s.inDoc('pos-menu-dish-salad'));
+    expect(s.inDoc('pos-menu-error')).toBeNull();
   });
 });

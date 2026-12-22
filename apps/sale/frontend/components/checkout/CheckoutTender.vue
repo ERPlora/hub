@@ -31,6 +31,8 @@ const props = defineProps<{
   /** The server's total of this charge. */
   total: number;
   remaining: number;
+  /** What the steps of other apps add to the payment being typed, in cents. */
+  added: number;
   /** Why the sheet cannot charge yet. */
   block: ChargeBlock | null;
 }>();
@@ -53,7 +55,7 @@ const typing = computed(() => cash.value || props.splitting);
 /** A split with nothing left to take: the payments taken and the change stay; what takes another one goes until one is
  *  removed or brought back to the keypad. */
 const covered = computed(() => props.splitting && props.remaining === 0);
-const shown = computed(() => keypadAmount(props.typed, props.remaining, props.splitting));
+const shown = computed(() => keypadAmount(props.typed, props.remaining + (cash.value ? props.added : 0), props.splitting));
 const amountLabel = computed(() => (props.splitting && !cash.value ? 'sale.checkout.legAmount' : 'sale.checkout.tendered'));
 /** What the keys are missing, in words; short of what another app adds as well, it says it (TIP-F04). */
 const reason = computed(() => {

@@ -376,7 +376,7 @@ choices, the "yes" counts only for the menu, the course and the product the card
 Involved: INVENTORY-F27
 
 ### COMBO-F07 Choose a menu when selling
-<!-- from WORKBOOK.md sha256:166f1b6a72b4 -->
+<!-- from WORKBOOK.md sha256:539690a24dde -->
 Status: done
 Actor: employee, manager
 Screen: Sales: Sell
@@ -390,10 +390,10 @@ Steps:
 3. Choose: in a course of a single choice, tapping another one changes it; in one with a ceiling, on
    reaching it the next tap says "«Coffee» is full: take one out to choose another."; a choice that can
    be repeated carries its counter and its "−".
-4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it points at
-   that course; when each compulsory course is complete, it says "Add · <total>" with the closed price
-   plus the supplements. Tap it: the menu goes into the check as one line, with its dishes under the
-   name.
+4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it scrolls the
+   sheet to that course and points at it; when each compulsory course is complete, it says "Add ·
+   <total>" with the closed price plus the supplements. Tap it: the menu goes into the check as one
+   line, with its dishes under the name.
 In: the menus on sale that can be completed, with their courses and their available choices.
 Out: the menu's line with what was chosen, which Menus checks and prices when it is added (COMBO-F08).
 If it fails: a menu is not on the till if it is not on sale, if it has no course with choices or

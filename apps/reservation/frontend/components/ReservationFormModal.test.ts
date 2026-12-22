@@ -44,7 +44,7 @@ describe('ReservationFormModal: New reservation', () => {
     const s = await setup();
     expect(s.inDoc('reservation-form')?.getAttribute('aria-label')).toBe('New reservation');
     expect([s.field('guest_name').label, s.field('guest_phone').label, s.field('date').label, s.field('time').label, s.field('party_size').label]).toEqual([
-      'Guest',
+      'Name',
       'Phone',
       'Date',
       'Time',
@@ -56,6 +56,13 @@ describe('ReservationFormModal: New reservation', () => {
     expect(s.tablePicker().props('label')).toBe('Table');
     expect(s.submit().textContent).toContain('Reserve');
     expect(s.submit().disabled).toBe(true);
+  });
+
+  it.each(['en', 'es'] as const)('the name field is not called like the customer search above it (%s, hub#4039)', async (locale) => {
+    const s = await setup({}, locale);
+    const search = s.inDoc('reservation-form-customer')?.querySelector('.reservation-form__label')?.textContent?.trim();
+    expect(search).toBeTruthy();
+    expect(s.field('guest_name').label).not.toBe(search);
   });
 
   it('draws every field with its box: outlined in md mode, never a bare line', async () => {
@@ -251,7 +258,7 @@ describe('ReservationFormModal: Edit reservation', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup({}, 'es');
-    expect([s.field('guest_name').label, s.field('party_size').label, s.submit().textContent?.trim()]).toEqual(['Cliente', 'Pax', 'Reservar']);
+    expect([s.field('guest_name').label, s.field('party_size').label, s.submit().textContent?.trim()]).toEqual(['Nombre', 'Pax', 'Reservar']);
   });
 });
 

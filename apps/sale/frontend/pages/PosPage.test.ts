@@ -178,6 +178,7 @@ describe('PosPage: charging', () => {
     await s.addProduct();
     await click(s.find('pos-charge').element);
     s.wrapper.findComponent({ name: 'CheckoutSheet' }).vm.$emit('charged', { id: 'sale-1' }, []);
+    s.wrapper.findComponent({ name: 'CheckoutSheet' }).vm.$emit('done', { id: 'sale-1' });
     await settle();
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBeNull();
     expect(s.wrapper.findComponent(CartLines).props('lines')).toEqual([]);
@@ -191,6 +192,7 @@ describe('PosPage: charging', () => {
     await settle();
     await click(s.find('pos-charge').element);
     s.wrapper.findComponent({ name: 'CheckoutSheet' }).vm.$emit('charged', { id: 'sale-2' }, ['l1']);
+    s.wrapper.findComponent({ name: 'CheckoutSheet' }).vm.$emit('done', { id: 'sale-2' });
     await settle();
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
     expect(s.wrapper.findComponent(CartLines).props('marks')).toEqual([]);

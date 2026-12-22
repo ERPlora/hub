@@ -64,6 +64,19 @@ describe('useCheckTable', () => {
     expect(table.parkedOfCheck.value).toBe(PARKED);
   });
 
+  it('«Choose table» is in the page from its opening until Ionic has closed it', async () => {
+    const { table } = await setup();
+    expect(table.tablePickerMounted.value).toBe(false);
+    table.choosingTable.value = true;
+    await settle();
+    table.choosingTable.value = false;
+    await settle();
+    expect(table.tablePickerMounted.value).toBe(true);
+    table.tablePickerDismissed();
+    await settle();
+    expect(table.tablePickerMounted.value).toBe(false);
+  });
+
   it('without following the table, the check has no seat nor parked table check', async () => {
     const { table } = await setup({ permissions: SEE_AND_SEAT });
     table.tableSeat.value = SEAT;

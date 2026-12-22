@@ -14,6 +14,7 @@ import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonCheckbox, IonItem, IonList, IonNote, IonSearchbar } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useLocale, useT } from '../composables/useT';
@@ -114,9 +115,12 @@ function narrow(chosen: ComboOption | null): void {
   void load();
 }
 
+const changed = useGroupChange('tickAllButton');
+
 function tickAll(): void {
   picked.value = [...picked.value, ...tickable.value.map((article) => article.id)];
   reason.value = false;
+  changed();
 }
 
 function tick(id: string, checked: boolean): void {
@@ -174,6 +178,7 @@ const canDismiss = useUnsavedFormOnOpen('combo-bulk', picked, open);
       />
       <ion-button
         v-if="tickable.length > 0 && !loadFailed"
+        ref="tickAllButton"
         fill="outline"
         size="small"
         class="combo-bulk__tick-all"

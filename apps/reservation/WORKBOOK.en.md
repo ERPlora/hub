@@ -117,12 +117,13 @@ whole book by name, phone or email; by the phone and the email, only for whoever
 details.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:e7a2c3487d31 -->
+<!-- from WORKBOOK.md sha256:0f2f965c094b -->
 Menu **Reservations → Reservations**. At the top, the **day bar**: "Previous day", the date, "Next day"
 and "Today" when on another day; the day in words; and three figures: **covers** (people coming, without
 the cancelled ones nor the no-shows), **bookings** and **next slot** (the first one that has not ended,
 with how many reservations are "left" or "Full"; or "No more service today", "No service this day",
-"Closed this day"). "Today" is the one of the business's clock, not the device's.
+"Closed this day"). "Today" is the one of the business's clock, not the device's. The day goes in the address, like
+the search and the filters: on reloading, going back or opening the link it stays the same.
 
 Below, the day's table by time: Guest, Date, Time, Phone (as in Customers: the country prefix and the
 digits in groups), Party, Table, Status (a cancelled one says why next to it: "Reason: …" with what was
@@ -146,7 +147,7 @@ Error: the message and "Retry"; a failure of a row action shows in a notice that
 inside the form.
 
 **Reservation form** ("New reservation" / "Edit reservation"): Customer (the Customers search box, by
-name or phone, with "+ New customer"), Guest (the name), Phone, Email, Date, Time, Party, Duration (min),
+name or phone, with "+ New customer"), Name, Phone, Email, Date, Time, Party, Duration (min),
 Table (the free ones at that time, with their capacity and their zone; the ones that do not fit the party,
 flagged), Booked through (Phone, In person), Guest notes and Internal notes. A reservation already seated,
 completed, cancelled or not shown only changes its notes, and says so on top; a cancelled one, also with its
@@ -165,7 +166,7 @@ reservation with their details, and "Remove" takes them off the list.
 Menu **Reservations → Waitlist**. Table, in the order in which they were added (by day and preferred
 time): Guest, Date, Pref. time, Phone (as in Customers, only for whoever sees the customers' contact details),
 Party, Contacted, Status (Waiting, Converted); search box and filters (date, contacted, converted), and on a narrow
-screen what does not fit when the row opens, as in Reservations. Main action **"Add guest"** (Customer, Guest, Phone,
+screen what does not fit when the row opens, as in Reservations. Main action **"Add guest"** (Customer, Name, Phone,
 Date, Time, Party, Notes → "Add to waitlist"); per row "Contacted", "Convert" and "Remove". Empty:
 "Waitlist is empty.". Loading: "Loading…". Error: the table's message with "Retry".
 
@@ -259,7 +260,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | RESERVATION-F23 | Pick a free table for the reservation | done |
 
 ### RESERVATION-F01 Create and remove time slots
-<!-- from WORKBOOK.md sha256:c772a2230bf8 -->
+<!-- from WORKBOOK.md sha256:e079e16a86c7 -->
 Status: done
 Actor: manager
 Screen: Availability, Time slots tab
@@ -271,11 +272,12 @@ In: day, from, to, maximum of reservations, maximum of guests (optional).
 Out: the slot (announces: `reservation.time_slot.created`, `reservation.time_slot.deleted`).
 If it fails: "To" before or equal to "From": "A slot has to end after it starts."; a slot that overlaps
 another one of the same day: "That slot overlaps another one of the same day (13:00–16:00).". The reason
-of a field goes away as soon as that field is corrected, even if another one says the same.
+of a field goes away as soon as that field is corrected, even if another one says the same; that of a
+slot that overlaps, also when the day or "To" changes.
 Involved: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F02 Block a day or some hours
-<!-- from WORKBOOK.md sha256:a3f93ef7dddc -->
+<!-- from WORKBOOK.md sha256:63ede9df7cbc -->
 Status: done
 Actor: manager, assistant
 Screen: Availability, Blocked dates tab
@@ -288,11 +290,12 @@ In: date, reason, whole day or from–until.
 Out: the block (announces: `reservation.blocked_date.created`, `reservation.blocked_date.deleted`).
 If it fails: without hours when it is not the whole day, or "Until" before "From": the field says so;
 that day already blocked at that time: "That date is already blocked at that time.". The reason of a
-field goes away as soon as that field is corrected, even if another one says the same.
+field goes away as soon as that field is corrected, even if another one says the same; that of a date
+already blocked, also when "From" or "Whole day" changes.
 Involved: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F03 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:e322f3ce8c01 -->
+<!-- from WORKBOOK.md sha256:d86a7c957968 -->
 Status: done
 Actor: manager
 Screen: Settings
@@ -306,7 +309,7 @@ Out: the saved rules (announces: `reservation.settings.updated`).
 If it fails: minimum guests greater than the maximum: the minimum says so, and it goes when the minimum or
 the maximum is corrected. As in the form windows, the notice
 goes as soon as something is changed and a field's reason as soon as that field is corrected; both come back if
-the next try is refused too. A refusal that names no field stays until the next try.
+the next try is refused too. A refusal that names no field goes with the first change.
 Involved: RESERVATION-F06, RESERVATION-F13, RESERVATION-F17
 
 ### RESERVATION-F04 Choose whether reservations confirm themselves
@@ -471,7 +474,7 @@ If it fails: from another status: "This reservation is seated: it cannot be mark
 Involved: TABLE-F27
 
 ### RESERVATION-F11 Seat the reservation
-<!-- from WORKBOOK.md sha256:ea7092410e7a -->
+<!-- from WORKBOOK.md sha256:20709eee221c -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Seat")
@@ -481,10 +484,15 @@ Steps:
    table's check opens in Sales and this reservation's hold is spent, only its own: with
    Ana at 19:00 and Bea at 21:00 at table 5, seating Ana at 20:10 leaves the table reserved for Bea,
    which shows Reserved again when Ana leaves.
-3. If the party already sat at that table from the floor plan (spending this reservation's hold), only
-   the reservation is marked, with the table's check.
+3. If the party already sat from the floor plan picking this reservation, the reservation turns
+   Seated on its own with the table's check, within seconds. If "Seat" is pressed before that, or the party
+   reached that table without saying whose reservation it was (moving its check from another table, or
+   through the assistant), only the reservation is marked, with the check it had: no other opens, not even
+   if it has paid and left, if it moved to another table or if another party is at its table now. A party
+   seated with "No reservation" is not the reservation's: when its own arrives, "Seat" opens its own check.
 4. A notice that floats and leaves on its own says so, without moving the table: "Ana García is seated at
-   table 5 (Terrace): its check is open in Sales." or, without a table, "Ana García is seated.".
+   table 5 (Terrace): its check is open in Sales." or, without a table or if its check is no longer open
+   there, "Ana García is seated.".
 In: the reservation.
 Out: the seated reservation and, if it could be done, the table's check (announces:
 `reservation.reservation.status_changed`; Tables announces `table.session.opened`).
@@ -812,7 +820,7 @@ date uses. They are those of the reservation as it was noted down, on the busine
 shifting with the time zone.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:2cbdaf8c3b48 -->
+<!-- from WORKBOOK.md sha256:edabea3da268 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -828,7 +836,8 @@ shifting with the time zone.
 | Saves the rules | change settings | F03, F04 | `reservation.settings.update` |
 
 For the platform only (without a route in the API, as the system): `reservation.customer.reassign` and
-`reservation.customer.erase` (reactions to Customers).
+`reservation.customer.erase` (reactions to Customers) and `reservation.reservation.mark_seated` (reaction to
+Tables).
 
 ### What it announces
 <!-- from WORKBOOK.md sha256:6dcdef6c0448 -->
@@ -850,12 +859,13 @@ For the platform only (without a route in the API, as the system): `reservation.
 numbers. Tables does not listen to these notices: it receives the hold through the call of Reservations in the same transaction (TABLE-F25–F28).
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:91a2d7a1f30b -->
+<!-- from WORKBOOK.md sha256:8f889ddbfb31 -->
 
 | Notice | From | What it does | Flows | Service |
 |---|---|---|---|---|
 | `customer.customer.merged` | Customers | Moves their reservations and entries to the card that remains | F21 | `reservation.customer.reassign` |
 | `customer.customer.erased` | Customers | Erases their personal data from reservations and entries | F22 | `reservation.customer.erase` |
+| `table.session.opened` | Tables | Marks Seated, with that check, the reservation whose party sat from the floor plan spending its hold; one already seated does not change | F11 | `reservation.reservation.mark_seated` |
 
 ### What it needs from other apps
 <!-- from WORKBOOK.md sha256:801f3d1cb777 -->

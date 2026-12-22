@@ -27,6 +27,7 @@ export function tableRow(overrides: Partial<TableOut> = {}): TableOut {
     waiter_name: '',
     checks: [],
     hold: null,
+    reservations: [],
     amount: null,
     bill_requested: false,
     ...overrides,

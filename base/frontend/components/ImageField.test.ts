@@ -84,6 +84,23 @@ describe('ImageField', () => {
     expect(s.el('preview')!.querySelector('img')!.getAttribute('src')).toBe(LATTE.url);
   });
 
+  it('tells the form around it each time the photo changes, as a typed field does', async () => {
+    const s = await setup();
+    let heard = 0;
+    s.wrapper.element.addEventListener('input', () => (heard += 1));
+    s.el('library')!.click();
+    await flush();
+    s.el('library-modal-image-hospitality-latte')!.click();
+    await flush();
+    expect(heard).toBe(1);
+    s.el('remove')!.click();
+    await flush();
+    expect(heard).toBe(2);
+    await s.choose(new File(['photo'], 'photo.png', { type: 'image/png' }));
+    expect(s.drafts()).toHaveLength(3);
+    expect(heard).toBe(3);
+  });
+
   it('«Change» opens the library too, with a service’s sectors first', async () => {
     const s = await setup({ modelValue: AMERICANO, folders: ['beauty_hair', 'beauty_body'] });
     s.el('change')!.click();

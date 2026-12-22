@@ -102,7 +102,8 @@ esperan tu confirmación, sean del día que sean.
 Una barra con el día (‹ fecha › y **Hoy**, y el botón del calendario para saltar a una fecha), **Filtrar por estado**
 (el elegido va en la dirección: al recargar o abrir el enlace sigue puesto), el aviso **N por confirmar** cuando hay
 reservas de clientas pendientes, y el conmutador **Lista · Por profesional · Periódicas** (en el móvil, solo iconos).
-En **Lista** y en **Por profesional**, además, **Día · Semana**.
+En **Lista** y en **Por profesional**, además, **Día · Semana**. El día, la vista y **Día · Semana** también van en la
+dirección.
 
 - **Lista**: columnas Hora, Nº, Cliente, Servicio, Profesional y Estado, buscador «Buscar cliente,
   servicio…» (busca también el número y el profesional) y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
@@ -126,14 +127,16 @@ En **Lista** y en **Por profesional**, además, **Día · Semana**.
   detrás de los reservables, los días en que aún tiene citas, y encima de la agenda un aviso «Ana ya no admite citas
   nuevas: sus citas del día siguen en su columna para que puedas pasárselas a otra persona del equipo.». Encima de la
   agenda, junto a la lupa, **Bloquear tiempo** (para quien gestiona los bloqueos) y **Añadir cita**. Tocar un
-  hueco abre el alta con ese profesional y esa hora (quien además gestiona los bloqueos elige antes, en un menú junto
+  hueco abre el alta con ese profesional y esa hora; en «Sin asignar» y en la columna de quien ya no admite citas, solo
+  con la hora, y el profesional se elige en el alta (quien además gestiona los bloqueos elige antes, en un menú junto
   al hueco, entre **Nueva cita** y **Bloquear este hueco**); tocar un bloqueo lo abre a quien gestiona los bloqueos y
   para los demás solo está pintado; tocar una cita abre su ficha; arrastrar una cita la mueve a otra
   hora, hacia arriba o hacia abajo, o a la columna de otro profesional, y el tirador de su borde inferior cambia su
   duración (con el ratón, al soltar; en una pantalla táctil, manteniendo pulsado antes de arrastrar).
 - **Por profesional · Semana**: una fila por profesional y una columna por día de la semana, con las
   citas de cada día en orden. Tocar una cita abre su ficha; arrastrarla a otro día u otra fila la
-  mueve conservando la hora.
+  mueve conservando la hora. El **+** de cada día abre el alta en ese día con ese profesional; en «Sin asignar» y en la
+  fila de quien ya no admite citas, el profesional se elige en el alta.
 - **Periódicas**: ver la pantalla [Periódicas](#periódicas).
 - **Por confirmar**: al pulsar **N por confirmar** (o «Confirmar las citas» en la campana), la lista enseña, en vez
   del día, todas las citas pendientes que aún no han empezado, sean del día que sean, la más próxima primero y cada
@@ -737,8 +740,8 @@ guardar los ajustes.» de encima de «Guardar» no lo repite; un calendario que 
 tiene que terminar después de empezar.», bajo la hora de fin (bajo la de inicio si solo se cambió esa), que se
 quita al corregir cualquiera de las dos. Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
-corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
-hasta el siguiente intento.
+corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita
+con el primer cambio.
 Implicados: APPOINTMENT-F17, ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 Ver las citas de una clienta en su ficha
@@ -1254,8 +1257,8 @@ cada flujo hecho con pantalla, su título, sus pasos y «Si falla», sin nombres
   `appointment.service_needs_tax_setup`, `appointment.sale_unavailable`, `sale.service_not_available` y
   `sale.booked_price_mismatch` (F17), y `appointment.phone_invalid` y `appointment.appointment_not_found` (F22).
 - El aviso bajo el buscador de la clienta se quita al elegir otra (hub#1448, APPOINTMENT-F01). En Ajustes, lo que
-  se cambia mientras se guarda se queda por guardar (hub#914) y un rechazo sin campo se queda hasta el siguiente
-  intento (hub#854), los dos en APPOINTMENT-F19.
+  se cambia mientras se guarda se queda por guardar (hub#914) y un rechazo sin campo se quita con el primer
+  cambio (hub#854), los dos en APPOINTMENT-F19.
 - La recuperación de una cita o de una serie borrada es BASE-F114: vuelve con `appointment.appointment.restored` o
   `appointment.recurring.restored`, si encaja como una reserva de APPOINTMENT-F01 o una serie de APPOINTMENT-F12.
 - Mover una cita de una serie con «Esta y todas las siguientes» es APPOINTMENT-F14; reservar las citas de una serie,

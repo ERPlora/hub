@@ -9,7 +9,7 @@
 // then goes up, and only the start screen leaves the app.
 //
 // So base TAKES the button (`installSystemBackButton`). The browser's own Back (Chrome's on an Android tablet) closes the
-// same windows through `browser-back.ts`, with layer 1 below.
+// same windows and the screens' own layers through `browser-back.ts`, with layers 1 and 3 below.
 //
 // A press, topmost first:
 //   1. a presented Ionic overlay in the document (modal, alert, popover, action sheet, loading) — dismissed with role
@@ -32,7 +32,7 @@
 // nor close. On every Back the shell dispatches a cancelable `erplora:back` on `window`. An app with something open
 // closes its TOPMOST layer synchronously and calls `event.preventDefault()`: the shell then keeps the screen. An app
 // with nothing open ignores it. A layer answers it with `useSystemBack` of @erplora/ui.
-import { nativeBridge, SHELL_BACK_EVENT } from '@erplora/ui/shell';
+import { askSystemBack, nativeBridge } from '@erplora/ui/shell';
 
 /** `closed`: a layer was dismissed · `held`: one refuses to close · `none`: nothing was open. */
 export type BackOutcome = 'closed' | 'held' | 'none';
@@ -150,9 +150,7 @@ export async function closeTopmostLayer(doc: Document = document, win: Window = 
     void shown.menu.close();
     return 'closed';
   }
-  const ask = new CustomEvent(SHELL_BACK_EVENT, { cancelable: true });
-  win.dispatchEvent(ask);
-  return ask.defaultPrevented ? 'closed' : 'none';
+  return askSystemBack({ win }) ? 'closed' : 'none';
 }
 
 /** The Back of the screen on view; `null` on Home and on a screen with its own frame. */

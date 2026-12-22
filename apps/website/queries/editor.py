@@ -15,7 +15,7 @@ from live.context import OperationContext, Scope
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.website import reviews
+from apps.website import other_pages, reviews
 from apps.website.models import Image, Site
 from apps.website.qr import qr_file
 from apps.website.queries.catalog import SOURCES, _service_categories, _source_on, read_catalog
@@ -210,6 +210,7 @@ def preview_site(ctx: OperationContext, data: NoIn) -> dict:
         preview=True,
         today=business_day(ctx.scope),
         reviews=shown_reviews(ctx.scope.key, now["content"], site.reviews_snapshot),
+        links=other_pages.links(ctx.scope),
     )
     return {"html": html}
 
