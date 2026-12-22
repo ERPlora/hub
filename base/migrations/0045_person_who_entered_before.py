@@ -6,9 +6,10 @@ from django.db import migrations, models
 
 
 def whoever_chose_a_pin_had_entered(apps, schema_editor):
-    alias = schema_editor.connection.alias
-    with_pin = apps.get_model("base", "Credential").objects.using(alias).exclude(pin_hash="").values("username")
-    apps.get_model("base", "HubUser").objects.using(alias).filter(username__in=with_pin).update(entered_before=True)
+    credentials = apps.get_model("base", "Credential").objects.using(schema_editor.connection.alias)
+    people = apps.get_model("base", "HubUser").objects.using(schema_editor.connection.alias)
+    with_pin = credentials.exclude(pin_hash="").values("username")
+    people.filter(username__in=with_pin).update(entered_before=True)
 
 
 class Migration(migrations.Migration):
