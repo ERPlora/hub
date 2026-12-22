@@ -23,6 +23,7 @@ from base.schemas.people import PersonDetailOut, PersonIn, PersonListIn, PersonL
 from base.schemas.sessions import HubUserGetIn, HubUserOut
 from base.text_search import named_as
 
+from .seats import members_of, seats_taken
 from .usage import _is_count
 
 
@@ -40,27 +41,7 @@ def people_of(slug: str) -> list[dict[str, Any]]:
     that rules them (``business_role``; ``None``: their invitation's does, as it always does for the owner and the
     accountancy firm, ``INVITATION_ALONE``). Reads per side, never a join: who is a member is control's and the ways
     in and the roles are the hub's."""
-    found: dict[str, dict[str, Any]] = {}
-    memberships = Membership.objects.team(slug).select_related("user")
-    for membership in memberships:
-        user = membership.user
-        found[user.get_username()] = {
-            "user": user,
-            "role": membership.role,
-            "email": user.email,
-            "name": user.get_full_name(),
-            "entered": True,
-        }
-    for member in _photo_members(slug):
-        username = f"{people_rules.SAAS_PREFIX}{member['user_id']}"
-        if username not in found:
-            found[username] = {
-                "user": None,
-                "role": member["role"],
-                "email": member.get("email") or "",
-                "name": member.get("name") or "",
-                "entered": False,
-            }
+    found = members_of(slug)
     credentials = {row.username: row for row in Credential.objects.filter(username__in=list(found))}
     profiles = {row.username: row for row in Profile.objects.filter(username__in=list(found))}
     held = _roles_held([username for username, person in found.items() if person["role"] not in INVITATION_ALONE])
@@ -92,25 +73,9 @@ def _roles_held(usernames: list[str]) -> dict[str, BusinessRole]:
     return {holder.username: holder.business_role for holder in holders}
 
 
-#: The roles the photo's ``members`` may carry: erplora.com's.
-PHOTO_ROLES = frozenset(people_rules.ROLE_ORDER)
-
-
-def _photo_members(slug: str) -> list[dict[str, Any]]:
-    """The ``members`` of the SaaS's last photo of ``slug`` that are well formed; none without a photo."""
-    state = Hub.objects.filter(slug=slug).values_list("state", flat=True).first()
-    members = state.get("members") if isinstance(state, dict) else None
-    if not isinstance(members, list):
-        return []
-    return [
-        member
-        for member in members
-        if isinstance(member, dict) and str(member.get("user_id") or "") and member.get("role") in PHOTO_ROLES
-    ]
-
-
-def seats_of(slug: str, used: int) -> dict[str, Any]:
-    """The places of the plan of the SaaS's last photo (``plan.max_users``; 0 is none) against ``used``."""
+def seats_of(slug: str) -> dict[str, Any]:
+    """The places of the plan of the SaaS's last photo (``plan.max_users``; 0 is none) against those its people take."""
+    used = seats_taken(slug)
     state = Hub.objects.filter(slug=slug).values_list("state", flat=True).first()
     plan = state.get("plan") if isinstance(state, dict) and isinstance(state.get("plan"), dict) else None
     known = plan is not None and _is_count(plan.get("max_users"))
@@ -242,10 +207,8 @@ def person_detail_out(ctx: OperationContext, person: dict[str, Any]) -> dict[str
 )
 def person_list(ctx: OperationContext, data: PersonListIn) -> dict:
     """Employees › Personal: every person once, owner first, with the plan's places."""
-    found = people_of(ctx.scope.key)
-    taking_a_place = sum(1 for person in found if person["role"] not in people_rules.FREE_ROLES)
-    shown = matching((person_out(ctx, person) for person in found), data.search, SEARCHED)
-    return {"people": shown, "seats": seats_of(ctx.scope.key, taking_a_place)}
+    shown = matching((person_out(ctx, person) for person in people_of(ctx.scope.key)), data.search, SEARCHED)
+    return {"people": shown, "seats": seats_of(ctx.scope.key)}
 
 
 @operation(
