@@ -59,8 +59,10 @@ const SIZES: readonly Size[] = [
   { label: '320', width: 320, height: 568 },
 ];
 
-/** The sizes of the nightly walk: those, and the tablet with the assistant docked beside the screen. */
-const NIGHT_SIZES: readonly Size[] = [SIZES[0], SIZES[1], { label: '800-assistant', width: 800, height: 1280, assistant: true }, ...SIZES.slice(2)];
+/** The sizes of the nightly walk: those, a tablet of 820, and each tablet with the assistant docked beside the screen. No window
+ *  rule changes between 800 and 820, but a box's do: a table shows one more column, the kitchen's bar leaves its narrow layout. */
+const besideAssistant = (size: Size): Size[] => [size, { ...size, label: `${size.label}-assistant`, assistant: true }];
+const NIGHT_SIZES: readonly Size[] = [SIZES[0], ...[SIZES[1], { label: '820', width: 820, height: 1180 }].flatMap(besideAssistant), ...SIZES.slice(2)];
 
 /** A tablet turned sideways with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */
 const SIDEWAYS_ASSISTANT: Size = { label: '1280-assistant', width: 1280, height: 800, assistant: true };
