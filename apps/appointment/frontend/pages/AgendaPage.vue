@@ -38,10 +38,10 @@ import { useLocale, useT } from '../composables/useT';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import type { BlockPreset } from '../lib/blocks';
 import { formatTime, todayIn, wallInput, weekDays } from '../lib/clock';
-import { allows } from '../lib/states';
+import { allows, STATUS_CHOICES } from '../lib/states';
 import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
 import type { BlockedTimeOut } from '../operations/blocked_times';
-import type { AppointmentStatus } from '../operations/fields';
+import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 /** The zone until the settings say the business's. */
@@ -83,7 +83,7 @@ watch(
 );
 const view = ref<AgendaView>('list');
 const span = ref<AgendaSpan>('day');
-const status = ref('');
+const status = useAddressChoice('status', STATUS_CHOICES);
 const onlyToConfirm = ref(false);
 // The bell asks for them by the address, which then lets the request go so that its next tap asks again.
 const router = useRouter();
@@ -100,7 +100,7 @@ watch(
 const days = computed(() => (span.value === 'week' ? weekDays(day.value) : [day.value]));
 const range = computed(() => ({ date_from: days.value[0], date_to: days.value[days.value.length - 1] }));
 /** What the list reads, but its window: the range, its order and the status filtered by («Download» reads it too). */
-const listParams = computed(() => ({ ...range.value, sort: 'start' as const, ...(status.value ? { status: status.value as AppointmentStatus } : {}) }));
+const listParams = computed(() => ({ ...range.value, sort: 'start' as const, ...(status.value ? { status: status.value } : {}) }));
 
 const list = useLiveAllRows('appointment.appointment.list', () => listParams.value);
 
