@@ -12,12 +12,13 @@ import { type DataTableColumn, DataTable, DateField, EmptyState, InlineFeedback,
 import { type LiveStatus, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
 import type { CommissionPeriod, CommissionReportIn, CommissionReportRow } from '../operations/commissions';
+import { useAddressChoice, useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('staff');
@@ -31,11 +32,15 @@ const t = useT();
 const locale = useLocale();
 const canReadTeam = computed(() => session.can('staff.view'));
 
-// ── The period ─────────────────────────────────────────────────────────────────────────────────
-const choice = ref<Choice>('today');
+// ── The period, in the address with the days of «Custom» ────────────────────────────────────────
+const choice = useAddressChoice('period', CHOICES, {
+  // «Custom» starts from the days on screen, so the list never goes blank while they are picked; the rest have none.
+  alongside: (next) =>
+    next === 'custom' ? { date_from: data.value?.date_from ?? null, date_to: data.value?.date_to ?? null } : { date_from: null, date_to: null },
+});
 /** The two days of «Custom», as picked (`YYYY-MM-DD`). */
-const from = ref('');
-const to = ref('');
+const from = useAddressDay('date_from', () => '');
+const to = useAddressDay('date_to', () => '');
 
 const params = computed<CommissionReportIn>(() =>
   choice.value === 'custom' ? { date_from: from.value, date_to: to.value } : { period: choice.value },
@@ -50,13 +55,7 @@ const refresh = (): void => report?.refresh();
 
 function pick(event: CustomEvent<{ value?: unknown }>): void {
   const value = String(event.detail.value ?? '') as Choice;
-  if (!CHOICES.includes(value) || value === choice.value) return;
-  if (value === 'custom') {
-    // «Custom» starts from the days on screen, so the list never goes blank while they are picked.
-    from.value = data.value?.date_from ?? '';
-    to.value = data.value?.date_to ?? '';
-  }
-  choice.value = value;
+  if (CHOICES.includes(value) && value !== choice.value) choice.value = value;
 }
 
 /** What the server refused of the custom days, by field (its 422): said under the field, not as a failure of the list. */
