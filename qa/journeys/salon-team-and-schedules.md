@@ -20,7 +20,7 @@ Para qué: que la agenda sepa quién trabaja, cuándo y qué cobra cada profesio
 5. STAFF-F21 — su tarifa por hora y su comisión.
 6. STAFF-F13 — su horario semanal.
 7. STAFF-F14 — el horario, cambiado: los sábados por la mañana, abierto desde el enlace copiado de su ventana, que vuelve a enseñar a Ana.
-8. STAFF-F15 — el horario de verano, desactivado.
+8. STAFF-F13, STAFF-F15 — un horario de verano para Ana, desactivado.
 9. STAFF-F07 — tres profesionales más, Bea entre ellas, pedidos al asistente.
 10. STAFF-F03 — la ficha de Bea, vinculada a su cuenta.
 11. STAFF-F22 — los ajustes de Personal.
