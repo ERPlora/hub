@@ -812,7 +812,9 @@ Pasos:
 4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
    «Aparcarla y abrir», «Eliminarla y abrir» o «Cancelar». La cuenta de una mesa no pregunta nada: sigue
    en su mesa y se abre la otra.
-5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta.
+5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta. Si otra persona la cobró
+   o la cerró mientras tanto, avisa «Esa cuenta se ha cerrado en otro dispositivo: la pantalla empieza una
+   nueva.», y la nueva empieza vacía, también de cliente.
 Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19); mientras está en pantalla, el cliente que
 se le pone o se le quita desde otro sitio (la ventana de su mesa en el plano de sala, otro dispositivo) cambia
 en ella al momento (TABLE-F32).
@@ -1151,7 +1153,8 @@ Actor: empleado (el historial y las cifras de sus ventas), responsable (los de t
 Pantalla: Ventas
 Pasos:
 1. Abre **Ventas / TPV → Ventas**. Arriba, el periodo («Hoy» por defecto, «7 días», «30 días»,
-   «Todo»), contado en el día del negocio.
+   «Todo»), contado en el día del negocio. El periodo elegido va en la dirección, como la búsqueda y los
+   filtros: al recargar, volver atrás o abrir el enlace sigue el mismo.
 2. Las cifras del periodo: «Tiques», «Ingresos», «Tique medio», «IVA», «Descuentos» y «Anuladas».
    «Ingresos» e «IVA» ya restan lo devuelto, y también la base imponible que da el asistente: el
    impuesto y la base de una devolución son los que restó su factura rectificativa, los mismos que restan
@@ -1431,8 +1434,8 @@ incluido; el TPV lee el resto al abrirse, también «Enviar el tique por correo�
 todo el negocio, no por dispositivo.
 Si falla: «No se pudieron guardar los ajustes.» y, si el rechazo es de un campo, su motivo debajo de él. Como
 en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
-corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
-hasta el siguiente intento. Sin permiso, los campos se bloquean, no hay «Guardar» y sale «No tienes permiso
+corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita
+con el primer cambio. Sin permiso, los campos se bloquean, no hay «Guardar» y sale «No tienes permiso
 para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.». Si se apagan todos los medios de
 pago que ofrece el TPV, vuelve a aceptarlos todos: «Pago online», que no es uno de ellos, no cuenta como un medio
 encendido.
@@ -1574,8 +1577,9 @@ Si falla: sin ninguna app encendida que añada un paso al cobro de quien cobra, 
 (por la API o el asistente) no cobra: «Este negocio no tiene ninguna app que añada algo al cobro, como una propina: cobra solo la
 venta.»; si la app está encendida pero quien cobra no tiene permiso para su paso, «No tienes permiso para añadir nada
 al cobro, como una propina: cobra solo la venta.». Si la app del paso se apaga con la hoja abierta, la fila desaparece y se cobra sin ella. Si la venta se
-cobra y el paso no consigue guardar lo suyo, la venta queda cobrada y la hoja dice el aviso del paso con
-«Reintentar»; el reintento usa la misma clave del intento y no cobra dos veces, y esa misma
+cobra y el paso no consigue guardar lo suyo, la venta queda cobrada, la cuenta de detrás queda vacía y la hoja dice
+el aviso del paso con «Reintentar» y «Cerrar»: con cualquiera de los dos se abre el **Documento de venta** al
+terminar; el reintento usa la misma clave del intento y no cobra dos veces, y esa misma
 clave con otro importe añadido es otro cobro: «Esa clave de intento ya se usó para otro cobro. Vuelve a abrir el
 cobro para cobrar este.». En efectivo, lo entregado que no cubre el total más lo añadido no cobra y lo dice encima del
 teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, un cobro en efectivo así no se añade.
@@ -2443,7 +2447,7 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
 - **SALE-F28**: el filtro de total usa el lector de importes del Hub, como las demás listas (hub#1196).
 - **SALE-F31**: el reintento lleva la misma clave del intento, que nace con la ventana, así que no devuelve dos
   veces.
-- **SALE-F34**: un rechazo sin campo se queda hasta el siguiente intento (hub#854); con todos los medios apagados,
+- **SALE-F34**: un rechazo sin campo se quita con el primer cambio (hub#854); con todos los medios apagados,
   también el servidor acepta todos los que ofrece el TPV.
 - **SALE-F35 y SALE-F36**: el motivo de un campo se quita al corregir ese campo aunque otro diga lo mismo
   (hub#888).

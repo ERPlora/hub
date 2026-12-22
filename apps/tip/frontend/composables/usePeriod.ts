@@ -1,9 +1,11 @@
 // The period of a tips screen: «Today» to begin with, «7 days» or «30 days», counted back from the hub's business day,
-// which is read on opening and again on every pick (the day may have turned while the screen was open).
-import { computed, type ComputedRef, onMounted, type Ref, shallowRef } from 'vue';
+// which is read on opening and again on every change of period (the day may have turned while the screen was open). It
+// is in the address (`period`), so a reload or a link opens the screen on it.
+import { computed, type ComputedRef, onMounted, type Ref, watch } from 'vue';
 
 import { type DayBounds, periodBounds } from '../../../sale/frontend/components/sales/period';
 import { useBusinessDay } from '../../../sale/frontend/components/sales/useBusinessDay';
+import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 
 export const PERIODS = ['today', 'week', 'month'] as const;
 export type Period = (typeof PERIODS)[number];
@@ -21,12 +23,12 @@ export interface TipPeriod {
 export function usePeriod(): TipPeriod {
   const day = useBusinessDay();
   onMounted(() => void day.read());
-  const period = shallowRef<Period>('today');
+  const period = useAddressChoice('period', PERIODS);
+  // Asked once the address says the new period, so its answer never races the pick.
+  watch(period, () => void day.read());
   const bounds = computed(() => periodBounds(period.value, day.today.value));
   function pick(value: unknown): void {
-    if (!PERIODS.includes(value as Period)) return;
-    period.value = value as Period;
-    void day.read();
+    if (PERIODS.includes(value as Period)) period.value = value as Period;
   }
   return { period, bounds, today: day.today, pick };
 }

@@ -654,7 +654,7 @@ Involved: RESERVATION-F22, SERVICE-F29, WHATSAPP_INBOX-F11, EMAIL_INBOX-F21, CHA
 ONLINE_BOOKING-F12, TABLE-F31, ONLINE_ORDER-F17, SALES_ORDER-F14, FLOW-F16, FLOW-F23, FLOW-F24, INVOICE-F26, SALE-F45
 
 ### CUSTOMER-F17 Assign a customer to the sale at the till
-<!-- from WORKBOOK.md sha256:4c936d0dc73c -->
+<!-- from WORKBOOK.md sha256:98cc9efce34d -->
 Status: done — the search is `CustomerSearch` (see "Till customer search · API"); Sales & POS mounts it on its screen
 Actor: everyone
 Screen: Till customer search
@@ -666,7 +666,8 @@ Steps:
    (name, tax ID, address and country).
 4. **Remove customer** leaves the sale without a customer. On charging, parking, leaving it at the table
    or deleting the check, Sales & POS lets go of the customer and removes its link to the order
-   (CUSTOMER-F19).
+   (CUSTOMER-F19). If the check is charged or closed on another device, Sales & POS lets go of the
+   customer too: the new sale starts without one (SALE-F17).
 5. On reloading, recovering a parked check or picking up a table again, the check comes back with its
    customer: Sales & POS asks Customers which customer that order has.
 In: the search and, on choosing, the full card (CUSTOMER-F30).
@@ -975,7 +976,7 @@ row of its own.
 Involved: BASE-F119
 
 ### CUSTOMER-F32 Note allergies or the sensitivity test with their permission
-<!-- from WORKBOOK.md sha256:329bd94433fc -->
+<!-- from WORKBOOK.md sha256:952258786bb0 -->
 Status: done
 Actor: everyone who manages cards (seeing it: everyone)
 Screen: Customer card
@@ -1006,7 +1007,7 @@ card: it marks it on that dish's line, without this permission (SALE-F41).
 If it fails: without the permission in force nothing is saved: "Record their permission first to keep
 health data.". A test with a future date: "This date is in the future."; a result without a date: "Enter
 the date of the test.", each under its field: it goes as soon as that field is corrected and comes back if
-the next try is refused too; what is not of a field shows in the block and stays until the next try.
+the next try is refused too; what is not of a field shows in the block and goes with the first change.
 "This customer is no longer available." if the card is no longer there. Whoever
 does not manage cards sees the block without buttons.
 Involved: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04

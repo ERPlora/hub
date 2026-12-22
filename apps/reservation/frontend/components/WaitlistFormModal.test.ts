@@ -21,7 +21,7 @@ describe('WaitlistFormModal', () => {
   it('asks for the guest, the day, the preferred time and the party, as the old panel', async () => {
     const s = await setup();
     expect([s.field('guest_name').label, s.field('guest_phone').label, s.field('date').label, s.field('preferred_time').label, s.field('party_size').label]).toEqual([
-      'Guest',
+      'Name',
       'Phone',
       'Date',
       'Time',
@@ -31,6 +31,13 @@ describe('WaitlistFormModal', () => {
     expect(s.wrapper.findComponent(CustomerSearch).exists()).toBe(true);
     expect(s.submit().textContent).toContain('Add to waitlist');
     expect(s.submit().disabled).toBe(true);
+  });
+
+  it.each(['en', 'es'] as const)('the name field is not called like the customer search above it (%s, hub#4039)', async (locale) => {
+    const s = await setup(locale);
+    const search = s.inDoc('reservation-waitlist-form')?.querySelector('.reservation-waitlist-form__label')?.textContent?.trim();
+    expect(search).toBeTruthy();
+    expect(s.field('guest_name').label).not.toBe(search);
   });
 
   it('writes somebody down without a phone, and with one', async () => {
@@ -77,6 +84,7 @@ describe('WaitlistFormModal', () => {
 
   it('puts a bad phone under its field, and speaks Spanish', async () => {
     const s = await setup('es');
+    expect(s.field('guest_name').label).toBe('Nombre');
     expect(s.submit().textContent).toContain('Añadir a la lista de espera');
     await ionValue(s.field('guest_name'), 'Luis', 'ionInput');
     await ionValue(s.field('guest_phone'), '12', 'ionInput');

@@ -16,6 +16,7 @@ from live.operations import get
 from base.business import business_zone
 from base.home.module_hooks import hook_failed, logger
 from base.home.step_conditions import is_configured
+from base.phone_display import format_phone
 
 #: What joins the parts of a notice's body (the old shell's «service · day at hour · professional»).
 BODY_JOINER = " · "
@@ -95,12 +96,14 @@ def fill(template: Any, row: Mapping[str, Any], key: str) -> str | None:
 
 
 def told(key: str, app: str, notice: DeviceNotice, row: Mapping[str, Any]) -> dict | None:
-    """The row as the device tells it, or ``None`` when no title of the notice fills in (logged)."""
-    title = next((text for text in (fill(template, row, key) for template in notice.title) if text), None)
+    """The row as the device tells it, or ``None`` when no title of the notice fills in (logged). Its texts write a phone
+    as the screens do; its route takes the row's own data."""
+    read = {name: format_phone(value) if isinstance(value, str) else value for name, value in row.items()}
+    title = next((text for text in (fill(template, read, key) for template in notice.title) if text), None)
     if title is None:
         logger.warning("Device notice %s: no title fills in for row %r; left out.", key, row.get("id"))
         return None
-    parts = [fill(template, row, key) for template in notice.body]
+    parts = [fill(template, read, key) for template in notice.body]
     return {
         "key": key,
         "app": app,

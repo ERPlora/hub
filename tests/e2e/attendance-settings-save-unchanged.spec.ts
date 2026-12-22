@@ -1,6 +1,6 @@
 // A save of the time clock's Settings that fails with no connection says so in red right above «Save»; the field
-// typed back to what is saved and «Save» again sends nothing and says only «Settings saved.»: the failed save's red
-// notice goes with it, until the next refusal (hub#894; apps/attendance/WORKBOOK.md ATTENDANCE-F04 «Si falla»). The
+// typed back to what is saved takes the red notice away, and «Save» again sends nothing and says only «Settings
+// saved.» (hub#894; apps/attendance/WORKBOOK.md ATTENDANCE-F04 «Si falla»). The
 // Hub and its SaaS are the real ones; the connection is cut at the edge (the save's request aborted, as with no
 // network), so nothing is saved and nothing needs undoing.
 // flow: ATTENDANCE-F04
@@ -27,7 +27,7 @@ async function cutTheConnection(page: Page): Promise<() => number> {
   return () => sent;
 }
 
-test('ATTENDANCE-F04 — after a failed save, «Save» with nothing changed says only «Settings saved.» and the red notice goes', async ({ page }) => {
+test('ATTENDANCE-F04 — after a failed save, a change takes the red notice away and «Save» with nothing changed says only «Settings saved.»', async ({ page }) => {
   await login(page, A, '/attendance/settings');
   if (process.env.E2E_SAVE_STORAGE_STATE) await page.context().storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
   const sent = await cutTheConnection(page);
@@ -51,11 +51,11 @@ test('ATTENDANCE-F04 — after a failed save, «Save» with nothing changed says
     await expect(saved, where).toHaveCount(0);
 
     await hours.fill(kept);
-    await expect(failed, `${where}: a refusal that names no field stays while typing`).toBeVisible();
+    await expect(failed, `${where}: the red notice goes as soon as something is changed`).toHaveCount(0);
     await afterADoubleTap(page);
     await save.click();
     await expect(saved, `${where}: what is on screen is what is saved`).toBeVisible();
-    await expect(failed, `${where}: the failed save's notice goes with it`).toHaveCount(0);
+    await expect(failed, `${where}: the failed save's notice does not come back`).toHaveCount(0);
     expect(sent() - before, `${where}: the second «Save» sends nothing`).toBe(1);
     await noHorizontalScroll(page, where);
     await capture(page, `${KEY}-${where}`);

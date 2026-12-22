@@ -131,4 +131,10 @@ describe('ModifierSheet', () => {
     await expectHeard(add, 'aria-disabled', null);
     s.wrapper.unmount();
   });
+
+  it('the refusal goes as soon as an option is chosen', async () => {
+    const s = await setup({ error: 'Elige al menos 1 en «Punto».' });
+    await click(s.inDoc('pos-option-rare'));
+    expect(s.inDoc('pos-options-error')).toBeNull();
+  });
 });

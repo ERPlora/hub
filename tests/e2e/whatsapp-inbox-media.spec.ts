@@ -14,6 +14,7 @@
 // Each screen in three sizes. What it creates is named `e2e.…` and deleted after the file.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { shot } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -38,7 +39,7 @@ test.afterAll(() => {
 
 const TASK = 'FIX-HUB-WHATSAPP-INBOX-MEDIA-E2E-NEEDS-SAAS-MEDIA-URL';
 const panel = (page: Page) => shown(page).locator('[data-testid=whatsapp-inbox-detail]');
-const rowOf = (page: Page, phone: string) => shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone.slice(3) });
+const rowOf = (page: Page, phone: string) => shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) });
 const bubbleWith = (page: Page, testid: string) =>
   panel(page).locator('[data-testid=whatsapp-inbox-message]', { has: page.locator(`[data-testid=${testid}]`) });
 

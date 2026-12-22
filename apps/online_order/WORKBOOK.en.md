@@ -164,14 +164,14 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:7d89dca2cb52 -->
+<!-- from WORKBOOK.md sha256:65615110cb86 -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which counts the
 pickup and delivery orders (not the tables' orders) and leads here while any is left. List: Where ("Table 4 ·
 Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
 a pickup order and "Delivery · 9:30 PM" for a delivery one: the hour alone, because it is for the day it was
 sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
-"Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
+"Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
 (ONLINE_ORDER-F17); nothing for a table's), Order (each line with
 its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)", and that of
 a product by weight with its unit, "0.5 kg Prawns"; for delivery it ends in the delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and
@@ -180,7 +180,9 @@ total and then "Sent", rather than cutting the time of an order ahead in "Where"
 for confirmation ("Reject the order of table 4?"; that of a deleted table, "Reject the order of a deleted table?";
 that of a pickup order, "Reject Ana García's pickup order?", or "Reject the pickup order of a deleted customer?", and
 that of a delivery order, "Reject Ana García's delivery order?", or "Reject the delivery order of a deleted
-customer?"). Accepting a pickup order opens its takeaway check in Sales, "Ana García · 13:30", and sends it to the
+customer?") and says what happens: for a table's order, "Nothing of it goes into the table's check or to the kitchen.";
+for an order ahead, which has no table, "No check is opened and nothing goes to the kitchen. The customer will see that
+it was rejected.". Accepting a pickup order opens its takeaway check in Sales, "Ana García · 13:30", and sends it to the
 kitchen (ONLINE_ORDER-F10); a delivery one, its check with the "Delivery" line (ONLINE_ORDER-F15). It updates on its own: a new order shows up as it arrives and one another employee decides
 goes away.
 
@@ -532,7 +534,7 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F10 Accept or reject a pickup order
-<!-- from WORKBOOK.md sha256:c110f2f04319 -->
+<!-- from WORKBOOK.md sha256:d27ee0f2f937 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
@@ -544,8 +546,8 @@ Steps:
    13:30"), with the source "Online order" and the card's customer; the lines go in at Sales' prices and are sent to the
    kitchen as a takeaway order ("Takeaway"), with that title. The pickup order leaves the list and the customer sees it
    accepted.
-3. Or taps **Reject** and confirms ("Reject Ana García's pickup order?"): it leaves the list and the customer sees it
-   rejected.
+3. Or taps **Reject** and confirms ("Reject Ana García's pickup order?", with "No check is opened and nothing goes to
+   the kitchen. The customer will see that it was rejected."): it leaves the list and the customer sees it rejected.
 4. It is charged on pickup, at the POS, like any check: the charge already brings the customer.
 5. If the customer's card was merged into another in Customers, the pickup order moves to the card that stays, and the
    check opens with it. If it was deleted, the pickup order is accepted all the same: the check opens without a customer
@@ -667,26 +669,26 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F15 Accept or reject a delivery order
-<!-- from WORKBOOK.md sha256:68d11ca5c8d8 -->
+<!-- from WORKBOOK.md sha256:41371f25f87f -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
 Steps:
 1. The order waits in **Orders** with "Delivery · 9:30 PM", the customer's name and phone with their
-   address ("Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001"), what it asks for, which ends in the delivery
+   address ("Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001"), what it asks for, which ends in the delivery
    charge ("Delivery €2.50"; "Free delivery" if its zone charges nothing), and its total with the delivery charge; the
    notification centre counts it with the other pickup and delivery orders. It always waits, like the pickup one.
 2. Taps **Accept**: a check of Sales opens, titled like a pickup order's ("Ana García · 21:30"), with the source "Online
    order" and the card's customer. The lines go in at Sales' prices, and so does the **Delivery** line, with the delivery
    charge the customer saw, at the "Restaurant — delivery" tax of Taxes and with the address, the postal code and the
-   phone in its note ("Calle Mayor 3, 2.º B · 28001 · +34600111222"). The dishes go to the kitchen as a delivery order
+   phone in its note ("Calle Mayor 3, 2.º B · 28001 · +34 600 111 222"). The dishes go to the kitchen as a delivery order
    ("Delivery"); the delivery charge is a service and is not cooked: it is not on the kitchen ticket or on its paper,
    and the ticket turns "Ready" once the dishes are done. The order leaves the list and the customer sees it accepted. Whoever accepts does
    not need the permission to sell at an open price: the delivery charge is the zone's, nobody types it. That is also
    why it does not show in **Employees › Approvals** as an open-price sale of theirs, and selling at an open
    price at the till still takes what their role says.
-3. Or taps **Reject** and confirms ("Reject Ana García's delivery order?"): it leaves the list and the customer sees it
-   rejected.
+3. Or taps **Reject** and confirms ("Reject Ana García's delivery order?", with "No check is opened and nothing goes to
+   the kitchen. The customer will see that it was rejected."): it leaves the list and the customer sees it rejected.
 4. Whoever delivers takes the printed check (the bill), with the address and the phone in the delivery line's note, and
    it is charged on delivery: back at the POS, like any check; the charge already brings the customer.
 5. If the customer's card was merged into another in Customers, the order moves to the one that stays, as for pickup.

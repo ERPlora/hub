@@ -18,6 +18,7 @@ import { formatMoney, useBusinessMoney } from '../../lib/format';
 import { addedCents, chosenIds, missingGroup } from '../../lib/modifierChoice';
 import ChoiceGroupSection, { modifierSections } from './ChoiceGroupSection.vue';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 
 const props = defineProps<{
   product: Pick<ProductOut, 'id' | 'name' | 'price' | 'allergens'> | null;
@@ -79,14 +80,11 @@ function add(): void {
     />
     <template #foot>
       <div class="pos-sheet-foot">
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-options-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-options-error"
+          :holds="choice"
+        />
         <ion-button
           v-native-aria="{ 'aria-disabled': missing ? 'true' : undefined }"
           expand="block"

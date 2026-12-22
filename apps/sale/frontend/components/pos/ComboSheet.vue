@@ -38,6 +38,7 @@ import type { ComboChoiceIn } from '../../operations/lines';
 import ChoiceGroupSection, { type SectionGroup } from './ChoiceGroupSection.vue';
 import ComboDishOptions from './ComboDishOptions.vue';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 
 const props = defineProps<{ combo: SaleComboOut | null; pending: boolean; error: string | null }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -218,14 +219,11 @@ function add(): void {
     </template>
     <template #foot>
       <div class="pos-sheet-foot">
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-menu-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-menu-error"
+          :holds="{ choice, dishChoices }"
+        />
         <ion-button
           v-native-aria="{ 'aria-disabled': waiting ? 'true' : undefined }"
           expand="block"

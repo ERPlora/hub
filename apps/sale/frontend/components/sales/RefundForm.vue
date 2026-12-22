@@ -12,7 +12,7 @@
 // once; «Cancel» leaves its refusal here.
 // A refund that leaves nothing to refund also gives back what other apps keep with the sale (its tip, TIP-F06): the
 // total and the button add it, and a line says it, so what the person hands over is what the drawer takes out.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonSpinner, IonTextarea } from '@ionic/vue';
@@ -62,8 +62,11 @@ const typed = ref<Record<string, string>>({});
 const destinations = ref<Record<string, string>>({});
 const picked = shallowRef<Picked>({});
 const reason = shallowRef('');
-/** Why the last refund did not go through. */
-const failure = shallowRef('');
+/** Why the last refund did not go through; `unknown`: no answer came, and it may have. */
+const failure = shallowRef<{ message: string; unknown: boolean } | null>(null);
+const refused = useRefusal(failure);
+watch([typed, destinations, picked, reason], () => refused.changed(), { deep: true });
+const failureText = computed(() => (failure.value?.unknown || refused.showsError.value ? failure.value?.message : undefined));
 const original = ref<string>();
 const unsaved = computed(() => original.value !== undefined && JSON.stringify({ typed: typed.value, destinations: destinations.value, picked: picked.value, reason: reason.value }) !== original.value);
 
@@ -140,7 +143,7 @@ async function confirm(): Promise<void> {
     return;
   }
   const lines = refundLines(data.value.lines, picked.value);
-  failure.value = '';
+  failure.value = null;
   try {
     const input = {
       sale_id: props.saleId,
@@ -152,7 +155,9 @@ async function confirm(): Promise<void> {
     await withApproval(() => command.run(input));
   } catch (err) {
     // Unworded (no network, a proxy's page): it may have gone through; the same key never repeats it.
-    failure.value = refusal(err, t('sale.refund.unknown'))?.message ?? t('sale.refund.unknown');
+    const unknown = t('sale.refund.unknown');
+    const message = refusal(err, unknown)?.message ?? unknown;
+    failure.value = { message, unknown: message === unknown };
     return;
   }
   toastSuccess(t('sale.refund.done'));
@@ -279,11 +284,11 @@ defineExpose({ confirm, unsaved });
         {{ blockText }}
       </p>
       <InlineFeedback
-        v-if="failure"
+        v-if="failureText"
         tone="danger"
         data-testid="refund-error"
       >
-        {{ failure }}
+        {{ failureText }}
       </InlineFeedback>
       <ion-button
         v-native-aria="{ 'aria-disabled': blockText ? 'true' : undefined }"

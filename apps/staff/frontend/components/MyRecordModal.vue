@@ -7,6 +7,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import type { MemberMineOut } from '../operations/members';
 import RecordFields from './RecordFields.vue';
 
@@ -30,7 +31,7 @@ const fields = computed<Array<[string, string]>>(() => {
     [t('staff.members.columns.name'), r.full_name],
     [t('staff.members.columns.role'), dash(r.role_name)],
     [t('staff.members.columns.email'), dash(r.email)],
-    [t('staff.members.columns.phone'), dash(r.phone)],
+    [t('staff.members.columns.phone'), dash(formatPhone(r.phone))],
     [t('staff.members.form.employeeNumber'), dash(r.employee_number)],
     [t('staff.members.columns.status'), t(`staff.memberStatus.${r.status}`)],
     [t('staff.members.form.bookable'), r.is_bookable ? t('staff.yes') : t('staff.no')],

@@ -137,6 +137,7 @@
       "reject": {
         "title": "Reject the order of table {number}?",
         "message": "Nothing of it goes into the table’s check or to the kitchen.",
+        "messageAhead": "No check is opened and nothing goes to the kitchen. The customer will see that it was rejected.",
         "confirm": "Reject",
         "titleDeletedTable": "Reject the order of a deleted table?",
         "titlePickup": "Reject {name}’s pickup order?",

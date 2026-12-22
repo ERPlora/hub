@@ -68,6 +68,11 @@ describe('ConsentPanel: the state per channel', () => {
     expect(s.line('postal').get('strong').text()).toBe('Post');
   });
 
+  it('writes the number a consent was given for with its digits grouped, as the card writes it above', async () => {
+    const s = await setup({ consent: [{ ...STATE[0], channel: 'whatsapp', contact_point: '+34611223344' }] });
+    expect(s.line('whatsapp').get('.customer-consent__when').text()).toBe(`${formatDateTime('2026-10-01T10:00:00Z', 'en')} · +34 611 223 344`);
+  });
+
   it('a given channel offers «Withdraw»; the others «Record consent»', async () => {
     const s = await setup();
     expect(s.line('email').find('[data-testid="customer-consent-email-withdraw"]').text()).toBe('Withdraw');

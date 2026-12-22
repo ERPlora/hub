@@ -50,6 +50,7 @@ function setField(field: keyof DataForm, value: unknown): void {
   form.value = { ...form.value, [field]: value === null || value === undefined ? '' : String(value) };
   dirty.value = true;
   saved.value = false;
+  update.error.value = null;
 }
 
 async function saveData(): Promise<void> {

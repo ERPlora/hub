@@ -260,8 +260,8 @@ export function cleanRoom(tag: string): void {
   psql(
     [
       `delete from table_sessionmove where session_id in (${sessions})`,
-      `delete from table_tablesession where id in (${sessions})`,
       `delete from table_hold where table_id in (${tables})`,
+      `delete from table_tablesession where id in (${sessions})`,
       ...(orders ? [`delete from sale_order where id in (${orders})`] : []),
       `delete from table_table where id in (${tables})`,
       `delete from table_zone where name like '${tag}%'`,

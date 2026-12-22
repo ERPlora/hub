@@ -8,7 +8,7 @@ import { computed } from 'vue';
 import { countryName } from '../lib/countries';
 import { formatDay } from '../lib/dates';
 import { useBusinessMoney } from '../lib/money';
-import { formatPhone } from '../lib/phoneDisplay';
+import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomerDetailOut, CustomFieldValueOut } from '../operations/cards';
 
