@@ -267,8 +267,21 @@ describe('useTender: what the steps add (SALE-F39)', () => {
     expect([tender.remaining.value, tender.due.value]).toEqual([0, 4550]);
     expect(tender.payments()).toEqual([
       { method_id: 'card', amount: 2000, extra: 200, extra_label: 'Tip' },
-      { method_id: 'cash', amount: 2250, extra: 100, extra_label: 'Tip' },
+      { method_id: 'cash', amount: 2250, tendered: 2350, extra: 100, extra_label: 'Tip' },
     ]);
+  });
+
+  it('split in cash: the tip comes out of what was handed over, and the steps keep working on what was typed (hub#4061)', () => {
+    const { tender, added, type } = setup(400);
+    tender.startSplit();
+    type('2');
+    expect(tender.taking.value).toEqual({ amount: 200, tendered: 200 });
+    added.value = tip(20);
+    expect(tender.taking.value).toEqual({ amount: 200, tendered: 200 });
+    tender.addLeg();
+    expect(tender.legs.value.map(({ amount, tendered }) => [amount, tendered])).toEqual([[180, 200]]);
+    expect([tender.remaining.value, tender.change.value]).toEqual([220, 0]);
+    expect(tender.payments()).toEqual([{ method_id: 'cash', amount: 180, tendered: 200, extra: 20, extra_label: 'Tip' }]);
   });
 
   it('cash handed over beyond what is left that does not cover what is added is short: the leg is not taken until it does', () => {

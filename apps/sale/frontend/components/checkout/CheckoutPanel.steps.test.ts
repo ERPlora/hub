@@ -230,7 +230,7 @@ describe('CheckoutPanel: a step of another app while splitting the payment (SALE
     await click(s.confirm());
     expect(s.body().payments).toEqual([
       { method_id: 'm-card', amount: 2000, extra: 50, extra_label: 'Tip' },
-      { method_id: 'm-cash', amount: 2250, extra: 100, extra_label: 'Tip' },
+      { method_id: 'm-cash', amount: 2250, tendered: 2350, extra: 100, extra_label: 'Tip' },
     ]);
   });
 
@@ -246,6 +246,29 @@ describe('CheckoutPanel: a step of another app while splitting the payment (SALE
       { method_id: 'm-card', amount: 2000 },
       { method_id: 'm-card', amount: 2250, extra: 100, extra_label: 'Tip' },
     ]);
+  });
+
+  it('in cash, the leg’s tip comes out of what was handed over and «Remaining» says what is still to pay (hub#4061)', async () => {
+    const s = await splitting();
+    await leg(s, 'm-cash', '2', '0');
+    expect(s.find('sale-checkout-leg').text()).toContain('€19.50');
+    expect(s.find('sale-checkout-leg').text()).toContain('+ €0.50 tip');
+    expect(s.text('sale-checkout-remaining')).toBe('Remaining €23.00');
+    await tip(0);
+    await leg(s, 'm-card');
+    expect(s.label()).toBe('Charge €43.00');
+    await click(s.confirm());
+    expect(s.body().payments).toEqual([
+      { method_id: 'm-cash', amount: 1950, tendered: 2000, extra: 50, extra_label: 'Tip' },
+      { method_id: 'm-card', amount: 2300 },
+    ]);
+  });
+
+  it('in cash with nothing typed, «Tendered» shows all that is left with the leg’s tip', async () => {
+    const s = await splitting();
+    expect(s.text('sale-checkout-tendered')).toContain('€43.00');
+    await click(s.find('sale-checkout-method-m-card').element);
+    expect(s.text('sale-checkout-tendered')).toContain('€42.50');
   });
 
   it('cash handed over beyond what is left that does not cover the leg’s tip says so over the keypad, and the leg is not taken', async () => {
