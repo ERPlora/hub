@@ -11,6 +11,9 @@ export async function expectClosedBeforeLeaving(wrapper: VueWrapper, window: Com
   expect(modal.exists(), 'the window is open').toBe(true);
   await close();
   await flushPromises();
+  // Ionic finishes closing in microtasks after its didDismiss, and the window leaves on the next task.
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await flushPromises();
   expect(modal.emitted('didDismiss'), 'Ionic closed the window before it left the page').toHaveLength(1);
   expect(wrapper.findComponent(window).exists(), 'the window left the page once closed').toBe(false);
 }

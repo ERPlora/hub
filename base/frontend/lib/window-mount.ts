@@ -4,7 +4,7 @@
 // page while closed, what the window reads live is not followed.
 //   const { open: orphansOpen, mounted: orphansMounted, dismissed: orphansDismissed } = useWindowMount();
 //   <OrphansSheet v-if="orphansMounted" v-model:open="orphansOpen" @did-dismiss="orphansDismissed" />
-import { nextTick, type Ref, readonly, shallowRef, watch } from 'vue';
+import { type Ref, readonly, shallowRef, watch } from 'vue';
 
 export interface WindowMount {
   /** Whether the window is open: the one given, or a new one, closed. */
@@ -20,12 +20,13 @@ export function useWindowMount(open: Ref<boolean> = shallowRef(false)): WindowMo
   watch(open, (now) => {
     if (now) mounted.value = true;
   });
-  // After a tick: when Ionic closes the window on its own (a tap outside, Escape), the window says it is closed in the
-  // same `didDismiss`, and that may come after this one.
+  // On the next task: Ionic says `didDismiss` before it puts the window back where it was (it moves it to `ion-app` while
+  // it is up), and a window taken out in between is put back by Ionic and stays in the page. Closed by Ionic on its own
+  // (a tap outside, Escape), the window says it is closed in that same `didDismiss`, maybe after this one.
   const dismissed = (): void => {
-    void nextTick(() => {
+    setTimeout(() => {
       if (!open.value) mounted.value = false;
-    });
+    }, 0);
   };
   return { open, mounted: readonly(mounted), dismissed };
 }

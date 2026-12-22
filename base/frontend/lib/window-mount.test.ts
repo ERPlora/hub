@@ -8,6 +8,17 @@ import { defineComponent, h, nextTick, onUnmounted, ref } from 'vue';
 
 import { useWindowMount } from './window-mount';
 
+/** Ionic done with a window it closed: the rest of its closing runs in microtasks, the window leaves on the next task. */
+/** The microtasks in which Ionic finishes closing a window after its didDismiss. */
+const flushMicrotasks = async () => {
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+};
+
+const afterIonic = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await flushPromises();
+};
+
 describe('useWindowMount', () => {
   it('is out while closed and in from the opening', async () => {
     const open = ref(false);
@@ -25,10 +36,23 @@ describe('useWindowMount', () => {
     open.value = true;
     await nextTick();
     open.value = false;
-    await flushPromises();
+    await afterIonic();
     expect(mounted.value).toBe(true);
     dismissed();
-    await flushPromises();
+    await afterIonic();
+    expect(mounted.value).toBe(false);
+  });
+
+  it('leaves only once Ionic has put the window back where it was, after its didDismiss', async () => {
+    const open = ref(false);
+    const { mounted, dismissed } = useWindowMount(open);
+    open.value = true;
+    await nextTick();
+    open.value = false;
+    dismissed();
+    await flushMicrotasks();
+    expect(mounted.value).toBe(true);
+    await afterIonic();
     expect(mounted.value).toBe(false);
   });
 
@@ -37,7 +61,7 @@ describe('useWindowMount', () => {
     const { mounted, dismissed } = useWindowMount(open);
     dismissed();
     open.value = false;
-    await flushPromises();
+    await afterIonic();
     expect(mounted.value).toBe(false);
   });
 
@@ -48,7 +72,7 @@ describe('useWindowMount', () => {
     await nextTick();
     open.value = true;
     dismissed();
-    await flushPromises();
+    await afterIonic();
     expect(mounted.value).toBe(true);
   });
 
@@ -77,7 +101,7 @@ describe('useWindowMount', () => {
     await flushPromises();
     expect([wrapper.findComponent(Window).exists(), log]).toEqual([true, []]);
     open.value = false;
-    await flushPromises();
+    await afterIonic();
     expect([wrapper.findComponent(Window).exists(), log]).toEqual([false, ['closed', 'left']]);
   });
 });
