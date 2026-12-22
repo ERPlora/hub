@@ -161,7 +161,8 @@ function loadOrder(state: DraftState, order: OrderOut, owner: CustomerRow): void
   }));
 }
 
-export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
+/** An order started on `today`, the business's day (YYYY-MM-DD). */
+export function useOrderDraft(today: string) {
   const state: DraftState = {
     customer: ref<CustomerRow | null>(null),
     items: ref<DraftItem[]>([]),

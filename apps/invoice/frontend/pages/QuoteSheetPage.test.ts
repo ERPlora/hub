@@ -159,6 +159,15 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.router.currentRoute.value.fullPath).toBe('/invoice/quotes/q1/invoice');
   });
 
+  it.each([
+    ['accepted', 'Aceptado el 1/12/2026'],
+    ['rejected', 'Rechazado el 1/12/2026'],
+  ] as const)('a quote %s past midnight says the day it was in the business, not the day before of UTC (hub#3967)', async (status, said) => {
+    const s = await setup('q1', { locale: 'es' });
+    await s.result('invoice.quote.get', { ...ACCEPTED, status, decided_at: '2026-11-30T23:24:00Z' });
+    expect(s.text('quote-sheet-answered')).toContain(said);
+  });
+
   it('a quote invoiced in part says so with each of its invoices, and still opens the sheet of the next one', async () => {
     const s = await setup('q1');
     const invoices = [
