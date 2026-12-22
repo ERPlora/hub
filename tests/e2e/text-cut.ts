@@ -19,6 +19,8 @@
 //   two lines ends in «…» as the market's bars end it.
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
+//   So is a figure and its unit that are a text of their own («120 min»): one datum, unlike the same words inside a
+//   sentence, which may wrap.
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
 //   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
 // - What a field holds, only inside what a screen must show whole (such as the message a step of an automation sends):
@@ -36,7 +38,7 @@ export interface CutText {
   kind: 'cut' | 'ellipsis' | 'split-word';
   /** The box that cuts it (or the block that splits the word), through the web components that hold it. */
   box: string;
-  /** The text as written, whole (the word, for a split one). */
+  /** The text as written, whole (the word, or the figure with its unit, for a split one). */
   text: string;
 }
 
@@ -328,6 +330,10 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     const cs = style(block);
     if (cs.wordBreak === 'break-all' || cs.lineBreak === 'anywhere' || cs.hyphens === 'auto') return;
     const content = node.textContent ?? '';
+    if (/^\d[\d.,:]*\s\S{1,4}$/.test(content.trim())) {
+      note({ kind: 'split-word', box: pathOf(block), text: words(content) });
+      return;
+    }
     for (const token of content.matchAll(/\S+/g)) {
       if (token[0].length > 16) continue;
       for (const run of token[0].matchAll(/(?<![\p{L}\p{N}])[\p{L}\p{N}]{2,12}(?![\p{L}\p{N}])/gu)) {

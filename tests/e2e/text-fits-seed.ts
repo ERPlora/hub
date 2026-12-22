@@ -1,7 +1,7 @@
 // The long Spanish texts screens-text-fits.spec.ts puts in the business before it walks the screens, through each
 // app's own API, and how it takes them away: names as long as real ones, a morning of the agenda booked with them
-// online, so that the inbox of Online bookings lists them too, two orders ahead waiting in Online orders (for delivery
-// and for pickup, at an hour of two digits), a reservation of today at a table and a guest waiting for one, so that
+// online, so that the inbox of Online bookings lists them too, a service of each pricing for the till, two orders ahead
+// waiting in Online orders (for delivery and for pickup, at an hour of two digits), a reservation of today at a table and a guest waiting for one, so that
 // the lists of Reservations show their phone and table, an automation that ran, and a record of each app for each of its screens
 // of one record, the ones with its id in the address (the sheets of a record are text-fits-records.ts's), and a
 // website draft as long as a real one (text-fits-website.ts).
@@ -35,6 +35,13 @@ const CUSTOMERS = ['Lucía Gómez Santamaría', 'Marina Sotelo Barrientos', 'In�
 const SERVICES = [
   { name: 'Corte de mujer con lavado y peinado', duration_minutes: 30 },
   { name: 'Mechas balayage con matiz y tratamiento', duration_minutes: 45 },
+];
+/** One of each pricing but the fixed one, never booked: at the till their price says how it is priced beside the duration. */
+const PRICINGS = [
+  { name: 'Mechas a mano alzada', duration_minutes: 120, price: 6000, pricing_type: 'variable' },
+  { name: 'Recogido de novia', duration_minutes: 150, price: 125000, pricing_type: 'from' },
+  { name: 'Asesoría de imagen', duration_minutes: 120, price: 6000, pricing_type: 'hourly' },
+  { name: 'Prueba de color', duration_minutes: 15, price: 0, pricing_type: 'free' },
 ];
 const STAFF = [
   { first_name: 'María del Carmen', last_name: 'Fernández-Villaverde' },
@@ -118,7 +125,7 @@ export const recordScreens: RecordScreen[] = [];
 const opened = new Set<string>();
 
 const quoted = (names: string[]): string => names.map((name) => `'${name}'`).join(', ');
-const SALON_NAMES = `in (${quoted([...CUSTOMERS, ...SERVICES.map((s) => s.name), ...STAFF.map((s) => s.first_name), OPEN_DAY, AHEAD_DAY])})`;
+const SALON_NAMES = `in (${quoted([...CUSTOMERS, ...[...SERVICES, ...PRICINGS].map((s) => s.name), ...STAFF.map((s) => s.first_name), OPEN_DAY, AHEAD_DAY])})`;
 const AHEAD_ORDERS = `select id from online_order_order where customer_id in (select id from customer_customer where name in (${quoted([DELIVERY.name, PICKUP.name])}))`;
 const DELIVERY_ZONES = `select id from online_order_deliveryzone where name = '${DELIVERY_ZONE}'`;
 
@@ -181,6 +188,7 @@ async function seedSalon(context: BrowserContext): Promise<void> {
   for (const service of SERVICES) {
     services.push(await post<{ id: string }>(context, '/service/services', { ...service, price: 3500, tax_category_key: 'service.generic' }));
   }
+  for (const service of PRICINGS) await post(context, '/service/services', { ...service, tax_category_key: 'service.generic' });
   const members = [];
   for (const member of STAFF) {
     const made = await post<{ id: string }>(context, '/staff/members', member);

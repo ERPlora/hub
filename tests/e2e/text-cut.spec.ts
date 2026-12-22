@@ -162,6 +162,14 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, '<div style="width: 60px; overflow-wrap: anywhere">https://erplora.com/p/salon-aurora/book</div>')).toEqual([]);
   });
 
+  // The till's tile of a service of variable pricing squeezed its duration beside «Variable · 60,00 €».
+  test('e2e-text-cut: a figure and its unit, alone in their box, over two lines are split; in a sentence they may wrap', async ({ page }) => {
+    const box = (width: number, text: string) => `<div style="width: ${width}px; font: 11px Arial"><span>${text}</span></div>`;
+    expect(await pageOf(page, box(26, '120 min'))).toEqual([{ kind: 'split-word', box: 'div', text: '120 min' }]);
+    expect(await pageOf(page, box(60, '120 min'))).toEqual([]);
+    expect(await pageOf(page, box(60, 'Dura unos 120 min'))).toEqual([]);
+  });
+
   test('e2e-text-cut: what scrolls, what is hidden on purpose and a folded box are not cut', async ({ page }) => {
     const scroller = `<div style="width: 80px; overflow-x: auto; white-space: nowrap"><span>${LONG}</span></div>`;
     const srOnly = `<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">${LONG}</span>`;
