@@ -59,7 +59,7 @@ test('INVOICE-F16, F05: the list and the window of the full invoice name the rec
   await saveSessionForTheSweep(context);
 
   await page.goto(`${A}/invoice/invoices?search=${encodeURIComponent(receipt.number)}`);
-  const row = shown(page).locator('[data-testid=invoice-invoices-table-row]');
+  const row = shown(page).locator('[data-testid=invoice-list-row]');
   await expect(row).toHaveCount(1);
   await expect(row.getByText('Receipt', { exact: true })).toBeVisible();
   await seenAtEachSize(page, 'INVOICE-F16-receipt-word', () => expect(row).toBeVisible());
