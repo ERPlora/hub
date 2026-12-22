@@ -72,6 +72,7 @@ OPERATIONS = {
     "reservation.settings.update",
     "reservation.customer.reassign",
     "reservation.customer.erase",
+    "reservation.reservation.mark_seated",
     "reservation.reservation.check",
     "reservation.reservation.named",
     "reservation.reservation.find",

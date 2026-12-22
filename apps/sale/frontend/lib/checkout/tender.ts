@@ -80,25 +80,40 @@ export interface PendingState {
   /** The server's total of this charge. */
   total: number;
   splitting: boolean;
-  /** What the steps add to this payment. */
-  added: Added;
+}
+
+/** What the payment being typed covers before anything is added to it: in a split, what was typed up to what is left;
+ *  else the whole sale, cash with what was handed over. */
+function pendingPlan(state: PendingState): Pick<Leg, 'amount' | 'tendered'> | undefined {
+  if (!state.method) return undefined;
+  if (state.splitting) return planLeg(state.method, state.typed, state.remaining);
+  return { amount: state.total, tendered: needsTendered(state.method) ? state.typed : state.total };
+}
+
+/** What the steps work theirs out on: what the payment being typed covers and what cash was handed over for it, before
+ *  anything is added. A tip that changed it would change itself. */
+export function takingOf(state: PendingState): Pick<Leg, 'amount' | 'tendered'> | undefined {
+  const plan = pendingPlan(state);
+  return plan && { amount: plan.amount, tendered: needsTendered(state.method) ? plan.tendered : 0 };
 }
 
 /** The payment being typed, with what the steps add to it: in a split, the leg «Add this payment» would take; else the
- *  one payment, cash with what was handed over. */
-export function pendingLeg(state: PendingState): Leg | undefined {
-  if (!state.method) return undefined;
-  const cash = needsTendered(state.method);
-  const plan = state.splitting
-    ? planLeg(state.method, state.typed, state.remaining)
-    : { amount: state.total, tendered: cash ? state.typed : state.total };
-  return plan && { id: 'pending', method: state.method, ...plan, added: state.added };
+ *  one payment. In a split, what is added to cash comes out of what was handed over, and the rest pays the sale. */
+export function pendingLeg(state: PendingState & { added: Added }): Leg | undefined {
+  const plan = pendingPlan(state);
+  if (!state.method || !plan) return undefined;
+  const leg: Leg = { id: 'pending', method: state.method, ...plan, added: state.added };
+  if (!state.splitting || !needsTendered(state.method)) return leg;
+  if (state.typed === 0) return { ...leg, tendered: owedBy(leg) };
+  const partial = state.typed < state.remaining && state.typed > state.added.amount;
+  return partial ? { ...leg, amount: state.typed - state.added.amount } : leg;
 }
 
-/** What the row over the keypad shows: what was typed, or, in a split with nothing typed, all that is left,
- *  which is what «Add this payment» takes then. Typing replaces it, because the keypad itself holds nothing. */
-export function keypadAmount(typed: number, remaining: number, splitting: boolean): number {
-  return splitting && typed === 0 ? remaining : typed;
+/** What the row over the keypad shows: what was typed, or, in a split with nothing typed, all that is left (in cash,
+ *  with what is added to it), which is what «Add this payment» takes then. Typing replaces it, because the keypad
+ *  itself holds nothing. */
+export function keypadAmount(typed: number, left: number, splitting: boolean): number {
+  return splitting && typed === 0 ? left : typed;
 }
 
 /** What a leg charges on top of what it pays of the sale. */
@@ -106,15 +121,19 @@ export function addedTo(leg: Pick<Leg, 'added'>): number {
   return leg.added?.amount ?? 0;
 }
 
-/** The change of the legs, net of what is added to them: it comes out of cash only and is never shared out. */
-export function changeDue(legs: readonly Leg[]): number {
-  return legs.reduce((sum, leg) => sum + (needsTendered(leg.method) ? Math.max(0, leg.tendered - leg.amount - addedTo(leg)) : 0), 0);
+/** What a leg charges: what it pays of the sale and what is added to it. */
+function owedBy(leg: Pick<Leg, 'amount' | 'added'>): number {
+  return leg.amount + addedTo(leg);
 }
 
-/** Cash handed over beyond what a leg pays that does not cover what is added to it too; handed over exactly (nothing
- *  beyond what it pays), it covers both. */
-export function legShort(leg: Pick<Leg, 'amount' | 'tendered' | 'added'>): boolean {
-  return leg.tendered > leg.amount && leg.tendered < leg.amount + addedTo(leg);
+/** The change of the legs, net of what is added to them: it comes out of cash only and is never shared out. */
+export function changeDue(legs: readonly Leg[]): number {
+  return legs.reduce((sum, leg) => sum + (needsTendered(leg.method) ? Math.max(0, leg.tendered - owedBy(leg)) : 0), 0);
+}
+
+/** Whether the cash handed over does not cover what a leg pays and what is added to it. */
+export function legShort(leg: Pick<Leg, 'method' | 'amount' | 'tendered' | 'added'>): boolean {
+  return needsTendered(leg.method) && leg.tendered < owedBy(leg);
 }
 
 /** What is added to a payment, on top of it and named; nothing when nothing is. */

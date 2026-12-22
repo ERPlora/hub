@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
 import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
-import { click, mountSale, settle } from '../../__tests__/mount-sale';
+import { click, mountSale, scrolledWhile, settle } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { product } from './__tests__/fixtures';
 import ModifierSheet from './ModifierSheet.vue';
@@ -90,6 +90,16 @@ describe('ModifierSheet', () => {
     await click(add);
     expect(s.wrapper.emitted('add')).toBeUndefined();
     expect(s.inDoc('pos-options-group-doneness')?.classList.contains('pos-options__group--missing')).toBe(true);
+  });
+
+  it('each tap on «Add» brings the group still short into view: on a short window it may sit below the others', async () => {
+    const s = await setup();
+    const scrolled = await scrolledWhile(async () => {
+      await click(s.inDoc('pos-options-add'));
+      await click(s.inDoc('pos-options-add'));
+    });
+    const doneness = s.inDoc('pos-options-group-doneness');
+    expect(scrolled).toEqual([doneness, doneness]);
   });
 
   it('counts a repeated option and hands the ids up in the order chosen, with the price it previews', async () => {
