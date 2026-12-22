@@ -658,8 +658,7 @@ Pasos:
      y la Bandeja de WhatsApp, y Automatizaciones para contestar lo que le pregunta una automatización.
      Las que configuran el negocio (Impuestos, Tarifas, Suplementos, Menús y combos, Horarios, Impresión y
      Página web) son de quien las gestiona: el empleado no las tiene, aunque el TPV y el asistente sigan usando lo que
-     leen de ellas. Página web la abre también el responsable, que no la cambia: comparte su dirección y su QR
-     (WEBSITE-F09).
+     leen de ellas. Página web la abre también el responsable, que no la cambia: comparte su dirección y su QR.
   2. Las más abiertas en este navegador van primero.
   3. Toca una baldosa: se abre la primera pantalla de la app que la persona puede abrir. Una app que se está
      encendiendo dice «Activando…» y no abre nada.
