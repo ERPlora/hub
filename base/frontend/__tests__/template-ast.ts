@@ -32,10 +32,10 @@ export function templateRoot(text: string, name: string): TemplateNode | undefin
 }
 
 /** Whether `prop` gives the attribute `name`: written, bound, or a key of an object bound in place
- *  (`v-bind="{ 'aria-label': x, title: x }"`). */
+ *  (`v-bind="{ 'aria-label': x, title: x }"`) or kept on the button Ionic draws inside (`v-native-aria="{ … }"`). */
 export function gives(prop: TemplateProp, name: string): boolean {
   if (prop.type === ATTRIBUTE) return prop.name === name;
-  if (prop.type !== DIRECTIVE || prop.name !== 'bind') return false;
+  if (prop.type !== DIRECTIVE || !['bind', 'native-aria'].includes(prop.name)) return false;
   return prop.arg ? prop.arg.content === name : new RegExp(`[{,]\\s*['"]?${name}['"]?\\s*:`).test(prop.exp?.content ?? '');
 }
 
