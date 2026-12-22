@@ -90,18 +90,22 @@ export function windowsOf(root: TemplateNode | undefined, tags: Set<string>): Wi
 
 const template = (text: string, name: string) => (name.endsWith('.vue') ? templateRoot(text, name) : undefined);
 
-/** The windows of the hub's frontends, and each window read with an open binding, as `<path>:<line>` by app. */
-async function hubWindows(): Promise<{ tags: Set<string>; read: (keep: (window: WindowRead) => boolean) => Promise<Record<string, string[]>> }> {
+/** The windows of the hub's frontends, the components whose template could not be read, and each window read with an
+ *  open binding, as `<path>:<line>` by app. */
+async function hubWindows() {
   const sources: [string, TemplateNode | undefined][] = [];
+  const unread: string[] = [];
   await findingsByApp(hubFrontends({ ui: true }), (text, name) => {
-    sources.push([name, template(text, name)]);
+    const root = template(text, name);
+    if (!root && /<template\b/.test(text)) unread.push(name);
+    sources.push([name, root]);
     return [];
   });
   const tags = windowTags(sources);
   const templates = new Map(sources);
   const read = (keep: (window: WindowRead) => boolean) =>
     findingsByApp(hubFrontends({ ui: true }), (_, name) => windowsOf(templates.get(name), tags).filter(keep).map((window) => window.line));
-  return { tags, read };
+  return { tags, unread, read };
 }
 
 const parse = (body: string) => templateRoot(`<template>\n  <div>\n${body}\n  </div>\n</template>\n`, 'Page.vue');
@@ -147,7 +151,8 @@ describe('guardrail: a window leaves the page only once Ionic has closed it', ()
   });
 
   it('reads the windows of the hub: the shared ones, the till’s sheets and the pages’ own, with their open state', async () => {
-    const { tags, read } = await hubWindows();
+    const { tags, unread, read } = await hubWindows();
+    expect(unread).toEqual([]);
     expect(['FormModal', 'PaperModal', 'ConfirmDialog', 'PosSheet', 'SheetModal', 'OrphansSheet', 'TicketDetailModal'].filter((tag) => !tags.has(tag))).toEqual([]);
     const all = Object.values(await read(() => true)).flat();
     expect(all.filter((where) => where.startsWith('apps/service/frontend/pages/PackagesPage.vue:')).length).toBeGreaterThanOrEqual(5);
