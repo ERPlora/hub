@@ -50,7 +50,7 @@ def test_middleware_order():
     assert "django.middleware.csp.ContentSecurityPolicyMiddleware" in middleware
     locale = middleware.index("django.middleware.locale.LocaleMiddleware")
     assert (
-        middleware.index("django.contrib.sessions.middleware.SessionMiddleware")
+        middleware.index("base.session_cookie.SessionMiddleware")
         < locale
     )
     assert locale < middleware.index("django.middleware.common.CommonMiddleware")

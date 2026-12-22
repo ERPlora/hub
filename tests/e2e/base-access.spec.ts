@@ -11,7 +11,7 @@ import { createHmac } from 'node:crypto';
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { pressPin, userMenu } from './access-door';
+import { choosePin, pressPin, userMenu } from './access-door';
 import { turnOn } from './app-commands';
 import { capture, shot } from './captures';
 import { api } from './hub-api';
@@ -301,9 +301,7 @@ test('the employee enters on a till, creates their PIN there, and the first devi
   await atEverySize(till, 'BASE-G54', async () => {
     await expect(shown(till).getByTestId('pinpad')).toBeVisible();
   });
-  await pressPin(till, EMPLOYEE_PIN);
-  await expect(shown(till).getByTestId('pin-setup-step')).toHaveText('Confirm your PIN');
-  await pressPin(till, EMPLOYEE_PIN);
+  await choosePin(till, EMPLOYEE_PIN);
   await expect(till).toHaveURL(`${origin}/`);
   await expect(shown(till).locator(MY_APPS_DOOR).first()).toBeAttached();
 

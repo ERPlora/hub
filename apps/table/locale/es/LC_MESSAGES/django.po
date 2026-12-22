@@ -306,6 +306,12 @@ msgstr "Di qué zona: su id o su nombre."
 msgid "Say which table: its id, or its number."
 msgstr "Di qué mesa: su id o su número."
 
+msgid "Say whose reservation the party is, or that it has none: not both."
+msgstr "Di de qué reserva es el grupo, o que no tiene: no las dos cosas."
+
+msgid "No reservation"
+msgstr "Sin reserva"
+
 msgid "Say which check: its id, or the number of its table."
 msgstr "Di qué cuenta: su id o el número de su mesa."
 

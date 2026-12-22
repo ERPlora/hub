@@ -1,6 +1,7 @@
 // Test helper of the sale app's pages and components: `mountInShell` with its catalogues over base's and Taxes' (whose
 // `useTaxName` names the territory's tax on every sale screen), the till, its people and the hub's business.
 import type { SessionMe } from '@erplora/ui/shell';
+import { vi } from 'vitest';
 import type { Component, Ref } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
@@ -142,6 +143,18 @@ export function expectWaitsForTheYen(
 ): Promise<void> {
   const piece = { wrapper: m.wrapper, save: () => m.inDoc(confirm), amount: () => null, sent: handed, settle, submit };
   return expectSaveWaitsForMoney(piece, () => m.result('base.business.get', business(JAPANESE)));
+}
+
+/** What `run` scrolls into view (`Element.scrollIntoView`), element by element, once the page has settled. */
+export async function scrolledWhile(run: () => Promise<void>): Promise<Element[]> {
+  const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+  try {
+    await run();
+    await settle();
+    return [...scrolled.mock.contexts] as Element[];
+  } finally {
+    scrolled.mockRestore();
+  }
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';

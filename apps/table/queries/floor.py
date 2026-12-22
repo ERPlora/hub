@@ -143,6 +143,9 @@ def table_rows(tables: list[Table], now: dt.datetime) -> list[dict]:
     )
     for hold in shown.order_by("held_from", "id"):
         holds.setdefault(hold.table_id, hold)
+    waiting = defaultdict(list)
+    for hold in reserving_holds(now).filter(table_id__in=ids, source=Hold.Source.RESERVATION).order_by("held_from", "id"):
+        waiting[hold.table_id].append(_reservation_row(hold))
     out = []
     for table in tables:
         seated = checks.get(table.pk, [])
@@ -167,6 +170,7 @@ def table_rows(tables: list[Table], now: dt.datetime) -> list[dict]:
                 "height": table.height,
                 **_seated_row(seated, customers),
                 "hold": _hold_row(hold, now) if hold else None,
+                "reservations": waiting.get(table.pk, []),
             }
         )
     return out
@@ -209,6 +213,16 @@ def _hold_row(hold: Hold, now: dt.datetime) -> dict:
         "held_until": hold.held_until,
         "party_size": hold.party_size,
         "reserving": hold.held_from - RESERVED_LEAD <= now,
+    }
+
+
+def _reservation_row(hold: Hold) -> dict:
+    return {
+        "reservation_id": hold.source_ref,
+        "label": hold.label,
+        "erased": not hold.label and hold.customer_id is not None,
+        "held_from": hold.held_from,
+        "party_size": hold.party_size,
     }
 
 
