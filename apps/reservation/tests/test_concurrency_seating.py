@@ -2,11 +2,10 @@
 sessions in threads, real row locks. Its check is marked once and no other opens."""
 
 import pytest
-from django.db import transaction
+from live.operations import atomic
 
 from apps.reservation.models import Reservation
 from apps.table.models import TableSession
-from base.tenancy import context
 from base.tenancy.tests.concurrency import at_once, in_a_thread, waits_for_this_session
 
 from .conftest import HUB_DB_COMMITTED, THURSDAY, make_slot, make_table, open_week, pin_clock
@@ -43,7 +42,7 @@ def test_two_reservations_that_share_the_check_at_the_table_do_not_both_get_it(m
     pin_clock(monkeypatch, at(DAY, "20:10"))
     opened = from_the_plan(table)
     results: list = [None]
-    with transaction.atomic(using=context.current_alias()):
+    with atomic():
         assert seat(ana).table_session_id == opened.id
         other = in_a_thread(lambda: seat(bea), results)
         assert waits_for_this_session(other)

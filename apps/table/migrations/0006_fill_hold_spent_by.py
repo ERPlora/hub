@@ -7,14 +7,14 @@ from django.db.models import OuterRef, Subquery
 
 
 def forwards(apps, schema_editor):
-    alias = schema_editor.connection.alias
     seated = (
         apps.get_model("table", "SessionMove")
-        .objects.using(alias)
+        .objects.using(schema_editor.connection.alias)
         .filter(table=OuterRef("table"), assigned_at=OuterRef("updated_at"))
         .values("session")[:1]
     )
-    apps.get_model("table", "Hold").objects.using(alias).filter(status="consumed").update(spent_by=Subquery(seated))
+    holds = apps.get_model("table", "Hold").objects.using(schema_editor.connection.alias)
+    holds.filter(status="consumed").update(spent_by=Subquery(seated))
 
 
 class Migration(migrations.Migration):

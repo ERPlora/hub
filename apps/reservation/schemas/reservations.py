@@ -296,7 +296,7 @@ class ReservationOut(Schema):
     cancelled_at: dt.datetime | None = Field(description="When it was cancelled.")
     no_show_at: dt.datetime | None = Field(description="When it was marked a no-show.")
     table_session_id: UUID | None = Field(
-        description="The check of Tables that seating it opened."
+        description="The check of Tables its party was seated with."
     )
     waitlist_entry_id: UUID | None = Field(
         description="The waitlist entry it was converted from."
