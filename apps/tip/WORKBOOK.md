@@ -309,7 +309,8 @@ Actor: empleado, responsable, asistente
 Pantalla: Cobro, Propinas
 Pasos:
 1. En el cobro en efectivo con propina, lo entregado tiene que cubrir el total más la propina; el cambio es lo
-   entregado menos los dos.
+   entregado menos los dos. Al repartir el cobro, si lo entregado no llega a lo que falta, la propina sale de lo
+   entregado y el resto paga la cuenta.
 2. O marca lo entregado: en efectivo, la fila «Propina» lleva «Quédese el cambio» desde que se abre (así el teclado no
    se mueve), y se puede pulsar en cuanto lo entregado deja cambio. Púlsalo si el cliente deja el cambio: la propina
    es todo lo que sobra sobre el total y el cambio queda en 0. Al repartir el cobro, vale para el cobro en efectivo que
@@ -321,7 +322,7 @@ el esperado (CASH_REGISTER-F18).
 Si falla: con «Activar caja» encendido y la caja cerrada, «La caja está cerrada: abre una sesión de caja para
 anotar una propina en efectivo.»; lo entregado que no cubre el total más la propina no cobra, y encima del teclado
 dice «Lo entregado no cubre el total + 0,50 € de propina».
-Implicados: SALE-F01, CASH_REGISTER-F18
+Implicados: SALE-F01, SALE-F39, CASH_REGISTER-F18
 
 ### TIP-F05 Echar al bote una propina sin tique
 Estado: hecho

@@ -448,6 +448,7 @@ function goToDrawer(): void {
           :change="tender.change.value"
           :total="due"
           :remaining="tender.remaining.value"
+          :added="added.amount"
           :block="block"
           @pick="pick"
           @key="tender.press"

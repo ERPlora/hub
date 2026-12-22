@@ -13,7 +13,7 @@ import type { ChargeBlock } from './blocks';
 import type { TenderMethod } from './tender';
 
 export interface StepProps {
-  /** The part of the sale the payment being taken pays, in cents. */
+  /** The part of the sale the payment being taken covers, in cents, before what the steps add comes out of its cash. */
   total: number;
   /** What its discounts took off it, in cents. */
   discount: number;

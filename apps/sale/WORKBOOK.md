@@ -425,6 +425,7 @@ Pasos:
 2. Elige un medio: el «Importe de este cobro» (en efectivo, «Entregado») sale ya con todo lo que falta.
    Para cobrar solo una parte, o si en efectivo entrega más, teclea otro importe, que sustituye al que
    sale. Pulsa «Añadir este cobro».
+   Si el cobro en efectivo lleva propina, sale de lo entregado y el resto paga la cuenta.
 3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
 4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
    medios de pago y el teclado vuelven en cuanto quitas o cambias un cobro. Pulsa «Cobrar 18,50 €».
@@ -440,7 +441,7 @@ motivo («La ley no permite cobrar en efectivo ventas de 1.000,00 € o más. C�
 Bizum.»). Cobrar la cuenta por partes no lo salta: cuenta la cuenta entera (lo ya cobrado de ella y todo
 lo que le queda), porque la ley suma los pagos en que se parte una venta: en una cuenta de 1.000 € o más
 ningún cobro parcial puede llevar efectivo.
-Implicados: CASH_REGISTER-F13
+Implicados: SALE-F39, CASH_REGISTER-F13
 
 ### SALE-F04 Elegir tique o factura y los datos del cliente
 Estado: hecho
@@ -635,7 +636,7 @@ Pasos:
    opción que se puede repetir lleva su contador («× 2») y su «−».
 4. Pulsa «Añadir · 9,50 €»: la línea entra con sus suplementos debajo del nombre y su precio ya sumado.
    Mientras un grupo obligatorio no esté completo, el botón dice «Elige una opción para continuar» y
-   tocarlo señala ese grupo.
+   tocarlo lleva la hoja hasta ese grupo y lo señala.
 5. Cobra como siempre: la línea cobra lo que valía al pedirla aunque el suplemento cambie o se
    borre después. Un suplemento con otro tipo de IVA (el refresco del menú infantil, al 21 % junto a la
    hamburguesa al 10 %) sale en el tique como línea propia debajo del plato («+ Refresco»), por cada plato.
@@ -663,10 +664,10 @@ Pasos:
 3. Elige: en un plato de una sola elección, tocar otra la cambia; en uno con techo, al llegar a él el
    siguiente toque dice ««Café» está completo: quita una para elegir otra.»; una elección que se puede repetir
    lleva su contador y su «−».
-4. Mientras falte algo, el botón dice qué («Elige 1 en «Segundos»») y tocarlo señala ese plato; cuando cada
-   plato obligatorio está completo, dice «Añadir · 14,00 €» con el precio cerrado más los suplementos.
-   Púlsalo: el menú entra en la cuenta como una línea, con sus platos debajo del nombre. Cada menú es una
-   línea propia; su cantidad se cambia por unidades enteras.
+4. Mientras falte algo, el botón dice qué («Elige 1 en «Segundos»») y tocarlo lleva la hoja hasta ese plato
+   y lo señala; cuando cada plato obligatorio está completo, dice «Añadir · 14,00 €» con el precio cerrado
+   más los suplementos. Púlsalo: el menú entra en la cuenta como una línea, con sus platos debajo del
+   nombre. Cada menú es una línea propia; su cantidad se cambia por unidades enteras.
 5. Cobra como siempre: el menú cobra el importe que tenía al pedirlo aunque después suba de precio,
    se agote un plato o el menú se retire (también con Menús y combos apagada: cobra lo que congeló). «En el
    local» sale en una línea al IVA del menú; «Para llevar» con platos de distinto
@@ -1560,6 +1561,9 @@ Pasos:
    Con «Repartir el cobro», la fila es la del cobro que se está tomando: «Añadir este cobro» se lleva lo que añade y
    la fila vuelve a empezar para el siguiente. Cada cobro de «Cobros tomados» dice lo suyo junto a su importe («+ 0,75 €
    de propina»), «Restante» cuenta solo la venta, y el importe grande y el botón suman lo añadido en todos los cobros.
+   En efectivo, lo añadido sale de lo entregado y el resto paga la venta: en una cuenta de 4,00 €, con 2,00 €
+   entregados y 0,20 € de propina, el cobro dice «1,80 €» y «+ 0,20 € de propina» y quedan 2,20 €. Sin teclear nada,
+   «Entregado» sale con todo lo que falta más lo añadido.
    Un cobro que se vuelve a editar vuelve al teclado sin lo suyo: se elige otra vez.
 3. Cobra. Se abre el **Documento de venta**: el tique es el de siempre (líneas, IVA y total de la venta) y, en el
    bloque del pago, debajo de «Entregado», sale la línea de la propina antes del «Cambio»: con tarjeta, «Tarjeta
@@ -1584,11 +1588,12 @@ el aviso del paso con «Reintentar» y «Cerrar»: con cualquiera de los dos se 
 terminar; el reintento usa la misma clave del intento y no cobra dos veces, y esa misma
 clave con otro importe añadido es otro cobro: «Esa clave de intento ya se usó para otro cobro. Vuelve a abrir el
 cobro para cobrar este.». En efectivo, lo entregado que no cubre el total más lo añadido no cobra y lo dice encima del
-teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, un cobro en efectivo así no se añade.
+teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, no se añade un cobro en efectivo que llega
+a lo que falta pero no a lo añadido, ni uno que no pasa de lo añadido.
 Un importe añadido sin decir qué es no cobra: «Di qué es el importe añadido a este cobro (una propina, por
 ejemplo).». El tope del tique (3.000 €) y el del efectivo (1.000 €) miran el total de la venta, como
 siempre: la propina no es precio.
-Implicados: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
+Implicados: SALE-F03, TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
 
 ### SALE-F40 Ver los alérgenos de un plato al pedirlo
 Estado: hecho
@@ -1667,8 +1672,8 @@ Pasos:
 2. Elige las opciones. Quitar el plato, o cambiarlo por otro en un plato del menú de una sola elección, quita sus
    opciones. Una elección que se repite (dos cafés) lleva las mismas opciones cada vez.
 3. Mientras un grupo obligatorio de un plato elegido no esté completo, el botón dice qué falta («Elige 1 en «Punto de
-   la carne»») y tocarlo señala ese grupo. Con todo completo, «Añadir · 16,50 €» suma al precio cerrado los
-   suplementos del menú y los de las opciones elegidas.
+   la carne»») y tocarlo lleva la hoja hasta ese grupo y lo señala. Con todo completo, «Añadir · 16,50 €» suma al
+   precio cerrado los suplementos del menú y los de las opciones elegidas.
 4. Púlsalo: el menú entra en la cuenta con sus platos debajo y, junto a cada plato, sus opciones («Entrecot (Poco
    hecho, Queso)»).
 5. Envía a cocina: cada plato lleva sus opciones debajo, en la pantalla y en el papel, como un plato suelto. Cobra

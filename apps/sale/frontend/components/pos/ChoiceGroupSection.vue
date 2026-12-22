@@ -53,6 +53,7 @@ function supplement(cents: number): string {
   <section
     class="pos-options__group"
     :class="{ 'pos-options__group--missing': attention === group.id }"
+    :data-pointed="attention === group.id || undefined"
     :data-testid="`${hook.group}-${group.id}`"
   >
     <header class="pos-options__head">

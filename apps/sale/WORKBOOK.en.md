@@ -433,7 +433,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:d61e4011a682 -->
+<!-- from WORKBOOK.md sha256:4424ca5ed3f6 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -443,6 +443,7 @@ Steps:
 2. Choose a method: the "Amount for this payment" (in cash, "Tendered") already shows all that is left.
    To charge only part of it, or if more cash is handed over, type another amount, which replaces the one
    shown. Press "Add this payment".
+   If the cash payment carries a tip, it comes out of what is tendered and the rest pays the check.
 3. The payments taken show in "Payments taken"; the ✕ removes one and tapping one brings it back to the keypad to
    change it.
 4. When the remainder reaches 0, the sheet keeps only the payments taken and, if cash gave change, the "Change": the
@@ -459,7 +460,7 @@ disabled with its reason ("The law does not allow cash for sales of €1,000.00 
 or Bizum."). Charging the check in parts does not get round it: it counts the whole check (what has
 already been charged of it and all that is left), because the law adds up the payments a sale is split
 into: on a check of €1,000 or more no partial payment can carry cash.
-Involved: CASH_REGISTER-F13
+Involved: SALE-F39, CASH_REGISTER-F13
 
 ### SALE-F04 Choose receipt or invoice and the customer's details
 <!-- from WORKBOOK.md sha256:da588f275c55 -->
@@ -648,7 +649,7 @@ the step of the product (…)." and the line stays as it was. There is no scale 
 Involved: INVENTORY-F26
 
 ### SALE-F11 Choose an article's modifiers
-<!-- from WORKBOOK.md sha256:be88711da2b4 -->
+<!-- from WORKBOOK.md sha256:59349246b7c6 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -665,7 +666,7 @@ Steps:
    choose another."; an option that can be repeated carries its counter ("× 2") and its "−".
 4. Press "Add · €9.50": the line goes in with its modifiers under the name and its price already added
    up. While a required group is not complete, the button says "Choose an option to continue" and tapping
-   it points to that group.
+   it scrolls the sheet to that group and points to it.
 5. Charge as always: the line charges what it was worth when ordered even if the modifier
    changes or is deleted later. A modifier with another VAT rate (the soft drink of the kids' menu, at
    21 % next to the burger at 10 %) shows on the ticket as its own line under the dish ("+ Soft drink"),
@@ -683,7 +684,7 @@ again in a few seconds.", and nothing goes in either.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
-<!-- from WORKBOOK.md sha256:e1016f7429f5 -->
+<!-- from WORKBOOK.md sha256:8af21e56aa54 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -696,10 +697,10 @@ Steps:
 3. Choose: in a single-choice course, tapping another changes it; in one with a ceiling, on reaching it
    the next tap says "«Coffee» is full: take one out to choose another."; a choice that can be repeated
    carries its counter and its "−".
-4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it points to that
-   course; when each required course is complete, it says "Add · €14.00" with the set price plus the
-   extra charges. Press it: the menu goes into the check as one line, with its courses under the name.
-   Each menu is a line of its own; its quantity changes by whole units.
+4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it scrolls the
+   sheet to that course and points to it; when each required course is complete, it says "Add · €14.00"
+   with the set price plus the extra charges. Press it: the menu goes into the check as one line, with
+   its courses under the name. Each menu is a line of its own; its quantity changes by whole units.
 5. Charge as always: the menu charges the amount it had when ordered even if its price goes
    up later, a dish sells out or the menu is withdrawn (also with Menus and combos turned off: it charges
    what it froze). "Eat in" shows on one line at the menu's VAT; "Take away" with dishes of different
@@ -1607,7 +1608,7 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:1f56d8ffa21c -->
+<!-- from WORKBOOK.md sha256:f37bc5b4d133 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -1625,7 +1626,10 @@ Steps:
    With "Split the payment", the row is that of the payment being taken: "Add this payment" takes what it adds with
    it and the row starts again for the next one. Each payment in "Payments taken" says its own next to its amount
    ("+ €0.75 tip"), "Remaining" counts only the sale, and the big amount and the button add up what was added to every
-   payment. A payment that is edited again goes back to the keypad without its own: it is chosen again.
+   payment. In cash, what is added comes out of what is tendered and the rest pays the sale: on a check of €4.00, with
+   €2.00 tendered and a €0.20 tip, the payment says "€1.80" and "+ €0.20 tip" and €2.20 is left. With nothing typed,
+   "Tendered" shows all that is left plus what is added. A payment that is edited again goes back to the keypad without
+   its own: it is chosen again.
 3. Charge. The **Sale document** opens: the ticket is the usual one (lines, VAT and total of the sale) and, in the
    payment block, below "Tendered", the tip's line shows before the "Change": by card, "Card €20.35" and "Tip
    €1.85"; in cash, "Cash €25.00", "Tip €1.85" and "Change €4.65". The receipt printer's paper says the same. Several
@@ -1649,11 +1653,11 @@ If the sale is charged and the step cannot save its own, the sale stays charged,
 sheet says the step's notice with "Retry" and "Close": with either, the **Sale document** opens at the end; the retry uses the same attempt key and never charges twice, and that
 same key with another added amount is another charge: "That attempt key was already used for another charge. Open it
 again to charge this one.". In cash, what is tendered that does not cover the total plus what is added does not charge
-and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, such a cash
-payment is not added. An added amount that does not say what it is does not charge: "Say what the amount added
+and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, a cash
+payment that reaches what is left but not what is added, or that is no more than what is added, is not added. An added amount that does not say what it is does not charge: "Say what the amount added
 to this payment is (a tip, for instance).". The ticket's cap (€3,000) and the cash cap (€1,000) look at the sale's
 total, as always: the tip is no price.
-Involved: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
+Involved: SALE-F03, TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
 
 ### SALE-F40 See a dish's allergens when ordering it
 <!-- from WORKBOOK.md sha256:a1dd433981f3 -->
@@ -1723,7 +1727,7 @@ kitchen; it never writes it in the note.
 Involved: SALE-F13, SALE-F20, SALE-F40, INVENTORY-F35, KITCHEN-F32, CUSTOMER-F32
 
 ### SALE-F42 Choose the modifiers of a dish in a menu
-<!-- from WORKBOOK.md sha256:cfed39ae3cca -->
+<!-- from WORKBOOK.md sha256:d67d48ddd1eb -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1737,8 +1741,8 @@ Steps:
 2. Choose the options. Removing the dish, or changing it for another in a single-choice course, removes its
    options. A choice that is repeated (two coffees) carries the same options each time.
 3. While a required group of a chosen dish is not complete, the button says what is missing ("Choose 1 in «Meat
-   doneness»") and tapping it points to that group. With everything complete, "Add · €16.50" adds to the set price
-   the menu's extra charges and those of the chosen options.
+   doneness»") and tapping it scrolls the sheet to that group and points to it. With everything complete, "Add ·
+   €16.50" adds to the set price the menu's extra charges and those of the chosen options.
 4. Press it: the menu goes into the check with its dishes under it and, beside each dish, its options ("Entrecôte
    (Rare, Cheese)").
 5. Send to the kitchen: each dish carries its options under it, on the screen and on paper, like a dish on its own.

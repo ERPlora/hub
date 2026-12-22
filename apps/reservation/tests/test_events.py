@@ -1,5 +1,5 @@
 """The book's events (``reservation.<entity>.<fact>``), the contract Tables listens to, and the reactions to
-Customers' events, run as the system through this app's operations."""
+Customers' and Tables' events, run as the system through this app's operations."""
 
 from live.operations import NAME_RE
 
@@ -25,10 +25,11 @@ def test_tables_is_called_in_the_transaction_and_does_not_listen_to_this_apps_ev
     assert events.RESERVATION_UPDATED not in table_events.REACTIONS
 
 
-def test_the_reactions_are_the_two_of_customers():
+def test_the_reactions_are_the_two_of_customers_and_the_seat_of_tables():
     assert events.REACTIONS == {
         "customer.customer.merged": "reservation.customer.reassign",
         "customer.customer.erased": "reservation.customer.erase",
+        "table.session.opened": "reservation.reservation.mark_seated",
     }
 
 
