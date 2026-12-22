@@ -11,7 +11,7 @@ from collections import defaultdict
 from collections.abc import Iterator
 from pathlib import Path
 
-from base.tests.po import po_entries
+from base.tests.po import po_messages
 
 APP = Path(__file__).resolve().parent.parent
 SCREENS = APP / "frontend" / "locale"
@@ -70,9 +70,13 @@ def screen_texts() -> Texts:
 
 
 def server_texts() -> Texts:
-    """Each message by its English, without its context."""
-    keys = {key[0] if isinstance(key, tuple) else key: text for key, (text, _fuzzy) in po_entries(SERVER).items()}
-    return {key.rpartition("\x04")[2]: (key.rpartition("\x04")[2], text) for key, text in keys.items()}
+    """Each message of the catalogue, one per context, with every form of a plural one."""
+    texts = {}
+    for message in po_messages(SERVER):
+        forms = zip(message.id, message.string, strict=True) if message.pluralizable else [(message.id, message.string)]
+        for english, spanish in forms:
+            texts[f"{message.context or ''} {english}".strip()] = (english, spanish)
+    return texts
 
 
 def test_the_check_catches_the_names_the_till_has_mixed():
