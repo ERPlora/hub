@@ -31,6 +31,7 @@ import { useLocale, useT } from '../composables/useT';
 import { clockTime, durationMinutes, durationTone, formatMoney, recordMoney } from '../lib/format';
 import type { SessionListIn, SessionOut, SessionStatus } from '../operations/sessions';
 import type { SettingsOut } from '../operations/settings';
+import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('table');
@@ -58,7 +59,7 @@ const settings = computed(() => settingsData.value ?? FACTORY);
 const { data: zoneList } = useLive('table.zone.list', { limit: 100 });
 const { data: waiterList } = useLive('table.waiter.list', { limit: 100 });
 
-const segment = ref<Segment>('open');
+const segment = useAddressChoice('view', SEGMENTS);
 const filters = ref<DataTableFilters>({});
 const query = computed<Partial<SessionListIn>>(() => {
   const f = filters.value;
@@ -79,9 +80,7 @@ function onFilters(now: DataTableFilters): void {
 
 function onSegment(event: CustomEvent<{ value?: string | number }>): void {
   const value = String(event.detail.value ?? 'open') as Segment;
-  if (!SEGMENTS.includes(value) || value === segment.value) return;
-  segment.value = value;
-  table.restart({ narrowed: Object.keys(filters.value).length > 0 });
+  if (SEGMENTS.includes(value)) segment.value = value;
 }
 
 const { data: result, status, error, refresh } = useLiveList('table.session.list', () => table.query.value, () => table.windows.value);

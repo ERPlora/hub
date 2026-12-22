@@ -769,7 +769,8 @@ Pantalla: Sesiones
 Pasos:
 1. Abre **Mesas → Sesiones**: arranca en «Abiertas», las más recientes primero.
 2. «Cerradas» enseña las cerradas con «Cobrado» (en la moneda en que se cobró: la del negocio) y
-   «Cierre»; «Todas», también las trasladadas, fusionadas y aparcadas.
+   «Cierre»; «Todas», también las trasladadas, fusionadas y aparcadas. La pestaña elegida va en la dirección,
+   como la búsqueda y los filtros: al recargar, volver atrás o abrir el enlace, la lista sale igual.
 3. Filtra por zona, camarero o estado, o busca por número de mesa. El camarero sale por su nombre o, si no
    tiene ninguno, por lo que va antes de la @ de su correo, también en las cuentas de antes, y no se le
    busca por su correo.

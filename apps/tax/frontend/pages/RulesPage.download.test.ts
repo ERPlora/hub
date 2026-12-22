@@ -24,6 +24,8 @@ describe('RulesPage: the query of the list', () => {
   it('is the rules with their status, the search, the filters and the order the list has set, never its page', async () => {
     const s = await setup();
     s.find('tax-rules-status').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'inactive' } }));
+    // One pick after another, as a person makes them: the status is in the address before the filters go there.
+    await flush();
     s.table().vm.$emit('update:filters', { tax_type: 'vat', rate_min: '10' });
     s.table().vm.$emit('update:search', ' food ');
     await flush();

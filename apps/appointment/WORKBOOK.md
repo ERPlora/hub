@@ -99,10 +99,10 @@ hora o a otro profesional. El aviso **N por confirmar** te enseña todas las cit
 esperan tu confirmación, sean del día que sean.
 
 #### Detalle
-Una barra con el día (‹ fecha › y **Hoy**, y el botón del calendario para saltar a una fecha),
-**Filtrar por estado**, el aviso **N por confirmar** cuando hay reservas de clientas pendientes, y el
-conmutador **Lista · Por profesional · Periódicas** (en el móvil, solo iconos). En **Lista** y en **Por
-profesional**, además, **Día · Semana**.
+Una barra con el día (‹ fecha › y **Hoy**, y el botón del calendario para saltar a una fecha), **Filtrar por estado**
+(el elegido va en la dirección: al recargar o abrir el enlace sigue puesto), el aviso **N por confirmar** cuando hay
+reservas de clientas pendientes, y el conmutador **Lista · Por profesional · Periódicas** (en el móvil, solo iconos).
+En **Lista** y en **Por profesional**, además, **Día · Semana**.
 
 - **Lista**: columnas Hora, Nº, Cliente, Servicio, Profesional y Estado, buscador «Buscar cliente,
   servicio…» (busca también el número y el profesional) y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
