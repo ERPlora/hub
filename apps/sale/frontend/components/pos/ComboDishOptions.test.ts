@@ -3,7 +3,7 @@
 // adds the options once per pick; the dish goes up with the ids of its options; unpicking or swapping the dish takes
 // them away; a failed read is said under the dish with «Reintentar» and the menu cannot be added meanwhile. Without
 // Modifiers the dishes are picked as before.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
 import { click, MANAGER, mountSale, settle } from '../../__tests__/mount-sale';
@@ -84,6 +84,65 @@ describe('ComboSheet: the options of a dish', () => {
     expect(s.button()).toContain('Elige 1 en «Punto de la carne»');
     await click(s.inDoc('pos-menu-add'));
     expect(s.wrapper.emitted('add')).toBeUndefined();
+    expect(within(s, 'steak', 'pos-options-group-doneness')?.classList.contains('pos-options__group--missing')).toBe(true);
+  });
+
+  it('each tap on the button brings the group still short into view', async () => {
+    const s = await setup();
+    await click(s.inDoc('pos-menu-dish-steak'));
+    await settle();
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    try {
+      await click(s.inDoc('pos-menu-add'));
+      await click(s.inDoc('pos-menu-add'));
+      await settle();
+      const doneness = within(s, 'steak', 'pos-options-group-doneness');
+      expect(scrolled.mock.contexts).toEqual([doneness, doneness]);
+    } finally {
+      scrolled.mockRestore();
+    }
+  });
+
+  it('a tap on the button brings a dish whose options could not be read into view, whole', async () => {
+    const s = await setup({}, () => refused('internal_error', 'Internal error', 500));
+    await click(s.inDoc('pos-menu-dish-steak'));
+    await settle();
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    try {
+      await click(s.inDoc('pos-menu-add'));
+      await settle();
+      expect(scrolled.mock.contexts).toEqual([s.inDoc('pos-menu-dish-options-steak')]);
+    } finally {
+      scrolled.mockRestore();
+    }
+  });
+
+  it('only what the button asks for rings: a full group of a dish lets go once the button points at a course', async () => {
+    const dessert = { id: 'dessert', name: 'Postre', min_choices: 1, max_choices: 1, allow_repeat: false, options: [dish('flan', 'Flan')] };
+    const s = await setup({ combo: saleMenu([...MENU.groups, dessert]) });
+    await click(s.inDoc('pos-menu-dish-steak'));
+    await settle();
+    for (const id of ['cheese', 'bacon', 'egg']) await click(within(s, 'steak', `pos-option-${id}`));
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    try {
+      await click(s.inDoc('pos-menu-add'));
+      await settle();
+      expect(within(s, 'steak', 'pos-options-group-extras')?.classList.contains('pos-options__group--missing')).toBe(false);
+      expect(s.inDoc('pos-menu-course-dessert')?.classList.contains('pos-options__group--missing')).toBe(true);
+      expect(scrolled.mock.contexts).toEqual([s.inDoc('pos-menu-course-dessert')]);
+    } finally {
+      scrolled.mockRestore();
+    }
+  });
+
+  it('only what the button asks for rings: a full course lets go once the button points at a group of a dish', async () => {
+    const s = await setup();
+    await click(s.inDoc('pos-menu-dish-steak'));
+    await settle();
+    for (let tap = 0; tap < 3; tap += 1) await click(s.inDoc('pos-menu-dish-latte'));
+    expect(s.inDoc('pos-menu-course-coffee')?.classList.contains('pos-options__group--missing')).toBe(true);
+    await click(s.inDoc('pos-menu-add'));
+    expect(s.inDoc('pos-menu-course-coffee')?.classList.contains('pos-options__group--missing')).toBe(false);
     expect(within(s, 'steak', 'pos-options-group-doneness')?.classList.contains('pos-options__group--missing')).toBe(true);
   });
 

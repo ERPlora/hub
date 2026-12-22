@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The menu sheet of the till (SALE-F12; Menus' COMBO-F07): the menu's name and every course at once, each with its
 // rule and its dishes (the supplement with its sign when it is not zero). Nothing is picked to begin with. While a
-// required course is short the button says which and how many («Choose 1 in «Mains»») and a tap rings that course
-// instead of adding (never the native `disabled`: a touchscreen would swallow the tap and nobody would learn why);
+// required course is short the button says which and how many («Choose 1 in «Mains»») and a tap rings that course,
+// and brings it into view, instead of adding (never the native `disabled`: a touchscreen would swallow the tap and nobody would learn why);
 // once each one is complete it says «Add · <total>», the closed price plus the supplements (a preview: Menus prices
 // the line on the server). The dishes go up, each once with how many times; the server's refusal is read over the
 // button. With Modifiers on and readable, a dish picked asks its groups right under its course (SALE-F42): the button
@@ -10,7 +10,7 @@
 import { type AllergenCode, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { computed, shallowRef, watch } from 'vue';
+import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
 import type { SaleComboOut } from '../../../../combo/frontend/operations';
 import { useLocale, useT } from '../../composables/useT';
@@ -31,6 +31,7 @@ import {
   withDishOptions,
 } from '../../lib/comboChoice';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
+import { bringPointedIntoView } from '../../lib/pointedIntoView';
 import { refusal } from '../../lib/refusal';
 import { choose, unchoose } from '../../lib/modifierChoice';
 import type { ComboChoiceIn } from '../../operations/lines';
@@ -143,17 +144,26 @@ function dishPointer(dish: PickedDish): string | boolean {
   return pointer?.dish === dish.id ? pointer.group : false;
 }
 
+const choices = useTemplateRef<HTMLElement>('choices');
+
+/** Rings what the button asks for, and nothing else, and brings it into view. */
+function point(course: string | null, dish: { dish: string; group: string | true } | null): void {
+  attention.value = course;
+  dishAttention.value = dish;
+  void bringPointedIntoView(choices.value);
+}
+
 function add(): void {
   if (short.value) {
-    attention.value = short.value.group.id;
+    point(short.value.group.id, null);
     return;
   }
   if (dishMissing.value) {
-    dishAttention.value = { dish: dishMissing.value.dish.id, group: dishMissing.value.group.id };
+    point(null, { dish: dishMissing.value.dish.id, group: dishMissing.value.group.id });
     return;
   }
   if (unread.value) {
-    dishAttention.value = { dish: unread.value.id, group: true };
+    point(null, { dish: unread.value.id, group: true });
     return;
   }
   emit('add', withDishOptions(comboChoices(choice.value), dishes.value, dishOptions.value));
@@ -191,30 +201,32 @@ function add(): void {
         </IonButton>
       </template>
     </InlineFeedback>
-    <template
-      v-for="group in sections"
-      :key="group.id"
-    >
-      <ChoiceGroupSection
-        kind="menu"
-        :group="group"
-        :choice="choice"
-        :attention="attention"
-        @tap="tap(group, $event)"
-        @less="less"
-      />
-      <ComboDishOptions
-        v-for="dish in dishes.filter((one) => one.course === group.id && dishGroups.of(one.product_id))"
-        :key="dish.id"
-        :dish="dish"
-        :groups="dishGroups.of(dish.product_id)!"
-        :choice="dishChoice(dish, dishOptions)"
-        :attention="dishPointer(dish)"
-        @tap="(section, optionId) => tapOption(dish, section, optionId)"
-        @less="lessOption(dish, $event)"
-        @retry="dishGroups.retry(dish.product_id)"
-      />
-    </template>
+    <div ref="choices">
+      <template
+        v-for="group in sections"
+        :key="group.id"
+      >
+        <ChoiceGroupSection
+          kind="menu"
+          :group="group"
+          :choice="choice"
+          :attention="attention"
+          @tap="tap(group, $event)"
+          @less="less"
+        />
+        <ComboDishOptions
+          v-for="dish in dishes.filter((one) => one.course === group.id && dishGroups.of(one.product_id))"
+          :key="dish.id"
+          :dish="dish"
+          :groups="dishGroups.of(dish.product_id)!"
+          :choice="dishChoice(dish, dishOptions)"
+          :attention="dishPointer(dish)"
+          @tap="(section, optionId) => tapOption(dish, section, optionId)"
+          @less="lessOption(dish, $event)"
+          @retry="dishGroups.retry(dish.product_id)"
+        />
+      </template>
+    </div>
     <template #foot>
       <div class="pos-sheet-foot">
         <p

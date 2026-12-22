@@ -2,7 +2,7 @@
 // and its options with their supplement, the defaults already chosen, a counter where an option repeats, and
 // «Add · <price>», which waits (and says so) while a required group is short. It hands the ids up, in the
 // order chosen; the server values them.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
 import { click, mountSale, settle } from '../../__tests__/mount-sale';
@@ -88,6 +88,20 @@ describe('ModifierSheet', () => {
     await click(add);
     expect(s.wrapper.emitted('add')).toBeUndefined();
     expect(s.inDoc('pos-options-group-doneness')?.classList.contains('pos-options__group--missing')).toBe(true);
+  });
+
+  it('each tap on «Add» brings the group still short into view: on a short window it may sit below the others', async () => {
+    const s = await setup();
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    try {
+      await click(s.inDoc('pos-options-add'));
+      await click(s.inDoc('pos-options-add'));
+      await settle();
+      const doneness = s.inDoc('pos-options-group-doneness');
+      expect(scrolled.mock.contexts).toEqual([doneness, doneness]);
+    } finally {
+      scrolled.mockRestore();
+    }
   });
 
   it('counts a repeated option and hands the ids up in the order chosen, with the price it previews', async () => {
