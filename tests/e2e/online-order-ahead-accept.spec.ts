@@ -180,7 +180,7 @@ test('ONLINE_ORDER-F15: a delivery order accepted opens its check with the deliv
   expect([sent.status, sent.total]).toEqual(['pending', 2 * 750 + 250]);
 
   // Orders shows it for delivery, with the customer, where it goes and its charge, and offers Accept.
-  const { orderId, row } = await waitingRow(page, DELIVERY_NAME, `${DELIVERY_NAME} · +34600222333 · ${ADDRESS} · ${POSTAL_CODE}`);
+  const { orderId, row } = await waitingRow(page, DELIVERY_NAME, `${DELIVERY_NAME} · +34 600 222 333 · ${ADDRESS} · ${POSTAL_CODE}`);
   await expect(row).toContainText(/Delivery ·/);
   await expect(row).toContainText(/Delivery €2\.50/);
   await atEachSize(page, 'ONLINE-ORDER-DELIVERY-ACCEPT');
@@ -190,7 +190,7 @@ test('ONLINE_ORDER-F15: a delivery order accepted opens its check with the deliv
 
   // Its own check ends in the delivery line, its charge with where it goes and the phone in its note.
   const checkId = acceptedCheck(`${DELIVERY_NAME} · ${later}`, DELIVERY_NAME, orderId, 'delivery');
-  const note = `${ADDRESS} · ${POSTAL_CODE} · +34600222333`;
+  const note = `${ADDRESS} · ${POSTAL_CODE} · +34 600 222 333`;
   const charge = psql(`select id from sale_orderline where order_id = '${checkId}' and tax_category_key = 'restaurant.delivery'`);
   expect(psql(`select unit_price || ' ' || notes from sale_orderline where id = '${charge}'`)).toBe(`250 ${note}`);
   await tillShows(page, checkId, DELIVERY_NAME, 'ONLINE-ORDER-DELIVERY-CHECK', async () => {

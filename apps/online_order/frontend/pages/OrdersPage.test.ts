@@ -245,7 +245,7 @@ describe('OrdersPage: a pickup order', () => {
     await s.show([PICKUP]);
     const [where, customer] = s.cells(0);
     expect(where).toMatch(/^Pickup · (12|1):30\sPM$/);
-    expect(customer).toBe('Ana García · +34600111222');
+    expect(customer).toBe('Ana García · +34 600 111 222');
   });
 
   it('is rejected asking first by the customer’s name', async () => {
@@ -312,7 +312,7 @@ describe('OrdersPage: a delivery order', () => {
     await s.show([DELIVERY]);
     const [where, customer, summary, total] = s.cells(0);
     expect(where).toMatch(/^Delivery · (12|1):30\sPM$/);
-    expect(customer).toBe('Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001');
+    expect(customer).toBe('Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001');
     expect(summary).toMatch(/^2× Croquettes · Delivery €2\.50$/);
     expect(total).toMatch(/17[.,]50/);
   });

@@ -81,9 +81,9 @@ When you open one, its thread shows in a panel on top of the list: from there yo
 it, change its status or leave an internal note. Above the list, the warnings about the number.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:31665e18843d -->
+<!-- from WORKBOOK.md sha256:8b157cc23c07 -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
-name, or the WhatsApp one, or the number), **Phone**, **Status** (Open, Pending, Closed), **Assigned to**,
+name, or the WhatsApp one, or the number), **Phone** (written as in Customers, "+34 611 222 333"), **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
 search box "Filter contact or phone…"; filters **Status**, **Assigned to** (Me, Unassigned), **Unread** and
 **Waiting for a reply** behind **Filters**, next to the search box (on the phone they open in a sheet over the list)
