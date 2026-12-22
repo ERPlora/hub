@@ -5300,6 +5300,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   cerró la suya (`notice=device_limit`); si no, el salto de siempre a la entrada de erplora.com, que devuelve dentro
   mientras su sesión vive (BASE-F13, `tests/e2e/helpers-login-hub-session.spec.ts`). `/auth/logout` en una caja con
   pinpad vuelve a `/login`.
+- Esa cookie solo la olvida una carga de página (`base/session_cookie.py`, el `SessionMiddleware` de Django con un
+  cambio): la página abierta se entera del cierre por una llamada (la reconexión de su flujo vivo, cualquier llamada que
+  recibe el 401) y recarga, y si la respuesta de esa llamada borrase la cookie, como hace Django, la recarga llegaría sin
+  ella y Acceso no diría «Tu sesión ha terminado» (gh:hub#4032). Cerrar la sesión la sigue borrando en su propia
+  respuesta. Lo recorre `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria
+  quita del negocio en erplora.com.
 - Operaciones (`base/queries/`, `base/services/`; rutas en `base/api/access.py` y `frontend/generated/operations.json`):
   `base.access.door` (sin sesión: la cookie decide; nunca da caras a quien el PIN no dejaría entrar, ni correos:
   `queries.people.face_name`, gh:hub#2536), `base.access.faces` (viva, `base.view_home`), `base.pin.set` (freno

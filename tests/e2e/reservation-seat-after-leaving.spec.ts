@@ -25,6 +25,7 @@ test('Seating a booking whose party sat from the plan and left opens no other ch
     await shown(page).locator(`[data-testid=table-floor-zone-tab-${zoneId}]`).click();
     await expect(tile(page, table.id)).toContainText('Reserved');
     await tile(page, table.id).click();
+    await page.locator(`[data-testid=table-sheet-party-${booked.id}]`).click();
     await page.locator('[data-testid=table-guests-confirm]').click();
     await expect(tile(page, table.id)).toContainText('Occupied');
     const seated = await api<{ checks: { id: string }[] }>(context, A, 'GET', `/table/tables/detail?id=${table.id}`);

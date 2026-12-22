@@ -47,6 +47,13 @@ def page(client, path="/sale/pos"):
     return client.get(path, HTTP_HOST=HOST, HTTP_ACCEPT="text/html")
 
 
+def as_a_browser(client, response) -> None:
+    """Forget the cookies ``response`` deletes, as a browser does: the test client keeps sending them empty."""
+    for name, morsel in response.cookies.items():
+        if morsel["max-age"] == 0:
+            client.cookies.pop(name, None)
+
+
 def query(response) -> dict:
     return {key: values[0] for key, values in parse_qs(urlsplit(response["Location"]).query).items()}
 
@@ -115,6 +122,18 @@ class TestWhatTheAccessPageSays:
         response = page(client)
         assert response["Location"].startswith("/login?")
         assert query(response) == {"next": "/sale/pos", "notice": "ended"}
+
+    @pytest.mark.parametrize("call", ["/api/live", "/api/me"])
+    def test_an_open_till_that_hears_its_session_ended_still_says_so_on_its_pin_pad(self, client, ana, hub_a, call):
+        # The open page hears the end first: its live stream reconnects (or a call goes out), and the 401 makes the SDK
+        # reload it. That reload is the page load that ends at the PIN pad, with whatever cookies the call left.
+        with use_hub(hub_a):
+            a_device(client)
+            with_pin(ana)
+        client.force_login(ana)
+        Session.objects.all().delete()
+        as_a_browser(client, client.get(call, HTTP_HOST=HOST))
+        assert query(page(client)) == {"next": "/sale/pos", "notice": "ended"}
 
     @pytest.mark.parametrize("device", ["none", "personal"])
     def test_a_session_that_ended_where_the_pin_is_not_offered_goes_on_to_erplora_com(self, client, ana, hub_a, device):

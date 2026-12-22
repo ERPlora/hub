@@ -183,8 +183,10 @@ test('TABLE-F25, F26, F27, F28: a reservation holds its table, moves it, frees i
       await expect(tile(page, one.id)).toContainText('Available');
     });
 
-    // TABLE-F28: the party of table 2 arrives: the prompt starts from its party and seating spends the hold.
+    // TABLE-F28: the party of table 2 arrives: it is Marta's, the prompt starts from her party and seating spends
+    // her hold.
     await tile(page, two.id).click();
+    await sheet(page).locator(`[data-testid=table-sheet-party-${marta}]`).click();
     await expect(sheet(page).locator('[data-testid=table-sheet-hold]')).toContainText('Marta');
     await expect(guests(page).locator('[data-testid=table-guests-value]')).toContainText('2');
     await flowShots(page, ['TABLE-F28'], async () => {
