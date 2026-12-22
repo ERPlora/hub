@@ -243,15 +243,56 @@ def test_a_change_gives_the_model_the_block_s_code_on_the_hub_and_keeps_the_rewr
 
 
 def test_a_change_keeps_the_block_s_title_and_the_data_it_reads_whatever_the_chat_sends(function, door, ana):
-    """A change is what the person asked of the block: it stays the block it was, with its title and its sources, and
-    only its calculation changes. The chat's sources for it, the wrong list or not, are not read."""
-    sources = [{"key": "customers", "params": {}}]
+    """A change is what the person asked of the block: it stays the block it was, with its title and its sources. The
+    chat's sources for it never take the place of the block's own: a list it names that the block does not read is
+    read with them."""
+    sources = [{"key": "customers", "params": {"search": "Ana"}}]
     report, kept = customers_block(sources)
     called = function(done())
-    changed = ask(report, person_ctx(ana), block_id=kept.pk, request="Lowest first", key="sales", code="NEW")
+    changed = ask(report, person_ctx(ana), block_id=kept.pk, request="Lowest first", key="customers", code="NEW")
     assert (changed.request, Block.objects.get().request, Block.objects.get().sources) == ("Customers", "Customers", sources)
     assert list(called.calls[0][0]["sources"]) == ["customers"]
-    assert '"customers" with {}' in door.sent[0]["messages"][0]["content"]
+    assert '"customers" with {"search": "Ana"}' in door.sent[0]["messages"][0]["content"]
+
+
+def test_a_change_that_asks_for_data_the_block_does_not_read_adds_it_and_the_block_calculates_from_then_on(
+    function, door, ana
+):
+    """A block asked with only part of what it compares (the customers, to compare with the expenses) could never be
+    calculated, and a change could not mend it: the change reads the data it adds with the block's own, and keeps it."""
+    Expense.objects.create(
+        status="confirmed", supplier_name="Iberdrola", issue_date=dt.date(2026, 12, 3), total=12100,
+        file_key="expenses/e1", file_name="e1.pdf", file_type="application/pdf", file_size=1, file_sha256="e" * 64,
+    )
+    report, kept = customers_block()
+    Block.objects.filter(pk=kept.pk).update(status="failed", error_code="code_error", error_message="Not calculated.")
+    called = function(done(), done())
+    once.turn.codes.append("NEW")
+    data = {"report_id": str(report.pk), "block_id": str(kept.pk), "request": "Compare them with the expenses",
+            "sources": [{"key": "expense.expense.list"}]}
+    op = get("reports.block.run")
+    changed = op(person_ctx(ana), op.input.model_validate(data))
+    assert list(called.calls[0][0]["sources"]) == ["customers", "expense.expense.list"]
+    assert [row["supplier_name"] for row in called.table(0, "expense.expense.list")] == ["Iberdrola"]
+    assert '"expense.expense.list" with {}: Expenses' in door.sent[0]["messages"][0]["content"]
+    block = Block.objects.get()
+    assert (changed.result.status, block.code, block.request) == ("done", "NEW", "Customers")
+    assert block.sources == [{"key": "customers", "params": {}}, {"key": "expense.expense.list", "params": {}}]
+    assert recalculate(kept.pk, person_ctx(ana)).result.status == "done"
+    assert list(called.calls[1][0]["sources"]) == ["customers", "expense.expense.list"]
+
+
+def test_a_change_adds_data_only_up_to_what_a_block_holds(function, door, ana):
+    full = [{"key": key, "params": {}} for key in ("customers", "products", "invoices", "cash_sessions")]
+    report, kept = customers_block(full)
+    called = function(done())
+    once.turn.codes.append("NEW")
+    data = {"report_id": str(report.pk), "block_id": str(kept.pk), "request": "With the expenses too",
+            "sources": [{"key": "expense.expense.list"}]}
+    op = get("reports.block.run")
+    op(person_ctx(ana), op.input.model_validate(data))
+    assert list(called.calls[0][0]["sources"]) == ["customers", "products", "invoices", "cash_sessions"]
+    assert Block.objects.get().sources == full
 
 
 def test_a_change_renames_the_block_only_when_the_person_asks_for_it(function, door, ana):
