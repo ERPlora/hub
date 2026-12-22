@@ -39,6 +39,35 @@ def test_a_cash_tip_enters_the_open_drawer_as_a_line_of_tips_and_raises_the_expe
     assert Tip.objects.get(pk=tip.id).session_id == session.id
 
 
+def split_with_a_cash_tip(**cash):
+    """The coffee split between cash with a 0.20 tip and the card, as the charge sheet sends it, each tip recorded."""
+    run("tip.settings.update", {"enabled": True})
+    tipped = {"method": "cash", "extra": 20, "extra_label": "Tip", **cash}
+    sale = charge(payments=[tipped, {"method": "card"}])
+    add_tip(20, "cash", sale_id=str(sale.id))
+    return sale
+
+
+def test_a_split_charge_with_a_cash_tip_raises_the_expected_cash_by_what_was_handed_over_and_the_drawer_closes_square(coffee):
+    session = open_session(10000)
+    before = summary(session).expected_cash
+    sale = split_with_a_cash_tip(amount=80, tendered=100)
+    cash = next(p for p in sale.payments if p.method_type == "cash")
+    assert (cash.amount, cash.extra, cash.tendered, cash.change) == (80, 20, 100, 0)
+    assert summary(session).expected_cash == before + 100
+    closed = run("cash_register.session.close", {"closing_balance": before + 100})
+    assert closed.difference == 0
+
+
+def test_a_split_charge_whose_cash_does_not_cover_its_part_and_its_tip_is_refused_and_the_drawer_stays(coffee):
+    session = open_session(10000)
+    before = summary(session).expected_cash
+    with pytest.raises(Conflict) as refused:
+        split_with_a_cash_tip(amount=100, tendered=100)
+    assert refused.value.code == "sale.insufficient_tendered"
+    assert summary(session).expected_cash == before
+
+
 def test_a_card_tip_shows_apart_in_the_open_drawer_without_touching_the_expected_cash(coffee):
     session = open_session(10000)
     sale = charge(payments=CARD)

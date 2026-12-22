@@ -3,8 +3,8 @@ import { expect, type BrowserContext, type Page, test } from '@playwright/test';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
+import { cleanMenusAndGroups } from './menu-cleanup';
 import { horizontalOverflow, shown } from './page-on-view';
-import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
@@ -31,20 +31,7 @@ async function post<T>(context: BrowserContext, path: string, body: unknown): Pr
   return response.data;
 }
 
-function cleanRun(): void {
-  const combos = "select id from combo_combo where name like 'e2e Allergen %'";
-  const groups = "select id from modifier_modifiergroup where name like 'E2E Allergen %'";
-  psql(
-    [
-      `delete from combo_choiceoption where group_id in (select id from combo_choicegroup where combo_id in (${combos}))`,
-      `delete from combo_choicegroup where combo_id in (${combos})`,
-      `delete from combo_combo where id in (${combos})`,
-      `delete from modifier_modifierlink where group_id in (${groups})`,
-      `delete from modifier_modifieroption where group_id in (${groups})`,
-      `delete from modifier_modifiergroup where id in (${groups})`,
-    ].join('; '),
-  );
-}
+const cleanRun = () => cleanMenusAndGroups('e2e Allergen ', 'E2E Allergen ');
 
 async function snap(page: Page, name: string, prepare?: () => Promise<void>): Promise<void> {
   for (const size of SIZES) {

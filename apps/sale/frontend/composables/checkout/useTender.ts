@@ -16,6 +16,7 @@ import {
   paymentsIn,
   pendingLeg,
   remainingCents,
+  takingOf,
   type TenderMethod,
 } from '../../lib/checkout/tender';
 import type { Money } from '../../lib/format';
@@ -53,14 +54,13 @@ export function useTender<M extends TenderMethod>(options: UseTenderOptions<M>) 
   const method = computed<M | undefined>(() => chosenMethod(toValue(options.methods), pickedId.value, cashOff.value));
   const remaining = computed(() => remainingCents(total.value, legs.value));
   const added = computed(() => toValue(options.added) ?? NOTHING_ADDED);
+  const typing = computed(() => ({ method: method.value, typed: keypad.typed.value, remaining: remaining.value, total: total.value, splitting: splitting.value }));
   /** The payment being typed: the leg «Add this payment» would take, or the one payment. */
-  const pending = computed(() =>
-    pendingLeg({ method: method.value, typed: keypad.typed.value, remaining: remaining.value, total: total.value, splitting: splitting.value, added: added.value }),
-  );
-  /** What it pays of the sale and what cash was handed over for it: what the steps work theirs out on. */
-  const taking = computed(() => pending.value && { amount: pending.value.amount, tendered: needsTendered(method.value) ? pending.value.tendered : 0 });
+  const pending = computed(() => pendingLeg({ ...typing.value, added: added.value }));
+  /** What the steps work theirs out on. */
+  const taking = computed(() => takingOf(typing.value));
   const change = computed(() => changeDue([...(splitting.value ? legs.value : []), ...(pending.value ? [pending.value] : [])]));
-  /** Cash handed over beyond what the payment pays that does not cover what is added to it. */
+  /** Cash handed over that does not cover what the payment pays and what is added to it. */
   const short = computed(() => !!pending.value && legShort(pending.value));
   /** What is charged: the sale and what the steps add to its payments. */
   const due = computed(() => total.value + (splitting.value ? legs.value.reduce((sum, leg) => sum + addedTo(leg), 0) : added.value.amount));

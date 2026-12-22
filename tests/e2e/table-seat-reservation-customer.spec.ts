@@ -65,6 +65,7 @@ test('TABLE-F28: seating a booking from the plan puts its customer on the check 
     const tile = view.locator(`[data-testid=table-floor-tile-${tableId}]`);
     await expect(tile).toContainText('Reserved');
     await tile.click();
+    await page.locator(`[data-testid=table-sheet-party-${booked.id}]`).click();
     await expect(page.locator('[data-testid=table-sheet-hold]')).toContainText(card.name);
     await expect(page.locator('[data-testid=table-guests-value]')).toContainText('2');
     await page.locator('[data-testid=table-guests-confirm]').click();
