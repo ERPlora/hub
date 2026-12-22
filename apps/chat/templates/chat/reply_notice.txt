@@ -1,0 +1,5 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ business }} answered you in the chat. Read the answer and continue the conversation here:{% endblocktranslate %}
+{{ link }}
+
+{% blocktranslate %}If you did not write in {{ business }}'s chat, there is nothing you need to do.{% endblocktranslate %}
+{% translate "Stop receiving these emails:" %} {{ unsubscribe }}{% endautoescape %}

@@ -99,8 +99,8 @@ def test_asked_for_again_the_next_answer_is_emailed_not_those_written_meanwhile(
     assert (Conversation.objects.get(pk=chat.pk).unsubscribed_at, page_says(chat)) == (None, True)
     assert recorded(events.EMAILS_CHANGED)[-1] == {"id": str(chat.id), "emails": True}
     assert Message.objects.get(pk=meanwhile.id).email_status == ""
-    after_commit(lambda: answer(chat, "Sí, a las 10."))
-    assert [email.body.splitlines()[2] for email in mail.outbox] == ["Sí, a las 10."]
+    following = after_commit(lambda: answer(chat, "Sí, a las 10."))
+    assert [email.extra_headers["Message-ID"].split("@")[0] for email in mail.outbox] == [f"<{following.id}"]
 
 
 def test_the_same_choice_again_changes_nothing_and_tells_nobody(clock):
