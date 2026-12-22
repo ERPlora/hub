@@ -302,7 +302,8 @@ Pasos:
    que se repite, cada opción va en su renglón, con su nombre entero, y cada toque suma uno al contador
    («× 2») que «−» resta; al llegar al techo, el siguiente toque avisa de que el grupo está completo.
 4. Mientras un grupo obligatorio no esté completo, el botón dice «Elige una opción para continuar» y
-   tocarlo señala ese grupo. Con todo elegido, dice «Añadir · <precio>» con los suplementos ya sumados.
+   tocarlo lleva la hoja hasta ese grupo y lo señala. Con todo elegido, dice «Añadir · <precio>» con
+   los suplementos ya sumados.
 5. Pulsa «Añadir»: la línea entra con las opciones en el orden en que se tocaron y su precio.
 Entra: los grupos y opciones de este artículo (servicio «grupos de un producto»).
 Sale: la línea con las opciones elegidas; del TPV solo viajan las opciones, nunca su precio.

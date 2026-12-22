@@ -35,7 +35,8 @@ const STEAK_GROUPS = [
 ];
 /** The burger's groups: five optional ones and the required one last. */
 const BURGER_GROUPS = [1, 2, 3, 4, 5].map((n) => ({ name: `${GROUP} Extra ${n}`, min_choices: 0, max_choices: 3 }));
-const BREAD = { name: `${GROUP} Bread`, min_choices: 1, max_choices: 1 };
+// The sheet lists the groups by name: «Size» comes after the five «Extra».
+const SIZE = { name: `${GROUP} Size`, min_choices: 1, max_choices: 1 };
 
 let menuId = '';
 let steak: Product;
@@ -83,7 +84,7 @@ test.beforeAll(async ({ browser }) => {
   steak = dishes.Mains[0];
   for (const group of STEAK_GROUPS) await groupOn(context, steak, group);
   burger = await createProduct(context, { name: `E2E Burger ${RUN}`, sku: `${SKU}-BUR`, price: 900, tax_category_key: FOOD });
-  for (const group of [...BURGER_GROUPS, BREAD]) await groupOn(context, burger, group);
+  for (const group of [...BURGER_GROUPS, SIZE]) await groupOn(context, burger, group);
   await close();
 });
 
@@ -167,12 +168,12 @@ test('SALE-F11: «Choose an option to continue» brings the required group, last
   await expect(sheet).toBeVisible();
   const add = sheet.locator('[data-testid=pos-options-add]');
   await expect(add).toContainText('Choose an option to continue');
-  const bread = groupIn(sheet, BREAD.name);
-  await expect(bread, 'the required group starts below the fold on the tablet').not.toBeInViewport();
+  const sizeGroup = groupIn(sheet, SIZE.name);
+  await expect(sizeGroup, 'the required group starts below the fold on the tablet').not.toBeInViewport();
   await add.click();
-  await expect(bread).toHaveClass(/pos-options__group--missing/);
-  await expect(bread).toBeInViewport({ ratio: 1 });
+  await expect(sizeGroup).toHaveClass(/pos-options__group--missing/);
+  await expect(sizeGroup).toBeInViewport({ ratio: 1 });
   await capture(page, 'APP-SALE-SALE-F11-pending-in-view-1280');
-  await atEachSize(page, 'SALE-F11-pending-in-view', add, bread, () => scrollBody(sheet, 'top'));
+  await atEachSize(page, 'SALE-F11-pending-in-view', add, sizeGroup, () => scrollBody(sheet, 'top'));
   await close();
 });

@@ -633,7 +633,7 @@ Pasos:
    opción que se puede repetir lleva su contador («× 2») y su «−».
 4. Pulsa «Añadir · 9,50 €»: la línea entra con sus suplementos debajo del nombre y su precio ya sumado.
    Mientras un grupo obligatorio no esté completo, el botón dice «Elige una opción para continuar» y
-   tocarlo señala ese grupo.
+   tocarlo lleva la hoja hasta ese grupo y lo señala.
 5. Cobra como siempre: la línea cobra lo que valía al pedirla aunque el suplemento cambie o se
    borre después. Un suplemento con otro tipo de IVA (el refresco del menú infantil, al 21 % junto a la
    hamburguesa al 10 %) sale en el tique como línea propia debajo del plato («+ Refresco»), por cada plato.
@@ -661,10 +661,10 @@ Pasos:
 3. Elige: en un plato de una sola elección, tocar otra la cambia; en uno con techo, al llegar a él el
    siguiente toque dice ««Café» está completo: quita una para elegir otra.»; una elección que se puede repetir
    lleva su contador y su «−».
-4. Mientras falte algo, el botón dice qué («Elige 1 en «Segundos»») y tocarlo señala ese plato; cuando cada
-   plato obligatorio está completo, dice «Añadir · 14,00 €» con el precio cerrado más los suplementos.
-   Púlsalo: el menú entra en la cuenta como una línea, con sus platos debajo del nombre. Cada menú es una
-   línea propia; su cantidad se cambia por unidades enteras.
+4. Mientras falte algo, el botón dice qué («Elige 1 en «Segundos»») y tocarlo lleva la hoja hasta ese plato
+   y lo señala; cuando cada plato obligatorio está completo, dice «Añadir · 14,00 €» con el precio cerrado
+   más los suplementos. Púlsalo: el menú entra en la cuenta como una línea, con sus platos debajo del
+   nombre. Cada menú es una línea propia; su cantidad se cambia por unidades enteras.
 5. Cobra como siempre: el menú cobra el importe que tenía al pedirlo aunque después suba de precio,
    se agote un plato o el menú se retire (también con Menús y combos apagada: cobra lo que congeló). «En el
    local» sale en una línea al IVA del menú; «Para llevar» con platos de distinto
@@ -1663,8 +1663,8 @@ Pasos:
 2. Elige las opciones. Quitar el plato, o cambiarlo por otro en un plato del menú de una sola elección, quita sus
    opciones. Una elección que se repite (dos cafés) lleva las mismas opciones cada vez.
 3. Mientras un grupo obligatorio de un plato elegido no esté completo, el botón dice qué falta («Elige 1 en «Punto de
-   la carne»») y tocarlo señala ese grupo. Con todo completo, «Añadir · 16,50 €» suma al precio cerrado los
-   suplementos del menú y los de las opciones elegidas.
+   la carne»») y tocarlo lleva la hoja hasta ese grupo y lo señala. Con todo completo, «Añadir · 16,50 €» suma al
+   precio cerrado los suplementos del menú y los de las opciones elegidas.
 4. Púlsalo: el menú entra en la cuenta con sus platos debajo y, junto a cada plato, sus opciones («Entrecot (Poco
    hecho, Queso)»).
 5. Envía a cocina: cada plato lleva sus opciones debajo, en la pantalla y en el papel, como un plato suelto. Cobra
