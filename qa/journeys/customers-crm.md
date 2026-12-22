@@ -23,7 +23,7 @@ Para qué: conocer a los clientes habituales: sus datos, sus alergias, de qué s
 8. CUSTOMER-F05 — una nota en su ficha.
 9. CUSTOMER-F06 — el grupo «Habituales» y la etiqueta «VIP».
 10. CUSTOMER-F32 — su alergia al gluten, con su permiso.
-11. CUSTOMER-F14, CUSTOMER-F15 — acepta WhatsApp y retira el correo.
+11. CUSTOMER-F14, CUSTOMER-F15 — acepta WhatsApp y el correo, y después retira el correo.
 12. CUSTOMER-F18 — en el TPV, un cliente nuevo desde el buscador.
 13. CUSTOMER-F12, CUSTOMER-F17 — en otra venta, un cliente nuevo desde el mismo buscador, con un nombre que no encuentra y el móvil de Lucía: aviso de duplicado y se usa la ficha de Lucía.
 14. CUSTOMER-F23 — el historial de compras de Lucía.
