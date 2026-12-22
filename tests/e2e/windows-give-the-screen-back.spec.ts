@@ -1,17 +1,19 @@
-// flow: SERVICE-F30, KITCHEN-F32, REDSYS-F08, TABLE-F24, SALE-F16, SALE-F19, SALE-F21
+// flow: SERVICE-F30, KITCHEN-F32, REDSYS-F08, TABLE-F24, SALE-F16, SALE-F19, SALE-F21, SALES_ORDER-F09
 // While a window is up, Ionic hides the screen underneath from a screen reader (`aria-hidden` on the root outlet) and
 // stops the page scrolling; closing the window gives both back. Seven windows that read live while open used to leave
 // the page the moment they were told to close, before Ionic closed them, and the screen stayed hidden until a reload
-// (hub#4017): «Vouchers with no customer», a kitchen ticket's detail, an online payment's detail, «Seat again», and on the
-// till «Who serves», «Choose table» and the pre-bill. Each one, opened and closed with its own button at 390, 834 and
-// 1440, hides the screen while open and gives it back once closed.
+// (hub#4017): «Vouchers with no customer», a kitchen ticket's detail, an online payment's detail, «Seat again», a sales
+// order, and on the till «Who serves», «Choose table» and the pre-bill. Each one, opened and closed with its own button
+// at 390, 834 and 1440, hides the screen while open and gives it back once closed.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { turnOn } from './app-commands';
 import { createProduct, type Product } from './inventory-helpers';
 import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { forgetPayments, insertPayment } from './redsys-payments';
 import { checkWithDish, cleanRoom, cleanTill, dishForTheTill, openTillCart, stamp } from './sale-helpers';
+import { cleanSalesOrders } from './sales-order-helpers';
 import { post, rowAction } from './service-helpers';
 import { A } from './stack';
 
@@ -29,6 +31,7 @@ test.afterAll(() => {
   try {
     forgetPayments([ORDER]);
     cleanRoom(ZONE);
+    cleanSalesOrders();
   } finally {
     cleanTill();
   }
@@ -120,6 +123,22 @@ test('«Seat again» gives the screen back once closed', async ({ page, context 
       await rowAction(p, 'table-sessions', parked.id, 'restore');
     },
     close: 'table-restore-close',
+  });
+});
+
+test('a sales order gives the screen back once closed', async ({ page, context }) => {
+  await login(page, A, '/sales_order/orders');
+  await turnOn(context, A, 'sales_order');
+  const customer = await post<{ id: string; name: string }>(context, '/customer/customers', { name: `e2e Back ${RUN}` });
+  const order = await post<{ id: string }>(context, '/sales_order/orders', { customer_id: customer.id, lines: [{ product_id: dish.id, boxes: 1 }] });
+  await givesTheScreenBack(page, {
+    name: 'sales order',
+    modal: modal('sales-order-view'),
+    open: async (p) => {
+      await p.goto(`${A}/sales_order/orders?search=${encodeURIComponent(customer.name)}`);
+      await rowAction(p, 'sales-order-orders', order.id, 'view');
+    },
+    close: 'sales-order-view-close',
   });
 });
 

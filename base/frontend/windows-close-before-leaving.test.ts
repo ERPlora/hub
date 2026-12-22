@@ -5,9 +5,10 @@
 // window stays in from its opening until its `didDismiss` with `useWindowMount`. This guard reads the templates of base,
 // of each app and of the shared `ui`, and fails on a window (an Ionic overlay, or a component whose outermost element is
 // one) whose `v-if`, or the `v-if` of an element around it, reads what its open binding reads.
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { findingsByApp, hubFrontends } from './__tests__/frontend-sources';
+import { findingsByApp, hubFrontends, scriptBlocks } from './__tests__/frontend-sources';
 import { ATTRIBUTE, DIRECTIVE, ELEMENT, type TemplateNode, templateRoot } from './__tests__/template-ast';
 import { NO_CLOCK } from '../../vitest.load';
 
@@ -53,6 +54,30 @@ export function paths(expression: string): string[] {
 
 const related = (a: string, b: string): boolean => a === b || a.startsWith(`${b}.`) || b.startsWith(`${a}.`);
 
+/** What each `computed` of a component reads (`viewOpen` → `viewing`), a ref's `.value` left out. */
+export function computedReads(text: string, name: string): Map<string, string[]> {
+  const reads = new Map<string, string[]>();
+  for (const { code } of scriptBlocks(text, name)) {
+    const file = ts.createSourceFile(`${name}.ts`, code, ts.ScriptTarget.Latest, true);
+    const visit = (node: ts.Node): void => {
+      const call = ts.isVariableDeclaration(node) && node.initializer && ts.isCallExpression(node.initializer) ? node.initializer : undefined;
+      if (call && ts.isIdentifier(node.name) && call.expression.getText(file) === 'computed') {
+        reads.set(node.name.text, paths(call.arguments.map((argument) => argument.getText(file)).join(' ')).map((path) => path.replace(/\.value\b/g, '')));
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(file);
+  }
+  return reads;
+}
+
+/** The paths `open` reads, also through the computed values it names. */
+function opensBy(open: string, derived: Map<string, string[]>): string[] {
+  const found = new Set(paths(open));
+  for (const path of found) for (const read of derived.get(path.split('.')[0]) ?? []) found.add(read);
+  return [...found];
+}
+
 function condition(node: TemplateNode): string | undefined {
   return node.props?.find((prop) => prop.type === DIRECTIVE && CONDITIONS.has(prop.name))?.exp?.content;
 }
@@ -68,20 +93,21 @@ function openBinding(node: TemplateNode): string | undefined {
 
 /** Whether one of `conditions` takes out a window opened by `open`: it reads what `open` reads, or the window is
  *  always open and the condition alone decides it. */
-function leavesOpen(conditions: string[], open: string): boolean {
-  const opens = paths(open);
+function leavesOpen(conditions: string[], open: string, derived: Map<string, string[]>): boolean {
+  const opens = opensBy(open, derived);
   if (conditions.length && open.trim() === 'true') return true;
   return conditions.some((written) => paths(written).some((path) => opens.some((other) => related(path, other))));
 }
 
-/** Each window of `root` with an open binding, `tags` being the windows, and whether it leaves with its open state. */
-export function windowsOf(root: TemplateNode | undefined, tags: Set<string>): WindowRead[] {
+/** Each window of `root` with an open binding, `tags` being the windows and `derived` the component's computed values,
+ *  and whether it leaves with its open state. */
+export function windowsOf(root: TemplateNode | undefined, tags: Set<string>, derived = new Map<string, string[]>()): WindowRead[] {
   const found: WindowRead[] = [];
   const visit = (node: TemplateNode, around: string[]): void => {
     const own = node.type === ELEMENT ? condition(node) : undefined;
     const conditions = own === undefined ? around : [...around, own];
     const open = node.type === ELEMENT && tags.has(node.tag ?? '') ? openBinding(node) : undefined;
-    if (open !== undefined) found.push({ line: node.loc.start.line, leavesOpen: leavesOpen(conditions, open) });
+    if (open !== undefined) found.push({ line: node.loc.start.line, leavesOpen: leavesOpen(conditions, open, derived) });
     for (const child of node.children ?? []) visit(child, conditions);
   };
   if (root) visit(root, []);
@@ -95,16 +121,18 @@ const template = (text: string, name: string) => (name.endsWith('.vue') ? templa
 async function hubWindows() {
   const sources: [string, TemplateNode | undefined][] = [];
   const unread: string[] = [];
+  const derived = new Map<string, Map<string, string[]>>();
   await findingsByApp(hubFrontends({ ui: true }), (text, name) => {
     const root = template(text, name);
     if (!root && /<template\b/.test(text)) unread.push(name);
+    if (root) derived.set(name, computedReads(text, name));
     sources.push([name, root]);
     return [];
   });
   const tags = windowTags(sources);
   const templates = new Map(sources);
   const read = (keep: (window: WindowRead) => boolean) =>
-    findingsByApp(hubFrontends({ ui: true }), (_, name) => windowsOf(templates.get(name), tags).filter(keep).map((window) => window.line));
+    findingsByApp(hubFrontends({ ui: true }), (_, name) => windowsOf(templates.get(name), tags, derived.get(name)).filter(keep).map((window) => window.line));
   return { tags, unread, read };
 }
 
@@ -133,6 +161,19 @@ describe('guardrail: a window leaves the page only once Ionic has closed it', ()
     expect(leaving('    <FormModal v-if="props.order" :open="props.open" />')).toEqual([]);
     expect(leaving('    <FormModal v-if="canManage" v-model:open="formOpen" />\n    <FormModal :open="true" />')).toEqual([]);
     expect(leaving('    <div v-if="open">\n      <p>{{ open }}</p>\n    </div>')).toEqual([]);
+  });
+
+  it('follows an open state computed from what the v-if reads', () => {
+    const component = (script: string, window: string) =>
+      [`<script setup lang="ts">`, script, '</script>', '', '<template>', '  <div>', `    ${window}`, '  </div>', '</template>', ''].join('\n');
+    const opensWithViewing = component(
+      ['const viewing = ref<string | null>(null);', 'const viewOpen = computed({ get: () => viewing.value !== null, set: (open) => (viewing.value = open ? viewing.value : null) });'].join('\n'),
+      '<FormModal v-if="viewing" v-model:open="viewOpen" />',
+    );
+    const leavingIn = (text: string) => windowsOf(templateRoot(text, 'Page.vue'), WINDOWS, computedReads(text, 'Page.vue')).filter((window) => window.leavesOpen);
+    expect(leavingIn(opensWithViewing).map((window) => window.line)).toEqual([8]);
+    const otherwise = component('const salesOpen = computed(() => props.shown && !busy.value);', '<FormModal v-if="salesOf" v-model:open="salesOpen" />');
+    expect(leavingIn(otherwise)).toEqual([]);
   });
 
   it('a string in a condition is no path it reads', () => {
