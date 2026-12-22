@@ -68,7 +68,7 @@
       "courseInProgress": "Unsent",
       "sentHeader": "Sent",
       "commandRound": "Order {n}",
-      "giftBadge": "Gift",
+      "giftBadge": "Comp",
       "voidLine": "Void this item",
       "discountLine": "Line discount",
       "lineNote": "Note",
@@ -161,7 +161,6 @@
       "docCustomer": "Customer",
       "docSubtotal": "Subtotal",
       "docDiscount": "Discount",
-      "giftSuffix": "(comp)",
       "prebillNotice": "Bill — this is not an invoice. The fiscal receipt is issued on payment.",
       "prebillPrintFailed": "Bill could not be printed",
       "prebillLoading": "Working out the bill…",
@@ -298,10 +297,10 @@
       "documentFormat": "Document",
       "docTicket": "Receipt",
       "docInvoice": "Invoice",
-      "limitBlockedTitle": "This sale cannot be a ticket",
+      "limitBlockedTitle": "This sale cannot be a receipt",
       "limitBlockedBody": "Over {max} the law requires a complete invoice. Fill in the customer's details and charge as usual.",
       "limitReadyTitle": "This sale goes out as a complete invoice",
-      "limitReadyBody": "The customer is identified, so the document is a full invoice instead of a ticket.",
+      "limitReadyBody": "The customer is identified, so the document is a full invoice instead of a receipt.",
       "invoiceRecipientTitle": "An invoice needs the customer's details",
       "invoiceRecipientBody": "Fill in the name, tax ID and address. If the customer does not need an invoice, choose Receipt.",
       "fieldName": "Name or company name",
@@ -656,7 +655,7 @@
       "saveError": "Could not save settings.",
       "textPlaceholder": "Type here…",
       "documentType": {
-        "ticket": "Ticket",
+        "ticket": "Receipt",
         "invoice": "Invoice"
       },
       "fields": {

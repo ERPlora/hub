@@ -11,6 +11,7 @@
 // checks «e2e kbd <run> …» and their tickets — is deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { collectProblems } from './problems';
@@ -191,6 +192,7 @@ test('KITCHEN-F10, F11, F12, F13, F16: a new round rings once and comes in; a di
     });
     await dish(page, saladLine).click();
     await expect(dish(page, saladLine)).toHaveAttribute('data-status', TO_DO);
+    await afterADoubleTap(page);
     // ...and «⋮» → «Recall» on the card brings back the struck ones.
     await dish(page, saladLine).click();
     await expect(dish(page, saladLine)).toHaveAttribute('data-status', 'ready');

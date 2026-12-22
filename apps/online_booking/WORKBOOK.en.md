@@ -321,14 +321,14 @@ too. A refusal that names no field stays until the next try.
 Involved: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13, WEBSITE-F10
 
 ### ONLINE_BOOKING-F08 See and search the bookings
-<!-- from WORKBOOK.md sha256:7a1d507b2492 -->
+<!-- from WORKBOOK.md sha256:eda797cf55ce -->
 Status: done
 Actor: employee (those of their diary), manager, owner, administrator, assistant
 Screen: Bookings
 Steps:
 1. Open **Bookings**: the appointments with origin "Online booking", most recent first.
 2. Search by number, name, phone, email, service or professional; filter by column from the filter button
-   of the bar; sort. A long name ends in "…" inside its column; the day of the appointment and when it was booked
+   of the bar; sort. A long name breaks between words inside its column; the day of the appointment and when it was booked
    read whole, and if they do not fit the least important column goes first, read when the row opens. Whoever
    does not see the customers' contact details searches and filters without the phone or the email: they find
    nobody.

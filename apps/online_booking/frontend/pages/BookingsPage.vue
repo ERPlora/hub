@@ -288,12 +288,6 @@ async function confirmDelete(): Promise<void> {
   max-width: 100%;
   min-width: 0;
 }
-/* A long name ends in «…» inside its column instead of being cut off mid-letter. */
-.ob-customer span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .ob-customer small {
   font-size: 0.75rem;
   opacity: 0.7;

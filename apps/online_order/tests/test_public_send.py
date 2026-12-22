@@ -73,6 +73,36 @@ def test_a_control_byte_a_customer_types_into_a_note_is_stripped_before_it_is_sa
     assert "\n" in saved, "the line break the chit uses survives"
 
 
+@pytest.mark.parametrize(
+    ("typed", "saved"),
+    [
+        ("Sin\tsal", "Sin sal"),
+        ("Sin\rsal", "Sin sal"),
+        ("Sin\x0bsal", "Sin sal"),
+        ("Sin\x0csal", "Sin sal"),
+        ("Sin\x85sal", "Sin sal"),
+        ("Sin sal\r\nMuy hecho", "Sin sal\nMuy hecho"),
+        ("Sin sal\nMuy hecho", "Sin sal\nMuy hecho"),
+        ("Sin\x9bsal", "Sinsal"),
+        ("Jamón y piñones, ¡sin azúcar! 🌶️👩‍🍳", "Jamón y piñones, ¡sin azúcar! 🌶️👩‍🍳"),
+    ],
+    ids=[
+        "tab",
+        "carriage return",
+        "vertical tab",
+        "form feed",
+        "next line",
+        "windows line break",
+        "line feed",
+        "c1 command",
+        "accents and emoji",
+    ],
+)
+def test_a_note_keeps_its_words_apart_and_its_letters_as_typed(table_code, dishes, typed, saved):
+    send(table_code, dish(dishes["croquettes"], notes=typed))
+    assert Order.objects.get().lines.get().notes == saved
+
+
 def test_its_event_goes_to_the_outbox_naming_the_order_and_its_table(table_code, dishes):
     OutboxEvent.objects.all().delete()
     sent = send(table_code, dish(dishes["cola"]))

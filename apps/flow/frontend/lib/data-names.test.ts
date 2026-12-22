@@ -7,7 +7,7 @@ import { phrasingIn } from '../__tests__/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import { dataChoices, NOTIFY_OPERATION } from './document';
-import { pathLabel } from './phrasing';
+import { fieldLabel, pathLabel } from './phrasing';
 
 const MESSAGE = { name: NOTIFY_OPERATION, kind: 'command', app: 'whatsapp_inbox', app_name: 'WhatsApp inbox', description: '', fields: [], outputs: ['id', 'origin', 'source', 'status', 'error_code'] };
 const CATALOG = { events: [], actions: [MESSAGE] } as unknown as CatalogOut;
@@ -33,6 +33,12 @@ describe('the names of «Which data?» (hub#3384)', () => {
       expect(said.length).toBeGreaterThan(2);
       expect(said.filter((name, at) => said.indexOf(name) !== at), language).toEqual([]);
     }
+  });
+
+  it('a comp of a sale is a «comp», as Sales calls it', () => {
+    const said = (language: 'en' | 'es') => ['is_gift', 'gift_reason', 'gift_total'].map((name) => fieldLabel(name, phrasingIn(language)));
+    expect(said('en')).toEqual(['Is comp', 'Comp reason', 'Comp total']);
+    expect(said('es')).toEqual(['Es invitación', 'Motivo de la invitación', 'Total invitado']);
   });
 
   it('who wrote a WhatsApp message and where it came from go by a name each', () => {

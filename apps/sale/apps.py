@@ -40,7 +40,7 @@ class SaleConfig(LiveAppConfig):
         "Sales & POS is the business's cash register. Build the check by tapping articles or typing an "
         "open price by section, add notes, discounts and comps, park it and pick it up again, charge "
         "it whole or in parts, in cash with change, by card or split between several methods, as a "
-        "ticket or a full invoice. Every sale gets its number of the day and its VAT line by line, is "
+        "receipt or a full invoice. Every sale gets its number of the day and its VAT line by line, is "
         "never edited, and is corrected by voiding it or refunding it, whole or in part. Inventory "
         "lowers the stock and Customers adds the purchase on their own."
     )

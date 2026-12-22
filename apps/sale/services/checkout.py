@@ -47,10 +47,10 @@ from base.business import business_zone
 
 CUSTOMER_REQUIRED = _("This business requires a customer on every sale.")
 INVOICE_RECIPIENT = _(
-    "An invoice needs the customer's name, tax ID and address. Fill them in or charge it as a ticket."
+    "An invoice needs the customer's name, tax ID and address. Fill them in or charge it as a receipt."
 )
 TICKET_OVER_LIMIT = _(
-    "Above %(limit)s this sale cannot be a ticket: charge it as an invoice with the customer's details."
+    "Above %(limit)s this sale cannot be a receipt: charge it as an invoice with the customer's details."
 )
 CHECKOUT_IN_PROGRESS = _(
     "This charge is already being recorded. Check it in Sales before charging again."

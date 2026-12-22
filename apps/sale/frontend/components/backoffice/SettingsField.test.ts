@@ -1,5 +1,5 @@
 // One row of the till settings (SALE-F34), as the old generated settings screen painted it: the setting's
-// name and its explanation, and its control — a switch, a whole number, «Ticket» or «Invoice» (translated:
+// name and its explanation, and its control — a switch, a whole number, «Receipt» or «Invoice» (translated:
 // the old screen showed the raw `ticket`/`invoice`), a text or a multi-line text in an outlined md box.
 // Blocked, nothing can be changed; a refusal of the server is said at the field.
 import { describe, expect, it } from 'vitest';
@@ -60,11 +60,11 @@ describe('SettingsField', () => {
     expect(s.wrapper.emitted('update:value')?.at(-1)).toEqual(['5,5']);
   });
 
-  it('the default document: «Ticket» or «Invoice», translated', async () => {
+  it('the default document: «Receipt» or «Invoice», translated', async () => {
     const s = await setup('default_document_type', { value: 'invoice' });
     expect([s.control().tagName, s.control().value, s.control().interface]).toEqual(['ION-SELECT', 'invoice', 'popover']);
     expect(s.wrapper.findAll('ion-select-option').map((o) => [(o.element as HTMLElement & { value?: string }).value, o.element.textContent?.trim()])).toEqual([
-      ['ticket', 'Ticket'],
+      ['ticket', 'Receipt'],
       ['invoice', 'Invoice'],
     ]);
     await ionValue(s.control(), 'ticket');

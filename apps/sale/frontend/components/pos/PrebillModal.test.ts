@@ -84,6 +84,12 @@ describe('PrebillModal', () => {
     expect(m.find('pos-prebill-loading').exists()).toBe(true);
   });
 
+  it('names a comp as the printed bill and the receipt do: «(On the house)»', async () => {
+    const m = await setup();
+    await m.result('sale.checkout.preview', VALUED);
+    expect(plain(m.find('pos-prebill-paper').findAll('.pos-bill__line')[1].text())).toContain('Wine (On the house)');
+  });
+
   it('paints the paper: business, «Bill», title, date, lines with notes and comps, discount, VAT and total', async () => {
     const m = await setup({ customerName: 'Lucía' }, 'es');
     await m.result('sale.checkout.preview', VALUED);
@@ -96,7 +102,7 @@ describe('PrebillModal', () => {
     expect(paper.find('.pos-bill__date').text()).toBe(formatDateTime(new Date(), 'es'));
     expect(paper.find('.pos-bill__customer').text()).toBe('Cliente: Lucía');
     const rows = paper.findAll('.pos-bill__line').map((row) => row.findAll(':scope > span').map((part) => plain(part.text())).join(' '));
-    expect(rows).toEqual(['Steak 2 × 15,00 € 30,00 € Rare', 'Wine (invitación) 1 × 1,50 € 0,00 €']);
+    expect(rows).toEqual(['Steak 2 × 15,00 € 30,00 € Rare', 'Wine (Invitación) 1 × 1,50 € 0,00 €']);
     expect(plain(paper.find('.pos-bill__discount').text())).toContain('−3,00 €');
     const tax = paper.find('.pos-bill__tax');
     expect([tax.find('dt'), ...tax.findAll('dd span')].map((part) => plain(part.text()))).toEqual(['IVA 10 %', '24,55 €', '2,45 €']);
