@@ -9,11 +9,13 @@
 //   past its content by any fraction of a pixel, so the 2 px do not apply), or its line clamp cuts the lines, and
 //   nothing gives the text whole: no `title` around it that holds it, and it is not the value an
 //   `ion-select` shows (opening it shows the options whole). Inside what a screen must show whole (`whole`, such as
-//   an appointment of the agenda) and in a table's figure or day, a title does not make it whole: a tablet shows none,
-//   so the person has to read it there. Nor does it for a table's text while the table's other columns are wider than
-//   their content by what it misses (the table gives a column what another does not use), nor for the bar's title of
-//   a screen beside buttons with words (the bar folds them into «⋮» to give it their room); beside icons alone, a
-//   title past its two lines ends in «…» as the market's bars end it.
+//   an appointment of the agenda) and in a table, a title does not make it whole: a tablet shows none, so the person
+//   has to read it there (a table shows a text whole or puts its column under the row, where it reads whole). Only a
+//   table's text longer than a column grows (20 rem), a description or a message, reads by its title, as a mail list
+//   shortens its preview, and not while the table's other columns are wider than their content by what it misses
+//   (the table gives a column what another does not use). Nor does a title make whole the bar's title of a screen
+//   beside buttons with words (the bar folds them into «⋮» to give it their room); beside icons alone, a title past its
+//   two lines ends in «…» as the market's bars end it.
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
@@ -196,9 +198,11 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     const dotsX = own && cs.textOverflow === 'ellipsis' && !/flex|grid/.test(cs.display);
     return (!cut.x || dotsX) && (!cut.y || clamps(cs));
   };
-  /** A table's figure or day: the table gives it room or a shorter form, and a tablet shows no title. */
-  const tableKeeps = '.data-table__cell--whole, .data-table__cell--date';
-  const shownThere = whole ? `${whole}, ${tableKeeps}` : tableKeeps;
+  /** The widest a table's column grows: a text longer than it, a description or a message, the table shortens. */
+  const columnMaxPx = 20 * parseFloat(style(document.documentElement).fontSize);
+  /** Whether `rects` are a table's text that its column shows whole, or puts under the row: one up to its widest. */
+  const tableShows = (node: Text, rects: DOMRect[]): boolean =>
+    !!node.parentElement?.closest('tr > [data-column]') && Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left)) <= columnMaxPx;
   /** Whether `node` is the bar's title beside a button that shows words at the end of the bar, out of its «⋮»: letters
    *  painted on it, not its name for screen readers nor a count such as the bell's. */
   const besideWords = (node: Text): boolean => {
@@ -210,9 +214,9 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
   };
   const textsOf = (root: Node): Text[] => (root instanceof Text ? [root] : [...root.childNodes].flatMap(textsOf));
   /** Whether a text that ends in «…» is given whole: a title around it, or it is the value an ion-select shows. Never
-   *  what must show whole there, nor the bar's title beside buttons with words. */
-  const readable = (node: Text, text: string): boolean => {
-    if (node.parentElement?.closest(shownThere) || besideWords(node)) return false;
+   *  what must show whole there, a table's text its column shows whole, nor the bar's title beside buttons with words. */
+  const readable = (node: Text, text: string, rects: DOMRect[]): boolean => {
+    if ((whole && node.parentElement?.closest(whole)) || tableShows(node, rects) || besideWords(node)) return false;
     for (let el = above(node); el; el = above(el)) {
       if (words(el.getAttribute('title') ?? '').includes(text)) return true;
       const part = el.getAttribute('part') ?? '';
@@ -267,7 +271,7 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     if (!cut) return;
     const text = words(node.textContent ?? '');
     const dots = shortened(node, cut);
-    if (dots && readable(node, text) && !tableCouldShow(node, rects, cut.box)) return;
+    if (dots && readable(node, text, rects) && !tableCouldShow(node, rects, cut.box)) return;
     note({ kind: dots ? 'ellipsis' : 'cut', box: pathOf(cut.box), text });
   };
   const measureSplit = (node: Text, range: Range): void => {

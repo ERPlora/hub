@@ -1,7 +1,7 @@
 // SALE-F04 steps 2–4: the recipient of an invoice — «Name or company name», «Country», «Tax ID»,
 // «Address» and, only outside Spain, «Kind of document» (EU → «EU VAT number», elsewhere → «Tax ID of
 // their country»). Amber while something is missing, with what is asked and why («An invoice needs the
-// customer's details», or «This sale cannot be a ticket» over the limit); green once complete: «This
+// customer's details», or «This sale cannot be a receipt» over the limit); green once complete: «This
 // sale goes out as a complete invoice». Outlined boxes (mode md, so they paint in iOS mode too).
 import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
@@ -58,10 +58,10 @@ describe('RecipientForm', () => {
     expect(s.box().findComponent(HubIcon).props('name')).toBe('ion:alert-circle-outline');
   });
 
-  it('over the ticket limit, says this sale cannot be a ticket, with the limit', async () => {
+  it('over the receipt limit, says this sale cannot be a receipt, with the limit', async () => {
     const s = await setup({ reason: 'limit' });
     expect(s.heading()).toEqual([
-      'This sale cannot be a ticket',
+      'This sale cannot be a receipt',
       "Over €3,000.00 the law requires a complete invoice. Fill in the customer's details and charge as usual.",
     ]);
     expect(s.box().attributes('data-reason')).toBe('limit');
@@ -73,7 +73,7 @@ describe('RecipientForm', () => {
     expect(s.value()).toEqual(FULL);
     expect(s.heading()).toEqual([
       'This sale goes out as a complete invoice',
-      'The customer is identified, so the document is a full invoice instead of a ticket.',
+      'The customer is identified, so the document is a full invoice instead of a receipt.',
     ]);
     expect(s.box().attributes('data-done')).toBe('true');
     expect(s.box().findComponent(HubIcon).props('name')).toBe('ion:receipt-outline');

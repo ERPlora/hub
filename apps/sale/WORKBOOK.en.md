@@ -315,7 +315,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F01 | Sell and charge in cash | common | done |
 | SALE-F02 | Charge by card or another method with no change | common | done |
 | SALE-F03 | Split the payment across several payment methods | common | done |
-| SALE-F04 | Choose ticket or invoice and the customer's details | common | done |
+| SALE-F04 | Choose receipt or invoice and the customer's details | common | done |
 | SALE-F05 | Charge when the business requires a customer | common | done |
 | SALE-F06 | Recover a charge left without an answer | common | done |
 | SALE-F07 | The POS warns of what cannot be sold today | common | done |
@@ -460,7 +460,7 @@ already been charged of it and all that is left), because the law adds up the pa
 into: on a check of €1,000 or more no partial payment can carry cash.
 Involved: CASH_REGISTER-F13
 
-### SALE-F04 Choose ticket or invoice and the customer's details
+### SALE-F04 Choose receipt or invoice and the customer's details
 <!-- from WORKBOOK.md sha256:da588f275c55 -->
 Status: done
 Vertical: common
@@ -473,7 +473,7 @@ Steps:
    already filled in if there is an assigned customer. Outside Spain it also asks for the "Kind of
    document" (EU VAT number, Tax ID of their country, Passport, Other document).
 3. If the amount goes over the simplified invoice's limit (€3,000 in Spain), there is no "Receipt"
-   button: "This sale cannot be a ticket" shows, with the same details.
+   button: "This sale cannot be a receipt" shows, with the same details.
 4. With the three details in, "This sale goes out as a complete invoice" is read and it is charged as
    always.
 In: the assigned customer (Customers).
@@ -485,10 +485,10 @@ of a record with a company is the **company's** ("Estudio Ana SL", the company n
 CIF), not the person's; the POS keeps showing the person.
 If it fails: without the three details the button says "Enter the customer's details", and an invoice
 without them is not charged: "An invoice needs the customer's name, tax ID and address. Fill them in or
-charge it as a ticket.". A Spanish NIF, NIE or CIF that does not add up shows under its box ("That tax
+charge it as a receipt.". A Spanish NIF, NIE or CIF that does not add up shows under its box ("That tax
 ID is not valid.") and the button says "Check the tax ID"; outside Spain, with no document type, "Say
-what kind of document a foreign tax ID is…". A ticket above the limit is not charged: "Above €3,000.00
-this sale cannot be a ticket: charge it as an invoice with the customer's details.". The country goes
+what kind of document a foreign tax ID is…". A receipt above the limit is not charged: "Above €3,000.00
+this sale cannot be a receipt: charge it as an invoice with the customer's details.". The country goes
 with its two-letter code ("GB", not "UK"); another is refused with "Enter the country's ISO code, e.g.
 ES, FR or GB.", also the one an old record brings. If Invoicing refuses the customer's details, nothing
 is charged: they are corrected and the sale is charged again.
@@ -1012,7 +1012,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:c0843b1389a7 -->
+<!-- from WORKBOOK.md sha256:6de081853799 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1025,7 +1025,7 @@ Steps:
    notes, discounts, the VAT breakdown, the total and the title, and the notice "Bill — this is not an
    invoice. The fiscal receipt is issued on payment.". With a discount on the check, the "Discount" row
    says what it takes off (the same amount as the check's footer): with prices including VAT, the lines
-   minus the discount give the total.
+   minus the discount give the total. A comped line carries "(On the house)" after its name, as on the receipt.
 3. Press the printer at the top: with **Printing** and an active ticket printer, the bill comes out on
    it, with each line's note under it, as on the receipt (on a delivery order, the delivery's: the address and the
    phone), and with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
@@ -1478,7 +1478,7 @@ Steps:
 2. Change what you need: "Allow cash", "Allow card", "Allow bank transfer", "Show products in the till",
    "Show services in the till", "Require a customer on every sale", "Allow discounts", "Largest discount
    a cashier may give alone, per discount (%)", "Allow parked tickets", "Prices include VAT", "Issue an
-   invoice when the customer has a tax ID", "Default document" ("Ticket" or "Invoice"), "Receipt header"
+   invoice when the customer has a tax ID", "Default document" ("Receipt" or "Invoice"), "Receipt header"
    (added under the issuer's name, tax ID and address; without an issuer yet, the first line is the name
    and the rest the address), "Receipt footer", "Footer image (URL)", "Promotional QR URL", "Promotional QR
    text", "Send the receipt by email" and "Share the receipt". These last two start off: turned on, the
