@@ -648,7 +648,7 @@ the step of the product (…)." and the line stays as it was. There is no scale 
 Involved: INVENTORY-F26
 
 ### SALE-F11 Choose an article's modifiers
-<!-- from WORKBOOK.md sha256:be88711da2b4 -->
+<!-- from WORKBOOK.md sha256:59349246b7c6 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -665,7 +665,7 @@ Steps:
    choose another."; an option that can be repeated carries its counter ("× 2") and its "−".
 4. Press "Add · €9.50": the line goes in with its modifiers under the name and its price already added
    up. While a required group is not complete, the button says "Choose an option to continue" and tapping
-   it points to that group.
+   it scrolls the sheet to that group and points to it.
 5. Charge as always: the line charges what it was worth when ordered even if the modifier
    changes or is deleted later. A modifier with another VAT rate (the soft drink of the kids' menu, at
    21 % next to the burger at 10 %) shows on the ticket as its own line under the dish ("+ Soft drink"),
@@ -683,7 +683,7 @@ again in a few seconds.", and nothing goes in either.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
-<!-- from WORKBOOK.md sha256:e1016f7429f5 -->
+<!-- from WORKBOOK.md sha256:8af21e56aa54 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -696,10 +696,10 @@ Steps:
 3. Choose: in a single-choice course, tapping another changes it; in one with a ceiling, on reaching it
    the next tap says "«Coffee» is full: take one out to choose another."; a choice that can be repeated
    carries its counter and its "−".
-4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it points to that
-   course; when each required course is complete, it says "Add · €14.00" with the set price plus the
-   extra charges. Press it: the menu goes into the check as one line, with its courses under the name.
-   Each menu is a line of its own; its quantity changes by whole units.
+4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it scrolls the
+   sheet to that course and points to it; when each required course is complete, it says "Add · €14.00"
+   with the set price plus the extra charges. Press it: the menu goes into the check as one line, with
+   its courses under the name. Each menu is a line of its own; its quantity changes by whole units.
 5. Charge as always: the menu charges the amount it had when ordered even if its price goes
    up later, a dish sells out or the menu is withdrawn (also with Menus and combos turned off: it charges
    what it froze). "Eat in" shows on one line at the menu's VAT; "Take away" with dishes of different
@@ -1723,7 +1723,7 @@ kitchen; it never writes it in the note.
 Involved: SALE-F13, SALE-F20, SALE-F40, INVENTORY-F35, KITCHEN-F32, CUSTOMER-F32
 
 ### SALE-F42 Choose the modifiers of a dish in a menu
-<!-- from WORKBOOK.md sha256:cfed39ae3cca -->
+<!-- from WORKBOOK.md sha256:d67d48ddd1eb -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1737,8 +1737,8 @@ Steps:
 2. Choose the options. Removing the dish, or changing it for another in a single-choice course, removes its
    options. A choice that is repeated (two coffees) carries the same options each time.
 3. While a required group of a chosen dish is not complete, the button says what is missing ("Choose 1 in «Meat
-   doneness»") and tapping it points to that group. With everything complete, "Add · €16.50" adds to the set price
-   the menu's extra charges and those of the chosen options.
+   doneness»") and tapping it scrolls the sheet to that group and points to it. With everything complete, "Add ·
+   €16.50" adds to the set price the menu's extra charges and those of the chosen options.
 4. Press it: the menu goes into the check with its dishes under it and, beside each dish, its options ("Entrecôte
    (Rare, Cheese)").
 5. Send to the kitchen: each dish carries its options under it, on the screen and on paper, like a dish on its own.
