@@ -50,8 +50,11 @@ ERPlora no inventa flujos: adopta los que el mercado ya probó.
   lista de cuentas cerradas con su importe (Toast y Lightspeed).
 - **Una mesa con su cuenta abierta no se libera a mano**: se cobra, se pasa a otra mesa o se elimina
   la cuenta (Toast, Square, Lightspeed y Odoo).
-- **Sentar en una mesa reservada está permitido y gasta la reserva; superar el aforo avisa pero no
-  impide.**
+- **Sentar en una mesa reservada está permitido; superar el aforo avisa pero no impide.** Se sienta la
+  reserva, no la mesa: al tocar una mesa Reservada se elige su reserva o un grupo sin reserva, y la reserva
+  elegida queda Sentada; sentar una reserva no abre otra cuenta si su mesa ya tiene la suya
+  ([SevenRooms](https://squareup.com/help/us/en/article/8270-sevenrooms-and-square-for-restaurants),
+  [Square](https://squareup.com/help/us/en/article/6427), OpenTable, TheFork Manager).
 - **La mesa reservada se pinta Reservada solo cerca de la hora de su reserva** (decisión de mercado).
   Antes de eso la mesa sigue Disponible y enseña la próxima reserva
   con su hora. Así lo hacen:
@@ -531,22 +534,22 @@ Actor: empleado, responsable, asistente
 Pantalla: Plano de sala (Servicio); asistente
 Pasos:
 1. En **Plano de sala → Servicio**, toca una mesa Disponible o Reservada (o una Ocupada solo por un pedido desde su
-   QR que espera, sin cuenta). Se pregunta «Comensales en
-   la mesa N», con el aforo (o los comensales de la reserva) ya puesto.
+   QR que espera, sin cuenta); en una Reservada por una reserva, antes se dice de quién es el grupo (TABLE-F28).
+   Se pregunta «Comensales en la mesa N», con el aforo (o los comensales de la reserva) ya puesto.
 2. Toca un atajo del 1 al 8 (sienta de un toque) o ajusta con «−» y «+» y pulsa «Sentar N». Más que el
    aforo avisa «Supera el aforo de la mesa (4)» y deja sentar. Con el ajuste de comensales apagado,
    «Sentar» sienta con el aforo.
-3. Si quieres, antes de sentar «Asignar cliente» le pone la ficha a la cuenta. En una Reservada, si no
-   eliges ninguna, la cuenta lleva el cliente de la reserva.
+3. Si quieres, antes de sentar «Asignar cliente» le pone la ficha a la cuenta. Si el grupo es de una
+   reserva y no eliges ninguna, la cuenta lleva el cliente de la reserva.
 4. La mesa pasa a Ocupada y en Ventas nace su cuenta abierta con el título «Mesa N» (la ve **Cuentas
    abiertas** del TPV). Quien sienta es el camarero de la cuenta: su nombre o, si no tiene ninguno, lo que
    va antes de la @ de su correo, nunca el correo entero.
 5. Con el asistente: «sienta a tres en la mesa 4» (con su zona si el número se repite).
-Entra: la mesa y los comensales; en una Reservada, los comensales y el cliente de la reserva.
+Entra: la mesa y los comensales; si el grupo es de una reserva, sus comensales y su cliente.
 Sale: la cuenta de mesa abierta con sus comensales, la hora y el camarero (avisa:
 `table.session.opened`); su cuenta en Ventas (avisa: `sale.order.opened`), con su cliente si lo hay
-(avisa: `customer.order.linked`); las reservas retenidas en esa mesa que ya estaban Reservadas, gastadas
-(TABLE-F28; desde Reservas, solo la de esa reserva).
+(avisa: `customer.order.linked`); las retenciones que ya pintaban la mesa Reservada, gastadas según de quién
+es el grupo (TABLE-F28).
 Si falla: si otro dispositivo la acaba de ocupar, «Otro dispositivo acaba de ocupar esa mesa. Se ha
 actualizado el plano.» y la mesa no se sienta. **Dos camareros que sientan la misma mesa a la vez
 dejan una sola cuenta**: el segundo recibe ese mismo aviso. Una mesa bloqueada, desactivada o borrada
@@ -868,25 +871,32 @@ Estado: hecho
 Actor: empleado, responsable
 Pantalla: Plano de sala (Servicio)
 Pasos:
-1. Llega el grupo de la reserva: la mesa está Reservada. Tócala; la pregunta de comensales viene con
-   los de la reserva. Pulsa «Sentar N», como al sentar a cualquier grupo.
-2. La mesa pasa a Ocupada, su cuenta lleva el cliente de la reserva (o el que se elija antes con
-   «Asignar cliente»), igual que al sentarla desde Reservas, y la reserva se da por sentada: la mesa ya
-   no vuelve a salir Reservada por ella. Pasar o dividir una cuenta a esa mesa, o volver a sentar allí
-   una aparcada, también la da por sentada.
-3. Sentar a otro grupo en esa mesa horas antes de la reserva (la mesa aún Disponible) **no** da por
-   sentada la reserva de la noche.
-4. Si se sienta desde Reservas («Sentar» en la reserva), solo cuenta esa reserva: con Ana a las 19:00 y
-   Bea a las 21:00 en la mesa 5, sentar a Ana a las 20:10 deja viva la de Bea, y cuando Ana se va la mesa
-   vuelve a salir Reservada para Bea. Si Reservas sienta a un grupo más de una hora antes de su reserva,
-   la mesa no vuelve a salir Reservada para quien ya se sentó. Desde el plano no se sabe de qué reserva
-   es el grupo, y se dan por sentadas todas las que ya tenían la mesa Reservada.
-Entra: la mesa Reservada (y, desde Reservas, la reserva que se sienta, RESERVATION-F11).
-Sale: la cuenta con el cliente de la reserva; las retenciones que la pintaban Reservada (desde Reservas,
-solo la suya), gastadas y sin nombre; una retención que aún no pintaba la mesa, soltada al sentar desde
-Reservas.
+1. Llega un grupo y la mesa está Reservada. Tócala: primero se pregunta «¿De quién es el grupo?», con un
+   botón por cada reserva que pinta la mesa en ese momento (su nombre, su hora y sus comensales) y otro
+   «Sin reserva».
+2. Elige su reserva: la pregunta de comensales viene con los de esa reserva y la cuenta lleva su cliente (o
+   el que se elija antes con «Asignar cliente»). Pulsa «Sentar N», como al sentar a cualquier grupo;
+   «Atrás» vuelve a la pregunta.
+3. La mesa pasa a Ocupada, se gasta la retención de esa reserva, solo la suya, y la reserva pasa a Sentada
+   con la cuenta de la mesa, igual que al sentarla desde Reservas (en Reservas se ve en unos segundos). Las
+   demás siguen esperando: con Ana a las 19:00 y Bea a las 21:00 en la mesa 5, sentar a Bea a las 20:50
+   deja la de Ana Confirmada, con la mesa retenida hasta que acaba su hora.
+4. «Sin reserva» sienta al grupo sin tocar ninguna reserva: no lleva sus comensales ni su cliente, y cuando
+   el grupo se va la mesa vuelve a salir Reservada para quien la reservó, que se sienta después con su
+   propia cuenta. Lo apartado a mano (TABLE-F30) se gasta igual, sea cual sea el grupo.
+5. Desde Reservas («Sentar» en la reserva) también cuenta solo esa reserva; si Reservas sienta a un grupo
+   más de una hora antes de su reserva, la mesa no vuelve a salir Reservada para quien ya se sentó.
+6. Sentar a otro grupo en esa mesa horas antes de la reserva (la mesa aún Disponible) **no** toca la
+   reserva de la noche.
+7. Pasar o dividir una cuenta a una mesa Reservada, volver a sentar allí una aparcada, o sentarla por el
+   asistente o la API sin decir de quién es el grupo gasta todas las retenciones que ya la pintaban.
+Entra: la mesa Reservada y de quién es el grupo (desde Reservas, la reserva que se sienta, RESERVATION-F11).
+Sale: la cuenta con el cliente de la reserva; la retención de la reserva elegida, gastada y sin nombre, y la
+reserva Sentada con esa cuenta (Reservas la marca al recibir `table.session.opened` con su reserva); con «Sin
+reserva», ninguna retención de una reserva gastada; una retención que aún no pintaba la mesa, soltada al sentar
+desde Reservas.
 Si falla: los mismos avisos que al sentar a un grupo en una mesa libre o reservada.
-Implicados: RESERVATION-F11, TABLE-F10, TABLE-F25
+Implicados: RESERVATION-F11, TABLE-F10, TABLE-F25, TABLE-F30
 
 ### TABLE-F29 Caducar las retenciones vencidas
 Estado: hecho
@@ -1077,7 +1087,7 @@ a Ventas), `table.hold.expire` (tarea programada), `table.hold.sync_reservation`
 | `table.zone.created`, `.updated`, `.deleted` | Crear, cambiar o borrar una zona | `id` |
 | `table.table.created`, `.updated`, `.deleted` | Crear (también de golpe), cambiar, mover o borrar una mesa | `id` (`ids` de golpe) |
 | `table.table.held`, `table.table.hold_released` | Retener o soltar una mesa (también al caducar) u olvidar el nombre de una clienta borrada | `table_id`, `source`, `source_ref` |
-| `table.session.opened` | Sentar | `id`, `table_id`, `order_id`, `guests_count` |
+| `table.session.opened` | Sentar | `id`, `table_id`, `order_id`, `guests_count`, `reservation_id` (la reserva del grupo; vacío sin decirla) |
 | `table.session.closed` | Cerrar a mano o por Ventas | `id`, `table_id`, `order_id` |
 | `table.session.transferred` | Transferir | `id` (la nueva), `from_id`, `from_table_id`, `table_id`, `order_id` |
 | `table.session.merged` | Fusionar | `id`, `into_id`, `table_id`, `order_id` |
@@ -1199,13 +1209,16 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   hay «liberar si no le queda otra cuenta» ni repaso que repinte, y una reserva vencida deja de pintar
   en el acto (el defecto de 1–2 horas de TABLES-F29 desaparece).
 - **Sentar gasta las retenciones que ya pintan la mesa** (TABLE-F28): `table.session.open` con
-  `reservation_id` (opcional; lo manda Reservas al sentar una reserva) gasta solo la retención de esa
-  reserva (`source = "reservation"`, `source_ref` = su id) y toma de ella los comensales si no vienen y,
-  en una cuenta nueva sin cliente elegido, su cliente (`Hold.customer_id`, con `customer.order.link`);
-  sin él (el plano, el TPV), todas las que ya entraron en su ventana. Trasladar, dividir y volver a
-  sentar no dicen reserva: gastan todas. Una reserva sentada más de una hora antes de su hora no gasta
-  nada (su retención aún no pinta la mesa): Reservas la suelta tras sentarla, con `table.hold.release`
-  en la misma operación (`apps/reservation/services.py`, el `seat` de RESERVATION-F11).
+  `reservation_id` (opcional; lo mandan Reservas al sentar una reserva y el plano al elegirla) gasta solo
+  la retención de esa reserva (`source = "reservation"`, `source_ref` = su id) y toma de ella los comensales
+  si no vienen y, en una cuenta nueva sin cliente elegido, su cliente (`Hold.customer_id`, con
+  `customer.order.link`); con `walk_in` (el plano, «Sin reserva»), ninguna de una reserva, solo las
+  apartadas a mano; sin ninguno de los dos (el TPV, el asistente sin decirlo), todas las que ya entraron en
+  su ventana. Trasladar, dividir y volver a sentar no dicen reserva: gastan todas. La fila de cada mesa del
+  plano trae `reservations`, las reservas que la pintan Reservada en ese momento, para preguntar de quién es
+  el grupo. Una reserva sentada más de una hora antes de su hora no gasta nada (su retención aún no pinta
+  la mesa): Reservas la suelta tras sentarla, con `table.hold.release` en la misma operación
+  (`apps/reservation/services.py`, el `seat` de RESERVATION-F11).
 - **Relay del outbox** (`base/relay.py`, en el worker): entrega a `events.REACTIONS`
   lo de Ventas (`sale.order.completed`/`voided` → `table.session.close_by_order`) y lo de Clientes
   (`customer.customer.erased` → `table.hold.forget_customer`, que anota `table.table.held` por retención
