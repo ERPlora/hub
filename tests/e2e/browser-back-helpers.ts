@@ -1,6 +1,7 @@
 // The browser's own Back (Chrome's on an Android tablet or a phone), in the browser, with no installed app (BASE-F05).
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { openInside } from './router';
 import { A } from './stack';
@@ -18,4 +19,14 @@ export async function fromHome(page: Page, path: string): Promise<void> {
   await openInside(page, path);
   await expect(page).toHaveURL(new RegExp(`^${A}${path}`));
   await untilStill(page);
+}
+
+/** The owner signs in once before the file's first test, and the session is kept for the sweep of its screens. */
+export function ownerSignedInForTheFile(): void {
+  test.beforeAll(async ({ browser }) => {
+    const page = await browser.newPage();
+    await login(page, A);
+    await saveSessionForTheSweep(page.context());
+    await page.close();
+  });
 }

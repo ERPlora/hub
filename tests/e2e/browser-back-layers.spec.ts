@@ -5,11 +5,11 @@
 // drawer open: it is the page's own step, not the browser's button. Nothing is written.
 import { expect, type Page, test } from '@playwright/test';
 
-import { browserBack, fromHome } from './browser-back-helpers';
+import { browserBack, fromHome, ownerSignedInForTheFile } from './browser-back-helpers';
 import { capture } from './captures';
 import { openFilters } from './list-tools-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
-import { login, saveSessionForTheSweep } from './login';
+import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { openInside } from './router';
 import { openTillCart } from './sale-helpers';
@@ -39,12 +39,7 @@ async function backOnTheAgenda(page: Page): Promise<void> {
   await expect(till(page)).toHaveCount(0);
 }
 
-test.beforeAll(async ({ browser }) => {
-  const page = await browser.newPage();
-  await login(page, A);
-  await saveSessionForTheSweep(page.context());
-  await page.close();
-});
+ownerSignedInForTheFile();
 
 test.describe('on a phone', () => {
   test.use({ viewport: PHONE, hasTouch: true });

@@ -6,11 +6,11 @@
 // (`modal=record`) takes that step away when it closes.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { browserBack, fromHome } from './browser-back-helpers';
+import { browserBack, fromHome, ownerSignedInForTheFile } from './browser-back-helpers';
 import { capture } from './captures';
 import { presentedDialog } from './inventory-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
-import { login, saveSessionForTheSweep } from './login';
+import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { openInside } from './router';
 import { A } from './stack';
@@ -53,12 +53,7 @@ async function backAsksThenDiscards(page: Page, { form, change, value, url, shot
   await noQuestion(page);
 }
 
-test.beforeAll(async ({ browser }) => {
-  const page = await browser.newPage();
-  await login(page, A);
-  await saveSessionForTheSweep(page.context());
-  await page.close();
-});
+ownerSignedInForTheFile();
 
 for (const size of THREE_SIZES) {
   test(`SERVICE-F07 ${size.label}: Back over «New category» asks with something typed and closes it untouched, the screen stays`, async ({ page }) => {
