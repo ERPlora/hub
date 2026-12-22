@@ -296,13 +296,20 @@ class ReservationOut(Schema):
     cancelled_at: dt.datetime | None = Field(description="When it was cancelled.")
     no_show_at: dt.datetime | None = Field(description="When it was marked a no-show.")
     table_session_id: UUID | None = Field(
-        description="The check of Tables that seating it opened."
+        description="The check of Tables its party was seated with."
     )
     waitlist_entry_id: UUID | None = Field(
         description="The waitlist entry it was converted from."
     )
     created_at: dt.datetime = Field(description="When it was taken.")
     updated_at: dt.datetime = Field(description="When it last changed.")
+
+
+class ReservationSeatedOut(ReservationOut):
+    check_open: bool = Field(
+        description="Whether the party's check is open at the reservation's table; false without a table, or when the "
+        "party had already sat down from the floor plan and left."
+    )
 
 
 class ReservationDetailOut(ReservationOut):

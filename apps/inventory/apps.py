@@ -225,7 +225,7 @@ class InventoryConfig(LiveAppConfig):
             map={"value": "products_in_stock"},
             options={"format": "number", "tone": 6},
         ),
-        # The Panel's own page size: the five with less stock, the one with less first.
+        # Whether or not they are under their threshold: it warns before «Low-stock products» does.
         Widget(
             key="low_stock_products",
             title=_("Lowest-stock products"),
@@ -235,8 +235,8 @@ class InventoryConfig(LiveAppConfig):
             default=True,
             refresh_on=FIGURE_EVENTS,
             kind="bar-list",
-            operation="inventory.product.list_low_stock",
-            params={"limit": 5},
+            operation="inventory.product.list",
+            params={"tracks_stock": True, "is_active": True, "include_sold_out": True, "sort": "stock", "limit": 5},
             map={"label": "name", "value": "stock"},
             options={"valueFormat": "number"},
         ),

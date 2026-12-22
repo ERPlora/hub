@@ -106,6 +106,7 @@
       "save": "Save correction",
       "invalidClockIn": "Enter the clock-in date and time.",
       "invalidCorrection": "The clock-out must be after the clock-in.",
+      "halfClockOut": "Pick both the clock-out day and time, or clear them to leave the working day open.",
       "reasonRequired": "Write a reason of at least 3 characters.",
       "zoneUnread": "The business's time zone could not be read, so this correction cannot be saved yet. Reload the page to try again.",
       "corrected": "Working day corrected."

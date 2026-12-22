@@ -20,7 +20,7 @@ import {
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
@@ -29,12 +29,12 @@ import RuleEndModal from '../components/RuleEndModal.vue';
 import StatusSelect from '../components/StatusSelect.vue';
 import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
+import { useStatusFilter } from '../composables/useStatusFilter';
 import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
 import { formatPercent } from '../lib/format';
 import { categoryFilter } from '../lib/pickers';
 import { OPERATION_CLASSES, ruleName, TAX_TYPES } from '../lib/rules';
-import type { StatusFilter } from '../operations/fields';
 import type { RuleListIn, RuleOut } from '../operations/rules';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -47,7 +47,7 @@ const locale = useLocale();
 const client = useLiveClient();
 
 // ── The list ───────────────────────────────────────────────────────────────────────────────────
-const ruleStatus = ref<StatusFilter>('active');
+const ruleStatus = useStatusFilter();
 /** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 const table = useServerTable({
@@ -56,8 +56,8 @@ const table = useServerTable({
   sortForm: 'split',
   maxSearch: 120,
   filters: () => ({ ...filters.value, status: ruleStatus.value }),
+  narrowed: () => Object.keys(filters.value).length > 0 || ruleStatus.value !== 'active',
 });
-watch([filters, ruleStatus], ([now, state]) => table.restart({ narrowed: Object.keys(now).length > 0 || state !== 'active' }));
 
 const { data: result, status, error, refresh } = useLiveList('tax.rule.list', () => table.query.value as RuleListIn, () => table.windows.value);
 

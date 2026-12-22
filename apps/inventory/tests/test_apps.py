@@ -366,11 +366,11 @@ def test_the_homes_panels_are_the_old_modules_four():
             "low_stock_products",
             "bar-list",
             None,
-            "inventory.product.list_low_stock",
+            "inventory.product.list",
             "md",
             True,
             "inventory.view_product",
-            {"limit": 5},
+            {"tracks_stock": True, "is_active": True, "include_sold_out": True, "sort": "stock", "limit": 5},
             {"label": "name", "value": "stock"},
             {"valueFormat": "number"},
         ),
@@ -421,13 +421,13 @@ def test_the_panels_are_titled_in_english_and_in_spanish():
 
 def test_each_panel_is_refreshed_by_the_events_that_re_run_its_query():
     """Any stock movement and any product added, changed, deleted or restored, and the settings (which decide what tracks
-    stock): the same events that re-run the Panel."""
+    stock): each of them re-runs the panel's query, which may follow others besides."""
     panels = {panel.key: panel for panel in inventory().widgets}
     assert list(panels) == PANELS
     for key, panel in panels.items():
         assert list(panel.refresh_on) == [*PRODUCT_EVENTS, E.STOCK_CHANGED, E.CONFIG_UPDATED], key
         assert live_registry.is_subscribable(panel.operation), key
-        assert set(panel.refresh_on) == set(live_registry.subscribable[panel.operation]), key
+        assert set(panel.refresh_on) <= set(live_registry.subscribable[panel.operation]), key
 
 
 def test_the_hooks_icons_are_registered_in_the_shell():

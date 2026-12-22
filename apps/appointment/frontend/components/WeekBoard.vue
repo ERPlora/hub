@@ -9,7 +9,7 @@ import { computed } from 'vue';
 
 import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
-import { dayOf, formatShortDay, formatTime, timeOf } from '../lib/clock';
+import { dayOf, formatDayMonth, formatShortDay, formatTime, timeOf } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
 import type { LaneOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
@@ -50,6 +50,8 @@ const cells = computed(() => {
   }
   return out;
 });
+
+const bookLabel = (staff: string, day: string): string => t('appointment.grid.dayBook', { staff, day: formatDayMonth(day, locale.value) });
 
 const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row, props.now);
 
@@ -141,8 +143,8 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
               type="button"
               class="week-board__book"
               data-testid="appointment-week-book"
-              :aria-label="t('appointment.grid.slot', { staff: lane.name, time: formatShortDay(day, locale) })"
-              :title="t('appointment.grid.slot', { staff: lane.name, time: formatShortDay(day, locale) })"
+              :aria-label="bookLabel(lane.name, day)"
+              :title="bookLabel(lane.name, day)"
               @click="book(lane, day)"
             >
               <HubIcon name="ion:add-outline" />

@@ -7,7 +7,7 @@ export const CHECKOUT_SHEET = {
   default: {
     name: 'CheckoutSheet',
     props: { open: Boolean, orderId: String, lineIds: Array, orderVersion: Number, customer: Object, staffId: String },
-    emits: ['update:open', 'charged'],
+    emits: ['update:open', 'charged', 'done'],
     render: () => h('div', { 'data-testid': 'checkout-stub' }),
   },
 };

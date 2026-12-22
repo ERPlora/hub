@@ -99,6 +99,18 @@ export function itTellsTheCorrectedFieldApart(keys: readonly string[], open: Ope
   });
 }
 
+/** A window whose server judges several fields together: the reason said under the first of each pair goes when the
+ *  person changes the second, which the refusal does not name (`open` answers «Save» with the refusal it is given). */
+export function itLiftsAReasonAboutBoth(pairs: readonly (readonly [refused: string, changed: string])[], open: OpenRefused): void {
+  it.each(pairs)('what is said under %s goes when %s changes', async (refused, changed) => {
+    const window = await open('en', refusedWithTheSameWords([refused]));
+    await window.send();
+    expect(wordsOf(window.field(refused)), 'the reason, before anything changes').toBe(SAME_WORDS);
+    await correct(window, changed);
+    expect(wordsOf(window.field(refused)), `the reason, once "${changed}" changed`).toBe('');
+  });
+}
+
 /** A window's «Cancel»: FormModal's own, or the one of a footer the window paints itself (with «Delete» beside Cancel
  *  and Save), told by its testid `<window>-cancel`. */
 const CANCEL = '.ep-form-modal__cancel, .ep-form-modal__footer [data-testid$="-cancel"]';

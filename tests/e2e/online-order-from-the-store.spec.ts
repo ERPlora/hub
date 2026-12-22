@@ -138,5 +138,5 @@ test('ONLINE_ORDER-F09 to F16: a customer orders for pickup, another for deliver
   await fillDelivery(delivery, sheet, { name: 'Bea Ruiz', address: 'Calle Mayor 3, 2.º B', postalCode: '28001', time });
   await expect(sheet.locator('[data-testid=oo-order-delivery]')).toContainText('2,50');
   await delivery.locator('[data-testid=oo-order-sheet-submit]').last().click();
-  await accepted(delivery, /A domicilio · .*Bea Ruiz · \+34600222333 · Calle Mayor 3, 2\.º B · 28001/s);
+  await accepted(delivery, /A domicilio · .*Bea Ruiz · \+34 600 222 333 · Calle Mayor 3, 2\.º B · 28001/s);
 });

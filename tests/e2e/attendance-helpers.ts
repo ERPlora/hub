@@ -38,6 +38,12 @@ export function removeTagged(tag: string): void {
   );
 }
 
+/** The day `iso` falls on, on the clock of the business `a` (`YYYY-MM-DD`). */
+export function businessDay(iso: string): string {
+  const zone = psql("select timezone from base_hub where slug = 'a'") || 'Europe/Madrid';
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+}
+
 /** «Clock in» on the clock screen `view`: it says when, the status says since when and the day's timer runs. */
 export async function clockIn(view: Locator): Promise<void> {
   await view.locator('[data-testid=attendance-clock-in]').click();

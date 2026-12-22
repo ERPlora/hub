@@ -88,7 +88,8 @@ Se llega desde el menú de la app, «Registros». Una tabla de las jornadas del 
 Entrada, Salida, Pausas (min), Trabajado, Estado y Ubicación, con las acciones «Corregir» e «Historial» en
 cada fila, que nombran el día y la persona («Corregir: lun, 5 oct · Ana López»). Un empleado ve solo las suyas
 (sin la columna Persona, con «Historial»); el responsable ve las de todo el equipo, ordenables por fecha o por
-persona, con los filtros «Persona» (con buscador), «Mes» y «Estado», y encima de la tabla «Fichados ahora»:
+persona, con los filtros «Persona» (con buscador), «Mes» y «Estado», que van en la dirección como la búsqueda (al
+recargar, volver atrás o abrir el enlace siguen igual), y encima de la tabla «Fichados ahora»:
 cuántas personas tienen la jornada abierta y quiénes, desde qué hora y si están en pausa. En la barra de la tabla,
 **Descargar** (BASE-F138), cuyo CSV es el de la Inspección (ATTENDANCE-F10). En una pantalla estrecha las columnas
 salen de la tabla una a una, primero «Pausas (min)» y «Ubicación», y esperan bajo la fila,
@@ -259,7 +260,7 @@ ubicación está denegado. Permite la ubicación en los ajustes del dispositivo 
 lugar de trabajo o escribe las coordenadas.»); un empleado no los abre: por su dirección, «Sin acceso». Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo (las coordenadas, como el par que son: corregir una quita el motivo de las dos); los dos
-vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
+vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita con el primer cambio.
 Pulsar «Guardar» sin nada que enviar también es un intento: dice «Ajustes guardados.» y quita el aviso rojo y
 los motivos de los campos del rechazo anterior, que no vuelven hasta el siguiente rechazo.
 Implicados: ATTENDANCE-F03, ATTENDANCE-F05
@@ -333,7 +334,9 @@ Pasos:
 Entra: la jornada (ATTENDANCE-F07).
 Sale: la jornada con las horas nuevas y una entrada nueva en su historial (ATTENDANCE-F09), que nunca
 se borra; el aviso de jornada corregida; «Fichados ahora» se actualiza.
-Si falla: «La salida tiene que ser posterior a la entrada.» bajo la salida; «Estas horas se solapan con
+Si falla: «La salida tiene que ser posterior a la entrada.» bajo la salida; con solo el día o solo la hora de la
+salida elegidos, «Elige el día y la hora de la salida, o bórralos para dejar la jornada abierta.» bajo ella, y no se
+manda nada ni se reabre la jornada; «Estas horas se solapan con
 otra jornada de esta persona.» (tocarse no es solaparse: una jornada puede empezar en el instante en
 que acabó la anterior); «Esa persona ya tiene otra jornada abierta: no se puede reabrir esta.» bajo la salida;
 una hora futura, «La hora no puede ser futura.»; sin motivo, «Escribe un motivo de al menos 3 caracteres.». Si no se

@@ -18,8 +18,8 @@ const Host = defineComponent({
 
 onTheTwentyFifth();
 
-async function setup() {
-  const m = await mountTip(Host, { answers: { '/api/sale/business_day': [200, { today: '2026-11-24' }] } });
+async function setup(path = '/tip/tips') {
+  const m = await mountTip(Host, { path, answers: { '/api/sale/business_day': [200, { today: '2026-11-24' }] } });
   await flush();
   return m;
 }
@@ -48,5 +48,17 @@ describe('usePeriod', () => {
     await setup();
     period.pick('all');
     expect(period.period.value).toBe('today');
+  });
+
+  it('is in the address: a pick writes it, «Today» leaves it clean, and a reload or a link opens on it', async () => {
+    const s = await setup('/tip/tips?search=ana');
+    period.pick('week');
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ search: 'ana', period: 'week' });
+    period.pick('today');
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ search: 'ana' });
+    await setup('/tip/tips?period=month');
+    expect([period.period.value, period.bounds.value]).toEqual(['month', { date_from: '2026-10-26', date_to: '2026-11-24' }]);
   });
 });

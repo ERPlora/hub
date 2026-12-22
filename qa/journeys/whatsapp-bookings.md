@@ -18,10 +18,10 @@ Para qué: que el cliente pida, cambie o anule su cita o su mesa escribiendo por
 2. WHATSAPP_INBOX-F16 — las reservas por WhatsApp no se confirman solas.
 3. WHATSAPP_INBOX-F21 — una clienta pide cita para el corte del sábado.
 4. WHATSAPP_INBOX-F19 — elige el hueco escribiendo «el de las once».
-5. WHATSAPP_INBOX-F38 — en la bandeja, a qué pregunta contestó.
+5. WHATSAPP_INBOX-F38 — el salón le manda una plantilla con respuestas rápidas y ella toca una: en la bandeja, a qué pregunta contestó.
 6. WHATSAPP_INBOX-F23 — el salón confirma y a la clienta le llega el aviso.
 7. WHATSAPP_INBOX-F22 — la clienta mueve la cita al domingo.
-8. WHATSAPP_INBOX-F20 — pregunta algo que el asistente no sabe contestar.
+8. WHATSAPP_INBOX-F20 — vuelve a escribir cuando el asistente ya no tiene mensajes este mes.
 9. WHATSAPP_INBOX-F15 — en el restaurante, «Reservar mesa» activado.
 10. WHATSAPP_INBOX-F24, RESERVATION-F17 — un cliente pide mesa para cuatro el viernes.
 11. RESERVATION-F19, WHATSAPP_INBOX-F26 — el restaurante confirma y al cliente le llega el aviso.

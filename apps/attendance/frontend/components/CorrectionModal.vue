@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // ATTENDANCE-F08: «Correct working day», the old correction dialog. The clock-in and the clock-out in
 // business time (a day and a time each; an empty clock-out reopens the day) and a mandatory reason. What the
-// screen can judge it judges first (a clock-out after the clock-in, a reason of at least 3); the rest
-// (an overlap with another day of the person, a second open day, a time in the future) is the server's,
-// and its refusal stays here. An untouched time keeps the stored instant to the second; a changed one is
+// screen can judge it judges first (a clock-out after the clock-in and with both its day and time, a reason of at
+// least 3); the rest (an overlap with another day of the person, a second open day, a time in the future) is the
+// server's, and its refusal stays here. An untouched time keeps the stored instant to the second; a changed one is
 // sent as the business's wall clock, which the server reads in the business's zone: so it cannot be saved
 // until the business says its zone, nor a time written on another clock be sent as if it were on that one.
 // When the zone cannot be read the dialog says so: a save button that stays off with no reason is a dead end.
-import { DateTimeField, FormModal, type FormModalError } from '@erplora/ui/components';
+import { DateTimeField, FormModal, type FormModalError, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonTextarea } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -36,11 +36,13 @@ const { run, error, pending } = useCommand('attendance.record.correct');
 const { zone, unread } = useBusinessClock();
 /** What the last save was refused for here, before sending. */
 const local = shallowRef<FormModalError | null>(null);
-/** That first, then the command's refusal; else why it cannot be saved. */
-const problem = computed(() => local.value ?? error.value ?? (unread.value ? { message: t('attendance.correct.zoneUnread') } : null));
+/** That first, then the command's refusal. */
+const problem = computed(() => local.value ?? error.value);
 
 const clockIn = ref('');
 const clockOut = ref('');
+/** Only the day or only the time of the clock-out is picked: no empty clock-out, which would reopen the day. */
+const clockOutHalf = ref(false);
 const reason = ref('');
 
 // Each opening starts from the day as it is.
@@ -50,6 +52,7 @@ watch(
     if (!isOpen || !props.record) return;
     clockIn.value = toLocalInput(props.record.clock_in_at, zone.value);
     clockOut.value = props.record.clock_out_at ? toLocalInput(props.record.clock_out_at, zone.value) : '';
+    clockOutHalf.value = false;
     reason.value = '';
     local.value = null;
     error.value = null;
@@ -88,6 +91,7 @@ async function save(): Promise<void> {
   const end = clockOut.value.trim();
   if (!start) problems.clock_in_at = t('attendance.correct.invalidClockIn');
   else if (end && end <= start) problems.clock_out_at = t('attendance.correct.invalidCorrection');
+  if (clockOutHalf.value) problems.clock_out_at = t('attendance.correct.halfClockOut');
   const why = reason.value.trim();
   if (why.length < 3) problems.reason = t('attendance.correct.reasonRequired');
   local.value = judged(problems);
@@ -138,6 +142,14 @@ const canDismiss = useUnsavedFormOnOpen(
       >
         {{ heading }}
       </p>
+      <InlineFeedback
+        v-if="unread"
+        class="attendance-correct__unread"
+        tone="danger"
+        data-testid="attendance-correct-zone-unread"
+      >
+        {{ $t('attendance.correct.zoneUnread') }}
+      </InlineFeedback>
       <DateTimeField
         v-model="clockIn"
         class="attendance-correct__when"
@@ -153,6 +165,7 @@ const canDismiss = useUnsavedFormOnOpen(
         :label="$t('attendance.correct.clockOut')"
         name="clock_out_at"
         :error-text="fieldErrors.clock_out_at"
+        @incomplete="clockOutHalf = $event"
       />
       <ion-textarea
         data-testid="attendance-correct-reason"
@@ -179,6 +192,7 @@ const canDismiss = useUnsavedFormOnOpen(
   margin: 0 0 16px;
   font-weight: 600;
 }
+.attendance-correct__unread,
 .attendance-correct__when,
 ion-textarea {
   margin-bottom: 14px;

@@ -61,6 +61,8 @@ describe('SettingsPage', () => {
     await settle();
     expect(s.find('schedule-settings-save-error').text()).toContain('Ensure this value is less than or equal to 7.');
     expect(s.control().value).toBe(7);
+    await ionValue(s.control(), 1);
+    expect(s.find('schedule-settings-save-error').exists()).toBe(false);
   });
 
   it('a failure to read says so with «Retry», and no value to save', async () => {

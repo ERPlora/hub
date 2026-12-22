@@ -58,7 +58,12 @@ async function setup(record: RecordOut = DAY, locale: 'en' | 'es' = 'en', timezo
     await pick(field(`${name}-date`), day);
     await pick(field(`${name}-time`), time);
   }
-  return { ...m, field, save, when, pickAt };
+  /** Empties a time: its day and its time cleared. */
+  async function clear(name: string) {
+    await pick(field(`${name}-date`), '');
+    await pick(field(`${name}-time`), '');
+  }
+  return { ...m, field, save, when, pickAt, clear };
 }
 
 describe('CorrectionModal (ATTENDANCE-F08)', () => {
@@ -91,22 +96,26 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
 
   it('says why it cannot be saved when the zone cannot be read, and lets it go when it can (hub#779)', async () => {
     const s = await setup(DAY, 'en', null);
-    expect(s.inDoc('attendance-correct-error')).toBeNull();
+    expect(s.inDoc('attendance-correct-zone-unread')).toBeNull();
     s.net.lastStream().push(errorFrame(s.subId('base.business.get'), 'base.boom'));
     await settle();
     expect(s.save().disabled).toBe(true);
-    expect(s.inDoc('attendance-correct-error')?.textContent).toContain("The business's time zone could not be read");
+    expect(s.inDoc('attendance-correct-zone-unread')?.textContent).toContain("The business's time zone could not be read");
+    // It is why «Save» is off, not the refusal of a try: writing the reason does not take it away.
+    s.field('reason').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('reason'), 'Forgot to clock out', 'ionInput');
+    expect(s.inDoc('attendance-correct-zone-unread')).not.toBeNull();
     await s.result('base.business.get', { timezone: 'Atlantic/Canary' });
     await settle();
     expect(s.save().disabled).toBe(false);
-    expect(s.inDoc('attendance-correct-error')).toBeNull();
+    expect(s.inDoc('attendance-correct-zone-unread')).toBeNull();
   });
 
   it('says it in Spanish too (hub#779)', async () => {
     const s = await setup(DAY, 'es', null);
     s.net.lastStream().push(errorFrame(s.subId('base.business.get'), 'base.boom'));
     await settle();
-    expect(s.inDoc('attendance-correct-error')?.textContent).toContain('No se ha podido leer la zona horaria del negocio');
+    expect(s.inDoc('attendance-correct-zone-unread')?.textContent).toContain('No se ha podido leer la zona horaria del negocio');
   });
 
   it('a time typed before the business says its zone stays as it was typed (hub#779)', async () => {
@@ -153,7 +162,7 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
   it('an empty clock-out reopens the day', async () => {
     const s = await setup();
     s.answerBy({ '/api/attendance/records/correct': [200, { ...DAY, clock_out_at: null, status: 'open' }] });
-    await pick(s.field('clock_out-date'), '');
+    await s.clear('clock_out');
     await ionValue(s.field('reason'), 'Still working', 'ionInput');
     await click(s.save());
     await settle();
@@ -226,7 +235,7 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
     s.answerBy({
       '/api/attendance/records/correct': [409, { error: { code: 'attendance.second_open_day', message: OPEN, fields: { clock_out_at: OPEN } } }],
     });
-    await pick(s.field('clock_out-date'), '');
+    await s.clear('clock_out');
     await ionValue(s.field('reason'), 'Still working', 'ionInput');
     await click(s.save());
     await settle();
@@ -234,6 +243,78 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
     expect(said()).toEqual([OPEN, null]);
     await s.pickAt('clock_out', '2026-10-05T17:00');
     expect(said()).toEqual(['', null]);
+  });
+
+  // Only the day or only the time of the clock-out is no empty clock-out: it neither reopens the day nor closes the window.
+  const HALF = 'Pick both the clock-out day and time, or clear them to leave the working day open.';
+  const OPEN: RecordOut = { ...DAY, clock_out_at: null, status: 'open' };
+  const clockOutsSent = (s: Awaited<ReturnType<typeof setup>>) =>
+    s.sent().map((request) => (request.body as { clock_out_at: unknown }).clock_out_at);
+
+  it.each([
+    ['an open day, only the day picked', OPEN, 'date', '2026-10-05'],
+    ['an open day, only the time picked', OPEN, 'time', '17:30'],
+    ['a closed day, its time cleared', DAY, 'time', ''],
+  ])('%s: nothing is sent and the clock-out says what is missing (hub#3949)', async (_case, record, half, value) => {
+    const s = await setup(record);
+    s.answerBy({ '/api/attendance/records/correct': [200, DAY] });
+    await pick(s.field(`clock_out-${half}`), value);
+    await ionValue(s.field('reason'), 'Forgot to clock out', 'ionInput');
+    await click(s.save());
+    await settle();
+    expect(clockOutsSent(s)).toEqual([]);
+    expect([s.field('clock_out-date').errorText, s.wrapper.emitted('update:open')]).toEqual([HALF, undefined]);
+  });
+
+  it('a half clock-out completed is sent whole (hub#3949)', async () => {
+    const s = await setup(OPEN);
+    s.answerBy({ '/api/attendance/records/correct': [200, DAY] });
+    await ionValue(s.field('reason'), 'Forgot to clock out', 'ionInput');
+    await pick(s.field('clock_out-date'), '2026-10-05');
+    await click(s.save());
+    await settle();
+    expect(clockOutsSent(s)).toEqual([]);
+    await pick(s.field('clock_out-time'), '17:30');
+    expect(s.field('clock_out-date').errorText || '').toBe('');
+    await click(s.save());
+    await settle();
+    expect(clockOutsSent(s)).toEqual(['2026-10-05T17:30']);
+  });
+
+  it('a window closed with a half clock-out opens again with an empty one (hub#3949)', async () => {
+    const s = await setup(OPEN);
+    s.answerBy({ '/api/attendance/records/correct': [200, OPEN] });
+    await pick(s.field('clock_out-date'), '2026-10-05');
+    await s.wrapper.setProps({ open: false });
+    await settle();
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect([s.when('clock_out'), picked(s.field('clock_out-date'))]).toEqual(['', '']);
+    await ionValue(s.field('reason'), 'Still working', 'ionInput');
+    await click(s.save());
+    await settle();
+    expect(clockOutsSent(s)).toEqual([null]);
+  });
+
+  it('a half clock-out cleared again is empty, and reopens the day (hub#3949)', async () => {
+    const s = await setup(OPEN);
+    s.answerBy({ '/api/attendance/records/correct': [200, OPEN] });
+    await ionValue(s.field('reason'), 'Still working', 'ionInput');
+    await pick(s.field('clock_out-time'), '17:30');
+    await pick(s.field('clock_out-time'), '');
+    await click(s.save());
+    await settle();
+    expect(clockOutsSent(s)).toEqual([null]);
+  });
+
+  it('says what is missing of the clock-out in Spanish too (hub#3949)', async () => {
+    const s = await setup(OPEN, 'es');
+    await pick(s.field('clock_out-date'), '2026-10-05');
+    await ionValue(s.field('reason'), 'Olvidó fichar la salida', 'ionInput');
+    await click(s.save());
+    await settle();
+    expect(clockOutsSent(s)).toEqual([]);
+    expect(s.field('clock_out-date').errorText).toBe('Elige el día y la hora de la salida, o bórralos para dejar la jornada abierta.');
   });
 
   it('speaks Spanish', async () => {

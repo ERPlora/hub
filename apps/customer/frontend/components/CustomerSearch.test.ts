@@ -9,6 +9,7 @@ import { defineComponent, h, ref, render } from 'vue';
 import { customerRow, DETAIL, pageOf } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, json, mountCustomer, refusal, sent, VIEWER, WITHOUT_CONTACT } from '../__tests__/mount-customer';
 import type { SessionMe } from '@erplora/ui/shell';
+import CustomerPicker from './CustomerPicker.vue';
 import CustomerSearch, { type CustomerSnapshot, snapshotOf } from './CustomerSearch.vue';
 import source from './CustomerSearch.vue?raw';
 
@@ -166,6 +167,9 @@ describe('CustomerSearch: assigning (F17)', () => {
     expect(s.value.value).toBeNull();
     expect(s.el('customer-search-error')!.textContent).toContain("Could not load Luis's tax details. Tap again to retry.");
     expect(s.isOpen.value).toBe(true);
+    s.wrapper.findComponent(CustomerPicker).vm.$emit('update:term', 'ana');
+    await flush();
+    expect(s.el('customer-search-error')).toBeNull();
   });
 
   it('«Remove customer» leaves the sale without one', async () => {
@@ -173,6 +177,20 @@ describe('CustomerSearch: assigning (F17)', () => {
     await s.click('customer-search-remove');
     expect(s.value.value).toBeNull();
     expect(s.isOpen.value).toBe(false);
+  });
+
+  it('tells the form around it that the customer changed, as a typed field does', async () => {
+    const s = await setup(null, undefined, true);
+    let heard = 0;
+    s.el('customer-search-trigger')!.addEventListener('input', () => (heard += 1));
+    await s.results();
+    s.net.onApi(() => json(DETAIL));
+    await s.click('customer-picker-result-c1');
+    expect(heard).toBe(1);
+    s.isOpen.value = true;
+    await flush();
+    await s.click('customer-search-remove');
+    expect(heard).toBe(2);
   });
 
   it('marks the customer already chosen', async () => {
@@ -307,7 +325,7 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
     expect([s.el('customer-search-quick-phone')!.errorText || '', s.el('customer-search-quick-name')!.errorText]).toEqual(['', 'Too long.']);
   });
 
-  it('a refusal that names no field is said above the quick add, and typing does not take it away', async () => {
+  it('a refusal that names no field is said above the quick add until something is typed', async () => {
     const s = await setup(null, undefined, true);
     await s.quickAdd('600 000 103');
     s.net.onApi((call) => (sent(call).path.endsWith('/by_phone') ? json({ rows: [] }) : refusal(409, 'base.hub_busy', 'The business is busy. Try again.')));
@@ -317,7 +335,7 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
 
     s.el('customer-search-quick-phone')!.dispatchEvent(new Event('input', { bubbles: true }));
     await s.type('customer-search-quick-phone', '600 000 104');
-    expect(said()).toEqual(['The business is busy. Try again.', '']);
+    expect(said()).toEqual([null, '']);
   });
 
   it('whoever does not see the customers\' contact details is never told who has that phone: the card is created (F18)', async () => {

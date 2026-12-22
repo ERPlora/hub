@@ -109,6 +109,11 @@ export interface ReservationOut {
   updated_at: string;
 }
 
+/** Seating also says whether the party's check is open at its table: not when it had already sat down and left. */
+export interface ReservationSeatedOut extends ReservationOut {
+  check_open: boolean;
+}
+
 /** A read by id also says the words the book names it by, in the caller's language (the assistant's card says them). */
 export interface ReservationDetailOut extends ReservationOut {
   label: string;
@@ -125,7 +130,7 @@ declare module '@erplora/ui/sdk' {
     'reservation.reservation.create': { input: ReservationIn; output: ReservationOut };
     'reservation.reservation.update': { input: ReservationPatchIn; output: ReservationOut };
     'reservation.reservation.confirm': { input: ReservationRefIn; output: ReservationOut };
-    'reservation.reservation.seat': { input: ReservationRefIn; output: ReservationOut };
+    'reservation.reservation.seat': { input: ReservationRefIn; output: ReservationSeatedOut };
     'reservation.reservation.complete': { input: ReservationRefIn; output: ReservationOut };
     'reservation.reservation.cancel': { input: CancelIn; output: ReservationOut };
     'reservation.reservation.no_show': { input: ReservationRefIn; output: ReservationOut };

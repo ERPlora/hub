@@ -8,6 +8,7 @@ día, preparar la carta, dar citas…), y cada paso de un recorrido solo **cita*
 ## Qué hay aquí
 
 - `journeys/<recorrido>.md`: un recorrido por fichero. El nombre del fichero va en inglés y el contenido en español.
+- `journey-order.txt`: el orden de una pasada completa (abajo).
 - Este README, que es el contrato.
 
 ## El formato de un recorrido
@@ -50,6 +51,16 @@ Para qué: abrir el local, servir las mesas del mediodía y cobrar.
   14:00»), quién actúa si no es el de siempre y por qué el paso va ahí. **Nunca copia los pasos, las pantallas ni los
   textos del WORKBOOK**: lo que hay que hacer y lo que tiene que pasar se leen en el flujo citado.
 - Un recorrido solo cita flujos con `Estado: hecho`. Un mismo flujo puede salir en varios recorridos.
+- Otro recorrido se nombra por su fichero entre comillas invertidas (`` `restaurant-menu-setup.md` ``), y tiene que
+  existir.
+
+## El orden de una pasada
+
+`journey-order.txt` dice en qué orden se recorren todos, por pantalla o hablando con el asistente: un nombre de
+recorrido por línea, sin `.md`, en bloques que abre un comentario con el tipo de negocio (`# Restaurant business`,
+`# Hair salon business`…). Cada bloque se hace en un negocio de ese tipo; los recorridos de `vertical: any` van en el
+del negocio en el que se hacen, casi todos en el del restaurante. Dentro de un bloque, un recorrido va detrás de los que cita su «Punto de partida», en el
+orden de un día de trabajo. Cada recorrido sale una sola vez.
 
 ## Qué juzga la QA en cada paso
 
@@ -136,8 +147,10 @@ Después da lo que queda por escribir en los WORKBOOK, en cuatro listas que tien
 
 - un recorrido cita un ID que no existe en ningún WORKBOOK o que no está `hecho`;
 - un flujo `hecho` con pantalla no está en ningún recorrido;
-- un recorrido no sigue el formato de arriba;
+- un recorrido no sigue el formato de arriba o nombra otro recorrido que no existe;
+- `journey-order.txt` nombra un recorrido que no existe, repite uno o le falta alguno;
 - `qa_coverage --assistant` da algo en cualquiera de sus cuatro listas.
 
 Un flujo nuevo entra en el recorrido en el que lo haría una persona, en su sitio dentro de la sesión; si ninguno
-encaja, se escribe un recorrido nuevo.
+encaja, se escribe un recorrido nuevo, que entra en `journey-order.txt` en el mismo cambio. Quien borra un recorrido lo
+quita también de la lista.

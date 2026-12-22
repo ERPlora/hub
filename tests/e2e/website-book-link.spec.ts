@@ -13,6 +13,7 @@ import {
   atRest,
   barLinkShown,
   baseline,
+  bookingPageOn,
   customerOnThePage,
   forgetWebsiteAnswer,
   menuSpecDone,
@@ -32,11 +33,6 @@ test.describe.configure({ mode: 'serial' });
 let owner: { context: BrowserContext; page: Page } | undefined;
 let found: Site | undefined;
 let wasEnabled: boolean | undefined;
-
-async function bookingPageOn(context: BrowserContext, on: boolean): Promise<void> {
-  const res = await api(context, A, 'POST', '/online_booking/settings', { is_enabled: on });
-  expect(res.status, JSON.stringify(res.data)).toBe(200);
-}
 
 /** The baseline site, with a WhatsApp number, published: the header offers to write and to come besides «Reservar». */
 async function publishWithWhatsApp(context: BrowserContext): Promise<void> {

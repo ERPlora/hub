@@ -26,6 +26,7 @@ from . import (
     qr_cards as qr_cards,
     release_notes as release_notes,
     roles as roles,
+    seats as seats,
     sessions as sessions,
     support_access as support_access,
     support_chat as support_chat,

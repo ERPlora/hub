@@ -11,8 +11,8 @@ import SplitPage from './SplitPage.vue';
 
 onTheTwentyFifth();
 
-async function setup(locale: 'en' | 'es' = 'en') {
-  const m = await mountTip(SplitPage, { path: '/tip/split', locale, session: MANAGER });
+async function setup(locale: 'en' | 'es' = 'en', path = '/tip/split') {
+  const m = await mountTip(SplitPage, { path, locale, session: MANAGER });
   await m.live();
   async function view(value: string) {
     m.find('tip-split-view').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
@@ -38,6 +38,16 @@ describe('SplitPage', () => {
     await s.view('nonsense');
     expect((s.find('tip-split-view').element as unknown as { value: string }).value).toBe('preview');
     expect(s.wrapper.findComponent(SplitPreview).exists()).toBe(true);
+  });
+
+  it('the view is in the address: a reload or a link opens on the preview; «Rules» leaves it clean, the preview’s day too', async () => {
+    const s = await setup('en', '/tip/split?view=preview&day=2026-11-20');
+    expect((s.find('tip-split-view').element as unknown as { value: string }).value).toBe('preview');
+    expect(s.params('tip.policy.preview')).toEqual([{ day: '2026-11-20' }]);
+    await s.view('rules');
+    expect(s.router.currentRoute.value.query).toEqual({});
+    await s.view('preview');
+    expect(s.router.currentRoute.value.query).toEqual({ view: 'preview' });
   });
 
   it('speaks Spanish', async () => {
