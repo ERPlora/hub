@@ -3,8 +3,8 @@
 // «Preview», what each person would get on a day under them.
 import { AppPage } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
-import { shallowRef } from 'vue';
 
+import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import SplitPreview from '../components/SplitPreview.vue';
 import SplitRules from '../components/SplitRules.vue';
@@ -13,7 +13,8 @@ type View = 'rules' | 'preview';
 const VIEWS: readonly View[] = ['rules', 'preview'];
 
 const tabs = useAppTabs('tip');
-const view = shallowRef<View>('rules');
+/** «Rules» takes the preview's day out of the address with it: the rules have no day. */
+const view = useAddressChoice('view', VIEWS, { alongside: (next): Record<string, null> => (next === 'rules' ? { day: null } : {}) });
 
 function pick(value: unknown): void {
   if (VIEWS.includes(value as View)) view.value = value as View;

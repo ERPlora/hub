@@ -381,9 +381,9 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     output=OrderDecidedOut,
     expose_api=True,
     ai={
-        "description": "Rejects an online order a table's customer sent from their phone that waits for the staff "
-        "(find it with online_order.order.list): nothing of it goes on the table nor to the kitchen. It cannot be "
-        "undone.",
+        "description": "Rejects an online order that waits for the staff, one a table's customer sent from their phone "
+        "or one ordered ahead for pickup or delivery (find it with online_order.order.list): nothing of it goes into a "
+        "check nor to the kitchen. It cannot be undone.",
         "risk": "normal",
         "asks": {
             "en": ("reject table 9's online order, nobody is sitting there", "refuse the online order from table 4"),

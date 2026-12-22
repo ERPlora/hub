@@ -45,8 +45,8 @@ const PREVIEW: PreviewOut = {
 
 onTheTwentyFifth();
 
-async function setup(locale: 'en' | 'es' = 'en') {
-  const m = await mountTip(SplitPreview, { path: '/tip/split', locale, session: MANAGER });
+async function setup(locale: 'en' | 'es' = 'en', path = '/tip/split?view=preview') {
+  const m = await mountTip(SplitPreview, { path, locale, session: MANAGER });
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
@@ -118,6 +118,17 @@ describe('SplitPreview: a day’s split', () => {
     await s.reopen();
     expect(picked(s.inDoc('tip-split-preview-day'))).toBe('2026-11-24');
     expect(s.params(OP)).toEqual([{ day: '2026-11-24' }]);
+  });
+
+  it('the day picked is in the address, today leaves it clean, and a reload or a link opens on it', async () => {
+    const s = await setup();
+    await pickDay(s.inDoc('tip-split-preview-day') as Element, '2026-11-24');
+    expect(s.router.currentRoute.value.query).toEqual({ view: 'preview', day: '2026-11-24' });
+    await pickDay(s.inDoc('tip-split-preview-day') as Element, '2026-11-25');
+    expect(s.router.currentRoute.value.query).toEqual({ view: 'preview' });
+    const again = await setup('en', '/tip/split?view=preview&day=2026-11-20');
+    expect(picked(again.inDoc('tip-split-preview-day'))).toBe('2026-11-20');
+    expect(again.params(OP)).toEqual([{ day: '2026-11-20' }]);
   });
 
   it('without rules says each tip is whoever served’s', async () => {

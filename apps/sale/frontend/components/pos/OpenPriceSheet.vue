@@ -17,6 +17,7 @@ import { moneyDecimals } from '../../lib/format';
 import DepartmentPicker, { type OpenPriceChoice } from './DepartmentPicker.vue';
 import PosNumpad from './PosNumpad.vue';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 
 defineProps<{ pending: boolean; error: string | null }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -74,14 +75,11 @@ function add(): void {
     <template #foot>
       <div class="pos-sheet-foot">
         <BusinessMoneyError />
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-open-price-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-open-price-error"
+          :holds="{ typed, choice }"
+        />
         <ion-button
           expand="block"
           class="pos-sheet-confirm"

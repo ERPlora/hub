@@ -9,7 +9,7 @@ import { Combo, type ComboOption } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryRowOut } from '../operations/categories';
 import type { RuleOut } from '../operations/rules';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
@@ -350,16 +350,16 @@ describe('RuleCreateModal: fields refused with the same words (hub#888)', () => 
   // Every field of a rule subject to tax paints a refusal under its own key: the two Combos, the root rule
   // (ParentRuleSelect) and the two dates side by side among them.
   const SUBJECT = ['country_code', 'region_code', 'tax_category_key', 'rate_pct', 'tax_type', 'operation_class', 'regime_key', 'valid_from', 'valid_to', 'parent_id', 'component_label'];
-  itTellsTheCorrectedFieldApart(
-    SUBJECT,
-    async (locale, refusal) => {
-      const s = await setup(locale);
-      await s.fillBasics();
-      s.answer(422, refusal);
-      return { field: s.field, send: () => click(s.add()), settle };
-    },
-    'valid_from',
-  );
+  const open: OpenRefused = async (locale, refusal) => {
+    const s = await setup(locale);
+    await s.fillBasics();
+    s.answer(422, refusal);
+    return { field: s.field, send: () => click(s.add()), settle };
+  };
+  itTellsTheCorrectedFieldApart(SUBJECT, open, 'valid_from');
+
+  // Two rules overlap by their country, region, category and dates.
+  itLiftsAReasonAboutBoth(['country_code', 'region_code', 'tax_category_key', 'valid_to'].map((changed) => ['valid_from', changed] as const), open);
 
   describe('an exempt rule', () => {
     // The exemption reason only shows for an exempt rule; it and the regime are both short codes.

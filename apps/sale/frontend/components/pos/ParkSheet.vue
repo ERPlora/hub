@@ -9,6 +9,7 @@ import { nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 import { useLocale } from '../../composables/useT';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 import { shortTime } from './till';
 
 const props = defineProps<{ pending: boolean; error: string | null }>();
@@ -64,14 +65,11 @@ function park(): void {
     >
     <template #foot="{ close }">
       <div class="pos-sheet-foot">
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-park-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-park-error"
+          :holds="label"
+        />
         <div class="pos-sheet-actions">
           <ion-button
             fill="clear"
