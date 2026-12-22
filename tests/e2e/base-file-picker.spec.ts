@@ -16,8 +16,8 @@ import { capture } from './captures';
 import { afterADoubleTap } from './click-landing';
 import { customersReady } from './customer-helpers';
 import { api } from './hub-api';
-import { androidWithExplorer, option, photoFromPhotos, sheetOf, TABLET, windowKept } from './file-picker-helpers';
-import { createProduct, dialog, presentedDialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
+import { androidWithExplorer, folderAroundTheFile, option, photoFromPhotos, sheetOf, TABLET, windowKept } from './file-picker-helpers';
+import { createProduct, dialog, newProductWindow, presentedDialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { login } from './login';
 import { horizontalOverflow, shown, testid } from './page-on-view';
 import { cleanUp, editServiceForm, named, post, rowAction } from './service-helpers';
@@ -49,24 +49,7 @@ async function explorerAsked(page: Page): Promise<unknown[]> {
 
 test.describe.configure({ mode: 'serial' });
 
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await login(page, A, '/files');
-  const made = await api(context, A, 'POST', '/files/folder', { parent: '', name: FOLDER });
-  expect(made.status, 'the folder of this run').toBeLessThan(300);
-  const sent = await api(context, A, 'POST', '/files/upload', { folder: FOLDER, name: INVOICE, content_base64: Buffer.from('%PDF-1.4 e2e').toString('base64') });
-  expect(sent.status, 'the invoice of this run').toBeLessThan(300);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await login(page, A, '/files');
-  await api(context, A, 'POST', '/files/delete', { path: FOLDER });
-  await context.close();
-});
+folderAroundTheFile(FOLDER, INVOICE, Buffer.from('%PDF-1.4 e2e'));
 
 test('support’s message box: the four places, each opening its own picker, and the Hub’s file handed over', async ({ browser }) => {
   const { context, page } = await androidWithExplorer(browser);
@@ -213,11 +196,8 @@ test.describe('the picker over a window (SERVICE-F35, INVENTORY-F31)', () => {
     const { context, page } = await androidWithExplorer(browser);
     const picker = 'inventory-product-image-file';
     try {
-      await login(page, A, '/inventory/products');
-      await productsReady(page);
-      const form = await presentedDialog(page, 'inventory-product-form', () => shown(page).locator('[data-testid=inventory-products-add]').tap());
       const name = `E2E photo ${RUN}`;
-      await form.locator('[data-testid=inventory-product-name] input').fill(name);
+      const form = await newProductWindow(page, name);
       const address = page.url();
       await form.locator('[data-testid=inventory-product-image-upload]').tap();
 

@@ -1,11 +1,15 @@
 // The sheet of a file field on Android (BASE-F142), as a person uses it: Chrome on an Android device whose file
 // explorer answers with a file of the spec's choosing, the sheet and its options, «Photos» answered as Android's photo
-// picker does, and the window a field sits in, still open after the sheet hands its file.
-import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
+// picker does, the window a field sits in, still open after the sheet hands its file, and a folder of Files with a file
+// for «Hub files» to hand over.
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { api } from './hub-api';
 import { PHOTO_PNG } from './inventory-helpers';
 import { noQuestion } from './unsaved-back-helpers';
 import { androidTablet } from './screen';
+import { signedIn } from './signed-in';
+import { A } from './stack';
 
 export const TABLET = { width: 820, height: 1180 };
 
@@ -56,4 +60,21 @@ export async function windowKept(page: Page, form: Locator, address: string): Pr
   await noQuestion(page);
   await expect(form).toBeVisible();
   expect(page.url()).toBe(address);
+}
+
+/** A folder of Files of the spec file's own, made before its first test with `name` in it for «Hub files» to hand over,
+ *  and deleted after its last. */
+export function folderAroundTheFile(folder: string, name: string, content: Buffer): void {
+  test.beforeAll(async ({ browser }) => {
+    const { context } = await signedIn(browser, '/files');
+    expect((await api(context, A, 'POST', '/files/folder', { parent: '', name: folder })).status, 'the folder of this run').toBeLessThan(300);
+    const sent = await api(context, A, 'POST', '/files/upload', { folder, name, content_base64: content.toString('base64') });
+    expect(sent.status, `${name} in Files`).toBeLessThan(300);
+    await context.close();
+  });
+  test.afterAll(async ({ browser }) => {
+    const { context } = await signedIn(browser, '/files');
+    await api(context, A, 'POST', '/files/delete', { path: folder });
+    await context.close();
+  });
 }

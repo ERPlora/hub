@@ -14,12 +14,14 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { afterADoubleTap } from './click-landing';
-import { androidWithExplorer, option, PHOTO_FILE, photoFromPhotos, sheetOf, TABLET, windowKept } from './file-picker-helpers';
+import { editMenuWindow } from './combo-menus-helpers';
+import { androidWithExplorer, folderAroundTheFile, option, PHOTO_FILE, photoFromPhotos, sheetOf, TABLET, windowKept } from './file-picker-helpers';
 import { api } from './hub-api';
-import { cleanInventory, createProduct, dialog, PHOTO_PNG, presentedDialog, productsReady, searchProducts, stamp } from './inventory-helpers';
+import { cleanInventory, createProduct, dialog, newProductWindow, PHOTO_PNG, presentedDialog, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { rowAction } from './service-helpers';
+import { signedIn } from './signed-in';
 import { A } from './stack';
 
 const ON_ITS_SIDE = { width: 1180, height: 820 };
@@ -71,21 +73,10 @@ const photoShown = (form: Locator, field: string) => expect(form.locator(`[data-
 
 let made: { id: string }[] = [];
 
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await login(page, A, '/files');
-  expect((await api(context, A, 'POST', '/files/folder', { parent: '', name: FOLDER })).status, 'the folder of this run').toBeLessThan(300);
-  const sent = await api(context, A, 'POST', '/files/upload', { folder: FOLDER, name: IMAGE, content_base64: PHOTO_PNG.toString('base64') });
-  expect(sent.status, 'the photo in Files').toBeLessThan(300);
-  await context.close();
-});
+folderAroundTheFile(FOLDER, IMAGE, PHOTO_PNG);
 
 test.afterAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await login(page, A, '/files');
-  await api(context, A, 'POST', '/files/delete', { path: FOLDER });
+  const { context } = await signedIn(browser, '/combo/menus');
   for (const menu of made) await api(context, A, 'POST', '/combo/combos/delete', { id: menu.id });
   made = [];
   await context.close();
@@ -97,15 +88,6 @@ async function menuThroughApi(context: BrowserContext, name: string): Promise<{ 
   expect(menu.status, 'menu').toBe(201);
   made.push(menu.data);
   return menu.data;
-}
-
-async function editMenu(page: Page, menu: { id: string; name: string }): Promise<Locator> {
-  await shown(page).locator('[data-testid=combo-menus-search] input').fill(menu.name);
-  await expect(shown(page).locator(`[data-testid=combo-menus-row][data-id="${menu.id}"]`)).toBeVisible();
-  await rowAction(page, 'combo-menus', menu.id, 'edit');
-  const form = dialog(page, 'combo-menu-form');
-  await expect(form).toBeVisible();
-  return form;
 }
 
 /** A product with a library photo, open in its window «Editing product». */
@@ -138,7 +120,7 @@ for (const [i, [way, size, take, touch]] of ([
     try {
       await login(page, A, '/combo/menus');
       const menu = await menuThroughApi(context, `${MENUS} ${i} ${RUN}`);
-      const form = await editMenu(page, menu);
+      const form = await editMenuWindow(page, menu);
       const address = page.url();
       if (touch) await touch(form);
 
@@ -224,11 +206,8 @@ test('INVENTORY-F30, INVENTORY-F31: on a phone, a product with a photo › «Cha
 test('INVENTORY-F31: one window, back from the picker again and again, each way: never closed, never asked, the photo each time', async ({ browser }) => {
   const { context, page } = await androidWithExplorer(browser, TABLET, PHOTO_FILE);
   try {
-    await login(page, A, '/inventory/products');
-    await productsReady(page);
-    const form = await presentedDialog(page, 'inventory-product-form', () => shown(page).locator('[data-testid=inventory-products-add]').tap());
     const name = `E2E picker again ${RUN}`;
-    await form.locator('[data-testid=inventory-product-name] input').fill(name);
+    const form = await newProductWindow(page, name);
     await form.locator('[data-testid=inventory-product-price] input').fill('12.50');
     const address = page.url();
     const preview = form.locator('[data-testid=inventory-product-image-preview] img');
