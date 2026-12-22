@@ -23,14 +23,14 @@ class DatabaseUsageOut(Schema):
     """The size of the business's own database, as the last night measured it."""
 
     bytes: int | None = Field(description="Its size in bytes; None before the first night measured it.")
-    day: dt.date | None = Field(description="The day (UTC) it was measured; None before the first night.")
+    day: dt.date | None = Field(description="The day it was measured, in the business's time zone; None before the first night.")
 
 
 class FilesUsageOut(Schema):
     """What the business's files and those of its apps take up, as the last night measured it, against its plan."""
 
     bytes: int | None = Field(description="What they take up, in bytes; None before the first night measured it.")
-    day: dt.date | None = Field(description="The day (UTC) it was measured; None before the first night.")
+    day: dt.date | None = Field(description="The day it was measured, in the business's time zone; None before the first night.")
     limit: int | None = Field(description="The space the plan includes, in bytes; None: no limit, or the plan is not known.")
     percent: int | None = Field(description="How much of that space they take up; None without a limit or a figure.")
     status: Literal["within", "near", "full"] | None = Field(
@@ -49,7 +49,7 @@ class ConnectionsUsageOut(Schema):
         description="The times in the last 7 days somebody got an error because there was no room; None: never counted yet."
     )
     busy_since: dt.date | None = Field(
-        description="Since when they are counted, when that is less than the 7 days; otherwise None."
+        description="Since which day of the business they are counted, when that is less than the 7 days; otherwise None."
     )
     bigger_plan_gives_more: bool = Field(description="Whether a bigger plan would give it more at once.")
 
@@ -58,7 +58,7 @@ class RequestsUsageOut(Schema):
     """The requests the business has served this calendar month (UTC)."""
 
     this_month: int | None = Field(description="How many; None: never counted yet.")
-    since: dt.date | None = Field(description="Since when they are counted, when that is after day 1; otherwise None.")
+    since: dt.date | None = Field(description="Since which day of the business they are counted, when that is after day 1; otherwise None.")
 
 
 class ActivityUsageOut(Schema):
@@ -66,7 +66,7 @@ class ActivityUsageOut(Schema):
 
     active_now: int | None = Field(description="With activity in the last 5 minutes; None in a demo.")
     last_30_days: int | None = Field(description="In the 30 days the last night measured ends; None before the first night.")
-    day: dt.date | None = Field(description="The day (UTC) that night measured; None before the first night.")
+    day: dt.date | None = Field(description="The day it was measured, in the business's time zone; None before the first night.")
 
 
 class PlanUsageOut(Schema):
