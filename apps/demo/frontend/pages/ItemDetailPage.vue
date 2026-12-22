@@ -12,7 +12,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ItemLines, { type ShownLine } from '../components/ItemLines.vue';
-import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
+import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const props = defineProps<{ id: string }>();
 
@@ -29,7 +29,7 @@ const { data: item, status, error } = useLive('demo.item.detail', () => ({ id: p
 // outlives the stream: while it reconnects (`status` is no longer `error`) the item stays hidden
 // until a new result clears the error.
 const GONE = new Set(['not_found', 'permission_denied', 'unauthorized', 'app_inactive', 'app_entitlement_blocked']);
-const { removingHere, removing, backToList } = useRemovedHere('/demo/items');
+const { removingHere, removing, backToList } = useRemovedPage('/demo/items', () => props.id);
 /** Deleted here, the live notice that the item is gone is that deletion: it stays painted until the page leaves. */
 const deletedHere = computed(() => removingHere.value && error.value?.code === 'not_found');
 const shown = computed(() => (GONE.has(error.value?.code ?? '') && !deletedHere.value ? undefined : item.value));

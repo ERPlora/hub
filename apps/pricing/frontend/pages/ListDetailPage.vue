@@ -38,7 +38,7 @@ import { formatMoney, formatQuantity, listMoney, perUnitPrice, useBusinessMoney 
 import { taxBasisLabel } from '../lib/rules';
 import type { Kind } from '../operations/fields';
 import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
-import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
+import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const KINDS: readonly Kind[] = ['product', 'service'];
 
@@ -120,7 +120,7 @@ const actions = computed<DataTableAction<PriceItemOut>[]>(() => [
 // Forms, confirmations and actions
 const listFormOpen = ref(false);
 const confirmAction = ref<ListAction | null>(null);
-const { removingHere, backToList } = useRemovedHere('/pricing/lists', () => confirmAction.value === 'delete');
+const { removingHere, backToList } = useRemovedPage('/pricing/lists', () => props.id, () => confirmAction.value === 'delete');
 /** Deleted elsewhere or never there; deleted here, it is this page's own deletion and the page goes back without it. */
 const missing = computed(() => listGone(listError.value) && !removingHere.value);
 const activate = useCommand('pricing.price_list.activate');

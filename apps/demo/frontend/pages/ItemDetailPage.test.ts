@@ -7,6 +7,7 @@ import { IonInput, IonTextarea } from '@ionic/vue';
 import { describe, expect, it } from 'vitest';
 
 import { AlertStub, BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountDemo, subId } from '../__tests__/mount-demo';
+import { saidMeanwhile } from '../../../../base/frontend/__tests__/said-meanwhile';
 import ItemLines, { type ShownLine } from '../components/ItemLines.vue';
 import ItemDetailPage from './ItemDetailPage.vue';
 import source from './ItemDetailPage.vue?raw';
@@ -359,16 +360,11 @@ describe('ItemDetailPage: edit, status and delete', () => {
   it.each(['notice', 'answer'] as const)('deleted here with the live notice arriving first by the %s, says no failure', async (first) => {
     const s = await setup();
     await s.show(ITEM);
-    let saidGone = false;
-    const look = () => {
-      saidGone ||= s.testid('demo-detail-error').exists() || !s.testid('demo-detail-status').exists();
-    };
-    // Also a notice painted and taken away again before the next look.
-    new MutationObserver(look).observe(s.wrapper.element, { childList: true, subtree: true });
+    const said = saidMeanwhile(() => s.testid('demo-detail-error').exists() || !s.testid('demo-detail-status').exists(), s.wrapper.element);
     const notice = async () => {
       s.call.push(errorFrame(subId(s.client, 'demo.item.detail'), 'not_found'));
       await flush();
-      look();
+      said();
     };
     const answer = deferred();
     s.net.onApi(() => answer.promise);
@@ -378,9 +374,21 @@ describe('ItemDetailPage: edit, status and delete', () => {
     if (first === 'notice') await notice();
     answer.resolve(Response.json({ id: 'i1' }));
     await flush();
-    look();
+    said();
     if (first === 'answer') await notice();
     expect(s.router.currentRoute.value.path).toBe('/demo/items');
-    expect(saidGone).toBe(false);
+    expect(said()).toBe(false);
+  });
+
+  it('while deleting here, a failure that is not «the item is gone» is still said', async () => {
+    const s = await setup();
+    await s.show(ITEM);
+    s.net.onApi(() => deferred().promise);
+    await s.click('demo-detail-delete');
+    s.wrapper.findComponent(AlertStub).vm.$emit('didDismiss', new CustomEvent('didDismiss', { detail: { role: 'destructive' } }));
+    await flush();
+    s.call.push(errorFrame(subId(s.client, 'demo.item.detail'), 'internal_error'));
+    await flush();
+    expect(s.testid('demo-detail-error').exists()).toBe(true);
   });
 });

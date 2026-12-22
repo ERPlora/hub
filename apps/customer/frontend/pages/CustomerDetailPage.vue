@@ -29,7 +29,7 @@ import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, p
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomFieldValueOut } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
+import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const tabs = useAppTabs('customer');
 
@@ -60,7 +60,7 @@ type Panel = 'merge' | 'erase' | null;
 const panel = ref<Panel>(null);
 const deleting = ref<{ id: string; name: string } | null>(null);
 /** Erasing or deleting from this screen: the panel or dialog stays to finish it and the page goes back to the list. */
-const { removingHere, backToList } = useRemovedHere(LIST, () => panel.value === 'erase' || deleting.value !== null);
+const { removingHere, backToList } = useRemovedPage(LIST, () => props.id, () => panel.value === 'erase' || deleting.value !== null);
 
 const unavailable = computed(() => error.value?.code === 'customer.customer_unavailable' || error.value?.code === 'not_found');
 const gone = computed(() => unavailable.value && !removingHere.value);

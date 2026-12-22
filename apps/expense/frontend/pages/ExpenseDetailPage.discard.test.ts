@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
 import { errorFrame } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { saidMeanwhile } from '../../../../base/frontend/__tests__/said-meanwhile';
 import { flush } from '../__tests__/mount-expense';
 import { openReview } from '../__tests__/review-page';
 
@@ -28,16 +29,11 @@ describe('ExpenseDetailPage discard', () => {
   it.each(['notice', 'answer'] as const)('discarded here with the live notice arriving first by the %s, never says it could not be loaded', async (first) => {
     const detail = expenseDetail();
     const mounted = await openReview(detail, []);
-    let saidGone = false;
-    const look = () => {
-      saidGone ||= mounted.wrapper.text().includes('The expense could not be loaded');
-    };
-    // Also a notice painted and taken away again before the next look.
-    new MutationObserver(look).observe(mounted.wrapper.element, { childList: true, subtree: true });
+    const said = saidMeanwhile(() => mounted.wrapper.text().includes('The expense could not be loaded'), mounted.wrapper.element);
     const notice = async () => {
       mounted.net.lastStream().push(errorFrame(mounted.subId('expense.expense.get', { id: detail.id }), 'not_found'));
       await flush();
-      look();
+      said();
     };
     let answer!: (response: Response) => void;
     mounted.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
@@ -46,10 +42,21 @@ describe('ExpenseDetailPage discard', () => {
     if (first === 'notice') await notice();
     answer(Response.json({ id: detail.id }));
     await flush();
-    look();
+    said();
     if (first === 'answer') await notice();
     expect(mounted.router.currentRoute.value.path).toBe('/expense/expenses');
-    expect(saidGone).toBe(false);
+    expect(said()).toBe(false);
+  });
+
+  it('while discarding here, a failure that is not «the expense is gone» is still said', async () => {
+    const detail = expenseDetail();
+    const mounted = await openReview(detail, []);
+    mounted.net.onApi(() => new Promise<Response>(() => {}));
+    await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
+    await flush();
+    mounted.net.lastStream().push(errorFrame(mounted.subId('expense.expense.get', { id: detail.id }), 'internal_error'));
+    await flush();
+    expect(mounted.wrapper.text()).toContain('The expense could not be loaded');
   });
 
   it('leaves for the list without a second question when a correction was typed: the one question was answered', async () => {

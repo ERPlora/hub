@@ -16,6 +16,7 @@ import ListConfirm from '../components/ListConfirm.vue';
 import PriceItemFormModal from '../components/PriceItemFormModal.vue';
 import PriceListFormModal from '../components/PriceListFormModal.vue';
 import ListDetailPage from './ListDetailPage.vue';
+import { saidMeanwhile } from '../../../../base/frontend/__tests__/said-meanwhile';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const LIST = 'pricing.price_list.get';
@@ -265,15 +266,12 @@ describe('ListDetailPage', () => {
     const s = await setup();
     await s.result(LIST, VIP);
     await s.result(ITEMS, page([SHAMPOO]));
-    let saidGone = false;
-    const look = () => {
-      saidGone ||= s.find('pricing-detail-not-found').exists() || s.prop('error') !== undefined;
-    };
+    const said = saidMeanwhile(() => s.find('pricing-detail-not-found').exists() || s.prop('error') !== undefined, s.wrapper.element);
     const notice = async () => {
       s.net.lastStream().push(errorFrame(s.subId(LIST), 'pricing.price_list_not_found'));
       s.net.lastStream().push(errorFrame(s.subId(ITEMS), 'pricing.price_list_not_found'));
       await flush();
-      look();
+      said();
     };
     let answer!: (response: Response) => void;
     s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
@@ -282,9 +280,9 @@ describe('ListDetailPage', () => {
     if (first === 'notice') await notice();
     answer(Response.json({ id: 'l1', code: 'VIP' }));
     await settle();
-    look();
+    said();
     if (first === 'answer') await notice();
-    return { s, saidGone };
+    return { s, saidGone: said() };
   }
 
   it('deleted here, the live notice that it is gone may arrive before the answer: back to Price lists without saying it does not exist', async () => {
