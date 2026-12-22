@@ -60,6 +60,19 @@ async function lowStockProduct(context: BrowserContext): Promise<{ id: string; n
   });
 }
 
+/** An article far above its threshold: 48 left, threshold 12. */
+async function wellStockedProduct(context: BrowserContext): Promise<{ id: string; name: string }> {
+  const id = stamp();
+  return createProduct(context, {
+    name: `E2E Agua ${id}`,
+    sku: `E2E-AGU-${id}`,
+    cost: 50,
+    initial_stock: '48',
+    low_stock_threshold: '12',
+    track_stock: true,
+  });
+}
+
 interface Summary {
   products_low_stock: number;
   products_in_stock: number;
@@ -99,9 +112,10 @@ test('INVENTORY-F17: Inventory\'s three default panels on the Home with the serv
   const { context, page } = await spanishOwner(browser, { width: 1440, height: 900 });
   try {
     const product = await lowStockProduct(context);
+    const plenty = await wellStockedProduct(context);
     const summary = await api<Summary>(context, A, 'GET', '/inventory/stock/summary');
     expect(summary.status).toBe(200);
-    expect(summary.data.products_low_stock).toBeGreaterThan(0);
+    expect(summary.data.products_low_stock).toBe(1);
 
     for (const key of DEFAULT_PANELS) await expect(boardWidget(page, key)).toBeVisible();
     await expect(boardWidget(page, 'inventory.in_stock')).toHaveCount(0);
@@ -115,7 +129,8 @@ test('INVENTORY-F17: Inventory\'s three default panels on the Home with the serv
     await expect(panelValue(value)).toHaveText(money.format(summary.data.stock_value / 100));
     const lowest = boardWidget(page, 'inventory.low_stock_products');
     await expect(panelTitle(lowest)).toHaveText('Productos con menos stock');
-    await expect(lowest).toContainText(product.name);
+    // The one with less first, and the one above its threshold too.
+    await expect(lowest).toContainText(new RegExp(`${product.name}.*${plenty.name}`, 's'));
 
     // «Personalizar panel» offers «Productos en stock», grouped under «Inventario».
     await shown(page).locator('[data-testid="widgets-customize"]').click();
@@ -153,6 +168,8 @@ for (const size of VIEWPORTS) {
       }
       await expect(panelValue(boardWidget(page, 'inventory.in_stock'))).toHaveText('1');
       await expect(boardWidget(page, 'inventory.low_stock_products')).toContainText(product.name);
+      const plenty = await wellStockedProduct(context);
+      await expect(boardWidget(page, 'inventory.low_stock_products')).toContainText(plenty.name);
       await boardWidget(page, 'inventory.low_stock_count').evaluate((element) => element.scrollIntoView({ block: 'start' }));
       await untilStill(page);
       expect(await overflow(), `no sideways scroll at ${size.label}`).toBeLessThanOrEqual(0);
