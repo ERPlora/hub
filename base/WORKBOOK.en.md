@@ -4054,14 +4054,14 @@ example) comes out in its words.
 Involved: ONLINE_ORDER-F02, ONLINE_ORDER-F12, COMBO-F18, WEBSITE-F09, CHAT-F04, BASE-F112
 
 ### BASE-F142 Choose where a file comes from on Android
-<!-- from WORKBOOK.md sha256:ce5731b8d8d7 -->
+<!-- from WORKBOOK.md sha256:7fb9684a5348 -->
 Status: done
 Actor: whoever attaches, uploads or imports a file on a screen of the Hub
 Screen: every button that attaches, uploads or imports a file, in the ERPlora app or in Chrome on Android
 Steps:
   1. On pressing attach, upload or import, a sheet opens from the bottom with what the button does ("Attach", "Import")
-     and what that field takes, each option with its icon and its words: "Take photo" (the camera; not in the app,
-     because there it would open the photos), "Photos" (Android's photo picker), "Hub files" (what is already uploaded
+     and what that field takes, each option with its icon and its words: "Take photo" (the device's camera, in the
+     app too), "Photos" (Android's photo picker), "Hub files" (what is already uploaded
      to Files) and "Device files", which has under it "Opens full screen. Use Back to return without choosing.". A field
      that takes no images (an Excel, a CSV, a certificate) offers no camera nor photos. "Hub files" only shows to
      whoever may see the business's files, and never when uploading on the Files screen itself.

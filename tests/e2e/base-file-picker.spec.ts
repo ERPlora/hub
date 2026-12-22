@@ -9,6 +9,8 @@
 //   - the sheet closes with «Cancel», a tap outside and Back, each time back on the same screen;
 //   - over a window (a service's, a product's), choosing «Photos» or closing the sheet or the Hub files window in any
 //     way leaves the window open, with what was typed and nothing asked, and the photo chosen in its «Photo»;
+//   - inside the installed app (its user agent), the same four, with «Take photo» on the field its web view opens as the
+//     camera: exactly `image/*` with `capture`. That the device's camera opens and its photo arrives needs a real one;
 //   - on a computer there is no sheet: the button opens the file picker straight away.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -25,6 +27,8 @@ import { THREE_SIZES } from './screen';
 import { A } from './stack';
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36';
+/** What the app's web view adds to its user agent: how the Hub tells it runs inside the installed app. */
+const INSTALLED_APP = `${ANDROID} ERPloraApp/1.1.44`;
 const TABLET = { width: 820, height: 1180 };
 const RUN = stamp();
 const FOLDER = `E2E picker ${RUN}`;
@@ -32,8 +36,8 @@ const INVOICE = `Factura Makro ${RUN}.pdf`;
 const DEVICE_HINT = /Opens full screen\. Use Back to return without choosing\.|Se abre a pantalla completa\. Para volver sin elegir, usa Atrás\./;
 
 /** A tablet with Android: the explorer of `showOpenFilePicker` answers with `notes.txt` and says what it was asked. */
-async function androidTablet(browser: Browser, viewport = TABLET): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ userAgent: ANDROID, hasTouch: true, viewport });
+async function androidTablet(browser: Browser, viewport = TABLET, userAgent = ANDROID): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ userAgent, hasTouch: true, viewport });
   await context.addInitScript(() => {
     Object.assign(window, {
       showOpenFilePicker: (options: unknown) => {
@@ -125,6 +129,24 @@ test('support’s message box: the four places, each opening its own picker, and
     await context.close();
   }
 });
+
+for (const size of THREE_SIZES) {
+  test(`inside the installed app at ${size.width}: «Take photo» comes first and asks for the camera`, async ({ browser }) => {
+    const { context, page } = await androidTablet(browser, size, INSTALLED_APP);
+    const picker = 'support-chat-attach-input';
+    try {
+      await login(page, A, '/support');
+      await expect(page.locator('html')).toHaveAttribute('data-surface', 'mobile');
+      await testid(page, 'support-chat-attach').tap();
+      expect(await offered(page, picker)).toEqual(['camera', 'photos', 'hub', 'device']);
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+      await capture(page, `BASE-F142-app-sheet-${size.width}x${size.height}`);
+      expect(await chooserOf(page, picker, 'camera')).toEqual({ accept: 'image/*', capture: 'environment', multiple: false });
+    } finally {
+      await context.close();
+    }
+  });
+}
 
 test('the sheet closes with «Cancel», a tap outside and Back, back on the same screen each time', async ({ browser }) => {
   const { context, page } = await androidTablet(browser);

@@ -3927,8 +3927,8 @@ Actor: quien adjunta, sube o importa un archivo en una pantalla del Hub
 Pantalla: todo botón que adjunta, sube o importa un archivo, en la app de ERPlora o en Chrome de Android
 Pasos:
   1. Al pulsar adjuntar, subir o importar se abre una hoja desde abajo con lo que hace el botón («Adjuntar», «Importar»)
-     y lo que admite ese campo, cada opción con su icono y su texto: «Hacer foto» (la cámara; en la app no sale, porque
-     allí se abrirían las fotos), «Fotos» (el selector de fotos de Android), «Archivos del Hub» (lo ya subido a
+     y lo que admite ese campo, cada opción con su icono y su texto: «Hacer foto» (la cámara del dispositivo, también en
+     la app), «Fotos» (el selector de fotos de Android), «Archivos del Hub» (lo ya subido a
      Archivos) y «Archivos del dispositivo», que lleva debajo «Se abre a pantalla completa. Para volver sin elegir, usa
      Atrás.». Un campo que no admite imágenes (un Excel, un CSV, un certificado) no ofrece cámara ni fotos. «Archivos
      del Hub» solo sale a quien puede ver los archivos del negocio, y nunca al subir en la propia pantalla Archivos.
