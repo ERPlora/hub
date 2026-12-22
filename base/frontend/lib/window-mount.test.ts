@@ -8,12 +8,12 @@ import { defineComponent, h, nextTick, onUnmounted, ref } from 'vue';
 
 import { useWindowMount } from './window-mount';
 
-/** Ionic done with a window it closed: the rest of its closing runs in microtasks, the window leaves on the next task. */
 /** The microtasks in which Ionic finishes closing a window after its didDismiss. */
 const flushMicrotasks = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();
 };
 
+/** Ionic done with a window it closed: the rest of its closing runs in microtasks, the window leaves on the next task. */
 const afterIonic = async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   await flushPromises();

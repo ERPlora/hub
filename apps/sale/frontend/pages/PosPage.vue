@@ -32,7 +32,7 @@ import ParkSheet from '../components/pos/ParkSheet.vue';
 import PosCart from '../components/pos/PosCart.vue';
 import PosCatalog from '../components/pos/PosCatalog.vue';
 import PosLoadState from '../components/pos/PosLoadState.vue';
-import PrebillModal from '../components/pos/PrebillModal.vue';
+import PrebillWindow from '../components/pos/PrebillWindow.vue';
 import ServicePriceSheet from '../components/pos/ServicePriceSheet.vue';
 import StaffPicker from '../components/pos/StaffPicker.vue';
 import TableButton from '../components/pos/TableButton.vue';
@@ -63,7 +63,6 @@ import type { ComboChoiceIn } from '../operations/lines';
 import type { OrderLineOut, OrderOut, OrderRow } from '../operations/orders';
 import type { SaleOut } from '../operations/sales';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 
 const tabs = useAppTabs('sale');
 
@@ -471,7 +470,7 @@ function toggleMark(line: OrderLineOut): void {
   marks.value = marks.value.includes(line.id) ? marks.value.filter((id) => id !== line.id) : [...marks.value, line.id];
 }
 
-const { open: prebillOpen, mounted: prebillMounted, dismissed: prebillDismissed } = useWindowMount();
+const prebillOpen = shallowRef(false);
 
 // ── Layout: the phone's drawer and its button ────────────────────────────────────────────────────
 const tillBox = useTemplateRef<HTMLElement>('tillBox');
@@ -738,12 +737,10 @@ onMounted(() => {
         @accepted="resume({ id: $event })"
         @did-dismiss="tablePickerDismissed"
       />
-      <PrebillModal
-        v-if="prebillMounted && order"
+      <PrebillWindow
         v-model:open="prebillOpen"
         :order="order"
         :customer-name="customerName"
-        @did-dismiss="prebillDismissed"
       />
       <CheckoutSheet
         v-if="order"
