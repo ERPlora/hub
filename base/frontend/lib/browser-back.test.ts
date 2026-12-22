@@ -1,7 +1,10 @@
 // BASE-F05 — the browser's Back (Chrome's on an Android tablet) with a window open on top (hub#3912): the screen stays and
-// the window closes, as the installed app's Back does; one holding what the person typed asks «Discard changes?» first.
+// the window closes, as the installed app's Back does; one holding what the person typed asks «Discard changes?» first. The
+// same Back closes a layer the screen draws itself, like the till's check drawer on a phone (hub#3990).
+import { type SystemBackOptions, useSystemBack } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createMemoryHistory, createRouter, type Router } from 'vue-router';
+import { effectScope, type EffectScope, shallowRef } from 'vue';
+import { createMemoryHistory, createRouter, type Router, type RouterHistory } from 'vue-router';
 
 import type { FakeOverlay } from '../__tests__/system-back-layers';
 import { installBrowserBack } from './browser-back';
@@ -12,6 +15,9 @@ const screens = ['/home', '/service/categories', '/service/packages'];
 /** A router on the categories, Home behind it in the history. */
 async function onCategories(): Promise<Router> {
   const router = createRouter({ history: createMemoryHistory(), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
+  // Kept before the guard watches the page's own steps.
+  const { history } = router.options;
+  historyGo.set(router, history.go.bind(history));
   await router.push('/home');
   await router.push('/service/categories');
   return router;
@@ -23,6 +29,10 @@ async function traverse(router: Router, step: () => void): Promise<void> {
   await vi.waitFor(() => expect(router.options.history.location).toBe(router.currentRoute.value.fullPath));
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
+
+const historyGo = new WeakMap<Router, RouterHistory['go']>();
+/** The browser's own Back button: the history moves with nobody on the page asking for it. */
+const historyBack = (router: Router) => historyGo.get(router)!(-1);
 
 describe('hub#3912 — the browser\'s Back with a window open', () => {
   let router: Router;
@@ -192,5 +202,104 @@ describe('hub#3912 — which window takes the browser\'s Back', () => {
 
     expect(modal.dismiss).toHaveBeenCalledTimes(1);
     expect(onScreen()).toBe('/service/categories');
+  });
+});
+
+// A layer drawn by the screen itself, no Ionic window: the till's check drawer on a phone, «Open checks».
+describe('hub#3990 — the browser\'s Back with a layer of the screen open', () => {
+  let router: Router;
+  let stop: () => void;
+  const scopes: EffectScope[] = [];
+
+  beforeEach(async () => {
+    router = await onCategories();
+    stop = installBrowserBack(router);
+  });
+
+  afterEach(() => {
+    stop();
+    scopes.splice(0).forEach((scope) => scope.stop());
+  });
+
+  function openLayer(options?: SystemBackOptions) {
+    const open = shallowRef(true);
+    const scope = effectScope();
+    scope.run(() => useSystemBack(open, () => (open.value = false), options));
+    scopes.push(scope);
+    return open;
+  }
+  const onScreen = () => router.currentRoute.value.path;
+  const pageBack = () => traverse(router, () => router.back());
+  const personBack = () => traverse(router, () => historyBack(router));
+
+  it('closes one layer per press, the topmost first, and the screen stays; then it goes back as always', async () => {
+    const drawer = openLayer();
+    const checks = openLayer();
+
+    await personBack();
+    expect([drawer.value, checks.value]).toEqual([true, false]);
+    expect(onScreen()).toBe('/service/categories');
+
+    await personBack();
+    expect(drawer.value).toBe(false);
+    expect(onScreen()).toBe('/service/categories');
+
+    await personBack();
+    expect(onScreen()).toBe('/home');
+  });
+
+  it('a layer the browser\'s Back is not for stays open and the Back goes through', async () => {
+    const panel = openLayer({ browser: false });
+
+    await personBack();
+
+    expect(panel.value).toBe(true);
+    expect(onScreen()).toBe('/home');
+  });
+
+  it('a step back the page itself takes (the topbar\'s arrow) leaves the screen, the layer open or not', async () => {
+    const drawer = openLayer();
+
+    await pageBack();
+
+    expect(drawer.value).toBe(true);
+    expect(onScreen()).toBe('/home');
+  });
+
+  it('after a step of the page\'s own, the person\'s Back closes the layer again', async () => {
+    await router.push('/service/packages');
+    await pageBack();
+    expect(onScreen()).toBe('/service/categories');
+    const drawer = openLayer();
+
+    await personBack();
+
+    expect(drawer.value).toBe(false);
+    expect(onScreen()).toBe('/service/categories');
+  });
+
+  it('a window over the layer closes first', async () => {
+    stop();
+    let outcome: BackOutcome = 'closed';
+    stop = installBrowserBack(router, { closeTop: () => outcome });
+    const drawer = openLayer();
+
+    await personBack();
+    expect(drawer.value).toBe(true);
+    outcome = 'none';
+
+    await personBack();
+    expect(drawer.value).toBe(false);
+    expect(onScreen()).toBe('/service/categories');
+  });
+
+  it('once let go, the layer no longer takes the Back', async () => {
+    const drawer = openLayer();
+    stop();
+
+    await personBack();
+
+    expect(drawer.value).toBe(true);
+    expect(onScreen()).toBe('/home');
   });
 });

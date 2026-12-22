@@ -152,6 +152,8 @@
       "notLinked": "Your account is not linked to any Staff record: there is no agenda of yours to show.",
       "slot": "Book with {staff} at {time}",
       "dayBook": "Book with {staff} on {day}",
+      "slotNoStaff": "Book at {time}",
+      "dayBookNoStaff": "Book on {day}",
       "moved": "Appointment moved.",
       "resized": "Duration changed.",
       "resize": "Drag to change the duration",

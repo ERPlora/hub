@@ -6,7 +6,12 @@
 //
 // A window that closes by its own way and then takes its own step back in the history (a record over its list, the file
 // picker) is already leaving when that step comes: that Back is the window's, and it goes through.
-import type { Router } from 'vue-router';
+//
+// With no window open, the same Back closes the layer the screen itself has open on top (the till's check drawer on a
+// phone, «Open checks»), asked through `erplora:back` (hub#3990). A step back the page takes, like the topbar's arrow, is
+// not the browser's button: it leaves the screen whatever layer is open.
+import { askSystemBack } from '@erplora/ui/shell';
+import type { Router, RouterHistory } from 'vue-router';
 
 import { type BackOutcome, closeTopOverlay } from './system-back';
 
@@ -34,6 +39,27 @@ function watchLeavingOverlays(doc: Document): { leaving: (overlay: Element) => b
   };
 }
 
+/** Tells the steps the page asks the history for from the ones the browser's buttons take: only the page calls `go`. */
+function watchOwnSteps(history: RouterHistory): { take: () => boolean; stop: () => void } {
+  const { go } = history;
+  let asked = false;
+  history.go = (delta, triggerListeners) => {
+    // A silent step puts back a refused one: no listener hears it.
+    if (triggerListeners !== false) asked = true;
+    go.call(history, delta, triggerListeners);
+  };
+  return {
+    take: () => {
+      const own = asked;
+      asked = false;
+      return own;
+    },
+    stop: () => {
+      history.go = go;
+    },
+  };
+}
+
 export interface BrowserBackOptions {
   /** Where the windows are. Default `document`. */
   doc?: Document;
@@ -41,21 +67,26 @@ export interface BrowserBackOptions {
   closeTop?: () => BackOutcome;
 }
 
-/** Takes the browser's Back while a window is open. Gives back what lets go of it. */
+/** Takes the browser's Back while a window or a layer of the screen is open. Gives back what lets go of it. */
 export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}): () => void {
   const doc = opts.doc ?? document;
   const watch = watchLeavingOverlays(doc);
   const closeTop = opts.closeTop ?? (() => closeTopOverlay(doc, (overlay) => !watch.leaving(overlay)));
 
+  const ownSteps = watchOwnSteps(router.options.history);
+  const closeLayer = (byPage: boolean) => !byPage && askSystemBack({ from: 'browser' });
+
   // The history says it was a Back before the router's guards run: it calls its listeners on the step itself.
   let wentBack = false;
+  let byPage = false;
   const stopListening = router.options.history.listen((_to, _from, info) => {
     wentBack = info.delta < 0;
+    byPage = ownSteps.take();
   });
   const stopGuarding = router.beforeEach(() => {
     const back = wentBack;
     wentBack = false;
-    return !back || closeTop() === 'none';
+    return !back || (closeTop() === 'none' && !closeLayer(byPage));
   });
   // A Back another guard turned down first (a screen asked to keep its unsaved changes) never reaches the guard above:
   // forgotten here, or the next way forward would be taken for it.
@@ -67,6 +98,7 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
     stopForgetting();
     stopGuarding();
     stopListening();
+    ownSteps.stop();
     watch.stop();
   };
 }

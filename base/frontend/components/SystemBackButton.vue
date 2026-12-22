@@ -3,8 +3,9 @@
 // is signed in, and let go when they sign out. A press closes what is open on top, else goes up: a detail view's own
 // Back, Home from the root of an app (the way the menu's «Home» goes), out of the app from Home (`lib/system-back.ts`).
 // The assistant's panel, mounted beside it, is no Ionic overlay: it is declared here as a layer a press closes.
-// The button only exists inside the installed app; the browser's own Back closes the window on top, the same way
-// (`lib/browser-back.ts`). It paints nothing.
+// The button only exists inside the installed app; the browser's own Back closes the window or the screen's layer on
+// top, the same way (`lib/browser-back.ts`), but not the assistant's panel, which sits beside the screen as it changes.
+// It paints nothing.
 import { useAssistant } from '@erplora/ui/components';
 import { useShellConfig, useSystemBack } from '@erplora/ui/shell';
 import { useIonRouter } from '@ionic/vue';
@@ -22,6 +23,7 @@ const assistant = useAssistant();
 useSystemBack(
   () => assistant.state.open,
   () => assistant.setOpen(false),
+  { browser: false },
 );
 
 let release: (() => void) | null = null;
