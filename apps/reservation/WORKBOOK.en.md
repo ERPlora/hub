@@ -117,12 +117,13 @@ whole book by name, phone or email; by the phone and the email, only for whoever
 details.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:e7a2c3487d31 -->
+<!-- from WORKBOOK.md sha256:0f2f965c094b -->
 Menu **Reservations → Reservations**. At the top, the **day bar**: "Previous day", the date, "Next day"
 and "Today" when on another day; the day in words; and three figures: **covers** (people coming, without
 the cancelled ones nor the no-shows), **bookings** and **next slot** (the first one that has not ended,
 with how many reservations are "left" or "Full"; or "No more service today", "No service this day",
-"Closed this day"). "Today" is the one of the business's clock, not the device's.
+"Closed this day"). "Today" is the one of the business's clock, not the device's. The day goes in the address, like
+the search and the filters: on reloading, going back or opening the link it stays the same.
 
 Below, the day's table by time: Guest, Date, Time, Phone (as in Customers: the country prefix and the
 digits in groups), Party, Table, Status (a cancelled one says why next to it: "Reason: …" with what was

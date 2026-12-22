@@ -12,11 +12,26 @@ const STATES = ['active', 'inactive', 'all'] as const;
 const LIST = '/tax/rules';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-async function at(address: string) {
+/** A screen that only runs `use` in its setup. */
+const Screen = defineComponent({
+  props: { use: { type: Function, required: true } },
+  setup: (props) => {
+    props.use();
+    return () => h('div');
+  },
+});
+
+/** `use` on a screen at `address`: what it gives back, its router and its address. */
+async function screenAt<T>(address: string, use: () => T) {
   const { router } = await browserAt(address);
-  let choice!: Ref<string>;
-  mount(defineComponent({ setup: () => ((choice = useAddressChoice('status', STATES)), () => h('div')) }), { global: { plugins: [router] } });
-  return { router, choice, address: () => router.currentRoute.value.fullPath };
+  let given!: T;
+  mount(Screen, { props: { use: () => (given = use()) }, global: { plugins: [router] } });
+  return { router, given, address: () => router.currentRoute.value.fullPath };
+}
+
+async function at(address: string) {
+  const s = await screenAt(address, () => useAddressChoice('status', STATES));
+  return { ...s, choice: s.given };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -51,11 +66,8 @@ describe('useAddressChoice', () => {
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 async function onMonth(address: string, fallback: () => string = () => '2026-12') {
-  const { router } = await browserAt(address);
-  let month!: Ref<string>;
-  const screen = defineComponent({ setup: () => ((month = useAddressValue('month', { valid: (said) => MONTH.test(said), fallback })), () => h('div')) });
-  mount(screen, { global: { plugins: [router] } });
-  return { router, month, address: () => router.currentRoute.value.fullPath };
+  const s = await screenAt(address, () => useAddressValue('month', { valid: (said) => MONTH.test(said), fallback }));
+  return { ...s, month: s.given };
 }
 
 describe('useAddressValue: a value that is not one of a fixed few (a month, a day)', () => {
@@ -85,14 +97,10 @@ describe('useAddressValue: a value that is not one of a fixed few (a month, a da
   });
 
   it('a starting value the address never says (none) is written as taking the parameter away', async () => {
-    const { router } = await browserAt('/attendance/records?person=m7&page=2');
-    let person!: Ref<string>;
-    mount(defineComponent({ setup: () => ((person = useAddressValue('person', { valid: (said) => said !== '', fallback: () => '' })), () => h('div')) }), {
-      global: { plugins: [router] },
-    });
-    person.value = '';
+    const s = await screenAt('/attendance/records?person=m7&page=2', () => useAddressValue('person', { valid: (said) => said !== '', fallback: () => '' }));
+    s.given.value = '';
     await settle();
-    expect([person.value, router.currentRoute.value.fullPath]).toEqual(['', '/attendance/records?page=2']);
+    expect([s.given.value, s.address()]).toEqual(['', '/attendance/records?page=2']);
   });
 
   it('a value that is not valid is not written', async () => {
@@ -113,7 +121,7 @@ describe('useAddressValue: a value that is not one of a fixed few (a month, a da
 
   it('without a router it is its fallback, and a pick is no error', () => {
     let month!: Ref<string>;
-    mount(defineComponent({ setup: () => ((month = useAddressValue('month', { valid: (said) => MONTH.test(said), fallback: () => '2026-12' })), () => h('div')) }));
+    mount(Screen, { props: { use: () => (month = useAddressValue('month', { valid: (said) => MONTH.test(said), fallback: () => '2026-12' })) } });
     month.value = '2026-10';
     expect(month.value).toBe('2026-12');
   });
@@ -124,11 +132,8 @@ describe('what a pick writes alongside, in the same step', () => {
   const SALES = '/sale/sales?search=ana&date_from=gte:2026-12-01&date_to=lte:2026-12-07';
 
   async function onSales(address: string) {
-    const { router } = await browserAt(address);
-    let period!: Ref<string>;
-    const alongside = () => ({ date_from: null, date_to: null });
-    mount(defineComponent({ setup: () => ((period = useAddressChoice('period', PERIODS, { alongside })), () => h('div')) }), { global: { plugins: [router] } });
-    return { router, period, address: () => router.currentRoute.value.fullPath };
+    const s = await screenAt(address, () => useAddressChoice('period', PERIODS, { alongside: () => ({ date_from: null, date_to: null }) }));
+    return { ...s, period: s.given };
   }
 
   it('a period leaves the address with the date range it replaces, in one entry', async () => {
@@ -148,25 +153,21 @@ describe('what a pick writes alongside, in the same step', () => {
   });
 
   it('may set other parameters too: a choice and the days that go with it', async () => {
-    const { router } = await browserAt('/staff/commissions');
-    let period!: Ref<string>;
     const alongside = (next: string) => (next === 'custom' ? { date_from: '2026-12-01', date_to: '2026-12-22' } : { date_from: null, date_to: null });
-    mount(defineComponent({ setup: () => ((period = useAddressChoice('period', ['today', 'custom'], { alongside })), () => h('div')) }), { global: { plugins: [router] } });
-    period.value = 'custom';
+    const s = await screenAt('/staff/commissions', () => useAddressChoice('period', ['today', 'custom'], { alongside }));
+    s.given.value = 'custom';
     await settle();
-    expect(router.currentRoute.value.fullPath).toBe('/staff/commissions?date_from=2026-12-01&date_to=2026-12-22&period=custom');
-    period.value = 'today';
+    expect(s.address()).toBe('/staff/commissions?date_from=2026-12-01&date_to=2026-12-22&period=custom');
+    s.given.value = 'today';
     await settle();
-    expect(router.currentRoute.value.fullPath).toBe('/staff/commissions');
+    expect(s.address()).toBe('/staff/commissions');
   });
 });
 
 describe('useAddressDay: a day of the calendar, the business’s today to begin with', () => {
   async function onDay(address: string) {
-    const { router } = await browserAt(address);
-    let day!: Ref<string>;
-    mount(defineComponent({ setup: () => ((day = useAddressDay('date', () => '2026-12-22')), () => h('div')) }), { global: { plugins: [router] } });
-    return { router, day, address: () => router.currentRoute.value.fullPath };
+    const s = await screenAt(address, () => useAddressDay('date', () => '2026-12-22'));
+    return { ...s, day: s.given };
   }
 
   it('reads a real day from the address; one the calendar does not have, or none, is today', async () => {

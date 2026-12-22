@@ -35,7 +35,7 @@ const canReadTeam = computed(() => session.can('staff.view'));
 // ── The period, in the address with the days of «Custom» ────────────────────────────────────────
 const choice = useAddressChoice('period', CHOICES, {
   // «Custom» starts from the days on screen, so the list never goes blank while they are picked; the rest have none.
-  alongside: (next) =>
+  alongside: (next): Record<string, string | null> =>
     next === 'custom' ? { date_from: data.value?.date_from ?? null, date_to: data.value?.date_to ?? null } : { date_from: null, date_to: null },
 });
 /** The two days of «Custom», as picked (`YYYY-MM-DD`). */

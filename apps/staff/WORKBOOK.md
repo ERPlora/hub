@@ -402,7 +402,8 @@ Actor: empleado (y cualquier persona con ficha vinculada), asistente
 Pantalla: Personal (vista propia), Ausencias
 Pasos:
 1. Una persona con su cuenta vinculada a su ficha pulsa **Mi ficha** en **Personal**, o abre **Ausencias**, que se
-   abre en **Mis ausencias** si no puede ver el motivo de las del resto del equipo.
+   abre en **Mis ausencias** si no puede ver el motivo de las del resto del equipo. «Todas» o «Mis ausencias» va en la
+   dirección: al recargar, volver atrás o abrir el enlace sigue la misma.
 2. En **Mi ficha** ve su ficha con **su propia** tarifa y comisión (sin las notas de RRHH) y su propio email y
    teléfono, aunque no vea el contacto del resto del equipo; en **Mis ausencias**, sus ausencias con su motivo, y al
    tocar una, la ausencia con su motivo, sus notas y quién la aprobó, en una ventana con su propia dirección: con
@@ -607,7 +608,8 @@ Pasos:
    céntimo en euros, una sola vez por persona; media unidad sube). Arriba, el total vendido y el total de
    comisiones.
 4. Para otro periodo, elige «Ayer», «Esta semana», «Este mes» o «Personalizado» y pon «Desde» y
-   «Hasta».
+   «Hasta». El periodo, con sus días, va en la dirección: al recargar, volver atrás o abrir el enlace sigue
+   el mismo.
 5. Cuenta lo que se atribuyó a cada persona en Ventas: la línea que hizo ella (la de una cita, a la
    profesional de la cita) o, si la línea no dice quién, quien atendió la cuenta. Con «Yo» en el TPV, es
    quien tenía la sesión, si su cuenta tiene ficha en Personal; si no, esa venta no cuenta para nadie. La fila

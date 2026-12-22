@@ -14,7 +14,7 @@ const VIEWS: readonly View[] = ['rules', 'preview'];
 
 const tabs = useAppTabs('tip');
 /** «Rules» takes the preview's day out of the address with it: the rules have no day. */
-const view = useAddressChoice('view', VIEWS, { alongside: (next) => (next === 'rules' ? { day: null } : {}) });
+const view = useAddressChoice('view', VIEWS, { alongside: (next): Record<string, null> => (next === 'rules' ? { day: null } : {}) });
 
 function pick(value: unknown): void {
   if (VIEWS.includes(value as View)) view.value = value as View;
