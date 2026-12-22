@@ -94,7 +94,8 @@ async function sendMessage(draft: SupportChatDraft): Promise<boolean> {
   } catch (error) {
     const refusal = error instanceof ApiError ? error : null;
     if (starting && refusal?.fields?.email) {
-      emailError.value = refusal.fields.email;
+      // The server is stricter than the browser («ana@gmail»), and its words for that are the Customers app's.
+      emailError.value = refusal.code === 'invalid_payload' ? t('chat.start.emailInvalid') : refusal.fields.email;
       return false;
     }
     if (refusal?.code === 'chat.closed') emit('closed');
