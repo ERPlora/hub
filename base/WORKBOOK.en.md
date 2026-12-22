@@ -2622,14 +2622,15 @@ longer exists. Refresh the list.".
 Involved: BASE-F72, BASE-F74, EXPENSE-F14
 
 ### BASE-F77 Reach the plan's limit of people
-<!-- from WORKBOOK.md sha256:1f393ea46e21 -->
+<!-- from WORKBOOK.md sha256:b79dc00a3ba9 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Staff
 Steps:
   1. In **Employees › Staff**, above the table, how many of the plan's places are taken: "3 of 5 places
-     taken", "3 people · no limit" or, if erplora.com has not said the plan, "3 people". The accountancy
-     firm takes no place: it is on the list, but it does not count here nor in "Usage and plan" of System.
+     taken", "3 people · no limit" or, if erplora.com has not said the plan, "3 people". Every person on the list
+     takes a place, also whoever has not entered yet, except the accountancy firm, which is on the list but takes no
+     place. "People" in "Usage and plan" of System says the same figure.
   2. With every place taken, "Every place of your plan is taken" shows with "Remove on erplora.com someone who no
      longer works here, or move to a plan with more places."; on the web, and for the owner, with "Upgrade plan".
   3. To invite somebody else, "Invite on erplora.com" leads to "Members" of the business, where the limit applies

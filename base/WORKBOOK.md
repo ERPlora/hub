@@ -2528,8 +2528,9 @@ Actor: propietario, administrador
 Pantalla: Empleados · Personal
 Pasos:
   1. En **Empleados › Personal**, encima de la tabla, cuántas plazas del plan están ocupadas: «3 de 5 plazas ocupadas»,
-     «3 personas · sin límite» o, si erplora.com no ha dicho el plan, «3 personas». La gestoría no ocupa plaza: sale en
-     la lista, pero no cuenta aquí ni en «Uso y plan» de Sistema.
+     «3 personas · sin límite» o, si erplora.com no ha dicho el plan, «3 personas». Ocupa plaza toda persona de la
+     lista, también quien aún no ha entrado, salvo la gestoría, que sale en la lista pero no ocupa plaza. «Personas» de
+     «Uso y plan» en Sistema dice la misma cifra.
   2. Con todas ocupadas sale «Tu plan tiene todas las plazas ocupadas» y «Quita en erplora.com a alguien que ya no
      trabaje aquí, o pasa a un plan con más plazas.»; en la web, y para el propietario, con «Mejorar plan».
   3. Para invitar a alguien más, «Invitar en erplora.com» lleva a «Miembros» del negocio, donde se aplica el tope

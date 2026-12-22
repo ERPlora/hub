@@ -239,6 +239,19 @@ class TestThePlansPlaces:
         client.force_login(olga)
         assert people(client)["seats"]["full"] is True
 
+    def test_system_counts_the_same_places_as_employees(self, client, olga, mario):
+        # Someone who accepted on erplora.com and has not entered yet takes a place; the accountancy firm takes none.
+        photo(max_users=3, members=[
+            {"user_id": "1", "role": "hub_owner", "email": "olga@example.com", "name": "Olga"},
+            {"user_id": "4", "role": "hub_manager", "email": "mario@example.com", "name": "Mario"},
+            {"user_id": "5", "role": "hub_employee", "email": "pau@example.com", "name": "Pau"},
+            {"user_id": "6", "role": "hub_accountant", "email": "gestoria@example.com", "name": "Gestoría"},
+        ])
+        client.force_login(olga)
+        seats = people(client)["seats"]
+        assert (seats["used"], seats["limit"], seats["full"]) == (3, 3, True)
+        assert get(client, "/system/plan").json()["people"] == {"used": 3, "limit": 3}
+
     def test_no_limit_and_no_photo_never_full(self, client, olga, eva):
         photo(max_users=0)
         client.force_login(olga)
