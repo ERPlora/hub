@@ -388,8 +388,8 @@ _ACTING: dict[int, str] = {}
 
 def acting_name(ctx: OperationContext) -> str:
     """:func:`actor_name` of whoever acts in ``ctx``, read once for the whole operation: creating ten services or
-    booking a year of weekly appointments signs every row with one read of Staff. The next operation brings its own
-    context and reads it again."""
+    booking a year of weekly appointments signs every row with one read of Staff. Each request brings its own context,
+    so a name changed meanwhile is read again by the next one."""
     key = id(ctx)
     if key not in _ACTING:
         _ACTING[key] = actor_name(ctx.actor)
