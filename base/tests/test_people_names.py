@@ -196,6 +196,10 @@ class TestTheUserMenuCard:
         assert self.me(ana)["label"] == "ana.qa@example.com"
 
 
+def employees(user, search: str | None = None) -> list:
+    return get_operation("base.person.list")(as_person(user), PersonListIn(search=search)).people
+
+
 class TestThePeopleOfTheBusiness:
     """Employees › Personal (and ``GET /api/people``), «No access» and «Send to» name each person as their face on the
     till does: a person whose only name is their Staff record is called by it, not by what goes before the «@»."""
@@ -203,10 +207,10 @@ class TestThePeopleOfTheBusiness:
     def test_employees_names_a_person_by_their_staff_record(self, ana, olga):
         staff_record(ana)
 
-        people = get_operation("base.person.list")(as_person(olga), PersonListIn()).people
+        shown = [(person.name, person.initials) for person in employees(olga)]
 
-        assert [(person.name, person.initials) for person in people] == [("Olga Ruiz", "OR"), ("Ana Estilista QA", "AE")]
-        assert [person.id for person in get_operation("base.person.list")(as_person(olga), PersonListIn(search="Estilista")).people] == [ana.username]
+        assert shown == [("Olga Ruiz", "OR"), ("Ana Estilista QA", "AE")]
+        assert [person.id for person in employees(olga, search="Estilista")] == [ana.username]
 
     def test_no_access_names_whom_to_ask_by_their_staff_record(self, ana, olga):
         olga.first_name = "olga@example.com"
@@ -220,16 +224,15 @@ class TestThePeopleOfTheBusiness:
     def test_send_to_offers_each_person_by_their_staff_record(self, ana, olga):
         staff_record(ana)
 
-        assert [recipient.name for recipient in business_mail.recipients(as_person(olga))] == ["Olga Ruiz", "Ana Estilista QA"]
+        offered = [recipient.name for recipient in business_mail.recipients(as_person(olga))]
+
+        assert offered == ["Olga Ruiz", "Ana Estilista QA"]
 
     def test_with_staff_off_they_show_as_before(self, ana, olga):
         staff_record(ana)
         set_rows()  # every module off
 
-        assert [person.name for person in get_operation("base.person.list")(as_person(olga), PersonListIn()).people] == [
-            "Olga Ruiz",
-            "ana.qa",
-        ]
+        assert [person.name for person in employees(olga)] == ["Olga Ruiz", "ana.qa"]
 
 
 class TestWhoActed:
@@ -250,7 +253,8 @@ class TestWhoActed:
         asks = OperationContext(scope=A, actor=ana, permissions=frozenset({VIEW_HOME}), request=rf.post("/"))
         face = get_operation("base.approval.approvers")(asks, ApproversIn(operation=APPROVABLE)).people[0]
 
-        get_operation("base.approval.approve")(asks, ApprovalIn(operation=APPROVABLE, fingerprint="0" * 64, person=face.id, pin="9071"))
+        given = ApprovalIn(operation=APPROVABLE, fingerprint="0" * 64, person=face.id, pin="9071")
+        get_operation("base.approval.approve")(asks, given)
 
         assert Approval.objects.get().requested_by_name == "Ana Estilista QA"
 
