@@ -327,6 +327,8 @@ pila propia usan el mismo script, que **nunca escribe en GitHub**: lo que sale e
 - **Lo que necesita alrededor** (en GitHub Actions lo pone la acción `.github/actions/e2e-stack`, la misma para el humo
   y para la pasada): el SaaS en `../saas`, la librería de imágenes en `../blueprints` y el Postgres de `compose.yaml` en
   `..`, como en el árbol de erplora-next.
+- **Lo que baja de GitHub** (el `fetch` de los dos repositorios y sus submódulos) va con el token de `GH_TOKEN`, si lo
+  hay, porque GitHub rechaza con un 403 algunas descargas anónimas desde sus ejecutores, y se intenta hasta cinco veces.
 - **Pase lo que pase**, al acabar para lo que escucha en los puertos de la pila (también un `runserver` que una spec
   reinició), borra las dos BD y quita los worktrees; al empezar, borra lo que dejó una pasada cortada. Un paso previo a
   las specs que falla (las dependencias, una BD, la siembra, los servidores que no contestan) también es una pasada roja,
