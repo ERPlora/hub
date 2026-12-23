@@ -368,7 +368,7 @@ menu does not load, "The menu could not be loaded." with "Retry".
 Involved: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
-<!-- from WORKBOOK.md sha256:19f339db8d74 -->
+<!-- from WORKBOOK.md sha256:ad5f09105ce4 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -377,7 +377,8 @@ Steps:
    of each dish picked, chooses how many, writes a note for the kitchen if they want and taps **Add**, which waits until
    each group has what it asks. Of a product sold by weight or by measure they type
    the quantity in its unit, as at the till (0.5 kg), and **Add** says what that quantity costs.
-2. Taps **View order**: checks each line and the total, changes how many or takes one out.
+2. Taps **View order**: checks each line and the total, changes how many or takes one out. The phone's Back, with a
+   dish, the order or the check open, closes only that sheet: they stay on the menu and their order is not lost.
 3. Taps **Send order**: the order is saved at the restaurant and shows under **Your orders**. If the table has an open
    check, or the business accepts orders automatically, it goes into it; if not, it waits to be accepted, with the
    table «Occupied» meanwhile.

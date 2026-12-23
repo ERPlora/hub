@@ -164,7 +164,7 @@ del botón flotante, como en el móvil.
 
 **El botón atrás del móvil** (en la app instalada de Android) cierra primero lo que está abierto encima,
 de uno en uno y empezando por lo último que se abrió (una hoja, «Cuentas abiertas», el cajón de la cuenta,
-el menú ⋮), y la pantalla se queda en Vender; con nada abierto, lleva al Inicio.
+el buscador de productos, el menú ⋮), y la pantalla se queda en Vender; con nada abierto, lleva al Inicio.
 **El Atrás del navegador** (Chrome en un móvil o en una tableta) cierra lo mismo y en el mismo orden; con nada
 abierto, vuelve a la pantalla anterior.
 

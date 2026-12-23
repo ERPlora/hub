@@ -8,7 +8,7 @@
 // open. A row is an Ionic button whose native control announces unavailability without swallowing the
 // tap, so the catalogue can explain it.
 import { useLive } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, useSystemBack } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonList, IonSearchbar, IonSpinner } from '@ionic/vue';
 import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
 
@@ -23,6 +23,8 @@ import ServiceSearchResults from './ServiceSearchResults.vue';
 
 const props = withDefaults(defineProps<{ withServices?: boolean }>(), { withServices: false });
 const emit = defineEmits<{ pick: [product: ProductOut]; pickService: [service: ServiceSaleOut]; close: [] }>();
+
+useSystemBack(() => true, () => emit('close'));
 
 const t = useT();
 const locale = useLocale();

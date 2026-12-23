@@ -10,14 +10,20 @@
 // With no window open, the same Back closes the layer the screen itself has open on top (the till's check drawer on a
 // phone, «Open checks»), asked through `erplora:back` (hub#3990). A step back the page takes, like the topbar's arrow, is
 // not the browser's button: it leaves the screen whatever layer is open.
-import { askSystemBack } from '@erplora/ui/shell';
+//
+// All of it for every page, a customer's without a session too (`main.ts`), and for the first page of a visit, which gets
+// a step of its own in the history while something is open (`back-step.ts`, hub#4096).
+import { askSystemBack, BACK_LAYER_EVENT } from '@erplora/ui/shell';
 import type { Router, RouterHistory } from 'vue-router';
 
-import { type BackOutcome, closeTopOverlay } from './system-back';
+import { createBackStep } from './back-step';
+import { type BackOutcome, closeShownMenu, closeTopOverlay, IONIC_OVERLAYS } from './system-back';
 
 /** Ionic's events on every overlay as it starts closing, and as it opens again (an inline one is reused). */
 const LEAVING = 'willDismiss';
 const OPENING = 'willPresent';
+/** Ionic's event on the side menu as it starts to slide in. */
+const MENU_OPENING = 'ionWillOpen';
 
 /** The overlays that have started closing, as Ionic says it. */
 function watchLeavingOverlays(doc: Document): { leaving: (overlay: Element) => boolean; stop: () => void } {
@@ -36,6 +42,21 @@ function watchLeavingOverlays(doc: Document): { leaving: (overlay: Element) => b
       doc.removeEventListener(LEAVING, onLeaving);
       doc.removeEventListener(OPENING, onOpening);
     },
+  };
+}
+
+/** Calls `opened` each time something the browser's Back closes opens: an Ionic window, the side menu, a screen's layer. */
+function watchOpenings(doc: Document, opened: () => void): () => void {
+  const onOverlay = (event: Event) => {
+    if ((event.target as Element).matches(IONIC_OVERLAYS)) opened();
+  };
+  doc.addEventListener(OPENING, onOverlay);
+  doc.addEventListener(MENU_OPENING, opened);
+  window.addEventListener(BACK_LAYER_EVENT, opened);
+  return () => {
+    doc.removeEventListener(OPENING, onOverlay);
+    doc.removeEventListener(MENU_OPENING, opened);
+    window.removeEventListener(BACK_LAYER_EVENT, opened);
   };
 }
 
@@ -65,39 +86,53 @@ export interface BrowserBackOptions {
   doc?: Document;
   /** Closes the window on top. Default `closeTopOverlay` on `doc`, leaving out the windows already closing. */
   closeTop?: () => BackOutcome;
+  /** Goes on back, out of the first page of the visit. Default the browser's own `history.back()`. */
+  leave?: () => void;
 }
 
 /** Takes the browser's Back while a window or a layer of the screen is open. Gives back what lets go of it. */
 export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}): () => void {
   const doc = opts.doc ?? document;
+  const leave = opts.leave ?? (() => window.history.back());
+  const { history } = router.options;
   const watch = watchLeavingOverlays(doc);
   const closeTop = opts.closeTop ?? (() => closeTopOverlay(doc, (overlay) => !watch.leaving(overlay)));
+  const step = createBackStep(history);
+  const stopWatchingOpenings = watchOpenings(doc, step.add);
 
-  const ownSteps = watchOwnSteps(router.options.history);
-  const closeLayer = (byPage: boolean) => !byPage && askSystemBack({ from: 'browser' });
+  const ownSteps = watchOwnSteps(history);
+  const closeOwn = (byPage: boolean) => !byPage && (closeShownMenu(doc) !== 'none' || askSystemBack({ from: 'browser' }));
 
   // The history says it was a Back before the router's guards run: it calls its listeners on the step itself.
   let wentBack = false;
   let byPage = false;
-  const stopListening = router.options.history.listen((_to, _from, info) => {
+  let stepUndone = false;
+  const stopListening = history.listen((_to, _from, info) => {
     wentBack = info.delta < 0;
     byPage = ownSteps.take();
+    stepUndone = step.undone(info);
   });
   const stopGuarding = router.beforeEach(() => {
     const back = wentBack;
     wentBack = false;
-    return !back || (closeTop() === 'none' && !closeLayer(byPage));
+    return !back || (closeTop() === 'none' && !closeOwn(byPage));
   });
   // A Back another guard turned down first (a screen asked to keep its unsaved changes) never reaches the guard above:
   // forgotten here, or the next way forward would be taken for it.
-  const stopForgetting = router.afterEach(() => {
+  const stopForgetting = router.afterEach((_to, _from, failure) => {
+    const goesOn = stepUndone && !failure;
     wentBack = false;
+    stepUndone = false;
+    // One turned down is put back where it was.
+    if (!failure) step.settled();
+    if (goesOn) leave();
   });
 
   return () => {
     stopForgetting();
     stopGuarding();
     stopListening();
+    stopWatchingOpenings();
     ownSteps.stop();
     watch.stop();
   };

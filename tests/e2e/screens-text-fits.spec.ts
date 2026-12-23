@@ -38,7 +38,7 @@ import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { visitorCuts } from './text-fits-website';
-import { addButtons, WINDOW, windowOfAdd } from './text-fits-windows';
+import { addButtons, backClosesTheWindow, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
 
@@ -475,6 +475,7 @@ async function windowCuts(address: string, screen: string): Promise<SeenCut[]> {
     if (index) await opened(address).then(onDesk);
     if (await withinTime(`opening the «+» ${index + 1} of ${screen}`, windowOfAdd(page, index), STEP_MS)) {
       seen.push(...(await measured(page, `${screen} · window of its «+» ${index + 1}`, { within: WINDOW })));
+      await withinTime(`closing the «+» ${index + 1} of ${screen} with Back`, backClosesTheWindow(page, screen), STEP_MS);
     }
   }
   return seen;
