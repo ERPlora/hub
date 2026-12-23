@@ -2632,8 +2632,8 @@ Pantalla: Empleados · Personal
 Pasos:
   1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (sus iniciales y
      su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea). El nombre es el de su Mi perfil,
-     si no el de su ficha de Personal vinculada (STAFF-F03), si no el de su cuenta y, sin ninguno, lo que va antes de la
-     @ de su correo, también en `GET /api/people`, **Email** (solo para quien ve el
+     si no el de su ficha de Personal vinculada, si no el de su cuenta y, sin ninguno, lo que va antes de la @ de su
+     correo; la API dice el mismo, **Email** (solo para quien ve el
      contacto del equipo: propietario, administrador y encargado), **Rol** (el que manda en este negocio: el propio del
      negocio, por su nombre, si se le ha dado uno, y si no el de su invitación; la gestoría, la última), **Acceso** y
      **Estado**.

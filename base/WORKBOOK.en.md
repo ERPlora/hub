@@ -2728,15 +2728,15 @@ If it fails: until they accept, they are not on the list and cannot come in. If 
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:7e93f7a82e52 -->
+<!-- from WORKBOOK.md sha256:4d3dc37b5287 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
 Steps:
   1. In **Employees › Staff**, a row per person (on a phone, the user and their status; the rest, when the row opens): **User** (their
      initials and their name, with "You" under it on one's own; a name that does not fit goes on to another line). The
-     name is the one in their My profile, else the one of their linked Staff record (STAFF-F03), else their account's
-     and, without any, what goes before the @ of their e-mail, also in `GET /api/people`, **Email** (only for whoever sees the team's
+     name is the one in their My profile, else the one of their linked Staff record, else their account's and, without
+     any, what goes before the @ of their e-mail; the API says the same one, **Email** (only for whoever sees the team's
      contact details: owner, administrator and manager), **Role** (the one that rules in this business: the business's
      own, by its name, if they have been given one, and otherwise the one of their invitation; the accountancy firm, the
      last one), **Access** and **Status**.
