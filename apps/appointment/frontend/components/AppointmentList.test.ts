@@ -59,7 +59,7 @@ describe('AppointmentList', () => {
     const s = await setup();
     expect(columnHeaders(s.wrapper)).toEqual(['Time', 'Customer']);
     expect(Object.keys(await openRow(s.wrapper, '1'))).toEqual(['No.', 'Service', 'Professional', 'Status']);
-    await resize(PHONE_BOX_PX + 200);
+    await resize(PHONE_BOX_PX + 150);
     const roomier = await setup();
     expect(columnHeaders(roomier.wrapper), 'one column more: the status').toEqual(['Time', 'Customer', 'Status']);
   });

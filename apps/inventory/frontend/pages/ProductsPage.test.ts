@@ -125,7 +125,7 @@ describe('ProductsPage: the list', () => {
 
     await s.show(LIST, 2);
     expect(floor(), 'its icon, «Not configured» whole and «…»').toBe('12rem');
-    expect(columns().filter((c) => c.minWidth).map((c) => c.key), 'no other column asks for more').toEqual(['status']);
+    expect(columns().filter((c) => c.minWidth).map((c) => [c.key, c.minWidth]), 'only the stock says its own, below the common floor').toEqual([['stock', '4.5rem'], ['status', '12rem']]);
 
     // The table judges its box again when the columns change: a live refresh that keeps the chip must not make it.
     const before = columns();
