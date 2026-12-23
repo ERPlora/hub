@@ -31,7 +31,7 @@ export function refused(d: Draft, failure: ApiError, asked: SaveAsk | null = nul
 /** Nothing is left unsaved after a save that failed, as when the file it refused is taken off: the draft shown is the
  *  one the Hub keeps, and why that save failed is no longer said. */
 export function nothingLeftUnsaved(d: Draft): void {
-  if (d.state.value !== 'failed' || d.dirty.value || d.conflict.value) return;
+  if (d.state.value !== 'failed' || d.conflict.value) return;
   if (d.error.value === d.saveError.value) d.error.value = '';
   d.saveError.value = '';
   d.state.value = d.base.value ? 'saved' : undefined;

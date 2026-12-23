@@ -77,6 +77,16 @@ describe('draftSave', () => {
     expect([s.it.state.value, s.it.error.value, s.calls('save').length]).toEqual(['saved', '', 0]);
   });
 
+  it('still says the save failed when the draft kept is another one, even with nothing left unsaved', async () => {
+    const changed = { error: { code: 'email_inbox.draft_changed', message: 'This draft was changed in another tab.' } };
+    const s = await replyDraft({ '/api/email_inbox/drafts/save': [409, changed] }, draftOut());
+    s.it.form.value.text = 'Hola, Lucía';
+    await wait(2100);
+    s.it.form.value.text = 'Hola';
+    await wait(10);
+    expect([s.it.state.value, s.it.conflict.value]).toEqual(['failed', 'This draft was changed in another tab.']);
+  });
+
   it.each([
     ['keeps 25 MB to the byte', [kept(25 * MB - 1, false)], 1, 'saved', 1],
     ['refuses a byte over 25 MB, counting the files the draft keeps', [kept(25 * MB - 1, false)], 2, 'failed', 0],
