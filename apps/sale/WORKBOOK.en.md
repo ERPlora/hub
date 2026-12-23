@@ -899,7 +899,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:8b23c76c6f93 -->
+<!-- from WORKBOOK.md sha256:bc032db8edaf -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -914,7 +914,7 @@ Steps:
    zone: while it searches no tab is marked, and tapping one clears the search. The tables are tiles that
    draw each table as the floor plan does, with its shape, its chairs and the floor plan's colours
    (Available green, Occupied blue, Reserved yellow, Blocked grey), with the number, the zone, the seats
-   ("4 pax"), the state and, if it has one, today's reservation ("Marta · 21:00"). With no tables:
+   ("4 pax"), the state and, if it has one, the reservation the floor plan shows ("Marta · 21:00"). With no tables:
    "There are no tables yet. Set them up in Tables → Floor plan.". With Online orders active and the
    permission to see its orders, the table where an order a customer sent from its QR waits carries the
    QR mark at the corner of its drawing ("Order to accept"), and the drawing blinks until someone taps it

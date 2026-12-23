@@ -871,7 +871,7 @@ Pasos:
    busca no hay pestaña marcada, y tocar una borra la búsqueda. Las mesas son baldosas que dibujan cada
    mesa como el plano de sala, con su forma, sus sillas y los colores del plano (Disponible verde,
    Ocupada azul, Reservada amarilla, Bloqueada gris), con el número, la zona, las plazas («4 pax»), el
-   estado y, si la tiene, la reserva de hoy («Marta · 21:00»). Sin mesas: «Aún no hay mesas. Créalas en
+   estado y, si la tiene, la reserva que enseña el plano («Marta · 21:00»). Sin mesas: «Aún no hay mesas. Créalas en
    Mesas → Plano de sala.». Con Pedidos online activa y permiso de ver sus pedidos, la mesa donde espera
    un pedido que un cliente mandó desde su QR lleva la marca del QR en la esquina de su dibujo («Pedido
    por aceptar»), y el dibujo parpadea hasta que alguien la toca en ese dispositivo; el botón de mesa de
