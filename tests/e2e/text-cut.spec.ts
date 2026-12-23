@@ -162,6 +162,26 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, '<div style="width: 60px; overflow-wrap: anywhere">https://erplora.com/p/salon-aurora/book</div>')).toEqual([]);
   });
 
+  // The till's tile of a service of variable pricing squeezed its duration beside «Variable · 60,00 €».
+  test('e2e-text-cut: a figure and its unit, alone in their box, over two lines are split; in a sentence or an answer of the assistant they may wrap', async ({ page }) => {
+    const box = (width: number, text: string) => `<div style="width: ${width}px; font: 11px Arial"><span>${text}</span></div>`;
+    expect(await pageOf(page, box(26, '120 min'))).toEqual([{ kind: 'split-word', box: 'div', text: '120 min' }]);
+    expect(await pageOf(page, box(60, '120 min'))).toEqual([]);
+    expect(await pageOf(page, box(60, 'Dura unos 120 min'))).toEqual([]);
+    expect(await pageOf(page, `<div class="assistant-md">${box(26, '120 min')}</div>`)).toEqual([]);
+  });
+
+  // «9:00 AM» read «9:00 A» in the opening hours of the website, on a phone.
+  test('e2e-text-cut: a date or time field has room for the widest day or time, whatever it holds', async ({ page }) => {
+    const field = (width: number, value: string, kind: 'date' | 'time') =>
+      `<div class="ep-picker-field"><ion-input data-testid="when"><input id="f" readonly value="${value}" style="box-sizing: border-box; width: ${width}px; padding: 0; border: 0; font: 16px Arial"></ion-input><ion-popover class="ep-picker-field__popover--${kind}"></ion-popover></div>`;
+    const cut = (text: string) => [{ kind: 'cut', box: 'input#f in when', text }];
+    expect(await pageOf(page, field(35, '9:00', 'time'))).toEqual(cut('12:00'));
+    expect(await pageOf(page, field(60, '', 'date'))).toEqual(cut('22/12/2026'));
+    expect(await pageOf(page, field(60, '9:00', 'time'))).toEqual([]);
+    expect(await pageOf(page, field(90, '22/12/2026', 'date'))).toEqual([]);
+  });
+
   test('e2e-text-cut: what scrolls, what is hidden on purpose and a folded box are not cut', async ({ page }) => {
     const scroller = `<div style="width: 80px; overflow-x: auto; white-space: nowrap"><span>${LONG}</span></div>`;
     const srOnly = `<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">${LONG}</span>`;
@@ -259,6 +279,18 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
       `<div class="value"><textarea class="part" style="width: 120px; height: ${height}px; font: 16px/20px Arial; overflow: hidden">${text}</textarea></div>`;
     expect(await pageOf(page, overLines(20), '.value')).toEqual([{ kind: 'cut', box: 'textarea.part', text }]);
     expect(await pageOf(page, overLines(140), '.value')).toEqual([]);
+  });
+
+  test('e2e-text-cut: what was chosen in a picker reads whole, on any screen; «…» is right only where the field gives it room', async ({ page }) => {
+    const picker = (width: number, more = '', style = '') =>
+      `<ion-input><input class="picker" role="combobox" ${more} value="${LONG}" style="box-sizing: border-box; width: ${width}px; border: 0; padding: 0 16px; font: 16px Arial; ${style}"></ion-input>`;
+    const dots = 'text-overflow: ellipsis';
+    expect(await pageOf(page, picker(120)), 'cut with no «…»').toEqual([{ kind: 'cut', box: 'input.picker', text: LONG }]);
+    expect(await pageOf(page, picker(260)), 'cut with no «…», with room').toEqual([{ kind: 'cut', box: 'input.picker', text: LONG }]);
+    expect(await pageOf(page, picker(120, '', dots)), '«…» in a field squeezed').toEqual([{ kind: 'ellipsis', box: 'input.picker', text: LONG }]);
+    expect(await pageOf(page, picker(260, '', dots)), '«…» in a field with room for a name and its last names').toEqual([]);
+    expect(await pageOf(page, picker(380))).toEqual([]);
+    expect(await pageOf(page, picker(120, 'aria-expanded="true"')), 'while its list is open, the person is typing').toEqual([]);
   });
 
   test('e2e-text-cut: measured within a part of the page, only the texts inside it count; a part not there fails', async ({ page }) => {

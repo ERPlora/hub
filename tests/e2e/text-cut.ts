@@ -19,20 +19,31 @@
 //   two lines ends in «…» as the market's bars end it.
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
+//   So is a figure and its unit that are a text of their own («120 min»): one datum, unlike the same words inside a
+//   sentence or in the assistant's answer, whose table shares its bubble out among its columns: those may wrap.
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
 //   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
+// - A date or time field without room for the widest day or time of the page's language, whatever it holds.
 // - What a field holds, only inside what a screen must show whole (such as the message a step of an automation sends):
 //   wider than its line, or longer than the lines it shows. Elsewhere a field scrolls to its cursor as any other.
+// - What was chosen in a picker (a combobox with its list closed), on any screen: its name is all that says what was
+//   chosen. Wider than its field, it is cut if the field draws no «…», and with it too while the field leaves its text
+//   less than 10 rem: a field squeezed beside another, not a longer name in one with a row of its own on the narrowest
+//   phone.
+// - A button out of its row (button-out.ts).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import type { BrowserContext, Frame, Page } from '@playwright/test';
 
+import { buttonsOut } from './button-out';
+
 export interface CutText {
-  kind: 'cut' | 'ellipsis' | 'split-word';
+  kind: 'cut' | 'ellipsis' | 'split-word' | 'out';
   /** The box that cuts it (or the block that splits the word), through the web components that hold it. */
   box: string;
-  /** The text as written, whole (the word, for a split one). */
+  /** The text as written, whole (the word, or the figure with its unit, for a split one); of a button out of its row,
+   *  its name. */
   text: string;
 }
 
@@ -75,7 +86,8 @@ export async function inRoboto(page: Page | Frame): Promise<boolean> {
  *  only the texts inside the first element that matches it; none there fails. Measured once its fonts have loaded. */
 export async function cutTexts(page: Page | Frame, whole = '', within = ''): Promise<CutText[]> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  return page.evaluate(scan, { whole, within });
+  const cuts = await page.evaluate(scan, { whole, within });
+  return [...cuts, ...(await buttonsOut(page, within)).map((button) => ({ kind: 'out' as const, ...button }))];
 }
 
 /** Runs in the page: it can only use what it declares. */
@@ -324,6 +336,10 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     const cs = style(block);
     if (cs.wordBreak === 'break-all' || cs.lineBreak === 'anywhere' || cs.hyphens === 'auto') return;
     const content = node.textContent ?? '';
+    if (/^\d[\d.,:]*\s\S{1,4}$/.test(content.trim()) && !block.closest('.assistant-md')) {
+      note({ kind: 'split-word', box: pathOf(block), text: words(content) });
+      return;
+    }
     for (const token of content.matchAll(/\S+/g)) {
       if (token[0].length > 16) continue;
       for (const run of token[0].matchAll(/(?<![\p{L}\p{N}])[\p{L}\p{N}]{2,12}(?![\p{L}\p{N}])/gu)) {
@@ -357,24 +373,53 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     measureCut(node, rects);
     if (linesOf(range) > 1) measureSplit(node, range);
   };
+  /** The width `field` leaves its text. Not clientWidth: Chrome's leaves an input's padding out already. */
+  const roomOf = (field: HTMLInputElement): number => {
+    const cs = style(field);
+    const sides = ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'] as const;
+    return sides.reduce((left, side) => left - parseFloat(cs[side]), field.offsetWidth);
+  };
   const measureHint = (field: HTMLInputElement): void => {
     if (!field.placeholder || !field.matches(':placeholder-shown')) return;
     if (!field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     const cs = style(field);
-    // Not clientWidth: Chrome's leaves an input's padding out already.
-    const sides = ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'] as const;
-    const room = sides.reduce((left, side) => left - parseFloat(cs[side]), field.offsetWidth);
+    const room = roomOf(field);
     const pen = document.createElement('canvas').getContext('2d');
     if (!pen || room <= 1) return;
     pen.font = getComputedStyle(field, '::placeholder').font;
     if (pen.measureText(field.placeholder).width <= room + 2) return;
     note({ kind: cs.textOverflow === 'ellipsis' ? 'ellipsis' : 'cut', box: pathOf(field), text: words(field.placeholder) });
   };
-  const measureValue = (field: HTMLInputElement | HTMLTextAreaElement): void => {
-    if (!whole || !field.value || !field.closest(whole)) return;
+  /** The least a picker leaves the name of what was chosen before its «…» is right. */
+  const pickerRoomPx = 10 * parseFloat(style(document.documentElement).fontSize);
+  /** How a picker shortens the name of what was chosen in it, once that is wider than its room; null if it may. */
+  const pickerCut = (field: HTMLInputElement | HTMLTextAreaElement): CutText['kind'] | null => {
+    if (!(field instanceof HTMLInputElement) || field.getAttribute('role') !== 'combobox' || field.ariaExpanded === 'true') return null;
+    if (style(field).textOverflow !== 'ellipsis') return 'cut';
+    return roomOf(field) < pickerRoomPx ? 'ellipsis' : null;
+  };
+  /** The widest a day and a time read in the page's language: «12/22/2026» and «12:00 PM». */
+  const noon = new Date(2026, 11, 22, 12);
+  const spoken = document.documentElement.lang || 'en';
+  const widestDay = noon.toLocaleDateString(spoken, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const widestTime = noon.toLocaleTimeString(spoken, { timeStyle: 'short' });
+  /** A date or time field (PickerField) cannot be scrolled to the rest of what it holds, and half a time is another
+   *  time: it has room for the widest day or time, whatever it holds now, also while it is empty. */
+  const measureMoment = (field: HTMLInputElement, picker: Element): void => {
     if (!field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+    const pen = document.createElement('canvas').getContext('2d');
+    if (!pen) return;
+    pen.font = style(field).font;
+    const text = picker.querySelector('.ep-picker-field__popover--time') ? widestTime : widestDay;
+    if (pen.measureText(text).width > roomOf(field) + 1) note({ kind: 'cut', box: `${pathOf(field)} in ${picker.querySelector('ion-input')?.getAttribute('data-testid')}`, text });
+  };
+  const measureValue = (field: HTMLInputElement | HTMLTextAreaElement): void => {
+    const picker = field.closest('.ep-picker-field');
+    if (picker && field instanceof HTMLInputElement) return measureMoment(field, picker);
+    if (!field.value || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     if (field.scrollWidth <= field.clientWidth + 2 && field.scrollHeight <= field.clientHeight + 2) return;
-    note({ kind: 'cut', box: pathOf(field), text: words(field.value) });
+    const kind = whole && field.closest(whole) ? 'cut' : pickerCut(field);
+    if (kind) note({ kind, box: pathOf(field), text: words(field.value) });
   };
   const walk = (root: Node): void => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
