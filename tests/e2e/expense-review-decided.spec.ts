@@ -18,6 +18,8 @@ const NOT_ANSWERED = 'El asistente no contestó';
 const DUPLICATE = 'Posible duplicado';
 /** The least room, in pixels, a button below keeps from the window's right and bottom edges. */
 const ROOM = 8;
+/** A screen's first load: its live query may wait its turn on a busy business. */
+const LOADS = { timeout: 30_000 };
 
 appsOnForTheFile(['invoice', 'expense']);
 // Each test signs in and captures its screen at the three sizes.
@@ -62,7 +64,7 @@ async function atEachSize(page: Page, name: string, check: () => Promise<void>):
 test('EXPENSE-F17: a confirmed expense whose reading failed shows neither the reason nor «Volver a leer»', async ({ browser }) => {
   const id = invoice(KEYS.failed, 'confirmed', `Sin lectura ${RUN}`, 'unavailable');
   const { context, page } = await signedInSpanish(browser, FLEET_SIZES[0], `/expense/expenses/${id}`);
-  await expect(shown(page).getByTestId('expense-readonly')).toBeVisible();
+  await expect(shown(page).getByTestId('expense-readonly')).toBeVisible(LOADS);
   const saysNothing = async () => {
     await expect(shown(page).getByText(NOT_ANSWERED)).toHaveCount(0);
     await expect(shown(page).getByTestId('expense-read-again')).toHaveCount(0);
@@ -80,25 +82,25 @@ test('EXPENSE-F05: after «Es otra factura» neither invoice keeps the «Posible
   const earlier = invoice(KEYS.earlier, 'confirmed', SUPPLIER);
   const again = invoice(KEYS.again, 'to_review', SUPPLIER);
   const { context, page } = await signedInSpanish(browser, FLEET_SIZES[2], `/expense/expenses/${again}`);
-  await expect(shown(page).getByText(DUPLICATE)).toBeVisible();
+  await expect(shown(page).getByText(DUPLICATE)).toBeVisible(LOADS);
   await shown(page).getByTestId('expense-confirm').click();
   const question = page.locator('.ep-confirm-dialog').last();
   await expect(question).toContainText('¿Es otra factura distinta?');
   await question.getByRole('button', { name: 'Es otra factura' }).click();
-  await expect.poll(() => psql(`select status from expense_expense where id = '${again}'`).trim()).toBe('confirmed');
+  await expect.poll(() => psql(`select status from expense_expense where id = '${again}'`).trim(), LOADS).toBe('confirmed');
 
   // The desk's list shows each row's status, and with it the mark; the phone's hides that column.
   await page.setViewportSize(FLEET_SIZES[0]);
   await page.goto(`/expense/expenses?period=all`);
   await testid(page, 'expense-table-search').locator('input').fill(SUPPLIER);
-  await expect(shown(page).getByRole('rowheader', { name: SUPPLIER })).toHaveCount(2);
+  await expect(shown(page).getByRole('rowheader', { name: SUPPLIER })).toHaveCount(2, LOADS);
   await expect(shown(page).getByRole('table').getByText('Confirmado')).toHaveCount(2);
   await atEachSize(page, 'expense-other-invoice-list', async () => {
     await expect(shown(page).getByRole('table')).not.toContainText(DUPLICATE);
   });
 
   await page.goto(`/expense/expenses/${earlier}`);
-  await expect(shown(page).getByTestId('expense-readonly')).toBeVisible();
+  await expect(shown(page).getByTestId('expense-readonly')).toBeVisible(LOADS);
   await atEachSize(page, 'expense-other-invoice-review', async () => {
     await expect(shown(page).getByText(DUPLICATE)).toHaveCount(0);
   });
@@ -108,7 +110,7 @@ test('EXPENSE-F05: after «Es otra factura» neither invoice keeps the «Posible
 test('EXPENSE-F04: «Confirmar» and the other buttons below keep their room from the edges of the window', async ({ browser }) => {
   const id = invoice(KEYS.edges, 'to_review', `Bordes ${RUN}`);
   const { context, page } = await signedInSpanish(browser, FLEET_SIZES[0], `/expense/expenses/${id}`);
-  await expect(shown(page).getByTestId('expense-confirm')).toBeVisible();
+  await expect(shown(page).getByTestId('expense-confirm')).toBeVisible(LOADS);
   await atEachSize(page, 'expense-review-actions', async () => {
     const window = page.viewportSize();
     const confirm = await shown(page).getByTestId('expense-confirm').boundingBox();
