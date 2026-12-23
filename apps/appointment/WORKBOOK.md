@@ -145,7 +145,7 @@ dirección.
   aplican y se ocultan; volver a pulsar **N por confirmar** o **Volver a la agenda** devuelve el día. Sin ninguna:
   «No quedan citas por confirmar.».
 - Botón **Añadir cita** → **Nueva cita**, un panel ancho a dos columnas (en el móvil, a pantalla completa y en una
-  sola columna, con Profesional y Día lado a lado). A la izquierda, quién y qué: Cliente (buscador «Buscar por
+  sola columna). A la izquierda, quién y qué: Cliente (buscador «Buscar por
   nombre, teléfono, email…»; si no está, **+ Nuevo cliente** la crea con nombre y teléfono sin salir), Servicios
   (uno o varios, en orden, con su **Total**), Profesional (solo los que hacen todos esos servicios) y, plegadas
   hasta que se piden, Notas para la clienta y Notas internas. A la derecha, cuándo: Día, «Duración (min)» y las
