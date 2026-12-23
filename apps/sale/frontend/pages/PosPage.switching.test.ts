@@ -4,6 +4,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, flush, settle } from '../__tests__/mount-sale';
+import { order } from '../components/pos/__tests__/fixtures';
 import { CHECK, freshEachTest, setup } from '../__tests__/pos-page';
 import DirtyCheckDialog from '../components/pos/DirtyCheckDialog.vue';
 import ParkSheet from '../components/pos/ParkSheet.vue';
@@ -25,6 +26,13 @@ describe('PosPage: parking and switching', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Parked as “Ana”');
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBeNull();
     expect(s.wrapper.findComponent(ParkSheet).props('open')).toBe(false);
+  });
+
+  it('a table’s check goes to the sheet with its title', async () => {
+    const s = await setup();
+    await s.addProduct('p1', order({ ...CHECK, label: 'Table 6' }));
+    await click(s.find('pos-park').element);
+    expect(s.wrapper.findComponent(ParkSheet).props()).toMatchObject({ open: true, label: 'Table 6' });
   });
 
   it('resuming another check with lines on screen asks first; «Park it and open» parks and switches', async () => {

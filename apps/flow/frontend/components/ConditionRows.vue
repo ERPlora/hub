@@ -13,6 +13,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { yesNoOptions } from '../lib/choices';
@@ -128,11 +129,11 @@ async function insert(index: number): Promise<void> {
 }
 
 function add(): void {
-  rows.value = [...rows.value, { path: '', op: 'eq', value: '' }];
+  rows.value = withRow(rows.value, { path: '', op: 'eq', value: '' });
 }
 
 function remove(index: number): void {
-  send(rows.value.filter((_, i) => i !== index));
+  send(withoutRow(rows.value, index));
 }
 
 /** Whether row `row`'s datum is one an app puts a condition on. */

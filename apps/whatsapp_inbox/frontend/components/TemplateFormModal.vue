@@ -10,6 +10,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
@@ -268,13 +269,10 @@ async function onPick([file]: File[]): Promise<void> {
 
 function addButton(): void {
   if (form.value.buttons.length >= MAX_BUTTONS) return;
-  set('buttons', [...form.value.buttons, { type: 'QUICK_REPLY', text: '', url: '', phone_number: '' }]);
+  set('buttons', withRow(form.value.buttons, { type: 'QUICK_REPLY', text: '', url: '', phone_number: '' }));
 }
 function removeButton(index: number): void {
-  set(
-    'buttons',
-    form.value.buttons.filter((_, at) => at !== index),
-  );
+  set('buttons', withoutRow(form.value.buttons, index));
 }
 
 function written() {

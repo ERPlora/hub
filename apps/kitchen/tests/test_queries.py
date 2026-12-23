@@ -228,6 +228,23 @@ def test_a_station_sees_only_its_dishes_and_the_tickets_with_something_of_its_ow
         board(station="desserts")
 
 
+def test_the_station_asked_for_is_offered_with_nothing_on_the_board(clock, product):
+    # The display marks the station it works at: without its button nothing says why the board looks empty.
+    grill, bar = make_station("Grill"), make_station("Bar")
+    assert [chip.name for chip in board(station=str(grill.id)).stations] == ["Grill"]
+    assert [chip.id for chip in board(station="none").stations] == [None]
+    assert board().stations == []
+
+    beer = product("Beer")
+    route_product(beer.id, bar)
+    order = open_check("Table 1")
+    add_line(order.id, beer)
+    fire(order.id)
+    assert [chip.name for chip in board(station=str(grill.id)).stations] == ["Bar", "Grill"]
+    assert [chip.name for chip in board(station=str(bar.id)).stations] == ["Bar"]
+    assert [chip.name for chip in board().stations] == ["Bar"]
+
+
 def test_a_deleted_station_is_no_longer_found_nor_offered(clock, product):
     # A tablet that remembers a station deleted since is told so (the display goes back to every station)
     # instead of an empty board for ever; the station buttons no longer offer it.

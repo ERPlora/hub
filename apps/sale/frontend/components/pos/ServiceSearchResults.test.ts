@@ -3,6 +3,7 @@
 // price, and a tap hands the service up. Nothing found: nothing painted.
 import { describe, expect, it } from 'vitest';
 
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, mountSale, taxSettings } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { page, service } from './__tests__/fixtures';
@@ -47,6 +48,17 @@ describe('ServiceSearchResults', () => {
     await m.result(OP, page([service({ id: 'sv1' }), service({ id: 'sv2', needs_tax_setup: true })]));
     expect(['sv1', 'sv2'].map((id) => m.find(`pos-search-service-${id}`).element.tagName)).toEqual(['ION-BUTTON', 'ION-BUTTON']);
     expect(['sv1', 'sv2'].map((id) => m.find(`pos-search-service-${id}`).attributes('data-aria-disabled'))).toEqual(['false', 'true']);
+  });
+
+  it('a screen reader hears a service available once its VAT is set up with the search open', async () => {
+    const m = await mountSale(ServiceSearchResults, { props: { term: 'cor' }, attachTo: document.body });
+    await m.live();
+    const row = () => m.find('pos-search-service-sv1').element;
+    for (const [needs_tax_setup, heard] of [[true, 'true'], [false, null], [true, 'true']] as const) {
+      await m.result(OP, page([service({ id: 'sv1', needs_tax_setup })]));
+      await expectHeard(row, 'aria-disabled', heard);
+    }
+    m.wrapper.unmount();
   });
 
   it('in the Canary Islands a service without its tax names the IGIC', async () => {

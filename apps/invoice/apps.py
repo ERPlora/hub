@@ -5,6 +5,7 @@ on each one (WORKBOOK.md)."""
 from django.utils.translation import gettext_lazy as _
 from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep, Widget
 
+from apps.invoice.downloads import LIST_DOWNLOADS
 from apps.invoice.events import INVOICE_EVENTS, ISSUER_UPDATED, SERIES_EVENTS
 from apps.invoice.line_kinds import BLOCK_KINDS, CATALOG_SOURCES, LINE_UNITS
 from apps.invoice.revenue_periods import PERIOD_NAMES
@@ -48,6 +49,7 @@ class InvoiceConfig(LiveAppConfig):
     requires = ["tax", "customer"]
     # The Excel of Invoices is the accountant's, a row per invoice and tax rate (base.list.export).
     list_exports = {"invoice.invoice.list": {"xlsx": "invoice.invoice.export"}}
+    list_downloads = LIST_DOWNLOADS
     default_auto_field = "django.db.models.BigAutoField"
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). An invoice «pagada» or «pagado» is a paid
     # one (invoice.invoice.mark_paid), as «paid» is in English, and so is one marked «como cobrada», named by its

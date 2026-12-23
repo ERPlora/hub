@@ -9,6 +9,7 @@ takes its registration id, the one the devices screen lists.
 
 from live.ninja import bind, run_operation
 from ninja import Query, Router
+from ninja.decorators import decorate_view
 
 from apps.printing import queries, services
 from apps.printing.schemas.claims import JobClaimIn, JobCompleteIn, JobFailIn
@@ -23,6 +24,8 @@ from apps.printing.schemas.printers import (
     PrinterUpdateIn,
 )
 from apps.printing.schemas.settings import SettingsPatchIn
+from base.api.files import MAX_FILE_BODY
+from base.request_body import accept_body_up_to
 
 router = Router(tags=["printing"])
 
@@ -79,6 +82,7 @@ async def printer_test_drawer(request, data: PrinterRefIn):
 
 
 @bind(router, "printing.printer.read_sheet", "/printing/printers/read_sheet")
+@decorate_view(accept_body_up_to(MAX_FILE_BODY))
 async def printer_read_sheet(request, data: PrinterSheetIn):
     return await run_operation(request, services.printers.read_sheet, data)
 

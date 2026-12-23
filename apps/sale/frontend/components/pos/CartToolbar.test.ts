@@ -2,8 +2,9 @@
 // allowed), the customer button (the Customers app's, in the slot), «Open checks» with how many, and
 // «Close» in the phone's drawer.
 import { describe, expect, it } from 'vitest';
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, mountSale } from '../../__tests__/mount-sale';
 import CartToolbar from './CartToolbar.vue';
 import source from './CartToolbar.vue?raw';
@@ -66,5 +67,18 @@ describe('CartToolbar', () => {
     expect(source).toMatch(
       /@media \(pointer: coarse\)\s*\{\s*\.pos-toolbar__checks\s*\{[^}]*min-width: 44px;[^}]*min-height: 44px;/s,
     );
+  });
+
+  it('a screen reader hears «Open checks» expanded while they are open', async () => {
+    const checksOpen = ref(false);
+    const m = await mountSale(
+      { setup: () => () => h(CartToolbar, { parkingEnabled: true, hasLines: true, openChecks: 0, checksOpen: checksOpen.value, drawer: false }) },
+      { attachTo: document.body },
+    );
+    const checks = () => m.find('pos-open-checks').element;
+    await expectHeard(checks, 'aria-expanded', 'false');
+    checksOpen.value = true;
+    await expectHeard(checks, 'aria-expanded', 'true');
+    m.wrapper.unmount();
   });
 });

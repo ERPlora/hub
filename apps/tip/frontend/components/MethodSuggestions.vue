@@ -44,7 +44,8 @@ const testid = (index: number, part: string): string => `tip-settings-${props.me
         class="ion-align-items-start ion-margin-bottom"
       >
         <ion-col
-          size="4"
+          size="6"
+          size-sm="4"
           class="ion-padding-end"
         >
           <ion-select
@@ -68,7 +69,10 @@ const testid = (index: number, part: string): string => `tip-settings-${props.me
             </ion-select-option>
           </ion-select>
         </ion-col>
-        <ion-col size="8">
+        <ion-col
+          size="6"
+          size-sm="8"
+        >
           <ion-input
             v-if="field.kind === 'percent'"
             :data-testid="testid(index, 'value')"

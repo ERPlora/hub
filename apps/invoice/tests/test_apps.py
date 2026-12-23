@@ -138,6 +138,7 @@ def test_every_operation_is_described_for_the_assistant():
     assert set(ops) == {
         "invoice.invoice.list",
         "invoice.invoice.export",
+        "invoice.invoice.downloaded",
         "invoice.invoice.revenue",
         "invoice.invoice.revenue_breakdown",
         "invoice.invoice.owed",
@@ -253,6 +254,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.template.logo_remove",
         "invoice.invoice.owed",
         "invoice.invoice.totals",
+        "invoice.invoice.downloaded",
     ):
         assert ops.pop(internal).ai is INTERNAL, internal
     for name, op in ops.items():

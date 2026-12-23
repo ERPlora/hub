@@ -203,10 +203,11 @@ const meta = (row: OrderRow) => {
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
+/* Over the checks that scroll under it: `ion-item` raises its content to 1. */
 .pos-checks__error {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   margin: 0 0 0.5rem;
   padding: 0.3rem 0.2rem;
   color: var(--ion-color-danger, #d9480f);

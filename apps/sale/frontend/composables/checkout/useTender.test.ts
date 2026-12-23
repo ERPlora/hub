@@ -1,13 +1,16 @@
 // The tender state of the charge sheet (SALE-F01, F02, F03): the method (cash first, or the first that
 // can charge over the cash limit), the keypad, the change, «Split the payment» with its legs (add, edit,
 // remove) and the `payments` it sends. The total and the cash limit are the server's.
-import { describe, expect, it } from 'vitest';
+import { tapStartedAnAction } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 import { effectScope, ref } from 'vue';
 
 import type { Added } from '../../lib/checkout/steps';
 import type { Money } from '../../lib/format';
 import type { PaymentMethodOut } from '../../operations/settings';
 import { useTender } from './useTender';
+
+vi.mock('@erplora/ui/shell', async (importOriginal) => (await import('../../../../../base/frontend/__tests__/toast-spies')).shellWithTapSpy(importOriginal));
 
 const method = (id: string, type: PaymentMethodOut['type']): PaymentMethodOut => ({
   id,
@@ -108,6 +111,20 @@ describe('useTender: split', () => {
     type('5', '0', '0', '0');
     tender.addLeg();
     expect(tender.legs.value).toEqual([]);
+  });
+
+  it('a leg taken says that its tap did something, so a double tap takes one; a short one, that is not taken, does not', () => {
+    const { tender, type, added } = setup();
+    tender.startSplit();
+    added.value = tip(500);
+    type('1');
+    tender.addLeg();
+    expect(tender.legs.value).toEqual([]);
+    expect(tapStartedAnAction).not.toHaveBeenCalled();
+    type('C', '2', '0');
+    tender.addLeg();
+    expect(tender.legs.value).toHaveLength(1);
+    expect(tapStartedAnAction).toHaveBeenCalledOnce();
   });
 
   it('a leg takes what was typed, then one with nothing typed covers the rest', () => {

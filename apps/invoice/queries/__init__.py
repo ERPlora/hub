@@ -14,6 +14,7 @@ from . import (
     public as public,
     invoices as invoices,
     export as export,
+    downloaded as downloaded,
     pdf as pdf,
     pages as pages,
     emails as emails,

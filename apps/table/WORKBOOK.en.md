@@ -522,7 +522,7 @@ notice that belongs to no field goes with the first change.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is
-<!-- from WORKBOOK.md sha256:5ae2dd978afb -->
+<!-- from WORKBOOK.md sha256:6ea9374ee3b8 -->
 Status: done
 Actor: manager, employee
 Screen: Floor plan
@@ -540,7 +540,7 @@ Steps:
    also on a wide, a tall or a large one, and always inside their own: they only shrink where they do not fit.
 3. An occupied table shows the time ("0:35") and guests ("3/4 pax"); a compact one, the time arc and, if it
    fits, the time. The time moves forward by itself and past the warnings in Settings only the time and its
-   arc change colour. A table with a booking today says
+   arc change colour. A table with a booking today, or in the first hour after midnight, says
    its name and time. Who serves it is seen in its window: whoever serves its check in Sales (the till's
    "Served by" chip) or, if nobody changed it, whoever seated it, by their name or, if they have
    none, by what goes before the @ of their e-mail, never the whole e-mail.
@@ -606,7 +606,7 @@ Involved: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABL
 SALE-F19
 
 ### TABLE-F12 Take a check that is already open to a table
-<!-- from WORKBOOK.md sha256:cf5b9c508716 -->
+<!-- from WORKBOOK.md sha256:1c138a64bd13 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Sales → Sell ("Choose table", SALE-F19); assistant
@@ -614,7 +614,7 @@ Steps:
 1. In **Sales → Sell**, with a check on screen (a bar one, with its rounds), tap the table button in the
    check's header ("Assign table"; only with Tables active and permission to seat): "Choose table"
    opens, with a search box and the tables in service in the colour of their status, their seats and,
-   if they have it, today's booking ("Marta · 21:00").
+   if they have it, the booking the plan shows ("Marta · 21:00").
 2. Tap an Available or Reserved table: the check becomes that table's, with everything it had, and
    takes the title "Table 4". At a table its bookings paint Reserved, whose party it is comes first, as on
    the floor plan: one of those bookings, which turns Seated with the check, or "No reservation". The
@@ -863,7 +863,7 @@ again is done with the party in front: an automation cannot do it.
 Involved: TABLE-F10, TABLE-F13, TABLE-F28, SALE-F19, FLOW-F12, KITCHEN-F05
 
 ### TABLE-F25 Hold the table of a confirmed booking
-<!-- from WORKBOOK.md sha256:962683b52911 -->
+<!-- from WORKBOOK.md sha256:8dfaa87b5068 -->
 Status: done
 Actor: system
 Screen: none (it is seen on the Floor plan)
@@ -875,7 +875,8 @@ Steps:
    that repeats (02:30 on the October night) is the first one, still on summer time; one that does not exist (02:30 on the
    March night) becomes 03:30.
 3. From 60 minutes before its time the table shows Reserved; before that, Available with "Ana · 21:00".
-4. A table can have several bookings held; the plan shows today's earliest.
+4. A table can have several bookings held; the plan shows the earliest of today or of the first hour after
+   midnight, so a table Reserved at 23:30 for 00:00 says whose it is and at what time.
 In: from Reservations, the booking with its table, date, time, length, guests, name and card.
 Out: the hold (announces: `table.table.held`). If the confirmation arrives twice, there is still a
 single hold.
