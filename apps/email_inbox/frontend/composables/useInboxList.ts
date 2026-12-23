@@ -1,6 +1,7 @@
 // The inbox's list, live: the conversations of the chosen account (or all of the person's) and view, with the search,
 // the filters and the order, in pages of 50; anything that changes which rows there are starts again from the first
-// page. The account, the view and the order are kept in the address, as the table keeps the search and the filters. The unread conversations of each view come with every page, whatever the search and the filters.
+// page. The account, the view and the order are kept in the address, as the table keeps the search and the filters.
+// The unread conversations of each view come with every page, whatever the search and the filters.
 import { computed, ref, watch } from 'vue';
 import { useLiveList, useTablePages } from '@erplora/ui/components';
 
