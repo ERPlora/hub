@@ -1492,7 +1492,7 @@ import already undone, "This load was undone already.".
 Involved: BASE-F32
 
 ### BASE-F35 Export a backup or a template
-<!-- from WORKBOOK.md sha256:cdf04ecefceb -->
+<!-- from WORKBOOK.md sha256:2577099da2ff -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
@@ -1541,8 +1541,8 @@ app's settings (like the Sales payment methods) nor what is bound to something o
 secrets). Loaded
 into another business, or into this same one (BASE-F30), it brings back what it takes as it was. Nothing is kept in
 the business.
-If it fails: "The export failed:" with the reason; without a name, "Write a name for the file." and it cannot be
-exported. Who does not administer the business reads "Only an administrator can export the business.". The
+If it fails: "The export failed:" with the reason; without a name, "Write a name for the file.", and with no app
+ticked, on pressing "Export", "Choose at least one app.": nothing is exported. Who does not administer the business reads "Only an administrator can export the business.". The
 administrator exports just like the owner: what is the owner's alone are the full copies ERPlora keeps before a reset.
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 

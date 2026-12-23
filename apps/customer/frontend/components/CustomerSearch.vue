@@ -57,7 +57,7 @@ export { countryOptions, type CountryOption };
 // mother and her daughter share a phone), as Square and Lightspeed ask: never assigned in silence.
 // «Remove customer» leaves the sale without one. Linking the
 // customer to the open order (F19) is the sale's: `customer.order.link` / `customer.order.customer`.
-import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
+import { InlineFeedback, missingOf, useFormRefusal, useMissingFields } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
@@ -136,7 +136,9 @@ const { canDismiss, close } = useSheetWaysOut(
 );
 const create = useCommand('customer.customer.create');
 /** A field's reason goes as soon as that field is corrected; a refusal of no field, as soon as anything is typed. */
-const { fieldErrors: quickErrors, refusedFields, showsError } = useFormRefusal(useTemplateRef('quickForm'), create.error);
+const toCreate = useMissingFields(() => missingOf({ name: quickName.value }), create.error, () => t('base.missing.fillIn'));
+const { fieldErrors: refused, refusedFields, showsError, sayItAllAgain } = useFormRefusal(useTemplateRef('quickForm'), toCreate.refusal);
+const quickErrors = computed(() => toCreate.stillMissing(refused.value));
 const quickFailure = computed(() => (create.error.value && showsError.value && !Object.keys(refusedFields.value).length ? create.error.value.message : ''));
 const creating = ref(false);
 /** Live cards that already have the phone typed: shown, and nothing happens until a choice. */
@@ -147,6 +149,7 @@ function openQuickAdd(): void {
   quickName.value = looksLikePhone(typed) ? '' : typed;
   quickPhone.value = looksLikePhone(typed) ? typed : '';
   create.error.value = null;
+  toCreate.forget();
   matches.value = [];
   quickOpen.value = true;
 }
@@ -166,7 +169,8 @@ async function createCard(): Promise<void> {
 
 async function quickCreate(): Promise<void> {
   const phone = quickPhone.value.trim();
-  if (!quickName.value.trim()) return;
+  if (creating.value) return;
+  if (toCreate.stops()) return sayItAllAgain();
   // Who has a phone is only asked by whoever sees the customers' contact details; for anyone else the card is
   // created, as when the check fails: it does not block the sale (and is merged later if it was her).
   if (phone && session.can('base.view_customer_contact')) {
@@ -342,7 +346,7 @@ async function useMatch(match: { id: string; name: string }): Promise<void> {
             type="submit"
             size="small"
             data-testid="customer-search-quick-submit"
-            :disabled="creating || reading || !quickName.trim()"
+            :disabled="creating || reading"
           >
             {{ $t('customer.pos.quickCreate') }}
           </ion-button>

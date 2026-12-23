@@ -137,10 +137,16 @@ describe('ProjectSheet', () => {
     expect(s.el('task-project-sheet-name').value).toBe('Mine, half typed');
   });
 
-  it('a blank name is not sent', async () => {
+  it('«Save» with a blank name marks it and sends nothing, until it is written', async () => {
     const s = await setup();
     await ionValue(s.el('task-project-sheet-name'), '  ', 'ionInput');
-    expect(s.el('task-project-sheet-save').disabled).toBe(true);
+    const name = () => s.el('task-project-sheet-name') as Control & { errorText?: string };
+    expect(name().classList.contains('ion-invalid')).toBe(false);
+    await click(s.el('task-project-sheet-save'));
+    expect([name().classList.contains('ion-invalid'), name().errorText]).toEqual([true, 'Fill in this field.']);
+    expect(s.sent()).toEqual([]);
+    await ionValue(s.el('task-project-sheet-name'), 'Opening day', 'ionInput');
+    expect(name().classList.contains('ion-invalid')).toBe(false);
   });
 
   it('Deactivate sends only is_active, whatever was typed, and an inactive project offers Activate', async () => {

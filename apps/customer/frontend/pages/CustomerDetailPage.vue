@@ -6,7 +6,7 @@
 // «Orders»: one table each, filling the page. Everything is live: what someone else changes shows without reloading; a
 // card deleted, merged or erased meanwhile says «This customer is no longer available.». The card is at its own address,
 // which «Copy link» in the bar copies.
-import { CopyLinkButton, InlineFeedback, serverDecimal, useFormRefusal, useViewQuery, ViewTabs } from '@erplora/ui/components';
+import { CopyLinkButton, InlineFeedback, missingOf, serverDecimal, useFormRefusal, useMissingFields, useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -29,6 +29,7 @@ import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, p
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomFieldValueOut } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { bringMarkedIntoView } from '../../../../base/frontend/lib/marked-in-view';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const tabs = useAppTabs('customer');
@@ -82,12 +83,15 @@ const edited = () => JSON.stringify([form.value, fieldValues.value]);
 useUnsavedScreen(() => editing.value && edited() !== opened.value);
 const update = useCommand('customer.customer.update');
 const cardForm = useTemplateRef<InstanceType<typeof CustomerForm>>('cardForm');
+const editForm = useTemplateRef<HTMLFormElement>('editForm');
+const toSave = useMissingFields(() => missingOf({ name: form.value?.name }), update.error, () => t('base.missing.fillIn'));
 const SHOWN = [...ESSENTIAL_FIELDS, ...MORE_FIELDS];
 /** A field's reason goes as soon as that field changes; the others keep theirs, and the form's notice goes with any change. */
-const { fieldErrors: errors, showsError } = useFormRefusal(useTemplateRef('editForm'), update.error);
+const { fieldErrors: refused, showsError, sayItAllAgain } = useFormRefusal(editForm, toSave.refusal);
+const errors = computed(() => toSave.stillMissing(refused.value));
 const failure = computed(() => {
   const shown = [...SHOWN, ...(customer.value?.custom_fields ?? []).map((f) => `field_values.${f.field_id}`)];
-  return showsError.value ? refusalOutsideFields(update.error.value, shown) : '';
+  return showsError.value && !toSave.stopped.value ? refusalOutsideFields(update.error.value, shown) : '';
 });
 
 function startEdit(): void {
@@ -97,6 +101,7 @@ function startEdit(): void {
   form.value = { ...original.value };
   fieldValues.value = Object.fromEntries(customer.value.custom_fields.map((f) => [f.field_id, f.value]));
   update.error.value = null;
+  toSave.forget();
   opened.value = edited();
   editing.value = true;
 }
@@ -105,7 +110,11 @@ function startEdit(): void {
 const typedValue = (field: CustomFieldValueOut, typed: string): string => (field.field_type === 'number' ? (serverDecimal(typed) ?? '') : typed);
 
 async function save(): Promise<void> {
-  if (!original.value || !form.value || !customer.value || !form.value.name.trim()) return;
+  if (!original.value || !form.value || !customer.value || update.pending.value) return;
+  if (toSave.stops()) {
+    sayItAllAgain();
+    return bringMarkedIntoView(editForm.value);
+  }
   // A number or a date the browser could not read would go as "" and empty its field: told under it, not sent.
   if (cardForm.value && !cardForm.value.readable()) return;
   try {
@@ -271,7 +280,7 @@ async function save(): Promise<void> {
               type="submit"
               size="small"
               data-testid="customer-edit-save"
-              :disabled="update.pending.value || !form.name.trim()"
+              :disabled="update.pending.value"
             >
               {{ $t('customer.common.save') }}
             </ion-button>

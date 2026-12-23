@@ -1,13 +1,14 @@
-// What the guardrail over a window's main button reads (frontend/silent-buttons.test.ts): the windows whose button is off, and the fields a window says are missing without anything in it that marks them.
+// What the guardrail over a window's main button reads (frontend/silent-buttons.test.ts): the
+// windows and the page forms whose button is off, and the fields a window says are missing without anything in it that
+// marks them.
+import { dirname, join } from 'node:path';
+
 import { bound, readWhole, type Reader, walk, windows } from './form-modal-field-names';
+import { inFull, onlyRuns } from './held-by';
 
 type Element = Parameters<Parameters<typeof walk>[1]>[0];
 
-const squeeze = (text: string): string => text.replace(/\s+/g, ' ').trim();
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** What may hold any button back while something runs; it shows its own spinner. */
-const RUNNING = /^(?:[\w.]*\b(?:pending|busy|saving|sending)(?:\.value)?)$/;
 
 function elementsOf(nodes: Parameters<typeof walk>[0], wanted: (element: Element) => boolean): Element[] {
   const found: Element[] = [];
@@ -20,23 +21,50 @@ function elementsOf(nodes: Parameters<typeof walk>[0], wanted: (element: Element
 const isFooter = (element: Element): boolean =>
   element.tag === 'template' && element.props.some((p) => p.type === 7 && p.name === 'slot' && p.arg?.content === 'footer');
 
-/** Why each button of a window's own footer is off, when it is for more than something running. */
-function heldInTheFooter(window: Element): string[] {
-  return elementsOf(window.children, isFooter)
-    .flatMap((footer) => elementsOf(footer.children, (element) => element.tag === 'ion-button'))
-    .map((button) => squeeze(bound(button, 'disabled') ?? ''))
-    .filter((held) => held.split('||').some((part) => part.trim() && !RUNNING.test(part.trim())));
+const isWindow = (element: Element): boolean => element.tag === 'FormModal';
+const isButton = (element: Element): boolean => element.tag === 'ion-button' || element.tag === 'button';
+const submits = (element: Element): boolean => element.props.some((p) => p.type === 6 && p.name === 'type' && p.value?.content === 'submit');
+const heldBy = (button: Element): string[] => [bound(button, 'disabled') ?? ''].filter(Boolean);
+
+/** A text left blank, as the pages ask for it (`!name.trim()`, `name.value.trim().length > 0`). */
+const BLANK = /\.trim\(\)/;
+
+const marksMissing = (script: string): boolean => /\buseMissingFields\(/.test(script);
+
+const reasons = (file: string, script: string, held: readonly string[]): string[] =>
+  held.filter((why) => why && !onlyRuns(why, script)).map((why) => `${file}#${inFull(why, script)}`);
+
+/** The buttons off in the components a page has its form sent from (`<PublicBookingSubmit @submit="book" />`). */
+function sentFrom(file: string, page: NonNullable<ReturnType<typeof readWhole>>['template'], readFile: Reader): string[] {
+  const sends = (element: Element): boolean => element.props.some((p) => p.type === 7 && p.name === 'on' && p.arg?.content === 'submit');
+  return elementsOf(page.nodes, (element) => element.tag in page.imports && sends(element)).flatMap(({ tag }) => {
+    const part = join(dirname(file), page.imports[tag]);
+    const whole = readWhole(part, readFile);
+    return whole ? reasons(part, whole.script, elementsOf(whole.template.nodes, isButton).flatMap(heldBy)) : [];
+  });
 }
 
-/** Every window at `file` whose main button is off, as `<file>#<what turns it off>`. A `submit-hint` does not excuse it:
- *  the hint may be empty while the button is off. */
+/** What turns off the buttons of a page's own form: the one that submits it, any of a page that marks what is missing
+ *  (`useMissingFields`) and, wherever it is, one off for a text left blank. */
+function heldInThePage(nodes: Parameters<typeof walk>[0], script: string): string[] {
+  const inWindows = new Set(elementsOf(nodes, isWindow).flatMap((window) => elementsOf(window.children, isButton)));
+  return elementsOf(nodes, (element) => isButton(element) && !inWindows.has(element)).flatMap((button) =>
+    heldBy(button).filter((held) => marksMissing(script) || submits(button) || BLANK.test(inFull(held, script))),
+  );
+}
+
+/** Every main button at `file` that is off for more than something running, as `<file>#<what turns it off>`, with what
+ *  its names work out. A `submit-hint` does not excuse it: the hint may be empty while the button is off. */
 export function silentButtons(file: string, readFile: Reader): string[] {
   const whole = readWhole(file, readFile);
   if (!whole) return [];
-  return elementsOf(whole.template.nodes, (element) => element.tag === 'FormModal').flatMap((window) => {
-    const held = bound(window, 'submit-disabled');
-    return [...(held ? [squeeze(held)] : []), ...heldInTheFooter(window)].map((why) => `${file}#${why}`);
-  });
+  const { nodes } = whole.template;
+  const inItsPart = marksMissing(whole.script) ? sentFrom(file, whole.template, readFile) : [];
+  const inTheWindows = elementsOf(nodes, isWindow).flatMap((window) => [
+    bound(window, 'submit-disabled') ?? '',
+    ...elementsOf(window.children, isFooter).flatMap((footer) => elementsOf(footer.children, isButton).flatMap(heldBy)),
+  ]);
+  return [...reasons(file, whole.script, [...inTheWindows, ...heldInThePage(nodes, whole.script)]), ...inItsPart];
 }
 
 /** The text of the first balanced `{…}` of `text` from `at`, without its braces, and where it ends. */

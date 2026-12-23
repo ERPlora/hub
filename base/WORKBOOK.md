@@ -1478,8 +1478,8 @@ de caja, reservas y citas, fichajes, comandas, tareas hechas, ejecuciones), las 
 fiscales, los ajustes de cada app (como los medios de pago de Ventas) ni lo ligado a algo de fuera del negocio (WhatsApp, impresoras, códigos QR ya impresos,
 secretos). Cargado en otro negocio, o en este mismo (BASE-F30), devuelve lo que lleva tal como era. En el
 negocio no se guarda nada.
-Si falla: «La exportación falló:» con el motivo; sin nombre, «Escribe un nombre para el archivo.» y no se puede
-exportar. Quien no administra el negocio lee «Solo un administrador puede exportar el negocio.». El administrador
+Si falla: «La exportación falló:» con el motivo; sin nombre, «Escribe un nombre para el archivo.», y sin ninguna
+app marcada, al pulsar «Exportar», «Elige al menos una app.»: no se exporta nada. Quien no administra el negocio lee «Solo un administrador puede exportar el negocio.». El administrador
 exporta igual que el propietario: lo que es solo del propietario son las copias completas que ERPlora guarda antes de
 restablecer.
 Implicados: BASE-F112 (dentro de la app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36

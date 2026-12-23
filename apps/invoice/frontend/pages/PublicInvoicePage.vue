@@ -10,6 +10,7 @@ import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ion
 import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
 import { useRoute } from 'vue-router';
 
+import { bringMarkedIntoView } from '../../../../base/frontend/lib/marked-in-view';
 import { openPublicDoor } from '../../../../base/frontend/lib/public-door';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../base/frontend/lib/print';
@@ -71,6 +72,7 @@ const ticketTotal = computed(() => formatMoney(ticket.value?.ticket.total_amount
 const loadMessage = computed(() => refusal(loadFailure.value, t('invoice.public.loadFailed'))?.message ?? '');
 const canRetry = computed(() => !(loadFailure.value instanceof ApiError && FINAL_REFUSALS.has(loadFailure.value.code)));
 const refused = computed(() => refusal(issueFailure.value, t('invoice.public.issueFailed')));
+const form = useTemplateRef<HTMLFormElement>('form');
 const toIssue = useMissingFields(
   () => missingOf({ customer_name: recipient.value.name, customer_tax_id: recipient.value.taxId, customer_address: recipient.value.address }),
   refused,
@@ -93,7 +95,10 @@ async function load(): Promise<void> {
 
 async function issue(): Promise<void> {
   if (!ticket.value || invoice.value || issuing.value) return;
-  if (toIssue.stops()) return sayItAllAgain();
+  if (toIssue.stops()) {
+    sayItAllAgain();
+    return bringMarkedIntoView(form.value);
+  }
   issuing.value = true;
   issueFailure.value = null;
   try {
@@ -252,6 +257,7 @@ onMounted(load);
       </section>
 
       <form
+        ref="form"
         data-testid="invoice-public-form"
         novalidate
         @submit.prevent="issue"
