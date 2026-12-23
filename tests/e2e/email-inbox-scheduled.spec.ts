@@ -2,10 +2,10 @@
 // The inbox's scheduled emails, in a hidden Chrome against the run's fake mail servers (email-inbox-helpers.ts): the
 // clock beside «Send» schedules a reply, which shows at the end of its thread and in «Scheduled» while the conversation
 // goes on being answered; cancelling it steps on no other reply and brings it back to the composer; its time changes
-// and it is sent now from «Scheduled»; left for its time, the worker's task sends it once; one whose account stops
-// taking its password stays «Not sent», the bell tells whoever scheduled it and «Retry» sends it once the password works
-// again; one whose author lost the account is taken from «Scheduled» by whoever reaches it. Each screen captured at 1280,
-// 820 and 390, in Spanish.
+// and it is sent now from «Scheduled», whose buttons say whom it is for; left for its time, the worker's task sends it
+// once; one whose account stops taking its password stays «Not sent», the bell tells whoever scheduled it and «Retry»
+// sends it once the password works again; one whose author lost the account is taken from «Scheduled» by whoever
+// reaches it. Each screen captured at 1280, 820 and 390, in Spanish.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { actionBell, actionPanel, serverCounter } from './action-center';
@@ -111,6 +111,7 @@ test('«Scheduled» lists it; its time changes from its row, and it is sent now'
   const row = (action: string) => shown(page).locator(`[data-testid="email-inbox-scheduled-list-row-${id}-${action}"]`);
   const sends = shown(page).locator('[data-testid=email-inbox-scheduled-row-sends]').first();
   await capturedAtSizes(page, 'email-inbox-scheduled-list', SIZES, () => expect(sends).toContainText('8:00'));
+  await expect(row('send-now')).toHaveAttribute('title', 'Enviar ahora: Lucía Ferrer');
   await row('reschedule').click();
   await page.getByTestId('email-inbox-scheduled-later-submit').click();
   await expect(notice(page, 'Programado para el')).toContainText('a las 9:00');
