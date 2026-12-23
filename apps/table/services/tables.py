@@ -17,7 +17,7 @@ from apps.table.queries.floor import live_sessions, table_out
 from apps.table.schemas.fields import DeletedOut
 from apps.table.schemas.tables import TableBulkIn, TableIn, TableMoveIn, TablePatchIn, TableRefIn
 from apps.table.schemas.floor import TableOut, TablesOut
-from apps.table.services.writes import _stamp, settle
+from apps.table.services.writes import _stamp, actor_label, settle
 from base.assistant import card_order
 
 #: The free spots of a new table on the plan: a grid of 88 px cells, five a row, 16 px from the edge.
@@ -178,6 +178,7 @@ def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
         raise Conflict(message, code="table.number_taken", fields={"start_number": message})
     boxes = _boxes(zone)
     created = []
+    by = actor_label(ctx)
     for number in numbers:
         x, y = _free_spot(boxes, BOX, BOX)
         boxes.append((x, y, BOX, BOX))
@@ -189,7 +190,7 @@ def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
             position_x=x,
             position_y=y,
         )
-        _stamp(table, ctx, created=True)
+        _stamp(table, ctx, created=True, by=by)
         _save_unique(table)
         created.append(table)
     record_event(

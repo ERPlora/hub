@@ -57,8 +57,10 @@ def actor_id(ctx: OperationContext) -> str:
     return str(pk if pk is not None else who)[:64]
 
 
-def _stamp(row, ctx: OperationContext, *, created: bool = False) -> None:
-    row.updated_by = actor_label(ctx)
+def _stamp(row, ctx: OperationContext, *, created: bool = False, by: str | None = None) -> None:
+    """Who last changed ``row`` (and made it, when ``created``): ``by``, the label already read for a batch of rows, or
+    whoever acts."""
+    row.updated_by = actor_label(ctx) if by is None else by
     if created:
         row.created_by = row.updated_by
 
