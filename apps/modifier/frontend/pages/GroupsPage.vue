@@ -22,6 +22,7 @@ import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
+import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 import GroupFormModal from '../components/GroupFormModal.vue';
 import GroupSheet from '../components/GroupSheet.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -112,6 +113,7 @@ const { record, shown: viewing, open: sheetOpen, show: openSheet } = useRecordWi
   read: (id) => client.api.call('modifier.group.get', { id }),
   readError: () => t('modifier.groups.loadError'),
 });
+const { mounted: sheetMounted, dismissed: sheetDismissed } = useWindowMount(sheetOpen);
 
 // Deleting, after its confirmation.
 const remove = useCommand('modifier.group.delete');
@@ -199,10 +201,10 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       :group="editing"
     />
     <GroupSheet
-      v-if="viewing"
+      v-if="sheetMounted && viewing"
       v-model:open="sheetOpen"
       :group="viewing"
-      @closed="viewing = null"
+      @closed="sheetDismissed"
     />
     <ConfirmDialog
       v-model:open="deleteOpen"

@@ -53,7 +53,7 @@ def recipients(scope: Scope) -> list[tuple[str, OperationContext]]:
         user = person["user"]
         if user is None or not person["email"]:
             continue
-        language = language_of(user, scope.key) or settings.LANGUAGE_CODE
+        language = language_of(person["id"], scope.key) or settings.LANGUAGE_CODE
         ctx = OperationContext(scope=scope, actor=user, permissions=access_for(user, scope), language=language)
         if ctx.has(REPLY):
             found.append((person["email"], ctx))
