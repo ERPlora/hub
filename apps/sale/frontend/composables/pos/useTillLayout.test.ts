@@ -5,7 +5,7 @@ import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, type Ref, shallowRef } from 'vue';
 
-import { stubResizeObserver } from '../../__tests__/resize-observer';
+import { stubResizeObserver } from '../../../../../base/frontend/__tests__/resize-observer';
 import { useTillLayout } from './useTillLayout';
 
 /** A window's media query: whether it matches, its listeners, and a crossing of its breakpoint. */
