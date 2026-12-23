@@ -12,6 +12,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ItemLines, { type ShownLine } from '../components/ItemLines.vue';
+import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const props = defineProps<{ id: string }>();
 
@@ -28,7 +29,10 @@ const { data: item, status, error } = useLive('demo.item.detail', () => ({ id: p
 // outlives the stream: while it reconnects (`status` is no longer `error`) the item stays hidden
 // until a new result clears the error.
 const GONE = new Set(['not_found', 'permission_denied', 'unauthorized', 'app_inactive', 'app_entitlement_blocked']);
-const shown = computed(() => (GONE.has(error.value?.code ?? '') ? undefined : item.value));
+const { removingHere, removing, backToList } = useRemovedPage('/demo/items', () => props.id);
+/** Deleted here, the live notice that the item is gone is that deletion: it stays painted until the page leaves. */
+const deletedHere = computed(() => removingHere.value && error.value?.code === 'not_found');
+const shown = computed(() => (GONE.has(error.value?.code ?? '') && !deletedHere.value ? undefined : item.value));
 const ERROR_HEADINGS: Record<string, string> = {
   app_inactive: 'demo.live.appInactive',
   permission_denied: 'demo.form.noPermission',
@@ -126,7 +130,7 @@ const confirmingDelete = ref(false);
 async function onDeleteDismissed(event: CustomEvent<{ role?: string }>): Promise<void> {
   confirmingDelete.value = false;
   if (event.detail.role !== 'destructive') return;
-  if (await attempt(() => remove({ id: props.id }))) await router.replace('/demo/items');
+  if (await attempt(() => removing(() => remove({ id: props.id })))) await backToList();
 }
 </script>
 
@@ -173,7 +177,7 @@ async function onDeleteDismissed(event: CustomEvent<{ role?: string }>): Promise
       {{ $t('demo.live.reconnecting') }}
     </ion-chip>
     <InlineFeedback
-      v-if="status === 'error'"
+      v-if="status === 'error' && !deletedHere"
       tone="warning"
       data-testid="demo-detail-error"
       :heading="$t(errorHeading)"

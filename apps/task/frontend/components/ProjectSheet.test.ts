@@ -12,6 +12,7 @@ import type { Component } from 'vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 import { click, EMPLOYEE, errorFrame, expectSheetDiscardsOnClose, flush, ionValue, mountTask, OWNER, page, settle } from '../__tests__/mount-task';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import { project } from '../__tests__/project';
 import { task } from '../__tests__/task';
 import ProjectSheet from './ProjectSheet.vue';
@@ -196,6 +197,36 @@ describe('ProjectSheet', () => {
     await settle();
     expect(s.sent().map((c) => [c.path, c.body])).toEqual([['/api/task/projects/delete', { id: 'p1' }]]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('says so when the project no longer exists', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(s.subId(DETAIL), 'not_found'));
+    await settle();
+    expect(s.inDoc('task-project-sheet-gone')).not.toBeNull();
+  });
+
+  // Deleted from the sheet, the live notice that the project is gone may arrive before the answer or while the sheet
+  // closes: it is this deletion, so the sheet never says that the project no longer exists.
+  it.each(['notice', 'answer'] as const)('deleted there with the live notice arriving first by the %s: closes without saying it no longer exists', async (first) => {
+    const s = await setup();
+    const saidGone = await raceRemoval(first, {
+      net: s.net,
+      saysGone: () => s.inDoc('task-project-sheet-gone') !== null,
+      remove: async () => {
+        await click(s.el('task-project-sheet-delete'));
+        s.wrapper.findComponent(ConfirmDialog).vm.$emit('confirm');
+        await settle();
+      },
+      notice: () => s.net.lastStream().push(errorFrame(s.subId(DETAIL), 'not_found')),
+      answer: { id: 'p1' },
+      settle: async () => {
+        await settle();
+        await settle();
+      },
+    });
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    expect(saidGone).toBe(false);
   });
 
   it('an employee reads the project and may add a task, but not change or delete it', async () => {

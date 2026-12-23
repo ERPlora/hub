@@ -45,6 +45,13 @@ const fine: Answer = (url) => {
   return Response.json({});
 };
 
+const TOO_LONG = 'That name is too long. Give it a shorter one and save again.';
+const UNKNOWN = 'That device is no longer registered here. Refresh the list.';
+const offline = (path: string): Answer => (url, body) => {
+  if (url.startsWith(path)) throw new TypeError('Failed to fetch');
+  return fine(url, body);
+};
+
 async function card(devices: DeviceRow[] | null = [BAR, OLD], options: Parameters<typeof mountBase>[1] = {}, answer = fine) {
   const mounted = await mountBase(DevicesCard, {
     ...options,
@@ -128,19 +135,26 @@ describe('DevicesCard — name, remove, prune', () => {
     expect(wrapper.find('[data-testid="device-name"]').exists()).toBe(false);
   });
 
-  it('a name the Hub refuses (too long) keeps the field open with its sentence', async () => {
+  it('a name the Hub refuses (too long) keeps the field open with its sentence alone, never the connection’s', async () => {
     const refuse: Answer = (url, body) =>
       url.startsWith('/api/devices/rename')
-        ? Response.json({ error: { code: 'invalid_payload', message: 'That name is too long.' } }, { status: 422 })
+        ? Response.json({ error: { code: 'base.device_name_too_long', message: TOO_LONG, fields: { name: 'too_long' } } }, { status: 422 })
         : fine(url, body);
     const { wrapper, click } = await card([BAR, OLD], {}, refuse);
     await click('device-rename', 1);
     await click('device-name-save');
     expect(wrapper.find('[data-testid="device-name"]').exists()).toBe(true);
-    expect(wrapper.get('[data-testid="device-name-error"]').text()).toContain('That name is too long.');
+    expect(wrapper.get('[data-testid="device-name-error"]').text()).toBe(TOO_LONG);
     wrapper.get('[data-testid="device-name"]').element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'Bar' } }));
     await flush();
     expect(wrapper.find('[data-testid="device-name-error"]').exists()).toBe(false);
+  });
+
+  it('a name that never reached the Hub says to check the connection', async () => {
+    const { wrapper, click } = await card([BAR, OLD], {}, offline('/api/devices/rename'));
+    await click('device-rename', 1);
+    await click('device-name-save');
+    expect(wrapper.get('[data-testid="device-name-error"]').text()).toBe('Could not change the name. Check the connection and try again.');
   });
 
   it('«Remove this device» asks first, with the consequence; «Leave it» changes nothing', async () => {
@@ -166,16 +180,23 @@ describe('DevicesCard — name, remove, prune', () => {
     expect(access.leaveTo).toHaveBeenCalledWith('/');
   });
 
-  it('a removal the Hub refuses says so and leaves the row', async () => {
+  it('a removal the Hub refuses says its reason alone and leaves the row', async () => {
     const refuse: Answer = (url, body) =>
       url.startsWith('/api/devices/remove')
-        ? Response.json({ error: { code: 'not_found', message: 'gone' } }, { status: 404 })
+        ? Response.json({ error: { code: 'base.device_unknown', message: UNKNOWN } }, { status: 404 })
         : fine(url, body);
     const { wrapper, click, row } = await card([BAR, OLD], {}, refuse);
     await click('device-remove', 1);
     await click('device-remove-confirm');
-    expect(wrapper.get('[data-testid="device-remove-error"]').text()).toContain('Could not remove this device.');
+    expect(wrapper.get('[data-testid="device-remove-error"]').text()).toBe(UNKNOWN);
     expect(row(1).exists()).toBe(true);
+  });
+
+  it('a removal that never reached the Hub says to check the connection', async () => {
+    const { wrapper, click } = await card([BAR, OLD], {}, offline('/api/devices/remove'));
+    await click('device-remove', 1);
+    await click('device-remove-confirm');
+    expect(wrapper.get('[data-testid="device-remove-error"]').text()).toBe('Could not remove this device. Check the connection and try again.');
   });
 
   it('«Remove the device unused for 30 days» asks how many and removes them', async () => {

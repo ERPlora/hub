@@ -2,13 +2,14 @@
 // Settings › General: the devices someone entered this hub on, mounted only for whoever runs the hub. A device's
 // identifier is never shown. Removing the device in hand ends this session.
 import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
-import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand, useLive } from '@erplora/ui/sdk';
 import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { leaveTo } from '../lib/access';
 import { useBaseI18n } from '../lib/i18n';
+import { refusal } from '../lib/refusal';
 import type { DeviceRow } from '../operations/devices';
 import '../settings.css';
 
@@ -54,8 +55,7 @@ async function saveName(): Promise<void> {
     await rename.run({ id: naming.value, name: draft.value.trim() });
     naming.value = null;
   } catch (reason) {
-    const detail = reason instanceof ApiError && reason.message ? ` ${reason.message}` : '';
-    nameError.value = `${t('base.devices.renameFailed')}${detail}`;
+    nameError.value = refusal(reason, t('base.devices.renameFailed'))?.message ?? '';
   }
 }
 
@@ -72,8 +72,8 @@ async function confirmRemove(): Promise<void> {
     const answer = await remove.run({ id: removing.value });
     removing.value = null;
     if (answer.yours) leaveTo('/');
-  } catch {
-    removeError.value = t('base.devices.removeFailed');
+  } catch (reason) {
+    removeError.value = refusal(reason, t('base.devices.removeFailed'))?.message ?? '';
   }
 }
 

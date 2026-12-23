@@ -76,6 +76,12 @@ export async function businessOnSaas(owner: SaasOwner, business: { name: string;
   return made;
 }
 
+/** The business's language, changed on erplora.com as its panel changes it (HUBS-F15). */
+export async function changeBusinessLanguage(owner: SaasOwner, business: SaasBusiness, language: 'en' | 'es'): Promise<void> {
+  const changed = await saasPost(owner.context, '/hubs/businesses/update', { id: business.id, language });
+  expect(changed.status(), await changed.text()).toBe(200);
+}
+
 /** The person signed in on the business at `origin` with `context` chooses `language` as their own, as «My profile»
  *  does: the Hub speaks it from the next page on. With a session it follows that or the business's language, never
  *  the language cookie. */

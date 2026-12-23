@@ -364,13 +364,14 @@ If it fails: empty text; "That task does not exist in this business.".
 Involved: BASE-F05
 
 ### TASK-F11 Delete a task
-<!-- from WORKBOOK.md sha256:2ade8dde4a2a -->
+<!-- from WORKBOOK.md sha256:ae29f9a583e5 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant (with reinforced confirmation)
 Screen: Task (**Delete**)
 Steps:
 1. Open the task and tap **Delete**: confirmation is asked for.
-2. Tap **Delete** in the notice: the task disappears **with its subtasks and its comments**.
+2. Tap **Delete** in the notice: the task disappears **with its subtasks and its comments**, and the sheet closes (or
+   goes back to the parent task, for a subtask opened inside it) without ever saying that the task no longer exists.
 In: the task.
 Out: `task.task.deleted`.
 If it fails: "That task does not exist in this business.". Through the assistant, a name that fits several tasks or
@@ -411,13 +412,14 @@ project that no longer exists, in a notice, and the list stays; an empty name is
 Involved: BASE-F05
 
 ### TASK-F14 Delete a project
-<!-- from WORKBOOK.md sha256:2e2478a3a0f6 -->
+<!-- from WORKBOOK.md sha256:69e2e07dcd6c -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant (with reinforced confirmation)
 Screen: Project (**Delete**)
 Steps:
 1. Open the project and tap **Delete**: confirmation is asked for.
-2. Tap **Delete** in the notice: the project disappears; **its tasks stay**, without a project.
+2. Tap **Delete** in the notice: the project disappears; **its tasks stay**, without a project. The sheet closes without
+   ever saying that the project no longer exists.
 In: the project.
 Out: `task.project.deleted`.
 If it fails: "That project does not exist in this business.". Through the assistant, a name that fits several
