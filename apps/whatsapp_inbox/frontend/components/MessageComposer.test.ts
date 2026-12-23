@@ -64,6 +64,7 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
       },
     ]);
     expect(s.text().value).toBe('');
+    expect(s.wrapper.emitted('written')).toHaveLength(1);
   });
 
   it('while the message is on its way the text stays, locked, and «Send» turns into «Sending»', async () => {
@@ -195,6 +196,8 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect(modal.props('conversationId')).toBe('c1');
     expect(modal.props('open')).toBe(true);
     expect(s.params('whatsapp_inbox.template.list')).toEqual([{ fillable: true, limit: 100 }]);
+    modal.vm.$emit('sent');
+    expect(s.wrapper.emitted('written')).toHaveLength(1);
   });
 
   it('another conversation starts with an empty box, open, without the last one’s error', async () => {
@@ -364,6 +367,7 @@ describe('MessageComposer: internal note (WHATSAPP_INBOX-F36)', () => {
       await flush();
       expect(s.sent()).toEqual([{ method: 'POST', path: '/api/whatsapp_inbox/notes', query: {}, body: { id: 'c1', text: 'Llamar mañana' } }]);
       expect((s.inDoc('whatsapp-inbox-composer-note') as Control).value).toBe('');
+      expect(s.wrapper.emitted('written')).toHaveLength(1);
     }
   });
 

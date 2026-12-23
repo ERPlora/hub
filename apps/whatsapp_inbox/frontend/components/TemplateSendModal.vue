@@ -23,6 +23,7 @@ import HeaderFilePreview from './HeaderFilePreview.vue';
 
 const props = defineProps<{ conversationId: string }>();
 const open = defineModel<boolean>('open', { default: false });
+const emit = defineEmits<{ sent: [] }>();
 
 const t = useT();
 // What the inbox can send now: approved, not being deleted; a file header with the file chosen (WHATSAPP_INBOX-F33).
@@ -114,6 +115,7 @@ async function send(): Promise<void> {
   }
   reset();
   open.value = false;
+  emit('sent');
 }
 
 watch(open, (isOpen) => {

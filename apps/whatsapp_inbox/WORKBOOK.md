@@ -327,8 +327,11 @@ Pasos:
 3. El hilo aparece encima de la lista, del más antiguo al más reciente; un mensaje sin texto ni
    adjunto enseña su tipo en el idioma de quien lo lee («Ubicación», «Respuesta de botón»…), uno de un
    tipo que la pantalla no conoce dice «Un mensaje que WhatsApp no deja ver aquí», también en la lista, y una
-   reacción (👍) aparece sobre el mensaje al que responde, sin sumar en **Sin leer**.
-4. Al abrirla, **Sin leer** vuelve a «—»; un mensaje que llega con el hilo abierto también queda leído.
+   reacción (👍) aparece sobre el mensaje al que responde, sin sumar en **Sin leer**. Se abra desde la lista o por su
+   enlace, se ve el último mensaje, también mientras terminan de cargar las fotos; quien sube a leer no se mueve de
+   donde está al llegar otro, y lo que se envía o se anota se ve al final.
+4. Al abrirla, **Sin leer** vuelve a «—»; un mensaje que llega con el hilo abierto también queda leído, aunque lleguen
+   varios seguidos.
 5. **Cerrar**, o el atrás, vuelve a la lista. La conversación tiene su propia dirección: con **Copiar enlace**, en el
    panel, se manda a otra persona del equipo, que la abre tal cual.
 Entra: la búsqueda, los filtros y la conversación elegida. Quien no ve el contacto de los clientes (BASE-F119) busca y

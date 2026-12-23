@@ -82,6 +82,18 @@ describe('useTeamConversation', () => {
     expect(posted(s, READ)).toHaveLength(1);
   });
 
+  it('a message of a burst that comes while the mark is on its way is read too', async () => {
+    const s = await setup();
+    let answer: (response: Response) => void = () => undefined;
+    s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
+    await s.result(GET, conversationRow({ unread: true }), {}, 2);
+    await s.result(GET, conversationRow({ unread: true, last_message_preview: 'Y otra cosa' }), {}, 3);
+    expect(posted(s, READ)).toHaveLength(1);
+    answer(Response.json(conversationRow()));
+    await settle();
+    expect(posted(s, READ)).toHaveLength(2);
+  });
+
   it('brings the earlier messages before the first one shown', async () => {
     const s = await setup(conversationRow(), [message('m3')], true);
     s.answerBy({ [EARLIER]: [200, { messages: [message('m1'), message('m2')], has_more: false }] });
