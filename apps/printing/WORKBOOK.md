@@ -192,9 +192,9 @@ de alta aquí, con la sesión de cualquiera. Elige las impresoras a las que lleg
 su cable o emparejadas por Bluetooth.» y tiene «Nombre del dispositivo» y «Impresoras a las que llega» (una
 casilla por impresora activa, «Caja · Recibo»), con «Guardar» y «Cancelar». Sin nombre: «Escribe su nombre.»; sin
 impresoras: «Elige las impresoras a las que llega este dispositivo.»; sin ninguna impresora activa: «Todavía no
-hay ninguna impresora activa: añade una antes en Impresoras.». «Retirar» pregunta «¿Retirar Caja del mostrador?»
-con «No imprimirá nada más; lo que estuviera imprimiendo queda «Desconocido» para que revises el papel. Para imprimir
-otra vez desde él, dalo de alta de nuevo desde él.», «Sí, retirar» y «Volver».
+hay ninguna impresora activa: añade una antes en Impresoras.». «Retirar» pregunta «¿Retirar …?», con el nombre del
+dispositivo, y lo explica con «No imprimirá nada más; lo que estuviera imprimiendo queda «Desconocido» para que
+revises el papel. Para imprimir otra vez desde él, dalo de alta de nuevo desde él.», «Sí, retirar» y «Volver».
 
 ### Cola
 La cola es cada trabajo de impresión que se ha pedido, del más reciente al más antiguo, con su documento, su

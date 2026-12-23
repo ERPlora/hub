@@ -419,11 +419,11 @@ se abrió, atrás la cierra sin preguntar; la serie que la ventana elige sola al
 territorio no cuentan como cambio, ni una rectificativa ya emitida: atrás cierra su resultado (BASE-F05).
 
 La hoja del presupuesto pregunta lo mismo al salir con cambios sin guardar, por Atrás, por el menú o por el botón atrás
-del móvil: «¿Descartar los cambios?», «Lo que has escrito en este presupuesto no se ha guardado.», con «Seguir editando»,
+del móvil: «¿Descartar los cambios?», «Lo que has cambiado en esta pantalla no se ha guardado.», con «Seguir editando»,
 que se queda en la hoja, y «Descartar cambios», que sale sin guardar. Sin cambios, o con el presupuesto ya contestado,
-sale sin preguntar; el tipo que llega del territorio no cuenta como cambio. La hoja de una factura nueva pregunta igual,
-con «Lo que has escrito en esta factura no se ha emitido.»; como se abrió, con la serie que elige sola y el tipo que llega
-del territorio, sale sin preguntar, y una vez emitida, también. La hoja de la factura de un presupuesto, igual: como se
+sale sin preguntar; el tipo que llega del territorio no cuenta como cambio. La hoja de una factura nueva pregunta lo
+mismo; como se abrió, con la serie que elige sola y el tipo que llega del territorio, sale sin preguntar, y una vez
+emitida, también. La hoja de la factura de un presupuesto, igual: como se
 abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin preguntar y vuelve al presupuesto.
 
 ## Flujos
@@ -871,7 +871,8 @@ ventas y las devoluciones, el código tiene que ser TICKET, FACT o RECT; con otr
 alta manual (si su tipo es F1 o F2).
 Si falla: un código vacío o con otra forma, un formato sin el año o sin marcador de secuencia, con un
 salto de línea, o un prefijo o formato con tildes o símbolos como º o ª, salen bajo su campo (el número
-viaja a VeriFactu, que solo admite letras sin tilde, cifras y signos sencillos); el código con otra forma («E2E-?»)
+viaja a VeriFactu, que solo admite letras sin tilde, cifras y signos sencillos); el código con otra forma, como con un
+signo de interrogación,
 dice qué admite, «Usa solo letras sin tilde, números, guiones (-) y guiones bajos (_), empezando por una letra o un
 número.», también al asistente, que no saca tarjeta; unos números que con la secuencia más ancha
 pasarían de 60 caracteres, «Los números de esta serie no cabrían en 60 caracteres…» bajo el prefijo o el

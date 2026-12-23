@@ -165,7 +165,7 @@ the devices on this list print, with anybody's session. From that device, "Print
 the printers it reaches; the list says when each one was last seen, and on each row you can change it or retire it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:2308c3d8593c -->
+<!-- from WORKBOOK.md sha256:1117ad364aa7 -->
 Menu **Printing → Devices**. Title "Devices that print". Underneath, a note about the device it is being looked at on: "This device prints for: Till,
 Kitchen." (in green); if it is not set up, to whoever manages the printers "This device does not print yet:
 «Print from this device» sets it up with the printers it reaches." and to everybody else "This device does not

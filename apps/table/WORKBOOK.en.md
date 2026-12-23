@@ -585,7 +585,7 @@ cannot do it.
 Involved: TABLE-F08, TABLE-F28, TABLE-F32, SALE-F19, FLOW-F12, BASE-F119
 
 ### TABLE-F11 Go back to an occupied table to order more or charge it
-<!-- from WORKBOOK.md sha256:2c577bdb3aee -->
+<!-- from WORKBOOK.md sha256:04341937c350 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -601,7 +601,7 @@ Steps:
 In: the tapped table and its open check.
 Out: nothing in Tables.
 If it fails: if the check was already charged or voided from somewhere else, Sales warns on arrival
-"That check is not open any more (charged, voided or gone): the till carries on as it was.".
+"That check is not open any more: it was charged, voided or does not exist.", and the till carries on as it was.
 Involved: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABLE-F21, TABLE-F32,
 SALE-F19
 

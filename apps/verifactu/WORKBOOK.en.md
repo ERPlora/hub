@@ -381,7 +381,7 @@ If it fails: the Hub's apps page says so.
 Involved: INVOICE-F01, BASE-F18, BASE-F31, BASE-F38
 
 ### VERIFACTU-F02 Upload the business's own certificate
-<!-- from WORKBOOK.md sha256:ad2579eb45e2 -->
+<!-- from WORKBOOK.md sha256:153dc0d79dea -->
 Status: done — in the Hub; encrypted in the hub's DB with `FISCAL_CERTIFICATE_KEY`
 Actor: owner and administrator (configure)
 Screen: Configuration
@@ -412,8 +412,8 @@ Steps:
 In: the `.p12`/`.pfx` in base64 and its password (`verifactu.certificate.upload`).
 Out: the certificate kept (`OwnCertificate`), an event "Own certificate of … uploaded" and the notice
 `verifactu.config.changed`; when the AEAT's test environment accepts or refuses it, the event "The AEAT's test environment accepted the own certificate of …: the business can go live
-with it." or "The AEAT's test environment refused the own certificate of … (reason): upload another one." and the
-same notice. The file and the password are never shown again: neither in the API, nor in the
+with it." or "The AEAT's test environment refused the own certificate of … (…): upload another one.", with the reason,
+and the same notice. The file and the password are never shown again: neither in the API, nor in the
 admin, nor in the snapshot, nor in the server's logs.
 If it fails: the certificate is not kept and the screen says why:
 - if this server cannot keep certificates yet, "This server cannot keep certificates yet: ERPlora has to set its
@@ -610,7 +610,7 @@ business already has records in production." and the button does not show.
 Involved: VERIFACTU-F08
 
 ### VERIFACTU-F10 Test the connection with the AEAT
-<!-- from WORKBOOK.md sha256:4d74d99e7fc2 -->
+<!-- from WORKBOOK.md sha256:25c1f5ed6598 -->
 Status: done — with the SaaS gateway's probe (`/internal/verifactu/probe`)
 Actor: administrator; the employee and the manager, from the assistant
 Screen: Settings
@@ -623,7 +623,7 @@ Steps:
 4. In a business outside Spain, on top it says "VeriFactu is only for businesses in Spain." and "Test the
    connection" is disabled.
 5. Asked of the assistant ("check whether it already connects to the tax office, without sending anything"), its card
-   names it as the button does: "Test the connection in VeriFactu.", and after "Run it" the receipt says "Done: Test the
+   names it as the button does: "Test the connection in VeriFactu", and after "Run it" the receipt says "Done: Test the
    connection in VeriFactu".
 In: the Hub's configuration; the answer of the gateway's probe.
 Out: the result as a "Connection test" event (it announces `verifactu.diagnostic.run`), without creating any

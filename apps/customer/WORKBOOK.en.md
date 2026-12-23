@@ -421,11 +421,11 @@ Steps:
 2. The first row of the file names the columns, with the export's names (name, email, phone, tax_id,
    company_name, address, city, postal_code, country, lifecycle_stage and notes) or with their Spanish names,
    such as "Nombre" or "Teléfono". A file exported from Customers can be imported again as it is.
-3. While it works, "Importing…" shows. When it ends, a summary such as "Import: 120 rows — 118
-   created, 2 skipped." with each skipped row and its reason, which begins with the column it
-   speaks of ("Name: This field is required."; the same with an email or a phone that are not valid), and,
-   of the created ones, those with something to review ("Country not recognised: imported without country,
-   check it on the card."). A skipped row shows once, with its reason, and never under "To review".
+3. While it works, "Importing…" shows. When it ends, a summary such as "Import: 120 rows — 118 created, 2 skipped" with
+   each skipped row and its reason, which begins with the column it speaks of ("Name: This field is required."; the
+   same with an email or a phone that are not valid), and, of the created ones, those with something to review
+   ("Country not recognised: imported without country, check it on the card."). A skipped row shows once, with its
+   reason, and never under "To review".
 In: the file, which the screen sends in blocks of 50 rows. Headers it understands: `name`/"Nombre",
 `email`/"Email"/"correo", `phone`/"Teléfono"/"tel", `tax_id`/"NIF"/"CIF", `company_name`/"Empresa",
 `address`/"Dirección", `city`/"Ciudad", `postal_code`/"CP"/"Código postal", `country`/"País",

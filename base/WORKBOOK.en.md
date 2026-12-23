@@ -1115,9 +1115,8 @@ Steps:
      name of that other one under "Price".
   3. On pressing "Turn on" for an app that needs others that are off, it asks first and names them: "Turn on
      Reservations?" — "Reservations needs Tables: it turns on with it.".
-  4. On confirming with "Turn on", the notice also names the ones turned on with it: "Reservations is on. Also
-     turned on: Tables.". The ones that come this way do not count towards the plan's limit of apps: only the
-     chosen one does.
+  4. On confirming with "Turn on", the notice also names the ones turned on with it: "… is on. Also turned on: Tables.".
+     The ones that come this way do not count towards the plan's limit of apps: only the chosen one does.
   5. With the assistant, what comes with an app is told by the card to turn it on: before the yes, it
      names the ones it needs that are off ("Reservations needs Schedules and Tables: they turn on with it."). Outside
      that card it does not know what each app brings: it says so and sends to the "Comes with" column of "Add apps".
@@ -1204,7 +1203,7 @@ Steps:
      requires never goes with it: on turning Sales off, Taxes stays on and is not named. Nor does one the
      business chose or that another app in use needs: a business that invoices by hand with VeriFactu turns Sales
      off and keeps invoicing, because Invoicing stays with VeriFactu.
-  3. They confirm with "Turn off": "Reservations is off. Also turned off: Tables.". Both leave "My apps" and, without
+  3. They confirm with "Turn off": "… is off. Also turned off: Tables.". Both leave "My apps" and, without
      reloading, the menu of every device of the business; their screens say the app is not available and the counter at
      the top takes away the ones turned off and, of the plan's, the one the business chose.
   4. In "Add apps" they stay, with their icon, their name and "Off": from there they are turned on again.
@@ -1220,7 +1219,7 @@ If it fails: if another running app needs it, nothing changes; if it cannot be t
 Involved: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Turn an app back on
-<!-- from WORKBOOK.md sha256:5b782aeae0e1 -->
+<!-- from WORKBOOK.md sha256:ff5ae6622aff -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1228,15 +1227,15 @@ Steps:
   1. In "Add apps", whoever runs the business presses "Turn on" for an app they turned off, which shows "Off".
   2. If it needs others that are off too, it asks first and names them; if not, it turns it on without
      asking.
-  3. The app comes back to "My apps" and to the menu, without reloading, with the data it had: "Reservations is
-     on." and, if it came with others, "Also turned on: Tables.".
+  3. The app comes back to "My apps" and to the menu, without reloading, with the data it had: "… is on." and, if it
+     came with others, "Also turned on: Tables.".
   4. From the assistant ("Turn on the reservations app", or without saying "app": "put Reservations back on the
      menu") the app is named as the person says it: by its name in any
      language of the Hub, case and accents aside, or, if none is called so, by the only one with a word of its name
      that starts so ("booking" is Online booking). "Reservas" is Reservations, never Online booking (Reservas online)
      even though it starts the same. The card shows its whole name, never its id, and before the yes it
-     names the ones it needs that are off, as the notice of step 2 does: "Turn on in Apps: Reservations · Other
-     apps: Reservations needs Schedules and Tables: they turn on with it.". If it was on already the assistant says so
+     names the ones it needs that are off, as the notice of step 2 does: "Turn on in Apps: Reservations · Other apps"
+     and "Reservations needs Schedules and Tables: they turn on with it.". If it was on already the assistant says so
      ("Customers was on already") instead of "turned on".
   5. If the business's country requires it (VeriFactu in Spain), the card also says, before the yes, that it can no
      longer be turned off, with the reason Apps gives: "Turn on in Apps: VeriFactu · Once on: VeriFactu is mandatory
@@ -1945,7 +1944,7 @@ If it fails: as in "See the business's country".
 Involved: BASE-F49
 
 ### BASE-F134 Put up the business's logo
-<!-- from WORKBOOK.md sha256:420923219315 -->
+<!-- from WORKBOOK.md sha256:8ccad0fea21b -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Business
@@ -1964,10 +1963,10 @@ Out: the business's logo and its version for paper (black and white, at most 384
 kept together; `base.business.get` gives both addresses (`logo_url`, `logo_print_url`), served from the business's own
 address. Event `base.business.logo_changed`.
 If it fails: a file that is not a JPG, PNG or WebP image, that weighs more than 5 MB or that measures more than 8000
-pixels a side is refused under the picture ("This file is not a PNG image.", "The image may weigh 5 MB at most.") and
-the logo stays as it was; one that does not fit in the plan's space, with Files' notice. If it cannot be removed, under
-it "Couldn’t remove the logo." shows. Whoever does not run the business sees it without being able to change it: "Only
-the owner or an administrator changes the logo.".
+pixels a side is refused under the picture ("This file is not a PNG image.", "The image is larger than 5 MB. Choose a
+smaller one.") and the logo stays as it was; one that does not fit in the plan's space, with Files' notice. If it
+cannot be removed, under it "Couldn’t remove the logo." shows. Whoever does not run the business sees it without being
+able to change it: "Only the owner or an administrator changes the logo.".
 Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Change the business's language on erplora.com
@@ -2207,7 +2206,7 @@ try again.".
 Involved: BASE-F55, BASE-F56
 
 ### BASE-F61 Sign out
-<!-- from WORKBOOK.md sha256:d69a01ec88f0 -->
+<!-- from WORKBOOK.md sha256:56a3d9dcba83 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: The user menu
@@ -2216,7 +2215,7 @@ Steps:
   1. They open the user card at the top of the side menu (on a phone, first the menu with the bar's button).
   2. They tap "Sign out".
   3. On a till with the PIN pad it goes back to **Access**, ready for the next person. On another device, erplora.com
-     asks "Sign out of erplora.com?": "Sign out" ends it too and erplora.com asks to sign in again; "Stay signed in"
+     asks whether to end its session too: "Sign out" ends it too and erplora.com asks to sign in again; "Stay signed in"
      leaves it open and shows the account's businesses.
   4. If they ask the assistant ("sign me out on this tablet"), it tells them to close it with "Sign out" on the
      user card: no tool closes the session, and removing the device (BASE-F70) is for a lost one.
@@ -3182,7 +3181,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F05, BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:03a3d5ae798b -->
+<!-- from WORKBOOK.md sha256:2fb66a2b7472 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3201,8 +3200,8 @@ Steps:
   4. While it answers, "Send" becomes "Stop", "Attach a file" turns off and the answer keeps
      appearing; the conversation scrolls down by itself. They can already write the next question, but it is not
      sent until this one ends.
-  5. If they ask how something is done in ERPlora, what an option means or what a plan includes ("How do I open the
-     cash register?"), the assistant searches ERPlora's documentation (the help, each app's, the manual of the Hub's
+  5. If they ask how something is done in ERPlora, what an option means or what a plan includes ("how do I open the cash
+     register?"), the assistant searches ERPlora's documentation (the help, each app's, the manual of the Hub's
      own screens, such as the Home or the bell, and the plans) and answers only with what it says, and ends the answer
      with a "Source: …" line naming the section it comes from (its headings or, when it has none, its path), so the
      person can check it and read more; if the documentation does not cover it, it says so instead of making it up.
@@ -3306,14 +3305,14 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:2546fe6685a7 -->
+<!-- from WORKBOOK.md sha256:6ca26c862220 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
 Steps:
   1. The person asks it for something that changes data ("create the service Haircut at €15 for 30 minutes"). What
      the action needs and the person has not said, the assistant looks up with its tools; if none gives it, it asks
-     for it in one short question and never makes it up ("Which tax do you sell it with?"), and if the request fits
+     for it in one short question and never makes it up ("which tax do you sell it with?"), and if the request fits
      several records, it asks which one. It never asks in its text whether to go ahead: the card asks that.
   2. Before doing it, "Run this action?" shows over everything, with the action, the app and every datum it sends in
      one line, also the ones the assistant chose without asking, for example "Create in Services: Haircut · Price:
@@ -3323,8 +3322,8 @@ Steps:
      it is the name of the new one, never another record of its kind, which would read as the new one: "Create in
      Employees: Cashier · Based on: Employee". An action that touches no record, like changing the settings of an app
      or those of My profile, has no such first datum: every datum it sends carries the name of its datum in front, the
-     first one too and a text too ("Change in Sales & POS: Receipt footer: ¡Gracias por su visita!", never a bare
-     "¡Gracias por su visita!", which reads as if something called that were changed). Each datum after it, and a
+     first one too and a text too ("Change in Sales & POS: Receipt footer: Gracias por su visita", never a bare "Gracias
+     por su visita", which reads as if something called that were changed). Each datum after it, and a
      figure, an amount, a yes or a no or a value of a closed list in first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
      as its price; "Change in My profile: Theme palette: Ocean" and "Change in Time clock: Allowed radius (m): 50 m",
@@ -3448,7 +3447,7 @@ Steps:
      in Cash register" and cash brought in or taken out "Register movement in Cash register", as their screens do,
      never "Add"; and VeriFactu's live test, as its buttons do, "Test the connection in VeriFactu" and "Create test
      invoice in VeriFactu", never "Run" or "Create". An action that carries no datum to show says only its action and
-     its app, ending in a full stop and with no empty colon after it: "Test the connection in VeriFactu.". What is
+     its app, ending in a full stop and with no empty colon after it: "Test the connection in VeriFactu". What is
      opened or created with nothing said about it shows as its screen calls it, so that you know what it is: "Open in
      Sales & POS: New check, empty and with no table or title", "Create in Tables: New table".
   3. "Run it" does it with the session of whoever asked, with the same permissions and the same checks as the button
@@ -3464,8 +3463,8 @@ Steps:
   5. Under the answer stays the receipt of each action of the turn that was put to the person, with the action named
      as on its card: "Done: Create in Services", or "Not done, cancelled: …", "Not done, it failed: …" and "Not done,
      not allowed: …". The one of a failure says the reason in one sentence: if its app refuses it, the same one its
-     screen would give ("Not done, it failed: Print in Sales / POS. No receipt printer takes the paper of this sale:
-     open the sale to print it on this device."); if what did not fit was the data the assistant sent (an attached file
+     screen would give ("Not done, it failed: Print in Sales / POS. No receipt printer takes this sale's paper: open the
+     sale to print it on this device."); if what did not fit was the data the assistant sent (an attached file
      heavier than the action takes), which, with the name the card gives them ("The assistant sent data that does not
      fit: File."). What the Hub refuses before showing the card (data that do not fit, a change with nothing to
      change, a record it cannot find) leaves no receipt, as in the assistants of Shopify or Intercom: the person was
@@ -4185,7 +4184,7 @@ in the Microsoft Store one, nor to whoever does not run the business.
 Involved: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
-<!-- from WORKBOOK.md sha256:0b102c454f7a -->
+<!-- from WORKBOOK.md sha256:5914a4e947fe -->
 Status: done (the action and the restore, in its place or to a separate copy, and getting back from the separate copy
 the customers that were lost, the deleted ones as they were, the products, the services with their categories, the
 appointments, the repeating appointments, the price list prices, the modifier groups the business deleted, with their
@@ -4236,15 +4235,9 @@ Steps:
      Services, Service links to categories, Subcategory links to categories**, **Appointments, Repeating
      appointments**, **Price list prices**, **Menus, Menu courses, Menu choices of products** and **Modifier groups,
      Modifier options, Modifier groups of categories, Modifier groups of products**). They press **Recover**.
-  10. "1 separate copy will give back Customers, Product categories, Products, Product links to categories, Service
-      categories, Services, Service links to categories, Subcategory links to categories, Appointments, Repeating
-      appointments, Price list prices, Menus, Menu courses, Menu choices of products, Modifier groups, Modifier options,
-      Modifier groups of categories, Modifier groups of products into its business within a few minutes: Recoveries says
-      how it went."
-      appears.
-      In Recoveries they
-      see it "Asked" with the copy, what
-      was asked and when.
+  10. "1 separate copy will give back … into its business within a few minutes: Recoveries says how it went."
+      appears, with the name of each thing ticked. In Recoveries they see it "Asked" with the copy, what was asked and
+      when.
   11. A few minutes later it says "Done" and what came back, each thing apart and by its name: "Customers: 1
       restored, 2 created" or "Customers: 2 created, 1 not created". Its page also says which did not come back and why (by their identifier in the copy,
       without personal data). If one came back without something it had, its count says so ("Services: 2 created, 1
@@ -4442,8 +4435,9 @@ other failure undoes the restore by itself: the business keeps its usual databas
 accepts the same as the restore and what it does not accept is said in the notice the same way; if making it fails,
 nothing of it is left and Separate copies says why ("restore_aside_<step>: …"); the business does not notice. Recovering
 is only possible from a made copy and once at a time per copy; otherwise the notice says so ("Only a separate copy that
-is made gives anything back."), and with nothing ticked the page asks again. What cannot be brought from an app is said in
-its result and the rest goes on: the app is turned off in the business ("Customers: nothing (app_inactive: …)"; in an app that gives back several
+is made gives anything back."), and with nothing ticked the page asks again. What
+cannot be brought from an app is said in its result and the rest goes on: the app is turned off in the business
+("Customers: nothing (app_inactive: …)"; in an app that gives back several
 things, each says so: "Service categories: nothing (app_inactive: …); Services: nothing (app_inactive: …)"), or the
 copy did not have it, lacks the migration its read needs or has one this code does not know (`recover_not_in_copy`,
 `recover_copy_behind`, `recover_copy_ahead`). What the create operation does not accept today (a phone no longer valid, a

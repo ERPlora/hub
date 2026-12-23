@@ -545,13 +545,13 @@ If it fails: see steps 3 to 5; it never says "not charged" without knowing it.
 Involved: none
 
 ### SALE-F07 The POS warns of what cannot be sold today
-<!-- from WORKBOOK.md sha256:39c6e14950bc -->
+<!-- from WORKBOOK.md sha256:8b8a85a9d559 -->
 Status: done
 Vertical: common
 Actor: employee, manager
 Screen: Sell
 Steps:
-1. On opening **Sell**, if there are articles without a tax category, "N items cannot be sold: their VAT
+1. On opening **Sell**, if there are articles without a tax category, "3 items cannot be sold: their VAT
    is not set up." shows above the grid and, for whoever can fix it, "Review the catalogue", which leads
    to Inventory.
 2. Those articles show in the grid marked "VAT missing" and do not go into the check.

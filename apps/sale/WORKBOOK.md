@@ -525,9 +525,8 @@ Vertical: común
 Actor: empleado, responsable
 Pantalla: Vender
 Pasos:
-1. Al abrir **Vender**, si hay artículos sin categoría fiscal, sale arriba de la rejilla «N artículos
-   no se pueden vender: les falta el IVA.» y, a quien puede arreglarlo, «Revisar el catálogo», que
-   lleva a Inventario.
+1. Al abrir **Vender**, si hay artículos sin categoría fiscal, sale arriba de la rejilla «3 artículos no se pueden
+   vender: les falta configurar el IVA.» y, a quien puede arreglarlo, «Revisar el catálogo», que lleva a Inventario.
 2. Esos artículos salen en la rejilla marcados «Falta el IVA» y no entran en la cuenta.
 3. Lo que Inventario tiene marcado como agotado sale en la rejilla y en el buscador en gris, con
    «Agotado»: tocarlo no lo añade y dice «… está agotado.» con su nombre. Pedirlo por el asistente

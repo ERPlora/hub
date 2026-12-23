@@ -586,7 +586,7 @@ Involved: COMBO-F09, INVENTORY-F01, INVENTORY-F02, INVOICE-F01, INVOICE-F03, MOD
 SALE-F07, SERVICE-F01
 
 ### TAX-F20 Correct a custom tax category
-<!-- from WORKBOOK.md sha256:b458023710ec -->
+<!-- from WORKBOOK.md sha256:1f8ca8a86cb5 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Categories

@@ -521,7 +521,8 @@ first": it can only look at the free times and book, move or cancel the appointm
 do waits for you first in **Waiting for your answer** (F21, F22).
 If it fails: the card says the reason, pauses what it got to turn on and turns back on the answer it had turned off, so
 the number is never left without an answer; without permission, "Only an owner or an admin can turn it on."; without
-Automations or without Customers, the card says "“Book appointments” needs the app Automations." (or "Customers") with
+Automations or without Customers, the card says "“Book appointments” needs the app …", naming Automations (or
+"Customers") with
 **See apps** and does not offer **Turn on**; without Appointments, the card does not show.
 Involved: APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F26, FLOW-F33, FLOW-F34, FLOW-F35, FLOW-F37, FLOW-F38,
 WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23

@@ -428,7 +428,7 @@ customer, «Best customers» says «No documents with a customer in this period�
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
 
 ## Unsaved changes on Android
-<!-- from WORKBOOK.md sha256:0f30db28c6b4 -->
+<!-- from WORKBOOK.md sha256:ab65bb3e6f27 -->
 
 In "Rectify", "New numbering series", "Edit series", "Full invoice of receipt" and "Quote numbering", the phone's Back
 button asks "Discard changes?" when something typed or chosen has not been saved: "Keep editing" keeps it and
@@ -437,11 +437,11 @@ the series the window picks by itself on opening and the rate that comes from th
 rectifying invoice already issued: Back closes its result (BASE-F05).
 
 The quote sheet asks the same when leaving with unsaved changes, through Back, the menu or the phone's Back button:
-"Discard the changes?", "What you wrote in this quote has not been saved.", with "Keep editing", which stays on the
+"Discard changes?", "What you changed on this screen has not been saved.", with "Keep editing", which stays on the
 sheet, and "Discard changes", which leaves without saving. With no changes, or with the quote already answered, it leaves
-without asking; the rate that comes from the territory is no change. The sheet of a new invoice asks the same, with
-"What you wrote in this invoice has not been issued."; as it opened, with the series it picks by itself and the rate that
-comes from the territory, it leaves without asking, and once issued, too. The sheet of a quote's invoice, the same: as it
+without asking; the rate that comes from the territory is no change. The sheet of a new invoice asks the same; as it
+opened, with the series it picks by itself and the rate that comes from the territory, it leaves without asking, and
+once issued, too. The sheet of a quote's invoice, the same: as it
 opened, with the quote's content and the details of the customer's card, it leaves without asking and returns to the
 quote.
 
@@ -640,7 +640,7 @@ sheet, and "Retry". If the tax territory cannot be read, the rate column is call
 and above the sheet it warns "Could not read the business’s tax territory: type the rate of each line."; the invoice is
 issued anyway, with the territory's tax. If the currency cannot be read, the sheet says so ("The business's currency
 could not be read", with the reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice"
-lights up. Leaving the sheet with something written asks "Discard the changes?" first. Asked of the assistant, what
+lights up. Leaving the sheet with something written asks "Discard changes?" first. Asked of the assistant, what
 issuing would refuse (a withholding on a receipt, a date after today or before the last invoice of its series, a
 rectifying series…) brings no card: nothing is issued and the assistant says why.
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
@@ -882,7 +882,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:c99275cee56c -->
+<!-- from WORKBOOK.md sha256:067f54503168 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -906,8 +906,9 @@ entry (if its type is F1 or F2).
 If it fails: an empty code or one with another shape, a format without the year or without a sequence
 placeholder, with a line break, or a prefix or format with accents or symbols such as º or ª, show under
 their field (the number travels to VeriFactu, which only takes letters without accents, digits and plain signs);
-a code of another shape ("E2E-?") says what it takes, "Use only letters without accents, digits, hyphens (-) and underscores (_),
-starting with a letter or a digit.", to the assistant too, which shows no card; numbers that with
+a code of another shape, such as one with a question mark, says what it takes, "Use only letters without accents,
+digits, hyphens (-) and
+underscores (_), starting with a letter or a digit.", to the assistant too, which shows no card; numbers that with
 the widest sequence would go over 60 characters, "The numbers of this series would not fit in 60 characters…"
 under the prefix or the format; numbers another series already gives that year (the same prefix with the same
 format, even if the sequence has other digits), "The TIENDA series already numbers like this (F-2026-000001): choose
@@ -1346,8 +1347,8 @@ here. If the owner's account has no email, it is not sent and it says so; a demo
 most 50 emails an hour, because every business shares ERPlora's sending mailbox; the next one is not sent and says "This
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
 sent: "Invoice not found.". The accountancy firm sees the emails and sends none. An account of the inbox that has stopped
-accepting its password does not send: "The address it was going to be sent from has stopped accepting its password.
-Correct it in the Email inbox's Settings and send it again."; nor does a Microsoft account, which has no password in the
+accepting its password does not send: "The address it was to be sent from no longer accepts its password. Correct it in
+the email inbox's Settings and send it again."; nor does a Microsoft account, which has no password in the
 Hub, that has lost its permission: "The address it was to be sent from lost its permission at Microsoft. Sign in with
 Microsoft again in the email inbox's Settings and send it again."; an address it can no longer be sent from shows under
 its field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
@@ -1680,7 +1681,7 @@ written, the table's when an item is written, a row's or a block's when it chang
 change, and a new "Save" with something half done says again what is missing. What the server refuses shows and goes
 the same way. The rest, as when making a quote.
 If it cannot be saved, above the sheet shows "The quote could not be saved", the reason and "Your changes are still on
-the sheet.", with "Retry", and what was written stays. Leaving with unsaved changes asks "Discard the changes?". An
+the sheet.", with "Retry", and what was written stays. Leaving with unsaved changes asks "Discard changes?". An
 accepted, rejected or invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while
 it is a draft or pending.".
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
@@ -1719,7 +1720,7 @@ Steps:
 3. Items, sections with their subtotal, notes and free blocks (text with title, footer note and annex) are added, moved and
    removed as in the quote. The payment method is not a block of the "+": it is the invoice's own.
 4. Press "Issue invoice": it is issued and its page opens. Until then nothing is saved, and leaving with changes asks
-   "Discard the changes?".
+   "Discard changes?".
 5. Once issued, its page is its A4, the one the server makes, with its rows and its blocks in the order of the sheet,
    its series number, the VeriFactu QR and, above it, the receipt, and it is printed, downloaded in PDF and sent as
    always. Correcting it is a rectifying invoice.

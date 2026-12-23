@@ -1180,8 +1180,8 @@ Pasos:
      cualquier idioma del Hub, sin mirar mayúsculas ni acentos, o, si ninguna se llama así, por la única con una
      palabra de su nombre que empieza así («booking» es Reservas online). «Reservas» es Reservas, nunca Reservas online
      aunque empiece igual. La tarjeta la pone con su nombre entero, nunca con su identificador, y antes del
-     sí nombra las que necesita y están desactivadas, como el aviso del paso 2: «Activar en Apps: Reservas · Otras
-     apps: Reservas necesita Horarios y Mesas: se activan con ella.». Si ya estaba activada el asistente lo dice
+     sí nombra las que necesita y están desactivadas, como el aviso del paso 2: «Activar en Apps: Reservas · Otras apps»
+     y «Reservas necesita Horarios y Mesas: se activan con ella.». Si ya estaba activada el asistente lo dice
      («Clientes ya estaba activada») en vez de «activada».
   5. Si el país del negocio la exige (VeriFactu en España), la tarjeta dice además, antes del sí, que ya no se podrá
      desactivar, con el motivo de Apps: «Activar en Apps: VeriFactu · Una vez activada: VeriFactu es obligatoria para
@@ -1886,10 +1886,10 @@ Sale: el logo del negocio y su versión para el papel (blanco y negro, como much
 con tramado), guardados juntos; `base.business.get` da sus dos direcciones (`logo_url`, `logo_print_url`), servidas
 desde la dirección del propio negocio. Evento `base.business.logo_changed`.
 Si falla: un archivo que no es una imagen JPG, PNG o WebP, que pesa más de 5 MB o que mide más de 8000 píxeles por lado
-se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La imagen puede pesar 5 MB como mucho.») y el
-logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se puede quitar,
-debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo: «Solo el
-propietario o un administrador cambian el logo.».
+se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La imagen ocupa más de 5 MB. Elige una más
+pequeña.») y el logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se
+puede quitar, debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo:
+«Solo el propietario o un administrador cambian el logo.».
 Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Cambiar el idioma del negocio en erplora.com
@@ -2126,7 +2126,7 @@ Pasos:
   1. Abre la tarjeta de usuario arriba del menú lateral (en el móvil, primero el menú con el botón de la barra).
   2. Pulsa «Cerrar sesión».
   3. En una caja con pinpad vuelve a **Acceso**, lista para la siguiente persona. En otro dispositivo, erplora.com
-     pregunta «¿Cerrar la sesión de erplora.com?»: «Cerrar sesión» la cierra también y erplora.com pide entrar de
+     pregunta si se cierra también su sesión: «Cerrar sesión» la cierra también y erplora.com pide entrar de
      nuevo; «Seguir conectado» la deja abierta y enseña los negocios de la cuenta.
   4. Si se lo pide al asistente («ciérrame la sesión en esta tableta»), le dice que se cierra con «Cerrar sesión» de
      la tarjeta de usuario: ninguna herramienta cierra la sesión, y quitar el dispositivo (BASE-F70) es para uno
@@ -3085,7 +3085,7 @@ Pasos:
   4. Mientras responde, «Enviar» se convierte en «Detener», «Adjuntar archivo» se apaga y la respuesta va
      apareciendo; la conversación baja sola hasta el final. Se puede ir escribiendo la siguiente
      pregunta, pero no se envía hasta que acaba esta.
-  5. Si pregunta cómo se hace algo en ERPlora, qué significa una opción o qué incluye un plan («¿Cómo abro la caja?»),
+  5. Si pregunta cómo se hace algo en ERPlora, qué significa una opción o qué incluye un plan («¿cómo abro la caja?»),
      el asistente busca en la documentación de ERPlora (la ayuda, la de cada app, el manual de las pantallas propias
      del Hub, como el Inicio o los avisos, y los planes) y contesta solo con lo que dice, y termina la respuesta con
      una línea «Fuente: …» que nombra la sección de la que sale (sus títulos o, si no los tiene, su ruta), para que la
@@ -3195,7 +3195,7 @@ Pantalla: Tarjeta de confirmación del asistente
 Pasos:
   1. La persona le pide algo que cambia datos («crea el servicio Corte a 15 € de 30 minutos»). Lo que la acción
      necesita y la persona no ha dicho, el asistente lo busca con sus herramientas; si ninguna lo da, se lo pregunta
-     en una sola pregunta corta y nunca se lo inventa («¿Con qué impuesto lo vendes?»), y si la petición vale para
+     en una sola pregunta corta y nunca se lo inventa («¿con qué impuesto lo vendes?»), y si la petición vale para
      varios registros, le pregunta cuál. Nunca pregunta en su texto si sigue adelante: eso lo pregunta la tarjeta.
   2. Antes de hacerlo sale, encima de todo, «¿Ejecutar esta acción?» con la acción, la app y todos los datos que manda
      en una línea, también los que el asistente eligió sin preguntar, por ejemplo «Crear en Servicios: Corte · Precio:
@@ -3205,8 +3205,8 @@ Pasos:
      nombre); en un alta es el nombre de lo nuevo, nunca otro registro de su clase, que se leería como el nuevo: «Crear
      en Empleados: Cajero · A partir de: Empleado». Una acción que no toca ningún registro, como cambiar los ajustes de
      una app o los de Mi perfil, no tiene ese primero: todos sus datos llevan delante el nombre de su dato, también el
-     primero y también un texto («Cambiar en Ventas / TPV: Pie del recibo: ¡Gracias por su visita!», nunca «¡Gracias por
-     su visita!» suelto, que se lee como si se cambiara algo que se llama así). Cada dato detrás, y una cifra, un
+     primero y también un texto («Cambiar en Ventas / TPV: Pie del recibo: Gracias por su visita», nunca «Gracias por su
+     visita» suelto, que se lee como si se cambiara algo que se llama así). Cada dato detrás, y una cifra, un
      importe, un sí o un no o un valor de una lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
      dice qué es: «Cambiar en Servicios: Mechas · Precio mínimo: 65,00 €», nunca «Mechas · 65,00 €», que se lee igual
      que su precio; «Cambiar en Mi perfil: Paleta de tema: Océano» y «Cambiar en Control horario: Radio permitido
@@ -3335,7 +3335,7 @@ Pasos:
      entrada o salida de efectivo «Registrar movimiento en Caja», como sus pantallas, nunca «Añadir»; y la prueba en
      vivo de VeriFactu, como sus botones, «Probar la conexión en VeriFactu» y «Crear factura de prueba en VeriFactu»,
      nunca «Ejecutar» ni «Crear». Una acción que no lleva ningún dato que enseñar dice solo su acción y su app, acabada
-     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu.». Lo que se abre o se crea sin decir
+     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu». Lo que se abre o se crea sin decir
      nada de ello sale como lo llama su pantalla, para que se sepa qué es: «Abrir en Ventas / TPV: Cuenta nueva, vacía y
      sin mesa ni título», «Crear en Mesas: Nueva mesa».
   3. «Ejecutar» lo hace con la sesión de quien preguntó, con los mismos permisos y las mismas comprobaciones que el
@@ -4100,14 +4100,8 @@ Pasos:
      categorías, Enlaces de subcategorías a categorías**, **Citas, Citas periódicas**, **Precios de tarifa**,
      **Menús, Platos de menú, Elecciones de menú de productos** y **Grupos de suplementos, Opciones de suplementos,
      Grupos de suplementos de categorías, Grupos de suplementos de productos**). Pulsa **Recuperar**.
-  10. Sale «1 copia aparte devolverá Clientes, Categorías de productos, Productos, Enlaces de productos a categorías,
-      Categorías de servicios, Servicios, Enlaces de servicios a categorías, Enlaces de subcategorías a categorías,
-      Citas, Citas periódicas, Precios de tarifa, Menús, Platos de menú, Elecciones de menú de productos, Grupos de
-      suplementos, Opciones de suplementos, Grupos de suplementos de categorías, Grupos de suplementos de productos a su
-      negocio en unos minutos:
-      Recuperaciones dice cómo
-      fue.». En
-      Recuperaciones la ve «Pedida» con la copia, qué se pidió y cuándo.
+  10. Sale «1 copia aparte devolverá … a su negocio en unos minutos: Recuperaciones dice cómo fue.»,
+      con el nombre de cada cosa marcada. En Recuperaciones la ve «Pedida» con la copia, qué se pidió y cuándo.
   11. Unos minutos después dice «Hecha» y qué volvió, cada cosa aparte y con su nombre: «Clientes: se restauró 1, se
       crearon 2» o «Clientes: se crearon 2, 1 sin crear». Su ficha dice además cuáles no volvieron y por qué (por su identificador en la copia, sin datos
       personales). Si uno volvió sin algo de lo que tenía, su cuenta lo dice («Servicios: se crearon 2, 1 con notas») y
@@ -4305,9 +4299,10 @@ restauración sola: el negocio sigue con su base de siempre y su ficha dice por 
 la restauración y lo que no admite lo dice el aviso igual; si falla al hacerla, no queda nada de ella y Copias aparte dice
 por qué («restore_aside_<paso>: …»); el negocio no se entera. Recuperar solo se puede desde una copia hecha y una sola
 vez a la vez por copia; si no, el aviso lo dice («Solo una copia aparte ya hecha devuelve algo.»), y sin nada marcado la
-página lo vuelve a pedir. Lo que no se puede traer de una app lo dice su resultado y lo demás sigue: la app está apagada en
-el negocio («Clientes: nada (app_inactive: …)»; en una app que devuelve varias cosas, cada una lo dice: «Categorías de
-servicios: nada (app_inactive: …); Servicios: nada (app_inactive: …)»), o la copia no la tenía, le falta la migración que su lectura necesita o
+página lo vuelve a pedir. Lo que no se puede traer de una app lo
+dice su resultado y lo demás sigue: la app está apagada en el negocio («Clientes: nada (app_inactive: …)»; en una app
+que devuelve varias cosas, cada una lo dice: «Categorías de servicios: nada (app_inactive: …); Servicios: nada
+(app_inactive: …)»), o la copia no la tenía, le falta la migración que su lectura necesita o
 tiene una que este código no conoce (`recover_not_in_copy`, `recover_copy_behind`, `recover_copy_ahead`). Lo que la
 operación de crear no acepta hoy (un teléfono que ya no vale, un producto sin categoría fiscal o con una que Impuestos
 ya no tiene activa, un servicio cuya categoría fiscal se desactivó (`service.tax_category_unknown`), una hora ocupada,

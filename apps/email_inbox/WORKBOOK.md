@@ -929,7 +929,8 @@ Pasos:
    **Cancelar** lo deja.
 5. Si la conversación sale de la bandeja porque el buzón ya no tiene ninguno de sus correos (se archivó o se borró
    desde el programa de correo), lo escrito no se pierde: queda como correo nuevo de su cuenta, con sus destinatarios,
-   «Re:» y el asunto de la conversación, su texto y sus adjuntos, en «Borradores» (o en «Programados», y sale a su hora).
+   el asunto de la conversación con «Re» delante, su texto y sus adjuntos, en «Borradores» (o en «Programados», y sale
+   a su hora).
 Entra: lo escrito (Para, Cc, Asunto en un correo nuevo, el texto y los adjuntos) y una clave propia del borrador, que es
 la de su envío.
 Sale: el borrador, de quien lo escribe, guardado en el Hub y nunca en la carpeta Borradores del buzón; avisos
