@@ -580,8 +580,8 @@ Pasos:
    o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»), y señala: si ni siquiera
    arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
    …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
-   puede saber porque sale de un paso que no ha corrido, una espera y un paso sin permiso («Todavía no le has
-   permitido …»).
+   puede saber porque sale de un paso que no ha corrido (por el campo del paso, como lo nombra el editor: «Qué
+   envía»), una espera y un paso sin permiso («Todavía no le has permitido …»).
 4. En un paso **Pedírselo al asistente**, debajo de «Se lo pediría al asistente: …», cada dato fijo del paso
    con el valor que tendría, dicho como lo dice la tarjeta de «Esperan tu respuesta», leído como
    quien prueba: una ficha por su nombre («Anular una reserva › En nombre del cliente» · «Lucía Pérez»), un día

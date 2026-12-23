@@ -574,7 +574,7 @@ her rules (the minimum notice, the opening hours and never a time already past).
 Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:5d5cc832c5ea -->
+<!-- from WORKBOOK.md sha256:40fa5f4a0857 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -587,8 +587,8 @@ Steps:
    High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"), and points out: if
    it would not even start because of its "Only when…", what would come out empty, what the action would
    refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
-   automation working"), what cannot be known because it comes from a step that has not run, a wait and a step
-   without permission ("They would refuse it: you have not allowed it "…" yet").
+   automation working"), what cannot be known because it comes from a step that has not run (by the field of the
+   step, as the editor names it: "What it sends"), a wait and a step without permission ("They would refuse it: you have not allowed it "…" yet").
 4. In an **Ask the assistant** step, below "Would ask the assistant: …", each fixed piece of data of the step
    with the value it would have, said as the "Waiting for your answer" card says it, read as
    whoever is trying it: a card by its name ("Cancel a reservation › On behalf of the customer" · "Lucía

@@ -60,6 +60,7 @@ export interface TestStepOut {
   operation: string;
   params: Record<string, unknown>;
   empty: string[];
+  /** The fields of the step that read a step that does not run here (`title`; `body` of a call), never a path. */
   unknown: string[];
   errors: Record<string, string>;
   failed: ClauseOut[];
