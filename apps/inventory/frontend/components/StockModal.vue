@@ -28,7 +28,7 @@ export type StockAction = 'receive' | 'count' | 'write_off';
 const props = defineProps<{ kind: StockAction; product: Product | null; units: readonly Unit[] }>();
 const open = defineModel<boolean>('open', { default: false });
 
-const { t, locale } = useT();
+const { locale } = useT();
 const business = useBusinessMoney();
 const receive = useCommand('inventory.stock.receive');
 const count = useCommand('inventory.stock.count');

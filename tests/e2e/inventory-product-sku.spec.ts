@@ -78,7 +78,7 @@ for (const size of WINDOW_SIZES) {
     await newProductWithoutSku(page, 'en', size);
   });
 
-  test(`INVENTORY-F01 ${size.label} es: «Guardar» apagado dice qué falta, y un producto sin SKU se numera`, async ({ browser }) => {
+  test(`INVENTORY-F01 ${size.label} es: «Save» marks what is missing, and a product without SKU is numbered`, async ({ browser }) => {
     const { context, page } = await signedInSpanish(browser, viewport, '/inventory/products');
     await newProductWithoutSku(page, 'es', size);
     await context.close();
