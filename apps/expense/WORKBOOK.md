@@ -964,9 +964,10 @@ cifras del negocio (Facturación).
   `expense.document_not_kept` si el almacén no guarda el documento; 422 `base.file_too_large` (más de 25 MB);
   409 `base.file_no_space`.
 - Archivos enseña la carpeta porque `ExpenseConfig.files_folder` la declara (BASE-F136): nombre
-  «Gastos», la consulta `expense.folder.list` y el permiso `expense.view`. Las rutas son
+  «Gastos», lo que lleva a la ficha («Abrir el gasto»), la consulta `expense.folder.list` y el permiso `expense.view`. Las rutas son
   `<año>/invoices` y `<año>/receipts`, con el año de la fecha del gasto, y cada documento
-  `<año>/<carpeta>/<id>.<extensión>`; el documento se descarga con `expense.expense.file`.
+  `<año>/<carpeta>/<id>.<extensión>`; el documento se ve en el visor y se
+  descarga con `expense.expense.file`.
 - El menú tiene una entrada por pestaña, como las demás apps: Gastos (`/expense/expenses`, con el icono de la app,
   porque «Mis apps» abre la primera, y la revisión en `/expense/expenses/<id>`), Proveedores (`/expense/suppliers`),
   Extractos (`/expense/bank`, con `expense.view_bank`), Panel (`/expense/dashboard`, con el icono del balance del

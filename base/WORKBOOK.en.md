@@ -303,11 +303,12 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:77433d65cfcc -->
+<!-- from WORKBOOK.md sha256:df4db3467d43 -->
 On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
 used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
 and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
-person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete". A folder they can do none of that
+person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete"; in the folder an app
+shows, "Open", "Download" and the option that leads to its record ("Open the expense"). A folder they can do none of that
 with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
 extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
 the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
@@ -2608,7 +2609,7 @@ session has expired. Sign in again and try once more.". Whoever does not adminis
 Involved: none
 
 ### BASE-F136 See an app's documents in Files
-<!-- from WORKBOOK.md sha256:a6fd4135a721 -->
+<!-- from WORKBOOK.md sha256:0f2a90370924 -->
 Status: done
 Actor: owner, administrator, manager, employee (each, those of the apps they can see)
 Screen: Files
@@ -2616,7 +2617,9 @@ Steps:
   1. In **Files**, beside the business's folders, come the folders shown by the apps that are on and that the person
      can see (today, the Expenses one).
   2. Opening one shows its subfolders and its documents with their name, size and date, like the others.
-  3. A document opens or downloads from Files, and its shortcut leads to the record it comes from in its app.
+  3. Tapping a document, or "Open" in its ⋮, shows it in the viewer of Files, without leaving the folder;
+     "Download" saves it, and the last option of the ⋮ leads to the record it comes from in its app, in that app's
+     words ("Open the expense").
   4. Nothing can be uploaded, renamed, moved or deleted in them: that is done from the app.
 In: the folders the apps turned on declare, with what each app's query lists, only to whoever holds that app's
 permission to see.
