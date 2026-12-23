@@ -70,6 +70,13 @@ def test_what_fits_is_measured_not_counted():
     assert (len(result.cooking), result.truncated) == (100, False)
 
 
+def test_a_ticket_that_does_not_fit_is_never_skipped_for_a_later_one():
+    expected = fill(150)
+    TicketItem.objects.filter(ticket__label__in=expected[1::2]).update(notes="ñ" * 255)
+    shown = labels(board().cooking)
+    assert shown == expected[: len(shown)] and len(shown) < 150
+
+
 @pytest.mark.parametrize(("cooking", "ready"), [(225, 5), (5, 225)])
 def test_a_long_list_never_takes_the_place_of_a_short_one(cooking, ready):
     fill(cooking)

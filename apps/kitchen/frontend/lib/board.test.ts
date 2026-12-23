@@ -74,6 +74,11 @@ describe('arrivals', () => {
       expect(arrivals(known, full([ticket('a'), ticket('b')], 6)).ring).toBe(true);
     });
 
+    it('stays quiet when the pass recalls one', () => {
+      const before = after(board({ cooking: [ticket('a')], cooking_count: 5, ready: [ticket('b', { status: 'ready' })], truncated: true }));
+      expect(arrivals(before, full([ticket('b'), ticket('a')], 6)).ring).toBe(false);
+    });
+
     it('rings for one behind the ones shown that turns rush', () => {
       expect(arrivals(known, full([ticket('e', { priority: 'rush' }), ticket('a')], 5)).ring).toBe(true);
     });
