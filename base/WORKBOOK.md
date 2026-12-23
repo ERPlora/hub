@@ -2518,7 +2518,7 @@ Pasos:
   1. En **Archivos**, junto a las carpetas del negocio, salen las carpetas que enseñan las apps encendidas que la
      persona puede ver (hoy, la de Gastos).
   2. Al abrir una, se ven sus subcarpetas y sus documentos con su nombre, su tamaño y su fecha, como los demás.
-  3. Pulsar un documento, o «Abrir» en su ⋮, lo enseña en el visor de Archivos (BASE-F74), sin salir de la carpeta;
+  3. Pulsar un documento, o «Abrir» en su ⋮, lo enseña en el visor de Archivos, sin salir de la carpeta;
      «Descargar» lo guarda, y la última opción del ⋮ lleva a la ficha de la que viene en su app, con las palabras de
      esa app («Abrir el gasto»).
   4. No se puede subir, renombrar, mover ni borrar nada en ellas: eso se hace desde la app.

@@ -2608,7 +2608,7 @@ session has expired. Sign in again and try once more.". Whoever does not adminis
 Involved: none
 
 ### BASE-F136 See an app's documents in Files
-<!-- from WORKBOOK.md sha256:2e7abce6f919 -->
+<!-- from WORKBOOK.md sha256:0f2a90370924 -->
 Status: done
 Actor: owner, administrator, manager, employee (each, those of the apps they can see)
 Screen: Files
@@ -2616,7 +2616,7 @@ Steps:
   1. In **Files**, beside the business's folders, come the folders shown by the apps that are on and that the person
      can see (today, the Expenses one).
   2. Opening one shows its subfolders and its documents with their name, size and date, like the others.
-  3. Tapping a document, or "Open" in its ⋮, shows it in the viewer of Files (BASE-F74), without leaving the folder;
+  3. Tapping a document, or "Open" in its ⋮, shows it in the viewer of Files, without leaving the folder;
      "Download" saves it, and the last option of the ⋮ leads to the record it comes from in its app, in that app's
      words ("Open the expense").
   4. Nothing can be uploaded, renamed, moved or deleted in them: that is done from the app.
