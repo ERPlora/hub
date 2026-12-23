@@ -137,7 +137,7 @@ Two notices may show above the table:
   in its row.
 
 #### Session detail
-<!-- from WORKBOOK.md sha256:25ede40810f8 -->
+<!-- from WORKBOOK.md sha256:c2e04eb0e53f -->
 From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow and its own
 address, which comes back on a reload and opens from its link, also in another tab; at the top, **Copy link**
 (the icon alone) copies it and says "Link copied". Title "Session detail · S-…". A summary
@@ -149,11 +149,12 @@ see the costs sees them as "—". With the Tips app turned on, also
 "Tips in cash", "Tips by card" and "Tips paid out", just before Expected (CASH_REGISTER-F18). In an open session Counted
 and Difference show "—". The summary goes in its card, "Summary", and beside it on a computer (below it on a tablet
 and a phone) the **Counts** card: the session's counts, from the first to the last, with no search and no pages, each
-with its icon, its type ("Opening" or "Closing"), when and its notes, and the total counted at the end of the row.
+with its icon, its type ("Opening" or "Closing"), when, who made it and its notes, and the total counted at the end of
+the row.
 Empty: "No counts in this session.". Below, a single table, **Movements**, from the most recent to the oldest, 50 per
 page, which scrolls with the page; when they do not fit, the time and the amount stay and the rest waits under the
-opened row: When, Type, Amount with its sign, Method and Concept (the Type of a line another app records is the name of
-that app, "Tips"). Empty: "No movements in this session.". The "Print" button prints the report on paper: "Partial
+opened row: When, Type, Amount with its sign, Method, Concept (the Type of a line another app records is the name of
+that app, "Tips") and Who recorded it, or "—" if nobody is on record. Empty: "No movements in this session.". The "Print" button prints the report on paper: "Partial
 report (X)" if the session is open, "Cash closing (Z)" if it is closed (CASH_REGISTER-F16).
 
 ### Settings
@@ -664,7 +665,7 @@ the assistant says it stays in its queue, never that it was printed.
 Involved: CASH_REGISTER-F11, PRINTING-F17, BASE-F97
 
 ### CASH_REGISTER-F17 See the sale lines in no shift
-<!-- from WORKBOOK.md sha256:06228c2152b4 -->
+<!-- from WORKBOOK.md sha256:ee07b767e189 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator
@@ -677,7 +678,7 @@ Steps:
    - with a session forgotten past its auto-close: what came after that time;
    - with a session open: the stragglers of the previous shift, confirmed while it was being closed (its Z
      no longer picks them up).
-2. Tap "View" to see the list (when, type, amount, method and document), 50 per page; on a phone, the
+2. Tap "View" to see the list (when, type, amount, method, document and who), 50 per page; on a phone, the
    next ones load when you reach the end of the window. It is read-only: a single button, **Close**.
 3. When opening the session, count that cash in the float: it is already in the drawer (the opening window
    reminds you).
