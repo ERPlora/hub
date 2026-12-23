@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, type Control, ionValue, LUCIA, mountOpenForm, pickCard, settle } from '../__tests__/mount-reservation';
@@ -30,7 +31,17 @@ describe('WaitlistFormModal', () => {
     expect(picked(s.field('date'))).toBe('2026-10-15');
     expect(s.wrapper.findComponent(CustomerSearch).exists()).toBe(true);
     expect(s.submit().textContent).toContain('Add to waitlist');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['guest_name', 'preferred_time']);
+  });
+
+  it('with only the hour missing, says so under the Time and adds nobody; the mark goes once it is picked', async () => {
+    const s = await setup('es');
+    await ionValue(s.field('guest_name'), 'Luis', 'ionInput');
+    expect(await markedOnPress(s.submit())).toEqual(['preferred_time']);
+    expect(s.field('preferred_time').errorText).toBe('Rellena este campo.');
+    expect(s.sent()).toEqual([]);
+    await pick(s.field('preferred_time'), '21:00');
+    expect(s.field('preferred_time').errorText).toBeFalsy();
   });
 
   it.each(['en', 'es'] as const)('the name field is not called like the customer search above it (%s, hub#4039)', async (locale) => {

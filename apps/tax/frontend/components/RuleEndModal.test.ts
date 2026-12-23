@@ -4,6 +4,7 @@
 // overlap) stays in the dialog under the date, with the server's words.
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { RuleOut } from '../operations/rules';
 import { click, mountTax, settle } from '../__tests__/mount-tax';
@@ -54,7 +55,8 @@ describe('RuleEndModal (TAX-F07)', () => {
       'outline',
       'md',
     ]);
-    expect([s.save().textContent?.trim(), s.save().disabled]).toEqual(['Save end date', true]);
+    expect(s.save().textContent?.trim()).toBe('Save end date');
+    expect(await markedOnPress(s.save())).toEqual(['valid_to']);
   });
 
   it('starts from the end the rule already has', async () => {

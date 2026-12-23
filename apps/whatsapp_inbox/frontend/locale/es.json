@@ -234,7 +234,8 @@
         "send": "Enviar a revisión de Meta",
         "save": "Guardar y enviar a Meta",
         "approvedKept": "Hasta que Meta apruebe los cambios, se sigue enviando la aprobada.",
-        "categoryFixed": "Meta solo deja cambiar la categoría de una plantilla que ha rechazado."
+        "categoryFixed": "Meta solo deja cambiar la categoría de una plantilla que ha rechazado.",
+        "buttonsMissing": "Completa cada botón: su texto y su dirección (https://…) o su número (+34…)."
       },
       "actions": {
         "edit": "Editar",
@@ -255,7 +256,9 @@
         "unfillable": "No se puede enviar ni editar aquí: se gestiona en WhatsApp Manager.",
         "editedInManager": "Se edita en WhatsApp Manager.",
         "headerFile": "{kind}: {name}"
-      }
+      },
+      "pickOne": "Elige una plantilla.",
+      "fileMissing": "Elige el archivo del encabezado."
     },
     "settings": {
       "number": "Tu número",

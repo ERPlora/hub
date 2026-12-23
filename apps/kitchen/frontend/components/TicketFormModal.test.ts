@@ -6,6 +6,7 @@ import { DOMWrapper } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { ticket } from '../__tests__/kitchen';
@@ -43,7 +44,7 @@ describe('TicketFormModal', () => {
     const made = ticket('t9');
     const f = await form({}, { '/api/kitchen/tickets': [201, made] });
     expect(f.field('type').value).toBe('takeaway');
-    expect(f.field('submit').disabled).toBe(true);
+    expect(await markedOnPress(f.field('submit'))).toEqual(['Add at least one dish.']);
     await ionValue(f.field('label'), 'Staff', 'ionInput');
     await ionValue(f.field('notes'), 'Before service', 'ionInput');
     f.combo(0)!.vm.$emit('update:modelValue', { id: 'p1', label: 'Burger' });

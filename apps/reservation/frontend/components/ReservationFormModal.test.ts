@@ -7,6 +7,7 @@
 import { Combo, ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
@@ -55,7 +56,7 @@ describe('ReservationFormModal: New reservation', () => {
     expect(s.wrapper.findComponent(CustomerSearch).exists()).toBe(true);
     expect(s.tablePicker().props('label')).toBe('Table');
     expect(s.submit().textContent).toContain('Reserve');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['guest_name', 'time']);
   });
 
   it.each(['en', 'es'] as const)('the name field is not called like the customer search above it (%s, hub#4039)', async (locale) => {

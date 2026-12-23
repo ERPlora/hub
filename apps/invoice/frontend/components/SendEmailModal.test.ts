@@ -4,6 +4,7 @@
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { expectUnsavedFormAsksBeforeClosing, expectUntouchedWindowClosesAtOnce } from '../../../../base/frontend/__tests__/unsaved-form';
 import { click, ionValue, mountInvoice, settle } from '../__tests__/mount-invoice';
 import SendEmailModal from './SendEmailModal.vue';
@@ -65,7 +66,7 @@ describe('SendEmailModal', () => {
 
   it('with nobody of the business to send it to it cannot be sent', async () => {
     const s = await setup({ recipients: [] });
-    expect(s.submit()?.disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['to']);
   });
 
   it('sends it to the person chosen, says so and closes', async () => {
@@ -215,9 +216,9 @@ describe('SendEmailModal from an address of the business’s own', () => {
   it('from the address chosen it goes to the address written', async () => {
     const s = await setup({ senders: ['citas@salon.example'], proposed: '' });
     await ionValue(from(s), 'citas@salon.example');
-    expect(s.submit()?.disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['to']);
     await s.type('   ');
-    expect(s.submit()?.disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['to']);
     await s.type(' facturas@cliente.example ');
     s.answer(200, QUEUED);
     await click(s.submit());

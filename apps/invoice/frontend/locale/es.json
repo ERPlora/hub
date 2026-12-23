@@ -238,6 +238,7 @@
       "total": "Total",
       "submit": "Solicitar factura completa",
       "issuing": "Solicitando tu factura…",
+      "fillIn": "Rellena este campo.",
       "ready": "Tu factura está lista.",
       "already": "Ya pediste esta factura. Esta es la misma, con los datos que diste entonces.",
       "loadFailed": "No se pudo cargar el tique. Inténtalo de nuevo.",

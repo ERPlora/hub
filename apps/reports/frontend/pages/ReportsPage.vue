@@ -6,7 +6,6 @@ import {
   type DataTableAction,
   type DataTableColumn,
   EmptyState,
-  FormModal,
   InlineFeedback,
   tablePaging,
   useConfirm,
@@ -15,10 +14,11 @@ import {
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
-import { IonButton, IonInput } from '@ionic/vue';
+import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import NameModal from '../../../../base/frontend/components/NameModal.vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
@@ -198,24 +198,18 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
         </EmptyState>
       </template>
     </DataTable>
-    <FormModal
+    <NameModal
       v-model:open="renameOpen"
+      v-model:name="renameTitle"
       :title="$t('reports.rename.title')"
       :submit-label="$t('reports.rename.submit')"
-      :submit-disabled="!renameTitle.trim()"
+      :label="$t('reports.rename.label')"
+      :maxlength="120"
       :pending="pending"
       testid="report-rename-modal"
+      field-testid="report-rename-input"
       :can-dismiss="mayCloseRename"
       @submit="rename"
-    >
-      <ion-input
-        v-model="renameTitle"
-        mode="md"
-        fill="outline"
-        data-testid="report-rename-input"
-        :label="$t('reports.rename.label')"
-        :maxlength="120"
-      />
-    </FormModal>
+    />
   </AppPage>
 </template>
