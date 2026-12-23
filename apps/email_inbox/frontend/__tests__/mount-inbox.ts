@@ -13,6 +13,7 @@ import es from '../locale/es.json';
 import type { AccountOut } from '../operations/accounts';
 import type { ConversationOut, ConversationPage } from '../operations/conversations';
 import type { MessageOut } from '../operations/messages';
+import InboxPage from '../pages/InboxPage.vue';
 
 // A test never leaves the page for Microsoft's: `leaveTo` hands the address to `leaving`, which the test reads.
 vi.mock('../../../../base/frontend/lib/access', async (original) => ({
@@ -70,6 +71,14 @@ export async function mountInbox(component: Component, options: MountOptions = {
     messages: overBase({ ...customerEn, ...en }, { ...customerEs, ...es }),
     inDocFrom: 'component',
   });
+}
+
+/** The inbox's page, live, on a business in Madrid; asking to read the accounts now is answered «1 read». */
+export async function mountInboxPage(options: MountOptions = {}) {
+  const m = await mountInbox(InboxPage, { api: () => Response.json({ accounts: 1 }), ...options });
+  await m.live();
+  await m.result('base.business.get', { timezone: 'Europe/Madrid' });
+  return m;
 }
 
 export const account = (over: Partial<AccountOut> = {}): AccountOut => ({
