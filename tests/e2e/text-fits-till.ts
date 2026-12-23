@@ -4,9 +4,7 @@
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { api } from './hub-api';
-import { relayPass } from './outbox-relay';
 import { shown } from './page-on-view';
-import { psql } from './psql';
 import { chargeSheet } from './sale-checkout-helpers';
 import { openTillCart, tillReady } from './sale-helpers';
 import { post } from './service-helpers';
@@ -22,6 +20,10 @@ const withCheck = (name: string) => async (page: Page): Promise<void> => {
   await expect(shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: name }).first()).toContainText('25,00');
   await expect(shown(page).locator('[data-testid=pos-check-title]')).toHaveValue(TITLE);
 };
+
+/** The table of the plan that says `holder`: its label may shorten the name, so its window, one press away, says it whole. */
+const openReserved = (holder: string) => (page: Page): Promise<void> =>
+  shown(page).locator('[data-testid^=table-floor-tile-]').filter({ hasText: holder }).click();
 
 /** An open check with two of the dish `id`, titled long; the ones of an earlier run are voided first. */
 async function openCheck(context: BrowserContext, id: string): Promise<string> {
@@ -49,18 +51,8 @@ const paidInCash = (cash: string) => async (page: Page): Promise<void> => {
   await expect(sheet.locator('[data-testid=sale-checkout-leg]')).toContainText('Cambio');
 };
 
-/** The table of `guest`'s reservation painted Reserved, for as long as a walk may take: the reservation confirmed, and
- *  Tables told as the worker tells it. */
-async function reserveTableOf(context: BrowserContext, guest: string): Promise<void> {
-  const booked = psql(`select id from reservation_reservation where guest_name = '${guest}'`);
-  await post(context, '/reservation/reservations/confirm', { id: booked }, 200);
-  relayPass();
-  psql(`update table_hold set held_until = now() + interval '3 hours' where source_ref = '${booked}'`);
-}
-
 /** What of the till the walk opens, with the dish `id` on its check. `holder`: whose reservation a table paints. */
 export async function tillScreens(context: BrowserContext, dish: { id: string; name: string }, holder: string): Promise<RecordScreen[]> {
-  await reserveTableOf(context, holder);
   const methods = await api<{ rows: { id: string; type: string }[] }>(context, A, 'GET', '/sale/payment_methods');
   const cash = methods.data.rows.find((row) => row.type === 'cash')!.id;
   const address = `/sale/pos?order=${await openCheck(context, dish.id)}`;
@@ -68,6 +60,7 @@ export async function tillScreens(context: BrowserContext, dish: { id: string; n
   return [
     { screen: 'the till with a check', address, open: check },
     { screen: 'the check of the till, titled', address, open: check, atEach: openTillCart },
+    { screen: 'the window of a reserved table', address: '/table/floor-plan', open: openReserved(holder), whole: '.table-sheet__checks', says: holder },
     { screen: 'the till, choosing a table', address, open: chooseTable, whole: '.pos-table-grid', says: holder },
     { screen: 'the till, a payment split', address, open: (page) => check(page).then(() => paidInCash(cash)(page)), whole: '.tender-list' },
   ];

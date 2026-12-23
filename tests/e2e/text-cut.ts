@@ -48,8 +48,9 @@ export interface CutText {
 }
 
 /** What may end in «…» with its text in its title, since one press opens it whole: a tile of the till, which adds it to
- *  the check, the excerpt of a step of an automation, which opens the step; and the bar's title of a screen. */
-const SHORTENED = '.pos-tile__name, .flow-card__excerpt, .topbar-title';
+ *  the check, the excerpt of a step of an automation, which opens the step, whose reservation a table of the plan is,
+ *  which opens its window (a third line under it would reach the table below); and the bar's title of a screen. */
+const SHORTENED = '.pos-tile__name, .flow-card__excerpt, .table-tile__hold-name, .topbar-title';
 
 /** Roboto's Latin letters, every weight: the font the Android tablets draw the Hub in, taken from the package and not
  *  from the machine, whose fonts and their settings differ from one machine to the next. */
@@ -273,6 +274,9 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     return buttons.some((button) => textsOf(button).some(showsWords));
   };
   const textsOf = (root: Node): Text[] => (root instanceof Text ? [root] : [...root.childNodes].flatMap(textsOf));
+  /** What the title of `el` says: its own, or its button's (the label of a table of the plan hangs under its button). */
+  const titleOf = (el: Element): string =>
+    words((el.getAttribute('title') ?? el.querySelector(':scope > button[title]')?.getAttribute('title')) ?? '');
   /** Whether a text that ends in «…» is given whole: a title around it where it is shortened on purpose, or it is the
    *  value an ion-select shows. Never what must show whole there, a table's text its column shows whole, nor the bar's
    *  title beside buttons with words. */
@@ -280,7 +284,7 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     if ((whole && node.parentElement?.closest(whole)) || tableShows(node, rects) || besideWords(node)) return false;
     const byTitle = !!node.parentElement?.closest(`${titled}, tr > [data-column]`);
     for (let el = above(node); el; el = above(el)) {
-      if (byTitle && words(el.getAttribute('title') ?? '').includes(text)) return true;
+      if (byTitle && titleOf(el).includes(text)) return true;
       const part = el.getAttribute('part') ?? '';
       const root = el.getRootNode();
       if (/\b(text|placeholder)\b/.test(part) && root instanceof ShadowRoot && root.host.localName === 'ion-select') return true;

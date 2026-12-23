@@ -9,6 +9,7 @@ import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { api } from './hub-api';
 import { shown } from './page-on-view';
+import { relayPass } from './outbox-relay';
 import { psql } from './psql';
 import { A } from './stack';
 import { aMonday, salonCleanUpWhere } from './appointment-helpers';
@@ -230,7 +231,17 @@ async function seedBook(context: BrowserContext, tableId: string): Promise<void>
   const today = { date: day.date, party_size: 4, guest_phone: GUEST.phone };
   const at = clock(hours * 60 + minutes + 2);
   await post(context, '/reservation/reservations', { ...today, guest_name: GUEST.name, time: at, table_id: tableId });
+  await reserveTableOf(context, GUEST.name);
   await post(context, '/reservation/waitlist', { ...today, guest_name: WAITING, preferred_time: at });
+}
+
+/** The table of `guest`'s reservation painted Reserved, for as long as a walk may take: the reservation confirmed, and
+ *  Tables told as the worker tells it. */
+async function reserveTableOf(context: BrowserContext, guest: string): Promise<void> {
+  const booked = psql(`select id from reservation_reservation where guest_name = '${guest}'`);
+  await post(context, '/reservation/reservations/confirm', { id: booked }, 200);
+  relayPass();
+  psql(`update table_hold set held_until = now() + interval '3 hours' where source_ref = '${booked}'`);
 }
 
 /** From this minute of the business's day no time is left to order ahead for: the seed waits for its midnight. */
