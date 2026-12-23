@@ -80,11 +80,13 @@ const fromCatalog = computed(() => props.imageReference?.startsWith('catalog:') 
           :class="{ 'pos-tile__badge--sold-out': soldOut }"
           :data-testid="`${testid}-badge`"
         >{{ badge }}</span>
-        <span
-          v-if="meta"
-          class="pos-tile__unit"
-        >{{ meta }}</span>
-        <span class="pos-tile__price">{{ price }}</span>
+        <span class="pos-tile__foot">
+          <span
+            v-if="meta"
+            class="pos-tile__unit"
+          >{{ meta }}</span>
+          <span class="pos-tile__price">{{ price }}</span>
+        </span>
       </span>
     </span>
   </ion-button>
@@ -136,7 +138,6 @@ const fromCatalog = computed(() => props.imageReference?.startsWith('catalog:') 
   display: flex;
   flex: 1;
   flex-direction: column;
-  align-items: stretch;
   align-self: stretch;
   width: 100%;
   min-width: 0;
@@ -233,17 +234,13 @@ const fromCatalog = computed(() => props.imageReference?.startsWith('catalog:') 
 .pos-tile__info {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-content: space-between;
-  align-items: end;
-  gap: 0.2rem 0.4rem;
-  width: 100%;
+  gap: 0.2rem;
   padding: 0.5rem 0.6rem 0.65rem;
 }
 
 .pos-tile__name {
   display: -webkit-box;
-  grid-column: 1 / -1;
   min-height: 2.04em;
   overflow: hidden;
   font-size: 0.86rem;
@@ -255,7 +252,6 @@ const fromCatalog = computed(() => props.imageReference?.startsWith('catalog:') 
 }
 
 .pos-tile__badge {
-  grid-column: 1 / -1;
   justify-self: start;
   max-width: 100%;
   overflow: hidden;
@@ -282,18 +278,24 @@ const fromCatalog = computed(() => props.imageReference?.startsWith('catalog:') 
   background: var(--ion-color-danger);
 }
 
+.pos-tile__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.2rem 0.4rem;
+}
+
 .pos-tile__unit {
-  grid-column: 1;
   font-size: 0.66rem;
   color: var(--ion-color-medium);
 }
 
 .pos-tile__price {
-  grid-column: 2;
+  margin-left: auto;
   font-size: 0.9rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  text-align: right;
   color: var(--ion-color-primary);
 }
 
