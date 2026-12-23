@@ -46,6 +46,9 @@ test('ONLINE_ORDER-F04: a double tap on «Add» of a dish’s sheet puts the dis
   const sheet = phone.locator('ion-modal[data-testid=oo-menu-sheet]').last();
   const add = sheet.locator('[data-testid=oo-menu-sheet-submit]');
   await expect(add).toBeEnabled();
+  // The sheet is in the page a moment before it starts to slide in, and nothing moves meanwhile. Changing the speed of the
+  // animations just as one starts leaves it waiting, and the sheet would never come in.
+  await expect(add).toBeInViewport();
   await settled(phone);
   const devtools = await visitor.newCDPSession(phone);
   await devtools.send('Animation.enable');

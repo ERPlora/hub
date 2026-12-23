@@ -7,6 +7,7 @@ import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { ref, watch } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
+import { noneRefused, type Refused } from '../lib/draftForm';
 import type { AccountOut } from '../operations/accounts';
 import type { Recipient } from '../operations/drafts';
 import RecipientChips from './RecipientChips.vue';
@@ -20,8 +21,9 @@ withDefaults(
     disabled?: boolean;
     /** Whom it goes to, said without the address, to whoever may not see the customers' addresses. */
     hiddenTo?: string;
+    refused?: Refused;
   }>(),
-  { from: undefined, accounts: () => [], disabled: false, hiddenTo: undefined },
+  { from: undefined, accounts: () => [], disabled: false, hiddenTo: undefined, refused: noneRefused },
 );
 const to = defineModel<Recipient[]>('to', { required: true });
 const cc = defineModel<Recipient[]>('cc', { required: true });
@@ -93,6 +95,7 @@ async function suggest(text: string): Promise<Recipient[]> {
         :testid="`${testid}-to`"
         :disabled="disabled"
         :suggest="suggest"
+        :refused="refused.to"
       />
       <ion-button
         v-if="!copying && !disabled"
@@ -124,6 +127,7 @@ async function suggest(text: string): Promise<Recipient[]> {
         :testid="`${testid}-cc-chips`"
         :disabled="disabled"
         :suggest="suggest"
+        :refused="refused.cc"
       />
     </div>
     <div
@@ -137,6 +141,7 @@ async function suggest(text: string): Promise<Recipient[]> {
         :testid="`${testid}-bcc-chips`"
         :disabled="disabled"
         :suggest="suggest"
+        :refused="refused.bcc"
       />
     </div>
     <ion-input
