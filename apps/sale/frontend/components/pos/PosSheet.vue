@@ -11,6 +11,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonModal } from '@ionic/vue';
 
 import { useSheetWaysOut } from '../../../../../base/frontend/lib/unsaved-changes';
+import './PosSheetStacked.css';
 
 const props = withDefaults(defineProps<{ title: string; testid: string; wide?: boolean; canDismiss?: () => Promise<boolean> }>(), {
   wide: false,

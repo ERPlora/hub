@@ -30,6 +30,7 @@ vi.mock('../base/frontend/lib/sidebar', () => ({
   SIDEBAR: { groups: [], name: 'SIDEBAR' },
   shellSidebar: (sidebar: unknown) => ({ shellSidebarOf: sidebar }),
 }));
+vi.mock('../base/frontend/lib/browser-back', () => ({ installBrowserBack: vi.fn() }));
 vi.mock('@erplora/ui/sdk', async (importOriginal) => ({
   ...((await importOriginal()) as object),
   createLiveClient: vi.fn(() => sdk.client),
@@ -40,6 +41,7 @@ import { createShell, logout, stopNoticeListening } from '@erplora/ui/shell';
 import { ApiError, createLiveClient, provideLiveClient, type SubListener } from '@erplora/ui/sdk';
 import { assistantConfig, assistantMessages, configureAssistant } from '@erplora/ui/components';
 import { approvalPass } from '../base/frontend/lib/approval';
+import { installBrowserBack } from '../base/frontend/lib/browser-back';
 import { HUB_ASSISTANT } from '../base/frontend/lib/assistant-hub';
 
 import { sessionChanged } from '../base/frontend/lib/access';
@@ -445,6 +447,17 @@ describe('main.ts', () => {
     await main.boot({});
     expect(app.config.errorHandler).toBeTypeOf('function');
     expect(app.mount).toHaveBeenCalledOnce();
+  });
+
+  // hub#4096: a customer's page has no session, and with it none of base's pieces beside the pane.
+  it("takes the browser's Back on every page, before mounting", async () => {
+    const { app, router } = fakeShell();
+    vi.mocked(installBrowserBack).mockImplementationOnce(() => {
+      expect(app.mount).not.toHaveBeenCalled();
+      return () => undefined;
+    });
+    await main.boot({});
+    expect(installBrowserBack).toHaveBeenLastCalledWith(router);
   });
 
   it('lets any other boot failure surface', async () => {
