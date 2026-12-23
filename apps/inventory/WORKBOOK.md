@@ -413,7 +413,7 @@ negativo.». Una cantidad que no encaja en
 la unidad: «La cantidad no respeta el incremento permitido para esta unidad». Un SKU que ya tiene
 otro producto vivo: «Ese SKU ya existe en el catálogo»; un EAN-13 repetido: «Ese EAN-13 ya lo tiene
 otro producto del catálogo». Una categoría fiscal que ya no está en Impuestos se rechaza, también si
-llega por el asistente o la API. Todo rechazo sale dentro del panel y no se guarda nada. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza. El coste solo lo escribe
+llega por el asistente o la API. Todo rechazo sale dentro del panel y no se guarda nada. Si al pulsar «Guardar» el primer campo marcado ha quedado fuera de la vista (el panel bajado hasta el final), el panel sube hasta él, también cuando lo marca el propio panel sin enviar nada (un precio negativo). El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza. El coste solo lo escribe
 quien ve los costes: un alta con coste de quien no los ve, por el asistente o la API, se rechaza como una operación
 sin permiso y no se guarda nada; sin coste, el producto se da de alta con coste 0.
 Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F31, BASE-F35, BASE-F119, BASE-F114 (el personal de ERPlora recupera desde una copia aparte
