@@ -8,13 +8,19 @@ moves to another module.
 
 Nor does it cite the code of one of the Hub's own documented flows (``BASE-F62``) or an issue of its tracker
 (``hub#1208``): whoever integrates cannot look either up, so a description says what they stand for in plain words.
+
+And it says what the call does, never how the assistant is to use it: ``base.api_docs`` falls back to the operation's
+``ai=`` when its route brings no ``description``, so an operation whose ``ai=`` instructs the model («never ask the
+person for its id», «Not an assistant tool») gives its route in ``api.py`` one of its own.
 """
 
 import re
 
 import pytest
+from live.meta import all_live_app_configs
 from live.operations import registry
 
+from base.api_docs import public_document
 from config.api import api
 
 #: A dotted name that starts with one of the Hub's own Python packages: a piece of its code.
@@ -23,6 +29,20 @@ CODE_NAME = re.compile(r"(?<![\w.])(?:apps|base|config|control|live|shared)(?:\.
 API_VALUE = re.compile(r"«[^»]*»")
 #: A documented flow's code (``CASH_REGISTER-F08``) or an issue of a repository (``hub#1208``), this one or another.
 INTERNAL_CODE = re.compile(r"\b[A-Z][A-Z0-9_]*-F\d+\b|\b[A-Za-z][\w.-]*#\d+\b")
+
+#: An order on how to word the answer: «say so, never that it printed». «As the screens say it» is none.
+TOLD_TO_SAY = r"(?:^|[.,:;—] (?:then )?)say (?:so|it|the|that|its|which|both)\b"
+#: What only makes sense said to the assistant: the model itself («you», «No tool of yours…») and what it is to ask the
+#: person it talks with, to tell them or to keep from them. «Asks Redsys» or «tells apart» is what a call does.
+TOLD_TO_THE_ASSISTANT = re.compile(
+    r"\b(?:assistant|tools?|you|yours?|yourself)\b"
+    r"|\bin the chat\b|\bnever in the answer\b"
+    r"|\bask (?:the person|them|anybody|for them|which|what)\b"
+    r"|\btell (?:the person|that|them)\b"
+    rf"|{TOLD_TO_SAY}"
+    r"|\bthe person (?:asks|says|said|names|picks|attache[sd])\b",
+    re.IGNORECASE,
+)
 
 
 def code_names(text: str) -> list[str]:
@@ -57,6 +77,48 @@ def test_no_description_of_the_api_names_the_hubs_code():
 def test_no_description_of_the_api_cites_a_flow_or_an_issue():
     cited = [(where, code) for where, text in documented() for code in INTERNAL_CODE.findall(text)]
     assert cited == []
+
+
+def calls_described() -> list[tuple[str, str]]:
+    """``(operation, description)`` of every call the API's documentation lists, with every app on."""
+    paths = public_document({config.label for config in all_live_app_configs()})["paths"]
+    calls = [call for path in paths.values() for call in path.values()]
+    return [(call["operationId"], call["description"]) for call in calls if "description" in call]
+
+
+def test_no_call_is_described_with_instructions_for_the_assistant():
+    described = calls_described()
+    assert described, "no call has a description: the scan is blind"
+    told = {name: TOLD_TO_THE_ASSISTANT.findall(text) for name, text in described}
+    assert {name: words for name, words in told.items() if words} == {}
+
+
+def test_no_field_of_the_api_tells_how_to_say_it():
+    told = [(where, text) for where, text in documented() if re.search(TOLD_TO_SAY, text, re.IGNORECASE)]
+    assert told == []
+
+
+@pytest.mark.parametrize(
+    ("text", "words"),
+    [
+        ("No tool of yours sends an email: the person sends it.", ["tool", "yours"]),
+        ("Not an assistant tool: the button of the receipt's window.", ["assistant", "tool"]),
+        ("Find it with sale.sale.list; never ask the person for its id.", ["ask the person"]),
+        ("With none like it, ask what it is called there.", ["ask what"]),
+        ("Tell that price, never the price just removed.", ["Tell that"]),
+        ("When it waits in the queue, say so, never that it came out.", [", say so"]),
+        ("Name each image by its title, never in the answer its reference.", ["never in the answer"]),
+        ("One the person names by its title is found by its list.", ["the person names"]),
+        ("Do not wait for a yes in the chat.", ["in the chat"]),
+        ("Asks Redsys again, once, for one refund that Redsys refused.", []),
+        ("The entry's day, to tell it apart when the guest waits for several.", []),
+        ("With none active it fails and says why. The answer says whether it waits.", []),
+        ("The words it is named by, as the book's screens say it.", []),
+        ("Assigns the conversation to a person of the team.", []),
+    ],
+)
+def test_an_instruction_for_the_assistant_is_told_from_what_a_call_does(text, words):
+    assert TOLD_TO_THE_ASSISTANT.findall(text) == words
 
 
 @pytest.mark.parametrize(
