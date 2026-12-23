@@ -11,7 +11,7 @@ import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests
 import { expectSaveWaitsForMoney, expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, JAPANESE, KUWAITI, POLISH, rule } from '../__tests__/fixtures';
-import { click, ionValue, MANAGER, mountPricing, settle, WITHOUT_SERVICES } from '../__tests__/mount-pricing';
+import { click, ionValue, MANAGER, mountPricing, SERVICES_OUT_OF_REACH, settle, WITHOUT_SERVICES } from '../__tests__/mount-pricing';
 import RuleFormModal from './RuleFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean; readonly?: boolean; required?: boolean };
@@ -197,17 +197,12 @@ describe('RuleFormModal', () => {
 describe('RuleFormModal: a business without Services (hub#4189)', () => {
   const scopes = (s: Awaited<ReturnType<typeof setup>>) =>
     [...s.field('applies_to').querySelectorAll('ion-select-option')].map((option) => (option as HTMLElement & { value?: unknown }).value);
-  const CANNOT_READ_SERVICES = { ...MANAGER, permissions: MANAGER.permissions.filter((permission) => permission !== 'service.view_service') };
-
   it('with Services on, it applies to one service among the rest', async () => {
     const s = await setup();
     expect(scopes(s)).toEqual(['all', 'products', 'services', 'category', 'product', 'service']);
   });
 
-  it.each([
-    ['without Services on in the business', WITHOUT_SERVICES],
-    ['without reading the services', CANNOT_READ_SERVICES],
-  ])('%s, «A service» is not offered', async (_, session) => {
+  it.each(SERVICES_OUT_OF_REACH)('%s, «A service» is not offered', async (_, session) => {
     const s = await setup({}, 'en', session);
     expect(scopes(s)).toEqual(['all', 'products', 'services', 'category', 'product']);
   });

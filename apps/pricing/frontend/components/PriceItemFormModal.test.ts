@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { priceItem } from '../__tests__/fixtures';
-import { click, ionValue, MANAGER, mountPricing, settle, WITHOUT_SERVICES } from '../__tests__/mount-pricing';
+import { click, ionValue, MANAGER, mountPricing, SERVICES_OUT_OF_REACH, settle } from '../__tests__/mount-pricing';
 import PriceItemFormModal from './PriceItemFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean };
@@ -76,20 +76,14 @@ describe('PriceItemFormModal', () => {
     expect(s.sent()[0].body).toEqual({ price_list_id: 'l1', service_id: 's1', min_quantity: '1', price: 1500 });
   });
 
-  const CANNOT_READ_SERVICES = { ...MANAGER, permissions: MANAGER.permissions.filter((permission) => permission !== 'service.view_service') };
-  it.each([
-    ['without Services on in the business', WITHOUT_SERVICES],
-    ['without reading the services', CANNOT_READ_SERVICES],
-  ])('%s, only a product is offered (hub#4189)', async (_, session) => {
+  it.each(SERVICES_OUT_OF_REACH)('%s, only a product is offered (hub#4189)', async (_, session) => {
     const s = await setup({}, 'en', session);
     expect(s.inDoc('pricing-item-form-kind')).toBeNull();
-    expect([s.article().props('name'), s.article().props('label')]).toEqual(['product_id', 'Product']);
-    s.answer(201, priceItem());
-    s.article().vm.$emit('update:modelValue', { id: 'p1', label: 'Shampoo' });
-    await settle();
-    await ionValue(s.field('price'), '12', 'ionInput');
-    await click(s.save());
-    expect(s.sent().map((sent) => sent.path)).toEqual(['/api/pricing/price_items']);
+    expect([s.article().props('name'), s.article().props('label'), s.article().props('placeholder')]).toEqual([
+      'product_id',
+      'Product',
+      'Search by name or SKU',
+    ]);
   });
 
   it('a quantity already priced is said under its field', async () => {

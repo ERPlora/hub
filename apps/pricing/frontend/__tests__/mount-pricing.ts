@@ -24,6 +24,12 @@ export const MANAGER: SessionMe = {
 /** The same manager in a business without Services (a restaurant): nothing of it is offered. */
 export const WITHOUT_SERVICES: SessionMe = { ...MANAGER, apps: MANAGER.apps.filter((app) => app.label !== 'service') };
 
+/** The two ways Services is out of the person's reach: off in the business, or its services not theirs to read. */
+export const SERVICES_OUT_OF_REACH: [string, SessionMe][] = [
+  ['without Services on in the business', WITHOUT_SERVICES],
+  ['without reading the services', { ...MANAGER, permissions: MANAGER.permissions.filter((permission) => permission !== 'service.view_service') }],
+];
+
 /** An employee only views the lists and the rules and asks for prices. */
 export const EMPLOYEE: SessionMe = { ...MANAGER, user: { id: '2', label: 'Bea' }, permissions: ['pricing.view'] };
 
