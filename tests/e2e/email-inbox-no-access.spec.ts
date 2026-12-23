@@ -6,7 +6,7 @@
 import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { signedInSpanish } from './login';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
 import { capturedAtSizes } from './service-helpers';
@@ -29,6 +29,7 @@ test('an employee with no access to any account reads that, and a link to one of
   const listed = await api<{ rows: { id: string }[] }>(owner.context, A, 'GET', `/email_inbox/conversations?search=${RUN}`);
   expect(listed.data.rows, 'the customer’s email was read').toHaveLength(1);
   const { context, page } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/email_inbox/inbox', EMPLOYEE);
+  await saveSessionForTheSweep(context);
   try {
     const none = shown(page).locator('[data-testid=email-inbox-no-access]');
     await capturedAtSizes(page, 'email-inbox-employee-no-access', THREE_SIZES, async () => {
