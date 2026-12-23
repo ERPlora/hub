@@ -9,10 +9,11 @@ import pytest
 from django.utils import timezone
 from live.assistant import description
 from live.context import OperationContext
-from live.errors import NotFound, PermissionDenied
+from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
 from live.operations import get
 
+from base.interpolated import Interpolated
 from base.models.relay import EventDelivery
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HOST, HUB_DB, A, B, in_business_a
@@ -243,19 +244,18 @@ def test_a_failed_event_is_said_in_the_persons_language():
     assert item["route"] == "De Caja para Informes"
 
 
-def test_the_reason_a_failed_event_gave_up_is_said_in_the_persons_language():
-    """The reason the relay kept for a business refusal is read in the viewer's language, not the worker's English."""
-    from apps.invoice.services.issuer import ISSUER_MISSING
+def given_up(refusal: Exception) -> None:
+    """A new event of the business at work, given up by the relay for Invoicing at its only attempt because its
+    reaction raised ``refusal``."""
     from base import relay
     from base.services import relay_runs
-    from live.errors import Conflict
 
     now = timezone.now()
     event(taken=False)
     relay_runs.relay_take_events(now, listeners=lambda _: ["invoice"], limit=10, max_depth=relay.MAX_EVENT_DEPTH)
 
     def refuse(app_label, outbox_event):
-        raise Conflict(str(ISSUER_MISSING), code="invoice.issuer_missing")
+        raise refusal
 
     relay_runs.relay_deliver_next(
         now,
@@ -266,6 +266,13 @@ def test_the_reason_a_failed_event_gave_up_is_said_in_the_persons_language():
         max_attempts=1,
         backoff=relay.backoff,
     )
+
+
+def test_the_reason_a_failed_event_gave_up_is_said_in_the_persons_language():
+    """The reason the relay kept for a business refusal is read in the viewer's language, not the worker's English."""
+    from apps.invoice.services.issuer import ISSUER_MISSING
+
+    given_up(Conflict(str(ISSUER_MISSING), code="invoice.issuer_missing"))
 
     [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
 
@@ -278,27 +285,8 @@ def test_the_reason_a_failed_event_gave_up_is_said_in_the_persons_language():
 def test_a_reason_that_names_a_datum_is_said_in_the_persons_language_with_that_datum():
     """A refusal that names the sale keeps its words apart from the sale's number, and reads them in Spanish."""
     from apps.invoice.services.rectifying import SALE_NOT_INVOICED
-    from base import relay
-    from base.interpolated import Interpolated
-    from base.services import relay_runs
-    from live.errors import Conflict
 
-    now = timezone.now()
-    event(taken=False)
-    relay_runs.relay_take_events(now, listeners=lambda _: ["invoice"], limit=10, max_depth=relay.MAX_EVENT_DEPTH)
-
-    def refuse(app_label, outbox_event):
-        raise Conflict(Interpolated(SALE_NOT_INVOICED, number="20261223-0003"), code="invoice.sale_not_invoiced")
-
-    relay_runs.relay_deliver_next(
-        now,
-        deliver=refuse,
-        listeners=lambda _: [],
-        carried=relay.carried,
-        max_depth=relay.MAX_EVENT_DEPTH,
-        max_attempts=1,
-        backoff=relay.backoff,
-    )
+    given_up(Conflict(Interpolated(SALE_NOT_INVOICED, number="20261223-0003"), code="invoice.sale_not_invoiced"))
 
     [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
     [english] = run("base.failed_event.list", ADMIN)["items"]
