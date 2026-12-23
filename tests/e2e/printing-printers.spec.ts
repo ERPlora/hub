@@ -488,7 +488,7 @@ test('PRINTING-F05, F03: «Advanced» is folded; the lettered test asks which li
   await question.locator('[data-testid=printing-probe-none]').click();
   await expect(toastSaying(page, /The printer prints as an image|La impresora imprime como imagen/)).toBeVisible();
   await expect.poll(async () => ((await byName(context, TILL)) as Printer & Profile).print_mode).toBe('graphic');
-  await flowShots(page, 'PRINTING-F05-none', async () => {
+  await fleetShots(page, 'APP-PRINTING-F05-none', async () => {
     await printMode.scrollIntoViewIfNeeded();
     await expect.poll(() => printMode.evaluate((el) => (el as HTMLElement & { value?: string }).value)).toBe('graphic');
   });
