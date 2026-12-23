@@ -44,6 +44,8 @@ const MAILBOX = 'citas@salon.example';
 
 /** Whose reservation of today the seed (text-fits-seed.ts) puts at a table: a phone as Customers writes it. */
 export const GUEST = { name: 'Concepción Arrieta Benavente', phone: '+34611100210' };
+/** Whose reservation is the next one of a table whose check is open. */
+export const LATER = 'Maximiliana Fernández de la Concepción';
 
 /** What the till's check holds. */
 const DISH = { name: 'E2E Ración de croquetas caseras de jamón', sku: 'E2E-TEXT-FITS-DISH', price: 1250, tax_category_key: 'restaurant.food' };
@@ -115,7 +117,7 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
     sheet('a project', '/task/projects', PROJECT, openRow('task-projects', project.id)),
     sheet('a group of extras', '/modifier/groups', GROUP, openRow('modifier-groups', group.id)),
     sheet('the sales of a voucher', '/service/packages', PACKAGE, (page) => rowAction(page, 'service-packages', voucher.id, 'grants')),
-    ...(await tillScreens(context, dish, GUEST.name)),
+    ...(await tillScreens(context, dish, { reserved: GUEST.name, later: LATER })),
     await seedFaces(context),
     { screen: 'email inbox', address: '/email_inbox/inbox', whole: '[data-testid=email-inbox-search]' },
     {

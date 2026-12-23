@@ -153,9 +153,9 @@ Cada mesa tiene su forma (redonda, cuadrada o rectangular) y sillas según su af
 los comensales sentados. Se dibujan doce sillas como mucho: con más aforo, las llenas se reparten en
 proporción, y la cifra exacta siempre va escrita. Dentro de la mesa van su número en grande y un dato: el
 tiempo que lleva ocupada («1:08»), la hora en una reservada o el estado en las demás. Debajo, el estado
-escrito con su icono, los comensales («3/4 pax») o el aforo, y el nombre y la hora de la reserva
-(«Ana · 21:00»; «Cliente borrado» si se borraron los datos de esa clienta). Quién atiende una mesa
-ocupada se ve en su ventana.
+escrito con su icono, los comensales («3/4 pax») o el aforo, y el nombre de la reserva, con su hora si no
+va ya dentro («Ana · 21:00»; «Cliente borrado» si se borraron los datos de esa clienta). Una mesa ocupada
+dice solo la hora de su próxima reserva; de quién es y quién atiende la mesa se ven en su ventana.
 
 El color de cada mesa dice su estado:
 
@@ -184,7 +184,7 @@ sienta, cobra, mueve o edita una mesa. Tiene dos modos:
     del 1 al 8 que sientan de un toque, el aviso «Supera el aforo de la mesa (4)» y «Sentar N»), y el
     cliente opcional («Asignar cliente»). Con el ajuste de comensales apagado, «Sentar» sienta con el
     aforo (o los comensales de la reserva).
-  - ocupada: comensales, desde cuándo, quién atiende, el cliente de la cuenta (asignar o quitar) y
+  - ocupada: su próxima reserva, si la tiene, comensales, desde cuándo, quién atiende, el cliente de la cuenta (asignar o quitar) y
     las acciones **Transferir**, **Fusionar**, **Dividir cuenta**, **Comensales**, **Quitar mesa** y
     **Cerrar mesa**. Con dos cuentas en la mesa, se elige primero cuál («Cuenta 1», «Cuenta 2»).
   - bloqueada: «Mesa fuera de servicio: no se puede sentar hasta que se desbloquee.».
@@ -515,7 +515,7 @@ Pasos:
 3. Una mesa ocupada enseña el tiempo («0:35») y los comensales («3/4 pax»); una compacta, el arco del tiempo
    y, si cabe, el tiempo. El tiempo avanza solo y, al pasar los avisos de los Ajustes, solo cambian de color el
    tiempo y su arco. Una mesa con reserva hoy, o en la primera hora tras la medianoche, dice
-   el nombre y la hora. Quién la atiende se ve en su ventana: quien atiende su cuenta en Ventas (el chip
+   el nombre y la hora; si está ocupada, solo la hora, y de quién es se ve en su ventana. Quién la atiende se ve en su ventana: quien atiende su cuenta en Ventas (el chip
    «Atiende» del TPV) o, si nadie lo ha cambiado, quien la sentó, por su nombre o, si no tiene ninguno,
    por lo que va antes de la @ de su correo, nunca el correo entero.
 4. El plano cambia solo cuando alguien sienta, traslada, junta, divide, cobra o anula, y cuando llega o se decide

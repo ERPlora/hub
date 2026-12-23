@@ -25,6 +25,10 @@ const withCheck = (name: string) => async (page: Page): Promise<void> => {
 const openReserved = (holder: string) => (page: Page): Promise<void> =>
   shown(page).locator('[data-testid^=table-floor-tile-]').filter({ hasText: holder }).click();
 
+/** The window of the occupied table whose next reservation is `holder`'s: its tile says only the hour, and its name to a screen reader. */
+const openOccupied = (holder: string) => (page: Page): Promise<void> =>
+  shown(page).locator('[data-testid^=table-floor-tile-]').filter({ has: page.getByRole('button', { name: holder }) }).click({ button: 'right' });
+
 /** An open check with two of the dish `id`, titled long; the ones of an earlier run are voided first. */
 async function openCheck(context: BrowserContext, id: string): Promise<string> {
   const open = await api<{ rows: { id: string; label: string }[] }>(context, A, 'GET', '/sale/orders?status=open&limit=100');
@@ -51,8 +55,9 @@ const paidInCash = (cash: string) => async (page: Page): Promise<void> => {
   await expect(sheet.locator('[data-testid=sale-checkout-leg]')).toContainText('Cambio');
 };
 
-/** What of the till the walk opens, with the dish `id` on its check. `holder`: whose reservation a table paints. */
-export async function tillScreens(context: BrowserContext, dish: { id: string; name: string }, holder: string): Promise<RecordScreen[]> {
+/** What of the till the walk opens, with the dish `id` on its check. `holders`: whose reservation a table paints
+ *  Reserved, and whose is the next one of an occupied table. */
+export async function tillScreens(context: BrowserContext, dish: { id: string; name: string }, holders: { reserved: string; later: string }): Promise<RecordScreen[]> {
   const methods = await api<{ rows: { id: string; type: string }[] }>(context, A, 'GET', '/sale/payment_methods');
   const cash = methods.data.rows.find((row) => row.type === 'cash')!.id;
   const address = `/sale/pos?order=${await openCheck(context, dish.id)}`;
@@ -60,8 +65,9 @@ export async function tillScreens(context: BrowserContext, dish: { id: string; n
   return [
     { screen: 'the till with a check', address, open: check },
     { screen: 'the check of the till, titled', address, open: check, atEach: openTillCart },
-    { screen: 'the window of a reserved table', address: '/table/floor-plan', open: openReserved(holder), whole: 'ion-modal[data-testid=table-sheet]', says: holder },
-    { screen: 'the till, choosing a table', address, open: chooseTable, whole: '.pos-table-grid', says: holder },
+    { screen: 'the window of a reserved table', address: '/table/floor-plan', open: openReserved(holders.reserved), whole: 'ion-modal[data-testid=table-sheet]', says: holders.reserved },
+    { screen: 'the window of an occupied table', address: '/table/floor-plan', open: openOccupied(holders.later), whole: 'ion-modal[data-testid=table-sheet]', says: holders.later },
+    { screen: 'the till, choosing a table', address, open: chooseTable, whole: '.pos-table-grid', says: holders.reserved },
     { screen: 'the till, a payment split', address, open: (page) => check(page).then(() => paidInCash(cash)(page)), whole: '.tender-list' },
   ];
 }
