@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { DateField, DecimalInput, InlineFeedback, MoneyInput, useFormRefusal, type FormModalError } from '@erplora/ui/components';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -53,7 +54,7 @@ function setVat(index: number, line: TaxLineDraft): void {
 
 function addVat(): void {
   vatLinesChanged();
-  change('vat_breakdown', [...model.value.vat_breakdown, { base: '', rate: '21', tax: '' }]);
+  change('vat_breakdown', withRow(model.value.vat_breakdown, { base: '', rate: '21', tax: '' }));
 }
 
 /** A removed line takes its reasons away, and so do the lines after it: they move up into another line's place. */
@@ -62,7 +63,7 @@ function removeVat(index: number): void {
     const line = LINE_FIELD.exec(field);
     if (line && Number(line[1]) >= index) changed(field);
   }
-  change('vat_breakdown', model.value.vat_breakdown.filter((_, position) => position !== index));
+  change('vat_breakdown', withoutRow(model.value.vat_breakdown, index));
 }
 </script>
 

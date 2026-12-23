@@ -10,6 +10,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -84,7 +85,7 @@ function update(index: number, change: Partial<Dish>): void {
 }
 
 function remove(index: number, event: Event): void {
-  dishes.value = dishes.value.filter((_, i) => i !== index);
+  dishes.value = withoutRow(dishes.value, index);
   if (!dishes.value.length) dishes.value = [dish()];
   // No field heard it, and its marks may be the ones the notice points at: the form hears a native `input`, as from a Combo.
   event.target?.dispatchEvent(new Event('input', { bubbles: true }));
@@ -246,7 +247,7 @@ async function save(): Promise<void> {
           data-testid="kitchen-ticket-form-add-dish"
           :aria-label="t('kitchen.form.addDish')"
           :title="t('kitchen.form.addDish')"
-          @click="dishes = [...dishes, dish()]"
+          @click="dishes = withRow(dishes, dish())"
         >
           <HubIcon
             slot="icon-only"

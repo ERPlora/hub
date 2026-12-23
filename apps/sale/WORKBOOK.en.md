@@ -434,7 +434,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:4424ca5ed3f6 -->
+<!-- from WORKBOOK.md sha256:a3f67e514784 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -443,7 +443,7 @@ Steps:
 1. In the **Charge** sheet, press "Split the payment". "Remaining" appears at the top.
 2. Choose a method: the "Amount for this payment" (in cash, "Tendered") already shows all that is left.
    To charge only part of it, or if more cash is handed over, type another amount, which replaces the one
-   shown. Press "Add this payment".
+   shown. Press "Add this payment": a double tap takes a single payment.
    If the cash payment carries a tip, it comes out of what is tendered and the rest pays the check.
 3. The payments taken show in "Payments taken"; the ✕ removes one and tapping one brings it back to the keypad to
    change it.

@@ -13,6 +13,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { stamp } from './sale-helpers';
 import { ownerPage } from './service-helpers';
+import { settled } from './still';
 
 const RUN = stamp();
 const LABEL = `e2e kbb ${RUN}`;
@@ -89,8 +90,10 @@ async function stripAt(page: Page, y: number): Promise<Strip> {
 }
 
 /** What goes wrong at the top of the board while it scrolls 30 px at a time, up to 450 px or its end: tickets that
- *  show above the bar or through it, and the bar's tabs cut at the top. */
+ *  show above the bar or through it, and the bar's tabs cut at the top. Just resized, the bar still takes two rows until
+ *  its tabs narrow; as it shrinks, the browser takes that height off the scroll to hold the ticket in place. */
 async function overBar(page: Page, where: string): Promise<string[]> {
+  await settled(page);
   const wrong: string[] = [];
   let scrolled = 0;
   for (let y = 30; y <= 450 && scrolled === y - 30; y += 30) {

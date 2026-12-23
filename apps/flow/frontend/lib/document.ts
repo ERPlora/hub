@@ -5,6 +5,7 @@
 // The mapping rules mirror apps/flow/document.py: a value is a literal, a PATH (`input.total`,
 // `steps.s1.id`, which keeps its type) or text with `{{path}}` inside (always text). They are mirrored
 // because the editor applies them while the owner types.
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import type { CatalogOut } from '../operations/catalog';
 import type { Condition, Operator, Step, StepKind, Trigger } from '../operations/document';
 import type { FlowOut } from '../operations/flows';
@@ -91,7 +92,7 @@ function blankStep(id: string, kind: StepKind): Step {
 }
 
 export function addStep(doc: FlowDocument, kind: StepKind): FlowDocument {
-  return { ...doc, steps: [...doc.steps, blankStep(newStepId(doc.steps), kind)] };
+  return { ...doc, steps: withRow(doc.steps, blankStep(newStepId(doc.steps), kind)) };
 }
 
 /** The WhatsApp inbox's narrow send (FLOW-F31): what «Send a message» runs, a «Do something» of its own form. */
@@ -100,11 +101,11 @@ export const NOTIFY_OPERATION = 'whatsapp_inbox.message.notify';
 /** «Send a message»: a «Do something» step of the narrow send, to whom and what still to fill. */
 export function addMessageStep(doc: FlowDocument): FlowDocument {
   const step: Step = { id: newStepId(doc.steps), kind: 'command', operation: NOTIFY_OPERATION, params: { phone: '', text: '' } };
-  return { ...doc, steps: [...doc.steps, step] };
+  return { ...doc, steps: withRow(doc.steps, step) };
 }
 
 export function removeStep(doc: FlowDocument, index: number): FlowDocument {
-  return { ...doc, steps: doc.steps.filter((_, i) => i !== index) };
+  return { ...doc, steps: withoutRow(doc.steps, index) };
 }
 
 export function moveStep(doc: FlowDocument, from: number, to: number): FlowDocument {

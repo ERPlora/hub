@@ -6,6 +6,7 @@
 import { OpenHours } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import type { IntervalRow } from '../lib/intervals';
 
@@ -25,13 +26,13 @@ function set(index: number, field: keyof IntervalRow, value: string): void {
 }
 
 function add(): void {
-  rows.value = [...rows.value, { open_time: '', close_time: '' }];
+  rows.value = withRow(rows.value, { open_time: '', close_time: '' });
   said();
 }
 
 function remove(index: number): void {
   if (rows.value.length <= 1) return;
-  rows.value = rows.value.filter((_, i) => i !== index);
+  rows.value = withoutRow(rows.value, index);
   said();
 }
 </script>
