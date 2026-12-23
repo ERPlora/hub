@@ -921,7 +921,7 @@ refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:0c1e3e23d9e3 -->
+<!-- from WORKBOOK.md sha256:5934b78f8655 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -935,8 +935,9 @@ Steps:
    series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish, "Invoices" in
    English) and, left untouched, saving does not change it. Asked of the assistant, its card says the new format by the
    first number it gives.
-3. Look at "Next number": it is exactly the number the next document will carry, computed by the server
-   without using it up.
+3. Look at "Next number": it is exactly the number the next document will carry with what is written in the window,
+   computed by the server without using it up. It changes as soon as the prefix, the format or the next number
+   change, before saving; with something the series would refuse, it says "—".
 4. Tap "Save"; the window closes and the table updates.
 In: the chosen series and the changes.
 Out: the changed series; the numbers already issued do not change. An inactive series is no longer
@@ -1484,7 +1485,7 @@ If it fails: one that does not exist, "Quote not found.".
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:69595bee343c -->
+<!-- from WORKBOOK.md sha256:39bcb0191c91 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
@@ -1495,6 +1496,9 @@ Steps:
    number. The format is chosen as a series' is, from the list that says the number it would give with the prefix,
    or written in "Other format", with the year and the sequence: the help under the field says how. The assistant's card
    says the format by the first number it gives, with the new prefix or the one they already have: "OF-2026-0001".
+3. In the window, "Next number" says the number the next quote will carry with the prefix and the format written,
+   computed by the server without using it up, before saving; with an empty prefix or a format that would be refused,
+   it says "—".
 In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them

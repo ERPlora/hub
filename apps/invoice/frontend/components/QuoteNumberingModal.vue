@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // «Quote numbering» (INVOICE-F32): the prefix and the format of this year's quote numbers as the server keeps them
-// (`invoice.quote_numbering.get`, live), the format chosen as an invoice series' is, and the number the next quote will carry.
+// (`invoice.quote_numbering.get`, live), the format chosen as an invoice series' is, and the number the next quote
+// would carry with what is typed.
 // Save stays grey until something changes; it runs `invoice.quote_numbering.update`, which numbers the quotes made
 // from now on, says the next number and closes. A refusal stays in the window, under its field when it is one.
 import { FormModal, InlineFeedback } from '@erplora/ui/components';
@@ -13,6 +14,7 @@ import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
 import { invalidMarks, refusal } from '../lib/refusal';
 import NumberFormatField from './NumberFormatField.vue';
+import QuoteNextNumber from './QuoteNextNumber.vue';
 
 const open = defineModel<boolean>('open', { required: true });
 
@@ -101,13 +103,12 @@ async function save(): Promise<void> {
           :error-text="fieldErrors.format"
           @update:model-value="typedFormat = $event"
         />
-        <InlineFeedback
+        <QuoteNextNumber
           v-if="numbering.data.value"
-          tone="info"
-          data-testid="quote-numbering-next"
-        >
-          {{ $t('invoice.series.form.preview') }}: {{ numbering.data.value.next_number }}
-        </InlineFeedback>
+          :saved="numbering.data.value.next_number"
+          :prefix="prefix"
+          :format="format"
+        />
       </div>
     </template>
   </FormModal>
