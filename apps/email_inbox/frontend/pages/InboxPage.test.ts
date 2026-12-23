@@ -1,8 +1,8 @@
 // Email inbox › Inbox (EMAIL_INBOX-F05, F09, F11, F13, F26, F27; «Bandeja de entrada»): opening it asks to read the
 // accounts now; the person's accounts beside the conversations of the chosen one (or all) and view, with their unread
 // figures, or «Drafts»; a conversation, or «Write an email», opens in the page beside the list (or on the whole page),
-// kept in the address; what is sent says «Sent» with «Undo»; a note half written asks first before leaving; with no
-// account, why and what to do; the app off or no permission, in place of the list.
+// kept in the address; what is sent says «Sent» with «Undo»; a note half written asks first before leaving; the app off
+// or no permission, in place of the list. With no account to show: InboxPage.empty.test.ts.
 import { unsavedOn } from '@erplora/ui/shell';
 import type { VueWrapper } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
@@ -13,7 +13,6 @@ import {
   account,
   conversation,
   conversationPage,
-  EMPLOYEE,
   errorFrame,
   flush,
   itPaintsTheTabsItsSessionOpens,
@@ -23,13 +22,11 @@ import {
 } from '../__tests__/mount-inbox';
 import AccountColumn from '../components/AccountColumn.vue';
 import ComposePane from '../components/ComposePane.vue';
-import ConnectAccountModal from '../components/ConnectAccountModal.vue';
 import ConversationPane from '../components/ConversationPane.vue';
 import ConversationTable from '../components/ConversationTable.vue';
 import DraftsTable from '../components/DraftsTable.vue';
 import EmailFields from '../components/EmailFields.vue';
 import FilterChips from '../components/FilterChips.vue';
-import InboxEmpty from '../components/InboxEmpty.vue';
 import InboxLayout from '../components/InboxLayout.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
 import InboxPage from './InboxPage.vue';
@@ -443,46 +440,6 @@ describe('InboxPage', () => {
     m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation());
     await flush();
     expect(document.body.textContent).not.toContain('Discard changes?');
-  });
-
-  it('says there is no account yet, and connects the first one', async () => {
-    const m = await setup();
-    await m.result(ACCOUNTS, { rows: [], any_connected: false });
-    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('none');
-    expect(m.wrapper.findComponent(ConversationTable).exists()).toBe(false);
-    m.wrapper.findComponent(InboxEmpty).vm.$emit('connect');
-    await flush();
-    expect(m.wrapper.findComponent(ConnectAccountModal).props('isOpen')).toBe(true);
-  });
-
-  it.each([
-    ['whoever configures', undefined],
-    ['an employee', EMPLOYEE],
-  ])('says %s has no access to the accounts connected, from the inbox’s own list', async (_who, session) => {
-    const m = await setup({ session });
-    await m.result(ACCOUNTS, { rows: [], any_connected: true });
-    await m.reopen();
-    expect(m.params(ACCOUNTS)).toEqual([{}]);
-    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('no_access');
-  });
-
-  it('opens a link to a conversation out of reach on the whole page, and closes it to why there is none', async () => {
-    const m = await setup({ session: EMPLOYEE, path: '/email_inbox/inbox?conversation=c7' });
-    await m.result(ACCOUNTS, { rows: [], any_connected: true });
-    expect(m.wrapper.findComponent(InboxEmpty).exists()).toBe(false);
-    expect(m.wrapper.findComponent(InboxLayout).props()).toMatchObject({ open: true, alone: true });
-    expect(m.wrapper.findComponent(ConversationPane).props('conversationId')).toBe('c7');
-    m.wrapper.findComponent(ConversationPane).vm.$emit('close');
-    await flush();
-    expect(m.router.currentRoute.value.query.conversation).toBeUndefined();
-    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('no_access');
-  });
-
-  it('keeps the new email for whoever sees an account: with none, why there is none', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?compose=new' });
-    await m.result(ACCOUNTS, { rows: [], any_connected: true });
-    expect(m.wrapper.findComponent(ComposePane).exists()).toBe(false);
-    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('no_access');
   });
 
   it('says the app is off in place of the list', async () => {
