@@ -119,7 +119,12 @@ class ExpenseConfig(LiveAppConfig):
         )
     ]
     # The folder Files shows read-only: each confirmed expense's document, by year and kind.
-    files_folder = {"name": _("Expenses"), "list": "expense.folder.list", "permission": "expense.view"}
+    files_folder = {
+        "name": _("Expenses"),
+        "opens": _("Open the expense"),
+        "list": "expense.folder.list",
+        "permission": "expense.view",
+    }
     # The first entry carries the app's icon: «My apps» shows it and opens the app there, on the list of expenses.
     navigation = [
         Nav("expenses", _("Expenses"), "ion:file-tray-outline", "/expense/expenses", permission="expense.view"),
