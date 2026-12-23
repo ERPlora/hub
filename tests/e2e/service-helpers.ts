@@ -115,6 +115,17 @@ export async function rowAction(page: Page, table: string, id: string, action: s
   await inRow.click();
 }
 
+/** The service's window on «Edit», opened from its row of Services, found by its name. */
+export async function editServiceForm(page: Page, service: { id: string; name: string }): Promise<Locator> {
+  await login(page, A, '/service/services');
+  await shown(page).locator('[data-testid=service-services-search] input').fill(service.name);
+  await expect(shown(page).locator('[data-testid=service-services-row]', { hasText: service.name })).toBeVisible();
+  await rowAction(page, 'service-services', service.id, 'edit');
+  const form = page.locator('ion-modal[data-testid=service-form]');
+  await expect(form).toBeVisible();
+  return form;
+}
+
 /** `table`'s row `id` offers `action`: its button, or an entry of its «⋮» (a row shows two buttons at most), which is
  *  opened to look and closed again. A table inside a sheet passes the sheet as `within`. */
 export async function offersRowAction(page: Page, table: string, id: string, action: string, within: Locator = shown(page)): Promise<boolean> {
