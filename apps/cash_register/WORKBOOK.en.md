@@ -406,7 +406,7 @@ If it fails: nothing of its own.
 Involved: CASH_REGISTER-F09
 
 ### CASH_REGISTER-F08 Review what is still pending before closing
-<!-- from WORKBOOK.md sha256:cb57636e7fc2 -->
+<!-- from WORKBOOK.md sha256:a9824419fa02 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator
@@ -416,7 +416,9 @@ Steps:
 2. If something is left, "Shift review" shows each pending thing: "Open checks: N" and their titles
    (Sales), "Kitchen tickets not served: N" and their tables or numbers (Kitchen: to prepare, being
    prepared or ready to serve) and "Prints not out yet: N" and their uses ("Receipts", "Kitchen", "Bar",
-   "Labels"; Printing: what waits in the queue and what failed). With nothing pending nothing shows.
+   "Labels"; Printing: what waits in the queue and what failed). The number counts them all, however many
+   there are, and the first 20 are named; it changes by itself while the window is open. With nothing
+   pending nothing shows.
 3. The first "Close session" does not close: it warns "The shift will be closed anyway. Press again to
    confirm." and the button becomes "Close anyway".
 4. The second click closes the session.
@@ -784,11 +786,13 @@ All of them can be followed live.
 | Count registered | Registering a count | The session, the type and the total | `cash_register.count.added` |
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:cbf390af8ff6 -->
+<!-- from WORKBOOK.md sha256:2b4a9d53958f -->
 
 To nothing: it needs nobody's notices. It reads the lines of Sales from Sales, its requirement, at the
 moment they are looked at; the screens refresh with `sale.sale.completed`, `sale.sale.voided` and
 `sale.sale.refunded`, and the movements also with `sale.sale.invoiced` (the document issued after the charge).
+The shift review refreshes with what changes Sales' open checks, Kitchen's tickets and Printing's queue
+(`PENDING_EVENTS` in `events.py`).
 
 ### What it needs from other apps
 <!-- from WORKBOOK.md sha256:ab993ccacdef -->
