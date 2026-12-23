@@ -154,14 +154,14 @@ describe('the cards', () => {
     expect(commands(page)).toEqual([`enable ${BOOKING}`, `enable ${BOOKING_NOTICE}`]);
   });
 
-  it('without Automatizaciones each card says it needs it and «See apps» leads to the apps', async () => {
+  it('without Automatizaciones each card says it needs it and «See apps» leads to «Add apps», where an app that is off is', async () => {
     const session = { ...OWNER, apps: OWNER.apps.filter((app) => app.label !== 'flow') };
     const page = await mount({ session });
     expect(page.find('whatsapp-inbox-autoreply-loading').exists()).toBe(false);
     expect(card(page, 'appointments').text()).toContain('“Book appointments” needs the app Automations.');
     await click(page.find('whatsapp-inbox-autoreply-appointments-apps').element);
     await flush();
-    expect(page.router.currentRoute.value.path).toBe('/apps');
+    expect(page.router.currentRoute.value.fullPath).toBe('/apps#all');
   });
 
   it('without Clientes the card names the app its answer needs, offers «See apps» and never «Turn on»', async () => {
@@ -175,7 +175,7 @@ describe('the cards', () => {
     expect(page.find('whatsapp-inbox-autoreply-tables-on').exists()).toBe(true);
     await click(page.find('whatsapp-inbox-autoreply-appointments-apps').element);
     await flush();
-    expect(page.router.currentRoute.value.path).toBe('/apps');
+    expect(page.router.currentRoute.value.fullPath).toBe('/apps#all');
     expect(commands(page)).toEqual([]);
   });
 
