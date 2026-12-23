@@ -16,7 +16,7 @@ import { type Browser, type BrowserContext, expect, type Page, request, test } f
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { api } from './hub-api';
-import { signedInSpanish } from './login';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { hubUserIdOf } from './psql';
@@ -97,6 +97,7 @@ const opened: BrowserContext[] = [];
 export async function ownerAt(browser: Browser, next = '/email_inbox/inbox'): Promise<{ context: BrowserContext; page: Page }> {
   const signed = await signedInSpanish(browser, { width: 1440, height: 900 }, next);
   opened.push(signed.context);
+  await saveSessionForTheSweep(signed.context);
   return signed;
 }
 
