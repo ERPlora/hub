@@ -83,7 +83,7 @@
       "lineNotSaved": "Couldn't save that item — tap again",
       "lineStaffFailed": "The line could not be moved to another professional. It stays with the one it had.",
       "staffSaveFailed": "Who serves the check could not be changed. It stays with whoever served it.",
-      "discountTicket": "Ticket discount",
+      "discountTicket": "Check discount",
       "total": "Total",
       "printPrebill": "Print bill",
       "chargeAmount": "Charge · {amount}",
@@ -110,7 +110,7 @@
       "parkAndOpen": "Park it and open",
       "discardCheckFailed": "The check could not be deleted. It is still open, on screen.",
       "staffPickerTitle": "Who is serving this check",
-      "staffPickerHint": "The sale, the kitchen ticket and the per-person report are attributed to them. Leave it on “Me” and the till uses whoever is signed in.",
+      "staffPickerHint": "The sale, the kitchen order and the per-person report are attributed to them. Leave it on “Me” and the till uses whoever is signed in.",
       "lineStaffPickerHint": "Only this line moves. The day's close and the commission are worked out from it, so it is the one that has to be right. The chip at the top keeps deciding who the NEXT line goes to.",
       "staffUnlinked": "Your account has no record in Staff: left on “Me”, this sale counts for nobody.",
       "staffMeOption": "Me (whoever is signed in)",
@@ -129,7 +129,7 @@
       "lineNoteQuickLoading": "Loading quick notes…",
       "lineNoteQuickError": "The quick notes could not be loaded — type the note by hand.",
       "lineNotePlaceholder": "e.g. medium rare, shellfish allergy, no ice",
-      "lineNoteHint": "The kitchen reads this note on the ticket.",
+      "lineNoteHint": "The kitchen reads this note on the order.",
       "lineNoteRemove": "Remove",
       "lineNoteSave": "Save",
       "allergensLoading": "Loading allergens…",
@@ -260,8 +260,8 @@
         "sentNotPrinted": "Order {n} sent to the kitchen, but it did not print. Check the kitchen printer in Printing.",
         "notSent": "The order could not be sent to the kitchen. Try again.",
         "tickets": {
-          "open": "Tickets · {count}",
-          "title": "Order tickets",
+          "open": "Orders · {count}",
+          "title": "Orders of this check",
           "status": {
             "pending": "To prepare",
             "preparing": "Preparing",
@@ -273,9 +273,9 @@
           "voided": "Voided",
           "markRush": "Mark rush",
           "clearRush": "Remove rush",
-          "rushFailed": "Could not update the ticket",
+          "rushFailed": "Could not update the order",
           "rushNoticeFailed": "The urgent notice could not be printed. Tell the kitchen by voice and check its printer.",
-          "loadError": "The order tickets could not be loaded.",
+          "loadError": "The orders of this check could not be loaded.",
           "retry": "Retry"
         }
       },
@@ -686,10 +686,10 @@
         },
         "max_discount_percent": {
           "label": "Largest discount a cashier may give alone, per discount (%)",
-          "description": "Each discount is checked on its own: a line's, the ticket's or a fixed amount. Above this, only a manager can give it and the check records who authorised it. Discounts can be combined, so the customer's total saving can be higher. 100 = no limit."
+          "description": "Each discount is checked on its own: a line's, the check's or a fixed amount. Above this, only a manager can give it and the check records who authorised it. Discounts can be combined, so the customer's total saving can be higher. 100 = no limit."
         },
         "enable_parked_tickets": {
-          "label": "Allow parked tickets"
+          "label": "Allow parked checks"
         },
         "default_tax_included": {
           "label": "Prices include {tax}"

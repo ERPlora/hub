@@ -129,7 +129,7 @@ msgid "maximum discount (%)"
 msgstr "descuento máximo (%)"
 
 msgid "allow parked checks"
-msgstr "permitir tiques aparcados"
+msgstr "permitir aparcar cuentas"
 
 msgid "prices include VAT"
 msgstr "precios con IVA incluido"
@@ -524,8 +524,8 @@ msgstr "Esa venta no existe."
 msgid "Inventory's catalog cannot be read right now, so no product can be sold. Try again in a moment."
 msgstr "Ahora no se puede leer el catálogo de Inventario, así que no se puede vender ningún producto. Vuelve a intentarlo en un momento."
 
-msgid "A product of the ticket is no longer in the catalog. Remove the line and add it again."
-msgstr "Un producto del tique ya no está en el catálogo. Quita la línea y vuelve a añadirla."
+msgid "A product of the check is no longer in the catalog. Remove the line and add it again."
+msgstr "Un producto de la cuenta ya no está en el catálogo. Quita la línea y vuelve a añadirla."
 
 #, python-format
 msgid "There is no product “%(said)s”. Say which one."
@@ -1162,7 +1162,7 @@ msgid "Invoice:"
 msgstr "Factura:"
 
 msgctxt "receipt"
-msgid "Ticket:"
+msgid "Receipt:"
 msgstr "Tique:"
 
 msgctxt "receipt"

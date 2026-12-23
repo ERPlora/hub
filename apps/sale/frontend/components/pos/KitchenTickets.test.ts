@@ -1,5 +1,5 @@
-// flow: KITCHEN-F19, KITCHEN-F20 — «Tickets · N» in the head of what the check sent (SALE-F20): it follows the
-// check's kitchen tickets live and opens «Order tickets», a card per round as the kitchen answers them (the newest
+// flow: KITCHEN-F19, KITCHEN-F20 — «Orders · N» in the head of what the check sent (SALE-F20): it follows the
+// check's kitchen tickets live and opens «Orders of this check», a card per round as the kitchen answers them (the newest
 // round first), with the time in the business's zone. «Mark rush» there rushes the round through the kitchen's
 // own operation; a refusal is read on top of the sheet, and a rush whose notice did not print says so.
 import { describe, expect, it } from 'vitest';
@@ -63,11 +63,11 @@ describe('KitchenTickets: the chip', () => {
     expect(chip.attributes('aria-label')).toBe('Comandas de la cuenta');
     const english = await setup({ locale: 'en' });
     await english.result(BY_ORDER, { tickets: [FIRST] });
-    expect(english.find('pos-kitchen-tickets-open').text()).toBe('Tickets · 1');
+    expect(english.find('pos-kitchen-tickets-open').text()).toBe('Orders · 1');
   });
 });
 
-describe('KitchenTickets: «Order tickets» (KITCHEN-F19)', () => {
+describe('KitchenTickets: «Orders of this check» (KITCHEN-F19)', () => {
   it('opens a card per round, in the kitchen’s order: the newest first', async () => {
     const m = await opened();
     expect(m.find('pos-kitchen-tickets-title').text()).toBe('Comandas de la cuenta');

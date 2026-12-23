@@ -2,7 +2,7 @@
 // Before a capture or a measurement, the Kitchen specs (kitchen-*.spec.ts) wait for the screen to stop moving with the
 // harness's one wait, `untilStill` (still.ts). A wait that asks the document alone for its animations leaves shadow
 // roots out, and Ionic animates its overlays (`ion-modal`, `ion-popover`) in theirs: a capture could come out with a
-// sheet still sliding in and pass for good. Here the till's «Order tickets» sheet (KITCHEN-F19: «Tickets · 1»
+// sheet still sliding in and pass for good. Here the till's «Orders of this check» sheet (KITCHEN-F19: «Orders · 1»
 // beside what was sent opens it) enters at a fifth of its speed (Chrome's own control), and once the Kitchen specs'
 // wait returns nothing may move, asked with the harness's own detector (`exposeMovingInPage`, still.ts), at 390, 834
 // and 1440. What a run creates — the product `E2E-KST-<run>`, its check and its kitchen ticket — is deleted after it.
@@ -70,7 +70,7 @@ test.afterAll(() => {
 
 const sheet = (page: Page): Locator => page.locator('ion-modal[data-testid=pos-kitchen-tickets]');
 
-test('kitchen-e2e-wait: after the Kitchen specs’ wait the till’s «Order tickets» sheet has stopped entering, at 390, 834 and 1440', async ({
+test('kitchen-e2e-wait: after the Kitchen specs’ wait the till’s «Orders of this check» sheet has stopped entering, at 390, 834 and 1440', async ({
   browser,
 }) => {
   const { context, page } = await hostPage(browser, A, { next: '/sale/pos', viewport: SIZES[2] });
@@ -92,13 +92,13 @@ test('kitchen-e2e-wait: after the Kitchen specs’ wait the till’s «Order tic
       // On a phone the check is the drawer behind the cart button: it and the tabs settle at full speed before the sheet.
       await openTillCart(page);
       await view.locator('[data-testid=pos-cart-tab-check]').click();
-      await expect(chip).toHaveText('Tickets · 1');
+      await expect(chip).toHaveText('Orders · 1');
       await untilStill(page);
       await playbackRate(devtools, 0.2);
       await chip.click();
       // Visible once Ionic presents it, the moment its entrance starts: its title is in the page a frame before.
       await expect(sheet(page)).toBeVisible();
-      await expect(sheet(page).locator('[data-testid=pos-kitchen-tickets-title]')).toHaveText('Order tickets');
+      await expect(sheet(page).locator('[data-testid=pos-kitchen-tickets-title]')).toHaveText('Orders of this check');
       await untilStill(page);
       expect.soft(await moving(page), `still moving after the Kitchen specs’ wait at ${size.label}`).toEqual([]);
       expect(await repeatedTop(page, await capture(page, `${KEY}-${size.label}`))).toBe(0);
