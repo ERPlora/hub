@@ -316,9 +316,8 @@ Steps:
    worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand. So is the total:
    with VAT rows it is the sum of bases and VAT less the withholding as long as it is not typed by hand, and
    a total typed that does not add up to them shows "The total does not add up" with the one the rows give.
-   The VAT rate and
-   the withholding % are typed with a comma or a point ("5,2" is 5.2 %) and shown like the other figures
-   of the language ("21", "5,2" in Spanish).
+   The VAT rate and the withholding % are typed with a comma or a point ("5,2" is 5.2 %) and shown like
+   the other figures of the language ("21", "5,2" in Spanish).
 3. Tap "Confirm", or Enter in a text field. The expense gets its register number, the next of the
    year, and counts in the balance from that moment. In "Document type" and "Payment", Enter only picks
    the option, and in the date it opens the calendar.
