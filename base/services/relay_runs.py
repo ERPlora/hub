@@ -11,6 +11,8 @@ from django.db import transaction
 from django.db.models import Q
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.utils import translation
+from django.utils.translation import gettext_noop
 from live.context import Scope, system_context
 from live.errors import OperationError
 from live.models import OutboxEvent
@@ -18,6 +20,7 @@ from live.operations import atomic
 from live.outbox import notify
 
 from base import events
+from base.interpolated import Interpolated
 from base.models.relay import EventDelivery
 from base.models.scheduler import TaskSchedule
 from base.tenancy.context import HUB_SCOPE_KIND, current_hub
@@ -118,8 +121,8 @@ def refresh_task_schedules(now: dt.datetime, *, tasks: Collection[tuple[str, str
 
 #: The longest ``last_error`` a delivery keeps (the start of the error is what tells it).
 LAST_ERROR_MAX_LENGTH = 2000
-#: What a delivery past the deepest level says (``base.relay.MAX_EVENT_DEPTH``).
-TOO_DEEP = "Not delivered: its depth, {depth}, is past the deepest level of events ({limit})."
+#: What a delivery past the deepest level says (``base.relay.MAX_EVENT_DEPTH``), with its depth and that level.
+TOO_DEEP = gettext_noop("Not delivered: its depth, %(depth)s, is past the deepest level of events (%(limit)s).")
 #: The events the running delivery records, so they are handed over one level deeper, in its transaction.
 _recorded_by_the_delivery: ContextVar[list[OutboxEvent] | None] = ContextVar(
     "base_recorded_by_the_delivery", default=None
@@ -221,11 +224,7 @@ def relay_deliver_next(  # noqa: PLR0913
         except Exception as error:
             delivered = False
             refused = isinstance(error, OperationError)
-            # A refusal keeps its message, a translatable key read in the viewer's language; a crash keeps its class
-            # and text, the technical detail of what broke.
-            delivery.last_error = (str(error) if refused else f"{type(error).__name__}: {error}")[
-                :LAST_ERROR_MAX_LENGTH
-            ]
+            _keep_error(delivery, error)
             # A refusal of the business (an ``OperationError``: no issuer yet…) is expected and has its code; a
             # traceback only for the unexpected, and for the delivery given up.
             reason = error.code if refused else type(error).__name__
@@ -257,9 +256,27 @@ def relay_deliver_next(  # noqa: PLR0913
                 )
         else:
             delivered = True
-            delivery.status, delivery.delivered_at, delivery.last_error = EventDelivery.Status.DELIVERED, now, ""
-        delivery.save(update_fields=["attempts", "status", "next_attempt_at", "last_error", "delivered_at"])
+            delivery.status, delivery.delivered_at = EventDelivery.Status.DELIVERED, now
+            delivery.last_error, delivery.last_error_params = "", {}
+        delivery.save(
+            update_fields=["attempts", "status", "next_attempt_at", "last_error", "last_error_params", "delivered_at"]
+        )
     return delivery, delivered
+
+
+def _keep_error(delivery: EventDelivery, error: Exception) -> None:
+    """What went wrong, on ``delivery``. A refusal of the business keeps its words untranslated and the data they name
+    apart, read later in the language of whoever looks at Failed events; anything else keeps its class and its text,
+    the technical detail of what broke."""
+    if not isinstance(error, OperationError):
+        delivery.last_error, delivery.last_error_params = f"{type(error).__name__}: {error}", {}
+    elif isinstance(error.message, Interpolated):
+        with translation.override(None):
+            delivery.last_error, delivery.last_error_params = str(error.message.template), error.message.params
+    else:
+        with translation.override(None):
+            delivery.last_error, delivery.last_error_params = str(error.message), {}
+    delivery.last_error = delivery.last_error[:LAST_ERROR_MAX_LENGTH]
 
 
 def _hand_over(
@@ -285,7 +302,8 @@ def _hand_over(
             depth=depth,
             next_attempt_at=now,
             status=EventDelivery.Status.DEAD if too_deep else EventDelivery.Status.PENDING,
-            last_error=TOO_DEEP.format(depth=depth, limit=max_depth) if too_deep else "",
+            last_error=TOO_DEEP if too_deep else "",
+            last_error_params={"depth": depth, "limit": max_depth} if too_deep else {},
         )
         for event in events
         for app_label in listeners(event)
@@ -294,7 +312,11 @@ def _hand_over(
     OutboxEvent.objects.filter(pk__in=[event.pk for event in events]).update(delivered_at=now)
     for row in rows if too_deep else ():
         logger.error(
-            "relay: %s (%s) not delivered to %s: %s", row.event.name, row.event_id, row.app_label, row.last_error
+            "relay: %s (%s) not delivered to %s: %s",
+            row.event.name,
+            row.event_id,
+            row.app_label,
+            row.last_error % row.last_error_params,
         )
     for scope in {Scope(row.event.scope_kind, row.event.scope_key) for row in rows} if too_deep else ():
         _tell_failed(scope)

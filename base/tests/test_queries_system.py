@@ -275,6 +275,61 @@ def test_the_reason_a_failed_event_gave_up_is_said_in_the_persons_language():
     )
 
 
+def test_a_reason_that_names_a_datum_is_said_in_the_persons_language_with_that_datum():
+    """A refusal that names the sale keeps its words apart from the sale's number, and reads them in Spanish."""
+    from apps.invoice.services.rectifying import SALE_NOT_INVOICED
+    from base import relay
+    from base.interpolated import Interpolated
+    from base.services import relay_runs
+    from live.errors import Conflict
+
+    now = timezone.now()
+    event(taken=False)
+    relay_runs.relay_take_events(now, listeners=lambda _: ["invoice"], limit=10, max_depth=relay.MAX_EVENT_DEPTH)
+
+    def refuse(app_label, outbox_event):
+        raise Conflict(Interpolated(SALE_NOT_INVOICED, number="20261223-0003"), code="invoice.sale_not_invoiced")
+
+    relay_runs.relay_deliver_next(
+        now,
+        deliver=refuse,
+        listeners=lambda _: [],
+        carried=relay.carried,
+        max_depth=relay.MAX_EVENT_DEPTH,
+        max_attempts=1,
+        backoff=relay.backoff,
+    )
+
+    [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
+    [english] = run("base.failed_event.list", ADMIN)["items"]
+
+    assert item["last_error"] == "La venta 20261223-0003 aún no tiene factura: su rectificativa espera a que la tenga."
+    assert english["last_error"] == "The sale 20261223-0003 has no invoice yet: its rectification waits for it."
+
+
+def test_an_event_past_the_deepest_level_says_why_in_the_persons_language():
+    from base.services import relay_runs
+
+    event(taken=False)
+    relay_runs.relay_take_events(timezone.now(), listeners=lambda _: ["invoice"], limit=10, max_depth=-1)
+
+    [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
+
+    assert item["last_error"] == (
+        "No se ha entregado: su profundidad, 0, supera el nivel más profundo de eventos (-1)."
+    )
+
+
+def test_a_reason_whose_data_do_not_fit_its_words_is_said_as_it_was_kept():
+    """A reason kept by an older version, whose words changed since, is still shown rather than breaking the list."""
+    kept = delivery(event(), error="The sale %(number)s has no invoice yet: its rectification waits for it.")
+    EventDelivery.objects.filter(pk=kept.pk).update(last_error_params={"sale": "20261223-0003"})
+
+    [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
+
+    assert item["last_error"] == "The sale %(number)s has no invoice yet: its rectification waits for it."
+
+
 def test_one_failed_event_is_read_by_its_id_as_the_list_shows_it_and_only_this_hubs(hub_b):
     """``base.failed_event.detail``, what names a failed event on the assistant's card: this hub's and still failed;
     another hub's or one resent meanwhile is not there."""
