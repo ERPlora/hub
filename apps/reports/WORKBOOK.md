@@ -205,8 +205,10 @@ se puede contestar con los datos del negocio (el tiempo de mañana, los datos de
 ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con palabras, sin bloque, el cuaderno lo dice
 bajo lo pedido, «Esa pregunta no ha dado ningún bloque. Pregúntala de otra forma o prueba con una de estas:», con las
 preguntas sugeridas y **Reintentar**, que lo pide otra vez y gasta otro mensaje. Si el cálculo no
-sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**. Con los mensajes del mes gastados, «Has usado los mensajes del asistente de tu plan
-este mes.» con **Ver planes**. Sin conexión o con el asistente caído, su aviso de siempre con **Reintentar**.
+sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**. Si lo pedido necesita unos datos que el
+bloque no lee, el bloque calcula con los que lee y su frase dice cuáles no lee. Con los mensajes del mes gastados,
+«Has usado los mensajes del asistente de tu plan este mes.» con **Ver planes**. Sin conexión o con el asistente caído,
+su aviso de siempre con **Reintentar**.
 Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Pedir un cambio sobre un bloque
@@ -222,6 +224,9 @@ Pasos:
    cuanto empieza el cálculo, el bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando
    lo que no se pide cambiar (lo que calcula, sus datos, la agrupación, las cifras, el gráfico o la tabla), y queda
    cambiado con su título. El título solo cambia si se pide («llámalo Ventas por producto»).
+4. Si el cambio pide unos datos que el bloque no lee («compáralo con los gastos»), el bloque los lee desde entonces junto
+   a los suyos, sin perder ninguno ni cambiar sus filtros, hasta cuatro por bloque: así se arregla un bloque que no se
+   pudo calcular porque le faltaban datos.
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
 Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
 Si falla: como REPORTS-F02. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.

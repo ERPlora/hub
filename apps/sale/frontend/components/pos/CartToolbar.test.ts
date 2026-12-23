@@ -1,4 +1,4 @@
-// The bar on top of the check (WORKBOOK «Vender»): «Park this check» (only where parked tickets are
+// The bar on top of the check (WORKBOOK «Vender»): «Park this check» (only where parked checks are
 // allowed), the customer button (the Customers app's, in the slot), «Open checks» with how many, and
 // «Close» in the phone's drawer.
 import { describe, expect, it } from 'vitest';
@@ -48,7 +48,7 @@ describe('CartToolbar', () => {
     expect(m.find('pos-open-checks').attributes('aria-expanded')).toBe('true');
   });
 
-  it('nothing to park on an empty check; no park at all where parked tickets are off', async () => {
+  it('nothing to park on an empty check; no park at all where parked checks are off', async () => {
     expect(disabled((await setup({ hasLines: false })).find('pos-park').element)).toBe(true);
     expect((await setup({ parkingEnabled: false })).find('pos-park').exists()).toBe(false);
   });

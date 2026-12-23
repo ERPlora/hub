@@ -21,7 +21,9 @@ How to write the code:
 - `data["<source>"]` is a pandas DataFrame of each source named in the request, already filtered by its filters, and \
 by the report's period when the source says the period sets its dates. A source that has no dates of the period holds \
 every day: when what is asked is about the period, keep only its rows whose date is within it. Amounts are in units of \
-the currency with their decimals, never in cents. Dates and times are on the business's clock and come as datetimes.
+the currency with their decimals, never in cents. Dates and times are on the business's clock and come as datetimes. \
+`data` holds only the sources of the request: never reach for another. If what is asked needs data that is not in \
+`data`, calculate with what it holds and say in the sentence which data this block does not read.
 - `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time) and \
 `today`; and the business's `language` and `currency`. Use them to name the period and to keep it in a source that \
 has no dates of the period.
@@ -60,9 +62,9 @@ CODE_FAILURES = frozenset({"code_error", "timeout", "output_too_large", "bad_req
 #: A change starts from the block as it is: what it answers stays what is calculated, and the change is said apart.
 CHANGE = (
     "The block already answers it with this code:\n```python\n{code}\n```\n"
-    "Start from this code and apply only this change the person asked for: «{change}». Keep the same sources, what it "
-    "calculates and the same kind of output (its chart or its table), and all the change does not touch: its "
-    "grouping, its figures and its texts."
+    "Start from this code and apply only this change the person asked for: «{change}». Keep what it calculates and "
+    "the same kind of output (its chart or its table), and all the change does not touch: its grouping, its figures "
+    "and its texts; a source the change adds is in `data` for it."
 )
 
 

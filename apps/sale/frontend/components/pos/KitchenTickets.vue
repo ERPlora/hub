@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// «Tickets · N» in the head of what the check sent (KITCHEN-F19, F20; SALE-F20): the check's kitchen tickets,
+// «Orders · N» in the head of what the check sent (KITCHEN-F19, F20; SALE-F20): the check's kitchen tickets,
 // live (`kitchen.ticket.by_order`, by the name of Kitchen's operation: Sales does not require Kitchen), and
-// «Order tickets», a card per round in the kitchen's order (the newest round first) with the time in the
+// «Orders of this check», a card per round in the kitchen's order (the newest round first) with the time in the
 // business's zone (`kitchen.settings.get`). Nothing shows while they load or while the kitchen has none. «Mark
 // rush» rushes a round through `kitchen.ticket.set_rush`: a refusal is read on top of the sheet, and a rush whose
 // notice did not print says so until a later rush prints. The cart mounts it only with Kitchen on and the right

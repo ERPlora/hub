@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The foot of the check: the «Ticket discount» row when the check has one (its percentage and what it
+// The foot of the check: the «Check discount» row when the check has one (its percentage and what it
 // takes off, as the server's preview says), «Total» — the preview's, a dash while it is on its way —,
 // the ticket-discount button (only where discounts are allowed), the printer («Print bill») and Charge: the cash icon
 // and what it charges, named «Charge · <total>» — with lines marked, what they come to, named «Charge N lines · <it>»

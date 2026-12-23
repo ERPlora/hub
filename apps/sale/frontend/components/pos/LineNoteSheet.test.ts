@@ -1,5 +1,5 @@
 // «Note on <item>» (SALE-F13): the quick-note chips, the box (up to 255 characters, «e.g. medium rare…»)
-// with what the line already says, «The kitchen reads this note on the ticket.», «Remove» and «Save».
+// with what the line already says, «The kitchen reads this note on the order.», «Remove» and «Save».
 // Saving trims the text; an empty note removes it. A refusal is read in the sheet.
 import { describe, expect, it } from 'vitest';
 import { h, ref } from 'vue';
