@@ -69,23 +69,32 @@ def _raw(value: ast.expr, assigned: Assigned, seen: frozenset[str] = frozenset()
     return raw
 
 
-def _functions(tree: ast.Module) -> Iterator[ast.AST]:
-    return (node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef))
+def _assignments(function: ast.AST) -> Assigned:
+    """What each local name of ``function`` was given."""
+    assigned: Assigned = {}
+    for node in ast.walk(function):
+        targets = node.targets if isinstance(node, ast.Assign) else []
+        for target in targets:
+            if isinstance(target, ast.Name):
+                assigned.setdefault(target.id, []).append(node.value)
+    return assigned
+
+
+def _filled(function: ast.AST) -> Iterator[ast.expr]:
+    """Each value ``function`` puts in a sentence (``SENTENCE % {...}``)."""
+    for node in ast.walk(function):
+        match node:
+            case ast.BinOp(op=ast.Mod(), right=ast.Dict(values=values)):
+                yield from values
 
 
 def raw_figures(source: str) -> list[int]:
     """The lines of ``source`` that fill a sentence with a decimal written as Python writes it."""
+    functions = [node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)]
     found = set()
-    for function in _functions(ast.parse(source)):
-        assigned: Assigned = {}
-        for node in ast.walk(function):
-            if isinstance(node, ast.Assign):
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        assigned.setdefault(target.id, []).append(node.value)
-        for node in ast.walk(function):
-            if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod) and isinstance(node.right, ast.Dict):
-                found.update(value.lineno for value in node.right.values if _raw(value, assigned))
+    for function in functions:
+        assigned = _assignments(function)
+        found |= {value.lineno for value in _filled(function) if _raw(value, assigned)}
     return sorted(found)
 
 
