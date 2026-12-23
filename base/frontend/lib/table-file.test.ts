@@ -47,6 +47,16 @@ describe('parseDelimited', () => {
     ]);
   });
 
+  it('keeps every cell of a row wider than the first line, as a sheet does: the first line gets empty headers', () => {
+    expect(parseDelimited('Cuenta;ES00 0000\nFecha;Concepto;Cargo\n04/11/2026;Luz;121,00\n')).toEqual({
+      headers: ['Cuenta', 'ES00 0000', ''],
+      rows: [
+        { line: 2, values: ['Fecha', 'Concepto', 'Cargo'] },
+        { line: 3, values: ['04/11/2026', 'Luz', '121,00'] },
+      ],
+    });
+  });
+
   it('an empty file has no headers and no rows', () => {
     expect(parseDelimited('')).toEqual({ headers: [], rows: [] });
   });

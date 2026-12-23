@@ -132,12 +132,22 @@ describe('reading a file', () => {
     ]);
   });
 
-  it('takes the separator the header line holds most of, outside quotes, a comma when it holds none', () => {
+  it('takes the separator the lines agree on when a bank line above the header holds none, or another one', () => {
+    const rows = 'Fecha;Concepto;Cargo;Saldo\n04/11/2026;Luz;121,00;4.879,00\n06/11/2026;Agua;45,90;4.833,10';
+    expect(delimiterOf(`Movimientos de la cuenta ES00 0000\n\n${rows}`)).toBe(';');
+    expect(delimiterOf(`Movimientos de la cuenta, noviembre\n${rows}`)).toBe(';');
+    expect(delimiterOf(`Cuenta;ES00 0000\n${rows}`)).toBe(';');
+    expect(delimiterOf('Listado de movimientos\nFecha\tConcepto\tImporte\n04/11/2026\tLuz, gas\t-121,00')).toBe('\t');
+  });
+
+  it('takes the separator the lines agree on, outside quotes, a comma when none holds one', () => {
     expect(delimiterOf('proveedor;concepto;importe\nQA;Harina, 25 kg;18,50')).toBe(';');
     expect(delimiterOf('a\tb\tc\n1,5\t2\t3')).toBe('\t');
     expect(delimiterOf('"Harina; Aceite; Sal",importe\n1;2,3')).toBe(',');
     expect(delimiterOf('importe\n18,50')).toBe(',');
+    expect(delimiterOf('importe\n18')).toBe(',');
     expect(delimiterOf('importe;iva\n18,50;21,00\n27,90;10,00')).toBe(';');
+    expect(delimiterOf('Harina;"Trigo, 25 kg"\nAceite;"Oliva, 5 l"')).toBe(';');
   });
 
   it('paints each kind with an icon the shell has', () => {

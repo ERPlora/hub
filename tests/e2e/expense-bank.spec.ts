@@ -31,12 +31,13 @@ const turnedOn: string[] = [];
 
 test.describe.configure({ mode: 'serial' });
 
-/** A statement as a Spanish bank writes it: its own lines above the header, the operation and the value date, signed
- *  amounts with a decimal comma and the balance. */
+/** A statement as a Spanish bank writes it: its own lines above the header as they are (a title without separators,
+ *  the holder with one, a blank line), the operation and the value date, signed amounts with a decimal comma and the
+ *  balance. */
 const STATEMENT = [
-  'Extracto de la cuenta;;;;',
-  'Titular;BAR PRUEBA E2E SL;;;',
-  ';;;;',
+  'Extracto de la cuenta',
+  'Titular;BAR PRUEBA E2E SL',
+  '',
   'Fecha operación;Fecha valor;Concepto;Importe;Saldo',
   '03/10/2026;03/10/2026;RECIBO IBERDROLA CLIENTES SAU;-121,00;4.879,00',
   '06/10/2026;06/10/2026;COMPRA TARJ. MAKRO CASH CARRY;-45,90;4.833,10',

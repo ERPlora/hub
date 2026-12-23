@@ -182,20 +182,23 @@ export function rawUrl(path: string, inline = false): string {
 }
 
 const DELIMITERS = [',', ';', '\t'] as const;
+const DELIMITER_SAMPLE_LINES = 50;
 
-/** The delimiter of the header line: the one it holds most of, outside quotes. */
-export function delimiterOf(text: string): string {
-  const firstLine = text.split(/\r?\n/, 1)[0].replace(/"[^"]*"/g, '');
-  let best: string = DELIMITERS[0];
-  let most = -1;
-  for (const delimiter of DELIMITERS) {
-    const count = firstLine.split(delimiter).length - 1;
-    if (count > most) {
-      best = delimiter;
-      most = count;
-    }
+/** How many of `lines` hold `delimiter` the same number of times, that number being the one most of them hold. */
+function agreeingLines(lines: readonly string[], delimiter: string): number {
+  const linesByCount = new Map<number, number>();
+  for (const count of lines.map((line) => line.split(delimiter).length - 1).filter(Boolean)) {
+    linesByCount.set(count, (linesByCount.get(count) ?? 0) + 1);
   }
-  return best;
+  return Math.max(0, ...linesByCount.values());
+}
+
+/** The delimiter of a CSV as Python's `csv.Sniffer` guesses it: the one the most lines hold the same number of times,
+ *  outside quotes, so a bank's own lines above the header do not decide it; a comma when no line holds any. */
+export function delimiterOf(text: string): string {
+  const lines = text.replace(/"[^"]*"/g, '').split(/\r?\n/, DELIMITER_SAMPLE_LINES);
+  const agreeing = DELIMITERS.map((delimiter) => agreeingLines(lines, delimiter));
+  return DELIMITERS[agreeing.indexOf(Math.max(...agreeing))];
 }
 
 /** A CSV (`,` or `;`) or TSV (`\t`) as rows: quoted fields with their separators, line breaks and doubled quotes. */
