@@ -4,14 +4,10 @@
 // At three sizes.
 import { expect, type Page, test } from '@playwright/test';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
-import type { Provider } from './assistant-provider';
 import { capture } from './captures';
-import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, uploaded } from './expense-helpers';
-import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
+import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, readingSpec, uploaded } from './expense-helpers';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
-import { seededProvider, spend } from './provider-helpers';
-import { A } from './stack';
 import { settled } from './still';
 
 const LIST = '/expense/expenses?period=all';
@@ -22,31 +18,8 @@ const SIZES = [
   { width: 820, height: 1180 },
   { width: 390, height: 844 },
 ] as const;
-const turnedOn: string[] = [];
-let provider: Provider | undefined;
-
 test.describe.configure({ mode: 'serial' });
-
-test.beforeAll(async ({ browser }) => {
-  provider = await seededProvider();
-  const { context } = await hostPage(browser, A, { next: '/expense/dashboard' });
-  await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
-  await context.close();
-});
-
-// Each run reads three documents with the assistant: none of the month's readings of `a` spent before, so it runs again
-// and again without using up the plan's.
-test.beforeEach(() => spend(0));
-
-test.afterAll(async ({ browser }) => {
-  try {
-    const { context } = await hostPage(browser, A);
-    await turnOffTurnedOn(context, A, turnedOn);
-    await context.close();
-  } finally {
-    await provider?.close();
-  }
-});
+readingSpec();
 
 async function snap(page: Page, name: string): Promise<void> {
   await settled(page);
