@@ -137,6 +137,15 @@ export async function connectAccount(context: BrowserContext, address: string): 
   return connected.data.id;
 }
 
+/** Writes the fake servers by hand in the «Advanced settings» of the window that connects an account. */
+export async function writeServers(page: Page): Promise<void> {
+  const field = (testid: string) => page.locator(`[data-testid=${testid}] input`);
+  await field('email-inbox-imap-host').fill(FAKE_MAIL.host);
+  await field('email-inbox-imap-port').fill(String(FAKE_MAIL.imapPort));
+  await field('email-inbox-smtp-host').fill(FAKE_MAIL.host);
+  await field('email-inbox-smtp-port').fill(String(FAKE_MAIL.smtpPort));
+}
+
 /** Drops `eml` into the `folder` of `address` on the fake IMAP server, as a new email of it. */
 export function deliver(address: string, eml: string, folder = 'INBOX'): void {
   const box = join(DIR, 'seed', address, folder);
