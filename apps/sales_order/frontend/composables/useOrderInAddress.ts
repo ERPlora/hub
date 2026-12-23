@@ -47,6 +47,8 @@ export function useOrderInAddress(draft: OrderDraft, take: TakeOrder, repeated: 
     (asked) => {
       if (!asked) return;
       const [change, repeat] = asked;
+      // Already on screen, maybe with changes not saved: reading it again would write over them.
+      if (change && change === draft.editing.value?.id) return;
       if (change || repeat) void open(change, repeat);
       else letGo();
     },

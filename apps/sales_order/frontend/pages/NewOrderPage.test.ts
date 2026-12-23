@@ -196,6 +196,10 @@ describe('NewOrderPage: the order being changed is in the address (SALES_ORDER-F
     await flush();
     await s.goTo('/sales_order/new');
     expect([s.address(), s.title()]).toEqual([CHANGE, 'Cambiar P-2026-0142']);
+    // The order on screen is not read again over what was changed: it is saved with the box added.
+    await s.find('sales-order-save').trigger('click');
+    await flush();
+    expect(s.sent().find((call) => call.path === '/api/sales_order/orders/update')?.body).toMatchObject({ lines: [{ product_id: 'p1', boxes: 11 }] });
   });
 
   it('does not bring an order that arrives once the address no longer names it', async () => {
