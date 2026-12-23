@@ -12,8 +12,8 @@ Estado de la app: completa (2026-10-21)
 Tarifas guarda otros precios para tus productos y servicios, y los descuentos automáticos. Una tarifa es un precio
 distinto del de la ficha: para un grupo de clientes, entre unas fechas o a partir de una cantidad. Una regla de
 descuento baja el importe de una línea, como un 10 % o «compra 2 y llévate 1». Con ellas, Tarifas calcula el precio
-que toca: el más bajo, con el mejor descuento. Hoy se lo piden el asistente y la API; el TPV todavía cobra el precio
-de la ficha.
+que toca: el más bajo, con el mejor descuento. Hoy se lo piden Pedidos de venta, el asistente y la API; el TPV
+todavía cobra el precio de la ficha.
 
 ### En detalle
 
@@ -31,7 +31,7 @@ Tarifas guarda **otros precios** para tus artículos y servicios y los **descuen
 
 Tarifas **calcula el precio** de una línea: con el artículo o el servicio, el cliente, la cantidad y el
 día, dice qué precio le toca, de qué tarifa sale, qué regla le quita cuánto y cuánto queda. Lo usan las
-apps que venden (Ventas, cuando lo pida: ver «Contrato con Ventas»), el asistente («¿cuánto le cuesta
+apps que venden (Pedidos de venta; Ventas, cuando lo pida: ver «Contrato con Ventas»), el asistente («¿cuánto le cuesta
 un corte a un cliente del grupo VIP?») y la API.
 
 Quién la usa:
@@ -459,8 +459,8 @@ antes de activarla.»: sin grupo valdría para todos.
 Implicados: Clientes
 
 ### PRICING-F13 Consultar el precio de una línea
-Estado: hecho (no tiene pantalla propia: lo pide quien vende o el asistente; Ventas aún no lo pide, ver «Contrato con Ventas»)
-Actor: sistema (Ventas), asistente, empleado por la API
+Estado: hecho (no tiene pantalla propia: lo piden Pedidos de venta y el asistente; Ventas aún no lo pide, ver «Contrato con Ventas»)
+Actor: sistema (Pedidos de venta), asistente, empleado por la API
 Pantalla: ninguna
 Pasos:
 1. Quien pregunta da el **producto** o el **servicio** (por id, nombre o SKU), y si quiere el
@@ -489,7 +489,7 @@ Si falla: un producto o un cliente que no existe (404), un nombre que vale para 
 lista), una tarifa concreta que no existe, está desactivada o no está vigente ese día (409
 `pricing.price_list_unavailable`), Servicios apagada (409 `pricing.services_unavailable`), una
 cantidad que no es mayor que 0.
-Implicados: Inventario, Servicios, Clientes, Ventas
+Implicados: Inventario, Servicios, Clientes, Pedidos de venta, Ventas
 
 ### PRICING-F14 Cuando se borra o vuelve un producto, se borra una categoría o un grupo, o cambia un servicio
 Estado: hecho (no tiene pantalla: lo hace la app sola, unos segundos después del cambio de la otra)
@@ -853,8 +853,8 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
 
 ## Contradicciones señaladas (no se resuelven aquí)
 
-- **Ventas no llama a Tarifas** (pricing#9 sigue abierto): ninguna app llama a `pricing.price.resolve`
-  (`git grep` en `origin/main`); el `pricing` de Ventas es su propia valoración (`apps/sale/pricing.py`). El
+- **Ventas no llama a Tarifas** (pricing#9 sigue abierto): la única app que llama a `pricing.price.resolve` es
+  Pedidos de venta (`apps/sales_order/prices.py`); el `pricing` de Ventas es su propia valoración (`apps/sale/pricing.py`). El
   TPV cobra el precio de la ficha. PRICING-F13 es `hecho` como consulta (su test y `pricing-lists.spec.ts`);
   engancharla es de Ventas, con «Contrato con Ventas» como encargo.
 

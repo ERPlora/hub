@@ -1,14 +1,14 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:2e7b715169dd -->
+<!-- from WORKBOOK.md sha256:b0ac524e03b3 -->
 
 Price Lists keeps other prices for your products and services, and the automatic discounts. A price list is a price
 other than the catalog's: for a customer group, between some dates or from a quantity on. A discount rule lowers
 the amount of a line, such as 10% or "buy 2, get 1 free". With them, Price Lists works out the price that applies:
-the lowest, with the best discount. Today the assistant and the API ask for it; the till still charges the catalog
-price.
+the lowest, with the best discount. Today Sales orders, the assistant and the API ask for it; the till still
+charges the catalog price.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:cba6c75ca9d8 -->
+<!-- from WORKBOOK.md sha256:22895f71e4af -->
 
 Price Lists keeps **other prices** for your products and services and the **automatic discounts**:
 
@@ -24,7 +24,7 @@ Price Lists keeps **other prices** for your products and services and the **auto
 
 Price Lists **works out the price** of a line: given the product or the service, the customer, the quantity and the
 day, it says which price applies, which list it comes from, which rule takes how much off and what is left. It is used by the
-apps that sell (Sales, when it asks for it: see "Contract with Sales"), the assistant ("how much is
+apps that sell (Sales orders; Sales, when it asks for it: see "Contract with Sales"), the assistant ("how much is
 a haircut for a customer of the VIP group?") and the API.
 
 Who uses it:
@@ -475,9 +475,9 @@ before activating it.": without a group it would apply to everybody.
 Involved: Customers
 
 ### PRICING-F13 Look up the price of a line
-<!-- from WORKBOOK.md sha256:25ef0c00ab5d -->
-Status: done (it has no screen of its own: whoever sells or the assistant asks for it; Sales does not ask for it yet, see "Contract with Sales")
-Actor: system (Sales), assistant, employee through the API
+<!-- from WORKBOOK.md sha256:4d32bbe7413f -->
+Status: done (it has no screen of its own: Sales orders and the assistant ask for it; Sales does not ask for it yet, see "Contract with Sales")
+Actor: system (Sales orders), assistant, employee through the API
 Screen: none
 Steps:
 1. Whoever asks gives the **product** or the **service** (by id, name or SKU), and if they want the
@@ -507,7 +507,7 @@ If it fails: a product or a customer that does not exist (404), a name that fits
 list), a specific price list that does not exist, is deactivated or is not valid that day (409
 `pricing.price_list_unavailable`), Services switched off (409 `pricing.services_unavailable`), a
 quantity that is not greater than 0.
-Involved: Inventory, Services, Customers, Sales
+Involved: Inventory, Services, Customers, Sales orders, Sales
 
 ### PRICING-F14 When a product is deleted or comes back, a category or a group is deleted, or a service changes
 <!-- from WORKBOOK.md sha256:cc0e88b71e3a -->
