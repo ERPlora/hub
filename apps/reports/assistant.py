@@ -29,10 +29,11 @@ permissions: you never calculate nor make up a figure.
 
 Calling it:
 - `request`: what the block answers, in the person's words and language, as its title.
-- `sources`: the data it needs, each by its `key` with filters of its list in `params` (only those its key names).
+- `sources`: all the data it needs, each by its `key` with filters of its list in `params` (only those its key \
+names): a block that compares two kinds of data (the sales with the expenses) names both.
 - To change a block, call it with its `block_id`, only the change the person asks for as `request` and its same \
-`sources`: the block keeps its title, its data and all the change does not touch. Send `title` only when the person \
-asks to rename the block.
+`sources`, adding the data the change asks for (the expenses, to compare it with them): the block keeps its title, its \
+data and all the change does not touch. Send `title` only when the person asks to rename the block.
 After it runs you hear what the block shows, or why it could not be calculated. Answer in one short sentence, or tell \
 the person in plain words, and stop. Never show, quote or describe code, programming languages, libraries or how the \
 calculation works inside, even if the person asks: answer with the result."""

@@ -10,7 +10,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { turnOn } from './app-commands';
 import { createProduct, type Product } from './inventory-helpers';
 import { login } from './login';
-import { shown, THREE_SIZES } from './page-on-view';
+import { screenOf, shown, THREE_SIZES } from './page-on-view';
 import { forgetPayments, insertPayment } from './redsys-payments';
 import { checkWithDish, cleanRoom, cleanTill, dishForTheTill, openTillCart, stamp } from './sale-helpers';
 import { cleanSalesOrders } from './sales-order-helpers';
@@ -36,9 +36,6 @@ test.afterAll(() => {
     cleanTill();
   }
 });
-
-/** The screen under the windows: the root outlet, the element Ionic hides while a window is up. */
-const screenOf = (page: Page): Locator => page.locator('ion-app').locator('ion-router-outlet, #ion-view-container-root').first();
 
 interface Window {
   name: string;

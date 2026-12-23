@@ -4,8 +4,9 @@
 // Back closes it. The sheet carries «Copy link»; «New group» and «Edit» open the form, which has no address.
 import { CopyLinkButton, DataTable } from '@erplora/ui/components';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Component } from 'vue';
+import { type Component, nextTick } from 'vue';
 
+import { afterIonic } from '../../../../base/frontend/__tests__/window-leaves';
 import type { GroupOut } from '../operations';
 import { EMPLOYEE, flush, type MountOptions, mountModifier, page } from '../__tests__/mount-modifier';
 import GroupFormModal from '../components/GroupFormModal.vue';
@@ -85,12 +86,15 @@ describe('GroupsPage: the sheet of a group has its own address', () => {
     expect(s.shown()[0]).toBe(false);
   });
 
-  it('once Ionic has dismissed it, the sheet leaves the page', async () => {
+  it('the sheet leaves the page only once Ionic has finished closing it', async () => {
     const s = await setup();
     await s.tap(ROWS[0]);
     s.sheet().vm.$emit('update:open', false);
     s.sheet().vm.$emit('closed');
-    await flush();
+    // Ionic is still putting the sheet back where it was: taken out now, it throws.
+    await nextTick();
+    expect(s.sheet().exists()).toBe(true);
+    await afterIonic();
     expect(s.sheet().exists()).toBe(false);
   });
 

@@ -71,8 +71,7 @@ def test_the_apps_an_employee_does_not_open_stay_on_for_the_screens_that_read_th
 
 def test_a_manager_opens_the_setup_apps_except_what_only_the_owner_and_admin_set_up(make_user):
     menu = menu_of(make_user(), "hub_manager")
-    assert SETUP_APPS - {"website"} <= menu.keys()
-    assert "website" not in menu
+    assert SETUP_APPS <= menu.keys()
     assert menu["verifactu"] == ["/verifactu/records", "/verifactu/contingency", "/verifactu/events", "/verifactu/recovery"]
     assert menu["invoice"] == ["/invoice/invoices", "/invoice/quotes", "/invoice/series", "/invoice/revenue"]
 

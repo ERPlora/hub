@@ -1,6 +1,7 @@
-// flow: BASE-F68 — Settings › General lists the devices someone entered the business on, two of them with no name. On
+// flow: BASE-F68, BASE-F69 — Settings › General lists the devices someone entered the business on, two of them with no name. On
 // a phone each row gives its name and what it tells across the whole row, with «Name it» and the bin under them, so
 // no word is split over two lines; on a tablet and a computer the actions stay beside the name, at the top of the row.
+// A name that is too long says only that, never to check the connection.
 import { randomUUID } from 'node:crypto';
 
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -89,4 +90,24 @@ test('each device of Settings › General reads its name and its details whole a
     }
     await capture(page, `settings-devices-${size.width}x${size.height}`);
   }
+});
+
+test('a name that is too long says only that, and the notice goes once it is corrected', async () => {
+  const row = shown(page).getByTestId('device-row').filter({ hasText: DEVICES[2].name });
+  await row.getByTestId('device-rename').click();
+  const field = shown(page).getByTestId('device-name').locator('input');
+  await field.fill('a'.repeat(61));
+  await shown(page).getByTestId('device-name-save').click();
+  const notice = shown(page).getByTestId('device-name-error');
+  await expect(notice).toHaveText('Ese nombre es demasiado largo. Ponle uno más corto y vuelve a guardar.');
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await notice.scrollIntoViewIfNeeded();
+    await settled(page);
+    await capture(page, `settings-device-name-too-long-${size.width}x${size.height}`);
+  }
+  await field.fill('Barra');
+  await expect(notice).toHaveCount(0);
+  await shown(page).getByTestId('device-name-save').click();
+  await expect(shown(page).getByTestId('device-row').filter({ hasText: 'Barra' })).toHaveCount(1);
 });

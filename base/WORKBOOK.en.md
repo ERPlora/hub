@@ -686,7 +686,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:c34137debc8e -->
+<!-- from WORKBOOK.md sha256:8e6e41708bf8 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -698,7 +698,7 @@ Steps:
      WhatsApp inbox, and Automations to answer what an automation asks them. The ones that set up the
      business (Taxes, Price Lists, Modifiers, Menus and combos, Schedules, Printing and Website) belong to
      whoever manages them: the employee does not have them, even though the till and the assistant keep using what
-     they read from them.
+     they read from them. The manager opens Website too, without changing it: they share its address and its QR.
   2. The ones opened most in this browser go first.
   3. They tap a tile: the first screen of the app the person can open opens. An app that is being turned on says
      "Activating…" and opens nothing.
