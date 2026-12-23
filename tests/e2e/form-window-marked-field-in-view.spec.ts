@@ -17,13 +17,24 @@ const NEGATIVE = /(This amount cannot be negative\.|Este importe no puede ser ne
 const downToTheEnd = (form: Locator) =>
   form.locator('.ep-form-modal__body').evaluate((body) => body.scrollTo({ top: body.scrollHeight }));
 
-/** At each size: down to the end, the price out of view, «Save», and the marked price comes into view with its reason. */
-async function savedFarFromThePrice(page: Page, form: Locator, price: Locator, key: string): Promise<void> {
+/** A window of the run: its price field, the prefix of its captures and the widths where it is taller than the screen. */
+interface PricedWindow {
+  form: Locator;
+  price: Locator;
+  key: string;
+  tallerAt: readonly number[];
+}
+
+/** At each size: down to the end, «Save», and the marked price is in view with its reason. Where the window is taller
+ *  than the screen, the price was out of view before the press. */
+async function savedFarFromThePrice(page: Page, { form, price, key, tallerAt }: PricedWindow): Promise<void> {
   const save = form.locator('.ep-form-modal__submit');
   for (const size of FLEET_SIZES) {
     await page.setViewportSize(size);
     await downToTheEnd(form);
-    await expect(price, `at ${size.width}: the price is above what the window shows`).not.toBeInViewport();
+    if (tallerAt.includes(size.width)) {
+      await expect(price, `at ${size.width}: the price is above what the window shows`).not.toBeInViewport();
+    }
     await save.click();
     await expect(price).toContainText(NEGATIVE);
     await expect(price, `at ${size.width}: «Save» brings the marked price into view`).toBeInViewport({ ratio: 1 });
@@ -41,7 +52,8 @@ test('INVENTORY-F01: «Save» with a negative price, down at the end of «New pr
   await fill(form, 'inventory-product-name', 'E2E Negative price');
   await fill(form, 'inventory-product-price', '-1');
   await pickCombo(page, form.locator('[data-testid=inventory-product-tax]'), 'generic', /(Product — generic|Producto — general).*21/);
-  await savedFarFromThePrice(page, form, form.locator('[data-testid=inventory-product-price]'), 'APP-INVENTORY-F01');
+  const price = form.locator('[data-testid=inventory-product-price]');
+  await savedFarFromThePrice(page, { form, price, key: 'APP-INVENTORY-F01', tallerAt: [1440, 820, 375] });
 });
 
 test('SERVICE-F01: «Save» with a negative price, down at the end of «New service», brings the price into view', async ({ page }) => {
@@ -52,5 +64,7 @@ test('SERVICE-F01: «Save» with a negative price, down at the end of «New serv
   await fill(form, 'service-form-name', 'E2E Negative price');
   await fill(form, 'service-form-price', '-1');
   await pick(page, 'service-form-tax', 'generic', 'Service — generic');
-  await savedFarFromThePrice(page, form, form.locator('[data-testid=service-form-price]'), 'APP-SERVICE-F01');
+  // The service's window fits a desk and a tablet whole: only the phone's sheet scrolls.
+  const price = form.locator('[data-testid=service-form-price]');
+  await savedFarFromThePrice(page, { form, price, key: 'APP-SERVICE-F01', tallerAt: [375] });
 });
