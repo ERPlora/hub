@@ -57,6 +57,14 @@ describe('parseDelimited', () => {
     });
   });
 
+  it('reads a semicolon file with short rows whose amounts carry a decimal comma', () => {
+    expect(parseDelimited('nombre;precio;nota\nA;1,50\nB;2,50\nC;3,50;hola').rows).toEqual([
+      { line: 2, values: ['A', '1,50', ''] },
+      { line: 3, values: ['B', '2,50', ''] },
+      { line: 4, values: ['C', '3,50', 'hola'] },
+    ]);
+  });
+
   it('an empty file has no headers and no rows', () => {
     expect(parseDelimited('')).toEqual({ headers: [], rows: [] });
   });

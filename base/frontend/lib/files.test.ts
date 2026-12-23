@@ -132,7 +132,7 @@ describe('reading a file', () => {
     ]);
   });
 
-  it('takes the separator the lines agree on when a bank line above the header holds none, or another one', () => {
+  it('takes the separator most lines hold when a bank line above the header holds none, or another one', () => {
     const rows = 'Fecha;Concepto;Cargo;Saldo\n04/11/2026;Luz;121,00;4.879,00\n06/11/2026;Agua;45,90;4.833,10';
     expect(delimiterOf(`Movimientos de la cuenta ES00 0000\n\n${rows}`)).toBe(';');
     expect(delimiterOf(`Movimientos de la cuenta, noviembre\n${rows}`)).toBe(';');
@@ -140,7 +140,11 @@ describe('reading a file', () => {
     expect(delimiterOf('Listado de movimientos\nFecha\tConcepto\tImporte\n04/11/2026\tLuz, gas\t-121,00')).toBe('\t');
   });
 
-  it('takes the separator the lines agree on, outside quotes, a comma when none holds one', () => {
+  it('keeps the semicolons of a file whose short rows carry a decimal comma each', () => {
+    expect(delimiterOf('nombre;precio;nota\nA;1,50\nB;2,50\nC;3,50;hola')).toBe(';');
+  });
+
+  it('takes the separator most lines hold, outside quotes, a comma when none holds one', () => {
     expect(delimiterOf('proveedor;concepto;importe\nQA;Harina, 25 kg;18,50')).toBe(';');
     expect(delimiterOf('a\tb\tc\n1,5\t2\t3')).toBe('\t');
     expect(delimiterOf('"Harina; Aceite; Sal",importe\n1;2,3')).toBe(',');
