@@ -49,6 +49,11 @@ describe('AppointmentList', () => {
     expect(charge.attributes('aria-label')).toBe('Charge: 10:00 AM · Lucía Pérez');
   });
 
+  it.each([375, 360])('on a phone %i px wide keeps the time and the customer', async (windowPx) => {
+    layOutPhone(windowPx);
+    expect(columnHeaders((await setup()).wrapper)).toEqual(['Time', 'Customer']);
+  });
+
   it('on a phone keeps the time and the customer; the rest waits under the row, and a wider box adds the status', async () => {
     layOutPhone();
     const s = await setup();
