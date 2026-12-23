@@ -5,9 +5,9 @@ import { useCommand } from '@erplora/ui/sdk';
 import { toastError, toastInfo, toastSuccess, toastWarning } from '@erplora/ui/shell';
 import { type Ref, watch } from 'vue';
 
-import { bytesToBase64 } from '../../../../base/frontend/lib/data';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatDate } from '../../../invoice/frontend/lib/format';
+import { uploadContent } from '../lib/uploadContent';
 import type { BankStatement } from '../operations/bank';
 
 export function useStatementUpload(statements: Ref<readonly BankStatement[]>) {
@@ -40,8 +40,7 @@ export function useStatementUpload(statements: Ref<readonly BankStatement[]>) {
 
   async function upload(file: File): Promise<boolean> {
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const answer = await command.run({ name: file.name, content_base64: bytesToBase64(bytes) });
+      const answer = await command.run({ name: file.name, content_base64: await uploadContent(file, t) });
       if (answer.existing) {
         toastWarning(t('expense.bank.statementExisting'));
         return true;
