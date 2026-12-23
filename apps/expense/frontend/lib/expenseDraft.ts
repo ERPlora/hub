@@ -96,12 +96,14 @@ export function expectedTotal(draft: ExpenseDraft, money?: Money): number {
   return lines - (cents(draft.withholding_amount, money) ?? 0);
 }
 
-/** `draft` with `change`; with VAT lines, its total follows them until it is typed by hand. Without lines a total of 0 has not been typed. */
+/** `draft` with `change`; with VAT lines, its total follows them until it is typed by hand. Without lines a total of 0 has not been
+ *  typed. A sum below zero (a withholding the lines do not cover yet) is no amount for the field: it stays empty, still following. */
 export function withTotal(draft: ExpenseDraft, change: Partial<ExpenseDraft>, { locale, money }: { locale: string; money?: Money }): ExpenseDraft {
   const changed = { ...draft, ...change };
   const followed = follows(draft.total, draft.vat_breakdown.length ? expectedTotal(draft, money) : 0, money);
   if (change.total !== undefined || !followed || !changed.vat_breakdown.length) return changed;
-  return { ...changed, total: moneyFieldText(expectedTotal(changed, money), locale, money) };
+  const total = expectedTotal(changed, money);
+  return { ...changed, total: total < 0 ? '' : moneyFieldText(total, locale, money) };
 }
 
 export function totalMismatch(draft: ExpenseDraft, money?: Money): boolean {

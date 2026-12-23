@@ -109,6 +109,19 @@ describe('the total of a draft being typed', () => {
     expect(withTotal(withheldFirst, { vat_breakdown: [{ base: '150', rate: '21', tax: '31,50' }] }, ES).total).toBe('159,00');
   });
 
+  // «+» adds an empty line: with a withholding already typed the sum is below zero, which the field does not take.
+  it('is left empty while the lines do not cover the withholding, and follows them again once they do', () => {
+    const emptyLine = withTotal({ ...unread, withholding_amount: '22,50' }, { vat_breakdown: [{ base: '', rate: '21', tax: '' }] }, ES);
+    expect(emptyLine.total).toBe('');
+    expect(withTotal(unread, { vat_breakdown: [{ base: '', rate: '21', tax: '' }] }, ES).total).toBe('0,00');
+    expect(totalMismatch(emptyLine, MONEY)).toBe(false);
+    expect(withTotal(emptyLine, { vat_breakdown: [{ base: '150', rate: '21', tax: '31,50' }] }, ES).total).toBe('159,00');
+    const lined = withTotal(unread, { vat_breakdown: [{ base: '10', rate: '21', tax: '2,10' }] }, ES);
+    const withheld = withTotal(lined, { withholding_amount: '22,50' }, ES);
+    expect(withheld.total).toBe('');
+    expect(withTotal(withheld, { vat_breakdown: [{ base: '150', rate: '21', tax: '31,50' }] }, ES).total).toBe('159,00');
+  });
+
   it('keeps a total typed by hand, and the last one when every line is taken away', () => {
     const lined = withTotal(unread, { vat_breakdown: [{ base: '200', rate: '10', tax: '20,00' }] }, ES);
     const typed = withTotal(lined, { total: '230,00' }, ES);
