@@ -5,35 +5,21 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { cleanFloorRun, floorPlanOn, type RunTable, setUpFloorRun } from './floor-run-helpers';
+import { floorPlanOn, oneTableRun } from './floor-run-helpers';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
-import { checkAtEachSize, stamp, tillReady } from './sale-helpers';
+import { checkAtEachSize, tillReady } from './sale-helpers';
 import { ownerPage } from './service-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
-const RUN = stamp();
-const TAG = 'E2E PKT';
-const table: RunTable = { id: '', number: `${RUN}P`, check: '' };
+const { table, zoneId } = oneTableRun('E2E PKT', 'P');
 const TITLE = `Table ${table.number}`;
-let zoneId = '';
 const DESK = { width: 1280, height: 800 };
 const SIZES = FLEET_SIZES.map((size) => ({ ...size, label: `${size.width}x${size.height}` }));
 
 test.use({ locale: 'en-US' });
-
-test.beforeAll(async ({ browser }) => {
-  cleanFloorRun(TAG);
-  const { context } = await ownerPage(browser, '/table/floor-plan');
-  ({ zoneId } = await setUpFloorRun(context, { tag: TAG, stamp: RUN, tables: [table] }));
-  await context.close();
-});
-
-test.afterAll(() => {
-  cleanFloorRun(TAG);
-});
 
 /** The window on screen at each size: `title` still reads there. */
 async function windowAtEachSize(page: Page, name: string, title: Locator): Promise<void> {
@@ -49,7 +35,7 @@ test('SALE-F17: a table’s check parked as it comes keeps its title in «Open c
   const { context, page } = await ownerPage(browser, '/table/floor-plan', DESK);
   try {
     await saveSessionForTheSweep(context);
-    await floorPlanOn(page, zoneId);
+    await floorPlanOn(page, zoneId());
     await shown(page).locator(`[data-testid=table-floor-tile-${table.id}]`).click();
     await tillReady(page);
     await expect(shown(page).locator('[data-testid=pos-check-title]')).toHaveValue(TITLE);
