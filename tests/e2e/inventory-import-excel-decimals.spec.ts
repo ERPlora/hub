@@ -39,9 +39,8 @@ test('INVENTORY-F09: the first rows of an Excel say their prices with a comma in
     expect(await pointedDecimals(page, '[data-testid=inventory-import-preview]')).toEqual(['E2E Aceite de oliva 0.75 l']);
     for (const size of SIZES) {
       await page.setViewportSize(size);
-      const table = preview.locator('[data-testid=inventory-import-preview-table]');
-      await table.scrollIntoViewIfNeeded();
-      await expect(table).toBeVisible();
+      await cells.nth(2).scrollIntoViewIfNeeded();
+      await expect(cells.nth(2)).toBeInViewport();
       await capture(page, `INVENTORY-F09-excel-${size.width}x${size.height}`);
     }
     await preview.locator('[data-testid=inventory-import-preview-submit]').click();

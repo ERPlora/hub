@@ -75,7 +75,8 @@ async function stillOn(screen: string): Promise<void> {
 const pointedOn = async (screen: string, within?: string): Promise<string[]> =>
   (await withinTime(`reading ${screen}`, pointedDecimals(page, within), STEP_MS)).map((text) => `${screen} «${text}»`);
 
-/** The same behind each tab inside the screen on view (the bar below opens other screens), with the page's writes refused: a choice that saves saves nothing. */
+/** The same behind each tab inside the screen on view (the bar below opens other screens), with the page's writes
+ *  refused: a choice that saves saves nothing. */
 async function pointedInTabs(screen: string): Promise<string[]> {
   const tabs = shown(page).locator('ion-content ion-segment-button:not(.segment-button-checked, .segment-button-disabled):visible');
   const names = await tabs.evaluateAll((all) => all.map((tab) => tab.getAttribute('data-testid')).filter((name) => name !== null));
