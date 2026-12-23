@@ -14,6 +14,7 @@ And it says what the call does, never how the assistant is to use it: ``base.api
 person for its id», «Not an assistant tool») gives its route in ``api.py`` one of its own.
 """
 
+import json
 import re
 
 import pytest
@@ -31,6 +32,8 @@ API_VALUE = re.compile(r"«[^»]*»")
 #: A documented flow's code (``CASH_REGISTER-F08``) or an issue of a repository (``hub#1208``), this one or another.
 INTERNAL_CODE = re.compile(r"\b[A-Z][A-Z0-9_]*-F\d+\b|\b[A-Za-z][\w.-]*#\d+\b")
 
+#: The name of a schema, where the document refers to it.
+SCHEMA_REF = re.compile(r'#/components/schemas/([^"]+)')
 #: An order on how to word the answer: «say so, never that it printed». «As the screens say it» is none.
 TOLD_TO_SAY = r"(?:^|[.,:;—] (?:then )?)say (?:so|it|the|that|its|which|both)\b"
 #: What only makes sense said to the assistant: the model itself («you», «No tool of yours…») and what it is to ask the
@@ -108,9 +111,41 @@ def test_a_call_whose_operation_instructs_the_assistant_says_what_it_does():
     assert told.endswith("No tool of yours sends an email: the person sends it."), "the assistant keeps its own"
 
 
-def test_no_field_of_the_api_tells_how_to_say_it():
-    told = [(where, text) for where, text in documented() if re.search(TOLD_TO_SAY, text, re.IGNORECASE)]
+def schemas_under(node: object, schemas: dict) -> set[str]:
+    """The names of the schemas ``node`` uses, and of the ones those use."""
+    found, pending = set(), set(SCHEMA_REF.findall(json.dumps(node)))
+    while pending:
+        name = pending.pop()
+        if name not in found:
+            found.add(name)
+            pending |= set(SCHEMA_REF.findall(json.dumps(schemas[name])))
+    return found
+
+
+def answered() -> list[tuple[str, str]]:
+    """``(where, text)`` of every description of the data a call answers with and no call takes.
+
+    What a call takes is told to the assistant too, with each tool, and may say how it is to use it («then say which
+    one you took»); what a call answers with never reaches it, so an order there only reads wrong to an integrator.
+    """
+    whole = api.get_openapi_schema()
+    schemas = whole["components"]["schemas"]
+    calls = [call for path in whole["paths"].values() for call in path.values()]
+    taken = schemas_under([(call.get("parameters"), call.get("requestBody")) for call in calls], schemas)
+    given = schemas_under([call["responses"] for call in calls], schemas) - taken
+    return [found for name in sorted(given) for found in descriptions(schemas[name], name)]
+
+
+def test_no_datum_a_call_answers_with_tells_how_to_say_it():
+    read = answered()
+    assert "printing.PrinterTestOut/properties/waits_for_device" in dict(read), "the scan is blind"
+    told = [(where, text) for where, text in read if re.search(TOLD_TO_SAY, text, re.IGNORECASE)]
     assert told == []
+
+
+def test_a_datum_the_assistant_reads_keeps_what_it_is_told():
+    product = api.get_openapi_schema()["components"]["schemas"]["inventory.ProductRefIn"]["properties"]["product"]
+    assert product["description"].endswith("then say which one you took.")
 
 
 @pytest.mark.parametrize(
