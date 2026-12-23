@@ -182,7 +182,7 @@ cambios: así el negocio se queda con los de fábrica.
 | Vacío | «Sin sesiones de caja.», «Sin movimientos en esta sesión.», «Sin arqueos en esta sesión.», «Todavía no hay sesiones cerradas.». |
 | Error | El aviso con «Reintentar»; un rechazo de una acción sale dentro de su ventana, junto a su campo. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
-| App inactiva | «Caja no está activa en este negocio.» en lugar de la lista. |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26) en lugar de la pantalla. |
 | Sin permiso | No aparece lo que no puede hacer («Abrir sesión», «Movimiento», «Arqueo», «Cerrar», «Guardar»); si llega por otra puerta, «No tienes permiso». |
 
 ## Cambios sin guardar en Android

@@ -286,7 +286,7 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Error | El aviso con «Reintentar»; un rechazo de una acción sale dentro de su hoja o ventana, junto a su campo. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. Sale en cuanto el dispositivo se queda sin red o se corta la conexión en vivo; en **Vender**, encima de la rejilla de artículos. |
 | Sin conexión (Vender) | Lo que se toca y no llega al servidor (un artículo, «Cobrar» con la comanda por enviar, un cambio de la cuenta) no hace nada y lo dice: «No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.». Al volver la conexión, la cuenta sigue como estaba. |
-| App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
+| App inactiva (`app_inactive`) | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer: sin permiso para cobrar, el pie de la cuenta no tiene «Cobrar» ni sus líneas se marcan para cobrarlas aparte, y la cuenta se monta, se envía a cocina y se aparca para que la cobre otra persona; si su rol cambia con **Vender** abierto, «Cobrar» se va al momento. Si llega por otra puerta, o la ventana de cobro ya estaba abierta cuando cambió su rol, el aviso nombra el permiso con lo que dice su interruptor en el rol, «No tienes permiso para «Cobrar».», sin «Reintentar», y se va en cuanto se lo devuelven. Lo que un responsable puede aprobar con su PIN (anular y devolver una venta, anular una línea enviada, eliminar una cuenta con algo pedido, el precio libre y los descuentos por encima del máximo) sí aparece y, al pulsarlo, pide «Hace falta una aprobación». |
 
 ## Cambios sin guardar en Android

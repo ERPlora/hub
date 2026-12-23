@@ -178,7 +178,7 @@ empleado (con el PIN de un responsable). Un campo se abre, como un grupo, en su 
 | Vacío | «Sin clientes.» (o «Sin resultados» si hay búsqueda o filtro); «Sin grupos.», «Sin etiquetas.», «Sin campos personalizados.», «Sin actividad registrada.» |
 | Error | El motivo con «Reintentar»; lo tecleado se conserva. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 | Ficha que ya no está | «Este cliente ya no está disponible.» (eliminada, unida a otra o con los datos borrados en otro sitio). La que se elimina o se borra desde la propia ficha vuelve a la lista sin este aviso. |
 

@@ -206,7 +206,7 @@ suya.
 | Vacío | El texto de su pantalla, con **+** si puede anotar. |
 | Error | El aviso con «Reintentar»; un rechazo de una acción sale dentro de su ventana, junto a su campo. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
-| App inactiva | «Propinas no está activa en este negocio.»; la hoja **Cobro** no pinta el paso. |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26); la hoja **Cobro** no pinta el paso. |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
 ## Flujos

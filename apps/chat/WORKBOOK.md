@@ -257,8 +257,8 @@ correos». Con la baja puesta no sale.
 
 | Pantalla | Cargando | Vacía | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
-| Conversaciones | indicador | «Todavía no hay ninguna conversación.»; con búsqueda o filtros, «Ninguna conversación coincide.» | el motivo + **Reintentar**; en la ventana, el motivo dentro de ella; un mensaje que no sale, el motivo encima del cuadro con lo escrito y sus archivos conservados | «No tienes permiso» / «Esta app no está activa en este negocio» |
-| Ajustes | indicador | — | el motivo + **Reintentar**; al guardar, el motivo encima de **Guardar** | «No tienes permiso» / «Esta app no está activa en este negocio» |
+| Conversaciones | indicador | «Todavía no hay ninguna conversación.»; con búsqueda o filtros, «Ninguna conversación coincide.» | el motivo + **Reintentar**; en la ventana, el motivo dentro de ella; un mensaje que no sale, el motivo encima del cuadro con lo escrito y sus archivos conservados | «No tienes permiso» / «Esta app no está disponible en este negocio» (BASE-F26) |
+| Ajustes | indicador | — | el motivo + **Reintentar**; al guardar, el motivo encima de **Guardar** | «No tienes permiso» / «Esta app no está disponible en este negocio» (BASE-F26) |
 | Página del chat | un indicador mientras llega la conversación | «¿En qué podemos ayudarte?» | un mensaje que no sale: encima del cuadro, el motivo, con lo escrito y sus archivos conservados; la conversación que no carga: el motivo + **Reintentar**; una conversación bloqueada: «No puedes escribir en este chat.» encima del cuadro, sin poder enviar | chat cerrado: «El chat de <negocio> no está disponible»; con la app apagada, la página no existe |
 
 ## Flujos

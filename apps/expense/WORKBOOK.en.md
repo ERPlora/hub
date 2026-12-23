@@ -172,7 +172,7 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:2cadcaaa663f -->
+<!-- from WORKBOOK.md sha256:897c24840b7c -->
 
 | State | What the person sees |
 |---|---|
@@ -184,7 +184,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
 | No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review" and in the list carries the mark "No invoice data". |
 | Another currency | The document is in a currency other than the business's: the review says "This document is in USD" (its own) and "Write its amounts in EUR: what your bank charged." (the business's). The reading leaves its amounts empty and the expense stays "To review". |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
 ## Flows

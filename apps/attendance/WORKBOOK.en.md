@@ -118,7 +118,7 @@ current location") and "Flag for review after (hours)". Only a manager or an adm
 it; an employee, by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:c170576e5a97 -->
+<!-- from WORKBOOK.md sha256:727517905d32 -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
@@ -129,7 +129,7 @@ it; an employee, by its address, "No access" (BASE-F118).
 | Home "Clocked in now" panel | a grey bar where the number goes | "0" if nobody is in | "Unavailable" on the panel; the others carry on |
 
 On all three pages: "Reconnecting…" while the live connection recovers (what is painted stays), "This
-app is not active in this business" if it is turned off and "You do not have permission" if the role
+app is not available in this business" (BASE-F26) if it is turned off and "You do not have permission" if the role
 does not reach.
 
 ## Unsaved changes on Android

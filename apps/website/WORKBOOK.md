@@ -174,7 +174,7 @@ el navegador no pide ninguno de los dos, como un buscador; lo que escribe el pro
 | Guardando | «Guardando…»; luego «Todos los cambios guardados», o «Cambios sin guardar» mientras hay cambios. |
 | Vacío | Sin Inventario ni Servicios activos, Catálogo dice «Activa Inventario o Servicios para mostrar aquí tus productos o servicios.»; la galería sin fotos, «Aún no hay fotos: añade la primera. Se muestran en este orden.»; sin enlace de Google, «Pega el enlace para mostrar tu valoración y tus reseñas de Google.» |
 | Error | Al cargar: «No se pudo cargar la página web» con el motivo. Al guardar: «No se pudo guardar la página web» y el mensaje bajo cada campo, sin perder lo escrito. Al publicar o desconectar: un aviso. La vista previa que no llega: «No se pudo cargar la página web» con **Recargar la vista previa**. Un catálogo cuyas categorías no se pueden leer: «No se pudieron cargar las categorías» bajo el selector. |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | Sin permiso de ver: «Solo el propietario o un administrador pueden cambiar la página web.» Con el de ver (responsable): el estado, **Compartir y QR**, **QR del catálogo** si la página lo muestra y ese mismo aviso, sin editor. |
 
 ## Flujos
