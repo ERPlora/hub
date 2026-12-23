@@ -67,14 +67,17 @@ describe('draftSave', () => {
     expect([s.it.error.value, s.calls('save')]).toEqual([TOO_HEAVY, []]);
   });
 
-  it('says the draft is kept again, without the refusal, once the heavy file is taken off', async () => {
-    const s = await replyDraft({}, draftOut());
+  it.each([
+    ['says the draft is kept again', draftOut(), 'saved'],
+    ['says nothing of a draft never kept', null, undefined],
+  ])('%s, without the refusal, once the heavy file is taken off', async (_case, start, state) => {
+    const s = await replyDraft({}, start);
     s.it.addFiles([picked('planos.pdf', 27_298_820)]);
     await wait(2100);
     await s.it.send();
     s.it.removeFile(s.it.files.value[0].key);
     await wait(10);
-    expect([s.it.state.value, s.it.error.value, s.calls('save').length]).toEqual(['saved', '', 0]);
+    expect([s.it.state.value, s.it.error.value, s.calls('save').length]).toEqual([state, '', 0]);
   });
 
   it('still says the save failed when the draft kept is another one, even with nothing left unsaved', async () => {
