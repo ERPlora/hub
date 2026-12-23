@@ -24,11 +24,10 @@ import {
   useRecordWindow,
   useServerTable,
 } from '@erplora/ui/components';
-import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonSpinner } from '@ionic/vue';
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
 
 import ListConfirm, { type ListAction } from '../components/ListConfirm.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -39,20 +38,21 @@ import { formatMoney, formatQuantity, listMoney, perUnitPrice, useBusinessMoney 
 import { taxBasisLabel } from '../lib/rules';
 import type { Kind } from '../operations/fields';
 import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
+import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const KINDS: readonly Kind[] = ['product', 'service'];
 
 const props = defineProps<{ id: string }>();
 
 const session = useSession();
-const router = useRouter();
 const t = useT();
 const locale = useLocale();
 const canManage = computed(() => session.can('pricing.manage'));
 
 // The list
 const { data: list, status: listStatus, error: listError } = useLive('pricing.price_list.get', () => ({ id: props.id }));
-const missing = computed(() => listError.value?.code === 'pricing.price_list_not_found' || listError.value?.code === 'not_found');
+/** The list is gone: its own read and the read of its prices both say so. */
+const listGone = (failure: ApiError | null): boolean => failure?.code === 'pricing.price_list_not_found' || failure?.code === 'not_found';
 const money = computed(() => listMoney(list.value?.currency));
 const business = useBusinessMoney();
 
@@ -120,6 +120,9 @@ const actions = computed<DataTableAction<PriceItemOut>[]>(() => [
 // Forms, confirmations and actions
 const listFormOpen = ref(false);
 const confirmAction = ref<ListAction | null>(null);
+const { removingHere, backToList } = useRemovedPage('/pricing/lists', () => props.id, () => confirmAction.value === 'delete');
+/** Deleted elsewhere or never there; deleted here, it is this page's own deletion and the page goes back without it. */
+const missing = computed(() => listGone(listError.value) && !removingHere.value);
 const activate = useCommand('pricing.price_list.activate');
 
 const client = useLiveClient();
@@ -315,7 +318,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           :sort-dir="table.dir.value"
           :entity-label="{ one: $t('pricing.items.entity.one'), many: $t('pricing.items.entity.many') }"
           :loading="status === 'loading'"
-          :error="status === 'error' && !blocked ? $t('pricing.items.loadError') : undefined"
+          :error="status === 'error' && !blocked && !listGone(error) ? $t('pricing.items.loadError') : undefined"
           :addable="canChangePrices"
           :row-clickable="canChangePrices"
           :actions="actions"
@@ -353,7 +356,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
       <ListConfirm
         v-model:action="confirmAction"
         :list="list ?? null"
-        @deleted="router.replace('/pricing/lists')"
+        @deleted="backToList"
       />
       <PriceItemFormModal
         v-model:open="itemFormOpen"
