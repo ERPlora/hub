@@ -269,14 +269,13 @@ def _keep_error(delivery: EventDelivery, error: Exception) -> None:
     apart, read later in the language of whoever looks at Failed events; anything else keeps its class and its text,
     the technical detail of what broke."""
     if not isinstance(error, OperationError):
-        delivery.last_error, delivery.last_error_params = f"{type(error).__name__}: {error}", {}
+        kept, params = f"{type(error).__name__}: {error}", {}
     elif isinstance(error.message, Interpolated):
         with translation.override(None):
-            delivery.last_error, delivery.last_error_params = str(error.message.template), error.message.params
+            kept, params = str(error.message.template), error.message.params
     else:
-        with translation.override(None):
-            delivery.last_error, delivery.last_error_params = str(error.message), {}
-    delivery.last_error = delivery.last_error[:LAST_ERROR_MAX_LENGTH]
+        kept, params = str(error), {}
+    delivery.last_error, delivery.last_error_params = kept[:LAST_ERROR_MAX_LENGTH], params
 
 
 def _hand_over(

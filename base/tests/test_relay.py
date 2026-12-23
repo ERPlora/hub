@@ -669,6 +669,26 @@ def test_a_refusal_with_data_keeps_its_words_and_its_data_apart_whatever_languag
 
 
 @HUB_DB
+def test_delivered_at_last_a_delivery_keeps_no_error_nor_its_data(one_delivery):
+    _event, now = one_delivery
+    refused = deliver_once(Conflict(Interpolated("Sale %(number)s.", number="1"), code="invoice.sale_not_invoiced"), now)
+    later = refused.next_attempt_at
+
+    relay_runs.relay_deliver_next(
+        later,
+        deliver=lambda app_label, event: None,
+        listeners=lambda _: [],
+        carried=relay.carried,
+        max_depth=relay.MAX_EVENT_DEPTH,
+        max_attempts=relay.MAX_ATTEMPTS,
+        backoff=relay.backoff,
+    )
+
+    refused.refresh_from_db()
+    assert (refused.status, refused.last_error, refused.last_error_params) == ("delivered", "", {})
+
+
+@HUB_DB
 def test_a_refusal_without_data_and_a_crash_keep_no_data(one_delivery):
     _event, now = one_delivery
 
