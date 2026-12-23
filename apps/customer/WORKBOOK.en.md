@@ -411,7 +411,7 @@ notifies again.
 Involved: SERVICE-F29, CUSTOMER-F33 (the deleted card can come back as it was)
 
 ### CUSTOMER-F08 Import cards from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:3b994487d53d -->
+<!-- from WORKBOOK.md sha256:c7f491f27f04 -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customers
@@ -423,9 +423,9 @@ Steps:
    such as "Nombre" or "Teléfono". A file exported from Customers can be imported again as it is.
 3. While it works, "Importing…" shows. When it ends, a summary such as "Import: 120 rows — 118
    created, 2 skipped." with each skipped row and its reason, which begins with the column it
-   speaks of ("Name: This field is required."; the same with an email or a phone that are not valid), and
-   those with something to review ("Country not recognised: imported without country, check it on the
-   card.").
+   speaks of ("Name: This field is required."; the same with an email or a phone that are not valid), and,
+   of the created ones, those with something to review ("Country not recognised: imported without country,
+   check it on the card."). A skipped row shows once, with its reason, and never under "To review".
 In: the file, which the screen sends in blocks of 50 rows. Headers it understands: `name`/"Nombre",
 `email`/"Email"/"correo", `phone`/"Teléfono"/"tel", `tax_id`/"NIF"/"CIF", `company_name`/"Empresa",
 `address`/"Dirección", `city`/"Ciudad", `postal_code`/"CP"/"Código postal", `country`/"País",

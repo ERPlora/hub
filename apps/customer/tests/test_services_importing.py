@@ -5,7 +5,7 @@ from django.utils import timezone
 from apps.customer import events
 from apps.customer.models import Customer
 from apps.customer.schemas.importing import ImportIn
-from apps.customer.services.importing import ALREADY_IMPORTED
+from apps.customer.services.importing import ALREADY_IMPORTED, COUNTRY_IMPORTED_EMPTY
 
 from .conftest import HUB_DB, clear_outbox, outbox, run
 
@@ -172,3 +172,27 @@ def test_importing_the_same_file_again_creates_nothing_new():
         ImportIn(rows=[{"name": "Lucía", "phone": "600111222"}]),
     )
     assert (third.created, third.skipped) == (1, 0)
+
+
+def test_a_skipped_row_has_nothing_to_review_even_with_a_country_it_cannot_read():
+    """Only a created card has something to review: a skipped row only says why it was skipped."""
+    row = {"name": "Andrés Gil", "phone": "655 66 77 88", "email": "andres@example.com"}
+    first = run(
+        "customer.customer.import", ImportIn(rows=[{**row, "country": "Narnia"}])
+    )
+    assert first.rows[0].warnings == {"country": str(COUNTRY_IMPORTED_EMPTY)}
+    again = run(
+        "customer.customer.import",
+        ImportIn(
+            rows=[
+                {**row, "country": "Narnia"},
+                {"name": "", "email": "nobody@example.com", "country": "Narnia"},
+            ]
+        ),
+    )
+    assert (again.created, again.skipped) == (0, 2)
+    assert [(row.errors.keys(), row.warnings) for row in again.rows] == [
+        ({"name"}, {}),
+        ({"name"}, {}),
+    ]
+    assert again.rows[0].errors == {"name": str(ALREADY_IMPORTED)}
