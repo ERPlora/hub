@@ -174,7 +174,7 @@ employee (with a manager's PIN). A field opens, as a group does, in its window w
 link**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:ef47b29a8c38 -->
+<!-- from WORKBOOK.md sha256:f9b5dd602658 -->
 
 | State | What the person sees |
 |---|---|
@@ -182,7 +182,7 @@ link**.
 | Empty | "No customers." (or "No results" if there is a search or a filter); "No groups.", "No tags.", "No custom fields.", "No activity recorded." |
 | Error | The reason with "Retry"; what was typed is kept. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if they come in by another door, "You do not have permission". |
 | Card that is no longer there | "This customer is no longer available." (deleted, merged into another or with its data erased elsewhere). The one deleted or erased from the card itself goes back to the list without this notice. |
 

@@ -277,7 +277,7 @@ Menu **Tables → Settings**: "Ask for the guests when seating a table", "Amber 
 administrator).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:0356f21a2484 -->
+<!-- from WORKBOOK.md sha256:69d5c27def83 -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
@@ -288,7 +288,7 @@ administrator).
 | Settings | "Loading…" | — | Per field (422) and above the form |
 
 In all of them: "Reconnecting…" while the live connection is recovered (what is drawn stays), "This app
-is not active in this business" and "You do not have permission".
+is not available in this business" (BASE-F26) and "You do not have permission".
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:8bbcfe6718c8 -->

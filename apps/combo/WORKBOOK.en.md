@@ -156,7 +156,7 @@ website's bar and footer from edge to edge, with its links (also those of its se
 side menu nor app bar: only the menus.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:572bdb5a50b9 -->
+<!-- from WORKBOOK.md sha256:b7e21e05cbe5 -->
 
 | State | What the person sees |
 |---|---|
@@ -165,7 +165,7 @@ side menu nor app bar: only the menus.
 | Error | The table's notice with "Retry"; "The courses of this menu could not be loaded." in the builder. The refusal of a form shows inside the form, without losing what was typed; that of a choice, inside its course. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | No longer exists | If the menu is withdrawn while its builder is open (here or on another device), the builder empties and says "This menu no longer exists" ("It has been withdrawn, perhaps from another device."); the top bar's back arrow goes back to Menus. |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
 | Menus page | Loading: "Loading the menus…". With no menu published: "This page does not exist", as an address the business does not have. With menus published but none on sale now: "No menu is on sale right now.". If they cannot be read: "The menus could not be loaded.", with the reason and "Retry". |
 

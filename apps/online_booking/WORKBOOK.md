@@ -145,7 +145,7 @@ política de cancelación de Citas vale igual cuando el equipo prueba aquí el e
 | Vacío | «Aún no hay reservas online.»; con filtros, «Ninguna reserva coincide con la búsqueda.»; en Ajustes sin servicios, «Todavía no hay servicios. Dalos de alta en Servicios.»; en la página de reservas sin nada que reservar online, solo «Este negocio no tiene nada para reservar online ahora mismo.», sin formulario. |
 | Error | El aviso de la tabla con «Reintentar»; el rechazo de una acción de fila, en su confirmación o en un aviso que flota, sin mover la tabla; un rechazo de Ajustes, debajo de su campo, sin perder lo tecleado; en la página de reservas, «No se pudo cargar la página» con el motivo («Este negocio no acepta reservas online ahora mismo.»), y el rechazo de una reserva encima de **Reservar** y debajo de su campo. En el enlace personal, el motivo de la carga con «Reintentar» si puede repetirse, y el de anular o cambiar la hora dentro de su confirmación. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
 Fechas y horas salen en el reloj del negocio y con el formato del idioma de quien mira.

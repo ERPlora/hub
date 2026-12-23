@@ -156,6 +156,21 @@ describe('ExportPanel', () => {
     expect(m.wrapper.text()).not.toContain('Choose at least one app.');
   });
 
+  it('«Select all» leaves unticked the data that does not travel, and paints no empty card for it', async () => {
+    const m = await panel((url) => (url.includes('/datasets') ? Response.json({ apps: [...APPS, ATTENDANCE] }) : Response.json(FILE)));
+    await m.wrapper.get('[data-testid="export-select-all"]').trigger('click');
+    await settle();
+    for (const app of ['attendance', 'kitchen']) {
+      expect([box(m, `export-app-${app}`).checked, box(m, `export-data-${app}`).checked, box(m, `export-data-${app}`).disabled], app).toEqual([
+        true,
+        false,
+        true,
+      ]);
+    }
+    const cards = m.wrapper.findAll('[data-testid^="export-tables-"]').map((card) => card.attributes('data-testid'));
+    expect(cards).toEqual(['export-tables-inventory', 'export-tables-customer']);
+  });
+
   it('cannot export without a name, and says so', async () => {
     const m = await panel();
     m.wrapper.get('[data-testid="export-name"]').element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: '  ' } }));

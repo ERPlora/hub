@@ -206,7 +206,7 @@ tendered exceeds the total. With a tip set, "+ <tip> tip" shows below the big am
 row is that of the payment being taken, and each payment taken says its own.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:16a45fbb24f4 -->
+<!-- from WORKBOOK.md sha256:ea1939d01fd8 -->
 
 | State | What the person sees |
 |---|---|
@@ -214,7 +214,7 @@ row is that of the payment being taken, and each payment taken says its own.
 | Empty | Its screen's text, with **+** if they can record. |
 | Error | The notice with "Retry"; the refusal of an action shows inside its window, next to its field. |
 | Reconnecting | What is drawn stays; a strip warns "Reconnecting…" until the connection is back. |
-| App inactive | "Tips is not active in this business."; the **Charge** sheet does not paint the step. |
+| App inactive | "This app is not available in this business" (BASE-F26); the **Charge** sheet does not paint the step. |
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |
 
 ## Flows

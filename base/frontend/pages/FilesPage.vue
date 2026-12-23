@@ -29,6 +29,7 @@ import {
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import FileOpenActions from '../components/FileOpenActions.vue';
 import FilePreview from '../components/FilePreview.vue';
 import FileTree from '../components/FileTree.vue';
 import NameModal from '../components/NameModal.vue';
@@ -231,18 +232,20 @@ function act(action: (entry: Entry) => void | Promise<void>): void {
 // ── Open and download ──
 const previewing = ref<FileItem | null>(null);
 const previewOpen = ref(false);
+/** What the app of the open folder calls going to a file's record. */
+const recordLabel = computed(() => listing.value?.app_folders?.find((shown) => shown.app === listing.value?.app)?.opens ?? '');
 
 function openEntry(entry: Entry): void {
   if (entry.folder) {
     openFolder(entry.path);
     return;
   }
-  if (entry.file?.opens) {
-    void router.push(entry.file.opens);
-    return;
-  }
   previewing.value = entry.file ?? null;
   previewOpen.value = true;
+}
+
+function openRecord(entry: Entry): void {
+  if (entry.file?.opens) void router.push(entry.file.opens);
 }
 
 async function download(item: FileItem): Promise<void> {
@@ -763,32 +766,13 @@ async function askDelete(entry: Entry): Promise<void> {
         v-if="menuFor"
         lines="none"
       >
-        <template v-if="!menuFor.folder && menuFor.file">
-          <ion-item
-            button
-            :detail="false"
-            data-testid="files-action-open"
-            @click="act(openEntry)"
-          >
-            <HubIcon
-              slot="start"
-              name="ion:open-outline"
-            />
-            <ion-label>{{ t('base.files.actions.open') }}</ion-label>
-          </ion-item>
-          <ion-item
-            button
-            :detail="false"
-            data-testid="files-action-download"
-            @click="act((entry) => entry.file && download(entry.file))"
-          >
-            <HubIcon
-              slot="start"
-              name="ion:download-outline"
-            />
-            <ion-label>{{ t('base.files.actions.download') }}</ion-label>
-          </ion-item>
-        </template>
+        <FileOpenActions
+          v-if="!menuFor.folder && menuFor.file"
+          :record="menuFor.file.opens ? recordLabel : ''"
+          @open="act(openEntry)"
+          @download="act((entry) => entry.file && download(entry.file))"
+          @record="act(openRecord)"
+        />
         <ion-item
           v-if="can.upload"
           button

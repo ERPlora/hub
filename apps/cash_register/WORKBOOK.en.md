@@ -177,7 +177,7 @@ settings.". Saved: "Settings saved.".
 changes: that way the business keeps the default ones.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:c9c50b4c59b8 -->
+<!-- from WORKBOOK.md sha256:439441876b2d -->
 
 | State | What the person sees |
 |---|---|
@@ -185,7 +185,7 @@ changes: that way the business keeps the default ones.
 | Empty | "No cash sessions.", "No movements in this session.", "No counts in this session.", "No closed sessions yet.". |
 | Error | The notice with "Retry"; the refusal of an action shows inside its window, next to its field. |
 | Reconnecting | What is drawn stays; a strip warns "Reconnecting…" until the connection is back. |
-| App inactive | "Cash register is not active in this business." instead of the list. |
+| App inactive | "This app is not available in this business" (BASE-F26) instead of the screen. |
 | No permission | What they cannot do does not show ("Open session", "Movement", "Count", "Close", "Save"); if they get there another way, "You do not have permission". |
 
 ## Unsaved changes on Android
@@ -406,7 +406,7 @@ If it fails: nothing of its own.
 Involved: CASH_REGISTER-F09
 
 ### CASH_REGISTER-F08 Review what is still pending before closing
-<!-- from WORKBOOK.md sha256:cb57636e7fc2 -->
+<!-- from WORKBOOK.md sha256:a9824419fa02 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator
@@ -416,7 +416,9 @@ Steps:
 2. If something is left, "Shift review" shows each pending thing: "Open checks: N" and their titles
    (Sales), "Kitchen tickets not served: N" and their tables or numbers (Kitchen: to prepare, being
    prepared or ready to serve) and "Prints not out yet: N" and their uses ("Receipts", "Kitchen", "Bar",
-   "Labels"; Printing: what waits in the queue and what failed). With nothing pending nothing shows.
+   "Labels"; Printing: what waits in the queue and what failed). The number counts them all, however many
+   there are, and the first 20 are named; it changes by itself while the window is open. With nothing
+   pending nothing shows.
 3. The first "Close session" does not close: it warns "The shift will be closed anyway. Press again to
    confirm." and the button becomes "Close anyway".
 4. The second click closes the session.
@@ -784,11 +786,13 @@ All of them can be followed live.
 | Count registered | Registering a count | The session, the type and the total | `cash_register.count.added` |
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:cbf390af8ff6 -->
+<!-- from WORKBOOK.md sha256:2b4a9d53958f -->
 
 To nothing: it needs nobody's notices. It reads the lines of Sales from Sales, its requirement, at the
 moment they are looked at; the screens refresh with `sale.sale.completed`, `sale.sale.voided` and
 `sale.sale.refunded`, and the movements also with `sale.sale.invoiced` (the document issued after the charge).
+The shift review refreshes with what changes Sales' open checks, Kitchen's tickets and Printing's queue
+(`PENDING_EVENTS` in `events.py`).
 
 ### What it needs from other apps
 <!-- from WORKBOOK.md sha256:ab993ccacdef -->

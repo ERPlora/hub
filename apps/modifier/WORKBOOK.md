@@ -137,7 +137,7 @@ no existe.» y deja la lista.
 | Vacío | «Todavía no hay grupos de suplementos.» (o «Sin resultados» con búsqueda o filtro), con «Nuevo grupo» si puede crear; en la hoja, el de sus opciones. |
 | Error | El aviso de la tabla con «Reintentar»; un rechazo de un formulario sale dentro de él, junto a su campo; si el formulario del grupo no puede leer las categorías y los productos, lo dice bajo «Se aplica a». |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
-| App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
+| App inactiva (`app_inactive`) | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
 ## Cambios sin guardar en Android

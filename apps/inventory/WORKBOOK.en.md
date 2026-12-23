@@ -302,7 +302,7 @@ they type its address, they see "No access" (BASE-F118). Loading: "Loading setti
 settings could not be loaded." with "Retry", never the factory values as if they were the business's.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:d89cd0a8f12d -->
+<!-- from WORKBOOK.md sha256:9ec644f192ad -->
 
 | State | What the person sees |
 |---|---|
@@ -310,7 +310,7 @@ settings could not be loaded." with "Retry", never the factory values as if they
 | Empty | Products: "No products"; Movements: "No movements yet. They appear when you use Receive stock or Count stock on a product in Products, and with every sale."; Categories: "No categories."; Dashboard: "No products in low stock.". With a search or filters with no result, the table says that nothing matches. |
 | Error | Dashboard: "Inventory metrics could not be loaded."; Settings: "The settings could not be loaded."; the tables, their notice with "Retry". A refusal of an action shows in its window, next to its field, or in a notice that floats, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…" until the connection comes back. |
-| App inactive | "This app is not active in this business" instead of the figures and the table. |
+| App inactive | "This app is not available in this business" (BASE-F26) instead of the screen. |
 | No permission | What it cannot do does not appear (neither **+**, nor import or export, nor the stock actions, nor the switch: "Yes"/"No"); Settings does not show and its address says "No access" (BASE-F118); if it loses the permission with Settings open, the fields lock with "You do not have permission to change these settings. Ask an administrator if you need it.". |
 
 ## Unsaved changes on Android
@@ -815,17 +815,18 @@ silent success nor a movement. Everything shows inside the window. A field's rea
 Involved: none
 
 ### INVENTORY-F16 Look up the history of movements
-<!-- from WORKBOOK.md sha256:cc877ffda530 -->
+<!-- from WORKBOOK.md sha256:f599684a0070 -->
 Status: done
 Actor: administrator, manager, employee, cashier
 Screen: Movements
 Steps:
 1. Open Inventory's **Movements** tab: the most recent first.
 2. Search by product, SKU or reference, or type the number of a ticket, an invoice or a sale: that sale
-   shows and, if it was voided, its void.
+   shows and, if it was voided, its void. The number of a sales order brings up its outgoing movements.
 3. Filter by Type or by Reference; sort by Date, Quantity or Balance.
 4. In a sale, the Reference is the number of its ticket or invoice (or, without Invoicing, the sale's
-   number). On a tablet, tapping a cut-off reference unfolds it.
+   number). In a delivered sales order, the order's number and its invoice's: "P-2026-0001 ·
+   FACT-2026-000004". On a tablet, tapping a cut-off reference unfolds it.
 In: the ledger of movements; the number of each sale and that of its ticket or invoice, which Inventory
 notes down from Sales when the sale lowers the stock, only to show them and search them.
 Out: nothing: it is read-only and no movement is edited or deleted. Each movement also keeps who made

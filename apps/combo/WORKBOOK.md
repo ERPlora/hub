@@ -165,7 +165,7 @@ barra de la app: solo los menús.
 | Error | El aviso de la tabla con «Reintentar»; «No se han podido cargar los platos de este menú.» en el constructor. El rechazo de un formulario sale dentro del formulario, sin perder lo tecleado; el de una elección, dentro de su plato. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | Ya no existe | Si el menú se retira mientras su constructor está abierto (aquí o en otro dispositivo), el constructor se vacía y dice «Este menú ya no existe» («Se ha retirado, quizá desde otro dispositivo.»); la flecha atrás de la barra vuelve a Menús. |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 | Página de los menús | Cargando: «Cargando los menús…». Sin ningún menú publicado: «Esta página no existe», como una dirección que el negocio no tiene. Con menús publicados pero ninguno a la venta ahora: «Ahora mismo no hay ningún menú a la venta.». Si no se pueden leer: «No se han podido cargar los menús.», con el motivo y «Reintentar». |
 

@@ -143,7 +143,7 @@ both come back if the next try is refused too. A refusal that names no field goe
 cancellation policy of Appointments applies the same when the team tries a booking's link here.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:57e4fe962646 -->
+<!-- from WORKBOOK.md sha256:0350a106b335 -->
 
 | State | What the person sees |
 |---|---|
@@ -151,7 +151,7 @@ cancellation policy of Appointments applies the same when the team tries a booki
 | Empty | "No online bookings yet."; with filters, "No booking matches the search."; in Settings without services, "No services yet. Add them in Services."; on the booking page with nothing to book online, only "This business has nothing to book online right now.", without the form. |
 | Error | The table's notice with "Retry"; the refusal of a row action, in its confirmation or in a notice that floats, without moving the table; a refusal in Settings, under its field, without losing what was typed; on the booking page, "The page could not be loaded" with the reason ("This business does not take online bookings right now."), and a booking's refusal above **Book** and under its field. On the personal link, the loading reason with "Retry" when it can be repeated, and a cancellation or time-change refusal inside its confirmation. |
 | Reconnecting | What is drawn stays; a strip warns "Reconnecting…". |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if they get there another way, "You do not have permission". |
 
 Dates and times show on the business's clock and in the format of the language of whoever looks.

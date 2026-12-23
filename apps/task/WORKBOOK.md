@@ -167,7 +167,7 @@ avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y de
 | Vacío | «Sin tareas.», «Sin tareas abiertas asignadas a ti.», «Sin subtareas.», «Sin comentarios.», «Sin proyectos.» o «Este proyecto aún no tiene tareas.»; con búsqueda o filtro, «Sin resultados». |
 | Error | El aviso de la tabla con «Reintentar». El rechazo de un formulario sale dentro del formulario, sin perder lo tecleado, y cada campo rechazado dice su motivo debajo y lo pierde en cuanto se corrige ese campo, aunque otro diga lo mismo (hub#888), también en los buscadores (**Asignada a** y **Proyecto**), en cuanto se elige otro. El de una acción de fila y el de la hoja salen en un aviso que flota y se va solo, sin mover la tabla. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
 ## Cambios sin guardar en Android

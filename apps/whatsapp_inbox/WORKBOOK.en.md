@@ -167,11 +167,11 @@ approves the changes, the approved one keeps being sent."; the category of one M
 touched ("Meta only lets you change the category of a template it rejected.").
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:e7bb1752fd09 -->
+<!-- from WORKBOOK.md sha256:2cd165c48094 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
-| Inbox | indicator in the table; the panel, "Loading…" | "No conversations." / "No results" | the reason + **Retry**; the panel, its reason | "You do not have permission" / "This app is not active in this business" instead of the list |
+| Inbox | indicator in the table; the panel, "Loading…" | "No conversations." / "No results" | the reason + **Retry**; the panel, its reason | "You do not have permission" / "This app is not available in this business" (BASE-F26) instead of the list |
 | Conversation panel | "Loading…" | "No messages yet." | "Could not load the conversation" | — |
 | Settings | indicator | "No templates." | the reason + **Retry** | same as the inbox |
 | Template (sheet) | the final button busy while it saves | — | the reason under its field, or at the top the one the Hub gives | only the owner and the administrator open it |

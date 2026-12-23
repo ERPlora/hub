@@ -34,7 +34,7 @@ export interface FilesListing {
   space: { used_bytes: number; limit_bytes: number | null };
   can: { upload: boolean; delete: boolean };
   app?: string;
-  app_folders?: { app: string; name: string }[];
+  app_folders?: { app: string; name: string; opens?: string }[];
 }
 
 declare module '@erplora/ui/sdk' {

@@ -12,7 +12,7 @@ from apps.cash_register import events
 
 SOURCES = [
     Path(events.__file__).read_text(),
-    Path(events.__file__).parents[1].joinpath("sale", "events.py").read_text(),
+    *(Path(events.__file__).parents[1].joinpath(app, "events.py").read_text() for app in ("sale", "kitchen", "printing")),
 ]
 
 
@@ -101,8 +101,20 @@ def test_opening_and_closing_re_run_the_sessions_and_the_unassigned_lines():
 
 def test_the_close_summary_re_runs_with_everything_that_changes_its_figures():
     # The cash it reads: the shift (sales, movements, opening and closing), the settings (blind count, count
-    # required) and the drawer's name. What it reads of Sales, Kitchen and Printing is read when it runs.
+    # required) and the drawer's name.
     for event in (*E_SHIFT, events.SETTINGS_UPDATED, events.REGISTER_UPDATED):
+        assert "cash_register.session.closing_summary" in live_registry.affected([event]), event
+
+
+def test_the_close_summary_re_runs_with_everything_that_changes_what_is_still_pending():
+    # The close window follows it: a check opened or a ticket served in another till moves the review at once.
+    from apps.kitchen.events import ROUTING_CHANGED, TICKET_EVENTS
+    from apps.kitchen.events import SALE_EVENTS as SALE_MOVES
+    from apps.kitchen.events import SETTINGS_UPDATED as KITCHEN_SETTINGS
+    from apps.printing.events import JOB_EVENTS
+    from apps.sale.events import ORDER_EVENTS
+
+    for event in (*ORDER_EVENTS, *SALE_MOVES, *TICKET_EVENTS, ROUTING_CHANGED, KITCHEN_SETTINGS, *JOB_EVENTS):
         assert "cash_register.session.closing_summary" in live_registry.affected([event]), event
 
 

@@ -1,13 +1,14 @@
 // The gate of an app's screens, which the shell's router leaves to the project. It mounts base's gate page in the same
 // address, as the shell's web-only gate mounts NotInAppPage (a redirect would lose where the link pointed), in two
 // cases. A route of an app whose state in `base.session.me` is anything but `on` — a paid app the business has no
-// right to, one it turned off, one still activating — gets «why it does not open» (AppBlockedPage). A route under a
-// menu entry this person may not open gets «No access» (NoAccessPage): the session's `locked` entries decide it, by
-// the longest entry of the app that covers the address, never its `apps`, which list every app the person holds a
-// permission of. A platform screen, which belongs to no app, gets «No access» too when the person lacks the permission
-// of the side-menu entry that covers it, the same one that hides the entry. The server refuses what the screen would
-// ask anyway (402, 403, or 404 `app_inactive` when it is off): this only spares the person a screen of errors. Nothing
-// is decided before the session arrives.
+// right to, one it turned off, one still activating — gets «why it does not open» (AppBlockedPage), whatever the
+// person's role: the session lists every app that is not on. A route under a menu entry this person may not open gets
+// «No access» (NoAccessPage): the session's `locked` entries decide it, by the longest entry of the app that covers
+// the address, never its `apps`, which leave out one that is on and gives the person nothing. A platform screen, which
+// belongs to no app, gets «No access» too when the person lacks the permission of the side-menu entry that covers it,
+// the same one that hides the entry. The server refuses what the screen would ask anyway (402, 403, or 404
+// `app_inactive` when it is off): this only spares the person a screen of errors. Nothing is decided before the
+// session arrives.
 import type { SessionMe } from '@erplora/ui/shell';
 import type { Ref } from 'vue';
 import type { RouteLocationNormalized, RouteLocationRaw, RouteRecordRaw, Router } from 'vue-router';
