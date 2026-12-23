@@ -139,12 +139,12 @@ its colour, deactivate it or delete it (its tasks stay, without a project). Crea
 manager's; the employee sees the list.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:32a9bd71e867 -->
+<!-- from WORKBOOK.md sha256:3a9a78177a41 -->
 Table with the search box "Search code or name…", columns **Name, Code, Color** and **Active** (Yes /
 No, list filter; Code, Name and Color filter by "contains"; the filters, behind the funnel of the
 bar); sort by any column, 50 per page. A project's task counters count only the ones whoever is looking can see. **+** opens **New project**:
-**Code** (required, unique: "q3-audit"), **Name** (required) and **Color** (optional,
-#RRGGBB). Row action **Open**; tapping the row does the same. Creating, editing and deleting is for the
+**Code** (required, unique: "q3-audit"), **Name** (required) and **Color**
+(optional, #RRGGBB). Row action **Open**; tapping the row does the same. Creating, editing and deleting is for the
 manager; the employee sees the list.
 
 #### Project (sheet)
