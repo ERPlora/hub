@@ -561,7 +561,7 @@ If it fails: if two records have the same address, it is linked to neither and t
 Involved: Customers, CUSTOMER-F33
 
 ### EMAIL_INBOX-F09 Read a conversation
-<!-- from WORKBOOK.md sha256:588290e83068 -->
+<!-- from WORKBOOK.md sha256:81d9cabaea8d -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -585,7 +585,8 @@ you). Whoever does not see customers' contact details reads it without seeing
 the other side's address (BASE-F119).
 Out: **Unread** at zero in that conversation; notice `email_inbox.conversation.read`.
 If it fails: the reason inside the conversation; the list stays available. A conversation of an account one no longer
-has access to says "You have no access to this email account.".
+has access to says "You have no access to this email account."; with no access to any account, it takes the whole page
+and, once closed, "You have no access to any email account." is left.
 Involved: Customers (the record's name), BASE-F119
 
 ### EMAIL_INBOX-F10 Open an attachment
@@ -629,7 +630,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:6d8d18025854 -->
+<!-- from WORKBOOK.md sha256:cf833a2370a2 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -653,9 +654,10 @@ retrying).
 Out: the email stored and, after it is stored, sent through the account's server; notices `email_inbox.message.sent`
 and, when done, `email_inbox.message.delivered` or `email_inbox.message.failed`.
 If it fails: if it cannot even be stored (the account asks to check the password, there is no longer access to it, an
-address is mistyped or **To** was left empty, "Enter who it goes to."), the composer keeps the text with "Could not
-send. What you wrote is still here.", the reason and **Retry**. Whoever does not see contact details does not see the
-addresses: their reply goes to the ones it already had. If the server does not answer, it is tried again on its own and,
+address is mistyped, and then it says which one and marks it, or **To** was left empty, "Enter who it goes to."), the
+composer keeps the text with "Could not send. What you wrote is still here.", the reason and **Retry**. Whoever does not
+see contact details does not see the addresses: their reply goes to the ones it already had, and a mistyped one is named
+to them masked ("a•••@gmail.com"). If the server does not answer, it is tried again on its own and,
 meanwhile, the email says "Sending…". If the server refuses it, the email says "Not sent" with what the server says
 (for example, that the attachments are too heavy) and **Retry**, which sends it again with the same key: it never goes
 out twice.
@@ -1197,7 +1199,7 @@ changes in the mailbox.
 Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F09
 
 ### EMAIL_INBOX-F34 Send with a blind copy (Bcc)
-<!-- from WORKBOOK.md sha256:167236d52bf4 -->
+<!-- from WORKBOOK.md sha256:91aa3210bfcd -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1211,7 +1213,7 @@ Steps:
    the email shows its **Bcc**.
 In: the **Bcc** addresses, checked when sending as the others are.
 Out: the email with its **Bcc**.
-If it fails: a misspelled address in **Bcc** does not let it be sent and says which one. Whoever does not see contact
+If it fails: a misspelled address in **Bcc** does not let it be sent, says which one and marks it. Whoever does not see contact
 details does not see the **Bcc** addresses.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 

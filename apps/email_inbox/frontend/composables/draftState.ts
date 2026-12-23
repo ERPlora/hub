@@ -5,7 +5,7 @@ import type { InboxDraftState } from '@erplora/ui/components';
 import { type LiveClient, useLiveClient } from '@erplora/ui/sdk';
 import { computed, type ComputedRef, type Ref, ref, shallowRef } from 'vue';
 
-import { type DraftForm, formOf, sameForm, startingForm } from '../lib/draftForm';
+import { type DraftForm, formOf, noneRefused, type Refused, sameForm, startingForm } from '../lib/draftForm';
 import type { DraftOut } from '../operations/drafts';
 import { type DraftFiles, useDraftFiles } from './useDraftFiles';
 import { type KeptDraft, useKeptDraft } from './useKeptDraft';
@@ -55,6 +55,8 @@ export interface Draft {
   saveError: Ref<string>;
   /** Why the last send did not go, or why the draft came back from its way. */
   error: Ref<string>;
+  /** The addresses the last send refused, marked in their lines. */
+  refused: Ref<Refused>;
   /** Its addresses are not shown here: a save leaves them as they are unless some are written. */
   hidden: Ref<boolean>;
   key: { value: string };
@@ -101,6 +103,7 @@ export function draftOf(target: DraftTarget, onSaved?: (saved: DraftOut) => void
     conflict: ref(''),
     saveError: ref(''),
     error: ref(''),
+    refused: shallowRef(noneRefused()),
     hidden: ref(false),
     key: { value: crypto.randomUUID() },
     generation: ref(0),
@@ -133,6 +136,7 @@ export function adopt(d: Draft, draft: DraftOut | null): void {
   d.state.value = own ? 'saved' : undefined;
   d.conflict.value = '';
   d.error.value = own?.error ?? '';
+  d.refused.value = noneRefused();
   d.hidden.value = draft ? draft.to === null : d.read.replyHidden.value;
   d.generation.value += 1;
 }

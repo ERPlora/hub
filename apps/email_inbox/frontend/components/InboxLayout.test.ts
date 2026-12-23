@@ -1,6 +1,7 @@
 // The inbox's zones: the accounts at the side and the conversations taking the rest (one column on a phone, where the
 // accounts are a selector above the list); with a conversation or the new email open, a third zone beside the list
-// when the page is wide enough, and otherwise the whole page, with the list kept as it was under it.
+// when the page is wide enough, and otherwise the whole page, with the list kept as it was under it; with no list to put
+// it beside (no account the person sees), the whole page always.
 import { mockResizeObserver } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, ref } from 'vue';
@@ -11,7 +12,7 @@ import InboxLayout from './InboxLayout.vue';
 
 afterEach(() => vi.unstubAllGlobals());
 
-async function mountLayout(open: boolean) {
+async function mountLayout(open: boolean, alone = false) {
   const observers = mockResizeObserver();
   const opened = ref(open);
   const m = await mountInShell(
@@ -19,7 +20,7 @@ async function mountLayout(open: boolean) {
       render: () =>
         h(
           InboxLayout,
-          { open: opened.value },
+          { open: opened.value, alone },
           {
             accounts: () => h('p', { id: 'a' }, 'accounts'),
             default: () => h('p', { id: 'l' }, 'list'),
@@ -67,6 +68,15 @@ describe('InboxLayout', () => {
     expect(m.layout().classes()).toContain('ei-layout--page');
     expect([m.shown('.ei-layout__side'), m.shown('.ei-layout__main')]).toEqual([false, false]);
     expect(m.layout().find('.ei-layout__main #l').exists()).toBe(true);
+    expect(m.layout().find('.ei-layout__pane #p').attributes('data-wide')).toBe('false');
+  });
+
+  it('gives the whole page to what is open with no list to put it beside, even in a wide page', async () => {
+    const m = await mountLayout(true, true);
+    await m.widthOf(1200);
+    expect(m.layout().classes()).toContain('ei-layout--page');
+    expect(m.layout().classes()).not.toContain('ei-layout--three');
+    expect([m.layout().find('#a').exists(), m.layout().find('#l').exists()]).toEqual([false, false]);
     expect(m.layout().find('.ei-layout__pane #p').attributes('data-wide')).toBe('false');
   });
 
