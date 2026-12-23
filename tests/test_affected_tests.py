@@ -52,7 +52,9 @@ WORKBOOK_TESTS = [
 ]
 #: This module, which checks that the selection chooses every test outside the apps that walks every app.
 SELECTION_TESTS = ["tests/test_affected_tests.py"]
-READERS = sorted({*SIZE_TESTS, *E2E_TESTS, *WORKBOOK_TESTS, *SELECTION_TESTS})
+#: The Hub's tests that read the QA journeys and their order.
+QA_TESTS = ["base/tests/test_qa_assistant.py", "tests/test_qa_coverage.py"]
+READERS = sorted({*SIZE_TESTS, *E2E_TESTS, *WORKBOOK_TESTS, *SELECTION_TESTS, *QA_TESTS})
 #: Tests outside the apps whose own code walks every app at once, each through one of the Hub's collections of them.
 EVERY_APP = {
     "operations": "from live.operations import registry\n\n\ndef test_it():\n    assert sorted(registry)\n",
@@ -122,6 +124,41 @@ SEEN_IN_THE_MERGE_QUEUE = [
 ]
 #: The same, of the ones that walk every app through the helpers of another module of a tests folder.
 SEEN_THROUGH_A_HELPER = ["base/tests/test_locale_quotes.py", "tests/test_guardrails_validation_messages.py"]
+#: The Hub's tests seen opening a file of the frontend outside the apps in a whole run of the suite, by their own code
+#: or through a helper of a tests folder: some through a function that calls another one of its module or of another
+#: helper, some through the module-level code of a test module they import from.
+SEEN_READING_THE_FRONTEND = [
+    "apps/appointment/tests/test_apps.py", "apps/appointment/tests/test_integration_assistant.py",
+    "apps/attendance/tests/test_apps.py", "apps/attendance/tests/test_integration_assistant.py",
+    "apps/cash_register/tests/test_apps.py", "apps/cash_register/tests/test_integration_assistant.py",
+    "apps/combo/tests/test_assistant_card_records.py", "apps/combo/tests/test_integration_assistant.py",
+    "apps/customer/tests/test_integration_assistant.py", "apps/demo/tests/test_assistant_card_records.py",
+    "apps/email_inbox/tests/test_apps.py", "apps/expense/tests/test_apps.py",
+    "apps/flow/tests/test_integration_assistant.py", "apps/inventory/tests/test_apps.py",
+    "apps/inventory/tests/test_integration_assistant.py", "apps/invoice/tests/test_integration_assistant.py",
+    "apps/kitchen/tests/test_integration_assistant.py", "apps/modifier/tests/test_integration_assistant.py",
+    "apps/online_booking/tests/test_integration_assistant.py", "apps/pricing/tests/test_integration_assistant.py",
+    "apps/printing/tests/test_apps.py", "apps/printing/tests/test_integration_assistant.py",
+    "apps/reservation/tests/test_integration_assistant.py", "apps/sale/tests/test_apps.py",
+    "apps/sale/tests/test_integration_assistant.py", "apps/schedule/tests/test_apps.py",
+    "apps/schedule/tests/test_integration_assistant.py", "apps/service/tests/test_apps.py",
+    "apps/service/tests/test_integration_assistant.py", "apps/staff/tests/test_apps.py",
+    "apps/staff/tests/test_integration_assistant.py", "apps/table/tests/test_apps.py",
+    "apps/table/tests/test_integration_assistant.py", "apps/task/tests/test_integration_assistant.py",
+    "apps/tax/tests/test_apps.py", "apps/tax/tests/test_integration_assistant.py", "apps/tip/tests/test_apps.py",
+    "apps/verifactu/tests/test_apps.py", "apps/verifactu/tests/test_assistant_cards.py",
+    "apps/verifactu/tests/test_integration_assistant.py", "apps/website/tests/test_assistant_card_records.py",
+    "apps/whatsapp_inbox/tests/test_apps.py", "apps/whatsapp_inbox/tests/test_integration_assistant.py",
+    "base/tests/test_allergens_screens.py", "base/tests/test_api_health.py", "base/tests/test_assistant.py",
+    "base/tests/test_assistant_another_business.py", "base/tests/test_assistant_card_class.py",
+    "base/tests/test_assistant_card_devices.py", "base/tests/test_assistant_card_pin_pad.py",
+    "base/tests/test_assistant_card_preferences.py", "base/tests/test_assistant_card_values_references.py",
+    "base/tests/test_assistant_card_verb_alone.py", "base/tests/test_assistant_screen_quotes.py",
+    "base/tests/test_bell.py", "base/tests/test_people.py", "base/tests/test_phone_display.py",
+    "base/tests/test_platform_screens.py", "base/tests/test_queries_home.py", "tests/test_guardrails_lint.py",
+    "tests/test_guardrails_size.py", "tests/test_guardrails_zone.py", "tests/test_no_internal_references.py",
+    "tests/test_workbook_page_quotes.py",
+]
 #: A helper of a tests folder that walks every app, as base/tests/test_locale_plurals.py walks every app's catalogue.
 #: Beside it, a function of the same helper that does not, as the fixtures of base/tenancy/tests/hubs.py beside the
 #: tables of every app.
@@ -266,8 +303,8 @@ def test_changes_in_several_apps_run_each_one_with_the_apps_that_depend_on_it(re
     "outside",
     ["base/helpers.py", "pyproject.toml", "uv.lock", ".github/workflows/test.yml", "conftest.py", "tests/helpers.py",
      "base/tests/conftest.py", "base/tests/fake_gateway.py", "apps/__init__.py", "apps/conftest.py",
-     ".dup-guard-allow", "complexipy-snapshot.json", "qa/journeys/restaurant.md", "base/frontend/locale/es.json",
-     "tests/e2e/qa/probes/sale.json", "tests/e2e/qa/scenarios/bar.json", "tests/e2e/README.md",
+     ".dup-guard-allow", "complexipy-snapshot.json", "qa/README.md", "frontend/generated/app-icons.json",
+     "packages/live", "tests/e2e/qa/probes/sale.json", "tests/e2e/qa/scenarios/bar.json", "tests/e2e/README.md",
      "docker/test_image.py"],
 )
 def test_a_change_outside_the_apps_runs_the_whole_suite_and_says_which_file(shared, outside):
@@ -352,6 +389,88 @@ def test_a_change_to_base_s_workbook_runs_the_tests_that_read_the_workbooks(shar
 def test_an_app_s_workbook_in_either_language_runs_its_app_its_dependents_and_the_tests_that_read_the_workbooks(shared):
     commit(shared, "apps/sale/WORKBOOK.en.md")
     assert select(shared)[0]["paths"] == " ".join(sorted(["apps/flow", "apps/sale", "apps/table", *WORKBOOK_TESTS]))
+
+
+def test_a_change_to_a_qa_journey_or_to_their_order_runs_the_tests_that_read_the_journeys(shared):
+    commit(shared, "qa/journeys/restaurant.md", "qa/journey-order.txt")
+    outputs, log = select(shared)
+    assert outputs == {"paths": " ".join(QA_TESTS), "shards": [1, 2]}
+    assert "::warning" not in log
+
+
+#: Tests that name the frontend, each in its own way: outside the apps any frontend folder, a file of the frontend,
+#: @erplora/ui, ESLint's files or git's list of the repository's files; inside an app, @erplora/ui or base's frontend,
+#: also through a function of a tests folder.
+NAMES_THE_FRONTEND = {
+    "base/tests/test_catalogues.py": (
+        'from pathlib import Path\n\nES = Path("base") / "frontend" / "locale" / "es.json"\n\n\n' + A_TEST
+    ),
+    "tests/test_shell.py": 'SHELL = "frontend/main.ts"\n\n\n' + A_TEST,
+    "tests/test_components.py": 'def test_it(tmp_path):\n    assert not sorted(tmp_path.rglob("*.vue"))\n',
+    "tests/test_library.py": 'from pathlib import Path\n\nUI = Path("packages") / "ui" / "src"\n\n\n' + A_TEST,
+    "tests/test_lint_config.py": 'CONFIG = "eslint.config.js"\n\n\n' + A_TEST,
+    "tests/test_tracked.py": (
+        'import subprocess\n\n\ndef test_it():\n    subprocess.run(["git", "ls-files"], check=False)\n'
+    ),
+    "tests/test_searched.py": (
+        'import subprocess\n\n\ndef test_it():\n    subprocess.run(["git", "grep", "-l", "TODO"], check=False)\n'
+    ),
+    "apps/website/tests/test_inbox_words.py": 'LOCALES = "packages/ui/src/components/Inbox/locales"\n\n\n' + A_TEST,
+    "apps/sale/tests/test_icons.py": "from base.tests.shell_icons import shell_icons\n\n\n" + A_TEST,
+    "apps/table/tests/test_card_words.py": "from base.tests.cards import named_on_the_card\n\n\n" + A_TEST,
+    "base/tests/test_card_values.py": (
+        'import json\nfrom pathlib import Path\n\nAN_ID = "id"\n'
+        'WORDS = json.loads(Path("packages/ui/src/components/Assistant/locales/es.json").read_text())\n\n\n' + A_TEST
+    ),
+    "apps/tax/tests/test_card_ids.py": "from base.tests.test_card_values import AN_ID\n\n\n" + A_TEST,
+    "apps/flow/tests/test_bell.py": "from base.tests.bell_counters import shows_its_icon\n\n\n" + A_TEST,
+}
+FRONTEND_READERS = sorted(NAMES_THE_FRONTEND)
+#: Beside them: the helpers of a tests folder those icons and card words come from (the words through another function
+#: of their module, the bell's icon through a function of another helper), an app's test that names the app's own
+#: frontend (it runs when its app changes), a test that names neither and one that walks every app.
+NOT_THE_FRONTEND = {
+    "base/tests/bell_counters.py": (
+        "from base.tests.shell_icons import shell_icons\n\n\ndef shows_its_icon():\n    return shell_icons()\n"
+    ),
+    "base/tests/shell_icons.py": (
+        'from pathlib import Path\n\n\ndef shell_icons():\n'
+        '    return Path("packages/ui/src/shell/icons.ts").read_text()\n'
+    ),
+    "base/tests/cards.py": (
+        'from pathlib import Path\n\n\ndef card_source():\n'
+        '    return Path("packages/ui/src/components/Assistant/card.ts").read_text()\n\n\n'
+        "def named_on_the_card():\n    return set(card_source().split())\n"
+    ),
+    "apps/website/tests/test_own_words.py": (
+        'from pathlib import Path\n\nLOCALE = Path(__file__).parent.parent / "frontend" / "locale"\n\n\n' + A_TEST
+    ),
+    "tests/test_words.py": 'CATALOGUE = "base/locale/es/LC_MESSAGES/django.po"\n\n\n' + A_TEST,
+    "tests/test_every_app.py": EVERY_APP["operations"],
+}
+
+
+@pytest.fixture
+def frontend_readers(tmp_path):
+    return build(tmp_path, {**NAMES_THE_FRONTEND, **NOT_THE_FRONTEND})
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["base/frontend/components/HubShell.vue", "base/frontend/locale/es.json", "frontend/main.ts", "packages/ui",
+     "eslint-suppressions.json", "eslint.config.js"],
+)
+def test_a_change_to_the_frontend_outside_the_apps_runs_only_the_tests_that_name_the_frontend(frontend_readers, path):
+    commit(frontend_readers, path)
+    outputs, log = select(frontend_readers)
+    assert outputs == {"paths": " ".join(FRONTEND_READERS), "shards": [1, 2, 3]}
+    assert "::warning" not in log
+
+
+def test_a_change_to_the_frontend_beside_an_app_also_runs_the_app_and_the_tests_that_walk_every_app(frontend_readers):
+    commit(frontend_readers, "apps/table/services.py", "packages/ui")
+    paths = sorted({"apps/table", "tests/test_every_app.py", *FRONTEND_READERS})
+    assert select(frontend_readers)[0] == {"paths": " ".join(paths), "shards": [1, 2, 3]}
 
 
 def test_a_changed_test_module_outside_the_apps_runs_itself_beside_the_apps_the_branch_changes(shared):
@@ -483,6 +602,25 @@ def test_a_test_that_imports_from_the_helper_beside_it_a_function_walking_every_
     assert select(repo)[0] == {"paths": paths, "shards": [1, 2] if chosen else [1]}
 
 
+COUNT = "\n\ndef catalogue_count():\n    return len(catalogues())\n"
+
+
+@pytest.mark.parametrize(
+    "helpers",
+    [{"base/tests/catalogues.py": CATALOGUES + COUNT},
+     {"base/tests/catalogues.py": CATALOGUES, "base/tests/counts.py": "from .catalogues import catalogues\n" + COUNT}],
+    ids=["same-module", "another-helper"],
+)
+def test_a_test_that_imports_a_function_of_a_tests_folder_calling_another_that_walks_every_app_runs_for_an_app_s_change(
+    tmp_path, helpers
+):
+    module = "counts" if "base/tests/counts.py" in helpers else "catalogues"
+    test = f"from base.tests.{module} import catalogue_count\n\n\n" + A_TEST
+    repo = build(tmp_path, {**helpers, "base/tests/test_count.py": test})
+    commit(repo, "apps/website/services.py")
+    assert select(repo)[0] == {"paths": "apps/website base/tests/test_count.py", "shards": [1, 2]}
+
+
 @pytest.mark.parametrize(
     "module, name",
     [("base/tests/catalogues.py", "one_catalogue"), ("base/catalogues.py", "catalogues")],
@@ -596,3 +734,8 @@ def test_every_test_outside_the_apps_that_reaches_a_collection_of_every_app_runs
 def test_every_test_seen_walking_every_app_through_a_helper_runs_when_an_app_changes():
     module = script()
     assert sorted(set(SEEN_THROUGH_A_HELPER) - module.every_app_tests(ROOT, module.testpaths(ROOT))) == []
+
+
+def test_every_test_seen_reading_the_frontend_runs_when_the_frontend_outside_the_apps_changes():
+    module = script()
+    assert sorted(set(SEEN_READING_THE_FRONTEND) - module.frontend_tests(ROOT, module.testpaths(ROOT))) == []

@@ -34,10 +34,10 @@ permissions:
 
 jobs:
   # Which tests python runs and in how many shards: the whole suite, or for a branch whose changes stay inside the apps'
-  # folders, its own test modules and the few files only some tests read (the size allow list, the e2e specs, the
-  # WORKBOOKs), the tests of those apps and of the apps that depend on them, those test modules and the tests that read
-  # those files, in the whole suite's shards (no more than the test files chosen). Anything it cannot work out runs the
-  # whole suite, with a warning in the log.
+  # folders, its own test modules, the frontend outside the apps and the few files only some tests read (the size allow
+  # list, the e2e specs, the WORKBOOKs, the QA journeys), the tests of those apps and of the apps that depend on them,
+  # those test modules and the tests that read those files or name the frontend, in the whole suite's shards (no more
+  # than the test files chosen). Anything it cannot work out runs the whole suite, with a warning in the log.
   # And whether frontend, vitest and smoke run: not on a branch that changes only the server's own files, which the frontend
   # never reads; the merge queue, main and pre give no base, so they run them. And the groups of apps whose screens the text
   # walk measures (scripts/affected_screens.py): none without a base.
