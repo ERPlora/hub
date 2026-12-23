@@ -351,13 +351,14 @@ and what was written stays.
 | EMAIL_INBOX-F34 | Send with a blind copy (Bcc) | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:83d1d11565ce -->
+<!-- from WORKBOOK.md sha256:8e1117d31909 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
-Screen: Settings
+Screen: Settings, Inbox
 Steps:
-1. In **Email inbox → Settings**, press **Connect an account**.
+1. In **Email inbox → Settings**, press **Connect an account**. While there is none, the button is also in the
+   empty **Inbox** itself.
 2. Type the mailbox's address. The Hub finds on its own where its email is, like Thunderbird, and keeps the first thing
    it finds: the settings the domain itself publishes, Mozilla's public database by the domain, the same database by
    the provider the domain delivers its email to (its preferred MX record) and, last, the usual server names (`imap.`,
@@ -373,7 +374,8 @@ Steps:
    incoming and outgoing server and port are typed; it also opens by hand to correct what was found.
 5. The Hub tries to sign in to the mailbox and to send with that password. If the server accepts, the account is
    "Connected" and the window moves on to **Who sees it**: whoever connects it always sees it, and ticks the other
-   people.
+   people. **Save**, or the "×", closes the window and leaves the new account in view: in Settings, its row; in the
+   inbox, its list instead of the notice that there is none.
 6. The account starts being read: Settings says "Reading the last 30 days…" and, within a few minutes, its emails of
    the last 30 days are in the inbox, already closed, to have the history without filling it with pending ones.
 In: the address, the password and, if needed, the incoming and outgoing server, port, security and user.
@@ -561,7 +563,7 @@ If it fails: if two records have the same address, it is linked to neither and t
 Involved: Customers, CUSTOMER-F33
 
 ### EMAIL_INBOX-F09 Read a conversation
-<!-- from WORKBOOK.md sha256:588290e83068 -->
+<!-- from WORKBOOK.md sha256:81d9cabaea8d -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -585,7 +587,8 @@ you). Whoever does not see customers' contact details reads it without seeing
 the other side's address (BASE-F119).
 Out: **Unread** at zero in that conversation; notice `email_inbox.conversation.read`.
 If it fails: the reason inside the conversation; the list stays available. A conversation of an account one no longer
-has access to says "You have no access to this email account.".
+has access to says "You have no access to this email account."; with no access to any account, it takes the whole page
+and, once closed, "You have no access to any email account." is left.
 Involved: Customers (the record's name), BASE-F119
 
 ### EMAIL_INBOX-F10 Open an attachment
@@ -605,7 +608,7 @@ not answer, "The attachment could not be fetched from the mailbox. Try again in 
 Involved: no other app
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
-<!-- from WORKBOOK.md sha256:16ce4d609379 -->
+<!-- from WORKBOOK.md sha256:2d3dba1ad7cc -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -620,6 +623,8 @@ Steps:
    nobody has answered them yet, whether they were opened or not. **Received since** keeps the conversations whose
    last email from the other side arrived that day or later, on the business's clock: with Monday, this week's emails.
 4. Switch the order between **Newest first** and **Oldest first**.
+5. The account, the view (**Important** or **Other**), the search, the filters and the order go in the page's address: on
+   a reload, or when it is opened from a link, the list comes back as it was.
 In: the search, the filters and the order, over the accounts whoever searches has access to.
 Out: the filtered list and each account's number of unread conversations; nothing changes.
 If it fails: the reason with **Retry**. Whoever does not see customers' contact details searches by name, subject and
@@ -627,7 +632,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:6d8d18025854 -->
+<!-- from WORKBOOK.md sha256:cf833a2370a2 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -651,9 +656,10 @@ retrying).
 Out: the email stored and, after it is stored, sent through the account's server; notices `email_inbox.message.sent`
 and, when done, `email_inbox.message.delivered` or `email_inbox.message.failed`.
 If it fails: if it cannot even be stored (the account asks to check the password, there is no longer access to it, an
-address is mistyped or **To** was left empty, "Enter who it goes to."), the composer keeps the text with "Could not
-send. What you wrote is still here.", the reason and **Retry**. Whoever does not see contact details does not see the
-addresses: their reply goes to the ones it already had. If the server does not answer, it is tried again on its own and,
+address is mistyped, and then it says which one and marks it, or **To** was left empty, "Enter who it goes to."), the
+composer keeps the text with "Could not send. What you wrote is still here.", the reason and **Retry**. Whoever does not
+see contact details does not see the addresses: their reply goes to the ones it already had, and a mistyped one is named
+to them masked ("a•••@gmail.com"). If the server does not answer, it is tried again on its own and,
 meanwhile, the email says "Sending…". If the server refuses it, the email says "Not sent" with what the server says
 (for example, that the attachments are too heavy) and **Retry**, which sends it again with the same key: it never goes
 out twice.
@@ -1195,7 +1201,7 @@ changes in the mailbox.
 Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F09
 
 ### EMAIL_INBOX-F34 Send with a blind copy (Bcc)
-<!-- from WORKBOOK.md sha256:167236d52bf4 -->
+<!-- from WORKBOOK.md sha256:91aa3210bfcd -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1209,7 +1215,7 @@ Steps:
    the email shows its **Bcc**.
 In: the **Bcc** addresses, checked when sending as the others are.
 Out: the email with its **Bcc**.
-If it fails: a misspelled address in **Bcc** does not let it be sent and says which one. Whoever does not see contact
+If it fails: a misspelled address in **Bcc** does not let it be sent, says which one and marks it. Whoever does not see contact
 details does not see the **Bcc** addresses.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 

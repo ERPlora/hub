@@ -1,8 +1,8 @@
 // Email inbox › Inbox (EMAIL_INBOX-F05, F09, F11, F13, F26, F27; «Bandeja de entrada»): opening it asks to read the
 // accounts now; the person's accounts beside the conversations of the chosen one (or all) and view, with their unread
 // figures, or «Drafts»; a conversation, or «Write an email», opens in the page beside the list (or on the whole page),
-// kept in the address; what is sent says «Sent» with «Undo»; a note half written asks first before leaving; with no
-// account, why and what to do; the app off or no permission, in place of the list.
+// kept in the address; what is sent says «Sent» with «Undo»; a note half written asks first before leaving; the app off
+// or no permission, in place of the list. With no account to show: InboxPage.empty.test.ts.
 import { unsavedOn } from '@erplora/ui/shell';
 import type { VueWrapper } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
@@ -13,23 +13,20 @@ import {
   account,
   conversation,
   conversationPage,
-  EMPLOYEE,
   errorFrame,
   flush,
   itPaintsTheTabsItsSessionOpens,
   mountInbox,
-  type MountOptions,
+  mountInboxPage,
   READER,
 } from '../__tests__/mount-inbox';
 import AccountColumn from '../components/AccountColumn.vue';
 import ComposePane from '../components/ComposePane.vue';
-import ConnectAccountModal from '../components/ConnectAccountModal.vue';
 import ConversationPane from '../components/ConversationPane.vue';
 import ConversationTable from '../components/ConversationTable.vue';
 import DraftsTable from '../components/DraftsTable.vue';
 import EmailFields from '../components/EmailFields.vue';
 import FilterChips from '../components/FilterChips.vue';
-import InboxEmpty from '../components/InboxEmpty.vue';
 import InboxLayout from '../components/InboxLayout.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
 import InboxPage from './InboxPage.vue';
@@ -87,13 +84,6 @@ const announce = vi.hoisted(() => vi.fn());
 vi.mock('../composables/useScheduledSend', () => ({ useScheduledSend: () => ({ announce }) }));
 const ACCOUNTS = 'email_inbox.account.list';
 
-async function setup(options: MountOptions = {}) {
-  const m = await mountInbox(InboxPage, { api: () => Response.json({ accounts: 1 }), ...options });
-  await m.live();
-  await m.result('base.business.get', { timezone: 'Europe/Madrid' });
-  return m;
-}
-
 describe('InboxPage', () => {
   itPaintsTheTabsItsSessionOpens(() => mountInbox(InboxPage), [
     ['inbox', 'Inbox'],
@@ -101,13 +91,13 @@ describe('InboxPage', () => {
   ]);
 
   it('asks to read the person’s accounts now, as it opens', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await flush();
     expect(m.sent().map((call) => call.path)).toContain('/api/email_inbox/accounts/refresh');
   });
 
   it('puts the person’s accounts beside the conversations, with the unread figures of each view', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account()] });
     await m.result(LIST, conversationPage([conversation()], { unread: [{ account_id: 'a1', important: 3, other: 1 }] }));
     expect(m.wrapper.findComponent(AccountColumn).props('accounts')).toEqual([account()]);
@@ -116,9 +106,10 @@ describe('InboxPage', () => {
   });
 
   it('follows the chosen account and view', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(AccountColumn).vm.$emit('update:selected', 'a1');
+    await flush();
     m.wrapper.findComponent(ViewSwitch).vm.$emit('update:view', 'other');
     await m.reopen();
     expect(m.params(LIST)).toEqual([{ account_id: 'a1', view: 'other', order: 'newest', limit: 50, offset: 0 }]);
@@ -131,7 +122,7 @@ describe('InboxPage', () => {
   });
 
   it('narrows the list by the filters applied, each in its chip, and takes them off', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationTable).vm.$emit('filtersChange', { status: 'open', unread: 'true' });
     await m.reopen();
@@ -149,7 +140,7 @@ describe('InboxPage', () => {
   });
 
   it('opens filtered as its address says, the way the bell leads to «Assigned to: Me» waiting for a reply', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?assigned=me&awaiting_reply=true' });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?assigned=me&awaiting_reply=true' });
     await m.result(ACCOUNTS, { rows: [account()] });
     await m.reopen();
     expect(m.params(LIST).at(-1)).toEqual({ view: 'important', order: 'newest', assigned: 'me', awaiting_reply: true, limit: 50, offset: 0 });
@@ -160,7 +151,7 @@ describe('InboxPage', () => {
   });
 
   it('opens with only the customers waiting for a reply, the way the bell leads to them', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?awaiting_reply=true' });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?awaiting_reply=true' });
     await m.result(ACCOUNTS, { rows: [account()] });
     await m.reopen();
     expect(m.params(LIST).at(-1)).toEqual({ view: 'important', order: 'newest', awaiting_reply: true, limit: 50, offset: 0 });
@@ -168,7 +159,7 @@ describe('InboxPage', () => {
   });
 
   it('goes back to «All» when the account chosen is no longer the person’s', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account(), account({ id: 'a2' })] });
     m.wrapper.findComponent(AccountColumn).vm.$emit('update:selected', 'a2');
     await flush();
@@ -177,7 +168,7 @@ describe('InboxPage', () => {
   });
 
   it('opens a conversation beside the list, kept in the address, and closes it with its own way out', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation());
     await flush();
@@ -194,7 +185,7 @@ describe('InboxPage', () => {
   });
 
   it('opens what a link names, also over the list the bell leads to', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?assigned=me&conversation=c7' });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?assigned=me&conversation=c7' });
     await m.result(ACCOUNTS, { rows: [account()] });
     await m.reopen();
     expect(m.wrapper.findComponent(ConversationPane).props('conversationId')).toBe('c7');
@@ -203,9 +194,10 @@ describe('InboxPage', () => {
 
   it('writes an email from the chosen account in its place and goes back to the list once sent, with «Undo»', async () => {
     undoable.mockClear();
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(AccountColumn).vm.$emit('update:selected', 'a1');
+    await flush();
     m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
     await flush();
     expect(m.router.currentRoute.value.query.compose).toBe('new');
@@ -219,7 +211,7 @@ describe('InboxPage', () => {
 
   it('opens the new email again with its draft when its sending is undone', async () => {
     undoable.mockClear();
-    const m = await setup({ api: () => Response.json(DRAFT) });
+    const m = await mountInboxPage({ api: () => Response.json(DRAFT) });
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
     await flush();
@@ -232,7 +224,7 @@ describe('InboxPage', () => {
   });
 
   it('names the new email’s draft in the address once it is kept, without a step more in the history', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
     await flush();
@@ -247,7 +239,7 @@ describe('InboxPage', () => {
 
   it('a reply sent says «Sent» with «Undo» and keeps its conversation open, also once undone', async () => {
     undoable.mockClear();
-    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationPane).vm.$emit('sent', SENT);
     await flush();
@@ -259,7 +251,7 @@ describe('InboxPage', () => {
   });
 
   it('shows «Drafts» or «Scheduled» in place of the conversations, kept in the address, until an account is chosen', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(AccountColumn).vm.$emit('update:folder', 'drafts');
     await flush();
@@ -278,7 +270,7 @@ describe('InboxPage', () => {
   });
 
   it('opens a scheduled reply in its conversation and a scheduled new email on its page', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?folder=scheduled', api: () => Response.json(DRAFT) });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?folder=scheduled', api: () => Response.json(DRAFT) });
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(DraftsTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: 'c1' });
     await flush();
@@ -291,7 +283,7 @@ describe('InboxPage', () => {
   it('says when a scheduled reply leaves, keeping its conversation; a scheduled new email goes back to the list', async () => {
     announce.mockClear();
     const later = { ...DRAFT, conversation_id: 'c1', status: 'scheduled', send_at: '2026-12-04T07:00:00Z' };
-    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationPane).vm.$emit('scheduled', later);
     await flush();
@@ -308,7 +300,7 @@ describe('InboxPage', () => {
   });
 
   it('opens a reply’s draft in its conversation and a new email’s on its page', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?folder=drafts', api: () => Response.json(DRAFT) });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?folder=drafts', api: () => Response.json(DRAFT) });
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(DraftsTable).vm.$emit('open', { id: DRAFT_ID, conversation_id: 'c1' });
     await flush();
@@ -320,7 +312,7 @@ describe('InboxPage', () => {
   });
 
   it('opens each draft with its own words: one, another, then a new email', async () => {
-    const m = await setup({ path: `/email_inbox/inbox?folder=drafts&compose=${D1}`, api: byDraft });
+    const m = await mountInboxPage({ path: `/email_inbox/inbox?folder=drafts&compose=${D1}`, api: byDraft });
     await m.result(ACCOUNTS, { rows: [account()] });
     await opened(m, D1);
     expect(subject(m)).toBe('Uno');
@@ -336,7 +328,7 @@ describe('InboxPage', () => {
   });
 
   it('opens again a new email undone, with its words, over another new email', async () => {
-    const m = await setup({ api: byDraft });
+    const m = await mountInboxPage({ api: byDraft });
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
     await flush();
@@ -351,7 +343,7 @@ describe('InboxPage', () => {
   });
 
   it('counts the person’s drafts and scheduled emails for the column', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account()] });
     expect(m.params('email_inbox.draft.list')).toEqual(expect.arrayContaining([{ limit: 1 }, { limit: 1, scheduled: true }]));
     await m.result('email_inbox.draft.list', { rows: [], total: 4, limit: 1, offset: 0 }, { limit: 1 });
@@ -360,14 +352,14 @@ describe('InboxPage', () => {
   });
 
   it('opens no new email for whoever may not answer, even from a link', async () => {
-    const m = await setup({ session: READER, path: '/email_inbox/inbox?compose=new' });
+    const m = await mountInboxPage({ session: READER, path: '/email_inbox/inbox?compose=new' });
     await m.result(ACCOUNTS, { rows: [account()] });
     expect(m.wrapper.findComponent(ComposePane).exists()).toBe(false);
     expect(m.wrapper.findComponent(InboxLayout).props('open')).toBe(false);
   });
 
   it('asks before throwing away what is being written, and keeps it on «Keep editing»', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', true);
     await flush();
@@ -394,7 +386,7 @@ describe('InboxPage', () => {
   });
 
   it('while what is open is sending, keeps it: no other row, no new email and no way out until it is done', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', true);
     m.wrapper.findComponent(ConversationPane).vm.$emit('sending', true);
@@ -413,7 +405,7 @@ describe('InboxPage', () => {
   });
 
   it('gives the focus back to the row that opened the conversation once it closes', async () => {
-    const m = await setup({ attachTo: document.body });
+    const m = await mountInboxPage({ attachTo: document.body });
     await m.result(ACCOUNTS, { rows: [account()] });
     await m.result(LIST, conversationPage([conversation()]));
     const row = document.querySelector<HTMLElement>('[data-testid="email-inbox-row"]')!;
@@ -428,7 +420,7 @@ describe('InboxPage', () => {
   });
 
   it('opens the new conversation of an email moved, with the accounts a forward may go from', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });
     expect(m.wrapper.findComponent(ConversationPane).props('accounts')).toEqual([account()]);
     m.wrapper.findComponent(ConversationPane).vm.$emit('moved', { id: 'm2', conversation_id: 'c9', from_conversation_id: 'c1' });
@@ -437,7 +429,7 @@ describe('InboxPage', () => {
   });
 
   it('opens the same conversation again without asking anything', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    const m = await mountInboxPage({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', true);
     m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation());
@@ -445,36 +437,8 @@ describe('InboxPage', () => {
     expect(document.body.textContent).not.toContain('Discard changes?');
   });
 
-  it('says there is no account yet, and connects the first one', async () => {
-    const m = await setup();
-    await m.result(ACCOUNTS, { rows: [] });
-    await m.reopen();
-    await m.result(ACCOUNTS, { rows: [] }, { settings: true });
-    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('none');
-    expect(m.wrapper.findComponent(ConversationTable).exists()).toBe(false);
-    m.wrapper.findComponent(InboxEmpty).vm.$emit('connect');
-    await flush();
-    expect(m.wrapper.findComponent(ConnectAccountModal).props('isOpen')).toBe(true);
-  });
-
-  it('says whoever configures has no access to the accounts connected', async () => {
-    const m = await setup();
-    await m.result(ACCOUNTS, { rows: [] });
-    await m.reopen();
-    await m.result(ACCOUNTS, { rows: [account()] }, { settings: true });
-    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('no_access');
-  });
-
-  it('never asks Settings’ list for anybody else', async () => {
-    const m = await setup({ session: EMPLOYEE });
-    await m.result(ACCOUNTS, { rows: [] });
-    await m.reopen();
-    expect(m.params(ACCOUNTS)).toEqual([{}]);
-    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('none');
-  });
-
   it('says the app is off in place of the list', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     m.net.lastStream().push(errorFrame(m.subId(LIST), 'app_inactive'));
     await flush();
     expect(m.find('email-inbox-inactive').exists()).toBe(true);
@@ -482,7 +446,7 @@ describe('InboxPage', () => {
   });
 
   it('says why the list could not be loaded, with «Retry»', async () => {
-    const m = await setup();
+    const m = await mountInboxPage();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.net.lastStream().push(errorFrame(m.subId(LIST), 'boom'));
     await flush();

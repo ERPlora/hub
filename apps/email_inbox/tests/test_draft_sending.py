@@ -8,6 +8,7 @@ import datetime as dt
 import uuid
 
 import pytest
+from django.utils import translation
 from live.errors import Conflict, InvalidPayload, NotFound
 
 from apps.customer.models import Customer
@@ -410,14 +411,39 @@ def test_the_task_says_why_it_did_not_leave_in_its_authors_language(why, clock, 
 # ── Bcc ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def test_a_bcc_that_is_not_an_address_is_refused_and_says_which(clock, citas, lucia, luis):
-    draft = written(luis, lucia, bcc=[{"address": "marta.salon.example"}])
+@pytest.mark.parametrize("line", ["to", "cc", "bcc"])
+def test_an_address_that_is_not_one_is_refused_and_named(line, clock, citas, lucia, luis):
+    good = {"address": "lucia@cliente.example", "name": "Lucía Ferrer"}
+    draft = written(luis, lucia, **{line: [good, {"address": "owner@@example"}]})
 
     with pytest.raises(InvalidPayload) as refused:
         send(luis, draft)
 
-    assert list(refused.value.fields) == ["bcc.0"]
+    said = '"owner@@example" is not a valid email address.'
+    assert (refused.value.message, refused.value.fields) == (said, {f"{line}.1": said})
     assert Draft.objects.get(pk=draft.id).status == "draft"
+
+
+def test_every_address_that_is_not_one_is_named_at_once_bcc_too(clock, citas, lucia, luis):
+    good = {"address": "lucia@cliente.example", "name": "Lucía Ferrer"}
+    draft = written(luis, lucia, to=[good, {"address": "ana@"}], bcc=[{"address": "owner@@example"}])
+
+    with pytest.raises(InvalidPayload) as refused:
+        send(luis, draft)
+
+    assert refused.value.fields == {
+        "to.1": '"ana@" is not a valid email address.',
+        "bcc.0": '"owner@@example" is not a valid email address.',
+    }
+
+
+def test_the_address_that_is_not_one_is_named_in_the_persons_language(clock, citas, lucia, luis):
+    draft = written(luis, lucia, bcc=[{"address": "marta.salon.example"}])
+
+    with translation.override("es"), pytest.raises(InvalidPayload) as refused:
+        send(luis, draft)
+
+    assert refused.value.fields == {"bcc.0": "«marta.salon.example» no es una dirección de correo válida."}
 
 
 def test_what_leaves_keeps_its_bcc_and_undo_gives_it_back(clock, citas, lucia, luis):

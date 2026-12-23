@@ -518,7 +518,9 @@ Pasos:
 1. Abre **Cocina → Pantalla**. En una tableta, «Pantalla completa» deja solo el tablero en la
    pantalla, sin el menú del Hub; otro toque («Salir de pantalla completa») lo devuelve.
 2. Arriba, las pestañas «Comandas», «Listas» y «Resumen». En «Comandas» están las que se cocinan: primero las urgentes, después las VIP y después el resto,
-   la más antigua primero dentro de cada grupo.
+   la más antigua primero dentro de cada grupo. Con tantas en marcha que no caben todas, se enseñan las
+   primeras de ese orden, el número de la pestaña las cuenta todas y un aviso lo dice: «Se enseñan las primeras
+   comandas: 120 de 225.»; al salir una, entra la siguiente. En «Listas» pasa igual.
 3. Si hay platos de más de una estación, elige la tuya: «Todas» enseña todos los platos (el pase);
    una estación enseña solo sus platos y solo las comandas que aún tienen algo suyo por hacer; «Sin
    estación», los platos sin enrutar. La elección se recuerda en ese dispositivo: al volver, su botón sale
@@ -621,6 +623,8 @@ Pasos:
    una que tenía pasa a urgente; si llegan varias a la vez, una vez.
 2. Suena con el tono y el volumen de Ajustes; al abrir la pantalla no suena por lo que ya estaba.
    Recuperar una comanda de «Listas» no vuelve a sonar: solo suenan las rondas nuevas y las urgencias.
+   Con más comandas de las que caben en la pantalla, suena también la nueva que aún no se ve, y no la que
+   entra porque otra ha salido.
 3. En la app instalada, cada comanda nueva muestra un aviso del sistema con su etiqueta (o su número),
    sus platos y quien atiende; al tocarlo se abre **Cocina → Pantalla**. El navegador no muestra este
    aviso.
@@ -1216,8 +1220,10 @@ que no tiene ningún papel: solo el sistema (`*`).
   `base.business.get`) con los decimales del servidor, nunca los de `Intl` (el forint) ni un euro por defecto:
   mientras el negocio no contesta, un importe es «—», nunca con decimales supuestos. El `total` del servidor ya va en unidades menores de la
   moneda de la venta (como Caja, hub#273).
-- Toda lista pagina (`limit` ≤ 100) con desempate por `id`; el tablero tiene un tope de 200 comandas en
-  marcha (`truncated`).
+- Toda lista pagina (`limit` ≤ 100) con desempate por `id`; el tablero no pagina: lleva las primeras
+  comandas que caben en una respuesta en vivo (256 KB, medidos sobre lo que ocupa cada una), la mitad del sitio para
+  las que se cocinan y la mitad para las listas, y lo que una lista deja libre es para la otra. `cooking_count` y
+  `ready_count` las cuentan todas y `truncated` dice que hay más (hub#4160, `tests/test_queries_board_fits.py`).
 
 ### Lo que la ventana de ayuda no enseña
 

@@ -349,9 +349,10 @@ se abre al lado y lo escrito sigue ahí.
 Estado: hecho
 Vertical: común
 Actor: propietario, administrador
-Pantalla: Ajustes
+Pantalla: Ajustes, Bandeja de entrada
 Pasos:
-1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta**.
+1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta**. Mientras no hay ninguna, el botón está
+   también en la propia **Bandeja de entrada**, vacía.
 2. Escribe la dirección del buzón. El Hub busca solo dónde está su correo, como Thunderbird, y se queda con lo primero
    que encuentra: la configuración que publica el propio dominio, la base pública de Mozilla por el dominio, la misma
    base por el proveedor al que el dominio entrega su correo (su registro MX preferido) y, por último, los nombres
@@ -366,7 +367,9 @@ Pasos:
 4. Pulsa **Conectar**. Si el Hub no ha encontrado la configuración, lo dice y abre **Configuración avanzada**, donde se
    escriben el servidor y el puerto de entrada y de salida; también se abre a mano para corregir lo encontrado.
 5. El Hub prueba a entrar en el buzón y a enviar con esa contraseña. Si el servidor acepta, la cuenta queda
-   «Conectada» y la ventana pasa a **Quién la ve**: quien la conecta la ve siempre, y marca a las demás personas.
+   «Conectada» y la ventana pasa a **Quién la ve**: quien la conecta la ve siempre, y marca a las demás personas. Al pulsar
+   **Guardar**, o con la «×», la ventana se cierra y queda a la vista la cuenta nueva: en Ajustes, su fila; en la
+   bandeja, su lista en lugar del aviso de que no hay ninguna.
 6. La cuenta empieza a leerse: en Ajustes dice «Leyendo los últimos 30 días…» y, en unos minutos, sus correos de los
    últimos 30 días están en la bandeja, ya cerrados, para tener el historial sin llenarla de pendientes.
 Entra: la dirección, la contraseña y, si hace falta, el servidor, el puerto, la seguridad y el usuario de entrada y de
@@ -573,7 +576,8 @@ conversación asignada). Quien no ve el contacto de los clientes la lee sin ver 
 dirección del otro lado (BASE-F119).
 Sale: **Sin leer** a cero en esa conversación; aviso `email_inbox.conversation.read`.
 Si falla: el motivo dentro de la conversación; la lista sigue disponible. Una conversación de una cuenta a la que ya no
-se tiene acceso dice «No tienes acceso a esta cuenta de correo.».
+se tiene acceso dice «No tienes acceso a esta cuenta de correo.»; sin acceso a ninguna cuenta, ocupa la página entera y,
+al cerrarla, queda «No tienes acceso a ninguna cuenta de correo.».
 Implicados: Clientes (el nombre de la ficha), BASE-F119
 
 ### EMAIL_INBOX-F10 Abrir un adjunto
@@ -606,6 +610,8 @@ Pasos:
    le ha contestado todavía, se hayan abierto o no. **Recibidas desde** deja las conversaciones cuyo último correo del
    otro lado llegó ese día o después, en el reloj del negocio: con el lunes, los correos de esta semana.
 4. Cambia el orden entre **Más recientes primero** y **Más antiguas primero**.
+5. La cuenta, la vista (**Importantes** u **Otros**), la búsqueda, los filtros y el orden van en la dirección de la
+   página: al recargar, o al abrirla desde un enlace, la lista sale tal como estaba.
 Entra: la búsqueda, los filtros y el orden, sobre las cuentas a las que tiene acceso quien busca.
 Sale: la lista filtrada y el número de conversaciones sin leer de cada cuenta; nada cambia.
 Si falla: el motivo con **Reintentar**. Quien no ve el contacto de los clientes busca por nombre, asunto y texto, nunca
@@ -637,9 +643,10 @@ reintentar).
 Sale: el correo guardado y, tras el guardado, enviado por el servidor de la cuenta; avisos `email_inbox.message.sent`
 y, al acabar, `email_inbox.message.delivered` o `email_inbox.message.failed`.
 Si falla: si no se puede ni guardar (la cuenta pide revisar la contraseña, ya no se tiene acceso a ella, una dirección
-está mal escrita o **Para** se ha quedado vacío, «Escribe a quién va.»), el redactor conserva el texto con «No se pudo
-enviar. Lo escrito sigue aquí.», el motivo y **Reintentar**. Quien no ve los datos de contacto no ve las direcciones:
-su respuesta va a las que ya tenía. Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
+está mal escrita, y entonces dice cuál y la marca, o **Para** se ha quedado vacío, «Escribe a quién va.»), el redactor
+conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.», el motivo y **Reintentar**. Quien no ve los datos de
+contacto no ve las direcciones: su respuesta va a las que ya tenía, y una mal escrita se la dice enmascarada
+(«a•••@gmail.com»). Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
 «Enviando…». Si el servidor lo rechaza, el correo dice «No enviado» con lo que dice el servidor (por ejemplo, que los
 adjuntos pesan demasiado) y **Reintentar**, que lo envía otra vez con la misma clave: nunca sale dos veces.
 Implicados: EMAIL_INBOX-F05
@@ -1166,7 +1173,7 @@ Pasos:
    por Microsoft. En «Enviados» del buzón, y en el hilo para quien ve los datos de contacto, el correo dice su **Cco**.
 Entra: las direcciones de **Cco**, comprobadas al enviar como las demás.
 Sale: el correo con su **Cco**.
-Si falla: una dirección mal escrita en **Cco** no deja enviarlo y dice cuál. Quien no ve los datos de contacto no ve
+Si falla: una dirección mal escrita en **Cco** no deja enviarlo, dice cuál y la marca. Quien no ve los datos de contacto no ve
 las direcciones de **Cco**.
 Implicados: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 

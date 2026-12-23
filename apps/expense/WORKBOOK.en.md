@@ -304,7 +304,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:c152922e1e52 -->
+<!-- from WORKBOOK.md sha256:bbd94fdbe3cc -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -315,9 +315,11 @@ Steps:
    reading ends. That page has an address of its own: with **Copy link**, in the bar, it goes to another person, who
    opens it as it is if they can see the expenses.
 2. Check what was proposed against the document and correct what is needed. In a VAT row, the VAT is
-   worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand. The VAT rate and
-   the withholding % are typed with a comma or a point ("5,2" is 5.2 %) and shown like the other figures
-   of the language ("21", "5,2" in Spanish).
+   worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand. So is the total:
+   with VAT rows it is the sum of bases and VAT less the withholding as long as it is not typed by hand, and
+   a total typed that does not add up to them shows "The total does not add up" with the one the rows give.
+   The VAT rate and the withholding % are typed with a comma or a point ("5,2" is 5.2 %) and shown like
+   the other figures of the language ("21", "5,2" in Spanish).
 3. Tap "Confirm", or Enter in a text field. The expense gets its register number, the next of the
    year, and counts in the balance from that moment. In "Document type" and "Payment", Enter only picks
    the option, and in the date it opens the calendar.

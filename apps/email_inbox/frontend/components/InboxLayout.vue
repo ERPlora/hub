@@ -3,6 +3,7 @@
 // its own height chain so the list scrolls inside; one column on a phone. What is open (a conversation, the new email)
 // is a third zone beside the list when the page is wide enough and the whole page otherwise, by the page's own width:
 // the docked assistant narrows it. The list stays mounted under it, as it was left, and what is open keeps its place.
+// `alone`: no list to put it beside (no account the person sees), so what is open always takes the whole page.
 import { ref } from 'vue';
 
 import { useWideBox } from '../composables/useWideBox';
@@ -10,7 +11,7 @@ import { useWideBox } from '../composables/useWideBox';
 /** The page's width from which the list and what is open fit side by side (a desk, with the side menu). */
 const THREE_ZONES = 1000;
 
-defineProps<{ open: boolean }>();
+defineProps<{ open: boolean; alone?: boolean }>();
 defineSlots<{ accounts?: () => unknown; default?: () => unknown; pane?: (props: { wide: boolean }) => unknown }>();
 
 const box = ref<HTMLElement | null>(null);
@@ -21,16 +22,18 @@ const wide = useWideBox(box, THREE_ZONES);
   <div
     ref="box"
     class="ei-layout page-fill"
-    :class="{ 'ei-layout--three': open && wide, 'ei-layout--page': open && !wide }"
+    :class="{ 'ei-layout--three': open && wide && !alone, 'ei-layout--page': open && (!wide || alone) }"
     data-testid="email-inbox-layout"
   >
     <div
+      v-if="!alone"
       v-show="!open || wide"
       class="ei-layout__side"
     >
       <slot name="accounts" />
     </div>
     <div
+      v-if="!alone"
       v-show="!open || wide"
       class="ei-layout__main page-fill"
     >
@@ -42,7 +45,7 @@ const wide = useWideBox(box, THREE_ZONES);
     >
       <slot
         name="pane"
-        :wide="wide"
+        :wide="wide && !alone"
       />
     </div>
   </div>

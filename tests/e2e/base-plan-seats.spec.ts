@@ -7,7 +7,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { capture } from './captures';
 import { hostPage } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
-import { keepPhotoOfA, peopleOfA, type PhotoOfA } from './saas-photo';
+import { keepPhotoOfA, peopleOfA, type PhotoOfA, seatsEnteredInA } from './saas-photo';
 import { A } from './stack';
 
 /** Accepted on erplora.com, never entered the hub. */
@@ -42,7 +42,7 @@ for (const { label, width, height } of THREE_SIZES) {
     const { context, page } = await hostPage(browser, A, { viewport: { width, height }, next: '/employees' });
     try {
       const entered = peopleOfA();
-      const used = entered.filter((member) => member.role !== FIRM.role).length + 1;
+      const used = seatsEnteredInA() + 1;
       await photo.send({ members: [...entered, NOT_ENTERED, FIRM], plan: { slug: 'starter', max_users: used, max_devices: 999 } });
 
       await page.reload();

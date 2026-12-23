@@ -27,13 +27,14 @@ class BoardOut(Schema):
     ready: list[TicketOut] = Field(
         description="The tickets waiting at the pass, oldest first."
     )
-    cooking_count: int = Field(description="How many tickets are being cooked.")
-    ready_count: int = Field(description="How many tickets wait at the pass.")
+    cooking_count: int = Field(description="How many tickets are being cooked, shown or not.")
+    ready_count: int = Field(description="How many tickets wait at the pass, shown or not.")
     stations: list[StationChipOut] = Field(
         description="The stations the dishes on the board go to, and the one asked for."
     )
     truncated: bool = Field(
-        description="More tickets are on the line than the board shows (200)."
+        description="More tickets are on the line than fit in the answer: each list holds the first ones, its count all of "
+        "them."
     )
 
 

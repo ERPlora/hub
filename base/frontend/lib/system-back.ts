@@ -9,7 +9,7 @@
 // then goes up, and only the start screen leaves the app.
 //
 // So base TAKES the button (`installSystemBackButton`). The browser's own Back (Chrome's on an Android tablet) closes the
-// same windows and the screens' own layers through `browser-back.ts`, with layers 1 and 3 below.
+// same windows, the drawer and the screens' own layers through `browser-back.ts`, with layers 1 to 3 below.
 //
 // A press, topmost first:
 //   1. a presented Ionic overlay in the document (modal, alert, popover, action sheet, loading) — dismissed with role
@@ -38,7 +38,7 @@ import { askSystemBack, nativeBridge } from '@erplora/ui/shell';
 export type BackOutcome = 'closed' | 'held' | 'none';
 
 /** Ionic's own overlay list (`getOverlays` in @ionic/core) minus the toast, which never blocks. */
-const IONIC_OVERLAYS = 'ion-alert,ion-action-sheet,ion-loading,ion-modal,ion-picker-legacy,ion-popover';
+export const IONIC_OVERLAYS = 'ion-alert,ion-action-sheet,ion-loading,ion-modal,ion-picker-legacy,ion-popover';
 
 /** The screens on view: one, or two while one gives way to the other. */
 const SCREENS_ON_VIEW = 'ion-router-outlet > .ion-page:not(.ion-page-hidden)';
@@ -70,6 +70,14 @@ function topmostPresentedOverlay(doc: Document, counts: (overlay: Element) => bo
 
 /** Ionic's class on a drawer that is showing: open, or sliding in or out (never the menu pinned beside the content). */
 const MENU_SHOWN = 'show-menu';
+
+/** Closes the drawer if it shows, without waiting to know whether it is still sliding (layer 2, the browser's Back). */
+export function closeShownMenu(doc: Document = document): BackOutcome {
+  const menu = Array.from(doc.querySelectorAll<IonicMenu>('ion-menu')).find((one) => one.classList.contains(MENU_SHOWN));
+  if (!menu) return 'none';
+  void menu.close?.();
+  return 'closed';
+}
 
 async function shownMenu(doc: Document): Promise<{ menu: IonicMenu; open: boolean } | undefined> {
   for (const menu of Array.from(doc.querySelectorAll<IonicMenu>('ion-menu'))) {

@@ -175,6 +175,26 @@ describe('DisplayPage', () => {
     expect(play).toHaveBeenCalledTimes(2);
   });
 
+  it('says how many of the tickets of the view it shows when they do not all fit', async () => {
+    const s = await setup();
+    await s.show(board({ cooking: [ticket('t1'), ticket('t2')], cooking_count: 1225, ready: [ticket('t3', { status: 'ready' })], truncated: true }));
+    expect(s.cards()).toEqual(['kitchen-card-t1', 'kitchen-card-t2']);
+    expect(s.find('kitchen-display-count-tickets').text()).toBe('1225');
+    expect(s.find('kitchen-display-truncated').text()).toBe('Showing the first tickets: 2 of 1225.');
+    await s.segment('kitchen-display-views', 'ready');
+    expect(s.find('kitchen-display-truncated').exists()).toBe(false);
+    await s.segment('kitchen-display-views', 'allday');
+    expect(s.find('kitchen-display-truncated').exists()).toBe(false);
+  });
+
+  it('says it of the ready tickets too, in Spanish', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show(board({ ready: [ticket('t3', { status: 'ready' })], ready_count: 130, truncated: true }));
+    expect(s.find('kitchen-display-truncated').exists()).toBe(false);
+    await s.segment('kitchen-display-views', 'ready');
+    expect(s.find('kitchen-display-truncated').text()).toBe('Se enseñan las primeras comandas: 1 de 130.');
+  });
+
   it('stays quiet with the sound off', async () => {
     const s = await setup();
     await s.result('kitchen.settings.get', { ...SETTINGS, sound_enabled: false });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { parseDelimited } from '../../../../base/frontend/lib/table-file';
 import { chargesOf, findHeader, guessMapping, parseCents, parseDay, readStatement, summaryOf } from './statementTable';
 
 describe('parseDay', () => {
@@ -203,4 +204,28 @@ describe('a card sheet', () => {
       { date: '2026-10-08', description: 'SUSCRIPCION DE PRUEBA SUB', details: '', amount: 18000 },
     ]);
   });
+});
+
+/** The same kind of account as a bank's CSV brings it: the bank's own lines above the header written as they are, without
+ *  the empty cells a sheet would give them (a title alone, or the account with a single semicolon), a blank line, and
+ *  charges and credits in two columns with a decimal comma. Every datum is made up. */
+const accountCsv = (above: string): string =>
+  [
+    above,
+    '',
+    'Fecha;Concepto;Beneficiario;Observaciones;Cargo;Abono;Saldo',
+    '04/11/2026;RECIBO LUZ;LUZ DEL NORTE SA;N 2026001;121,00;;4.879,00',
+    '06/11/2026;TRANSFERENCIA;CLIENTE DE PRUEBA;FACTURA 0001;;500,00;5.379,00',
+    '30/11/2026;COMISION MANTENIMIENTO;;;9,00;;5.370,00',
+  ].join('\n');
+
+describe('a Spanish bank account CSV', () => {
+  it.each(['Movimientos de la cuenta ES00 0000 0000 0000 0000 0000', 'Cuenta;ES00 0000 0000 0000 0000 0000'])(
+    'finds its header under «%s» and reads its charges, as from its Excel',
+    (above) => {
+      const statement = readStatement(parseDelimited(accountCsv(above)));
+      expect(statement.mapping).toEqual({ date: 0, description: 1, details: [2, 3], debit: 4 });
+      expect(summaryOf(chargesOf(statement.rows, statement.mapping))).toEqual({ count: 2, from: '2026-11-04', to: '2026-11-30' });
+    },
+  );
 });

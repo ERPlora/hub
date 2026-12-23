@@ -33,6 +33,12 @@ export const HOLD = {
   reserving: true,
 };
 
+/** Two reservations painting a table Reserved right now, earliest first (Tables' `reservations` of a table row). */
+export const RESERVATIONS = [
+  { reservation_id: 'r1', label: 'Ana', erased: false, held_from: '2026-10-15T19:00:00+02:00', party_size: 2 },
+  { reservation_id: 'r2', label: 'Bea', erased: false, held_from: '2026-10-15T21:00:00+02:00', party_size: 4 },
+];
+
 export const table = (over: Record<string, unknown> = {}) => ({
   id: 't1',
   number: '4',
@@ -54,6 +60,7 @@ export const table = (over: Record<string, unknown> = {}) => ({
   waiter_name: '',
   checks: [],
   hold: null,
+  reservations: [],
   ...over,
 });
 
