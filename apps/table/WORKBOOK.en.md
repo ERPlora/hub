@@ -522,7 +522,7 @@ notice that belongs to no field goes with the first change.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is
-<!-- from WORKBOOK.md sha256:6ea9374ee3b8 -->
+<!-- from WORKBOOK.md sha256:f281f2accefe -->
 Status: done
 Actor: manager, employee
 Screen: Floor plan
@@ -541,7 +541,8 @@ Steps:
 3. An occupied table shows the time ("0:35") and guests ("3/4 pax"); a compact one, the time arc and, if it
    fits, the time. The time moves forward by itself and past the warnings in Settings only the time and its
    arc change colour. A table with a booking today, or in the first hour after midnight, says
-   its name and time. Who serves it is seen in its window: whoever serves its check in Sales (the till's
+   its name and time; on the plan a long name is shortened so as not to reach the table below, and its window
+   says it whole. Who serves it is seen in its window: whoever serves its check in Sales (the till's
    "Served by" chip) or, if nobody changed it, whoever seated it, by their name or, if they have
    none, by what goes before the @ of their e-mail, never the whole e-mail.
 4. The plan changes by itself when somebody seats, transfers, joins, splits, charges or voids, and when an order
