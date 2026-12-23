@@ -4,11 +4,13 @@ uploaded, to take each out of its «Reading N of M» once it is read or discarde
 import uuid
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.errors import PermissionDenied
 from pydantic import ValidationError
 
 from apps.expense.tests.conftest import HUB_DB, ctx_for, make_expense, run
-from base.tenancy.context import use_hub
+from base.tenancy.context import current_alias, use_hub
 
 pytestmark = HUB_DB
 
@@ -84,3 +86,12 @@ def test_is_no_tool_of_the_assistant_nor_a_route():
     op = get(STATUSES)
     assert op.ai is INTERNAL
     assert op.expose_api is False
+
+
+def test_reads_the_expenses_once_however_many_it_follows():
+    from apps.expense.models import Expense
+
+    batch = [make_expense(status=Expense.Status.READING) for _ in range(5)]
+    with CaptureQueriesContext(connections[current_alias()]) as asked:
+        assert len(statuses([each.id for each in batch])) == 5
+    assert len([query for query in asked if Expense._meta.db_table in query["sql"]]) == 1
