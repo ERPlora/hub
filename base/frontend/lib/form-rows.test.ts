@@ -15,8 +15,8 @@ it('withRow: a new list with the row at the end, and the tap said', () => {
 });
 
 it('withoutRow: a new list without the row at that place, and the tap said', () => {
-  const rows = ['a', 'b', 'b'];
-  expect(withoutRow(rows, 1)).toEqual(['a', 'b']);
-  expect(rows).toEqual(['a', 'b', 'b']);
+  const rows = ['a', 'b', 'c'];
+  expect(withoutRow(rows, 1)).toEqual(['a', 'c']);
+  expect(rows).toEqual(['a', 'b', 'c']);
   expect(tapStartedAnAction).toHaveBeenCalledOnce();
 });
