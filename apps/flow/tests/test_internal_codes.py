@@ -21,6 +21,7 @@ pytestmark = HUB_DB
         ("s4: It could not reach it", ["s4"]),
         ("Allow http:https://api.example.com", ["http:https://"]),
         ("Total of steps.s2.total", ["steps.s2.total"]),
+        ("It comes from an earlier step: Steps.s1.name, Input.total", ["Steps.s1.name", "Input.total"]),
         ("Step 1 reads «secret.SHOP_TOKEN»: a secret only goes in a call", ["secret.SHOP_TOKEN"]),
         ("«Find customers › Active» · true", ["true"]),
         ("Activo: false · Prioridad: Alta", ["false"]),
