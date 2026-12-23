@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
+import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
 import { overlayStub } from '../__tests__/sheet';
 import SheetTools from './SheetTools.vue';
@@ -61,7 +62,7 @@ describe('SheetTools', () => {
   ])('takes the focus back on its handle once %s, and only then', async (_, props, focused) => {
     const place = ref(2);
     const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', ...props, place: place.value }));
-    const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
+    const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body });
     (document.activeElement as HTMLElement | null)?.blur();
     place.value = 1;
     await flush();
@@ -70,7 +71,7 @@ describe('SheetTools', () => {
   });
 
   it('takes the focus when it is painted while held, as a block lands on the other side of the table', async () => {
-    const m = await mountInvoice(defineComponent(() => () => h(SheetTools, { name: 'Payment', testid: 'block-3', lifted: true, held: true })), { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
+    const m = await mountInvoice(defineComponent(() => () => h(SheetTools, { name: 'Payment', testid: 'block-3', lifted: true, held: true })), { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body });
     await flush();
     expect(document.activeElement?.getAttribute('data-testid')).toBe('block-3-handle');
     m.wrapper.unmount();
@@ -81,5 +82,14 @@ describe('SheetTools', () => {
     expect(s.find('block-3-handle').attributes('aria-pressed')).toBe('true');
     await s.find('block-3-handle').trigger('keydown', { key: 'ArrowDown' });
     expect(s.keys).toEqual(['ArrowDown']);
+  });
+
+  it('a screen reader hears «⋮» expanded while its menu is open', async () => {
+    const m = await mountInvoice(defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4' })), { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body });
+    const more = () => m.find('row-4-more').element;
+    await expectHeard(more, 'aria-expanded', 'false');
+    await click(more());
+    await expectHeard(more, 'aria-expanded', 'true');
+    m.wrapper.unmount();
   });
 });

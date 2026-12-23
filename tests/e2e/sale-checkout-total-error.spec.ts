@@ -49,7 +49,7 @@ test('ninguno — FIX sale: a total the server cannot work out shows its error w
   await expect(error).toContainText(orphan.name);
   await expect(sheet.locator('[data-testid=sale-checkout-total]')).toHaveCount(0);
   await expect(sheet.locator('ion-spinner')).toHaveCount(0);
-  await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(sheet.locator('[data-testid=sale-checkout-confirm] button')).toBeDisabled();
 
   // «Retry» reopens the live stream (the server runs the total again); still no rule: the error, alone.
   const asked = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/live');
