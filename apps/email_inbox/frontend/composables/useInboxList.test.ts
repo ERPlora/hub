@@ -5,21 +5,26 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { account, conversation, conversationPage, flush, mountInbox } from '../__tests__/mount-inbox';
+import type { AccountOut } from '../operations/accounts';
 import { useInboxList } from './useInboxList';
 
 const OP = 'email_inbox.conversation.list';
 
+const TWO: AccountOut[] = [account(), account({ id: 'a2' })];
+
 let captured: ReturnType<typeof useInboxList> | undefined;
+let known: AccountOut[] | undefined;
 
 const Host = defineComponent({
   setup() {
-    captured = useInboxList(() => [account(), account({ id: 'a2' })]);
+    captured = useInboxList(() => known);
     return () => h('div');
   },
 });
 
-async function setup() {
-  const m = await mountInbox(Host);
+async function setup({ accountsKnown = true, path = '/email_inbox/inbox' } = {}) {
+  known = accountsKnown ? TWO : undefined;
+  const m = await mountInbox(Host, { path });
   await m.live();
   return { ...m, inbox: captured! };
 }
@@ -47,6 +52,11 @@ describe('useInboxList', () => {
       { account_id: 'a1', view: 'other', search: 'boda', order: 'oldest', status: 'open', assigned: 'me', received_since: '2026-12-01', limit: 50, offset: 0 },
     ]);
     expect(s.inbox.filtered.value).toBe(true);
+  });
+
+  it('asks at once for the account its address says, before the person’s accounts are known', async () => {
+    const s = await setup({ accountsKnown: false, path: '/email_inbox/inbox?account=a2' });
+    expect(s.params(OP)).toEqual([{ account_id: 'a2', view: 'important', order: 'newest', limit: 50, offset: 0 }]);
   });
 
   it('says the list is narrowed only by a search or a filter', async () => {

@@ -113,7 +113,7 @@ export function keepTouched<T extends object>(loaded: T, shown: T, typed: T): T 
  *  hub#1233), asking the question its guard gives back (`useUnsavedForm`, `useUnsavedFormOnOpen`) as FormModal asks it:
  *  `close`, for its close button, closes it only when it may; `canDismiss`, for its `ion-modal`, is asked on Ionic's own
  *  dismissals (Escape, a tap outside), never on closing from the page (`open = false`, no role: a pick, a delete) nor
- *  when the page takes away the place it was in (role `parent-removed`, which Ionic gives even with it closed).
+ *  when the page takes away the place it was in (role `parent-removed`, which Ionic gives also while it is still closing).
  *  Ionic itself never asks who already asked, the system Back (role `handler`). One question at a time: a second way
  *  out while it is up waits for the same answer. */
 export function useSheetWaysOut(
