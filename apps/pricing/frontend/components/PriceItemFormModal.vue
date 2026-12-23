@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// PRICING-F07, F08: «New price» picks Product or Service, the article (searched in Inventory or in
-// Services, by name or SKU), From quantity (1 by default, in the product's unit) and Price (typed as a
-// person does); «Add» needs an article and a price. A row's Edit opens «Editing price — {name}» with its
-// quantity and price, and «Save» sends only what changed. Refusals stay in the dialog, under their field.
+// PRICING-F07, F08: «New price» picks Product or Service (Service only while Services is on and the person
+// reads its services), the article (searched in Inventory or in Services, by name or SKU), From quantity (1 by
+// default, in the product's unit) and Price (typed as a person does); «Add» needs an article and a price. A row's
+// Edit opens «Editing price — {name}» with its quantity and price, and «Save» sends only what changed. Refusals
+// stay in the dialog, under their field.
 // The price is typed in the list's `currency`; the catalog prices beside the articles, in the business's.
 import { Combo, type ComboOption, FormModal, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
@@ -10,6 +11,7 @@ import { IonInput, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 
 import { useLocale, useT } from '../composables/useT';
 import { listMoney, quantityFieldText, readDecimal, useBusinessMoney } from '../lib/format';
@@ -34,6 +36,7 @@ const t = useT();
 const locale = useLocale();
 const client = useLiveClient();
 const business = useBusinessMoney();
+const servicesOn = useAppOn('service', 'service.view_service');
 /** The list's prices: its currency, two decimals. */
 const money = computed(() => listMoney(props.currency));
 const search = computed(() =>
@@ -127,6 +130,7 @@ const canDismiss = useUnsavedFormOnOpen('pricing-item-form', form, open);
       <div class="pricing-form">
         <template v-if="!item">
           <ion-segment
+            v-if="servicesOn"
             data-testid="pricing-item-form-kind"
             :value="form.kind"
             :aria-label="t('pricing.items.form.kind')"

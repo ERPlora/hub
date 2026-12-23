@@ -7,13 +7,13 @@ import { describe, expect, it } from 'vitest';
 
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { priceItem } from '../__tests__/fixtures';
-import { click, ionValue, mountPricing, settle } from '../__tests__/mount-pricing';
+import { click, ionValue, MANAGER, mountPricing, settle, WITHOUT_SERVICES } from '../__tests__/mount-pricing';
 import PriceItemFormModal from './PriceItemFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean };
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountPricing(PriceItemFormModal, { props: { open: false, priceListId: 'l1', item: null, ...props }, locale });
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session = MANAGER) {
+  const m = await mountPricing(PriceItemFormModal, { props: { open: false, priceListId: 'l1', item: null, ...props }, locale, session });
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
   await m.wrapper.setProps({ open: true });
   await settle();
@@ -74,6 +74,22 @@ describe('PriceItemFormModal', () => {
     await ionValue(s.field('price'), '15', 'ionInput');
     await click(s.save());
     expect(s.sent()[0].body).toEqual({ price_list_id: 'l1', service_id: 's1', min_quantity: '1', price: 1500 });
+  });
+
+  const CANNOT_READ_SERVICES = { ...MANAGER, permissions: MANAGER.permissions.filter((permission) => permission !== 'service.view_service') };
+  it.each([
+    ['without Services on in the business', WITHOUT_SERVICES],
+    ['without reading the services', CANNOT_READ_SERVICES],
+  ])('%s, only a product is offered (hub#4189)', async (_, session) => {
+    const s = await setup({}, 'en', session);
+    expect(s.inDoc('pricing-item-form-kind')).toBeNull();
+    expect([s.article().props('name'), s.article().props('label')]).toEqual(['product_id', 'Product']);
+    s.answer(201, priceItem());
+    s.article().vm.$emit('update:modelValue', { id: 'p1', label: 'Shampoo' });
+    await settle();
+    await ionValue(s.field('price'), '12', 'ionInput');
+    await click(s.save());
+    expect(s.sent().map((sent) => sent.path)).toEqual(['/api/pricing/price_items']);
   });
 
   it('a quantity already priced is said under its field', async () => {
