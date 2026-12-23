@@ -14,7 +14,14 @@ from apps.email_inbox.models import Draft
 from apps.email_inbox.schemas.accounts import AN_ACCOUNT
 from apps.email_inbox.schemas.conversations import A_CONVERSATION, CONVERSATION, Page, PageIn
 from apps.email_inbox.schemas.messages import MessageOut
-from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, REPLY_OR_NEW, Address, AttachmentIn, weighing_at_most
+from apps.email_inbox.schemas.sending import (
+    MAX_ATTACHMENTS,
+    REPLY_OR_NEW,
+    Address,
+    AttachmentIn,
+    SendIn,
+    weighing_at_most,
+)
 from base.sensitive import CUSTOMER_CONTACT
 
 FORWARD_IS_NEW = _("A forward is a new email: give the account it leaves from, not a conversation.")
@@ -162,8 +169,9 @@ class DraftSendIn(DraftRefIn):
     version: int = Field(ge=1, description="The version the person sees: one changed since is not sent.")
 
 
-class BccIn(Schema):
-    """A draft's Bcc as it is checked before it is sent."""
+class DraftEmailIn(SendIn):
+    """A draft as the email it is, checked before it is sent: its Bcc with its other addresses, so a refusal names every
+    address that is not one at once."""
 
     bcc: list[Address] = Field(default_factory=list, description="Copied unseen by the others.")
 

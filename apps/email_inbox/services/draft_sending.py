@@ -25,7 +25,7 @@ from apps.email_inbox.models.drafts import ACTIVE, LATER
 from apps.email_inbox.queries import access
 from apps.email_inbox.queries.drafts import DUE, RECEIVE, answered_by_reply, draft_out, reachable_draft
 from apps.email_inbox.schemas.drafts import (
-    BccIn,
+    DraftEmailIn,
     DraftOut,
     DraftRefIn,
     DraftScheduleIn,
@@ -41,7 +41,6 @@ from apps.email_inbox.schemas.sending import (
     NOT_AN_ADDRESS_ERROR,
     TO_MISSING,
     TOO_HEAVY,
-    SendIn,
 )
 from base.services.sessions import acting_hub_user
 
@@ -89,29 +88,22 @@ def _refusal(ctx: OperationContext, invalid: ValidationError) -> InvalidPayload:
     return InvalidPayload(next(iter(fields.values())), fields=fields)
 
 
-def _as_email(ctx: OperationContext, draft: Draft) -> SendIn:
-    """The email ``draft`` is, checked as any email before it goes; a refusal says which field. A reply goes to whom
-    its «To» says, so one with nobody there is refused as a new email is."""
+def _as_email(ctx: OperationContext, draft: Draft) -> DraftEmailIn:
+    """The email ``draft`` is, checked as any email before it goes; a refusal says every field that is wrong, Bcc too. A
+    reply goes to whom its «To» says, so one with nobody there is refused as a new email is."""
     if not draft.to:
         raise InvalidPayload(str(TO_MISSING), fields={"to": str(TO_MISSING)})
     try:
-        return SendIn(
+        return DraftEmailIn(
             conversation_id=draft.conversation_id,
             account_id=None if draft.conversation_id else draft.account_id,
             to=_addresses(draft.to),
             cc=_addresses(draft.cc),
+            bcc=_addresses(draft.bcc),
             subject=draft.subject,
             text=draft.text,
             send_key=draft.send_key,
         )
-    except ValidationError as invalid:
-        raise _refusal(ctx, invalid) from None
-
-
-def _bcc(ctx: OperationContext, draft: Draft) -> list[str]:
-    """``draft``'s Bcc, checked as its other addresses are."""
-    try:
-        return BccIn(bcc=_addresses(draft.bcc)).bcc
     except ValidationError as invalid:
         raise _refusal(ctx, invalid) from None
 
@@ -146,7 +138,7 @@ def _leave(ctx: OperationContext, draft: Draft) -> Message | None:
         mail = {"subject": data.subject, **forwarding.mail(ctx, draft)}
     if data.to:
         mail["to"] = _named(data.to, draft.to)
-    mail.update(id=draft.pk, cc=_named(data.cc, draft.cc or []), bcc=_named(_bcc(ctx, draft), draft.bcc))
+    mail.update(id=draft.pk, cc=_named(data.cc, draft.cc or []), bcc=_named(data.bcc, draft.bcc))
     message = queue(ctx, conversation, data, mail, draft.author)
     draft.delete()
     return message
@@ -227,7 +219,6 @@ def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
     refuse_unless_current(draft, data.version)
     refuse_stopped(draft.account)
     _as_email(ctx, draft)
-    _bcc(ctx, draft)
     _refuse_too_heavy(draft)
     draft.status, draft.send_at = Draft.Status.SENDING, timezone.now() + UNDO
     draft.version += 1
@@ -369,7 +360,6 @@ def schedule(ctx: OperationContext, data: DraftScheduleIn) -> dict:
     refuse_unless_current(found, data.version)
     refuse_stopped(found.account)
     _as_email(ctx, found)
-    _bcc(ctx, found)
     _refuse_too_heavy(found)
     found.status, found.send_at = Draft.Status.SCHEDULED, data.send_at
     found.version += 1

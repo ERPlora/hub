@@ -424,6 +424,19 @@ def test_an_address_that_is_not_one_is_refused_and_named(line, clock, citas, luc
     assert Draft.objects.get(pk=draft.id).status == "draft"
 
 
+def test_every_address_that_is_not_one_is_named_at_once_bcc_too(clock, citas, lucia, luis):
+    good = {"address": "lucia@cliente.example", "name": "Lucía Ferrer"}
+    draft = written(luis, lucia, to=[good, {"address": "ana@"}], bcc=[{"address": "owner@@example"}])
+
+    with pytest.raises(InvalidPayload) as refused:
+        send(luis, draft)
+
+    assert refused.value.fields == {
+        "to.1": '"ana@" is not a valid email address.',
+        "bcc.0": '"owner@@example" is not a valid email address.',
+    }
+
+
 def test_the_address_that_is_not_one_is_named_in_the_persons_language(clock, citas, lucia, luis):
     draft = written(luis, lucia, bcc=[{"address": "marta.salon.example"}])
 
