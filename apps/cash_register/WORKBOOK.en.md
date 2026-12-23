@@ -177,7 +177,7 @@ settings.". Saved: "Settings saved.".
 changes: that way the business keeps the default ones.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:c9c50b4c59b8 -->
+<!-- from WORKBOOK.md sha256:439441876b2d -->
 
 | State | What the person sees |
 |---|---|
@@ -185,7 +185,7 @@ changes: that way the business keeps the default ones.
 | Empty | "No cash sessions.", "No movements in this session.", "No counts in this session.", "No closed sessions yet.". |
 | Error | The notice with "Retry"; the refusal of an action shows inside its window, next to its field. |
 | Reconnecting | What is drawn stays; a strip warns "Reconnecting…" until the connection is back. |
-| App inactive | "Cash register is not active in this business." instead of the list. |
+| App inactive | "This app is not available in this business" (BASE-F26) instead of the screen. |
 | No permission | What they cannot do does not show ("Open session", "Movement", "Count", "Close", "Save"); if they get there another way, "You do not have permission". |
 
 ## Unsaved changes on Android

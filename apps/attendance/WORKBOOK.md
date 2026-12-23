@@ -124,7 +124,7 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Panel «Fichados ahora» del Inicio | una barra gris en el sitio del número | «0» si no hay nadie dentro | «No disponible» en el panel; los demás siguen |
 
 En las tres páginas: «Reconectando…» mientras el directo se recupera (lo pintado se queda), «Esta app
-no está activa en este negocio» si se apaga y «No tienes permiso» si el papel no llega.
+no está disponible en este negocio» (BASE-F26) si se apaga y «No tienes permiso» si el papel no llega.
 
 ## Cambios sin guardar en Android
 

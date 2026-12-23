@@ -160,7 +160,7 @@ a phone it takes the whole screen. At the top, beside **Close**, **Copy link** (
 says "Link copied". The browser's or the phone's Back closes it and leaves the list as it was.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:2ed16870b8f2 -->
+<!-- from WORKBOOK.md sha256:c8075ac2717e -->
 
 | State | What the person sees |
 |---|---|
@@ -168,7 +168,7 @@ says "Link copied". The browser's or the phone's Back closes it and leaves the l
 | Empty | "No tasks.", "No open tasks assigned to you.", "No subtasks.", "No comments.", "No projects." or "No tasks in this project yet."; with a search or a filter, "No results". |
 | Error | The table's notice with "Retry". A form's refusal shows inside the form, without losing what was typed, and each refused field says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888), the search pickers too (**Assigned to** and **Project**), as soon as another one is chosen. A row action's and the sheet's show in a notice that floats and leaves on its own, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |
 
 ## Unsaved changes on Android

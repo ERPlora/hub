@@ -260,12 +260,12 @@ here:", with the conversation's link, "If it was not you, there is nothing you n
 emails". With the unsubscribe on, it does not go out.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:2556479eb446 -->
+<!-- from WORKBOOK.md sha256:534d1327e4da -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
-| Conversations | indicator | "There is no conversation yet."; with a search or filters, "No conversation matches." | the reason + **Retry**; in the window, the reason inside it; a message that does not go out, the reason above the box with what was written and its files kept | "You do not have permission" / "This app is not active in this business" |
-| Settings | indicator | — | the reason + **Retry**; on saving, the reason above **Save** | "You do not have permission" / "This app is not active in this business" |
+| Conversations | indicator | "There is no conversation yet."; with a search or filters, "No conversation matches." | the reason + **Retry**; in the window, the reason inside it; a message that does not go out, the reason above the box with what was written and its files kept | "You do not have permission" / "This app is not available in this business" (BASE-F26) |
+| Settings | indicator | — | the reason + **Retry**; on saving, the reason above **Save** | "You do not have permission" / "This app is not available in this business" (BASE-F26) |
 | Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry**; a blocked conversation: "You cannot write in this chat." above the box, without being able to send | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
 
 ## Flows

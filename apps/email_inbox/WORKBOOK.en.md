@@ -285,11 +285,11 @@ The list of the business's team, each person by name with their checkbox. Whoeve
 cannot be unticked. Buttons **Save** and **Cancel**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:9600ebb34db4 -->
+<!-- from WORKBOOK.md sha256:2d4744d90610 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
-| Inbox | indicator in the list; the accounts, "Loading…" | "There is no email account yet." / "You have no access to any email account." / "No conversations." / "No results" | the reason + **Retry** | "You don't have permission" / "This app is not active in this business" instead of the list |
+| Inbox | indicator in the list; the accounts, "Loading…" | "There is no email account yet." / "You have no access to any email account." / "No conversations." / "No results" | the reason + **Retry** | "You don't have permission" / "This app is not available in this business" (BASE-F26) instead of the list |
 | Conversation | "Loading…" | — | "The conversation could not be loaded" | "You have no access to this email account." |
 | Write an email | "Saving…" while it saves the draft; **Send** busy while it sends | — | "The draft could not be saved"; on sending, "Could not send. What you wrote is still here." with the reason and **Retry** | it only opens with some account that can be written in and for whoever can answer |
 | Drafts | indicator in the table | "You have no drafts." / "No results" | the reason + **Retry** | only for whoever can answer |

@@ -300,7 +300,7 @@ fueran los del negocio.
 | Vacío | Productos: «Sin productos»; Movimientos: «Todavía no hay movimientos. Aparecen al usar Recibir stock o Contar stock en un producto de Productos, y con cada venta.»; Categorías: «Sin categorías.»; Panel: «Sin productos en stock bajo.». Con búsqueda o filtros sin resultado, la tabla dice que nada coincide. |
 | Error | Panel: «No se pudieron cargar las métricas del inventario.»; Ajustes: «No se pudieron cargar los ajustes.»; las tablas, su aviso con «Reintentar». Un rechazo de una acción sale en su ventana, junto a su campo, o en un aviso que flota, sin mover la tabla. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
-| App inactiva | «Esta app no está activa en este negocio» en lugar de las cifras y de la tabla. |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26) en lugar de la pantalla. |
 | Sin permiso | No aparece lo que no puede hacer (ni **+**, ni importar o exportar, ni las acciones de stock, ni el interruptor: «Sí»/«No»); Ajustes no sale y su dirección dice «Sin acceso» (BASE-F118); si pierde el permiso con Ajustes abierto, los campos se bloquean con «No tienes permiso para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.». |
 
 ## Cambios sin guardar en Android
