@@ -1493,8 +1493,8 @@ Pasos:
      por app encendida con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
      cuyos datos no viajan en el archivo (solo historial, personas, datos fiscales, ajustes o lo ligado a algo de
      fuera) dice «Sus datos no viajan en el archivo», y una sin datos propios, «Nada propio que copiar».
-  2. Desmarcar la app desmarca sus datos. «Seleccionar todo» marca todas las apps y sus datos;
-     «Deseleccionar todo» las desmarca todas.
+  2. Desmarcar la app desmarca sus datos. «Seleccionar todo» marca todas las apps y los datos que viajan: los de
+     una app que no viajan, o que no tiene, siguen sin marcar. «Deseleccionar todo» las desmarca todas.
   3. Al marcar «Datos» de una app sale debajo «Datos de Inventario», con una casilla por cada parte y sus filas;
      desmarcar una la deja fuera. En una plantilla los clientes no se pueden marcar:
      «Solo en una copia de seguridad».

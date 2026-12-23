@@ -1547,7 +1547,7 @@ administrator exports just like the owner: what is the owner's alone are the ful
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 
 ### BASE-F36 Choose which apps, data and tables travel in the export
-<!-- from WORKBOOK.md sha256:4e0869162e47 -->
+<!-- from WORKBOOK.md sha256:21f91630ff69 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
@@ -1557,8 +1557,8 @@ Steps:
      data; an app whose data does not travel in the file (only history, people, fiscal data, settings or what is
      bound to something outside) says "Its data does not travel in the file", and one without data of its own,
      "Nothing of its own to copy".
-  2. Unticking the app unticks its data. "Select all" ticks every app and its data; "Deselect all" unticks
-     them all.
+  2. Unticking the app unticks its data. "Select all" ticks every app and the data that travels: the data of an
+     app that does not travel, or that it does not have, stays unticked. "Deselect all" unticks them all.
   3. Ticking an app's "Data" shows "Data of Inventory" below, with one box per part and its rows;
      unticking one leaves it out. In a template the customers cannot be ticked: "Only in a backup".
   4. While no part of an app is unticked, all of it travels, also what that app brings later on.
