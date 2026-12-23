@@ -7,6 +7,7 @@ import { errors, expect, type Locator, type Page } from '@playwright/test';
 import { browserBack } from './browser-back-helpers';
 import { shown } from './page-on-view';
 import { untilStill } from './still';
+import { question } from './unsaved-back-helpers';
 
 /** The window Ionic has presented. */
 export const WINDOW = 'ion-modal.show-modal';
@@ -17,10 +18,15 @@ const OPENS_MS = 10_000;
 /** The «+» of the lists of the page on view. */
 export const addButtons = (page: Page): Locator => shown(page).locator('.data-table__add-button[data-testid$="-add"]:visible');
 
+/** Refuses every write of `page` from now on. */
+export async function refuseWrites(page: Page): Promise<void> {
+  await page.route('**/api/**', (route) => (route.request().method() === 'GET' ? route.fallback() : route.abort('blockedbyclient')));
+}
+
 /** Presses the `index`-th «+» of the page on view and says whether a window came up: one that opens a page of its own,
  *  the walk measures as a screen. */
 export async function windowOfAdd(page: Page, index: number): Promise<boolean> {
-  await page.route('**/api/**', (route) => (route.request().method() === 'GET' ? route.fallback() : route.abort('blockedbyclient')));
+  await refuseWrites(page);
   const from = page.url();
   await addButtons(page).nth(index).click();
   try {
@@ -33,11 +39,19 @@ export async function windowOfAdd(page: Page, index: number): Promise<boolean> {
   return (await page.locator(WINDOW).count()) > 0;
 }
 
-/** The browser's Back closes the window of a «+» just opened, and only it: `screen` is still there, at its address. */
+/** The browser's Back closes the window of a «+», and only it: `screen` is still there, at its address. One where the walk
+ *  has chosen in a picker asks «Discard changes?» first. */
 export async function backClosesTheWindow(page: Page, screen: string): Promise<void> {
   const path = new URL(page.url()).pathname;
   await untilStill(page);
   await browserBack(page);
-  await expect(page.locator(WINDOW), `Back closes the window of the «+» of ${screen}`).toHaveCount(0);
+  const open = page.locator(WINDOW);
+  const asked = question(page);
+  await expect.poll(async () => (await open.count()) === 0 || (await asked.isVisible()), `Back closes ${screen}'s window or asks`).toBe(true);
+  if (await asked.isVisible()) {
+    await untilStill(page);
+    await asked.locator('.ep-form-modal__submit').click();
+  }
+  await expect(open, `Back closes the window of the «+» of ${screen}`).toHaveCount(0);
   expect(new URL(page.url()).pathname, `Back leaves ${screen} on view`).toBe(path);
 }

@@ -1,7 +1,10 @@
 import { useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
+import { computed, shallowRef } from 'vue';
 
+import { parkedTitle } from '../../components/pos/till';
 import { throughManager } from '../../lib/approval';
+import { useLocale } from '../useT';
 import { type CheckWrites, toast } from './useCheckWrites';
 import type { WriteResult } from './useTill';
 
@@ -10,19 +13,26 @@ const NOT_ALLOWED = 'permission_denied';
 
 export function useCheckActions({ order, check, pendingLabel, attempt, release }: CheckWrites) {
   const session = useSession();
+  const locale = useLocale();
   const label = useCommand('sale.order.set_label');
   const voidOrder = useCommand('sale.order.void');
   const voidOrdered = useCommand('sale.order.void_ordered');
+
+  /** A title typed whose save has not been answered yet. */
+  const saving = shallowRef<string | null>(null);
+  const title = computed(() => saving.value ?? order.value?.label ?? '');
 
   async function rename(next: string): Promise<void> {
     if (!order.value && !check.id.value) {
       pendingLabel.value = next;
       return;
     }
+    saving.value = next;
     await toast(attempt((id) => label.run({ order_id: id, label: next }), 'sale.pos.errorSavingTitle'));
+    if (saving.value === next) saving.value = null;
   }
 
-  async function park(next: string): Promise<WriteResult> {
+  async function park(next = parkedTitle(title.value, locale.value)): Promise<WriteResult> {
     const done = await attempt((id) => label.run({ order_id: id, label: next }), 'sale.pos.parkCheckFailed');
     if (done.ok) release();
     return done;
@@ -43,5 +53,5 @@ export function useCheckActions({ order, check, pendingLabel, attempt, release }
     return done;
   }
 
-  return { rename, park, voidCheck };
+  return { title, rename, park, voidCheck };
 }

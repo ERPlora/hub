@@ -96,7 +96,10 @@ def import_customers(ctx: OperationContext, data: ImportIn) -> dict:
         customer_id = None
         if not errors and has_live_twin(values["name"], values["phone"], values["email"]):
             errors = {"name": str(ALREADY_IMPORTED)}
-        if not errors:
+        if errors:
+            # What to review is about a card that was created: a skipped row only says why.
+            warnings = {}
+        else:
             customer = Customer.objects.create(**values)
             record_event(ctx, events.CUSTOMER_CREATED, {"id": str(customer.id)})
             customer_id = customer.id

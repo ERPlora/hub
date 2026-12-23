@@ -2,6 +2,7 @@
 flows over HTTP. Requests go to business A's host (``HOST``, its own database) with Django's sync test client,
 which sees the test's transaction."""
 
+import base64
 import json
 
 import pytest
@@ -12,6 +13,7 @@ from apps.printing.api import router
 from apps.printing.tests.conftest import HOST, HUB_DB, RECEIPT, A
 from apps.printing.tests.test_sheet import ON_ITS_OWN, photo, wants
 from base.assistant import once
+from base.files.create import MAX_FILE_BYTES
 from base.tests.routes import spa_routes
 from config.api import api
 
@@ -261,6 +263,14 @@ def test_the_owner_reads_a_printers_sheet_from_its_photo(admin_client, gateway, 
         200,
         {"mode": "ap", "ssid": "Printer_8C21", "password": "12345678", "address": "10.10.100.254", "failure": ""},
     )
+
+
+@HUB_DB
+def test_a_photo_as_heavy_as_files_takes_is_read_too(admin_client, gateway, no_pauses):
+    gateway.reply(once.PATH, json=wants(ON_ITS_OWN))
+    heavy = base64.b64decode(photo()).ljust(MAX_FILE_BYTES, b"\0")
+    read = post(admin_client, "/printing/printers/read_sheet", {"content_base64": base64.b64encode(heavy).decode()})
+    assert (read.status_code, read.json().get("ssid")) == (200, "Printer_8C21")
 
 
 @HUB_DB
