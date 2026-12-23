@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { conversation, conversationPage, mountInbox } from '../__tests__/mount-inbox';
+import { account, conversation, conversationPage, flush, mountInbox } from '../__tests__/mount-inbox';
 import { useInboxList } from './useInboxList';
 
 const OP = 'email_inbox.conversation.list';
@@ -13,7 +13,7 @@ let captured: ReturnType<typeof useInboxList> | undefined;
 
 const Host = defineComponent({
   setup() {
-    captured = useInboxList();
+    captured = useInboxList(() => [account(), account({ id: 'a2' })]);
     return () => h('div');
   },
 });
@@ -33,10 +33,14 @@ describe('useInboxList', () => {
   it('asks the chosen account, view, search, filters and order, from the first page again', async () => {
     const s = await setup();
     s.inbox.windows.goToPage(2);
+    // Each pick is a click of its own, once the address has the one before.
     s.inbox.accountId.value = 'a1';
+    await flush();
     s.inbox.view.value = 'other';
-    s.inbox.search.value = '  boda ';
+    await flush();
     s.inbox.order.value = 'oldest';
+    await flush();
+    s.inbox.search.value = '  boda ';
     s.inbox.filters.value = { status: 'open', assigned: 'me', received_since: '2026-12-01' };
     await s.reopen();
     expect(s.params(OP)).toEqual([
@@ -49,6 +53,7 @@ describe('useInboxList', () => {
     const s = await setup();
     expect(s.inbox.filtered.value).toBe(false);
     s.inbox.view.value = 'other';
+    await flush();
     expect(s.inbox.filtered.value).toBe(false);
     s.inbox.search.value = 'x';
     expect(s.inbox.filtered.value).toBe(true);
@@ -67,6 +72,7 @@ describe('useInboxList', () => {
     );
     expect(s.inbox.unread.value).toEqual({ important: 5, other: 1 });
     s.inbox.accountId.value = 'a2';
+    await flush();
     expect(s.inbox.unread.value).toEqual({ important: 3, other: 0 });
   });
 });

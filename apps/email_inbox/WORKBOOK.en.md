@@ -605,7 +605,7 @@ not answer, "The attachment could not be fetched from the mailbox. Try again in 
 Involved: no other app
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
-<!-- from WORKBOOK.md sha256:16ce4d609379 -->
+<!-- from WORKBOOK.md sha256:2d3dba1ad7cc -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -620,6 +620,8 @@ Steps:
    nobody has answered them yet, whether they were opened or not. **Received since** keeps the conversations whose
    last email from the other side arrived that day or later, on the business's clock: with Monday, this week's emails.
 4. Switch the order between **Newest first** and **Oldest first**.
+5. The account, the view (**Important** or **Other**), the search, the filters and the order go in the page's address: on
+   a reload, or when it is opened from a link, the list comes back as it was.
 In: the search, the filters and the order, over the accounts whoever searches has access to.
 Out: the filtered list and each account's number of unread conversations; nothing changes.
 If it fails: the reason with **Retry**. Whoever does not see customers' contact details searches by name, subject and

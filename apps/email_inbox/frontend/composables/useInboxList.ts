@@ -1,9 +1,11 @@
 // The inbox's list, live: the conversations of the chosen account (or all of the person's) and view, with the search,
 // the filters and the order, in pages of 50; anything that changes which rows there are starts again from the first
-// page. The unread conversations of each view come with every page, whatever the search and the filters.
+// page. The account, the view and the order are kept in the address, as the table keeps the search and the filters. The unread conversations of each view come with every page, whatever the search and the filters.
 import { computed, ref, watch } from 'vue';
 import { useLiveList, useTablePages } from '@erplora/ui/components';
 
+import { useAddressChoice, useAddressValue } from '../../../../base/frontend/lib/address-choice';
+import type { AccountOut } from '../operations/accounts';
 import type { ConversationListIn, ListOrder, ViewName } from '../operations/conversations';
 
 /** The filters of the list, as the server takes them. */
@@ -12,11 +14,21 @@ export type InboxFilters = Pick<ConversationListIn, 'status' | 'assigned' | 'unr
 /** The longest search the server takes. */
 const MAX_SEARCH = 120;
 
-export function useInboxList() {
-  const accountId = ref('');
-  const view = ref<ViewName>('important');
+const VIEWS: readonly ViewName[] = ['important', 'other'];
+const ORDERS: readonly ListOrder[] = ['newest', 'oldest'];
+
+/** `accounts`: the person's, once they are known. */
+export function useInboxList(accounts: () => readonly AccountOut[] | undefined) {
+  /** `''` is «All»: also for an account that is not, or no longer, the person's. Picking one leaves «Drafts» and
+   *  «Scheduled» in the same step of the address. */
+  const accountId = useAddressValue('account', {
+    valid: (said) => accounts()?.some((row) => row.id === said) ?? true,
+    fallback: () => '',
+    alongside: () => ({ folder: null }),
+  });
+  const view = useAddressChoice('view', VIEWS);
   const search = ref('');
-  const order = ref<ListOrder>('newest');
+  const order = useAddressChoice('order', ORDERS);
   const filters = ref<InboxFilters>({});
   const windows = useTablePages();
 
