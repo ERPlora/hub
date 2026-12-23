@@ -144,6 +144,17 @@ describe('reading a file', () => {
     expect(delimiterOf('nombre;precio;nota\nA;1,50\nB;2,50\nC;3,50;hola')).toBe(';');
   });
 
+  it('takes the separator every line holds the same number of times over one that appears more', () => {
+    expect(delimiterOf('nombre, apellidos;dirección\nAna, García;Calle Mayor, 3, 2A\nLuis, Gil;Plaza, 1, bajo')).toBe(';');
+  });
+
+  it('takes the separator that appears most when every line holds two of them as evenly', () => {
+    expect(delimiterOf('Apellidos, Nombre;Teléfono;Email\nGarcía, Ana;600111222;a@b.es\nLópez, Luis;600333444;l@b.es')).toBe(';');
+    expect(delimiterOf('Fecha;Concepto;Importe, EUR\n04/11/2026;Luz;121,00\n06/11/2026;Agua;45,90')).toBe(';');
+    expect(delimiterOf('Apellidos, Nombre\tTeléfono\tEmail\nGarcía, Ana\t600111222\ta@b.es')).toBe('\t');
+    expect(delimiterOf('name; alias,phone,email\nAna; A,600111222,a@b.es')).toBe(',');
+  });
+
   it('takes the separator most lines hold, outside quotes, a comma when none holds one', () => {
     expect(delimiterOf('proveedor;concepto;importe\nQA;Harina, 25 kg;18,50')).toBe(';');
     expect(delimiterOf('a\tb\tc\n1,5\t2\t3')).toBe('\t');

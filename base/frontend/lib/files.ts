@@ -184,22 +184,23 @@ export function rawUrl(path: string, inline = false): string {
 const DELIMITERS = [',', ';', '\t'] as const;
 const DELIMITER_SAMPLE_LINES = 50;
 
-/** How `delimiter` ranks in `lines`: first by the lines that hold it, then by how many of them hold it the same number of
- *  times (never more than the lines, so it only breaks a tie). */
-function rankOf(lines: readonly string[], delimiter: string): number {
+/** How `delimiter` ranks in `lines`: the lines that hold it, how many of them hold it the same number of times and how
+ *  often it appears, each one only breaking a tie in the one before. */
+function rankOf(lines: readonly string[], delimiter: string): number[] {
   const counts = lines.map((line) => line.split(delimiter).length - 1).filter(Boolean);
   const linesByCount = new Map<number, number>();
   for (const count of counts) linesByCount.set(count, (linesByCount.get(count) ?? 0) + 1);
-  return counts.length * (DELIMITER_SAMPLE_LINES + 1) + Math.max(0, ...linesByCount.values());
+  return [counts.length, Math.max(0, ...linesByCount.values()), counts.reduce((sum, count) => sum + count, 0)];
 }
 
 /** The delimiter of a CSV: the one the most lines hold, outside quotes, so neither a bank's own lines above the header
  *  nor a decimal comma in some rows decide it; between two held by as many lines, the one most of them hold the same
- *  number of times; a comma when no line holds any. */
+ *  number of times, then the one that appears most; a comma when no line holds any. */
 export function delimiterOf(text: string): string {
   const lines = text.replace(/"[^"]*"/g, '').split(/\r?\n/, DELIMITER_SAMPLE_LINES);
   const ranks = DELIMITERS.map((delimiter) => rankOf(lines, delimiter));
-  return DELIMITERS[ranks.indexOf(Math.max(...ranks))];
+  const lead = (rank: number[], best: number[]) => rank[0] - best[0] || rank[1] - best[1] || rank[2] - best[2];
+  return DELIMITERS[ranks.reduce((best, rank, at) => (lead(rank, ranks[best]) > 0 ? at : best), 0)];
 }
 
 /** A CSV (`,` or `;`) or TSV (`\t`) as rows: quoted fields with their separators, line breaks and doubled quotes. */
