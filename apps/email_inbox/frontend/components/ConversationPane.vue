@@ -119,7 +119,9 @@ async function moveToNew(message: MessageOut): Promise<void> {
   }
 }
 
-const title = computed(() => conversation.value?.subject || t('email_inbox.conversation.loading'));
+const title = computed(
+  () => conversation.value?.subject || t(detailError.value ? 'email_inbox.conversation.title' : 'email_inbox.conversation.loading'),
+);
 const threadError = computed(() => (messages.error.value && !detailError.value ? messages.error.value.message : undefined));
 
 /** Before the page leaves it: the reply is kept now; whether nothing written is lost. */
