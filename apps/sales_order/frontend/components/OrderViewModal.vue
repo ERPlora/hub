@@ -206,6 +206,10 @@ const figures = computed(() => {
   color: var(--ep-text-muted, #5f6b7a);
 }
 
+.order-view__lines thead th:not(:first-child) {
+  text-align: end;
+}
+
 .order-view__weight {
   display: block;
   font-size: 0.8125rem;
