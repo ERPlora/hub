@@ -233,7 +233,7 @@ card comes up.
 Involved: SALE-F11, BASE-F97
 
 ### MODIFIER-F04 Add, change or remove the options of a group
-<!-- from WORKBOOK.md sha256:7668a59431fe -->
+<!-- from WORKBOOK.md sha256:ff7912658bb2 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Modifiers (group sheet)
@@ -255,7 +255,7 @@ In: the group, name, kitchen ticket name, supplement, own tax category, order an
 default.
 Out: the option (announces: option created, changed or deleted). Deleting it takes it out of the
 catalogue: what was already ordered keeps its frozen copy, also on the kitchen ticket.
-If it fails: "Create" and "Save" are grey while the name is missing and while the business has not yet
+If it fails: if the name is missing when "Create" or "Save" is pressed, its field says so ("Fill in this field."). Both are grey while the business has not yet
 said its currency, because the supplement is read in it (without it, "150" yen would be saved as 15,000); until
 then, leaving the supplement keeps it as typed, without inventing decimals for it or judging it: "¥150" or "-0,50 zł"
 are not marked red as "This is not an amount", and as soon as the currency arrives they are read in it. If the

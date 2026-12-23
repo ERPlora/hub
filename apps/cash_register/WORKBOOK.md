@@ -364,7 +364,7 @@ Si falla: una sesión cerrada, «Esa caja está cerrada: una caja cerrada no ace
 nuevos.»; un billete o moneda que no es de la moneda del negocio, bajo el desglose; sin desglose ni
 total, «Cuenta el cajón: indica los billetes y monedas o el total.»; unas piezas que no son un número entero («1,5»),
 «Escribe un número entero de piezas.» bajo su caja, y el arqueo no se registra; un total escrito a mano que no es un importe lo
-dice debajo del campo al salir de él (se lee como el fondo al abrir la sesión) y «Registrar arqueo» sigue en gris.
+dice debajo del campo al salir de él (se lee como el fondo al abrir la sesión) y «Registrar arqueo» no registra nada.
 Implicados: CASH_REGISTER-F09
 
 ### CASH_REGISTER-F07 Contar a ciegas: quién ve el efectivo esperado

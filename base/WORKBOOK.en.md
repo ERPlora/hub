@@ -2802,7 +2802,7 @@ If it fails: whatever erplora.com says.
 Involved: BASE-F82, BASE-F13, BASE-F130
 
 ### BASE-F127 Make a role of your own from another
-<!-- from WORKBOOK.md sha256:b0e382fa3005 -->
+<!-- from WORKBOOK.md sha256:f0fddf43f437 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles; Assistant
@@ -2821,7 +2821,7 @@ Steps:
      once accepted it is made the same way.
 In: the role it comes from, the name (up to 80 letters) and, if wanted, the description.
 Out: the business's own role. Event `base.role.created`. It never leaves the business: erplora.com does not know it.
-If it fails: without a name, "Create role" cannot be pressed (the assistant and the API: "Give the role a name."); with
+If it fails: without a name, "Create role" marks the field and creates nothing (the assistant and the API: "Give the role a name."); with
 the name of another role of your own, capitals aside, "There
 is already a role with that name. Choose another."; a role that is not there, "This role does not exist in this
 business.". Nobody gives what they do not have: if the role it comes from allows something whoever makes it may not do, or
@@ -3027,7 +3027,7 @@ Involved: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F1
 ONLINE_ORDER-F15
 
 ### BASE-F86 Create an API key and copy its token
-<!-- from WORKBOOK.md sha256:cec11afe25f2 -->
+<!-- from WORKBOOK.md sha256:e9b506656959 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · API keys
@@ -3054,7 +3054,7 @@ Steps:
 In: the name, the pace and what it may do.
 Out: the key, of which the business keeps only what lets it be recognised, and who made it, which sets its ceiling
 (BASE-F125). Event `base.api_key.created`.
-If it fails: with no name or no box ticked, "Create key" cannot be tapped; with no app to give anything on, "There is
+If it fails: with no name or no box ticked, "Create key" creates nothing and says what is missing; with no app to give anything on, "There is
 no app you may give access to.". "The API key could not be created.", "Choose at least one app and what the key may do
 on it.", "That app does not publish what the key would do on it.", "A key may not do more than you may do yourself."
 or "It could not be copied to the clipboard.".

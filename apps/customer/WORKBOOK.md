@@ -239,7 +239,7 @@ Pasos:
    «Dirección», «Ciudad», «Código postal», «País», «Foto» (su dirección), «Cumpleaños»,
    «Aniversario», «Origen» («En el local» de entrada), «Etapa» («Contacto» de entrada), «Canal
    preferido» («Ninguno» de entrada) y «Notas internas».
-3. Solo el nombre es obligatorio: hasta que no lo hay, **Guardar** no se puede pulsar.
+3. Solo el nombre es obligatorio: si falta al pulsar **Guardar**, el campo sale marcado con «Rellena este campo.».
 4. Pulsa **Guardar**: el panel se cierra y la ficha aparece en la lista; las cifras se recalculan.
 Entra: lo que se teclea. El país se guarda con su código de dos letras (`ES`, `FR`). El teléfono se
 guarda en formato internacional (`+34` y las cifras seguidas, CUSTOMER-F11); el email y el NIF, sin los

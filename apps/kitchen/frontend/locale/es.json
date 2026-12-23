@@ -193,7 +193,8 @@
       "removeDish": "Quitar plato",
       "noDish": "Añade al menos un plato.",
       "submit": "Crear comanda",
-      "error": "No se pudo crear la comanda"
+      "error": "No se pudo crear la comanda",
+      "dishesMissing": "Añade al menos un plato."
     },
     "stations": {
       "title": "Estaciones de producción",

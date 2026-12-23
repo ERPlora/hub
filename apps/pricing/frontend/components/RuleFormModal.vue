@@ -9,7 +9,7 @@
 // the business's currency (its country's; a dash until it answers, and then an untouched amount takes its
 // decimals). «Create» and «Save» wait in grey until the business has answered its money (the amount is read in it;
 // hub#921); if that read fails, the dialog says so with «Retry» (hub#938).
-import { Combo, type ComboOption, DateField, DecimalInput, FormModal, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -76,11 +76,12 @@ const update = useCommand('pricing.rule.update');
 const pending = computed(() => creation.pending.value || update.pending.value);
 const error = computed(() => (props.rule ? update.error.value : creation.error.value));
 const title = computed(() => (props.rule ? t('pricing.rules.form.titleEdit', { name: props.rule.name }) : t('pricing.rules.form.titleNew')));
-/** The window's head: its title and, for a rule that exists, «Copy link» to its address and the whole screen on a phone. */
+/** The window's head: its title, its button and, for a rule that exists, «Copy link» to its address and the whole screen on a phone. */
 const head = computed(
   () =>
     ({
       title: title.value,
+      submitLabel: t(props.rule ? 'pricing.rules.form.save' : 'pricing.rules.form.create'),
       copyLink: !!props.rule,
       phoneLayout: props.rule ? 'fullscreen' : 'sheet',
       ranges: [['valid_from', 'valid_until']],
@@ -201,20 +202,17 @@ function body(f: Form, currency: Money): RuleIn {
   };
 }
 
-const filled = (value: string): boolean => value.trim() !== '';
-const ready = computed(() => {
-  // Nothing is ready before the business answers its money: «1500» would be read with two decimals, whatever its
-  // currency counts (in yen, 150000; hub#921).
-  const currency = money.value;
-  if (!currency) return false;
+/** The fields of the rule's type, as its window names them. */
+function valuesOf(f: Form): Record<string, string> {
+  if (f.type === 'percent') return { percent: f.percent };
+  if (f.type === 'fixed') return { amount: f.amount };
+  if (f.type === 'buy_x_get_y') return { buy_quantity: f.buy, get_quantity: f.get };
+  return Object.fromEntries(f.tiers.flatMap((tier, i) => [[`tiers.${i}.min_quantity`, tier.min], [`tiers.${i}.percent`, tier.percent]]));
+}
+const missing = computed(() => {
   const f = form.value;
-  const valued = {
-    percent: filled(f.percent),
-    fixed: (cents(f.amount, currency) ?? 0) > 0,
-    buy_x_get_y: filled(f.buy) && filled(f.get),
-    tiered: f.tiers.length > 0 && f.tiers.every((tier) => filled(tier.min) && filled(tier.percent)),
-  }[f.type];
-  return filled(f.code) && filled(f.name) && valued && (!TARGETS[f.scope] || f.target !== null);
+  const target = TARGETS[f.scope];
+  return missingOf({ code: f.code, name: f.name, ...valuesOf(f), ...(target ? { [target]: f.target } : {}) });
 });
 
 function setScope(scope: RuleScope): void {
@@ -257,7 +255,7 @@ async function save(): Promise<void> {
   const currency = money.value;
   if (!currency) return;
   tried.value = true;
-  if (!ready.value) return;
+  if (form.value.type === 'fixed' && cents(form.value.amount, currency) === null) return; // Its field says why.
   try {
     if (props.rule) await update.run(patch(props.rule, currency));
     else await creation.run(body(form.value, currency));
@@ -284,10 +282,10 @@ const canDismiss = useUnsavedFormOnOpen(
     :can-dismiss="canDismiss"
     testid="pricing-rule-form"
     v-bind="head"
-    :submit-label="rule ? $t('pricing.rules.form.save') : $t('pricing.rules.form.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!ready"
+    :missing="missing"
+    :submit-disabled="!money"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

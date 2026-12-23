@@ -1,6 +1,6 @@
 // BASE-F108 · «Report a problem» from the user menu, without leaving the hub, as a
 // person sees it at 375, 820 and 1440, against the stack's SaaS with no mocks: the user menu's entry opens the dialog of
-// `@erplora/ui` in the hub (no new tab, the address does not move), «Send report» waits for both fields, and the report
+// `@erplora/ui` in the hub (no new tab, the address does not move), «Send report» marks both fields when they are missing, and the report
 // reaches erplora.com, which mails its support mailbox «Reply-To» the account, with «From: Hub» and this business
 // (ACCOUNTS-F38), read here from the stack SaaS's mail folder. One report per run: erplora.com limits them per account
 // (SUPPORT_REPORT_RATELIMIT), so the other sizes cancel theirs.
@@ -80,7 +80,7 @@ function supportMail(subject: string, since: number): string | undefined {
   return undefined;
 }
 
-test('BASE-F108 — «Report a problem» opens in the hub at every size; «Send report» waits for both fields; «Cancel» sends nothing', async ({ page }) => {
+test('BASE-F108 — «Report a problem» opens in the hub at every size; «Send report» marks both fields when they are missing; «Cancel» sends nothing', async ({ page }) => {
   await login(page, A, '/');
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -94,9 +94,11 @@ test('BASE-F108 — «Report a problem» opens in the hub at every size; «Send 
     );
     const send = modal.getByTestId('report-problem-submit');
     await expect(send).toHaveText('Send report');
-    await expect(send).toHaveAttribute('aria-disabled', 'true');
+    await send.click();
+    await expect(modal.getByText('Fill in this field.')).toHaveCount(2);
+    await capture(page, `BASE-F108-missing-${vp.label}`);
     await fill(page, `Printer stops ${vp.label}`);
-    await expect(send).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(modal.getByText('Fill in this field.')).toHaveCount(0);
     // The dialog whole inside the screen: a sheet from the bottom on a phone, a centred card from 640 px.
     const box = await modal.locator('.ep-form-modal__content').boundingBox();
     expect(box, `the dialog is painted at ${vp.label}`).not.toBeNull();
@@ -144,5 +146,5 @@ test('BASE-F108 — the report reaches erplora.com\'s support «Reply-To» the a
   await dismissed;
   await openReport(page, { reload: false });
   await expect(dialog(page).getByTestId('report-problem-subject').locator('input')).toHaveValue('');
-  await expect(dialog(page).getByTestId('report-problem-submit')).toHaveAttribute('aria-disabled', 'true');
+  await expect(dialog(page).getByText('Fill in this field.')).toHaveCount(0);
 });

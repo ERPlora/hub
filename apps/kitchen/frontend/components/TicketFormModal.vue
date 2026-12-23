@@ -4,11 +4,11 @@
 // types) or the dish written by hand, its quantity and a note — with «Add dish» and «Remove dish».
 // «Create ticket» only with a dish; each dish goes to its station on the server. A refusal shows here, each
 // reason under its field (hub#833).
-import { Combo, type ComboOption, DecimalInput, FormModal, serverDecimal } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, missingOf, serverDecimal } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -63,7 +63,6 @@ watch(
 );
 
 const named = (entry: Dish) => entry.product !== null || entry.name.trim() !== '';
-const ready = computed(() => dishes.value.some(named));
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 
 /** How a field takes its refusal: the message under it, red while it has one, and the name by which
@@ -124,7 +123,7 @@ async function save(): Promise<void> {
     :submit-label="t('kitchen.form.submit')"
     :pending="command.pending.value"
     :error="command.error.value"
-    :submit-disabled="!ready"
+    :missing="missingOf({ items: dishes.some(named) }, { items: t('kitchen.form.dishesMissing') })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

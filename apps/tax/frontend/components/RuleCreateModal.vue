@@ -5,7 +5,7 @@
 // Regime, Valid from, Valid to, «Root rule (component of)» (the roots the server says the component
 // may hang from: ParentRuleSelect) and «Component label». A class that charges no tax pins the rate to
 // 0 % (the server refuses any other). The server decides; its refusals stay here under their field.
-import { Combo, type ComboOption, DateField, DecimalInput, FormModal, serverDecimal } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, missingOf, serverDecimal } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
@@ -66,7 +66,6 @@ const countries = computed<ComboOption[]>(() => countryOptions(locale.value).map
 const noTax = computed(() => chargesNoTax(form.value.operation_class));
 /** The rate as the server reads it, typed with a comma or a point («5,2» → «5.2»). */
 const rate = computed(() => (noTax.value ? '0' : (serverDecimal(form.value.rate_pct) ?? '')));
-const complete = computed(() => form.value.country_code !== '' && form.value.tax_category_key !== '' && form.value.rate_pct.trim() !== '');
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 function set<K extends keyof RuleForm>(field: K, value: unknown): void {
@@ -149,7 +148,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
     :pending="pending"
     :error="error"
     :ranges="[['valid_from', 'valid_to'], ['country_code', 'region_code', 'tax_category_key', 'valid_from']]"
-    :submit-disabled="!complete"
+    :missing="missingOf({ country_code: form.country_code, tax_category_key: form.tax_category_key, rate_pct: form.rate_pct })"
     @submit="save"
     @cancel="cancel"
   >

@@ -4,7 +4,7 @@
 // {name}». New sends `service.category.create`; Edit only what changed with `service.category.update`
 // (no parent = `parent_id: null`, a root). The category itself is never offered as its parent; the
 // server refuses its descendants. Refusals stay in the dialog, under their field.
-import { Combo, type ComboOption, DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -100,7 +100,7 @@ async function save(): Promise<void> {
     :submit-label="category ? $t('service.categories.form.save') : $t('service.categories.form.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!form.name.trim()"
+    :missing="missingOf({ name: form.name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

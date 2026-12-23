@@ -4,7 +4,7 @@
 // first by type and size. One key per save, kept until the Hub takes it: pressing again never registers it twice. The
 // dialog closes when the Hub kept it (Meta's answer comes back live in the table); a refusal stays in it with what was
 // typed.
-import { FilePicker, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { FilePicker, FormModal, InlineFeedback, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/vue';
@@ -164,19 +164,20 @@ function buttonComplete(button: ButtonForm): boolean {
 
 /** The header's kind when it carries a file. */
 const fileKind = computed<FileHeaderFormat | null>(() => (isFileKind(form.value.headerFormat) ? form.value.headerFormat : null));
-const headerFileReady = computed(() => fileKind.value === null || (form.value.sample !== null && !uploading.value));
 
-const complete = computed(() => {
-  const f = form.value;
-  const identity = props.template ? true : NAME.test(f.name.trim()) && f.language !== '';
-  return (
-    identity &&
-    headerFileReady.value &&
-    f.body.trim() !== '' &&
-    f.examples.every((example) => example.trim() !== '') &&
-    f.buttons.every(buttonComplete)
-  );
-});
+const blankExample = computed(() => Math.max(0, form.value.examples.findIndex((example) => !example.trim())));
+const missing = computed(() =>
+  missingOf(
+    {
+      ...(props.template ? {} : { name: form.value.name, language: form.value.language }),
+      header_sample: fileKind.value === null || form.value.sample,
+      body: form.value.body,
+      body_examples: form.value.examples.every((example) => example.trim() !== ''),
+      buttons: form.value.buttons.every(buttonComplete),
+    },
+    { header_sample: t('whatsapp_inbox.templates.fileMissing'), buttons: t('whatsapp_inbox.templates.editor.buttonsMissing') },
+  ),
+);
 
 const languageNames = computed(() => {
   try {
@@ -300,7 +301,6 @@ function written() {
 }
 
 async function save(): Promise<void> {
-  if (!complete.value) return;
   try {
     if (props.template) await update.run({ id: props.template.id, ...written() });
     else await creation.run({ name: form.value.name.trim(), language: form.value.language, ...written() });
@@ -318,15 +318,15 @@ const canDismiss = useUnsavedFormOnOpen(ID, form, open);
     v-model:open="open"
     :can-dismiss="canDismiss"
     :testid="ID"
-    size="md"
     :title="title"
     :submit-label="template ? $t('whatsapp_inbox.templates.editor.save') : $t('whatsapp_inbox.templates.editor.send')"
     :cancel-label="$t('whatsapp_inbox.cancel')"
     :pending="pending"
     :error="error"
     :ranges="[['name', 'language']]"
-    :submit-disabled="!complete"
-    @submit="save"
+    :missing="missing"
+    :submit-disabled="uploading"
+    @submit="nameInvalid || save()"
   >
     <template #default="{ fieldErrors }">
       <div class="wa-template-form">
@@ -554,8 +554,8 @@ const canDismiss = useUnsavedFormOnOpen(ID, form, open);
             mode="md"
             :maxlength="1024"
             name="body_examples"
-            :error-text="index === 0 ? fieldErrors.body_examples : undefined"
-            :class="{ 'ion-invalid': index === 0 && !!fieldErrors.body_examples, 'ion-touched': index === 0 && !!fieldErrors.body_examples }"
+            :error-text="index === blankExample ? fieldErrors.body_examples : undefined"
+            :class="{ 'ion-invalid': index === blankExample && !!fieldErrors.body_examples, 'ion-touched': index === blankExample && !!fieldErrors.body_examples }"
             @ion-input="setExample(index, $event.detail.value)"
           />
         </div>

@@ -18,7 +18,6 @@ import { type ApiError, fetchFile, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import {
   IonButton,
-  IonInput,
   IonItem,
   IonLabel,
   IonList,
@@ -32,6 +31,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import FilePreview from '../components/FilePreview.vue';
 import FileTree from '../components/FileTree.vue';
+import NameModal from '../components/NameModal.vue';
 import { saveFile } from '../lib/download';
 import { refusedWith } from '../lib/file-refusal';
 import { useFileUploads } from '../lib/file-uploads';
@@ -833,56 +833,38 @@ async function askDelete(entry: Entry): Promise<void> {
       </ion-list>
     </ion-popover>
 
-    <FormModal
+    <NameModal
       v-model:open="folderOpen"
+      v-model:name="folderName"
       :can-dismiss="canDismissNewFolder"
       testid="files-new-folder-dialog"
+      field-testid="files-new-folder-name"
       :title="t('base.files.newFolderDialog.title')"
       :submit-label="t('base.files.newFolderDialog.create')"
+      :label="t('base.files.newFolderDialog.name')"
+      :maxlength="MAX_FOLDER_NAME"
+      counter
       :pending="createFolder.pending.value"
       :error="folderError"
-      :submit-disabled="!folderName.trim()"
       @submit="makeFolder()"
       @cancel="folderOpen = false"
-    >
-      <ion-input
-        data-testid="files-new-folder-name"
-        data-autofocus
-        mode="md"
-        fill="outline"
-        label-placement="floating"
-        :label="t('base.files.newFolderDialog.name')"
-        :value="folderName"
-        :maxlength="MAX_FOLDER_NAME"
-        :counter="true"
-        @ion-input="folderName = String($event.detail.value ?? '')"
-      />
-    </FormModal>
+    />
 
-    <FormModal
+    <NameModal
       v-model:open="renameOpen"
+      v-model:name="renameName"
       :can-dismiss="canDismissRename"
       testid="files-rename-dialog"
+      field-testid="files-rename-name"
       :title="t(renaming?.folder ? 'base.files.renameDialog.titleFolder' : 'base.files.renameDialog.title')"
       :submit-label="t('base.files.renameDialog.save')"
+      :label="t('base.files.renameDialog.name')"
+      :maxlength="MAX_NAME"
       :pending="rename.pending.value"
       :error="renameError"
-      :submit-disabled="!renameName.trim()"
       @submit="doRename()"
       @cancel="renameOpen = false"
-    >
-      <ion-input
-        data-testid="files-rename-name"
-        data-autofocus
-        mode="md"
-        fill="outline"
-        label-placement="floating"
-        :label="t('base.files.renameDialog.name')"
-        :value="renameName"
-        :maxlength="MAX_NAME"
-        @ion-input="renameName = String($event.detail.value ?? '')"
-      />
-    </FormModal>
+    />
 
     <FormModal
       v-model:open="moveOpen"

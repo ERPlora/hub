@@ -236,7 +236,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
 ### CUSTOMER-F01 Add a card
-<!-- from WORKBOOK.md sha256:7e1973450b8b -->
+<!-- from WORKBOOK.md sha256:0d3a5717a37d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Customers
@@ -246,7 +246,7 @@ Steps:
    "Postal code", "Country", "Photo" (its address), "Birthday", "Anniversary", "Source" ("Walk-in" to
    begin with), "Stage" ("Lead" to begin with), "Preferred channel" ("None" to begin with) and "Internal
    notes".
-3. Only the name is required: until there is one, **Save** cannot be tapped.
+3. Only the name is required: if it is missing when **Save** is tapped, its field is marked with "Fill in this field.".
 4. Tap **Save**: the panel closes and the card appears in the list; the figures are recalculated.
 In: what is typed. The country is stored with its two-letter code (`ES`, `FR`). The phone is stored in
 the international format (`+34` and the digits together, CUSTOMER-F11); the email and the tax ID, without

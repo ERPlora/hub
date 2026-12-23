@@ -238,7 +238,7 @@ Pasos:
 Entra: nombre, nombre de cocina, precio, forma de venta, tipo de IVA, orden y «A la venta»; las
 categorías de IVA las lee de Impuestos.
 Sale: el menú (avisa: menú nuevo).
-Si falla: «Guardar» está en gris mientras falte el nombre y mientras el negocio no haya dicho todavía su
+Si falla: si falta el nombre al pulsar «Guardar», el campo lo dice («Rellena este campo.») y no se guarda nada. «Guardar» está en gris mientras el negocio no haya dicho todavía su
 moneda, porque el precio se lee en ella (sin ella, «1500» yenes se guardaría como 150 000); hasta entonces, salir del precio
 lo deja como se escribió, sin inventarle decimales ni juzgarlo: «¥1500» o «12,50 zł» no salen en rojo como «Esto no es un importe», y en cuanto llega la moneda se leen en ella. Si la moneda no se puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el
 motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Guardar» se enciende. Junto al

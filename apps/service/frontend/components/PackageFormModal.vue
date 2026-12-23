@@ -8,7 +8,7 @@
 // (hub#938). «Editing package — {name}» changes
 // everything but the lines (shown, fixed) and sends only what changed; an emptied closed price,
 // validity or uses removes it (null). Refusals stay in the dialog, under their field.
-import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -222,7 +222,8 @@ async function save(): Promise<void> {
     :submit-label="pkg ? $t('service.packages.form.save') : $t('service.packages.form.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!money || !form.name.trim() || (!pkg && completeLines.length === 0)"
+    :missing="missingOf({ name: form.name, items: !!pkg || completeLines.length > 0 }, { items: t('service.packages.form.noLines') })"
+    :submit-disabled="!money"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

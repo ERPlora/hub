@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «Duration (min)» and the Total are the professional's own for each service, the catalog's where she has none: what
 // the server books. An overlap (409 `appointment.overlap_needs_confirmation`) asks before «Book anyway» sends it again.
-import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, serverWhole, TimeField } from '@erplora/ui/components';
+import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, missingOf, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -11,6 +11,7 @@ import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
+import { useCustomerChoice } from '../composables/useCustomerChoice';
 import { useLocale, useT } from '../composables/useT';
 import { type Chosen, newBooking, noteChanges, refusedFields, seriesChange, slotChanges } from '../lib/booking';
 import { dayOf, timeOf, wallInput } from '../lib/clock';
@@ -67,14 +68,7 @@ const facts = new Map<string, ServiceFacts>();
 const own = shallowRef(new Map<string, Terms>());
 const termsOf = (id: string): Terms | undefined => own.value.get(id) ?? facts.get(id);
 
-const customer = ref<CustomerSnapshot | null>(null);
-/** The customer is chosen in a window of her search, where no field of the form is typed in: choosing another one
- *  takes the customer's refusal away. */
-const customerChanged = useGroupChange('customerGroup');
-function chooseCustomer(chosen: CustomerSnapshot | null): void {
-  customer.value = chosen;
-  customerChanged();
-}
+const { customer, chooseCustomer } = useCustomerChoice(useGroupChange('customerGroup'));
 const services = ref<ComboOption[]>([]);
 const staff = ref<ComboOption | null>(null);
 const day = ref('');
@@ -106,9 +100,6 @@ const total = computed(() => services.value.reduce((sum, option) => sum + (terms
 const typedLength = computed(() => serverWhole(minutes.value));
 const typedMinutes = computed(() => (typeof typedLength.value === 'number' ? typedLength.value : null));
 const past = computed(() => !!day.value && !!time.value && wallInput(day.value, time.value) < props.businessNow);
-const ready = computed(
-  () => (editing.value || !!customer.value) && services.value.length > 0 && !!staff.value && !!day.value && !!time.value,
-);
 const asking = computed(() => services.value.length > 0 && !!staff.value && !!day.value && !charged.value);
 const chosen = computed<Chosen>(() => ({
   day: day.value,
@@ -311,7 +302,8 @@ function thisOnly(): void {
     :submit-label="editing ? $t('appointment.form.save') : $t('appointment.form.create')"
     :pending="pending"
     :error="shown"
-    :submit-disabled="!ready || charged"
+    :missing="missingOf({ customer: editing || customer, services: services.length > 0, staff, day, start: time })"
+    :submit-disabled="charged"
     @submit="save()"
   >
     <template #default="{ fieldErrors }">
@@ -402,6 +394,8 @@ function thisOnly(): void {
               testid="appointment-form-day"
               :label="$t('appointment.form.day')"
               required
+              name="day"
+              :error-text="fieldErrors.day"
               :disabled="charged"
             />
           </div>
