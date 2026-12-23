@@ -21,6 +21,15 @@ const LUCIA = `lucia.${RUN}@cliente.example`;
 
 eachSpecOwnsTheInbox({ connect: 'info@salon.example' });
 
+/** A header as the other side's mail program shows it: its words in UTF-8 (`=?utf-8?q?…?=`, `=?utf-8?b?…?=`) read. */
+function readable(header: string): string {
+  return header.replace(/=\?utf-8\?([qb])\?([^?]*)\?=/gi, (_, kind: string, text: string) => {
+    if (kind.toLowerCase() === 'b') return Buffer.from(text, 'base64').toString('utf8');
+    const bytes = text.replace(/_/g, ' ').replace(/=([0-9a-f]{2})/gi, (__, hex: string) => String.fromCharCode(parseInt(hex, 16)));
+    return Buffer.from(bytes, 'latin1').toString('utf8');
+  });
+}
+
 /** A new email's composer, once «From» holds its account: Playwright writes faster than the accounts load. */
 async function newEmail(page: Page): Promise<Locator> {
   await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
@@ -48,7 +57,7 @@ test('an address pasted as «Name <address>» is one chip with its name, and the
   await written.locator('[data-testid=email-inbox-composer-send]').click();
   await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took it', timeout: 30_000 }).toBe(before + 1);
   const raw = sentEmails().at(-1) ?? '';
-  expect(headerOf(raw, 'To')).toBe(`=?utf-8?q?Ana_L=C3=B3pez?= <${ANA}>`);
+  expect(readable(headerOf(raw, 'To'))).toBe(`Ana López <${ANA}>`);
   expect(headerOf(raw, 'Bcc'), 'Bcc never travels in the headers').toBe('');
 });
 

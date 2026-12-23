@@ -630,7 +630,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:6d8d18025854 -->
+<!-- from WORKBOOK.md sha256:5010deaae538 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -638,9 +638,11 @@ Screen: Inbox
 Steps:
 1. Open the conversation; at the foot of the thread, tap "Write a reply…". **To** already carries the reply address of
    the email you are answering (the one the email asks for, if it has one; if not, the sender's); in **To** and in
-   **Cc** someone else can be added.
-2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept) and
-   press **Send** (or Ctrl+Enter), or the clock so it leaves later (EMAIL_INBOX-F28). While you write, what is
+   **Cc** someone else can be added. An address pasted from another email program with its name, "Ana López
+   <ana@…>", stays in a single chip with that name, and the email reaches them with it.
+2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept; if
+   they weigh more, they are not uploaded and sending says "The attachments may weigh 25 MB at most.") and press
+   **Send** (or Ctrl+Enter), or the clock so it leaves later (EMAIL_INBOX-F28). While you write, what is
    written is kept by itself as a draft (EMAIL_INBOX-F24).
 3. In the composer's place comes "Sending…" with **Undo**, and the notice "Sent" with **Undo** for 10 seconds
    (EMAIL_INBOX-F27); after them, the email shows up in the thread, "Sending…", and as soon as the server accepts it,
