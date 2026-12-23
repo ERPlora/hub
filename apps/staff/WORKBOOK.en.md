@@ -306,7 +306,7 @@ in this business." and leaves the list; whoever cannot edit records sees the lis
 Involved: BASE-F119
 
 ### STAFF-F03 Link the record to an account of the business
-<!-- from WORKBOOK.md sha256:e05423f185c4 -->
+<!-- from WORKBOOK.md sha256:eaa79e233a44 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
@@ -316,15 +316,17 @@ Steps:
    made ready before their first day.
 2. Choose that person's account, or "No Hub access" to unlink, and save.
 In: the active accounts with access to this business, only their identifier and their name, the same one the rest
-of the Hub calls the person by: the one in My profile or, without it, their account's, or, if they have none, what
-goes before the @ of their e-mail, never the whole e-mail; they are sorted and searched by that name
+of the Hub calls the person by: the one in My profile or, without it, the one of the record already linked to that
+account, else their account's, or, if they have none, what goes before the @ of their e-mail, never the whole e-mail;
+they are sorted and searched by that name
 (`staff.account.list`; whoever can add or edit records reads them). The assistant ("Link Ana's record to her user")
 uses the same ones: it looks the account up in that list, and its confirmation card says the record and the name of
 the account being linked. An account without access to this business is checked before the card: no card shows,
 the assistant says that account has no access and nothing changes.
 Out: the link; the one of whoever has not come in yet is theirs from the first time they do. With it, the person sees their own record (STAFF-F08) and asks for their time off
-(STAFF-F24), and if they have no name in their profile, the faces of the till and the card of the user menu call
-them by the record's (BASE-F55). It changes no permission nor the commission: a sale counts for whoever was chosen when it was
+(STAFF-F24), and if they have no name in their profile, they are called by the record's on the faces of the till, the
+card of the user menu (BASE-F55), **Employees › Staff** (BASE-F81), "No access" (BASE-F118), the "Send to" drop-down
+of a document and what they sign, such as the server of a table (TABLE-F10). It changes no permission nor the commission: a sale counts for whoever was chosen when it was
 charged (STAFF-F21). Terminating the record frees the account.
 If it fails: "That Hub user is already linked to Ana García. A Hub user can belong to only one staff member:
 unlink it there first, or pick another user.", under "Hub user" until another is chosen, also if two people

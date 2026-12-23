@@ -2728,13 +2728,15 @@ If it fails: until they accept, they are not on the list and cannot come in. If 
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:891272909f6f -->
+<!-- from WORKBOOK.md sha256:7e93f7a82e52 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
 Steps:
   1. In **Employees › Staff**, a row per person (on a phone, the user and their status; the rest, when the row opens): **User** (their
-     initials and their name, with "You" under it on one's own; a name that does not fit goes on to another line), **Email** (only for whoever sees the team's
+     initials and their name, with "You" under it on one's own; a name that does not fit goes on to another line). The
+     name is the one in their My profile, else the one of their linked Staff record (STAFF-F03), else their account's
+     and, without any, what goes before the @ of their e-mail, also in `GET /api/people`, **Email** (only for whoever sees the team's
      contact details: owner, administrator and manager), **Role** (the one that rules in this business: the business's
      own, by its name, if they have been given one, and otherwise the one of their invitation; the accountancy firm, the
      last one), **Access** and **Status**.
@@ -4562,7 +4564,7 @@ If the notices cannot be read, the bell keeps what it last knew, as in BASE-F10.
 Involved: BASE-F10, BASE-F11, BILLING-F16 (erplora.com), BILLING-F17 (erplora.com), HUBS-F31 (erplora.com)
 
 ### BASE-F118 Open a screen without permission: "No access" and whom to ask
-<!-- from WORKBOOK.md sha256:f2f551451108 -->
+<!-- from WORKBOOK.md sha256:39c5801a0faf -->
 Status: done
 Actor: manager, employee
 Screen: No access
@@ -4574,8 +4576,8 @@ Steps:
      when they reach it because the till switched user with the page open (BASE-F60).
   2. Instead of the screen, in the same address, "No access" shows: "You do not have access to this screen" — "Your
      role in this business does not open it.". While it looks for whom to ask: "Looking for who can give you access…".
-  3. Below, "Ask one of these people to give you access:" and the name of each one, with their avatar: whoever can
-     change their role on erplora.com (HUBS-F26). An employee sees the owner and the administrators; a manager, only
+  3. Below, "Ask one of these people to give you access:" and the name of each one, the same as in **Employees ›
+     Staff** (BASE-F81), with their avatar: whoever can change their role on erplora.com (HUBS-F26). An employee sees the owner and the administrators; a manager, only
      the owner. Only the name: neither the email nor the phone. Those invited who have not entered yet count too.
   4. "Go to Home" leads to the Home.
 In: the person's session, which says which screens of each app their role closes and which permissions they hold,

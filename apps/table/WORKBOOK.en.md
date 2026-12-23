@@ -555,7 +555,7 @@ If it fails: a failure on loading shows with "Retry".
 Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Seat a party at a free or reserved table
-<!-- from WORKBOOK.md sha256:26db80a0c10b -->
+<!-- from WORKBOOK.md sha256:739564a8917a -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -569,8 +569,9 @@ Steps:
 3. If you want, before seating "Assign customer" puts the card on the check. If the party is a booking's
    and you pick none, the check carries the booking's customer.
 4. The table turns Occupied and its open check is born in Sales with the title "Table N" (**Open
-   checks** of the till sees it). Whoever seats is the server of the check: their name or, if they have
-   none, what goes before the @ of their e-mail, never the whole e-mail.
+   checks** of the till sees it). Whoever seats is the server of the check: their name (the one in My profile,
+   else the one of their linked Staff record, else their account's) or, if they have none, what goes before the @ of
+   their e-mail, never the whole e-mail.
 5. With the assistant: "seat 3 at table 4" (with its zone if the number repeats).
 In: the table and the guests; if the party is a booking's, its guests and its customer.
 Out: the table check opened with its guests, the time and the server (announces:
