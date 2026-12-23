@@ -1,5 +1,5 @@
-"""Which apps' screens the text walk of a branch measures in CI (the tests tagged @screens of
-tests/e2e/screens-text-fits.spec.ts, in the job screens of .github/workflows/test.yml), in groups of at most
+"""Which apps' screens the walks of a branch measure in CI (the tests tagged @screens of
+tests/e2e/screens-text-fits.spec.ts and tests/e2e/numbers-in-language.spec.ts, in the job screens of .github/workflows/test.yml), in groups of at most
 APPS_PER_JOB apps, one job each, side by side.
 
     python3 scripts/affected_screens.py --base <ref>
@@ -26,7 +26,7 @@ from affected_tests import changed_files
 
 #: How many apps one job walks: every app of the Hub fits in three jobs, each shorter than the browser smoke.
 APPS_PER_JOB = 13
-WALK = "tests/e2e/screens-text-fits.spec.ts"
+WALKS = ("tests/e2e/screens-text-fits.spec.ts", "tests/e2e/numbers-in-language.spec.ts")
 TITLE = "Screens the text walk measures"
 #: What every screen shares.
 SHARED = re.compile(
@@ -53,8 +53,8 @@ def hub_apps(root: Path) -> list[str]:
 
 
 def walk_files(root: Path) -> set[str]:
-    """The walk's spec and every module beside it that it imports, through any module in between."""
-    found, pending = set(), [WALK]
+    """The walks' specs and every module beside them that they import, through any module in between."""
+    found, pending = set(), list(WALKS)
     while pending:
         path = pending.pop()
         if path in found or not (root / path).is_file():

@@ -26,6 +26,7 @@ from apps.combo.services.writes import SYSTEM, _group_out, _next_order, _reorder
 from apps.inventory import queries as inventory
 from apps.inventory.models import Product, Unit
 from apps.inventory.queries.reads import held
+from base.business import quantity_text
 
 OPTION_EXISTS = _(
     "This course already offers that product. To let it be picked twice, switch on “the same choice may be "
@@ -66,7 +67,7 @@ def _sellable_product(product_id: UUID | None, said: str | None, field: str) -> 
         message = str(PRODUCT_INACTIVE) % {"product": product.name}
         raise Conflict(message, code="combo.product_inactive", fields={field: message})
     if not sold_by_unit(product):
-        per = f"{product.price_quantity.normalize():f} {product.pricing_unit}"
+        per = f"{quantity_text(product.price_quantity)} {product.pricing_unit}"
         unit = product.unit if product.unit != Unit.UNIT else per
         message = str(PRODUCT_NOT_BY_UNIT) % {"product": product.name, "unit": unit}
         raise Conflict(message, code="combo.product_not_by_unit", fields={field: message})

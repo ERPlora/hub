@@ -80,6 +80,8 @@ class AppFolderOut(Schema):
     #: The app that shows it, as ``FileListIn.app`` names it.
     app: str
     name: str
+    #: What goes to the record a file of it belongs to (``FileItemOut.opens``): «Open the expense».
+    opens: str
 
 
 class FileSpaceOut(Schema):

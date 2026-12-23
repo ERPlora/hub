@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Images, audio and video load from the hub's own address (`/api/files/raw`, with the session), never from the bucket;
+// Images, audio and video load from the hub's own address (`fileUrl`: Files', or the app's that shows the file, with
+// the session), never from the bucket;
 // a page that already holds one (a conversation's photo) gives its address instead (`url`).
 // Other previewable files are fetched through the SDK and drawn here, never painted as HTML: a PDF with pdf.js (its
 // first 30 pages), a text as text, a CSV or each sheet of a spreadsheet as a table, a JSON as a tree that folds and a
@@ -10,6 +11,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonModal } from '@ionic/vue';
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { fileUrl } from '../lib/file-url';
 import {
   cellText,
   delimiterOf,
@@ -20,7 +22,6 @@ import {
   PDF_PAGES,
   type PreviewSheet,
   PreviewTooLarge,
-  rawUrl,
   sheetRows,
   TABLE_PREVIEW_ROWS,
   TEXT_PREVIEW_CHARS,
@@ -45,7 +46,7 @@ const emit = defineEmits<{ close: []; download: [] }>();
 const { t, locale } = useBaseI18n();
 
 /** What the viewer needs of a file: one of Files, or one a page holds. */
-type PreviewedFile = Pick<FileItem, 'path' | 'name' | 'size' | 'content_type' | 'preview'>;
+type PreviewedFile = Pick<FileItem, 'path' | 'name' | 'size' | 'content_type' | 'preview' | 'read'>;
 /** `error`: the file did not arrive; `damaged`: it arrived and could not be read; `tooLarge`: not read, too big. */
 type State = 'loading' | 'ready' | 'error' | 'damaged' | 'tooLarge';
 /** What the preview fetches and draws itself (the rest loads from its address, or is not shown). */
@@ -71,7 +72,7 @@ let loading = 0;
 
 const kind = computed(() => (props.file ? viewerOf(props.file) : ''));
 const maxOffice = computed(() => formatSize(OFFICE_PREVIEW_MAX_BYTES, locale.value));
-const inlineUrl = computed(() => props.url || (props.file ? rawUrl(props.file.path, true) : ''));
+const inlineUrl = computed(() => props.url || (props.file ? fileUrl(props.file, true) : ''));
 const zoomable = computed(() => kind.value === 'image' || kind.value === 'pdf');
 
 async function load(file: PreviewedFile): Promise<void> {
@@ -97,7 +98,7 @@ async function load(file: PreviewedFile): Promise<void> {
   }
   let blob: Blob;
   try {
-    ({ blob } = await fetchFile(rawUrl(file.path, true), file.content_type));
+    ({ blob } = await fetchFile(fileUrl(file, true), file.content_type));
   } catch (error) {
     if (mine !== loading) return;
     console.error('files: the preview could not be opened', error);
