@@ -306,7 +306,7 @@ in this business." and leaves the list; whoever cannot edit records sees the lis
 Involved: BASE-F119
 
 ### STAFF-F03 Link the record to an account of the business
-<!-- from WORKBOOK.md sha256:eaa79e233a44 -->
+<!-- from WORKBOOK.md sha256:a2394cb87dfe -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
@@ -326,7 +326,7 @@ the assistant says that account has no access and nothing changes.
 Out: the link; the one of whoever has not come in yet is theirs from the first time they do. With it, the person sees their own record (STAFF-F08) and asks for their time off
 (STAFF-F24), and if they have no name in their profile, they are called by the record's on the faces of the till, the
 card of the user menu (BASE-F55), **Employees › Staff** (BASE-F81), "No access" (BASE-F118), the "Send to" drop-down
-of a document and what they sign, such as the server of a table (TABLE-F10). It changes no permission nor the commission: a sale counts for whoever was chosen when it was
+of a document or of the expenses and what they sign, such as the server of a table (TABLE-F10). It changes no permission nor the commission: a sale counts for whoever was chosen when it was
 charged (STAFF-F21). Terminating the record frees the account.
 If it fails: "That Hub user is already linked to Ana García. A Hub user can belong to only one staff member:
 unlink it there first, or pick another user.", under "Hub user" until another is chosen, also if two people

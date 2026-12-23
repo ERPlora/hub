@@ -311,7 +311,7 @@ de la cuenta que se vincula. Una cuenta sin acceso a este negocio se comprueba a
 el asistente dice que esa cuenta no tiene acceso y no se cambia nada.
 Sale: el vínculo; el de quien aún no ha entrado le vale desde que entra por primera vez. Con él, la persona ve su propia ficha (STAFF-F08) y pide sus ausencias (STAFF-F24), y si no
 tiene nombre en su perfil, la llaman por el de la ficha las caras de la caja, la tarjeta del menú de usuario (BASE-F55),
-**Empleados › Personal** (BASE-F81), «Sin acceso» (BASE-F118), el desplegable «Enviar a» de un documento y lo que firma,
+**Empleados › Personal** (BASE-F81), «Sin acceso» (BASE-F118), el desplegable «Enviar a» de un documento o de los gastos y lo que firma,
 como el camarero de una mesa (TABLE-F10). No cambia ningún permiso ni la comisión: una venta cuenta para quien se eligió al cobrarla (STAFF-F21).
 Dar de baja la ficha libera la cuenta.
 Si falla: «Ese usuario del Hub ya está vinculado a Ana García. Un usuario del Hub solo puede
