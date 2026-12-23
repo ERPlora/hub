@@ -6,6 +6,8 @@ from django.test.utils import CaptureQueriesContext
 from live.errors import InvalidPayload, PermissionDenied
 from live.operations import get
 
+from apps.staff.models import Member
+from apps.staff.queries.reads import TERMINATED
 from apps.staff.queries.accounts import list_accounts
 from apps.staff.schemas.accounts import AccountCheckIn, AccountListIn
 from base.models.profile import Profile
@@ -115,3 +117,18 @@ def test_the_account_a_record_would_hang_from_is_checked_for_whoever_adds_or_edi
     assert set(refused.value.fields) == {"user_id"}
     with pytest.raises(PermissionDenied):
         check(ctx_for("hub_employee"), AccountCheckIn(user_id=marta.person.id))
+
+
+def test_an_account_whose_only_name_is_its_staff_record_is_named_by_it(make_user):
+    """erplora.com names an account without a name by its address; the record the business linked to it names that
+    person on the PIN pad and in Employees, and so here too."""
+    owner = make_user("saas:1", host=A.key, role="hub_owner", first_name="irene+qa@example.com")
+    owner.email = "irene+qa@example.com"
+    owner.save()
+    person = ensure_hub_user(owner)
+    Member.objects.create(first_name="Irene", last_name="Propietaria", user=person)
+    Member.objects.create(first_name="Gone", last_name="Record", user=person, status=TERMINATED)
+
+    assert [row.name for row in accounts().rows] == ["Irene Propietaria"]
+    assert [row.user_id for row in accounts(search="Propietaria").rows] == [person.id]
+    assert get("staff.account.check")(ctx_for(), AccountCheckIn(user_id=person.id)).name == "Irene Propietaria"

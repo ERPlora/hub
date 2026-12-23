@@ -102,7 +102,7 @@ def approval_approve(ctx: OperationContext, data: ApprovalIn) -> dict:
         fingerprint=data.fingerprint,
         token_digest=approval_rules.digest(token),
         requested_by=ctx.actor.get_username(),
-        requested_by_name=queries.people.face_name(ctx.actor)[:150],
+        requested_by_name=queries.people.actor_name(ctx.actor)[:150],
         approved_by=approver.get_username(),
         approved_by_name=approver_name[:150],
         way=way,
@@ -155,7 +155,7 @@ def note_own_right(ctx: OperationContext, op: Operation, figures: dict) -> None:
     """Put on the record that whoever runs ``op`` did it by themselves, in its own transaction (``base.approval_note``):
     with no pass and nobody who approved it."""
     actor = ctx.actor
-    by, name = (actor.get_username(), queries.people.face_name(actor)) if is_a_person(actor) else (str(actor), str(actor))
+    by, name = (actor.get_username(), queries.people.actor_name(actor)) if is_a_person(actor) else (str(actor), str(actor))
     noted = Approval.objects.create(
         operation=op.name,
         permission=op.permission,

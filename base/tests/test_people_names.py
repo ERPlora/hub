@@ -18,14 +18,16 @@ from live.context import OperationContext
 from live.operations import get as get_operation
 
 from apps.staff.models import Member
+from base import business_mail
 from base.models import HubUser, Membership
 from base.models.approvals import Approval
 from base.models.profile import Profile
 from base.permissions import VIEW_HOME
 from base.queries.people import actor_name, face_name, own_name, team_name, team_names
 from base.schemas.approvals import ApprovalIn, ApproversIn
+from base.schemas.people import PersonListIn
 from base.schemas.profile import PreferencesIn, ProfileUpdateIn
-from base.schemas.sessions import SessionMeIn
+from base.schemas.sessions import GrantorsIn, SessionMeIn
 from base.services import sessions
 from base.tenancy.context import current_alias
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
@@ -194,9 +196,63 @@ class TestTheUserMenuCard:
         assert self.me(ana)["label"] == "ana.qa@example.com"
 
 
+class TestThePeopleOfTheBusiness:
+    """Employees › Personal (and ``GET /api/people``), «No access» and «Send to» name each person as their face on the
+    till does: a person whose only name is their Staff record is called by it, not by what goes before the «@»."""
+
+    def test_employees_names_a_person_by_their_staff_record(self, ana, olga):
+        staff_record(ana)
+
+        people = get_operation("base.person.list")(as_person(olga), PersonListIn()).people
+
+        assert [(person.name, person.initials) for person in people] == [("Olga Ruiz", "OR"), ("Ana Estilista QA", "AE")]
+        assert [person.id for person in get_operation("base.person.list")(as_person(olga), PersonListIn(search="Estilista")).people] == [ana.username]
+
+    def test_no_access_names_whom_to_ask_by_their_staff_record(self, ana, olga):
+        olga.first_name = "olga@example.com"
+        olga.save()
+        staff_record(olga, "Olga", "Propietaria")
+
+        grantors = get_operation("base.access.grantors")(as_person(ana), GrantorsIn()).grantors
+
+        assert [grantor.name for grantor in grantors] == ["Olga Propietaria"]
+
+    def test_send_to_offers_each_person_by_their_staff_record(self, ana, olga):
+        staff_record(ana)
+
+        assert [recipient.name for recipient in business_mail.recipients(as_person(olga))] == ["Olga Ruiz", "Ana Estilista QA"]
+
+    def test_with_staff_off_they_show_as_before(self, ana, olga):
+        staff_record(ana)
+        set_rows()  # every module off
+
+        assert [person.name for person in get_operation("base.person.list")(as_person(olga), PersonListIn()).people] == [
+            "Olga Ruiz",
+            "ana.qa",
+        ]
+
+
 class TestWhoActed:
-    """What a person does is signed with the name a colleague reads on the grid: «My profile», else their account's,
-    else what goes before the «@» of their e-mail; never an address (CUSTOMER-F03, APPOINTMENT-F10)."""
+    """What a person does is signed with the name a colleague reads on the grid: «My profile», else their Staff record,
+    else their account's, else what goes before the «@» of their e-mail; never an address (CUSTOMER-F03,
+    APPOINTMENT-F10, TABLE-F10)."""
+
+    def test_their_staff_record_signs_what_they_do(self, ana, olga):
+        staff_record(ana)
+
+        assert [actor_name(ana), actor_name(olga)] == ["Ana Estilista QA", "Olga Ruiz"]
+
+    def test_the_approval_names_who_asked_for_it_by_their_staff_record(self, monkeypatch, rf, ana, make_user):
+        monkeypatch.setattr(apps.get_app_config("base"), "approvals", {APPROVABLE: "Change the PIN pad"}, raising=False)
+        zeta = make_user("saas:7", host=A.key, role=Membership.Role.OWNER, first_name="Zeta", email="zeta.qa@example.com")
+        with_pin(zeta, "9071")
+        staff_record(ana)
+        asks = OperationContext(scope=A, actor=ana, permissions=frozenset({VIEW_HOME}), request=rf.post("/"))
+        face = get_operation("base.approval.approvers")(asks, ApproversIn(operation=APPROVABLE)).people[0]
+
+        get_operation("base.approval.approve")(asks, ApprovalIn(operation=APPROVABLE, fingerprint="0" * 64, person=face.id, pin="9071"))
+
+        assert Approval.objects.get().requested_by_name == "Ana Estilista QA"
 
     def test_a_name_of_their_own_in_my_profile_signs_what_they_do(self, ana, olga):
         Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")
@@ -349,3 +405,40 @@ def test_only_the_common_piece_names_a_person_of_the_team_from_their_account():
     assert found == []
     assert all((HUB / path).is_file() and names_from_the_account((HUB / path).read_text()) for path in NOT_THE_TEAM)
 
+
+
+#: What names a person from their «My profile» and their account alone: the Staff record is the caller's to bring, so
+#: outside the piece a person is named through what reads it (``actor_name``, ``face_in``, ``faces_of``, ``people_of``).
+WITHOUT_THE_RECORD = frozenset({"face_name", "preferred_name"})
+
+
+def calls_without_the_record(source: str) -> list[int]:
+    """The lines of ``source`` that call a function of ``WITHOUT_THE_RECORD``, bare or through a module."""
+    return [
+        node.lineno
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Call)
+        and (node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")) in WITHOUT_THE_RECORD
+    ]
+
+
+def test_the_check_finds_a_name_that_skips_the_staff_record():
+    skipping = ["who = face_name(user)", "who = queries.people.face_name(ctx.actor)[:150]", "who = preferred_name(a, b)"]
+    kept = ["who = actor_name(user)", "who = queries.people.face_in(ctx.scope, user)", "who = faces_of(scope, people)"]
+
+    assert [calls_without_the_record(line) for line in skipping] == [[1]] * len(skipping)
+    assert [calls_without_the_record(line) for line in kept] == [[]] * len(kept)
+
+
+def test_outside_the_piece_nobody_names_a_person_without_their_staff_record():
+    """A person whose only name is their Staff record (an invited account erplora.com named by its address) is called
+    by it on every screen: a ``face_name(user)`` of its own would sign them with what goes before the «@»."""
+    found = [
+        f"{path.relative_to(HUB)}:{number}"
+        for folder in ("apps", "base")
+        for path in sorted((HUB / folder).rglob("*.py"))
+        if path != THE_PIECE and not {"tests", "migrations"} & set(path.parts)
+        for number in calls_without_the_record(path.read_text())
+    ]
+
+    assert found == []
