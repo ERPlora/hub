@@ -13,8 +13,8 @@ describe('silentButtons', () => {
     expect(silent(modal(':submit-disabled="!name.trim()"'))).toEqual(['W.vue#!name.trim()']);
   });
 
-  it('accepts one that says what is missing next to it, and one that marks it on the press', () => {
-    expect(silent(modal(':submit-disabled="!name" :submit-hint="hint"'))).toEqual([]);
+  it('finds one with a hint too, which may be empty while the button is off; not one that marks it on the press', () => {
+    expect(silent(modal(':submit-disabled="!name" :submit-hint="hint"'))).toEqual(['W.vue#!name']);
     expect(silent(modal(':missing="missingOf({ name })"'))).toEqual([]);
   });
 

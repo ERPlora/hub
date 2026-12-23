@@ -154,7 +154,7 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:350de1613168 -->
+<!-- from WORKBOOK.md sha256:291f34055394 -->
 Table with Name, SKU, Price (with the quantity it is for when that is not one unit: "€32.00 / kg",
 "€6.50 / 100 g"), Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
@@ -183,8 +183,8 @@ creating), "Low stock threshold", "EAN-13", "Description", "Type" ("Physical" or
 creating), the "Track stock for this item" box with its note, "Unit of measure", "Approximate weight per box
 (kg)" (only with a unit of weight), "Tax category"
 ("Pick a tax category"), "Categories" (if there are any) and the "Show on website" box (ticked when
-creating), and "Save" / "Save changes" ("Saving…"). While the name or the tax category is missing, the button
-is off and what is missing shows above the buttons, one thing at a time.
+creating), and "Save" / "Save changes" ("Saving…"). If the name or the tax category is missing when it is
+pressed, each is marked ("Fill in this field.").
 
 The item's photo (INVENTORY-F30 to F32): the table carries before the name, in its same cell, the photo's
 thumbnail or, without a photo, Inventory's icon; the product's card shows it at the top, larger. For whoever can change products, the form ends with "Photo": the photo (or
@@ -219,16 +219,16 @@ Window "Goods receipt — <product>": "Current stock", "Quantity received", "Uni
 "Record receipt". A refusal shows inside the window.
 
 #### Stock count
-<!-- from WORKBOOK.md sha256:ab82d2f190ff -->
+<!-- from WORKBOOK.md sha256:8e927ded9bea -->
 Window "Stock count — <product>": "Current stock", "Difference" (as soon as there is a figure),
-"Counted stock", "Reason (required)" and "Apply count", with the note of what is missing ("Enter the
-counted stock to continue." / "A reason is required to apply the count."). A refusal shows inside the
+"Counted stock", "Reason (required)" and "Apply count", which marks what is missing ("Fill in
+this field."). A refusal shows inside the
 window.
 
 #### Write-off
-<!-- from WORKBOOK.md sha256:a46819eda19a -->
+<!-- from WORKBOOK.md sha256:f63a047192c0 -->
 Window "Write-off — <product>": "Current stock", "Quantity written off", "Reason: waste, breakage, own
-consumption… (required)" and "Write off", with the note of what is missing. A refusal shows inside the
+consumption… (required)" and "Write off", which marks what is missing. A refusal shows inside the
 window.
 
 #### Import products
@@ -375,7 +375,7 @@ same, in the browser too (hub#1023).
 All the flows are common to both verticals (restaurant and hair salon).
 
 ### INVENTORY-F01 Create a product
-<!-- from WORKBOOK.md sha256:4cfd7111b331 -->
+<!-- from WORKBOOK.md sha256:a120c1bca011 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -413,9 +413,8 @@ setup step "Your catalog" is done (INVENTORY-F28). Through the assistant or the 
 already inactive, out of the till until it is activated (INVENTORY-F03), as one that was inactive comes
 back when it is recovered from a separate copy (BASE-F114). A backup or a template of "Data and backups" (BASE-F35)
 keeps which products are a "Service", and when it is loaded (BASE-F31) they still are.
-If it fails: "Save" is off while Name or tax category are missing, and above the buttons it says what is
-missing, one thing at a time: "Enter the name to continue." and then "Choose the tax category to
-continue.". It is also off, with no sentence, while the business has not
+If it fails: if the Name or the tax category is missing when "Save" is pressed, each says so in its field ("Fill in
+this field.") and nothing is saved. "Save" is off while the business has not
 yet said its currency: the price and the cost are read in it, and without it "1500" yen would be saved
 as 150,000; until then, leaving the price or the cost keeps it as typed, without inventing decimals for it or judging it: "¥1500" or "12,50 zł" are not marked red as "This is not an amount", and as soon as the currency arrives they are read in it. If the currency cannot be read, the window says so ("The business's currency could not be read", with the
 reason) and offers "Retry", which asks for it again; as soon as it arrives, "Save" lights up. With no tax categories it says
@@ -433,7 +432,7 @@ the products the business no longer has at all, each by this same creation; a de
 INVENTORY-F34)
 
 ### INVENTORY-F02 Edit a product
-<!-- from WORKBOOK.md sha256:6431c5326306 -->
+<!-- from WORKBOOK.md sha256:e7d50ba350c9 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -453,7 +452,7 @@ Out: the product changed, with its categories, in a single step. Inventory tells
 each category added or removed. The new price is for what is added to a bill from now on: an open
 bill keeps the price from when it was ordered (Sales decides it).
 If it fails: the same refusals as creating, inside the panel, and nothing is saved. With the name erased, or
-with the tax category Taxes deactivated still set, "Save changes" is off and says what is missing, as when
+with the tax category Taxes deactivated still set, "Save changes" marks that field, as when
 creating.
 Asked of the assistant, a product the business does not have, or a name that fits several, draws no card: the
 assistant says which one is not there or asks which one it is (as in every action of Inventory, see "Services").
@@ -730,7 +729,7 @@ the report says why. What was loaded can be undone whole (BASE-F34).
 Involved: BASE-F29, BASE-F31, BASE-F32, BASE-F34, BASE-F38, INVENTORY-F05, INVENTORY-F09, INVENTORY-F33
 
 ### INVENTORY-F13 Receive goods
-<!-- from WORKBOOK.md sha256:b248c828c6a2 -->
+<!-- from WORKBOOK.md sha256:74cfaf78beab -->
 Status: done
 Actor: administrator, manager
 Screen: Goods receipt
@@ -746,7 +745,7 @@ Out: the stock goes up and the "Reception" movement stays with quantity, balance
 one, the delivery note. If a cost was typed, it becomes the product's cost. It applies even if the item
 has no stock control. If an item with control goes above its threshold, it tells of the crossing
 (INVENTORY-F18). Inventory tells that the stock changed.
-If it fails: "Record receipt" is off without a quantity, and while the business has not yet said its
+If it fails: without a quantity, "Record receipt" marks the field ("Fill in this field.") and records nothing. It is off while the business has not yet said its
 currency: the cost is read in it, and without it "1500" yen would be saved as 150,000; until then, leaving the
 cost keeps it as typed, without inventing decimals for it or judging it: "¥1500" or "12,50 zł" are not marked red as "This is not an amount", and as soon as the currency arrives they are read in it. If the currency
 cannot be read, the window says so ("The business's currency could not be read", with the reason) and
@@ -761,7 +760,7 @@ as an operation they may not run, and without a cost it is recorded and the prod
 Involved: BASE-F119
 
 ### INVENTORY-F14 Count a product's stock
-<!-- from WORKBOOK.md sha256:15bf1fd5c26a -->
+<!-- from WORKBOOK.md sha256:73e794537341 -->
 Status: done
 Actor: administrator, manager
 Screen: Stock count
@@ -777,8 +776,8 @@ Out: the balance becomes what was counted and the "Count" movement stays with th
 is no difference, nothing is recorded). Inventory tells that the stock changed. It applies even if the
 item has no stock control. If it crosses the threshold of an item with control, in either direction, it
 tells of the crossing (INVENTORY-F18).
-If it fails: "Apply count" is off and says what is missing: "Enter the counted stock to continue." or "A
-reason is required to apply the count.". A negative quantity or one that does not fit the unit: "The
+If it fails: without the counted stock or the reason, "Apply count" marks the missing field ("Fill in this field.")
+and records nothing. A negative quantity or one that does not fit the unit: "The
 quantity does not respect the step allowed for this unit". A reason shorter than 3 characters: "Ensure
 this value has at least 3 characters.". A service is not counted: it has no button, and through the
 assistant or the API it is refused with "A service has no stock.". Everything shows inside the window,

@@ -8,6 +8,7 @@
 // @erplora/ui that search the server (TaxCategorySelect, ProductCategoriesField).
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import {
   expectAmountLeftWaitsForMoney,
   expectSaveWaitsForMoney,
@@ -38,7 +39,7 @@ afterEach(() => {
 const KUWAITI: Partial<Business> = { country: 'KW', country_name: 'Kuwait', currency: 'KWD', currency_label: 'KWD · Kuwaiti Dinar', currency_decimals: 3 };
 
 describe('ProductFormModal: new product', () => {
-  it('«New product» with every field of the old panel, the tax category empty, «Save» off', async () => {
+  it('«New product» with every field of the old panel, the tax category empty', async () => {
     const s = await setup();
     expect(s.el('inventory-product-form')?.getAttribute('aria-label')).toBe('New product');
     const labels = [
@@ -75,7 +76,7 @@ describe('ProductFormModal: new product', () => {
     expect([...s.el('inventory-product-unit')!.querySelectorAll('ion-select-option')].map((o) => o.textContent?.trim())).toEqual(
       UNITS.rows.map((unit) => unit.name),
     );
-    expect(s.el('inventory-product-form-submit')?.disabled).toBe(true);
+    expect(await markedOnPress(s.el('inventory-product-form-submit'))).toEqual(['name', 'tax_category_key']);
   });
 
   it('«Track stock» follows the hub setting until touched, with its note', async () => {
@@ -196,7 +197,7 @@ describe('ProductFormModal: editing', () => {
   it('a product without its tax category is marked «Not configured» and cannot be saved until one is picked', async () => {
     const s = await setup({ product: product({ tax_category_key: null, needs_tax_setup: true }) });
     expect(s.el('inventory-product-tax-unconfigured')).not.toBeNull();
-    expect(s.el('inventory-product-form-submit')?.disabled).toBe(true);
+    expect(await markedOnPress(s.el('inventory-product-form-submit'))).toEqual(['tax_category_key']);
     await s.choose('inventory-product-tax', 'service.health');
     expect(s.el('inventory-product-form-submit')?.disabled).toBe(false);
     s.net.onApi(() => ok(product()));
@@ -204,10 +205,10 @@ describe('ProductFormModal: editing', () => {
     expect(s.sent('/api/inventory/products/update')).toEqual({ id: 'p1', tax_category_key: 'service.health' });
   });
 
-  it('a product whose tax category Taxes deactivated keeps «Save changes» off until another is picked', async () => {
+  it('a product whose tax category Taxes deactivated is marked by «Save changes» until another is picked', async () => {
     const s = await setup({ product: product({ tax_category_key: 'old.deactivated', needs_tax_setup: true }) });
     expect(s.el('inventory-product-tax-unconfigured')).not.toBeNull();
-    expect(s.el('inventory-product-form-submit')?.disabled).toBe(true);
+    expect(await markedOnPress(s.el('inventory-product-form-submit'))).toEqual(['tax_category_key']);
     await s.choose('inventory-product-tax', 'product.generic');
     expect(s.el('inventory-product-form-submit')?.disabled).toBe(false);
   });
@@ -270,13 +271,13 @@ describe('ProductFormModal: editing', () => {
     /** What the money field says in yen, with its example in yen. */
     const NOT_AMOUNT_IN_YEN = 'This is not an amount. Type a figure, for example 12.';
 
-    it('a new product: the name and SKU typed before keep, and «Save» lights up once its tax category is chosen', async () => {
+    it('a new product: the name and SKU typed before keep, and «Save» marks its tax category until it is chosen', async () => {
       const s = await setup({}, { business: null });
       await s.type('inventory-product-name', 'Coffee');
       await s.type('inventory-product-sku', 'CAF-1');
       await s.answer(JAPANESE);
       expect([s.el('inventory-product-name')?.value, s.el('inventory-product-sku')?.value]).toEqual(['Coffee', 'CAF-1']);
-      expect(s.el('inventory-product-form-submit')?.disabled).toBe(true);
+      expect(await markedOnPress(s.el('inventory-product-form-submit'))).toEqual(['tax_category_key']);
       await s.choose('inventory-product-tax', 'product.generic');
       expect(s.el('inventory-product-form-submit')?.disabled).toBe(false);
     });

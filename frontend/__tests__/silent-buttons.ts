@@ -1,5 +1,4 @@
-// What the guardrail over a window's main button reads (frontend/silent-buttons.test.ts): the windows whose button is off
-// without a word, and the fields a window says are missing without anything in it that marks them.
+// What the guardrail over a window's main button reads (frontend/silent-buttons.test.ts): the windows whose button is off, and the fields a window says are missing without anything in it that marks them.
 import { bound, readWhole, type Reader, walk, windows } from './form-modal-field-names';
 
 type Element = Parameters<Parameters<typeof walk>[1]>[0];
@@ -29,12 +28,12 @@ function heldInTheFooter(window: Element): string[] {
     .filter((held) => held.split('||').some((part) => part.trim() && !RUNNING.test(part.trim())));
 }
 
-/** Every window at `file` whose main button is off without saying why next to it, as `<file>#<what turns it off>`. */
+/** Every window at `file` whose main button is off, as `<file>#<what turns it off>`. A `submit-hint` does not excuse it:
+ *  the hint may be empty while the button is off. */
 export function silentButtons(file: string, readFile: Reader): string[] {
   const whole = readWhole(file, readFile);
   if (!whole) return [];
   return elementsOf(whole.template.nodes, (element) => element.tag === 'FormModal').flatMap((window) => {
-    if (bound(window, 'submit-hint') !== undefined) return [];
     const held = bound(window, 'submit-disabled');
     return [...(held ? [squeeze(held)] : []), ...heldInTheFooter(window)].map((why) => `${file}#${why}`);
   });

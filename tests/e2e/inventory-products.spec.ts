@@ -65,8 +65,9 @@ test('INVENTORY-F01: a new product with a tax category of Taxes arrives live, ac
   await shown(page).locator('[data-testid=inventory-products-add]').click();
   const form = dialog(page, 'inventory-product-form');
   await expect(form).toBeVisible();
-  await expect(form.locator('[data-testid=inventory-product-form-submit]')).toHaveJSProperty('disabled', true);
   await expect(form.locator('[data-testid=inventory-product-name] input')).toBeFocused();
+  await form.locator('[data-testid=inventory-product-form-submit]').click();
+  await expect(form.locator('[data-testid=inventory-product-name]')).toHaveClass(/ion-invalid/);
   await fill(form, 'inventory-product-name', 'E2E Coffee');
   await fill(form, 'inventory-product-sku', sku);
   await fill(form, 'inventory-product-price', '2,20');
@@ -249,7 +250,8 @@ test('INVENTORY-F05: a product whose tax category Taxes deactivated is «Not con
     await marker.click();
     const form = dialog(page, 'inventory-product-form');
     await expect(form.locator('[data-testid=inventory-product-tax-unconfigured]')).toBeVisible();
-    await expect(form.locator('[data-testid=inventory-product-form-submit]')).toHaveJSProperty('disabled', true);
+    await form.locator('[data-testid=inventory-product-form-submit]').click();
+    await expect(form.getByText('Fill in this field.')).toHaveCount(1);
     await pickCombo(page, form.locator('[data-testid=inventory-product-tax]'), 'generic', /(Product — generic|Producto — general)/);
     await form.locator('[data-testid=inventory-product-form-submit]').click();
     await expect(form).toBeHidden();

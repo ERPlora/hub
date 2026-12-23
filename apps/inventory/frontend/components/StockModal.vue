@@ -5,11 +5,11 @@
 //   - count: «Current stock», «Difference» once there is a figure, «Counted stock» (the total, not
 //     the difference), «Reason (required)» → `inventory.stock.count`;
 //   - write_off: the quantity and its reason → `inventory.stock.write_off`.
-// The action is off until it can be taken, with the note of what is missing; quantities go in the
+// The action marks the quantity or the reason still missing; quantities go in the
 // product's unit (its step stated); a refusal stays in the dialog under its field until that field is corrected. A
 // receipt reads its unit cost in the business's money: «Record receipt» waits in grey until the business answers it,
 // and says so with «Retry» if that read fails (hub#946); a count or a write-off reads no amount and never waits.
-import { FormModal, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { FormModal, missingOf, MoneyInput, parseMoney } from '@erplora/ui/components';
 import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -75,19 +75,7 @@ const difference = computed(() => {
   return quantityDifference(read.value.value, props.product.stock);
 });
 
-const NEEDS = {
-  count: { qty: 'inventory.stock.countNeedsQty', reason: 'inventory.stock.countNeedsReason' },
-  write_off: { qty: 'inventory.stock.writeOffNeedsQty', reason: 'inventory.stock.writeOffNeedsReason' },
-} as const;
-
-/** What is missing before the action can be taken (one thing at a time), or `''`. */
-const needs = computed(() => {
-  if (props.kind === 'receive') return '';
-  if (!qty.value.trim()) return t(NEEDS[props.kind].qty);
-  if (!reason.value.trim()) return t(NEEDS[props.kind].reason);
-  return '';
-});
-const ready = computed(() => !!qty.value.trim() && (!needsReason.value || !!reason.value.trim()));
+const missing = computed(() => missingOf({ [qtyKey.value]: qty.value, reason: !needsReason.value || reason.value }));
 /** A receipt's unit cost is read in the business's money: until it answers, «Record receipt» waits (hub#946). */
 const waitsForMoney = computed(() => props.kind === 'receive' && !business.value);
 
@@ -100,7 +88,7 @@ async function save(): Promise<void> {
   const product = props.product;
   const quantity = read.value;
   const unitCost = parseMoney(cost.value, { money: business.value });
-  if (!product || !ready.value || !quantity.ok || quantity.value === null || !unitCost.ok) return;
+  if (!product || !quantity.ok || quantity.value === null || !unitCost.ok) return;
   try {
     if (props.kind === 'receive') {
       await receive.run({ items: [{ product_id: product.id, qty: quantity.value, unit_cost: unitCost.cents }] });
@@ -127,8 +115,8 @@ const canDismiss = useUnsavedFormOnOpen('inventory-stock-form', () => ({ qty: qt
     :submit-label="$t(texts.submit)"
     :pending="pending"
     :error="error"
-    :submit-disabled="!ready || waitsForMoney"
-    :submit-hint="needs"
+    :missing="missing"
+    :submit-disabled="waitsForMoney"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
