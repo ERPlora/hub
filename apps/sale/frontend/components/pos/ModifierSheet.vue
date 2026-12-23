@@ -3,11 +3,11 @@
 // rule («Choose N», «Up to N», «Optional») and its options with their supplement when it is not zero (with its
 // sign); the defaults already chosen; a counter where an option may repeat. «Add · <price>» previews the price
 // (the server values the line); while a required group is short it says «Choose an option to continue» and a
-// tap marks that group instead of adding. A tap at a full group's ceiling is answered, naming the group. The
+// tap marks that group, and brings it into view, instead of adding. A tap at a full group's ceiling is answered, naming the group. The
 // ids go up in the order they were chosen; the server's refusal is read over the button.
 import { AllergenRow } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
-import { computed, watch } from 'vue';
+import { computed, useTemplateRef, watch } from 'vue';
 
 import type { ProductOut } from '../../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
@@ -15,8 +15,10 @@ import { useSheetChoice } from '../../composables/pos/useSheetChoice';
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
 import { addedCents, chosenIds, missingGroup } from '../../lib/modifierChoice';
+import { bringPointedIntoView } from '../../lib/pointedIntoView';
 import ChoiceGroupSection, { modifierSections } from './ChoiceGroupSection.vue';
 import PosSheet from './PosSheet.vue';
+import PosSheetRefusal from './PosSheetRefusal.vue';
 
 const props = defineProps<{
   product: Pick<ProductOut, 'id' | 'name' | 'price' | 'allergens'> | null;
@@ -45,10 +47,12 @@ const missing = computed(() => missingGroup(props.groups, choice.value));
 const price = computed(() => formatMoney((props.product?.price ?? 0) + addedCents(props.groups, choice.value), locale.value, business.value));
 
 const sections = computed(() => modifierSections(props.groups));
+const choices = useTemplateRef<HTMLElement>('choices');
 
 function add(): void {
   if (missing.value) {
     attention.value = missing.value.id;
+    void bringPointedIntoView(choices.value);
     return;
   }
   emit('add', chosenIds(choice.value));
@@ -66,26 +70,25 @@ function add(): void {
       :codes="product?.allergens ?? []"
       testid="pos-options-allergens"
     />
-    <ChoiceGroupSection
-      v-for="group in sections"
-      :key="group.id"
-      kind="options"
-      :group="group"
-      :choice="choice"
-      :attention="attention"
-      @tap="tap(group, $event)"
-      @less="less"
-    />
+    <div ref="choices">
+      <ChoiceGroupSection
+        v-for="group in sections"
+        :key="group.id"
+        kind="options"
+        :group="group"
+        :choice="choice"
+        :attention="attention"
+        @tap="tap(group, $event)"
+        @less="less"
+      />
+    </div>
     <template #foot>
       <div class="pos-sheet-foot">
-        <p
-          v-if="error"
-          class="pos-sheet-error"
-          role="alert"
-          data-testid="pos-options-error"
-        >
-          {{ error }}
-        </p>
+        <PosSheetRefusal
+          :error="error"
+          testid="pos-options-error"
+          :holds="choice"
+        />
         <ion-button
           expand="block"
           class="pos-sheet-confirm"

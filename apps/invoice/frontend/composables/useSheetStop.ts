@@ -1,6 +1,6 @@
 // What stopped the last try on a sheet (a quote's «Save», a manual invoice's «Issue invoice»), on the sheet until it has
-// done its job, as the market's forms do (`useRefusal`): each reason until what is written where it is said changes, a
-// notice that only points at reasons until anything changes, any other notice until the next try.
+// done its job, as the market's forms do (`useRefusal`): each reason until what is written where it is said changes, the
+// notice above the sheet until anything changes.
 import { useRefusal } from '@erplora/ui/components';
 import { computed, shallowRef, watch } from 'vue';
 

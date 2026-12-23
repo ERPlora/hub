@@ -501,10 +501,12 @@ Pasos:
    compañero mientras la sesión estaba abierta. Quien abrió, cerró, contó o apuntó un movimiento sale por su
    nombre o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo entero, también en
    las sesiones de antes.
-3. Repasa Movimientos: cada venta se nombra por su documento («Tique …», «Factura …»), una devolución
-   «Devolución de …» y una anulación «Anulación de …»; un movimiento a mano enseña su concepto. La forma de
-   pago de cada línea se lee como en Ventas, en el idioma de quien la mira («Efectivo», «Pago online»). Y repasa
-   Arqueos.
+3. Repasa Movimientos: cada venta se nombra por su documento, con el número que le dio Facturación, el mismo
+   de su papel («Tique TICKET-2026-000031», «Factura FACT-2026-000012») o, mientras no lo tiene, con el de la
+   venta; una devolución, «Devolución de …», y una anulación, «Anulación de …», llevan el del documento de su
+   venta; un movimiento a mano enseña su concepto. Un documento emitido después sale también en un turno ya
+   cerrado. La forma de pago de cada línea se lee como en Ventas, en el idioma de quien la mira («Efectivo»,
+   «Pago online»). Y repasa Arqueos.
 4. Para mandársela a otra persona, pulsa **Copiar enlace**: quien abre ese enlace ve la misma sesión.
 5. Pulsa «Volver»: vuelve a la lista como estaba o, si se abrió por un enlace, a la lista.
 Entra: la sesión elegida; el número y el documento de cada venta, de Ventas.
@@ -713,7 +715,7 @@ es otro, no se toca nada y sale la tarjeta nueva.
 | Las sesiones, de la más reciente a la más antigua (o por cuándo se cerraron), con búsqueda por número, filtros (estado, número, cajón, fechas e importes) y páginas | ver sesiones | F03, F09, F12 | `cash_register.session.list` |
 | La sesión abierta con su esperado (si quien pregunta puede verlo), si la caja está activada y los cobros fuera de turno (cuántos y su efectivo) | ver sesiones | F04, F10, F12–F15, F17 | `cash_register.session.current` |
 | Una sesión (por id o número) con su resumen: ventas por forma de pago, devoluciones, entradas, salidas, lo que apuntan otras apps (propinas), invitaciones, esperado, contado y diferencia | ver sesiones | F11, F13–F16, F18 | `cash_register.session.get` |
-| Los movimientos de una sesión (o los cobros fuera de turno), con búsqueda, filtros y páginas; con el arqueo ciego, a quien no puede ver el esperado, solo los apuntados a mano de la sesión abierta | ver movimientos | F07, F11, F13–F15, F17 | `cash_register.movement.list` |
+| Los movimientos de una sesión (o los cobros fuera de turno), cada venta con el número de su documento, con búsqueda (por concepto, documento o número de venta), filtros y páginas; con el arqueo ciego, a quien no puede ver el esperado, solo los apuntados a mano de la sesión abierta | ver movimientos | F07, F11, F13–F15, F17 | `cash_register.movement.list` |
 | Los arqueos de una sesión, con páginas | ver arqueos | F06, F09, F11 | `cash_register.count.list` |
 | El resumen del cierre de una sesión (la abierta si no se dice) con el efectivo contado: su número, el contado y, si quien pregunta puede verlo, el esperado y la diferencia, y lo que la revisión del turno encuentra abierto; no cierra nada | cerrar | F08, F09 | `cash_register.session.closing_summary` |
 | La moneda del negocio, sus decimales y sus billetes y monedas | ver sesiones | F06, F12 | `cash_register.currency.get` |
@@ -753,7 +755,7 @@ Todas se pueden seguir en vivo.
 
 A nada: no necesita avisos de nadie. Las líneas de Ventas las lee de Ventas, que es su requisito, en el
 momento en que se miran; las pantallas se refrescan con `sale.sale.completed`, `sale.sale.voided` y
-`sale.sale.refunded`.
+`sale.sale.refunded`, y los movimientos, además, con `sale.sale.invoiced` (el documento emitido después del cobro).
 
 ### Lo que necesita de otras apps
 

@@ -214,15 +214,17 @@ export async function hostPage(
   return { context, page };
 }
 
-/** The owner of `a` on `next`, with the Hub in Spanish (its language cookie, as the language picker leaves it). */
+/** The owner of `a`, or whoever `credentials` say, on `next`, with the Hub in Spanish (its language cookie, as the
+ *  language picker leaves it). */
 export async function signedInSpanish(
   browser: Browser,
   viewport: { width: number; height: number },
   next: string,
+  credentials?: Credentials,
 ): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ baseURL: A, viewport, locale: 'es-ES' });
   const page = await context.newPage();
-  await login(page, A, next);
+  await login(page, A, next, credentials);
   await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
   // A reload, not a goto: the login already left the page on `next`, and a goto to the same address with a hash
   // would not load it again. Again while the business says it is busy: the page left behind can still hold its place.

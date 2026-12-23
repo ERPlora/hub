@@ -79,6 +79,9 @@ describe('MembershipEditor', () => {
     await flush();
     expect(s.wrapper.get('[data-testid="customer-groups-error"]').text()).toContain('That group no longer exists.');
     expect(toastSuccess).not.toHaveBeenCalled();
+    s.wrapper.findAllComponents(IonCheckbox)[0].vm.$emit('ionChange', { detail: { checked: true } });
+    await flush();
+    expect(s.wrapper.find('[data-testid="customer-groups-error"]').exists()).toBe(false);
   });
 
   it('follows the card: a new selection from the server ticks the boxes (an inactive group it left goes)', async () => {

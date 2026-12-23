@@ -34,6 +34,6 @@ live(
     on=[*SHIFT, E.SETTINGS_UPDATED, E.REGISTER_UPDATED],
 )
 # A session's lines, and the unassigned ones (which an opening or a closing moves).
-live("cash_register.movement.list", on=SHIFT)
+live("cash_register.movement.list", on=[*SHIFT, E.SALE_INVOICED])
 live("cash_register.count.list", on=[E.COUNT_ADDED])
 live("cash_register.currency.get", on=[E.SETTINGS_UPDATED])

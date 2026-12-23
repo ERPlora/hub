@@ -31,6 +31,7 @@ const sections = computed(() => (props.groups.state === 'ready' ? modifierSectio
     v-if="groups.state !== 'ready' || sections.length"
     class="pos-menu-dish-options"
     :class="{ 'pos-menu-dish-options--missing': attention === true }"
+    :data-pointed="attention === true || undefined"
     :aria-label="dish.name"
     :data-testid="`pos-menu-dish-options-${dish.id}`"
   >

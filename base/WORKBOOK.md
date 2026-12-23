@@ -658,7 +658,7 @@ Pasos:
      y la Bandeja de WhatsApp, y Automatizaciones para contestar lo que le pregunta una automatización.
      Las que configuran el negocio (Impuestos, Tarifas, Suplementos, Menús y combos, Horarios, Impresión y
      Página web) son de quien las gestiona: el empleado no las tiene, aunque el TPV y el asistente sigan usando lo que
-     leen de ellas.
+     leen de ellas. Página web la abre también el responsable, que no la cambia: comparte su dirección y su QR.
   2. Las más abiertas en este navegador van primero.
   3. Toca una baldosa: se abre la primera pantalla de la app que la persona puede abrir. Una app que se está
      encendiendo dice «Activando…» y no abre nada.
@@ -691,8 +691,10 @@ Pasos:
   7. En el navegador (el Chrome de una tableta o de un móvil, o la flecha atrás del ordenador), el Atrás con una
      ventana o una hoja abierta encima hace lo mismo: la pantalla de debajo no se mueve, la ventana con algo escrito sin
      guardar pregunta antes «¿Descartar los cambios?» («Seguir editando», o atrás otra vez, la deja como estaba, y
-     «Descartar cambios» cierra solo la ventana) y sin nada escrito se cierra. Sin nada abierto, vuelve a la pantalla
-     anterior, como siempre en el navegador.
+     «Descartar cambios» cierra solo la ventana) y sin nada escrito se cierra. También cierra, de una en una, lo que la
+     propia pantalla tiene abierto encima: el cajón de la cuenta y «Cuentas abiertas» en el TPV, o el panel de filtros
+     de una lista. El panel del asistente, que acompaña a la pantalla, se queda abierto. Sin nada abierto, vuelve a la
+     pantalla anterior, como siempre en el navegador.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:
@@ -1973,7 +1975,8 @@ Pasos:
   1. En un dispositivo compartido de un negocio que pide PIN, **Acceso** abre en la pestaña «PIN»: «Introduce tu
      PIN», «…o pasa tu placa: no hace falta elegir tu nombre antes.» y «Elige tu usuario» con una cara por
      persona (iniciales y nombre; nunca su correo). El nombre es el de su perfil en este negocio; sin él, el de su
-     ficha de Personal vinculada (STAFF-F03), y si tampoco la tiene, el de su cuenta. Con una sola persona, ya sale
+     ficha de Personal vinculada (STAFF-F03), y si tampoco la tiene, el de su cuenta. Es igual para todos los roles, y
+     lo que va antes de la @ de su correo no cuenta como nombre mientras haya otro. Con una sola persona, ya sale
      elegida.
   2. Toca tu nombre: sale «PIN de {name}» y el teclado con tantos círculos como dígitos tenga el PIN del negocio.
      La flecha («Cambiar usuario») vuelve a las caras. El teclado se ve entero, hasta el 0 y el de borrar, sin
@@ -2203,7 +2206,8 @@ Pasos:
      nuevos sin recargar. El tamaño de la interfaz no lo cambia el asistente: es de cada dispositivo y se elige aquí.
 Entra: el perfil de quien tiene la sesión.
 Sale: su nombre en este negocio (el que sale en el menú lateral, en las caras y en «Dispositivos»; sin él, el menú
-lateral y las caras dicen el de su ficha de Personal vinculada, STAFF-F03), su foto, su idioma
+lateral y las caras dicen el de su ficha de Personal vinculada, STAFF-F03, también si aquí solo eligió idioma,
+apariencia o foto), su foto, su idioma
 y su apariencia, que le siguen en cualquier dispositivo en el que entre, con su PIN,
 su placa o su cuenta, o en el que ya tenga la sesión abierta. Con «Usar el idioma del negocio», el del negocio, entre
 como entre, también cuando el negocio lo cambia (BASE-F51). El correo es solo de contacto: no cambia la cuenta de erplora.com.
@@ -2528,8 +2532,9 @@ Actor: propietario, administrador
 Pantalla: Empleados · Personal
 Pasos:
   1. En **Empleados › Personal**, encima de la tabla, cuántas plazas del plan están ocupadas: «3 de 5 plazas ocupadas»,
-     «3 personas · sin límite» o, si erplora.com no ha dicho el plan, «3 personas». La gestoría no ocupa plaza: sale en
-     la lista, pero no cuenta aquí ni en «Uso y plan» de Sistema.
+     «3 personas · sin límite» o, si erplora.com no ha dicho el plan, «3 personas». Ocupa plaza toda persona de la
+     lista, también quien aún no ha entrado, salvo la gestoría, que sale en la lista pero no ocupa plaza. «Personas» de
+     «Uso y plan» en Sistema dice la misma cifra.
   2. Con todas ocupadas sale «Tu plan tiene todas las plazas ocupadas» y «Quita en erplora.com a alguien que ya no
      trabaje aquí, o pasa a un plan con más plazas.»; en la web, y para el propietario, con «Mejorar plan».
   3. Para invitar a alguien más, «Invitar en erplora.com» lleva a «Miembros» del negocio, donde se aplica el tope
@@ -2838,7 +2843,7 @@ Pasos:
   3. En «¿Quién lo aprueba?», las caras de quienes pueden hacerlo ellos mismos y tienen PIN (con una sola, su teclado
      sale ya). El responsable toca la suya y teclea su PIN en el teclado, entero a la vista sin desplazar, también el
      0 y «Borrar» («Otra persona» vuelve a las caras), o pasa su placa en cualquier momento.
-  4. La acción se hace una vez y sale «Aprobado por {name}». La sesión de quien lo pidió no se cierra.
+  4. La acción se hace una vez y sale «Aprobado por {name}», con el nombre de su cara. La sesión de quien lo pidió no se cierra.
   5. A quien tiene un rol propio (BASE-F130) se le pregunta según lo que ese rol dice de esa acción: «Permitido», la
      hace sin preguntar; «Con aprobación», sale la pregunta; «No», no hay pregunta: se rechaza y ningún PIN la deja
      pasar, tampoco una aprobación que ya le hubieran dado. Si el rol cambia, vale desde la acción siguiente, sin cerrar
@@ -4781,8 +4786,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   usa quien atiende (vender, cobrar, la caja, las mesas, la cocina, las reservas, la agenda, los clientes, fichar);
   una de configurar (ajustes, catálogos de estaciones, zonas, mesas, grupos, etiquetas y campos, series y emisor,
   franjas de reservas) y las apps de configurar el negocio (Impuestos, Tarifas, Suplementos, Menús y combos,
-  Horarios, VeriFactu, Impresión y Página web) se abren con el permiso que las cambia, no con el de leer que necesita
-  el TPV. Automatizaciones se abre con `flow.answer`: ahí contesta cada persona lo que le pregunta una automatización
+  Horarios, VeriFactu e Impresión) se abren con el permiso que las cambia, no con el de leer que necesita
+  el TPV. Página web se abre con el de verla (`website.view`), que solo tienen el propietario, el administrador y el
+  responsable: este comparte su dirección y su QR sin el editor (WEBSITE-F09). Automatizaciones se abre con `flow.answer`: ahí contesta cada persona lo que le pregunta una automatización
   (FLOW-F29).
 
   | Producto | Qué abre el rol más bajo | Fuente |
@@ -5293,6 +5299,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   cerró la suya (`notice=device_limit`); si no, el salto de siempre a la entrada de erplora.com, que devuelve dentro
   mientras su sesión vive (BASE-F13, `tests/e2e/helpers-login-hub-session.spec.ts`). `/auth/logout` en una caja con
   pinpad vuelve a `/login`.
+- Esa cookie solo la olvida una carga de página (`base/session_cookie.py`, el `SessionMiddleware` de Django con un
+  cambio): la página abierta se entera del cierre por una llamada (la reconexión de su flujo vivo, cualquier llamada que
+  recibe el 401) y recarga, y si la respuesta de esa llamada borrase la cookie, como hace Django, la recarga llegaría sin
+  ella y Acceso no diría «Tu sesión ha terminado» (gh:hub#4032). Cerrar la sesión la sigue borrando en su propia
+  respuesta. Lo recorre `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria
+  quita del negocio en erplora.com.
 - Operaciones (`base/queries/`, `base/services/`; rutas en `base/api/access.py` y `frontend/generated/operations.json`):
   `base.access.door` (sin sesión: la cookie decide; nunca da caras a quien el PIN no dejaría entrar, ni correos:
   `queries.people.face_name`, gh:hub#2536), `base.access.faces` (viva, `base.view_home`), `base.pin.set` (freno

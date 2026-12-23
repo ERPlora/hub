@@ -49,6 +49,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** The sale, and the lines it charged (none = the whole check). */
   charged: [sale: SaleOut, lineIds: readonly string[]];
+  /** The steps have recorded their part of the sale, or were closed without it: nothing is left to do here. */
+  done: [sale: SaleOut];
   /** Its ✕: closing it would throw away the payments it holds, if any. */
   close: [];
   /** Off to another screen: the sheet closes at once. */
@@ -182,16 +184,16 @@ const ready = computed(
 
 // ── Charging ──────────────────────────────────────────────────────────────────────────────────
 const steps = useTemplateRef<InstanceType<typeof CheckoutSteps>>('steps');
-/** The sale is charged: the steps record their part of it before the till gets it. */
+/** The sale is charged: the till has it already, and the steps record their part of it. */
 const charged = shallowRef<SaleOut | null>(null);
-const handed = shallowRef(false);
+const finished = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
 /** The last refusal as a form says it: one about how the sale is paid goes once the way to pay changes (SALE-F08). */
 const said = useRefusal(() => (checkout.failure.value?.kind === 'refused' ? checkout.failure.value : null));
 watch([tender.method, tender.legs], () => said.changed('payments'));
 const failure = computed(() => (checkout.failure.value?.kind === 'refused' && !said.showsError.value ? null : checkout.failure.value));
-const busy = computed(() => checkout.busy.value || (charged.value !== null && !handed.value));
-const chargeOpen = computed(() => busy.value || handed.value || checkout.failure.value?.kind === 'unknown');
+const busy = computed(() => checkout.busy.value || (charged.value !== null && !finished.value));
+const chargeOpen = computed(() => busy.value || finished.value || checkout.failure.value?.kind === 'unknown');
 /** What the steps are mounted with, once the methods are there, for a sale that charges something: the payment being
  *  taken (none once a split is covered: they stay, hidden, to record theirs) and its share of the discounts. */
 const stepProps = computed(() => {
@@ -206,14 +208,15 @@ const stepsReady = shallowRef(false);
 const tendersWait = computed(() => !!stepProps.value && !stepsReady.value);
 
 function afterCharge(sale: SaleOut): void {
-  if (!steps.value) return hand(sale);
+  emit('charged', sale, lineIds.value);
+  if (!steps.value) return finish(sale);
   charged.value = sale;
   steps.value.afterCharge(sale, checkout.key.value, tender.splitting.value ? tender.legs.value.map((leg) => leg.added ?? NOTHING_ADDED) : [added.value]);
 }
 
-function hand(sale: SaleOut): void {
-  handed.value = true;
-  emit('charged', sale, lineIds.value);
+function finish(sale: SaleOut): void {
+  finished.value = true;
+  emit('done', sale);
 }
 
 // ── Lines paid with a voucher (SALE-F27) ──────────────────────────────────────────────────────
@@ -414,7 +417,7 @@ function goToDrawer(): void {
           :locked="busy"
           @update:added="added = $event"
           @ready="stepsReady = true"
-          @done="charged && hand(charged)"
+          @done="charged && finish(charged)"
         />
         <p
           v-if="(!methodsLoaded || tendersWait) && !failed"
@@ -445,6 +448,7 @@ function goToDrawer(): void {
           :change="tender.change.value"
           :total="due"
           :remaining="tender.remaining.value"
+          :added="added.amount"
           :block="block"
           @pick="pick"
           @key="tender.press"

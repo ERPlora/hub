@@ -176,6 +176,9 @@ class SessionsOut(Schema):
     rows: list[SessionOut] = Field(description="The table checks.")
 
 
+WALK_IN_OR_RESERVATION = _("Say whose reservation the party is, or that it has none: not both.")
+
+
 class SessionOpenIn(In):
     table_id: UUID | None = Field(None, description="The table to seat.", json_schema_extra=A_TABLE)
     table: Said | None = Field(
@@ -204,9 +207,15 @@ class SessionOpenIn(In):
     reservation_id: UUID | None = Field(
         None,
         title=gettext_noop("Reservation"),
-        description="The reservation whose party sits: only its hold of the table is spent; empty = every hold "
-        "already showing the table Reserved.",
+        description="The reservation whose party sits: only its hold of the table is spent, and Reservations marks it "
+        "Seated with this check; empty = every hold already showing the table Reserved.",
         json_schema_extra=A_RESERVATION,
+    )
+    walk_in: bool = Field(
+        False,
+        title=gettext_noop("No reservation"),
+        description="The party has no reservation: the reservations keep the table, Reserved again once they leave, "
+        "and neither their guests nor their customer are taken.",
     )
     # Sales' own words for a check's origin: Tables requires Sales, and the mark only reads its models' metadata.
     source: Literal["pos", "online"] = Field(
@@ -218,6 +227,8 @@ class SessionOpenIn(In):
     @model_validator(mode="after")
     def _said(self):
         _named(self.table_id, self.table, SAY_WHICH_TABLE)
+        if self.walk_in and self.reservation_id is not None:
+            raise ValueError(str(WALK_IN_OR_RESERVATION))
         return self
 
 

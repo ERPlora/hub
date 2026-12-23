@@ -91,9 +91,9 @@
   min-width: 0;
 }
 
-/* The editor's preview: what a link does is shown, not followed. */
+/* The editor's preview: what a link does is shown, not followed; important beats the chat button's `pe-auto`. */
 body[data-ep-preview] a {
-  pointer-events: none;
+  pointer-events: none !important;
 }
 
 /* 2. The shared pieces */

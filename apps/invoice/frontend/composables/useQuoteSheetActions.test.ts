@@ -126,13 +126,14 @@ describe('useQuoteSheetActions: what a refusal leaves on the sheet while it is c
     expect(s.actions.failure.value).toBeNull();
   });
 
-  it('a refusal of no field (marking it sent) stays while the sheet is written, until the next try', async () => {
+  it('a refusal of no field (marking it sent) is said, without offering to save again, until the sheet is written on', async () => {
     const s = await setup({ ...DRAFT, status: 'pending' });
     s.answerBy({ '/api/invoice/quotes/mark_sent': [409, { error: { code: 'invoice.quote_not_draft', message: 'This quote is no longer a draft.' } }] });
     await s.actions.markSent();
+    expect(s.actions.failure.value).toEqual({ message: 'This quote is no longer a draft.', retry: false });
     s.draft.contact.value = 'Coral Verde';
     await nextTick();
-    expect(s.actions.failure.value).toEqual({ message: 'This quote is no longer a draft.', retry: false });
+    expect(s.actions.failure.value).toBeNull();
   });
 });
 
@@ -154,13 +155,6 @@ describe('useQuoteSheetActions: the quote’s status', () => {
     await flush();
     expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Mark PRE-2026-000001 as accepted?' }));
     expect(s.sent().map((call) => call.path)).toEqual(['/api/invoice/quotes/update', '/api/invoice/quotes/accept']);
-  });
-
-  it('says why the server refused to mark it, without offering to save again', async () => {
-    const s = await setup({ ...DRAFT, status: 'pending' });
-    s.answerBy({ '/api/invoice/quotes/mark_sent': [409, { error: { code: 'invoice.quote_not_draft', message: 'This quote is no longer a draft.' } }] });
-    await s.actions.markSent();
-    expect(s.actions.failure.value).toEqual({ message: 'This quote is no longer a draft.', retry: false });
   });
 
   it('marks nothing when the answer is no', async () => {

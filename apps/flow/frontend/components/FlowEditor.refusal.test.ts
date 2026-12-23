@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { FlowOut } from '../operations/flows';
-import { click, mountFlow, settle } from '../__tests__/mount-flow';
+import { click, ionValue, mountFlow, settle } from '../__tests__/mount-flow';
 import { fromFlow } from '../lib/document';
 import FlowEditor from './FlowEditor.vue';
 import StepNode from './StepNode.vue';
@@ -58,6 +58,14 @@ describe('FlowEditor: a refused save', () => {
     expect(reason().exists()).toBe(false);
   });
 
+  it('takes what it says above the steps away as soon as anything of the automation changes', async () => {
+    const m = await refused(CALL_FLOW, { 'steps.0.http.url': REASON });
+    expect(m.find('flow-editor-error').text()).toContain('Check the highlighted details.');
+    await ionValue(m.find('flow-editor-name').element, 'Ping the shop', 'ionInput');
+    await settle();
+    expect(m.find('flow-editor-error').exists()).toBe(false);
+  });
+
   const call = (id: string, url: string) => ({ ...CALL_FLOW.steps[0], id, url });
   const TWO_CALLS: FlowOut = { ...CALL_FLOW, steps: [call('s1', 'https://one.example.com'), call('s2', 'http://two.example.com')] };
   const TOO_MANY = 'An automation has at most 30 steps.';
@@ -68,6 +76,29 @@ describe('FlowEditor: a refused save', () => {
     await click(m.find('flow-step-remove-s1').element);
     await settle();
     expect(m.said()).toEqual({});
+  });
+
+  it('two steps refused with the same words: the one filled in loses them, the other keeps them', async () => {
+    const CHOOSE = 'Choose what this step does.';
+    const empty = (id: string) => ({ id, kind: 'command' as const, operation: '', params: {} });
+    const m = await refused({ ...CALL_FLOW, steps: [empty('s1'), empty('s2')] }, { 'steps.0.operation': CHOOSE, 'steps.1.operation': CHOOSE });
+    m.wrapper.findComponent(StepNode).vm.$emit('update:step', { ...empty('s1'), operation: 'task.task.create' });
+    await settle();
+    expect(m.said()).toEqual({ 'steps.1.operation': CHOOSE });
+  });
+
+  it('the other keeps them too when the field filled in says its own change, still showing the words', async () => {
+    const CHOOSE = 'Choose what this step does.';
+    const empty = (id: string) => ({ id, kind: 'command' as const, operation: '', params: {} });
+    const keys = { 'steps.0.command.operation': CHOOSE, 'steps.1.command.operation': CHOOSE };
+    const m = await refused({ ...CALL_FLOW, steps: [empty('s1'), empty('s2')] }, keys);
+    const action = m.find('flow-step-action-s1').element;
+    expect((action as unknown as { errorText?: string }).errorText).toBe(CHOOSE);
+    // As a Combo does: the choice goes up first, and then its field says a native `input`.
+    m.wrapper.findComponent(StepNode).vm.$emit('update:step', { ...empty('s1'), operation: 'task.task.create' });
+    action.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(m.said()).toEqual({ 'steps.1.operation': CHOOSE });
   });
 
   it('moving a step takes away the reasons of the steps, not the one of the list', async () => {

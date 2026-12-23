@@ -160,17 +160,17 @@ the whole screen. At the top, beside close, **Copy link** (the icon alone) copie
 copied". The browser's or the phone's Back closes the window and leaves the table as it was.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:cd0b8c68ae3e -->
+<!-- from WORKBOOK.md sha256:9e7e922bd46a -->
 Here you choose whether the week starts on Monday or on Sunday, which only changes the order of the days in Hours. At
-the top you see the business's time zone, the Hub's, with which all the hours are read. Whoever cannot change the
-settings sees them without being able to save them.
+the top you see the business's time zone, the Hub's, with which all the hours are read. To whoever cannot change
+the settings, its address says "No access".
 
 #### Detail
-<!-- from WORKBOOK.md sha256:07c45a57a555 -->
+<!-- from WORKBOOK.md sha256:c1518b2004ad -->
 At the top, read-only, **Business timezone** with its name (for example, Europe/Madrid) and the note "It
 is the Hub's, and the single clock the schedule is read with.". Below, **Week starts** (Monday or Sunday)
-and **Save**, which confirms with "Saved". Whoever cannot change the settings sees the value without being
-able to change it and without **Save**.
+and **Save**, which confirms with "Saved". To whoever cannot change the settings, its address says
+"No access".
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:755b0ee6cbd2 -->
@@ -229,7 +229,7 @@ like a business without hours.
 Involved: none
 
 ### SCHEDULE-F02 Set a day's hours
-<!-- from WORKBOOK.md sha256:c4a1e994518a -->
+<!-- from WORKBOOK.md sha256:ea82621e52ed -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Hours
@@ -253,8 +253,8 @@ interval.", "An interval cannot open and close at the same time; 00:00–00:00 i
 intervals overlap (or one runs past midnight into another); adjust the times so they do not clash.", "At
 most 12 intervals a day.". The reason goes as soon as a time of the intervals changes or a line is added or
 removed, without tapping "Save day" again, and comes back if the next try is refused too. A half-filled line is
-not sent: "Enter opening and closing times, or mark it as closed". Whoever cannot change the hours sees the table,
-without the window, also from a link, which says "You do not have permission to open this.".
+not sent: "Enter opening and closing times, or mark it as closed". To whoever cannot change the hours, its address
+says "No access", also from a link.
 Involved: Appointments and Reservations (they read the hours on the next booking)
 
 ### SCHEDULE-F03 Confirm the default week
@@ -465,7 +465,7 @@ If it fails: there is no screen; if there were no week, Appointments would see `
 Involved: none
 
 ### SCHEDULE-F13 Correct a special day or a temporary change
-<!-- from WORKBOOK.md sha256:5e72180a0e28 -->
+<!-- from WORKBOOK.md sha256:eccd02bca8ed -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Special days
@@ -482,8 +482,7 @@ without changing anything announces nothing.
 If it fails: the same refusals as when creating it (another special day's date, another change's range) and, if
 someone else deleted it meanwhile, "That special day does not exist in this business." or "That temporary change
 does not exist in this business.", which the link of one that no longer exists also says, leaving the list;
-whoever cannot change the schedule sees the list, without the window, and the notice
-"You do not have permission to open this.".
+to whoever cannot change the schedule, its address says "No access".
 Through the assistant, a name or a date that fits several or none brings up no
 card: it tells you which ones fit, or that it does not exist, and asks you which one.
 Involved: Appointments, Reservations

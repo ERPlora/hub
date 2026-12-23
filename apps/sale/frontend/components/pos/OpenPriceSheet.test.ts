@@ -10,7 +10,7 @@ import { expectWindowSaysMoneyUnreadable } from '../../../../../base/frontend/__
 import { plain } from '../../lib/format';
 import { page } from './__tests__/fixtures';
 import OpenPriceSheet from './OpenPriceSheet.vue';
-import { itAsksBeforeClosingWithSomethingIn, pressKeys } from './__tests__/unsaved-sheet';
+import { itAsksBeforeClosingWithSomethingIn, itTakesItsRefusalAwayOnAChange, pressKeys, type SheetCase } from './__tests__/unsaved-sheet';
 
 const department = { id: 'd1', name: 'Fruta', tax_category_key: 'food', tax_category_name: 'Food', tax_rate_pct: '4.00', sort_order: 0 };
 
@@ -123,11 +123,13 @@ describe('OpenPriceSheet: a business whose money cannot be read (hub#938)', () =
 });
 
 describe('OpenPriceSheet: an amount typed and not added asks before the sheet closes (hub#3933, BASE-F05)', () => {
-  itAsksBeforeClosingWithSomethingIn({
+  const held: SheetCase = {
     sheet: OpenPriceSheet,
     testid: 'pos-open-price',
     live: true,
     change: (m) => pressKeys(m, '5'),
     restore: (m) => pressKeys(m, 'clear'),
-  });
+  };
+  itAsksBeforeClosingWithSomethingIn(held);
+  itTakesItsRefusalAwayOnAChange(held, 'pos-open-price-error');
 });

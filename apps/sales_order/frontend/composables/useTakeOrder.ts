@@ -4,7 +4,7 @@
 // screen and says why.
 import type { FormModalError } from '@erplora/ui/components';
 import { ApiError, type LiveClient, useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { ref, shallowRef } from 'vue';
+import { ref, shallowRef, watch } from 'vue';
 
 import type { CustomerRow, Payment, Terms } from '../operations';
 import type { OrderDraft } from './useOrderDraft';
@@ -87,6 +87,8 @@ export function useTakeOrder(draft: OrderDraft) {
   const saving = ref(false);
   const failure = ref<string | null>(null);
   const refusal = shallowRef<FormModalError | null>(null);
+  // Why the order was not saved is about what was on screen: changing it takes the notice away.
+  watch([draft.customer, draft.items, draft.delivery, draft.note], () => (failure.value = null), { deep: true });
   const content = () => ({ lines: draft.linesIn(), delivery_date: draft.delivery.value, note: draft.note.value });
 
   /** Saves the order on screen; its number, or `null` when it was refused. */

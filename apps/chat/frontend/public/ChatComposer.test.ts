@@ -77,6 +77,8 @@ describe('ChatComposer', () => {
     await s.press('support-chat-send');
     expect(s.text('support-chat-send-failed')).toBe('Too many messages. Try again later.');
     expect(textOf(s)).toBe('Hola');
+    await s.type('support-chat-input', 'Hola otra vez');
+    expect(s.find('support-chat-send-failed').exists()).toBe(false);
   });
 
   it('keeps what was written without a word when the page holds the message back', async () => {

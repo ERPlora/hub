@@ -7,6 +7,7 @@
 // the search and a filter with its chip. Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
+import { browserBack } from './browser-back-helpers';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { eachSpecOwnsTheInbox, ownerAt, sentEmails } from './email-inbox-helpers';
 import { capturedAtSizes } from './service-helpers';
@@ -108,4 +109,19 @@ test('the search and a filter narrow the list, and the filter shows in its chip'
   await capturedAtSizes(page, 'email-inbox-inbox-filtered', FLOW_VIEWPORTS, () => expect(chip).toContainText('Esperan respuesta: No'));
   await shown(page).locator('[data-testid=email-inbox-chips-clear]').click();
   await expect(chip).toBeHidden();
+});
+
+test('the browser’s Back closes what the inbox has open, one step, and stays in the inbox', async ({ browser }) => {
+  const { page } = await ownerAt(browser);
+  const list = page.url();
+  const compose = pane(page, 'email-inbox-compose');
+  for (const leave of [() => browserBack(page), () => pane(page, 'email-inbox-compose-close').click()]) {
+    await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
+    await expect(compose).toBeVisible();
+    await expect(page).not.toHaveURL(list);
+
+    await leave();
+    await expect(compose).toBeHidden();
+    await expect(page).toHaveURL(list);
+  }
 });

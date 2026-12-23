@@ -98,11 +98,12 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:3aaf6ecbd5f0 -->
+<!-- from WORKBOOK.md sha256:fbef637aeb32 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
-Repeating** switch (on a phone, icons only). In **List** and in **By professional**, also **Day · Week**.
+Repeating** switch (on a phone, icons only). In **List** and in **By professional**, also **Day · Week**. The day,
+the view and **Day · Week** go in the address too.
 
 - **List**: columns Time, No., Customer, Service, Professional and Status, the search "Search customer,
   service…" (it also searches the number and the professional) and, on each row, **Charge, Edit, Confirm, Start, Complete, No-show, Cancel, History and
@@ -128,15 +129,18 @@ Repeating** switch (on a phone, icons only). In **List** and in **By professiona
   left) keeps their column, behind the bookable ones, on the days they still have appointments, and above the agenda
   a notice "Ana no longer takes new appointments: their appointments for the day stay in their column so you can
   move them to someone else.". Above the agenda, next to the magnifier, **Block time** (for whoever manages blocks)
-  and **Add appointment**. Tapping a free slot opens the new appointment with that professional and that time
-  (whoever also manages blocks first chooses, in a menu next to the slot, between **New appointment** and **Block
+  and **Add appointment**. Tapping a free slot opens the new appointment with that professional and that time; in
+  "Unassigned" and in the column of someone who no longer takes appointments, with the time only, and the professional
+  is picked in the new appointment (whoever also manages blocks first chooses, in a menu next to the slot, between **New appointment** and **Block
   this slot**); tapping a block opens it for whoever manages blocks, and for everyone else it is only painted;
   tapping an appointment opens its card; dragging an appointment moves it to another time, up or down, or to another
   professional's column, and the grip on its bottom edge changes its length (with the mouse, on release; on a touch
   screen, holding down before dragging).
 - **By professional · Week**: one row per professional and one column per day of the week, with each day's
   appointments in order. Tapping an appointment opens its card; dragging it to another day or another row
-  moves it keeping the time.
+  moves it keeping the time. The **+** of each day opens the new appointment on that day with that professional; in
+  "Unassigned" and in the row of someone who no longer takes appointments, the professional is picked in the new
+  appointment.
 - **Repeating**: see the [Repeating](#repeating) screen.
 - **To confirm**: when you tap **N to confirm** (or "Confirm the appointments" in the bell), the list shows, instead
   of the day, every pending appointment that has not started yet, whatever its day, the soonest first and each with
@@ -769,7 +773,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:b192b748fa03 -->
+<!-- from WORKBOOK.md sha256:a3616adc6f99 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -786,8 +790,8 @@ settings could not be saved." above "Save" does not repeat it; a calendar that e
 calendar has to end after it starts.", under the end hour (under the start hour if only that one was
 changed), which goes when either of them is corrected. As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
-corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
-try.
+corrected; both come back if the next try is refused too. A refusal that names no field goes with the first
+change.
 Involved: APPOINTMENT-F17, ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 See a customer's appointments on their card

@@ -11,13 +11,24 @@ const t = (key: string, named?: Record<string, unknown>) => (named ? `${key}(${O
 
 describe('conceptOf', () => {
   it('names a sale by its document, a void and a refund by theirs, and keeps a written concept', () => {
-    const sale = { type: 'sale', description: '', sale_number: '20261014-0007', document_type: 'ticket' } as const;
+    const sale = { type: 'sale', description: '', sale_number: '20261014-0007', document_number: '', document_type: 'ticket' } as const;
     expect(conceptOf(sale, t)).toBe('cash_register.concept.ticket(20261014-0007)');
     expect(conceptOf({ ...sale, document_type: 'invoice' }, t)).toBe('cash_register.concept.invoice(20261014-0007)');
     expect(conceptOf({ ...sale, type: 'void' }, t)).toBe('cash_register.concept.voidOf(cash_register.concept.ticket(20261014-0007))');
     expect(conceptOf({ ...sale, type: 'refund' }, t)).toBe('cash_register.concept.refundOf(cash_register.concept.ticket(20261014-0007))');
     expect(conceptOf({ ...sale, sale_number: '' }, t)).toBe('cash_register.concept.saleUnnumbered');
-    expect(conceptOf({ type: 'out', description: 'Bread supplier', sale_number: '', document_type: '' }, t)).toBe('Bread supplier');
+    expect(conceptOf({ type: 'out', description: 'Bread supplier', sale_number: '', document_number: '', document_type: '' }, t)).toBe('Bread supplier');
+  });
+});
+
+describe('conceptOf, with the document Invoicing issued', () => {
+  const sale = { type: 'sale', description: '', sale_number: '20261014-0007', document_number: 'TICKET-2026-000002', document_type: 'ticket' } as const;
+
+  it('names the sale, its void and its refund by the number of the document, never by the sale’s', () => {
+    expect(conceptOf(sale, t)).toBe('cash_register.concept.ticket(TICKET-2026-000002)');
+    expect(conceptOf({ ...sale, document_type: 'invoice', document_number: 'FACT-2026-000012' }, t)).toBe('cash_register.concept.invoice(FACT-2026-000012)');
+    expect(conceptOf({ ...sale, type: 'void' }, t)).toBe('cash_register.concept.voidOf(cash_register.concept.ticket(TICKET-2026-000002))');
+    expect(conceptOf({ ...sale, type: 'refund' }, t)).toBe('cash_register.concept.refundOf(cash_register.concept.ticket(TICKET-2026-000002))');
   });
 });
 

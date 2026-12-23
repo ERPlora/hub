@@ -334,8 +334,8 @@ fichas; las que ya lo llevan lo conservan. «Miembros» cuenta solo personas **A
 concede permisos.
 Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas), debajo del nombre, que se quita en
 cuanto se corrige el nombre y vuelve si el siguiente intento también se rechaza; «Ese rol no existe en este negocio.»,
-también desde el enlace de un rol que ya no existe, que deja la lista; quien no puede gestionar los roles ve la lista,
-sin la ventana, y el aviso «No tienes permiso para abrir esto.».
+también desde el enlace de un rol que ya no existe, que deja la lista; a quien no puede gestionar los roles, su
+dirección le dice «Sin acceso».
 Implicados: TIP-F08
 
 ### STAFF-F05 Desactivar a un profesional
@@ -402,7 +402,8 @@ Actor: empleado (y cualquier persona con ficha vinculada), asistente
 Pantalla: Personal (vista propia), Ausencias
 Pasos:
 1. Una persona con su cuenta vinculada a su ficha pulsa **Mi ficha** en **Personal**, o abre **Ausencias**, que se
-   abre en **Mis ausencias** si no puede ver el motivo de las del resto del equipo.
+   abre en **Mis ausencias** si no puede ver el motivo de las del resto del equipo. «Todas» o «Mis ausencias» va en la
+   dirección: al recargar, volver atrás o abrir el enlace sigue la misma.
 2. En **Mi ficha** ve su ficha con **su propia** tarifa y comisión (sin las notas de RRHH) y su propio email y
    teléfono, aunque no vea el contacto del resto del equipo; en **Mis ausencias**, sus ausencias con su motivo, y al
    tocar una, la ausencia con su motivo, sus notas y quién la aprobó, en una ventana con su propia dirección: con
@@ -607,7 +608,8 @@ Pasos:
    céntimo en euros, una sola vez por persona; media unidad sube). Arriba, el total vendido y el total de
    comisiones.
 4. Para otro periodo, elige «Ayer», «Esta semana», «Este mes» o «Personalizado» y pon «Desde» y
-   «Hasta».
+   «Hasta». El periodo, con sus días, va en la dirección: al recargar, volver atrás o abrir el enlace sigue
+   el mismo.
 5. Cuenta lo que se atribuyó a cada persona en Ventas: la línea que hizo ella (la de una cita, a la
    profesional de la cita) o, si la línea no dice quién, quien atendió la cuenta. Con «Yo» en el TPV, es
    quien tenía la sesión, si su cuenta tiene ficha en Personal; si no, esa venta no cuenta para nadie. La fila
@@ -645,7 +647,7 @@ corregir cualquiera de las dos horas, y un descanso
 que no cabe en la jornada, «El descanso debe caer dentro del intervalo de trabajo.» debajo del
 descanso; no se guarda nada. Como en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y
 el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el siguiente intento también se
-rechaza. Un rechazo sin campo se queda hasta el siguiente intento. Si los ajustes no se pueden leer,
+rechaza. Un rechazo sin campo se quita con el primer cambio. Si los ajustes no se pueden leer,
 «No se pudieron cargar los ajustes» con «Reintentar», sin formulario: nunca se ofrecen para guardar unos valores
 que no son los del negocio.
 Implicados: ninguno
