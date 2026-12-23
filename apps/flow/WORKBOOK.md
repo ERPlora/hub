@@ -264,7 +264,8 @@ Actor: propietario, administrador, asistente
 Pantalla: Automatizaciones
 Pasos:
 1. Mueve el interruptor de una fila: se guarda al momento y la etiqueta pasa a «Activa» o «En pausa».
-2. Para varias: marca sus casillas y pulsa **Encenderlas** o **Ponerlas en pausa**.
+2. Para varias: marca sus casillas y pulsa **Encenderlas** o **Ponerlas en pausa**. Una marcada que se borra o
+   deja de estar en la lista sale también de la selección.
 3. Encender una a la que le faltan permisos avisa: «Encendida, pero aún no tiene los permisos que pide:
    no hará nada hasta que se los concedas en la pestaña Permisos.»
 Entra: la automatización (por voz, por su nombre: «activa la automatización de bienvenida»). Antes de

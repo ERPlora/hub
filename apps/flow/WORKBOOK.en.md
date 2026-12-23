@@ -260,13 +260,14 @@ painted stays.
 Involved: FLOW-F01, FLOW-F03, FLOW-F06, FLOW-F07, BASE-F138
 
 ### FLOW-F03 Turn on or pause from the list, one or several
-<!-- from WORKBOOK.md sha256:c330bcc1a2ee -->
+<!-- from WORKBOOK.md sha256:c7a5c6969696 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
 Steps:
 1. Move a row's switch: it is saved at once and the label changes to "Active" or "Paused".
-2. For several: tick their boxes and press **Turn them on** or **Pause them**.
+2. For several: tick their boxes and press **Turn them on** or **Pause them**. A ticked one that is deleted or is
+   no longer in the list leaves the selection too.
 3. Turning on one that lacks permissions warns: "On, but it still lacks the permissions it asks for: it will
    do nothing until you allow them in its Permissions tab."
 In: the automation (by voice, by its name: "turn on the welcome automation"). Before turning it on or
