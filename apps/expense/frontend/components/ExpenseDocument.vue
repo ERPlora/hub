@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { InlineFeedback } from '@erplora/ui/components';
 import { fetchFile } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 
@@ -65,12 +65,12 @@ function zoomBy(step: number): void {
   >
     <header class="expense-document__toolbar">
       <ion-button
+        v-native-aria="{ 'aria-expanded': String(!collapsed) }"
         class="expense-document__toggle"
         fill="clear"
         data-testid="expense-document-toggle"
         :aria-label="$t('expense.document.toggle')"
         :title="$t('expense.document.toggle')"
-        :aria-expanded="!collapsed"
         aria-controls="expense-document-stage"
         @click="collapsed = !collapsed"
       >

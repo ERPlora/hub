@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { InlineFeedback, type Money } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
-import { HubIcon, useNarrowPage } from '@erplora/ui/shell';
+import { HubIcon, useNarrowPage, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
@@ -121,11 +121,11 @@ function change(): void {
           />
           <ion-button
             v-if="chart && !folded"
+            v-native-aria="{ 'aria-expanded': String(showData) }"
             fill="clear"
             :data-testid="`block-${block.id}-data`"
             :aria-label="$t('reports.block.data')"
             :title="$t('reports.block.data')"
-            :aria-expanded="showData"
             @click="showData = !showData"
           >
             <HubIcon
