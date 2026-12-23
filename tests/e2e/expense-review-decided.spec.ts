@@ -1,14 +1,15 @@
 // The review of an expense: once it is confirmed it no longer says why its reading failed nor offers «Volver a leer»
 // (EXPENSE-F17, EXPENSE-F08); once «Es otra factura» confirms it, neither it nor the invoice it looked like keeps the
 // «Posible duplicado» mark (EXPENSE-F05); and its buttons below keep their room from the window's edges (EXPENSE-F04).
-import { expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, test, type ViewportSize } from '@playwright/test';
 
 import { capture } from './captures';
 import { forgetExpenses } from './expense-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
-import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { saveSessionForTheSweep } from './login';
 import { FLEET_SIZES, horizontalOverflow, shown, testid } from './page-on-view';
 import { psql } from './psql';
+import { localOwner } from './reports-local-auth';
 import { settled } from './still';
 
 const RUN = Date.now();
@@ -51,6 +52,13 @@ test.afterAll(() => {
   forgetExpenses(Object.values(KEYS));
 });
 
+/** The owner of `a` in Spanish on `path`, at `size`, signed in without the trip through the SaaS. */
+async function ownerOn(browser: Browser, size: ViewportSize, path: string): Promise<{ context: BrowserContext; page: Page }> {
+  const { context, page } = await localOwner(browser, size, { language: 'es' });
+  await page.goto(path);
+  return { context, page };
+}
+
 async function atEachSize(page: Page, name: string, check: () => Promise<void>): Promise<void> {
   for (const size of FLEET_SIZES) {
     await page.setViewportSize(size);
@@ -63,7 +71,7 @@ async function atEachSize(page: Page, name: string, check: () => Promise<void>):
 
 test('EXPENSE-F17: a confirmed expense whose reading failed shows neither the reason nor «Volver a leer»', async ({ browser }) => {
   const id = invoice(KEYS.failed, 'confirmed', `Sin lectura ${RUN}`, 'unavailable');
-  const { context, page } = await signedInSpanish(browser, FLEET_SIZES[0], `/expense/expenses/${id}`);
+  const { context, page } = await ownerOn(browser, FLEET_SIZES[0], `/expense/expenses/${id}`);
   await expect(shown(page).getByTestId('expense-readonly')).toBeVisible(LOADS);
   const saysNothing = async () => {
     await expect(shown(page).getByText(NOT_ANSWERED)).toHaveCount(0);
@@ -81,7 +89,7 @@ test('EXPENSE-F17: a confirmed expense whose reading failed shows neither the re
 test('EXPENSE-F05: after «Es otra factura» neither invoice keeps the «Posible duplicado» mark', async ({ browser }) => {
   const earlier = invoice(KEYS.earlier, 'confirmed', SUPPLIER);
   const again = invoice(KEYS.again, 'to_review', SUPPLIER);
-  const { context, page } = await signedInSpanish(browser, FLEET_SIZES[2], `/expense/expenses/${again}`);
+  const { context, page } = await ownerOn(browser, FLEET_SIZES[2], `/expense/expenses/${again}`);
   await expect(shown(page).getByText(DUPLICATE)).toBeVisible(LOADS);
   await shown(page).getByTestId('expense-confirm').click();
   const question = page.locator('.ep-confirm-dialog').last();
@@ -109,7 +117,7 @@ test('EXPENSE-F05: after «Es otra factura» neither invoice keeps the «Posible
 
 test('EXPENSE-F04: «Confirmar» and the other buttons below keep their room from the edges of the window', async ({ browser }) => {
   const id = invoice(KEYS.edges, 'to_review', `Bordes ${RUN}`);
-  const { context, page } = await signedInSpanish(browser, FLEET_SIZES[0], `/expense/expenses/${id}`);
+  const { context, page } = await ownerOn(browser, FLEET_SIZES[0], `/expense/expenses/${id}`);
   await expect(shown(page).getByTestId('expense-confirm')).toBeVisible(LOADS);
   await atEachSize(page, 'expense-review-actions', async () => {
     const window = page.viewportSize();
