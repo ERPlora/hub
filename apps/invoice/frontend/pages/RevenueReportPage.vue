@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Invoicing → Revenue (INVOICE-F45): the report the Home's «Revenue of December» leads to. The period, on the
-// business's calendar (this month, last month, the quarter, the year), and the days it counts; four figures in the row
-// in colour (revenue without tax with its change, the tax charged, what is still to be collected, the documents and the
+// business's calendar (this month, last month, the quarter, the year; kept in the address), and the days it counts;
+// four figures in the row in colour (revenue without tax with its change, the tax charged, what is still to be collected, the documents and the
 // average one); the last twelve months with the period's own highlighted; the taxable base by rate and the five best
 // customers. Everything follows the documents as they are issued, rectified and paid. «Download in Excel» saves the
 // period's documents as the invoice list's export writes them.
@@ -9,8 +9,9 @@ import { BarChart, BarList, type BarListItem, StatCard, type StatCardTone } from
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, TopbarButton } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
-import { computed, shallowRef } from 'vue';
+import { computed } from 'vue';
 
+import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import { useRevenue, useRevenueBreakdown } from '../composables/useRevenue';
@@ -27,7 +28,7 @@ const tabs = useAppTabs('invoice');
 const client = useLiveClient();
 const excel = useFileDownload('invoice.revenue.report.exportFailed');
 
-const period = shallowRef<RevenuePeriod>('this_month');
+const period = useAddressChoice<RevenuePeriod>('period', PERIODS);
 const summary = useRevenue(() => period.value);
 const breakdown = useRevenueBreakdown(() => period.value);
 

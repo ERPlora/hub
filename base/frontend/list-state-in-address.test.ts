@@ -1,7 +1,8 @@
 // What a list's screen chooses over its rows (their state, the period, the day, the month, whose) is part of its
 // address, like its search and its filters: a reload, Back or a link must not lose it. The table keeps its own there
 // (`route-query`); a choice of the screen beside it keeps its value with `useAddressChoice` or `useAddressValue`. A
-// screen whose list reads a choice out of a ref of the page fails here.
+// screen whose list reads a choice out of a ref of the page fails here, and so does a report without a table whose
+// segment (the period of the revenue) is read out of one.
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'vue/compiler-sfc';
@@ -39,11 +40,11 @@ function constantsOf(file: ts.SourceFile): Map<string, ts.Expression> {
   return found;
 }
 
-/** The names the template binds to a field the person types in, or to the table. */
-function boundToFieldsOrTable(text: string): Set<string> {
+/** The names the template binds to the components named `tags`. */
+function boundTo(tags: readonly string[], text: string): Set<string> {
   const names = new Set<string>();
   const visit = (node: { type: number; tag?: string; props?: { type: number; exp?: { content: string } }[]; children?: unknown[] }): void => {
-    if (node.type === ELEMENT && NOT_CHOICES.includes(node.tag ?? '')) {
+    if (node.type === ELEMENT && tags.includes(node.tag ?? '')) {
       for (const prop of node.props ?? []) {
         const root = prop.type === DIRECTIVE ? /^[A-Za-z_$][\w$]*/.exec(prop.exp?.content.trim() ?? '') : null;
         if (root) names.add(root[0]);
@@ -67,23 +68,37 @@ function choicesRead(node: ts.Node, constants: Map<string, ts.Expression>, seen:
   else choicesRead(init, constants, seen, found);
 }
 
-/** The lines where a component whose table keeps its state in the address declares a choice its list reads out of a ref. */
+/** What a component's reads and which of the refs they read are choices: with a table that keeps its state in the
+ *  address, its list's, but not what is typed; without one, what a page's segment picks and hands by itself to a
+ *  composable (a report's own read): one that only opens a part of the screen reaches none. `null`, nothing to look at. */
+function lookedAt(text: string, name: string): { reads: (call: string) => boolean; choice: (ref: string) => boolean; byItself: boolean } | null {
+  if (/[\s:]route-query\b/.test(text)) {
+    const exempt = name.endsWith('.vue') ? boundTo(NOT_CHOICES, text) : new Set<string>();
+    return { reads: (call) => READS.includes(call), choice: (ref) => !exempt.has(ref), byItself: false };
+  }
+  const picked = /(^|\/)pages\/[^/]+\.vue$/.test(name) ? boundTo(['ion-segment'], text) : new Set<string>();
+  return picked.size > 0 ? { reads: (call) => /^use[A-Z]/.test(call), choice: (ref) => picked.has(ref), byItself: true } : null;
+}
+
+/** The lines where a component whose table keeps its state in the address, or a report with a segment, declares a choice
+ *  its reads take out of a ref. */
 export function choicesOutOfTheAddress(text: string, name: string): number[] {
-  if (!/[\s:]route-query\b/.test(text)) return [];
-  const exempt = name.endsWith('.vue') ? boundToFieldsOrTable(text) : new Set<string>();
+  const looked = lookedAt(text, name);
+  if (!looked) return [];
   return scriptBlocks(text, name).flatMap(({ code, offset }) => {
     const file = ts.createSourceFile(name.endsWith('.vue') ? `${name}.ts` : name, code, ts.ScriptTarget.Latest, true);
-    const constants = constantsOf(file);
+    const all = constantsOf(file);
+    const constants = looked.byItself ? new Map([...all].filter(([, init]) => isChoiceRef(init))) : all;
     const found = new Map<string, ts.Node>();
     const visit = (node: ts.Node): void => {
-      if (ts.isCallExpression(node) && READS.includes(node.expression.getText())) {
+      if (ts.isCallExpression(node) && looked.reads(node.expression.getText())) {
         for (const argument of node.arguments) choicesRead(argument, constants, new Set(), found);
       }
       ts.forEachChild(node, visit);
     };
     visit(file);
     return [...found]
-      .filter(([ref]) => !exempt.has(ref))
+      .filter(([ref]) => looked.choice(ref))
       .map(([, init]) => file.getLineAndCharacterOfPosition(init.getStart(file)).line + 1 + offset)
       .sort((a, b) => a - b);
   });
@@ -132,6 +147,16 @@ describe('guardrail: what a list’s screen chooses over its rows is in its addr
     const sort = ["const sort = ref('created_at');", 'useLiveList(OP, () => ({ sort: sort.value }));'];
     expect(choicesOutOfTheAddress(screen(sort, '<DataTable :sort="sort" route-query />'), 'a.vue')).toEqual([]);
     expect(choicesOutOfTheAddress(screen(["const shown = ref('active');", 'useServerTable({ filters: () => ({ status: shown.value }) });'], '<DataTable />'), 'a.vue')).toEqual([]);
+  });
+
+  it('finds the segment of a report without a table, and not one that only changes what is on screen', () => {
+    const report = ["const period = shallowRef<Period>('this_month');", 'const summary = useRevenue(() => period.value);'];
+    const segment = '<ion-segment scrollable :value="period" @ion-change="period = $event.detail.value" />';
+    expect(choicesOutOfTheAddress(screen(report, segment), 'pages/a.vue')).toEqual([2]);
+    expect(choicesOutOfTheAddress(screen(["const period = useAddressChoice('period', PERIODS);", report[1]], segment), 'pages/a.vue')).toEqual([]);
+    expect(choicesOutOfTheAddress(screen(report, '<ion-input :value="period" />'), 'pages/a.vue')).toEqual([]);
+    const view = ["const period = shallowRef('edit');", "const editing = computed(() => period.value === 'edit');", 'useDrawing(editing);'];
+    expect(choicesOutOfTheAddress(screen(view, segment), 'pages/a.vue')).toEqual([]);
   });
 
   it('no list of the Hub leaves it out', async () => {

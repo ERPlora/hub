@@ -1,6 +1,6 @@
 import { DecimalInput } from '@erplora/ui/components';
-import { AppPage, unsavedOn } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { AppPage, toastError, unsavedOn } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 
 import CustomerHeader from '../components/CustomerHeader.vue';
 import CustomerPicker from '../components/CustomerPicker.vue';
@@ -141,6 +141,80 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
     await flush();
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Pedidos de venta');
     expect(s.find('sales-order-panel-title').text()).toBe('Cambiar P-2026-0142');
+    expect(s.find('sales-order-line-p1').exists()).toBe(true);
+  });
+});
+
+describe('NewOrderPage: the order being changed is in the address (SALES_ORDER-F10)', () => {
+  const CHANGE = '/sales_order/new?change=o142';
+  const CHANGES = {
+    ...ANSWERS,
+    '/api/sales_order/orders/detail': [200, orderOut()],
+    '/api/sales_order/orders/update': [200, orderOut()],
+    '/api/sales_order/orders/deliver': [200, orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000871' })],
+  } as Record<string, [number, unknown]>;
+  async function changing(answers = CHANGES) {
+    const s = await setup(CHANGE, answers);
+    await flush();
+    const address = () => s.router.currentRoute.value.fullPath;
+    const goTo = async (path: string) => {
+      await s.router.push(path);
+      await flush();
+      await flush();
+    };
+    return { ...s, address, goTo, title: () => s.find('sales-order-panel-title').text() };
+  }
+
+  it('stays there while it is on screen, so a reload opens it again', async () => {
+    const s = await changing();
+    expect([s.address(), s.title()]).toEqual([CHANGE, 'Cambiar P-2026-0142']);
+  });
+
+  it('leaves it once the order is saved', async () => {
+    const s = await changing();
+    await s.find('sales-order-save').trigger('click');
+    await flush();
+    expect(s.address()).toBe('/sales_order/new');
+    expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+  });
+
+  it('leaves it once the order is delivered and invoiced', async () => {
+    const s = await changing();
+    s.wrapper.findComponent(DeliverModal).vm.$emit('confirm', { payment: 'cash', days: 30 });
+    await flush();
+    expect(s.address()).toBe('/sales_order/new');
+  });
+
+  it('starts a new order when the address stops naming it, but never throws away what is not saved', async () => {
+    const s = await changing();
+    await s.goTo('/sales_order/new');
+    expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+
+    await s.goTo(CHANGE);
+    expect(s.title()).toBe('Cambiar P-2026-0142');
+    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
+    await flush();
+    await s.goTo('/sales_order/new');
+    expect([s.address(), s.title()]).toEqual([CHANGE, 'Cambiar P-2026-0142']);
+  });
+
+  it('keeps it under another screen, whose address is not its own', async () => {
+    const s = await changing();
+    await s.goTo('/sales_order/orders');
+    expect([s.address(), s.title()]).toEqual(['/sales_order/orders', 'Cambiar P-2026-0142']);
+  });
+
+  it('a link to an order that no longer exists says so and leaves a new order', async () => {
+    const gone = { error: { code: 'not_found', message: 'Este pedido ya no existe.' } };
+    const s = await changing({ ...CHANGES, '/api/sales_order/orders/detail': [404, gone] });
+    expect(vi.mocked(toastError).mock.calls).toEqual([['Este pedido ya no existe.']]);
+    expect([s.address(), s.wrapper.findComponent(CustomerPicker).exists()]).toEqual(['/sales_order/new', true]);
+  });
+
+  it('an order to repeat leaves the address once its lines are on screen: it is a new one', async () => {
+    const s = await setup('/sales_order/new?repeat=o142', CHANGES);
+    await flush();
+    expect(s.router.currentRoute.value.fullPath).toBe('/sales_order/new');
     expect(s.find('sales-order-line-p1').exists()).toBe(true);
   });
 });

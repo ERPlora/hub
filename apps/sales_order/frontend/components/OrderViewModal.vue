@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // One order (SALES_ORDER-F09): its number and its state; its customer, days and sales rep and, once invoiced, its
 // invoice and how it is paid; its note; its lines (sold by weight, with their kilos) and what it adds up to. A pending
-// one is delivered and invoiced from here.
+// one is delivered and invoiced from here. Opened from the list it has an address of its own, which «Copy link» copies.
 import { formatDateTime, formatMoney, formatQuantity, FormModal, StatusPill } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
@@ -65,6 +65,8 @@ const figures = computed(() => {
     testid="sales-order-view"
     :title="shown?.number ?? ''"
     size="lg"
+    :copy-link="!!orderId"
+    phone-layout="fullscreen"
     readonly
   >
     <div
