@@ -139,7 +139,7 @@ Pantalla: Ficha del elemento
 Pasos:
 1. En la ficha, pulsa «Eliminar»: sale «¿Eliminar este elemento y sus líneas?».
 2. Pulsa «Eliminar» para confirmar («Cancelar» no borra nada). Vuelves a la lista y el elemento ya no
-   está, ni sus líneas.
+   está, ni sus líneas, sin que tu ficha llegue a decir que ya no existe.
 Entra: el elemento elegido.
 Sale: el elemento y sus líneas, borrados; Demo avisa (`demo.item.deleted`). Las otras tabletas que
 tengan abierta su ficha ven «Este elemento ya no existe», sin el elemento ni sus botones.

@@ -4,7 +4,7 @@
 // offered, for the search to say what fails. The search stays open after each choice, for the next item.
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 
@@ -76,10 +76,10 @@ async function toggle(): Promise<void> {
 <template>
   <ion-button
     v-if="offered"
+    v-native-aria="{ 'aria-expanded': open ? 'true' : 'false' }"
     fill="clear"
     :aria-label="label"
     :title="label"
-    :aria-expanded="open ? 'true' : 'false'"
     data-testid="sheet-add-catalog"
     @click="toggle"
   >

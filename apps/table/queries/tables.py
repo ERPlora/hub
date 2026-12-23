@@ -75,7 +75,8 @@ def seatable(table: Table, now: dt.datetime, *, occupied_ok: bool = False) -> bo
     ai={
         "description": "List the tables of the room in natural order (2 before 10), each with its status right now "
         "(available, occupied, reserved, blocked), its guests and since when, who serves it, its customer, what it has "
-        "run up, whether it asked for the bill and its next reservation of today. Filter by zone, status or number.",
+        "run up, whether it asked for the bill and its next reservation of today or just past midnight. Filter "
+        "by zone, status or number.",
         "asks": {
             "en": (
                 "which tables are free right now?",

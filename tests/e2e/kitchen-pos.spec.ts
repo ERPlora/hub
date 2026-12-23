@@ -1,6 +1,6 @@
 // flow: KITCHEN-F18, KITCHEN-F19, KITCHEN-F20 — Kitchen's pieces in the till, in Chrome with the real Sales, Kitchen
 // and Inventory apps: «Current order» sends the round urgent with the flame armed and then a normal one (F18); in
-// «Check», «Tickets · 2» beside what was sent opens «Order tickets», a card per round with the newest on top, its
+// «Check», «Orders · 2» beside what was sent opens «Orders of this check», a card per round with the newest on top, its
 // time, its state and «Rush», and it changes by itself while open when the kitchen marks a round ready or the till
 // voids a sent dish (struck, «Voided»; KITCHEN-F29) (F19); «Mark rush» there rushes the round that cooks and
 // «Remove rush» takes it away, and a ready round offers neither (F20). Each screen in 390×844, 834×1112 and
@@ -100,7 +100,7 @@ test.afterAll(() => {
   restoreDrawer();
 });
 
-test('KITCHEN-F18, F19, F20: the till sends rounds, follows them in «Order tickets» and rushes one @smoke', async ({ page, context }) => {
+test('KITCHEN-F18, F19, F20: the till sends rounds, follows them in «Orders of this check» and rushes one @smoke', async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/sale/pos');
   await tillReady(page);
@@ -140,12 +140,12 @@ test('KITCHEN-F18, F19, F20: the till sends rounds, follows them in «Order tick
   // The notice goes by itself: the screenshots show the sheet, not the toast on top of it.
   await expect(sent).toBeHidden({ timeout: 15_000 });
 
-  // KITCHEN-F19: «Check» → «Tickets · 2» beside what was sent → «Order tickets», the newest round on top.
+  // KITCHEN-F19: «Check» → «Orders · 2» beside what was sent → «Orders of this check», the newest round on top.
   await view.locator('[data-testid=pos-cart-tab-check]').click();
   const chip = view.locator('[data-testid=pos-cart-sent] [data-testid=pos-kitchen-tickets-open]');
-  await expect(chip).toHaveText('Tickets · 2');
+  await expect(chip).toHaveText('Orders · 2');
   await chip.click();
-  await expect(sheet(page).locator('[data-testid=pos-kitchen-tickets-title]')).toHaveText('Order tickets');
+  await expect(sheet(page).locator('[data-testid=pos-kitchen-tickets-title]')).toHaveText('Orders of this check');
   const rounds = await sheet(page).locator('[data-testid^=pos-kitchen-ticket-][data-round]').evaluateAll((cards) => cards.map((c) => c.getAttribute('data-round')));
   expect(rounds).toEqual(['2', '1']);
   const firstId = (await card(page, 1).getAttribute('data-testid'))!.replace('pos-kitchen-ticket-', '');

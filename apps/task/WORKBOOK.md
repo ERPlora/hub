@@ -356,7 +356,8 @@ Actor: propietario, administrador, responsable, asistente (con confirmación ref
 Pantalla: Tarea (**Borrar**)
 Pasos:
 1. Abre la tarea y pulsa **Borrar**: se pide confirmación.
-2. Pulsa **Borrar** en el aviso: la tarea desaparece **con sus subtareas y sus comentarios**.
+2. Pulsa **Borrar** en el aviso: la tarea desaparece **con sus subtareas y sus comentarios**, y la hoja se cierra (o
+   vuelve a la tarea madre, si era una subtarea abierta en ella) sin llegar a decir que la tarea ya no existe.
 Entra: la tarea.
 Sale: `task.task.deleted`.
 Si falla: «Esa tarea no existe en este negocio.». Por el asistente, un nombre que vale para varias tareas o para
@@ -400,7 +401,8 @@ Actor: propietario, administrador, responsable, asistente (con confirmación ref
 Pantalla: Proyecto (**Borrar**)
 Pasos:
 1. Abre el proyecto y pulsa **Borrar**: se pide confirmación.
-2. Pulsa **Borrar** en el aviso: el proyecto desaparece; **sus tareas siguen**, sin proyecto.
+2. Pulsa **Borrar** en el aviso: el proyecto desaparece; **sus tareas siguen**, sin proyecto. La hoja se cierra sin
+   llegar a decir que el proyecto ya no existe.
 Entra: el proyecto.
 Sale: `task.project.deleted`.
 Si falla: «Ese proyecto no existe en este negocio.». Por el asistente, un nombre que vale para varios proyectos o para

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The foot of the check: the «Ticket discount» row when the check has one (its percentage and what it
+// The foot of the check: the «Check discount» row when the check has one (its percentage and what it
 // takes off, as the server's preview says), «Total» — the preview's, a dash while it is on its way —,
 // the ticket-discount button (only where discounts are allowed), the printer («Print bill») and Charge: the cash icon
 // and what it charges, named «Charge · <total>» — with lines marked, what they come to, named «Charge N lines · <it>»
@@ -8,7 +8,7 @@
 // unexplained dash. An empty check can do none of it. When something is missing (a required customer), Charge looks
 // blocked and says why, but still takes the tap: the page answers it. Whoever may not charge has no Charge.
 import { InlineFeedback } from '@erplora/ui/components';
-import { HubIcon, useSession } from '@erplora/ui/shell';
+import { HubIcon, useSession, vNativeAria } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -112,11 +112,11 @@ const discountLabel = computed(() => {
       </ion-button>
       <ion-button
         v-if="session.can('sale.take_payment')"
+        v-native-aria="{ 'aria-disabled': blockedReason ? 'true' : undefined }"
         class="pos-charge"
         :class="{ 'pos-charge--blocked': !!blockedReason }"
         data-testid="pos-charge"
         :disabled="!hasLines"
-        :aria-disabled="blockedReason ? 'true' : undefined"
         :aria-label="chargeLabel"
         :title="blockedReason ?? chargeLabel"
         @click="emit('charge')"

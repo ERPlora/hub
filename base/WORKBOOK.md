@@ -72,7 +72,9 @@ llenarse.
 - La app de ejemplo (Demo) sale en el menú, en «Mis apps» y con un paso, un panel y un contador de ejemplo
   en el Inicio solo en desarrollo, en las pruebas y en un negocio de demostración: nunca en el de un cliente.
 - Un doble toque en un botón o en una acción de una fila (en una tableta un toque se repite a menudo) hace la acción
-  una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez.
+  una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez. Vale también
+  para el botón que añade o quita una fila de un formulario sin guardar todavía (un cobro repartido, un intervalo de un
+  horario): añade o quita una.
 - Si el primer toque cambia lo que hay debajo del dedo (una ventana que se encoge, una lista que sube la fila
   siguiente, un botón que pasa a pedir que se pulse otra vez, como «Cerrar de todos modos» o «Toca otra vez para
   eliminar»), el segundo toque de un doble toque no llega a lo que queda debajo: esa confirmación se hace con un toque
@@ -2610,10 +2612,13 @@ Pasos:
   1. Quien salió del negocio ya no está en **Empleados › Personal**: se quitó en erplora.com.
   2. Para que vuelva, «Invitar en erplora.com» y se la invita otra vez en «Miembros» del negocio, con su rol (en la
      app instalada, en el navegador del dispositivo; en la de Google Play no está).
-  3. Cuando acepta, vuelve a la lista con lo que el negocio guardaba de ella: su PIN y su placa siguen valiendo.
+  3. Cuando acepta, vuelve a la lista como «Activo», con lo que el negocio guardaba de ella y sin tener que entrar antes
+     con su cuenta: su cara sale en **Cambiar de usuario** y en **Acceso** del dispositivo compartido, y su PIN y su placa
+     siguen valiendo.
 Entra: la invitación en erplora.com.
 Sale: la persona otra vez en el negocio, con su PIN y su placa de antes.
-Si falla: mientras no acepta, sale como «Aún no ha entrado».
+Si falla: mientras no acepta, no está en la lista ni puede entrar. Si se fue sin haber entrado nunca, al aceptar sale
+  como «Aún no ha entrado» hasta que entre con su cuenta.
 Implicados: BASE-F77, BASE-F81
 
 ### BASE-F81 Entender cómo entra cada persona
@@ -3930,8 +3935,8 @@ Actor: quien adjunta, sube o importa un archivo en una pantalla del Hub
 Pantalla: todo botón que adjunta, sube o importa un archivo, en la app de ERPlora o en Chrome de Android
 Pasos:
   1. Al pulsar adjuntar, subir o importar se abre una hoja desde abajo con lo que hace el botón («Adjuntar», «Importar»)
-     y lo que admite ese campo, cada opción con su icono y su texto: «Hacer foto» (la cámara; en la app no sale, porque
-     allí se abrirían las fotos), «Fotos» (el selector de fotos de Android), «Archivos del Hub» (lo ya subido a
+     y lo que admite ese campo, cada opción con su icono y su texto: «Hacer foto» (la cámara del dispositivo, también en
+     la app), «Fotos» (el selector de fotos de Android), «Archivos del Hub» (lo ya subido a
      Archivos) y «Archivos del dispositivo», que lleva debajo «Se abre a pantalla completa. Para volver sin elegir, usa
      Atrás.». Un campo que no admite imágenes (un Excel, un CSV, un certificado) no ofrece cámara ni fotos. «Archivos
      del Hub» solo sale a quien puede ver los archivos del negocio, y nunca al subir en la propia pantalla Archivos.
@@ -3943,7 +3948,9 @@ Pasos:
      carpetas. Lo que el campo no admite sale atenuado y no se puede elegir. Al tocar un archivo la ventana se cierra y
      el archivo queda en el campo como si viniera del dispositivo.
   4. La hoja se cierra con «Cancelar», tocando fuera o con Atrás, y la ventana, con su ✕, tocando fuera o con Atrás: se
-     vuelve a la misma pantalla, sin salir de ella. Si al campo solo le queda una opción, no hay hoja: se abre esa.
+     vuelve a la misma pantalla, sin salir de ella. Si el botón está en una ventana (la de un servicio o un producto),
+     esa ventana sigue abierta, con lo escrito y sin preguntar nada, al elegir una opción y al cerrar la hoja o la
+     ventana. Si al campo solo le queda una opción, no hay hoja: se abre esa.
   5. En un ordenador o en un iPhone no hay hoja: el botón abre el selector de archivos del sistema, como siempre.
 Entra: lo que admite el campo (sus tipos y si acepta varios) y, en «Archivos del Hub», los archivos del negocio.
 Sale: el archivo o los archivos elegidos, en el campo que los pidió; nada se sube ni se guarda hasta que la pantalla lo
@@ -6184,6 +6191,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Un formato que la app escribe ella misma se declara en su `LiveAppConfig`, `list_exports = {"<lista>": {"<formato>":
   "<su exportación>"}}`, y sale de esa exportación para quien puede ejecutarla, con los filtros de la lista que toma;
   quien puede leer la lista pero no exportarla recibe el común.
+- Si los ficheros comunes de una lista no llevan las mismas filas que su tabla, la app declara en su `LiveAppConfig`
+  `list_downloads = {"<lista>": ListDownload("<su lectura>", columns=(("<campo>", "<cabecera>"),))}`
+  (`base/list_downloads.py`): se escriben de esa lectura, que toma lo mismo que la lista y pide su mismo permiso, y las
+  columnas que añade van detrás de las de la tabla, solo si alguna fila las llena. Facturas la usa para no sumar dos veces
+  un tique y su factura completa (INVOICE-F24).
 - Cada tabla que descarga está enlazada a la tabla de servidor que enseña (`:table`): `useServerTable({ operation })` de
   `@erplora/ui` lleva su consulta de lista, la operación con su búsqueda, sus filtros y su orden, sin la página, y los
   parámetros propios de la pantalla (el periodo, un estado aparte) van en su opción `filters`. Una lista que se lee de

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// «Park check» (SALE-F17 step 2): the hint, the optional title — the time in the reader's language,
-// pre-selected so typing replaces it — and «Cancel» | «Park this check» (Enter too). The page parks it
+// «Park check» (SALE-F17 step 2): the hint, the optional title — the check's own (its table's, or the one it was
+// given) or, without one, the time in the reader's language; pre-selected so typing replaces it — and «Cancel» | «Park this check» (Enter too). The page parks it
 // (`sale.order.set_label`) and releases the screen; a refusal is read here and the check stays. A title changed and not
 // parked asks «Discard changes?» before the sheet closes.
 import { IonButton } from '@ionic/vue';
@@ -10,21 +10,26 @@ import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-c
 import { useLocale } from '../../composables/useT';
 import PosSheet from './PosSheet.vue';
 import PosSheetRefusal from './PosSheetRefusal.vue';
-import { shortTime } from './till';
+import { parkedTitle } from './till';
 
-const props = defineProps<{ pending: boolean; error: string | null }>();
+const props = defineProps<{
+  /** The title the check has; empty without one. */
+  label: string;
+  pending: boolean;
+  error: string | null;
+}>();
 const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ park: [label: string] }>();
 
 const locale = useLocale();
-const label = shallowRef('');
+const typed = shallowRef('');
 const field = useTemplateRef<HTMLInputElement>('field');
 
 watch(
   open,
   async (isOpen) => {
     if (!isOpen) return;
-    label.value = shortTime(new Date(), locale.value);
+    typed.value = parkedTitle(props.label, locale.value);
     await nextTick();
     field.value?.focus();
     field.value?.select();
@@ -32,10 +37,10 @@ watch(
   { immediate: true },
 );
 
-const canDismiss = useUnsavedFormOnOpen('pos-park', () => label.value, open);
+const canDismiss = useUnsavedFormOnOpen('pos-park', () => typed.value, open);
 
 function park(): void {
-  if (!props.pending) emit('park', label.value.trim());
+  if (!props.pending) emit('park', typed.value.trim());
 }
 </script>
 
@@ -54,7 +59,7 @@ function park(): void {
     </p>
     <input
       ref="field"
-      v-model="label"
+      v-model="typed"
       class="pos-sheet-text"
       data-testid="pos-park-name"
       type="text"
@@ -68,7 +73,7 @@ function park(): void {
         <PosSheetRefusal
           :error="error"
           testid="pos-park-error"
-          :holds="label"
+          :holds="typed"
         />
         <div class="pos-sheet-actions">
           <ion-button

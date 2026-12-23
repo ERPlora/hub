@@ -31,7 +31,7 @@ Para qué: lo que mira el dueño de vez en cuando: el uso del plan, la versión 
 12. BASE-F72 — los archivos del negocio.
 13. BASE-F73 — la carpeta «Facturas de proveedores» y dos archivos dentro.
 14. BASE-F74 — un archivo, previsualizado y descargado.
-15. BASE-F142 — en la app de ERPlora en Android, una factura de «Facturas de proveedores» adjuntada al asistente desde «Archivos del Hub», y otra desde «Archivos del dispositivo»; la hoja cerrada con Atrás.
+15. BASE-F142 — en la app de ERPlora en Android, una factura de «Facturas de proveedores» adjuntada al asistente desde «Archivos del Hub», otra desde «Archivos del dispositivo» y la foto de un tique hecha en el momento con «Hacer foto»; la hoja cerrada con Atrás.
 16. BASE-F112 — en la app de ERPlora, el archivo descargado se guarda dentro de la app, también el CSV que da el asistente.
 17. BASE-F75 — un archivo, renombrado y movido.
 18. BASE-F76 — una carpeta, borrada.

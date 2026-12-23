@@ -364,7 +364,7 @@ Pasos:
 1. En la revisión de un gasto sin confirmar, pulsa «Descartar»: sale «¿Descartar este gasto y su
    documento?».
 2. Pulsa «Descartar» para confirmar («Cancelar» no borra nada). Vuelves a la lista y el gasto ya no
-   está.
+   está, sin que la revisión llegue a decir que no se pudo cargar.
 Entra: un gasto «Leyendo» o «Por revisar».
 Sale: el gasto y su documento, borrados; Gastos avisa (`expense.expense.discarded`). Si se estaba
 leyendo, la lectura que llegue después no hace nada.
@@ -758,7 +758,7 @@ Si falla: el extracto queda «No leído», con su motivo y sin ningún cargo: la
 largo, que se sube por partes o en Excel), no se encontraron cargos, los mensajes del mes están gastados, el archivo no
 se puede leer o es demasiado grande, o el asistente no contestó tras tres envíos. Un fichero que no es PDF ni imagen:
 «Un extracto se lee de un PDF o una foto; un Excel o un CSV se importa tal cual». El mismo fichero otra vez da el
-extracto que ya existe.
+extracto que ya existe. Un fichero de más de 25 MB: «El archivo pasa de 25 MB», y no se sube.
 Implicados: EXPENSE-F03, EXPENSE-F20, EXPENSE-F22
 
 ### EXPENSE-F28 Vincular un cargo con un gasto que ya está en Gastos

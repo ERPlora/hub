@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonPopover } from '@ionic/vue';
 import { shallowRef } from 'vue';
 
@@ -47,13 +47,13 @@ function dismissed(): void {
 
 <template>
   <ion-button
+    v-native-aria="{ 'aria-expanded': String(open) }"
     class="block-menu__toggle"
     fill="clear"
     :data-testid="`block-${block.id}-menu`"
     :aria-label="$t('reports.block.menu')"
     :title="$t('reports.block.menu')"
     aria-haspopup="menu"
-    :aria-expanded="open"
     @click="open = !open"
   >
     <HubIcon
