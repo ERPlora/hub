@@ -48,6 +48,15 @@ def test_permissions_and_roles():
     assert permissions_for_role([config], "hub_employee") == set()
 
 
+@pytest.mark.parametrize(
+    ("role", "opens"), [("hub_owner", True), ("hub_admin", True), ("hub_manager", True), ("hub_employee", False)]
+)
+def test_the_screen_opens_to_whoever_may_see_the_website(role, opens):
+    """A manager opens it to share the address and its QR (WEBSITE-F09), though only the owner and the admin change it."""
+    [entry] = website().navigation
+    assert (entry.permission in permissions_for_role([website()], role)) is opens
+
+
 # The assistant's contract: every operation is one of its tools.
 
 

@@ -17,7 +17,7 @@ import { cleanTill, dishForTheTill, openTillCart, stamp } from './sale-helpers';
 import { post, rowAction } from './service-helpers';
 import { A } from './stack';
 import { insideTheApp, pressBack } from './system-back-helpers';
-import { askedQuestion, discardChanges, noQuestion, type Way, waysOut } from './unsaved-back-helpers';
+import { askedQuestion, discardChanges, expectScreenReadable, noQuestion, type Way, waysOut } from './unsaved-back-helpers';
 
 interface Check {
   id: string;
@@ -88,6 +88,7 @@ test('SALE-F20: a reason typed in «Void «<item>»» asks before the sheet clos
     await everyWayOutAsks(page, sheet, 'pos-void', () => expect(reason).toHaveValue('Burnt'), `unsaved-sheets-void-${size.label}`);
     await discardChanges(page, () => sheet.locator('[data-testid=pos-void-close]').click());
     await expect(sheet).toBeHidden();
+    await expectScreenReadable(page, 'after «Discard changes»');
 
     await pressVoid();
     await expect(reason).toHaveValue('');
@@ -118,6 +119,7 @@ test('ATTENDANCE-F08: only the day or only the time of the clock-out of an open 
     await everyWayOutAsks(page, dialog, 'attendance-correct', () => expect(date.locator('input')).toHaveValue(dayAsShown(today)), `unsaved-sheets-correct-${size.label}`);
     await discardChanges(page, () => dialog.locator('[data-testid=attendance-correct-close]').click());
     await expect(dialog).toBeHidden();
+    await expectScreenReadable(page, 'after «Discard changes»');
 
     await open();
     await expect(date.locator('input')).toHaveValue('');
