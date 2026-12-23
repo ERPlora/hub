@@ -108,13 +108,6 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, low(20))).toEqual([]);
   });
 
-  test('e2e-text-cut: whose reservation a table of the plan is may end in «…» while the table under the name, which one press opens, says it whole', async ({ page }) => {
-    const table = (title: string) =>
-      `<div class="table-tile"><button title="${title}">12</button><span class="table-tile__hold-name" style="display: block; ${NOWRAP}; text-overflow: ellipsis; width: 80px">${LONG}</span></div>`;
-    expect(await pageOf(page, table(`Mesa 12 · Reservada para ${LONG} · 17:15`))).toEqual([]);
-    expect(await pageOf(page, table('Mesa 12 · Reservada'))).toEqual([{ kind: 'ellipsis', box: 'span.table-tile__hold-name', text: LONG }]);
-  });
-
   test('e2e-text-cut: lines past a line clamp are cut short, with a title that gives them too', async ({ page }) => {
     const clamp = 'display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 140px';
     const text = 'Corte de mujer con lavado, peinado y tratamiento de brillo';

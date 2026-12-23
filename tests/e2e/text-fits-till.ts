@@ -21,7 +21,7 @@ const withCheck = (name: string) => async (page: Page): Promise<void> => {
   await expect(shown(page).locator('[data-testid=pos-check-title]')).toHaveValue(TITLE);
 };
 
-/** The table of the plan that says `holder`: its label may shorten the name, so its window, one press away, says it whole. */
+/** The window of the table of the plan that says `holder`, which asks whose party it is. */
 const openReserved = (holder: string) => (page: Page): Promise<void> =>
   shown(page).locator('[data-testid^=table-floor-tile-]').filter({ hasText: holder }).click();
 
@@ -60,7 +60,7 @@ export async function tillScreens(context: BrowserContext, dish: { id: string; n
   return [
     { screen: 'the till with a check', address, open: check },
     { screen: 'the check of the till, titled', address, open: check, atEach: openTillCart },
-    { screen: 'the window of a reserved table', address: '/table/floor-plan', open: openReserved(holder), whole: '.table-sheet__checks', says: holder },
+    { screen: 'the window of a reserved table', address: '/table/floor-plan', open: openReserved(holder), whole: 'ion-modal[data-testid=table-sheet]', says: holder },
     { screen: 'the till, choosing a table', address, open: chooseTable, whole: '.pos-table-grid', says: holder },
     { screen: 'the till, a payment split', address, open: (page) => check(page).then(() => paidInCash(cash)(page)), whole: '.tender-list' },
   ];

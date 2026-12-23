@@ -515,8 +515,7 @@ Pasos:
 3. Una mesa ocupada enseña el tiempo («0:35») y los comensales («3/4 pax»); una compacta, el arco del tiempo
    y, si cabe, el tiempo. El tiempo avanza solo y, al pasar los avisos de los Ajustes, solo cambian de color el
    tiempo y su arco. Una mesa con reserva hoy, o en la primera hora tras la medianoche, dice
-   el nombre y la hora; en el plano, un nombre largo se abrevia para no pisar la mesa de debajo y su ventana
-   lo dice entero. Quién la atiende se ve en su ventana: quien atiende su cuenta en Ventas (el chip
+   el nombre y la hora. Quién la atiende se ve en su ventana: quien atiende su cuenta en Ventas (el chip
    «Atiende» del TPV) o, si nadie lo ha cambiado, quien la sentó, por su nombre o, si no tiene ninguno,
    por lo que va antes de la @ de su correo, nunca el correo entero.
 4. El plano cambia solo cuando alguien sienta, traslada, junta, divide, cobra o anula, y cuando llega o se decide
