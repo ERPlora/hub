@@ -400,8 +400,9 @@ Pasos:
 2. Si queda algo, sale «Revisión del turno» con cada cosa pendiente: «Cuentas abiertas: N» y sus
    títulos (Ventas), «Comandas sin servir: N» y sus mesas o números (Cocina: por preparar, en
    preparación o listas para servir) e «Impresiones sin salir: N» y sus funciones («Recibos», «Cocina»,
-   «Barra», «Etiquetas»; Impresión: lo que espera en la cola y lo que falló). Sin nada pendiente no sale
-   nada.
+   «Barra», «Etiquetas»; Impresión: lo que espera en la cola y lo que falló). El número las cuenta todas,
+   por muchas que sean, y se nombran las 20 primeras; cambia solo mientras la ventana está abierta. Sin
+   nada pendiente no sale nada.
 3. El primer «Cerrar sesión» no cierra: avisa «El turno se cerrará igualmente. Pulsa otra vez para
    confirmar.» y el botón pasa a «Cerrar de todos modos».
 4. El segundo clic cierra la sesión.
@@ -757,6 +758,8 @@ Todas se pueden seguir en vivo.
 A nada: no necesita avisos de nadie. Las líneas de Ventas las lee de Ventas, que es su requisito, en el
 momento en que se miran; las pantallas se refrescan con `sale.sale.completed`, `sale.sale.voided` y
 `sale.sale.refunded`, y los movimientos, además, con `sale.sale.invoiced` (el documento emitido después del cobro).
+La revisión del turno se refresca con lo que cambia las cuentas abiertas de Ventas, las comandas de Cocina y la cola
+de Impresión (`PENDING_EVENTS` de `events.py`).
 
 ### Lo que necesita de otras apps
 
@@ -970,7 +973,8 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   diferencia vacíos) y lee la revisión del turno de Ventas (`sale.order.list`), Cocina
   (`kitchen.ticket.board`) e Impresión (`printing.job.summary`) por su nombre, con el permiso de quien
   pregunta: una app que no está encendida no tiene nada pendiente y una lectura rechazada deja la revisión
-  incompleta. Su nombre no lleva el verbo de una acción (`close_…`): la plataforma nombra la acción de cada
+  incompleta. La ventana de cierre sigue en vivo esta misma consulta para su revisión del turno: nunca el tablero
+  entero de Cocina, que con muchas comandas no cabe en una respuesta en vivo. Su nombre no lleva el verbo de una acción (`close_…`): la plataforma nombra la acción de cada
   recibo por su verbo y una lectura no puede decir «Hecho: Cerrar». La confirmación es la tarjeta de riesgo
   alto de la plataforma (escribir la palabra, que el servidor vuelve a comprobar), con su bloque «Lo que va
   a pasar» (BASE-F98): `session.close` declara en su `ai` el `preview` `session.closing_summary` con
