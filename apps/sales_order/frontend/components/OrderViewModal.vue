@@ -184,6 +184,7 @@ const figures = computed(() => {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .order-view__lines th,

@@ -6,6 +6,7 @@
 // flow: SALES_ORDER-F02 SALES_ORDER-F09 SALES_ORDER-F10
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { signedInSpanish } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
@@ -29,6 +30,15 @@ const pendingOrder = (context: BrowserContext, shop: Shop): Promise<Order> =>
   post<Order>(context, '/sales_order/orders', { customer_id: shop.bar.id, lines: [{ product_id: shop.beer.id, boxes: 2, discount: '0' }], delivery_date: '2099-01-05', note: '' });
 
 const NAMED = /[?&]open=|[?&]modal=/;
+/** Reloads, again while the business answers it is busy. */
+const reload = (page: Page) => openWhenFree({ goto: () => page.reload() }, page.url());
+/** `open` brings a customer's products: done once the catalog, the last of its reads, has answered. A reload or a save
+ *  while it is on its way finds the business busy: Free runs one transaction at once. */
+async function withCatalog(page: Page, open: () => Promise<unknown>): Promise<void> {
+  const catalog = page.waitForResponse((answer) => new URL(answer.url()).pathname === '/api/sales_order/catalog');
+  await open();
+  await (await catalog).finished();
+}
 const orderWindow = (page: Page) => page.locator('ion-modal[data-testid=sales-order-view]:not(.overlay-hidden)');
 
 async function snap(page: Page, name: string): Promise<void> {
@@ -38,7 +48,7 @@ async function snap(page: Page, name: string): Promise<void> {
 }
 
 async function chooseBar(page: Page, shop: Shop): Promise<void> {
-  await page.goto(`${A}/sales_order/new`);
+  await openWhenFree(page, `${A}/sales_order/new`);
   await hook(page, 'sales-order-customers-search').locator('input').fill(shop.bar.name);
   await shown(page).locator('[data-testid=sales-order-customers-row]', { hasText: shop.bar.name }).click();
 }
@@ -46,10 +56,10 @@ async function chooseBar(page: Page, shop: Shop): Promise<void> {
 async function theOrderInItsWindow(page: Page, order: Order, shop: Shop, width: string): Promise<void> {
   const view = orderWindow(page);
   const list = `${A}/sales_order/orders?search=${encodeURIComponent(shop.bar.name)}`;
-  await page.goto(list);
+  await openWhenFree(page, list);
   await rowAction(page, 'sales-order-orders', order.id, 'view');
   await expect(page).toHaveURL(new RegExp(`[?&]open=${order.id}&modal=record$`));
-  await page.reload();
+  await reload(page);
   await expect(view).toContainText(order.number);
   await expect(view).toContainText(shop.beer.name);
   await snap(page, `SALES-ORDER-ADDRESS-view-${width}`);
@@ -81,11 +91,11 @@ async function theOrderInItsWindow(page: Page, order: Order, shop: Shop, width: 
 }
 
 async function theOrderBeingChanged(page: Page, order: Order, shop: Shop, width: string): Promise<void> {
-  await rowAction(page, 'sales-order-orders', order.id, 'change');
+  await withCatalog(page, () => rowAction(page, 'sales-order-orders', order.id, 'change'));
   const address = new RegExp(`/sales_order/new\\?change=${order.id}$`);
   await expect(hook(page, `sales-order-line-${shop.beer.id}-quantity-plus`).first()).toBeAttached();
   await expect(page).toHaveURL(address);
-  await page.reload();
+  await withCatalog(page, () => reload(page));
   await expect(hook(page, `sales-order-line-${shop.beer.id}-quantity-plus`).first()).toBeAttached();
   await expect(page).toHaveURL(address);
   const panel = await orderPanel(page);
