@@ -119,8 +119,8 @@ propia del menú: en la barra, **Copiar enlace** (solo el icono; en el teléfono
 solo ve los menús, la copia y avisa «Enlace copiado». Un menú retirado no la ofrece.
 Arriba de la página, el nombre y el precio del menú (en la moneda del negocio), y un aviso con lo que hará ese menú en el tique: «Este menú se factura como un
 único servicio: una sola línea a su tipo de IVA, tributen como tributen sus componentes.» o «Este menú
-se factura como entrega de bienes: su precio se repartirá entre los componentes que añadas, una línea
-por cada uno.». Debajo, si el menú todavía no sale en el TPV, otro aviso, «Todavía no sale en el TPV»,
+se factura como entrega de bienes: si todos los platos tributan igual, una línea a ese tipo; si no, una
+línea por plato, cada una a su tipo, con el precio repartido.». Debajo, si el menú todavía no sale en el TPV, otro aviso, «Todavía no sale en el TPV»,
 dice por qué, un motivo por línea.
 
 Debajo de los avisos, el interruptor «Publicar en internet» (COMBO-F16), que se guarda al tocarlo: encendido, dice
