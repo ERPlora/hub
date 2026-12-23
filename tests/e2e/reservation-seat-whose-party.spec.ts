@@ -47,10 +47,11 @@ test('Of two bookings at a table, the one picked on the plan is seated with its 
     await page.locator('[data-testid=table-guests-confirm]').click();
     await expect(tile(page, table.id)).toContainText('Occupied');
 
-    await pickedIsSeated(page, table.id, bea.id, ana.id);
-    await shots(page, 'RESERVATION-F11-seated-from-the-plan', async () => {
-      await expect(bookingRow(page, bea.id)).toBeVisible();
-    });
+    await pickedIsSeated(page, table.id, bea, ana, () =>
+      shots(page, 'RESERVATION-F11-seated-from-the-plan', async () => {
+        await expect(bookingRow(page, bea.id)).toBeVisible();
+      }),
+    );
   } finally {
     await context.close();
   }

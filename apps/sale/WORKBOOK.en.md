@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:c7506c304d75 -->
+<!-- from WORKBOOK.md sha256:a9feffa427f1 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -149,7 +149,7 @@ or with the phone's back button. Two areas:
   "Served by …" and "Customer required". Each line: name, unit price, discount mark or "Comp", note and
   professional underneath; buttons for discount, note, comp and the quantity selector (a line sent to the
   kitchen only shows its quantity, "Order N", the gift and the ⊗ button "Void this item"; one paid with a
-  voucher, "Already paid · <voucher>", 0.00 € and only the button to remove it). Footer: the "Ticket
+  voucher, "Already paid · <voucher>", 0.00 € and only the button to remove it). Footer: the "Check
   discount" row if there is one, "Total", the discount button, the printer ("Print bill"), all of them icon only, and
   "Charge": the money icon with the amount, called "Charge · <amount>". In the phone's drawer, the top bar and the footer with "Charge" always stay in view, above
   the tab bar, and what is in between (title, chips, tabs and lines) scrolls. The customer button's name
@@ -186,10 +186,10 @@ Footer: the reason if it cannot be charged (those of the amount tendered go abov
 "Open a cash session".
 
 #### Open checks
-<!-- from WORKBOOK.md sha256:38819fffdb34 -->
+<!-- from WORKBOOK.md sha256:57245c82c974 -->
 Drop-down of the check's ticket icon: "Park this check" with its explanation, "Open checks" and "Tap a
 check to resume it.", and a row per open check of the business (title or amount, time and amount) with
-its bin. The amount is the "Total" the check shows when opened, with its ticket discount already taken off.
+its bin. The amount is the "Total" the check shows when opened, with its discount already taken off.
 Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with Esc or
 with the phone's back button.
 
@@ -360,7 +360,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F45 | Send the receipt by email | common | done |
 
 ### SALE-F01 Sell and charge in cash
-<!-- from WORKBOOK.md sha256:4e7ab596ec4b -->
+<!-- from WORKBOOK.md sha256:f4d41644cb13 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -402,7 +402,7 @@ be valued, the notice clears and the total returns. With no amount tendered, the
 not cover the total" (on the button too, which says it when tapped). An article without VAT shows marked "VAT
 missing" and, when tapped, says "Cannot be sold: no tax category. VAT needs to be set up."; a sold-out one shows
 greyed with "Sold out" and, when tapped, says "«…» is sold out.". A refusal when charging is read in the sheet
-with its sentence (e.g. "A product of the ticket is no longer in the catalog. Remove the line and add it
+with its sentence (e.g. "A product of the check is no longer in the catalog. Remove the line and add it
 again.") and the check stays intact. If another device changes the check while you charge, nothing is charged
 and the sheet says "The check changed while it was being charged…": review the lines and press "Charge" again,
 which charges what is there.
@@ -741,18 +741,18 @@ A line already sent to the kitchen has no note button.
 Involved: KITCHEN-F07, SALE-F41
 
 ### SALE-F14 Apply a discount to a line or to the check
-<!-- from WORKBOOK.md sha256:d71ed1a11dec -->
+<!-- from WORKBOOK.md sha256:9914fe6b7877 -->
 Status: done
 Vertical: common
 Actor: employee, manager; above the maximum, the cashier with a manager's approval
 Screen: Sell, An approval is needed
 Steps:
 1. For a line, tap its price tag ("Line discount"); for the whole check, the tag button in the footer
-   ("Ticket discount").
+   ("Check discount").
 2. Enter the percentage; on the check you can switch to a fixed amount with the button of the business's
    currency ("€", "zł"…).
 3. Press "Apply −N %" (or "Apply −€2.00"). "Remove" deletes it. The line shows "−N %" and the footer
-   the row "Ticket discount −N %" with what the check's discount takes off, be it a percentage or a fixed
+   the row "Check discount −N %" with what the check's discount takes off, be it a percentage or a fixed
    amount: 10 % on €8.50 says "−€0.85", never "−€0.00". The check's discount is worked out on the lines
    already with their own discount.
 4. If the discount goes over the maximum the business lets you give without authorization, a manager
@@ -840,7 +840,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:65baaeee4015 -->
+<!-- from WORKBOOK.md sha256:e779b963d4d9 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -862,7 +862,7 @@ In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it
 put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at
 once (TABLE-F32).
 Out: the check stays open with its title; parking never voids it.
-If it fails: "The check could not be parked. It is still on screen.". With "Allow parked tickets" off
+If it fails: "The check could not be parked. It is still on screen.". With "Allow parked checks" off
 there is no park button anywhere. If its customer's card cannot be read, "The check's customer could not be
 read. Choose them again if the sale needs one." and the check stays as it was.
 Involved: CUSTOMER-F19, TABLE-F11, TABLE-F33
@@ -1006,8 +1006,8 @@ Steps:
    them void. "Cancel" keeps the line and the sheet says "This needs a manager's approval.".
 7. The line comes off the check, the total goes down and the line keeps the reason, who authorized it
    and when.
-8. To follow what was sent, in "Check" press "Tickets · N", next to the header of what was sent: "Order
-   tickets" opens, one card per round (the most recent on top) with its state in the kitchen, and from it
+8. To follow what was sent, in "Check" press "Orders · N", next to the header of what was sent: "Orders
+   of this check" opens, one card per round (the most recent on top) with its state in the kitchen, and from it
    a round being cooked is marked as a rush.
 In: the check's pending lines.
 Out: the lines with their round and the kitchen order open in Kitchen, a rush if the flame was armed
@@ -1094,7 +1094,7 @@ no longer exists does not stay on screen.
 Involved: TABLE-F33
 
 ### SALE-F23 Split a table's check
-<!-- from WORKBOOK.md sha256:ea683f565dc8 -->
+<!-- from WORKBOOK.md sha256:cffa4ee421a4 -->
 Status: done — the "Split check" button belongs to Tables' table control (TABLE-F17)
 Vertical: restaurant
 Actor: employee, manager
@@ -1105,7 +1105,7 @@ Steps:
    lines, the new check is born empty.
 In: the check and the lines that move.
 Out: two open checks that add up to the same as the original to the cent (announces: check opened). The
-new one is born with the same "Ticket discount" percent as the original, also when it is born empty, and
+new one is born with the same "Check discount" percent as the original, also when it is born empty, and
 the lines move with the discount they already had; a fixed amount is shared between the two in
 proportion to what each one holds. What a manager authorised is not asked again when charging.
 If it fails: if another device is charging that check, the split waits and, if it charged it, is refused
@@ -1113,7 +1113,7 @@ If it fails: if another device is charging that check, the split waits and, if i
 Involved: TABLE-F17
 
 ### SALE-F24 Merge the checks of two tables
-<!-- from WORKBOOK.md sha256:9aa685151e50 -->
+<!-- from WORKBOOK.md sha256:d3bd76596636 -->
 Status: done — the "Merge" button belongs to Tables' table control (TABLE-F16)
 Vertical: restaurant
 Actor: employee, manager
@@ -1124,7 +1124,7 @@ Steps:
 In: the two checks.
 Out: a single check; the lines are moved without creating them again, so what was already sent to the
 kitchen is not sent again. Merging does not change what is owed: the one that stays adds up what both
-owed. If both had the same "Ticket discount", it stays in the footer of the one that stays; if not, each
+owed. If both had the same "Check discount", it stays in the footer of the one that stays; if not, each
 one's percent moves to its own lines, on top of whatever the line already had (10 % on a line at −10 %
 leaves it at −19 %), and one's never lowers the other's lines. Fixed amounts add up, and what a manager
 authorised is not asked again when charging. A line left this way with more discount than the business's
@@ -1484,7 +1484,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:257b31b6f22b -->
+<!-- from WORKBOOK.md sha256:da7f48bbb942 -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1493,7 +1493,7 @@ Steps:
 1. Open **Sales & POS → Settings**; "Point of sale" is read at the top.
 2. Change what you need: "Allow cash", "Allow card", "Allow bank transfer", "Show products in the till",
    "Show services in the till", "Require a customer on every sale", "Allow discounts", "Largest discount
-   a cashier may give alone, per discount (%)", "Allow parked tickets", "Prices include VAT", "Issue an
+   a cashier may give alone, per discount (%)", "Allow parked checks", "Prices include VAT", "Issue an
    invoice when the customer has a tax ID", "Default document" ("Receipt" or "Invoice"), "Receipt header"
    (added under the issuer's name, tax ID and address; without an issuer yet, the first line is the name
    and the rest the address), "Receipt footer", "Footer image (URL)", "Promotional QR URL", "Promotional QR

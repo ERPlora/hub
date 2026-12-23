@@ -1,4 +1,4 @@
-// flow: BASE-F142
+// flow: BASE-F142, BASE-F05, SERVICE-F35, INVENTORY-F31
 // Where a file comes from, on Android: Chrome is told it runs on an Android tablet (its user agent and a touch screen)
 // against the real Hub of `a`, no doubles but the device's own explorer, which no browser without a window can open:
 //   - support's message box (any file): «Take photo», «Photos», «Hub files» and «Device files», each opening its picker
@@ -7,43 +7,27 @@
 //   - a product's photo (images only): the same four;
 //   - importing customers (a spreadsheet): only «Hub files» and «Device files»;
 //   - the sheet closes with «Cancel», a tap outside and Back, each time back on the same screen;
+//   - over a window (a service's, a product's), choosing «Photos» or closing the sheet or the Hub files window in any
+//     way leaves the window open, with what was typed and nothing asked, and the photo chosen in its «Photo»;
 //   - on a computer there is no sheet: the button opens the file picker straight away.
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { afterADoubleTap } from './click-landing';
 import { customersReady } from './customer-helpers';
 import { api } from './hub-api';
-import { createProduct, dialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
+import { androidWithExplorer, folderAroundTheFile, option, photoFromPhotos, sheetOf, TABLET, windowKept } from './file-picker-helpers';
+import { createProduct, dialog, newProductWindow, presentedDialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { login } from './login';
-import { horizontalOverflow, testid } from './page-on-view';
-import { rowAction } from './service-helpers';
+import { horizontalOverflow, shown, testid } from './page-on-view';
+import { cleanUp, editServiceForm, named, post, rowAction } from './service-helpers';
+import { THREE_SIZES } from './screen';
 import { A } from './stack';
 
-const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36';
-const TABLET = { width: 820, height: 1180 };
 const RUN = stamp();
 const FOLDER = `E2E picker ${RUN}`;
 const INVOICE = `Factura Makro ${RUN}.pdf`;
 const DEVICE_HINT = /Opens full screen\. Use Back to return without choosing\.|Se abre a pantalla completa\. Para volver sin elegir, usa Atrás\./;
-
-/** A tablet with Android: the explorer of `showOpenFilePicker` answers with `notes.txt` and says what it was asked. */
-async function androidTablet(browser: Browser, viewport = TABLET): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ userAgent: ANDROID, hasTouch: true, viewport });
-  await context.addInitScript(() => {
-    Object.assign(window, {
-      showOpenFilePicker: (options: unknown) => {
-        (window as unknown as { explorerAsked: unknown[] }).explorerAsked ??= [];
-        (window as unknown as { explorerAsked: unknown[] }).explorerAsked.push(options);
-        return Promise.resolve([{ getFile: () => Promise.resolve(new File(['notes'], 'notes.txt', { type: 'text/plain' })) }]);
-      },
-    });
-  });
-  return { context, page: await context.newPage() };
-}
-
-const sheetOf = (page: Page, picker: string): Locator => page.locator(`ion-modal[data-testid="${picker}-sheet"]:not(.overlay-hidden)`);
-const option = (page: Page, picker: string, key: string): Locator => sheetOf(page, picker).locator(`[data-testid="${picker}-option-${key}"]`);
 
 async function offered(page: Page, picker: string): Promise<string[]> {
   const sheet = sheetOf(page, picker);
@@ -65,27 +49,10 @@ async function explorerAsked(page: Page): Promise<unknown[]> {
 
 test.describe.configure({ mode: 'serial' });
 
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await login(page, A, '/files');
-  const made = await api(context, A, 'POST', '/files/folder', { parent: '', name: FOLDER });
-  expect(made.status, 'the folder of this run').toBeLessThan(300);
-  const sent = await api(context, A, 'POST', '/files/upload', { folder: FOLDER, name: INVOICE, content_base64: Buffer.from('%PDF-1.4 e2e').toString('base64') });
-  expect(sent.status, 'the invoice of this run').toBeLessThan(300);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await login(page, A, '/files');
-  await api(context, A, 'POST', '/files/delete', { path: FOLDER });
-  await context.close();
-});
+folderAroundTheFile(FOLDER, INVOICE, Buffer.from('%PDF-1.4 e2e'));
 
 test('support’s message box: the four places, each opening its own picker, and the Hub’s file handed over', async ({ browser }) => {
-  const { context, page } = await androidTablet(browser);
+  const { context, page } = await androidWithExplorer(browser);
   const picker = 'support-chat-attach-input';
   try {
     await login(page, A, '/support');
@@ -123,7 +90,7 @@ test('support’s message box: the four places, each opening its own picker, and
 });
 
 test('the sheet closes with «Cancel», a tap outside and Back, back on the same screen each time', async ({ browser }) => {
-  const { context, page } = await androidTablet(browser);
+  const { context, page } = await androidWithExplorer(browser);
   const picker = 'support-chat-attach-input';
   try {
     await login(page, A, '/support');
@@ -148,7 +115,7 @@ test('the sheet closes with «Cancel», a tap outside and Back, back on the same
 });
 
 test('a product’s photo takes images: the four places, and «Device files» opens the explorer', async ({ browser }) => {
-  const { context, page } = await androidTablet(browser);
+  const { context, page } = await androidWithExplorer(browser);
   const picker = 'inventory-product-image-file';
   try {
     await login(page, A, '/inventory/products');
@@ -168,8 +135,122 @@ test('a product’s photo takes images: the four places, and «Device files» op
   }
 });
 
+async function newService(page: Page, name: string): Promise<Locator> {
+  await login(page, A, '/service/services');
+  const form = await presentedDialog(page, 'service-form', () => shown(page).locator('[data-testid=service-services-add]').tap());
+  await form.locator('[data-testid=service-form-name] input').fill(name);
+  return form;
+}
+
+test.describe('the picker over a window (SERVICE-F35, INVENTORY-F31)', () => {
+  test.afterAll(() => cleanUp());
+
+  test('editing a service with a library photo: «Change» › «Upload photo» › «Photos» keeps the window and shows the photo', async ({ browser }) => {
+    const { context, page } = await androidWithExplorer(browser);
+    const picker = 'service-form-image-file';
+    try {
+      await login(page, A, '/service/services');
+      const service = await post<{ id: string; name: string }>(context, '/service/services', { name: named('Mechas'), price: 4500, tax_category_key: 'service.generic' });
+      expect((await api(context, A, 'POST', '/service/services/image', { id: service.id, image: 'catalog:beauty_hair/mechas' })).status).toBeLessThan(300);
+      const form = await editServiceForm(page, service);
+      const address = page.url();
+      await form.locator('[data-testid=service-form-image-change]').tap();
+      const library = dialog(page, 'service-form-image-library-modal');
+      await library.locator('[data-testid=service-form-image-library-modal-upload]').tap();
+      await expect(sheetOf(page, picker)).toBeVisible();
+
+      await photoFromPhotos(page, picker);
+
+      await windowKept(page, form, address);
+      await expect(form.locator('[data-testid=service-form-image-preview] img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('a new service with its name typed: «Upload photo» › «Photos» asks nothing and keeps the name and the photo', async ({ browser }) => {
+    const { context, page } = await androidWithExplorer(browser);
+    const picker = 'service-form-image-file';
+    try {
+      const name = named('Corte');
+      const form = await newService(page, name);
+      const address = page.url();
+      await form.locator('[data-testid=service-form-image-upload]').tap();
+
+      await photoFromPhotos(page, picker);
+
+      await windowKept(page, form, address);
+      await expect(form.locator('[data-testid=service-form-name] input')).toHaveValue(name);
+      await expect(form.locator('[data-testid=service-form-image-preview] img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+      for (const size of THREE_SIZES) {
+        await page.setViewportSize(size);
+        await form.locator('[data-testid=service-form-image-preview]').scrollIntoViewIfNeeded();
+        await capture(page, `SERVICE-F35-photo-kept-${size.width}x${size.height}`);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('a new product with its name typed: «Upload photo» › «Photos» asks nothing and keeps the name and the photo', async ({ browser }) => {
+    const { context, page } = await androidWithExplorer(browser);
+    const picker = 'inventory-product-image-file';
+    try {
+      const name = `E2E photo ${RUN}`;
+      const form = await newProductWindow(page, name);
+      const address = page.url();
+      await form.locator('[data-testid=inventory-product-image-upload]').tap();
+
+      await photoFromPhotos(page, picker);
+
+      await windowKept(page, form, address);
+      await expect(form.locator('[data-testid=inventory-product-name] input')).toHaveValue(name);
+      await expect(form.locator('[data-testid=inventory-product-image-preview] img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('«Cancel», Back and the Hub files window closed with a tap outside leave the window as it was', async ({ browser }) => {
+    const { context, page } = await androidWithExplorer(browser);
+    const picker = 'service-form-image-file';
+    try {
+      const name = named('Peinado');
+      const form = await newService(page, name);
+      const address = page.url();
+      const upload = form.locator('[data-testid=service-form-image-upload]');
+      const ways: [string, () => Promise<unknown>][] = [
+        ['«Cancel»', () => sheetOf(page, picker).locator(`[data-testid="${picker}-cancel"]`).tap()],
+        ['Back', () => page.goBack({ waitUntil: 'commit' })],
+        [
+          'the Hub files window, closed with a tap outside',
+          async () => {
+            await option(page, picker, 'hub').tap();
+            const files = page.locator('ion-modal[data-testid="hub-files"]:not(.overlay-hidden)');
+            await expect(files).toBeVisible();
+            await afterADoubleTap(page);
+            // Beside the window, which takes the whole height of the tablet.
+            await page.mouse.click(40, TABLET.height / 2);
+            await expect(files).toHaveCount(0);
+          },
+        ],
+      ];
+      for (const [way, close] of ways) {
+        await upload.tap();
+        await expect(sheetOf(page, picker), way).toBeVisible();
+        await afterADoubleTap(page);
+        await close();
+        await windowKept(page, form, address);
+        await expect(form.locator('[data-testid=service-form-name] input'), way).toHaveValue(name);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+});
+
 test('importing customers takes a spreadsheet: only the Hub’s files and the device’s, whose explorer filters it', async ({ browser }) => {
-  const { context, page } = await androidTablet(browser);
+  const { context, page } = await androidWithExplorer(browser);
   const picker = 'customer-list-import-file';
   try {
     await login(page, A, '/customer/customers');
@@ -193,7 +274,7 @@ test('on a computer there is no sheet: «Import» opens the file picker straight
 
 for (const size of [{ width: 390, height: 844 }, TABLET, { width: 1280, height: 800 }]) {
   test(`at ${size.width}: the sheet and the Hub files window fit, with nothing cut`, async ({ browser }) => {
-    const { context, page } = await androidTablet(browser, size);
+    const { context, page } = await androidWithExplorer(browser, size);
     const picker = 'support-chat-attach-input';
     try {
       await login(page, A, '/support');

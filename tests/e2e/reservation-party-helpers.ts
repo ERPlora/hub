@@ -24,15 +24,28 @@ export async function confirmedBooking(context: BrowserContext, guest: string, w
 export const sessionsAt = (tableId: string, where = 'true') =>
   psql(`select count(*) from table_tablesession where table_id = '${tableId}' and ${where}`);
 
-/** In Reservations, the booking picked is Seated with the table's only check and the other one still waits. */
-export async function pickedIsSeated(page: Page, tableId: string, picked: string, waiting: string): Promise<string> {
+/** A booking as the API keeps it: its day is the one its time falls on. */
+type Booked = { id: string; date: string };
+
+/** In Reservations, the booking picked is Seated with the table's only check and the other one still waits, each on the
+ *  day of its own booking: late in the evening the later one falls on tomorrow. `whileSeatedShows` runs with the picked
+ *  one on view. */
+export async function pickedIsSeated(
+  page: Page,
+  tableId: string,
+  picked: Booked,
+  waiting: Booked,
+  whileSeatedShows: () => Promise<void> = async () => {},
+): Promise<string> {
   relayPass();
   await page.goto(`${A}/reservation/reservations`);
-  await showDay(page, SOON.date);
-  await expect(bookingRow(page, picked)).toContainText('Seated');
-  await expect(bookingRow(page, waiting)).toContainText('Confirmed');
+  await showDay(page, picked.date);
+  await expect(bookingRow(page, picked.id)).toContainText('Seated');
+  await whileSeatedShows();
+  await showDay(page, waiting.date);
+  await expect(bookingRow(page, waiting.id)).toContainText('Confirmed');
   const check = psql(`select id from table_tablesession where table_id = '${tableId}'`);
-  expect(psql(`select table_session_id from reservation_reservation where id = '${picked}'`)).toBe(check);
+  expect(psql(`select table_session_id from reservation_reservation where id = '${picked.id}'`)).toBe(check);
   expect(sessionsAt(tableId)).toBe('1');
   return check;
 }

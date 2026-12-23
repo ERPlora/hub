@@ -4059,7 +4059,7 @@ example) comes out in its words.
 Involved: ONLINE_ORDER-F02, ONLINE_ORDER-F12, COMBO-F18, WEBSITE-F09, CHAT-F04, BASE-F112
 
 ### BASE-F142 Choose where a file comes from on Android
-<!-- from WORKBOOK.md sha256:bf33f7764797 -->
+<!-- from WORKBOOK.md sha256:ce5731b8d8d7 -->
 Status: done
 Actor: whoever attaches, uploads or imports a file on a screen of the Hub
 Screen: every button that attaches, uploads or imports a file, in the ERPlora app or in Chrome on Android
@@ -4078,8 +4078,9 @@ Steps:
      does not take shows dimmed and cannot be chosen. Tapping a file closes the window and the file is in the field as
      if it came from the device.
   4. The sheet closes with "Cancel", tapping outside or with Back, and the window, with its ✕, tapping outside or with
-     Back: it goes back to the same screen, without leaving it. If the field only has one option left, there is no
-     sheet: that one opens.
+     Back: it goes back to the same screen, without leaving it. If the button is in a window (a service's or a
+     product's), that window stays open, with what was typed and without asking anything, when an option is chosen and
+     when the sheet or the window is closed. If the field only has one option left, there is no sheet: that one opens.
   5. On a computer or an iPhone there is no sheet: the button opens the system's file picker, as always.
 In: what the field takes (its types and whether it takes several) and, in "Hub files", the business's files.
 Out: the file or files chosen, in the field that asked for them; nothing is uploaded or saved until the screen does it as

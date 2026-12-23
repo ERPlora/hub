@@ -704,28 +704,28 @@ Involved: SALE-F20, KITCHEN-F05, KITCHEN-F08, KITCHEN-F09, KITCHEN-F19, PRINTING
 <!-- from WORKBOOK.md sha256:3c12619795f9 -->
 Status: done
 Actor: employee
-Screen: Sales: Sell ("Order tickets" sheet)
+Screen: Sales: Sell ("Orders of this check" sheet)
 Steps:
-1. In **Sales → Sell**, with Kitchen active and permission to see tickets, the "Check" tab shows "Tickets ·
+1. In **Sales → Sell**, with Kitchen active and permission to see tickets, the "Check" tab shows "Orders ·
    N" next to the header of what was sent; press it.
-2. The "Order tickets" sheet opens: one card per round, the most recent first, with "Order N", the sending
+2. The "Orders of this check" sheet opens: one card per round, the most recent first, with "Order N", the sending
    time (the business's), its state with the same words as the kitchen ("To prepare", "Preparing",
    "Ready", "Served", "Cancelled"), "Rush" if it is one and its dishes with their quantity, as in the kitchen
    ("2×"; one sold by weight, "0.35 kg"; a voided one, struck through with "Voided").
 3. The sheet updates by itself while it is open: what the kitchen marks shows without reloading.
 In: the tickets of that check, also those that came from a check merged into it.
 Out: nothing; it only shows.
-If it fails: if they cannot be loaded, "The order tickets could not be loaded." with "Retry". Without
-permission to see tickets, or without Kitchen active, the till does not show "Tickets · N".
+If it fails: if they cannot be loaded, "The orders of this check could not be loaded." with "Retry". Without
+permission to see tickets, or without Kitchen active, the till does not show "Orders · N".
 Involved: SALE-F20, SALE-F24, KITCHEN-F05, KITCHEN-F20, KITCHEN-F28, KITCHEN-F29
 
 ### KITCHEN-F20 Mark a round rush from the till
 <!-- from WORKBOOK.md sha256:3ef4295b5537 -->
 Status: done
 Actor: employee, manager
-Screen: Sales: Sell ("Order tickets" sheet)
+Screen: Sales: Sell ("Orders of this check" sheet)
 Steps:
-1. Open "Order tickets" (KITCHEN-F19).
+1. Open "Orders of this check" (KITCHEN-F19).
 2. On the card of a round being cooked (To prepare or Preparing), press "Mark rush": the card carries
    "Rush" and, in the kitchen, the round jumps to the start of the board and rings, as from the kitchen
    display (KITCHEN-F14).
@@ -734,7 +734,7 @@ Steps:
 In: the round being cooked and whoever marks it, with permission to change tickets (the one of
 KITCHEN-F14).
 Out: the round rush or back to normal (announces: ticket changed; History "Rush" or "Rush removed").
-If it fails: if it cannot be changed, "Could not update the ticket". If the notice on paper does not print,
+If it fails: if it cannot be changed, "Could not update the order". If the notice on paper does not print,
 the sheet says so: "The urgent notice could not be printed. Tell the kitchen by voice and check its
 printer.". A Ready, Served, Cancelled or VIP round does not carry the button, nor does whoever cannot
 change tickets see it. Without Kitchen active, the till shows none of this.

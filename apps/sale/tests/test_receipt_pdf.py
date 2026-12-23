@@ -140,6 +140,12 @@ def test_it_is_written_in_the_language_of_who_asks(bar):
     assert missing(amounts, out) == []
 
 
+def test_in_english_it_is_a_receipt_as_on_screen_never_a_ticket(bar):
+    said = words(text(pdf(charge(), ctx_for(language="en"))))
+    assert "receipt:" in said
+    assert "ticket:" not in said
+
+
 def test_a_ticket_whose_fiscal_document_is_pending_has_no_pdf(product):
     """No issuer yet: the ticket is pending, and its paper never poses as issued."""
     product("Coffee", "COF", 150, "restaurant.drink")

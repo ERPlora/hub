@@ -691,7 +691,7 @@ Pasos:
 1. En el plano, mantén pulsada la mesa ocupada y, en su ventana, pulsa «Dividir cuenta».
 2. Marca las líneas que se van a la cuenta nueva (las de su cuenta en Ventas, cada una con su importe
    en la moneda del negocio) y pulsa «Dividir». Sin nada marcado, la nueva nace vacía.
-3. Mesas abre una segunda cuenta en la misma mesa (1 comensal), con el mismo descuento del tique, y
+3. Mesas abre una segunda cuenta en la misma mesa (1 comensal), con el mismo descuento de la cuenta, y
    Ventas le pasa las líneas marcadas, en la misma operación. Cobrar una cierra solo esa: la mesa sigue Ocupada con la otra. Se puede
    dividir aunque la mesa esté bloqueada o desactivada: no se sienta a nadie nuevo.
 4. Con el asistente: «divide la cuenta de la mesa 4, pagan por separado» (sin decir líneas, la nueva

@@ -60,7 +60,7 @@ test('Of two bookings at a table, the one picked in the till is seated with its 
     await expect(page.locator('ion-modal[data-testid=pos-table]')).toBeHidden();
     await expect(shown(page).locator('[data-testid=pos-table-chip]')).toHaveText('Table 64');
 
-    const check = await pickedIsSeated(page, table.id, bea.id, ana.id);
+    const check = await pickedIsSeated(page, table.id, bea, ana);
     expect(psql(`select guests_count from table_tablesession where id = '${check}'`)).toBe('4');
   } finally {
     await context.close();
