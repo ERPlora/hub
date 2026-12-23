@@ -15,6 +15,7 @@ import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useLocale, useT } from '../composables/useT';
@@ -230,12 +231,12 @@ function setTier(index: number, change: Partial<TierForm>): void {
 }
 
 function addTier(): void {
-  form.value = { ...form.value, tiers: [...form.value.tiers, { min: '', percent: '' }] };
+  form.value = { ...form.value, tiers: withRow(form.value.tiers, { min: '', percent: '' }) };
   tiersChanged();
 }
 
 function removeTier(index: number): void {
-  form.value = { ...form.value, tiers: form.value.tiers.filter((_, i) => i !== index) };
+  form.value = { ...form.value, tiers: withoutRow(form.value.tiers, index) };
   tiersChanged();
 }
 

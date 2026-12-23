@@ -72,7 +72,9 @@ llenarse.
 - La app de ejemplo (Demo) sale en el menú, en «Mis apps» y con un paso, un panel y un contador de ejemplo
   en el Inicio solo en desarrollo, en las pruebas y en un negocio de demostración: nunca en el de un cliente.
 - Un doble toque en un botón o en una acción de una fila (en una tableta un toque se repite a menudo) hace la acción
-  una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez.
+  una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez. Vale también
+  para el botón que añade o quita una fila de un formulario sin guardar todavía (un cobro repartido, un intervalo de un
+  horario): añade o quita una.
 - Si el primer toque cambia lo que hay debajo del dedo (una ventana que se encoge, una lista que sube la fila
   siguiente, un botón que pasa a pedir que se pulse otra vez, como «Cerrar de todos modos» o «Toca otra vez para
   eliminar»), el segundo toque de un doble toque no llega a lo que queda debajo: esa confirmación se hace con un toque

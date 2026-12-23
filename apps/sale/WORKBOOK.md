@@ -424,7 +424,7 @@ Pasos:
 1. En la hoja **Cobro**, pulsa «Repartir el cobro». Arriba aparece «Restante».
 2. Elige un medio: el «Importe de este cobro» (en efectivo, «Entregado») sale ya con todo lo que falta.
    Para cobrar solo una parte, o si en efectivo entrega más, teclea otro importe, que sustituye al que
-   sale. Pulsa «Añadir este cobro».
+   sale. Pulsa «Añadir este cobro»: un doble toque toma un solo cobro.
    Si el cobro en efectivo lleva propina, sale de lo entregado y el resto paga la cuenta.
 3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
 4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
