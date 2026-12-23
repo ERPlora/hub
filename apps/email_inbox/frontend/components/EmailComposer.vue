@@ -302,6 +302,7 @@ defineExpose({ flush: draft.flush, written: draft.written, answer: ways.answer }
         :accounts="accounts"
         :disabled="draft.locked.value"
         :hidden-to="draft.hidden.value ? contact || '—' : undefined"
+        :refused="draft.refused.value"
       />
     </template>
     <template

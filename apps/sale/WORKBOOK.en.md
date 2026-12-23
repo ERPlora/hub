@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:a9feffa427f1 -->
+<!-- from WORKBOOK.md sha256:c502ecc27914 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -160,7 +160,8 @@ With the assistant open alongside on a tablet, the catalog stays alone and the c
 button's drawer, as on a phone.
 
 **The phone's back button** (in the installed Android app) first closes what is open on top, one at a
-time and starting from the last thing opened (a sheet, "Open checks", the check's drawer, the ⋮ menu),
+time and starting from the last thing opened (a sheet, "Open checks", the check's drawer, the product
+search, the ⋮ menu),
 and the screen stays on Sell; with nothing open, it goes to Home. **The browser's Back** (Chrome on a phone or a
 tablet) closes the same things in the same order; with nothing open, it goes back to the previous screen.
 
@@ -901,7 +902,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:bc032db8edaf -->
+<!-- from WORKBOOK.md sha256:141f6d120015 -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -927,6 +928,14 @@ Steps:
    ("Table 4"); with no check yet, Tables opens one with that title and the POS puts it on screen. A
    check whose table was taken off sits again the same way. The Occupied and Blocked ones cannot be
    tapped (their title says why), except the one with an order from its QR that waits.
+   At a table its bookings paint Reserved, a window first opens with the table and its zone
+   ("Table 4 · Terrace") that asks "Whose party is it?", with a button for each of those bookings
+   (its name, its time and its guests: "Marta · 21:00 · 4 pax") and another one, "No reservation".
+   Picking a booking seats the check with its guests and that booking turns Seated with the check; the
+   others keep waiting. "No reservation" seats it without touching any booking, and the table shows
+   Reserved again when the party leaves. That window's ✕ goes back to the tables without seating anything.
+   A table set aside by hand, with no booking, asks nothing, and a check whose table was taken off sits
+   again without asking.
 3. Tap a table with an order from its QR that waits: it stops blinking and, without leaving Sell, a
    window opens with the table and its zone ("Table 4 · Terrace") and each order that waits, as an order
    ticket: its total, when it arrived ("Arrived at 9:05 PM") and its dishes with their options and their
@@ -945,12 +954,14 @@ In: the tables, their state, the zones and the check's table, from Tables (`tabl
 `table.zone.list`, `table.floor.status`, `table.session.by_order`), and the tables' orders that wait,
 from Online orders (`online_order.order.list`, by its name: Sales does not require Online orders),
 followed live.
-Out: nothing of its own; Tables seats (`table.session.open` with the check, `.restore`) or releases
+Out: nothing of its own; Tables seats (`table.session.open` with the check and, at a Reserved table, whose
+party it is: `reservation_id` or `walk_in`; `.restore`) or releases
 (`table.session.park`) with the session of whoever serves, and retitles the check (`sale.order.set_label`);
 Online orders accepts or rejects the order (`online_order.order.accept`, `.reject`), also with the
 session of whoever serves.
 If it fails: Tables' refusal inside the window, in its words ("Another device has just taken that
-table…", "That check is already at table N."…), and Online orders' in the order's window ("This order
+table…", "That check is already at table N."…; after "Whose party is it?", the question closes and the
+refusal stays in "Choose table" to tap another), and Online orders' in the order's window ("This order
 has already been decided.", the table out of service, a dish no longer sold); a failure with no words
 says "The order could not be decided.". If the tables or the zones cannot be read, "The tables
 could not be loaded." with "Retry". Without Tables active, or without the permission to see its tables
@@ -958,7 +969,8 @@ and seat, there is no button and Tables is not asked anything. Without Online or
 the permission to see its orders, there is no signal and it is not asked anything, and an Occupied table
 cannot be tapped; without the permission to accept or reject, the window shows the order without its
 buttons.
-Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F05, ONLINE_ORDER-F08
+Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F28, TABLE-F33, RESERVATION-F11, ONLINE_ORDER-F05,
+ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
 <!-- from WORKBOOK.md sha256:92516901bef5 -->

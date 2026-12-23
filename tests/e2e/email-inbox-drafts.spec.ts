@@ -1,11 +1,12 @@
-// flow: EMAIL_INBOX-F12 EMAIL_INBOX-F13 EMAIL_INBOX-F24 EMAIL_INBOX-F25 EMAIL_INBOX-F26 EMAIL_INBOX-F27
+// flow: EMAIL_INBOX-F12 EMAIL_INBOX-F13 EMAIL_INBOX-F24 EMAIL_INBOX-F25 EMAIL_INBOX-F26 EMAIL_INBOX-F27 EMAIL_INBOX-F34
 // The email inbox's drafts and «Undo», in a hidden Chrome against the run's fake mail servers (email-inbox-helpers.ts):
 // a reply is kept by itself, survives a reload and goes on; the employee's draft is read by the owner, who takes it;
 // sending says «Sent» with «Undo», which brings the text back and sends nothing; let go, it leaves through the account's
 // SMTP server once; sent and left, the worker's task sends it; a reply on its way takes the composer's place, with
 // «Undo» for its author and who sends it for the others, after a reload too; each draft opened from «Drafts» shows its
 // own words; each row's «Abrir», and its arrow on a phone, says whom its draft is for; a new email refused says why
-// and keeps what is written; «Drafts» lists the person's own. Each screen captured at 1280, 820 and 390, in Spanish.
+// and keeps what is written, and one with a mistyped Bcc says which address and marks it; «Drafts» lists the
+// person's own. Each screen captured at 1280, 820 and 390, in Spanish.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -254,4 +255,31 @@ test('a new email refused says why and keeps what is written', async ({ browser 
   await expect(why).toContainText('No se pudo enviar. Lo escrito sigue aquí.');
   await expect(why).toContainText('Escribe el asunto.');
   await expect(written.locator('[data-testid=email-inbox-composer-text] textarea')).toHaveValue('Dos cajas de naranjas.');
+});
+
+test('a new email with a mistyped Bcc says which address and marks it', async ({ browser }) => {
+  const { page } = await ownerAt(browser);
+  await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
+  const written = shown(page).locator('[data-testid=email-inbox-compose]');
+  // Playwright writes faster than the accounts load: «From» holds its account before anything is kept.
+  const from = written.locator('[data-testid=email-inbox-composer-from]');
+  await expect.poll(() => from.evaluate((select) => (select as HTMLIonSelectElement).value)).toBeTruthy();
+  const to = written.locator('[data-testid=email-inbox-composer-to-input]');
+  await to.fill(`proveedor.${RUN}@frutas.example`);
+  await to.press('Enter');
+  await written.locator('[data-testid=email-inbox-composer-bcc-toggle]').click();
+  const bcc = written.locator('[data-testid=email-inbox-composer-bcc-chips-input]');
+  await bcc.fill('owner@@example');
+  await bcc.press('Enter');
+  await written.locator('[data-testid=email-inbox-composer-subject] input').fill(`Pedido ${RUN}`);
+  await written.locator('[data-testid=email-inbox-composer-text] textarea').fill('Tres cajas de limones.');
+  await written.locator('[data-testid=email-inbox-composer-send]').click();
+  const why = written.locator('[data-testid=email-inbox-composer-error]');
+  await expect(why).toContainText('«owner@@example» no es una dirección de correo válida.');
+  await expect(written.locator('[data-testid=email-inbox-composer-bcc-chips-chip-0]')).toHaveClass(/ei-recipients__chip--refused/);
+  await expect(written.locator('[data-testid=email-inbox-composer-to-chip-0]')).not.toHaveClass(/ei-recipients__chip--refused/);
+  await capturedAtSizes(page, 'email-inbox-bcc-refused', SIZES, async () => {
+    await written.locator('[data-testid=email-inbox-composer-bcc]').scrollIntoViewIfNeeded();
+    await expect(why).toBeVisible();
+  });
 });

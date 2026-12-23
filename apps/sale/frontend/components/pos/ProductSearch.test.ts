@@ -1,6 +1,7 @@
 // The till's product search (WORKBOOK «Vender»: the magnifier opens «Search product…», by name or SKU,
 // on the server, across the whole catalogue whatever the category): a floating panel over the grid
 // with the live answer; a tap adds the product (the page applies the same rules as a tile).
+import { askSystemBack } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
@@ -24,6 +25,15 @@ async function setup(locale: 'en' | 'es' = 'en', props: Record<string, unknown> 
 }
 
 describe('ProductSearch', () => {
+  // hub#4096: the panel floats over the till, and the Back left the till with it open.
+  it.each(['browser', 'system'] as const)('the Back (%s) closes it and the till stays', async (from) => {
+    const m = await setup();
+    expect(askSystemBack({ from })).toBe(true);
+    expect(m.wrapper.emitted('close')).toHaveLength(1);
+    m.wrapper.unmount();
+    expect(askSystemBack({ from })).toBe(false);
+  });
+
   it('asks the server for the active articles by name (sold out too), 20 at a time, and asks again with what is typed', async () => {
     const m = await setup();
     expect(m.params(OP)).toEqual([{ search: '', is_active: true, include_sold_out: true, sort: 'name', limit: 20, offset: 0 }]);

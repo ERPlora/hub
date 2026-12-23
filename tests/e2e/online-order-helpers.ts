@@ -19,6 +19,10 @@ import { relayPass } from './outbox-relay';
 import { addToTill, drawerOff, restoreDrawer, tillReady } from './sale-helpers';
 import { capturedFitting, THREE_SIZES } from './screen';
 
+/** What the table's page shows on its own: it reads the check and a pending order again every 10 seconds. One read,
+ *  with room. */
+export const BY_ITSELF = { timeout: 25_000 };
+
 /** The owner of `a` signed in on a desk, with Online orders on (recorded in `turnedOn`) and the run's zone `zone`. */
 export async function ownerWithOnlineOrders(browser: Browser, zone: string, turnedOn: string[]) {
   const owner = await browser.newContext({ viewport: { width: 1440, height: 900 } });

@@ -91,6 +91,7 @@
       "notSentMark": "No enviado"
     },
     "conversation": {
+      "title": "Conversación",
       "loading": "Cargando…",
       "loadError": "No se pudo cargar la conversación",
       "noAccess": "No tienes acceso a esta cuenta de correo.",

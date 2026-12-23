@@ -129,7 +129,7 @@ def list_accounts(ctx: OperationContext, data: EmailAccountListIn) -> dict:
         if data.settings:
             row |= _settings(account, people)
         rows.append(row)
-    return {"rows": rows}
+    return {"rows": rows, "any_connected": bool(accounts) or Account.objects.exists()}
 
 
 # Not an assistant tool: what names an account on the cards of the writes that take it, by its address; the model finds

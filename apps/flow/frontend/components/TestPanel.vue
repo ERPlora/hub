@@ -112,7 +112,17 @@ function stepTitle(step: TestStepOut): string {
   return own ? describeStep(own, words.value) : phrasing.value.t(`flow.steps.add.${step.kind}`);
 }
 
-const names = (step: TestStepOut, fields: readonly string[]): string => fields.map((field) => fieldLabel(field, phrasing.value, step.operation)).join(', ');
+/** A field of a step by the word the editor gives it: a call's by its own card's («What it sends»), any other by its action's. */
+const label = (step: TestStepOut, field: string): string =>
+  step.kind === 'http' ? phrasing.value.t(`flow.http.${field}`) : fieldLabel(field, phrasing.value, step.operation);
+const names = (step: TestStepOut, fields: readonly string[]): string => fields.map((field) => label(step, field)).join(', ');
+
+/** Why an action would refuse its data: the reason after its field («Lines › 1 › Title: …»), or alone when it is of all of them. */
+function refusal(step: TestStepOut, path: string, reason: string): string {
+  if (path === '__all__') return reason;
+  const where = path.split('.').map((part) => (/^\d+$/.test(part) ? String(Number(part) + 1) : label(step, part)));
+  return `${where.join(' › ')}: ${reason}`;
+}
 
 /** «Cancel a reservation › On behalf of the customer»: a datum an «Ask the assistant» step fixes. */
 const pinnedLabel = (row: PinnedOut): string => `${actionLabel(row.tool, props.catalog, phrasing.value)} › ${fieldLabel(row.field, phrasing.value, row.tool)}`;
@@ -185,7 +195,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
           :key="field"
           class="flow-test__value"
         >
-          <span class="flow-test__key">{{ fieldLabel(String(field), phrasing, step.operation) }}</span>
+          <span class="flow-test__key">{{ label(step, String(field)) }}</span>
           <span>{{ said(step, String(field), value) }}</span>
         </div>
         <div
@@ -220,7 +230,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
           v-for="(message, field) in step.errors"
           :key="field"
           class="flow-test__bad"
-        >{{ fieldLabel(String(field), phrasing, step.operation) }}: {{ message }}</span>
+        >{{ refusal(step, String(field), message) }}</span>
         <ul
           v-if="step.failed.length"
           class="flow-test__clauses"

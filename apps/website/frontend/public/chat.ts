@@ -4,10 +4,11 @@
 // its page nor reCAPTCHA. The page inside paints the window's one header, and its close button and Escape ask the
 // window to close, which only this site's own frame may, also while it still opens. Until the page says it shows, the
 // window keeps a close button of its own and the focus, where Escape closes it, so a page that never comes traps
-// nobody; then the frame has the focus.
+// nobody; then the frame has the focus. The browser's Back closes the window too (`window-back.ts`).
 import Modal from 'bootstrap/js/src/modal.js';
 
 import { CLOSE_WINDOW, PAGE_SHOWN } from '../../../../base/frontend/lib/public-window';
+import { backClosesWindow } from './window-back';
 
 const NEAR = ['pointerenter', 'pointerdown', 'focus'] as const;
 
@@ -43,6 +44,7 @@ export function readyChatWindow(doc: Document = document, deps: ChatWindowDeps =
     if (opening) dialog.addEventListener('shown.bs.modal', () => deps.hide(dialog), { once: true });
     else deps.hide(dialog);
   };
+  backClosesWindow(dialog, close, deps.win);
   deps.win.addEventListener('message', (event) => {
     const fromItsFrame = event.origin === deps.win.location.origin && event.source === frame.contentWindow;
     if (fromItsFrame && event.data === CLOSE_WINDOW) close();

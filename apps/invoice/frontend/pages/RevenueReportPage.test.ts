@@ -21,8 +21,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function setup(locale: 'en' | 'es' = 'es') {
-  const m = await mountInvoice(RevenueReportPage, { path: '/invoice/revenue', locale });
+async function setup(locale: 'en' | 'es' = 'es', path = '/invoice/revenue') {
+  const m = await mountInvoice(RevenueReportPage, { path, locale });
   const call = await m.live();
   await m.result('base.business.get', business());
   const show = async () => {
@@ -48,6 +48,19 @@ describe('RevenueReportPage', () => {
     await flush();
     expect(s.params(SUMMARY)).toContainEqual({ period: 'last_month' });
     expect(s.params(BREAKDOWN)).toContainEqual({ period: 'last_month' });
+  });
+
+  it('keeps the period chosen in the address, reads the one a link says, and this month leaves the address clean', async () => {
+    const s = await setup('es', '/invoice/revenue?period=this_quarter');
+    expect([s.params(SUMMARY), s.params(BREAKDOWN)]).toEqual([[{ period: 'this_quarter' }], [{ period: 'this_quarter' }]]);
+    const pick = async (value: string) => {
+      s.wrapper.get('[data-testid="invoice-revenue-periods"]').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
+      await flush();
+    };
+    await pick('this_year');
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/revenue?period=this_year');
+    await pick('this_month');
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/revenue');
   });
 
   it('says the days counted and the four figures, in colour', async () => {

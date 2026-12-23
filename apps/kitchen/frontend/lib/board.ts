@@ -1,33 +1,41 @@
 // What the display remembers between updates (KITCHEN-F10, F16): the tickets it already showed — so it
 // rings for a new one or one just rushed, never for what was on the board when it opened — and the
 // station this device works at (Toast, Square and Fresh pin a screen to its station).
+import type { BoardOut } from '../operations/board';
 import type { Priority } from '../operations/fields';
-import type { ItemOut, TicketOut } from '../operations/tickets';
+import type { ItemOut } from '../operations/tickets';
 
 /** Where the station of this device is kept (`''`: every station; `none`; or a station's id). */
 export const STATION_KEY = 'kitchen.display.station';
 
-export interface Arrivals {
-  /** Ring now: a ticket appeared, or one turned rush. */
-  ring: boolean;
-  /** What the board shows now, cooking or on the pass: id → priority. */
-  known: Map<string, Priority>;
+/** What the display knew of the board: the tickets it showed, cooking or on the pass, and how many there were. */
+export interface KnownBoard {
+  priorities: Map<string, Priority>;
+  inFlight: number;
+  truncated: boolean;
 }
 
-/** Compares the tickets being cooked with what the board already knew (`undefined`: the first result). The
- *  ones waiting on the pass (`ready`) count as known: one the pass recalls to the line is not a new ticket. */
-export function arrivals(
-  known: Map<string, Priority> | undefined,
-  cooking: readonly TicketOut[],
-  ready: readonly TicketOut[] = [],
-): Arrivals {
-  const now = new Map([...ready, ...cooking].map((ticket) => [ticket.id, ticket.priority] as const));
+export interface Arrivals {
+  /** Ring now: a ticket arrived, or one turned rush. */
+  ring: boolean;
+  known: KnownBoard;
+}
+
+/** Compares the tickets being cooked with what the display already knew (`undefined`: the first result). The
+ *  ones waiting on the pass count as known: one the pass recalls to the line is not a new ticket. With more
+ *  tickets than the board shows, one never seen may have only been waiting its turn, and a new one may not show yet:
+ *  there, a ticket arrived when there are more of them. */
+export function arrivals(known: KnownBoard | undefined, board: BoardOut): Arrivals {
+  const now: KnownBoard = {
+    priorities: new Map([...board.ready, ...board.cooking].map((ticket) => [ticket.id, ticket.priority] as const)),
+    inFlight: board.cooking_count + board.ready_count,
+    truncated: board.truncated,
+  };
   if (known === undefined) return { ring: false, known: now };
-  const ring = cooking.some((ticket) => {
-    const before = known.get(ticket.id);
-    return before === undefined || (ticket.priority === 'rush' && before !== 'rush');
-  });
-  return { ring, known: now };
+  const partial = known.truncated || now.truncated;
+  const rushed = board.cooking.some((ticket) => ticket.priority === 'rush' && known.priorities.get(ticket.id) !== 'rush');
+  const arrived = partial ? now.inFlight > known.inFlight : board.cooking.some((ticket) => !known.priorities.has(ticket.id));
+  return { ring: rushed || arrived, known: now };
 }
 
 export function rememberedStation(): string {

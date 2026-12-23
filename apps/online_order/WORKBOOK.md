@@ -354,7 +354,8 @@ Pasos:
    de cada plato elegido, elige cuántos, escribe si quiere una nota para cocina y pulsa **Añadir**, que espera a que
    cada grupo tenga lo que pide. De un producto que se vende al peso o por medida teclea la
    cantidad en su unidad, como en el TPV (0,5 kg), y **Añadir** dice lo que cuesta esa cantidad.
-2. Pulsa **Ver pedido**: revisa cada línea y el total, cambia cuántos o quita alguna.
+2. Pulsa **Ver pedido**: revisa cada línea y el total, cambia cuántos o quita alguna. El Atrás del teléfono, con un
+   plato, el pedido o la cuenta abiertos, cierra solo esa hoja: sigue en la carta y su pedido no se pierde.
 3. Pulsa **Enviar pedido**: el pedido queda guardado en el local y sale en **Tus pedidos**. Si la mesa tiene la cuenta
    abierta, o el negocio acepta los pedidos automáticamente, entra en ella; si no, espera a que lo acepten, con la mesa
    «Ocupada» mientras tanto.
